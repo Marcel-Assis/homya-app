@@ -32,6 +32,7 @@ import {
 } from '@/dados/regras/compras';
 import { brl, hojeStr } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
+import { centavos } from '@/dados/regras/partes';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 
@@ -145,6 +146,7 @@ function ListaMercado() {
   const limite = useLimiteIda();
   const carrinho = totalCarrinho(dados.compras);
   const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
+  const saldoPrevisto = verba ? centavos(verba.sobra - prev.total) : 0;
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   const enviar = () => {
@@ -254,16 +256,16 @@ function ListaMercado() {
         ) : null}
         {verba && lista.length && prev.conhecidos ? (
           <View className="mt-3">
-            <Barra limite pct={(verba.usado + prev.total) / verba.verba} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor={verba.sobra - prev.total < 0 ? 'destructive' : 'primary'} />
+            <Barra limite pct={centavos(verba.usado + prev.total) / centavos(verba.verba)} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor="primary" />
           </View>
         ) : null}
         {verba || ida ? (
           <Texto estilo="detalhe" tom="suave" className="mt-2" numberOfLines={2}>
             {[
               verba && lista.length && prev.conhecidos
-                ? verba.sobra - prev.total >= 0
-                  ? `Sobram ${brl(verba.sobra - prev.total)} ${verba.ate}`
-                  : `Passa ${brl(prev.total - verba.sobra)} da verba`
+                ? saldoPrevisto >= 0
+                  ? `Sobram ${brl(saldoPrevisto)} ${verba.ate}`
+                  : `Passa ${brl(-saldoPrevisto)} da verba`
                 : fraseVerba(verba) ?? '',
               ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
             ]

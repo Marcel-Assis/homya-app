@@ -122,6 +122,8 @@ funcionalidades:
       evidencia: src/dados/regras/habitos/dieta.ts#precoDoAlimento
     - regra: A verba vale no período dela; nos outros períodos, a parte proporcional.
       evidencia: src/dados/regras/habitos/dieta.ts#verbaNoPeriodo
+    - regra: A barra de custo previsto destaca quando os alimentos ultrapassam a verba e informa o percentual integral ao leitor de tela.
+      evidencia: src/components/eu/Registrar.tsx#Dieta
     - regra: O gasto real conta, de cada compra do alimento, só a parte que a dieta come no período (por dia × dias × pessoas), pelo preço daquela compra, e só desde o dia em que a dieta nasceu.
       evidencia: src/dados/regras/habitos/dieta.ts#gastoReal
     regras_estado: lido-no-codigo

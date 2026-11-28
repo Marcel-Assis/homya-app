@@ -92,6 +92,7 @@ problemas:
   - CLAUDE.md
   - src/app/(abas)/compras.tsx
   - src/app/(abas)/dinheiro.tsx
+  - src/app/(abas)/plano.tsx
   - src/components/eu/Registrar.tsx
   - src/components/rotina/FazerBloco.tsx
   - src/components/ui/Graficos.tsx
@@ -101,8 +102,8 @@ problemas:
   - dinheiro
   - habitos
   - rotina
-  validacao_codex: Pendente
-  validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
+  validacao_codex: Tratado no candidato L3
+  validacao_evidencia: O teste da Barra cobre limites abaixo, exatamente no teto e acima, inclusive sem teto positivo. Plano distingue Essencial e Desejos da meta Guardar. Revisão visual e CI do SHA final pendentes.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-005

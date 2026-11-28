@@ -279,12 +279,18 @@ export function PrecoNoTempo({
   );
 }
 
-/* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
+/* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico. Meta concluída fica verde; limite excedido, em vermelho. */
 /* sobreCapa: o trilho em branco translúcido, para a capa preta. Ao abrir e quando o valor muda, enche até o ponto (Movimento) */
 /* marca: onde deveria estar hoje (o ritmo, como a linha do Strides), um traço fino que passa da barra em cima e embaixo */
 export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa, marca, limite = false }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean; marca?: number | null; limite?: boolean }) {
   const { cores } = useTema();
   const p = Math.max(0, Math.min(1, pct || 0));
+  const excedeu = pct > 1;
+  const corDaFaixa = limite ? (excedeu ? 'destructive' : cor) : p >= 1 ? 'success' : cor;
+  const percentual = Number.isFinite(pct) ? Math.round(pct * 100) : null;
+  const textoLimite = percentual == null
+    ? (excedeu ? 'Acima do limite' : undefined)
+    : `${percentual}% do limite${excedeu ? ', acima do limite' : ''}`;
   /* a parte cheia é uma faixa lisa na cor (Suave, sem degradê), com a largura em % do trilho. Antes, um desenho por dentro
      com a largura medida em pixels: no iPhone, ele ficava vazio ou curto (Gus, 01/11: a meta em 69% com a barra quase vazia) */
   const v = useAte(p);
@@ -294,11 +300,10 @@ export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa, marca, limite
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={rotulo}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100), ...(limite ? { text: Math.round((Number.isFinite(pct)?pct:0)*100)+'% do limite'+(pct>1?', acima do limite':'') } : {}) }}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100), text: limite ? textoLimite : undefined }}
       style={sobreCapa ? { backgroundColor: cores['capa-texto'] + '2e' } : undefined}
       className={cn('h-2 overflow-hidden rounded-full', !sobreCapa && 'bg-muted')}>
-      {/* completa, no verde de feito; até lá, na cor da barra */}
-      <Animated.View style={[{ height: '100%', borderRadius: 999, backgroundColor: limite ? (pct > 1 ? cores.destructive : cores[cor]) : p >= 1 ? cores.success : cores[cor] }, largura]} />
+      <Animated.View style={[{ height: '100%', borderRadius: 999, backgroundColor: cores[corDaFaixa] }, largura]} />
     </View>
   );
   /* o traço do ritmo só quando diz algo: no começo da meta ele ficava colado na ponta e parecia a barra (Gus, 01/11) */

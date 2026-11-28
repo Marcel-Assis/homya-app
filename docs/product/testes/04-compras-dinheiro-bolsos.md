@@ -257,6 +257,16 @@ Quando usar: share_prices, primeira pergunta, alteração de consentimento, impo
 
 Limites críticos: não testa que a pergunta realmente aparece, ausência de envio antes de resposta, revogação, anonimização, armazenamento ou acesso no backend. Não interpretar null como consentimento. Mudança de privacidade exige regressão e validação do banco aplicável.
 
+## 12. barra-limite.test.tsx — apresentação de limites e metas (5 casos)
+
+[Fonte](../../../__tests__/barra-limite.test.tsx) · blob `c690c3d72e97883b352f8fe367f00532563e2aee`.
+
+Quando usar: modo limite da Barra em Compras, Dinheiro, Plano e Dieta, associado a F-005.
+
+Asserções: 75% e 100% mantêm a cor configurada e anunciam o percentual. Em 127%, a faixa se limita visualmente a 100% e fica vermelha, com o valor real e a descrição de excesso acessíveis. Excesso com teto zero anuncia o estado sem percentual. Uma meta concluída continua verde.
+
+Limites: o componente roda com Reanimated simulado. A suíte verifica as propriedades de acessibilidade e estilo, e a revisão visual e os leitores de tela reais ficam na regressão em web e dispositivos.
+
 ## Síntese e encaminhamentos
 
-11 suítes, 168 casos identificados por leitura de declarações e parâmetros/fixtures. Contagens estáticas não equivalem a execuções; em compras há 44 declarações reais versus 50 no índice, em dinheiro-pwa 36 casos vs 1, em dinheiro-gasto 31 vs 7, em paginas-dinheiro 12 vs 9. A discrepância de compras é candidata a falso positivo no parser por função it local, não diagnóstico confirmado do gerador. Nenhum teste de negócio modificado, nenhuma execução isolada neste lote. Preservar testes e fixtures. Os contratos críticos exigem regressão completa; futuras seleções devem considerar: preço/estoque → compras/registrar/item/dieta/hoje; compra ou gasto → bolsos/dinheiro/planos/extratos/hoje; consentimento → precos-perguntar e pgTAP; recorrência financeira → dinheiro/plano/hoje/amanha; câmbio → cotacoes/dinheiro/paridade; nota fiscal → parsers, confirmação, vínculo e segurança no banco. Relacionamentos não substituem validação de fonte ou autorização, nem permitem reduzir cobertura automaticamente.
+12 suítes, 173 casos identificados por leitura de declarações e parâmetros/fixtures. Contagens estáticas não equivalem a execuções; em compras há 44 declarações reais versus 50 no índice, em dinheiro-pwa 36 casos vs 1, em dinheiro-gasto 31 vs 7, em paginas-dinheiro 12 vs 9. A discrepância de compras é candidata a falso positivo no parser por função it local, não diagnóstico confirmado do gerador. Nenhum teste de negócio modificado, nenhuma execução isolada neste lote. Preservar testes e fixtures. Os contratos críticos exigem regressão completa; futuras seleções devem considerar: preço/estoque → compras/registrar/item/dieta/hoje; compra ou gasto → bolsos/dinheiro/planos/extratos/hoje; consentimento → precos-perguntar e pgTAP; recorrência financeira → dinheiro/plano/hoje/amanha; câmbio → cotacoes/dinheiro/paridade; nota fiscal → parsers, confirmação, vínculo e segurança no banco. Relacionamentos não substituem validação de fonte ou autorização, nem permitem reduzir cobertura automaticamente.
