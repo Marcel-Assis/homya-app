@@ -193,6 +193,7 @@ funcionalidades:
     arquivos: ["src/app/entrar.tsx"]
     simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
+    testes: [__tests__/entrar.test.ts, __tests__/recuperacao-sdk.test.ts]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
       evidencia: src/dados/entrar.ts#entrarComSenha

@@ -209,3 +209,12 @@ Limites: não prova allowlist de domínio, expiração, revogação, papel, acei
 12 suítes lidas integralmente, 86 casos expandidos identificados (incluindo 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem de casos estáticos do índice. Nenhuma mudança nos testes da branch principal deste PR, nenhuma nova execução destas suítes nesta revisão. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
 
 Atenção especial: excluir-ligado.test.ts cobre backoff, assinaturas.test.ts detecta despesas recorrentes, plano.test.ts é orçamento, não entitlement, revenuecat.test.ts cobre fonte fora de src, plano-pwa.test.ts possui expansão dinâmica. Não deduzir seleção pelo nome do arquivo. Autenticação, fila, privacidade e direitos exigem regressão conservadora, mais banco/integração quando aplicável. Estes achados não autorizam reclassificar risco ou renomear suítes nesta etapa.
+
+
+## Contrato adicional · recuperacao-sdk.test.ts — 2 casos
+
+[Fonte](../../../__tests__/recuperacao-sdk.test.ts) · blob `112f8de60a50d8225bf85a8c0ba3d2da8520c1b1`.
+
+**Asserções:** 1. O retorno de `verifyOtp` instala a sessão na instância de recuperação. Alterar a senha usa essa sessão e a saída local preserva a outra conta. 2. Uma rejeição por código expirado deixa a instância sem sessão e impede enviar a atualização.
+
+**Limites:** SDK real com transporte simulado. Asserções de entrega de e-mail, tempo de expiração real, fluxo visual e configuração implantada dependem de validações separadas.
