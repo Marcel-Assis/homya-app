@@ -54,6 +54,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run docs:sync
       - name: Verificação por impacto
         env:
           HOMYA_CI: '1'
@@ -71,6 +72,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run docs:sync
       - run: npx tsc --noEmit
       - name: Lint (regras de bug do sonarjs e dos hooks do React; eslint.config.mjs)
         run: npm run lint
