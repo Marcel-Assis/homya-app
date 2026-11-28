@@ -88,6 +88,15 @@ if (plano.modo === 'seletivo') {
   }
 }
 
+/* Sincronizar antes de Jest e docs:check, inclusive em execução local. */
+if (plano.docs || tudo || paraTestes.includes('__tests__/contexto.test.ts')) {
+  for (const script of ['indexar.js', 'gerar-docs.js']) {
+    const r = roda(process.execPath, [path.join(RAIZ, 'scripts/contexto', script)]);
+    passo(script, r.ok, r.s, r.ok ? [] : [r.erro || r.saida || 'Falha sem saída']);
+    if (!r.ok) { console.error(linhas.join('\n')); process.exit(1); }
+  }
+}
+
 /* 1. tipos: o projeto inteiro, exceto alterações exclusivamente documentais */
 if (plano.modo !== 'documental') {
   const r = roda(bin('tsc'), ['--noEmit', '--pretty', 'false', '--incremental', '--tsBuildInfoFile', path.join(os.tmpdir(), 'homya-tsc.tsbuildinfo')]);
