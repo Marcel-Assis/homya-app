@@ -35,6 +35,16 @@ if (process.argv.includes('--gravar')) {
   console.log(`gravado ${path.relative(process.cwd(), ARQUIVO)}`);
 } else if (semFormatacao(gerado) !== semFormatacao(atual)) {
   console.error('banco.tipos.ts NÃO bate com o banco local. Depois da migração: npm run banco:tipos -- --gravar');
+  // Mostra a diferença real no CI, sem alterar o arquivo versionado nem relaxar o gate.
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'homya-tipos-'));
+  try {
+    const arquivoGerado = path.join(tmp, 'banco.tipos.ts');
+    const interno = atual.match(/ {2}\/\/ Allows[\s\S]*?__InternalSupabase:\s*\{[^}]*\}\n/);
+    fs.writeFileSync(arquivoGerado, CABECALHO + (interno ? gerado.replace('export type Database = {\n', `export type Database = {\n${interno[0]}`) : gerado));
+    const diff = require('node:child_process').spawnSync('git', ['diff', '--no-index', '--', ARQUIVO, arquivoGerado], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    if (diff.stdout) console.log(diff.stdout);
+    if (diff.stderr) console.error(diff.stderr);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   process.exit(1);
 } else {
   console.log('banco.tipos.ts bate com o banco local');

@@ -183,3 +183,6 @@ Migração aditiva e privada, ainda não aplicada: 5 tabelas públicas com RLS d
 
 ### Vínculos de hábitos (v185, candidata)
 Tabela 82: `personal_plan_habit_links`, RLS por dono; RPC de vínculo prospectivo e leitura invoker com RLS de goals/goal_entries. Água, sono, corrida, estudo, calma e dias de treino, com unidades explícitas e frequência diária. Valores permanecem na fonte; registro manual no intervalo bloqueado por trigger. Validação e publicação pendentes.
+
+### Exceções e lembretes privados (v186, candidata)
+Tabelas 83 e 84: `personal_plan_day_overrides`, `personal_plan_reminder_settings`, RLS por dono, RPCs idempotentes. Claim exclusivo service_role, usa push_log com identificador hash e limite/silêncio; mensagem genérica sem nomes ou valores. Migração e deploy da Edge Function pendentes.

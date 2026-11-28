@@ -33,27 +33,27 @@ const quiet = (tz?: string | null) => { const h = Number(hmIn(new Date(), tz).sl
 const hmIn = (d = new Date(), tz?: string | null) => { try { return d.toLocaleTimeString("en-GB", { timeZone: tz || TZ, hour: "2-digit", minute: "2-digit", hour12: false }); } catch { return d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }); } }; // "19:30"
 
 type Msg = { title: string; body: string; tag?: string; url?: string; renotify?: boolean };
-async function sendTo(userIds: string[], msg: Msg) {
+async function sendTo(userIds: string[], msg: Msg, ttl = 60 * 60 * 12) {
   if (!userIds.length) return 0;
   const { data: subs } = await sb.from("push_subscriptions").select("*").in("user_id", userIds);
   const web = (subs ?? []).filter((s) => s.kind !== "expo"), app = (subs ?? []).filter((s) => s.kind === "expo");
   let sent = 0;
   await Promise.all(web.map(async (s) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: 60 * 60 * 12 });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: ttl });
       sent++;
     } catch (e: any) {
       if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint); // aparelho desativou
       else console.error("falha no envio", e?.statusCode, e?.body ?? e?.message);
     }
   }));
-  if (app.length) sent += await sendApp(app.map((s) => s.endpoint as string), msg);
+  if (app.length) sent += await sendApp(app.map((s) => s.endpoint as string), msg, ttl);
   return sent;
 }
 // o app instalado (Homya em Expo, v156): pelo serviço de avisos da Expo, que entrega pela Apple e pelo Google.
 // O url vai junto em data (o app abre a aba e a casa dele); EXPO_ACCESS_TOKEN só se o "push seguro" for ligado no projeto da Expo.
 const EXPO_PUSH = "https://exp.host/--/api/v2/push/send";
-async function sendApp(tokens: string[], msg: Msg) {
+async function sendApp(tokens: string[], msg: Msg, ttl = 60 * 60 * 12) {
   const tk = Deno.env.get("EXPO_ACCESS_TOKEN");
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json", ...(tk ? { Authorization: `Bearer ${tk}` } : {}) };
   let sent = 0;
@@ -61,7 +61,7 @@ async function sendApp(tokens: string[], msg: Msg) {
     const lote = tokens.slice(i, i + 100);
     try {
       const r = await fetch(EXPO_PUSH, { method: "POST", headers, body: JSON.stringify(lote.map((to) => ({
-        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null }, sound: "default", ttl: 60 * 60 * 12, channelId: "default",
+        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null }, sound: "default", ttl, channelId: "default",
       }))) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !Array.isArray(j?.data)) { console.error("falha no envio ao app", r.status, JSON.stringify(j?.errors ?? j)); continue; }
@@ -457,6 +457,19 @@ async function onVote(r: any) {
 }
 
 // a cada 5 min: tarefas com horário e o horário do mercado (janela de 15 min para tolerar atrasos do agendador)
+// Opt-in privado por plano; o banco faz claim atômico e limita por conta.
+async function personalPlanRemind() {
+  try {
+    const {data,error}=await sb.rpc("personal_plan_claim_reminders");
+    if(error){console.error("lembretes de planos indisponíveis",error.code);return 0;}
+    let sent=0;
+    for(const r of data??[]){
+      // Nunca enviar nome, instruções, medidas, IDs de plano ou contexto de casa.
+      sent+=await sendTo([r.owner_id],{title:"Homya",body:r.reminder_kind==="checkin"?"Hora de conferir seu check-in.":"Você tem um lembrete pessoal.",url:"./?aba=hoje",tag:"homya-plano-pessoal"},600);
+    }
+    return sent;
+  }catch{console.error("falha nos lembretes de planos");return 0;}
+}
 async function remind() {
   const today = dayIn(), now = hmIn(), [h, m] = now.split(":").map(Number), start = Math.max(0, h * 60 + m - 15);
   const from = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
@@ -500,6 +513,7 @@ async function remind() {
   sent += await waterRemind();
   sent += await dietRemind();
   sent += await cycleRemind();
+  sent += await personalPlanRemind();
   sent += await flushQueue();
   sent += await shopDigest();
   const { data: anuncios } = await sb.from("announcements").select("*").eq("audience", "all").is("sent", null).not("send_at", "is", null).lte("send_at", new Date().toISOString());

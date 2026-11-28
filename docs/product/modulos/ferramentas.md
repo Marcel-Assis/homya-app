@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (21 arquivos, 2813 linhas)
+## Código (21 arquivos, 2823 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -30,9 +30,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `scripts/contexto/lib/verificacao.js` | 80 | Leitura dos resultados do npm run verificar (scripts/contexto/verificar.js), separada para ser testada sem ro… |  |
 | `scripts/contexto/diagnostico.js` | 73 | Os números do diagnóstico da arquitetura (docs/product/arquitetura/diagnostico.md): |  |
 | `scripts/contexto/plano-ci.js` | 68 |  |  |
+| `scripts/banco/tipos.js` | 52 |  |  |
 | `scripts/contexto/testar-plano-ci.js` | 50 |  |  |
 | `plugins/widgets-abrem-o-app.js` | 47 | O toque no widget do Android abre o Homya no lugar certo (no iPhone, o widgetURL já faz isso). |  |
-| `scripts/banco/tipos.js` | 42 |  |  |
 | `scripts/sourcemaps-sentry.js` | 37 | Depois do expo export da web (npm run build:web, o comando do Workers Builds): |  |
 | `plugins/http-da-sefaz.js` | 35 | O Android só deixa o app pedir páginas em https. |  |
 | `scripts/contexto/indexar.js` | 30 |  |  |
