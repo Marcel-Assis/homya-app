@@ -1,4 +1,4 @@
-import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
+import { criarRascunhoPrograma, copiarEscalaPrograma, atualizarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
 import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma, atividadePuladaPlano } from '../src/dados/regras/planosPessoais';
 
@@ -451,4 +451,18 @@ test('pular não conta como feito e só afeta a ocorrência da revisão correta'
   expect(atividadePuladaPlano([x],id,'2026-11-29',1)).toBe(false);
   expect(resumirDiaPlano(p,dia,[],[],[],[id])).toMatchObject({atividades:1,feitas:0});
   expect(resumirDiaPlano(p,dia,[],[],[])).toMatchObject({atividades:2,feitas:0});
+});
+
+test('atualizar escala preserva início e restrições de atividades ou recusa remapeamento',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const cfg={v:1 as const,tipos:[{id:'trab',nome:'Trabalho',icone:'trabalho',blocos:[]},{id:'folga',nome:'Folga',icone:'folga',blocos:[]}],escalas:[{desde:'2026-11-27',nome:'12x36',ciclo:['trab','folga']}]};
+  const base=copiarEscalaPrograma(p,cfg)!;
+  base.activities[0].dayTypeIds=[base.dayTypes[0].id];
+  const alterada={...cfg,escalas:[...cfg.escalas,{desde:'2026-11-29',nome:'Outra',ciclo:['folga','trab']}]};
+  const nova=atualizarEscalaPrograma(base,alterada,'2026-11-29');
+  expect(nova?.startDate).toBe(base.startDate);
+  expect(nova?.activities).toEqual(base.activities);
+  expect(nova?.cycleAnchorDate).toBe('2026-11-29');
+  expect(nova?.cycle[0]).toBe(base.dayTypes[1].id);
+  expect(atualizarEscalaPrograma(base,{...cfg,escalas:[{desde:'2026-11-29',nome:'Folga',ciclo:['folga']}]},'2026-11-29')).toBeNull();
 });
