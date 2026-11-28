@@ -1,0 +1,44 @@
+name: Candidato ACK de conclusao
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/evolution/ack-conclusao-candidato.sql'
+      - 'docs/evolution/ack-conclusao-teste-candidato.sql'
+      - '.github/workflows/candidato-ack-conclusao.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ack-conclusao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  candidato:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Gerar migration candidata
+        run: |
+          set -euo pipefail
+          supabase migration new v190_ack_conclusao
+          migration="$(find supabase/migrations -maxdepth 1 -name '*_v190_ack_conclusao.sql' -print -quit)"
+          test -n "$migration"
+          cp docs/evolution/ack-conclusao-candidato.sql "$migration"
+          echo "MIGRATION_CANDIDATA=$migration"
+          cp docs/evolution/ack-conclusao-teste-candidato.sql supabase/tests/106_ack_conclusao.test.sql
+      - name: Banco descartavel
+        run: supabase db start
+      - name: Regressao SQL
+        run: supabase test db
+      - name: Tipos gerados
+        run: supabase gen types typescript --local > /tmp/banco-candidato.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidato-ack-conclusao
+          path: |
+            supabase/migrations/*_v190_ack_conclusao.sql
+            supabase/tests/106_ack_conclusao.test.sql
+            /tmp/banco-candidato.ts
