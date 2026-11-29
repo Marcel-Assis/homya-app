@@ -22,6 +22,7 @@ function rodar(args) {
 }
 try {
   require.resolve('playwright',{paths:[raiz]});
+  rodar(['testes-web/homya2-indexeddb.js']);
   const cli = path.join(path.dirname(require.resolve('expo/package.json',{paths:[raiz]})),'bin','cli');
   rodar([cli,'export','--platform','web','--output-dir',dist]);
   rodar(['testes-web/telas.js']);

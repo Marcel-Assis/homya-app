@@ -38,6 +38,16 @@ describe('contrato de armazenamento local', () => {
     expect(await r.salvar('p', 1, { n: NaN })).toEqual({ estado: 'invalido' });
     expect(await r.ler('../p')).toEqual({ estado: 'invalido' });
   });
+  it('distingue JSON corrompido de falha de I/O e não o sobrescreve', async () => {
+    const a: AdaptadorLocal = {
+      ler: async chave => ({ estado: 'encontrado', registro: { chave, esquema: 1, revisao: 1, removido: false, dados: '{' } }),
+      compararEGravar: jest.fn(),
+    };
+    const r = abrir(a);
+    expect(await r.ler('p')).toEqual({ estado: 'invalido' });
+    expect(await r.salvar('p', 1, { n: 1 })).toEqual({ estado: 'invalido' });
+    expect(a.compararEGravar).not.toHaveBeenCalled();
+  });
   it('falha de I/O não é ausência e sessão fechada ignora resposta atrasada', async () => {
     const falha: AdaptadorLocal = { ler: async () => { throw Error('I/O'); }, compararEGravar: jest.fn() };
     expect(await abrir(falha).ler('p')).toEqual({ estado: 'indisponivel' });
