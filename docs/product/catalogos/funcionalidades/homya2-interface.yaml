@@ -5,7 +5,7 @@ funcionalidades:
     descricao: Tokens semânticos claro e escuro e componentes de apresentação reutilizáveis; não altera o tema legado.
     arquivos: [src/homya2/tema/tokens.ts, src/homya2/componentes/pecas.tsx]
     simbolos: [src/homya2/componentes/pecas.tsx#CartaoLab, src/homya2/componentes/pecas.tsx#TextoLab, src/homya2/componentes/pecas.tsx#BotaoLab]
-    testes: [__tests__/homya2-interface.test.ts]
+    testes: [__tests__/homya2-interface.test.ts, __tests__/homya2-painel.test.tsx]
     regras_estado: lido-no-codigo
     regras:
       - regra: O botão possui altura mínima de 44 e usa tokens do Lab.
@@ -16,7 +16,7 @@ funcionalidades:
     descricao: Painel isolado com módulos informativos, troca de tema e retorno por callback; sem rota pública ou autorização integrada.
     arquivos: [src/homya2/lab/modulos.ts, src/homya2/telas/PainelLab.tsx]
     simbolos: [src/homya2/telas/PainelLab.tsx#PainelLab]
-    testes: [__tests__/homya2-interface.test.ts]
+    testes: [__tests__/homya2-interface.test.ts, __tests__/homya2-painel.test.tsx]
     regras_estado: lido-no-codigo
     regras:
       - regra: Uma coluna em telas estreitas ou fonte ampliada; módulos informativos não navegam.
