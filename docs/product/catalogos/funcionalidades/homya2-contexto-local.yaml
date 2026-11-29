@@ -1,0 +1,26 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.armazenamento-local
+    nome: Contrato de armazenamento local versionado
+    descricao: Repositório por dono, coleção e ID com codec, revisão CAS, tombstone e erros explícitos; adaptador de memória sem durabilidade.
+    arquivos: [src/homya2/dados/armazenamento.ts, src/homya2/dados/memoria.ts]
+    simbolos: [src/homya2/dados/armazenamento.ts#abrirRepositorioLocal, src/homya2/dados/memoria.ts#criarArmazenamentoMemoria]
+    testes: [__tests__/homya2-armazenamento.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Gravação exige revisão esperada e esquema compatível; falha de leitura não vira ausência.
+        evidencia: src/homya2/dados/armazenamento.ts#abrirRepositorioLocal
+      - regra: Adaptador sintético mantém isolamento por chave composta e rejeita sobrescrita concorrente.
+        evidencia: src/homya2/dados/memoria.ts#criarArmazenamentoMemoria
+    estado: implementada
+  - id: homya2.contexto-plano
+    nome: Projeção inicial do Context Engine
+    descricao: Contexto mínimo local do plano por data civil, revisão, cobertura e observações; sem gateway de IA ou envio externo.
+    arquivos: [src/homya2/inteligencia/contextoPlano.ts]
+    simbolos: [src/homya2/inteligencia/contextoPlano.ts#contextoPlanoHoje]
+    testes: [__tests__/homya2-contexto-plano.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Diferencia ausência, desmarcação e conclusão; zero é observação. Não inclui texto livre nem identidade da conta.
+        evidencia: src/homya2/inteligencia/contextoPlano.ts#contextoPlanoHoje
+    estado: implementada
