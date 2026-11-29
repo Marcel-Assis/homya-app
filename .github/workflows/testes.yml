@@ -54,12 +54,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run docs:sync
+      # verificar já sincroniza a documentação antes de testar; não repetir a mesma geração.
       - name: Verificação por impacto
         env:
           HOMYA_CI: '1'
           HOMYA_CI_BASE: ${{ github.event.pull_request.base.sha }}
-        run: npm run verificar
+        run: npm run lab:check
   regressao:
     needs: plano
     if: needs.plano.outputs.modo == 'completo'
