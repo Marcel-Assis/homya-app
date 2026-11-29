@@ -200,4 +200,4 @@ modulos:
     nome: Homya 2.0 (laboratório experimental)
     doc: docs/product/modulos/homya2.md
     termos: [homya 2.0, laboratório, lab, ambiente experimental, fundação]
-    padroes: [src/homya2/**]
+    padroes: [src/homya2/**, src/app/lab.tsx]

@@ -20,6 +20,7 @@ import { useTema, type PrefModo } from '@/tema/TemaProvider';
 import { useValoresNoWidget } from '@/widgets/preferencia';
 import { IconeDoApp } from './IconeDoApp';
 import { JanelaExcluir } from './Conta';
+import { EntradaLab } from '@/homya2/lab/EntradaLab';
 
 const MODOS: [PrefModo, string][] = [
   ['auto', 'Automático'],
@@ -50,6 +51,7 @@ export function Ajustes() {
         </Grupo>
       ) : null}
       <Precos />
+      <EntradaLab />
       {/* excluir o cadastro: no fim dos Ajustes, longe do menu do perfil (Gus 02/11); as lojas pedem que exista dentro do app */}
       <Grupo>
         <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setExcluir(true)} />

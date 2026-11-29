@@ -63,6 +63,7 @@ function Portao() {
         </Stack.Protected>
         <Stack.Protected guard={!!sessao && !!casa}>
           <Stack.Screen name="(abas)" />
+          <Stack.Screen name="lab" />
         </Stack.Protected>
       </Stack>
       <BarraDoTeclado />
