@@ -33,7 +33,7 @@
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
-Claude implementa. ChatGPT faz estratégia e revisão independente (achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`).
+Claude, ChatGPT e Codex podem implementar, planejar e revisar conforme ferramentas disponíveis e autorização do usuário (Marcel, 29/11/2026). Revisão independente quando possível; achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`. Não declarar execução de comandos sem evidência.
 O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout e banco. Nada do que uma IA propõe vale como aprovado sem a decisão citada.
 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
@@ -48,3 +48,6 @@ Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número
 ## Documentação derivada — sincronização automática
 
 Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar ou enviar, use `npm run docs:sync` (índice + documentos); não edite manualmente os derivados. O CI regenera antes de validar, sem dispensar referências, cobertura nova ou determinismo. Alterações geradas podem ser sincronizadas junto ao PR; não bloquear a regressão apenas por uma cópia derivada antiga. Nunca usar isso para omitir mudanças nos catálogos ou ignorar falhas do gerador.
+
+## Homya 2.0 — fluxo experimental
+Trabalhar em homya-2/desenvolvimento, consultar docs/evolution/homya-2/execucao.md e atualizar por lote. Código novo concentrado em src/homya2; adaptadores mínimos no legado. Sem dados reais ou efeitos externos no Lab inicial. Quando o agente não tiver shell, pode preparar alterações isoladas na branch experimental após inspeção manual de dependências, registrando context/impact/verificar como pendentes; antes de integrar ou publicar, executar esses comandos em checkout ou CI e resolver falhas. Não dispensar gates de main, autorização de banco, layout ou produção. Agrupar alterações e testes por lote; não abrir PR ou publicar a cada edição. Não inserir segredos ou identificadores pessoais no código. Esta exceção de preparação não autoriza merge sem validação.
