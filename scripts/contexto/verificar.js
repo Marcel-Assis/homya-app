@@ -15,6 +15,8 @@ const V = require('./lib/verificacao');
 
 const RAIZ = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
+const labRelease = args.includes('--lab-release');
+const lab = args.includes('--lab');
 let tudo = args.includes('--tudo');
 const P = require('./plano-ci');
 const iMax = args.indexOf('--max');
@@ -45,12 +47,19 @@ const passo = (nome, ok, s, detalhe = [], total = detalhe.length) => {
   }
 };
 
+if (labRelease && soArquivos.length) {
+  console.error('lab:release exige o diff inteiro, sem seleção manual de arquivos.');
+  process.exit(1);
+}
 let plano;
 try {
   const alteracoes = soArquivos.length
     ? soArquivos.map(p => ({ path: p, status: fs.existsSync(path.join(RAIZ, p)) ? 'M' : 'D' }))
-    : P.coletar(process.env.HOMYA_CI_BASE || 'origin/main', process.env.HOMYA_CI !== '1');
+    : P.coletar(process.env.HOMYA_CI_BASE || (lab && !labRelease ? 'origin/homya-2/desenvolvimento' : 'origin/main'), process.env.HOMYA_CI !== '1');
   plano = P.classificar(alteracoes, { tudo });
+  // Release sem diff funcional não pode parecer uma validação executada.
+  if (labRelease && plano.modo !== 'seletivo') plano = P.classificar(alteracoes, { tudo: true });
+  if (labRelease && P.limiteSementes(plano) !== 16) plano = P.classificar(alteracoes, { tudo: true });
 } catch (e) {
   plano = P.classificar([], { incerto: true });
   plano.motivo += ': ' + e.message;
@@ -69,7 +78,8 @@ const bin = n => path.join(RAIZ, 'node_modules/.bin', n);
 let selecao = [];
 if (plano.modo === 'seletivo') {
   try {
-    if (!paraTestes.length || paraTestes.length > 4) throw Error('zero ou mais de quatro sementes; regressão conservadora');
+    const limite = P.limiteSementes(plano);
+    if (!paraTestes.length || paraTestes.length > limite) throw Error('zero ou mais de '+limite+' sementes; regressão conservadora');
     for (const arquivo of paraTestes) {
       const r = spawnSync(bin('jest'), ['--findRelatedTests', arquivo, '--listTests', '--json', '--runInBand', '--passWithNoTests'], {cwd: RAIZ, encoding:'utf8', maxBuffer:32*1024*1024});
       if (r.error || r.status !== 0) throw Error('descoberta Jest falhou: '+arquivo);
@@ -78,9 +88,14 @@ if (plano.modo === 'seletivo') {
       selecao.push(...achados);
     }
     selecao.push(...plano.complementos.testes.map(a=>path.join(RAIZ,a)));
+    if (labRelease) {
+      const suitesLab = fs.readdirSync(path.join(RAIZ,'__tests__')).filter(a=>/^homya2-[\w-]+\.test\.tsx?$/.test(a));
+      if (!suitesLab.length) throw Error('release sem suítes do Lab');
+      selecao.push(...suitesLab.map(a=>path.join(RAIZ,'__tests__',a)));
+    }
     selecao = [...new Set(selecao)].sort();
     if (selecao.some(a=>typeof a !== 'string' || !path.isAbsolute(a) || !path.relative(RAIZ,a).split(path.sep).join('/').startsWith('__tests__/') || !fs.existsSync(a))) throw Error('suíte descoberta ou complementar inválida');
-    console.log('Seleção: '+selecao.length+' suíte(s); grupos complementares: '+(plano.complementos.grupos.join(', ')||'nenhum'));
+    console.log('Seleção: '+selecao.length+' suíte(s); grupos complementares: '+(plano.complementos.grupos.join(', ')||'nenhum')+(labRelease?' + todas as suítes Lab':''));
   } catch(e) {
     tudo=true;
     selecao=[];

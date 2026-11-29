@@ -8,7 +8,7 @@ const http = require('http'),
   path = require('path');
 const montar = require('./dados');
 
-const RAIZ = path.join(__dirname, '..', 'dist');
+const RAIZ = process.env.HOMYA_DIST ? path.resolve(process.env.HOMYA_DIST) : path.join(__dirname, '..', 'dist');
 const APP = path.join(__dirname, '..', 'src', 'app');
 const prints = process.argv[2];
 
