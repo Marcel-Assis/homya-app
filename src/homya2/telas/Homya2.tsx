@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { AdaptadorLocal } from '../dados/armazenamento';
 import { usePlanoDemo } from '../lab/usePlanoDemo';
 import { HojePlanoDemo, FerramentaPlanoDemo } from './PlanoDemo';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -9,11 +10,11 @@ import { espacoLab, temasLab, type ModoLab } from '../tema/tokens';
 /** Shell do novo produto. O hospedeiro decide autorização e oferece saída opcional.
  * Navegação inicial em memória; ainda não corresponde a rotas públicas.
  */
-export function Homya2({ aoSair, modoInicial = 'claro' }: { aoSair?: () => void; modoInicial?: ModoLab }) {
+export function Homya2({ aoSair, modoInicial = 'claro', armazenamentoSintetico }: { aoSair?: () => void; modoInicial?: ModoLab; armazenamentoSintetico?: AdaptadorLocal }) {
   const [navegacao, definirNavegacao] = useState(iniciarNavegacaoHomya2);
   const [modo, definirModo] = useState(modoInicial);
   const cores = temasLab[modo];
-  const plano = usePlanoDemo();
+  const plano = usePlanoDemo(armazenamentoSintetico);
   const atual = secoesHomya2.find(s => s.id === navegacao.atual);
   return <View style={{ flex: 1, backgroundColor: cores.fundo }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ width: '100%', maxWidth: 720, alignSelf: 'center', padding: espacoLab.xl, gap: espacoLab.lg }}>
