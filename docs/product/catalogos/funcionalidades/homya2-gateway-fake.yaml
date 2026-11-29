@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.gateway-fake
+    nome: Gateway simulado de inteligência pessoal
+    descricao: Orçamento, consentimento e projeção mínima antecedem adaptador local fake; retorno restrito a sugestões descritivas e custo simulado.
+    arquivos: [src/homya2/inteligencia/gatewayFake.ts]
+    simbolos: [src/homya2/inteligencia/gatewayFake.ts#simularGatewayIA]
+    testes: [__tests__/homya2-gateway-fake.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Não entrega contexto sem identidade sintética, consentimento, revisão e reserva válidos.
+        evidencia: src/homya2/inteligencia/gatewayFake.ts#simularGatewayIA
+      - regra: Valida resposta restrita, reconcilia custo e não altera plano nem chama rede.
+        evidencia: src/homya2/inteligencia/gatewayFake.ts#simularGatewayIA
+    estado: implementada
