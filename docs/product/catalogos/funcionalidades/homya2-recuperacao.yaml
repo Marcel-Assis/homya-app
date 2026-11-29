@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.recuperacao
+    nome: Codec e recuperação de plano sintético
+    descricao: Validação de identidade, referências e histórico; backup versionado e restauração confirmada somente em instalação ausente.
+    arquivos: [src/homya2/dados/codecPlano.ts, src/homya2/dados/backupPlano.ts]
+    simbolos: [src/homya2/dados/codecPlano.ts#codecPlanoLab, src/homya2/dados/backupPlano.ts#exportarBackupPlanoLab, src/homya2/dados/backupPlano.ts#restaurarBackupPlanoLab]
+    testes: [__tests__/homya2-recuperacao.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Codec verifica identidade, ocorrências permitidas e registros válidos sem truncar.
+        evidencia: src/homya2/dados/codecPlano.ts#codecPlanoLab
+      - regra: Restauração confirmada só cria instalação ausente e pausa plano ativo.
+        evidencia: src/homya2/dados/backupPlano.ts#restaurarBackupPlanoLab
+    estado: implementada
