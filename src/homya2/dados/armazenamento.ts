@@ -38,8 +38,10 @@ export function abrirRepositorioLocal<T>(adaptador: AdaptadorLocal, dono: string
       if (x.esquema !== codec.versao) return { estado: 'incompativel' };
       if (x.removido) return x.dados === null ? { estado: 'removido', revisao: x.revisao } : { estado: 'invalido' };
       if (typeof x.dados !== 'string' || x.dados.length > LIMITE) return { estado: 'invalido' };
-      const dados = codec.validar(JSON.parse(x.dados));
-      return dados === null ? { estado: 'invalido' } : { estado: 'encontrado', revisao: x.revisao, dados };
+      try {
+        const dados = codec.validar(JSON.parse(x.dados));
+        return dados === null ? { estado: 'invalido' } : { estado: 'encontrado', revisao: x.revisao, dados };
+      } catch { return { estado: 'invalido' }; }
     } catch { return { estado: 'indisponivel' }; }
   }
   async function escrever(id: string, esperada: number | null, valor: T | null, removido: boolean): Promise<EscritaLocal> {
