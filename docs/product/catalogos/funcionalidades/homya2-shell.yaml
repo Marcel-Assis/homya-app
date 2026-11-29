@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.navegacao
+    nome: Navegação inicial independente do Homya 2.0
+    descricao: Shell de produto com quatro seções provisórias, navegação interna em memória e estados vazios explícitos; sem rotas públicas ou dados reais.
+    arquivos: [src/homya2/core/navegacao.ts, src/homya2/telas/Homya2.tsx]
+    simbolos: [src/homya2/core/navegacao.ts#navegarHomya2, src/homya2/telas/Homya2.tsx#Homya2]
+    testes: [__tests__/homya2-navegacao.test.tsx]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Começa em Hoje e rejeita destinos desconhecidos.
+        evidencia: src/homya2/core/navegacao.ts#navegarHomya2
+      - regra: Saída experimental é opcional e fornecida pelo hospedeiro.
+        evidencia: src/homya2/telas/Homya2.tsx#Homya2
+    estado: implementada
