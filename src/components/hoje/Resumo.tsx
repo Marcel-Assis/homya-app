@@ -48,11 +48,14 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
   const [planos,setPlanos]=useState<{owner:string;n:number}|null>(null);
   const [janela,setJanela]=useState<{owner:string;destino:DestinoPlano}|null>(null);
   const [reler,setReler]=useState(0);
+  // Os sinais de invalidação integram a identidade da consulta, sem mudar seu dono.
+  const consultaPlanos=useMemo(()=>({owner,tentativa:reler,revisao:revisaoPlanos}),[owner,reler,revisaoPlanos]);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
-    if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
+    const {owner:donoConsulta}=consultaPlanos;
+    if(donoConsulta){contarPlanosAtivos(donoConsulta).then(n=>{if(vivo){setPlanos({owner:donoConsulta,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
     return()=>{vivo=false;};
-  },[owner,reler,revisaoPlanos]));
+  },[consultaPlanos]));
   const ativos=painelPlanos?.ativos??(planos?.owner===owner?(planos?.n??0):0);
   const progresso=painelPlanos?.resumo;
   const { marcar: marcarDica } = useDicas();

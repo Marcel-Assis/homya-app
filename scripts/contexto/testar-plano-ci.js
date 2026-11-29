@@ -1,4 +1,4 @@
-const { classificar, parseDiff, complementos } = require('./plano-ci');
+const { classificar, parseDiff, complementos, limiteSementes } = require('./plano-ci');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const p = (path, status = 'M') => ({ path, status });
@@ -46,4 +46,14 @@ test('complementos não dispensam regressão nem são acionados por mera documen
   assert.deepEqual(classificar(a, { pronto: true }).complementos.testes, []);
   assert.deepEqual(classificar([p('docs/product/modulos/compras.md')]).complementos.testes, []);
   assert.deepEqual(classificar([p('__tests__/compras.test.ts')]).complementos.testes, []);
+});
+
+test('lote isolado v2 amplia limite sem dispensar descoberta; legado e críticos não ampliam', () => {
+  const a = ['src/homya2/core/a.ts','src/homya2/plugins/b.ts','src/homya2/tema/c.ts','src/homya2/telas/D.tsx','__tests__/homya2-lote.test.ts'].map(x=>p(x));
+  assert.equal(limiteSementes(classificar(a)),16);
+  assert.equal(limiteSementes(classificar([...a,p('src/components/hoje/Resumo.tsx')])),4);
+  assert.equal(limiteSementes(classificar(a,{pronto:true})),4);
+  assert.equal(limiteSementes(classificar([...a,p('src/homya2/core/auth.ts')])),4);
+  assert.equal(limiteSementes(classificar([...a,p('src/homya2/core/antigo.ts','D')])),4);
+  assert.equal(limiteSementes(classificar([...a,p('__tests__/outro.test.ts')])),4);
 });
