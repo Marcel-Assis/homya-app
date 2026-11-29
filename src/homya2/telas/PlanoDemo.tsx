@@ -6,6 +6,7 @@ import { espacoLab, type CoresLab } from '../tema/tokens';
 
 /** Conteúdo experimental usa os mesmos cartões e navegação do shell. */
 export function HojePlanoDemo({ cores, demo, aoAbrirFerramentas }: { cores: CoresLab; demo: PlanoDemo; aoAbrirFerramentas: () => void }) {
+  if (demo.persistencia && demo.persistencia !== 'pronto') return <EstadoPersistencia cores={cores} demo={demo} />;
   const hoje = demo.hoje;
   if (!hoje) return <>
     <TextoLab cores={cores}>{demo.plano?.instalacao.estado === 'pausado' ? 'O plano está pausado. Seus registros continuam na ferramenta.' : 'Nenhuma atividade de demonstração ativa neste dia.'}</TextoLab>
@@ -43,12 +44,13 @@ function IndicadorDemo({ cores, indicador, registrar }: { cores: CoresLab; indic
 }
 export function FerramentaPlanoDemo({ cores, demo }: { cores: CoresLab; demo: PlanoDemo }) {
   const [confirmar, definirConfirmar] = useState<'ativar' | 'pausar' | 'reativar' | null>(null);
+  if (demo.persistencia && demo.persistencia !== 'pronto') return <EstadoPersistencia cores={cores} demo={demo} />;
   const plano = demo.plano;
   const estado = plano?.instalacao.estado;
   const acao = estado === 'rascunho' ? 'ativar' : estado === 'ativo' ? 'pausar' : 'reativar';
   const nomes = { ativar: 'Ativar plano', pausar: 'Pausar plano', reativar: 'Reativar plano' };
   return <>
-    <TextoLab cores={cores} papel="legenda">Exemplo fictício. Os registros são descartados ao sair do Lab.</TextoLab>
+    <TextoLab cores={cores} papel="legenda">{demo.persistencia ? 'Exemplo fictício. Registros de teste podem sobreviver à remontagem.' : 'Exemplo fictício. Os registros são descartados ao sair do Lab.'}</TextoLab>
     <TextoLab cores={cores} papel="subtitulo">{plano?.modelo.name ?? 'Plano de demonstração'}</TextoLab>
     {!plano ? <BotaoLab cores={cores} titulo="Instalar demonstração" aoTocar={demo.instalar} /> : <>
       <TextoLab cores={cores}>Estado: {estado}</TextoLab>
@@ -59,5 +61,18 @@ export function FerramentaPlanoDemo({ cores, demo }: { cores: CoresLab; demo: Pl
         <BotaoLab cores={cores} titulo="Cancelar" aoTocar={() => definirConfirmar(null)} />
       </>}
     </>}
+  </>;
+}
+
+function EstadoPersistencia({cores,demo}:{cores:CoresLab;demo:PlanoDemo}) {
+  const estado=demo.persistencia;
+  const mensagem=estado==='carregando'?'Carregando dados locais…':estado==='gravando'?'Salvando dados locais…':
+    estado==='conflito'?'Os dados mudaram em outra sessão. Recarregue antes de editar.':
+    estado==='removido'?'Instalação removida. Não será recriada automaticamente.':
+    estado==='invalido'?'Dados locais inválidos ou incompatíveis. Nenhum registro foi substituído.':
+    'Armazenamento local indisponível. Nenhuma gravação foi confirmada.';
+  return <>
+    <TextoLab cores={cores}>{mensagem}</TextoLab>
+    {estado!=='carregando' && estado!=='gravando' && estado!=='removido' && <BotaoLab cores={cores} titulo="Recarregar dados locais" aoTocar={demo.recarregar} />}
   </>;
 }
