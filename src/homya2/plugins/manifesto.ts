@@ -1,8 +1,8 @@
 /** Contrato inicial declarativo. Somente capacidades registradas; nenhum código executável. */
-export type CapacidadeLab = 'registro.marcacao' | 'registro.numero' | 'painel.resumo';
+import { capacidadesLab, buscarCapacidade, type CapacidadeLab } from '../core/capacidades';
+export { capacidadesLab, type CapacidadeLab } from '../core/capacidades';
 export type ReferenciaCapacidade = { id: CapacidadeLab; versao: 1 };
 export type ManifestoPlugin = { id: string; versao: number; nome: string; capacidades: ReferenciaCapacidade[] };
-export const capacidadesLab: readonly CapacidadeLab[] = ['registro.marcacao', 'registro.numero', 'painel.resumo'];
 
 function objeto(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -20,7 +20,7 @@ export function lerManifestoPlugin(valor: unknown): ManifestoPlugin | null {
   const referencias: ReferenciaCapacidade[] = [];
   for (const c of capacidades) {
     if (!objeto(c) || !campos(c, ['id','versao']) || c.versao !== 1 ||
-        typeof c.id !== 'string' || !capacidadesLab.includes(c.id as CapacidadeLab) ||
+        typeof c.id !== 'string' || !buscarCapacidade(c.id, c.versao) ||
         referencias.some(r => r.id === c.id)) return null;
     referencias.push({ id: c.id as CapacidadeLab, versao: 1 });
   }
