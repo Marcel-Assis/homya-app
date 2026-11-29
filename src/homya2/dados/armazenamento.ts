@@ -60,7 +60,7 @@ export function abrirRepositorioLocal<T>(adaptador: AdaptadorLocal, dono: string
     if (!aberto) return { estado: 'fechado' };
     if (anterior.estado === 'indisponivel') return { estado: 'indisponivel' };
     if (anterior.estado === 'incompativel' || anterior.estado === 'invalido' || anterior.estado === 'fechado') return { estado: 'invalido' };
-    if (anterior.estado === 'removido' || (anterior.estado === 'ausente' ? esperada !== null : anterior.revisao !== esperada)) return { estado: 'conflito' };
+    if (anterior.estado === 'removido' || (anterior.estado === 'encontrado' ? anterior.revisao !== esperada : esperada !== null)) return { estado: 'conflito' };
     const revisao = (esperada ?? 0) + 1;
     try {
       const estado = await adaptador.compararEGravar(chave, esperada, { chave, esquema: codec.versao, revisao, removido, dados });
