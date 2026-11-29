@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { usePlanoDemo } from '../lab/usePlanoDemo';
+import { HojePlanoDemo, FerramentaPlanoDemo } from './PlanoDemo';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { BotaoLab, CartaoLab, TextoLab } from '../componentes/pecas';
 import { iniciarNavegacaoHomya2, navegarHomya2, secoesHomya2 } from '../core/navegacao';
@@ -11,17 +13,18 @@ export function Homya2({ aoSair, modoInicial = 'claro' }: { aoSair?: () => void;
   const [navegacao, definirNavegacao] = useState(iniciarNavegacaoHomya2);
   const [modo, definirModo] = useState(modoInicial);
   const cores = temasLab[modo];
+  const plano = usePlanoDemo();
   const atual = secoesHomya2.find(s => s.id === navegacao.atual);
   return <View style={{ flex: 1, backgroundColor: cores.fundo }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ width: '100%', maxWidth: 720, alignSelf: 'center', padding: espacoLab.xl, gap: espacoLab.lg }}>
       <TextoLab cores={cores} papel="titulo">{atual?.nome ?? 'Hoje'}</TextoLab>
       {navegacao.atual === 'hoje' && <CartaoLab cores={cores}>
         <TextoLab cores={cores} papel="subtitulo">Seu dia</TextoLab>
-        <TextoLab cores={cores}>As atividades e registros das suas ferramentas aparecerão aqui quando a primeira integração estiver disponível.</TextoLab>
+        <HojePlanoDemo cores={cores} demo={plano} aoAbrirFerramentas={() => definirNavegacao(n => navegarHomya2(n, 'ferramentas'))} />
       </CartaoLab>}
       {navegacao.atual === 'ferramentas' && <CartaoLab cores={cores}>
         <TextoLab cores={cores} papel="subtitulo">Suas ferramentas</TextoLab>
-        <TextoLab cores={cores}>Nenhuma ferramenta instalada. A instalação experimental ainda está em desenvolvimento.</TextoLab>
+        <FerramentaPlanoDemo cores={cores} demo={plano} />
       </CartaoLab>}
       {navegacao.atual === 'inteligencia' && <CartaoLab cores={cores}>
         <TextoLab cores={cores} papel="subtitulo">Inteligência pessoal</TextoLab>
