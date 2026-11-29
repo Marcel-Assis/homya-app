@@ -1,0 +1,52 @@
+import { fireEvent, render } from '@testing-library/react-native';
+import { Homya2 } from '../src/homya2/telas/Homya2';
+
+describe('plano de demonstração no produto', () => {
+  it('instala, confirma, registra, pausa, reativa e preserva dados entre abas', async () => {
+    const tela = await render(<Homya2 />);
+    const botao = (name: string) => tela.getByRole('button', { name });
+    const aba = (name: string) => tela.getByRole('tab', { name });
+    await fireEvent.press(botao('Abrir ferramentas'));
+    await fireEvent.press(botao('Instalar demonstração'));
+    await fireEvent.press(botao('Ativar plano'));
+    await fireEvent.press(botao('Cancelar'));
+    expect(tela.getByText('Estado: rascunho')).toBeTruthy();
+    await fireEvent.press(botao('Ativar plano'));
+    await fireEvent.press(botao('Confirmar'));
+    await fireEvent.press(aba('Hoje'));
+    expect(tela.queryByText('Atividade condicionada (exemplo)')).toBeNull();
+    await fireEvent.press(tela.getByRole('checkbox', { name: 'Ler uma página' }));
+    expect(tela.getByRole('checkbox', { name: 'Ler uma página', checked: true })).toBeTruthy();
+    expect(tela.getByText('Sem registro')).toBeTruthy();
+    await fireEvent.press(botao('Registrar zero'));
+    expect(tela.getByText('0 páginas')).toBeTruthy();
+    await fireEvent.press(botao('Adicionar 1 página'));
+    expect(tela.getByText('1 página')).toBeTruthy();
+    await fireEvent.press(aba('Ferramentas'));
+    await fireEvent.press(botao('Pausar plano'));
+    await fireEvent.press(botao('Confirmar'));
+    await fireEvent.press(aba('Hoje'));
+    expect(tela.queryByRole('checkbox', { name: 'Ler uma página' })).toBeNull();
+    await fireEvent.press(aba('Ferramentas'));
+    await fireEvent.press(botao('Reativar plano'));
+    await fireEvent.press(botao('Confirmar'));
+    await fireEvent.press(aba('Hoje'));
+    expect(tela.getByRole('checkbox', { name: 'Ler uma página', checked: true })).toBeTruthy();
+    expect(tela.getByText('1 página')).toBeTruthy();
+    await fireEvent.press(botao('Limpar registro'));
+    expect(tela.getByText('Sem registro')).toBeTruthy();
+    await tela.unmount();
+  });
+  it('descarta toda a instalação ao desmontar o shell', async () => {
+    const tela = await render(<Homya2 />);
+    await fireEvent.press(tela.getByRole('tab', { name: 'Ferramentas' }));
+    await fireEvent.press(tela.getByRole('button', { name: 'Instalar demonstração' }));
+    expect(tela.getByText('Estado: rascunho')).toBeTruthy();
+    await tela.unmount();
+    const nova = await render(<Homya2 />);
+    await fireEvent.press(nova.getByRole('tab', { name: 'Ferramentas' }));
+    expect(nova.getByRole('button', { name: 'Instalar demonstração' })).toBeTruthy();
+    expect(nova.queryByText('Estado: rascunho')).toBeNull();
+    await nova.unmount();
+  });
+});

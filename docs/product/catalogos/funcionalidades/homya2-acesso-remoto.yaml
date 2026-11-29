@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.autorizacao-remota
+    nome: Consulta remota de autorização experimental
+    descricao: Adaptador para Auth e contrato de resposta com expiração curta. Não existe rota integrada, concessão real ou proteção de dados de servidor neste lote.
+    arquivos: [src/homya2/lab/autorizacao.ts, src/homya2/lab/portaSupabase.ts]
+    simbolos: [src/homya2/lab/autorizacao.ts#consultarAutorizacaoLab, src/homya2/lab/portaSupabase.ts#verificarSessaoLab]
+    testes: [__tests__/homya2-autorizacao.test.ts, __tests__/homya2-porta-supabase.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Exige identidade correspondente e app_metadata.homya_lab booleano verdadeiro em resposta remota; nega erros e expiração.
+        evidencia: src/homya2/lab/autorizacao.ts#consultarAutorizacaoLab
+      - regra: Consulta getUser com token da sessão; não utiliza metadados da sessão local para decidir.
+        evidencia: src/homya2/lab/portaSupabase.ts#verificarSessaoLab
+    estado: implementada
