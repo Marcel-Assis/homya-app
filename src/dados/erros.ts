@@ -6,6 +6,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { migalhaSemDados, semDadosPessoais, sentryLigado } from './regras/erros';
+import { telemetriaLabBloqueada } from '@/homya2/lab/privacidade';
 
 const DSN = 'https://43ebe06178317536d52c7403cde41d05@o4512364138070016.ingest.us.sentry.io/4512364145737728';
 const host = typeof location === 'undefined' ? undefined : location.hostname;
@@ -19,8 +20,8 @@ export function ligarErros() {
     environment: Platform.OS === 'web' ? 'web' : 'app',
     sendDefaultPii: false,
     tracesSampleRate: 0, // só erros: medir velocidade gasta a cota do plano grátis
-    beforeSend: e => semDadosPessoais(e),
-    beforeBreadcrumb: m => migalhaSemDados(m),
+    beforeSend: e => telemetriaLabBloqueada() ? null : semDadosPessoais(e),
+    beforeBreadcrumb: m => telemetriaLabBloqueada() ? null : migalhaSemDados(m),
   });
 }
 
@@ -31,5 +32,5 @@ export function erroDeQuem(id: string | null) {
 
 /* o erro que a tela pegou (o ErrorBoundary das abas): ele não chega ao Sentry sozinho */
 export function mandarErro(e: unknown) {
-  if (errosLigados) Sentry.captureException(e);
+  if (errosLigados && !telemetriaLabBloqueada()) Sentry.captureException(e);
 }

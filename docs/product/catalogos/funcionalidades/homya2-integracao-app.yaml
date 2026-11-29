@@ -1,0 +1,17 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.integracao-app
+    nome: Entrada privada no Homya Lab
+    descricao: Rota raiz fora das abas v1 e entrada nos Ajustes condicionada a autorização remota; protege a interface, não recursos de servidor.
+    arquivos: [src/app/lab.tsx, src/homya2/lab/EntradaLab.tsx, src/homya2/lab/privacidade.ts]
+    simbolos: [src/app/lab.tsx#Lab, src/homya2/lab/EntradaLab.tsx#EntradaLab, src/homya2/lab/privacidade.ts#telemetriaLabBloqueada]
+    testes: [__tests__/homya2-integracao-app.test.tsx]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: URL direta exige sessão atual e portão remoto; perda de foco desmonta o produto.
+        evidencia: src/app/lab.tsx#Lab
+      - regra: Metadado local é apenas filtro de consultas; entrada depende da resposta remota válida.
+        evidencia: src/homya2/lab/EntradaLab.tsx#EntradaLab
+      - regra: Bloqueio de telemetria enquanto a rota experimental estiver ativa.
+        evidencia: src/homya2/lab/privacidade.ts#telemetriaLabBloqueada
+    estado: implementada
