@@ -102,7 +102,17 @@ jobs:
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Build web descartável e testes de navegador (todas as telas e rolagem)
+        env:
+          HOMYA_LAB_PRINTS: ${{ runner.temp }}/homya-lab-prints
         run: node scripts/contexto/lab-web.js
+      - name: Prévia visual sintética do Homya Lab
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homya-lab-prints
+          path: ${{ runner.temp }}/homya-lab-prints
+          retention-days: 3
+          if-no-files-found: ignore
 
   testes:
     # Nome estável para a proteção de branch. Não interpreta skip inesperado como sucesso.

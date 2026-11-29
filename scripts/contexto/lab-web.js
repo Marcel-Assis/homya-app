@@ -23,8 +23,10 @@ function rodar(args) {
 try {
   require.resolve('playwright',{paths:[raiz]});
   rodar(['testes-web/homya2-indexeddb.js']);
+  rodar(['testes-web/homya2-recuperacao.js']);
   const cli = path.join(path.dirname(require.resolve('expo/package.json',{paths:[raiz]})),'bin','cli');
   rodar([cli,'export','--platform','web','--output-dir',dist]);
+  rodar(['testes-web/homya2-produto.js']);
   rodar(['testes-web/telas.js']);
   rodar(['testes-web/rolagem.js']);
   console.log('Build e smoke web descartáveis aprovados; nenhum deploy realizado.');
