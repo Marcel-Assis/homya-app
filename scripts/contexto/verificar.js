@@ -69,7 +69,8 @@ const bin = n => path.join(RAIZ, 'node_modules/.bin', n);
 let selecao = [];
 if (plano.modo === 'seletivo') {
   try {
-    if (!paraTestes.length || paraTestes.length > 4) throw Error('zero ou mais de quatro sementes; regressão conservadora');
+    const limite = P.limiteSementes(plano);
+    if (!paraTestes.length || paraTestes.length > limite) throw Error('zero ou mais de '+limite+' sementes; regressão conservadora');
     for (const arquivo of paraTestes) {
       const r = spawnSync(bin('jest'), ['--findRelatedTests', arquivo, '--listTests', '--json', '--runInBand', '--passWithNoTests'], {cwd: RAIZ, encoding:'utf8', maxBuffer:32*1024*1024});
       if (r.error || r.status !== 0) throw Error('descoberta Jest falhou: '+arquivo);
