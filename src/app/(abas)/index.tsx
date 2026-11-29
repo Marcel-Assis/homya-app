@@ -110,15 +110,22 @@ export default function Hoje() {
   const [relerPlano,setRelerPlano]=useState(0);
   const [estadoPlano,setEstadoPlano]=useState<{chave:string;estado:'carregando'|'ok'|'erro'}|null>(null);
   const chavePlano=JSON.stringify([ownerPlano,diaConsulta,casaId]);
+  // A identidade da consulta inclui os sinais de invalidação: repetir a leitura mesmo
+  // quando dono, data e casa não mudaram (registro, edição ou tentativa manual).
+  const consultaPlano=useMemo(()=>({
+    owner:ownerPlano,dia:diaConsulta,mostrar:mostrarPlanos,casaId,chave:chavePlano,
+    tentativa:relerPlano,revisao:revisaoPlanos,entradas:dados.entradas,habitos:dados.habitos,
+  }),[ownerPlano,diaConsulta,mostrarPlanos,casaId,chavePlano,relerPlano,revisaoPlanos,dados.entradas,dados.habitos]);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
-    if(ownerPlano&&mostrarPlanos){
+    const {owner,dia,mostrar,casaId: casaConsulta,chave}=consultaPlano;
+    if(owner&&mostrar){
       const fuso=Intl.DateTimeFormat().resolvedOptions().timeZone;
-      setEstadoPlano({chave:chavePlano,estado:'carregando'});
-      lerPainelPlanos(ownerPlano,diaConsulta,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaConsulta,casaId,painel});setEstadoPlano({chave:chavePlano,estado:'ok'});}}).catch(()=>{if(vivo){setEstadoPlano({chave:chavePlano,estado:'erro'});}});
+      setEstadoPlano({chave,estado:'carregando'});
+      lerPainelPlanos(owner,dia,fuso).then(painel=>{if(vivo){setLinhasPlano({owner,dia,casaId:casaConsulta,painel});setEstadoPlano({chave,estado:'ok'});}}).catch(()=>{if(vivo){setEstadoPlano({chave,estado:'erro'});}});
     }
     return()=>{vivo=false;};
-  },[ownerPlano,diaConsulta,mostrarPlanos,relerPlano,revisaoPlanos,dados.entradas,dados.habitos,casaId,chavePlano]));
+  },[consultaPlano]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
   /* o fechamento do mês da liga, uma vez (Gus, 01/11) */
