@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.detectores
+    nome: Detectores locais descritivos de plano pessoal
+    descricao: Sobreposição de intervalos explícitos e comparação de duas semanas encerradas com cobertura mínima, sem inferência clínica ou alteração automática.
+    arquivos: [src/homya2/inteligencia/detectores.ts]
+    simbolos: [src/homya2/inteligencia/detectores.ts#detectarConflitosPlano, src/homya2/inteligencia/detectores.ts#compararIndicadorLocal]
+    testes: [__tests__/homya2-detectores.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Somente ocorrências disponíveis com duração e horário conhecidos entram nos conflitos.
+        evidencia: src/homya2/inteligencia/detectores.ts#detectarConflitosPlano
+      - regra: Comparação exige janelas encerradas, cobertura mínima, observações válidas e sem duplicatas.
+        evidencia: src/homya2/inteligencia/detectores.ts#compararIndicadorLocal
+    estado: implementada

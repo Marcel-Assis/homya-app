@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.plano-interface
+    nome: Plano de demonstração no Hoje e Ferramentas
+    descricao: Prévia funcional do plano sintético em memória, com confirmação e marcações acessíveis. Não utiliza dados reais nem persistência.
+    arquivos: [src/homya2/lab/usePlanoDemo.ts, src/homya2/telas/PlanoDemo.tsx, src/homya2/telas/Homya2.tsx]
+    simbolos: [src/homya2/lab/usePlanoDemo.ts#usePlanoDemo, src/homya2/telas/PlanoDemo.tsx#HojePlanoDemo, src/homya2/telas/PlanoDemo.tsx#FerramentaPlanoDemo]
+    testes: [__tests__/homya2-plano-interface.test.tsx]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Estado pertence à montagem do shell e é descartado quando desmontado.
+        evidencia: src/homya2/lab/usePlanoDemo.ts#usePlanoDemo
+      - regra: Ações do Hoje e Ferramentas compartilham o plano; ativar, pausar e reativar exigem confirmação.
+        evidencia: src/homya2/telas/PlanoDemo.tsx#FerramentaPlanoDemo
+    estado: implementada

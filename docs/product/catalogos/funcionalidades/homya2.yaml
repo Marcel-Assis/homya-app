@@ -1,0 +1,24 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.acesso
+    nome: Estado local de acesso experimental
+    descricao: Contrato local isolado, sem autorização remota implementada ou rota publicada.
+    arquivos: [src/homya2/core/acesso.ts]
+    simbolos: [src/homya2/core/acesso.ts#iniciarLab, src/homya2/core/acesso.ts#concluirLab, src/homya2/core/acesso.ts#podeAbrirLab]
+    testes: [__tests__/homya2-fundacao.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Nega por padrão, confere conta, tentativa e expiração da resposta.
+        evidencia: src/homya2/core/acesso.ts#concluirLab
+    estado: implementada
+  - id: homya2.ambiente
+    nome: Ambiente sintético descartável
+    descricao: Registros fictícios por instância em memória, sem integração com dados reais.
+    arquivos: [src/homya2/lab/ambiente.ts]
+    simbolos: [src/homya2/lab/ambiente.ts#criarAmbienteLab]
+    testes: [__tests__/homya2-fundacao.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Descartar invalida a instância; a listagem copia os registros.
+        evidencia: src/homya2/lab/ambiente.ts#criarAmbienteLab
+    estado: implementada

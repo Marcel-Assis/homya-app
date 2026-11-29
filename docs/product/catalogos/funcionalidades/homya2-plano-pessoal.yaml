@@ -1,0 +1,17 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.plano-pessoal
+    nome: Primeira fatia sintética de plano pessoal
+    descricao: Validação e projeção por regras puras v1, ciclo de plugin, marcações e indicadores em memória, sem acesso a dados reais.
+    arquivos: [src/homya2/plugins/planoPessoal.ts, src/homya2/lab/planoDemonstracao.ts]
+    simbolos: [src/homya2/plugins/planoPessoal.ts#criarPlanoLab, src/homya2/plugins/planoPessoal.ts#projetarHojePlanoLab, src/homya2/plugins/planoPessoal.ts#marcarAtividadePlanoLab, src/homya2/plugins/planoPessoal.ts#registrarIndicadorPlanoLab, src/homya2/lab/planoDemonstracao.ts#criarPlanoDemonstracao]
+    testes: [__tests__/homya2-plano-pessoal.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Instalação exige modelo válido e confirmação de transição; projeção respeita dono, revisão, data civil e condicionadas.
+        evidencia: src/homya2/plugins/planoPessoal.ts#projetarHojePlanoLab
+      - regra: Marcações e indicadores são reversíveis e limitados à ocorrência atual; zero é observação.
+        evidencia: src/homya2/plugins/planoPessoal.ts#registrarIndicadorPlanoLab
+      - regra: Modelo inventado, sem I/O ou persistência.
+        evidencia: src/homya2/lab/planoDemonstracao.ts#criarPlanoDemonstracao
+    estado: implementada

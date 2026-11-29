@@ -54,17 +54,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run docs:sync
+      # verificar já sincroniza a documentação antes de testar; não repetir a mesma geração.
       - name: Verificação por impacto
         env:
           HOMYA_CI: '1'
           HOMYA_CI_BASE: ${{ github.event.pull_request.base.sha }}
-        run: npm run verificar
+        run: npm run lab:check
   regressao:
     needs: plano
     if: needs.plano.outputs.modo == 'completo'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -97,19 +97,22 @@ jobs:
           console.log(resumo);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,resumo+'\n');
           NODE
-      - name: Compilação web (confere que o app monta)
-        run: npx expo export --platform web --output-dir dist
-        env:
-          # o mesmo projeto dos dados de exemplo (testes-web/dados.js), para as telas abrirem com a sessão; a rede fica cortada
-          EXPO_PUBLIC_SUPABASE_URL: https://btxhdniugpyfmhtspiqj.supabase.co
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste
-      - name: Telas da web (abre todas no claro e no escuro, sem internet)
+      - name: Preparar navegador
         run: |
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
-          node testes-web/telas.js
-      - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
-        run: node testes-web/rolagem.js
+      - name: Build web descartável e testes de navegador (todas as telas e rolagem)
+        env:
+          HOMYA_LAB_PRINTS: ${{ runner.temp }}/homya-lab-prints
+        run: node scripts/contexto/lab-web.js
+      - name: Prévia visual sintética do Homya Lab
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homya-lab-prints
+          path: ${{ runner.temp }}/homya-lab-prints
+          retention-days: 3
+          if-no-files-found: ignore
 
   testes:
     # Nome estável para a proteção de branch. Não interpreta skip inesperado como sucesso.

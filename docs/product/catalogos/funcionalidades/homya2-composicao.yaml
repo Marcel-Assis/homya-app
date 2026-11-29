@@ -1,0 +1,24 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.capacidades
+    nome: Catálogo experimental de capacidades
+    descricao: Catálogo único de contratos versionados, sem executores ou permissões concedidas.
+    arquivos: [src/homya2/core/capacidades.ts]
+    simbolos: [src/homya2/core/capacidades.ts#listarCapacidades, src/homya2/core/capacidades.ts#buscarCapacidade]
+    testes: [__tests__/homya2-composicao.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Busca por identidade e versão exatas e retorna cópia.
+        evidencia: src/homya2/core/capacidades.ts#buscarCapacidade
+    estado: implementada
+  - id: homya2.composicao
+    nome: Composição declarativa inicial
+    descricao: Valida definições de campos booleanos e numéricos, painel e referências locais; não grava registros.
+    arquivos: [src/homya2/plugins/composicao.ts]
+    simbolos: [src/homya2/plugins/composicao.ts#lerComposicaoPlugin, src/homya2/plugins/composicao.ts#validarValorCampo]
+    testes: [__tests__/homya2-composicao.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Painel referencia apenas campos da mesma definição; tipos sem coerção.
+        evidencia: src/homya2/plugins/composicao.ts#lerComposicaoPlugin
+    estado: implementada

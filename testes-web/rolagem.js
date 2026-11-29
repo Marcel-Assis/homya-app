@@ -8,7 +8,7 @@ const http = require('http'),
   path = require('path');
 const montar = require('./dados');
 
-const RAIZ = path.join(__dirname, '..', 'dist');
+const RAIZ = process.env.HOMYA_DIST ? path.resolve(process.env.HOMYA_DIST) : path.join(__dirname, '..', 'dist');
 const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf' };
 const ROTAS = ['/', '/tarefas'];
 

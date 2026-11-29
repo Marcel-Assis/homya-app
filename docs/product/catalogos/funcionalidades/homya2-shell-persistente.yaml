@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.shell-persistente
+    nome: Shell sintético com armazenamento injetado
+    descricao: Sessão de teste recupera plano e confirma gravação local por revisão, com bloqueio em falha ou conflito. Hospedeiro real permanece efêmero.
+    arquivos: [src/homya2/lab/sessaoPlanoDemo.ts, src/homya2/lab/usePlanoDemo.ts, src/homya2/telas/Homya2.tsx, src/homya2/telas/PlanoDemo.tsx]
+    simbolos: [src/homya2/lab/sessaoPlanoDemo.ts#criarSessaoPlanoDemo, src/homya2/lab/usePlanoDemo.ts#usePlanoDemo]
+    testes: [__tests__/homya2-shell-persistente.test.tsx]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Sem injeção explícita, shell mantém comportamento efêmero; falhas não viram ausência.
+        evidencia: src/homya2/lab/usePlanoDemo.ts#usePlanoDemo
+      - regra: Gravação só é confirmada após CAS e conflito exige nova leitura.
+        evidencia: src/homya2/lab/sessaoPlanoDemo.ts#criarSessaoPlanoDemo
+    estado: implementada

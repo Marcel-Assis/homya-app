@@ -195,3 +195,9 @@ modulos:
     doc: docs/product/modulos/transversal.md
     termos: [arquitetura, integração, sync, dados, acoplamento, monólito]
     padroes: []
+
+  - id: homya2
+    nome: Homya 2.0 (laboratório experimental)
+    doc: docs/product/modulos/homya2.md
+    termos: [homya 2.0, laboratório, lab, ambiente experimental, fundação]
+    padroes: [src/homya2/**, src/app/lab.tsx]
