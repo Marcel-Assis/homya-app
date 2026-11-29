@@ -1,0 +1,24 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.manifesto
+    nome: Validação de manifesto experimental
+    descricao: Contrato declarativo limitado a três capacidades registradas; não executa capacidades nem código.
+    arquivos: [src/homya2/plugins/manifesto.ts]
+    simbolos: [src/homya2/plugins/manifesto.ts#lerManifestoPlugin]
+    testes: [__tests__/homya2-plugins.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Rejeita campos desconhecidos, versões incompatíveis e capacidades duplicadas.
+        evidencia: src/homya2/plugins/manifesto.ts#lerManifestoPlugin
+    estado: implementada
+  - id: homya2.ciclo
+    nome: Ciclo de vida experimental de plugins
+    descricao: Transições puras com conta, revisão e confirmação; não executa efeitos, gravações ou remoção de registros.
+    arquivos: [src/homya2/plugins/ciclo.ts]
+    simbolos: [src/homya2/plugins/ciclo.ts#transicionarPlugin, src/homya2/plugins/ciclo.ts#aceitaEfeitoPlugin]
+    testes: [__tests__/homya2-plugins.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Somente instalação ativa da conta e revisão correspondentes aceita efeito.
+        evidencia: src/homya2/plugins/ciclo.ts#aceitaEfeitoPlugin
+    estado: implementada
