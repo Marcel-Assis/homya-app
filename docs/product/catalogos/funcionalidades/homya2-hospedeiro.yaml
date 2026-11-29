@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.hospedeiro
+    nome: Hospedeiro experimental do Homya 2.0
+    descricao: Monta o produto somente sob autorização válida, com renovação e suspensão; não expõe rota pública nem controla recursos reais de servidor.
+    arquivos: [src/homya2/lab/portao.ts, src/homya2/lab/HospedeiroLab.tsx]
+    simbolos: [src/homya2/lab/portao.ts#criarPortaoLab, src/homya2/lab/HospedeiroLab.tsx#HospedeiroLab]
+    testes: [__tests__/homya2-portao.test.ts, __tests__/homya2-hospedeiro.test.tsx]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Expiração ou suspensão invalida consultas atrasadas; renovação ocorre antes da expiração quando há prazo suficiente.
+        evidencia: src/homya2/lab/portao.ts#criarPortaoLab
+      - regra: Mudança de conta ou identidade da consulta retira o produto da interface; suspensão em segundo plano e retorno por callback.
+        evidencia: src/homya2/lab/HospedeiroLab.tsx#HospedeiroLab
+    estado: implementada

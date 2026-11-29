@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.indexeddb
+    nome: Persistência web sintética com IndexedDB
+    descricao: Adaptador isolado do Lab com transação atômica, namespace fixo, limite de tamanho e fechamento em mudança de versão. Não conectado à interface nem a dados reais.
+    arquivos: [src/homya2/dados/indexeddb.ts]
+    simbolos: [src/homya2/dados/indexeddb.ts#abrirIndexedDbLab, src/homya2/dados/indexeddb.ts#chaveSinteticaLab]
+    testes: [__tests__/homya2-indexeddb.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: CAS em transação única, confirma somente no evento de conclusão e não recria tombstone.
+        evidencia: src/homya2/dados/indexeddb.ts#abrirIndexedDbLab
+      - regra: Restringe donos a identificadores sintéticos e rejeita caminhos inválidos.
+        evidencia: src/homya2/dados/indexeddb.ts#chaveSinteticaLab
+    estado: implementada

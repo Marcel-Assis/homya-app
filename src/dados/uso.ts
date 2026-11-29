@@ -10,6 +10,7 @@ import { usePathname } from 'expo-router';
 import { erroDeQuem } from './erros';
 import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
+import { definirRotaDaTelemetria, rotaDoLab, telemetriaLabBloqueada } from '@/homya2/lab/privacidade';
 import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
 
 type Evento = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
@@ -24,7 +25,7 @@ let ultimaAbertura = 0;
 
 /* uma abertura por volta para a frente (o iPhone passa por "inactive" e "active" só de puxar a central) */
 function abriu() {
-  if (!uid || Date.now() - ultimaAbertura < 30000) return;
+  if (telemetriaLabBloqueada() || !uid || Date.now() - ultimaAbertura < 30000) return;
   ultimaAbertura = Date.now();
   medir('open', { v: versaoDoApp(V), platform: plataformaDoApp(Platform.OS) });
   enviarOrigem();
@@ -34,7 +35,7 @@ function abriu() {
    fica com o primeiro registro (se a pessoa veio antes pelo site, vale o do site) */
 let origemFeita: string | null = null;
 function enviarOrigem() {
-  if (!uid || origemFeita === uid) return;
+  if (telemetriaLabBloqueada() || !uid || origemFeita === uid) return;
   origemFeita = uid;
   Linking.getInitialURL()
     .then(url => solto.rpc('set_origin', origemDoLink(url, Platform.OS)))
@@ -42,7 +43,7 @@ function enviarOrigem() {
 }
 
 export function medir(name: string, props?: Record<string, unknown>) {
-  if (!uid) return;
+  if (telemetriaLabBloqueada() || !uid) return;
   fila.push({ name, props: { ...props, app: 'app' }, household_id: casa, user_id: uid });
   if (espera) clearTimeout(espera);
   espera = setTimeout(enviarUso, 8000);
@@ -64,7 +65,7 @@ export async function enviarUso() {
 
 export function registrarErro(message: unknown, source?: string) {
   try {
-    if (!uid) return;
+    if (telemetriaLabBloqueada() || !uid) return;
     const m = String(message || 'erro').slice(0, 500);
     if (!deveEnviarErro(errosVistos, m)) return;
     supabase
@@ -91,13 +92,14 @@ if (EU) {
 export function useMedirUso() {
   const { sessao, casa: c } = useSessao();
   const rota = usePathname();
+  definirRotaDaTelemetria(rota);
   uid = sessao?.user.id ?? null;
   casa = c?.id ?? null;
   useEffect(abriu, [sessao?.user.id]);
   useEffect(() => erroDeQuem(sessao?.user.id ?? null), [sessao?.user.id]);
   const casaId = c?.id;
   useEffect(() => {
-    if (uid && casaId) medir('tab', { tab: abaDoPainel(rota) });
+    if (uid && casaId && !rotaDoLab(rota)) medir('tab', { tab: abaDoPainel(rota) });
   }, [rota, casaId]);
   useEffect(() => {
     const s = AppState.addEventListener('change', st => {

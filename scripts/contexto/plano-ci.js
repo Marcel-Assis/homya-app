@@ -23,6 +23,12 @@ function complementos(arquivos) {
   return { grupos:grupos.map(g=>g.id), testes };
 }
 
+// Lotes isolados do Lab podem ter mais sementes, mas cada arquivo ainda exige descoberta válida.
+function limiteSementes(plano) {
+  const isolado = plano.modo === 'seletivo' && plano.codigo.length > 0 &&
+    plano.codigo.every(p => /^src\/homya2\//.test(p) || /^__tests__\/homya2-[\w-]+\.test\.tsx?$/.test(p));
+  return isolado ? 16 : 4;
+}
 function classificar(arquivos, { pronto = false, tudo = false, incerto = false } = {}) {
   const itens = [...new Map(arquivos.map(a => [a.path, a])).values()];
   const nomes = itens.map(a => a.path);
@@ -64,4 +70,4 @@ if (require.main === module) {
   catch (e) { plano = classificar([], { incerto: true }); plano.motivo += ': ' + e.message; plano.banco = true; }
   console.log(JSON.stringify(plano, null, args.includes('--compacto') ? 0 : 2));
 }
-module.exports = { classificar, parseDiff, coletar, complementos };
+module.exports = { classificar, parseDiff, coletar, complementos, limiteSementes };
