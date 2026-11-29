@@ -1,0 +1,15 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.orcamento-ia
+    nome: Simulador de reserva e reconciliação de orçamento de IA
+    descricao: Transições puras de reserva máxima e custo observado, limites por conta/global e proatividade, deduplicação e bloqueio por excesso. Sem fornecedor, cobrança ou persistência.
+    arquivos: [src/homya2/inteligencia/orcamento.ts]
+    simbolos: [src/homya2/inteligencia/orcamento.ts#reservarIA, src/homya2/inteligencia/orcamento.ts#reconciliarIA]
+    testes: [__tests__/homya2-orcamento-ia.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Consentimento, fornecedor permitido, custo conhecido e limites antecedem reserva.
+        evidencia: src/homya2/inteligencia/orcamento.ts#reservarIA
+      - regra: Sem recibo mantém reserva; excesso registra custo e bloqueia novas chamadas.
+        evidencia: src/homya2/inteligencia/orcamento.ts#reconciliarIA
+    estado: implementada
