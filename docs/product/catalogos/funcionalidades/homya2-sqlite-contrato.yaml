@@ -1,0 +1,13 @@
+modulo: homya2
+funcionalidades:
+  - id: homya2.sqlite-contrato
+    nome: Contrato SQL para armazenamento móvel
+    descricao: SQL parametrizado e CAS condicional com interface de driver injetável. Sem abertura SQLite nativa, criptografia ou dependência instalada.
+    arquivos: [src/homya2/dados/sqliteContrato.ts]
+    simbolos: [src/homya2/dados/sqliteContrato.ts#criarAdaptadorSqlLab]
+    testes: [__tests__/homya2-sqlite-contrato.test.ts]
+    regras_estado: lido-no-codigo
+    regras:
+      - regra: Só confirma gravação após retorno de transação exclusiva; zero alterações significa conflito.
+        evidencia: src/homya2/dados/sqliteContrato.ts#criarAdaptadorSqlLab
+    estado: implementada

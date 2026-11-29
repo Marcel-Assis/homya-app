@@ -97,3 +97,6 @@ Branch homya-2/lote-detectores baseada no #282 corrigido (cbf83e9), paralela ao 
 
 ## Consolidação L3/L4 — 29/11/2026
 #281 ccc78ab, #282 cbf83e9, #283 5068d13 e #284 7ba88bf aprovados nos três workflows. #281 e #283 regressão completa e build/browser verdes; #283 teste específico IndexedDB confirmado no log (job 141307079914). Branch homya-2/integracao-l4 reúne os dois ramos por commit de dois pais, mantendo os arquivos verdes e reconciliando este documento; base homya-2/desenvolvimento, não main. Validar novo SHA antes de promover. Nenhum dado real, deploy ou alteração de banco. Prévia visual e segurança de armazenamento ainda pendentes.
+
+## L3 — contrato SQL móvel — 29/11/2026
+Branch homya-2/lote-sqlite-contrato paralela à recuperação, baseada em #285 (36d5596). SQL parametrizado com chave composta, CAS por INSERT/UPDATE condicional, tombstone e interface de transação exclusiva injetável. Quatro casos Jest com driver simulado; documentação de Expo SDK58 SQLCipher/SecureStore e gates de verificação de cifra, chave e backup. Não instalou expo-sqlite/SecureStore, não abriu SQLite nativo nem alterou app config; ainda sem prova de execução SQL real, criptografia ou build nativo. Limite de bytes precisa alinhar web. CI pendente. Nenhuma publicação ou migração produtiva.
