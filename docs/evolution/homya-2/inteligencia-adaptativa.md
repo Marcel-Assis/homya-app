@@ -1,0 +1,14 @@
+# Homya Adaptive Intelligence
+Proposta 29/11/2026. Complementa plataforma-extensivel.md e README.md. Sem implementação ou ativação de coleta.
+
+## Experiência
+IA descobre capacidades autorizadas e compõe planos multidomínio, configura módulos, cartões, indicadores, atalhos, agenda e preferências por usuário. Usuário pode editar, ocultar, reverter e usar manualmente. Não gerar código executável, SQL, plugins ou telas arbitrárias em produção; novas capacidades exigem desenvolvimento e testes. UI declarativa com componentes homologados, schema versionado e fallback acessível. Não ocultar dados existentes nem apagar módulos ao personalizar.
+
+## Composição
+Exemplo sintético: objetivo de condicionamento + alimentação + orçamento. Proposta inclui divisão de treinos, exercícios, séries/repetições, dias e recuperação, refeições e ingredientes com unidades, porções, horários flexíveis, lista de compras derivada de receitas menos estoque confirmado, estimativa de custo, indicadores e lembretes. Validar disponibilidade, restrições, alergias, equipamento, orçamento, segurança e necessidade de avaliação profissional. Não prescrever dieta terapêutica ou treino contraindicado. Sem garantia de resultado. Preços com fonte, região, data, unidade, embalagem e faixa de incerteza; preço ausente não é zero; não inventar cotação. Distinguir custo consumido e desembolso por embalagem; não comprar automaticamente.
+
+## Contrato
+Catálogo de capacidades com schema, versão, dependências, permissões, escopo pessoal/compartilhado, efeitos e regras de confirmação. Proposta composta é DAG de operações tipadas com referências temporárias, resolução de IDs no servidor, versão esperada, prévia de impacto e orçamento. Validar todo grafo antes de confirmar; transação para mudanças no mesmo domínio/banco quando possível; outbox e compensação explícita para efeitos externos. Idempotência, recibo por operação, sem declarar sucesso parcial como total. Alterações em dieta propagam sugestão de diferença em lista e orçamento; não sobrescrever itens manuais, históricos ou compromissos bloqueados. Proveniência e vínculo de origem; revisão prospectiva, confirmação de mudanças materiais. Autorização granular e revogável para registros rotineiros de baixo risco; confirmação explícita para mudanças relevantes, compartilhamento e ações sensíveis. IA não altera permissões nem acessa dados de terceiros por conta própria.
+
+## Validação
+Primeira fatia: plano pessoal existente + agenda/Hoje; expandir para treino, alimentação, compras e orçamento após auditoria dos contratos atuais. Testes de composição, dependências, falha parcial, duplicação, isolamento, unidades, embalagens, estoque, preços ausentes, conflitos, edição manual e rollback. Interface e contratos definitivos pendentes de auditoria e aprovação. Dados de saúde e inferências excluídos da exploração comercial inicial; nenhuma nova finalidade implícita por ativar um módulo.
