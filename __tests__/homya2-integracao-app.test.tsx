@@ -16,6 +16,9 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('../src/dados/sessao', () => ({ useSessao: () => ({ sessao: mockSessao, carregando: false, casa: { id: 'casa-sintetica' } }) }));
 jest.mock('../src/homya2/lab/portaSupabase', () => ({ verificarSessaoLab: jest.fn() }));
+// Ícone e área segura são dependências visuais/nativas, não o comportamento em teste.
+jest.mock('lucide-react-native', () => ({ FlaskConical: () => null }));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: jest.requireActual('react-native').View }));
 jest.mock('@/components/ui', () => {
   const React = jest.requireActual('react');
   const { View, Text, Pressable } = jest.requireActual('react-native');
