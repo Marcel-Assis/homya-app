@@ -52,11 +52,12 @@ export function codecPlanoLab(dono: string, id: string): CodecLocal<PlanoLab> {
       vistos.clear();
       for (const r of v.registros) {
         if (!exato(r,['indicador','periodo','valor']) || typeof r.indicador !== 'string' || !dataValida(r.periodo) || typeof r.valor !== 'number') return null;
-        const m=modelo.metrics.find(x=>x.id===r.indicador), k=JSON.stringify([r.indicador,r.periodo]);
+        const periodo = r.periodo;
+        const m=modelo.metrics.find(x=>x.id===r.indicador), k=JSON.stringify([r.indicador,periodo]);
         if (!m || vistos.has(k) || (modelo.checkInFrequency==='off' && m.kind==='rating') ||
             periodoDoIndicador(r.periodo,m.frequency)!==r.periodo) return null;
         // Uma semana pode começar antes do plano; exige ao menos um dia válido dentro do período.
-        if (!Array.from({length:m.frequency==='weekly'?7:1},(_,j)=>deslocarDiaPlano(r.periodo,j)).some(d=>previa(d).estado==='previa')) return null;
+        if (!Array.from({length:m.frequency==='weekly'?7:1},(_,j)=>deslocarDiaPlano(periodo,j)).some(d=>previa(d).estado==='previa')) return null;
         const valor=valorDeMetrica(m,r.valor);
         if (valor===null) return null;
         vistos.add(k); registros.push({indicador:r.indicador,periodo:r.periodo,valor});
