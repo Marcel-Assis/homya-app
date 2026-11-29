@@ -97,3 +97,7 @@ MVP: conversar → proposta válida e editável → confirmar → plano pessoal 
 ## 10. Continuidade e aprovações
 
 Documentação viva: registrar decisões com data, autor, evidência, status e alternativas; atualizar este arquivo e catálogos oficiais no PR funcional correspondente. Estado atual: L0 proposto, sem código, sem testes executados neste documento, sem migração e sem fornecedor contratado. A próxima IA deve ler AGENTS.md, este documento e usar context/impact antes de implementar; consultar docs atuais de fornecedor/Supabase e rodar verificações aplicáveis. Não publicar na main, não alterar banco de produção, não remover módulos ou aprovar layout sem os gates do projeto. Decisões abertas: fornecedor, limites e preço, mapa final de navegação, módulos a retirar, escopo da memória, política de dados sensíveis, estratégia de lançamento atual versus 2.0.
+
+## 11. Inteligência coletiva de produto
+
+Proposta complementar: [Homya Product Intelligence](inteligencia-de-produto.md). Separar análise coletiva da memória pessoal; auditar telemetria existente em L1, validar esquema e painel sintético em L2/L3, pilotar opt-in após revisão de privacidade e autorização em L5. Nenhum dado sensível ou série individual de rotina no painel. Não ativar coleta nova nesta fase.
