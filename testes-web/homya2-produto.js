@@ -67,8 +67,11 @@ async function servidor(){
       await p.getByRole('button',{name:'Confirmar'}).click();
       await p.getByRole('tab',{name:'Hoje'}).click();
       const item=p.getByRole('checkbox',{name:'Ler uma página'});
+      await item.and(p.locator('[aria-checked="false"]')).waitFor();
       await item.click();
+      await item.and(p.locator('[aria-checked="true"]')).waitFor();
       assert.equal(await item.getAttribute('aria-checked'),'true');
+      await p.getByText(/1 de 2 concluídas/).waitFor();
       await p.getByRole('button',{name:'Registrar zero'}).click();
       await p.getByText('0 páginas',{exact:true}).waitFor();
       await print('03-hoje-ativo');

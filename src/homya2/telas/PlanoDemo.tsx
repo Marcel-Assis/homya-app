@@ -16,7 +16,7 @@ export function HojePlanoDemo({ cores, demo, aoAbrirFerramentas }: { cores: Core
   return <>
     <TextoLab cores={cores} papel="legenda">Demonstração · Dia {hoje.numeroDia} · {feitas} de {hoje.atividades.length} concluídas</TextoLab>
     {hoje.atividades.map(a => <Pressable key={a.id} accessibilityRole="checkbox" accessibilityLabel={a.nome}
-      accessibilityState={{ checked: a.feita }} onPress={() => demo.marcar(a.id, !a.feita)}
+      aria-checked={a.feita} accessibilityState={{ checked: a.feita }} onPress={() => demo.marcar(a.id, !a.feita)}
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: espacoLab.md, paddingVertical: espacoLab.sm }}>
       <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: a.feita ? cores.destaque : cores.borda,
         backgroundColor: a.feita ? cores.destaque : cores.superficie, alignItems: 'center', justifyContent: 'center' }}>
