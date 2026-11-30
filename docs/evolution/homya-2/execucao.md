@@ -25,6 +25,7 @@
 | Chave da Anthropic | criar a chave e colá-la como segredo `ANTHROPIC_API_KEY` nas Edge Functions do Supabase (passo a passo será enviado) | antes do lote 3 |
 | Fonte de pesquisa de compras (M-11) | escolher fonte permitida (custo/termos) | antes do lote 3 |
 | Trilha de lançamento (M-15) | P0 #238 e #240 resolvidos (#295 e #296 mesclados 30/11); candidatos #261–#266 ficam para depois | — |
+| Duração do compromisso criado pelo assistente | `events` não tem hora de fim; um imprevisto de 2 h volta como 1 h no replanejamento seguinte. Corrigir pede migração aditiva (ok do Gus) | lote 3 |
 | Senha vazada (aviso do Supabase) | só existe no plano Pro; se o projeto for gratuito, risco aceito e checagem de senha fraca no app | — |
 | Cadeia de PRs do Lab (#267–#292) | nada: serão fechados como substituídos quando o código reaproveitado entrar na `main` | lote 1 |
 
