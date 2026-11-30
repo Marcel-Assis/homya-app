@@ -3,7 +3,8 @@
 import { diaDoAssistente, DURACAO_TAREFA, fatosValidos } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
-import type { Operacao } from '../src/dados/regras/assistente/operacoes';
+import { colunasDe, formDe } from '../src/dados/regras/tarefas';
+import { formTarefaDaOperacao, type Operacao } from '../src/dados/regras/assistente/operacoes';
 import { interpretarLocal } from '../supabase/functions/assistente/simulado';
 import type { Compromisso, Tarefa } from '../src/dados/regras/hoje';
 import type { ItemLista } from '../src/dados/regras/compras';
@@ -121,5 +122,27 @@ describe('catálogo e autorização local de revisão', () => {
     const ctl = criarControleRevisao();
     ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'plano.pausar' }]);
     expect(ctl.consumir('e1', escopo, ['a'])).toBeNull();
+  });
+});
+
+
+describe('paridade da tarefa composta com o formulário manual', () => {
+  test('horário, aviso, recorrência e data final passam pela conversão existente', () => {
+    const d = diaDoAssistente(HOJE, 480, [], [], []);
+    const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'criar_tarefa', titulo: 'Corrida', data: HOJE, hora: '09:00', fim: '10:00', avisoMin: 30, recorrencia: { tipo: 'dias', intervalo: 2 }, ate: '2026-12-31' }] }, d);
+    expect(r.operacoes).toHaveLength(1);
+    const o = r.operacoes[0];
+    expect(colunasDe(formTarefaDaOperacao(o.args, HOJE))).toEqual(colunasDe({ ...formDe(null, HOJE), titulo: 'Corrida', dia: HOJE, hora: '09:00', fim: '10:00', aviso: 30, repete: 'd', cada: 2, ate: '2026-12-31', soEu: true }));
+    expect(o.frase).toContain('09:00–10:00');
+    expect(o.frase).toContain('a cada 2 dias');
+  });
+  test('primeira ocorrência normalizada é exibida e respeita a data final', () => {
+    const d = diaDoAssistente(HOJE, 480, [], [], []);
+    const x = { tipo: 'criar_tarefa' as const, titulo: 'Revisão', data: HOJE, recorrencia: { tipo: 'semanal' as const, dias: [5] } };
+    const r = revisaoDoPedido({ versao: 1, intencoes: [x] }, d);
+    expect(r.operacoes[0].frase).toContain('2026-12-04');
+    const bloqueada = revisaoDoPedido({ versao: 1, intencoes: [{ ...x, ate: HOJE }] }, d);
+    expect(bloqueada.operacoes).toHaveLength(0);
+    expect(bloqueada.perguntas).toHaveLength(1);
   });
 });
