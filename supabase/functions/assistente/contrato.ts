@@ -14,7 +14,7 @@ export const AVISOS_MIN = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] as cons
 export type Intencao =
   | { tipo: 'replanejar_dia'; data: string; imprevistos?: Imprevisto[]; sonoHoras?: number; energia?: Energia; semCondicoes?: boolean }
   | { tipo: 'adiar_item'; ref: string; para?: string }
-  | { tipo: 'criar_tarefa'; titulo: string; data?: string; hora?: string; fim?: string; avisoMin?: number; recorrencia?: Recorrencia; ate?: string }
+  | { tipo: 'criar_tarefa'; titulo: string; data?: string; hora?: string; fim?: string; avisoMin?: number; recorrencia?: Recorrencia; ate?: string; passos?: string[] }
   | { tipo: 'adicionar_compra'; itens: { nome: string; quantidade?: number }[] }
   | { tipo: 'marcar_comprado'; ref: string }
   | { tipo: 'pausar_plano'; ref: string }
@@ -66,11 +66,12 @@ function intencaoValida(i: unknown): i is Intencao {
     case 'adiar_item':
       return so(i, ['tipo', 'ref', 'para'], ['tipo', 'ref']) && ref(i.ref) && (i.para === undefined || data(i.para));
     case 'criar_tarefa':
-      return so(i, ['tipo', 'titulo', 'data', 'hora', 'fim', 'avisoMin', 'recorrencia', 'ate'], ['tipo', 'titulo']) && texto(i.titulo) &&
+      return so(i, ['tipo', 'titulo', 'data', 'hora', 'fim', 'avisoMin', 'recorrencia', 'ate', 'passos'], ['tipo', 'titulo']) && texto(i.titulo) &&
         (i.data === undefined || data(i.data)) && (i.hora === undefined || hora(i.hora)) &&
         (i.fim === undefined || (hora(i.fim) && typeof i.hora === 'string' && String(i.fim) > i.hora)) &&
         (i.avisoMin === undefined || (hora(i.hora) && AVISOS_MIN.some(a => a === i.avisoMin))) &&
         (i.recorrencia === undefined || recorrenciaValida(i.recorrencia)) &&
+        (i.passos === undefined || (Array.isArray(i.passos) && i.passos.length > 0 && i.passos.length <= 12 && i.passos.every(p => texto(p, 80)))) &&
         (i.ate === undefined || (i.recorrencia !== undefined && data(i.ate) && (i.data === undefined || String(i.ate) >= String(i.data))));
     case 'adicionar_compra':
       return so(i, ['tipo', 'itens'], ['tipo', 'itens']) && Array.isArray(i.itens) && i.itens.length > 0 && i.itens.length <= 20 &&
