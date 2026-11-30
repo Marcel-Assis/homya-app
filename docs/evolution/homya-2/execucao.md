@@ -10,13 +10,14 @@
 - **Responsável técnico:** Claude (pedido do Gus, 30/11). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
 - **Hospedeiro:** dentro do app atual, por flag por conta (Gus, 30/11 09:17Z, ADR 0005).
 - **IA:** Claude (API da Anthropic), teto US$ 15/mês com corte automático (Gus, 30/11 09:16Z). Chave ainda não criada: até lá, adaptador simulado.
-- **Produção:** nada do Homya 2.0 publicado. `main` ca771cf (lote 0 mesclado, #293). Banco sem migração do 2.0. Nenhum dado real usado.
+- **Produção:** v190 aplicada (Gus, SQL Editor, 30/11 ~09:40Z, conferida por consulta: 3 tabelas, 7 funções, RLS ligado, anon sem acesso) e função `assistente` v1 publicada
+  (30/11, sem chave: só o intérprete local responde; sem login devolve 401). Nenhuma conta tem a flag ainda, então nada aparece para ninguém. Nenhum dado real usado.
+  A v190 não está no histórico de migrações do banco (foi pelo SQL Editor); não usar `migration repair` sem decisão.
 - **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 6 em execução. Falta: telas (lote 2), compras com pesquisa real, IA real, gates.
 
 ## Próximo passo
-1. Ok do Gus para aplicar a v190 e publicar a função `assistente` (sem chave: só o intérprete local responde).
-2. Correções P0 da trilha de lançamento (#238 fila, #240 recuperar senha), com sinal verde do Gus (30/11 09:31Z).
-3. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
+1. Correções P0 da trilha de lançamento (#238 fila, #240 recuperar senha), com sinal verde do Gus (30/11 09:31Z).
+2. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
 
 ## Pendências com o Gus
 | Item | O que precisa | Quando |
@@ -25,7 +26,6 @@
 | Fonte de pesquisa de compras (M-11) | escolher fonte permitida (custo/termos) | antes do lote 3 |
 | Trilha de lançamento (M-15) | Claude conduz #238 e #240 (Gus, 30/11); candidatos #261–#266 ficam para depois | — |
 | Senha vazada (aviso do Supabase) | só existe no plano Pro; se o projeto for gratuito, risco aceito e checagem de senha fraca no app | — |
-| Ok da v190 + função `assistente` | responder ao pedido no PR do lote 1 | agora |
 | Cadeia de PRs do Lab (#267–#292) | nada: serão fechados como substituídos quando o código reaproveitado entrar na `main` | lote 1 |
 
 ## Registro por lote
@@ -44,7 +44,7 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Decisões: IA interpreta, código planeja, banco aplica (ADR 0006); modelo padrão `claude-opus-5-5` com esforço baixo e teto mensal (configurável por `ASSISTENTE_MODELO`); fallback por recusa ligado.
 - Arquivos: `supabase/functions/assistente/` (contrato, intérprete local, IA, função), `src/dados/regras/assistente/` (planejador, operações),
   `supabase/migrations/20261130120000_v190_assistente.sql`, `supabase/tests/110_assistente.test.sql`, catálogo `assistente`.
-- Migração v190 (aditiva): `memory_facts`, `assistant_runs`, `private.ai_usage`, funções de memória, registro, feedback e reserva de custo. **Não aplicada.**
+- Migração v190 (aditiva): `memory_facts`, `assistant_runs`, `private.ai_usage`, funções de memória, registro, feedback e reserva de custo. Aplicada em 30/11 com o ok do Gus (cartão, 09:36Z); função `assistente` v1 publicada pelo MCP.
 - Testes: Jest 22 casos novos (contrato, planejador com 8 cenários, intérprete, operações); pgTAP 22 casos novos; banco local 326/326; `npm run verificar`
   completo: tipos, 1061 testes e docs:check verdes; lint com 2 avisos antigos da `main` (Hoje/Resumo, já conhecidos desde 29/11, fora deste lote).
 - Riscos: o esquema JSON da saída da IA só é validado na primeira chamada real (com a chave); até lá o intérprete local responde.

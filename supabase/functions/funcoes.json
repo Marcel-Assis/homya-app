@@ -40,5 +40,11 @@
     "versao": 2,
     "verify_jwt": false,
     "entrypoint": "index.ts"
+  },
+  {
+    "slug": "assistente",
+    "versao": 1,
+    "verify_jwt": true,
+    "entrypoint": "index.ts"
   }
 ]

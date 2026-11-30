@@ -8,7 +8,7 @@ Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprov
 | `migrations/20261124000000_linha_de_base.sql` | o esquema inteiro de produção em 24/11 (75 tabelas, 226 funções, 230 gatilhos, 173 políticas, permissões, tempo real, buckets, 16 agendamentos). **Só esquema**: nenhuma linha de dados, nenhum segredo |
 | `migrations/` (as próximas) | toda mudança no banco daqui em diante, um arquivo por migração, revisado no PR |
 | `tests/` | testes pgTAP: estrutura, RLS entre casas (inclui o `x-casa` forjado, IA-086), concluir tarefa, e o isolamento do R1 (`30_r1_isolamento`: níveis, dados particulares, Storage, RPCs com id de fora, ranking, revogação, endurecimento) |
-| `functions/` | as 7 Edge Functions de produção (cópia fiel, versões em `functions/funcoes.json`) e a `revenuecat`, que **não existe** em produção |
+| `functions/` | as 8 Edge Functions de produção (cópia fiel, versões em `functions/funcoes.json`) e a `revenuecat`, que **não existe** em produção |
 | `schema/extrair.sql` | a consulta só de metadados que tira a foto do esquema |
 | `historico/` | o SQL das 8 versões que faltam no registro de produção (v166, 169, 172, 174, 176, 177, 179, 180), só para consulta: já estão dentro da linha de base |
 | `config.toml` | o Supabase local (`supabase init`); Realtime desligado no local; `verify_jwt` das funções que se protegem sozinhas |
