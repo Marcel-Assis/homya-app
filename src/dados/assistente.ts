@@ -12,9 +12,9 @@ import { useCompras } from './compras';
 import { useCompromissos } from './compromissos';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
-import { formDe } from './regras/tarefas';
+import { podeMudar } from './regras/tarefas';
 import { diaDoAssistente, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
-import { formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
+import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -69,8 +69,11 @@ export function useAssistente() {
       switch (o.ferramenta) {
         case 'tarefa.reagendar': {
           const t = tarefas.tarefas.find(x => x.id === o.alvo);
-          if (!t) return 'a tarefa não está mais na lista';
-          const des = tarefas.salvar(t, { ...formDe(t, hoje), dia: String(a.data), hora: a.hora ? String(a.hora) : '' });
+          if (!t || t.status !== 'open') return 'a tarefa não está mais aberta';
+          if (!eu || !podeMudar(t, eu, dados.membros)) return 'você não pode editar esta tarefa';
+          const f = formReagendado(t, a, hoje);
+          if (!f) return 'a mudança não é compatível com o horário ou a recorrência da tarefa';
+          const des = tarefas.salvar(t, f);
           return des ?? (() => {});
         }
         case 'tarefa.criar': {
@@ -104,7 +107,7 @@ export function useAssistente() {
           return 'essa ação ainda não é feita pelo assistente';
       }
     },
-    [tarefas, compromissos, compras, dados.compras],
+    [tarefas, compromissos, compras, dados.compras, dados.membros, eu],
   );
 
   /** Aplica uma única vez a proposta local emitida, usando apenas os IDs selecionados e o escopo original. */
