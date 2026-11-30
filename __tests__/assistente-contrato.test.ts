@@ -49,3 +49,19 @@ describe('política de risco (§6)', () => {
     expect(precisaAprovar('tarefa.reagendar', ['tarefa.reagendar'])).toBe(false);
   });
 });
+
+describe('regressões de calendário e catálogo fechado', () => {
+  test.each(['2026-02-29', '2026-02-31', '2026-04-31', '2026-11-31'])('recusa data inexistente %s em todas as operações com data', data => {
+    expect(ok([{ tipo: 'criar_tarefa', titulo: 'Teste', data }]).ok).toBe(false);
+    expect(ok([{ tipo: 'replanejar_dia', data }]).ok).toBe(false);
+    expect(ok([{ tipo: 'adiar_item', ref: 'r1', para: data }]).ok).toBe(false);
+    expect(ok([{ tipo: 'lembrar', categoria: 'rotina', chave: 'teste', valor: 'teste', ate: data }]).ok).toBe(false);
+  });
+  test.each(['2028-02-29', '2026-04-30', '2026-12-31'])('aceita data existente %s', data => {
+    expect(ok([{ tipo: 'criar_tarefa', titulo: 'Teste', data }]).ok).toBe(true);
+  });
+  test.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])('bloqueia chave herdada %s', ferramenta => {
+    expect(riscoDe(ferramenta)).toBe('bloqueada');
+    expect(precisaAprovar(ferramenta, [ferramenta])).toBe(true);
+  });
+});
