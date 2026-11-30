@@ -35,6 +35,8 @@ funcionalidades:
     regras:
       - regra: Item que ainda cabe no horário dele não se move (estabilidade).
         evidencia: src/dados/regras/assistente/planejador.ts#planejarDia
+      - regra: Tarefa com início e fim válidos usa a duração persistida; sem fim válido, usa 30 minutos como estimativa.
+        evidencia: src/dados/regras/assistente/dia.ts#duracaoRealTarefa
       - regra: Compromisso não é movido pelo assistente; conflito entre rígidos é mostrado, não resolvido.
         evidencia: src/dados/regras/assistente/operacoes.ts#operacoesDoDia
     regras_estado: lido-no-codigo
@@ -67,6 +69,8 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: Criação de tarefa composta usa o formulário e a conversão de colunas existentes; mostra a primeira ocorrência efetiva e recusa término anterior a ela.
         evidencia: src/dados/regras/assistente/operacoes.ts#formTarefaDaOperacao
+      - regra: Reagendar preserva horário no adiamento e duração na mudança de horário; recusa formulário inválido, ocorrência normalizada diferente da solicitada e tarefa sem permissão de edição.
+        evidencia: src/dados/regras/assistente/operacoes.ts#formReagendado
       - regra: Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
