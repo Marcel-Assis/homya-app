@@ -82,6 +82,8 @@ export const RPC_TABELAS: Record<string, string[]> = {
   set_push_cat: [],
   set_push_prefs: [],
   set_share_prices: [],
+  assistente_registrar: [], // registro do assistente: só tipos e contagens, o app não lê de volta
+  assistente_feedback: [],
 };
 
 /* '*' = tudo */

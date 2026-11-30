@@ -2,7 +2,7 @@
    que a IA pode citar. A IA só vê "r1", "r2"… e o título: nunca o id real, a casa, quem fez ou qualquer outro campo (ADR 0006, §5.3).
    Puro, sem rede: o mesmo dia serve para o intérprete local quando não há IA (F15). */
 import type { ItemDia, Dia } from './planejador';
-import type { Compromisso, Tarefa } from '../hoje';
+import { compromissoHoje, ehMinha, type Compromisso, type Membro, type Tarefa } from '../hoje';
 import type { ItemLista } from '../compras';
 
 export const DURACAO_TAREFA = 30; // tarefa não guarda duração: meia hora é o que o planejador reserva
@@ -17,25 +17,29 @@ const titulo = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 80);
 export type Ref = { ref: string; id: string; titulo: string; origem: 'tarefa' | 'compromisso' | 'compra' };
 export type DiaDoAssistente = { dia: Dia; refs: Ref[] };
 
-/** O dia de hoje para o planejador e as referências para a IA. `agora` em minutos desde 00:00. */
-export function diaDoAssistente(hoje: string, agora: number, tarefas: Tarefa[], compromissos: Compromisso[], compras: ItemLista[]): DiaDoAssistente {
+/** O dia de hoje para o planejador e as referências para a IA. `agora` em minutos desde 00:00.
+    Com `quem`, só as tarefas da pessoa (a mesma regra do Hoje): o pedido é pessoal e nunca mexe na tarefa de outro morador. */
+export function diaDoAssistente(hoje: string, agora: number, tarefas: Tarefa[], compromissos: Compromisso[], compras: ItemLista[], quem?: { eu: string; membros: Membro[] }): DiaDoAssistente {
   const itens: ItemDia[] = [];
   const refs: Ref[] = [];
   const ref = (id: string, t: string, origem: Ref['origem']) => {
     if (refs.length < MAX_REFS) refs.push({ ref: `r${refs.length + 1}`, id, titulo: titulo(t), origem });
   };
   for (const t of tarefas) {
-    if (t.due_date !== hoje || t.status === 'done') continue;
+    if (t.due_date !== hoje || t.status === 'done' || (quem && !ehMinha(t, quem.eu, quem.membros))) continue;
     itens.push({ id: t.id, origem: 'tarefa', titulo: titulo(t.title), inicio: min(t.due_time), duracao: DURACAO_TAREFA, rigido: false, prioridade: 2, feito: false });
     ref(t.id, t.title, 'tarefa');
   }
   for (const c of compromissos) {
-    const dia = c.on_day.slice(0, 10), fim = c.end_day?.slice(0, 10) ?? dia;
-    if (dia > hoje || fim < hoje) continue;
-    // compromisso é rígido: nunca se move sozinho; sem hora, não ocupa um bloco do dia
-    itens.push({ id: c.id, origem: 'compromisso', titulo: titulo(c.title), inicio: dia === hoje ? min(c.at_time) : undefined, duracao: DURACAO_COMPROMISSO, rigido: true, prioridade: 1, feito: false });
+    if (!compromissoHoje(c, hoje)) continue; // a mesma regra do Hoje, com a ocorrência do aniversário
+    // compromisso é rígido: nunca se move sozinho; sem hora (ou no meio de vários dias), não ocupa um bloco do dia
+    const comHora = c.yearly || c.on_day.slice(0, 10) === hoje;
+    itens.push({ id: c.id, origem: 'compromisso', titulo: titulo(c.title), inicio: comHora ? min(c.at_time) : undefined, duracao: DURACAO_COMPROMISSO, rigido: true, prioridade: 1, feito: false });
     ref(c.id, c.title, 'compromisso');
   }
   for (const i of compras) if (!i.checked) ref(i.id, i.title, 'compra');
   return { dia: { data: hoje, agora, inicio: INICIO_DO_DIA, fim: FIM_DO_DIA, itens }, refs };
 }
+
+/** Os fatos da memória que ainda valem hoje (o temporário vence), para o assistente entender o pedido. */
+export const fatosValidos = <F extends { valido_ate: string | null }>(fs: F[], hoje: string) => fs.filter(f => !f.valido_ate || f.valido_ate.slice(0, 10) >= hoje);

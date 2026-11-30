@@ -56,19 +56,19 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critér
 - Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado. (`assistente.revisao`; evidência: `src/dados/regras/assistente/revisao.ts#revisaoDoPedido`)
 - A mesma execução não se aplica duas vezes; o registro guarda só tipos e contagens, nunca o texto. (`assistente.revisao`; evidência: `src/dados/assistente.ts#useAssistente`)
 
-## Código (7 arquivos, 739 linhas)
+## Código (7 arquivos, 748 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/assistente.ts` | 170 | Homya 2.0 — o assistente no app (ADR 0005 e 0006): | useAssistenteLiberado, useAssistente, darRetorno, lerMemoria, salvarFato, apagarFato |
-| `src/app/(abas)/hoje/assistente.tsx` | 147 | Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. | PaginaAssistente |
+| `src/dados/assistente.ts` | 169 | Homya 2.0 — o assistente no app (ADR 0005 e 0006): | useAssistenteLiberado, useAssistente, darRetorno, lerMemoria, salvarFato, apagarFato |
+| `src/app/(abas)/hoje/assistente.tsx` | 153 | Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. | PaginaAssistente |
 | `src/dados/regras/assistente/planejador.ts` | 146 | Homya 2.0 — planejador determinístico do dia (ADR 0006, especificação §3.3). | MARGEM, paraMinutos, planejarDia, mudancasReais |
 | `src/dados/regras/assistente/operacoes.ts` | 97 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
 | `src/app/(abas)/hoje/memoria.tsx` | 91 | Homya 2.0 — o que o assistente lembra (F03, M-02, M-14): | PaginaMemoria |
+| `src/dados/regras/assistente/dia.ts` | 46 | Homya 2.0 — do que o app já tem (tarefas, compromissos e lista de compras) ao dia que o planejador entende e … | DURACAO_TAREFA, DURACAO_COMPROMISSO, INICIO_DO_DIA, FIM_DO_DIA, diaDoAssistente, fatosValidos |
 | `src/dados/regras/assistente/revisao.ts` | 46 | Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). | APLICAVEIS, revisaoDoPedido |
-| `src/dados/regras/assistente/dia.ts` | 42 | Homya 2.0 — do que o app já tem (tarefas, compromissos e lista de compras) ao dia que o planejador entende e … | DURACAO_TAREFA, DURACAO_COMPROMISSO, INICIO_DO_DIA, FIM_DO_DIA, diaDoAssistente |
 
 ## Banco (o que o código deste módulo lê e grava)
 

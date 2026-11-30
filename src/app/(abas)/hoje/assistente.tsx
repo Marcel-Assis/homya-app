@@ -1,14 +1,16 @@
 /* Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. Três passos numa página só: contar o que aconteceu,
    revisar o que muda (cada mudança com a sua chave; nada se aplica sem o toque em Aplicar) e o resultado com o Desfazer e o
    retorno (resolveu / em parte / não). Sem a IA ou sem rede, o intérprete local entende as frases comuns (F15). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Brain, CalendarClock, Moon, ShoppingCart, BatteryLow } from 'lucide-react-native';
 
 import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChave, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { darRetorno, useAssistente, type Entendido, type Resultado } from '@/dados/assistente';
+import { hojeStr } from '@/lib/datas';
+import { fatosValidos } from '@/dados/regras/assistente/dia';
+import { darRetorno, lerMemoria, useAssistente, type Entendido, type Fato, type Resultado } from '@/dados/assistente';
 
 const EXEMPLOS = [
   { icone: CalendarClock, titulo: 'Imprevisto', texto: 'Tenho que resolver uma coisa às 14h, leva umas 2 horas' },
@@ -29,6 +31,10 @@ export default function PaginaAssistente() {
   const [fora, setFora] = useState<Set<string>>(new Set()); // operações que a pessoa desligou
   const [res, setRes] = useState<Resultado | null>(null);
   const [retorno, setRetorno] = useState<'resolveu' | 'em_parte' | 'nao' | null>(null);
+  const [memoria, setMemoria] = useState<Fato[]>([]); // o que a pessoa guardou ajuda a entender o pedido; sem rede, segue sem
+  useEffect(() => {
+    if (liberado) void lerMemoria().then(m => setMemoria(m ? fatosValidos(m, hojeStr()) : []));
+  }, [liberado]);
 
   if (!liberado)
     return (
@@ -43,7 +49,7 @@ export default function PaginaAssistente() {
     if (!t) { setErro('Conte o que aconteceu ou o que você precisa.'); return; }
     setErro(''); setOcupado(true);
     try {
-      setE(await entender(t));
+      setE(await entender(t, memoria));
       setFora(new Set());
     } finally { setOcupado(false); }
   };
@@ -56,10 +62,10 @@ export default function PaginaAssistente() {
       if (r.desfazer) aviso(r.aplicadas === 1 ? 'Uma mudança aplicada' : `${r.aplicadas} mudanças aplicadas`, { desfazer: r.desfazer });
     } finally { setOcupado(false); }
   };
-  const responder = async (v: 'resolveu' | 'em_parte' | 'nao') => {
+  const responder = (v: 'resolveu' | 'em_parte' | 'nao') => {
     if (!e || retorno) return;
     setRetorno(v);
-    if (!(await darRetorno(e.execucao, v))) setRetorno(null);
+    darRetorno(e.execucao, v);
   };
 
   // 3. o resultado
@@ -79,7 +85,7 @@ export default function PaginaAssistente() {
         {res.aplicadas || res.falhas.length ? (
           <View className="mb-6">
             <Divisoria titulo="Isso resolveu?" />
-            <Fichas rotulo="Isso resolveu?" opcoes={[['resolveu', 'Resolveu'], ['em_parte', 'Em parte'], ['nao', 'Não']]} valor={retorno ?? undefined} aoTocar={v => void responder(v)} />
+            <Fichas rotulo="Isso resolveu?" opcoes={[['resolveu', 'Resolveu'], ['em_parte', 'Em parte'], ['nao', 'Não']]} valor={retorno ?? undefined} aoTocar={responder} />
             {retorno ? <Texto estilo="detalhe" tom="suave" className="mt-2">Obrigado. Isso ajuda a melhorar as próximas sugestões.</Texto> : null}
           </View>
         ) : null}

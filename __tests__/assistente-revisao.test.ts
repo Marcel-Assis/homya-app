@@ -1,6 +1,6 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
-import { diaDoAssistente, DURACAO_TAREFA } from '../src/dados/regras/assistente/dia';
+import { diaDoAssistente, DURACAO_TAREFA, fatosValidos } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS } from '../src/dados/regras/assistente/revisao';
 import { interpretarLocal } from '../supabase/functions/assistente/simulado';
 import type { Compromisso, Tarefa } from '../src/dados/regras/hoje';
@@ -24,6 +24,22 @@ describe('dia do assistente', () => {
   test('compromisso de vários dias que passa por hoje entra sem hora', () => {
     const d = diaDoAssistente(HOJE, 0, [], [c('viagem', { on_day: '2026-12-01', end_day: '2026-12-04' })], []);
     expect(d.dia.itens[0]).toMatchObject({ id: 'viagem', inicio: undefined, rigido: true });
+  });
+});
+
+describe('dia do assistente: de quem e quando', () => {
+  test('tarefa de outro morador não entra; sem responsável ou de quem saiu da casa entra', () => {
+    const membros = [{ user_id: 'u' }, { user_id: 'outro' }] as never[];
+    const d = diaDoAssistente(HOJE, 0, [t('minha', { assigned_to: 'u' }), t('dele', { assigned_to: 'outro' }), t('livre'), t('saiu', { assigned_to: 'ex' })], [], [], { eu: 'u', membros });
+    expect(d.dia.itens.map(x => x.id)).toEqual(['minha', 'livre', 'saiu']);
+  });
+  test('compromisso anual de outro ano entra no aniversário, com a hora', () => {
+    const d = diaDoAssistente(HOJE, 0, [], [c('aniversario', { on_day: '2020-12-02', yearly: true, at_time: '19:00:00' }), c('outro', { on_day: '2020-12-03', yearly: true })], []);
+    expect(d.dia.itens).toHaveLength(1);
+    expect(d.dia.itens[0]).toMatchObject({ id: 'aniversario', inicio: 19 * 60, rigido: true });
+  });
+  test('memória temporária vencida não vai para a IA', () => {
+    expect(fatosValidos([{ valido_ate: null }, { valido_ate: '2026-12-01' }, { valido_ate: HOJE }], HOJE)).toHaveLength(2);
   });
 });
 

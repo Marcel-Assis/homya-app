@@ -170,7 +170,7 @@
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:13` | corpo da rota (personalizacao) |
 | `Pagina` | `src/app/(abas)/eu/plus.tsx:22` | corpo da rota (plus) |
 | `Pagina` | `src/app/(abas)/eu/recompensas.tsx:110` | corpo da rota (gamificacao.moedas) |
-| `PaginaAssistente` | `src/app/(abas)/hoje/assistente.tsx:21` | `assistente.revisao` |
+| `PaginaAssistente` | `src/app/(abas)/hoje/assistente.tsx:23` | `assistente.revisao` |
 | `PaginaBolsos` | `src/app/(abas)/dinheiro/bolsos.tsx:22` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:312` | `gamificacao.bordas` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |

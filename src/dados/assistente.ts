@@ -1,7 +1,7 @@
 /* Homya 2.0 — o assistente no app (ADR 0005 e 0006): entende o pedido (IA no servidor, ou o intérprete local sem rede), monta a
    revisão pelo planejador e aplica só o que a pessoa aprovou, pelas MESMAS gravações das telas (useTarefas, useCompromissos,
-   useCompras: fila + RLS + Desfazer). Memória, registro e retorno são online e só da pessoa (RPCs da v190, que conferem a flag no
-   banco), como a faixa privada dos planos: não entram na fila porque sem rede o servidor não confere a flag nem o dono.
+   useCompras: fila + RLS + Desfazer). Registro e retorno vão pela fila, na ordem (o banco confere a flag e o dono no envio).
+   A memória é online, como a faixa privada dos planos: a tela mostra na hora se o banco recusou (repetida, cheia, outra versão).
    O texto do pedido nunca é guardado: vai só para a função, que também não o grava. */
 import { useCallback, useRef } from 'react';
 
@@ -11,7 +11,7 @@ import { validarPedido, type Pedido } from '../../supabase/functions/assistente/
 import { useCompras } from './compras';
 import { useCompromissos } from './compromissos';
 import { useDados } from './dados';
-import { novoId } from './fila';
+import { chamarFuncao, novoId } from './fila';
 import { formDe } from './regras/tarefas';
 import { diaDoAssistente, type DiaDoAssistente } from './regras/assistente/dia';
 import type { Operacao, Revisao } from './regras/assistente/operacoes';
@@ -36,7 +36,7 @@ export function useAssistenteLiberado() {
 
 export function useAssistente() {
   const liberado = useAssistenteLiberado();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const tarefas = useTarefas();
   const compromissos = useCompromissos();
   const compras = useCompras();
@@ -45,7 +45,7 @@ export function useAssistente() {
   const entender = useCallback(
     async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
-      const d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras);
+      const d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
       let pedido: Pedido | null = null, fonte: Fonte = 'local';
       try {
         const { data, error } = await supabase.functions.invoke('assistente', {
@@ -57,7 +57,7 @@ export function useAssistente() {
       if (!pedido) pedido = interpretarLocal(texto, hoje);
       return { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d };
     },
-    [dados.tarefas, dados.compromissos, dados.compras],
+    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu],
   );
 
   /* aplica uma operação pela gravação da tela dela; devolve o Desfazer ou um motivo de falha */
@@ -123,16 +123,15 @@ export function useAssistente() {
         }
       }
       const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
-      // o registro guarda só tipos e contagens, nunca o texto; sem rede, fica sem registro (a mudança já foi pela fila)
-      if (intencoes.length)
-        void supabase.rpc('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }).then(() => {}, () => {});
+      // o registro guarda só tipos e contagens, nunca o texto; vai pela fila, antes do retorno e do Desfazer da mesma execução
+      if (intencoes.length) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
       return {
         aplicadas: desfazeres.length,
         falhas,
         desfazer: desfazeres.length
           ? () => {
               [...desfazeres].reverse().forEach(f => f());
-              void supabase.rpc('assistente_feedback', { p_id: e.execucao, p_resultado: null as unknown as string, p_motivo: null as unknown as string, p_desfeita: true }).then(() => {}, () => {});
+              chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
             }
           : null,
       };
@@ -143,11 +142,11 @@ export function useAssistente() {
   return { liberado, entender, aplicar };
 }
 
-/** O retorno depois de aplicar (I01): só o resultado e o motivo, sem texto livre. */
-export async function darRetorno(execucao: string, resultado: 'resolveu' | 'em_parte' | 'nao', motivo?: 'errou_o_pedido' | 'plano_ruim' | 'faltou_algo' | 'outro') {
-  const { error } = await supabase.rpc('assistente_feedback', { p_id: execucao, p_resultado: resultado, p_motivo: (motivo ?? null) as unknown as string, p_desfeita: false });
-  return !error;
+/** O retorno depois de aplicar (I01): só o resultado e o motivo, sem texto livre. Pela fila, depois do registro da execução. */
+export function darRetorno(execucao: string, resultado: 'resolveu' | 'em_parte' | 'nao', motivo?: 'errou_o_pedido' | 'plano_ruim' | 'faltou_algo' | 'outro') {
+  chamarFuncao('assistente_feedback', { p_id: execucao, p_resultado: resultado, p_motivo: motivo ?? null, p_desfeita: false }, null);
 }
+
 
 /* Memória pessoal (F03, M-02, M-14): ler e apagar valem mesmo sem a flag (direito do titular); criar e mudar pedem a flag. */
 export async function lerMemoria(): Promise<Fato[] | null> {
