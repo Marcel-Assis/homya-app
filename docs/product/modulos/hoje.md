@@ -68,16 +68,16 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (16 arquivos, 2995 linhas)
+## Código (16 arquivos, 3017 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 608 | Hoje: | Hoje |
+| `src/app/(abas)/index.tsx` | 607 | Hoje: | Hoje |
 | `src/components/hoje/Blocos.tsx` | 445 | Os blocos do fim do Hoje: | useSurpresaDoDia, BlocoAmanha, usePrimeirosPassos, PrimeirosPassos, PilulasDoHoje, PassarParaAlguem, ProximoPasso, EditarHoje, ConteudoEditarHoje, ProximosDias… |
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
-| `src/components/hoje/LinhaDoTempo.tsx` | 256 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, AcaoPlanoNaLinha, LinhaDoTempoDoHoje |
+| `src/components/hoje/LinhaDoTempo.tsx` | 279 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, AcaoPlanoNaLinha, LinhaDoTempoDoHoje |
 | `src/components/hoje/Resumo.tsx` | 215 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
 | `src/components/hoje/DiaEscolhido.tsx` | 167 | Outro dia no Hoje (Gus, 01/11): | nomeDoDia, DiaEscolhido |
 | `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
@@ -131,7 +131,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -142,3 +142,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-060` Gus, 02/11/2026: No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o Resumo (Gus, 02/11), um cartão por seção com o que espera você ali hoje (main:LEIA-ME.md#L43)
 - `DEC-061` Gus, 16/11/2026: O que você já fez hoje fica riscado (Gus 16/11, `feitosDoHoje`): com hora, no horário dele na linha do tempo; sem hora (e o hábito marcado), no fim de (main:LEIA-ME.md#L46)
 - `DEC-062` Gus, 17/11/2026: O Hoje abre sempre no alto, sem rolar sozinho (Gus 17/11); tocar na aba Hoje aberta sobe até a capa. (main:LEIA-ME.md#L47)
+- `DEC-M-004` Gus, 30/11/2026: O Homya 2.0 mora dentro do app atual, liberado por flag por conta (deny by default, verificada no servidor), sem shell, abas ou tema próprios; reaproveita do Homya Lab só o portão, a privacidade da telemetria e o orçamento de IA. O restant… (docs/product/decisoes/0005-homya-2-hospedeiro.md)

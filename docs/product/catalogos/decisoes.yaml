@@ -886,3 +886,37 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Quando a tela da pergunta for desenhada (prints), ou se a comparação de preços da região ficar sem dados.
+- id: DEC-M-003
+  quem: Gus
+  datas:
+  - 30/11/2026
+  fonte: cartão de decisão na thread "Construir o MVP do Homya 2"; docs/evolution/homya-2/mvp.md (D-01)
+  texto: 'IA do assistente do Homya 2.0 no MVP: Claude (API da Anthropic), com teto de US$ 15 por mês no total e corte automático ao atingir; gateway no servidor (Edge Function) com adaptador trocável; chave só como segredo do Supabase, nunca no app ou no repositório.'
+  modulos:
+  - plataforma
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o custo por resolução útil passar do teto no dogfooding, ou antes do beta comercial (franquias e preços).
+- id: DEC-M-004
+  quem: Gus
+  datas:
+  - 30/11/2026
+  fonte: docs/product/decisoes/0005-homya-2-hospedeiro.md
+  texto: 'O Homya 2.0 mora dentro do app atual, liberado por flag por conta (deny by default, verificada no servidor), sem shell, abas ou tema próprios; reaproveita do Homya Lab só o portão, a privacidade da telemetria e o orçamento de IA. O restante da cadeia do Lab (#267–#292) fica arquivado nas branches.'
+  modulos:
+  - hoje
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a experiência exigir navegação própria que o app atual não comporte, ou na promoção do 2.0 a todos.
+- id: DEC-M-005
+  quem: Gus
+  datas:
+  - 30/11/2026
+  fonte: docs/evolution/homya-2/especificacao.md (seções 0, 19 e 20)
+  texto: 'Documentação Mestre do Homya 2.0 v0.4 é a especificação oficial (seção 20 prevalece; seção 0 congela o escopo do MVP). Finanças manuais ficam no MVP; Open Finance, WhatsApp e widgets são premium/pós-MVP com autorização própria; E2EE é diferencial estratégico sem alegação antes de implementado e verificado; segurança e LGPD não são benefícios pagos.'
+  modulos:
+  - plataforma
+  - privacidade
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: A cada marco (MVP, dogfooding, beta), ou se uma nova versão da documentação mestre for enviada.
