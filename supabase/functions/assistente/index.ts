@@ -52,8 +52,18 @@ Deno.serve(async req => {
   if (!user) return json({ error: "sem login" }, 401);
   if (user.app_metadata?.homya_assistente !== true) return json({ error: "indisponível" }, 403); // nunca user_metadata
 
-  let corpo: Corpo | null = null;
-  try { corpo = lerCorpo(await req.json()); } catch { /* corpo inválido */ }
+  let bruto: unknown = null;
+  try { bruto = await req.json(); } catch { /* corpo inválido */ }
+  // Consulta só do titular autenticado, sem chamada ao modelo nem reserva.
+  if (bruto && typeof bruto === "object" && !Array.isArray(bruto) &&
+    Object.keys(bruto).length === 1 && (bruto as Record<string, unknown>).acao === "consumo") {
+    const admin = createClient(URL_, SERVICE);
+    const { data, error } = await admin.rpc("assistente_ia_consumo", { p_owner: user.id });
+    if (error || !data || typeof data !== "object" || Array.isArray(data))
+      return json({ error: "consumo indisponível" }, 503);
+    return json({ consumo: { ...data, tetoMicro: TETO_PESSOA } });
+  }
+  const corpo = lerCorpo(bruto);
   if (!corpo) return json({ error: "pedido inválido" }, 400);
 
   if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado" });
