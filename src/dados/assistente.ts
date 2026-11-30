@@ -14,7 +14,7 @@ import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { formDe } from './regras/tarefas';
 import { diaDoAssistente, fatosValidos, type DiaDoAssistente } from './regras/assistente/dia';
-import type { Operacao, Revisao } from './regras/assistente/operacoes';
+import { formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -74,7 +74,7 @@ export function useAssistente() {
           return des ?? (() => {});
         }
         case 'tarefa.criar': {
-          const r = tarefas.criar({ ...formDe(null, hoje), titulo: String(a.titulo), dia: String(a.data ?? hoje), hora: a.hora ? String(a.hora) : '', soEu: true });
+          const r = tarefas.criar(formTarefaDaOperacao(a, hoje));
           return r ? r.desfazer : 'sem casa aberta para criar a tarefa';
         }
         case 'compromisso.criar': {
