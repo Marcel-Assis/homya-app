@@ -19,7 +19,9 @@ funcionalidades:
     regras:
       - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
-      - regra: Ferramenta fora da lista é bloqueada e sempre pede aprovação.
+      - regra: Datas de calendário inexistentes recusam o pedido inteiro (incluindo fevereiro e anos bissextos).
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
+      - regra: Ferramenta fora da lista própria (inclusive chaves herdadas de Object) é bloqueada e sempre pede aprovação.
         evidencia: supabase/functions/assistente/contrato.ts#riscoDe
     regras_estado: lido-no-codigo
     estado: escondida
