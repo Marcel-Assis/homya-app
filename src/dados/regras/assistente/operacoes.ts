@@ -2,7 +2,9 @@
    Cada operação diz a ferramenta (lista fechada do contrato), o alvo real, os campos que mudam e uma frase em português.
    Nada aqui grava: o executor (hook) chama useTarefas/useCompromissos/useCompras/planos com estes argumentos, e cada um devolve o Desfazer. */
 import { riscoDe, type Ferramenta, type Intencao } from '../../../../supabase/functions/assistente/contrato';
-import { colunasDe, formDe, textoDoAviso, type FormTarefa } from '../tarefas';
+import { colunasDe, formDe, erroDaTarefa, textoDoAviso, type FormTarefa } from '../tarefas';
+import { duracaoRealTarefa } from './dia';
+import type { Tarefa } from '../hoje';
 import type { ItemDia, Proposta } from './planejador';
 
 export type Operacao = {
@@ -74,6 +76,23 @@ export function formTarefaDaOperacao(a: Operacao['args'], hoje: string, novoPass
     const passos: string[] = JSON.parse(a.passos);
     f.passos = passos.map((p, n) => ({ id: novoPassoId ? novoPassoId().slice(0, 8) : String(n + 1), t: p.replace(/\s+/g, ' ').trim(), done: false }));
   }
+  return f;
+}
+
+/** Reagendar não deve apagar o horário ao adiar nem manter um fim incompatível com o novo início. */
+export function formReagendado(t: Tarefa, a: Operacao['args'], hoje: string): FormTarefa | null {
+  const f = formDe(t, hoje);
+  f.dia = String(a.data);
+  if (typeof a.hora === 'string' && a.hora !== f.hora) {
+    const duracao = duracaoRealTarefa(t);
+    f.hora = a.hora;
+    if (duracao !== null) {
+      const fim = Number(f.hora.slice(0, 2)) * 60 + Number(f.hora.slice(3, 5)) + duracao;
+      if (fim >= 1440) return null;
+      f.fim = hhmm(fim);
+    }
+  }
+  if (Object.keys(erroDaTarefa(f)).length || colunasDe(f, t.opts ?? null).due_date !== f.dia) return null;
   return f;
 }
 
