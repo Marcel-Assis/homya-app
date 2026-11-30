@@ -74,7 +74,7 @@ export function useAssistente() {
           return des ?? (() => {});
         }
         case 'tarefa.criar': {
-          const r = tarefas.criar(formTarefaDaOperacao(a, hoje));
+          const r = tarefas.criar(formTarefaDaOperacao(a, hoje, novoId));
           return r ? r.desfazer : 'sem casa aberta para criar a tarefa';
         }
         case 'compromisso.criar': {
