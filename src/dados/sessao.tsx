@@ -89,7 +89,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
       if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
       if (!data.session || atualRec.current) setCarregando(false);
-    }, () => { if (vivo) { if (atualRec.current) setRec({ tipo: 'invalida' }); setCarregando(false); } });
+    }, () => { if (vivo) { if (atualRec.current) { setRec({ tipo: 'invalida' }); } setCarregando(false); } });
     return () => { vivo = false; data.subscription.unsubscribe(); };
   }, []);
 
