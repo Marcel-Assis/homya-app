@@ -22,7 +22,7 @@ import { supabase } from './supabase';
 import { useTarefas } from './tarefas';
 
 export type Fonte = 'ia' | 'simulado' | 'local';
-export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente };
+export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente; limite?: boolean };
 export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => void) | null };
 export type Fato = { id: string; categoria: string; chave: string; valor: string; fonte: string; valido_ate: string | null; versao: number; updated_at: string };
 
@@ -47,16 +47,16 @@ export function useAssistente() {
     async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
       const d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
-      let pedido: Pedido | null = null, fonte: Fonte = 'local';
+      let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
       try {
         const { data, error } = await supabase.functions.invoke('assistente', {
           body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
-        if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; }
+        if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
       } catch { /* sem rede: o intérprete local responde */ }
       if (!pedido) pedido = interpretarLocal(texto, hoje);
-      const e: Entendido = { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d };
+      const e: Entendido = { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d, limite };
       controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
       return e;
     },
