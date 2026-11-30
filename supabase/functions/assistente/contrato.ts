@@ -98,6 +98,25 @@ export const FERRAMENTAS = {
   'memoria.salvar': 'interna_reversivel',
 } as const satisfies Record<string, Risco>;
 export type Ferramenta = keyof typeof FERRAMENTAS;
+
+// Capacidade implementada não se confunde com operação apenas prevista.
+export const DISPONIBILIDADE_FERRAMENTAS = {
+  'tarefa.reagendar': 'executavel',
+  'tarefa.criar': 'executavel',
+  'atividade.reagendar': 'planejada',
+  'compromisso.criar': 'executavel',
+  'compra.adicionar': 'executavel',
+  'compra.marcar_comprado': 'executavel',
+  'plano.pausar': 'planejada',
+  'memoria.salvar': 'executavel',
+} as const satisfies Record<Ferramenta, 'executavel' | 'planejada'>;
+
+export const ferramentaAplicavel = (f: string): f is Ferramenta =>
+  Object.prototype.hasOwnProperty.call(DISPONIBILIDADE_FERRAMENTAS, f) &&
+  DISPONIBILIDADE_FERRAMENTAS[f as Ferramenta] === 'executavel';
+
+export const ferramentasAplicaveis = () => (Object.keys(FERRAMENTAS) as Ferramenta[]).filter(ferramentaAplicavel);
+
 export const riscoDe = (f: string): Risco => (Object.prototype.hasOwnProperty.call(FERRAMENTAS, f) ? FERRAMENTAS[f as Ferramenta] : 'bloqueada');
 export const precisaAprovar = (f: string, autorizadas: readonly string[] = []) =>
   riscoDe(f) !== 'interna_reversivel' || !autorizadas.includes(f);
