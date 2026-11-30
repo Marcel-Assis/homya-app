@@ -1,7 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
 import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA } from '../supabase/functions/assistente/contrato';
 
-import { contextoParaIA } from '../supabase/functions/assistente/ia';
+import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -93,5 +93,30 @@ describe('blocos temporais e fronteira do fornecedor', () => {
   test('projeção remove campos extras de todos os objetos', () => {
     const corpo = { hoje: '2026-12-02', agora: '08:00', texto: 'oi', email: 'teste', itens: [{ ref: 'r1', titulo: 'a', origem: 'tarefa', id: 'privado' }], memoria: [{ chave: 'b', valor: 'c', owner: 'privado' }] };
     expect(contextoParaIA(corpo)).toEqual({ hoje: corpo.hoje, agora: corpo.agora, pedido: corpo.texto, itens: [{ ref: 'r1', titulo: 'a', origem: 'tarefa' }], memoria: [{ chave: 'b', valor: 'c' }] });
+  });
+});
+
+
+describe('checklist e adaptador Gemini', () => {
+  test('checklist limitado e tipado', () => {
+    const t = { tipo: 'criar_tarefa', titulo: 'Limpar' };
+    expect(ok([{ ...t, passos: ['Varrer', 'Passar pano'] }]).ok).toBe(true);
+    for (const passos of [[], [''], [1], ['x'.repeat(81)], Array(13).fill('x')]) expect(ok([{ ...t, passos }]).ok).toBe(false);
+  });
+  test('requisição JSON sem ferramenta externa ou chave no corpo', () => {
+    const corpo = corpoGemini({ hoje: '2026-12-02', agora: '08:00', pedido: 'oi', itens: [], memoria: [] }, 1500);
+    expect(corpo.generationConfig).toMatchObject({ candidateCount: 1, maxOutputTokens: 1500, responseMimeType: 'application/json' });
+    expect(JSON.stringify(corpo.generationConfig.responseJsonSchema)).not.toContain('"const":');
+    expect(corpo).not.toHaveProperty('tools');
+  });
+  test('conta tokens de raciocínio e ignora texto de pensamento', () => {
+    const r = normalizarGemini({ candidates: [{ finishReason: 'STOP', content: { parts: [{ thought: true, text: 'interno' }, { text: '{"versao":1}' }] } }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, thoughtsTokenCount: 30, totalTokenCount: 150 } });
+    expect(r).toEqual({ texto: '{"versao":1}', entrada: 100, saida: 50, recibo: true });
+    expect(custoMicro(GEMINI_MODELO, r.entrada, r.saida)).toBe(525);
+  });
+  test('sem recibo, truncada ou bloqueada não vira resposta executável', () => {
+    expect(normalizarGemini(null).recibo).toBe(false);
+    expect(normalizarGemini({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'parcial' }] } }] }).texto).toBeNull();
+    expect(normalizarGemini({ usageMetadata: { promptTokenCount: -1, totalTokenCount: 5 } }).recibo).toBe(false);
   });
 });
