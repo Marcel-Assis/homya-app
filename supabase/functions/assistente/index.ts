@@ -8,11 +8,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { lerRespostaIA, type Pedido } from "./contrato.ts";
 import { interpretarLocal } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro, contextoParaIA } from "./ia.ts";
+import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CHAVE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? "claude-opus-5-5";
+const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "anthropic";
+const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : PROVEDOR === "anthropic" ? Deno.env.get("ANTHROPIC_API_KEY") ?? "" : "";
+const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? (PROVEDOR === "gemini" ? GEMINI_MODELO : "claude-opus-5-5");
+const GEMINI_AUTORIZADO = PROVEDOR === "gemini" && MODELO === GEMINI_MODELO && Deno.env.get("ASSISTENTE_GEMINI_PAGO") === "sim";
 const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês (Gus, 30/11)
 const TETO_PESSOA = Number(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO") ?? 10_000_000);
 const MAX_SAIDA = 1500; // tokens: a intenção é curta
@@ -54,7 +56,7 @@ Deno.serve(async req => {
   try { corpo = lerCorpo(await req.json()); } catch { /* corpo inválido */ }
   if (!corpo) return json({ error: "pedido inválido" }, 400);
 
-  if (!CHAVE) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado" });
+  if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado" });
 
   const admin = createClient(URL_, SERVICE);
   const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
@@ -65,7 +67,21 @@ Deno.serve(async req => {
 
   const inicio = Date.now();
   let resultado: "ok" | "invalida" | "falha" = "falha", tin = 0, tout = 0, pedido: Pedido | null = null;
+  let recibo = false;
   try {
+    if (PROVEDOR === "gemini") {
+      const corpoIA = JSON.stringify(corpoGemini(contextoParaIA(corpo), MAX_SAIDA));
+      if (new TextEncoder().encode(corpoIA).length > 24_000) throw new Error("limite de contexto");
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELO}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": CHAVE },
+        body: corpoIA, signal: AbortSignal.timeout(20_000),
+      });
+      if (!r.ok) throw new Error("falha do provedor");
+      const n = normalizarGemini(await r.json());
+      tin = n.entrada; tout = n.saida; recibo = n.recibo;
+      pedido = recibo && n.texto ? lerRespostaIA(n.texto) : null;
+      resultado = pedido ? "ok" : "invalida";
+    } else {
     const cliente = new Anthropic({ apiKey: CHAVE, timeout: 20_000, maxRetries: 1 });
     // fallbacks "default": se o modelo recusar por política, a própria API tenta outro modelo na mesma chamada
     const r = await cliente.beta.messages.create({
@@ -77,17 +93,18 @@ Deno.serve(async req => {
       system: instrucoes(),
       messages: [{ role: "user", content: JSON.stringify(contextoParaIA(corpo)) }],
     });
-    tin = r.usage.input_tokens; tout = r.usage.output_tokens;
+    tin = r.usage.input_tokens; tout = r.usage.output_tokens; recibo = tin > 0 || tout > 0;
     if (r.stop_reason === "end_turn") {
       const bloco = r.content.find(b => b.type === "text");
       pedido = bloco && bloco.type === "text" ? lerRespostaIA(bloco.text) : null;
       resultado = pedido ? "ok" : "invalida";
     } else resultado = "invalida";
+    }
   } catch (e) {
     console.error("assistente: falha da IA", e instanceof Anthropic.APIError ? e.status : "rede"); // nunca o texto do pedido
   }
   await admin.rpc("assistente_ia_reconciliar", {
-    p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO, tin, tout) : RESERVA,
+    p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: recibo ? custoMicro(MODELO, tin, tout) : RESERVA,
     p_latencia: Date.now() - inicio, p_resultado: resultado,
   });
   if (pedido) return json({ pedido, fonte: "ia" });
