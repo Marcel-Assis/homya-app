@@ -1,7 +1,7 @@
 /* Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. Três passos numa página só: contar o que aconteceu,
    revisar o que muda (cada mudança com a sua chave; nada se aplica sem o toque em Aplicar) e o resultado com o Desfazer e o
    retorno (resolveu / em parte / não). Sem a IA ou sem rede, o intérprete local entende as frases comuns (F15). */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Brain, CalendarClock, Moon, ShoppingCart, BatteryLow } from 'lucide-react-native';
@@ -10,6 +10,7 @@ import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChav
 import { Tela } from '@/components/ui/Tela';
 import { hojeStr } from '@/lib/datas';
 import { fatosValidos } from '@/dados/regras/assistente/dia';
+import { useSessao } from '@/dados/sessao';
 import { metricasConsumo, type ConsumoMes } from '@/dados/regras/assistente/consumo';
 import { darRetorno, lerConsumoIA, lerMemoria, useAssistente, type Entendido, type Fato, type Resultado } from '@/dados/assistente';
 
@@ -32,14 +33,23 @@ export default function PaginaAssistente() {
   const [fora, setFora] = useState<Set<string>>(new Set()); // operações que a pessoa desligou
   const [res, setRes] = useState<Resultado | null>(null);
   const [retorno, setRetorno] = useState<'resolveu' | 'em_parte' | 'nao' | null>(null);
-  const [consumo, setConsumo] = useState<ConsumoMes | null>(null);
+  const { sessao } = useSessao();
+  const conta = sessao?.user.id;
+  const contaAtual = useRef(conta);
+  contaAtual.current = conta;
+  const [consumo, setConsumo] = useState<{ conta: string; dados: ConsumoMes | null } | null>(null);
   const [consumoAberto, setConsumoAberto] = useState(false);
   const [consumoOcupado, setConsumoOcupado] = useState(false);
   const carregarConsumo = async () => {
+    if (!conta) return;
     setConsumoAberto(true);
     setConsumoOcupado(true);
-    try { setConsumo(await lerConsumoIA()); } finally { setConsumoOcupado(false); }
+    try {
+      const dados = await lerConsumoIA();
+      if (contaAtual.current === conta) setConsumo({ conta, dados });
+    } finally { if (contaAtual.current === conta) setConsumoOcupado(false); }
   };
+  useEffect(() => { setConsumo(null); setConsumoAberto(false); setConsumoOcupado(false); }, [conta]);
   const [memoria, setMemoria] = useState<Fato[]>([]); // o que a pessoa guardou ajuda a entender o pedido; sem rede, segue sem
   useEffect(() => {
     if (liberado) void lerMemoria().then(m => setMemoria(m ? fatosValidos(m, hojeStr()) : []));
@@ -111,7 +121,7 @@ export default function PaginaAssistente() {
       <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="O que eu entendi" className="mb-6">
           <Texto estilo="corpo">{nada ? 'Não encontrei nada para mudar.' : `Proponho ${r.operacoes.length === 1 ? 'uma mudança' : `${r.operacoes.length} mudanças`}. Desligue o que não quiser.`}</Texto>
-          {e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">Entendido sem a IA, só pelas frases comuns.</Texto> : null}
+          {e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">{e.limite ? 'O orçamento não comporta outra chamada de IA. Usei apenas as regras locais.' : 'Entendido sem a IA, só pelas frases comuns.'}</Texto> : null}
         </Capa>
         {r.operacoes.length ? (
           <Grupo rotulo="O que muda" className="mb-6">
@@ -157,7 +167,7 @@ export default function PaginaAssistente() {
         <Linha titulo="Consumo de inteligência artificial" aoTocar={() => void carregarConsumo()} />
         <Linha titulo="O que o assistente lembra" icone={Brain} aoTocar={() => router.navigate('/hoje/memoria')} />
       </Grupo>
-      {consumoAberto ? <PainelConsumo consumo={consumo} ocupado={consumoOcupado} atualizar={() => void carregarConsumo()} fechar={() => setConsumoAberto(false)} /> : null}
+      {consumoAberto ? <PainelConsumo consumo={consumo?.conta === conta ? consumo?.dados ?? null : null} ocupado={consumoOcupado} atualizar={() => void carregarConsumo()} fechar={() => setConsumoAberto(false)} /> : null}
     </Tela>
   );
 }
