@@ -8,10 +8,13 @@ const MAX_TEXTO = 120;
 
 export type Energia = 'baixa' | 'normal' | 'alta';
 export type Imprevisto = { inicio: string; duracaoMin: number; titulo?: string };
+// Blocos reutilizáveis: os limites refletem as opções do formulário de tarefas.
+export type Recorrencia = { tipo: 'dias'; intervalo: number } | { tipo: 'semanal'; dias: number[] } | { tipo: 'mensal'; dia: number };
+export const AVISOS_MIN = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] as const;
 export type Intencao =
   | { tipo: 'replanejar_dia'; data: string; imprevistos?: Imprevisto[]; sonoHoras?: number; energia?: Energia; semCondicoes?: boolean }
   | { tipo: 'adiar_item'; ref: string; para?: string }
-  | { tipo: 'criar_tarefa'; titulo: string; data?: string; hora?: string }
+  | { tipo: 'criar_tarefa'; titulo: string; data?: string; hora?: string; fim?: string; avisoMin?: number; recorrencia?: Recorrencia; ate?: string }
   | { tipo: 'adicionar_compra'; itens: { nome: string; quantidade?: number }[] }
   | { tipo: 'marcar_comprado'; ref: string }
   | { tipo: 'pausar_plano'; ref: string }
@@ -35,7 +38,17 @@ const hora = (v: unknown) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$
 const ref = (v: unknown) => typeof v === 'string' && /^r[0-9]{1,3}$/.test(v); // id efêmero dado pelo app: nunca o id real
 const inteiro = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 const so = (o: Obj, permitidos: string[], obrigatorios: string[]) =>
-  Object.keys(o).every(k => permitidos.includes(k)) && obrigatorios.every(k => k in o);
+  Object.keys(o).every(k => permitidos.includes(k)) && obrigatorios.every(k => Object.prototype.hasOwnProperty.call(o, k));
+
+function recorrenciaValida(v: unknown): v is Recorrencia {
+  if (!ehObj(v)) return false;
+  switch (v.tipo) {
+    case 'dias': return so(v, ['tipo', 'intervalo'], ['tipo', 'intervalo']) && inteiro(v.intervalo, 1, 90);
+    case 'semanal': return so(v, ['tipo', 'dias'], ['tipo', 'dias']) && Array.isArray(v.dias) && v.dias.length > 0 && v.dias.length <= 7 && new Set(v.dias).size === v.dias.length && v.dias.every(d => inteiro(d, 0, 6));
+    case 'mensal': return so(v, ['tipo', 'dia'], ['tipo', 'dia']) && (v.dia === -1 || inteiro(v.dia, 1, 31));
+    default: return false;
+  }
+}
 
 function intencaoValida(i: unknown): i is Intencao {
   if (!ehObj(i)) return false;
@@ -53,8 +66,12 @@ function intencaoValida(i: unknown): i is Intencao {
     case 'adiar_item':
       return so(i, ['tipo', 'ref', 'para'], ['tipo', 'ref']) && ref(i.ref) && (i.para === undefined || data(i.para));
     case 'criar_tarefa':
-      return so(i, ['tipo', 'titulo', 'data', 'hora'], ['tipo', 'titulo']) && texto(i.titulo) &&
-        (i.data === undefined || data(i.data)) && (i.hora === undefined || hora(i.hora));
+      return so(i, ['tipo', 'titulo', 'data', 'hora', 'fim', 'avisoMin', 'recorrencia', 'ate'], ['tipo', 'titulo']) && texto(i.titulo) &&
+        (i.data === undefined || data(i.data)) && (i.hora === undefined || hora(i.hora)) &&
+        (i.fim === undefined || (hora(i.fim) && typeof i.hora === 'string' && String(i.fim) > i.hora)) &&
+        (i.avisoMin === undefined || (hora(i.hora) && AVISOS_MIN.some(a => a === i.avisoMin))) &&
+        (i.recorrencia === undefined || recorrenciaValida(i.recorrencia)) &&
+        (i.ate === undefined || (i.recorrencia !== undefined && data(i.ate) && (i.data === undefined || String(i.ate) >= String(i.data))));
     case 'adicionar_compra':
       return so(i, ['tipo', 'itens'], ['tipo', 'itens']) && Array.isArray(i.itens) && i.itens.length > 0 && i.itens.length <= 20 &&
         i.itens.every(x => ehObj(x) && so(x, ['nome', 'quantidade'], ['nome']) && texto(x.nome, 80) &&
@@ -120,3 +137,9 @@ export const ferramentasAplicaveis = () => (Object.keys(FERRAMENTAS) as Ferramen
 export const riscoDe = (f: string): Risco => (Object.prototype.hasOwnProperty.call(FERRAMENTAS, f) ? FERRAMENTAS[f as Ferramenta] : 'bloqueada');
 export const precisaAprovar = (f: string, autorizadas: readonly string[] = []) =>
   riscoDe(f) !== 'interna_reversivel' || !autorizadas.includes(f);
+
+/** O transporte de qualquer fornecedor termina na mesma validação, sem confiar no schema remoto. */
+export function lerRespostaIA(texto: string): Pedido | null {
+  try { const v = validarPedido(JSON.parse(texto)); return v.ok ? v.pedido : null; }
+  catch { return null; }
+}
