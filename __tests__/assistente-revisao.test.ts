@@ -1,7 +1,9 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
 import { diaDoAssistente, DURACAO_TAREFA, fatosValidos } from '../src/dados/regras/assistente/dia';
-import { revisaoDoPedido, APLICAVEIS } from '../src/dados/regras/assistente/revisao';
+import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
+import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
+import type { Operacao } from '../src/dados/regras/assistente/operacoes';
 import { interpretarLocal } from '../supabase/functions/assistente/simulado';
 import type { Compromisso, Tarefa } from '../src/dados/regras/hoje';
 import type { ItemLista } from '../src/dados/regras/compras';
@@ -72,5 +74,52 @@ describe('revisão do pedido', () => {
     const x = { tipo: 'adicionar_compra' as const, itens: [{ nome: 'arroz' }] };
     const r = revisaoDoPedido({ versao: 1, intencoes: [x, x] }, dia());
     expect(r.operacoes).toHaveLength(1);
+  });
+});
+
+
+describe('catálogo e autorização local de revisão', () => {
+  const escopo = { pessoa: 'u', casa: 'c1', dia: HOJE };
+  const op = (id: string, titulo = id): Operacao => ({ id, ferramenta: 'tarefa.criar', args: { titulo }, frase: titulo, aprovarPorPadrao: true });
+  test('catálogo diferencia executável, planejado e desconhecido', () => {
+    expect(ferramentasAplicaveis()).toHaveLength(6);
+    expect([...APLICAVEIS]).toEqual(ferramentasAplicaveis());
+    expect(Object.keys(FERRAMENTAS)).toHaveLength(8);
+    for (const f of ['plano.pausar', 'atividade.reagendar', 'constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
+  });
+  test('aprovação parcial usa argumentos canônicos e ordem da revisão', () => {
+    const ctl = criarControleRevisao(), a = op('a'), b = op('b'), c = op('c');
+    ctl.publicar('e1', escopo, [a, b, c]);
+    a.args.titulo = 'alterado';
+    expect(ctl.consumir('e1', escopo, ['c', 'a'])).toEqual([op('a'), op('c')]);
+  });
+  test('ID desconhecido, vazio ou duplicado não autoriza execução parcial acidental', () => {
+    const ctl = criarControleRevisao();
+    ctl.publicar('e1', escopo, [op('a')]);
+    for (const ids of [[], ['a', 'a'], ['a', 'x']]) expect(ctl.consumir('e1', escopo, ids)).toBeNull();
+    expect(ctl.consumir('e1', escopo, ['a'])).toEqual([op('a')]);
+  });
+  test('outra conta, casa ou dia não reaproveita uma proposta', () => {
+    const ctl = criarControleRevisao();
+    ctl.publicar('e1', escopo, [op('a')]);
+    for (const e of [{ ...escopo, pessoa: 'v' }, { ...escopo, pessoa: null }, { ...escopo, casa: 'c2' }, { ...escopo, dia: '2026-12-03' }])
+      expect(ctl.consumir('e1', e, ['a'])).toBeNull();
+  });
+  test('execução em andamento, repetição A/B/A e proposta anterior não são aceitas', () => {
+    const ctl = criarControleRevisao();
+    ctl.publicar('a', escopo, [op('x')]);
+    expect(ctl.consumir('a', escopo, ['x'])).not.toBeNull();
+    ctl.publicar('b', escopo, [op('y')]);
+    expect(ctl.consumir('b', escopo, ['y'])).toBeNull();
+    ctl.finalizar('a');
+    expect(ctl.consumir('b', escopo, ['y'])).not.toBeNull();
+    ctl.finalizar('b');
+    expect(ctl.consumir('a', escopo, ['x'])).toBeNull();
+    expect(ctl.consumir('b', escopo, ['y'])).toBeNull();
+  });
+  test('operação planejada nunca passa pelo executor', () => {
+    const ctl = criarControleRevisao();
+    ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'plano.pausar' }]);
+    expect(ctl.consumir('e1', escopo, ['a'])).toBeNull();
   });
 });
