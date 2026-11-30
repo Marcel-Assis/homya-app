@@ -170,6 +170,48 @@ export type Database = {
         }
         Relationships: []
       }
+      assistant_runs: {
+        Row: {
+          aplicadas: number
+          created_at: string
+          desfeita: boolean
+          dia: string
+          falhas: number
+          feedback_at: string | null
+          id: string
+          intencoes: string[]
+          motivo: string | null
+          owner_id: string
+          resultado: string | null
+        }
+        Insert: {
+          aplicadas: number
+          created_at?: string
+          desfeita?: boolean
+          dia: string
+          falhas: number
+          feedback_at?: string | null
+          id: string
+          intencoes: string[]
+          motivo?: string | null
+          owner_id: string
+          resultado?: string | null
+        }
+        Update: {
+          aplicadas?: number
+          created_at?: string
+          desfeita?: boolean
+          dia?: string
+          falhas?: number
+          feedback_at?: string | null
+          id?: string
+          intencoes?: string[]
+          motivo?: string | null
+          owner_id?: string
+          resultado?: string | null
+        }
+        Relationships: []
+      }
       bill_payments: {
         Row: {
           amount: number
@@ -1845,6 +1887,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      memory_facts: {
+        Row: {
+          categoria: string
+          chave: string
+          created_at: string
+          fonte: string
+          id: string
+          owner_id: string
+          updated_at: string
+          valido_ate: string | null
+          valor: string
+          versao: number
+        }
+        Insert: {
+          categoria: string
+          chave: string
+          created_at?: string
+          fonte?: string
+          id?: string
+          owner_id: string
+          updated_at?: string
+          valido_ate?: string | null
+          valor: string
+          versao?: number
+        }
+        Update: {
+          categoria?: string
+          chave?: string
+          created_at?: string
+          fonte?: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+          valido_ate?: string | null
+          valor?: string
+          versao?: number
+        }
+        Relationships: []
       }
       movie_people: {
         Row: {
@@ -3846,6 +3927,76 @@ export type Database = {
         }
       }
       assign_groups: { Args: { p_ws: string }; Returns: undefined }
+      assistente_feedback: {
+        Args: {
+          p_desfeita?: boolean
+          p_id: string
+          p_motivo?: string
+          p_resultado: string
+        }
+        Returns: boolean
+      }
+      assistente_ia_reconciliar: {
+        Args: {
+          p_custo: number
+          p_id: number
+          p_latencia: number
+          p_resultado: string
+          p_tokens_in: number
+          p_tokens_out: number
+        }
+        Returns: undefined
+      }
+      assistente_ia_reservar: {
+        Args: {
+          p_maximo: number
+          p_modelo: string
+          p_owner: string
+          p_teto_global: number
+          p_teto_pessoa: number
+        }
+        Returns: number
+      }
+      assistente_memoria_apagar: { Args: { p_id: string }; Returns: boolean }
+      assistente_memoria_salvar: {
+        Args: {
+          p_categoria: string
+          p_chave: string
+          p_fonte?: string
+          p_id: string
+          p_valido_ate: string
+          p_valor: string
+          p_versao: number
+        }
+        Returns: {
+          categoria: string
+          chave: string
+          created_at: string
+          fonte: string
+          id: string
+          owner_id: string
+          updated_at: string
+          valido_ate: string | null
+          valor: string
+          versao: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "memory_facts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      assistente_registrar: {
+        Args: {
+          p_aplicadas: number
+          p_dia: string
+          p_falhas: number
+          p_id: string
+          p_intencoes: string[]
+        }
+        Returns: undefined
+      }
       build_league_groups: {
         Args: { p_ids: string[]; p_ws: string }
         Returns: undefined
@@ -4440,7 +4591,12 @@ export type Database = {
         Returns: Json
       }
       personal_plan_habit_values: {
-        Args: { p_fim: string; p_inicio: string; p_plan: string; p_series: string[] }
+        Args: {
+          p_fim: string
+          p_inicio: string
+          p_plan: string
+          p_series: string[]
+        }
         Returns: {
           dia: string
           estado: string
@@ -4830,12 +4986,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4859,11 +5015,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4884,11 +5040,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4909,11 +5065,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4926,11 +5082,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4944,3 +5100,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

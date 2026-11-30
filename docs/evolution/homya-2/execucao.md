@@ -6,25 +6,25 @@
 > O registro do Lab de 29/11 está arquivado em [historico-lab-29-11.md](historico-lab-29-11.md).
 
 ## Estado em 30/11/2026
-- **Marco:** 1 (auditoria curta e escopo congelado) concluído no PR desta thread; marco 2 (MVP utilizável) começa no lote 1.
+- **Marco:** 1 (auditoria curta e escopo congelado) concluído (#293 mesclado 30/11); marco 2 (MVP utilizável) começa no lote 1.
 - **Responsável técnico:** Claude (pedido do Gus, 30/11). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
 - **Hospedeiro:** dentro do app atual, por flag por conta (Gus, 30/11 09:17Z, ADR 0005).
 - **IA:** Claude (API da Anthropic), teto US$ 15/mês com corte automático (Gus, 30/11 09:16Z). Chave ainda não criada: até lá, adaptador simulado.
-- **Produção:** nada do Homya 2.0 publicado. `main` 0bc2a11. Banco sem migração do 2.0. Nenhum dado real usado.
-- **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)). Falta tudo do fluxo essencial; os módulos que ele usa já existem.
+- **Produção:** v190 aplicada (Gus, SQL Editor, 30/11 ~09:40Z, conferida por consulta: 3 tabelas, 7 funções, RLS ligado, anon sem acesso) e função `assistente` v1 publicada
+  (30/11, sem chave: só o intérprete local responde; sem login devolve 401). Nenhuma conta tem a flag ainda, então nada aparece para ninguém. Nenhum dado real usado.
+  A v190 não está no histórico de migrações do banco (foi pelo SQL Editor); não usar `migration repair` sem decisão.
+- **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 6 em execução. Falta: telas (lote 2), compras com pesquisa real, IA real, gates.
 
 ## Próximo passo
-Lote 1 (branch nova a partir da `main`): migração aditiva (memória, propostas/execuções, uso de IA), flag no servidor, esquema de intenção,
-planejador determinístico com os 7 cenários, RPC `assistente_aplicar` com pgTAP negativos, Edge Function `assistente` com adaptador simulado
-e Anthropic, teto de custo. Migração vai ao Gus para o ok antes de aplicar em produção; telas vão com prints antes do merge.
+1. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
 
 ## Pendências com o Gus
 | Item | O que precisa | Quando |
 |---|---|---|
 | Chave da Anthropic | criar a chave e colá-la como segredo `ANTHROPIC_API_KEY` nas Edge Functions do Supabase (passo a passo será enviado) | antes do lote 3 |
 | Fonte de pesquisa de compras (M-11) | escolher fonte permitida (custo/termos) | antes do lote 3 |
-| Trilha de lançamento (M-15: #238, #240 e candidatos #261–#266) | quem conduz e quando mesclar | quando puder |
-| Senha vazada (aviso do Supabase) | ligar no painel do Supabase (Auth > Proteção de senha) | quando puder |
+| Trilha de lançamento (M-15) | P0 #238 e #240 resolvidos (#295 e #296 mesclados 30/11); candidatos #261–#266 ficam para depois | — |
+| Senha vazada (aviso do Supabase) | só existe no plano Pro; se o projeto for gratuito, risco aceito e checagem de senha fraca no app | — |
 | Cadeia de PRs do Lab (#267–#292) | nada: serão fechados como substituídos quando o código reaproveitado entrar na `main` | lote 1 |
 
 ## Registro por lote
@@ -38,3 +38,21 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Testes e evidências: `npm run docs:sync` e `docs:check` locais (resultado no PR); CI do PR. Leitura de CI: #289 regressão verde em 357a7c7; #292 verde em e3b47c1.
 - Riscos: trilha de lançamento com P0 parada (M-15); sem staging remoto (mitigado por banco local + flag).
 - Próximo: lote 1.
+
+**30/11/2026 | Claude | Lote 1: base do assistente (sem tela)**
+- Decisões: IA interpreta, código planeja, banco aplica (ADR 0006); modelo padrão `claude-opus-5-5` com esforço baixo e teto mensal (configurável por `ASSISTENTE_MODELO`); fallback por recusa ligado.
+- Arquivos: `supabase/functions/assistente/` (contrato, intérprete local, IA, função), `src/dados/regras/assistente/` (planejador, operações),
+  `supabase/migrations/20261130120000_v190_assistente.sql`, `supabase/tests/110_assistente.test.sql`, catálogo `assistente`.
+- Migração v190 (aditiva): `memory_facts`, `assistant_runs`, `private.ai_usage`, funções de memória, registro, feedback e reserva de custo. Aplicada em 30/11 com o ok do Gus (cartão, 09:36Z); função `assistente` v1 publicada pelo MCP.
+- Testes: Jest 22 casos novos (contrato, planejador com 8 cenários, intérprete, operações); pgTAP 22 casos novos; banco local 326/326; `npm run verificar`
+  completo: tipos, 1061 testes e docs:check verdes; lint com 2 avisos antigos da `main` (Hoje/Resumo, já conhecidos desde 29/11, fora deste lote).
+- Riscos: o esquema JSON da saída da IA só é validado na primeira chamada real (com a chave); até lá o intérprete local responde.
+
+**30/11/2026 | Claude | Correções P0 da trilha de lançamento (M-15)**
+- Decisões: Claude conduz #238 e #240 (Gus, 30/11 09:31Z); layout da recuperação de senha e aviso novo da fila aprovados (cartão, 09:53Z).
+- PRs: #295 (fila por conta, operação tentada imutável, token novo por envio, 409 não confirma; porte do #238) mesclado 30/11;
+  #296 (recuperar senha de ponta a ponta, exclusão de conta mais rígida; porte do #240) mesclado 30/11. Achados do Codex corrigidos nos dois.
+- Produção: função `account` v3 publicada (30/11, com o ok do Gus); sem login devolve 401. Sem migração.
+- Correção extra: evento de recuperação que saía antes de a sessão se inscrever (rede rápida) fazia link válido parecer inválido.
+- Testes: fila 27, entrar 9, contexto 30, regressão completa do CI verde em cada SHA mesclado.
+- Próximo: fechar #238 e #240 como substituídos (pedir ao Gus/Marcel, PRs do Marcel).

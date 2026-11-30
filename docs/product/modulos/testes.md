@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (124 arquivos, 10078 linhas)
+## Código (128 arquivos, 10361 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -37,6 +37,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
+| `__tests__/assistente-planejador.test.ts` | 132 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 127 | O perfil e os planos: |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
 | `__tests__/projetos.test.ts` | 84 | Projetos (Tarefas › Projetos): |  |
 | `__tests__/voltar-e-versao.test.ts` | 80 | O voltar do Android (Gus 02/11) e a tela em branco depois de uma versão nova. |  |
-| `__tests__/mascaras.test.ts` | 79 | as máscaras dos campos de número (src/lib/mascaras.ts): |  |
-| … | | +84 arquivos | |
+| … | | +88 arquivos | |
 
 ## Testes
 

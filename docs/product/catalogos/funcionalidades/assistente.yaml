@@ -1,0 +1,48 @@
+# Funcionalidades do assistente do Homya 2.0 (escondidas: só contas com a flag app_metadata.homya_assistente). Formato: veja compras.yaml.
+# Escopo e estado do MVP: docs/evolution/homya-2/mvp.md. Arquitetura: ADR 0005 e 0006.
+verificado_em: lote-1
+modulo: assistente
+funcionalidades:
+  - id: assistente
+    nome: Assistente (Homya 2.0)
+    aliases: [homya 2, ia, inteligência pessoal]
+    descricao: Pedido em texto vira intenção tipada; o app monta a proposta do dia; a pessoa revisa; o app executa pelas gravações de sempre.
+    onde: ainda sem tela (lote 2); atrás da flag por conta
+    arquivos: [src/dados/regras/assistente/planejador.ts, src/dados/regras/assistente/operacoes.ts]
+    regras_estado: nos-filhos
+    estado: escondida
+    nota: MVP em construção (docs/evolution/homya-2/mvp.md, M-01 a M-15).
+  - id: assistente.contrato
+    nome: Contrato da intenção e política de risco
+    descricao: Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
+    simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar]
+    regras:
+      - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
+      - regra: Ferramenta fora da lista é bloqueada e sempre pede aprovação.
+        evidencia: supabase/functions/assistente/contrato.ts#riscoDe
+    regras_estado: lido-no-codigo
+    estado: escondida
+  - id: assistente.planejador
+    nome: Planejador do dia (replanejar)
+    aliases: [imprevisto, dormi pouco, hoje não consigo, plantão]
+    descricao: Compromisso rígido nunca muda; só o que colide se move; o opcional sai no cansaço; nada some (vai para amanhã).
+    simbolos: [src/dados/regras/assistente/planejador.ts#planejarDia, src/dados/regras/assistente/operacoes.ts#operacoesDoDia, src/dados/regras/assistente/operacoes.ts#operacoesDiretas]
+    regras:
+      - regra: Item que ainda cabe no horário dele não se move (estabilidade).
+        evidencia: src/dados/regras/assistente/planejador.ts#planejarDia
+      - regra: Compromisso não é movido pelo assistente; conflito entre rígidos é mostrado, não resolvido.
+        evidencia: src/dados/regras/assistente/operacoes.ts#operacoesDoDia
+    regras_estado: lido-no-codigo
+    estado: escondida
+  - id: assistente.interpretar
+    nome: Interpretar o pedido (IA no servidor e intérprete local)
+    descricao: Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
+    simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro]
+    regras:
+      - regra: Sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
+        evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
+      - regra: Modelo sem preço conhecido é contado caro, nunca barato.
+        evidencia: supabase/functions/assistente/ia.ts#custoMicro
+    regras_estado: lido-no-codigo
+    estado: escondida

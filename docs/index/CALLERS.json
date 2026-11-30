@@ -1,6 +1,9 @@
 {
   "src/dados/regras/habitos/anotar.ts#lerHabito": ["__tests__/anotar-habitos.test.ts#anot"],
   "src/dados/fila-regras.ts#ehRpc": ["__tests__/apoio/casa-falsa.tsx#aplicar","__tests__/apoio/casa-falsa.tsx#tabelasDa","src/dados/dados.tsx#DadosProvider","src/dados/dados.tsx#DadosProvider.concluir","src/dados/dados.tsx#DadosProvider.desconcluir","src/dados/fila.ts#anotarMinutos","src/dados/fila.ts#enviar","src/dados/fila.ts#mandar"],
+  "supabase/functions/assistente/contrato.ts#validarPedido": ["__tests__/assistente-contrato.test.ts#ok","__tests__/assistente-simulado.test.ts#i"],
+  "src/dados/regras/assistente/planejador.ts#MARGEM": ["__tests__/assistente-planejador.test.ts#conferir"],
+  "supabase/functions/assistente/simulado.ts#interpretarLocal": ["__tests__/assistente-simulado.test.ts#i"],
   "src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO": ["__tests__/atalhos.test.ts#D","src/app/(abas)/dinheiro.tsx#Dinheiro","src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"],
   "src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL": ["__tests__/atalhos.test.ts#P","src/app/(abas)/eu.tsx#Eu","src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"],
   "src/dados/regras/busca.ts#buscar": ["__tests__/busca.test.ts#ids"],
@@ -1678,6 +1681,7 @@
   "src/dados/regras/dinheiro.ts#gastoNoCartao": ["src/dados/regras/analises.ts#saiuAte"],
   "src/dados/regras/dinheiro.ts#idasDaVista": ["src/dados/regras/analises.ts#saiuAte"],
   "src/dados/regras/notas.ts#NOTA_MAX": ["src/dados/regras/anotar.ts#parte"],
+  "supabase/functions/assistente/contrato.ts#riscoDe": ["src/dados/regras/assistente/operacoes.ts#operacoesDiretas","src/dados/regras/assistente/operacoes.ts#operacoesDoDia"],
   "src/dados/regras/anotar.ts#dobrar": ["src/dados/regras/busca.ts#buscar","src/dados/regras/busca.ts#palavrasDe","src/dados/regras/compras.ts#comodoNoTexto","src/dados/regras/compras.ts#sugestoesAoDigitar","src/dados/regras/habitos/alimentos.ts#limpo","src/dados/regras/habitos/anotar.ts#achar","src/dados/regras/habitos/anotar.ts#casaNome","src/dados/regras/habitos/anotar.ts#estudo","src/dados/regras/habitos/anotar.ts#lerHabito","src/dados/regras/habitos/dieta.ts#norm","src/dados/regras/medidas.ts#lerMedida","src/dados/regras/tarefas.ts#lerTarefaEscrita"],
   "src/dados/regras/compras.ts#periodo": ["src/dados/regras/carro.ts#gastoPorPeriodo","src/dados/regras/carro.ts#verbaDoCarro"],
   "src/dados/regras/habitos/base.ts#mesmaTarefa": ["src/dados/regras/casa.ts#comodosDaFeita","src/dados/regras/habitos/agenda.ts#agendaEmTarefas","src/dados/regras/habitos/agenda.ts#irmasNaAgenda","src/dados/regras/habitos/agenda.ts#planoDaAgenda","src/dados/regras/habitos/ideias.ts#ideiaEmUso","src/dados/regras/habitos/tarefas.ts#marcaDoTreinoDeHoje","src/dados/regras/habitos/tarefas.ts#marcasDaTarefa","src/dados/regras/habitos/tarefas.ts#tarefasParaConcluir","src/dados/regras/projetos.ts#estadoDaEtapa","src/dados/regras/projetos.ts#projetoDaTarefa","src/dados/regras/tarefaHabito.ts#habitoDaTarefa"],
