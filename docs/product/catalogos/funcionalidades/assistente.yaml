@@ -19,6 +19,8 @@ funcionalidades:
     regras:
       - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
+      - regra: Tarefa composta aceita recorrência diária por intervalo, semanal por dias ou mensal; fim e aviso exigem hora e validade exige recorrência.
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Datas de calendário inexistentes recusam o pedido inteiro (incluindo fevereiro e anos bissextos).
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Ferramenta fora da lista própria (inclusive chaves herdadas de Object) é bloqueada e sempre pede aprovação.
@@ -44,6 +46,8 @@ funcionalidades:
     regras:
       - regra: Sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
+      - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
+        evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
       - regra: Modelo sem preço conhecido é contado caro, nunca barato.
         evidencia: supabase/functions/assistente/ia.ts#custoMicro
     regras_estado: lido-no-codigo
@@ -59,6 +63,8 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
       - regra: Catálogo único distingue ferramentas executáveis de planejadas; plano e atividade viram observação, nunca ação.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
+      - regra: Criação de tarefa composta usa o formulário e a conversão de colunas existentes; mostra a primeira ocorrência efetiva e recusa término anterior a ela.
+        evidencia: src/dados/regras/assistente/operacoes.ts#formTarefaDaOperacao
       - regra: Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
