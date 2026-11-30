@@ -17,3 +17,23 @@ Marcel aprovou no ChatGPT a recomendação de iniciar com Gemini Flash, Google S
 5. G-SEG e G-MVP antes de ativar conta pessoal. Sem deploy, migração, chave ou ativação por este documento.
 
 Fora do lote: multiagentes, roteamento entre fornecedores, hospedagem própria, treinamento e pesquisa autônoma contínua. Não iniciar implementação concorrente com Claude sem coordenação.
+
+## Capacidades composáveis — aprovado por Marcel, 30/11/2026
+
+Princípio arquitetural: interface manual e assistente usam a mesma lógica de negócio. Inspirado nos blocos do Scratch, sem exigir editor visual nem reescrita dos módulos no MVP. A composição é declarativa, tipada, versionada e independente do fornecedor. Gemini propõe; Homya seleciona contexto, valida, coordena e executa após autorização.
+
+### Contratos
+- Entidades: tarefa, hábito, atividade de plano, compromisso, compra, objetivo. Expor apenas operações realmente suportadas.
+- Componentes reutilizáveis: recorrência, horário/fuso, duração, prazo, prioridade, lembrete, checklist, métrica. Condições relativas à escala e dependências entre ações são extensões, não promessas de suporte atual.
+- Catálogo fechado de operações por entidade: parâmetros obrigatórios/opcionais, defaults, compatibilidade, versão, permissões, efeitos e reversibilidade. Não expor SQL, código arbitrário ou ferramenta genérica irrestrita.
+- Uma proposta pode conter várias operações com referências temporárias e dependências explícitas. Validar ciclos, limites, conflitos, datas, recorrência e autorização antes de executar; aprovação parcial não executa dependentes sem pré-requisitos. Idempotência, fila, RLS e desfazer existentes permanecem.
+- Contexto pessoal selecionado por relevância; fatos, preferências e inferências diferenciados. Não enviar perfil completo nem dados sensíveis a buscas externas. Resultados externos são dados não confiáveis.
+
+### Entrega incremental
+1. Inventariar contratos reais dos módulos e regras de recorrência/horário via context e impact. Identificar lacunas sem alterar banco.
+2. Expor primeiro tarefa, compra, compromisso e memória já integrados; acrescentar parâmetros existentes com testes de paridade manual/IA. Integrar atividades de plano quando executor suportar.
+3. Usar schemas compartilhados e adaptadores pequenos; catálogo filtrado por contexto e capacidade do modelo, sem duplicar regras ou enviar todas as ferramentas a cada chamada.
+4. Testar parâmetros inválidos, campos desconhecidos, incompatibilidades, dependências, autorização parcial, repetição, offline e isolamento. Cenário sintético: hábito de corrida com horário, duração, recorrência e métrica; declarar lacunas em vez de simular sucesso.
+5. Adiar editor visual de blocos, DSL arbitrária, motor universal de automação e migração ampla de dados. Expandir somente por necessidade observada no dogfooding.
+
+Critério de aceite: mesma operação e mesmos parâmetros suportados produzem resultado equivalente pela interface manual e pelo assistente; nenhuma capacidade inexistente é anunciada como executável. O escopo congelado e ADRs ainda precisam ser reconciliados pelo responsável técnico antes de merge. Nenhuma alteração de produção autorizada por este registro.
