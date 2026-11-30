@@ -17,7 +17,7 @@ export const ESQUEMA = obj({
           imprevistos: { type: "array", maxItems: 5, items: obj({ inicio: HORA, duracaoMin: { type: "integer" }, titulo: { type: "string" } }, ["inicio", "duracaoMin"]) } },
           ["tipo", "data"]),
         obj({ tipo: { const: "adiar_item" }, ref: REF, para: DATA }, ["tipo", "ref"]),
-        obj({ tipo: { const: "criar_tarefa" }, titulo: { type: "string" }, data: DATA, hora: HORA, fim: HORA, avisoMin: { type: "integer", enum: [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] }, ate: DATA,
+        obj({ tipo: { const: "criar_tarefa" }, titulo: { type: "string" }, data: DATA, hora: HORA, fim: HORA, avisoMin: { type: "integer", enum: [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] }, ate: DATA, passos: { type: "array", minItems: 1, maxItems: 12, items: { type: "string" } },
           recorrencia: { anyOf: [
             obj({ tipo: { const: "dias" }, intervalo: { type: "integer", minimum: 1, maximum: 90 } }, ["tipo", "intervalo"]),
             obj({ tipo: { const: "semanal" }, dias: { type: "array", minItems: 1, maxItems: 7, items: { type: "integer", minimum: 0, maximum: 6 } } }, ["tipo", "dias"]),
@@ -44,7 +44,7 @@ Regras:
 - "Comprei X" vira "marcar_comprado" só se X estiver nos itens com origem "compra"; senão, "pergunta".
 - "lembrar" só quando a pessoa pede para guardar algo dela (preferência, horário, restrição). Nunca guarde saúde, diagnóstico,
   remédio, dinheiro, endereço, documento ou dados de outras pessoas: use "nao_suportado" explicando que isso não se guarda.
-- Para criar tarefa recorrente: dias (intervalo 1 a 90), semanal (0 domingo a 6 sábado), mensal (dia 1 a 31 ou -1 último); fim e aviso exigem hora; ate exige recorrência. Não invente parâmetros.
+- Para criar tarefa recorrente: dias (intervalo 1 a 90), semanal (0 domingo a 6 sábado), mensal (dia 1 a 31 ou -1 último); fim e aviso exigem hora; ate exige recorrência. passos são textos das etapas, até 12. Não invente parâmetros.
 - Pergunte só o indispensável (uma pergunta curta). Se não houver ação suportada, use "nao_suportado" com uma alternativa útil.
 - Não dê conselho médico. Não prometa nada que o esquema não permita (pagar, enviar mensagem, comprar sozinho).`;
 
