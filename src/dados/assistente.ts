@@ -13,7 +13,7 @@ import { useCompromissos } from './compromissos';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { formDe } from './regras/tarefas';
-import { diaDoAssistente, fatosValidos, type DiaDoAssistente } from './regras/assistente/dia';
+import { diaDoAssistente, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
 import { formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { useSessao } from './sessao';
@@ -49,7 +49,7 @@ export function useAssistente() {
       let pedido: Pedido | null = null, fonte: Fonte = 'local';
       try {
         const { data, error } = await supabase.functions.invoke('assistente', {
-          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: fatosValidos(memoria, hoje).slice(0, 20).map(f => ({ chave: f.chave, valor: f.valor })) },
+          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; }
