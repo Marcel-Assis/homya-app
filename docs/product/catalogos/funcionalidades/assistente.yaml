@@ -57,11 +57,13 @@ funcionalidades:
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
-      - regra: Ferramenta que o app ainda não aplica (plano, atividade) vira observação, nunca ação.
+      - regra: Catálogo único distingue ferramentas executáveis de planejadas; plano e atividade viram observação, nunca ação.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
-      - regra: A mesma execução não se aplica duas vezes; o registro guarda só tipos e contagens, nunca o texto.
+      - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
+        evidencia: src/dados/regras/assistente/revisao.ts#criarControleRevisao
+      - regra: O registro guarda só tipos e contagens, nunca o texto.
         evidencia: src/dados/assistente.ts#useAssistente
     regras_estado: lido-no-codigo
     estado: escondida
@@ -72,6 +74,8 @@ funcionalidades:
     onde: /hoje/memoria (link na tela do assistente)
     simbolos: ["src/app/(abas)/hoje/memoria.tsx#PaginaMemoria", src/dados/assistente.ts#salvarFato, src/dados/assistente.ts#apagarFato, src/dados/assistente.ts#lerMemoria]
     regras:
+      - regra: A memória temporária vencida é excluída também no ponto de envio da solicitação.
+        evidencia: src/dados/assistente.ts#useAssistente
       - regra: Acrescentar só com a flag; ler e apagar sempre (direito do titular).
         evidencia: "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria"
     regras_estado: lido-no-codigo
