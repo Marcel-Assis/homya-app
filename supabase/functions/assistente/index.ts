@@ -8,15 +8,15 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { lerRespostaIA, type Pedido } from "./contrato.ts";
 import { interpretarLocal } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini } from "./ia.ts";
+import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "anthropic";
 const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : PROVEDOR === "anthropic" ? Deno.env.get("ANTHROPIC_API_KEY") ?? "" : "";
 const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? (PROVEDOR === "gemini" ? GEMINI_MODELO : "claude-opus-5-5");
 const GEMINI_AUTORIZADO = PROVEDOR === "gemini" && MODELO === GEMINI_MODELO && Deno.env.get("ASSISTENTE_GEMINI_PAGO") === "sim";
-const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês (Gus, 30/11)
-const TETO_PESSOA = Number(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO") ?? 10_000_000);
+const TETO_GLOBAL = tetoMicro(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO")); // US$ 5/mês global (Marcel, 30/11)
+const TETO_PESSOA = Math.min(TETO_GLOBAL, tetoMicro(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO")));
 const MAX_SAIDA = 1500; // tokens: a intenção é curta
 const RESERVA = 60_000; // microdólares reservados por pedido antes de saber o custo real (folga sobre o pior caso esperado)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
