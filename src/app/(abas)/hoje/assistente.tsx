@@ -57,7 +57,7 @@ export default function PaginaAssistente() {
     if (!e) return;
     setOcupado(true);
     try {
-      const r = await aplicar(e, e.revisao.operacoes.filter(o => !fora.has(o.id)));
+      const r = await aplicar(e, e.revisao.operacoes.filter(o => !fora.has(o.id)).map(o => o.id));
       setRes(r);
       if (r.desfazer) aviso(r.aplicadas === 1 ? 'Uma mudança aplicada' : `${r.aplicadas} mudanças aplicadas`, { desfazer: r.desfazer });
     } finally { setOcupado(false); }
