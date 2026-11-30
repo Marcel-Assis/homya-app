@@ -55,7 +55,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 6939 linhas)
+## Código (16 arquivos, 6947 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -69,8 +69,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
 | `src/dados/fila-regras.ts` | 72 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Dinheiro e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
+| `src/dados/supabase.ts` | 53 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, pegarRecuperacaoCedo, solto |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |
-| `src/dados/supabase.ts` | 45 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, solto |
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/components/SeloRede.tsx` | 40 | Selo de uma linha enquanto falta internet ou o login venceu: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |

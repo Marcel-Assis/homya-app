@@ -2,14 +2,16 @@
    Abre sem internet com a última cópia guardada (como o PWA), e relê do banco quando a internet volta. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+import * as Linking from 'expo-linking';
 
 import { ler, gravar } from '@/lib/guardado';
-import { supabase, configurado, definirCasaDoAparelho } from './supabase';
+import { supabase, configurado, definirCasaDoAparelho, pegarRecuperacaoCedo } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
-import { JA_ENTROU } from './entrar';
+import { JA_ENTROU, linkDeRecuperacao } from './entrar';
 import { limparTempoPrograma } from './tempoPrograma';
 import { apagarCopias } from './copiaLocal';
 
@@ -24,7 +26,10 @@ export type Casa = {
   active: boolean;
 };
 
+type Recuperacao = { tipo: 'verificando' | 'invalida' } | { tipo: 'senha'; uid: string };
 type Sessao = {
+  recuperacao: Recuperacao | null;
+  encerrarRecuperacao: () => Promise<boolean>;
   configurado: boolean;
   carregando: boolean;
   sessao: Session | null;
@@ -48,28 +53,87 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [casaId, setCasaId] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(configurado);
   const [copia, setCopia] = useState(false);
-  const uid = sessao?.user.id ?? null;
+  const urlNativa = Linking.useLinkingURL();
+  const [recuperacao, setRecuperacao] = useState<Recuperacao | null>(() => Platform.OS === 'web' && linkDeRecuperacao(window.location.href) ? { tipo: 'verificando' } : null);
+  const atualRec = useRef(recuperacao);
+  const setRec = (r: Recuperacao | null) => { atualRec.current = r; setRecuperacao(r); };
+  const uid = recuperacao ? null : sessao?.user.id ?? null;
+  // o tempo do programa segue a conta logada, não o uid escondido durante a recuperação de senha
+  const contaLogada = sessao?.user.id ?? null;
   const donoTempo=useRef<string|null>(null);
-  useEffect(()=>{const anterior=donoTempo.current;donoTempo.current=uid??null;if(anterior&&anterior!==uid){void limparTempoPrograma(anterior);}},[uid]);
+  useEffect(()=>{const anterior=donoTempo.current;donoTempo.current=contaLogada;if(anterior&&anterior!==contaLogada){void limparTempoPrograma(anterior);}},[contaLogada]);
 
   useEffect(() => {
     if (!configurado) return;
-    let eventoRecebido = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (eventoRecebido) return;
-      void carregarFila(data.session?.user.id ?? null);
-      setSessao(data.session);
-      if (data.session) gravar(JA_ENTROU, 1);
-      if (!data.session) setCarregando(false);
-    });
+    let recebeuEvento = false;
+    let vivo = true;
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
-      eventoRecebido = true;
-      void carregarFila(s?.user.id ?? null);
+      recebeuEvento = true;
+      void carregarFila(s?.user.id ?? null); // fila por conta (#295)
+      if (evento === 'PASSWORD_RECOVERY' && s) {
+        setRec({ tipo: 'senha', uid: s.user.id });
+        setCarregando(false);
+      } else if (evento === 'SIGNED_OUT') {
+        if (atualRec.current) setRec({ tipo: 'invalida' });
+        setCarregando(false);
+      } else if (atualRec.current?.tipo === 'senha' && s?.user.id !== atualRec.current.uid) {
+        setRec({ tipo: 'invalida' });
+      }
       setSessao(s);
       if (s) gravar(JA_ENTROU, 1);
-      if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') liberarFila();
+      if (!atualRec.current && (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED')) liberarFila();
     });
-    return () => data.subscription.unsubscribe();
+    supabase.auth.getSession().then(({ data }) => {
+      if (!vivo) return;
+      if (!recebeuEvento) {
+        void carregarFila(data.session?.user.id ?? null);
+        setSessao(data.session);
+        if (data.session) gravar(JA_ENTROU, 1);
+      }
+      const cedo = pegarRecuperacaoCedo(); // evento de recuperação que saiu antes desta inscrição
+      if (cedo && data.session?.user.id === cedo && atualRec.current?.tipo === 'verificando') {
+        setSessao(data.session); setRec({ tipo: 'senha', uid: cedo }); setCarregando(false); return;
+      }
+      // Uma URL de recuperação sem evento verificado (link vencido, reutilizado
+      // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
+      if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
+      if (!data.session || atualRec.current) setCarregando(false);
+    }, () => { if (vivo) { if (atualRec.current) { setRec({ tipo: 'invalida' }); } setCarregando(false); } });
+    return () => { vivo = false; data.subscription.unsubscribe(); };
+  }, []);
+
+  // No app nativo, o PKCE precisa trocar o código explicitamente. O evento de
+  // recuperação (ou redirectType retornado pelo SDK) é obrigatório.
+  const ultimoLink = useRef<string | null>(null);
+  useEffect(() => {
+    if (Platform.OS === 'web' || !urlNativa || ultimoLink.current === urlNativa) return;
+    const link = linkDeRecuperacao(urlNativa);
+    if (!link) return;
+    ultimoLink.current = urlNativa;
+    setRec({ tipo: 'verificando' });
+    setCarregando(false);
+    if (link.erro || !link.codigo) { setRec({ tipo: 'invalida' }); return; }
+    supabase.auth.exchangeCodeForSession(link.codigo).then(({ data, error }) => {
+      if (ultimoLink.current !== urlNativa) return;
+      if (error || !data.session) { setRec({ tipo: 'invalida' }); return; }
+      const tipo = (data as { redirectType?: string | null }).redirectType;
+      if (tipo === 'recovery') { setSessao(data.session); setRec({ tipo: 'senha', uid: data.session.user.id }); }
+      else if (!(atualRec.current?.tipo === 'senha' && atualRec.current.uid === data.session.user.id)) setRec({ tipo: 'invalida' });
+    }, () => { if (ultimoLink.current === urlNativa) setRec({ tipo: 'invalida' }); });
+  }, [urlNativa]);
+
+  const encerrarRecuperacao = useCallback(async () => {
+    try {
+      // como em sair: cancela o push deste aparelho enquanto ainda há sessão, senão ele seguiria recebendo os avisos da conta
+      try { await esquecerAparelho(); } catch { /* não impede encerrar a recuperação */ }
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) return false;
+      setSessao(null);
+      if (Platform.OS === 'web') window.history.replaceState(null, '', '/');
+      setRec(null);
+      setCarregando(false);
+      return true;
+    } catch { return false; }
   }, []);
 
   const recarregar = useCallback(async () => {
@@ -155,8 +219,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   }, [uid]);
 
   const valor = useMemo(
-    () => ({ configurado, carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair }),
-    [carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair],
+    () => ({ configurado, carregando, sessao: recuperacao ? null : sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao }),
+    [carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
