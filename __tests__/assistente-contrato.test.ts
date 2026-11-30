@@ -1,5 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
-import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES } from '../supabase/functions/assistente/contrato';
+import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA } from '../supabase/functions/assistente/contrato';
+
+import { contextoParaIA } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -63,5 +65,33 @@ describe('regressões de calendário e catálogo fechado', () => {
   test.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])('bloqueia chave herdada %s', ferramenta => {
     expect(riscoDe(ferramenta)).toBe('bloqueada');
     expect(precisaAprovar(ferramenta, [ferramenta])).toBe(true);
+  });
+});
+
+
+describe('blocos temporais e fronteira do fornecedor', () => {
+  const tarefa = { tipo: 'criar_tarefa', titulo: 'Corrida', data: '2026-12-02', hora: '09:00' };
+  test.each([{ tipo: 'dias', intervalo: 1 }, { tipo: 'dias', intervalo: 2 }, { tipo: 'semanal', dias: [1, 3, 5] }, { tipo: 'mensal', dia: -1 }])('aceita recorrência %o', recorrencia => {
+    expect(ok([{ ...tarefa, recorrencia, fim: '10:00', avisoMin: 30, ate: '2026-12-31' }]).ok).toBe(true);
+  });
+  test.each([{ tipo: 'dias', intervalo: 0 }, { tipo: 'dias', intervalo: 91 }, { tipo: 'semanal', dias: [] }, { tipo: 'semanal', dias: [1, 1] }, { tipo: 'semanal', dias: [7] }, { tipo: 'mensal', dia: 0 }, { tipo: 'mensal', dia: 32 }, { tipo: 'dias', intervalo: 2, extra: true }])('rejeita recorrência inválida %o', recorrencia => {
+    expect(ok([{ ...tarefa, recorrencia }]).ok).toBe(false);
+  });
+  test('impede combinações incompatíveis', () => {
+    expect(ok([{ ...tarefa, hora: undefined, fim: '10:00' }]).ok).toBe(false);
+    expect(ok([{ ...tarefa, fim: '08:00' }]).ok).toBe(false);
+    expect(ok([{ ...tarefa, avisoMin: 7 }]).ok).toBe(false);
+    expect(ok([{ ...tarefa, hora: undefined, avisoMin: 0 }]).ok).toBe(false);
+    expect(ok([{ ...tarefa, ate: '2026-12-31' }]).ok).toBe(false);
+    expect(ok([{ ...tarefa, recorrencia: { tipo: 'dias', intervalo: 1 }, ate: '2026-12-01' }]).ok).toBe(false);
+  });
+  test('resposta remota passa pelo mesmo contrato', () => {
+    expect(lerRespostaIA('não é JSON')).toBeNull();
+    expect(lerRespostaIA(JSON.stringify({ versao: 1, intencoes: [{ ...tarefa, fim: '08:00' }] }))).toBeNull();
+    expect(lerRespostaIA(JSON.stringify({ versao: 1, intencoes: [tarefa] }))).toEqual({ versao: 1, intencoes: [tarefa] });
+  });
+  test('projeção remove campos extras de todos os objetos', () => {
+    const corpo = { hoje: '2026-12-02', agora: '08:00', texto: 'oi', email: 'teste', itens: [{ ref: 'r1', titulo: 'a', origem: 'tarefa', id: 'privado' }], memoria: [{ chave: 'b', valor: 'c', owner: 'privado' }] };
+    expect(contextoParaIA(corpo)).toEqual({ hoje: corpo.hoje, agora: corpo.agora, pedido: corpo.texto, itens: [{ ref: 'r1', titulo: 'a', origem: 'tarefa' }], memoria: [{ chave: 'b', valor: 'c' }] });
   });
 });
