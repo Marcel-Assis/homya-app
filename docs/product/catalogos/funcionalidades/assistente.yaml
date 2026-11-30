@@ -19,7 +19,7 @@ funcionalidades:
     regras:
       - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
-      - regra: Tarefa composta aceita recorrência diária por intervalo, semanal por dias ou mensal; fim e aviso exigem hora e validade exige recorrência.
+      - regra: Tarefa composta aceita recorrência diária por intervalo, semanal por dias ou mensal; fim e aviso exigem hora e validade exige recorrência; checklist opcional de até 12 passos.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Datas de calendário inexistentes recusam o pedido inteiro (incluindo fevereiro e anos bissextos).
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
@@ -48,6 +48,8 @@ funcionalidades:
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
       - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
         evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
+      - regra: Transporte Gemini opt-in no servidor, com configuração paga declarada, modelo permitido, reserva prévia e contabilização de tokens de pensamento; sem recibo preserva a reserva.
+        evidencia: supabase/functions/assistente/ia.ts#normalizarGemini
       - regra: Modelo sem preço conhecido é contado caro, nunca barato.
         evidencia: supabase/functions/assistente/ia.ts#custoMicro
     regras_estado: lido-no-codigo
