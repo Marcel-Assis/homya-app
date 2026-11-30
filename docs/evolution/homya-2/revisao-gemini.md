@@ -37,3 +37,7 @@ Princípio arquitetural: interface manual e assistente usam a mesma lógica de n
 5. Adiar editor visual de blocos, DSL arbitrária, motor universal de automação e migração ampla de dados. Expandir somente por necessidade observada no dogfooding.
 
 Critério de aceite: mesma operação e mesmos parâmetros suportados produzem resultado equivalente pela interface manual e pelo assistente; nenhuma capacidade inexistente é anunciada como executável. O escopo congelado e ADRs ainda precisam ser reconciliados pelo responsável técnico antes de merge. Nenhuma alteração de produção autorizada por este registro.
+
+## Transferência de coordenação — 30/11/2026
+
+Marcel designou explicitamente o ChatGPT como coordenador técnico substituto do Claude. A coordenação, implementação, revisão, testes e manutenção dos documentos passam ao ChatGPT; não há dependência de aprovação técnica do Claude. Esta decisão substitui as referências anteriores à necessidade de coordenação com Claude neste documento e no inventário. Preservar aprovações de produto, segurança, banco e publicação previstas em AGENTS. Reconciliar os documentos canônicos no PR antes de merge; verificar trabalho concorrente e não sobrescrever alterações alheias.
