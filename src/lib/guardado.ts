@@ -2,11 +2,12 @@
    no Android e na web. Erro de leitura ou escrita nunca derruba a tela: volta o valor padrão. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export async function ler<T>(chave: string, padrao: T): Promise<T> {
+export async function ler<T>(chave: string, padrao: T, estrito = false): Promise<T> {
   try {
     const v = await AsyncStorage.getItem(chave);
     return v == null ? padrao : (JSON.parse(v) as T);
-  } catch {
+  } catch (e) {
+    if (estrito) throw e;
     return padrao;
   }
 }
