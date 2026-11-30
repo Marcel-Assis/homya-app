@@ -1,0 +1,76 @@
+/* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
+   ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
+import { diaDoAssistente, DURACAO_TAREFA, fatosValidos } from '../src/dados/regras/assistente/dia';
+import { revisaoDoPedido, APLICAVEIS } from '../src/dados/regras/assistente/revisao';
+import { interpretarLocal } from '../supabase/functions/assistente/simulado';
+import type { Compromisso, Tarefa } from '../src/dados/regras/hoje';
+import type { ItemLista } from '../src/dados/regras/compras';
+
+const HOJE = '2026-12-02';
+const t = (id: string, o: Partial<Tarefa> = {}): Tarefa => ({ id, household_id: 'c1', title: id, due_date: HOJE, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
+const c = (id: string, o: Partial<Compromisso> = {}): Compromisso => ({ id, title: id, on_day: HOJE, at_time: '15:00:00', end_day: null, private: false, created_by: 'u', yearly: false, ...o });
+const i = (id: string, o: Partial<ItemLista> = {}): ItemLista => ({ id, title: id, quantity: null, checked: false, ...o });
+
+describe('dia do assistente', () => {
+  test('só o de hoje e aberto; compromisso rígido; refs sem id real', () => {
+    const d = diaDoAssistente(HOJE, 8 * 60, [t('a', { due_time: '14:00:00' }), t('feita', { status: 'done' }), t('amanha', { due_date: '2026-12-03' })], [c('consulta'), c('ontem', { on_day: '2026-12-01' })], [i('leite'), i('pao', { checked: true })]);
+    expect(d.dia.itens.map(x => x.id)).toEqual(['a', 'consulta']);
+    expect(d.dia.itens[0]).toMatchObject({ inicio: 14 * 60, duracao: DURACAO_TAREFA, rigido: false });
+    expect(d.dia.itens[1]).toMatchObject({ inicio: 15 * 60, rigido: true });
+    expect(d.refs.map(r => [r.ref, r.titulo, r.origem])).toEqual([['r1', 'a', 'tarefa'], ['r2', 'consulta', 'compromisso'], ['r3', 'leite', 'compra']]);
+    // o que vai para a IA: só ref, título e origem (o app manda isso; o id fica no aparelho)
+    expect(JSON.stringify(d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })))).not.toContain('c1');
+  });
+  test('compromisso de vários dias que passa por hoje entra sem hora', () => {
+    const d = diaDoAssistente(HOJE, 0, [], [c('viagem', { on_day: '2026-12-01', end_day: '2026-12-04' })], []);
+    expect(d.dia.itens[0]).toMatchObject({ id: 'viagem', inicio: undefined, rigido: true });
+  });
+});
+
+describe('dia do assistente: de quem e quando', () => {
+  test('tarefa de outro morador não entra; sem responsável ou de quem saiu da casa entra', () => {
+    const membros = [{ user_id: 'u' }, { user_id: 'outro' }] as never[];
+    const d = diaDoAssistente(HOJE, 0, [t('minha', { assigned_to: 'u' }), t('dele', { assigned_to: 'outro' }), t('livre'), t('saiu', { assigned_to: 'ex' })], [], [], { eu: 'u', membros });
+    expect(d.dia.itens.map(x => x.id)).toEqual(['minha', 'livre', 'saiu']);
+  });
+  test('compromisso anual de outro ano entra no aniversário, com a hora', () => {
+    const d = diaDoAssistente(HOJE, 0, [], [c('aniversario', { on_day: '2020-12-02', yearly: true, at_time: '19:00:00' }), c('outro', { on_day: '2020-12-03', yearly: true })], []);
+    expect(d.dia.itens).toHaveLength(1);
+    expect(d.dia.itens[0]).toMatchObject({ id: 'aniversario', inicio: 19 * 60, rigido: true });
+  });
+  test('memória temporária vencida não vai para a IA', () => {
+    expect(fatosValidos([{ valido_ate: null }, { valido_ate: '2026-12-01' }, { valido_ate: HOJE }], HOJE)).toHaveLength(2);
+  });
+});
+
+describe('revisão do pedido', () => {
+  const dia = () => diaDoAssistente(HOJE, 8 * 60, [t('estudar', { due_time: '14:00:00' }), t('lavar')], [c('consulta', { at_time: '17:00:00' })], [i('leite')]);
+  test('imprevisto às 14h: cria o compromisso, move a tarefa, nunca move o compromisso', () => {
+    const r = revisaoDoPedido(interpretarLocal('Tenho que resolver uma coisa às 14h, leva umas 2 horas', HOJE), dia());
+    expect(r.operacoes.every(o => APLICAVEIS.has(o.ferramenta))).toBe(true);
+    expect(r.operacoes.some(o => o.ferramenta === 'compromisso.criar' && o.args.hora === '14:00')).toBe(true);
+    const mov = r.operacoes.find(o => o.alvo === 'estudar');
+    expect(mov).toMatchObject({ ferramenta: 'tarefa.reagendar' });
+    expect(r.operacoes.some(o => o.alvo === 'consulta')).toBe(false);
+    expect(new Set(r.operacoes.map(o => o.id)).size).toBe(r.operacoes.length);
+  });
+  test('compra vira operação; marcar comprado de item que não existe vira pergunta', () => {
+    const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'adicionar_compra', itens: [{ nome: 'arroz' }] }, { tipo: 'marcar_comprado', ref: 'r9' }] }, dia());
+    expect(r.operacoes.map(o => o.ferramenta)).toEqual(['compra.adicionar']);
+    expect(r.perguntas).toHaveLength(1);
+  });
+  test('plano e atividade ainda não se aplicam: viram observação, não ação', () => {
+    const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'pausar_plano', ref: 'r1' }] }, dia());
+    expect(r.operacoes).toHaveLength(0);
+  });
+  test('replanejar outro dia não inventa plano: pergunta', () => {
+    const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'replanejar_dia', data: '2026-12-05', sonoHoras: 4 }] }, dia());
+    expect(r.operacoes).toHaveLength(0);
+    expect(r.perguntas[0]).toMatch(/hoje/);
+  });
+  test('duas intenções iguais não duplicam a operação', () => {
+    const x = { tipo: 'adicionar_compra' as const, itens: [{ nome: 'arroz' }] };
+    const r = revisaoDoPedido({ versao: 1, intencoes: [x, x] }, dia());
+    expect(r.operacoes).toHaveLength(1);
+  });
+});

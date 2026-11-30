@@ -1,0 +1,152 @@
+/* Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. Três passos numa página só: contar o que aconteceu,
+   revisar o que muda (cada mudança com a sua chave; nada se aplica sem o toque em Aplicar) e o resultado com o Desfazer e o
+   retorno (resolveu / em parte / não). Sem a IA ou sem rede, o intérprete local entende as frases comuns (F15). */
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Brain, CalendarClock, Moon, ShoppingCart, BatteryLow } from 'lucide-react-native';
+
+import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChave, Texto, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { hojeStr } from '@/lib/datas';
+import { fatosValidos } from '@/dados/regras/assistente/dia';
+import { darRetorno, lerMemoria, useAssistente, type Entendido, type Fato, type Resultado } from '@/dados/assistente';
+
+const EXEMPLOS = [
+  { icone: CalendarClock, titulo: 'Imprevisto', texto: 'Tenho que resolver uma coisa às 14h, leva umas 2 horas' },
+  { icone: Moon, titulo: 'Dormi pouco', texto: 'Dormi só 4 horas' },
+  { icone: BatteryLow, titulo: 'Hoje não dá', texto: 'Hoje não vou conseguir fazer tudo' },
+  { icone: ShoppingCart, titulo: 'Comprar', texto: 'Preciso comprar leite e pão' },
+];
+const MAX = 500;
+
+export default function PaginaAssistente() {
+  const router = useRouter();
+  const aviso = useAviso();
+  const { liberado, entender, aplicar } = useAssistente();
+  const [texto, setTexto] = useState('');
+  const [erro, setErro] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [e, setE] = useState<Entendido | null>(null);
+  const [fora, setFora] = useState<Set<string>>(new Set()); // operações que a pessoa desligou
+  const [res, setRes] = useState<Resultado | null>(null);
+  const [retorno, setRetorno] = useState<'resolveu' | 'em_parte' | 'nao' | null>(null);
+  const [memoria, setMemoria] = useState<Fato[]>([]); // o que a pessoa guardou ajuda a entender o pedido; sem rede, segue sem
+  useEffect(() => {
+    if (liberado) void lerMemoria().then(m => setMemoria(m ? fatosValidos(m, hojeStr()) : []));
+  }, [liberado]);
+
+  if (!liberado)
+    return (
+      <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
+        <Vazio icone={Brain} titulo="Ainda não liberado" texto="O assistente está em teste e ainda não está ligado na sua conta." botao={{ titulo: 'Voltar para o Hoje', aoTocar: () => router.navigate('/') }} />
+      </Tela>
+    );
+
+  const recomecar = () => { setE(null); setRes(null); setRetorno(null); setFora(new Set()); setTexto(''); };
+  const enviar = async () => {
+    const t = texto.trim();
+    if (!t) { setErro('Conte o que aconteceu ou o que você precisa.'); return; }
+    setErro(''); setOcupado(true);
+    try {
+      setE(await entender(t, memoria));
+      setFora(new Set());
+    } finally { setOcupado(false); }
+  };
+  const confirmar = async () => {
+    if (!e) return;
+    setOcupado(true);
+    try {
+      const r = await aplicar(e, e.revisao.operacoes.filter(o => !fora.has(o.id)));
+      setRes(r);
+      if (r.desfazer) aviso(r.aplicadas === 1 ? 'Uma mudança aplicada' : `${r.aplicadas} mudanças aplicadas`, { desfazer: r.desfazer });
+    } finally { setOcupado(false); }
+  };
+  const responder = (v: 'resolveu' | 'em_parte' | 'nao') => {
+    if (!e || retorno) return;
+    setRetorno(v);
+    darRetorno(e.execucao, v);
+  };
+
+  // 3. o resultado
+  if (e && res)
+    return (
+      <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
+        <Capa rotulo="Feito" className="mb-6">
+          <Texto estilo="titulo">{res.aplicadas ? (res.aplicadas === 1 ? 'Uma mudança aplicada' : `${res.aplicadas} mudanças aplicadas`) : 'Nada foi mudado'}</Texto>
+          <Texto estilo="detalhe" tom="suave" className="mt-1">Você encontra tudo nas telas de sempre: Hoje, Tarefas, Agenda e Compras.</Texto>
+        </Capa>
+        {res.falhas.length ? (
+          <Grupo rotulo="Não deu certo" className="mb-6">
+            {res.falhas.map((f, k) => <Linha key={k} titulo={f} />)}
+          </Grupo>
+        ) : null}
+        {res.desfazer ? <Botao titulo="Desfazer tudo" tipo="contorno" className="mb-6" onPress={() => { res.desfazer?.(); setRes({ ...res, aplicadas: 0, desfazer: null }); aviso('Tudo voltou como estava'); }} /> : null}
+        {res.aplicadas || res.falhas.length ? (
+          <View className="mb-6">
+            <Divisoria titulo="Isso resolveu?" />
+            <Fichas rotulo="Isso resolveu?" opcoes={[['resolveu', 'Resolveu'], ['em_parte', 'Em parte'], ['nao', 'Não']]} valor={retorno ?? undefined} aoTocar={responder} />
+            {retorno ? <Texto estilo="detalhe" tom="suave" className="mt-2">Obrigado. Isso ajuda a melhorar as próximas sugestões.</Texto> : null}
+          </View>
+        ) : null}
+        <Botao titulo="Contar outra coisa" tipo="suave" onPress={recomecar} />
+      </Tela>
+    );
+
+  // 2. a revisão
+  if (e) {
+    const { revisao: r } = e;
+    const n = r.operacoes.filter(o => !fora.has(o.id)).length;
+    const nada = !r.operacoes.length;
+    return (
+      <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
+        <Capa rotulo="O que eu entendi" className="mb-6">
+          <Texto estilo="corpo">{nada ? 'Não encontrei nada para mudar.' : `Proponho ${r.operacoes.length === 1 ? 'uma mudança' : `${r.operacoes.length} mudanças`}. Desligue o que não quiser.`}</Texto>
+          {e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">Entendido sem a IA, só pelas frases comuns.</Texto> : null}
+        </Capa>
+        {r.operacoes.length ? (
+          <Grupo rotulo="O que muda" className="mb-6">
+            {r.operacoes.map(o => (
+              <LinhaChave key={o.id} titulo={o.frase} ligado={!fora.has(o.id)} aoMudar={v => setFora(s => { const x = new Set(s); if (v) { x.delete(o.id); } else { x.add(o.id); } return x; })} />
+            ))}
+          </Grupo>
+        ) : null}
+        {r.perguntas.length ? (
+          <Grupo rotulo="Preciso saber" className="mb-6">{r.perguntas.map((p, k) => <Linha key={k} titulo={p} />)}</Grupo>
+        ) : null}
+        {r.observacoes.length ? (
+          <Grupo rotulo="Para você saber" className="mb-6">{r.observacoes.map((p, k) => <Linha key={k} titulo={p} />)}</Grupo>
+        ) : null}
+        {r.naoSuportado.length ? (
+          <Grupo rotulo="Isso eu não faço" className="mb-6">{r.naoSuportado.map((p, k) => <Linha key={k} titulo={p} />)}</Grupo>
+        ) : null}
+        <View className="gap-3">
+          {nada ? null : <Botao titulo={n ? `Aplicar ${n === 1 ? 'a mudança' : `${n} mudanças`}` : 'Escolha ao menos uma'} disabled={!n} enviando={ocupado} onPress={() => void confirmar()} />}
+          <Botao titulo={nada ? 'Contar de outro jeito' : 'Agora não'} tipo="suave" onPress={recomecar} />
+        </View>
+      </Tela>
+    );
+  }
+
+  // 1. contar
+  return (
+    <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index" contexto="Seu dia mudou? Eu ajusto com você">
+      <Atalhos rotulo="Exemplos" itens={EXEMPLOS.map(x => ({ icone: x.icone, titulo: x.titulo, aoTocar: () => { setTexto(x.texto); setErro(''); } }))} />
+      <Campo
+        rotulo="O que aconteceu?"
+        value={texto}
+        onChangeText={t => { setTexto(t.slice(0, MAX)); if (erro) setErro(''); }}
+        multiline
+        maxLength={MAX}
+        erro={erro || null}
+        dica="Ex.: dormi mal, surgiu um compromisso às 15h, preciso comprar arroz"
+        className="mb-4"
+      />
+      <Botao titulo="Ver o que muda" enviando={ocupado} onPress={() => void enviar()} className="mb-6" />
+      <Texto estilo="detalhe" tom="suave">Nada muda sem você aprovar. O texto que você escreve não fica guardado.</Texto>
+      <Grupo className="mt-6" junto>
+        <Linha titulo="O que o assistente lembra" icone={Brain} aoTocar={() => router.navigate('/hoje/memoria')} />
+      </Grupo>
+    </Tela>
+  );
+}

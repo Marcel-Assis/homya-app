@@ -8,7 +8,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CalendarDays, CalendarRange, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
+import { CalendarDays, CalendarRange, Film, ListChecks, Repeat, Sparkles, Wallet } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -36,6 +36,7 @@ import { ehRemedio } from '@/dados/regras/remedios';
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
+import { useAssistenteLiberado } from '@/dados/assistente';
 import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { ResumoDoHoje } from '@/components/hoje/Resumo';
 import { Abre, Atalhos, Fichas, Grupo, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
@@ -80,6 +81,7 @@ export default function Hoje() {
   const { moverAtrasadas } = useTarefas();
   const criar = useCriarDireto();
   const router = useRouter();
+  const assistente = useAssistenteLiberado();
   /* a página da conta (Dinheiro), no mês da linha; o voltar diz Hoje */
   const abrirConta = (c: Conta, mes?: string) =>
     router.push({
@@ -453,6 +455,8 @@ export default function Hoje() {
               { icone: ListChecks, titulo: 'Tarefas', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { ver: String(Date.now()) } }) },
               { icone: Repeat, titulo: 'Rotina', aoTocar: () => router.navigate('/rotina') },
               { icone: CalendarRange, titulo: 'Agenda', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } }) },
+              /* Homya 2.0: só para quem tem a flag (ADR 0005); sem ela, nem aparece */
+              ...(assistente ? [{ icone: Sparkles, titulo: 'Assistente', aoTocar: () => router.navigate('/hoje/assistente') }] : []),
             ]}
           />
 
