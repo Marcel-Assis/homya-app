@@ -113,3 +113,10 @@ export function tetoMicro(valor?: string | null): number {
   const n = Number(valor);
   return Number.isSafeInteger(n) ? Math.min(n, TETO_MVP_MICRO) : 0;
 }
+
+
+/** Único formato da consulta de consumo; o titular vem da autenticação, não do corpo. */
+export function ehConsultaConsumo(v: unknown): boolean {
+  return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 &&
+    Object.prototype.hasOwnProperty.call(v, "acao") && (v as Record<string, unknown>).acao === "consumo";
+}
