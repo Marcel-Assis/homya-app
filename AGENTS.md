@@ -54,3 +54,7 @@ Trabalhar em homya-2/desenvolvimento, consultar docs/evolution/homya-2/execucao.
 
 ### Validação em lotes
 Autorizado pelo Marcel em 29/11/2026: evitar verificações integrais a cada edição. Usar npm run lab:check no fechamento do lote (base PR no CI; local, branch v2 como base). npm run lab:release para pré-validação web descartável antes de uma entrega Lab; nunca confundir com publicação. O comando inclui a descoberta relacionada e todas as suítes Lab quando seletivo isolado; fallback integral para alterações críticas/mistas, diff incerto ou seleção inválida. Não reduzir cobertura para obter verde. CI completo em PR pronto e gates de main continuam obrigatórios. Validação de release no navegador usa fixture e não faz deploy. Ver docs/product/testes-por-impacto.md. Medir duração por etapa, registrar no documento vivo; otimizar somente com evidência.
+
+
+### Missão prioritária — MVP pessoal (30/11/2026)
+Antes de planejar ou implementar Homya 2.0, leia [mvp-pessoal.md](docs/evolution/homya-2/mvp-pessoal.md). Decisão do Marcel: validar com um único usuário o ciclo de compreensão, investigação, decisão, composição, execução e acompanhamento de necessidades reais. Priorizar fatias verticais utilizáveis, reutilizar recursos existentes, registrar feedback e custo por resolução. Marketplace, comunidade, criadores, monetização e integrações comerciais não bloqueiam o MVP. Preservar todos os gates de segurança, dados, layout e publicação acima. O documento vivo registra execução; a missão define escopo. Não confundir proposta com implementação.
