@@ -17,7 +17,12 @@ export const ESQUEMA = obj({
           imprevistos: { type: "array", maxItems: 5, items: obj({ inicio: HORA, duracaoMin: { type: "integer" }, titulo: { type: "string" } }, ["inicio", "duracaoMin"]) } },
           ["tipo", "data"]),
         obj({ tipo: { const: "adiar_item" }, ref: REF, para: DATA }, ["tipo", "ref"]),
-        obj({ tipo: { const: "criar_tarefa" }, titulo: { type: "string" }, data: DATA, hora: HORA }, ["tipo", "titulo"]),
+        obj({ tipo: { const: "criar_tarefa" }, titulo: { type: "string" }, data: DATA, hora: HORA, fim: HORA, avisoMin: { type: "integer", enum: [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] }, ate: DATA,
+          recorrencia: { anyOf: [
+            obj({ tipo: { const: "dias" }, intervalo: { type: "integer", minimum: 1, maximum: 90 } }, ["tipo", "intervalo"]),
+            obj({ tipo: { const: "semanal" }, dias: { type: "array", minItems: 1, maxItems: 7, items: { type: "integer", minimum: 0, maximum: 6 } } }, ["tipo", "dias"]),
+            obj({ tipo: { const: "mensal" }, dia: { type: "integer" } }, ["tipo", "dia"]),
+          ] } }, ["tipo", "titulo"]),
         obj({ tipo: { const: "adicionar_compra" }, itens: { type: "array", minItems: 1, maxItems: 20, items: obj({ nome: { type: "string" }, quantidade: { type: "integer" } }, ["nome"]) } }, ["tipo", "itens"]),
         obj({ tipo: { const: "marcar_comprado" }, ref: REF }, ["tipo", "ref"]),
         obj({ tipo: { const: "pausar_plano" }, ref: REF }, ["tipo", "ref"]),
@@ -39,6 +44,7 @@ Regras:
 - "Comprei X" vira "marcar_comprado" só se X estiver nos itens com origem "compra"; senão, "pergunta".
 - "lembrar" só quando a pessoa pede para guardar algo dela (preferência, horário, restrição). Nunca guarde saúde, diagnóstico,
   remédio, dinheiro, endereço, documento ou dados de outras pessoas: use "nao_suportado" explicando que isso não se guarda.
+- Para criar tarefa recorrente: dias (intervalo 1 a 90), semanal (0 domingo a 6 sábado), mensal (dia 1 a 31 ou -1 último); fim e aviso exigem hora; ate exige recorrência. Não invente parâmetros.
 - Pergunte só o indispensável (uma pergunta curta). Se não houver ação suportada, use "nao_suportado" com uma alternativa útil.
 - Não dê conselho médico. Não prometa nada que o esquema não permita (pagar, enviar mensagem, comprar sozinho).`;
 
@@ -52,3 +58,9 @@ export const custoMicro = (modelo: string, entrada: number, saida: number) => {
   const [i, o] = PRECO[modelo] ?? [10, 50]; // modelo desconhecido: conta caro, nunca barato
   return Math.ceil(entrada * i + saida * o);
 };
+
+
+/** Projeção explícita: não repassar campos extras de objetos enviados pelo cliente. */
+export function contextoParaIA(c: { hoje: string; agora: string; texto: string; itens: { ref: string; titulo: string; origem: string }[]; memoria: { chave: string; valor: string }[] }) {
+  return { hoje: c.hoje, agora: c.agora, itens: c.itens.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: c.memoria.map(({ chave, valor }) => ({ chave, valor })), pedido: c.texto };
+}
