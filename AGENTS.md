@@ -33,7 +33,7 @@
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
-Claude implementa. ChatGPT faz estratégia e revisão independente (achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`).
+No Homya 2.0, ChatGPT assume a coordenação técnica, implementação e revisão em substituição ao Claude (Marcel, 30/11/2026). Nos demais escopos, preservar a divisão de trabalho vigente. Achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`.
 O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout e banco. Nada do que uma IA propõe vale como aprovado sem a decisão citada.
 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
@@ -51,7 +51,7 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 
 ## Homya 2.0 (assistente pessoal): fonte oficial
 Antes de trabalhar no Homya 2.0, leia [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md) (escopo congelado);
-a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (a seção 20 prevalece). Claude é o responsável técnico (Gus, 30/11); outras IAs revisam ou implementam quando o Gus pedir.
+a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (a seção 20 prevalece). ChatGPT é o responsável técnico substituto (Marcel, 30/11/2026); não depende de validação técnica do Claude. Os controles de produto, banco e produção permanecem.
 Mora dentro do app atual, liberado por flag (ADR 0005): sem shell, abas ou tema próprios. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
 Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Gus. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
 
