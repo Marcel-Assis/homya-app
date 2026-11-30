@@ -16,6 +16,7 @@ import { podeMudar } from './regras/tarefas';
 import { diaDoAssistente, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
 import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
+import { validarConsumo, type ConsumoMes } from './regras/assistente/consumo';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import { useTarefas } from './tarefas';
@@ -176,4 +177,13 @@ export async function salvarFato(f: { id?: string; categoria: string; chave: str
 export async function apagarFato(id: string) {
   const { data, error } = await supabase.rpc('assistente_memoria_apagar', { p_id: id });
   return !error && data === true;
+}
+
+
+/** Consulta autenticada ao gateway; nunca recebe ID de outra conta nem usa a IA. */
+export async function lerConsumoIA(): Promise<ConsumoMes | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('assistente', { body: { acao: 'consumo' } });
+    return error ? null : validarConsumo(data?.consumo);
+  } catch { return null; }
 }
