@@ -82,7 +82,7 @@ funcionalidades:
     onde: /hoje/memoria (link na tela do assistente)
     simbolos: ["src/app/(abas)/hoje/memoria.tsx#PaginaMemoria", src/dados/assistente.ts#salvarFato, src/dados/assistente.ts#apagarFato, src/dados/assistente.ts#lerMemoria]
     regras:
-      - regra: A memória temporária vencida é excluída também no ponto de envio da solicitação.
+      - regra: No envio, memória vencida e sem correspondência lexical são excluídas; até seis fatos relevantes, com prioridade para a chave. Não há chamada de IA para seleção.
         evidencia: src/dados/assistente.ts#useAssistente
       - regra: Acrescentar só com a flag; ler e apagar sempre (direito do titular).
         evidencia: "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria"
