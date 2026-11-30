@@ -10,7 +10,8 @@ import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChav
 import { Tela } from '@/components/ui/Tela';
 import { hojeStr } from '@/lib/datas';
 import { fatosValidos } from '@/dados/regras/assistente/dia';
-import { darRetorno, lerMemoria, useAssistente, type Entendido, type Fato, type Resultado } from '@/dados/assistente';
+import { metricasConsumo, type ConsumoMes } from '@/dados/regras/assistente/consumo';
+import { darRetorno, lerConsumoIA, lerMemoria, useAssistente, type Entendido, type Fato, type Resultado } from '@/dados/assistente';
 
 const EXEMPLOS = [
   { icone: CalendarClock, titulo: 'Imprevisto', texto: 'Tenho que resolver uma coisa às 14h, leva umas 2 horas' },
@@ -31,6 +32,14 @@ export default function PaginaAssistente() {
   const [fora, setFora] = useState<Set<string>>(new Set()); // operações que a pessoa desligou
   const [res, setRes] = useState<Resultado | null>(null);
   const [retorno, setRetorno] = useState<'resolveu' | 'em_parte' | 'nao' | null>(null);
+  const [consumo, setConsumo] = useState<ConsumoMes | null>(null);
+  const [consumoAberto, setConsumoAberto] = useState(false);
+  const [consumoOcupado, setConsumoOcupado] = useState(false);
+  const carregarConsumo = async () => {
+    setConsumoAberto(true);
+    setConsumoOcupado(true);
+    try { setConsumo(await lerConsumoIA()); } finally { setConsumoOcupado(false); }
+  };
   const [memoria, setMemoria] = useState<Fato[]>([]); // o que a pessoa guardou ajuda a entender o pedido; sem rede, segue sem
   useEffect(() => {
     if (liberado) void lerMemoria().then(m => setMemoria(m ? fatosValidos(m, hojeStr()) : []));
@@ -145,8 +154,38 @@ export default function PaginaAssistente() {
       <Botao titulo="Ver o que muda" enviando={ocupado} onPress={() => void enviar()} className="mb-6" />
       <Texto estilo="detalhe" tom="suave">Nada muda sem você aprovar. O texto que você escreve não fica guardado.</Texto>
       <Grupo className="mt-6" junto>
+        <Linha titulo="Consumo de inteligência artificial" aoTocar={() => void carregarConsumo()} />
         <Linha titulo="O que o assistente lembra" icone={Brain} aoTocar={() => router.navigate('/hoje/memoria')} />
       </Grupo>
+      {consumoAberto ? <PainelConsumo consumo={consumo} ocupado={consumoOcupado} atualizar={() => void carregarConsumo()} fechar={() => setConsumoAberto(false)} /> : null}
     </Tela>
+  );
+}
+
+
+const dolares = (micro: number) => 'US$ ' + (micro / 1_000_000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+function PainelConsumo({ consumo, ocupado, atualizar, fechar }: { consumo: ConsumoMes | null; ocupado: boolean; atualizar: () => void; fechar: () => void }) {
+  const m = consumo ? metricasConsumo(consumo) : null;
+  return (
+    <View className="mt-6 gap-3">
+      <Capa rotulo="Consumo neste mês">
+        {consumo && m ? <>
+          <Texto estilo="titulo">{dolares(consumo.custoMicro)} / {dolares(consumo.tetoMicro)}</Texto>
+          <Texto estilo="detalhe" tom="suave">{Math.round(m.percentual)}% utilizado · {dolares(m.restanteMicro)} restantes</Texto>
+          {m.faixa !== 'normal' ? <Texto estilo="corpo" className="mt-2">{m.faixa === 'limite' ? 'Orçamento atingido. Continue usando os recursos sem IA.' : m.faixa === 'prioritario' ? 'Você está muito perto do limite.' : m.faixa === 'atencao' ? 'Você já utilizou 80% ou mais do orçamento.' : 'Você já utilizou metade do orçamento.'}</Texto> : null}
+        </> : <Texto estilo="corpo">{ocupado ? 'Consultando consumo…' : 'Consumo indisponível. Tente novamente.'}</Texto>}
+      </Capa>
+      {consumo && m ? <Grupo rotulo="Detalhes">
+        <Linha titulo={`Solicitações: ${consumo.chamadas}`} />
+        <Linha titulo={`Custo médio: ${m.medioMicro === null ? '—' : dolares(m.medioMicro)}`} />
+        <Linha titulo={`Projeção: ${m.projecaoMicro === null ? '—' : dolares(m.projecaoMicro)}`} />
+        <Linha titulo={`Reservas pendentes: ${dolares(consumo.reservadoMicro)}`} />
+        <Linha titulo={`Falhas: ${consumo.falhas} · Bloqueios: ${consumo.bloqueadas}`} />
+        <Linha titulo={`Tokens: ${m.tokensTotal.toLocaleString('pt-BR')}`} />
+      </Grupo> : null}
+      <Texto estilo="detalhe" tom="suave">Estimativa interna, incluindo reservas. Não é a fatura do Google. O limite pode impedir chamadas antes de 100%.</Texto>
+      <Botao titulo="Atualizar consumo" tipo="contorno" enviando={ocupado} onPress={atualizar} />
+      <Botao titulo="Fechar" tipo="suave" onPress={fechar} />
+    </View>
   );
 }
