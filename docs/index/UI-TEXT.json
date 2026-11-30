@@ -53,6 +53,7 @@
   "src/components/CriarJanela.tsx": [[90,"Sugeridas para você"],[115,"Fechar o Criar"],[129,"Criar"],[131,"Fechar"]],
   "src/components/EscolherPaleta.tsx": [[13,"Cor de destaque"]],
   "src/components/Logo.tsx": [[27,"Homya"],[29,"homya"]],
+  "src/components/RecuperarSenha.tsx": [[44,"Entre de novo com sua nova senha."],[45,"Verificando seu link de recuperação…"],[46,"O link não está válido. Solicite outro e abra no mesmo aparelho e navegador em que pediu a recuperação."],[48,"Nova senha"],[49,"Repita a nova senha"],[50,"Salvar nova senha"]],
   "src/components/Sino.tsx": [[68,"Avisos"],[69,"Para você responder"],[76,"Nada esperando a sua resposta."],[82,"Novo no Homya"],[85,"Novidades"],[95,"Na casa hoje"],[104,"fez às"]],
   "src/components/casa/AtalhosDaCasa.tsx": [[94,"Atalhos da casa"],[112,"Ordem dos atalhos"],[119,"Atalhos"]],
   "src/components/casa/CapaDaSemana.tsx": [[102,"Desafio da semana"],[115,"Desafio da semana"]],

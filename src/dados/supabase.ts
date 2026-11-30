@@ -36,6 +36,14 @@ export const supabase = createClient<Database>(url || 'https://configure-o-env.s
   global: { fetch: comCasa },
 });
 
+/* A troca do código do link de recuperação começa quando o cliente nasce; numa rede rápida o evento PASSWORD_RECOVERY sai antes de a
+   sessão (sessao.tsx) se inscrever e se perderia, e o link válido viraria "inválido". Guardamos aqui o uid desse evento. */
+let recuperacaoCedo: string | null = null;
+if (configurado && Platform.OS === 'web') {
+  supabase.auth.onAuthStateChange((evento, s) => { if (evento === 'PASSWORD_RECOVERY' && s) recuperacaoCedo = s.user.id; });
+}
+export const pegarRecuperacaoCedo = () => { const u = recuperacaoCedo; recuperacaoCedo = null; return u; };
+
 /* nomes que existem no banco: a fila só aceita estes, e o npm run tipos barra o nome errado */
 export type Funcao = keyof Database['public']['Functions'];
 export type Tabela = keyof Database['public']['Tables'];

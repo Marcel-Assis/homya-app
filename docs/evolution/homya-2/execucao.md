@@ -16,15 +16,14 @@
 - **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 6 em execução. Falta: telas (lote 2), compras com pesquisa real, IA real, gates.
 
 ## Próximo passo
-1. Correções P0 da trilha de lançamento (#238 fila, #240 recuperar senha), com sinal verde do Gus (30/11 09:31Z).
-2. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
+1. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
 
 ## Pendências com o Gus
 | Item | O que precisa | Quando |
 |---|---|---|
 | Chave da Anthropic | criar a chave e colá-la como segredo `ANTHROPIC_API_KEY` nas Edge Functions do Supabase (passo a passo será enviado) | antes do lote 3 |
 | Fonte de pesquisa de compras (M-11) | escolher fonte permitida (custo/termos) | antes do lote 3 |
-| Trilha de lançamento (M-15) | Claude conduz #238 e #240 (Gus, 30/11); candidatos #261–#266 ficam para depois | — |
+| Trilha de lançamento (M-15) | P0 #238 e #240 resolvidos (#295 e #296 mesclados 30/11); candidatos #261–#266 ficam para depois | — |
 | Senha vazada (aviso do Supabase) | só existe no plano Pro; se o projeto for gratuito, risco aceito e checagem de senha fraca no app | — |
 | Cadeia de PRs do Lab (#267–#292) | nada: serão fechados como substituídos quando o código reaproveitado entrar na `main` | lote 1 |
 
@@ -48,3 +47,12 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Testes: Jest 22 casos novos (contrato, planejador com 8 cenários, intérprete, operações); pgTAP 22 casos novos; banco local 326/326; `npm run verificar`
   completo: tipos, 1061 testes e docs:check verdes; lint com 2 avisos antigos da `main` (Hoje/Resumo, já conhecidos desde 29/11, fora deste lote).
 - Riscos: o esquema JSON da saída da IA só é validado na primeira chamada real (com a chave); até lá o intérprete local responde.
+
+**30/11/2026 | Claude | Correções P0 da trilha de lançamento (M-15)**
+- Decisões: Claude conduz #238 e #240 (Gus, 30/11 09:31Z); layout da recuperação de senha e aviso novo da fila aprovados (cartão, 09:53Z).
+- PRs: #295 (fila por conta, operação tentada imutável, token novo por envio, 409 não confirma; porte do #238) mesclado 30/11;
+  #296 (recuperar senha de ponta a ponta, exclusão de conta mais rígida; porte do #240) mesclado 30/11. Achados do Codex corrigidos nos dois.
+- Produção: função `account` v3 publicada (30/11, com o ok do Gus); sem login devolve 401. Sem migração.
+- Correção extra: evento de recuperação que saía antes de a sessão se inscrever (rede rápida) fazia link válido parecer inválido.
+- Testes: fila 27, entrar 9, contexto 30, regressão completa do CI verde em cada SHA mesclado.
+- Próximo: fechar #238 e #240 como substituídos (pedir ao Gus/Marcel, PRs do Marcel).

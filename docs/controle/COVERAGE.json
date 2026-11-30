@@ -3528,6 +3528,12 @@
     "shell"
    ]
   },
+  "src/components/RecuperarSenha.tsx": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
   "src/components/SeloRede.tsx": {
    "modulo": "sync",
    "funcionalidades": [
@@ -5692,8 +5698,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 580,
-   "ligados": 350,
+   "total": 581,
+   "ligados": 351,
    "justificados": 148,
    "soPeloModulo": 82,
    "semClassificacao": 0
