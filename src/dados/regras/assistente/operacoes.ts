@@ -65,11 +65,15 @@ export function operacoesDoDia(p: Proposta, itens: ItemDia[]): Revisao {
 
 /** As intenções que não são replanejamento viram operações diretas; "pergunta" e "nao_suportado" vão para a pessoa, nunca para o banco. */
 // Usa o mesmo formulário e a mesma conversão para banco da criação manual.
-export function formTarefaDaOperacao(a: Operacao['args'], hoje: string): FormTarefa {
+export function formTarefaDaOperacao(a: Operacao['args'], hoje: string, novoPassoId?: () => string): FormTarefa {
   const f = { ...formDe(null, hoje), titulo: String(a.titulo), dia: String(a.data ?? hoje), hora: String(a.hora ?? ''), fim: String(a.fim ?? ''), aviso: typeof a.avisoMin === 'number' ? a.avisoMin : null, ate: String(a.ate ?? ''), soEu: true };
   if (a.repetir === 'dias') { f.repete = 'd'; f.cada = Number(a.intervalo); }
   else if (a.repetir === 'semanal') { f.repete = 'w'; f.semana = String(a.dias).split(',').map(Number); }
   else if (a.repetir === 'mensal') { f.repete = 'm'; f.diaMes = Number(a.diaMes); }
+  if (typeof a.passos === 'string') {
+    const passos: string[] = JSON.parse(a.passos);
+    f.passos = passos.map((p, n) => ({ id: novoPassoId ? novoPassoId().slice(0, 8) : String(n + 1), t: p.replace(/\s+/g, ' ').trim(), done: false }));
+  }
   return f;
 }
 
@@ -85,6 +89,7 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
       if (i.fim) args.fim = i.fim;
       if (i.avisoMin !== undefined) args.avisoMin = i.avisoMin;
       if (i.ate) args.ate = i.ate;
+      if (i.passos) args.passos = JSON.stringify(i.passos);
       const rec = i.recorrencia;
       if (rec) {
         args.repetir = rec.tipo;
@@ -96,7 +101,7 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
       if (i.ate && i.ate < cols.due_date) { r.perguntas.push('A data limite é anterior à primeira ocorrência. Qual deve ser a data final?'); continue; }
       const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
       const repetir = rec?.tipo === 'dias' ? (rec.intervalo === 1 ? 'todos os dias' : `a cada ${rec.intervalo} dias`) : rec?.tipo === 'semanal' ? f.semana.map(d => dias[d]).join(', ') : rec?.tipo === 'mensal' ? (rec.dia === -1 ? 'último dia do mês' : `dia ${rec.dia} de cada mês`) : '';
-      const detalhes = [cols.due_date, f.hora ? f.hora + (f.fim ? `–${f.fim}` : '') : '', repetir, f.aviso !== null ? `aviso: ${textoDoAviso(f.aviso)}` : '', f.ate ? `até ${f.ate}` : ''].filter(Boolean);
+      const detalhes = [cols.due_date, f.hora ? f.hora + (f.fim ? `–${f.fim}` : '') : '', repetir, f.aviso !== null ? `aviso: ${textoDoAviso(f.aviso)}` : '', f.ate ? `até ${f.ate}` : '', f.passos.length ? `passos: ${f.passos.map(p => p.t).join('; ')}` : ''].filter(Boolean);
       add({ ferramenta: 'tarefa.criar', args, frase: `Criar a tarefa "${cols.title}" · ${detalhes.join(' · ')}` });
     }
     else if (i.tipo === 'adicionar_compra')
