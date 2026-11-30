@@ -6,6 +6,8 @@ import { Logo } from '@/components/Logo';
 import { Botao, Campo, Texto } from '@/components/ui';
 import { salvarSenhaRecuperada } from '@/dados/entrar';
 
+type ErroCampo = { campo: 'senha' | 'confirmacao'; texto: string } | null;
+
 type Props = { recuperacao: { tipo: 'verificando' | 'invalida' } | { tipo: 'senha'; uid: string }; aoSair: () => Promise<boolean> };
 
 export function RecuperarSenha({ recuperacao, aoSair }: Props) {
@@ -13,6 +15,7 @@ export function RecuperarSenha({ recuperacao, aoSair }: Props) {
   const [senha, setSenha] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
   const [erro, setErro] = useState('');
+  const [erroCampo, setErroCampo] = useState<ErroCampo>(null); // erro de campo fica embaixo do próprio campo (AGENTS.md)
   const [salva, setSalva] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const trava = useRef(false);
@@ -24,7 +27,9 @@ export function RecuperarSenha({ recuperacao, aoSair }: Props) {
   };
   const salvar = async () => {
     if (trava.current || recuperacao.tipo !== 'senha' || salva) return;
-    trava.current = true; setOcupado(true); setErro('');
+    if (senha.length < 6) { setErroCampo({ campo: 'senha', texto: 'Crie uma senha com pelo menos 6 caracteres.' }); return; }
+    if (senha !== confirmacao) { setErroCampo({ campo: 'confirmacao', texto: 'As duas senhas precisam ser iguais.' }); return; }
+    trava.current = true; setOcupado(true); setErro(''); setErroCampo(null);
     const r = await salvarSenhaRecuperada(recuperacao.uid, senha, confirmacao);
     if (!r.ok) setErro(r.erro);
     else { setSenha(''); setConfirmacao(''); setSalva(true); }
@@ -40,8 +45,8 @@ export function RecuperarSenha({ recuperacao, aoSair }: Props) {
             recuperacao.tipo === 'verificando' ? <Texto estilo="corpo">Verificando seu link de recuperação…</Texto> :
             recuperacao.tipo === 'invalida' ? <Texto estilo="corpo">O link não está válido. Solicite outro e abra no mesmo aparelho e navegador em que pediu a recuperação.</Texto> :
             <>
-              <Campo rotulo="Nova senha" value={senha} onChangeText={setSenha} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" />
-              <Campo rotulo="Repita a nova senha" value={confirmacao} onChangeText={setConfirmacao} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" onSubmitEditing={salvar} />
+              <Campo rotulo="Nova senha" value={senha} onChangeText={t => { setSenha(t); setErroCampo(null); }} erro={erroCampo?.campo === 'senha' ? erroCampo.texto : null} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" />
+              <Campo rotulo="Repita a nova senha" value={confirmacao} onChangeText={t => { setConfirmacao(t); setErroCampo(null); }} erro={erroCampo?.campo === 'confirmacao' ? erroCampo.texto : null} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" onSubmitEditing={salvar} />
               <Botao titulo="Salvar nova senha" onPress={salvar} enviando={ocupado} />
             </>}
           {erro ? <Texto estilo="detalhe" tom="atrasado" accessibilityLiveRegion="polite" className="mt-3">{erro}</Texto> : null}

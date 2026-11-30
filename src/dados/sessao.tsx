@@ -119,6 +119,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const encerrarRecuperacao = useCallback(async () => {
     try {
+      // como em sair: cancela o push deste aparelho enquanto ainda há sessão, senão ele seguiria recebendo os avisos da conta
+      try { await esquecerAparelho(); } catch { /* não impede encerrar a recuperação */ }
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) return false;
       setSessao(null);
