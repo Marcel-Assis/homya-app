@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 
 import { ler, gravar } from '@/lib/guardado';
-import { supabase, configurado, definirCasaDoAparelho } from './supabase';
+import { supabase, configurado, definirCasaDoAparelho, pegarRecuperacaoCedo } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
@@ -85,6 +85,10 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       if (!vivo) return;
       if (!recebeuEvento) setSessao(data.session);
+      const cedo = pegarRecuperacaoCedo(); // evento de recuperação que saiu antes desta inscrição
+      if (cedo && data.session?.user.id === cedo && atualRec.current?.tipo === 'verificando') {
+        setSessao(data.session); setRec({ tipo: 'senha', uid: cedo }); setCarregando(false); return;
+      }
       // Uma URL de recuperação sem evento verificado (link vencido, reutilizado
       // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
       if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
