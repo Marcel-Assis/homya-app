@@ -1,12 +1,12 @@
 /* Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). Puro: o mesmo caminho para a IA e para o
    intérprete local. Replanejar passa pelo planejador; o resto vira operação direta. Nada aqui grava. */
-import type { Pedido } from '../../../../supabase/functions/assistente/contrato';
+import { ferramentasAplicaveis, ferramentaAplicavel, type Pedido } from '../../../../supabase/functions/assistente/contrato';
 import { planejarDia } from './planejador';
 import { operacoesDiretas, operacoesDoDia, type Operacao, type Revisao } from './operacoes';
 import type { DiaDoAssistente } from './dia';
 
 /* ferramentas que o executor do app já aplica; as outras (plano, atividade) ficam como observação até o lote que as liga */
-export const APLICAVEIS = new Set<Operacao['ferramenta']>(['tarefa.reagendar', 'tarefa.criar', 'compromisso.criar', 'compra.adicionar', 'compra.marcar_comprado', 'memoria.salvar']);
+export const APLICAVEIS: ReadonlySet<Operacao['ferramenta']> = new Set(ferramentasAplicaveis());
 
 export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
   const r: Revisao = { operacoes: [], observacoes: [], perguntas: [], naoSuportado: [] };
@@ -30,8 +30,8 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
   });
   if (diretas.length) juntar(operacoesDiretas(diretas, porRef, d.dia.data), 'x-');
   // o que o executor ainda não aplica não aparece como ação: vira observação, para a pessoa fazer pela tela do módulo
-  const fora = r.operacoes.filter(o => !APLICAVEIS.has(o.ferramenta));
-  r.operacoes = r.operacoes.filter(o => APLICAVEIS.has(o.ferramenta));
+  const fora = r.operacoes.filter(o => !ferramentaAplicavel(o.ferramenta));
+  r.operacoes = r.operacoes.filter(o => ferramentaAplicavel(o.ferramenta));
   r.observacoes.push(...fora.map(o => `${o.frase}: faça pela tela do plano, por enquanto.`));
   // o mesmo compromisso novo pedido duas vezes (duas intenções iguais) entra uma vez só
   const vistas = new Set<string>();
@@ -42,4 +42,34 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
     return true;
   });
   return r;
+}
+
+
+export type EscopoRevisao = { pessoa: string | null; casa: string | null; dia: string };
+type Pendente = { execucao: string; escopo: EscopoRevisao; operacoes: Operacao[] };
+const mesmoEscopo = (a: EscopoRevisao, b: EscopoRevisao) => a.pessoa === b.pessoa && a.casa === b.casa && a.dia === b.dia;
+
+/** Controle local da proposta emitida. A revisão entrega IDs; os argumentos vêm da cópia canônica, não do chamador.
+ * Uma proposta é consumida antes da primeira gravação. Não substitui RLS nem idempotência durável entre aparelhos. */
+export function criarControleRevisao() {
+  let pendente: Pendente | null = null;
+  let emExecucao: string | null = null;
+  return {
+    publicar(execucao: string, escopo: EscopoRevisao, operacoes: readonly Operacao[]) {
+      pendente = { execucao, escopo: { ...escopo }, operacoes: operacoes.map(o => ({ ...o, args: { ...o.args } })) };
+    },
+    consumir(execucao: string, escopo: EscopoRevisao, ids: readonly string[]): Operacao[] | null {
+      if (emExecucao || !pendente || !escopo.pessoa || pendente.execucao !== execucao || !mesmoEscopo(pendente.escopo, escopo)) return null;
+      const selecionadas = new Set(ids);
+      if (!ids.length || selecionadas.size !== ids.length) return null;
+      const ops = pendente.operacoes.filter(o => selecionadas.has(o.id));
+      if (ops.length !== ids.length || !ops.every(o => ferramentaAplicavel(o.ferramenta))) return null;
+      pendente = null;
+      emExecucao = execucao;
+      return ops;
+    },
+    finalizar(execucao: string) {
+      if (emExecucao === execucao) emExecucao = null;
+    },
+  };
 }
