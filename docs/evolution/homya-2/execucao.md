@@ -7,7 +7,7 @@
 
 ## Estado em 30/11/2026
 - **Marco:** 1 (auditoria curta e escopo congelado) concluído (#293 mesclado 30/11); marco 2 (MVP utilizável) começa no lote 1.
-- **Responsável técnico:** Claude (pedido do Gus, 30/11). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
+- **Responsável técnico:** ChatGPT, substituindo Claude (Marcel, 30/11/2026). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
 - **Hospedeiro:** dentro do app atual, por flag por conta (Gus, 30/11 09:17Z, ADR 0005).
 - **IA:** Claude (API da Anthropic), teto US$ 15/mês com corte automático (Gus, 30/11 09:16Z). Chave ainda não criada: até lá, adaptador simulado.
 - **Produção:** v190 aplicada (Gus, SQL Editor, 30/11 ~09:40Z, conferida por consulta: 3 tabelas, 7 funções, RLS ligado, anon sem acesso) e função `assistente` v1 publicada
@@ -16,6 +16,7 @@
 - **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 12 em execução. Falta: ok do layout do lote 2, compras com pesquisa real, IA real, gates.
 
 ## Próximo passo
+- PR #298: [revisão Gemini e composição modular](revisao-gemini.md) e [inventário](inventario-capacidades.md). Direção aprovada por Marcel; reconciliar D-01/D-03 com controles de produto existentes antes de produção. Não ativar flag nem migrar banco nesta etapa.
 1. Lote 2: prints ao Gus; com o ok do layout, mesclar. Depois ligar a flag na conta do Gus (com o ok dele) para o uso real.
 2. Lote 3: IA real (chave), compras com fonte, visão geral e eventos.
 
@@ -68,3 +69,8 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Migrações: nenhuma. Produção: nada (a flag continua desligada para todos).
 - Testes: Jest `assistente-revisao` (7 casos) e os 25 anteriores do assistente verdes; tipos e lint sem erro novo.
 - Riscos: layout novo precisa do ok do Gus antes do merge (AGENTS.md).
+
+**30/11/2026 | ChatGPT | Lote de fundação modular e segurança (PR #298)**
+- Coordenação técnica transferida por Marcel; AGENTS atualizado. Inventário e decisão modular registrados. Lote inclui validação de datas reais e classificação de ferramentas por propriedade própria, com testes de regressão e catálogo atualizado.
+- Verificação: análise estática via conector GitHub; comandos locais context/impact/docs:sync/verificar indisponíveis nesta sessão. CI do SHA final pendente de conferência; não marcar gates validados nem mesclar antes de verificações aplicáveis.
+- Sem migração, deploy ou ativação. Próximo: catálogo executável derivado do contrato, recorrência e horários com paridade manual; resolver idempotência e autorização de revisão antes de ampliar; gateway Gemini após confirmar schema, preços e limites.
