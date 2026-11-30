@@ -5,13 +5,19 @@ import type { ItemDia, Dia } from './planejador';
 import { compromissoHoje, ehMinha, type Compromisso, type Membro, type Tarefa } from '../hoje';
 import type { ItemLista } from '../compras';
 
-export const DURACAO_TAREFA = 30; // tarefa não guarda duração: meia hora é o que o planejador reserva
+export const DURACAO_TAREFA = 30; // fallback quando não há horário final
 export const DURACAO_COMPROMISSO = 60;
 export const INICIO_DO_DIA = 7 * 60;
 export const FIM_DO_DIA = 23 * 60;
 const MAX_REFS = 40; // o mesmo limite da função assistente
 
 const min = (h: string | null | undefined) => (h ? Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)) : undefined);
+export function duracaoRealTarefa(t: Pick<Tarefa, 'due_time' | 'opts'>): number | null {
+  const inicio = t.due_time?.slice(0, 5), fim = t.opts?.e;
+  const formato = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!inicio || !formato.test(inicio) || typeof fim !== 'string' || !formato.test(fim) || fim <= inicio) return null;
+  return min(fim)! - min(inicio)!;
+}
 const titulo = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 80);
 
 export type Ref = { ref: string; id: string; titulo: string; origem: 'tarefa' | 'compromisso' | 'compra' };
@@ -27,7 +33,7 @@ export function diaDoAssistente(hoje: string, agora: number, tarefas: Tarefa[], 
   };
   for (const t of tarefas) {
     if (t.due_date !== hoje || t.status === 'done' || (quem && !ehMinha(t, quem.eu, quem.membros))) continue;
-    itens.push({ id: t.id, origem: 'tarefa', titulo: titulo(t.title), inicio: min(t.due_time), duracao: DURACAO_TAREFA, rigido: false, prioridade: 2, feito: false });
+    itens.push({ id: t.id, origem: 'tarefa', titulo: titulo(t.title), inicio: min(t.due_time), duracao: duracaoRealTarefa(t) ?? DURACAO_TAREFA, rigido: false, prioridade: 2, feito: false });
     ref(t.id, t.title, 'tarefa');
   }
   for (const c of compromissos) {
