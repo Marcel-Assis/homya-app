@@ -97,8 +97,8 @@ funcionalidades:
 
   - id: assistente.consumo
     nome: Métricas de consumo de IA
-    descricao: Regras preparadas de saldo, média, projeção e faixas do orçamento; a consulta real e a interface ainda dependem da integração.
-    simbolos: [src/dados/regras/assistente/consumo.ts#metricasConsumo, src/dados/regras/assistente/consumo.ts#validarConsumo, src/dados/regras/assistente/consumo.ts#novoAviso]
+    descricao: Painel de consumo no assistente, com saldo, média, projeção, reservas e faixas de orçamento; depende da nova RPC para dados reais.
+    simbolos: [src/dados/regras/assistente/consumo.ts#metricasConsumo, src/dados/regras/assistente/consumo.ts#validarConsumo, src/dados/regras/assistente/consumo.ts#novoAviso, src/dados/assistente.ts#lerConsumoIA, supabase/functions/assistente/ia.ts#ehConsultaConsumo]
     regras:
       - regra: Saldo nunca negativo; ausência ou incoerência do agregado não vira consumo zero.
         evidencia: src/dados/regras/assistente/consumo.ts#validarConsumo
@@ -106,7 +106,7 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/consumo.ts#metricasConsumo
     regras_estado: lido-no-codigo
     estado: escondida
-    nota: Adaptador puro em preparação; sem consulta, tela ou notificações ativas.
+    nota: Tela e rota preparadas, aguardando migração, CI e aprovação visual. Aviso no painel e no fallback por limite; alertas persistentes ainda pendentes.
   - id: assistente.habitos
     nome: Composição de hábitos pelo assistente
     descricao: Adaptador puro para frequência, corrida, contador e medida, sem ferramenta executável habilitada.
