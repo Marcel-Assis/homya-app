@@ -74,3 +74,10 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Coordenação técnica transferida por Marcel; AGENTS atualizado. Inventário e decisão modular registrados. Lote inclui validação de datas reais e classificação de ferramentas por propriedade própria, com testes de regressão e catálogo atualizado.
 - Verificação: análise estática via conector GitHub; comandos locais context/impact/docs:sync/verificar indisponíveis nesta sessão. CI do SHA final pendente de conferência; não marcar gates validados nem mesclar antes de verificações aplicáveis.
 - Sem migração, deploy ou ativação. Próximo: catálogo executável derivado do contrato, recorrência e horários com paridade manual; resolver idempotência e autorização de revisão antes de ampliar; gateway Gemini após confirmar schema, preços e limites.
+
+
+**30/11/2026 | ChatGPT | Lote de catálogo e autorização local (PR #298)**
+- CI do lote anterior confirmado no SHA 45ea304: Testes 46482684593, Banco 46482683925, Planos banco descartável 46482684483, Documentação 46482684039, todos concluídos com sucesso.
+- Disponibilidade de ferramentas centralizada no contrato: seis executáveis, duas planejadas; revisão e executor consultam o mesmo catálogo. Proposta local guarda argumentos canônicos e escopo (pessoa, casa, dia), recebe apenas IDs aprovados, recusa IDs desconhecidos/duplicados, consome antes de gravar e bloqueia execução concorrente. Desfazer protegido contra segunda chamada; memória vencida filtrada no envio.
+- Seis testes de regressão sintéticos no assistente-revisao. Sem mudança visual, banco ou deploy. Limitação: proteção local por instância; idempotência durável entre aparelhos e revalidação de alterações concorrentes dos registros continuam pendentes de desenho/teste. Não tratar como fronteira de segurança do servidor.
+- Comandos locais indisponíveis via conector; conferir CI do SHA final e regressão completa antes de merge. Próximo: parâmetros tipados de recorrência/horários da tarefa, paridade com colunasDe, revisão legível; depois gateway Gemini. Manter a flag desligada.
