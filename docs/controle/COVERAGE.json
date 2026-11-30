@@ -949,6 +949,9 @@
    ],
    "soPeloModulo": true
   },
+  "assistant_runs": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
   "bill_payments": {
    "funcionalidades": [
     "dinheiro",
@@ -1325,6 +1328,9 @@
     "personalizacao.partes",
     "plus.limites"
    ]
+  },
+  "memory_facts": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "movie_people": {
    "funcionalidades": [
@@ -1763,6 +1769,24 @@
    ]
   },
   "assign_groups": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_feedback": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_ia_reconciliar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_ia_reservar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_memoria_apagar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_memoria_salvar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "assistente_registrar": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "build_league_groups": {
@@ -2485,6 +2509,22 @@
    "justificativa": "Teste"
   },
   "__tests__/assinaturas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/assistente-contrato.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/assistente-operacoes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/assistente-planejador.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/assistente-simulado.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4860,6 +4900,20 @@
     "dinheiro.assinaturas"
    ]
   },
+  "src/dados/regras/assistente/operacoes.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente",
+    "assistente.planejador"
+   ]
+  },
+  "src/dados/regras/assistente/planejador.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente",
+    "assistente.planejador"
+   ]
+  },
   "src/dados/regras/atalhos.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
@@ -5624,23 +5678,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 84,
+   "total": 86,
    "ligados": 41,
-   "justificados": 32,
+   "justificados": 34,
    "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 172,
+   "total": 178,
    "ligados": 46,
-   "justificados": 104,
+   "justificados": 110,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 574,
-   "ligados": 348,
-   "justificados": 144,
+   "total": 580,
+   "ligados": 350,
+   "justificados": 148,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

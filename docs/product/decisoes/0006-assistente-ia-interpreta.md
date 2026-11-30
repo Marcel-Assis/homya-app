@@ -12,8 +12,10 @@
      devolve a intenção. Teto global e por conta antes de chamar; registra tokens, custo e latência, nunca o texto.
   2. **Planejar** (regras puras em `src/dados/regras/assistente/`, testadas): compromissos rígidos travados, janela afetada só, versão mínima,
      diferenças manter/mover/reduzir/adiar/adicionar, conflitos visíveis. Também roda sem IA, a partir do formulário de imprevisto.
-  3. **Aplicar** (RPC `assistente_aplicar`, `SECURITY INVOKER`, pela fila): lista fechada de operações, revalida versão e dono, transação única,
-     chave de idempotência por proposta+operação, registra execução e o necessário para desfazer.
+  3. **Aplicar** (no app, pelas gravações que já existem: `useTarefas`, compromissos, compras, planos): cada operação aprovada chama a mesma
+     função que a tela usa, pela fila e com o RLS de sempre, com id gerado no aparelho (repetir não duplica) e o Desfazer que ela já devolve.
+     A execução fica registrada em `assistant_runs` (v190) sem texto, com id idempotente. Revisado em 30/11 no lote 1: uma RPC própria
+     de aplicar duplicaria as regras de cada módulo, o que a §20 proíbe.
 - **Consequências:** a IA nunca grava nem lê o banco; trocar de modelo não muda o domínio; testes cobrem quase tudo sem IA; o custo por pedido é
   pequeno (entrada curta). Limite: pedidos fora das intenções conhecidas viram "não sei fazer isso ainda" com alternativa, nunca sucesso simulado.
 - **Revisar quando:** se as intenções conhecidas não cobrirem os pedidos reais do dogfooding, ou se o custo por resolução passar do teto.

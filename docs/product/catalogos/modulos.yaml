@@ -4,6 +4,11 @@
 # Campos: id (estável), nome (como a pessoa chama), doc (documento semântico), padroes (globs a partir da raiz),
 # termos (palavras do dia a dia e nomes antigos, para a busca).
 modulos:
+  - id: assistente
+    nome: Assistente (Homya 2.0)
+    doc: docs/product/modulos/assistente.md
+    termos: [assistente, homya 2, ia, inteligência, intenção, replanejar, imprevisto, memória, planejador, conversa, jarvis]
+    padroes: [src/dados/regras/assistente/**, supabase/functions/assistente/**]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md

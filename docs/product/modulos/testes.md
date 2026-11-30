@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (124 arquivos, 9829 linhas)
+## Código (128 arquivos, 10086 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -42,6 +42,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 121 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
+| `__tests__/assistente-planejador.test.ts` | 116 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
 | `__tests__/liga-mensal.test.ts` | 116 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/projetos.test.ts` | 84 | Projetos (Tarefas › Projetos): |  |
 | `__tests__/voltar-e-versao.test.ts` | 80 | O voltar do Android (Gus 02/11) e a tela em branco depois de uma versão nova. |  |
 | `__tests__/mascaras.test.ts` | 79 | as máscaras dos campos de número (src/lib/mascaras.ts): |  |
-| `__tests__/avisos.test.ts` | 78 |  |  |
-| … | | +84 arquivos | |
+| … | | +88 arquivos | |
 
 ## Testes
 

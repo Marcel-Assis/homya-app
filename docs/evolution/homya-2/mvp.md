@@ -21,21 +21,21 @@ visita chegando, "comprei X", "não quero mais essa rotina". Compromissos proteg
 ## Itens do MVP
 | ID | Item | Prio | Requisitos da espec. | Critério verificável | Estado |
 |---|---|---|---|---|---|
-| M-01 | Flag por conta (deny by default) verificada no servidor; entrada "Assistente" no Hoje só para quem tem | P0 | §6, §20 | conta sem flag: entrada some, rota direta negada, função recusa (teste) | proposto |
-| M-02 | Memória pessoal editável: ver, corrigir, apagar, fonte e data; fato × preferência × inferência; temporário expira | P1 | F03, F11, §19.2 | criar/editar/apagar por tela; inferência só vira fato com confirmação; RLS só o dono (pgTAP) | proposto |
-| M-03 | Intenção tipada (schema versionado) + interpretação pela IA no servidor, com contexto mínimo | P1 | F01, §5.3 | esquema rejeita campo/ferramenta desconhecida; IA nunca recebe e-mail, nome, endereço ou valores; testes com IA simulada | proposto |
-| M-04 | Planejador determinístico do dia (janela afetada, compromissos rígidos, sono/energia declarados, versão mínima) | P1 | F05, F06, §3.3 | testes unitários dos 7 cenários; sem conflito; sem apagar nem esconder itens | proposto |
+| M-01 | Flag por conta (deny by default) verificada no servidor; entrada "Assistente" no Hoje só para quem tem | P0 | §6, §20 | conta sem flag: entrada some, rota direta negada, função recusa (teste) | em execução: flag no banco e na função; entrada no lote 2 |
+| M-02 | Memória pessoal editável: ver, corrigir, apagar, fonte e data; fato × preferência × inferência; temporário expira | P1 | F03, F11, §19.2 | criar/editar/apagar por tela; inferência só vira fato com confirmação; RLS só o dono (pgTAP) | em execução: v190 + pgTAP; tela no lote 2 |
+| M-03 | Intenção tipada (schema versionado) + interpretação pela IA no servidor, com contexto mínimo | P1 | F01, §5.3 | esquema rejeita campo/ferramenta desconhecida; IA nunca recebe e-mail, nome, endereço ou valores; testes com IA simulada | em execução: contrato e intérprete prontos; tela no lote 2 |
+| M-04 | Planejador determinístico do dia (janela afetada, compromissos rígidos, sono/energia declarados, versão mínima) | P1 | F05, F06, §3.3 | testes unitários dos 7 cenários; sem conflito; sem apagar nem esconder itens | em execução: 8 cenários testados |
 | M-05 | Revisão da proposta (diferenças agrupadas, aprovar tudo ou itens, motivo) | P1 | F13, §4 | e2e web: aprovar parcial aplica só o escolhido | proposto |
-| M-06 | Executor: RPC única em transação, lista fechada de operações, idempotente, revalida versão, registra execução e desfazer | P0 | F07, §5.4 | repetir a mesma proposta não duplica; outra conta não aplica (pgTAP); falha parcial mostrada | proposto |
+| M-06 | Executor: lista fechada de operações aplicadas pelas gravações existentes (fila + RLS), ids do aparelho (idempotente), Desfazer de cada módulo, execução registrada | P0 | F07, §5.4 | repetir a mesma proposta não duplica; outra conta não aplica (RLS, pgTAP); falha parcial mostrada | proposto |
 | M-07 | Ferramentas iniciais: reagendar/adiar/pular tarefa e atividade de plano, criar tarefa, criar item de compra, registrar compromisso, salvar memória | P1 | F04, F07 | cada uma testada com o executor; usa as RPCs/tabelas atuais | proposto |
 | M-08 | Feedback contextual após execução (resolveu / em parte / não, motivo opcional), com limite de frequência | P1 | I01 | gravado sem texto livre obrigatório; pode dispensar | proposto |
 | M-09 | Degradação: sem IA ou sem rede, "Imprevisto" rápido por formulário gera a mesma intenção e o planejador funciona | P1 | F15 | teste com gateway indisponível | proposto |
-| M-10 | Gateway de IA no servidor: teto global e por conta, timeout, sem conteúdo em logs, telemetria de tokens/latência/custo | P0 | §8, D-01 | corte no teto testado; log sem texto do usuário | proposto |
+| M-10 | Gateway de IA no servidor: teto global e por conta, timeout, sem conteúdo em logs, telemetria de tokens/latência/custo | P0 | §8, D-01 | corte no teto testado; log sem texto do usuário | em execução: função escrita, não publicada |
 | M-11 | Compras: necessidade com especificação, quantidade, prioridade e orçamento; pesquisa real em fonte permitida com URL, preço, data e lacunas; link de compra; registro manual | P1 | S01–S04 (parcial), §0 | nenhuma oferta inventada; fonte e data visíveis; sem fonte = diz que não achou | proposto (fonte a escolher) |
 | M-12 | Visão geral simples (o que foi resolvido, adiado, feedback, custo do assistente) | P1 | §19.7, I04 | números só com denominador; sem nota universal | proposto |
 | M-13 | Eventos mínimos do assistente (proposta criada/aprovada/rejeitada, execução, falha, desfazer, feedback) sem conteúdo | P1 | I03 | catálogo versionado; teste garante ausência de texto livre | proposto |
 | M-14 | Privacidade: o assistente lista que dados usa, permite revogar e apagar memória e histórico | P1 | §6, I08 | apagar memória remove do banco (teste) | proposto |
-| M-15 | Correções P0 da trilha de lançamento: fila em envio (IA-079, #238), recuperar senha (#240) | P0 | §0 (persistência, recuperação) | mescladas na `main` com CI verde | bloqueado: quem conduz (Gus) |
+| M-15 | Correções P0 da trilha de lançamento: fila em envio (IA-079, #238), recuperar senha (#240) | P0 | §0 (persistência, recuperação) | mescladas na `main` com CI verde | em execução: Claude conduz (sinal verde do Gus, 30/11) |
 
 ## Gates
 - **G-SEG (antes de ligar a flag na conta real do Gus):** pgTAP de isolamento das tabelas novas; testes negativos da função (sem login, sem flag,
@@ -54,7 +54,7 @@ IndexedDB/SQLite, E2EE do cofre, Open Finance, checkout e pedidos (S05–S09), e
 | Lote | Conteúdo | Depende de | Estado |
 |---|---|---|---|
 | 0 | Auditoria, especificação no repositório, este escopo, ADRs | — | concluído no PR desta thread |
-| 1 | M-01, M-02, M-03, M-04, M-06, M-07, M-10 (IA simulada) + migração aditiva + testes | D-02 | próximo |
+| 1 | M-01, M-02, M-03, M-04, M-06, M-07, M-10 (IA simulada) + migração aditiva + testes | D-02 | PR aberto (lote 1); v190 e função aguardam o ok do Gus |
 | 2 | Telas M-05, M-08, M-09, M-14 + prints para o Gus | lote 1 | — |
 | 3 | M-11, M-12, M-13; IA real (chave do Gus) | lote 2, fonte de compras | — |
 | 4 | G-SEG, flag na conta do Gus, dogfooding | lotes 1–3 | — |

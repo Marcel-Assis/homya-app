@@ -1,0 +1,90 @@
+/* Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem (ADR 0006).
+   Cada operação diz a ferramenta (lista fechada do contrato), o alvo real, os campos que mudam e uma frase em português.
+   Nada aqui grava: o executor (hook) chama useTarefas/useCompromissos/useCompras/planos com estes argumentos, e cada um devolve o Desfazer. */
+import { riscoDe, type Ferramenta, type Intencao } from '../../../../supabase/functions/assistente/contrato';
+import type { ItemDia, Proposta } from './planejador';
+
+export type Operacao = {
+  id: string; // estável dentro da proposta: chave de idempotência junto com o id da execução
+  ferramenta: Ferramenta;
+  alvo?: string; // id real (nunca enviado à IA)
+  args: Record<string, string | number | null>;
+  frase: string;
+  aprovarPorPadrao: boolean;
+};
+export type Revisao = { operacoes: Operacao[]; observacoes: string[]; perguntas: string[]; naoSuportado: string[] };
+
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+export const amanhaDe = (data: string) => {
+  const d = new Date(`${data}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+const ferramentaDe = (origem: ItemDia['origem']): Ferramenta | null =>
+  origem === 'tarefa' ? 'tarefa.reagendar' : origem === 'atividade' ? 'atividade.reagendar' : null; // compromisso não se move sozinho
+
+export function operacoesDoDia(p: Proposta, itens: ItemDia[]): Revisao {
+  const r: Revisao = { operacoes: [], observacoes: [...p.avisos], perguntas: [], naoSuportado: [] };
+  const porId = new Map(itens.map(i => [i.id, i]));
+  let n = 0;
+  const add = (o: Omit<Operacao, 'id' | 'aprovarPorPadrao'>) => r.operacoes.push({ ...o, id: `op${++n}`, aprovarPorPadrao: riscoDe(o.ferramenta) === 'interna_reversivel' });
+  for (const m of p.mudancas) {
+    if (m.acao === 'manter') continue;
+    if (m.acao === 'adicionar') {
+      add({ ferramenta: 'compromisso.criar', args: { titulo: m.titulo, dia: p.data, hora: hhmm(m.inicio), duracao: m.duracao }, frase: `Adicionar "${m.titulo}" às ${hhmm(m.inicio)} (protegido)` });
+      continue;
+    }
+    const i = porId.get(m.id);
+    if (!i) continue;
+    const f = ferramentaDe(i.origem);
+    if (!f) { r.observacoes.push(`"${i.titulo}" é um compromisso e não foi mexido.`); continue; }
+    if (m.acao === 'mover') add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: hhmm(m.para), duracao: null }, frase: `Mover "${i.titulo}" para ${hhmm(m.para)}` });
+    else if (m.acao === 'adiar')
+      add({ ferramenta: f, alvo: i.id, args: { data: amanhaDe(p.data), hora: i.inicio !== undefined ? hhmm(i.inicio) : null, duracao: null },
+        frase: `Passar "${i.titulo}" para amanhã${m.motivo === 'descanso' ? ' (descanso)' : ' (não coube hoje)'}` });
+    else if (m.acao === 'reduzir') {
+      // tarefa não tem duração no banco: a versão curta vira observação; a atividade de plano guarda a duração do dia
+      if (f === 'atividade.reagendar')
+        add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: m.inicio >= 0 ? hhmm(m.inicio) : null, duracao: m.para }, frase: `Fazer "${i.titulo}" em ${m.para} min hoje` });
+      else r.observacoes.push(`Se der, faça "${i.titulo}" na versão curta (${m.para} min).`);
+    }
+  }
+  for (const c of p.conflitos) {
+    const a = porId.get(c.a)?.titulo ?? c.a, b = porId.get(c.b)?.titulo ?? c.b;
+    r.observacoes.push(`"${a}" e "${b}" estão no mesmo horário. Escolha você qual mudar.`);
+  }
+  return r;
+}
+
+/** As intenções que não são replanejamento viram operações diretas; "pergunta" e "nao_suportado" vão para a pessoa, nunca para o banco. */
+export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDia | { id: string; titulo: string; origem: 'compra' | 'plano' }>, hoje: string): Revisao {
+  const r: Revisao = { operacoes: [], observacoes: [], perguntas: [], naoSuportado: [] };
+  let n = 100;
+  const add = (o: Omit<Operacao, 'id' | 'aprovarPorPadrao'>) => r.operacoes.push({ ...o, id: `op${++n}`, aprovarPorPadrao: riscoDe(o.ferramenta) === 'interna_reversivel' });
+  for (const i of intencoes) {
+    if (i.tipo === 'pergunta') r.perguntas.push(i.texto);
+    else if (i.tipo === 'nao_suportado') r.naoSuportado.push(i.motivo);
+    else if (i.tipo === 'criar_tarefa')
+      add({ ferramenta: 'tarefa.criar', args: { titulo: i.titulo, data: i.data ?? hoje, hora: i.hora ?? null }, frase: `Criar a tarefa "${i.titulo}"${i.data && i.data !== hoje ? ` para ${i.data}` : ''}` });
+    else if (i.tipo === 'adicionar_compra')
+      for (const x of i.itens) add({ ferramenta: 'compra.adicionar', args: { nome: x.nome, quantidade: x.quantidade ?? 1 }, frase: `Pôr "${x.nome}" na lista de compras` });
+    else if (i.tipo === 'lembrar')
+      add({ ferramenta: 'memoria.salvar', args: { categoria: i.categoria, chave: i.chave, valor: i.valor, ate: i.ate ?? null }, frase: `Lembrar: ${i.chave} = ${i.valor}` });
+    else if (i.tipo === 'adiar_item' || i.tipo === 'marcar_comprado' || i.tipo === 'pausar_plano') {
+      const alvo = refs.get(i.ref);
+      if (!alvo) { r.perguntas.push('Não achei o item citado. Qual é?'); continue; }
+      if (i.tipo === 'adiar_item') {
+        const f = 'origem' in alvo ? ferramentaDe(alvo.origem as ItemDia['origem']) : null;
+        if (!f) { r.naoSuportado.push(`"${alvo.titulo}" não pode ser adiado por aqui.`); continue; }
+        add({ ferramenta: f, alvo: alvo.id, args: { data: i.para ?? amanhaDe(hoje), hora: null, duracao: null }, frase: `Passar "${alvo.titulo}" para ${i.para ?? 'amanhã'}` });
+      } else if (i.tipo === 'marcar_comprado') {
+        if (alvo.origem !== 'compra') { r.perguntas.push(`"${alvo.titulo}" não está na lista de compras. Quer pôr?`); continue; }
+        add({ ferramenta: 'compra.marcar_comprado', alvo: alvo.id, args: {}, frase: `Marcar "${alvo.titulo}" como comprado` });
+      } else {
+        if (alvo.origem !== 'plano') { r.perguntas.push(`"${alvo.titulo}" não é um plano. Qual plano quer pausar?`); continue; }
+        add({ ferramenta: 'plano.pausar', alvo: alvo.id, args: {}, frase: `Pausar o plano "${alvo.titulo}" (o histórico fica)` });
+      }
+    }
+  }
+  return r;
+}
