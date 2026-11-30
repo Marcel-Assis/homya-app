@@ -11,12 +11,12 @@ import { Icone } from './ui/Icone';
 import { Texto } from './ui/Texto';
 
 export function SeloRede() {
-  const [e, setE] = useState({ pendentes: 0, semRede: false, semLogin: false });
+  const [e, setE] = useState({ pendentes: 0, semRede: false, semLogin: false, semArmazenamento: false });
   useEffect(() => ouvirFila(setE), []);
-  if (!e.semRede && !e.semLogin) return null;
+  if (!e.semRede && !e.semLogin && !e.semArmazenamento) return null;
   const n = e.pendentes;
   const guardadas = n ? `${n} ${n === 1 ? 'mudança guardada' : 'mudanças guardadas'}` : '';
-  const texto = e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet${guardadas ? ` · ${guardadas}` : ''}`;
+  const texto = e.semArmazenamento ? 'Não foi possível guardar as mudanças neste aparelho. Mantenha o app aberto.' : e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet${guardadas ? ` · ${guardadas}` : ''}`;
   return (
     <View className="mb-4 flex-row items-center gap-2 self-start rounded-full bg-muted px-3 py-2" accessibilityLiveRegion="polite">
       <Icone icone={e.semLogin ? LogIn : CloudOff} cor="muted-foreground" tamanho={16} />

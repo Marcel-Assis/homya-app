@@ -7,7 +7,7 @@ Palavras que levam aqui: entrar, login, senha, esqueci a senha, apple, google, c
 ## Notas (escritas à mão)
 
 <!-- manual -->
-- L2: o portão de recuperação deve receber PASSWORD_RECOVERY ou redirectType recovery confirmado pelo SDK; o marcador da URL sozinho não autoriza a troca. Testar e-mail real em ambiente de teste, links vencidos/reutilizados, mesmo navegador e aparelho, allowlist e cancelamento. Não declarar F-002/IA-002 resolvido antes da validação ponta a ponta.
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
 ## Funcionalidades (1)
@@ -28,16 +28,16 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (8 arquivos, 871 linhas)
+## Código (8 arquivos, 887 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/entrar.tsx` | 295 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
-| `src/dados/sessao.tsx` | 222 | Sessão: | SessaoProvider, useSessao |
+| `src/dados/sessao.tsx` | 233 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 172 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, appleNoAparelho, entrarComApple, entrarComGoo… |
-| `src/components/RecuperarSenha.tsx` | 54 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |
+| `src/components/RecuperarSenha.tsx` | 59 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
 | `src/app/casas.tsx` | 32 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |

@@ -69,6 +69,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     let vivo = true;
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
       recebeuEvento = true;
+      void carregarFila(s?.user.id ?? null); // fila por conta (#295)
       if (evento === 'PASSWORD_RECOVERY' && s) {
         setRec({ tipo: 'senha', uid: s.user.id });
         setCarregando(false);
@@ -84,7 +85,11 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     });
     supabase.auth.getSession().then(({ data }) => {
       if (!vivo) return;
-      if (!recebeuEvento) setSessao(data.session);
+      if (!recebeuEvento) {
+        void carregarFila(data.session?.user.id ?? null);
+        setSessao(data.session);
+        if (data.session) gravar(JA_ENTROU, 1);
+      }
       const cedo = pegarRecuperacaoCedo(); // evento de recuperação que saiu antes desta inscrição
       if (cedo && data.session?.user.id === cedo && atualRec.current?.tipo === 'verificando') {
         setSessao(data.session); setRec({ tipo: 'senha', uid: cedo }); setCarregando(false); return;

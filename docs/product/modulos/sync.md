@@ -12,6 +12,7 @@ Palavras que levam aqui: fila, offline, sem internet, sincronização, sync, tem
 - Leitura que volta depois de trocar de casa **ou de pessoa** é descartada (`DadosProvider`).
 - Cópia em memória de algo da pessoa (saldo, pedidos) também leva a pessoa na chave (`useLoja`, IA-069).
 - A fila de gravações de quem saiu é assunto do R2 (IA-078 a 081): o R1 não mexeu nela.
+- R2 (PR em validação): fila por conta, leitura estrita, persistência serializada e confirmação antes do envio, operação tentada imutável, token da conta de origem, 409 não é ACK; V01–V04 e controles em `__tests__/fila.test.ts`. Ainda não prova idempotência de RPC, reconciliação após resposta perdida, durabilidade após encerramento inesperado, aviso de saída ou concorrência entre aparelhos.
 - Tempo real: o `postgres_changes` respeita o RLS de quem assina para inserção e mudança; o Realtime fica desligado no banco local, então
   isso não tem teste automático (risco residual anotado no R1).
 <!-- /manual -->
@@ -35,9 +36,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-- Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
+- Toda gravação entra numa fila por conta e é enviada em ordem após persistência; só operações ainda não tentadas da mesma casa podem ser compactadas (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
+- Respostas e gravações locais pertencem à conta de origem; o envio confere a sessão e fixa seu token. Falha de armazenamento é indicada e impede envio até persistir. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia. (`sync`; evidência: `src/dados/fila.ts#enviar`)
-- Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu). (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
 - Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
@@ -53,7 +55,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 6844 linhas)
+## Código (16 arquivos, 6947 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -62,17 +64,17 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/banco.tipos.ts` | 4947 | Tipos do banco (Supabase homya-app), gerados. | Constants |
 | `src/dados/dados.tsx` | 634 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 380 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
-| `src/dados/fila.ts` | 206 | A fila de gravação: | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
+| `src/dados/fila.ts` | 300 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
 | `src/dados/regras/leitura.ts` | 141 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
 | `src/dados/fila-regras.ts` | 72 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Dinheiro e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
+| `src/dados/supabase.ts` | 53 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, pegarRecuperacaoCedo, solto |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |
-| `src/dados/supabase.ts` | 45 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, solto |
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/components/SeloRede.tsx` | 40 | Selo de uma linha enquanto falta internet ou o login venceu: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
-| `src/lib/guardado.ts` | 32 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
+| `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
 | `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
 | `src/dados/pwa.ts` | 23 | Na web, o Homya se instala na tela inicial e abre sem internet pelo service worker (public/sw.js), como o PWA… | registrarPwa, tirarAbertura |
 
