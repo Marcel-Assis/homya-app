@@ -13,9 +13,9 @@ import { useCompromissos } from './compromissos';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { formDe } from './regras/tarefas';
-import { diaDoAssistente, type DiaDoAssistente } from './regras/assistente/dia';
+import { diaDoAssistente, fatosValidos, type DiaDoAssistente } from './regras/assistente/dia';
 import type { Operacao, Revisao } from './regras/assistente/operacoes';
-import { revisaoDoPedido } from './regras/assistente/revisao';
+import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import { useTarefas } from './tarefas';
@@ -36,11 +36,11 @@ export function useAssistenteLiberado() {
 
 export function useAssistente() {
   const liberado = useAssistenteLiberado();
-  const { dados, eu } = useDados();
+  const { dados, eu, casaId } = useDados();
   const tarefas = useTarefas();
   const compromissos = useCompromissos();
   const compras = useCompras();
-  const aplicando = useRef<string | null>(null);
+  const controle = useRef(criarControleRevisao());
 
   const entender = useCallback(
     async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
@@ -49,15 +49,17 @@ export function useAssistente() {
       let pedido: Pedido | null = null, fonte: Fonte = 'local';
       try {
         const { data, error } = await supabase.functions.invoke('assistente', {
-          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: memoria.slice(0, 20).map(f => ({ chave: f.chave, valor: f.valor })) },
+          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: fatosValidos(memoria, hoje).slice(0, 20).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; }
       } catch { /* sem rede: o intérprete local responde */ }
       if (!pedido) pedido = interpretarLocal(texto, hoje);
-      return { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d };
+      const e: Entendido = { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d };
+      controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
+      return e;
     },
-    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu],
+    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu, casaId],
   );
 
   /* aplica uma operação pela gravação da tela dela; devolve o Desfazer ou um motivo de falha */
@@ -105,38 +107,44 @@ export function useAssistente() {
     [tarefas, compromissos, compras, dados.compras],
   );
 
-  /** Aplica só as operações aprovadas. Repetir a mesma execução não aplica de novo (idempotente no aparelho e no registro). */
+  /** Aplica uma única vez a proposta local emitida, usando apenas os IDs selecionados e o escopo original. */
   const aplicar = useCallback(
-    async (e: Entendido, aprovadas: Operacao[]): Promise<Resultado> => {
-      if (!liberado || aplicando.current === e.execucao) return { aplicadas: 0, falhas: [], desfazer: null };
-      aplicando.current = e.execucao;
+    async (e: Entendido, ids: readonly string[]): Promise<Resultado> => {
       const hoje = hojeStr();
+      const aprovadas = liberado ? controle.current.consumir(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, ids) : null;
+      if (!aprovadas) return { aplicadas: 0, falhas: ['Esta proposta não está mais disponível. Faça um novo pedido.'], desfazer: null };
       const desfazeres: (() => void)[] = [];
       const falhas: string[] = [];
-      for (const o of aprovadas) {
-        try {
-          const r = await uma(o, hoje);
-          if (typeof r === 'string') falhas.push(`${o.frase}: ${r}`);
-          else desfazeres.push(r);
-        } catch {
-          falhas.push(`${o.frase}: não deu certo`);
+      try {
+        for (const o of aprovadas) {
+          try {
+            const r = await uma(o, hoje);
+            if (typeof r === 'string') falhas.push(`${o.frase}: ${r}`);
+            else desfazeres.push(r);
+          } catch {
+            falhas.push(`${o.frase}: não deu certo`);
+          }
         }
+        const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
+        if (intencoes.length) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
+        let desfeita = false;
+        return {
+          aplicadas: desfazeres.length,
+          falhas,
+          desfazer: desfazeres.length
+            ? () => {
+                if (desfeita) return;
+                desfeita = true;
+                [...desfazeres].reverse().forEach(f => f());
+                chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+              }
+            : null,
+        };
+      } finally {
+        controle.current.finalizar(e.execucao);
       }
-      const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
-      // o registro guarda só tipos e contagens, nunca o texto; vai pela fila, antes do retorno e do Desfazer da mesma execução
-      if (intencoes.length) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
-      return {
-        aplicadas: desfazeres.length,
-        falhas,
-        desfazer: desfazeres.length
-          ? () => {
-              [...desfazeres].reverse().forEach(f => f());
-              chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
-            }
-          : null,
-      };
     },
-    [liberado, uma],
+    [liberado, uma, eu, casaId],
   );
 
   return { liberado, entender, aplicar };
