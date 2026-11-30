@@ -146,3 +146,12 @@ describe('paridade da tarefa composta com o formulário manual', () => {
     expect(bloqueada.perguntas).toHaveLength(1);
   });
 });
+
+
+test('checklist aprovado usa passos existentes e IDs distintos do executor', () => {
+  const d = diaDoAssistente(HOJE, 480, [], [], []);
+  const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'criar_tarefa', titulo: 'Limpar', passos: ['Varrer', 'Passar pano'] }] }, d);
+  let n = 0;
+  expect(formTarefaDaOperacao(r.operacoes[0].args, HOJE, () => 'passo' + ++n).passos).toEqual([{ id: 'passo1', t: 'Varrer', done: false }, { id: 'passo2', t: 'Passar pano', done: false }]);
+  expect(r.operacoes[0].frase).toContain('Varrer; Passar pano');
+});
