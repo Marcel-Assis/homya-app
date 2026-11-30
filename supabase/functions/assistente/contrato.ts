@@ -26,7 +26,11 @@ export type CategoriaMemoria = (typeof CATEGORIAS_MEMORIA)[number];
 type Obj = Record<string, unknown>;
 const ehObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const texto = (v: unknown, max = MAX_TEXTO) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
-const data = (v: unknown) => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v);
+const data = (v: unknown) => {
+  if (typeof v !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
 const hora = (v: unknown) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const ref = (v: unknown) => typeof v === 'string' && /^r[0-9]{1,3}$/.test(v); // id efêmero dado pelo app: nunca o id real
 const inteiro = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
@@ -94,6 +98,6 @@ export const FERRAMENTAS = {
   'memoria.salvar': 'interna_reversivel',
 } as const satisfies Record<string, Risco>;
 export type Ferramenta = keyof typeof FERRAMENTAS;
-export const riscoDe = (f: string): Risco => (f in FERRAMENTAS ? FERRAMENTAS[f as Ferramenta] : 'bloqueada');
+export const riscoDe = (f: string): Risco => (Object.prototype.hasOwnProperty.call(FERRAMENTAS, f) ? FERRAMENTAS[f as Ferramenta] : 'bloqueada');
 export const precisaAprovar = (f: string, autorizadas: readonly string[] = []) =>
   riscoDe(f) !== 'interna_reversivel' || !autorizadas.includes(f);
