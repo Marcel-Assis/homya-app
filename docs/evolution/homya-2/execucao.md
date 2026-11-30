@@ -13,10 +13,11 @@
 - **Produção:** v190 aplicada (Gus, SQL Editor, 30/11 ~09:40Z, conferida por consulta: 3 tabelas, 7 funções, RLS ligado, anon sem acesso) e função `assistente` v1 publicada
   (30/11, sem chave: só o intérprete local responde; sem login devolve 401). Nenhuma conta tem a flag ainda, então nada aparece para ninguém. Nenhum dado real usado.
   A v190 não está no histórico de migrações do banco (foi pelo SQL Editor); não usar `migration repair` sem decisão.
-- **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 6 em execução. Falta: telas (lote 2), compras com pesquisa real, IA real, gates.
+- **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 12 em execução. Falta: ok do layout do lote 2, compras com pesquisa real, IA real, gates.
 
 ## Próximo passo
-1. Lote 2: telas (entrada no Hoje atrás da flag, conversa, revisão, memória, feedback) e o executor que chama as gravações existentes; prints ao Gus.
+1. Lote 2: prints ao Gus; com o ok do layout, mesclar. Depois ligar a flag na conta do Gus (com o ok dele) para o uso real.
+2. Lote 3: IA real (chave), compras com fonte, visão geral e eventos.
 
 ## Pendências com o Gus
 | Item | O que precisa | Quando |
@@ -56,3 +57,13 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Correção extra: evento de recuperação que saía antes de a sessão se inscrever (rede rápida) fazia link válido parecer inválido.
 - Testes: fila 27, entrar 9, contexto 30, regressão completa do CI verde em cada SHA mesclado.
 - Próximo: fechar #238 e #240 como substituídos (pedir ao Gus/Marcel, PRs do Marcel).
+
+**30/11/2026 | Claude | Lote 2: telas do assistente (atrás da flag)**
+- Arquivos: `src/app/(abas)/hoje/assistente.tsx` (contar, revisar com uma chave por mudança, aplicar, Desfazer tudo, "Isso resolveu?"),
+  `src/app/(abas)/hoje/memoria.tsx` (ver, acrescentar, apagar), `src/dados/assistente.ts` (entender, executor, memória, retorno),
+  `src/dados/regras/assistente/dia.ts` (o dia que o planejador vê; a IA recebe só ref, título e origem), `src/dados/regras/assistente/revisao.ts`
+  (do pedido à revisão; plano e atividade viram observação até o executor ligá-los); atalho "Assistente" no Hoje só com a flag.
+- O executor reaproveita `useTarefas`, `useCompromissos` e `useCompras` (fila, RLS e Desfazer de sempre); memória, registro e retorno são RPCs online da v190.
+- Migrações: nenhuma. Produção: nada (a flag continua desligada para todos).
+- Testes: Jest `assistente-revisao` (7 casos) e os 25 anteriores do assistente verdes; tipos e lint sem erro novo.
+- Riscos: layout novo precisa do ok do Gus antes do merge (AGENTS.md).

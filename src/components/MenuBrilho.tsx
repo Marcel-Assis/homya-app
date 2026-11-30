@@ -53,6 +53,9 @@ const SEM_MENU = new Set(['mercado']);
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
   'compras',
+  /* o assistente (Homya 2.0): o + cobria o Aplicar e o Guardar do fim */
+  'hoje/assistente',
+  'hoje/memoria',
   'voce',
   'dinheiro/bolsos',
   'compras/lista/[k]',
