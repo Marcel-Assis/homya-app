@@ -53,9 +53,11 @@ const PRECO: Record<string, [number, number]> = {
   "claude-opus-5-5": [4, 20],
   "claude-sonnet-5-5": [2, 10],
   "claude-haiku-5-5": [0.1, 0.5],
+  // Gemini 3.8 Flash: tarifa padrão anunciada para 01/01/2027, usada desde já por prudência.
+  "gemini-3.8-flash": [1.5, 7.5],
 };
 export const custoMicro = (modelo: string, entrada: number, saida: number) => {
-  const [i, o] = PRECO[modelo] ?? [10, 50]; // modelo desconhecido: conta caro, nunca barato
+  const [i, o] = (Object.prototype.hasOwnProperty.call(PRECO, modelo) ? PRECO[modelo] : undefined) ?? [10, 50]; // modelo desconhecido: conta caro, nunca barato
   return Math.ceil(entrada * i + saida * o);
 };
 
@@ -63,4 +65,40 @@ export const custoMicro = (modelo: string, entrada: number, saida: number) => {
 /** Projeção explícita: não repassar campos extras de objetos enviados pelo cliente. */
 export function contextoParaIA(c: { hoje: string; agora: string; texto: string; itens: { ref: string; titulo: string; origem: string }[]; memoria: { chave: string; valor: string }[] }) {
   return { hoje: c.hoje, agora: c.agora, itens: c.itens.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: c.memoria.map(({ chave, valor }) => ({ chave, valor })), pedido: c.texto };
+}
+
+
+// Adaptador REST sem SDK adicional. O schema remoto é auxiliar; o contrato local é a autoridade.
+// Fonte: https://ai.google.dev/api/generate-content e https://ai.google.dev/gemini-api/docs/pricing (30/11/2026).
+export const GEMINI_MODELO = "gemini-3.8-flash";
+export function corpoGemini(contexto: ReturnType<typeof contextoParaIA>, maxSaida: number) {
+  // O Gemini aceita enum e anyOf; normaliza const para enum unitário, sem mudar as alternativas.
+  const schema = JSON.parse(JSON.stringify(ESQUEMA, (_k, v) => {
+    if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "const")) {
+      const { const: valor, ...resto } = v;
+      return { ...resto, type: typeof valor === "string" ? "string" : "integer", enum: [valor] };
+    }
+    return v;
+  }));
+  return {
+    systemInstruction: { parts: [{ text: instrucoes() }] },
+    contents: [{ role: "user", parts: [{ text: JSON.stringify(contexto) }] }],
+    generationConfig: { candidateCount: 1, maxOutputTokens: maxSaida, responseMimeType: "application/json", responseJsonSchema: schema, thinkingConfig: { thinkingLevel: "LOW" } },
+  };
+}
+type RespostaGemini = { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; totalTokenCount?: number } };
+export function normalizarGemini(bruto: unknown): { texto: string | null; entrada: number; saida: number; recibo: boolean } {
+  const r = (bruto && typeof bruto === "object" ? bruto : {}) as RespostaGemini;
+  const u = r.usageMetadata;
+  const valido = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= 10_000_000;
+  const entrada = valido(u?.promptTokenCount) ? u.promptTokenCount : 0;
+  const candidato = valido(u?.candidatesTokenCount) ? u.candidatesTokenCount : 0;
+  const pensamento = valido(u?.thoughtsTokenCount) ? u.thoughtsTokenCount : 0;
+  const total = valido(u?.totalTokenCount) ? u.totalTokenCount : 0;
+  const recibo = valido(u?.promptTokenCount) && entrada > 0 && valido(u?.totalTokenCount) && total >= entrada &&
+    (u?.candidatesTokenCount === undefined || valido(u.candidatesTokenCount)) && (u?.thoughtsTokenCount === undefined || valido(u.thoughtsTokenCount));
+  const c = Array.isArray(r.candidates) && r.candidates.length === 1 ? r.candidates[0] : undefined;
+  const partes = c?.content?.parts;
+  const texto = c?.finishReason === "STOP" && Array.isArray(partes) ? partes.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("") : null;
+  return { texto: texto || null, entrada, saida: Math.max(candidato + pensamento, total - entrada, 0), recibo };
 }
