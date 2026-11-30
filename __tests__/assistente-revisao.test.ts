@@ -4,7 +4,7 @@ import { diaDoAssistente, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
-import { formTarefaDaOperacao, type Operacao } from '../src/dados/regras/assistente/operacoes';
+import { formReagendado, formTarefaDaOperacao, type Operacao } from '../src/dados/regras/assistente/operacoes';
 import { interpretarLocal } from '../supabase/functions/assistente/simulado';
 import type { Compromisso, Tarefa } from '../src/dados/regras/hoje';
 import type { ItemLista } from '../src/dados/regras/compras';
@@ -167,5 +167,22 @@ describe('contexto de memória econômico', () => {
     const lista = Array.from({ length: 10 }, (_, n) => f('alimentação', 'preferência ' + n));
     expect(selecionarMemoria(lista, 'alimentacao', HOJE)).toEqual(lista.slice(0, 6));
     expect(selecionarMemoria(lista, 'Como fazer isso hoje?', HOJE)).toEqual([]);
+  });
+});
+
+
+describe('duração e integridade da tarefa reagendada', () => {
+  const tarefa = t('corrida', { due_time: '09:00:00', opts: { e: '10:00', a: 30 } });
+  test('planejador usa horário final persistido', () => {
+    const d = diaDoAssistente(HOJE, 480, [tarefa], [], []);
+    expect(d.dia.itens[0].duracao).toBe(60);
+  });
+  test('mover preserva duração e aviso; adiar preserva horário', () => {
+    expect(formReagendado(tarefa, { data: HOJE, hora: '12:00' }, HOJE)).toMatchObject({ hora: '12:00', fim: '13:00', aviso: 30 });
+    expect(formReagendado(tarefa, { data: '2026-12-03', hora: null }, HOJE)).toMatchObject({ dia: '2026-12-03', hora: '09:00', fim: '10:00', aviso: 30 });
+  });
+  test('não aceita fim após meia-noite ou ocorrência além da validade', () => {
+    expect(formReagendado(tarefa, { data: HOJE, hora: '23:30' }, HOJE)).toBeNull();
+    expect(formReagendado({ ...tarefa, recurrence_days: 1, repeat_until: HOJE }, { data: '2026-12-03', hora: null }, HOJE)).toBeNull();
   });
 });
