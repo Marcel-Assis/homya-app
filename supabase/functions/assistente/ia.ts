@@ -102,3 +102,14 @@ export function normalizarGemini(bruto: unknown): { texto: string | null; entrad
   const texto = c?.finishReason === "STOP" && Array.isArray(partes) ? partes.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("") : null;
   return { texto: texto || null, entrada, saida: Math.max(candidato + pensamento, total - entrada, 0), recibo };
 }
+
+
+// Orçamento do MVP pessoal aprovado em 30/11/2026. Override só reduz o teto, nunca o eleva.
+// Valor ausente usa padrão; configuração inválida falha fechada (zero).
+export const TETO_MVP_MICRO = 5_000_000;
+export function tetoMicro(valor?: string | null): number {
+  if (valor == null) return TETO_MVP_MICRO;
+  if (!/^\d+$/.test(valor)) return 0;
+  const n = Number(valor);
+  return Number.isSafeInteger(n) ? Math.min(n, TETO_MVP_MICRO) : 0;
+}
