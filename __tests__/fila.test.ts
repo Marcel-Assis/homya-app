@@ -65,3 +65,78 @@ describe('fraseDaRecusa', () => {
     expect(fraseDaRecusa('')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');
   });
 });
+
+
+describe('IA-079: compactação com envio em andamento', () => {
+  test('o patch em envio fica imutável e os patches seguintes se juntam depois dele', () => {
+    const a = linha({ patch: { display_name: 'A' } });
+    const b = enfileirar([a], linha({ patch: { display_name: 'B' } }), true);
+    const c = enfileirar(b, linha({ patch: { avatar: 'C' } }), true);
+    expect(c).toEqual([a, expect.objectContaining({ patch: { display_name: 'B', avatar: 'C' } })]);
+    expect(c[0]).toBe(a);
+  });
+  test('apagar durante uma inserção não anula a inserção que já está saindo', () => {
+    const a = linha({ ins: { display_name: 'A' } });
+    const b = enfileirar([a], linha({ del: true }), true);
+    expect(b).toHaveLength(2);
+    expect(b[0]).toBe(a);
+    expect(b[1]).toMatchObject({ del: true });
+  });
+  test('mesma tabela e filtro em casas diferentes não se misturam', () => {
+    const a = linha({ patch: { display_name: 'A' } });
+    const b = enfileirar([a], linha({ casa: 'outra', patch: { display_name: 'B' } }));
+    expect(b).toHaveLength(2);
+    expect(b[0]).toBe(a);
+    expect(b[1]).toMatchObject({ casa: 'outra', patch: { display_name: 'B' } });
+  });
+});
+
+/* Regressão V01 da auditoria independente: mock de resposta atrasada, sem rede real. */
+const mockSendFila = jest.fn();
+const mockRecordsFila = new Map<string, Op[]>();
+jest.mock('@react-native-community/netinfo', () => ({ addEventListener: jest.fn() }));
+jest.mock('@/lib/guardado', () => ({
+  ler: async (key: string, fallback: Op[]) => structuredClone(mockRecordsFila.get(key) ?? fallback),
+  gravar: async (key: string, value: Op[] | null) => {
+    if (value) mockRecordsFila.set(key, structuredClone(value));
+    else mockRecordsFila.delete(key);
+    return true;
+  },
+}));
+jest.mock('@/dados/supabase', () => ({
+  solto: {
+    from: (table: string) => ({
+      update: (patch: object) => ({
+        match: (where: object) => ({ setHeader: (_: string, house: string) => mockSendFila({ table, patch, where, house }) }),
+      }),
+    }),
+  },
+}));
+
+describe('V01: envio real da fila com ACK atrasado', () => {
+  beforeEach(() => {
+    jest.resetModules();
+    jest.useFakeTimers();
+    mockRecordsFila.clear();
+    mockSendFila.mockReset().mockResolvedValue({ status: 200, error: null });
+  });
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+  test('mudança posterior durante o envio chega em segundo envio e não é perdida', async () => {
+    const q = require('@/dados/fila') as typeof import('@/dados/fila');
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', { id: 't' }, { patch: { title: '2' } }, 'a');
+    let acknowledge!: (response: { status: number; error: null }) => void;
+    mockSendFila.mockReturnValueOnce(new Promise(resolve => { acknowledge = resolve; }));
+    const running = q.enviar();
+    expect(mockSendFila).toHaveBeenCalledWith({ table: 'tasks', patch: { title: '2' }, where: { id: 't' }, house: 'a' });
+    q.gravarLinha('tasks', { id: 't' }, { patch: { title: '3' } }, 'a');
+    expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(2);
+    acknowledge({ status: 200, error: null });
+    await running;
+    expect(mockSendFila.mock.calls.map(([op]) => op.patch.title)).toEqual(['2', '3']);
+    expect(mockRecordsFila.has('homya-fila-a')).toBe(false);
+  });
+});

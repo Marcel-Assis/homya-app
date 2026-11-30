@@ -12,7 +12,7 @@ export type OpRpc = Base & { rpc: Funcao; args: Linha; cid?: string; min?: numbe
 export type Op = OpLinha | OpRpc;
 
 export const ehRpc = (o: Op): o is OpRpc => 'rpc' in o;
-const chave = (o: OpLinha) => `${o.t}:${JSON.stringify(o.m)}`;
+const chave = (o: OpLinha) => JSON.stringify([o.casa, o.t, o.m]);
 
 /* a: a mais antiga, b: a mais nova, da mesma linha. null: as duas se anulam (criada e apagada antes de chegar ao servidor). */
 export function juntar(a: OpLinha, b: OpLinha): OpLinha | null {
@@ -23,12 +23,12 @@ export function juntar(a: OpLinha, b: OpLinha): OpLinha | null {
   return { ...a, patch: { ...a.patch, ...b.patch }, em: b.em };
 }
 
-/* devolve a fila nova (não muda a de entrada) */
-export function enfileirar(fila: readonly Op[], op: Op): Op[] {
+/* devolve a fila nova (não muda a de entrada); a operação em envio é imutável até a resposta */
+export function enfileirar(fila: readonly Op[], op: Op, protegerPrimeira = false): Op[] {
   const nova = fila.slice();
   if (ehRpc(op)) return [...nova, op];
   const k = chave(op);
-  for (let i = nova.length - 1; i >= 0; i--) {
+  for (let i = nova.length - 1; i >= (protegerPrimeira ? 1 : 0); i--) {
     const o = nova[i];
     if (ehRpc(o)) break; // depois de uma função do banco a ordem importa: não junta por cima dela
     if (chave(o) === k) {
