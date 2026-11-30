@@ -2,12 +2,12 @@
 
 > Congelado em 30/11/2026 pelo Claude, a partir da [especificação](especificacao.md) (seções 0, 19.7 e 20) e da [auditoria](auditoria-2026-11-30.md).
 > **Regra:** requisito novo só entra se resolver bloqueio real ou com ok explícito do Gus, registrado aqui com data. O que não está aqui é P2/P3.
-> Estados: `proposto` · `aprovado` · `em execução` · `validado` · `bloqueado` · `adiado`. Responsável técnico: Claude. Decisor: Gus.
+> Estados: `proposto` · `aprovado` · `em execução` · `validado` · `bloqueado` · `adiado`. Responsável técnico: ChatGPT (substituição aprovada por Marcel em 30/11). Decisor: Gus.
 
 ## Decisões que valem para o MVP
 | ID | Decisão | Quem / quando | Estado |
 |---|---|---|---|
-| D-01 | IA: Claude (API da Anthropic), teto **US$ 15/mês** no total, com corte automático; adaptador trocável; modelo mais barato que resolver bem | Gus, 30/11 09:16Z (cartão) | aprovada |
+| D-01 | IA: adaptador trocável, Gemini Flash como candidato inicial, teto global de reservas **US$ 5/mês**; fallback local sem cobrança. Modelo definitivo depende de benchmark e modalidade paga confirmada. | Gus, 30/11 09:16Z (original US$15/Claude); Marcel, 30/11 (Gemini e redução para US$5, ChatGPT) | aprovada como direção do MVP; ativação de produção pendente |
 | D-02 | Hospedeiro: assistente dentro do app atual, liberado por flag por conta; do Lab só portão, privacidade e orçamento | Gus, 30/11 09:17Z (cartão) | aprovada ([ADR 0005](../../product/decisoes/0005-homya-2-hospedeiro.md)) |
 | D-03 | Arquitetura do assistente: IA só interpreta (intenção tipada); código calcula o plano; o banco aplica em transação | Claude, 30/11 | proposta técnica reversível ([ADR 0006](../../product/decisoes/0006-assistente-ia-interpreta.md)) |
 | D-04 | E2EE fora do MVP; modelo de ameaças documentado; nada anunciado | Claude, 30/11, conforme §19.4 e §20 | [ADR 0007](../../product/decisoes/0007-e2ee-sem-alegacao.md) |
