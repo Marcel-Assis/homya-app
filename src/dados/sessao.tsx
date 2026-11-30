@@ -54,12 +54,17 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!configurado) return;
+    let eventoRecebido = false;
     supabase.auth.getSession().then(({ data }) => {
+      if (eventoRecebido) return;
+      void carregarFila(data.session?.user.id ?? null);
       setSessao(data.session);
       if (data.session) gravar(JA_ENTROU, 1);
       if (!data.session) setCarregando(false);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      eventoRecebido = true;
+      void carregarFila(s?.user.id ?? null);
       setSessao(s);
       if (s) gravar(JA_ENTROU, 1);
       if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') liberarFila();
