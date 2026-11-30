@@ -43,10 +43,12 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (3)
+## Decisões do proprietário (5)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-035` Gus, 02/11/2026: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia (main:CLAUDE.md#L121)
 - `DEC-039` Gus, 02/11/2026: A rolagem vem antes do arrastar (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, par… (main:CLAUDE.md#L135)
 - `DEC-059` Gus, 01/11/2026: Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num (main:LEIA-ME.md#L22)
+- `DEC-M-003` Gus, 30/11/2026: IA do assistente do Homya 2.0 no MVP: Claude (API da Anthropic), com teto de US$ 15 por mês no total e corte automático ao atingir; gateway no servidor (Edge Function) com adaptador trocável; chave só como segredo do Supabase, nunca no app… (cartão de decisão na thread "Construir o MVP do Homya 2"; docs/evolution/homya-2/mvp.md (D-01))
+- `DEC-M-005` Gus, 30/11/2026: Documentação Mestre do Homya 2.0 v0.4 é a especificação oficial (seção 20 prevalece; seção 0 congela o escopo do MVP). Finanças manuais ficam no MVP; Open Finance, WhatsApp e widgets são premium/pós-MVP com autorização própria; E2EE é dife… (docs/evolution/homya-2/especificacao.md (seções 0, 19 e 20))

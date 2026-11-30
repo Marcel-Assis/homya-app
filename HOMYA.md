@@ -35,6 +35,7 @@ apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com a
 | problemas conhecidos (150: IA, F) | [problemas-conhecidos.md](docs/product/problemas-conhecidos.md) |
 | decisões (78 + ADRs) | [decisoes/](docs/product/decisoes/README.md) |
 | propostas e roadmap (523) | [docs/evolution/](docs/evolution/README.md) · [roadmap.md](docs/product/roadmap.md) |
+| Homya 2.0 (assistente): estado, escopo do MVP, especificação | [execucao.md](docs/evolution/homya-2/execucao.md) · [mvp.md](docs/evolution/homya-2/mvp.md) · [especificacao.md](docs/evolution/homya-2/especificacao.md) |
 | padrões de interface | [padroes/interface.md](docs/product/padroes/interface.md) (os de um módulo, na página dele) |
 | como usar o app (para pessoas) | [LEIA-ME.md](LEIA-ME.md) |
 | auditorias (históricas, não editar) | [docs/audit/](docs/audit/README.md) e as branches `audit/*`, `docs/independent-audit` |

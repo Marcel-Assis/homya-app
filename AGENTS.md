@@ -48,3 +48,10 @@ Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número
 ## Documentação derivada — sincronização automática
 
 Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar ou enviar, use `npm run docs:sync` (índice + documentos); não edite manualmente os derivados. O CI regenera antes de validar, sem dispensar referências, cobertura nova ou determinismo. Alterações geradas podem ser sincronizadas junto ao PR; não bloquear a regressão apenas por uma cópia derivada antiga. Nunca usar isso para omitir mudanças nos catálogos ou ignorar falhas do gerador.
+
+## Homya 2.0 (assistente pessoal): fonte oficial
+Antes de trabalhar no Homya 2.0, leia [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md) (escopo congelado);
+a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (a seção 20 prevalece). Claude é o responsável técnico (Gus, 30/11); outras IAs revisam ou implementam quando o Gus pedir.
+Mora dentro do app atual, liberado por flag (ADR 0005): sem shell, abas ou tema próprios. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
+Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Gus. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
+
