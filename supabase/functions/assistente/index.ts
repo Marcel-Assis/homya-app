@@ -6,9 +6,9 @@
 // antes de chamar a IA; o texto do pedido nunca vai para log nem para o banco; a IA recebe só o necessário, sem nome, e-mail ou ids reais.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { validarPedido, type Pedido } from "./contrato.ts";
+import { lerRespostaIA, type Pedido } from "./contrato.ts";
 import { interpretarLocal } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro } from "./ia.ts";
+import { ESQUEMA, instrucoes, custoMicro, contextoParaIA } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const CHAVE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
@@ -75,13 +75,13 @@ Deno.serve(async req => {
       max_tokens: MAX_SAIDA,
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
       system: instrucoes(),
-      messages: [{ role: "user", content: JSON.stringify({ hoje: corpo.hoje, agora: corpo.agora, itens: corpo.itens, memoria: corpo.memoria, pedido: corpo.texto }) }],
+      messages: [{ role: "user", content: JSON.stringify(contextoParaIA(corpo)) }],
     });
     tin = r.usage.input_tokens; tout = r.usage.output_tokens;
     if (r.stop_reason === "end_turn") {
       const bloco = r.content.find(b => b.type === "text");
-      const v = validarPedido(bloco && bloco.type === "text" ? JSON.parse(bloco.text) : null);
-      if (v.ok) { pedido = v.pedido; resultado = "ok"; } else resultado = "invalida";
+      pedido = bloco && bloco.type === "text" ? lerRespostaIA(bloco.text) : null;
+      resultado = pedido ? "ok" : "invalida";
     } else resultado = "invalida";
   } catch (e) {
     console.error("assistente: falha da IA", e instanceof Anthropic.APIError ? e.status : "rede"); // nunca o texto do pedido
