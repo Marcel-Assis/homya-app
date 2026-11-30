@@ -8,7 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { lerRespostaIA, type Pedido } from "./contrato.ts";
 import { interpretarLocal } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro } from "./ia.ts";
+import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "anthropic";
@@ -55,8 +55,7 @@ Deno.serve(async req => {
   let bruto: unknown = null;
   try { bruto = await req.json(); } catch { /* corpo inválido */ }
   // Consulta só do titular autenticado, sem chamada ao modelo nem reserva.
-  if (bruto && typeof bruto === "object" && !Array.isArray(bruto) &&
-    Object.keys(bruto).length === 1 && (bruto as Record<string, unknown>).acao === "consumo") {
+  if (ehConsultaConsumo(bruto)) {
     const admin = createClient(URL_, SERVICE);
     const { data, error } = await admin.rpc("assistente_ia_consumo", { p_owner: user.id });
     if (error || !data || typeof data !== "object" || Array.isArray(data))
