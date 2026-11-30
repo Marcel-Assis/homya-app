@@ -44,14 +44,14 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - Item que ainda cabe no horário dele não se move (estabilidade). (`assistente.planejador`; evidência: `src/dados/regras/assistente/planejador.ts#planejarDia`)
 - Compromisso não é movido pelo assistente; conflito entre rígidos é mostrado, não resolvido. (`assistente.planejador`; evidência: `src/dados/regras/assistente/operacoes.ts#operacoesDoDia`)
 
-## Código (2 arquivos, 227 linhas)
+## Código (2 arquivos, 243 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/assistente/planejador.ts` | 136 | Homya 2.0 — planejador determinístico do dia (ADR 0006, especificação §3.3). | MARGEM, paraMinutos, planejarDia, mudancasReais |
-| `src/dados/regras/assistente/operacoes.ts` | 91 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
+| `src/dados/regras/assistente/planejador.ts` | 146 | Homya 2.0 — planejador determinístico do dia (ADR 0006, especificação §3.3). | MARGEM, paraMinutos, planejarDia, mudancasReais |
+| `src/dados/regras/assistente/operacoes.ts` | 97 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
 
 ## Testes
 

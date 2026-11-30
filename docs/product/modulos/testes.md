@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (128 arquivos, 10086 linhas)
+## Código (128 arquivos, 10112 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -36,13 +36,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
+| `__tests__/assistente-planejador.test.ts` | 132 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 127 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 121 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
-| `__tests__/assistente-planejador.test.ts` | 116 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
 | `__tests__/liga-mensal.test.ts` | 116 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |

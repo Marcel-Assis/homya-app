@@ -17,8 +17,8 @@ test('replanejar: mover, adiar, adicionar imprevisto; tudo com ferramenta da lis
   expect(r.operacoes.map(o => o.frase)).toEqual([
     'Adicionar "Banco" às 14:00 (protegido)',
     'Fazer "Treino" em 15 min hoje',
-    'Mover "Estudar" para 16:10',
     'Passar "Arrumar armário" para amanhã (descanso)',
+    'Mover "Estudar" para 16:10',
   ]);
   expect(r.operacoes.every(o => o.ferramenta in FERRAMENTAS && o.aprovarPorPadrao)).toBe(true);
   expect(r.observacoes.join(' ')).toMatch(/dirigir/);
@@ -46,4 +46,14 @@ test('intenções diretas: ref desconhecida pergunta; tipos errados não viram a
   ]);
   expect(r.perguntas).toHaveLength(2);
   expect(r.naoSuportado).toEqual(['Não pago contas.']);
+});
+
+test('tarefa reduzida e com horário novo também é reagendada (revisão do Codex)', () => {
+  const itens = [item('t', { inicio: h('14:00'), duracao: 60, minimo: 15 })];
+  const p = planejarDia({ data: '2026-12-02', agora: h('08:00'), inicio: h('07:00'), fim: h('22:00'), itens }, { sonoHoras: 4, imprevistos: [{ inicio: '14:00', duracaoMin: 120 }] });
+  const r = operacoesDoDia(p, itens);
+  const op = r.operacoes.find(o => o.alvo === 't');
+  expect(op).toMatchObject({ ferramenta: 'tarefa.reagendar', args: { data: '2026-12-02', duracao: null } });
+  expect(op!.args.hora).not.toBe('14:00');
+  expect(r.observacoes.some(o => o.includes('versão curta'))).toBe(true);
 });

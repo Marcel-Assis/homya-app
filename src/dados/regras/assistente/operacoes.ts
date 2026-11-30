@@ -46,11 +46,17 @@ export function operacoesDoDia(p: Proposta, itens: ItemDia[]): Revisao {
       // tarefa não tem duração no banco: a versão curta vira observação; a atividade de plano guarda a duração do dia
       if (f === 'atividade.reagendar')
         add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: m.inicio >= 0 ? hhmm(m.inicio) : null, duracao: m.para }, frase: `Fazer "${i.titulo}" em ${m.para} min hoje` });
-      else r.observacoes.push(`Se der, faça "${i.titulo}" na versão curta (${m.para} min).`);
+      else {
+        // a duração não se guarda, mas o horário novo sim: sem reagendar, a tarefa ficaria em cima do imprevisto
+        if (m.inicio >= 0 && m.inicio !== i.inicio)
+          add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: hhmm(m.inicio), duracao: null }, frase: `Mover "${i.titulo}" para ${hhmm(m.inicio)}` });
+        r.observacoes.push(`Se der, faça "${i.titulo}" na versão curta (${m.para} min).`);
+      }
     }
   }
   for (const c of p.conflitos) {
-    const a = porId.get(c.a)?.titulo ?? c.a, b = porId.get(c.b)?.titulo ?? c.b;
+    const nome = (id: string) => porId.get(id)?.titulo ?? (id.startsWith('novo:') ? 'o compromisso novo' : id);
+    const a = nome(c.a), b = nome(c.b);
     r.observacoes.push(`"${a}" e "${b}" estão no mesmo horário. Escolha você qual mudar.`);
   }
   return r;

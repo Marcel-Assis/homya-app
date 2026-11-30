@@ -80,11 +80,18 @@ export function planejarDia(dia: Dia, cond: Condicao): Proposta {
     ocupado.push(b);
     mudancas.push({ acao: 'manter', id: r.id, inicio: r.inicio });
   }
-  for (const p of cond.imprevistos ?? []) {
+  const sobrepoe = (x: Bloco, y: Bloco) => x.ini < y.fim && y.ini < x.fim;
+  const novos: (Bloco & { id: string })[] = [];
+  (cond.imprevistos ?? []).forEach((p, k) => {
     const ini = paraMinutos(p.inicio);
-    ocupado.push({ ini, fim: ini + p.duracaoMin });
+    const b = { ini, fim: ini + p.duracaoMin, id: `novo:${k}` };
+    // o imprevisto também é rígido: sobreposição com compromisso protegido ou com outro imprevisto vai para a pessoa decidir
+    for (const r of rigidos) if (sobrepoe(b, { ini: r.inicio!, fim: r.inicio! + r.duracao })) conflitos.push({ a: r.id, b: b.id });
+    for (const o of novos) if (sobrepoe(b, o)) conflitos.push({ a: o.id, b: b.id });
+    novos.push(b);
+    ocupado.push({ ini: b.ini, fim: b.fim });
     mudancas.push({ acao: 'adicionar', titulo: p.titulo ?? 'Imprevisto', inicio: ini, duracao: p.duracaoMin });
-  }
+  });
 
   // 2. flexíveis: prioridade, depois a hora original (estabilidade)
   const flex = abertos
@@ -93,6 +100,8 @@ export function planejarDia(dia: Dia, cond: Condicao): Proposta {
   const desde = Math.max(dia.agora, dia.inicio);
 
   const semHora: { i: ItemDia; dur: number }[] = [];
+  const deslocados: { i: ItemDia; dur: number }[] = [];
+  // 2a. primeiro o que fica onde está: reserva esses horários antes de encaixar os deslocados (sem efeito cascata)
   for (const i of flex) {
     // descanso: sem condições, só o essencial fica; cansado, o opcional sai
     if ((cond.semCondicoes && i.prioridade > 1) || (cansado && i.prioridade === 3)) {
@@ -101,13 +110,14 @@ export function planejarDia(dia: Dia, cond: Condicao): Proposta {
     }
     const dur = cansado && i.minimo ? Math.min(i.minimo, i.duracao) : i.duracao;
     if (i.inicio === undefined) { semHora.push({ i, dur }); continue; } // sem hora continua sem hora (não impor horário)
-    // fica onde está se ainda cabe ali
     if (i.inicio >= desde && i.inicio + dur <= dia.fim && !ocupado.some(b => colide({ ini: i.inicio!, fim: i.inicio! + dur }, b))) {
       ocupado.push({ ini: i.inicio, fim: i.inicio + dur });
       mudancas.push(dur < i.duracao ? { acao: 'reduzir', id: i.id, de: i.duracao, para: dur, inicio: i.inicio } : { acao: 'manter', id: i.id, inicio: i.inicio });
-      continue;
-    }
-    let t = encaixar(ocupado, Math.max(desde, i.inicio), dur, dia.fim) ?? encaixar(ocupado, desde, dur, dia.fim);
+    } else deslocados.push({ i, dur });
+  }
+  // 2b. os deslocados vão para as lacunas que sobraram, pela mesma ordem (prioridade, hora original)
+  for (const { i, dur } of deslocados) {
+    let t = encaixar(ocupado, Math.max(desde, i.inicio!), dur, dia.fim) ?? encaixar(ocupado, desde, dur, dia.fim);
     let usado = dur;
     if (t === null && i.minimo && i.minimo < dur) {
       usado = i.minimo;

@@ -112,4 +112,20 @@ describe('planejador do dia (ADR 0006)', () => {
     expect(de(p.mudancas, 'essencial')).toMatchObject({ acao: 'manter' });
     expect(de(p.mudancas, 'extra')).toMatchObject({ acao: 'adiar', motivo: 'nao_cabe' });
   });
+  test('imprevisto em cima de compromisso protegido: conflito mostrado, nada removido (revisão do Codex)', () => {
+    const d = dia([item('consulta', { origem: 'compromisso', inicio: h('14:00'), duracao: 60, rigido: true })]);
+    const p = planejarDia(d, { imprevistos: [{ inicio: '14:30', duracaoMin: 60 }] });
+    expect(p.conflitos).toEqual([{ a: 'consulta', b: 'novo:0' }]);
+    expect(de(p.mudancas, 'consulta')).toMatchObject({ acao: 'manter' });
+  });
+
+  test('sem cascata: o deslocado não toma o horário de quem não colidiu (revisão do Codex)', () => {
+    const d = dia([item('A', { origem: 'atividade', inicio: h('14:00'), duracao: 60 }), item('B', { origem: 'atividade', inicio: h('16:10'), duracao: 30 })]);
+    const p = planejarDia(d, { imprevistos: [{ inicio: '14:00', duracaoMin: 120 }] });
+    expect(de(p.mudancas, 'B')).toMatchObject({ acao: 'manter', inicio: h('16:10') });
+    const a = de(p.mudancas, 'A') as { acao: string; para: number };
+    expect(a.acao).toBe('mover');
+    expect(a.para).toBeGreaterThanOrEqual(h('16:40') + MARGEM);
+    conferir(d, p.mudancas);
+  });
 });
