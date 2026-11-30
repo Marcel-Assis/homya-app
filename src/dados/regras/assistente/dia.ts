@@ -43,3 +43,19 @@ export function diaDoAssistente(hoje: string, agora: number, tarefas: Tarefa[], 
 
 /** Os fatos da memória que ainda valem hoje (o temporário vence), para o assistente entender o pedido. */
 export const fatosValidos = <F extends { valido_ate: string | null }>(fs: F[], hoje: string) => fs.filter(f => !f.valido_ate || f.valido_ate.slice(0, 10) >= hoje);
+
+
+// Seleção local e determinística; nenhuma chamada à IA para escolher a memória.
+// Limita o contexto, não presume relevância sem evidência lexical. Empates preservam a ordem de entrada (mais recentes primeiro).
+const PALAVRAS_COMUNS = new Set(['para', 'como', 'quero', 'preciso', 'sobre', 'hoje', 'amanha', 'minha', 'meus', 'meu', 'uma', 'umas', 'com', 'das', 'dos', 'que', 'isso', 'essa', 'esse', 'qual', 'pode', 'fazer', 'devo']);
+const palavrasContexto = (s: string) => new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(p => p.length >= 3 && !PALAVRAS_COMUNS.has(p)));
+export function selecionarMemoria<F extends { chave: string; valor: string; valido_ate: string | null }>(fs: F[], pedido: string, hoje: string): F[] {
+  const termos = palavrasContexto(pedido);
+  const candidatos = fatosValidos(fs, hoje).map((f, ordem) => {
+    const chaves = palavrasContexto(f.chave), valores = palavrasContexto(f.valor);
+    let pontos = 0;
+    for (const t of termos) pontos += chaves.has(t) ? 3 : valores.has(t) ? 1 : 0;
+    return { f, ordem, pontos };
+  }).filter(x => x.pontos > 0).sort((a, b) => b.pontos - a.pontos || a.ordem - b.ordem);
+  return candidatos.slice(0, 6).map(x => x.f);
+}
