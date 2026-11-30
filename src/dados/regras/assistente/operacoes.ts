@@ -2,6 +2,7 @@
    Cada operação diz a ferramenta (lista fechada do contrato), o alvo real, os campos que mudam e uma frase em português.
    Nada aqui grava: o executor (hook) chama useTarefas/useCompromissos/useCompras/planos com estes argumentos, e cada um devolve o Desfazer. */
 import { riscoDe, type Ferramenta, type Intencao } from '../../../../supabase/functions/assistente/contrato';
+import { colunasDe, formDe, textoDoAviso, type FormTarefa } from '../tarefas';
 import type { ItemDia, Proposta } from './planejador';
 
 export type Operacao = {
@@ -63,6 +64,15 @@ export function operacoesDoDia(p: Proposta, itens: ItemDia[]): Revisao {
 }
 
 /** As intenções que não são replanejamento viram operações diretas; "pergunta" e "nao_suportado" vão para a pessoa, nunca para o banco. */
+// Usa o mesmo formulário e a mesma conversão para banco da criação manual.
+export function formTarefaDaOperacao(a: Operacao['args'], hoje: string): FormTarefa {
+  const f = { ...formDe(null, hoje), titulo: String(a.titulo), dia: String(a.data ?? hoje), hora: String(a.hora ?? ''), fim: String(a.fim ?? ''), aviso: typeof a.avisoMin === 'number' ? a.avisoMin : null, ate: String(a.ate ?? ''), soEu: true };
+  if (a.repetir === 'dias') { f.repete = 'd'; f.cada = Number(a.intervalo); }
+  else if (a.repetir === 'semanal') { f.repete = 'w'; f.semana = String(a.dias).split(',').map(Number); }
+  else if (a.repetir === 'mensal') { f.repete = 'm'; f.diaMes = Number(a.diaMes); }
+  return f;
+}
+
 export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDia | { id: string; titulo: string; origem: 'compra' | 'plano' }>, hoje: string): Revisao {
   const r: Revisao = { operacoes: [], observacoes: [], perguntas: [], naoSuportado: [] };
   let n = 100;
@@ -70,8 +80,25 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
   for (const i of intencoes) {
     if (i.tipo === 'pergunta') r.perguntas.push(i.texto);
     else if (i.tipo === 'nao_suportado') r.naoSuportado.push(i.motivo);
-    else if (i.tipo === 'criar_tarefa')
-      add({ ferramenta: 'tarefa.criar', args: { titulo: i.titulo, data: i.data ?? hoje, hora: i.hora ?? null }, frase: `Criar a tarefa "${i.titulo}"${i.data && i.data !== hoje ? ` para ${i.data}` : ''}` });
+    else if (i.tipo === 'criar_tarefa') {
+      const args: Operacao['args'] = { titulo: i.titulo, data: i.data ?? hoje, hora: i.hora ?? null };
+      if (i.fim) args.fim = i.fim;
+      if (i.avisoMin !== undefined) args.avisoMin = i.avisoMin;
+      if (i.ate) args.ate = i.ate;
+      const rec = i.recorrencia;
+      if (rec) {
+        args.repetir = rec.tipo;
+        if (rec.tipo === 'dias') args.intervalo = rec.intervalo;
+        else if (rec.tipo === 'semanal') args.dias = [...rec.dias].sort().join(',');
+        else args.diaMes = rec.dia;
+      }
+      const f = formTarefaDaOperacao(args, hoje), cols = colunasDe(f);
+      if (i.ate && i.ate < cols.due_date) { r.perguntas.push('A data limite é anterior à primeira ocorrência. Qual deve ser a data final?'); continue; }
+      const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+      const repetir = rec?.tipo === 'dias' ? (rec.intervalo === 1 ? 'todos os dias' : `a cada ${rec.intervalo} dias`) : rec?.tipo === 'semanal' ? f.semana.map(d => dias[d]).join(', ') : rec?.tipo === 'mensal' ? (rec.dia === -1 ? 'último dia do mês' : `dia ${rec.dia} de cada mês`) : '';
+      const detalhes = [cols.due_date, f.hora ? f.hora + (f.fim ? `–${f.fim}` : '') : '', repetir, f.aviso !== null ? `aviso: ${textoDoAviso(f.aviso)}` : '', f.ate ? `até ${f.ate}` : ''].filter(Boolean);
+      add({ ferramenta: 'tarefa.criar', args, frase: `Criar a tarefa "${cols.title}" · ${detalhes.join(' · ')}` });
+    }
     else if (i.tipo === 'adicionar_compra')
       for (const x of i.itens) add({ ferramenta: 'compra.adicionar', args: { nome: x.nome, quantidade: x.quantidade ?? 1 }, frase: `Pôr "${x.nome}" na lista de compras` });
     else if (i.tipo === 'lembrar')
