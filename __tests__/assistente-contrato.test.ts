@@ -1,7 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
 import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA } from '../supabase/functions/assistente/contrato';
 
-import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO } from '../supabase/functions/assistente/ia';
+import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO, ehConsultaConsumo } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -132,4 +132,10 @@ describe('orçamento pessoal aprovado', () => {
   test.each(['', '-1', 'NaN', 'Infinity', '1.5', '1e9', '9007199254740992'])('configuração inválida desativa chamadas: %s', valor => {
     expect(tetoMicro(valor)).toBe(0);
   });
+});
+
+
+test('consulta de consumo não aceita titular ou campos adicionais no corpo', () => {
+  expect(ehConsultaConsumo({ acao: 'consumo' })).toBe(true);
+  for (const v of [null, [], {}, { acao: 'consumo', p_owner: 'outra' }, { acao: 'consumo', owner: 'outra' }, { acao: 'pedido' }]) expect(ehConsultaConsumo(v)).toBe(false);
 });
