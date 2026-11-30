@@ -1,7 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
 import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA } from '../supabase/functions/assistente/contrato';
 
-import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO } from '../supabase/functions/assistente/ia';
+import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -118,5 +118,18 @@ describe('checklist e adaptador Gemini', () => {
     expect(normalizarGemini(null).recibo).toBe(false);
     expect(normalizarGemini({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'parcial' }] } }] }).texto).toBeNull();
     expect(normalizarGemini({ usageMetadata: { promptTokenCount: -1, totalTokenCount: 5 } }).recibo).toBe(false);
+  });
+});
+
+
+describe('orçamento pessoal aprovado', () => {
+  test('padrão e máximo são cinco dólares em microdólares', () => {
+    expect(tetoMicro()).toBe(5_000_000);
+    expect(tetoMicro('15000000')).toBe(TETO_MVP_MICRO);
+    expect(tetoMicro('1000000')).toBe(1_000_000);
+    expect(tetoMicro('0')).toBe(0);
+  });
+  test.each(['', '-1', 'NaN', 'Infinity', '1.5', '1e9', '9007199254740992'])('configuração inválida desativa chamadas: %s', valor => {
+    expect(tetoMicro(valor)).toBe(0);
   });
 });
