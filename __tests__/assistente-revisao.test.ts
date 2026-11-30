@@ -1,6 +1,6 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
-import { diaDoAssistente, DURACAO_TAREFA, fatosValidos } from '../src/dados/regras/assistente/dia';
+import { diaDoAssistente, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
@@ -154,4 +154,18 @@ test('checklist aprovado usa passos existentes e IDs distintos do executor', () 
   let n = 0;
   expect(formTarefaDaOperacao(r.operacoes[0].args, HOJE, () => 'passo' + ++n).passos).toEqual([{ id: 'passo1', t: 'Varrer', done: false }, { id: 'passo2', t: 'Passar pano', done: false }]);
   expect(r.operacoes[0].frase).toContain('Varrer; Passar pano');
+});
+
+
+describe('contexto de memória econômico', () => {
+  const f = (chave: string, valor: string, valido_ate: string | null = null) => ({ chave, valor, valido_ate });
+  test('prioriza chave relevante e remove vencidas e irrelevantes', () => {
+    const lista = [f('tecido', 'algodão'), f('corrida', 'horário da manhã'), f('corrida', 'antiga', '2026-12-01'), f('atividade', 'corrida leve')];
+    expect(selecionarMemoria(lista, 'Quero organizar minha corrida', HOJE)).toEqual([lista[1], lista[3]]);
+  });
+  test('normaliza acentos e limita seis fatos, sem adicionar contexto aleatório', () => {
+    const lista = Array.from({ length: 10 }, (_, n) => f('alimentação', 'preferência ' + n));
+    expect(selecionarMemoria(lista, 'alimentacao', HOJE)).toEqual(lista.slice(0, 6));
+    expect(selecionarMemoria(lista, 'Como fazer isso hoje?', HOJE)).toEqual([]);
+  });
 });
