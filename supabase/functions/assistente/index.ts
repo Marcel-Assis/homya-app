@@ -5,15 +5,14 @@
 // Regras: só quem tem a flag app_metadata.homya_assistente (lida no servidor); teto de custo mensal global e por pessoa reservado
 // antes de chamar a IA; o texto do pedido nunca vai para log nem para o banco; a IA recebe só o necessário, sem nome, e-mail ou ids reais.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import Anthropic from "npm:@anthropic-ai/sdk";
 import { lerRespostaIA, type Pedido } from "./contrato.ts";
 import { interpretarLocal, pedidoSemIA } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
+import { custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "local";
-const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : PROVEDOR === "anthropic" ? Deno.env.get("ANTHROPIC_API_KEY") ?? "" : "";
-const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? (PROVEDOR === "gemini" ? GEMINI_MODELO : "claude-opus-5-5");
+const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : "";
+const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? GEMINI_MODELO;
 const GEMINI_AUTORIZADO = PROVEDOR === "gemini" && MODELO === GEMINI_MODELO && Deno.env.get("ASSISTENTE_GEMINI_PAGO") === "sim";
 const TETO_GLOBAL = tetoMicro(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO")); // US$ 5/mês global (Marcel, 30/11)
 const TETO_PESSOA = Math.min(TETO_GLOBAL, tetoMicro(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO")));
@@ -82,37 +81,17 @@ Deno.serve(async req => {
   let resultado: "ok" | "invalida" | "falha" = "falha", tin = 0, tout = 0, pedido: Pedido | null = null;
   let recibo = false;
   try {
-    if (PROVEDOR === "gemini") {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELO}:generateContent`, {
-        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": CHAVE },
-        body: corpoIA, signal: AbortSignal.timeout(20_000),
-      });
-      if (!r.ok) throw new Error("falha do provedor");
-      const n = normalizarGemini(await r.json());
-      tin = n.entrada; tout = n.saida; recibo = n.recibo;
-      pedido = recibo && n.texto ? lerRespostaIA(n.texto) : null;
-      resultado = pedido ? "ok" : "invalida";
-    } else {
-    const cliente = new Anthropic({ apiKey: CHAVE, timeout: 20_000, maxRetries: 1 });
-    // fallbacks "default": se o modelo recusar por política, a própria API tenta outro modelo na mesma chamada
-    const r = await cliente.beta.messages.create({
-      model: MODELO,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      max_tokens: MAX_SAIDA,
-      output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
-      system: instrucoes(),
-      messages: [{ role: "user", content: JSON.stringify(contextoParaIA(corpo)) }],
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELO}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": CHAVE },
+      body: corpoIA, signal: AbortSignal.timeout(20_000),
     });
-    tin = r.usage.input_tokens; tout = r.usage.output_tokens; recibo = tin > 0 || tout > 0;
-    if (r.stop_reason === "end_turn") {
-      const bloco = r.content.find(b => b.type === "text");
-      pedido = bloco && bloco.type === "text" ? lerRespostaIA(bloco.text) : null;
-      resultado = pedido ? "ok" : "invalida";
-    } else resultado = "invalida";
-    }
-  } catch (e) {
-    console.error("assistente: falha da IA", e instanceof Anthropic.APIError ? e.status : "rede"); // nunca o texto do pedido
+    if (!r.ok) throw new Error("falha do provedor");
+    const n = normalizarGemini(await r.json());
+    tin = n.entrada; tout = n.saida; recibo = n.recibo;
+    pedido = recibo && n.texto ? lerRespostaIA(n.texto) : null;
+    resultado = pedido ? "ok" : "invalida";
+  } catch {
+    console.error("assistente: falha da IA"); // nunca o texto do pedido
   }
   await admin.rpc("assistente_ia_reconciliar", {
     p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: recibo ? custoMicro(MODELO, tin, tout) : RESERVA,
