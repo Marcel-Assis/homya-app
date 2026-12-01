@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Testar o classificador
-        run: node --test scripts/contexto/testar-plano-ci.js
+        run: node --test scripts/contexto/testar-plano-ci.js testes-web/plano.test.js
       - name: Classificar impacto
         id: plano
         env:
@@ -103,11 +103,12 @@ jobs:
           # o mesmo projeto dos dados de exemplo (testes-web/dados.js), para as telas abrirem com a sessão; a rede fica cortada
           EXPO_PUBLIC_SUPABASE_URL: https://btxhdniugpyfmhtspiqj.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste
-      - name: Telas da web (abre todas no claro e no escuro, sem internet)
+      - name: Instalar Chromium headless para os roteiros web
         run: |
-          npm i --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-          node testes-web/telas.js
+          npm i --no-save --package-lock=false playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Telas da web (Full, claro e escuro, sem internet)
+        run: node testes-web/telas.js --modo full --workers 4
       - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
         run: node testes-web/rolagem.js
 
