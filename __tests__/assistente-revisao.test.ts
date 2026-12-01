@@ -209,3 +209,14 @@ test('plano ativo recebe referência efêmera e revisão esperada; plano pausado
   expect(r.operacoes[0]).toMatchObject({ ferramenta: 'plano.pausar', alvo: 'privado', args: { revisao: 3 } });
   expect(r.operacoes[0].frase).toContain('histórico');
 });
+
+
+test('fallback local referencia somente plano ou compra de nome inequívoco', () => {
+  const d = incluirPlanos(diaDoAssistente(HOJE, 480, [], [], [i('leite')]), [
+    { id: 'p1', nome: 'Rotina de manhã', status: 'active', current_revision: 2 },
+  ]);
+  expect(revisaoDoPedido(interpretarLocal('Pausar plano Rotina de manhã', HOJE, d.refs), d).operacoes[0]).toMatchObject({ ferramenta: 'plano.pausar', alvo: 'p1' });
+  expect(revisaoDoPedido(interpretarLocal('Comprei leite', HOJE, d.refs), d).operacoes[0]).toMatchObject({ ferramenta: 'compra.marcar_comprado', alvo: 'leite' });
+  expect(interpretarLocal('Comprei pão', HOJE, d.refs).intencoes[0].tipo).toBe('pergunta');
+  expect(interpretarLocal('Pausar plano Rotina de manhã', HOJE, [...d.refs, {...d.refs[1], ref: 'r3'}]).intencoes[0].tipo).toBe('pergunta');
+});
