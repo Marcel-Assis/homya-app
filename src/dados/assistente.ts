@@ -18,7 +18,7 @@ import { listarPlanosPessoais, lerLinhaPlanos, operacaoExcecao, operacaoPlano, e
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { podeMudar } from './regras/tarefas';
-import { diaDoAssistente, incluirAtividades, incluirPlanos, pedePlano, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
+import { diaDoAssistente, incluirAtividades, incluirPlanos, pedePlano, selecionarMemoria, consultarRecorteOperacional, escoposDoPedido, type DiaDoAssistente } from './regras/assistente/dia';
 import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { consultarChatGPTLocal } from './regras/assistente/chatgptLocal';
@@ -58,23 +58,28 @@ export function useAssistente() {
       if (liberado && eu && pedePlano(texto)) {
         try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
       }
+      const recorte = consultarRecorteOperacional(d, escoposDoPedido(texto), texto);
+      const contexto = { texto, hoje, agora: hhmm(agora), itens: recorte.itens, memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) };
       let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
       if (codigoChatGPT !== undefined) {
         if (!liberado || !eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta indisponível.');
-        pedido = await consultarChatGPTLocal({ texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) }, codigoChatGPT);
+        pedido = await consultarChatGPTLocal(contexto, codigoChatGPT);
         if ((await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta mudou.');
         fonte = 'chatgpt-local';
       } else if (usarIA) {
         try {
         if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
-          body: { usarIA: true, texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
+          body: { usarIA: true, ...contexto },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
         } catch { /* sem rede: o intérprete local responde */ }
       }
-      if (!pedido) pedido = interpretarLocal(texto, hoje, d.refs);
+      // Uma resposta do fornecedor só pode citar as referências efetivamente compartilhadas.
+      // O planejador mantém o snapshot completo no aparelho para proteger os compromissos.
+      if (pedido) d = { ...d, refs: recorte.refs };
+      else pedido = interpretarLocal(texto, hoje, d.refs);
       let planosIncompletos = false;
       if (liberado && eu && pedido.intencoes.some(i => i.tipo === 'replanejar_dia' && i.data === hoje)) {
         try {
