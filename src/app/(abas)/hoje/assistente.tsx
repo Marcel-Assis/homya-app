@@ -8,6 +8,7 @@ import { Brain, CalendarClock, Moon, ShoppingCart, BatteryLow } from 'lucide-rea
 
 import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChave, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { JanelaLacuna } from '@/components/assistente/JanelaLacuna';
 import { hojeStr } from '@/lib/datas';
 import { chatGPTLocalDisponivel } from '@/dados/regras/assistente/chatgptLocal';
 import { fatosValidos } from '@/dados/regras/assistente/dia';
@@ -32,6 +33,7 @@ function AssistenteDaConta() {
   const aviso = useAviso();
   const { liberado, entender, aplicar } = useAssistente();
   const [texto, setTexto] = useState('');
+  const [lacunaAberta, setLacunaAberta] = useState(false);
   const [codigoChatGPT, setCodigoChatGPT] = useState('');
   const [erroChatGPT, setErroChatGPT] = useState('');
   const chatLocal = chatGPTLocalDisponivel();
@@ -170,8 +172,10 @@ function AssistenteDaConta() {
         ) : null}
         <View className="gap-3">
           {nada ? null : <Botao titulo={n ? `Aplicar ${n === 1 ? 'a mudança' : `${n} mudanças`}` : 'Escolha ao menos uma'} disabled={!n} enviando={ocupado} onPress={() => void confirmar()} />}
-          <Botao titulo={nada ? 'Contar de outro jeito' : 'Agora não'} tipo="suave" onPress={recomecar} />
+          <Botao titulo={nada ? 'Contar de outro jeito' : 'Agora não'} tipo="suave" disabled={ocupado} onPress={recomecar} />
+          <Botao titulo="Faltou uma funcionalidade?" tipo="suave" disabled={ocupado} onPress={() => setLacunaAberta(true)} />
         </View>
+        <JanelaLacuna aberta={lacunaAberta} aoFechar={() => setLacunaAberta(false)} />
       </Tela>
     );
   }
