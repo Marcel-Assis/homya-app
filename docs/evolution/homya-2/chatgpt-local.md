@@ -46,6 +46,7 @@ Confira também https://chatgpt.com/settings/usage e as conexões de login nas c
 ## 3. Limites e segurança
 
 - O SDK oficial fica fora do Homya. OAuth e renovação de tokens no runtime local; DPAPI CurrentUser protege as credenciais no Windows em LOCALAPPDATA/Homya/chatgpt-local. Não copiá-las para Supabase, Git ou outros dispositivos.
+- A descoberta GET /capacidades ocorre antes de cada pedido e exige pareamento; o cliente compara o manifesto integral. Se versões divergirem, atualize ambos pelo mesmo commit e reinicie a ponte. Não há consumo de assinatura nessa etapa.
 - A ponte escuta só 127.0.0.1:8765, exige origem/Host exatos e código aleatório por sessão. O código não é token OAuth. Não compartilhá-lo, não expor porta ou usar túnel.
 - O modelo recebe pedido e contexto mínimo permitido, nunca tokens Supabase, IDs reais, chave de pareamento ou acesso ao banco. A resposta passa pelo contrato fechado e pelo planejador/revisão já existentes. Não autoriza ações só pela saída do modelo.
 - Sem fallback automático para Gemini, sem cobrança pelo Homya nessa rota, sem promessa de uso ilimitado. O painel Google não mede a franquia ChatGPT. Acompanhar limites pelo ChatGPT.
