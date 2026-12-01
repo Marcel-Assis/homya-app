@@ -51,17 +51,17 @@ export function useAssistente() {
   const controle = useRef(criarControleRevisao());
 
   const entender = useCallback(
-    async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
+    async (texto: string, memoria: Fato[] = [], usarIA = false): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
       let d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
       if (liberado && eu && pedePlano(texto)) {
         try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
       }
       let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
-      try {
+      if (usarIA) try {
         if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
-          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
+          body: { usarIA: true, texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
