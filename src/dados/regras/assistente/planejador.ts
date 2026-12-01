@@ -76,8 +76,9 @@ export function planejarDia(dia: Dia, cond: Condicao): Proposta {
   const rigidos = abertos.filter(i => i.rigido && i.inicio !== undefined);
   for (const r of rigidos) {
     const b = { ini: r.inicio!, fim: r.inicio! + r.duracao };
-    const outro = rigidos.find(o => o !== r && o.inicio! < b.fim && b.ini < o.inicio! + o.duracao);
-    if (outro && r.id < outro.id) conflitos.push({ a: r.id, b: outro.id }); // mostrado, nunca resolvido sozinho
+    for (const outro of rigidos) {
+      if (r.id < outro.id && outro.inicio! < b.fim && b.ini < outro.inicio! + outro.duracao) conflitos.push({ a: r.id, b: outro.id });
+    }
     ocupado.push(b);
     mudancas.push({ acao: 'manter', id: r.id, inicio: r.inicio });
   }
