@@ -109,11 +109,11 @@ funcionalidades:
     nota: Tela e rota preparadas, aguardando migração, CI e aprovação visual. Aviso no painel e no fallback por limite; alertas persistentes ainda pendentes.
   - id: assistente.habitos
     nome: Composição de hábitos pelo assistente
-    descricao: Adaptador puro para frequência, corrida, contador e medida, sem ferramenta executável habilitada.
-    simbolos: [src/dados/regras/assistente/habitos.ts#formHabitoComposto, src/dados/regras/assistente/habitos.ts#montarHabitoComposto]
+    descricao: Criação revisável de hábito por frequência, corrida, contador e medida usando a mesma gravação do módulo.
+    simbolos: [src/dados/regras/assistente/habitos.ts#formHabitoComposto, src/dados/regras/assistente/habitos.ts#montarHabitoComposto, supabase/functions/assistente/contrato.ts#blocoHabitoValido]
     regras:
-      - regra: Reutiliza o formulário manual e mantém privacidade por padrão; parâmetros incompatíveis são recusados.
+      - regra: A criação passa pelo mesmo formulário e gravação de Hábitos, é privada, valida campos e respeita MAX_ATIVOS inclusive no lote aprovado.
         evidencia: src/dados/regras/assistente/habitos.ts#formHabitoComposto
     regras_estado: lido-no-codigo
     estado: escondida
-    nota: Contrato de intenção e gravação ainda não integrados; não anunciar como disponível.
+    nota: Implementado na branch; depende de v191, versão alinhada do gateway/cliente e validação antes de liberar a flag. Não cria tarefas vinculadas ou agenda automaticamente.
