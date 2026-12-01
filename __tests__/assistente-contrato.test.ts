@@ -147,3 +147,14 @@ test('contrato de hábito rejeita campos não suportados e metas incompatíveis'
   for (const b of [{ ...habito, hora: '09:00' }, { ...habito, priv: false }, { ...habito, dias: [1,1,5] }, { ...habito, meta: 2 }, { tipo: 'medida', titulo: 'Medida', meta: 10, unidade: 'cm' }])
     expect(ok([{ tipo: 'criar_habito', habito: b }]).ok).toBe(false);
 });
+
+
+test('orientação informativa tem limites e não aceita ferramenta ou pesquisa inventada como campo', () => {
+  const orientacao = { tipo: 'orientar', resumo: 'O ambiente pode dificultar a organização.', possibilidades: ['Pouco espaço'], proximosPassos: ['Medir a área disponível'] };
+  expect(ok([orientacao]).ok).toBe(true);
+  expect(ok([{ ...orientacao, ferramenta: 'sql' }]).ok).toBe(false);
+  expect(ok([{ ...orientacao, fontes: ['https://example.invalid'] }]).ok).toBe(false);
+  expect(ok([{ ...orientacao, proximosPassos: [] }]).ok).toBe(false);
+  expect(ok([{ ...orientacao, resumo: 'x'.repeat(401) }]).ok).toBe(false);
+  expect(ok([{ ...orientacao, possibilidades: ['a','b','c','d'] }]).ok).toBe(false);
+});
