@@ -57,7 +57,7 @@ funcionalidades:
   - id: hoje.instalar
     nome: Instalar o app e ligar avisos
     plataforma: web do celular (instalar); todas (avisos)
-    simbolos: [src/components/hoje/Instalar.tsx#AvisoInstalar, src/components/hoje/Instalar.tsx#JanelaInstalar, src/components/hoje/LigarAvisos.tsx#AvisoLigarNotificacoes, src/dados/regras/instalar.ts#casoDeInstalar]
+    simbolos: [src/components/hoje/Instalar.tsx#AvisoInstalar, src/components/hoje/JanelaInstalar.tsx#JanelaInstalar, src/components/hoje/LigarAvisos.tsx#AvisoLigarNotificacoes, src/dados/regras/instalar.ts#casoDeInstalar]
     regras_estado: nao-verificado
     estado: implementada
   - id: hoje.oquemudou

@@ -291,3 +291,25 @@ describe('verificar: sem verde enganoso', () => {
     expect(V.lerJest(r({ ok: false, status: 1 }), { numTotalTests: 1, numPassedTests: 1, testResults: [] }, '/').ok).toBe(false);
   });
 });
+
+
+describe('fronteiras de navegação e instalação', () => {
+  test('cada rota estática das abas é registrada uma única vez', () => {
+    const fs = require('node:fs');
+    const fonte: string = fs.readFileSync('src/app/(abas)/_layout.tsx', 'utf8');
+    const nomes = Array.from(fonte.matchAll(/<Tabs\.Screen\s+name="([^"]+)"/g), m => m[1]);
+    expect(nomes).toContain('rotina');
+    expect(nomes).toContain('metas');
+    expect(nomes.length).toBe(new Set(nomes).size);
+  });
+  test('janela de instalação compartilhada não reintroduz ciclo entre os dois avisos', () => {
+    const fs = require('node:fs');
+    const ler = (nome: string) => fs.readFileSync('src/components/hoje/' + nome + '.tsx', 'utf8');
+    const imports = (nome: string) => analisarArquivo('src/components/hoje/' + nome + '.tsx', ler(nome)).imports.map((i: { spec: string }) => i.spec);
+    expect(imports('Instalar')).toContain('./JanelaInstalar');
+    expect(imports('LigarAvisos')).toContain('./JanelaInstalar');
+    expect(imports('LigarAvisos')).not.toContain('./Instalar');
+    expect(imports('JanelaInstalar')).not.toContain('./LigarAvisos');
+    expect(imports('JanelaInstalar')).not.toContain('./Instalar');
+  });
+});
