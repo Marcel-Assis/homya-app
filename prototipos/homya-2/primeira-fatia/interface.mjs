@@ -49,8 +49,8 @@ function render() {
   grupo('Pendências anteriores',v.pendentes,c,'atraso');grupo('Horários',v.comHora,c);grupo('Sem horário',v.semHora,c);grupo('Concluídas',v.concluidas,c);
   if(!v.pendentes.length&&!v.comHora.length&&!v.semHora.length&&!v.concluidas.length)c.append(el('p','Dia livre. Você pode criar uma tarefa.','vazio'));
 }
-function abrir(r=null){editando=r;$('editor-titulo').textContent=r?'Reagendar tarefa':'Nova tarefa';$('nome').value=r?.titulo??'';$('nome').disabled=!!r;$('quando').value=r?.dia??escolhido;$('hora').value=r?.hora??'';$('editor').showModal();}
+function abrir(r=null){editando=r;$('editor-titulo').textContent=r?'Reagendar tarefa':'Nova tarefa';$('nome').value=r?.titulo??'';$('nome').disabled=!!r;$('quando').min=HOJE;$('quando').max=somarDia(HOJE,6);$('quando').value=r&&r.dia>=HOJE&&r.dia<=somarDia(HOJE,6)?r.dia:escolhido;$('hora').value=r?.hora??'';$('editor').showModal();}
 $('novo').onclick=()=>abrir();$('cancelar').onclick=()=>$('editor').close();
 $('dia').onclick=()=>{modo='dia';render()};$('semana').onclick=()=>{modo='semana';render()};
-$('form').onsubmit=e=>{e.preventDefault();const dia=$('quando').value,hora=$('hora').value||null;const a=editando?{tipo:'reagendar',id:editando.id,revisao:editando.revisao,dia,hora}:{tipo:'criar',id:'demo-'+(++sequencia),titulo:$('nome').value,dia,hora};if(executar(a))$('editor').close();};
+$('form').onsubmit=e=>{e.preventDefault();const dia=$('quando').value,hora=$('hora').value||null;const a=editando?{tipo:'reagendar',id:editando.id,revisao:editando.revisao,dia,hora}:{tipo:'criar',id:'demo-'+(++sequencia),titulo:$('nome').value,dia,hora};if(executar(a)){escolhido=dia;modo='dia';render();$('editor').close();$('novo').focus();}};
 render();
