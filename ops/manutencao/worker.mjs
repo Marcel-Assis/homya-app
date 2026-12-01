@@ -15,7 +15,7 @@ const emailValido = valor => typeof valor === 'string' && /^[A-Za-z0-9.!#$%&'*+/
 const escapar = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function pagina(email, exclusao = false) {
   const assunto = exclusao ? 'Solicitação de dados ou exclusão de conta' : 'Suporte Homya';
-  const contato = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(assunto);
+  const contato = 'mailto:' + email.split('@').map(encodeURIComponent).join('@') + '?subject=' + encodeURIComponent(assunto);
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fefcfb"><title>${exclusao?'Seus dados':'Estamos evoluindo'} · Homya</title>
 <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
