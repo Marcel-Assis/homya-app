@@ -14,11 +14,11 @@ import { useHabitos } from './habitos';
 import { MAX_ATIVOS } from './regras/habitos';
 import { meusAtivos } from './regras/habitos/progresso';
 import { montarHabitoComposto } from './regras/assistente/habitos';
-import { listarPlanosPessoais, operacaoPlano, enviarOperacaoPlano } from './planosPessoais';
+import { listarPlanosPessoais, lerLinhaPlanos, operacaoExcecao, operacaoPlano, enviarOperacaoPlano } from './planosPessoais';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { podeMudar } from './regras/tarefas';
-import { diaDoAssistente, incluirPlanos, pedePlano, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
+import { diaDoAssistente, incluirAtividades, incluirPlanos, pedePlano, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
 import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { validarConsumo, type ConsumoMes } from './regras/assistente/consumo';
@@ -67,7 +67,18 @@ export function useAssistente() {
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
       } catch { /* sem rede: o intérprete local responde */ }
       if (!pedido) pedido = interpretarLocal(texto, hoje, d.refs);
-      const e: Entendido = { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d, limite };
+      let planosIncompletos = false;
+      if (liberado && eu && pedido.intencoes.some(i => i.tipo === 'replanejar_dia' && i.data === hoje)) {
+        try {
+          const linhas = await lerLinhaPlanos(eu, hoje, Intl.DateTimeFormat().resolvedOptions().timeZone);
+          const antes = d.dia.itens.length;
+          d = incluirAtividades(d, linhas);
+          planosIncompletos = d.dia.itens.length - antes < linhas.filter(a => !a.feito && a.valorRegistro === undefined && a.modo !== 'link').length;
+        } catch { planosIncompletos = true; }
+      }
+      const revisao = revisaoDoPedido(pedido, d);
+      if (planosIncompletos) revisao.observacoes.push('Nem todas as atividades dos planos puderam entrar no cálculo. Confira os horários na tela Hoje.');
+      const e: Entendido = { execucao: novoId(), pedido, revisao, fonte, diaUsado: d, limite };
       controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
       return e;
     },
@@ -100,6 +111,19 @@ export function useAssistente() {
           if ('erro' in m) return m.erro.frase;
           const r = habitos.criar(m.row);
           return r.g ? r.desfazer : 'não foi possível criar o hábito';
+        }
+        case 'atividade.reagendar': {
+          if (!eu || a.data !== hoje || typeof a.plano !== 'string' || typeof a.atividade !== 'string' ||
+            typeof a.revisao !== 'number' || typeof a.versao !== 'number' || typeof a.duracao !== 'number') return 'atividade indisponível';
+          const op = operacaoExcecao(eu, a.plano, a.revisao, hoje, a.atividade, a.versao, true, typeof a.hora === 'string' ? a.hora : null, a.duracao);
+          const r = await enviarOperacaoPlano(op);
+          if (r.estado !== 'ok') return r.estado === 'incerta' ? 'INCERTA: confira o plano antes de tentar novamente.' : r.mensagem;
+          const ativa = a.anteriorAtiva === 1;
+          const inversa = operacaoExcecao(eu, a.plano, a.revisao, hoje, a.atividade, a.versao + 1, ativa, ativa && typeof a.anteriorHora === 'string' ? a.anteriorHora : null, ativa && typeof a.anteriorDuracao === 'number' ? a.anteriorDuracao : null);
+          return async () => {
+            const volta = await enviarOperacaoPlano(inversa);
+            return volta.estado === 'ok' ? undefined : volta.mensagem;
+          };
         }
         case 'plano.pausar': {
           if (!eu || !o.alvo || typeof a.revisao !== 'number') return 'plano indisponível';
