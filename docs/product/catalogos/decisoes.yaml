@@ -970,3 +970,16 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Após CI completo e comparação de duração, antes de reduzir espera histórica ou consolidar checks.
+
+- id: DEC-M-010
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/experiencia.md
+  texto: 'Priorizar definição de arquitetura da informação, componentes, jornadas e testes da nova experiência antes de otimizar telas legadas. Preservação integral dos dados de todos os usuários do protótipo/PWA, inclusive filas e contas temporariamente suspensas; acesso online exclusivo à conta indicada pelo proprietário e suspensão de novos cadastros/logins dos demais solicitados. Implementação do bloqueio depende de autorização de produção e prova de segurança. Layout específico, retirada de telas/testes e publicação sujeitos a aprovação e paridade.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Ao aprovar protótipos, comprovar G-DADOS, ativar acesso restrito e reabrir acesso.
