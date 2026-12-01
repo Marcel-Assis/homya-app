@@ -62,6 +62,15 @@ export function catalogoCapacidades() {
   }) };
 }
 
+/** Negociação estrita: falha fechada se uma das pontas tiver catálogo diferente.
+ * Comparação do manifesto inteiro evita aceitar mudanças sem incremento de versão.
+ * Não é autenticação: as permissões continuam no Core e no executor.
+ */
+export function catalogoCompativel(v: unknown): boolean {
+  try { return JSON.stringify(v) === JSON.stringify(catalogoCapacidades()); }
+  catch { return false; }
+}
+
 export const ESQUEMA = obj({
   versao: { type: "integer", enum: [1] },
   intencoes: { type: "array", minItems: 1, maxItems: 5, items: { anyOf: ESQUEMAS_INTENCAO } },
