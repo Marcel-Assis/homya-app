@@ -63,7 +63,7 @@ Instância de componente (modelo lógico, ainda sem schema de banco): id, tipo/v
 
 ## 6. Design e estados
 
-Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 44 px. Prototipar primeiro em viewport móvel (claro/escuro), depois adaptar desktop/PWA. Prioridade visual = próxima ação, estado atual e contexto; não esconder ações essenciais em menus profundos. Estados obrigatórios: vazio, carregamento, offline/pendente, erro recuperável, sem permissão, capacidade ausente, confirmação, desfazer. Explicações curtas e progressivas. Uma ação = feedback de estado, não duplicação de botões. Revisar heurísticas Nielsen e fluxo manual/IA antes de aprovar. Prints e aprovação de Marcel/Gus antes de substituir navegação.
+Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 44 px. Prototipar primeiro em viewport móvel (claro/escuro), depois adaptar desktop/PWA. Prioridade visual = próxima ação, estado atual e contexto; não esconder ações essenciais em menus profundos. Estados obrigatórios: vazio, carregamento, offline/pendente, erro recuperável, sem permissão, capacidade ausente, confirmação, desfazer. Explicações curtas e progressivas. Uma ação = feedback de estado, não duplicação de botões. Revisar heurísticas Nielsen e fluxo manual/IA antes de aprovar. Prints e aprovação de Marcel antes de substituir navegação.
 
 ## 7. Primeira entrega vertical
 
