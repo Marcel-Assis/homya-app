@@ -39,6 +39,8 @@ jobs:
         run: supabase db start
       - name: Integridade, grants e isolamento de identidades (pgTAP)
         run: supabase test db
+      - name: Concorrência real com dois clientes do banco descartável
+        run: python3 testes/concorrencia.py
       - name: Gerar tipos H2 somente do banco local
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
@@ -47,7 +49,7 @@ jobs:
         with:
           name: h2-migracao-candidata
           path: |
-            ambientes/homya-2/supabase/migrations/*_executor_primeira_fatia.sql
+            ambientes/homya-2/supabase/migrations/*_primeira_fatia.sql
             ${{ runner.temp }}/h2-tipos.ts
           if-no-files-found: error
           retention-days: 7
