@@ -67,12 +67,12 @@ function AssistenteDaConta() {
     );
 
   const recomecar = () => { setE(null); setRes(null); setRetorno(null); setFora(new Set()); setTexto(''); };
-  const enviar = async () => {
+  const enviar = async (usarIA: boolean) => {
     const t = texto.trim();
     if (!t) { setErro('Conte o que aconteceu ou o que você precisa.'); return; }
     setErro(''); setOcupado(true);
     try {
-      setE(await entender(t, memoria));
+      setE(await entender(t, memoria, usarIA));
       setFora(new Set());
     } finally { setOcupado(false); }
   };
@@ -181,8 +181,10 @@ function AssistenteDaConta() {
         dica="Ex.: dormi mal, surgiu um compromisso às 15h, preciso comprar arroz"
         className="mb-4"
       />
-      <Botao titulo="Ver o que muda" enviando={ocupado} onPress={() => void enviar()} className="mb-6" />
-      <Texto estilo="detalhe" tom="suave">Nada muda sem você aprovar. O texto que você escreve não fica guardado.</Texto>
+      <Texto estilo="detalhe" tom="suave" className="mb-3">Ao usar IA, seu pedido, títulos dos itens do dia e memórias relevantes podem ser enviados ao Gemini. O Google pode reter conteúdo por período limitado para segurança. Evite dados sensíveis e informações de terceiros. Nada muda sem sua aprovação.</Texto>
+      <Botao titulo="Usar inteligência artificial" enviando={ocupado} onPress={() => void enviar(true)} />
+      <Botao titulo="Continuar sem IA" tipo="suave" disabled={ocupado} onPress={() => void enviar(false)} className="mb-6" />
+      <Texto estilo="detalhe" tom="suave">Sem IA, o texto é interpretado no aparelho e não consome o orçamento. O Homya não registra o texto do pedido.</Texto>
       <Grupo className="mt-6" junto>
         <Linha titulo="Consumo de inteligência artificial" aoTocar={() => void carregarConsumo()} />
         <Linha titulo="O que o assistente lembra" icone={Brain} aoTocar={() => router.navigate('/hoje/memoria')} />
