@@ -933,3 +933,16 @@ decisoes:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Após a prova local do ChatGPT e antes de expor ferramentas de leitura e escrita a clientes externos.
+
+- id: DEC-M-007
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/reformulacao.md
+  texto: 'Reformulação incremental da estrutura interna e experiência do Homya: responsabilidades coesas, reaproveitamento de regras/gravadores, correção de dívida comprovada e preservação dos dados existentes. Espaços configuráveis não duplicam registros; gate G-DADOS e rollback antes de publicar. Necessidades não atendidas podem ser encaminhadas voluntariamente pelo usuário, sem coleta automática de conversas. Layout específico e produção continuam sujeitos a aprovação.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Na aprovação visual, nos testes de compatibilidade com Homya 1 e antes de ampliar coleta ou alterar schema.
