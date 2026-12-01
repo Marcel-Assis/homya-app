@@ -57,3 +57,15 @@ test('regras puras isoladas do assistente selecionam contratos complementares no
   }
   for(const path of ['src/dados/assistente.ts','src/dados/regras/assistente/chatgptLocal.ts','supabase/functions/assistente/contrato.ts'])assert.equal(classificar([p(path)]).modo,'completo');
 });
+
+test('protótipo isolado usa suíte nativa também no PR pronto; não dispensa full explícito',()=>{
+  const a=[p('prototipos/homya-2/primeira-fatia/modelo.mjs'),p('docs/evolution/homya-2/primeira-fatia.md')];
+  assert.equal(classificar(a).modo,'prototipo');
+  assert.equal(classificar(a,{pronto:true}).modo,'prototipo');
+  assert.equal(classificar(a,{tudo:true}).modo,'completo');
+  assert.equal(classificar(a,{incerto:true}).modo,'completo');
+  assert.equal(classificar([...a,p('src/dados/fila.ts')]).modo,'completo');
+  assert.equal(classificar([...a,p('prototipos/homya-2/primeira-fatia/desconhecido.mjs')]).modo,'completo');
+  assert.equal(classificar([p('prototipos/homya-2/primeira-fatia/modelo.mjs','D')]).modo,'completo');
+  assert.equal(classificar([...a,p('.github/workflows/testes.yml')]).modo,'completo');
+});

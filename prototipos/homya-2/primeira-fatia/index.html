@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Homya 2.0 · estudo de Hoje</title><link rel="stylesheet" href="estilo.css"></head>
+<body><main>
+<header><div class="marca">homya<span>.</span></div><span class="selo">Protótipo</span></header>
+<p class="aviso">Dados fictícios · alterações só nesta sessão, sem banco ou IA.</p>
+<div class="topo"><div><p class="sub" id="data"></p><h1 id="titulo" tabindex="-1">Hoje</h1></div><button id="novo" class="primario">+ Tarefa</button></div>
+<nav class="seletor" aria-label="Período"><button id="dia" aria-pressed="true">Dia</button><button id="semana" aria-pressed="false">Semana</button></nav>
+<div class="navegar-semana" aria-label="Navegação de datas"><button id="anterior" aria-label="Semana anterior">‹</button><button id="voltar-hoje">Hoje</button><button id="seguinte" aria-label="Próxima semana">›</button></div>
+<div id="dias" class="dias" aria-label="Escolher data"></div>
+<section id="conteudo" aria-label="Planejamento"></section>
+<p id="retorno" role="status" aria-live="polite"></p>
+<footer>Estudo da primeira fatia · Hoje, Agenda e Tarefas</footer>
+</main>
+<dialog id="editor" aria-labelledby="editor-titulo"><form id="form"><h2 id="editor-titulo">Nova tarefa</h2><label for="nome">O que precisa fazer?</label><input id="nome" maxlength="120" required aria-describedby="erro-editor"><label for="quando">Dia</label><input id="quando" type="date" required><label for="hora">Hora (opcional)</label><input id="hora" type="time"><p id="erro-editor" role="alert"></p><div class="acoes"><button type="button" id="cancelar">Cancelar</button><button class="primario" type="submit">Salvar</button></div></form></dialog>
+<script type="module" src="interface.mjs"></script></body></html>
