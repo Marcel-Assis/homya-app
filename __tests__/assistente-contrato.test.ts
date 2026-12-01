@@ -1,7 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
 import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA, ferramentasAplicaveis, ferramentaAplicavel } from '../supabase/functions/assistente/contrato';
 
-import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO, ehConsultaConsumo, catalogoCapacidades, instrucoesCapacidades, ESQUEMA } from '../supabase/functions/assistente/ia';
+import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO, ehConsultaConsumo, catalogoCapacidades, catalogoCompativel, instrucoesCapacidades, ESQUEMA } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -187,4 +187,14 @@ describe('descoberta de capacidades independente de fornecedor', () => {
     expect(nova.capacidades[0].parametros.required).not.toContain('conta');
     expect(ok([{ tipo: 'financeiro.pagar' }]).ok).toBe(false);
   });
+});
+
+
+test('negociação do catálogo recusa versão ou descrição divergente',()=>{
+  const c=catalogoCapacidades();
+  expect(catalogoCompativel(JSON.parse(JSON.stringify(c)))).toBe(true);
+  expect(catalogoCompativel({...c,versao:0})).toBe(false);
+  c.capacidades[0].limites='qualquer operação';
+  expect(catalogoCompativel(c)).toBe(false);
+  expect(catalogoCompativel(null)).toBe(false);
 });
