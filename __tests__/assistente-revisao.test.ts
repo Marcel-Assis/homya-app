@@ -1,6 +1,6 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
-import { diaDoAssistente, incluirAtividades, incluirPlanos, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
+import { diaDoAssistente, incluirAtividades, incluirPlanos, DURACAO_TAREFA, fatosValidos, selecionarMemoria, consultarRecorteOperacional, escoposDoPedido } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
@@ -250,4 +250,24 @@ test('problema aberto separa hipóteses, orientação e ações aprováveis', ()
   expect(r.operacoes).toHaveLength(0);
   expect(r.orientacoes).toEqual([{ resumo: orientacao.resumo, possibilidades: orientacao.possibilidades, proximosPassos: orientacao.proximosPassos }]);
   expect(revisaoDoPedido({ versao: 1, intencoes: [orientacao, { tipo: 'criar_tarefa', titulo: 'Separar objetos' }] }, d).operacoes).toHaveLength(1);
+});
+
+
+describe('recorte operacional do Core', () => {
+  const d = incluirPlanos(diaDoAssistente(HOJE, 480, [t('privado-t', { title: 'Arrumar sala' })], [c('privado-c', { title: 'Compromisso particular' })], [i('privado-i', { title: 'Leite' })]), [
+    { id: 'privado-p', nome: 'Rotina de estudos', status: 'active', current_revision: 3 }
+  ]);
+  test('não envia todos os módulos quando a solicitação é sobre compras', () => {
+    const texto = 'Comprei leite';
+    const recorte = consultarRecorteOperacional(d, escoposDoPedido(texto), texto);
+    expect(recorte.itens).toEqual([{ref:'r3',titulo:'Leite',origem:'compra'}]);
+    expect(JSON.stringify(recorte.itens)).not.toContain('privado');
+    expect(d.dia.itens).toHaveLength(2);
+    expect(revisaoDoPedido({versao:1,intencoes:[{tipo:'adiar_item',ref:'r1'}]}, {...d,refs:recorte.refs}).operacoes).toHaveLength(0);
+  });
+  test('pedido aberto não entrega agenda ou compras automaticamente; título citado é preservado', () => {
+    expect(consultarRecorteOperacional(d, escoposDoPedido('Quero melhorar a organização da casa'), 'Quero melhorar a organização da casa').itens).toEqual([]);
+    expect(consultarRecorteOperacional(d, [], 'E a tarefa Arrumar sala?').itens).toEqual([{ref:'r1',titulo:'Arrumar sala',origem:'tarefa'}]);
+    expect(consultarRecorteOperacional(d, escoposDoPedido('Pausar plano Rotina de estudos'), 'Pausar plano Rotina de estudos').itens).toEqual([{ref:'r4',titulo:'Rotina de estudos',origem:'plano'}]);
+  });
 });
