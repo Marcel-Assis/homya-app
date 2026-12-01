@@ -39,3 +39,13 @@ A. Refatoração dirigida e testes de regressão: fronteiras Core/Connect/Worksp
 B. Inventário de componentes e migração de interface: começar com Hoje/Agenda/Tarefas e visualizações dos mesmos registros, depois hábitos/planos e demais módulos; proposta visual antes de alteração definitiva; mapear todos os caminhos antigos.
 C. Conversa com IA, descoberta e composição em fatias verticais; teste local ChatGPT em paralelo ao trabalho que não depende do login.
 D. G-DADOS + G-SEG/G-MVP, CI, prova visual e autorização antes de publicar. Release incremental por conta; não bloquear uso pessoal por reformulação integral nem lançar mudança que perde dados.
+
+
+## Lote paralelo de qualidade estrutural (01/12/2026)
+
+Base validada 8bca933 (seis workflows verdes). Branch homya-2/qualidade-estrutural, integrada somente à branch de desenvolvimento após seus checks. Auditoria dirigida, não certificação integral.
+
+- Confirmado ciclo real: Instalar.tsx importava AvisoLigarNotificacoes/usePedidoDeAvisos de LigarAvisos.tsx, que importava JanelaInstalar de Instalar.tsx. JanelaInstalar.tsx agora contém a janela e seus passos; ambos os avisos usam a mesma implementação, sem alterar conteúdo, props, dados ou permissões. Reexportação preserva consumidores anteriores; catálogo atualizado para definição canônica.
+- Confirmados registros JSX duplicados de rotina e metas no layout de abas (69 declarações, dois nomes repetidos). Removidas apenas as cópias, preservadas as rotas, títulos e dados. Teste estático de nomes literais e teste AST das dependências do trio de arquivos em contexto.test.ts.
+- Conferidas as três fronteiras históricas: planos.ts e montarMes.ts importam tipos de hooks (sem acoplamento em runtime, mas ainda dependência estrutural); form.ts importa corDoHabito dos tokens de tema (dependência real). Não mover tipos, cores ou contratos de persistência sem revisar consumidores e paridade. Próximo passo: inventário atual por diagnóstico.js --mortos --duplicados, separar dependências de tipo das de runtime e validar candidatos com imports/configuração/rotas antes de excluir.
+- Nenhum registro de usuário, tabela, migração, biblioteca ou comportamento visual intencionalmente alterado. Sem exclusão de funcionalidade; CI e regressão ainda pendentes.
