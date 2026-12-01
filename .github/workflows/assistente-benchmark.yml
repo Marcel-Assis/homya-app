@@ -1,0 +1,30 @@
+# Execução paga, somente sob autorização explícita por etiqueta. Nunca roda em push/synchronize.
+name: Assistente - benchmark Gemini
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  group: assistente-benchmark-pago
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.event.label.name == 'benchmark-gemini-autorizado' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'homya-2/revisao-gemini-mvp' && github.event.pull_request.number == 298
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.5.6
+      - name: Verificar script e contrato Deno
+        run: deno check scripts/assistente/benchmark.mts
+      - name: Benchmark pago autorizado
+        env:
+          GEMINI_API_KEY: ${{ secrets.HOMYA_GEMINI_BENCHMARK_KEY }}
+          HOMYA_BENCHMARK_PAGO: sim
+        run: deno run --allow-env=GEMINI_API_KEY,HOMYA_BENCHMARK_PAGO --allow-net=generativelanguage.googleapis.com scripts/assistente/benchmark.mts
