@@ -67,7 +67,7 @@ funcionalidades:
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
-      - regra: Catálogo único distingue ferramentas executáveis de planejadas; pausa de plano é executável pela RPC privada, atividade ainda vira observação.
+      - regra: Catálogo único distingue ferramentas executáveis de planejadas; pausa de plano e ajuste de atividade do dia são executáveis pela RPC privada; adiamento entre dias continua observação.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: Criação de tarefa composta usa o formulário e a conversão de colunas existentes; mostra a primeira ocorrência efetiva e recusa término anterior a ela.
         evidencia: src/dados/regras/assistente/operacoes.ts#formTarefaDaOperacao
@@ -79,6 +79,10 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/dia.ts#incluirPlanos
       - regra: Em confirmação incerta da pausa, interrompe as operações restantes; o desfazer aguarda as operações privadas e apresenta erros.
         evidencia: src/dados/assistente.ts#useAssistente
+      - regra: Replanejamento usa atividades projetadas pelo módulo privado, com duração conhecida e versão da exceção; altera somente hoje, sem pular ou transferir automaticamente.
+        evidencia: src/dados/regras/assistente/dia.ts#incluirAtividades
+      - regra: Compra concluída e pausa com título inequívoco podem ser resolvidas antes de reservar orçamento ou chamar a IA.
+        evidencia: supabase/functions/assistente/simulado.ts#pedidoSemIA
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
         evidencia: src/dados/regras/assistente/revisao.ts#criarControleRevisao
       - regra: O registro guarda só tipos e contagens, nunca o texto.
