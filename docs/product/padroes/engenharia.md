@@ -59,6 +59,8 @@ Antes: ler AGENTS.md, usar context/impact, verificar consumidores, regras de mó
 
 Não confundir teste preparado com executado, CI cancelado com aprovado, revisão estática com auditoria completa. Não alterar expectativas de teste para esconder comportamento incorreto; atualizar somente quando regra de negócio mudou justificadamente. Nenhuma aprovação automática por contagem de testes ou cobertura. Lint de estilo ou limite arbitrário de linhas não substitui revisão de arquitetura. Se não houver checkout local, declarar limitação e usar CI como evidência; não alegar execução de comandos. Se o CI falhar, diagnosticar logs e corrigir causa, sem contornar gates.
 
+Para navegador, aplicar [testes-web.md](testes-web.md) (DEC-M-009): cobertura explícita, prontidão verificável, paralelismo limitado, regressão Full final. Otimizar custo por etapa medido, não quantidade de testes. Não retirar testes sem equivalência semântica ou remoção comprovada da funcionalidade.
+
 ## 7. Código compreensível por outras IAs
 
 AGENTS.md é entrada obrigatória curta; o índice e os catálogos mapeiam funcionalidade, símbolo, regra, consumidor, teste, integrações e decisão. Cada alteração preserva IDs estáveis e atualiza as referências reais. Documentar contratos públicos, efeitos, restrições e casos de falha; manter detalhe no módulo certo em vez de replicar instruções por fornecedor. ADR/decisão para mudança estrutural, não comentários espalhados. Documento vivo registra estado comprovado, bloqueio e próximo passo, sem dados pessoais. Um agente novo deve localizar a regra canônica e seus testes sem depender de uma conversa antiga.
