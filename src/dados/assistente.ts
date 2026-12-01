@@ -7,9 +7,13 @@ import { useCallback, useRef } from 'react';
 
 import { hojeStr } from '@/lib/datas';
 import { interpretarLocal } from '../../supabase/functions/assistente/simulado';
-import { validarPedido, type Pedido } from '../../supabase/functions/assistente/contrato';
+import { blocoHabitoValido, validarPedido, type Pedido } from '../../supabase/functions/assistente/contrato';
 import { useCompras } from './compras';
 import { useCompromissos } from './compromissos';
+import { useHabitos } from './habitos';
+import { MAX_ATIVOS } from './regras/habitos';
+import { meusAtivos } from './regras/habitos/progresso';
+import { montarHabitoComposto } from './regras/assistente/habitos';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { podeMudar } from './regras/tarefas';
@@ -39,6 +43,7 @@ export function useAssistente() {
   const liberado = useAssistenteLiberado();
   const { dados, eu, casaId } = useDados();
   const tarefas = useTarefas();
+  const habitos = useHabitos();
   const compromissos = useCompromissos();
   const compras = useCompras();
   const controle = useRef(criarControleRevisao());
@@ -65,7 +70,7 @@ export function useAssistente() {
 
   /* aplica uma operação pela gravação da tela dela; devolve o Desfazer ou um motivo de falha */
   const uma = useCallback(
-    async (o: Operacao, hoje: string): Promise<(() => void) | string> => {
+    async (o: Operacao, hoje: string, novosHabitos: number): Promise<(() => void) | string> => {
       const a = o.args;
       switch (o.ferramenta) {
         case 'tarefa.reagendar': {
@@ -80,6 +85,15 @@ export function useAssistente() {
         case 'tarefa.criar': {
           const r = tarefas.criar(formTarefaDaOperacao(a, hoje, novoId));
           return r ? r.desfazer : 'sem casa aberta para criar a tarefa';
+        }
+        case 'habito.criar': {
+          if (!habitos.ctx || meusAtivos(habitos.ctx).length + novosHabitos >= MAX_ATIVOS) return 'limite de hábitos ativos atingido ou conta indisponível';
+          const b: unknown = JSON.parse(String(a.habito));
+          if (!blocoHabitoValido(b)) return 'parâmetros de hábito inválidos';
+          const m = montarHabitoComposto(b, hoje);
+          if ('erro' in m) return m.erro.frase;
+          const r = habitos.criar(m.row);
+          return r.g ? r.desfazer : 'não foi possível criar o hábito';
         }
         case 'compromisso.criar': {
           const des = compromissos.criar({ titulo: String(a.titulo), dia: String(a.dia), hora: String(a.hora ?? ''), ate: '', todoAno: false, soEu: true });
@@ -108,7 +122,7 @@ export function useAssistente() {
           return 'essa ação ainda não é feita pelo assistente';
       }
     },
-    [tarefas, compromissos, compras, dados.compras, dados.membros, eu],
+    [tarefas, habitos, compromissos, compras, dados.compras, dados.membros, eu],
   );
 
   /** Aplica uma única vez a proposta local emitida, usando apenas os IDs selecionados e o escopo original. */
@@ -119,12 +133,13 @@ export function useAssistente() {
       if (!aprovadas) return { aplicadas: 0, falhas: ['Esta proposta não está mais disponível. Faça um novo pedido.'], desfazer: null };
       const desfazeres: (() => void)[] = [];
       const falhas: string[] = [];
+      let novosHabitos = 0;
       try {
         for (const o of aprovadas) {
           try {
-            const r = await uma(o, hoje);
+            const r = await uma(o, hoje, novosHabitos);
             if (typeof r === 'string') falhas.push(`${o.frase}: ${r}`);
-            else desfazeres.push(r);
+            else { desfazeres.push(r); if (o.ferramenta === 'habito.criar') novosHabitos++; }
           } catch {
             falhas.push(`${o.frase}: não deu certo`);
           }
