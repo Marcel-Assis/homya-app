@@ -1,33 +1,22 @@
-/* Preparação isolada: não adiciona intenção ao contrato v1 nem anuncia ferramenta.
-   Só tipos que o formulário manual suporta; gravação e registro dependem da migração. */
+/* Mesma validação no servidor e no app; montagem pelo formulário manual. */
+import { blocoHabitoValido, type BlocoHabito } from '../../../../supabase/functions/assistente/contrato';
 import { montarHabito, type FormHabito } from '../habitos/form';
-export type BlocoHabito = { titulo: string } & (
-  | { tipo: 'frequencia'; meta: number; periodo: 'day' | 'week' | 'month' }
-  | { tipo: 'corrida'; meta: number; unidade: 'km' | 'dias'; dias?: number[] }
-  | { tipo: 'contador'; meta: number; unidade: string; inicial?: number }
-  | { tipo: 'medida'; meta: number; unidade: string; inicial: number }
-);
-const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e8 && Math.round(v * 100) / 100 === v;
+export type { BlocoHabito };
 export function formHabitoComposto(b: BlocoHabito): FormHabito | null {
-  if (typeof b.titulo !== 'string' || !b.titulo.trim() || b.titulo.trim().length > 60 || !numero(b.meta)) return null;
+  if (!blocoHabitoValido(b)) return null;
   const base = { title: b.titulo.trim(), priv: true };
-  if (b.tipo === 'frequencia') {
-    if (!['day','week','month'].includes(b.periodo) || !Number.isInteger(b.meta) || b.meta < 1 || b.meta > 9999) return null;
-    return { ...base, kind: 'habit', target: String(b.meta), period: b.periodo };
-  }
-  if (b.tipo === 'corrida') {
-    const dias = b.dias ?? [];
-    if (!['km','dias'].includes(b.unidade) || !Array.isArray(dias) || dias.length > 7 || new Set(dias).size !== dias.length || !dias.every(d => Number.isInteger(d) && d >= 0 && d <= 6)) return null;
-    if (b.meta <= 0 || b.meta > (b.unidade === 'dias' ? 7 : 300) || (b.unidade === 'dias' && (!Number.isInteger(b.meta) || (dias.length > 0 && b.meta !== dias.length)))) return null;
-    return { ...base, kind: 'run', rmode: b.unidade === 'dias' ? 'days' : 'km', rt: String(b.meta), rwd: [...dias] };
-  }
-  if (b.tipo !== 'contador' && b.tipo !== 'medida') return null;
-  if (typeof b.unidade !== 'string' || !b.unidade.trim() || b.unidade.trim().length > 20 || (b.inicial !== undefined && !numero(b.inicial))) return null;
-  if (b.tipo === 'medida' && !numero(b.inicial)) return null;
-  if (b.tipo === 'contador' && (b.meta <= 0 || (b.inicial !== undefined && b.inicial < 0))) return null;
+  if (b.tipo === 'frequencia') return { ...base, kind: 'habit', target: String(b.meta), period: b.periodo };
+  if (b.tipo === 'corrida') return { ...base, kind: 'run', rmode: b.unidade === 'dias' ? 'days' : 'km', rt: String(b.meta), rwd: [...(b.dias ?? [])] };
   return { ...base, kind: b.tipo === 'contador' ? 'count' : 'number', target: String(b.meta), unit: b.unidade.trim(), start: b.inicial === undefined ? '' : String(b.inicial) };
 }
 export function montarHabitoComposto(b: BlocoHabito, hoje: string) {
   const f = formHabitoComposto(b);
   return f ? montarHabito(f, null, false, hoje) : { erro: { campo: 'tipo', frase: 'Confira os parâmetros do hábito.' } };
+}
+export function fraseHabito(b: BlocoHabito): string {
+  const dias = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const meta = b.tipo === 'frequencia' ? b.meta + ' vezes por ' + ({day:'dia',week:'semana',month:'mês'}[b.periodo]) :
+    b.tipo === 'corrida' ? b.meta + ' ' + b.unidade + ' por semana' + (b.dias?.length ? ' (' + b.dias.map(d=>dias[d]).join(', ') + ')' : '') :
+    b.meta + ' ' + b.unidade + (b.inicial !== undefined ? ' · inicial: ' + b.inicial : '');
+  return `Criar hábito "${b.titulo.trim()}" · ${meta} · Só eu`;
 }
