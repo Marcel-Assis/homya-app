@@ -23,18 +23,6 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.58.5
-      - name: Gerar candidata do transporte pelo CLI (apenas no runner)
-        run: |
-          set -euo pipefail
-          supabase migration new --help
-          mkdir -p supabase/migrations
-          supabase migration new transporte_primeira_fatia
-          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_transporte_primeira_fatia.sql' -print)
-          test -n "$arquivo"
-          test "$(printf '%s\n' "$arquivo" | wc -l)" -eq 1
-          cp propostas/transporte-primeira-fatia.sql "$arquivo"
-          echo "Migração gerada: $arquivo"
-          sha256sum "$arquivo"
       - name: Rebuild inicial isolado
         run: supabase db start
       - name: Integridade, grants e isolamento de identidades (pgTAP)
@@ -45,9 +33,13 @@ jobs:
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
           test -s "$RUNNER_TEMP/h2-tipos.ts"
+          echo "H2_TYPES_BEGIN"
+          cat "$RUNNER_TEMP/h2-tipos.ts"
+          echo "H2_TYPES_END"
+          sha256sum "$RUNNER_TEMP/h2-tipos.ts"
       - uses: actions/upload-artifact@v4
         with:
-          name: h2-migracao-candidata
+          name: h2-migracoes-e-tipos
           path: |
             ambientes/homya-2/supabase/migrations/*_primeira_fatia.sql
             ${{ runner.temp }}/h2-tipos.ts
@@ -65,13 +57,6 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.58.5
-      - name: Preparar candidata no runner isolado
-        run: |
-          set -euo pipefail
-          supabase migration new transporte_primeira_fatia
-          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_transporte_primeira_fatia.sql' -print)
-          test -n "$arquivo"
-          cp propostas/transporte-primeira-fatia.sql "$arquivo"
       - name: Subir Auth, PostgREST e banco locais
         run: |
           supabase start --help

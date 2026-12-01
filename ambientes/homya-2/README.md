@@ -34,3 +34,6 @@ O job h2-http roda em runner separado, usa stack Supabase local completa e scrip
 
 ### Auth local
 A CLI fixada utiliza auth.email.enable_signup como chave do provedor email (upstream supabase/cli#7055 e supabase/supabase#40582). Manter auth.enable_signup=false e auth.enable_anonymous_sign_ins=false, email provider=true para permitir login de contas pré-criadas. O teste exige configuração efetiva e recusa signup_disabled. Não executar config push remoto. A saída de start do stack é redirecionada para não exibir chaves locais descartáveis nos logs.
+
+## Migrações canônicas
+Terceira migração promovida após 69/69 pgTAP, concorrência e HTTP completo aprovados (46760665183). As três migrações versionadas são a única fonte de DDL; os dois jobs passam a usar os mesmos arquivos. Tipos gerados de schema público no log delimitado H2_TYPES_BEGIN/H2_TYPES_END e artefato, sem dados/segredos, para versionamento e verificação futura. Nenhuma aplicação remota autorizada.
