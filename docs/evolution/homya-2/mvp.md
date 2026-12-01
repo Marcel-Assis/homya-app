@@ -16,6 +16,8 @@
 
 **DEC-M-007 (Marcel, 01/12):** reformulação incremental, preservação obrigatória de dados do Homya 1 e relato voluntário de lacunas. Aplicar G-DADOS antes de publicar; ver [reformulacao.md](reformulacao.md). Não bloquear primeiro teste pessoal por redesign integral.
 
+**G-CODIGO (DEC-M-008, 01/12):** toda alteração segue o [padrão de engenharia](../../product/padroes/engenharia.md); evidência proporcional ao risco, compatibilidade dos contratos, testes e documentação, sem relaxar G-DADOS/G-SEG/G-MVP. Não exige reescrever legado antes do uso pessoal.
+
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
 → revisão (aprovar tudo ou escolher) → execução real nos módulos existentes → Hoje atualizado → feedback (resolveu / em parte / não)
