@@ -58,14 +58,16 @@ export function useAssistente() {
         try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
       }
       let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
-      if (usarIA) try {
+      if (usarIA) {
+        try {
         if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
           body: { usarIA: true, texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
-      } catch { /* sem rede: o intérprete local responde */ }
+        } catch { /* sem rede: o intérprete local responde */ }
+      }
       if (!pedido) pedido = interpretarLocal(texto, hoje, d.refs);
       let planosIncompletos = false;
       if (liberado && eu && pedido.intencoes.some(i => i.tipo === 'replanejar_dia' && i.data === hoje)) {
