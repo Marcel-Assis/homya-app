@@ -8,6 +8,8 @@
 1. [AGENTS.md](../../AGENTS.md) (regras globais, curto) e [HOMYA.md](../../HOMYA.md) (visão, módulos, onde está cada coisa).
 2. Não leia `docs/index/*.json`, `LEIA-ME.md` ou catálogos inteiros: consulte-os pelas ferramentas abaixo.
 
+Para alteração de código, leia também o [padrão de engenharia](padroes/engenharia.md) e aplique G-CODIGO. Em refatoração, preserve comportamento com testes, localize consumidores e registre dívida/exceções; nunca alegue execução local que não ocorreu.
+
 ## Investigação direcionada (12 passos)
 
 | # | Passo | Como |
@@ -36,8 +38,8 @@ Busque por símbolo, referência, mensagem de erro, caminho ou intervalo de linh
 
 ## Limites da análise estática (diga quando valem)
 - Rotas em string (`router.push('/x')`), nomes de tabela e RPC em string e propriedades dinâmicas só aparecem como "por texto", sem garantia.
-- O banco (RLS, gatilhos, cron) não está no repositório: confira em [banco.md](banco.md) e, se precisar do SQL, peça ao Gus.
+- O esquema versionado e testes estão em supabase/; o estado real de produção pode divergir. Confira [banco.md](banco.md) e valide metadados autorizados; não presuma equivalência nem altere produção sem aprovação.
 - Componentes usados só por JSX aparecem como importação, não como chamada.
 
 ## Papéis
-Claude implementa; ChatGPT faz estratégia e revisão independente; o GitHub (esta pasta) é a fonte compartilhada. Uma IA que revisa lê os mesmos catálogos e registra divergências como problema (`problemas.yaml`) ou oportunidade (`docs/evolution`), nunca editando a decisão de outra.
+No Homya 2.0 ChatGPT coordena, implementa e revisa (decisão de 30/11); nos demais escopos preservar os papéis vigentes do AGENTS.md; o GitHub (esta pasta) é a fonte compartilhada. Uma IA que revisa lê os mesmos catálogos e registra divergências como problema (`problemas.yaml`) ou oportunidade (`docs/evolution`), nunca editando a decisão de outra.
