@@ -271,3 +271,12 @@ describe('recorte operacional do Core', () => {
     expect(consultarRecorteOperacional(d, escoposDoPedido('Pausar plano Rotina de estudos'), 'Pausar plano Rotina de estudos').itens).toEqual([{ref:'r4',titulo:'Rotina de estudos',origem:'plano'}]);
   });
 });
+
+
+test('referência de agenda órfã não se transforma em compra', () => {
+  const d = diaDoAssistente(HOJE,480,[],[],[]);
+  d.refs.push({ref:'r1',id:'tarefa-inexistente',titulo:'Tarefa',origem:'tarefa'});
+  const r = revisaoDoPedido({versao:1,intencoes:[{tipo:'marcar_comprado',ref:'r1'}]},d);
+  expect(r.operacoes).toHaveLength(0);
+  expect(r.perguntas).toHaveLength(1);
+});
