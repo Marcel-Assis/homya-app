@@ -9,7 +9,7 @@ import { minDe, type NaLinha } from './rotina';
 
 /* Atividade de plano é uma indicação privada, não uma tarefa nem fonte de pontos.
    Não entra no widget, nos pontos ou no resumo de tarefas; a capa do Hoje pode sugerir o plano separadamente. */
-export type PlanoNaLinha = { id: string; planId: string; titulo: string; hora: string; feito: boolean; opcional: boolean; activityId?:string; revision?:number; exceptionVersion?:number; day?:string; marcavel?:boolean; metricId?:string; valorRegistro?:string; modo?:'none'|'done'|'quantity'|'minutes'|'link' };
+export type PlanoNaLinha = { id: string; planId: string; titulo: string; hora: string; feito: boolean; opcional: boolean; activityId?:string; revision?:number; exceptionVersion?:number; exceptionActive?:boolean; durationMinutes?:number|null; day?:string; marcavel?:boolean; metricId?:string; valorRegistro?:string; modo?:'none'|'done'|'quantity'|'minutes'|'link' };
 export type NaLinhaDoHoje = { k: 'plano'; s: number; p: PlanoNaLinha } | { k: 'item'; s: number; i: ItemHoje } | { k: 'bloco'; s: number; b: NaLinha } | { k: 'agora'; s: number };
 
 /* tem lugar na linha: tem hora e não venceu num dia de antes */
