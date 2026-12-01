@@ -1,0 +1,70 @@
+# Homya 2.0 — arquitetura da informação e experiência (proposta de trabalho)
+
+01/12/2026. Marcel aprovou priorizar a definição da experiência, dos componentes, da transição e dos testes antes de aprofundar a refatoração das telas antigas. O layout, nomes e navegação abaixo são hipóteses para prototipar e aprovar; não são aprovação visual. DEC-M-010. Preservar G-DADOS, G-SEG, G-CODIGO, escopo MVP e autorização de produção.
+
+## 1. Objetivo e modelo mental
+
+O Homya é o ambiente em que o usuário organiza e acompanha o que precisa resolver, com ou sem IA. A interface não espelha tabelas ou a lista de ferramentas. A IA pode conversar, esclarecer, pesquisar quando tiver fonte autorizada, propor configuração de componentes e ações; o Core valida a capacidade e autoriza a execução. Toda proposta revela o efeito, destino, limites e oportunidade de revisar. O usuário consegue agir manualmente sem ser obrigado a conversar.
+
+Três conceitos não confundidos:
+- Capacidade: contrato operacional versionado (ex.: tarefa.criar), parâmetros e regras de negócio, leitura/proposta/execução, permissões e efeitos; não é tela.
+- Componente: apresentação e configuração reutilizável de registros e operações canônicas. Uma lista, agenda ou indicador pode usar o mesmo registro sem duplicá-lo.
+- Espaço: conjunto ordenado de instâncias de componentes, filtros, objetivos e preferências de visualização, pessoal ou compartilhado somente se permitido. Não é novo banco nem novo dono de registros.
+
+## 2. Hipótese de navegação principal (validar em protótipo)
+
+| Destino | Pergunta que responde | Conteúdo primário | Não deve virar |
+|---|---|---|---|
+| Hoje | O que precisa da minha atenção agora? | Resumo acionável, agenda/linha do tempo, pendências, próximos passos; hoje/amanhã/semana como períodos | Uma lista de todos os módulos |
+| Espaços | Como organizo uma área da minha vida? | Lista de espaços, templates, componentes configuráveis; detalhes por foco | Tela diferente para cada combinação de componente |
+| IA | Como resolver, configurar ou entender algo? | Conversa, contexto autorizado, esclarecimentos, propostas, revisão, resultados, fornecedor conectado | Executor irrestrito ou requisito para usar o app |
+| Evolução | O que mudou e o que merece atenção? | Indicadores contextualizados, histórico, metas e feedback | Nota universal, relatório inventado ou gamificação obrigatória |
+
+Perfil/ajustes, conta, privacidade, notificações, ajuda e busca ficam acessíveis por entradas contextuais; não somem. Criar (+) mantém ação rápida manual. IA pode ser invocada a partir de qualquer espaço ou item com contexto explícito; conversar sem compartilhar o espaço inteiro. Alternativa de três destinos com IA contextual poderá ser testada, sem aumentar níveis de navegação. Não fixar quantidade final de rotas: quatro destinos não significam quatro páginas totais; detalhes, conta, rotas de recuperação, links e configurações ainda precisam funcionar.
+
+## 3. Jornadas primárias
+
+| Cenário | Caminho proposto | Critério |
+|---|---|---|
+| Organizar o dia | Hoje → ver período → concluir/reagendar → resumo atualizado | Uma ação canônica; sem duplicar tarefa ou ocorrência |
+| Problema aberto | IA ou ação contextual → esclarecer → orientar/propor → revisar → executar → mostrar resultado | Sem ação antes de autorização; orientação sem fonte não finge pesquisa |
+| Criar rotina específica | Espaços → escolher template ou começar vazio → configurar componente(s) manualmente ou por proposta da IA → validar → salvar | Configuração e recorrência claras, exceções preservadas |
+| Comprei algo | Ação rápida/lista ou IA → identificar item → marcar/registrar → atualizar visões | Mesmo item, quantidade e histórico |
+| Imprevisto | Hoje → reagendar ou IA → diferenças → aprovar seleção | Não mover compromissos protegidos, conflito visível |
+| Acompanhar evolução | Evolução/indicador do espaço → período e detalhamento → interpretar | Denominador, fonte e período; sem inventar métricas |
+| Necessidade não suportada | Limitação explícita → alternativa → relato voluntário | Não registrar conversa automaticamente |
+| Uso sem IA/rede | Hoje/Espaços → gravadores existentes e fila → confirmação local ou pendência | Não prometer sucesso do servidor, preservar fila |
+| Migrar conta existente | Abrir nova versão → reconhecer configuração/dados anteriores → visualizar/editar | Nenhum recadastro, perda de histórico ou alteração automática de recorrência |
+
+## 4. Inventário de destino e retenção (primeira classificação, não remoção)
+
+Conferir cada ID no catálogo atual, mapear consumidor, leitura, gravação, detalhe, configuração, histórico, permissão, link e teste. Os destinos abaixo são propostas de apresentação; dados e regras permanecem. Na primeira versão conservar entradas legadas por compatibilidade/flag quando ainda não houver paridade.
+
+| Famílias existentes | Destino/componente candidato | Preservar explicitamente |
+|---|---|---|
+| Hoje, Agenda, Tarefas, Rotina, Projetos | Linha do tempo, lista acionável, calendário, projeto, escala | Instâncias, recorrência, subtarefas, vínculos, escala, datas, conclusão, responsáveis |
+| Hábitos, Dieta, Treino/luta, Corrida, Leitura, Estudo/pomodoro, Saúde, Remédios | Rotina, hábito, formulário contextual, registro e indicador | Configuração específica, unidades, séries, medicamentos, histórico, métricas; não generalizar campos clínicos |
+| Compras | Lista, carrinho, item, histórico | Preço/quantidade, listas, finalizações, categorias |
+| Dinheiro, Carro | Resumo, orçamento, contas/gastos, registro e histórico | Vencimentos, parcelas, pagamentos, vínculos, categorias, privacidade |
+| Casa, Anotações, Filmes/séries | Espaço compartilhado, lista/nota, detalhe de item | Moradores, convites, permissões, conteúdo, histórico; não compartilhar itens privados |
+| Pontos, liga, prêmios, moedas | Evolução/contexto Casa ou entrada legada | Saldos, conquistas, regras e recompensas, sem forçar gamificação |
+| Plus, anúncios, personalização e aparência | Perfil, ajustes, contexto da capacidade | Direitos, assinaturas, limites, preferências de interface; não perder dados por plano |
+| Boas-vindas, prévias, avisos, notificações, suporte | Perfil, mensagens contextuais e central de ajuda | Acessibilidade, lembretes, feedback, opt-outs e consentimentos |
+| Entrar, escolher casa, criar/busca, widgets | Portões e entradas transversais | Login/recuperação, links, isolamento, rotas e ações manuais |
+| Sync, erros, medição, testes, plataforma, privacidade | Infraestrutura/Core | Fila offline, segurança, regras server-side, dados privados e métricas sem conteúdo |
+
+Todo módulo terá ficha de paridade antes de retirar suas telas. Se um módulo não couber num componente genérico sem perder semântica, manter editor/detalhe especializado. Não reduzir funcionalidades para atingir meta arbitrária de páginas.
+
+## 5. Componentes e personalização
+
+Primeiras famílias candidatas: lista de registros; linha do tempo/calendário; hábito/atividade recorrente; formulário de registro; cartão/resumo/indicador; coleção/projeto; editor de configuração; proposta/revisão/resultado. Começar pelos componentes reais de Hoje/Tarefas/Agenda e seus gravadores. Não criar engine universal ou DSL executável.
+
+Instância de componente (modelo lógico, ainda sem schema de banco): id, tipo/versão, nome opcional, referência de espaço, filtros autorizados, configuração validada, posição, visibilidade e revisão. Referências canônicas usam IDs existentes internamente; IA recebe referências efêmeras, não IDs privados. Campos como recorrência, duração, horário, prazo, prioridade, checklist, condições e métricas só aparecem onde compatíveis; sem parâmetros arbitrários. Distinguir templates de instâncias: editar template não sobrescreve silenciosamente uma configuração já usada. Espaços podem ser criados e ordenados manualmente; IA propõe as mesmas configurações, com validação, preview e confirmação. Remover um componente/espaço não apaga automaticamente os registros que ele apresenta.
+
+## 6. Design e estados
+
+Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 44 px. Prototipar primeiro em viewport móvel (claro/escuro), depois adaptar desktop/PWA. Prioridade visual = próxima ação, estado atual e contexto; não esconder ações essenciais em menus profundos. Estados obrigatórios: vazio, carregamento, offline/pendente, erro recuperável, sem permissão, capacidade ausente, confirmação, desfazer. Explicações curtas e progressivas. Uma ação = feedback de estado, não duplicação de botões. Revisar heurísticas Nielsen e fluxo manual/IA antes de aprovar. Prints e aprovação de Marcel antes de substituir navegação.
+
+## 7. Primeira entrega vertical
+
+Hoje + Agenda + Tarefas: inventariar origens, filtros, conclusão, recorrência e edição. Protótipo com fixture sintética que use os mesmos conceitos e ações, ainda não conectado à produção; validar em fluxo diário/semanal/mensal e imprevisto, incluindo estado offline. Em seguida adicionar Espaço com componentes dos mesmos registros, sem cópia. Depois IA, propostas e continuidade, hábitos/planos, compras e demais módulos conforme paridade. Nenhuma publicação nem substituição do shell antes da aprovação visual. Testes e dados seguem documentos irmãos. Preservar prova pessoal da IA em paralelo, sem bloquear por redesign total.

@@ -1,6 +1,6 @@
 # ADR 0005: o Homya 2.0 mora dentro do app atual, liberado por flag
 
-- **Estado:** aprovada pelo Gus em 30/11/2026 09:17Z (cartão de decisão na thread "Construir o MVP do Homya 2"; DEC-M-004).
+- **Estado:** aprovada pelo Marcel em 30/11/2026 09:17Z (cartão de decisão na thread "Construir o MVP do Homya 2"; DEC-M-004).
 - **Contexto:** a especificação ([§20](../../evolution/homya-2/especificacao.md)) recomendava transformar o Homya Lab no hospedeiro da experiência 2.0,
   pedindo alternativa com evidência se a auditoria mostrasse caminho mais barato. A [auditoria de 30/11](../../evolution/homya-2/auditoria-2026-11-30.md)
   achou o Lab só em branches (cadeia #267–#292, ~1.350 linhas em `src/homya2`), com shell, abas e tema próprios e dados sintéticos locais,
@@ -12,4 +12,4 @@
   telemetria/Sentry e o livro de orçamento de IA. Plugins, composição, IndexedDB/SQLite, codec, shell e tema do Lab ficam arquivados nas branches.
 - **Consequências:** sem segundo produto nem segundo conjunto de regras; tabelas novas só para o que não existe (memória, propostas, uso de IA),
   por migração aditiva; desligar a flag é o rollback. Os PRs da cadeia do Lab são fechados como substituídos quando o código reaproveitado entrar.
-- **Revisar quando:** se a experiência exigir navegação própria que o app atual não comporte (decisão do Gus), ou na promoção do 2.0 a todos.
+- **Revisar quando:** se a experiência exigir navegação própria que o app atual não comporte (decisão do Marcel), ou na promoção do 2.0 a todos.

@@ -1,7 +1,9 @@
 # Banco do Homya versionado (ADR 0003)
 
+**Escopo a partir de 01/12/2026 (DEC-M-013):** este diretório é o histórico e ambiente local do Homya 1 (`homya-app`). Não executar essas migrações no projeto `homya-2`. H2 terá schema novo construído por capacidade e workdir próprio (`ambientes/homya-2/` a inicializar quando houver a primeira migração); consulte [transição §5](../docs/evolution/homya-2/transicao-dados.md). Os comandos abaixo e os tipos atuais correspondem ao legado, não à prova de compatibilidade de H2.
+
 O esquema do banco de produção (projeto Supabase `homya-app`) agora mora aqui, com um banco local descartável para testar.
-Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprovada pelo Gus em 24/11/2026.
+Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprovada pelo Marcel em 24/11/2026.
 
 | Pasta | O quê |
 |---|---|
@@ -31,7 +33,7 @@ O banco local fica em `postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
 1. Crie `supabase/migrations/AAAAMMDDHHMMSS_vNNN_assunto.sql` (o número da versão é maior que o da linha de base).
 2. `npm run banco:zerar && npm run banco:testar`; acrescente um teste em `supabase/tests/` para a regra nova.
 3. `npm run banco:tipos -- --gravar` e `npm run index`; se cria CHECK ou muda formato, `npm run impact -- <tabela>` (lição da v179).
-4. PR com o SQL; **aplicar em produção continua exigindo o ok do Gus ou do Marcel** (AGENTS.md). Aplica-se como hoje (SQL Editor ou
+4. PR com o SQL; **aplicar em produção continua exigindo o ok do Marcel** (AGENTS.md). Aplica-se como hoje (SQL Editor ou
    `apply_migration` do MCP), com o mesmo nome do arquivo.
 5. Depois de aplicar, confira produção × repositório (abaixo).
 
@@ -39,7 +41,7 @@ O banco local fica em `postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
 
 - **Não rode `supabase db push` nem `supabase migration repair` contra produção.** O registro de produção
   (`supabase_migrations.schema_migrations`) tem as versões antigas do PWA e não tem a linha de base; o `db push` recusaria ou tentaria
-  aplicar a linha de base por cima do banco. O Gus pediu para não alterar esse histórico (24/11). Se um dia o fluxo passar a ser
+  aplicar a linha de base por cima do banco. O Marcel pediu para não alterar esse histórico (24/11). Se um dia o fluxo passar a ser
   `db push`, o caminho é `migration repair` (marcar as antigas como revertidas e a linha de base como aplicada), que mexe no registro de
   produção: só com o ok dele.
 - Não publique Edge Function daqui sem o ok (inclusive a `revenuecat`).
@@ -69,13 +71,13 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
   `admin_canal` e `admin_surface`): a lista fica fechada no teste 5;
   uma nova quebra o teste de propósito.
 - Webhook do RevenueCat: a função está em `functions/revenuecat` (regras testadas em `__tests__/revenuecat.test.ts`), **sem deploy**.
-  Para ligar: ok do Gus, segredo `REVENUECAT_WEBHOOK_SECRET` no projeto, URL e o mesmo segredo no painel do RevenueCat.
+  Para ligar: ok do Marcel, segredo `REVENUECAT_WEBHOOK_SECRET` no projeto, URL e o mesmo segredo no painel do RevenueCat.
 
 ## v182: compartilhar preços vira pergunta (24/11)
 
 `user_state.share_prices` nulo = a pessoa ainda não respondeu (o app pergunta na confirmação da próxima nota). A função `nfce` só
 compartilha com `true`, e com `compartilhar: true` no corpo compartilha a nota da pergunta (o sim vai pela fila do app; a função só lê, e um "não" posterior ganha). Teste: `tests/40_precos_perguntar`.
-Decisão DEC-M-002 do Gus; aplicação aprovada por ele.
+Decisão DEC-M-002 do Marcel; aplicação aprovada por ele.
 
 ## R1: segurança e privacidade (24/11)
 
@@ -84,8 +86,8 @@ Decisão DEC-M-002 do Gus; aplicação aprovada por ele.
   local, mudar o apelido ou ligar o ranking falhava, e um teste podia passar pelo motivo errado. `extrair.sql` agora tira a seção
   `12 c:` (depois das permissões da tabela, porque o `revoke` da tabela apaga as das colunas) e a linha de base ganhou as 3 linhas,
   lidas de produção (só metadados). Os níveis (`role`, `perms`), o plano e o código de convite continuam fora: só por RPC.
-- **v181** (`migrations/20261124210000_v181_r1_privacidade.sql`, aplicada em produção em 24/11 com o ok do Gus):
+- **v181** (`migrations/20261124210000_v181_r1_privacidade.sql`, aplicada em produção em 24/11 com o ok do Marcel):
   ranking entre casas sem quem se tirou dele (IA-035), dieta, humor, ciclo, parar de e jejum sempre "Só eu" ao gravar (gatilho em
   `goals`, IA-020/IA-050, para versões antigas do app), `search_path` fixo nas 2 funções do aviso do Supabase (F-023) e
   `anon`/`authenticated` sem `TRUNCATE`, `TRIGGER`, `REFERENCES` e `MAINTAIN` nas tabelas (o `TRUNCATE` passa por cima do RLS; a API não usa nenhum).
-- Fica para o painel (Gus): ligar a proteção contra senha vazada (Auth). Fica sem teste automático: o Realtime (desligado no local).
+- Fica para o painel (Marcel): ligar a proteção contra senha vazada (Auth). Fica sem teste automático: o Realtime (desligado no local).

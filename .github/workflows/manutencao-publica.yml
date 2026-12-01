@@ -1,0 +1,23 @@
+name: Manutenção pública
+on:
+  pull_request:
+    paths:
+      - 'ops/manutencao/**'
+      - '.github/workflows/manutencao-publica.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: manutencao-publica-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ops/manutencao/worker.mjs
+      - run: node --test ops/manutencao/testar-worker.mjs

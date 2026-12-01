@@ -33,6 +33,8 @@ Primeira implementação: botão opcional “Faltou uma funcionalidade?” na re
 
 ## Ordem de trabalho
 
+**DEC-M-010 (01/12/2026):** a ordem abaixo passa a ser guiada pela [experiência](experiencia.md), [transição](transicao-dados.md) e [testes](testes-transicao.md). Primeiro definição e protótipo de jornadas, depois refatoração/implementação por fatia vertical com paridade. Não aprofundar otimização específica do H1 sem valor para H2. Lotes estruturais/CI já iniciados seguem validação independente.
+
 A. Refatoração dirigida e testes de regressão: fronteiras Core/Connect/Workspace, corrigir lacunas comprovadas; preservar APIs durante extrações.
 B. Inventário de componentes e migração de interface: começar com Hoje/Agenda/Tarefas e visualizações dos mesmos registros, depois hábitos/planos e demais módulos; proposta visual antes de alteração definitiva; mapear todos os caminhos antigos.
 C. Conversa com IA, descoberta e composição em fatias verticais; teste local ChatGPT em paralelo ao trabalho que não depende do login.

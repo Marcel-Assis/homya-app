@@ -23,7 +23,7 @@ Para alteração de código, leia também o [padrão de engenharia](padroes/enge
 | 7 | Reproduzir quando possível | teste de unidade (o `npx jest` que o context imprime), a web local (`npx expo start --web`) com os dados de exemplo |
 | 8 | Causas indiretas com evidência | `--profundidade 2` (chamadores, citações por texto), `grep -rn` pela mensagem; banco: [banco.md](banco.md) |
 | 9 | Testes afetados | bloco de testes do `impact` (diretos e indiretos) |
-| 10 | Implementar o autorizado | regras do AGENTS.md; nada de produção, banco ou loja sem o ok do Gus |
+| 10 | Implementar o autorizado | regras do AGENTS.md; nada de produção, banco ou loja sem o ok do Marcel |
 | 11 | Testes direcionados e regressões | `npm run verificar` (plano automático, tipos/lint/Jest quando aplicáveis, docs:check); consultar [testes por impacto](testes-por-impacto.md) e ampliar se o risco exceder a seleção; regressão completa no SHA final funcional |
 | 12 | Atualizar a documentação | [manutencao.md](manutencao.md): catálogo no mesmo PR, `npm run docs:gerar`, `npm run docs:check` |
 

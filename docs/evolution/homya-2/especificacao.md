@@ -1,6 +1,6 @@
 # Homya 2.0: especificação oficial (Documentação mestre v0.4 — revisão de 01/12/2026)
 
-> **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Gus, "Homya_2_Documentacao_Mestre_v0.4.md").
+> **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Marcel, "Homya_2_Documentacao_Mestre_v0.4.md").
 > **Precedência:** a seção 21 (DEC-M-006, aprovada em 01/12/2026) prevalece quanto à arquitetura e posicionamento; a seção 20 continua válida nos demais pontos e a seção 0 limita o escopo do MVP. A revisão preserva as decisões de segurança e publicação. Detalhes técnicos: [arquitetura-core.md](arquitetura-core.md).
 > Estado real, lotes e evidências: [execucao.md](execucao.md). Auditoria de 30/11: [auditoria-2026-11-30.md](auditoria-2026-11-30.md).
 > Escopo congelado do MVP: [mvp.md](mvp.md). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
@@ -478,3 +478,17 @@ Marcel autorizou adoção pragmática de Clean Code, SOLID, arquitetura modular 
 ### 21.8. Estratégia de testes eficiente (DEC-M-009, 01/12/2026)
 
 Marcel aprovou otimização por risco e tempo medido, preservando regressão e dados existentes. [Padrão web](../../product/padroes/testes-web.md) normativo: Quick/Integration para investigação com seleção explícita, Full antes de publicar, paralelismo, prontidão observável e verificação de casos efetivamente exercitados. Não reduzir Jest por contagem, remover gate ou afirmar ganho sem medir. G-CODIGO, G-DADOS, G-SEG e G-MVP permanecem.
+
+### 21.9. Experiência primeiro, transição preservada e acesso restrito (DEC-M-010, 01/12/2026)
+
+Marcel aprovou definir experiência, componentes, jornadas, migração e testes antes de aprofundar refatoração de telas antigas. [experiencia.md](experiencia.md) é a base de projeto; navegação e layouts específicos continuam propostas até aprovação visual. [transicao-dados.md](transicao-dados.md) estabelece preservação de todos os dados do protótipo/PWA, inclusive de contas temporariamente bloqueadas, e plano de acesso online exclusivo à conta indicada pelo proprietário, sem novos cadastros/logins dos demais. Bloqueio de produção autorizado pelo proprietário Marcel (DEC-M-011), ainda depende de validação server-side e proteção de filas; não está aplicado. [testes-transicao.md](testes-transicao.md) define ficha de paridade, critérios de retirada e testes de coexistência. Esta decisão permite projetar nova navegação, não revoga ADR 0005 quanto à implementação hospedada por flag até aprovação e migração; não altera controles de produção, custos ou escopo funcional congelado. Não excluir contas, dados, filas ou testes para acelerar. Priorizar fatias verticais com interface e testes juntos.
+
+### 21.10. Manutenção pública temporária (DEC-M-012, 01/12/2026)
+
+Marcel aprovou exibir página de manutenção no domínio público, preservando o aplicativo atual em acesso privado e os dados de todos. Em vez de bloquear Auth em massa neste momento, preparar Worker independente, canal de atendimento de dados e reversão de rota; [runbook](../../../ops/manutencao/README.md) e [transição](transicao-dados.md). Não afirmar bloqueio de API, sessões antigas ou cache offline. Não alterar Supabase, excluir dados ou publicar shell novo por esta decisão. Ativação manual no Cloudflare e validação de acesso privado/links legais pendentes.
+
+### 21.11. Banco separado do MVP pessoal (DEC-M-013, 01/12/2026)
+
+Marcel autorizou separar H2 em projeto Supabase homya-2, Free, São Paulo, inicialmente vazio e exclusivamente pessoal após configuração de Auth. H1 homya-app preservado, legado casa-em-dia autorizado para pausa sem exclusão. Esta decisão prevalece sobre o uso de um único projeto durante o MVP. Ao finalizar MVP, migração controlada de contas, registros, relações, configurações e Storage; conciliar dados pessoais criados durante MVP, validar credenciais compatíveis, não prometer portabilidade de sessões nem exigir recadastro. G-DADOS/G-SEG permanecem obrigatórios. [Contrato de transição §5](transicao-dados.md). Não conectar H2 ao Lab antes de schema e segurança validados; não alterar H1.
+
+**Complemento confirmado por Marcel em 01/12/2026:** o schema de negócio H2 começa novo, não será uma cópia do H1. Criar tabelas, funções e políticas somente conforme cada capacidade for implementada, com histórico de migrações separado, testes e mapeamento de dados legado. Até concluir o MVP, apenas a conta do proprietário poderá existir em Auth H2; desativar cadastro público e sign-in anônimo antes de expor o cliente. A futura migração preserva registros e semântica mesmo quando o modelo físico mudar. Consulte transicao-dados.md §5 (Construção incremental do schema H2).
