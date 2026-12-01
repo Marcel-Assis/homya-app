@@ -16,6 +16,8 @@
 ## Padrão de engenharia (obrigatório)
 Leia [engenharia.md](docs/product/padroes/engenharia.md) antes de implementar ou refatorar. DEC-M-008/G-CODIGO: Clean Code e SOLID pragmáticos, módulos coesos, domínio puro, uma regra/gravador canônico, dependências explícitas, contratos tipados, erros e estados honestos. Não duplicar, mascarar falha, relaxar gates ou criar abstrações sem necessidade. Biblioteca nova só com justificativa e compatibilidade comprovada; preservar G-DADOS, testes e documentação. Não substituir auditoria por métrica de linhas.
 
+Testes web: siga [testes-web.md](docs/product/padroes/testes-web.md) (DEC-M-009). Quick/Integration para investigação com rotas explícitas; Full obrigatório no SHA funcional final. Não reduzir cobertura nem remover testes pela contagem; medir tempos por etapa e agrupar mudanças coesas.
+
 ## Regras do projeto (não quebrar)
 - **O banco é o Supabase de produção do app novo** (projeto `homya-app`), sem staging; o esquema está versionado em `supabase/` com banco local para testar ([supabase/README.md](supabase/README.md)).
   Mudança no banco = migração aprovada pelo Marcel ou pelo Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11), nunca aplicada sem esse ok.
