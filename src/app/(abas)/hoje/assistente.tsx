@@ -23,6 +23,10 @@ const EXEMPLOS = [
 const MAX = 500;
 
 export default function PaginaAssistente() {
+  const { sessao } = useSessao();
+  return <AssistenteDaConta key={sessao?.user.id ?? 'sem-conta'} />;
+}
+function AssistenteDaConta() {
   const router = useRouter();
   const aviso = useAviso();
   const { liberado, entender, aplicar } = useAssistente();
@@ -78,7 +82,7 @@ export default function PaginaAssistente() {
     try {
       const r = await aplicar(e, e.revisao.operacoes.filter(o => !fora.has(o.id)).map(o => o.id));
       setRes(r);
-      if (r.desfazer) aviso(r.aplicadas === 1 ? 'Uma mudança aplicada' : `${r.aplicadas} mudanças aplicadas`, { desfazer: r.desfazer });
+      // Desfazer é explícito no resultado: operações privadas exigem confirmação assíncrona.
     } finally { setOcupado(false); }
   };
   const responder = (v: 'resolveu' | 'em_parte' | 'nao') => {
@@ -92,15 +96,23 @@ export default function PaginaAssistente() {
     return (
       <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="Feito" className="mb-6">
-          <Texto estilo="titulo">{res.aplicadas ? (res.aplicadas === 1 ? 'Uma mudança aplicada' : `${res.aplicadas} mudanças aplicadas`) : 'Nada foi mudado'}</Texto>
-          <Texto estilo="detalhe" tom="suave" className="mt-1">Você encontra tudo nas telas de sempre: Hoje, Tarefas, Agenda e Compras.</Texto>
+          <Texto estilo="titulo">{res.aplicadas ? (res.aplicadas === 1 ? 'Uma mudança aplicada' : `${res.aplicadas} mudanças aplicadas`) : res.falhas.length ? 'Não há mudanças confirmadas' : 'Nada foi mudado'}</Texto>
+          <Texto estilo="detalhe" tom="suave" className="mt-1">Confira as mudanças nas telas correspondentes do Homya.</Texto>
         </Capa>
         {res.falhas.length ? (
           <Grupo rotulo="Não deu certo" className="mb-6">
             {res.falhas.map((f, k) => <Linha key={k} titulo={f} />)}
           </Grupo>
         ) : null}
-        {res.desfazer ? <Botao titulo="Desfazer tudo" tipo="contorno" className="mb-6" onPress={() => { res.desfazer?.(); setRes({ ...res, aplicadas: 0, desfazer: null }); aviso('Tudo voltou como estava'); }} /> : null}
+        {res.desfazer ? <Botao titulo="Desfazer tudo" tipo="contorno" className="mb-6" enviando={ocupado} onPress={async () => {
+          if (!res.desfazer || ocupado) return;
+          setOcupado(true);
+          try {
+            const erros = await res.desfazer();
+            setRes({ ...res, aplicadas: erros.length ? res.aplicadas : 0, falhas: [...res.falhas, ...erros], desfazer: null });
+            aviso(erros.length ? 'Confira as mudanças que não puderam ser desfeitas.' : 'Desfazer solicitado; alterações locais voltaram.');
+          } finally { setOcupado(false); }
+        }} /> : null}
         {res.aplicadas || res.falhas.length ? (
           <View className="mb-6">
             <Divisoria titulo="Isso resolveu?" />
@@ -108,7 +120,7 @@ export default function PaginaAssistente() {
             {retorno ? <Texto estilo="detalhe" tom="suave" className="mt-2">Obrigado. Isso ajuda a melhorar as próximas sugestões.</Texto> : null}
           </View>
         ) : null}
-        <Botao titulo="Contar outra coisa" tipo="suave" onPress={recomecar} />
+        <Botao titulo="Contar outra coisa" tipo="suave" disabled={ocupado} onPress={recomecar} />
       </Tela>
     );
 
