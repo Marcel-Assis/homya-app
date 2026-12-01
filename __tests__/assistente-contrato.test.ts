@@ -1,7 +1,7 @@
 /* Homya 2.0 — contrato da intenção (o que a IA pode devolver) e política de risco. Tudo ou nada. */
-import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA } from '../supabase/functions/assistente/contrato';
+import { validarPedido, riscoDe, precisaAprovar, MAX_INTENCOES, lerRespostaIA, ferramentasAplicaveis, ferramentaAplicavel } from '../supabase/functions/assistente/contrato';
 
-import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO, ehConsultaConsumo } from '../supabase/functions/assistente/ia';
+import { contextoParaIA, corpoGemini, normalizarGemini, custoMicro, GEMINI_MODELO, tetoMicro, TETO_MVP_MICRO, ehConsultaConsumo, catalogoCapacidades, instrucoesCapacidades, ESQUEMA } from '../supabase/functions/assistente/ia';
 
 const ok = (intencoes: unknown[]) => validarPedido({ versao: 1, intencoes });
 
@@ -157,4 +157,34 @@ test('orientação informativa tem limites e não aceita ferramenta ou pesquisa 
   expect(ok([{ ...orientacao, proximosPassos: [] }]).ok).toBe(false);
   expect(ok([{ ...orientacao, resumo: 'x'.repeat(401) }]).ok).toBe(false);
   expect(ok([{ ...orientacao, possibilidades: ['a','b','c','d'] }]).ok).toBe(false);
+});
+
+
+describe('descoberta de capacidades independente de fornecedor', () => {
+  test('catálogo, schema e executor concordam; nenhuma operação externa anunciada', () => {
+    const c = catalogoCapacidades();
+    expect(c.versao).toBe(1);
+    expect(c.versaoContrato).toBe(1);
+    expect(new Set(c.capacidades.map(x => x.id)).size).toBe(c.capacidades.length);
+    expect(c.capacidades.map(x => x.parametros)).toEqual((ESQUEMA.properties.intencoes as { items: { anyOf: unknown[] } }).items.anyOf);
+    const ferramentas = new Set(c.capacidades.flatMap(x => x.ferramentas));
+    expect([...ferramentas].sort()).toEqual(ferramentasAplicaveis().sort());
+    for (const cap of c.capacidades) {
+      expect(cap.ferramentas.every(ferramentaAplicavel)).toBe(true);
+      expect(cap.exigeRevisao).toBe(cap.tipo === 'proposta');
+      expect(cap.descricao.trim()).not.toBe('');
+      expect(cap.limites.trim()).not.toBe('');
+      expect(instrucoesCapacidades()).toContain(cap.id + ':');
+    }
+    expect(c.capacidades.find(x => x.id === 'orientar')?.ferramentas).toEqual([]);
+  });
+  test('consulta não modifica o catálogo nem habilita ações inexistentes', () => {
+    const primeira = catalogoCapacidades();
+    primeira.capacidades[0].ferramentas.push('financeiro.pagar');
+    primeira.capacidades[0].parametros.required.push('conta');
+    const nova = catalogoCapacidades();
+    expect(nova.capacidades[0].ferramentas).not.toContain('financeiro.pagar');
+    expect(nova.capacidades[0].parametros.required).not.toContain('conta');
+    expect(ok([{ tipo: 'financeiro.pagar' }]).ok).toBe(false);
+  });
 });
