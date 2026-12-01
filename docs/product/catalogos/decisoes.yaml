@@ -995,3 +995,15 @@ decisoes:
   - privacidade
   estado: aprovada pelo proprietário
   revisar_quando: Se o proprietário definir novos papéis ou delegações expressas.
+
+- id: DEC-M-012
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: ops/manutencao/README.md
+  texto: 'Página de manutenção pública temporária em homya.app e ambiente de teste privado (lab.homya.app proposto), Worker separado e reversível sem build Expo, em substituição à suspensão imediata de Auth. Preservar contas, dados, sessões e filas; manter privacidade, termos e canal alternativo de acesso/exclusão de dados. Proteger lab e aliases, validar integração e rollback antes de ativar. Página pública não equivale a revogação de sessão ou bloqueio da API; não alterar Supabase nesta decisão.'
+  modulos:
+  - plataforma
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Na ativação verificada, reabertura ou necessidade de restrição efetiva de Auth/API.
