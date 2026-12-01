@@ -97,7 +97,7 @@ export function formReagendado(t: Tarefa, a: Operacao['args'], hoje: string): Fo
   return f;
 }
 
-export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDia | { id: string; titulo: string; origem: 'compra' | 'plano' }>, hoje: string): Revisao {
+export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDia | { id: string; titulo: string; origem: 'compra' | 'plano'; revisao?: number }>, hoje: string): Revisao {
   const r: Revisao = { operacoes: [], observacoes: [], perguntas: [], naoSuportado: [] };
   let n = 100;
   const add = (o: Omit<Operacao, 'id' | 'aprovarPorPadrao'>) => r.operacoes.push({ ...o, id: `op${++n}`, aprovarPorPadrao: riscoDe(o.ferramenta) === 'interna_reversivel' });
@@ -144,8 +144,8 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
         if (alvo.origem !== 'compra') { r.perguntas.push(`"${alvo.titulo}" não está na lista de compras. Quer pôr?`); continue; }
         add({ ferramenta: 'compra.marcar_comprado', alvo: alvo.id, args: {}, frase: `Marcar "${alvo.titulo}" como comprado` });
       } else {
-        if (alvo.origem !== 'plano') { r.perguntas.push(`"${alvo.titulo}" não é um plano. Qual plano quer pausar?`); continue; }
-        add({ ferramenta: 'plano.pausar', alvo: alvo.id, args: {}, frase: `Pausar o plano "${alvo.titulo}" (o histórico fica)` });
+        if (alvo.origem !== 'plano' || !('revisao' in alvo) || typeof alvo.revisao !== 'number' || !Number.isSafeInteger(alvo.revisao) || alvo.revisao < 1) { r.perguntas.push(`"${alvo.titulo}" não é um plano. Qual plano quer pausar?`); continue; }
+        add({ ferramenta: 'plano.pausar', alvo: alvo.id, args: { revisao: alvo.revisao }, frase: `Pausar o plano "${alvo.titulo}" (o histórico fica)` });
       }
     }
   }
