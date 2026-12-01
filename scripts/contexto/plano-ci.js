@@ -13,6 +13,7 @@ const DOC_VIVA = /^(docs\/|scripts\/contexto\/|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|RE
 /* Complementos conservadores de contratos conhecidos. Só ampliam a seleção; não substituem
    as dependências descobertas pelo Jest nem a regressão final. Referência: docs/product/testes/fora-do-jest.md. */
 const GRUPOS = [
+  { id:'core-assistente', caminho:/^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/, suites:['assistente-planejador','assistente-revisao','assistente-operacoes','assistente-contrato','assistente-lacunas'] },
   { id:'organizacao', caminho:/^src\/(?:components\/(?:tarefas|hoje|rotina|projetos|habitos|agenda)\/|app\/(?:\([^/]+\)\/)?(?:tarefas|hoje|rotina|projeto|projetos|habito|habitos|agenda)(?:\/|\.))/i, suites:['tarefas','hoje','amanha','agenda-habito','projetos','dia-escolhido','ligacoes.tsx'] },
   { id:'compras-financas', caminho:/^src\/(?:components\/(?:compras|dinheiro)\/|app\/(?:\([^/]+\)\/)?(?:compras|dinheiro|carro|conta)(?:\/|\.))/i, suites:['compras','compras-registrar','bolsos','dinheiro','dinheiro-gasto','paginas-dinheiro','dieta-compra','ligacoes.tsx','hoje'] },
   { id:'casa-pedidos', caminho:/^src\/(?:components\/(?:casa|pedidos|gamificacao)\/|app\/(?:\([^/]+\)\/)?(?:casa|pedidos)(?:\/|\.))/i, suites:['pedidos','casa','pontos-pwa','morador','ligacoes.tsx','hoje'] }
@@ -30,7 +31,9 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   const curadoria = nomes.some(p => CURADORIA.test(p));
   const docs = tudo || incerto || nomes.some(p => DOC_VIVA.test(p) || CODIGO.test(p) || BANCO.test(p));
   const soDocs = nomes.length > 0 && nomes.every(p => DOCS.test(p));
-  const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || CRITICO.test(a.path) || BANCO.test(a.path)));
+  // Exceção estreita para funções puras já isoladas e testadas, nunca para contratos, fila, banco ou adaptadores.
+  const regraPura = /^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/;
+  const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || (CRITICO.test(a.path) && !regraPura.test(a.path)) || BANCO.test(a.path)));
   let modo, motivo;
   if (tudo || incerto) { modo = 'completo'; motivo = 'solicitação integral ou diff incerto'; }
   else if (!nomes.length) { modo = 'nenhum'; motivo = 'nenhuma alteração detectada'; }
