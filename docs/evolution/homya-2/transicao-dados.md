@@ -1,6 +1,6 @@
 # Homya 2.0 — contrato de transição de dados e acesso
 
-01/12/2026. DEC-M-010. A preservação vale para todos os usuários do protótipo/PWA, inclusive os temporariamente sem acesso. Estado: plano documentado, não aplicado. Produção requer aprovação explícita de Gus conforme AGENTS.md. Nenhum e-mail/UUID real, token ou registro pessoal no Git.
+01/12/2026. DEC-M-010. A preservação vale para todos os usuários do protótipo/PWA, inclusive os temporariamente sem acesso. Estado: plano documentado, não aplicado. Marcel confirmou ser o mesmo proprietário referido como Gus e já autorizou este bloqueio específico. A execução ainda depende de preflight, validação técnica e rollback; não há segunda aprovação pessoal pendente. Nenhum e-mail/UUID real, token ou registro pessoal no Git.
 
 ## 1. Contrato de compatibilidade (G-DADOS)
 
@@ -18,7 +18,7 @@ Interface nova não implica banco novo. Permanecer no projeto homya-app; não to
 
 Objetivo: durante reformulação, somente a conta existente e verificada indicada pelo proprietário acessa o PWA/protótipo online; bloquear novas inscrições e novos logins dos demais, inclusive OAuth/magic link/refresh, sem apagar contas/dados. Autorizar por UUID estável resolvido em ambiente privado, não por comparação de e-mail no JS ou user_metadata. Conta autorizada mantém seus direitos atuais (não recebe admin automaticamente). Não confundir flag do assistente com portão de todo o app.
 
-Consulta somente leitura em 01/12 confirmou 40 contas, uma correspondência verificada, 10 outras contas com 11 registros de sessão (não prova validade/atividade dos tokens). Nenhuma modificação efetuada. Guardar allowlist em configuração privada do ambiente, nunca publicar identificadores no repositório. Aprovação do produto por Marcel registrada; aprovação de intervenção no ambiente produtivo do Gus e evidência técnica pendentes.
+Consulta somente leitura em 01/12 confirmou 40 contas, uma correspondência verificada, 10 outras contas com 11 registros de sessão (não prova validade/atividade dos tokens). Nenhuma modificação efetuada. Guardar allowlist em configuração privada do ambiente, nunca publicar identificadores no repositório. A autorização do proprietário para o bloqueio específico está registrada; evidência técnica, inventário e plano operacional de retorno ainda pendentes.
 
 ### Por que não basta esconder o login
 
@@ -26,7 +26,7 @@ PWA já instalado pode abrir cache/offline; Supabase Auth emite JWT de vida limi
 
 ### Procedimento planejado e reversível
 
-1. Confirmar autorização Gus e janela de manutenção, domínio/aliases atuais, projeto, provedor(es) e configuração de Auth. Inventariar hooks existentes, duração JWT, endpoints/API/RPC/storage/realtime/funções e efeitos de suspensão nas integrações e jobs de serviço; verificar possibilidade de aviso prévio e sincronização das filas. Registrar estado anterior e rollback privado. Não desativar o provedor necessário à conta autorizada, nem girar chaves indiscriminadamente.
+1. Confirmar escopo autorizado já registrado e janela de manutenção, domínio/aliases atuais, projeto, provedor(es) e configuração de Auth. Inventariar hooks existentes, duração JWT, endpoints/API/RPC/storage/realtime/funções e efeitos de suspensão nas integrações e jobs de serviço; verificar possibilidade de aviso prévio e sincronização das filas. Registrar estado anterior e rollback privado. Não desativar o provedor necessário à conta autorizada, nem girar chaves indiscriminadamente.
 2. Em ambiente descartável, provar portão de emissão/renovação de tokens (Custom Access Token Hook retorna erro para identidade não autorizada, preservando claims e comportamento do hook anterior para permitidos); desabilitar novos cadastros no Auth e testar OAuth, senha, magic link, recuperação e refresh. A fonte de autorização deve ser privada e somente administrável pelo servidor; não usar metadados editáveis. Implementar migração versionada após validação local (CLI fixada e docs vigentes). Não aplicar hook/SQL de exemplo cegamente.
 3. Proteger acesso de tokens anteriores: definir barreiras server-side que cubram todos os serviços enumerados, sem enfraquecer RLS. Um pre-request do PostgREST cobre apenas Data API; não anunciar bloqueio total se Storage/Realtime/RPC/Edge ou endpoint alternativo ficou aberto. Verificar estratégia de expiração/revogação suportada por Auth e testes de tokens antigos; não editar auth.users/sessions manualmente. Se usar Cloudflare Access para o PWA, validar domínio, aliases, OAuth/retorno e acesso da conta permitida. Não considerar cache local revogável remotamente.
 4. Preservar filas: impedir novas operações para bloqueados, sem descartar automaticamente gravação pendente, cache e identidade; mostrar manutenção/estado pendente com suporte, permitir recuperação de dados autorizada quando necessário. Evitar signOut/limpeza que destrua dados ainda não sincronizados. Tratar direito de acesso/portabilidade e suporte durante a suspensão. Não usar dados de usuários bloqueados em desenvolvimento.
