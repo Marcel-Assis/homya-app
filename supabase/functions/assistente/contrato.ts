@@ -26,6 +26,7 @@ export type Intencao =
   | { tipo: 'marcar_comprado'; ref: string }
   | { tipo: 'pausar_plano'; ref: string }
   | { tipo: 'lembrar'; categoria: CategoriaMemoria; chave: string; valor: string; ate?: string }
+  | { tipo: 'orientar'; resumo: string; possibilidades: string[]; proximosPassos: string[] }
   | { tipo: 'pergunta'; texto: string }
   | { tipo: 'nao_suportado'; motivo: string };
 export type Pedido = { versao: typeof VERSAO_INTENCAO; intencoes: Intencao[] };
@@ -113,6 +114,10 @@ function intencaoValida(i: unknown): i is Intencao {
       return so(i, ['tipo', 'categoria', 'chave', 'valor', 'ate'], ['tipo', 'categoria', 'chave', 'valor']) &&
         CATEGORIAS_MEMORIA.includes(i.categoria as CategoriaMemoria) && texto(i.chave, 60) && texto(i.valor, 280) &&
         (i.ate === undefined || data(i.ate));
+    case 'orientar':
+      return so(i, ['tipo','resumo','possibilidades','proximosPassos'], ['tipo','resumo','possibilidades','proximosPassos']) && texto(i.resumo, 400) &&
+        Array.isArray(i.possibilidades) && i.possibilidades.length <= 3 && i.possibilidades.every(p => texto(p, 220)) &&
+        Array.isArray(i.proximosPassos) && i.proximosPassos.length >= 1 && i.proximosPassos.length <= 5 && i.proximosPassos.every(p => texto(p, 220));
     case 'pergunta':
       return so(i, ['tipo', 'texto'], ['tipo', 'texto']) && texto(i.texto, 200);
     case 'nao_suportado':
