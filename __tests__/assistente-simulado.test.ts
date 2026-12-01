@@ -26,7 +26,7 @@ describe('intérprete local', () => {
   });
   test('o que não entende vira "não sei", nunca uma ação', () => {
     expect(i('Pague minha conta de luz')[0].tipo).toBe('nao_suportado');
-    expect(i('Comprei os lençóis')[0].tipo).toBe('nao_suportado');
+    expect(i('Comprei os lençóis')[0].tipo).toBe('pergunta'); // sem referência inequívoca, pede identificação
   });
 });
 
