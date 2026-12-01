@@ -1,7 +1,7 @@
 # ADR 0006: a IA interpreta, o código planeja, o banco aplica
 
 - **Estado:** proposta técnica do Claude (30/11/2026), reversível, dentro da autonomia da [§16](../../evolution/homya-2/especificacao.md).
-  Fornecedor e teto aprovados pelo Gus (Claude/Anthropic, US$ 15/mês, DEC-M-003).
+  Fornecedor e teto aprovados pelo Marcel (Claude/Anthropic, US$ 15/mês, DEC-M-003).
 - **Contexto:** a especificação pede SQL/backend calculando e IA interpretando (§19.3), ferramentas autorizadas, contexto mínimo, sem acesso
   irrestrito ao banco, idempotência e degradação sem IA (F15). O app não tem servidor próprio além das Edge Functions do Supabase e do Worker estático.
 - **Alternativas:** (a) IA com acesso a ferramentas que leem e gravam direto; (b) IA gera o plano inteiro e o app só aplica; (c) IA só converte o
