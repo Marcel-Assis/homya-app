@@ -16,6 +16,7 @@ export type ItemDia = {
   prioridade: 1 | 2 | 3; // 1 essencial, 3 opcional
   minimo?: number; // versão mínima em minutos, quando existe
   feito: boolean;
+  atividade?: { plano: string; id: string; revisao: number; versao: number; excecaoAtiva: boolean; hora: string | null; duracao: number }; // só local
 };
 export type Dia = { data: string; agora: number; inicio: number; fim: number; itens: ItemDia[] };
 export type Condicao = { imprevistos?: Imprevisto[]; sonoHoras?: number; energia?: 'baixa' | 'normal' | 'alta'; semCondicoes?: boolean };
@@ -68,7 +69,7 @@ export function planejarDia(dia: Dia, cond: Condicao): Proposta {
 
   if (cond.sonoHoras !== undefined && cond.sonoHoras < SONO_RISCO)
     avisos.push('Com pouco sono, evite dirigir ou fazer algo arriscado; se precisar sair, prefira uma alternativa segura.');
-  if (cond.semCondicoes) avisos.push('Ficou só o essencial, na versão mais curta. O resto foi para amanhã, sem acumular pendências de hoje.');
+  if (cond.semCondicoes) avisos.push('A proposta prioriza o essencial e o descanso. Confira o que pode ser ajustado hoje.');
 
   // 1. blocos rígidos: compromissos protegidos e os imprevistos novos
   const ocupado: Bloco[] = [];
