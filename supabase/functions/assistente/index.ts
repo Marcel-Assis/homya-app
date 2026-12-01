@@ -65,14 +65,14 @@ Deno.serve(async req => {
   const corpo = lerCorpo(bruto);
   if (!corpo) return json({ error: "pedido inválido" }, 400);
 
-  if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado" });
+  if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado" });
 
   const admin = createClient(URL_, SERVICE);
   const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
     p_owner: user.id, p_maximo: RESERVA, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA, p_modelo: MODELO,
   });
   if (eRes) return json({ error: "indisponível", motivo: "custo" }, 503);
-  if (reserva === null) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado", motivo: "limite" });
+  if (reserva === null) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: "limite" });
 
   const inicio = Date.now();
   let resultado: "ok" | "invalida" | "falha" = "falha", tin = 0, tout = 0, pedido: Pedido | null = null;
@@ -117,5 +117,5 @@ Deno.serve(async req => {
     p_latencia: Date.now() - inicio, p_resultado: resultado,
   });
   if (pedido) return json({ pedido, fonte: "ia" });
-  return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado", motivo: resultado });
+  return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: resultado });
 });
