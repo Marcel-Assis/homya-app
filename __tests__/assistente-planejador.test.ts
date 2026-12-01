@@ -129,3 +129,11 @@ describe('planejador do dia (ADR 0006)', () => {
     conferir(d, p.mudancas);
   });
 });
+
+
+test('três compromissos rígidos sobrepostos exibem todos os pares, sem mover nenhum', () => {
+  const d = dia(['a','b','c'].map(id => item(id, { origem:'compromisso', inicio:h('14:00'), duracao:60, rigido:true })));
+  const p = planejarDia(d,{});
+  expect(p.conflitos).toEqual([{a:'a',b:'b'},{a:'a',b:'c'},{a:'b',b:'c'}]);
+  expect(mudancasReais(p)).toEqual([]);
+});
