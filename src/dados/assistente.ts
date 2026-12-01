@@ -66,7 +66,7 @@ export function useAssistente() {
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
         if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
       } catch { /* sem rede: o intérprete local responde */ }
-      if (!pedido) pedido = interpretarLocal(texto, hoje);
+      if (!pedido) pedido = interpretarLocal(texto, hoje, d.refs);
       const e: Entendido = { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d, limite };
       controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
       return e;
@@ -179,7 +179,7 @@ export function useAssistente() {
                     const erro = await f(); if (erro) erros.push(erro);
                   } catch { erros.push('Não foi possível confirmar o desfazer.'); }
                 }
-                if (!erros.length) chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+                if (!erros.length && eu && (await supabase.auth.getSession()).data.session?.user.id === eu) chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
                 return erros;
               }
             : null,
