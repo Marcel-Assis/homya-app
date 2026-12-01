@@ -463,3 +463,10 @@ Dois caminhos de interação: conversa no Homya com um adaptador autorizado ou c
 4. Evoluir MCP e integrações comerciais após validação, com escopos, revogação, isolamento, proteção contra replay e conformidade. Não bloquear primeiro uso pessoal por marketplace, infraestrutura distribuída ou integração comercial completa.
 
 **Referências internas:** [arquitetura-core.md](arquitetura-core.md) (detalhes da decisão), [mvp.md](mvp.md) (escopo e critérios), [execucao.md](execucao.md) (evidência e próximo lote), [chatgpt-local.md](chatgpt-local.md) (prova local). A especificação define direção, não comprova implementação; manter o status real separado.
+
+
+### 21.6. Reformulação incremental, preservação e necessidades não atendidas (DEC-M-007, 01/12/2026)
+
+Marcel aprovou a reformulação estrutural e visual incremental; não uma reescrita total nem um layout específico. Código conciso, fronteiras coesas, regras de domínio independentes de UI/fornecedor, gravadores canônicos e remoção comprovada de duplicações. Espaços personalizáveis serão configurações sobre registros existentes, não duplicações. Preservar dados, identificadores, relações, recorrências, histórico, permissões, notificações e configurações do Homya 1. Gate G-DADOS: compatibilidade entre versões, comparação de fixtures representativas, filas offline, backup/restauração testada e rollback antes de publicar. Sem migração destrutiva ou recadastro obrigatório; autorizações vigentes preservadas.
+
+Quando uma necessidade não puder ser atendida, informar limitação e alternativa honesta. Distinguir lacuna funcional de restrição de segurança, permissão, contexto insuficiente, falha técnica ou erro do modelo. Oferecer relato voluntário com área e descrição revisada pelo usuário, reaproveitando o canal de sugestões existente; não enviar conversas, dados de módulos ou memória automaticamente. Triagem de necessidades reais para evolução do catálogo, sem implementação automática nem promessa de entrega. A primeira interface ainda requer validação visual e testes. Ver [reformulacao.md](reformulacao.md) para auditoria dirigida, G-DADOS e critérios.
