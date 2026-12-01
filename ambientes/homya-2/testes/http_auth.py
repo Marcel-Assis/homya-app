@@ -37,7 +37,12 @@ def request(path, api_key, token=None, payload=None, method="POST"):
         with urllib.request.urlopen(req, timeout=12) as resp:
             return resp.status, json.loads(resp.read() or b"null")
     except urllib.error.HTTPError as err:
-        return err.code, None
+        try:
+            body = json.loads(err.read())
+            code = body.get('error_code') or body.get('code') if isinstance(body, dict) else None
+        except (ValueError, TypeError):
+            code = None
+        return err.code, code
 
 
 def ok(result, label):
@@ -46,9 +51,11 @@ def ok(result, label):
     return data
 
 
-def denied(result, label):
-    status, _ = result
-    assert status in (400, 401, 403, 404), f"{label}: HTTP {status}"
+def denied(result, label, expected_codes=None):
+    status, code = result
+    assert status in (400, 401, 403, 404, 422), f"{label}: HTTP {status}"
+    if expected_codes is not None:
+        assert code in expected_codes, f"{label}: código {code!r} inesperado (HTTP {status})"
 
 
 def sql(body):
@@ -60,7 +67,7 @@ def sql(body):
 def main():
     anon, admin = credenciais()
     password = "Aa1!" + secrets.token_urlsafe(24)
-    email_a, email_b = "h2-a@example.invalid", "h2-b@example.invalid"
+    email_a, email_b = "ci-h2-a@homya.app", "ci-h2-b@homya.app"
     users = []
     def provision(email, flag):
         data = ok(request("/auth/v1/admin/users", admin, admin,
@@ -79,9 +86,11 @@ def main():
     period = {"versao": 1, "tipo": "consultar", "inicio": "2026-12-01",
               "fim": "2026-12-31", "fuso": "UTC"}
     try:
-        denied(request("/auth/v1/signup", anon, payload={"email": "h2-signup@example.invalid",
-                                                        "password": password}), "cadastro público")
-        denied(request("/auth/v1/signup", anon, payload={}), "login anônimo")
+        before = sql("select count(*) from auth.users;")
+        denied(request("/auth/v1/signup", anon, payload={"email": "ci-h2-signup@homya.app",
+                                                        "password": password}), "cadastro público", {"signup_disabled", "email_provider_disabled"})
+        denied(request("/auth/v1/signup", anon, payload={}), "login anônimo", {"anonymous_provider_disabled", "signup_disabled"})
+        assert sql("select count(*) from auth.users;") == before, "Negativas não podem criar contas"
         uid_a, token_a = provision(email_a, True)
         uid_b, token_b = provision(email_b, False)
         denied(rpc("consultar", None, {"p": period}), "sem sessão")
