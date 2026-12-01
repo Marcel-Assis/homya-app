@@ -1,10 +1,12 @@
-# Validação temporária do candidato do assistente. Banco LOCAL descartável, sem segredos ou deploy.
+# Validação do banco descartável no PR em rascunho; o workflow Banco cobre o PR pronto.
 name: Assistente - candidato de migração
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - 'scripts/banco/candidatos/**'
+      - 'supabase/migrations/20261130231203_v191_assistente_consumo_habitos.sql'
+      - 'supabase/tests/111_assistente_consumo_habitos.test.sql'
+      - 'src/dados/banco.tipos.ts'
       - '.github/workflows/assistente-migracao.yml'
   workflow_dispatch:
 concurrency:
@@ -14,6 +16,7 @@ permissions:
   contents: read
 jobs:
   candidato:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,34 +24,11 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.58.5
-      - name: Gera arquivo pela CLI sem conectar a produção
-        id: migracao
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase migration new v191_assistente_consumo_habitos
-          arquivo="$(find supabase/migrations -maxdepth 1 -name '*_v191_assistente_consumo_habitos.sql' -print)"
-          test -n "$arquivo" && test -f "$arquivo"
-          cp scripts/banco/candidatos/assistente_consumo_habitos.sql "$arquivo"
-          cp scripts/banco/candidatos/assistente_consumo_habitos.test.sql supabase/tests/111_assistente_consumo_habitos.test.sql
-          echo "arquivo=$arquivo" >> "$GITHUB_OUTPUT"
-          echo "Arquivo de migração gerado: $arquivo"
-      - name: Sobe banco descartável
+      - name: Sobe banco local com migrações versionadas
         run: supabase db start
-      - name: Testa banco inteiro, inclusive candidato
+      - name: Testa banco completo
         run: supabase test db
-      - name: Gera tipos do banco local
+      - name: Confere tipos gerados
         env:
           SUPABASE_CLI: supabase
-        run: |
-          node scripts/banco/tipos.js --gravar
-          git diff -- src/dados/banco.tipos.ts
-      - name: Preserva artefatos revisáveis
-        uses: actions/upload-artifact@v4
-        with:
-          name: assistente-migracao-candidata
-          path: |
-            ${{ steps.migracao.outputs.arquivo }}
-            supabase/tests/111_assistente_consumo_habitos.test.sql
-            src/dados/banco.tipos.ts
-          retention-days: 7
+        run: node scripts/banco/tipos.js
