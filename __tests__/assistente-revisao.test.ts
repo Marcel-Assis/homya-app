@@ -1,6 +1,6 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
-import { diaDoAssistente, incluirPlanos, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
+import { diaDoAssistente, incluirAtividades, incluirPlanos, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
@@ -83,10 +83,10 @@ describe('catálogo e autorização local de revisão', () => {
   const escopo = { pessoa: 'u', casa: 'c1', dia: HOJE };
   const op = (id: string, titulo = id): Operacao => ({ id, ferramenta: 'tarefa.criar', args: { titulo }, frase: titulo, aprovarPorPadrao: true });
   test('catálogo diferencia executável, planejado e desconhecido', () => {
-    expect(ferramentasAplicaveis()).toHaveLength(8);
+    expect(ferramentasAplicaveis()).toHaveLength(9);
     expect([...APLICAVEIS]).toEqual(ferramentasAplicaveis());
     expect(Object.keys(FERRAMENTAS)).toHaveLength(9);
-    for (const f of ['atividade.reagendar', 'constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
+    for (const f of ['constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
   });
   test('aprovação parcial usa argumentos canônicos e ordem da revisão', () => {
     const ctl = criarControleRevisao(), a = op('a'), b = op('b'), c = op('c');
@@ -118,9 +118,9 @@ describe('catálogo e autorização local de revisão', () => {
     expect(ctl.consumir('a', escopo, ['x'])).toBeNull();
     expect(ctl.consumir('b', escopo, ['y'])).toBeNull();
   });
-  test('operação planejada nunca passa pelo executor', () => {
+  test('operação desconhecida nunca passa pelo executor', () => {
     const ctl = criarControleRevisao();
-    ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'atividade.reagendar' }]);
+    ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'desconhecida' as Operacao['ferramenta'] }]);
     expect(ctl.consumir('e1', escopo, ['a'])).toBeNull();
   });
 });
@@ -219,4 +219,24 @@ test('fallback local referencia somente plano ou compra de nome inequívoco', ()
   expect(revisaoDoPedido(interpretarLocal('Comprei leite', HOJE, d.refs), d).operacoes[0]).toMatchObject({ ferramenta: 'compra.marcar_comprado', alvo: 'leite' });
   expect(interpretarLocal('Comprei pão', HOJE, d.refs).intencoes[0].tipo).toBe('pergunta');
   expect(interpretarLocal('Pausar plano Rotina de manhã', HOJE, [...d.refs, {...d.refs[1], ref: 'r3'}]).intencoes[0].tipo).toBe('pergunta');
+});
+
+
+test('replanejamento inclui atividade real e prepara exceção diária com versão anterior', () => {
+  const d = incluirAtividades(diaDoAssistente(HOJE, 480, [], [], []), [{
+    id: 'p:a', planId: 'p', activityId: 'a', titulo: 'Leitura', hora: '14:00', feito: false, opcional: false,
+    revision: 2, exceptionVersion: 3, exceptionActive: true, durationMinutes: 30, day: HOJE, modo: 'done',
+  }]);
+  const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'replanejar_dia', data: HOJE, imprevistos: [{ inicio: '14:00', duracaoMin: 60 }] }] }, d);
+  expect(r.operacoes.find(o => o.ferramenta === 'atividade.reagendar')).toMatchObject({ args: { plano: 'p', atividade: 'a', data: HOJE, hora: '15:10', duracao: 30, revisao: 2, versao: 3, anteriorAtiva: 1, anteriorHora: '14:00', anteriorDuracao: 30 } });
+  expect(d.refs).toHaveLength(0);
+});
+test('atividade opcional adiada pelo planejador não é transferida nem pulada automaticamente', () => {
+  const d = incluirAtividades(diaDoAssistente(HOJE, 480, [], [], []), [{
+    id: 'p:a', planId: 'p', activityId: 'a', titulo: 'Leitura', hora: '14:00', feito: false, opcional: true,
+    revision: 2, exceptionVersion: 0, exceptionActive: false, durationMinutes: 30, day: HOJE,
+  }]);
+  const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'replanejar_dia', data: HOJE, semCondicoes: true }] }, d);
+  expect(r.operacoes).toHaveLength(0);
+  expect(r.observacoes.join(' ')).toContain('Não foi transferida');
 });
