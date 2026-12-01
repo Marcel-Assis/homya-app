@@ -1,6 +1,7 @@
 /* Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). Puro: o mesmo caminho para a IA e para o
    intérprete local. Replanejar passa pelo planejador; o resto vira operação direta. Nada aqui grava. */
 import { ferramentasAplicaveis, ferramentaAplicavel, type Pedido } from '../../../../supabase/functions/assistente/contrato';
+import type { ItemDia } from './planejador';
 import { planejarDia } from './planejador';
 import { operacoesDiretas, operacoesDoDia, type Operacao, type Revisao } from './operacoes';
 import type { DiaDoAssistente } from './dia';
@@ -17,10 +18,15 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
     r.naoSuportado.push(...x.naoSuportado);
     if (x.orientacoes?.length) (r.orientacoes ??= []).push(...x.orientacoes);
   };
-  const porRef = new Map(d.refs.map(x => {
-    const item = x.origem === 'plano' || x.origem === 'compra' ? undefined : d.dia.itens.find(i => i.id === x.id && i.origem === x.origem);
-    return [x.ref, item ?? { id: x.id, titulo: x.titulo, origem: x.origem === 'plano' ? 'plano' as const : 'compra' as const, revisao: x.revisao }] as const;
-  }));
+  const porRef = new Map<string, ItemDia | { id: string; titulo: string; origem: 'compra' | 'plano'; revisao?: number }>();
+  for (const x of d.refs) {
+    if (x.origem === 'compra' || x.origem === 'plano') {
+      porRef.set(x.ref, { id: x.id, titulo: x.titulo, origem: x.origem, revisao: x.revisao });
+    } else {
+      const item = d.dia.itens.find(i => i.id === x.id && i.origem === x.origem);
+      if (item) porRef.set(x.ref, item);
+    }
+  }
   const diretas = p.intencoes.filter(i => i.tipo !== 'replanejar_dia');
   p.intencoes.forEach((i, k) => {
     if (i.tipo !== 'replanejar_dia') return;
@@ -46,31 +52,4 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
 }
 
 
-export type EscopoRevisao = { pessoa: string | null; casa: string | null; dia: string };
-type Pendente = { execucao: string; escopo: EscopoRevisao; operacoes: Operacao[] };
-const mesmoEscopo = (a: EscopoRevisao, b: EscopoRevisao) => a.pessoa === b.pessoa && a.casa === b.casa && a.dia === b.dia;
-
-/** Controle local da proposta emitida. A revisão entrega IDs; os argumentos vêm da cópia canônica, não do chamador.
- * Uma proposta é consumida antes da primeira gravação. Não substitui RLS nem idempotência durável entre aparelhos. */
-export function criarControleRevisao() {
-  let pendente: Pendente | null = null;
-  let emExecucao: string | null = null;
-  return {
-    publicar(execucao: string, escopo: EscopoRevisao, operacoes: readonly Operacao[]) {
-      pendente = { execucao, escopo: { ...escopo }, operacoes: operacoes.map(o => ({ ...o, args: { ...o.args } })) };
-    },
-    consumir(execucao: string, escopo: EscopoRevisao, ids: readonly string[]): Operacao[] | null {
-      if (emExecucao || !pendente || !escopo.pessoa || pendente.execucao !== execucao || !mesmoEscopo(pendente.escopo, escopo)) return null;
-      const selecionadas = new Set(ids);
-      if (!ids.length || selecionadas.size !== ids.length) return null;
-      const ops = pendente.operacoes.filter(o => selecionadas.has(o.id));
-      if (ops.length !== ids.length || !ops.every(o => ferramentaAplicavel(o.ferramenta))) return null;
-      pendente = null;
-      emExecucao = execucao;
-      return ops;
-    },
-    finalizar(execucao: string) {
-      if (emExecucao === execucao) emExecucao = null;
-    },
-  };
-}
+export { criarControleRevisao, type EscopoRevisao } from './controleRevisao';
