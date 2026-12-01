@@ -3,6 +3,7 @@
    Nada aqui grava: o executor (hook) chama useTarefas/useCompromissos/useCompras/planos com estes argumentos, e cada um devolve o Desfazer. */
 import { riscoDe, type Ferramenta, type Intencao } from '../../../../supabase/functions/assistente/contrato';
 import { colunasDe, formDe, erroDaTarefa, textoDoAviso, type FormTarefa } from '../tarefas';
+import { fraseHabito, montarHabitoComposto } from './habitos';
 import { duracaoRealTarefa } from './dia';
 import type { Tarefa } from '../hoje';
 import type { ItemDia, Proposta } from './planejador';
@@ -122,6 +123,11 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
       const repetir = rec?.tipo === 'dias' ? (rec.intervalo === 1 ? 'todos os dias' : `a cada ${rec.intervalo} dias`) : rec?.tipo === 'semanal' ? f.semana.map(d => dias[d]).join(', ') : rec?.tipo === 'mensal' ? (rec.dia === -1 ? 'último dia do mês' : `dia ${rec.dia} de cada mês`) : '';
       const detalhes = [cols.due_date, f.hora ? f.hora + (f.fim ? `–${f.fim}` : '') : '', repetir, f.aviso !== null ? `aviso: ${textoDoAviso(f.aviso)}` : '', f.ate ? `até ${f.ate}` : '', f.passos.length ? `passos: ${f.passos.map(p => p.t).join('; ')}` : ''].filter(Boolean);
       add({ ferramenta: 'tarefa.criar', args, frase: `Criar a tarefa "${cols.title}" · ${detalhes.join(' · ')}` });
+    }
+    else if (i.tipo === 'criar_habito') {
+      const m = montarHabitoComposto(i.habito, hoje);
+      if ('erro' in m) { r.perguntas.push(m.erro.frase); continue; }
+      add({ ferramenta: 'habito.criar', args: { habito: JSON.stringify(i.habito) }, frase: fraseHabito(i.habito) });
     }
     else if (i.tipo === 'adicionar_compra')
       for (const x of i.itens) add({ ferramenta: 'compra.adicionar', args: { nome: x.nome, quantidade: x.quantidade ?? 1 }, frase: `Pôr "${x.nome}" na lista de compras` });
