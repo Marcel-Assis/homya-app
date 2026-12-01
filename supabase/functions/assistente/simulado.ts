@@ -50,3 +50,15 @@ export function interpretarLocal(texto: string, hoje: string, itensConhecidos: r
   if (!intencoes.length) intencoes.push({ tipo: 'nao_suportado', motivo: 'Sem a IA, entendo só pedidos simples: imprevisto com horário, pouco sono, "hoje não consigo" e compras.' });
   return { versao: 1, intencoes: intencoes.slice(0, 5) };
 }
+
+
+/** Caminho econômico deliberadamente estreito. Só evita a IA se a frase inteira
+ * foi reconhecida como operação inequívoca; não descarta um segundo pedido. */
+export function pedidoSemIA(texto: string, hoje: string, itens: readonly { ref: string; titulo: string; origem: string }[]): Pedido | null {
+  const t = semAcento(texto).trim();
+  if (!/^(?:comprei\s+.+|(?:quero |preciso )?pausar (?:o |a )?(?:plano|programa|rotina)\s*.*)$/.test(t)) return null;
+  // "pausar plano" sem nome é ambíguo se a lista de planos foi truncada ou indisponível.
+  if (/^(?:quero |preciso )?pausar (?:o |a )?(?:plano|programa|rotina)[.!?\s]*$/.test(t)) return null;
+  const p = interpretarLocal(texto, hoje, itens);
+  return p.intencoes.length === 1 && ['marcar_comprado','pausar_plano'].includes(p.intencoes[0].tipo) ? p : null;
+}
