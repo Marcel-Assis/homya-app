@@ -18,6 +18,8 @@
 
 **G-CODIGO (DEC-M-008, 01/12):** toda alteração segue o [padrão de engenharia](../../product/padroes/engenharia.md); evidência proporcional ao risco, compatibilidade dos contratos, testes e documentação, sem relaxar G-DADOS/G-SEG/G-MVP. Não exige reescrever legado antes do uso pessoal.
 
+**DEC-M-010 (Marcel, 01/12):** [experiência](experiencia.md), [transição de dados e acesso](transicao-dados.md) e [testes de transição](testes-transicao.md) orientam o trabalho. Priorizar definição UX e fatias verticais com paridade antes de otimizar telas que serão retiradas. O novo shell é proposta; ADR 0005/flag e autorizações permanecem até aprovação. Suspensão online dos demais usuários solicitada, ainda não ativada; preservar todos os dados, inclusive filas pendentes.
+
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
 → revisão (aprovar tudo ou escolher) → execução real nos módulos existentes → Hoje atualizado → feedback (resolveu / em parte / não)
