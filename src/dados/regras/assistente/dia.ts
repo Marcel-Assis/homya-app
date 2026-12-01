@@ -3,6 +3,7 @@
    Puro, sem rede: o mesmo dia serve para o intérprete local quando não há IA (F15). */
 import type { ItemDia, Dia } from './planejador';
 import { compromissoHoje, ehMinha, type Compromisso, type Membro, type Tarefa } from '../hoje';
+import type { PlanoNaLinha } from '../linhaDoTempo';
 import type { ItemLista } from '../compras';
 
 export const DURACAO_TAREFA = 30; // fallback quando não há horário final
@@ -75,4 +76,24 @@ export function incluirPlanos(d: DiaDoAssistente, planos: readonly { id: string;
   const novos = planos.filter(p => p.status === 'active' && Number.isSafeInteger(p.current_revision) && p.current_revision > 0).slice(0, 8);
   const restantes = refs.slice(0, MAX_REFS - novos.length);
   return { ...d, refs: [...restantes, ...novos.map((p, i): Ref => ({ ref: `r${restantes.length + i + 1}`, id: p.id, titulo: titulo(p.nome), origem: 'plano', revisao: p.current_revision }))] };
+}
+
+
+/** Somente ocorrências projetadas pelo módulo privado, sem repetir regras de ciclo, vínculos ou liberação.
+ * Duração desconhecida não é inventada. Nenhum identificador de plano é enviado ao provedor.
+ */
+export function incluirAtividades(d: DiaDoAssistente, linhas: readonly PlanoNaLinha[]): DiaDoAssistente {
+  const itens = [...d.dia.itens];
+  for (const a of linhas) {
+    if (a.day !== d.dia.data || a.feito || a.valorRegistro !== undefined || a.modo === 'link' ||
+      !a.activityId || !a.planId || typeof a.revision !== 'number' || !Number.isSafeInteger(a.revision) || a.revision < 1 ||
+      typeof a.exceptionVersion !== 'number' || !Number.isSafeInteger(a.exceptionVersion) || a.exceptionVersion < 0 ||
+      typeof a.exceptionActive !== 'boolean' || typeof a.durationMinutes !== 'number' || !Number.isInteger(a.durationMinutes) || a.durationMinutes < 1 || a.durationMinutes > 1440 ||
+      (a.hora !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.hora))) continue;
+    if (itens.some(i => i.id === a.id)) continue;
+    itens.push({ id: a.id, origem: 'atividade', titulo: titulo(a.titulo), inicio: min(a.hora), duracao: a.durationMinutes,
+      rigido: false, prioridade: a.opcional ? 3 : 1, feito: false,
+      atividade: { plano: a.planId, id: a.activityId, revisao: a.revision, versao: a.exceptionVersion, excecaoAtiva: a.exceptionActive, hora: a.hora || null, duracao: a.durationMinutes } });
+  }
+  return { ...d, dia: { ...d.dia, itens } };
 }
