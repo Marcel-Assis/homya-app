@@ -26,3 +26,7 @@ A decisão original permanece quanto à separação de autoridade: modelo não l
 - Orientação tipada de leitura, sem ferramenta ou registro de gravação: resumo, possibilidades não confirmadas e próximos passos. Pode acompanhar operações aprováveis do catálogo, não as autoriza. Sem pesquisa confirmada, a tela declara essa limitação.
 - Pesquisa Google separada, explícita, sem memória/IDs ou contexto pessoal; exige observância dos termos e apresentação conjunta das sugestões/fontes. Não copiar resultados para memória automatizada nem usar links para coleta. Metadados de consultas não comprovam cobrança integral. Grounding permanece desabilitado até validação de custo, privacidade e exibição. Ver execução de 01/12.
 - Modelo pago a validar com benchmark sintético antes de qualquer ativação. Limite interno não é garantia de fatura externa. Sem mudança de produção por este ADR.
+
+
+## Revisão arquitetural 01/12/2026 (DEC-M-006)
+Marcel aprovou Homya Core/Components/Connect/Workspace como fronteiras lógicas, não serviços novos. A IA conduz conversa e estratégia; Homya mantém contexto operacional e oferece catálogo versionado de capacidades, validação, revisão e execução pelos módulos existentes. O catálogo inicial deriva do schema de proposta v1; a descoberta remota, consultas por escopo e conversa em múltiplos turnos vêm incrementalmente. MCP é adaptador planejado, não autoridade sobre operações. Ver [arquitetura](../../evolution/homya-2/arquitetura-core.md). Prova local ChatGPT não autoriza distribuição comercial nem substitui os gates de segurança.
