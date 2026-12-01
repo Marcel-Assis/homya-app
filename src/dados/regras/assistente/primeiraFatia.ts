@@ -104,3 +104,60 @@ export function verificarEdicaoPrimeiraFatia(pedido: Edicao, autorizadas: Readon
   const esperada = pedido.tipo === 'reabrir' ? 'concluida' : 'aberta';
   return atual.estado === esperada ? 'permitida' : 'recusada';
 }
+
+
+type Consulta = Extract<PedidoPrimeiraFatia, { tipo: 'consultar' }>;
+type Comando = Exclude<PedidoPrimeiraFatia, Consulta>;
+type ItemBase = { ref: string; titulo: string; dia: string; hora: string | null; revisao: number };
+export type ItemPrimeiraFatia =
+  | (ItemBase & { tipo: 'tarefa'; estado: 'aberta' | 'concluida' })
+  | (ItemBase & { tipo: 'compromisso'; fim: string | null });
+export type ResultadoConsultaPrimeiraFatia =
+  | { estado: 'completo' | 'limite'; itens: ItemPrimeiraFatia[] }
+  | { estado: 'indisponivel' };
+
+function validarItem(v: unknown, pedido: Consulta): ItemPrimeiraFatia | null {
+  if (!objeto(v)) return null;
+  const { ref,titulo,dia,hora,revisao,tipo } = v;
+  const nome = tituloNormalizado(titulo);
+  if (nome === null || !diaValido(dia) || dia < pedido.inicio || dia > pedido.fim || !horaValida(hora) || !revisaoValida(revisao)) return null;
+  const base = { titulo:nome,dia,hora,revisao };
+  if (tipo === 'tarefa' && referenciaValida(ref) && (v.estado === 'aberta' || v.estado === 'concluida') && chaves(v,['tipo','ref','titulo','dia','hora','revisao','estado'])) {
+    return { ...base,tipo,ref,estado:v.estado };
+  }
+  if (tipo === 'compromisso' && typeof ref === 'string' && /^c[1-9][0-9]{0,8}$/.test(ref) && horaValida(v.fim) &&
+      (v.fim === null || hora !== null && v.fim > hora) && chaves(v,['tipo','ref','titulo','dia','hora','revisao','fim'])) {
+    return { ...base,tipo,ref,fim:v.fim };
+  }
+  return null;
+}
+
+/** Valida a projeção do adaptador confiável. Não concede autorização, nem comprova completude da consulta no banco. */
+export function validarConsultaPrimeiraFatia(pedido: Consulta, entrada: unknown): ResultadoConsultaPrimeiraFatia {
+  if (!objeto(entrada) || !chaves(entrada,['versao','inicio','fim','fuso','estado','itens']) ||
+      entrada.versao !== VERSAO_PRIMEIRA_FATIA || entrada.inicio !== pedido.inicio || entrada.fim !== pedido.fim || entrada.fuso !== pedido.fuso ||
+      (entrada.estado !== 'completo' && entrada.estado !== 'limite') || !Array.isArray(entrada.itens) || entrada.itens.length > 200) return { estado:'indisponivel' };
+  const itens: ItemPrimeiraFatia[] = [], refs = new Set<string>();
+  for (const valor of entrada.itens) {
+    const item = validarItem(valor,pedido);
+    if (!item || refs.has(item.ref)) return { estado:'indisponivel' };
+    itens.push(item);refs.add(item.ref);
+  }
+  return { estado:entrada.estado,itens };
+}
+
+/** Resposta inválida após tentativa de escrita é indeterminada, nunca sucesso nem autorização para repetir com novo UUID. */
+export function validarResultadoPrimeiraFatia(pedido: Comando, entrada: unknown): ResultadoMutacaoPrimeiraFatia {
+  const { operacaoId } = pedido;
+  const incerto = { estado:'indeterminado',operacaoId } as const;
+  if (!objeto(entrada) || entrada.versao !== VERSAO_PRIMEIRA_FATIA || entrada.operacaoId !== operacaoId) return incerto;
+  const { estado,revisao } = entrada;
+  if (estado === 'confirmado') {
+    const esperada = pedido.tipo === 'criar' ? 0 : pedido.revisao+1;
+    if (!chaves(entrada,['versao','operacaoId','estado','revisao']) || !revisaoValida(revisao) || revisao !== esperada) return incerto;
+    return { estado,operacaoId,revisao };
+  }
+  if (!chaves(entrada,['versao','operacaoId','estado'])) return incerto;
+  if (estado === 'pendente' || estado === 'indeterminado' || estado === 'conflito' || estado === 'recusado') return { estado,operacaoId };
+  return incerto;
+}

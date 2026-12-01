@@ -1,4 +1,4 @@
-import { validarPedidoPrimeiraFatia, verificarEdicaoPrimeiraFatia, type ReferenciaPrimeiraFatia } from '../src/dados/regras/assistente/primeiraFatia';
+import { validarPedidoPrimeiraFatia, verificarEdicaoPrimeiraFatia, validarConsultaPrimeiraFatia, validarResultadoPrimeiraFatia, type ReferenciaPrimeiraFatia } from '../src/dados/regras/assistente/primeiraFatia';
 
 const operacaoId = '11111111-1111-4111-8111-111111111111';
 const consulta = { versao:1,tipo:'consultar',inicio:'2026-12-01',fim:'2026-12-31',fuso:'America/Sao_Paulo' };
@@ -45,5 +45,40 @@ describe('Contrato candidato da primeira fatia H2', () => {
     expect(verificarEdicaoPrimeiraFatia({...concluir,ref:'t2'},autorizadas)).toBe('conflito');
     expect(verificarEdicaoPrimeiraFatia({...concluir,ref:'t2',revisao:1},autorizadas)).toBe('recusada');
     expect(verificarEdicaoPrimeiraFatia({...concluir,tipo:'reabrir',ref:'t2',revisao:1},autorizadas)).toBe('permitida');
+  });
+});
+
+describe('Respostas da primeira fatia H2', () => {
+  const periodo = { ...consulta,versao:1 as const,tipo:'consultar' as const };
+  const tarefa = { tipo:'tarefa',ref:'t1',titulo:'Ler',dia:'2026-12-01',hora:null,revisao:0,estado:'aberta' };
+  const compromisso = { tipo:'compromisso',ref:'c1',titulo:'Consulta',dia:'2026-12-03',hora:'10:00',fim:'11:00',revisao:0 };
+  const resposta = { versao:1,inicio:periodo.inicio,fim:periodo.fim,fuso:periodo.fuso,estado:'completo',itens:[tarefa,compromisso] };
+  test('distingue vazio completo de resultado limitado ou indisponível', () => {
+    expect(validarConsultaPrimeiraFatia(periodo,resposta)).toEqual({estado:'completo',itens:[tarefa,compromisso]});
+    expect(validarConsultaPrimeiraFatia(periodo,{...resposta,itens:[]})).toEqual({estado:'completo',itens:[]});
+    expect(validarConsultaPrimeiraFatia(periodo,{...resposta,estado:'limite',itens:[tarefa]})).toEqual({estado:'limite',itens:[tarefa]});
+    expect(validarConsultaPrimeiraFatia(periodo,null)).toEqual({estado:'indisponivel'});
+  });
+  test('recusa projeção inteira com dados extras, referências repetidas ou período divergente', () => {
+    for (const variante of [
+      {versao:2},{inicio:'2026-12-02'},{fuso:'UTC'},{itens:[tarefa,tarefa]},
+      {itens:[{...tarefa,id:'interno'}]},{itens:[{...tarefa,dia:'2027-01-01'}]},
+      {itens:[{...compromisso,fim:'09:00'}]},{itens:[{...compromisso,hora:null}]},
+      {itens:[{...tarefa,estado:'inventado'}]},{itens:Array.from({length:201},()=>tarefa)},
+    ]) expect(validarConsultaPrimeiraFatia(periodo,{...resposta,...variante})).toEqual({estado:'indisponivel'});
+  });
+  test('confirmação pertence à operação e revisão exatas', () => {
+    const r = { versao:1,operacaoId,estado:'confirmado',revisao:1 };
+    expect(validarResultadoPrimeiraFatia(concluir,r)).toEqual({estado:'confirmado',operacaoId,revisao:1});
+    for (const variante of [{versao:2},{operacaoId:'outra'},{revisao:0},{revisao:2},{extra:true},{estado:'ok'}]) {
+      expect(validarResultadoPrimeiraFatia(concluir,{...r,...variante})).toEqual({estado:'indeterminado',operacaoId});
+    }
+  });
+  test('pendência, recusa e conflito não são sucesso; resposta perdida é indeterminada', () => {
+    for (const estado of ['pendente','recusado','conflito','indeterminado']) {
+      expect(validarResultadoPrimeiraFatia(concluir,{versao:1,operacaoId,estado})).toEqual({estado,operacaoId});
+    }
+    expect(validarResultadoPrimeiraFatia(concluir,undefined)).toEqual({estado:'indeterminado',operacaoId});
+    expect(validarResultadoPrimeiraFatia(concluir,{versao:1,operacaoId,estado:'recusado',revisao:1})).toEqual({estado:'indeterminado',operacaoId});
   });
 });

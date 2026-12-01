@@ -126,6 +126,8 @@ jobs:
           node -e 'const path=require("node:path"); const raiz=path.resolve(process.env.NODE_PATH); if(!require.resolve("playwright").startsWith(raiz+path.sep) || require("playwright/package.json").version!=="1.63.0") process.exit(1)'
           echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
           "$pasta/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Homya 2 — estudo isolado, seis cenários de navegador
+        run: node testes-web/homya-2.js
       - name: Telas da web (Full, claro e escuro, sem internet)
         run: node testes-web/telas.js --modo full --workers 4
       - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
