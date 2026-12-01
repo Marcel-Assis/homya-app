@@ -152,7 +152,7 @@ export const DISPONIBILIDADE_FERRAMENTAS = {
   'tarefa.reagendar': 'executavel',
   'tarefa.criar': 'executavel',
   'habito.criar': 'executavel',
-  'atividade.reagendar': 'planejada',
+  'atividade.reagendar': 'executavel',
   'compromisso.criar': 'executavel',
   'compra.adicionar': 'executavel',
   'compra.marcar_comprado': 'executavel',
