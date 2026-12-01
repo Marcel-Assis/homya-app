@@ -920,3 +920,16 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: A cada marco (MVP, dogfooding, beta), ou se uma nova versão da documentação mestre for enviada.
+
+- id: DEC-M-006
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/arquitetura-core.md
+  texto: 'Homya é infraestrutura de organização da vida pessoal independente de fornecedor de IA. A IA conduz conversa, investigação e estratégia; Homya fornece componentes configuráveis, catálogo versionado de capacidades, dados operacionais, regras de negócio, revisão, execução e resultados. Integrações próprias e compatibilidade MCP por adaptadores; sem reescrita dos módulos e sem acesso irrestrito ao banco. Aprovação de arquitetura não autoriza publicação nem uso comercial de assinatura.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Após a prova local do ChatGPT e antes de expor ferramentas de leitura e escrita a clientes externos.
