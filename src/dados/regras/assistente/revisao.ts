@@ -17,8 +17,8 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
     r.naoSuportado.push(...x.naoSuportado);
   };
   const porRef = new Map(d.refs.map(x => {
-    const item = d.dia.itens.find(i => i.id === x.id);
-    return [x.ref, item ?? { id: x.id, titulo: x.titulo, origem: 'compra' as const }] as const;
+    const item = x.origem === 'plano' || x.origem === 'compra' ? undefined : d.dia.itens.find(i => i.id === x.id && i.origem === x.origem);
+    return [x.ref, item ?? { id: x.id, titulo: x.titulo, origem: x.origem === 'plano' ? 'plano' as const : 'compra' as const, revisao: x.revisao }] as const;
   }));
   const diretas = p.intencoes.filter(i => i.tipo !== 'replanejar_dia');
   p.intencoes.forEach((i, k) => {
