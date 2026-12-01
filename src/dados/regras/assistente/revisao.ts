@@ -5,7 +5,7 @@ import { planejarDia } from './planejador';
 import { operacoesDiretas, operacoesDoDia, type Operacao, type Revisao } from './operacoes';
 import type { DiaDoAssistente } from './dia';
 
-/* ferramentas que o executor do app já aplica; as outras (plano, atividade) ficam como observação até o lote que as liga */
+/* Apenas ferramentas executáveis do catálogo fechado; orientação não é ferramenta. */
 export const APLICAVEIS: ReadonlySet<Operacao['ferramenta']> = new Set(ferramentasAplicaveis());
 
 export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
@@ -15,6 +15,7 @@ export function revisaoDoPedido(p: Pedido, d: DiaDoAssistente): Revisao {
     r.observacoes.push(...x.observacoes);
     r.perguntas.push(...x.perguntas);
     r.naoSuportado.push(...x.naoSuportado);
+    if (x.orientacoes?.length) (r.orientacoes ??= []).push(...x.orientacoes);
   };
   const porRef = new Map(d.refs.map(x => {
     const item = x.origem === 'plano' || x.origem === 'compra' ? undefined : d.dia.itens.find(i => i.id === x.id && i.origem === x.origem);
