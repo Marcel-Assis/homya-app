@@ -959,3 +959,14 @@ decisoes:
   - privacidade
   estado: aprovada pelo proprietário
   revisar_quando: Quando houver evidência de dívida, incompatibilidade ou custo de manutenção; antes de introduzir dependência ou automatizar novo gate.
+
+- id: DEC-M-009
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/product/padroes/testes-web.md
+  texto: 'Otimizar testes pelo tempo/custo medido e risco, não contagem: manter Jest, pgTAP e Playwright; modos web Quick/Integration explícitos para desenvolvimento, Full final com todos os casos testáveis e ambos os temas, paralelismo e prontidão verificável. Melhorar gestos, seleção de regras puras e consolidar redundâncias somente com evidência e gates preservados. Nenhuma dispensa de G-DADOS/G-SEG/G-CODIGO.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Após CI completo e comparação de duração, antes de reduzir espera histórica ou consolidar checks.
