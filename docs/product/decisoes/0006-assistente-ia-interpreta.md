@@ -19,3 +19,10 @@
 - **Consequências:** a IA nunca grava nem lê o banco; trocar de modelo não muda o domínio; testes cobrem quase tudo sem IA; o custo por pedido é
   pequeno (entrada curta). Limite: pedidos fora das intenções conhecidas viram "não sei fazer isso ainda" com alternativa, nunca sucesso simulado.
 - **Revisar quando:** se as intenções conhecidas não cobrirem os pedidos reais do dogfooding, ou se o custo por resolução passar do teto.
+
+
+## Revisão aprovada em 30/11/2026 — implementação incremental
+A decisão original permanece quanto à separação de autoridade: modelo não lê/grava banco, código valida e planeja, pessoa aprova, módulos existentes executam. Marcel aprovou Gemini Flash como candidato, orçamento de reservas global US$5/mês, investigação/orientação e capacidades composáveis (ver revisão Gemini e D-01/D-03 no MVP). ChatGPT substitui Claude na coordenação técnica. As referências anteriores a fornecedor e teto ficam como histórico, não configuração vigente.
+- Orientação tipada de leitura, sem ferramenta ou registro de gravação: resumo, possibilidades não confirmadas e próximos passos. Pode acompanhar operações aprováveis do catálogo, não as autoriza. Sem pesquisa confirmada, a tela declara essa limitação.
+- Pesquisa Google separada, explícita, sem memória/IDs ou contexto pessoal; exige observância dos termos e apresentação conjunta das sugestões/fontes. Não copiar resultados para memória automatizada nem usar links para coleta. Metadados de consultas não comprovam cobrança integral. Grounding permanece desabilitado até validação de custo, privacidade e exibição. Ver execução de 01/12.
+- Modelo pago a validar com benchmark sintético antes de qualquer ativação. Limite interno não é garantia de fatura externa. Sem mudança de produção por este ADR.
