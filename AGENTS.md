@@ -51,7 +51,7 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 
 ## Homya 2.0 (assistente pessoal): fonte oficial
 Antes de trabalhar no Homya 2.0, leia [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md) (escopo congelado);
-a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (a seção 20 prevalece). ChatGPT é o responsável técnico substituto (Marcel, 30/11/2026); não depende de validação técnica do Claude. Os controles de produto, banco e produção permanecem.
+a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (seção 21: DEC-M-006 prevalece em arquitetura/posicionamento; seção 20 nos demais pontos; seção 0 limita MVP). Leia [arquitetura-core.md](docs/evolution/homya-2/arquitetura-core.md) ao alterar integrações de IA, catálogo, contexto ou orquestração. ChatGPT é o responsável técnico substituto (Marcel, 30/11/2026); não depende de validação técnica do Claude. Os controles de produto, banco e produção permanecem.
 Mora dentro do app atual, liberado por flag (ADR 0005): sem shell, abas ou tema próprios. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
 Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Gus. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
 
