@@ -15,6 +15,8 @@ Marcel aprovou iniciar a reformulação: código conciso, responsabilidades sepa
 
 Princípios: arquivos coesos, dependências unidirecionais, domínio puro sem UI/rede, adaptadores sem regras de negócio duplicadas, UI chama casos de uso; um gravador canônico por efeito; contrato com tipos e validação de fronteira; nenhum código abandonado após migração confirmada; não inventar abstrações sem consumidores. Remover duplicações e caminhos mortos somente após análise de referências e testes. Não diminuir cobertura nem desligar lint para passar CI.
 
+**Padrão obrigatório (DEC-M-008):** [engenharia.md](../../product/padroes/engenharia.md) define fronteiras, tipagem, dependências, erros, documentação e G-CODIGO. Aplicar desde já às mudanças; dívida anterior é tratada por evidência e risco, sem reescrita estética.
+
 ## Invariante de preservação dos dados (gate G-DADOS)
 
 1. Espaço é configuração de visualização/composição, não cópia de registros. Identidades, donos, casas, referências, históricos, recorrências, conclusões, lembretes, configurações e relações existentes preservados. Não transformar abrir a interface nova em operação de migração ou alteração automática de dados. Não exigir recadastro.
