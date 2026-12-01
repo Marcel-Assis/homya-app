@@ -17,7 +17,7 @@ São fronteiras de responsabilidade, não quatro serviços, produtos ou novas te
 
 ## Contextos e autoridade
 
-- Conversacional: cliente de IA ou sessão conversacional autorizada, não armazenar automaticamente transcrições no Homya. Conectar assinatura não importa histórico ou memória do ChatGPT. No fluxo local atual, cada pedido é isolado; multiturma ainda não implementada.
+- Conversacional: cliente de IA ou sessão conversacional autorizada, não armazenar automaticamente transcrições no Homya. Conectar assinatura não importa histórico ou memória do ChatGPT. No fluxo local atual, cada pedido é isolado; multiturno ainda não implementada.
 - Operacional: Homya é fonte de verdade de agenda, tarefas, compras, hábitos, planos, finanças, preferências operacionais e indicadores. Consultas futuras escopadas, paginadas, minimizadas, conforme titular e permissão. Não enviar banco inteiro.
 - Pessoal: preferências e objetivos compartilhados somente conforme consentimento e necessidade. Separar fatos, inferências e preferências; inferência não autoriza persistência. Dados sensíveis e terceiros não entram automaticamente no contexto.
 - IA decide o que propor. O usuário autoriza; Core decide se proposta é suportada, válida, atual e permitida; módulos executam. Modelo, catálogo, prompt e resultado externo nunca concedem autorização.
@@ -32,13 +32,13 @@ Componentes reutilizáveis: recorrência, prazo, horário, duração, checklist,
 
 ## Dois modos de interação
 
-1. Workspace Homya com adaptador próprio: prova local ChatGPT já preparada; Gemini opcional, sem troca paga automática. Evoluir para conversa multiturma sob controle do usuário; não supor acesso à memória da conta.
+1. Workspace Homya com adaptador próprio: prova local ChatGPT já preparada; Gemini opcional, sem troca paga automática. Evoluir para conversa em múltiplos turnos sob controle do usuário; não supor acesso à memória da conta.
 2. Cliente de IA externo: adaptador MCP sobre Core, catálogo descoberto e consultas/alterações autorizadas. Autenticação, escopos, revogação, isolamento, aprovação explícita e proteção de replay necessárias antes de publicar qualquer ferramenta. Começar leitura sintética/privada e proposta, não escrita direta. Compatibilidade depende da plataforma; assinatura ChatGPT em projeto local não autoriza serviço comercial hospedado.
 
 ## Caminho crítico
 
 1. Estabilizar PR #298 e testar login real local com pedido fictício, sem API paga Gemini e sem dados pessoais. Validar depois a revisão integrada no app autorizado. Preservar fluxo atual.
-2. Completar descoberta versionada consultável e consultas escopadas essenciais; conversa multiturma mínima com continuidade e controle do usuário. Proposta continua fechada, aprovação existente, sem publicação externa.
+2. Completar descoberta versionada consultável e consultas escopadas essenciais; conversa multiturno mínima com continuidade e controle do usuário. Proposta continua fechada, aprovação existente, sem publicação externa.
 3. Validar fluxo essencial dos cenários do MVP com dados sintéticos, alinhamento v191, revisão visual e G-SEG/G-MVP. Lançar pessoal conforme autorização registrada; medir utilidade no dogfooding.
 4. Adaptador MCP e integrações comerciais somente com suporte oficial e gates de segurança. Novos módulos/combinações orientados por uso real. Não bloquear MVP pessoal por integração comercial ou por infraestrutura de plugins completa.
 
