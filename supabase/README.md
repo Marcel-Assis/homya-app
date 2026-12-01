@@ -1,5 +1,7 @@
 # Banco do Homya versionado (ADR 0003)
 
+**Escopo a partir de 01/12/2026 (DEC-M-013):** este diretório é o histórico e ambiente local do Homya 1 (`homya-app`). Não executar essas migrações no projeto `homya-2`. H2 terá schema novo construído por capacidade e workdir próprio (`ambientes/homya-2/` a inicializar quando houver a primeira migração); consulte [transição §5](../docs/evolution/homya-2/transicao-dados.md). Os comandos abaixo e os tipos atuais correspondem ao legado, não à prova de compatibilidade de H2.
+
 O esquema do banco de produção (projeto Supabase `homya-app`) agora mora aqui, com um banco local descartável para testar.
 Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprovada pelo Marcel em 24/11/2026.
 
