@@ -11,10 +11,17 @@ export type Imprevisto = { inicio: string; duracaoMin: number; titulo?: string }
 // Blocos reutilizáveis: os limites refletem as opções do formulário de tarefas.
 export type Recorrencia = { tipo: 'dias'; intervalo: number } | { tipo: 'semanal'; dias: number[] } | { tipo: 'mensal'; dia: number };
 export const AVISOS_MIN = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080] as const;
+export type BlocoHabito = { titulo: string } & (
+  | { tipo: 'frequencia'; meta: number; periodo: 'day' | 'week' | 'month' }
+  | { tipo: 'corrida'; meta: number; unidade: 'km' | 'dias'; dias?: number[] }
+  | { tipo: 'contador'; meta: number; unidade: string; inicial?: number }
+  | { tipo: 'medida'; meta: number; unidade: string; inicial: number }
+);
 export type Intencao =
   | { tipo: 'replanejar_dia'; data: string; imprevistos?: Imprevisto[]; sonoHoras?: number; energia?: Energia; semCondicoes?: boolean }
   | { tipo: 'adiar_item'; ref: string; para?: string }
   | { tipo: 'criar_tarefa'; titulo: string; data?: string; hora?: string; fim?: string; avisoMin?: number; recorrencia?: Recorrencia; ate?: string; passos?: string[] }
+  | { tipo: 'criar_habito'; habito: BlocoHabito }
   | { tipo: 'adicionar_compra'; itens: { nome: string; quantidade?: number }[] }
   | { tipo: 'marcar_comprado'; ref: string }
   | { tipo: 'pausar_plano'; ref: string }
@@ -39,6 +46,26 @@ const ref = (v: unknown) => typeof v === 'string' && /^r[0-9]{1,3}$/.test(v); //
 const inteiro = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 const so = (o: Obj, permitidos: string[], obrigatorios: string[]) =>
   Object.keys(o).every(k => permitidos.includes(k)) && obrigatorios.every(k => Object.prototype.hasOwnProperty.call(o, k));
+
+const numeroHabito = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e8 && Math.round(v * 100) / 100 === v;
+export function blocoHabitoValido(b: unknown): b is BlocoHabito {
+  if (!ehObj(b) || !texto(b.titulo, 60) || !numeroHabito(b.meta)) return false;
+  switch (b.tipo) {
+    case 'frequencia':
+      return so(b, ['tipo','titulo','meta','periodo'], ['tipo','titulo','meta','periodo']) && inteiro(b.meta,1,9999) && ['day','week','month'].includes(b.periodo as string);
+    case 'corrida': {
+      if (!so(b, ['tipo','titulo','meta','unidade','dias'], ['tipo','titulo','meta','unidade']) || !['km','dias'].includes(b.unidade as string)) return false;
+      const dias = b.dias === undefined ? [] : b.dias;
+      if (!Array.isArray(dias) || dias.length > 7 || new Set(dias).size !== dias.length || !dias.every(d => inteiro(d,0,6))) return false;
+      return b.meta > 0 && (b.unidade === 'km' ? b.meta <= 300 : inteiro(b.meta,1,7) && (!dias.length || b.meta === dias.length));
+    }
+    case 'contador':
+      return so(b,['tipo','titulo','meta','unidade','inicial'],['tipo','titulo','meta','unidade']) && texto(b.unidade,20) && b.meta > 0 && (b.inicial === undefined || numeroHabito(b.inicial) && b.inicial >= 0);
+    case 'medida':
+      return so(b,['tipo','titulo','meta','unidade','inicial'],['tipo','titulo','meta','unidade','inicial']) && texto(b.unidade,20) && numeroHabito(b.inicial);
+    default: return false;
+  }
+}
 
 function recorrenciaValida(v: unknown): v is Recorrencia {
   if (!ehObj(v)) return false;
@@ -73,6 +100,8 @@ function intencaoValida(i: unknown): i is Intencao {
         (i.recorrencia === undefined || recorrenciaValida(i.recorrencia)) &&
         (i.passos === undefined || (Array.isArray(i.passos) && i.passos.length > 0 && i.passos.length <= 12 && i.passos.every(p => texto(p, 80)))) &&
         (i.ate === undefined || (i.recorrencia !== undefined && data(i.ate) && (i.data === undefined || String(i.ate) >= String(i.data))));
+    case 'criar_habito':
+      return so(i, ['tipo','habito'], ['tipo','habito']) && blocoHabitoValido(i.habito);
     case 'adicionar_compra':
       return so(i, ['tipo', 'itens'], ['tipo', 'itens']) && Array.isArray(i.itens) && i.itens.length > 0 && i.itens.length <= 20 &&
         i.itens.every(x => ehObj(x) && so(x, ['nome', 'quantidade'], ['nome']) && texto(x.nome, 80) &&
@@ -108,6 +137,7 @@ export type Risco = 'consulta' | 'interna_reversivel' | 'sensivel_externa' | 'bl
 export const FERRAMENTAS = {
   'tarefa.reagendar': 'interna_reversivel',
   'tarefa.criar': 'interna_reversivel',
+  'habito.criar': 'interna_reversivel',
   'atividade.reagendar': 'interna_reversivel',
   'compromisso.criar': 'interna_reversivel',
   'compra.adicionar': 'interna_reversivel',
@@ -121,6 +151,7 @@ export type Ferramenta = keyof typeof FERRAMENTAS;
 export const DISPONIBILIDADE_FERRAMENTAS = {
   'tarefa.reagendar': 'executavel',
   'tarefa.criar': 'executavel',
+  'habito.criar': 'executavel',
   'atividade.reagendar': 'planejada',
   'compromisso.criar': 'executavel',
   'compra.adicionar': 'executavel',
