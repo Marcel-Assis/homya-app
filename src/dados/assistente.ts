@@ -14,10 +14,11 @@ import { useHabitos } from './habitos';
 import { MAX_ATIVOS } from './regras/habitos';
 import { meusAtivos } from './regras/habitos/progresso';
 import { montarHabitoComposto } from './regras/assistente/habitos';
+import { listarPlanosPessoais, operacaoPlano, enviarOperacaoPlano } from './planosPessoais';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
 import { podeMudar } from './regras/tarefas';
-import { diaDoAssistente, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
+import { diaDoAssistente, incluirPlanos, pedePlano, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
 import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
 import { validarConsumo, type ConsumoMes } from './regras/assistente/consumo';
@@ -27,7 +28,8 @@ import { useTarefas } from './tarefas';
 
 export type Fonte = 'ia' | 'simulado' | 'local';
 export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente; limite?: boolean };
-export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => void) | null };
+type Desfazer = () => void | Promise<void | string>;
+export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => Promise<string[]>) | null };
 export type Fato = { id: string; categoria: string; chave: string; valor: string; fonte: string; valido_ate: string | null; versao: number; updated_at: string };
 
 const agoraMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
@@ -51,9 +53,13 @@ export function useAssistente() {
   const entender = useCallback(
     async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
-      const d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
+      let d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
+      if (liberado && eu && pedePlano(texto)) {
+        try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
+      }
       let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
       try {
+        if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
           body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) },
         });
@@ -65,12 +71,12 @@ export function useAssistente() {
       controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
       return e;
     },
-    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu, casaId],
+    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu, casaId, liberado],
   );
 
   /* aplica uma operação pela gravação da tela dela; devolve o Desfazer ou um motivo de falha */
   const uma = useCallback(
-    async (o: Operacao, hoje: string, novosHabitos: number): Promise<(() => void) | string> => {
+    async (o: Operacao, hoje: string, novosHabitos: number): Promise<Desfazer | string> => {
       const a = o.args;
       switch (o.ferramenta) {
         case 'tarefa.reagendar': {
@@ -95,6 +101,17 @@ export function useAssistente() {
           const r = habitos.criar(m.row);
           return r.g ? r.desfazer : 'não foi possível criar o hábito';
         }
+        case 'plano.pausar': {
+          if (!eu || !o.alvo || typeof a.revisao !== 'number') return 'plano indisponível';
+          const op = operacaoPlano(eu, o.alvo, 'status', a.revisao, { from: 'active', to: 'paused' });
+          const r = await enviarOperacaoPlano(op);
+          if (r.estado !== 'ok') return r.estado === 'incerta' ? 'INCERTA: confira o plano antes de tentar novamente.' : r.mensagem;
+          const inversa = operacaoPlano(eu, o.alvo, 'status', a.revisao, { from: 'paused', to: 'active' });
+          return async () => {
+            const volta = await enviarOperacaoPlano(inversa);
+            return volta.estado === 'ok' ? undefined : volta.mensagem;
+          };
+        }
         case 'compromisso.criar': {
           const des = compromissos.criar({ titulo: String(a.titulo), dia: String(a.dia), hora: String(a.hora ?? ''), ate: '', todoAno: false, soEu: true });
           return des ?? 'sem casa aberta para criar o compromisso';
@@ -116,7 +133,7 @@ export function useAssistente() {
           });
           if (error || !data) return error?.code === '23505' ? 'isso já está na memória' : 'não deu para guardar na memória';
           const id = (data as { id: string }).id;
-          return () => { void supabase.rpc('assistente_memoria_apagar', { p_id: id }); };
+          return async () => { const r = await supabase.rpc('assistente_memoria_apagar', { p_id: id }); return r.error || r.data !== true ? 'Não foi possível confirmar a remoção da memória.' : undefined; };
         }
         default:
           return 'essa ação ainda não é feita pelo assistente';
@@ -131,31 +148,39 @@ export function useAssistente() {
       const hoje = hojeStr();
       const aprovadas = liberado ? controle.current.consumir(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, ids) : null;
       if (!aprovadas) return { aplicadas: 0, falhas: ['Esta proposta não está mais disponível. Faça um novo pedido.'], desfazer: null };
-      const desfazeres: (() => void)[] = [];
+      const desfazeres: Desfazer[] = [];
       const falhas: string[] = [];
       let novosHabitos = 0;
       try {
-        for (const o of aprovadas) {
+        for (const [indice, o] of aprovadas.entries()) {
           try {
+            if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) { falhas.push('A conta mudou; operações restantes não executadas.'); break; }
             const r = await uma(o, hoje, novosHabitos);
-            if (typeof r === 'string') falhas.push(`${o.frase}: ${r}`);
+            if (typeof r === 'string') { falhas.push(`${o.frase}: ${r}`); if (r.startsWith('INCERTA:')) { if (indice + 1 < aprovadas.length) falhas.push('Operações restantes não executadas.'); break; } }
             else { desfazeres.push(r); if (o.ferramenta === 'habito.criar') novosHabitos++; }
           } catch {
             falhas.push(`${o.frase}: não deu certo`);
           }
         }
         const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
-        if (intencoes.length) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
+        if (intencoes.length && eu && (await supabase.auth.getSession()).data.session?.user.id === eu) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
         let desfeita = false;
         return {
           aplicadas: desfazeres.length,
           falhas,
           desfazer: desfazeres.length
-            ? () => {
-                if (desfeita) return;
+            ? async () => {
+                if (desfeita) return ['Desfazer já solicitado. Confira as alterações.'];
                 desfeita = true;
-                [...desfazeres].reverse().forEach(f => f());
-                chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+                const erros: string[] = [];
+                for (const f of [...desfazeres].reverse()) {
+                  try {
+                    if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) { erros.push('Conta mudou; desfazer interrompido.'); break; }
+                    const erro = await f(); if (erro) erros.push(erro);
+                  } catch { erros.push('Não foi possível confirmar o desfazer.'); }
+                }
+                if (!erros.length) chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+                return erros;
               }
             : null,
         };
