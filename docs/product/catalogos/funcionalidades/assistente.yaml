@@ -46,10 +46,12 @@ funcionalidades:
   - id: assistente.interpretar
     nome: Interpretar o pedido (IA no servidor e intérprete local)
     descricao: Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
-    simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro]
+    simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro, supabase/functions/assistente/ia.ts#catalogoCapacidades, supabase/functions/assistente/ia.ts#instrucoesCapacidades]
     regras:
       - regra: Pausa de plano e compra concluída podem usar referências de título inequívoco no fallback local; sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
+      - regra: Catálogo versionado deriva do schema, descreve módulo, proposta, parâmetros, limitações e revisão; adaptadores usam a mesma descrição. Descoberta não concede autorização nem acesso ao banco.
+        evidencia: supabase/functions/assistente/ia.ts#catalogoCapacidades
       - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
         evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
       - regra: O titular escolhe usar IA após aviso dos dados enviados; modo local não transmite o pedido ao gateway. Sem consentimento explícito no corpo, o servidor não chama provedor.
