@@ -35,8 +35,6 @@ export default function Abas() {
             <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
-            <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
-            <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
             <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
