@@ -25,6 +25,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Plataformas | [plataformas.md](plataformas.md) |
 | Decisões | [decisoes/](decisoes/README.md) · [catalogos/decisoes.yaml](catalogos/decisoes.yaml) |
 | Problemas conhecidos (150) | [problemas-conhecidos.md](problemas-conhecidos.md) |
+| Padrão de testes web | [testes-web.md](padroes/testes-web.md) |
 | Testes | [testes.md](testes.md) |
 | Histórico | [historico.md](historico.md) |
 | Roadmap | [roadmap.md](roadmap.md) · [docs/evolution](../evolution/README.md) |
