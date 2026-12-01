@@ -42,15 +42,22 @@ export function operacoesDoDia(p: Proposta, itens: ItemDia[]): Revisao {
     if (!i) continue;
     const f = ferramentaDe(i.origem);
     if (!f) { r.observacoes.push(`"${i.titulo}" é um compromisso e não foi mexido.`); continue; }
+    if (i.origem === 'atividade') {
+      const a = i.atividade;
+      if (m.acao === 'adiar') { r.observacoes.push(`"${i.titulo}" não cabe hoje; confira no plano se deseja pular a ocorrência. Não foi transferida para amanhã.`); continue; }
+      if (!a) { r.observacoes.push(`Confira "${i.titulo}" na tela do plano.`); continue; }
+      const hora = m.acao === 'mover' ? hhmm(m.para) : m.inicio >= 0 ? hhmm(m.inicio) : null;
+      const duracao = m.acao === 'reduzir' ? m.para : a.duracao;
+      add({ ferramenta: 'atividade.reagendar', alvo: i.id, args: { data: p.data, hora, duracao, plano: a.plano, atividade: a.id, revisao: a.revisao, versao: a.versao, anteriorAtiva: a.excecaoAtiva ? 1 : 0, anteriorHora: a.hora, anteriorDuracao: a.duracao }, frase: `Ajustar "${i.titulo}" somente hoje · ${hora ?? 'a qualquer hora'} · ${duracao} min` });
+      continue;
+    }
     if (m.acao === 'mover') add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: hhmm(m.para), duracao: null }, frase: `Mover "${i.titulo}" para ${hhmm(m.para)}` });
     else if (m.acao === 'adiar')
       add({ ferramenta: f, alvo: i.id, args: { data: amanhaDe(p.data), hora: i.inicio !== undefined ? hhmm(i.inicio) : null, duracao: null },
         frase: `Passar "${i.titulo}" para amanhã${m.motivo === 'descanso' ? ' (descanso)' : ' (não coube hoje)'}` });
     else if (m.acao === 'reduzir') {
       // tarefa não tem duração no banco: a versão curta vira observação; a atividade de plano guarda a duração do dia
-      if (f === 'atividade.reagendar')
-        add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: m.inicio >= 0 ? hhmm(m.inicio) : null, duracao: m.para }, frase: `Fazer "${i.titulo}" em ${m.para} min hoje` });
-      else {
+      {
         // a duração não se guarda, mas o horário novo sim: sem reagendar, a tarefa ficaria em cima do imprevisto
         if (m.inicio >= 0 && m.inicio !== i.inicio)
           add({ ferramenta: f, alvo: i.id, args: { data: p.data, hora: hhmm(m.inicio), duracao: null }, frase: `Mover "${i.titulo}" para ${hhmm(m.inicio)}` });
@@ -130,13 +137,14 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
       add({ ferramenta: 'habito.criar', args: { habito: JSON.stringify(i.habito) }, frase: fraseHabito(i.habito) });
     }
     else if (i.tipo === 'adicionar_compra')
-      for (const x of i.itens) add({ ferramenta: 'compra.adicionar', args: { nome: x.nome, quantidade: x.quantidade ?? 1 }, frase: `Pôr "${x.nome}" na lista de compras` });
+      for (const x of i.itens) add({ ferramenta: 'compra.adicionar', args: { nome: x.nome, quantidade: x.quantidade ?? 1 }, frase: `Pôr "${x.nome}" na lista de compras${x.quantidade && x.quantidade > 1 ? ` · ${x.quantidade} un` : ""}` });
     else if (i.tipo === 'lembrar')
-      add({ ferramenta: 'memoria.salvar', args: { categoria: i.categoria, chave: i.chave, valor: i.valor, ate: i.ate ?? null }, frase: `Lembrar: ${i.chave} = ${i.valor}` });
+      add({ ferramenta: 'memoria.salvar', args: { categoria: i.categoria, chave: i.chave, valor: i.valor, ate: i.ate ?? null }, frase: `Lembrar: ${i.chave} = ${i.valor}${i.ate ? ` · até ${i.ate}` : ""}` });
     else if (i.tipo === 'adiar_item' || i.tipo === 'marcar_comprado' || i.tipo === 'pausar_plano') {
       const alvo = refs.get(i.ref);
       if (!alvo) { r.perguntas.push('Não achei o item citado. Qual é?'); continue; }
       if (i.tipo === 'adiar_item') {
+        if (alvo.origem === 'atividade') { r.observacoes.push(`"${alvo.titulo}" não pode ser transferida para outro dia pelo assistente. Confira no plano.`); continue; }
         const f = 'origem' in alvo ? ferramentaDe(alvo.origem as ItemDia['origem']) : null;
         if (!f) { r.naoSuportado.push(`"${alvo.titulo}" não pode ser adiado por aqui.`); continue; }
         add({ ferramenta: f, alvo: alvo.id, args: { data: i.para ?? amanhaDe(hoje), hora: null, duracao: null }, frase: `Passar "${alvo.titulo}" para ${i.para ?? 'amanhã'}` });
