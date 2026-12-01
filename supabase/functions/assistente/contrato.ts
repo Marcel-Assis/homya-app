@@ -156,7 +156,7 @@ export const DISPONIBILIDADE_FERRAMENTAS = {
   'compromisso.criar': 'executavel',
   'compra.adicionar': 'executavel',
   'compra.marcar_comprado': 'executavel',
-  'plano.pausar': 'planejada',
+  'plano.pausar': 'executavel',
   'memoria.salvar': 'executavel',
 } as const satisfies Record<Ferramenta, 'executavel' | 'planejada'>;
 
