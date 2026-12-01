@@ -1,0 +1,31 @@
+name: Assistente - ponte ChatGPT local
+on:
+  pull_request:
+    paths:
+      - 'scripts/assistente/*chatgpt*.mjs'
+      - 'supabase/functions/assistente/contrato.ts'
+      - 'supabase/functions/assistente/ia.ts'
+      - '.github/workflows/assistente-chatgpt-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chatgpt-local-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  ponte-sintetica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Sintaxe dos scripts locais
+        run: |
+          node --check scripts/assistente/chatgpt-local.mjs
+          node --check scripts/assistente/ponte-chatgpt.mjs
+      - name: Testes sem conta, sem SDK externo e sem cobrança
+        run: node --experimental-strip-types --test scripts/assistente/ponte-chatgpt.test.mjs
