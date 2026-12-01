@@ -196,7 +196,7 @@ export function useAssistente() {
             falhas.push(`${o.frase}: não deu certo`);
           }
         }
-        const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
+        const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado' && t !== 'orientar'))];
         if (intencoes.length && eu && (await supabase.auth.getSession()).data.session?.user.id === eu) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
         let desfeita = false;
         return {
