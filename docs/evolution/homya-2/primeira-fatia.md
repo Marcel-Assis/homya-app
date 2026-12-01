@@ -34,3 +34,7 @@ Ler schema e regras H1 antes da migração; tipos não comprovam constraints nem
 | segurança | sem rede e sem dados reais no protótipo | Auth, RLS e testes negativos em H2 descartável |
 
 Oito casos Node nativos em modelo.test.mjs e check de sintaxe de interface, modo prototipo do workflow Testes (restrito aos caminhos isolados; full quando muda infraestrutura), sem npm install, build Expo ou Playwright nos PRs exclusivamente desse estudo. Não remover nenhum teste H1. Não afirmar que os testes de modelo provam UI ou banco. Após aprovação visual, construir componentes reais com tokens do app, acessibilidade, testes de integração browser focados e schema necessário. Mês, recorrência, histórico, offline, edição de compromisso, compartilhamento e IA continuam pendentes. 
+
+### Revisão de interação — lote seguinte
+
+O estudo permite navegar por semanas anteriores/seguintes e retornar a Hoje, reagendar além da semana inicial, recuperar foco após concluir/reabrir e cancelar edição, e mostrar erro dentro do diálogo. A data/hora de referência ainda é sintética. Teste adicional cobre reagendamento distante; o teste de modelo não substitui teclado, contraste, viewport ou aprovação visual. Nenhum comportamento H1 removido.
