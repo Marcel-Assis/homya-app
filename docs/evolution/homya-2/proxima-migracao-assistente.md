@@ -1,6 +1,6 @@
-# Próxima migração do assistente — proposta técnica, não aplicada
+# Migração v191 do assistente — validada em banco descartável, não aplicada em produção
 
-Marcel aprovou o painel de consumo, alertas de 50/80/90/100% e o teto de US$5/mês. Preparação conjunta com a criação de hábitos. Não é arquivo de migração executável; gerar com Supabase CLI em ambiente local, testar e obter autorização de produção conforme AGENTS. Não editar v190 nem reparar histórico por aqui.
+Marcel aprovou o painel de consumo, alertas de 50/80/90/100% e o teto de US$5/mês. Preparação conjunta com a criação de hábitos. Candidato gerado no CI 46534352386 pela CLI e validado (338 testes); versão oficial em supabase/migrations/20261130231203_v191_assistente_consumo_habitos.sql e testes em supabase/tests/111_assistente_consumo_habitos.test.sql. Tipos incorporados a partir do diff gerado. Obter autorização de produção conforme AGENTS. Não editar v190 nem reparar histórico por aqui.
 
 ## 1. Consulta de consumo
 
@@ -34,7 +34,7 @@ Gateway acrescenta tetoMicro, não faz chamadas ao provedor neste caminho; clien
 
 ## 2. Hábitos
 
-Adaptador puro criado em src/dados/regras/assistente/habitos.ts: frequência, corrida, contador, medida. Privado por padrão. Ainda não exposto ao modelo. Ampliar apenas a allowlist de public.assistente_registrar com criar_habito; preservar assinatura, ownership, flag, idempotência, validação e grants originais. Não modificar a função antiga por edição da migração v190. Antes de ligar: esquema da IA, validação estrita de campos, executor existente useHabitos.criar, limite MAX_ATIVOS e meusAtivos(ctx) com contagem das operações aprovadas no lote, revisão e desfazer. Não prometer horário ou integração de agenda que não foi gravada. Conferir compatibilidade de cliente/servidor; novas intenções nunca devem chegar ao registro antigo.
+Adaptador puro criado em src/dados/regras/assistente/habitos.ts: frequência, corrida, contador, medida. Privado por padrão. Contrato e schema incorporados ao gateway e executor no PR #298; aguarda CI consolidado e publicação coordenada. Ampliar apenas a allowlist de public.assistente_registrar com criar_habito; preservar assinatura, ownership, flag, idempotência, validação e grants originais. Não modificar a função antiga por edição da migração v190. Antes de ligar: esquema da IA, validação estrita de campos, executor existente useHabitos.criar, limite MAX_ATIVOS e meusAtivos(ctx) com contagem das operações aprovadas no lote, revisão e desfazer. Não prometer horário ou integração de agenda que não foi gravada. Conferir compatibilidade de cliente/servidor; novas intenções nunca devem chegar ao registro antigo.
 
 ## 3. Testes e entrega
 
