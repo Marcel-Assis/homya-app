@@ -1,6 +1,6 @@
 /* Homya 2.0 — do que o app tem ao dia do planejador e à revisão: a IA só vê ref e título; compromisso nunca se move;
    ferramenta que o executor ainda não aplica vira observação; outro dia vira pergunta. Dados sintéticos. */
-import { diaDoAssistente, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
+import { diaDoAssistente, incluirPlanos, DURACAO_TAREFA, fatosValidos, selecionarMemoria } from '../src/dados/regras/assistente/dia';
 import { revisaoDoPedido, APLICAVEIS, criarControleRevisao } from '../src/dados/regras/assistente/revisao';
 import { ferramentaAplicavel, ferramentasAplicaveis, FERRAMENTAS } from '../supabase/functions/assistente/contrato';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
@@ -83,10 +83,10 @@ describe('catálogo e autorização local de revisão', () => {
   const escopo = { pessoa: 'u', casa: 'c1', dia: HOJE };
   const op = (id: string, titulo = id): Operacao => ({ id, ferramenta: 'tarefa.criar', args: { titulo }, frase: titulo, aprovarPorPadrao: true });
   test('catálogo diferencia executável, planejado e desconhecido', () => {
-    expect(ferramentasAplicaveis()).toHaveLength(7);
+    expect(ferramentasAplicaveis()).toHaveLength(8);
     expect([...APLICAVEIS]).toEqual(ferramentasAplicaveis());
     expect(Object.keys(FERRAMENTAS)).toHaveLength(9);
-    for (const f of ['plano.pausar', 'atividade.reagendar', 'constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
+    for (const f of ['atividade.reagendar', 'constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
   });
   test('aprovação parcial usa argumentos canônicos e ordem da revisão', () => {
     const ctl = criarControleRevisao(), a = op('a'), b = op('b'), c = op('c');
@@ -120,7 +120,7 @@ describe('catálogo e autorização local de revisão', () => {
   });
   test('operação planejada nunca passa pelo executor', () => {
     const ctl = criarControleRevisao();
-    ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'plano.pausar' }]);
+    ctl.publicar('e1', escopo, [{ ...op('a'), ferramenta: 'atividade.reagendar' }]);
     expect(ctl.consumir('e1', escopo, ['a'])).toBeNull();
   });
 });
@@ -196,4 +196,16 @@ test('hábito composto aparece como operação privada revisável', () => {
   expect(r.operacoes[0]).toMatchObject({ ferramenta: 'habito.criar', args: { habito: JSON.stringify(habito) } });
   expect(r.operacoes[0].frase).toContain('3 dias por semana');
   expect(r.operacoes[0].frase).toContain('Só eu');
+});
+
+
+test('plano ativo recebe referência efêmera e revisão esperada; plano pausado não entra', () => {
+  const d = incluirPlanos(diaDoAssistente(HOJE, 480, [], [], []), [
+    { id: 'privado', nome: 'Rotina', status: 'active', current_revision: 3 },
+    { id: 'outro', nome: 'Antigo', status: 'paused', current_revision: 1 }
+  ]);
+  expect(d.refs).toHaveLength(1);
+  const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'pausar_plano', ref: 'r1' }] }, d);
+  expect(r.operacoes[0]).toMatchObject({ ferramenta: 'plano.pausar', alvo: 'privado', args: { revisao: 3 } });
+  expect(r.operacoes[0].frase).toContain('histórico');
 });
