@@ -23,5 +23,7 @@ jwt_expiry = 3600
 enable_signup = false
 enable_anonymous_sign_ins = false
 [auth.email]
-enable_signup = false
+# CLI 2.58.5 usa esta chave para habilitar o provedor de email; cadastro global segue false.
+# Não usar config push remoto. Ver supabase/cli#7055.
+enable_signup = true
 enable_confirmations = true

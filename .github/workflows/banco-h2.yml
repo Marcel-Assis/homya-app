@@ -75,7 +75,12 @@ jobs:
       - name: Subir Auth, PostgREST e banco locais
         run: |
           supabase start --help
-          supabase start
+          # Evita publicar chaves efêmeras locais nos logs; não usa nenhum segredo remoto.
+          if ! supabase start > "$RUNNER_TEMP/h2-start.log" 2>&1; then
+            echo 'Falha ao iniciar stack local; conferir estado dos containers.'
+            docker ps -a --format '{{.Names}} {{.Status}}'
+            exit 1
+          fi
       - name: Teste HTTP de autenticação, RPC e revogação
         run: |
           supabase status --help

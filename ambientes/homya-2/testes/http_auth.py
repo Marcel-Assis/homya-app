@@ -47,7 +47,7 @@ def request(path, api_key, token=None, payload=None, method="POST"):
 
 def ok(result, label):
     status, data = result
-    assert 200 <= status < 300, f"{label}: HTTP {status}"
+    assert 200 <= status < 300, f"{label}: HTTP {status}, código {data!r}"
     return data
 
 
@@ -86,9 +86,12 @@ def main():
     period = {"versao": 1, "tipo": "consultar", "inicio": "2026-12-01",
               "fim": "2026-12-31", "fuso": "UTC"}
     try:
+        settings = ok(request("/auth/v1/settings", anon, method="GET"), "configuração Auth local")
+        assert settings.get("external", {}).get("email") is True, "Provedor de login por email precisa estar ativo"
+        assert settings.get("disable_signup") is True, "Cadastros públicos precisam estar bloqueados"
         before = sql("select count(*) from auth.users;")
         denied(request("/auth/v1/signup", anon, payload={"email": "ci-h2-signup@homya.app",
-                                                        "password": password}), "cadastro público", {"signup_disabled", "email_provider_disabled"})
+                                                        "password": password}), "cadastro público", {"signup_disabled"})
         denied(request("/auth/v1/signup", anon, payload={}), "login anônimo", {"anonymous_provider_disabled", "signup_disabled"})
         assert sql("select count(*) from auth.users;") == before, "Negativas não podem criar contas"
         uid_a, token_a = provision(email_a, True)
