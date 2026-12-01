@@ -8,7 +8,7 @@ modulos:
     nome: Assistente (Homya 2.0)
     doc: docs/product/modulos/assistente.md
     termos: [assistente, homya 2, ia, inteligência, intenção, replanejar, imprevisto, memória, planejador, conversa, jarvis]
-    padroes: [src/dados/regras/assistente/**, src/components/assistente/**, supabase/functions/assistente/**, src/dados/assistente.ts, "src/app/(abas)/hoje/assistente.tsx", "src/app/(abas)/hoje/memoria.tsx"]
+    padroes: [src/dados/regras/assistente/**, src/dados/homya2/**, src/components/assistente/**, supabase/functions/assistente/**, src/dados/assistente.ts, "src/app/(abas)/hoje/assistente.tsx", "src/app/(abas)/hoje/memoria.tsx"]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md
