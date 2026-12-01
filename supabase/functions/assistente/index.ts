@@ -7,7 +7,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { lerRespostaIA, type Pedido } from "./contrato.ts";
-import { interpretarLocal } from "./simulado.ts";
+import { interpretarLocal, pedidoSemIA } from "./simulado.ts";
 import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -65,6 +65,8 @@ Deno.serve(async req => {
   const corpo = lerCorpo(bruto);
   if (!corpo) return json({ error: "pedido inválido" }, 400);
 
+  const local = pedidoSemIA(corpo.texto, corpo.hoje, corpo.itens);
+  if (local) return json({ pedido: local, fonte: "simulado" }); // antes de reservar orçamento ou chamar o provedor
   if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado" });
 
   const admin = createClient(URL_, SERVICE);
