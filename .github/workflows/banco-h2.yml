@@ -1,0 +1,53 @@
+name: Banco H2 descartável
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'ambientes/homya-2/**'
+      - '.github/workflows/banco-h2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: banco-h2-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  banco-h2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ambientes/homya-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Gerar migração candidata pelo CLI (apenas no runner)
+        run: |
+          set -euo pipefail
+          supabase migration new --help
+          mkdir -p supabase/migrations
+          supabase migration new primeira_fatia
+          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_primeira_fatia.sql' -print)
+          test -n "$arquivo"
+          test "$(printf '%s\n' "$arquivo" | wc -l)" -eq 1
+          cp propostas/primeira-fatia.sql "$arquivo"
+          echo "Migração gerada: $arquivo"
+          sha256sum "$arquivo"
+      - name: Rebuild inicial isolado
+        run: supabase db start
+      - name: Integridade, grants e isolamento de identidades (pgTAP)
+        run: supabase test db
+      - name: Gerar tipos H2 somente do banco local
+        run: |
+          supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
+          test -s "$RUNNER_TEMP/h2-tipos.ts"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2-migracao-candidata
+          path: |
+            ambientes/homya-2/supabase/migrations/*_primeira_fatia.sql
+            ${{ runner.temp }}/h2-tipos.ts
+          if-no-files-found: error
+          retention-days: 7
