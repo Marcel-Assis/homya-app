@@ -4,6 +4,9 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const RAIZ = path.resolve(__dirname, '../..');
 const DOCS = /^(docs\/.*\.(md|csv|json|ya?ml|txt)$|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/i;
+// Somente o estudo estático explicitamente inventariado, fora do build Expo/Worker.
+// Novos caminhos, remoções e alterações em ferramentas continuam conservadores.
+const PROTOTIPO = /^prototipos\/homya-2\/primeira-fatia\/(?:index\.html|estilo\.css|interface\.mjs|modelo\.mjs|modelo\.test\.mjs|README\.md)$/;
 const CURADORIA = /^docs\/product\/curadoria\//;
 const BANCO = /^(supabase\/|scripts\/banco\/|src\/dados\/banco\.tipos\.ts$|\.github\/workflows\/banco\.yml$)/;
 // Lista de permissão estreita: o que não conseguimos classificar exige regressão.
@@ -30,6 +33,8 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   const banco = nomes.some(p => BANCO.test(p));
   const curadoria = nomes.some(p => CURADORIA.test(p));
   const docs = tudo || incerto || nomes.some(p => DOC_VIVA.test(p) || CODIGO.test(p) || BANCO.test(p));
+  const prototipo = itens.some(a => PROTOTIPO.test(a.path));
+  const soPrototipo = prototipo && itens.every(a => (DOCS.test(a.path) || PROTOTIPO.test(a.path)) && ['A','M'].includes(a.status));
   const soDocs = nomes.length > 0 && nomes.every(p => DOCS.test(p));
   // Exceção estreita para funções puras já isoladas e testadas, nunca para contratos, fila, banco ou adaptadores.
   const regraPura = /^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/;
@@ -38,9 +43,10 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   if (tudo || incerto) { modo = 'completo'; motivo = 'solicitação integral ou diff incerto'; }
   else if (!nomes.length) { modo = 'nenhum'; motivo = 'nenhuma alteração detectada'; }
   else if (soDocs) { modo = 'documental'; motivo = 'somente documentação'; }
+  else if (soPrototipo) { modo = 'prototipo'; motivo = 'estudo estático isolado; executar sua suíte nativa, sem build H1'; }
   else if (pronto || criticos.length) { modo = 'completo'; motivo = pronto ? 'PR funcional pronto: regressão no SHA atual' : 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }
-  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
+  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, prototipo, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
 }
 function git(args) {
   const r = spawnSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });

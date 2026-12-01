@@ -46,3 +46,7 @@ Quick: unidade + contrato + componente afetado, smoke de rotas explícitas quand
 ## 5. Baseline e pendências
 
 CI 8bca933 validado: 124 suítes, 1175 aprovados, 1 TODO; browser 154/154 em 83,5 s. Não confundir smoke com paridade de conteúdo/autorização. #299 e #300 verificados verdes em rascunho e promovidos para revisão; novos checks pendentes ao registrar. Antes de mexer em testes existentes, concluir integração de infraestrutura e congelar otimizações específicas do H1 sem valor para H2. Inventário detalhado por comportamento e testes G-DADOS a implementar junto da primeira fatia vertical. Este documento é estratégia, não evidência de testes de migração executados.
+
+## 6. Estudo isolado H2 (PR #304)
+
+O classificador ganha modo prototipo para os seis caminhos inventariados da primeira fatia, somente adições/modificações e docs. Executa sintaxe e oito testes Node nativos no workflow Testes, sem instalar dependências Expo, Playwright ou compilar H1. Alterações mistas, remoções, caminhos desconhecidos, mudanças no classificador e full explícito mantêm o fallback integral. Regressão completa inclui a suíte H2. Não há nova exceção para código funcional no app ou migrações. A exceção vale para protótipo fora do build, não para a futura UI/banco integrado. Verificar o CI e medir duração antes de anunciar ganho.
