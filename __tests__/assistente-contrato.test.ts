@@ -139,3 +139,11 @@ test('consulta de consumo não aceita titular ou campos adicionais no corpo', ()
   expect(ehConsultaConsumo({ acao: 'consumo' })).toBe(true);
   for (const v of [null, [], {}, { acao: 'consumo', p_owner: 'outra' }, { acao: 'consumo', owner: 'outra' }, { acao: 'pedido' }]) expect(ehConsultaConsumo(v)).toBe(false);
 });
+
+
+test('contrato de hábito rejeita campos não suportados e metas incompatíveis', () => {
+  const habito = { tipo: 'corrida', titulo: 'Corrida', meta: 3, unidade: 'dias', dias: [1,3,5] };
+  expect(ok([{ tipo: 'criar_habito', habito }]).ok).toBe(true);
+  for (const b of [{ ...habito, hora: '09:00' }, { ...habito, priv: false }, { ...habito, dias: [1,1,5] }, { ...habito, meta: 2 }, { tipo: 'medida', titulo: 'Medida', meta: 10, unidade: 'cm' }])
+    expect(ok([{ tipo: 'criar_habito', habito: b }]).ok).toBe(false);
+});
