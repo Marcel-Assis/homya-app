@@ -148,3 +148,16 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: escondida
     nota: Prova pessoal em preparação, não publicar o SDK ou prometer integração comercial. A flag, revisão e autorização de gravação existentes continuam obrigatórias.
+
+  - id: assistente.lacunas
+    nome: Sugerir funcionalidade ausente
+    descricao: Relato voluntário de necessidade que a revisão não resolveu, pelo canal de sugestões existente.
+    simbolos: [src/dados/regras/assistente/lacunas.ts#formatarRelatoLacuna, src/components/assistente/JanelaLacuna.tsx#JanelaLacuna, src/dados/equipe.ts#mandarSugestao]
+    regras:
+      - regra: Formulário começa vazio, com área explícita e texto de até 1000 caracteres; nunca copia conversa, contexto, dados de módulos ou memória automaticamente.
+        evidencia: src/dados/regras/assistente/lacunas.ts#formatarRelatoLacuna
+      - regra: Só envia após ação do usuário; canal de atendimento identificado, entrega pela fila, sem garantia de recebimento imediato.
+        evidencia: src/components/assistente/JanelaLacuna.tsx#JanelaLacuna
+    regras_estado: lido-no-codigo
+    estado: escondida
+    nota: Implementado em branch, CI e aprovação visual pendentes. Não é telemetria automática ou painel agregado.
