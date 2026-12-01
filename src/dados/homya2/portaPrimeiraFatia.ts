@@ -8,6 +8,7 @@ type Configuracao = Readonly<{
   origem: string;
   chavePublicavel: string;
   // Deve consultar exclusivamente a sessão do cliente H2, nunca o cliente H1.
+  identidade: Readonly<Pick<SessaoH2,'titularId' | 'sessaoId'>>;
   obterSessao: () => Promise<SessaoH2 | null>;
   transporte?: typeof fetch;
 }>;
@@ -30,10 +31,12 @@ export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraF
     throw new Error('Configuração H2 inválida');
   }
   const transporte = config.transporte ?? fetch;
+  const { titularId: titularEsperado,sessaoId: sessaoEsperada } = config.identidade;
+  if (!titularEsperado || !sessaoEsperada) throw new Error('Identidade H2 inválida');
 
   async function chamar(nome: Funcao, corpo: object): Promise<unknown> {
     const sessao = await obterSessao();
-    if (!sessaoValida(sessao)) throw new Error('Sessão H2 indisponível');
+    if (!sessaoValida(sessao) || sessao.titularId !== titularEsperado || sessao.sessaoId !== sessaoEsperada) throw new Error('Sessão H2 indisponível');
     // Capturar valores primitivos antes do await; não confiar na mutabilidade do objeto do provedor.
     const { accessToken,titularId,sessaoId } = sessao;
     const controlador = new AbortController();

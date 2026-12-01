@@ -14,7 +14,7 @@ const confirmado = {versao:1,operacaoId,estado:'confirmado',revisao:1};
 function preparar() {
   const obterSessao = jest.fn().mockResolvedValue(sessao);
   const transporte = jest.fn().mockResolvedValue({ok:true,json:async()=>leitura});
-  const config = {ambiente:'h2' as const,origem,chavePublicavel,obterSessao,transporte};
+  const config = {ambiente:'h2' as const,origem,chavePublicavel,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao,transporte};
   const porta = criarPortaRpcPrimeiraFatia(config);
   return {config,porta,obterSessao,transporte,casos:criarCasosPrimeiraFatia(porta)};
 }
@@ -50,6 +50,12 @@ describe('Transporte isolado H2',()=>{
     obterSessao.mockResolvedValue(null);
     expect(await casos.consultar(pedido)).toEqual({ok:true,resultado:{estado:'indisponivel'},recorte:null});
     expect(await casos.executar(comando,false,recorte)).toEqual({ok:false,motivo:'aprovacao'});
+    expect(transporte).not.toHaveBeenCalled();
+  });
+  test('sessão diferente antes da chamada impede uso de workspace antigo',async()=>{
+    const {casos,obterSessao,transporte}=preparar();
+    obterSessao.mockResolvedValue({...sessao,titularId:'outro',sessaoId:'outra'});
+    expect(await casos.consultar(pedido)).toEqual({ok:true,resultado:{estado:'indisponivel'},recorte:null});
     expect(transporte).not.toHaveBeenCalled();
   });
   test('troca de sessão descarta leitura mesmo se o servidor responde sucesso',async()=>{
