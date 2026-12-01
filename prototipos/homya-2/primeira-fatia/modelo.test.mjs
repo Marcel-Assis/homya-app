@@ -57,3 +57,11 @@ test('vazio não inventa próxima ação ou progresso', () => {
   assert.equal(proximo([],HOJE,HORA),null);
   assert.deepEqual(visao([],HOJE),{pendentes:[],comHora:[],semHora:[],concluidas:[],total:0,feitas:0});
 });
+
+test('reagendar para além da semana inicial preserva a identidade e a projeção', () => {
+  const dia=somarDia(HOJE,14), r=exemplo();
+  const a=aplicar(r,{tipo:'reagendar',id:'t3',revisao:0,dia,hora:null});
+  assert.equal(a.ok,true);
+  assert.equal(visao(a.registros,HOJE).comHora.some(x=>x.id==='t3'),false);
+  assert.equal(semana(a.registros,dia)[0].registros.find(x=>x.id==='t3').revisao,1);
+});

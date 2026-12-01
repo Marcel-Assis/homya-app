@@ -35,6 +35,10 @@ Ler schema e regras H1 antes da migração; tipos não comprovam constraints nem
 
 Oito casos Node nativos em modelo.test.mjs e check de sintaxe de interface, modo prototipo do workflow Testes (restrito aos caminhos isolados; full quando muda infraestrutura), sem npm install, build Expo ou Playwright nos PRs exclusivamente desse estudo. Não remover nenhum teste H1. Não afirmar que os testes de modelo provam UI ou banco. Após aprovação visual, construir componentes reais com tokens do app, acessibilidade, testes de integração browser focados e schema necessário. Mês, recorrência, histórico, offline, edição de compromisso, compartilhamento e IA continuam pendentes. 
 
+### Revisão de interação — lote seguinte
+
+O estudo permite navegar por semanas anteriores/seguintes e retornar a Hoje, reagendar além da semana inicial, recuperar foco após concluir/reabrir e cancelar edição, e mostrar erro dentro do diálogo. A data/hora de referência ainda é sintética. Teste adicional cobre reagendamento distante; o teste de modelo não substitui teclado, contraste, viewport ou aprovação visual. Nenhum comportamento H1 removido.
+
 ## Contrato candidato v1 da fatia real (sem persistência)
 
 Local: `src/dados/regras/assistente/primeiraFatia.ts`, testes em `__tests__/assistente-primeira-fatia.test.ts`. Não altera o contrato de propostas atual. Consulta por período civil inclusivo de até 31 dias, fuso explícito e escopo implícito derivado da sessão confiável; criar/concluir/reabrir/reagendar em união discriminada fechada; revisão inteira esperada e UUID v4 estável por operação (gerado pelo cliente confiável, não pelo modelo). Referências efêmeras tN de recorte autorizado, nunca UUID de entidade real na resposta do modelo. Pré-condição recusa referência ausente, compromisso e estado incompatível; revisão divergente retorna conflito. Resultado distingue pendente local, confirmado, indeterminado, recusado e conflito. Não há executor, autorização efetiva, leitura, persistência, idempotência comprovada ou integração UI/IA ainda.
