@@ -486,3 +486,7 @@ Marcel aprovou definir experiência, componentes, jornadas, migração e testes 
 ### 21.10. Manutenção pública temporária (DEC-M-012, 01/12/2026)
 
 Marcel aprovou exibir página de manutenção no domínio público, preservando o aplicativo atual em acesso privado e os dados de todos. Em vez de bloquear Auth em massa neste momento, preparar Worker independente, canal de atendimento de dados e reversão de rota; [runbook](../../../ops/manutencao/README.md) e [transição](transicao-dados.md). Não afirmar bloqueio de API, sessões antigas ou cache offline. Não alterar Supabase, excluir dados ou publicar shell novo por esta decisão. Ativação manual no Cloudflare e validação de acesso privado/links legais pendentes.
+
+### 21.11. Banco separado do MVP pessoal (DEC-M-013, 01/12/2026)
+
+Marcel autorizou separar H2 em projeto Supabase homya-2, Free, São Paulo, inicialmente vazio e exclusivamente pessoal após configuração de Auth. H1 homya-app preservado, legado casa-em-dia autorizado para pausa sem exclusão. Esta decisão prevalece sobre o uso de um único projeto durante o MVP. Ao finalizar MVP, migração controlada de contas, registros, relações, configurações e Storage; conciliar dados pessoais criados durante MVP, validar credenciais compatíveis, não prometer portabilidade de sessões nem exigir recadastro. G-DADOS/G-SEG permanecem obrigatórios. [Contrato de transição §5](transicao-dados.md). Não conectar H2 ao Lab antes de schema e segurança validados; não alterar H1.
