@@ -50,3 +50,7 @@ CI 8bca933 validado: 124 suítes, 1175 aprovados, 1 TODO; browser 154/154 em 83,
 ## 6. Estudo isolado H2 (PR #304)
 
 O classificador ganha modo prototipo para os seis caminhos inventariados da primeira fatia, somente adições/modificações e docs. Executa sintaxe e oito testes Node nativos no workflow Testes, sem instalar dependências Expo, Playwright ou compilar H1. Alterações mistas, remoções, caminhos desconhecidos, mudanças no classificador e full explícito mantêm o fallback integral. Regressão completa inclui a suíte H2. Não há nova exceção para código funcional no app ou migrações. A exceção vale para protótipo fora do build, não para a futura UI/banco integrado. Verificar o CI e medir duração antes de anunciar ganho.
+
+## 7. Evidência de navegador do estudo
+
+Em 01/12/2026, 6/6 cenários locais com os quatro blobs conferidos, módulos incorporados offline porque HTTP está bloqueado no ambiente. Roteiro equivalente `testes-web/homya-2.js` usa módulos externos reais, HTTP loopback e Playwright já instalado no Full; aguarda CI. Nenhuma alteração à cobertura H1 ou exceção seletiva. Capturas e aprovação de layout são evidências distintas. Não confundir ausência de overflow e alvos 44 px na tela inicial com auditoria AA completa.
