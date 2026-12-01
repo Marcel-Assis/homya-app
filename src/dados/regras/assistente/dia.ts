@@ -97,3 +97,31 @@ export function incluirAtividades(d: DiaDoAssistente, linhas: readonly PlanoNaLi
   }
   return { ...d, dia: { ...d.dia, itens } };
 }
+
+
+/** Leitura do snapshot já autorizado no app, sem rede e sem aceitar IDs, SQL ou nomes
+ * de tabela da IA. As referências originais não são renumeradas: a revisão usa o mesmo recorte.
+ * O seletor lexical é uma primeira política local, não uma consulta autônoma pelo modelo.
+ */
+export type EscopoOperacional = 'agenda' | 'compras' | 'planos';
+const normalizarPedido = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function consultarRecorteOperacional(d: DiaDoAssistente, escopos: readonly EscopoOperacional[], pedido: string) {
+  const escopo = (r: Ref): EscopoOperacional => r.origem === 'compra' ? 'compras' : r.origem === 'plano' ? 'planos' : 'agenda';
+  const texto = ' ' + normalizarPedido(pedido) + ' ';
+  const refs = d.refs.filter(r => {
+    if (escopos.includes(escopo(r))) return true;
+    const nome = normalizarPedido(r.titulo);
+    return nome.length >= 3 && texto.includes(' ' + nome + ' ');
+  });
+  return { refs, itens: refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })) };
+}
+
+export function escoposDoPedido(pedido: string): EscopoOperacional[] {
+  const t = normalizarPedido(pedido);
+  const escopos: EscopoOperacional[] = [];
+  if (/\b(agenda|tarefas|compromissos|horarios|replanejar|reorganizar|reagendar|adiar|imprevisto|plantao|dormi|sono|cansaco)\b/.test(t) || /hoje nao (vou|consigo|da)/.test(t)) escopos.push('agenda');
+  if (/\b(compras|comprar|comprei|mercado|lista de compras)\b/.test(t)) escopos.push('compras');
+  if (pedePlano(pedido)) escopos.push('planos');
+  return escopos;
+}
