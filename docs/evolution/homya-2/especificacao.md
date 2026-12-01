@@ -1,7 +1,7 @@
-# Homya 2.0: especificação oficial (Documentação mestre v0.4)
+# Homya 2.0: especificação oficial (Documentação mestre v0.4 — revisão de 01/12/2026)
 
 > **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Gus, "Homya_2_Documentacao_Mestre_v0.4.md").
-> **Precedência:** a seção 20 prevalece sobre as anteriores em conflito; a seção 0 limita o escopo do MVP.
+> **Precedência:** a seção 21 (DEC-M-006, aprovada em 01/12/2026) prevalece quanto à arquitetura e posicionamento; a seção 20 continua válida nos demais pontos e a seção 0 limita o escopo do MVP. A revisão preserva as decisões de segurança e publicação. Detalhes técnicos: [arquitetura-core.md](arquitetura-core.md).
 > Estado real, lotes e evidências: [execucao.md](execucao.md). Auditoria de 30/11: [auditoria-2026-11-30.md](auditoria-2026-11-30.md).
 > Escopo congelado do MVP: [mvp.md](mvp.md). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > **Diferenças em relação ao arquivo original:** (1) a seção 7 foi generalizada: os dados do caso real do fundador ficam só na conta dele, nunca no Git
@@ -45,7 +45,7 @@ O agente pode recomendar mudanças e melhorias, mas deve distinguir recomendaç�
 
 ## 1. Missão e posicionamento
 
-Transformar o Homya em um hub pessoal que compreende a realidade do usuário, converte intenções em ações, coordena recursos e compromissos, acompanha resultados e adapta os planos. A inspiração é JARVIS: um assistente contextual, resolutivo e disponível, não uma coleção de chatbots nem um sistema com autonomia irrestrita. A experiência deve funcionar primeiro para o proprietário do produto, em uso cotidiano, e posteriormente ser generalizada para comercialização.
+Transformar o Homya em um sistema operacional da vida pessoal, independente do fornecedor de inteligência artificial: um ecossistema de componentes integrados e personalizáveis que inteligências artificiais compatíveis podem descobrir, consultar, combinar e configurar sob autorização do usuário. A IA compreende a realidade, conversa, investiga e elabora estratégias; o Homya organiza o contexto operacional, valida propostas, coordena recursos e compromissos, executa ações autorizadas e acompanha resultados. A inspiração é JARVIS para a experiência integrada, não a obrigação de fornecer um modelo próprio, uma coleção de chatbots ou autonomia irrestrita. A experiência deve funcionar primeiro para o proprietário do produto, em uso cotidiano, e posteriormente ser generalizada para comercialização.
 
 Princípio central: reduzir a carga mental sem retirar autonomia. O usuário expressa o que deseja em linguagem natural; o sistema identifica o que pode fazer, executa dentro das permissões, informa resultados e pede ajuda apenas quando necessário. Não prometer capacidades, integrações ou ações que não existam.
 
@@ -428,3 +428,38 @@ Congelar expansão não essencial da experiência legada, não desligar produç�
 
 ### Critérios de trabalho
 Não reescrever por preferência tecnológica; modularizar apenas fronteiras úteis. Medir custo por resolução e limites de consumo; nenhuma redução de segurança para economizar. Documentar ADRs, evidências, decisões substituídas, riscos e próximos passos. A cada lote perguntar se o MVP já está pronto, não expandir escopo por perfeccionismo. Não exigir aprovação para detalhes reversíveis; pedir autorização específica para custos materiais, produção não autorizada, dados sensíveis e operações irreversíveis. Continuar tarefas independentes quando bloqueado. Não inserir informações privadas do fundador no Git.
+
+
+## 21. Revisão aprovada — ecossistema independente de IA (01/12/2026)
+
+**DEC-M-006, aprovada por Marcel.** Complementa e, quando houver conflito de arquitetura ou posicionamento, substitui as diretrizes anteriores. Não altera as autorizações de produção, publicação, custos, privacidade ou segurança. Não exige reconstruir o aplicativo nem antecipar o escopo comercial.
+
+### 21.1. Divisão de responsabilidades
+
+- **Homya Core:** descoberta de capacidades, consultas escopadas, orquestração, validação, revisão, autorização, execução, idempotência, reversão e resultados. Fonte de verdade operacional no Homya, não na IA.
+- **Homya Components:** funcionalidades existentes e novas, com parâmetros configuráveis, regras de negócio compartilhadas com a interface manual, compatibilidades, restrições e versões.
+- **Homya Connect:** adaptadores independentes de fornecedor para IA própria do usuário, IA oferecida pelo Homya ou clientes externos compatíveis. MCP é um adaptador planejado, não requisito de autoridade nem dependência do domínio.
+- **Homya Workspace:** aplicativo atual para visualizar, editar, personalizar, executar manualmente e acompanhar dados, agendas, tarefas, hábitos, compras, rotinas, planos, finanças e indicadores. Preservar funcionamento sem IA conforme recursos disponíveis.
+
+Essas são fronteiras lógicas de um monólito modular, não quatro produtos ou serviços separados. A IA conduz conversa, investigação e estratégia, propõe ações e interpreta resultados. O usuário autoriza; o Core valida e os módulos executam. Uma sugestão textual não é uma ação confirmada.
+
+### 21.2. Contexto e independência de fornecedor
+
+Separar contexto conversacional da IA (ou da sessão explicitamente autorizada), dados operacionais estruturados mantidos no Homya e preferências pessoais compartilhadas conforme finalidade e consentimento. Conectar assinatura não implica importar memória, conversas anteriores ou permissões do fornecedor. Consultas operacionais devem ser limitadas à necessidade, ao titular e ao escopo autorizado; sem envio indiscriminado do banco, dados sensíveis ou informações de terceiros. A troca de IA não deve apagar os dados ou configurações do Homya.
+
+### 21.3. Descoberta, composição e evolução
+
+Cada capacidade expõe identificador estável, versão, finalidade, parâmetros tipados, limites, compatibilidade, permissões e efeitos de leitura/proposta/execução. A IA descobre o catálogo atualizado em vez de depender de uma descrição estática de todas as funções. Novas capacidades só são anunciadas quando houver contrato, validação, executor e testes correspondentes; negociar versões e falhar de forma segura em incompatibilidade. Componentes como recorrência, horário, duração, prazo, notificações, checklist, metas e métricas são combináveis apenas quando as regras dos módulos permitem. Dependências e revisão parcial devem ser explícitas. Não permitir execução arbitrária de SQL, código, ferramentas inventadas ou acesso irrestrito ao banco. Permitir personalização manual equivalente às capacidades anunciadas.
+
+### 21.4. Integrações e financiamento
+
+Dois caminhos de interação: conversa no Homya com um adaptador autorizado ou conversa no cliente de IA externo com integração compatível. Priorizar a prova pessoal local da assinatura ChatGPT, com login oficial e credenciais sob controle do titular; manter Gemini opcional com teto interno de reservas de US$ 5/mês, ativação paga explícita e benchmark. Não trocar automaticamente para fornecedor pago. Assinatura de consumidor não equivale a API paga: validar elegibilidade, termos, aprovação comercial, faturamento e limites por plataforma. Não presumir acesso comercial ao login ChatGPT, franquia ilimitada ou acesso à memória do fornecedor. Para futuro produto, avaliar modo manual, conta/API própria quando permitida e oferta de IA pelo Homya; preços e planos comerciais não aprovados por esta revisão.
+
+### 21.5. Sequência de entrega
+
+1. Preservar app, banco, módulos, validações, planejador e executor atuais. Validar a prova local ChatGPT com solicitação fictícia, depois integração na conta autorizada.
+2. Evoluir catálogo versionado e descoberta, contexto operacional seletivo, consultas autorizadas, continuidade conversacional e composição dos componentes essenciais. Manter autorização e revisão independentes do fornecedor.
+3. Entregar fluxo pessoal utilizável, validar critérios do MVP e gates de segurança/publicação. Pesquisa externa, finanças automatizadas e outras capacidades só podem ser anunciadas conforme implementação e evidência; requisitos pendentes seguem o MVP e suas decisões explícitas.
+4. Evoluir MCP e integrações comerciais após validação, com escopos, revogação, isolamento, proteção contra replay e conformidade. Não bloquear primeiro uso pessoal por marketplace, infraestrutura distribuída ou integração comercial completa.
+
+**Referências internas:** [arquitetura-core.md](arquitetura-core.md) (detalhes da decisão), [mvp.md](mvp.md) (escopo e critérios), [execucao.md](execucao.md) (evidência e próximo lote), [chatgpt-local.md](chatgpt-local.md) (prova local). A especificação define direção, não comprova implementação; manter o status real separado.
