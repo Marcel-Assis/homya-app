@@ -3,6 +3,8 @@
 > Estado na `main` 35ebd24 (24/11/2026). Números do índice (`npm run index`); diagnóstico em [arquitetura/diagnostico.md](arquitetura/diagnostico.md),
 > proposta de evolução em [arquitetura/plano-modularizacao.md](arquitetura/plano-modularizacao.md). Infraestrutura e serviços: [infraestrutura.md](infraestrutura.md).
 
+**Evolução normativa (01/12/2026):** [padrão de engenharia](padroes/engenharia.md), [Homya Core](../evolution/homya-2/arquitetura-core.md) e [reformulação](../evolution/homya-2/reformulacao.md). O inventário abaixo é histórico; não representa a implementação atual inteira. Aplicar G-CODIGO e G-DADOS sem reescrita global.
+
 ## Em uma frase
 Um app Expo (iOS, Android e web pelo mesmo código), sem servidor próprio: o app fala direto com o Supabase (Postgres com RLS por casa,
 RPCs `SECURITY DEFINER` para a escrita sensível), grava tudo por uma fila local que funciona sem internet e relê só as partes que mudaram.
