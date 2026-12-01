@@ -63,7 +63,7 @@ describe('planejador do dia (ADR 0006)', () => {
     expect(de(p.mudancas, 'remedio')).toMatchObject({ acao: 'manter' });
     expect(de(p.mudancas, 'estudo')).toMatchObject({ acao: 'adiar', motivo: 'descanso' });
     expect(de(p.mudancas, 'faxina')).toMatchObject({ acao: 'adiar', motivo: 'descanso' });
-    expect(p.avisos.join(' ')).toMatch(/sem acumular/);
+    expect(p.avisos.join(' ')).toMatch(/prioriza o essencial e o descanso/);
   });
 
   test('plantão de 12h: flexíveis vão para fora do plantão; o que não cabe é adiado, não apagado', () => {
