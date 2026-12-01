@@ -240,3 +240,14 @@ test('atividade opcional adiada pelo planejador não é transferida nem pulada a
   expect(r.operacoes).toHaveLength(0);
   expect(r.observacoes.join(' ')).toContain('Não foi transferida');
 });
+
+
+test('problema aberto separa hipóteses, orientação e ações aprováveis', () => {
+  const d = diaDoAssistente(HOJE, 480, [], [], []);
+  const orientacao = { tipo: 'orientar' as const, resumo: 'Organizar o espaço pode reduzir atrito.', possibilidades: ['Objetos sem local definido'], proximosPassos: ['Separar objetos por categoria'] };
+  const p = { versao: 1 as const, intencoes: [orientacao] };
+  const r = revisaoDoPedido(p, d);
+  expect(r.operacoes).toHaveLength(0);
+  expect(r.orientacoes).toEqual([{ resumo: orientacao.resumo, possibilidades: orientacao.possibilidades, proximosPassos: orientacao.proximosPassos }]);
+  expect(revisaoDoPedido({ versao: 1, intencoes: [orientacao, { tipo: 'criar_tarefa', titulo: 'Separar objetos' }] }, d).operacoes).toHaveLength(1);
+});
