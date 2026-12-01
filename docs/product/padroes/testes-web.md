@@ -35,3 +35,10 @@ Quick e Integration esperam texto não vazio, fontes prontas e estabilidade de t
 ## Pendências de otimização
 
 Validar novo Full e gestos; comparar tempos (1 vs 4 workers, modo dinâmico contra baseline com espera) e testes negativos; introduzir prontidão explícita por rota/estado onde necessário, ampliar exemplos protegidos, reduzir esperas fixas do Full somente com evidência. Consolidar verificações duplicadas e revisar dependências/código/testes redundantes em lote separado com inventário e evidência semântica. Não substituir Jest ou adicionar framework apenas para reduzir contagem. Nenhum teste existente removido por contagem.
+
+
+## Medição confirmada e segundo lote (01/12/2026)
+
+SHA 8bca933, workflow 46662740364, job 142696660849: Full 77 rotas × 2 temas, 154/154 concluídas em 83,5 s, quatro workers; gestos 3 linhas exercitadas, ~12 s; Jest 124 suítes, 1175 aprovados, 1 TODO, 62,613 s. Todos os seis workflows verdes. O trecho de telas anterior levou ~246 s (download concluído 12:41:13, final 12:45:19; aproximação), redução ~66%. Instalação+shell do novo roteiro ~78 s, export ~193 s. Instalação e telas agora somam ~162 s vs ~268 s anteriormente. O objetivo de ~60 s para navegador completo ainda não foi atingido.
+
+Lote homya-2/ci-web-medicao: no CI instala Playwright 1.63.0 em RUNNER_TEMP/homya-playwright, sem resolver novamente dependências do app nem alterar lockfile; NODE_PATH aponta para instalação isolada, versão e caminho verificados, shell headless mantido. Sem bibliotecas novas no produto. Ganho dessa segunda alteração ainda não medido. Para execução local, o procedimento anterior permanece disponível. Não mudar a janela Full, cache, cobertura ou checks obrigatórias neste lote. Avaliar tempos antes de consolidar workflows; evitar cache de browser sem evidência de benefício.
