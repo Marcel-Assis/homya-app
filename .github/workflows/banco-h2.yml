@@ -23,16 +23,16 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.58.5
-      - name: Gerar candidata do executor pelo CLI (apenas no runner)
+      - name: Gerar candidata do transporte pelo CLI (apenas no runner)
         run: |
           set -euo pipefail
           supabase migration new --help
           mkdir -p supabase/migrations
-          supabase migration new executor_primeira_fatia
-          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_executor_primeira_fatia.sql' -print)
+          supabase migration new transporte_primeira_fatia
+          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_transporte_primeira_fatia.sql' -print)
           test -n "$arquivo"
           test "$(printf '%s\n' "$arquivo" | wc -l)" -eq 1
-          cp propostas/executor-primeira-fatia.sql "$arquivo"
+          cp propostas/transporte-primeira-fatia.sql "$arquivo"
           echo "Migração gerada: $arquivo"
           sha256sum "$arquivo"
       - name: Rebuild inicial isolado

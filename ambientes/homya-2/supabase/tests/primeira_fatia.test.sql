@@ -34,17 +34,21 @@ select throws_ok($$update homya_privado.operacoes_tarefas set fingerprint=decode
 select throws_ok($$insert into public.historico_tarefas(titular_id,tarefa_id,revisao,tipo,operacao_id) values ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',2,'reabrir','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')$$,'23503',null,'historico exige recibo correspondente');
 select throws_ok($$delete from public.tarefas where titulo='A'$$,'23503',null,'nao apagar tarefa com historico e referencias');
 
-set local role authenticated;
+set local role homya_h2_executor;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false}',true);
 select is((select count(*)::int from public.tarefas),1,'A le apenas propria tarefa');
 select is((select count(*)::int from public.compromissos),1,'A le apenas proprio compromisso');
 select is((select count(*)::int from public.historico_tarefas),1,'A le proprio historico');
 select is((select count(*)::int from public.tarefas where titulo='B'),0,'ID de outro titular nao amplia leitura');
-select throws_ok($$insert into public.tarefas(titular_id,titulo,dia_planejado) values ('11111111-1111-4111-8111-111111111111','X','2026-12-01')$$,'42501',null,'cliente sem INSERT');
+reset role;
+set local role authenticated;
+select throws_ok($insert into public.tarefas(titular_id,titulo,dia_planejado) values ('11111111-1111-4111-8111-111111111111','X','2026-12-01')$$,'42501',null,'cliente sem INSERT');
 select throws_ok($$update public.tarefas set estado='aberta' where titulo='A'$$,'42501',null,'cliente sem UPDATE');
 select throws_ok($$delete from public.tarefas where titulo='A'$$,'42501',null,'cliente sem DELETE');
 select throws_ok($$select * from homya_privado.operacoes_tarefas$$,'42501',null,'recibos privados');
 select throws_ok($$select * from homya_privado.recortes$$,'42501',null,'recortes privados');
+reset role;
+set local role homya_h2_executor;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false}',true);
 select is((select count(*)::int from public.tarefas where titulo='A'),0,'B nao le tarefa A');
 select is((select count(*)::int from public.historico_tarefas),0,'B nao le historico A');
