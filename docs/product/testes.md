@@ -10,7 +10,7 @@
 | Web: todas as rotas no claro e no escuro, sem internet | `testes-web/telas.js` (Playwright) | CI |
 | Web: rolagem antes do arrastar | `testes-web/rolagem.js` | CI |
 
-O CI (`.github/workflows/testes.yml`) roda uma vez quando o PR sai do rascunho, e por "Run workflow".
+O CI classifica cada atualização; PR funcional pronto e execução manual exigem regressão completa. Consulte [testes por impacto](testes-por-impacto.md) e [padrão de testes web](padroes/testes-web.md). Contagens históricas abaixo/acima não são denominador atual; conferir relatório do SHA.
 
 ## Achar o teste certo
 `npm run context -- <funcionalidade>` imprime o `npx jest …` dos testes que importam o código dela; `npm run impact` lista os testes diretos e indiretos.
