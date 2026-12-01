@@ -18,7 +18,7 @@
 
 **G-CODIGO (DEC-M-008, 01/12):** toda alteração segue o [padrão de engenharia](../../product/padroes/engenharia.md); evidência proporcional ao risco, compatibilidade dos contratos, testes e documentação, sem relaxar G-DADOS/G-SEG/G-MVP. Não exige reescrever legado antes do uso pessoal.
 
-**DEC-M-010 (Marcel, 01/12):** [experiência](experiencia.md), [transição de dados e acesso](transicao-dados.md) e [testes de transição](testes-transicao.md) orientam o trabalho. Priorizar definição UX e fatias verticais com paridade antes de otimizar telas que serão retiradas. O novo shell é proposta; ADR 0005/flag e autorizações permanecem até aprovação. Suspensão online dos demais usuários solicitada, ainda não ativada; preservar todos os dados, inclusive filas pendentes.
+**DEC-M-010 (Marcel, 01/12):** [experiência](experiencia.md), [transição de dados e acesso](transicao-dados.md) e [testes de transição](testes-transicao.md) orientam o trabalho. Priorizar definição UX e fatias verticais com paridade antes de otimizar telas que serão retiradas. O novo shell é proposta; ADR 0005/flag e autorizações permanecem até aprovação. DEC-M-012: manutenção pública e acesso privado ao Lab configurados e funcionamento confirmado pelo proprietário. DEC-M-013: projeto Supabase H2 separado, inicialmente vazio; schema novo por capacidade, conta exclusiva do proprietário após configuração Auth, sem clonar schema H1. Preservar dados e filas H1 e mapear migração final. O Lab existente ainda não está conectado ao H2; validar segurança e primeira fatia antes de trocar.
 
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
