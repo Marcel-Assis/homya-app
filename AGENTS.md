@@ -11,7 +11,7 @@
 4. **Mexeu em tela, janela ou peça?** Leia antes [docs/product/padroes/interface.md](docs/product/padroes/interface.md) (os padrões visuais e de interação aprovados).
    **Mexeu num módulo?** As regras e decisões dele estão em `docs/product/modulos/<módulo>.md` (bloco "Notas").
 5. **Toda mudança funcional atualiza a documentação no mesmo PR** ([manutencao.md](docs/product/manutencao.md)): o catálogo da funcionalidade
-   (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Gus vai para `catalogos/decisoes.yaml`.
+   (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Marcel vai para `catalogos/decisoes.yaml`.
 
 ## Padrão de engenharia (obrigatório)
 Leia [engenharia.md](docs/product/padroes/engenharia.md) antes de implementar ou refatorar. DEC-M-008/G-CODIGO: Clean Code e SOLID pragmáticos, módulos coesos, domínio puro, uma regra/gravador canônico, dependências explícitas, contratos tipados, erros e estados honestos. Não duplicar, mascarar falha, relaxar gates ou criar abstrações sem necessidade. Biblioteca nova só com justificativa e compatibilidade comprovada; preservar G-DADOS, testes e documentação. Não substituir auditoria por métrica de linhas.
@@ -20,8 +20,8 @@ Testes web: siga [testes-web.md](docs/product/padroes/testes-web.md) (DEC-M-009)
 
 ## Regras do projeto (não quebrar)
 - **O banco é o Supabase de produção do app novo** (projeto `homya-app`), sem staging; o esquema está versionado em `supabase/` com banco local para testar ([supabase/README.md](supabase/README.md)).
-  Mudança no banco = migração aprovada pelo Marcel ou pelo Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11), nunca aplicada sem esse ok.
-  O PWA antigo (`casa-em-dia`) está aposentado: não se mexe nele, nem para migrações (Gus 01/11). Regra do banco nunca fica só no app.
+  Mudança no banco = migração aprovada pelo Marcel (um "ok" ao pedido que inclui a migração já basta, Marcel 01/11), nunca aplicada sem esse ok.
+  O PWA antigo (`casa-em-dia`) está aposentado: não se mexe nele, nem para migrações (Marcel 01/11). Regra do banco nunca fica só no app.
   Sem dados pessoais nem segredos no repositório: do banco, só metadados.
 - **Sair é só deste aparelho** (`signOut({ scope: 'local' })`): o padrão do Supabase apaga o login de todos os aparelhos da pessoa.
 - **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
@@ -32,14 +32,14 @@ Testes web: siga [testes-web.md](docs/product/padroes/testes-web.md) (DEC-M-009)
 - **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/tokens.test.ts`; cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
-- Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
-- **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
+- Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel. Cada tela passa pelas 10 heurísticas de Nielsen.
+- **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Marcel. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
 - PR em rascunho primeiro. O CI `Testes` seleciona por impacto no rascunho, dispensa app em documentação pura e roda regressão completa em cada SHA de PR funcional pronto. Merge pelo método "merge".
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
 No Homya 2.0, ChatGPT assume a coordenação técnica, implementação e revisão em substituição ao Claude (Marcel, 30/11/2026). Nos demais escopos, preservar a divisão de trabalho vigente. Achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`.
-O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout e banco. Nada do que uma IA propõe vale como aprovado sem a decisão citada.
+O GitHub é a fonte compartilhada. Marcel é o único decisor e proprietário: aprova produto, layout, banco, monetização, produção, infraestrutura e publicação. Não exigir aprovação separada de uma segunda pessoa chamada Gus. As referências históricas a Gus designam Marcel (esclarecimento do proprietário em 01/12/2026). As autorizações continuam específicas ao escopo, com os gates técnicos vigentes. Nada do que uma IA propõe vale como aprovado sem a decisão citada.
 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
 Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número de chamadas × o tamanho do contexto**, não a saída de um comando ([economia-de-tokens.md](docs/product/economia-de-tokens.md)).
@@ -57,6 +57,6 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 ## Homya 2.0 (assistente pessoal): fonte oficial
 Antes de trabalhar no Homya 2.0, leia [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md) (escopo congelado);
 a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (seção 21: DEC-M-006 prevalece em arquitetura/posicionamento; seção 20 nos demais pontos; seção 0 limita MVP). Leia [arquitetura-core.md](docs/evolution/homya-2/arquitetura-core.md) ao alterar integrações de IA, catálogo, contexto ou orquestração. ChatGPT é o responsável técnico substituto (Marcel, 30/11/2026); não depende de validação técnica do Claude. Os controles de produto, banco e produção permanecem.
-ADR 0005: implementação atual dentro do app, liberada por flag. DEC-M-010 autoriza projetar nova experiência e navegar por componentes; não autoriza publicar shell novo sem aprovação visual/paridade. Leia [experiencia.md](docs/evolution/homya-2/experiencia.md), [transicao-dados.md](docs/evolution/homya-2/transicao-dados.md) e [testes-transicao.md](docs/evolution/homya-2/testes-transicao.md) antes de reformular telas, componentes, testes ou acesso. Preservar todos os registros e filas do H1; não retirar rota/teste sem ficha de paridade. Acesso restrito solicitado, produção só com autorização Gus; não inserir identidade real no Git. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
-Reformulação aprovada em DEC-M-007: [reformulacao.md](docs/evolution/homya-2/reformulacao.md) define fronteiras e gate G-DADOS. Preservar identidade, recorrências, relações, histórico e configurações do Homya 1; não duplicar registros para espaços, não apagar dados na migração, exigir compatibilidade, restauração e rollback antes de publicar. Layout específico continua sujeito a prints e aprovação. Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Gus. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
+ADR 0005: implementação atual dentro do app, liberada por flag. DEC-M-010 autoriza projetar nova experiência e navegar por componentes; não autoriza publicar shell novo sem aprovação visual/paridade. Leia [experiencia.md](docs/evolution/homya-2/experiencia.md), [transicao-dados.md](docs/evolution/homya-2/transicao-dados.md) e [testes-transicao.md](docs/evolution/homya-2/testes-transicao.md) antes de reformular telas, componentes, testes ou acesso. Preservar todos os registros e filas do H1; não retirar rota/teste sem ficha de paridade. Acesso restrito autorizado por Marcel; executar somente após preflight, proteção de dados/filas, verificação e plano de retorno conforme transicao-dados.md; não inserir identidade real no Git. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
+Reformulação aprovada em DEC-M-007: [reformulacao.md](docs/evolution/homya-2/reformulacao.md) define fronteiras e gate G-DADOS. Preservar identidade, recorrências, relações, histórico e configurações do Homya 1; não duplicar registros para espaços, não apagar dados na migração, exigir compatibilidade, restauração e rollback antes de publicar. Layout específico continua sujeito a prints e aprovação. Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Marcel. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
 
