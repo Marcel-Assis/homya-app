@@ -9,14 +9,14 @@
 |---|---|---|---|
 | D-01 | IA: adaptador trocável, Gemini Flash como candidato inicial, teto global de reservas **US$ 5/mês**; fallback local sem cobrança. Modelo definitivo depende de benchmark e modalidade paga confirmada. | Gus, 30/11 09:16Z (original US$15/Claude); Marcel, 30/11 (Gemini e redução para US$5, ChatGPT) | aprovada como direção do MVP; ativação de produção pendente |
 | D-02 | Hospedeiro: assistente dentro do app atual, liberado por flag por conta; do Lab só portão, privacidade e orçamento | Gus, 30/11 09:17Z (cartão) | aprovada ([ADR 0005](../../product/decisoes/0005-homya-2-hospedeiro.md)) |
-| D-03 | Arquitetura do assistente: IA só interpreta (intenção tipada); código calcula o plano; o banco aplica em transação | Claude, 30/11 | proposta técnica reversível ([ADR 0006](../../product/decisoes/0006-assistente-ia-interpreta.md)) |
+| D-03 | IA compreende problemas, orienta e propõe intenções tipadas; pesquisa explícita separada e sujeita a fontes/termos/custo. Código valida e planeja, pessoa aprova, executor fechado usa gravações existentes e RLS. Orientação não grava. | Claude, 30/11 (original); Marcel, 30/11 (revisão Gemini e capacidades composáveis) | direção aprovada, entrega incremental ([ADR 0006](../../product/decisoes/0006-assistente-ia-interpreta.md)) |
 | D-04 | E2EE fora do MVP; modelo de ameaças documentado; nada anunciado | Claude, 30/11, conforme §19.4 e §20 | [ADR 0007](../../product/decisoes/0007-e2ee-sem-alegacao.md) |
 
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
 → revisão (aprovar tudo ou escolher) → execução real nos módulos existentes → Hoje atualizado → feedback (resolveu / em parte / não)
 → replanejamento diante de imprevisto. Funciona com os cenários: escala alternada, pouco sono, compromisso inesperado, "hoje não consigo",
-visita chegando, "comprei X", "não quero mais essa rotina". Compromissos protegidos nunca são mexidos.
+visita chegando, "comprei X", "não quero mais essa rotina". Compromissos protegidos nunca são mexidos. O oitavo cenário sintético aprovado na revisão Gemini é um problema cotidiano aberto: clareza, possibilidades, próximos passos e ações opcionais, sem confundir orientação não pesquisada com fonte verificada.
 
 ## Itens do MVP
 | ID | Item | Prio | Requisitos da espec. | Critério verificável | Estado |
