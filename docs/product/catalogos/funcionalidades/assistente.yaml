@@ -46,7 +46,7 @@ funcionalidades:
     descricao: Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
     simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro]
     regras:
-      - regra: Sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
+      - regra: Pausa de plano e compra concluída podem usar referências de título inequívoco no fallback local; sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
       - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
         evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
@@ -67,7 +67,7 @@ funcionalidades:
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
-      - regra: Catálogo único distingue ferramentas executáveis de planejadas; plano e atividade viram observação, nunca ação.
+      - regra: Catálogo único distingue ferramentas executáveis de planejadas; pausa de plano é executável pela RPC privada, atividade ainda vira observação.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: Criação de tarefa composta usa o formulário e a conversão de colunas existentes; mostra a primeira ocorrência efetiva e recusa término anterior a ela.
         evidencia: src/dados/regras/assistente/operacoes.ts#formTarefaDaOperacao
@@ -75,6 +75,10 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/operacoes.ts#formReagendado
       - regra: Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
+      - regra: Plano ativo recebe referência efêmera e revisão esperada apenas em pedido relacionado a planos; pausa usa operação privada com estado esperado e não exclui histórico.
+        evidencia: src/dados/regras/assistente/dia.ts#incluirPlanos
+      - regra: Em confirmação incerta da pausa, interrompe as operações restantes; o desfazer aguarda as operações privadas e apresenta erros.
+        evidencia: src/dados/assistente.ts#useAssistente
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
         evidencia: src/dados/regras/assistente/revisao.ts#criarControleRevisao
       - regra: O registro guarda só tipos e contagens, nunca o texto.
