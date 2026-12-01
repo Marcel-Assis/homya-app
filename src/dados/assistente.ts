@@ -180,8 +180,18 @@ export function useAssistente() {
           try {
             if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) { falhas.push('A conta mudou; operações restantes não executadas.'); break; }
             const r = await uma(o, hoje, novosHabitos);
-            if (typeof r === 'string') { falhas.push(`${o.frase}: ${r}`); if (r.startsWith('INCERTA:')) { if (indice + 1 < aprovadas.length) falhas.push('Operações restantes não executadas.'); break; } }
-            else { desfazeres.push(r); if (o.ferramenta === 'habito.criar') novosHabitos++; }
+            if (typeof r === 'string') {
+              falhas.push(`${o.frase}: ${r}`);
+              if (r.startsWith('INCERTA:')) {
+                if (indice + 1 < aprovadas.length) {
+                  falhas.push('Operações restantes não executadas.');
+                }
+                break;
+              }
+            } else {
+              desfazeres.push(r);
+              if (o.ferramenta === 'habito.criar') novosHabitos++;
+            }
           } catch {
             falhas.push(`${o.frase}: não deu certo`);
           }
