@@ -11,7 +11,7 @@ import { interpretarLocal, pedidoSemIA } from "./simulado.ts";
 import { ESQUEMA, instrucoes, custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "anthropic";
+const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "local";
 const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : PROVEDOR === "anthropic" ? Deno.env.get("ANTHROPIC_API_KEY") ?? "" : "";
 const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? (PROVEDOR === "gemini" ? GEMINI_MODELO : "claude-opus-5-5");
 const GEMINI_AUTORIZADO = PROVEDOR === "gemini" && MODELO === GEMINI_MODELO && Deno.env.get("ASSISTENTE_GEMINI_PAGO") === "sim";
@@ -67,8 +67,10 @@ Deno.serve(async req => {
 
   const local = pedidoSemIA(corpo.texto, corpo.hoje, corpo.itens);
   if (local) return json({ pedido: local, fonte: "simulado" }); // antes de reservar orçamento ou chamar o provedor
-  if (!CHAVE || (PROVEDOR === "gemini" && !GEMINI_AUTORIZADO)) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado" });
+  if ((bruto as Record<string, unknown>).usarIA !== true || !CHAVE || !GEMINI_AUTORIZADO) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado" });
 
+  const corpoIA = JSON.stringify(corpoGemini(contextoParaIA(corpo), MAX_SAIDA));
+  if (new TextEncoder().encode(corpoIA).length > 24_000) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: "contexto" });
   const admin = createClient(URL_, SERVICE);
   const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
     p_owner: user.id, p_maximo: RESERVA, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA, p_modelo: MODELO,
@@ -81,8 +83,6 @@ Deno.serve(async req => {
   let recibo = false;
   try {
     if (PROVEDOR === "gemini") {
-      const corpoIA = JSON.stringify(corpoGemini(contextoParaIA(corpo), MAX_SAIDA));
-      if (new TextEncoder().encode(corpoIA).length > 24_000) throw new Error("limite de contexto");
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELO}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": CHAVE },
         body: corpoIA, signal: AbortSignal.timeout(20_000),
