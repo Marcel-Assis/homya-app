@@ -15,7 +15,8 @@ funcionalidades:
   - id: assistente.contrato
     nome: Contrato da intenção e política de risco
     descricao: Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
-    simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar]
+    simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar, src/dados/regras/assistente/primeiraFatia.ts#validarPedidoPrimeiraFatia, src/dados/regras/assistente/primeiraFatia.ts#verificarEdicaoPrimeiraFatia]
+    nota: O contrato candidato da primeira fatia H2 é interno, sem executor, e não integra o catálogo de ferramentas da IA.
     regras:
       - regra: Orientação informativa contém resumo, possibilidades e próximos passos com limites de tamanho; não autoriza operação e não integra o registro de gravações.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
