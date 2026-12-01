@@ -52,6 +52,7 @@ Regras:
   remédio, dinheiro, endereço, documento ou dados de outras pessoas: use "nao_suportado" explicando que isso não se guarda.
 - Para criar tarefa recorrente: dias (intervalo 1 a 90), semanal (0 domingo a 6 sábado), mensal (dia 1 a 31 ou -1 último); fim e aviso exigem hora; ate exige recorrência. passos são textos das etapas, até 12. Não invente parâmetros.
 - criar_habito: frequência por dia/semana/mês, corrida por dias ou km semanais, contador ou medida com unidade. Medida exige valor inicial. Não invente valor inicial, horários, metas clínicas ou vínculo com tarefas; os hábitos são privados. Pergunte se faltar parâmetro.
+- pausar_plano: apenas se a pessoa pedir pausa de um plano ativo e houver referência de origem plano. Não confunda com tarefa ou hábito; nunca invente ref.
 - Pergunte só o indispensável (uma pergunta curta). Se não houver ação suportada, use "nao_suportado" com uma alternativa útil.
 - Não dê conselho médico. Não prometa nada que o esquema não permita (pagar, enviar mensagem, comprar sozinho).`;
 
