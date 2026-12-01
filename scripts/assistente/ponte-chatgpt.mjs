@@ -1,7 +1,7 @@
 // Prova pessoal LOCAL. Nunca importar no bundle, publicar ou encaminhar tokens ao Supabase.
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
-import { contextoParaIA, instrucoes, ESQUEMA } from '../../supabase/functions/assistente/ia.ts';
+import { contextoParaIA, instrucoes, ESQUEMA, catalogoCapacidades, VERSAO_CATALOGO } from '../../supabase/functions/assistente/ia.ts';
 import { lerRespostaIA } from '../../supabase/functions/assistente/contrato.ts';
 
 const ORIGENS = new Set(['http://127.0.0.1:8081', 'http://localhost:8081']);
@@ -37,15 +37,21 @@ export function criarPonte({ codigo, interpretar }) {
     const host = '127.0.0.1:' + server.address()?.port;
     const origem = req.headers.origin;
     const json = (status,body) => { if (!res.destroyed && !res.writableEnded) { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); } };
-    if (req.headers.host !== host || !ORIGENS.has(origem) || req.url !== '/interpretar') { json(403,{erro:'origem'}); return; }
+    if (req.headers.host !== host || !ORIGENS.has(origem) || !['/interpretar','/capacidades'].includes(req.url)) { json(403,{erro:'origem'}); return; }
     res.setHeader('Access-Control-Allow-Origin',origem);
     res.setHeader('Vary','Origin');
     if (req.method === 'OPTIONS') {
-      res.writeHead(204,{'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'content-type, x-homya-pareamento','Cache-Control':'no-store'}); res.end(); return;
+      res.writeHead(204,{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'content-type, x-homya-pareamento, x-homya-catalogo','Cache-Control':'no-store'}); res.end(); return;
     }
     const chave=req.headers['x-homya-pareamento'];
-    if (req.method !== 'POST' || typeof chave !== 'string' || !/^[0-9a-f]{64}$/.test(chave) ||
+    if (typeof chave !== 'string' || !/^[0-9a-f]{64}$/.test(chave) ||
         !timingSafeEqual(Buffer.from(chave),Buffer.from(codigo))) { json(403,{erro:'pareamento'}); return; }
+    if (req.url === '/capacidades') {
+      if (req.method !== 'GET') { json(405,{erro:'metodo'}); return; }
+      json(200,{catalogo:catalogoCapacidades()}); return;
+    }
+    if (req.method !== 'POST') { json(405,{erro:'metodo'}); return; }
+    if (req.headers['x-homya-catalogo'] !== String(VERSAO_CATALOGO)) { json(409,{erro:'versao-catalogo'}); return; }
     if (req.headers['content-type']?.split(';')[0] !== 'application/json') { json(415,{erro:'formato'}); return; }
     if (ocupado) { json(409,{erro:'ocupado'}); return; }
     ocupado=true;
