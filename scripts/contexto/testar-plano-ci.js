@@ -47,3 +47,13 @@ test('complementos não dispensam regressão nem são acionados por mera documen
   assert.deepEqual(classificar([p('docs/product/modulos/compras.md')]).complementos.testes, []);
   assert.deepEqual(classificar([p('__tests__/compras.test.ts')]).complementos.testes, []);
 });
+
+test('regras puras isoladas do assistente selecionam contratos complementares no rascunho; release continua full',()=>{
+  for(const path of ['planejador','controleRevisao','lacunas']){
+    const a=[p('src/dados/regras/assistente/'+path+'.ts')];
+    assert.equal(classificar(a).modo,'seletivo');
+    assert.ok(classificar(a).complementos.testes.includes('__tests__/assistente-contrato.test.ts'));
+    assert.equal(classificar(a,{pronto:true}).modo,'completo');
+  }
+  for(const path of ['src/dados/assistente.ts','src/dados/regras/assistente/chatgptLocal.ts','supabase/functions/assistente/contrato.ts'])assert.equal(classificar([p(path)]).modo,'completo');
+});
