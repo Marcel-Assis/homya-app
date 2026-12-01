@@ -55,11 +55,8 @@ export function criarCasosPrimeiraFatia(porta: PortaPrimeiraFatia) {
     const { pedido } = validado;
     if (pedido.tipo === 'consultar') return { ok:false,motivo:'formato' };
     if (aprovado !== true) return { ok:false,motivo:'aprovacao' };
-    let escopo: string | null = null;
-    if (pedido.tipo !== 'criar') {
-      if (!recorteValido(recorte)) return { ok:false,motivo:'recorte' };
-      escopo = recorte;
-    } else if (recorte !== null) return { ok:false,motivo:'recorte' };
+    if (pedido.tipo === 'criar' ? recorte !== null : !recorteValido(recorte)) return { ok:false,motivo:'recorte' };
+    const escopo = recorteValido(recorte) ? recorte : null;
     try {
       const bruto = await porta.executar(pedido,escopo);
       return { ok:true,resultado:validarResultadoPrimeiraFatia(pedido,bruto) };
