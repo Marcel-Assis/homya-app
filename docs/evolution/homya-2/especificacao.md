@@ -474,3 +474,7 @@ Quando uma necessidade não puder ser atendida, informar limitação e alternati
 ### 21.7. Padrão técnico obrigatório (DEC-M-008, 01/12/2026)
 
 Marcel autorizou adoção pragmática de Clean Code, SOLID, arquitetura modular e bibliotecas necessárias. O [padrão de engenharia](../../product/padroes/engenharia.md) é normativo para código novo ou alterado: fronteiras coesas, dependências unidirecionais, regras e gravadores canônicos, tipos e validação de fronteira, estados e falhas explícitos, documentação rastreável, testes proporcionais e G-CODIGO. Proteger G-DADOS/G-SEG; não relaxar verificação, introduzir dependência sem motivo ou reescrever por estética. Aprovação técnica não altera controles de despesas, banco, produção, layout ou publicação.
+
+### 21.8. Estratégia de testes eficiente (DEC-M-009, 01/12/2026)
+
+Marcel aprovou otimização por risco e tempo medido, preservando regressão e dados existentes. [Padrão web](../../product/padroes/testes-web.md) normativo: Quick/Integration para investigação com seleção explícita, Full antes de publicar, paralelismo, prontidão observável e verificação de casos efetivamente exercitados. Não reduzir Jest por contagem, remover gate ou afirmar ganho sem medir. G-CODIGO, G-DADOS, G-SEG e G-MVP permanecem.
