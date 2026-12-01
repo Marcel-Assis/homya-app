@@ -53,3 +53,30 @@ jobs:
             ${{ runner.temp }}/h2-tipos.ts
           if-no-files-found: error
           retention-days: 7
+
+  h2-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ambientes/homya-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Preparar candidata no runner isolado
+        run: |
+          set -euo pipefail
+          supabase migration new transporte_primeira_fatia
+          arquivo=$(find supabase/migrations -maxdepth 1 -name '*_transporte_primeira_fatia.sql' -print)
+          test -n "$arquivo"
+          cp propostas/transporte-primeira-fatia.sql "$arquivo"
+      - name: Subir Auth, PostgREST e banco locais
+        run: |
+          supabase start --help
+          supabase start
+      - name: Teste HTTP de autenticação, RPC e revogação
+        run: |
+          supabase status --help
+          python3 testes/http_auth.py
