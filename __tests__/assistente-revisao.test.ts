@@ -83,9 +83,9 @@ describe('catálogo e autorização local de revisão', () => {
   const escopo = { pessoa: 'u', casa: 'c1', dia: HOJE };
   const op = (id: string, titulo = id): Operacao => ({ id, ferramenta: 'tarefa.criar', args: { titulo }, frase: titulo, aprovarPorPadrao: true });
   test('catálogo diferencia executável, planejado e desconhecido', () => {
-    expect(ferramentasAplicaveis()).toHaveLength(6);
+    expect(ferramentasAplicaveis()).toHaveLength(7);
     expect([...APLICAVEIS]).toEqual(ferramentasAplicaveis());
-    expect(Object.keys(FERRAMENTAS)).toHaveLength(8);
+    expect(Object.keys(FERRAMENTAS)).toHaveLength(9);
     for (const f of ['plano.pausar', 'atividade.reagendar', 'constructor', 'qualquer']) expect(ferramentaAplicavel(f)).toBe(false);
   });
   test('aprovação parcial usa argumentos canônicos e ordem da revisão', () => {
@@ -185,4 +185,15 @@ describe('duração e integridade da tarefa reagendada', () => {
     expect(formReagendado(tarefa, { data: HOJE, hora: '23:30' }, HOJE)).toBeNull();
     expect(formReagendado({ ...tarefa, recurrence_days: 1, repeat_until: HOJE }, { data: '2026-12-03', hora: null }, HOJE)).toBeNull();
   });
+});
+
+
+test('hábito composto aparece como operação privada revisável', () => {
+  const d = diaDoAssistente(HOJE, 480, [], [], []);
+  const habito = { tipo: 'corrida' as const, titulo: 'Corrida', meta: 3, unidade: 'dias' as const, dias: [1,3,5] };
+  const r = revisaoDoPedido({ versao: 1, intencoes: [{ tipo: 'criar_habito', habito }] }, d);
+  expect(r.operacoes).toHaveLength(1);
+  expect(r.operacoes[0]).toMatchObject({ ferramenta: 'habito.criar', args: { habito: JSON.stringify(habito) } });
+  expect(r.operacoes[0].frase).toContain('3 dias por semana');
+  expect(r.operacoes[0].frase).toContain('Só eu');
 });
