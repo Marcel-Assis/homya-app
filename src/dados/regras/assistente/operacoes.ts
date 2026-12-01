@@ -16,7 +16,8 @@ export type Operacao = {
   frase: string;
   aprovarPorPadrao: boolean;
 };
-export type Revisao = { operacoes: Operacao[]; observacoes: string[]; perguntas: string[]; naoSuportado: string[] };
+export type Orientacao = { resumo: string; possibilidades: string[]; proximosPassos: string[] };
+export type Revisao = { operacoes: Operacao[]; observacoes: string[]; perguntas: string[]; naoSuportado: string[]; orientacoes?: Orientacao[] };
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const amanhaDe = (data: string) => {
@@ -109,7 +110,8 @@ export function operacoesDiretas(intencoes: Intencao[], refs: Map<string, ItemDi
   let n = 100;
   const add = (o: Omit<Operacao, 'id' | 'aprovarPorPadrao'>) => r.operacoes.push({ ...o, id: `op${++n}`, aprovarPorPadrao: riscoDe(o.ferramenta) === 'interna_reversivel' });
   for (const i of intencoes) {
-    if (i.tipo === 'pergunta') r.perguntas.push(i.texto);
+    if (i.tipo === 'orientar') (r.orientacoes ??= []).push({ resumo: i.resumo, possibilidades: [...i.possibilidades], proximosPassos: [...i.proximosPassos] });
+    else if (i.tipo === 'pergunta') r.perguntas.push(i.texto);
     else if (i.tipo === 'nao_suportado') r.naoSuportado.push(i.motivo);
     else if (i.tipo === 'criar_tarefa') {
       const args: Operacao['args'] = { titulo: i.titulo, data: i.data ?? hoje, hora: i.hora ?? null };
