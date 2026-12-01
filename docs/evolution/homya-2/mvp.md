@@ -12,6 +12,8 @@
 | D-03 | IA compreende problemas, orienta e propõe intenções tipadas; pesquisa explícita separada e sujeita a fontes/termos/custo. Código valida e planeja, pessoa aprova, executor fechado usa gravações existentes e RLS. Orientação não grava. | Claude, 30/11 (original); Marcel, 30/11 (revisão Gemini e capacidades composáveis) | direção aprovada, entrega incremental ([ADR 0006](../../product/decisoes/0006-assistente-ia-interpreta.md)) |
 | D-04 | E2EE fora do MVP; modelo de ameaças documentado; nada anunciado | Claude, 30/11, conforme §19.4 e §20 | [ADR 0007](../../product/decisoes/0007-e2ee-sem-alegacao.md) |
 
+**Revisão arquitetural 01/12/2026 (DEC-M-006, aprovada por Marcel):** [Homya Core](arquitetura-core.md) é o núcleo independente de fornecedor; IA conduz conversa e estratégia, Homya disponibiliza componentes, contexto operacional e execução autorizada. Catálogo versionado, descoberta e adaptadores comuns. Prova local ChatGPT priorizada; Gemini opcional. Preservar módulos e gates. MCP comercial e expansão do catálogo não bloqueiam o primeiro teste pessoal.
+
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
 → revisão (aprovar tudo ou escolher) → execução real nos módulos existentes → Hoje atualizado → feedback (resolveu / em parte / não)
