@@ -1007,3 +1007,16 @@ decisoes:
   - privacidade
   estado: aprovada pelo proprietário
   revisar_quando: Na ativação verificada, reabertura ou necessidade de restrição efetiva de Auth/API.
+
+- id: DEC-M-013
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/transicao-dados.md
+  texto: 'Separar o MVP pessoal do Homya 2.0 em projeto Supabase homya-2, Free, São Paulo; pausar casa-em-dia sem excluir e preservar homya-app com todos os usuários. H2 começa vazio, acesso exclusivo ao proprietário após configuração de Auth; dados e usuários dos demais só migrados ao finalizar MVP com G-DADOS, conciliação de identidades e dados pessoais, backup/restauração e rollback. Nenhuma troca de ambiente antes da validação de schema, segurança e configurações.'
+  modulos:
+  - plataforma
+  - sync
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Na preparação do banco H2 e antes da migração/cutover de H1.
