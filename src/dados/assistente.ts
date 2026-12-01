@@ -21,12 +21,13 @@ import { podeMudar } from './regras/tarefas';
 import { diaDoAssistente, incluirAtividades, incluirPlanos, pedePlano, selecionarMemoria, type DiaDoAssistente } from './regras/assistente/dia';
 import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
 import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
+import { consultarChatGPTLocal } from './regras/assistente/chatgptLocal';
 import { validarConsumo, type ConsumoMes } from './regras/assistente/consumo';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import { useTarefas } from './tarefas';
 
-export type Fonte = 'ia' | 'simulado' | 'local';
+export type Fonte = 'ia' | 'simulado' | 'local' | 'chatgpt-local';
 export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente; limite?: boolean };
 type Desfazer = () => void | Promise<void | string>;
 export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => Promise<string[]>) | null };
@@ -51,14 +52,19 @@ export function useAssistente() {
   const controle = useRef(criarControleRevisao());
 
   const entender = useCallback(
-    async (texto: string, memoria: Fato[] = [], usarIA = false): Promise<Entendido> => {
+    async (texto: string, memoria: Fato[] = [], usarIA = false, codigoChatGPT?: string): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
       let d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
       if (liberado && eu && pedePlano(texto)) {
         try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
       }
       let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
-      if (usarIA) {
+      if (codigoChatGPT !== undefined) {
+        if (!liberado || !eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta indisponível.');
+        pedido = await consultarChatGPTLocal({ texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) }, codigoChatGPT);
+        if ((await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta mudou.');
+        fonte = 'chatgpt-local';
+      } else if (usarIA) {
         try {
         if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
