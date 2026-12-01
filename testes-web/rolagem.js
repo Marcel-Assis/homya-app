@@ -3,32 +3,16 @@
    e as ações (Amanhã, Excluir) não podem abrir. Depois desliza uma linha para o lado: as ações abrem e o Amanhã funciona.
    Roda no CI depois da compilação web. Uso: node testes-web/rolagem.js */
 const { chromium } = require('playwright');
-const http = require('http'),
-  fs = require('fs'),
-  path = require('path');
-const montar = require('./dados');
-
-const RAIZ = path.join(__dirname, '..', 'dist');
-const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf' };
+const { servidor, contexto, aguardarTela } = require('./navegador');
 const ROTAS = ['/', '/tarefas'];
 
 (async () => {
-  const srv = http
-    .createServer((q, r) => {
-      let f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]));
-      if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(RAIZ, 'index.html');
-      r.setHeader('content-type', TIPOS[path.extname(f)] || 'application/octet-stream');
-      r.end(fs.readFileSync(f));
-    })
-    .listen(0);
-  await new Promise(ok => srv.on('listening', ok));
-  const base = `http://localhost:${srv.address().port}`;
-  const nav = await chromium.launch();
-  const ctx = await nav.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
-  await ctx.route(/supabase\.co|googleapis|google\.com|apple\.com|cloudflare/, r => r.abort());
-  const p = await ctx.newPage();
-  await p.goto(base + '/');
-  await p.evaluate(montar, { paleta: 'aurora', fake: '1', casa: true, carrinho: false, dinheiro: '1', habitos: true, hojex: '' });
+  const {srv,base}=await servidor();
+  let nav;
+  try {
+  nav=await chromium.launch();
+  const ctx=await contexto(nav,base,{ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
+  const p=await ctx.newPage();
   const cdp = await ctx.newCDPSession(p);
   const rolagem = () =>
     p.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(e).overflowY)).reduce((a, e) => a + e.scrollTop, 0));
@@ -60,13 +44,23 @@ const ROTAS = ['/', '/tarefas'];
   let vistas = 0;
   for (const rota of ROTAS) {
     await p.goto(base + rota);
-    await p.waitForTimeout(2500);
-    for (const l of (await linhas()).slice(0, 3)) {
-      vistas++;
-      await p.evaluate(() => document.querySelectorAll('*').forEach(e => e.scrollTop && (e.scrollTop = 0)));
+    await aguardarTela(p);
+    // Exige uma linha em cada rota, não apenas alguma linha em todo o roteiro.
+    let candidatas=await linhas();
+    if(!candidatas.length){
+      await p.evaluate(()=>{const b=document.querySelector('[aria-label^="Excluir:"]');if(b)b.scrollIntoView({block:'center',inline:'nearest'});});
       await p.waitForTimeout(200);
+      candidatas=await linhas();
+    }
+    if(!candidatas.length)erros.push(rota+': nenhuma linha deslizável exercitada');
+    for (const l of candidatas.slice(0, 3)) {
+      vistas++;
+      await p.evaluate(nome => {const b=[...document.querySelectorAll('[aria-label^="Excluir:"]')].find(e=>e.getAttribute('aria-label')==='Excluir: '+nome); if(b)b.scrollIntoView({block:'center',inline:'nearest'});},l.nome);
+      await p.waitForTimeout(200);
+      const visivel=(await linhas()).find(x=>x.nome===l.nome);
+      if(!visivel){erros.push(rota+' '+l.nome+': linha não ficou visível');continue;}
       const antes = await rolagem();
-      await arrastar(200, l.y, 14, -150); // para cima, com um pouco para o lado, como o dedo de verdade
+      await arrastar(200, visivel.y, 14, -150); // para cima, com um pouco para o lado, como o dedo de verdade
       const rolou = (await rolagem()) - antes;
       if (rolou < 40) erros.push(`${rota} "${l.nome}": subir começando na linha não rolou a tela (${rolou} px)`);
       if (await abertas()) erros.push(`${rota} "${l.nome}": subir começando na linha abriu as ações`);
@@ -76,27 +70,29 @@ const ROTAS = ['/', '/tarefas'];
 
   /* deslizar para o lado continua abrindo as ações, e o Amanhã faz a ação */
   await p.goto(base + '/tarefas');
-  await p.waitForTimeout(2500);
+  await aguardarTela(p);
   const [l] = await linhas();
+  if(!l)erros.push('Tarefas: nenhuma linha disponível para gesto lateral');
   if (l) {
     await arrastar(300, l.y, -200, 4);
     if (!(await abertas())) erros.push(`deslizar "${l.nome}" para a esquerda não abriu as ações`);
     else {
       const b = await p.locator(`[aria-label="Amanhã: ${l.nome}"]`).boundingBox();
-      if (b) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      if (!b) erros.push('Ação Amanhã não ficou disponível');
+      else await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
       await p.waitForTimeout(800);
       if (!(await p.evaluate(n => document.body.innerText.includes(`${n}: fica para amanhã`), l.nome))) erros.push(`tocar em Amanhã na linha "${l.nome}" não jogou para amanhã`);
     }
   }
-  await nav.close();
-  srv.close();
+  await ctx.close();
   console.log(`${vistas} linhas que deslizam, no Hoje e em Tarefas`);
   if (erros.length) {
     console.error(`\n${erros.length} problema(s):\n` + erros.map(e => ' - ' + e).join('\n'));
-    process.exit(1);
+    throw Error('Regressão de gestos');
   }
   console.log('A rolagem vem antes do arrastar.');
+  } finally {try{if(nav)await nav.close();}finally{await new Promise(ok=>srv.close(ok));}}
 })().catch(e => {
   console.error(e);
-  process.exit(1);
+  process.exitCode=1;
 });
