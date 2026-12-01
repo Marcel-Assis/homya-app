@@ -68,7 +68,7 @@ export function selecionarMemoria<F extends { chave: string; valor: string; vali
 
 
 /** Somente planos ativos, em pedido relacionado a plano; IDs e revisão ficam no aparelho. */
-export const pedePlano = (texto: string) => /\b(plano|planos|programa|programas|rotina|rotinas|pausar|pausa|suspender|parar)\b/i.test(texto.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+export const pedePlano = (texto: string) => /\b(plano|planos|programa|programas|rotina|rotinas)\b/i.test(texto.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 export function incluirPlanos(d: DiaDoAssistente, planos: readonly { id: string; nome: string; status: string; current_revision: number }[]): DiaDoAssistente {
   const refs = [...d.refs];
   // Reserva até oito referências para planos quando o pedido explicitamente os menciona.
