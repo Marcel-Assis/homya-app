@@ -6,7 +6,7 @@ funcionalidades:
   - id: assistente
     nome: Assistente (Homya 2.0)
     aliases: [homya 2, ia, inteligência pessoal]
-    descricao: Pedido em texto vira intenção tipada; o app monta a proposta do dia; a pessoa revisa; o app executa pelas gravações de sempre.
+    descricao: Pedido em texto vira intenção tipada, orientação informativa ou ambas; o app monta a proposta; a pessoa revisa; o app executa pelas gravações de sempre.
     onde: Hoje > atalho Assistente (só com a flag) > /hoje/assistente
     arquivos: ["src/app/(abas)/hoje/assistente.tsx", src/dados/assistente.ts, src/dados/regras/assistente/planejador.ts, src/dados/regras/assistente/operacoes.ts]
     regras_estado: nos-filhos
@@ -17,6 +17,8 @@ funcionalidades:
     descricao: Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
     simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar]
     regras:
+      - regra: Orientação informativa contém resumo, possibilidades e próximos passos com limites de tamanho; não autoriza operação e não integra o registro de gravações.
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Tarefa composta aceita recorrência diária por intervalo, semanal por dias ou mensal; fim e aviso exigem hora e validade exige recorrência; checklist opcional de até 12 passos.
@@ -83,6 +85,8 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/dia.ts#incluirAtividades
       - regra: Compra concluída e pausa com título inequívoco podem ser resolvidas antes de reservar orçamento ou chamar a IA.
         evidencia: supabase/functions/assistente/simulado.ts#pedidoSemIA
+      - regra: Orientações de problemas abertos aparecem separadas das operações aprováveis, com aviso de ausência de pesquisa externa confirmada.
+        evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
         evidencia: src/dados/regras/assistente/revisao.ts#criarControleRevisao
       - regra: O registro guarda só tipos e contagens, nunca o texto.
