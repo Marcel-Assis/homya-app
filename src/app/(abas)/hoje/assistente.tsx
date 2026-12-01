@@ -9,6 +9,7 @@ import { Brain, CalendarClock, Moon, ShoppingCart, BatteryLow } from 'lucide-rea
 import { Atalhos, Botao, Campo, Capa, Divisoria, Fichas, Grupo, Linha, LinhaChave, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { hojeStr } from '@/lib/datas';
+import { chatGPTLocalDisponivel } from '@/dados/regras/assistente/chatgptLocal';
 import { fatosValidos } from '@/dados/regras/assistente/dia';
 import { useSessao } from '@/dados/sessao';
 import { metricasConsumo, type ConsumoMes } from '@/dados/regras/assistente/consumo';
@@ -31,6 +32,9 @@ function AssistenteDaConta() {
   const aviso = useAviso();
   const { liberado, entender, aplicar } = useAssistente();
   const [texto, setTexto] = useState('');
+  const [codigoChatGPT, setCodigoChatGPT] = useState('');
+  const [erroChatGPT, setErroChatGPT] = useState('');
+  const chatLocal = chatGPTLocalDisponivel();
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [e, setE] = useState<Entendido | null>(null);
@@ -67,13 +71,18 @@ function AssistenteDaConta() {
     );
 
   const recomecar = () => { setE(null); setRes(null); setRetorno(null); setFora(new Set()); setTexto(''); };
-  const enviar = async (usarIA: boolean) => {
+  const enviar = async (usarIA: boolean, usarChatGPT = false) => {
     const t = texto.trim();
+    if (ocupado) return;
     if (!t) { setErro('Conte o que aconteceu ou o que você precisa.'); return; }
     setErro(''); setOcupado(true);
     try {
-      setE(await entender(t, memoria, usarIA));
+      setErroChatGPT('');
+      setE(await entender(t, memoria, usarIA, usarChatGPT ? codigoChatGPT.trim() : undefined));
       setFora(new Set());
+    } catch {
+      if (usarChatGPT) setErroChatGPT('O ChatGPT não confirmou a proposta. Confira a ponte, o pareamento e os limites do seu plano. Nenhum outro fornecedor foi acionado.');
+      else setErro('Não foi possível entender o pedido. Tente novamente.');
     } finally { setOcupado(false); }
   };
   const confirmar = async () => {
@@ -133,7 +142,7 @@ function AssistenteDaConta() {
       <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="O que eu entendi" className="mb-6">
           <Texto estilo="corpo">{nada ? (r.orientacoes?.length ? 'Aqui estão os próximos passos que posso sugerir.' : 'Não encontrei nada para mudar.') : `Proponho ${r.operacoes.length === 1 ? 'uma mudança' : `${r.operacoes.length} mudanças`}. Desligue o que não quiser.`}</Texto>
-          {e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">{e.limite ? 'O orçamento não comporta outra chamada de IA. Usei apenas as regras locais.' : 'Entendido sem a IA, só pelas frases comuns.'}</Texto> : null}
+          {e.fonte === 'chatgpt-local' ? <Texto estilo="detalhe" tom="suave" className="mt-1">Usando seu plano ChatGPT · não entra no consumo Gemini do Homya.</Texto> : e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">{e.limite ? 'O orçamento não comporta outra chamada de IA. Usei apenas as regras locais.' : 'Entendido sem a IA, só pelas frases comuns.'}</Texto> : null}
         </Capa>
         {r.orientacoes?.map((o, k) => (
           <View key={k} className="mb-6 gap-3">
@@ -181,8 +190,14 @@ function AssistenteDaConta() {
         dica="Ex.: dormi mal, surgiu um compromisso às 15h, preciso comprar arroz"
         className="mb-4"
       />
-      <Texto estilo="detalhe" tom="suave" className="mb-3">Ao usar IA, seu pedido, títulos dos itens do dia e memórias relevantes podem ser enviados ao Gemini. O Google pode reter conteúdo por período limitado para segurança. Evite dados sensíveis e informações de terceiros. Nada muda sem sua aprovação.</Texto>
-      <Botao titulo="Usar inteligência artificial" enviando={ocupado} onPress={() => void enviar(true)} />
+      {chatLocal ? <View className="gap-2 mb-6">
+        <Divisoria titulo="Meu plano ChatGPT · teste local" />
+        <Texto estilo="detalhe" tom="suave">A ponte local utiliza sua assinatura. Seu pedido, títulos do dia e memórias relevantes são enviados ao ChatGPT após seu toque. O código de pareamento não é a sua chave de API nem senha.</Texto>
+        <Campo rotulo="Código da ponte local" value={codigoChatGPT} onChangeText={setCodigoChatGPT} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={64} erro={erroChatGPT || null} />
+        <Botao titulo="Usar meu plano ChatGPT" disabled={!/^[0-9a-f]{64}$/.test(codigoChatGPT.trim()) || ocupado} onPress={() => void enviar(false, true)} />
+      </View> : null}
+      <Texto estilo="detalhe" tom="suave" className="mb-3">Ao usar Gemini, seu pedido, títulos dos itens do dia e memórias relevantes podem ser enviados ao Gemini. O Google pode reter conteúdo por período limitado para segurança. Evite dados sensíveis e informações de terceiros. Nada muda sem sua aprovação.</Texto>
+      <Botao titulo="Usar Gemini" enviando={ocupado} onPress={() => void enviar(true)} />
       <Botao titulo="Continuar sem IA" tipo="suave" disabled={ocupado} onPress={() => void enviar(false)} className="mb-6" />
       <Texto estilo="detalhe" tom="suave">Sem IA, o texto é interpretado no aparelho e não consome o orçamento. O Homya não registra o texto do pedido.</Texto>
       <Grupo className="mt-6" junto>
