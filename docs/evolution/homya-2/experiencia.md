@@ -68,3 +68,7 @@ Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 
 ## 7. Primeira entrega vertical
 
 Hoje + Agenda + Tarefas: inventariar origens, filtros, conclusão, recorrência e edição. Protótipo com fixture sintética que use os mesmos conceitos e ações, ainda não conectado à produção; validar em fluxo diário/semanal/mensal e imprevisto, incluindo estado offline. Em seguida adicionar Espaço com componentes dos mesmos registros, sem cópia. Depois IA, propostas e continuidade, hábitos/planos, compras e demais módulos conforme paridade. Nenhuma publicação nem substituição do shell antes da aprovação visual. Testes e dados seguem documentos irmãos. Preservar prova pessoal da IA em paralelo, sem bloquear por redesign total.
+
+## 8. Sequência de desenvolvimento aprovada (DEC-M-014)
+
+Marcel aprovou separar quatro fases: (1) estrutura funcional, banco, Core, componentes, integrações; (2) UX aprofundada, navegação e jornadas; (3) identidade visual e layouts definitivos; (4) uso pessoal e refinamento. O protótipo atual é funcional, não identidade final. Na fase 1, manter padrões atuais, acessibilidade, clareza, estados honestos e testes; não bloquear contratos, código isolado e componentes funcionais pela aprovação estética definitiva. Aprovação visual específica continua obrigatória antes de substituir navegação/rotas em uso ou publicar novo shell. Não altera escopo, autorizações de banco/produção, segurança, paridade ou migração.

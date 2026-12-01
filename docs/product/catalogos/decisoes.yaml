@@ -1020,3 +1020,16 @@ decisoes:
   - privacidade
   estado: aprovada pelo proprietário
   revisar_quando: Na preparação do banco H2 e antes da migração/cutover de H1.
+
+- id: DEC-M-014
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/experiencia.md (seção 8)
+  texto: 'Marcel aprovou separar quatro fases: (1) estrutura funcional, banco, Core, componentes, integrações; (2) UX aprofundada, navegação e jornadas; (3) identidade visual e layouts definitivos; (4) uso pessoal e refinamento. O protótipo atual é funcional, não identidade final. Na fase 1, manter padrões atuais, acessibilidade, clareza, estados honestos e testes; não bloquear contratos, código isolado e componentes funcionais pela aprovação estética definitiva. Aprovação visual específica continua obrigatória antes de substituir navegação/rotas em uso ou publicar novo shell. Não altera escopo, autorizações de banco/produção, segurança, paridade ou migração.'
+  modulos:
+  - plataforma
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Na transição da estrutura funcional para UX e antes de substituir rotas ou publicar a identidade visual definitiva.
