@@ -52,6 +52,8 @@ funcionalidades:
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
       - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
         evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
+      - regra: O titular escolhe usar IA após aviso dos dados enviados; modo local não transmite o pedido ao gateway. Sem consentimento explícito no corpo, o servidor não chama provedor.
+        evidencia: src/dados/assistente.ts#useAssistente
       - regra: Transporte Gemini opt-in no servidor, com configuração paga declarada, modelo permitido, reserva prévia e contabilização de tokens de pensamento; sem recibo preserva a reserva.
         evidencia: supabase/functions/assistente/ia.ts#normalizarGemini
       - regra: Teto mensal global do MVP de US$ 5; configuração pode reduzir, nunca elevar; valor inválido bloqueia novas reservas.
