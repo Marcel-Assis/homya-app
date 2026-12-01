@@ -14,6 +14,8 @@
 
 **Revisão arquitetural 01/12/2026 (DEC-M-006, aprovada por Marcel):** [Homya Core](arquitetura-core.md) é o núcleo independente de fornecedor; IA conduz conversa e estratégia, Homya disponibiliza componentes, contexto operacional e execução autorizada. Catálogo versionado, descoberta e adaptadores comuns. Prova local ChatGPT priorizada; Gemini opcional. Preservar módulos e gates. MCP comercial e expansão do catálogo não bloqueiam o primeiro teste pessoal.
 
+**DEC-M-007 (Marcel, 01/12):** reformulação incremental, preservação obrigatória de dados do Homya 1 e relato voluntário de lacunas. Aplicar G-DADOS antes de publicar; ver [reformulacao.md](reformulacao.md). Não bloquear primeiro teste pessoal por redesign integral.
+
 ## Fluxo essencial (critério de saída do MVP)
 Pedido em texto → intenção entendida (ou pergunta só do indispensável) → proposta do dia com diferenças (manter, mover, reduzir, adiar, adicionar)
 → revisão (aprovar tudo ou escolher) → execução real nos módulos existentes → Hoje atualizado → feedback (resolveu / em parte / não)
