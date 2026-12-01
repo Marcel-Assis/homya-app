@@ -52,6 +52,8 @@ funcionalidades:
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
       - regra: Catálogo versionado deriva do schema, descreve módulo, proposta, parâmetros, limitações e revisão; adaptadores usam a mesma descrição. Descoberta não concede autorização nem acesso ao banco.
         evidencia: supabase/functions/assistente/ia.ts#catalogoCapacidades
+      - regra: Recorte operacional local seleciona módulos mencionados e referências de título explícito; a revisão remota só resolve referências compartilhadas, e o planejador conserva os demais itens no aparelho.
+        evidencia: src/dados/regras/assistente/dia.ts#consultarRecorteOperacional
       - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
         evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
       - regra: O titular escolhe usar IA após aviso dos dados enviados; modo local não transmite o pedido ao gateway. Sem consentimento explícito no corpo, o servidor não chama provedor.
@@ -137,8 +139,10 @@ funcionalidades:
   - id: assistente.chatgpt-local
     nome: Prova de assinatura própria do ChatGPT
     descricao: Experimento não comercial, apenas desenvolvimento local em Windows, isolado do gateway e sem armazenamento remoto de OAuth.
-    simbolos: [src/dados/regras/assistente/chatgptLocal.ts#chatGPTLocalDisponivel, src/dados/regras/assistente/chatgptLocal.ts#consultarChatGPTLocal]
+    simbolos: [src/dados/regras/assistente/chatgptLocal.ts#chatGPTLocalDisponivel, src/dados/regras/assistente/chatgptLocal.ts#consultarChatGPTLocal, src/dados/regras/assistente/chatgptLocal.ts#descobrirChatGPTLocal]
     regras:
+      - regra: Antes de transmitir contexto, o cliente descobre o manifesto da ponte pareada e recusa divergência de catálogo. Descoberta não usa a assinatura nem grava dados.
+        evidencia: src/dados/regras/assistente/chatgptLocal.ts#descobrirChatGPTLocal
       - regra: A opção só existe em desenvolvimento web no loopback 8081. A ponte exige origem exata e pareamento efêmero; a proposta passa pelo contrato antes da revisão, sem fallback Gemini.
         evidencia: src/dados/regras/assistente/chatgptLocal.ts#consultarChatGPTLocal
     regras_estado: lido-no-codigo
