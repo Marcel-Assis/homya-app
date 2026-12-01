@@ -132,9 +132,17 @@ function AssistenteDaConta() {
     return (
       <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="O que eu entendi" className="mb-6">
-          <Texto estilo="corpo">{nada ? 'Não encontrei nada para mudar.' : `Proponho ${r.operacoes.length === 1 ? 'uma mudança' : `${r.operacoes.length} mudanças`}. Desligue o que não quiser.`}</Texto>
+          <Texto estilo="corpo">{nada ? (r.orientacoes?.length ? 'Aqui estão os próximos passos que posso sugerir.' : 'Não encontrei nada para mudar.') : `Proponho ${r.operacoes.length === 1 ? 'uma mudança' : `${r.operacoes.length} mudanças`}. Desligue o que não quiser.`}</Texto>
           {e.fonte !== 'ia' ? <Texto estilo="detalhe" tom="suave" className="mt-1">{e.limite ? 'O orçamento não comporta outra chamada de IA. Usei apenas as regras locais.' : 'Entendido sem a IA, só pelas frases comuns.'}</Texto> : null}
         </Capa>
+        {r.orientacoes?.map((o, k) => (
+          <View key={k} className="mb-6 gap-3">
+            <Capa rotulo="Entendendo o problema"><Texto estilo="corpo">{o.resumo}</Texto></Capa>
+            {o.possibilidades.length ? <Grupo rotulo="Possibilidades a verificar">{o.possibilidades.map((p, j) => <Linha key={j} titulo={p} />)}</Grupo> : null}
+            <Grupo rotulo="Próximos passos sugeridos">{o.proximosPassos.map((p, j) => <Linha key={j} titulo={p} />)}</Grupo>
+            <Texto estilo="detalhe" tom="suave">Orientação da IA, sem pesquisa externa confirmada. Nenhuma ação foi executada.</Texto>
+          </View>
+        ))}
         {r.operacoes.length ? (
           <Grupo rotulo="O que muda" className="mb-6">
             {r.operacoes.map(o => (
@@ -164,7 +172,7 @@ function AssistenteDaConta() {
     <Tela titulo="Assistente" voltar={['Hoje', '/']} aba="index" contexto="Seu dia mudou? Eu ajusto com você">
       <Atalhos rotulo="Exemplos" itens={EXEMPLOS.map(x => ({ icone: x.icone, titulo: x.titulo, aoTocar: () => { setTexto(x.texto); setErro(''); } }))} />
       <Campo
-        rotulo="O que aconteceu?"
+        rotulo="O que você precisa resolver?"
         value={texto}
         onChangeText={t => { setTexto(t.slice(0, MAX)); if (erro) setErro(''); }}
         multiline
