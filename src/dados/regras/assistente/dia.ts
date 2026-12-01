@@ -20,7 +20,7 @@ export function duracaoRealTarefa(t: Pick<Tarefa, 'due_time' | 'opts'>): number 
 }
 const titulo = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 80);
 
-export type Ref = { ref: string; id: string; titulo: string; origem: 'tarefa' | 'compromisso' | 'compra' };
+export type Ref = { ref: string; id: string; titulo: string; origem: 'tarefa' | 'compromisso' | 'compra' | 'plano'; revisao?: number };
 export type DiaDoAssistente = { dia: Dia; refs: Ref[] };
 
 /** O dia de hoje para o planejador e as referências para a IA. `agora` em minutos desde 00:00.
@@ -64,4 +64,15 @@ export function selecionarMemoria<F extends { chave: string; valor: string; vali
     return { f, ordem, pontos };
   }).filter(x => x.pontos > 0).sort((a, b) => b.pontos - a.pontos || a.ordem - b.ordem);
   return candidatos.slice(0, 6).map(x => x.f);
+}
+
+
+/** Somente planos ativos, em pedido relacionado a plano; IDs e revisão ficam no aparelho. */
+export const pedePlano = (texto: string) => /\b(plano|planos|programa|programas|rotina|rotinas|pausar|pausa|suspender|parar)\b/i.test(texto.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+export function incluirPlanos(d: DiaDoAssistente, planos: readonly { id: string; nome: string; status: string; current_revision: number }[]): DiaDoAssistente {
+  const refs = [...d.refs];
+  // Reserva até oito referências para planos quando o pedido explicitamente os menciona.
+  const novos = planos.filter(p => p.status === 'active' && Number.isSafeInteger(p.current_revision) && p.current_revision > 0).slice(0, 8);
+  const restantes = refs.slice(0, MAX_REFS - novos.length);
+  return { ...d, refs: [...restantes, ...novos.map((p, i): Ref => ({ ref: `r${restantes.length + i + 1}`, id: p.id, titulo: titulo(p.nome), origem: 'plano', revisao: p.current_revision }))] };
 }
