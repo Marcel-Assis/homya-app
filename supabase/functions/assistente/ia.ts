@@ -23,6 +23,12 @@ export const ESQUEMA = obj({
             obj({ tipo: { const: "semanal" }, dias: { type: "array", minItems: 1, maxItems: 7, items: { type: "integer", minimum: 0, maximum: 6 } } }, ["tipo", "dias"]),
             obj({ tipo: { const: "mensal" }, dia: { type: "integer" } }, ["tipo", "dia"]),
           ] } }, ["tipo", "titulo"]),
+        obj({ tipo: { const: "criar_habito" }, habito: { anyOf: [
+          obj({ tipo: { const: "frequencia" }, titulo: { type: "string" }, meta: { type: "integer" }, periodo: { type: "string", enum: ["day","week","month"] } }, ["tipo","titulo","meta","periodo"]),
+          obj({ tipo: { const: "corrida" }, titulo: { type: "string" }, meta: { type: "number" }, unidade: { type: "string", enum: ["km","dias"] }, dias: { type: "array", maxItems: 7, items: { type: "integer", minimum: 0, maximum: 6 } } }, ["tipo","titulo","meta","unidade"]),
+          obj({ tipo: { const: "contador" }, titulo: { type: "string" }, meta: { type: "number" }, unidade: { type: "string" }, inicial: { type: "number" } }, ["tipo","titulo","meta","unidade"]),
+          obj({ tipo: { const: "medida" }, titulo: { type: "string" }, meta: { type: "number" }, unidade: { type: "string" }, inicial: { type: "number" } }, ["tipo","titulo","meta","unidade","inicial"]),
+        ] } }, ["tipo","habito"]),
         obj({ tipo: { const: "adicionar_compra" }, itens: { type: "array", minItems: 1, maxItems: 20, items: obj({ nome: { type: "string" }, quantidade: { type: "integer" } }, ["nome"]) } }, ["tipo", "itens"]),
         obj({ tipo: { const: "marcar_comprado" }, ref: REF }, ["tipo", "ref"]),
         obj({ tipo: { const: "pausar_plano" }, ref: REF }, ["tipo", "ref"]),
@@ -45,6 +51,7 @@ Regras:
 - "lembrar" só quando a pessoa pede para guardar algo dela (preferência, horário, restrição). Nunca guarde saúde, diagnóstico,
   remédio, dinheiro, endereço, documento ou dados de outras pessoas: use "nao_suportado" explicando que isso não se guarda.
 - Para criar tarefa recorrente: dias (intervalo 1 a 90), semanal (0 domingo a 6 sábado), mensal (dia 1 a 31 ou -1 último); fim e aviso exigem hora; ate exige recorrência. passos são textos das etapas, até 12. Não invente parâmetros.
+- criar_habito: frequência por dia/semana/mês, corrida por dias ou km semanais, contador ou medida com unidade. Medida exige valor inicial. Não invente valor inicial, horários, metas clínicas ou vínculo com tarefas; os hábitos são privados. Pergunte se faltar parâmetro.
 - Pergunte só o indispensável (uma pergunta curta). Se não houver ação suportada, use "nao_suportado" com uma alternativa útil.
 - Não dê conselho médico. Não prometa nada que o esquema não permita (pagar, enviar mensagem, comprar sozinho).`;
 
