@@ -1,5 +1,7 @@
 # Homya 2.0: documento vivo de execução
 
+> **Retomada 02/12 (PR #309, pendente de integração):** titular autorizou preparar Worker separado homya-lab mantendo Access e H1; artefato fechado 15564581969 confirmado não expirado. Prova local e matriz de paridade propostas no [PR #309](https://github.com/Marcel-Assis/homya-app/pull/309), SHA 57dbb0a1e33f9e6840e65e187cbe91bca4b364c4. Na consulta, Lab 46920306399, Banco 46920306224, Docs 46920306940 e Testes 46920306090 em execução. Sem criação de Worker, troca de domínio, flag, DDL ou IA paga. Verificar checks e Full antes do merge; Cloudflare exige operação manual. Build ativo e flag continuam sujeitos a aprovação separada.
+>
 > Estado operacional do Homya 2.0. **Ler primeiro** em toda sessão, depois [mvp.md](mvp.md). Especificação oficial: [especificacao.md](especificacao.md)
 > (a seção 20 prevalece). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > Atualizar ao fim de cada lote, no formato abaixo; não marcar como feito o que só foi planejado; citar SHA, PR, run e evidência.
