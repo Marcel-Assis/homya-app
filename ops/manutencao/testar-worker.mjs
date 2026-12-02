@@ -44,3 +44,17 @@ test('HEAD sem corpo; POST e configuração incompleta falham fechados',async()=
   assert.equal((await worker.fetch(requisicao('/'),{SUPORTE_EMAIL:'" onclick="x@example.com'})).status,503);
   assert.equal(chamadas.length,0);
 });
+
+test('entrada privada desativada por padrão, destino fixo H1 e nunca Lab',async()=>{
+  const {env,chamadas}=ambiente();
+  for(const flag of [undefined,'false','TRUE',true]){
+    const h=await (await worker.fetch(requisicao('/?destino=https://example.invalid'),{...env,H1_ACESSO_PRIVADO:flag})).text();
+    assert.doesNotMatch(h,/Acessar Homya|app\.homya\.app/);
+  }
+  const h=await (await worker.fetch(requisicao('/?destino=https://example.invalid'),{...env,H1_ACESSO_PRIVADO:'true'})).text();
+  assert.match(h,/href="https:\/\/app\.homya\.app\/"[^>]*>Acessar Homya<\/a>/);
+  assert.doesNotMatch(h,/example\.invalid\/|lab\.homya\.app|<script/);
+  const e=await (await worker.fetch(requisicao('/excluir-conta'),{...env,H1_ACESSO_PRIVADO:'true'})).text();
+  assert.doesNotMatch(e,/Acessar Homya/);
+  assert.equal(chamadas.length,0);
+});
