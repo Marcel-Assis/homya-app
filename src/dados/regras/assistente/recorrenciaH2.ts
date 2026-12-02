@@ -82,5 +82,7 @@ export function projetarSerieH2(entrada: unknown, periodo: unknown, excecoes: un
     (dentro(o.dia) ? ocorrencias : transferidas).push(o);
   }
   const ordenar = (a: Ocorrencia,b: Ocorrencia) => a.dia.localeCompare(b.dia) || a.origem.localeCompare(b.origem);
-  return {estado:'projetada',primeira,ocorrencias:ocorrencias.sort(ordenar),transferidas:transferidas.sort(ordenar)};
+  ocorrencias.sort(ordenar);
+  transferidas.sort(ordenar);
+  return {estado:'projetada',primeira,ocorrencias,transferidas};
 }
