@@ -33,7 +33,7 @@ create table homya_privado.operacoes_detalhes_tarefas (
   unique(titular_id,tarefa_id,revisao),
   foreign key(titular_id,tarefa_id) references public.tarefas(titular_id,id) on delete restrict,
   foreign key(titular_id,tarefa_id,passo_id) references homya_privado.passos_tarefas(titular_id,tarefa_id,id) on delete restrict,
-  check((resultado='confirmado' and tarefa_id is not null and revisao between 1 and 9007199254740991
+  check((resultado='confirmado' and tarefa_id is not null and revisao is not null and revisao between 1 and 9007199254740991
       and (tipo='detalhes')=(passo_id is null)) or
     (resultado<>'confirmado' and tarefa_id is null and passo_id is null and revisao is null))
 );

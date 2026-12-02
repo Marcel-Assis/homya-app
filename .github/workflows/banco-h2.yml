@@ -151,6 +151,18 @@ jobs:
           supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/aprovacao_ocorrencias.test.sql
 
+      - name: Provar organização pessoal (somente local)
+        run: |
+          for candidata in detalhes_tarefas compromissos; do
+            sleep 1
+            supabase migration new "${candidata}_h2"
+            arquivo="$(find supabase/migrations -name "*_${candidata}_h2.sql" -type f)"
+            test -f "$arquivo"
+            cp "candidatas/$candidata.sql" "$arquivo"
+            supabase migration up --local
+          done
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/organizacao_pessoal.test.sql
+
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.
     needs: banco-h2
