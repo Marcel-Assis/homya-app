@@ -5,6 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from './supabase';
+import { manutencaoH1Ativa } from './acessoTemporarioH1';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -28,6 +29,7 @@ export function traduzirErro(msg: string): string {
 }
 
 export async function entrarComSenha(modo: 'entrar' | 'criar', email: string, senha: string, captchaToken?: string) {
+  if(modo==='criar'&&manutencaoH1Ativa())return {erro:'Novos cadastros estão suspensos durante a manutenção.'};
   const op = { email, password: senha, options: captchaToken ? { captchaToken } : undefined };
   const r = modo === 'entrar' ? await supabase.auth.signInWithPassword(op) : await supabase.auth.signUp(op);
   if (r.error) {

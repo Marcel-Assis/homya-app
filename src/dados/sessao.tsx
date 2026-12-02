@@ -14,6 +14,7 @@ import { lojaEntrar } from './loja';
 import { JA_ENTROU, linkDeRecuperacao } from './entrar';
 import { limparTempoPrograma } from './tempoPrograma';
 import { apagarCopias } from './copiaLocal';
+import { manutencaoH1Ativa,definirTokenH1,verificarAcessoH1,type AcessoTemporarioH1 } from './acessoTemporarioH1';
 
 /* uma linha de my_households() no banco (migração v99) */
 export type Casa = {
@@ -28,6 +29,8 @@ export type Casa = {
 
 type Recuperacao = { tipo: 'verificando' | 'invalida' } | { tipo: 'senha'; uid: string };
 type Sessao = {
+  acessoH1: AcessoTemporarioH1;
+  trocarContaH1: () => Promise<void>;
   recuperacao: Recuperacao | null;
   encerrarRecuperacao: () => Promise<boolean>;
   configurado: boolean;
@@ -49,6 +52,7 @@ const kCasa = (uid: string) => `homya-casa-${uid}`;
 
 export function SessaoProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
+  const [acessoH1,setAcessoH1]=useState<AcessoTemporarioH1>('livre');
   const [casas, setCasas] = useState<Casa[]>([]);
   const [casaId, setCasaId] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(configurado);
@@ -61,45 +65,128 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   // o tempo do programa segue a conta logada, não o uid escondido durante a recuperação de senha
   const contaLogada = sessao?.user.id ?? null;
   const donoTempo=useRef<string|null>(null);
-  useEffect(()=>{const anterior=donoTempo.current;donoTempo.current=contaLogada;if(anterior&&anterior!==contaLogada){void limparTempoPrograma(anterior);}},[contaLogada]);
+  useEffect(()=>{
+    if(acessoH1==='verificando'||acessoH1==='negado'||acessoH1==='indisponivel'){return;}
+    const anterior=donoTempo.current;
+    donoTempo.current=contaLogada;
+    if(anterior&&anterior!==contaLogada){void limparTempoPrograma(anterior);}
+  },[contaLogada,acessoH1]);
 
   useEffect(() => {
     if (!configurado) return;
     let recebeuEvento = false;
     let vivo = true;
-    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
-      recebeuEvento = true;
-      void carregarFila(s?.user.id ?? null); // fila por conta (#295)
+    // O fluxo normal do H1 fica idêntico quando o build temporário não está ativo.
+    if(!manutencaoH1Ativa()){
+      const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+        recebeuEvento = true;
+        void carregarFila(s?.user.id ?? null); // fila por conta (#295)
+        if (evento === 'PASSWORD_RECOVERY' && s) {
+          setRec({ tipo: 'senha', uid: s.user.id });
+          setCarregando(false);
+        } else if (evento === 'SIGNED_OUT') {
+          if (atualRec.current) setRec({ tipo: 'invalida' });
+          setCarregando(false);
+        } else if (atualRec.current?.tipo === 'senha' && s?.user.id !== atualRec.current.uid) {
+          setRec({ tipo: 'invalida' });
+        }
+        setSessao(s);
+        if (s) gravar(JA_ENTROU, 1);
+        if (!atualRec.current && (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED')) liberarFila();
+      });
+      supabase.auth.getSession().then(({ data }) => {
+        if (!vivo) return;
+        if (!recebeuEvento) {
+          void carregarFila(data.session?.user.id ?? null);
+          setSessao(data.session);
+          if (data.session) gravar(JA_ENTROU, 1);
+        }
+        const cedo = pegarRecuperacaoCedo(); // evento de recuperação que saiu antes desta inscrição
+        if (cedo && data.session?.user.id === cedo && atualRec.current?.tipo === 'verificando') {
+          setSessao(data.session); setRec({ tipo: 'senha', uid: cedo }); setCarregando(false); return;
+        }
+        // Uma URL de recuperação sem evento verificado (link vencido, reutilizado
+        // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
+        if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
+        if (!data.session || atualRec.current) setCarregando(false);
+      }, () => { if (vivo) { if (atualRec.current) { setRec({ tipo: 'invalida' }); } setCarregando(false); } });
+      return () => { vivo = false; data.subscription.unsubscribe(); };
+    }
+    let geracao=0;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let ultima:Session|null=null;
+    let ultimoEvento:string='INITIAL_SESSION';
+    const confirmar=(evento:string,s:Session|null)=>{
+      void carregarFila(s?.user.id ?? null);
       if (evento === 'PASSWORD_RECOVERY' && s) {
         setRec({ tipo: 'senha', uid: s.user.id });
         setCarregando(false);
-      } else if (evento === 'SIGNED_OUT') {
+      } else if (evento === 'SIGNED_OUT'||!s) {
         if (atualRec.current) setRec({ tipo: 'invalida' });
         setCarregando(false);
       } else if (atualRec.current?.tipo === 'senha' && s?.user.id !== atualRec.current.uid) {
         setRec({ tipo: 'invalida' });
       }
       setSessao(s);
-      if (s) gravar(JA_ENTROU, 1);
-      if (!atualRec.current && (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED')) liberarFila();
+      if(atualRec.current){setCarregando(false);}
+      if(s){gravar(JA_ENTROU,1);}
+      if(!atualRec.current&&(evento==='SIGNED_IN'||evento==='TOKEN_REFRESHED')){liberarFila();}
+    };
+    const receber=(evento:string,s:Session|null,revalidando=false)=>{
+      const g=++geracao;
+      if(timer){clearTimeout(timer);}
+      ultima=s;ultimoEvento=evento;
+      if(!s){
+        definirTokenH1(null);setAcessoH1('livre');confirmar(evento,s);return;
+      }
+      definirTokenH1(null);
+      if(!revalidando){
+        setAcessoH1('verificando');setCarregando(true);setSessao(null);
+        void carregarFila(null);
+      }
+      void verificarAcessoH1(s).then(resultado=>{
+        if(!vivo||g!==geracao){return;}
+        setAcessoH1(resultado);
+        if(resultado!=='permitido'){
+          definirTokenH1(null);setSessao(null);void carregarFila(null);setCarregando(false);
+          return;
+        }
+        definirTokenH1(s.access_token);
+        if(!revalidando){confirmar(evento,s);}
+        // Revalidar a allowlist sem reiniciar a sessão ou abrir nova autenticação.
+        timer=setTimeout(()=>{if(vivo&&ultima)receber(ultimoEvento,ultima,true);},240000);
+      });
+    };
+    const { data }=supabase.auth.onAuthStateChange((evento,s)=>{
+      recebeuEvento=true;
+      receber(evento,s);
     });
     supabase.auth.getSession().then(({ data }) => {
-      if (!vivo) return;
-      if (!recebeuEvento) {
-        void carregarFila(data.session?.user.id ?? null);
-        setSessao(data.session);
-        if (data.session) gravar(JA_ENTROU, 1);
+      if(!vivo)return;
+      const cedo=pegarRecuperacaoCedo();
+      if(!recebeuEvento){
+        const recuperada=cedo&&data.session?.user.id===cedo&&atualRec.current?.tipo==='verificando';
+        if(!recuperada&&Platform.OS==='web'&&atualRec.current?.tipo==='verificando')setRec({tipo:'invalida'});
+        receber(recuperada?'PASSWORD_RECOVERY':'INITIAL_SESSION',data.session);
+      }else if(cedo&&data.session?.user.id===cedo&&atualRec.current?.tipo==='verificando'){
+        receber('PASSWORD_RECOVERY',data.session);
+      }else if(Platform.OS==='web'&&atualRec.current?.tipo==='verificando'){
+        setRec({tipo:'invalida'});
+        if(!data.session)setCarregando(false);
       }
-      const cedo = pegarRecuperacaoCedo(); // evento de recuperação que saiu antes desta inscrição
-      if (cedo && data.session?.user.id === cedo && atualRec.current?.tipo === 'verificando') {
-        setSessao(data.session); setRec({ tipo: 'senha', uid: cedo }); setCarregando(false); return;
+    },()=>{
+      if(vivo&&!recebeuEvento){
+        if(atualRec.current){setRec({tipo:'invalida'});}
+        receber('INITIAL_SESSION',null);
       }
-      // Uma URL de recuperação sem evento verificado (link vencido, reutilizado
-      // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
-      if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
-      if (!data.session || atualRec.current) setCarregando(false);
-    }, () => { if (vivo) { if (atualRec.current) { setRec({ tipo: 'invalida' }); } setCarregando(false); } });
-    return () => { vivo = false; data.subscription.unsubscribe(); };
+    });
+    return ()=>{
+      vivo=false;
+      ++geracao;
+      if(timer){clearTimeout(timer);}
+      definirTokenH1(null);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   // No app nativo, o PKCE precisa trocar o código explicitamente. O evento de
@@ -218,9 +305,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut({ scope: 'local' });
   }, [uid]);
 
+  const trocarContaH1=useCallback(async()=>{
+    // Não usar o logout que apaga cópias; uma conta recusada não foi admitida.
+    try{await supabase.auth.signOut({scope:'local'});}catch{/* manter bloqueio se a sessão não puder ser encerrada */}
+  },[]);
   const valor = useMemo(
-    () => ({ configurado, carregando, sessao: recuperacao ? null : sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao }),
-    [carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao],
+    () => ({ acessoH1,trocarContaH1,configurado, carregando, sessao: recuperacao ? null : sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao }),
+    [acessoH1,trocarContaH1,carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair, recuperacao, encerrarRecuperacao],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
