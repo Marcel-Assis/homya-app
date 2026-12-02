@@ -25,6 +25,9 @@ create table homya_privado.series_tarefas (
   ate date check (ate>=primeira and ate<=date '9998-12-31'),
   hora time without time zone check (hora<time '24:00' and extract(second from hora)=0),
   fuso text not null check (char_length(fuso)<=100 and fuso ~ '^(UTC|[A-Za-z_+-]+(/[A-Za-z0-9_+-]+)+)$'),
+  duracao_min integer check(duracao_min between 1 and 1440),
+  prioridade text check(prioridade in ('baixa','normal','alta')),
+  aviso_min integer check(aviso_min between 0 and 10080),
   regra text not null,
   intervalo int,
   mascara_semana int,
@@ -99,8 +102,8 @@ begin
     raise exception 'Fuso inválido' using errcode='23514';
   end if;
   if tg_op='UPDATE' then
-    if row(new.id,new.titular_id,new.primeira,new.ate,new.fuso,new.regra,new.intervalo,new.mascara_semana,new.dia_mensal)
-      is distinct from row(old.id,old.titular_id,old.primeira,old.ate,old.fuso,old.regra,old.intervalo,old.mascara_semana,old.dia_mensal) then
+    if row(new.id,new.titular_id,new.titulo,new.primeira,new.ate,new.hora,new.fuso,new.regra,new.intervalo,new.mascara_semana,new.dia_mensal,new.duracao_min,new.prioridade,new.aviso_min)
+      is distinct from row(old.id,old.titular_id,old.titulo,old.primeira,old.ate,old.hora,old.fuso,old.regra,old.intervalo,old.mascara_semana,old.dia_mensal,old.duracao_min,old.prioridade,old.aviso_min) then
       raise exception 'Regra da série imutável nesta versão' using errcode='23514';
     end if;
   end if;
