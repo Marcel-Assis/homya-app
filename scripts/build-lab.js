@@ -7,12 +7,13 @@ const src=path.join(root,'apps/homya-lab');
 const out=path.join(root,'dist-lab');
 async function main(){
   const ativo=process.env.EXPO_PUBLIC_HOMYA_H2_HABILITADO==='true';
+  const organizacao=ativo&&process.env.EXPO_PUBLIC_HOMYA_H2_ORGANIZACAO==='true';
   const chave=process.env.EXPO_PUBLIC_HOMYA_H2_CHAVE_PUBLICAVEL||'';
   if(ativo&&!/^sb_publishable_[A-Za-z0-9_-]+$/.test(chave))throw Error('Lab ativo exige chave publicável H2');
   // Nunca embutir chave secreta, mesmo em build inativo.
   const resultado=await build({entryPoints:[path.join(src,'entrada.ts')],outfile:path.join(out,'lab.js'),
     bundle:true,platform:'browser',format:'iife',target:'es2022',minify:true,metafile:true,write:false,
-    define:{'process.env.EXPO_PUBLIC_HOMYA_H2_HABILITADO':JSON.stringify(ativo?'true':'false'),'process.env.EXPO_PUBLIC_HOMYA_H2_CHAVE_PUBLICAVEL':JSON.stringify(ativo?chave:'')},logLevel:'silent'});
+    define:{'process.env.EXPO_PUBLIC_HOMYA_H2_HABILITADO':JSON.stringify(ativo?'true':'false'),'process.env.EXPO_PUBLIC_HOMYA_H2_ORGANIZACAO':JSON.stringify(organizacao?'true':'false'),'process.env.EXPO_PUBLIC_HOMYA_H2_CHAVE_PUBLICAVEL':JSON.stringify(ativo?chave:'')},logLevel:'silent'});
   const entradas=Object.keys(resultado.metafile.inputs);
   const indevido=entradas.filter(x=>/^(src\/app\/|src\/dados\/(supabase|sessao|pwa|erros|uso|instalar)\.|src\/tema\/|node_modules\/(expo|react-native|@sentry\/))/u.test(x.replaceAll('\\','/')));
   if(indevido.length)throw Error('Dependência H1 encontrada no bundle privado');

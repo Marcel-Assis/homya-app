@@ -99,7 +99,7 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     return {estado:'revisar',geracao,acao:r.acao,destino:r.destino} as const;
   }
   async function concluir(acao:()=>Promise<{estado:string}>){
-    ocupado=true;invalidar();
+    ocupado=true;proposta=null;
     try{
       const r=await acao();
       if(encerrado)return snapshot();
@@ -116,6 +116,7 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   async function recuperar(){
     if(encerrado||ocupado||vista==='agenda'||pendencia!=='pendente')return snapshot();
     const c=vista==='series'?series:vista==='ocorrencias'?ocorrencias:mods[vista].controle;
+    invalidar();
     return concluir(()=>c.repetir());
   }
   async function registros(ref:string,g:number){
