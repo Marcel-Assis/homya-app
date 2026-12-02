@@ -301,3 +301,10 @@ funcionalidades:
     simbolos: [src/components/MenuBrilho.tsx#MenuBrilho, "src/app/(abas)/_layout.tsx#Abas", "src/app/(abas)/_layout.tsx#ErrorBoundary", src/lib/caminho.ts#nomeDoVoltar, src/lib/porItem.tsx#porItem, src/components/comum/ErroDaTela.tsx#ErroDaTela]
     regras_estado: nao-verificado
     estado: implementada
+
+  - id: perfil.acesso_temporario_h1
+    nome: Acesso temporário durante manutenção
+    descricao: Candidato de login existente com verificação de identidade no Worker antes de carregar dados; somente build web explicitamente preparado no apex.
+    simbolos: [src/dados/acessoTemporarioH1.ts#entradaTemporariaH1, src/dados/acessoTemporarioH1.ts#manutencaoH1Ativa, src/dados/acessoTemporarioH1.ts#definirTokenH1, src/dados/acessoTemporarioH1.ts#transporteH1Permitido, src/dados/acessoTemporarioH1.ts#verificarAcessoH1]
+    regras_estado: nos-filhos
+    estado: escondida
