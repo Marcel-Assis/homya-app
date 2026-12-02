@@ -85,6 +85,7 @@ test('servidor verifica usuário autenticado no Auth H1, não aceita email digit
   let status=200;
   const f=t.mock.method(globalThis,'fetch',async (url,opts)=>{
     assert.equal(url,'https://btxhdniugpyfmhtspiqj.supabase.co/auth/v1/user');
+    assert.equal(opts.redirect,'manual');
     assert.equal(opts.headers.apikey,'sb_publishable_fixture');assert.equal(opts.headers.authorization,'Bearer a.b.c');
     return Response.json(user,{status});
   });
@@ -98,6 +99,11 @@ test('servidor verifica usuário autenticado no Auth H1, não aceita email digit
   assert.equal((await verificar({}, {...env,H1_ACCESS_EMAILS:outro})).status,403);
   status=401;assert.equal((await verificar()).status,403);
   status=503;assert.equal((await verificar()).status,503);
+  for(const redirect of [301,302,303,307,308]){
+    status=redirect;const antes=f.mock.callCount();
+    assert.equal((await verificar()).status,503);assert.equal(f.mock.callCount(),antes+1);
+  }
+  status=201;assert.equal((await verificar()).status,503);
   const n=f.mock.callCount();
   assert.equal((await verificar({origin:'https://evil.invalid'})).status,403);
   assert.equal((await verificar({cookie:''})).status,403);

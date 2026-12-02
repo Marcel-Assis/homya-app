@@ -60,9 +60,10 @@ async function autorizar(req,cfg,env){
   if(bearer.length>8192||!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(bearer))return respostaAutorizacao(req,401,{permitido:false});
   if(!await buildPreparado(env))return respostaAutorizacao(req,503,{permitido:false});
   try{
-    const r=await fetch(SUPABASE+'/auth/v1/user',{method:'GET',headers:{apikey:cfg.chave,authorization:bearer,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(4000)});
+    const r=await fetch(SUPABASE+'/auth/v1/user',{method:'GET',headers:{apikey:cfg.chave,authorization:bearer,accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(4000)});
     if(r.status===401||r.status===403)return respostaAutorizacao(req,403,{permitido:false});
-    if(!r.ok)return respostaAutorizacao(req,503,{permitido:false});
+    // Manual é suportado também em runtimes anteriores a 2026-12-22; nunca seguir redirects com bearer.
+    if(r.status!==200)return respostaAutorizacao(req,503,{permitido:false});
     const u=await r.json();
     if(u.role!=='authenticated'||u.is_anonymous!==false||!emailValido(u.email)||!cfg.emails.has(u.email.toLowerCase())||
        typeof u.email_confirmed_at!=='string'||!Number.isFinite(Date.parse(u.email_confirmed_at))||
