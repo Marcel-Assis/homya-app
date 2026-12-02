@@ -112,3 +112,14 @@ test('SW temporário sem cache e sem exclusão de dados; mantém push',async()=>
   assert.doesNotMatch(body,/addEventListener\('fetch'|caches\.delete|indexedDB\.deleteDatabase/);
   assert.equal(chamadas.length,0);
 });
+
+test('callback original abre shell, estabelece intenção para assets e nunca autentica',async()=>{
+  const {env,chamadas}=preparado();
+  const r=await worker.fetch(req('/?recuperar=1&code=fixture'),env);
+  assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/__Host-homya-h1-entrada=1/);
+  assert.equal(new URL(chamadas[0].url).search,'?recuperar=1&code=fixture');
+  for(const p of ['/%61dmin.html','//admin.html','/%2561dmin.html','/config%2ejs']){
+    const r=await worker.fetch(req(p,{cookie}),env);assert.match(await r.text(),/Estamos evoluindo/);
+  }
+  assert.equal(chamadas.length,1);
+});

@@ -37,8 +37,9 @@ function intencao(req){
   const vs=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(COOKIE+'='));
   return vs.length===1&&vs[0]===COOKIE+'=1';
 }
+function cookieEntrada(abrir){return COOKIE+'='+(abrir?'1':'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(abrir?86400:0);}
 function redirecionar(req,abrir){
-  return responder(req,'',303,{...HEADERS,'Location':abrir?'/entrar':'/','Set-Cookie':COOKIE+'='+(abrir?'1':'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(abrir?86400:0),'Vary':'Cookie'});
+  return responder(req,'',303,{...HEADERS,'Location':abrir?'/entrar':'/','Set-Cookie':cookieEntrada(abrir),'Vary':'Cookie'});
 }
 function indisponivel(req,status=503){
   return responder(req,'Serviço temporariamente indisponível.',status,{'Cache-Control':'no-store, private','Vary':'Cookie','Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff'});
@@ -122,13 +123,22 @@ export default {
     }
     if(url.origin===HOST&&env.H1_ACESSO_PRIVADO==='true'&&path==='/sw.js')return responder(request,SW_REDE,200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store, private','Service-Worker-Allowed':'/','X-Content-Type-Options':'nosniff'});
     // Nenhum painel de administração ou configuração do painel é encaminhado por esta entrada.
-    const bloqueado=/^\/(?:admin(?:[./]|$)|config\.js$|__homya(?:[\/_]|$))/i.test(path);
+    let normalizado;
+    try{normalizado=decodeURIComponent(path).replace(/\\/g,'/').replace(/\/{2,}/g,'/');}catch{return indisponivel(request,400);}
+    // Não encaminhar paths ambíguos, encoding duplo ou traversals ao binding.
+    const bloqueado=normalizado!==path||normalizado.includes('%')||normalizado.split('/').some(p=>p==='.'||p==='..')||/^\/(?:admin(?:[./]|$)|config\.js$|__homya(?:[\/_]|$))/i.test(normalizado);
     // Cookie é intenção de abrir a shell. Mesmo com ele forjado, o build precisa ter gate.
     // PKCE e recuperação voltam ao apex; permitir shell nesses callbacks, não conceder acesso.
     const callback=path==='/'&&(url.searchParams.has('code')||url.searchParams.get('recuperar')==='1'||url.searchParams.has('error'));
     if(cfg&&!bloqueado&&!EXCLUSAO.has(path)&&!LEGAIS.has(path)&&(intencao(request)||callback)){
       if(!await buildPreparado(env))return indisponivel(request);
-      return encaminharH1(request,env);
+      const resposta=await encaminharH1(request,env);
+      if(callback&&!intencao(request)&&resposta.ok){
+        // Recuperação em outro navegador precisa da intenção também para os assets.
+        const headers=new Headers(resposta.headers);headers.set('Set-Cookie',cookieEntrada(true));
+        return new Response(resposta.body,{status:resposta.status,headers});
+      }
+      return resposta;
     }
     if (LEGAIS.has(path) || PUBLICOS.has(path)) {
       if (!env.HOMYA_ORIGEM?.fetch) return responder(request,'Serviço temporariamente indisponível.',503,{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'});
