@@ -57,6 +57,15 @@ jobs:
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/series_tarefas.test.sql
           mkdir -p "$RUNNER_TEMP/h2-series-candidata"
           cp "$arquivo" "$RUNNER_TEMP/h2-series-candidata/"
+          # O nome da segunda migração deve ser posterior ao da primeira.
+          sleep 1
+          supabase migration new operacoes_ocorrencias_h2
+          operacoes="$(find supabase/migrations -name '*_operacoes_ocorrencias_h2.sql' -type f)"
+          test -f "$operacoes"
+          cp candidatas/operacoes_ocorrencias.sql "$operacoes"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/operacoes_ocorrencias.test.sql
+          cp "$operacoes" "$RUNNER_TEMP/h2-series-candidata/"
       - uses: actions/upload-artifact@v4
         with:
           name: h2-series-candidata-nao-aplicar

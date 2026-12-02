@@ -45,8 +45,7 @@ create table homya_privado.excecoes_tarefas (
   estado text not null check (estado in ('prevista','concluida','pulada')),
   revisao bigint not null check (revisao between 1 and 9007199254740991),
   primary key(titular_id,serie_id,origem),
-  foreign key(titular_id,serie_id) references homya_privado.series_tarefas(titular_id,id) on delete restrict,
-  check (estado<>'prevista' or dia_exibido<>origem)
+  foreign key(titular_id,serie_id) references homya_privado.series_tarefas(titular_id,id) on delete restrict
 );
 create index excecoes_tarefas_destino_idx on homya_privado.excecoes_tarefas(titular_id,serie_id,dia_exibido,origem);
 alter table homya_privado.series_tarefas enable row level security;
@@ -118,7 +117,7 @@ begin
         where e.titular_id=u and e.serie_id=alvo and e.dia_exibido between inicio and fim
     )
     select o.d,coalesce(e.dia_exibido,o.d),
-      case when e.estado='prevista' then 'reagendada' else coalesce(e.estado,'prevista') end,
+      case when e.estado='prevista' and e.dia_exibido<>e.origem then 'reagendada' else coalesce(e.estado,'prevista') end,
       coalesce(e.revisao,0::bigint),coalesce(e.dia_exibido,o.d) between inicio and fim
     from origens o left join homya_privado.excecoes_tarefas e
       on e.titular_id=u and e.serie_id=alvo and e.origem=o.d
