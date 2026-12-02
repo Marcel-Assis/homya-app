@@ -37,11 +37,22 @@ begin
   if r->'itens'->1->>'duracaoMin' is distinct from '30' or r->'itens'->3->>'duracaoMin' is distinct from '60'
     or r::text like '%'||s::text||'%' or r::text like '%aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa%'
     or (select count(*) from homya_privado.recortes)<>rec_count then raise exception 'Histórico/identidade/efeito colateral %',r; end if;
+  -- Mesmo recorte e projeção: v1 corresponde à tarefa t1, nunca ao título.
+  r:=homya_privado.consultar_planejamento_h2(d,d+1,'UTC');
+  if r->>'recorte' is null or r->'resposta'->'itens'->0->>'ref' is distinct from 'v1'
+    or not exists(select 1 from homya_privado.recorte_tarefas m where m.recorte_id=(r->>'recorte')::uuid and m.ref='t1' and m.tarefa_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and m.revisao=0)
+    or (select count(*) from homya_privado.recorte_tarefas m where m.recorte_id=(r->>'recorte')::uuid)<>1 then raise exception 'Mapa de planejamento %',r; end if;
+  if homya_privado.executar_primeira_fatia(jsonb_build_object('versao',1,'tipo','reagendar','operacaoId',gen_random_uuid(),'ref','t2','revisao',0,'dia',to_char(d,'YYYY-MM-DD'),'hora','08:30'),(r->>'recorte')::uuid)->>'estado' is distinct from 'recusado' then raise exception 'Ocorrência não pode ser tarefa'; end if;
+  if homya_privado.executar_primeira_fatia(jsonb_build_object('versao',1,'tipo','reagendar','operacaoId',gen_random_uuid(),'ref','t1','revisao',0,'dia',to_char(d,'YYYY-MM-DD'),'hora','08:30'),(r->>'recorte')::uuid)->>'estado' is distinct from 'confirmado'
+    or not exists(select 1 from public.tarefas x where x.id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and x.hora=time '08:30' and x.revisao=1) then raise exception 'Movimento de tarefa'; end if;
   for i in 1..7 loop
     perform homya_privado.criar_serie_h2(gen_random_uuid(),'Limite',d,null,null,'UTC','dias',1,null,null);
   end loop;
   r:=homya_privado.consultar_organizacao_h2(d,d+30,'UTC');
   if r->>'estado' is distinct from 'limite' or r->'itens' is distinct from '[]'::jsonb then raise exception 'Limite parcial'; end if;
+  select count(*) into rec_count from homya_privado.recortes;
+  r:=homya_privado.consultar_planejamento_h2(d,d+30,'UTC');
+  if r->>'recorte' is not null or r->'resposta'->>'estado' is distinct from 'limite' or (select count(*) from homya_privado.recortes)<>rec_count then raise exception 'Mapa parcial'; end if;
 end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
 do $$ declare r jsonb; begin
