@@ -31,7 +31,8 @@ begin
  if not public.h2_ia_reconciliar(rid2,b,0,0,'falha',false) then raise exception 'Falha sem recibo'; end if;
  r:=public.h2_ia_consumo(u,s,120000,120000);
  if r->>'usadoMicro' is distinct from '900' or r->>'saldoMicro' is distinct from '59100' or r->>'chamadas' is distinct from '1' then raise exception 'Consumo %',r; end if;
- if public.h2_ia_consumo(b,bs,120000,120000)->>'usadoMicro' is distinct from '60000' then raise exception 'Isolamento/reserva'; end if;
+ r:=public.h2_ia_consumo(b,bs,120000,120000);
+ if r->>'usadoMicro' is distinct from '60000' or r->>'pendentes' is distinct from '1' then raise exception 'Isolamento/reserva sem recibo %',r; end if;
  begin
   perform public.h2_ia_reservar('77777777-7777-4777-8777-777777777777','88888888-8888-4888-8888-888888888888',gen_random_uuid(),120000,120000);
   raise exception 'Metadata do usuário concedeu acesso';

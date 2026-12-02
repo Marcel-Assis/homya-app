@@ -159,8 +159,10 @@ jobs:
             arquivo="$(find supabase/migrations -name "*_${candidata}_h2.sql" -type f)"
             test -f "$arquivo"
             cp "candidatas/$candidata.sql" "$arquivo"
-            supabase migration up --local
           done
+          # Todas as provas abaixo já requerem o conjunto completo; uma única
+          # aplicação ordenada preserva cada versão e evita oito inicializações.
+          supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/organizacao_pessoal.test.sql
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/habitos_rotinas.test.sql
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/consulta_organizacao.test.sql

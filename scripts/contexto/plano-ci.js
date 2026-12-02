@@ -39,7 +39,7 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   // Apenas candidatas SQL/Python conhecidas e docs de evolução H2: não são
   // insumos do build Expo H1. Mudança desconhecida, exclusão, config, código
   // ou --tudo conserva a regressão web. Banco H2 e SDK continuam obrigatórios.
-  const candidatoH2 = /^ambientes\/homya-2\/(?:candidatas\/(?:recibos_tarefas|series_tarefas|operacoes_ocorrencias)(?:\.test)?\.sql|testes\/(?:http_recibos|concorrencia_ocorrencias)\.py)$/;
+  const candidatoH2 = /^ambientes\/homya-2\/(?:candidatas\/(?:recibos_tarefas|series_tarefas|operacoes_ocorrencias|criacao_series|recorte_ocorrencias|aprovacao_ocorrencias|detalhes_tarefas|compromissos|habitos|rotinas|organizacao_pessoal|habitos_rotinas|consulta_organizacao|confirmacao_series|transporte_organizacao|transporte_dominios|orcamento_ia)(?:\.test)?\.sql|testes\/(?:http_recibos|concorrencia_ocorrencias|concorrencia_series)\.py)$/;
   const docH2 = /^docs\/evolution\/homya-2\/[^/]+\.md$/;
   const somenteBancoH2 = !tudo && !incerto && itens.some(a => candidatoH2.test(a.path)) &&
     itens.every(a => ['A','M'].includes(a.status) && (candidatoH2.test(a.path) || docH2.test(a.path) || a.path === '.github/workflows/banco-h2.yml'));

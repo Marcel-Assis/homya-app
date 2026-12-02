@@ -12,10 +12,13 @@ create table homya_privado.ia_reservas_h2 (
   entrada int check(entrada between 0 and 10000000),
   saida int check(saida between 0 and 20000000),
   resultado text check(resultado in ('ok','invalida','falha')),
+  recibo_confirmado boolean,
   unique(titular_id,consulta),
   check((resultado is null)=(custo_micro is null)),
   check((resultado is null)=(entrada is null)),
-  check((resultado is null)=(saida is null))
+  check((resultado is null)=(saida is null)),
+  check((resultado is null)=(recibo_confirmado is null)),
+  check(resultado is distinct from 'ok' or recibo_confirmado is true)
 );
 alter table homya_privado.ia_reservas_h2 enable row level security;
 revoke all on homya_privado.ia_reservas_h2 from public,anon,authenticated,service_role,homya_h2_executor;
@@ -65,9 +68,9 @@ declare n int;
 begin
   if rid is null or u is null or tin is null or tout is null or tin not between 0 and 10000000 or tout not between 0 and 20000000
     or resultado_ia is null or resultado_ia not in ('ok','invalida','falha') or recibo is null
-    or (recibo and tin=0) then raise exception 'Recibo inválido' using errcode='22023'; end if;
+    or (recibo and tin=0) or (resultado_ia='ok' and not recibo) then raise exception 'Recibo inválido' using errcode='22023'; end if;
   perform pg_advisory_xact_lock(142710,1);
-  update homya_privado.ia_reservas_h2 r set entrada=tin,saida=tout,resultado=resultado_ia,
+  update homya_privado.ia_reservas_h2 r set entrada=tin,saida=tout,resultado=resultado_ia,recibo_confirmado=recibo,
     custo_micro=case when recibo then ceil(tin::numeric*1.5+tout::numeric*7.5)::bigint else r.reserva_micro end
     where r.id=rid and r.titular_id=u and r.resultado is null;
   get diagnostics n=row_count; return n=1;
@@ -82,7 +85,7 @@ begin
     then raise exception 'Limite inválido' using errcode='22023'; end if;
   select coalesce(sum(coalesce(r.custo_micro,r.reserva_micro)) filter(where r.titular_id=u),0),
     coalesce(sum(coalesce(r.custo_micro,r.reserva_micro)),0),
-    count(*) filter(where r.titular_id=u and r.resultado is null),count(*) filter(where r.titular_id=u)
+    count(*) filter(where r.titular_id=u and r.recibo_confirmado is not true),count(*) filter(where r.titular_id=u)
     into usado,global_usado,pendentes,chamadas from homya_privado.ia_reservas_h2 r where r.mes=mes_atual;
   return jsonb_build_object('mes',to_char(mes_atual,'YYYY-MM'),'usadoMicro',usado,'tetoMicro',teto_pessoa,
     'saldoMicro',greatest(0,least(teto_pessoa-usado,teto_global-global_usado)),'pendentes',pendentes,'chamadas',chamadas);
