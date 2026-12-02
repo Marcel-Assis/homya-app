@@ -14,7 +14,7 @@ set local role homya_h2_executor;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"33333333-3333-4333-8333-333333333333"}',true);
 do $$
 declare d date:=(statement_timestamp() at time zone 'UTC')::date;
-  op uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'; serie uuid; rec uuid; r jsonb; item jsonb;
+  op uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'; serie uuid; rec uuid; r jsonb; item jsonb; rec_count int;
 begin
   perform homya_privado.criar_serie_h2(op,'Fixture',d,null,null,'UTC','dias',1,null,null);
   select serie_id into serie from homya_privado.operacoes_series where operacao_id=op;
@@ -44,9 +44,11 @@ begin
   for i in 1..7 loop
     perform homya_privado.criar_serie_h2(gen_random_uuid(),'Limite',d,null,null,'UTC','dias',1,null,null);
   end loop;
+  select count(*) into rec_count from homya_privado.recortes;
   r:=homya_privado.consultar_ocorrencias_h2(d,d+30,'UTC');
   if r->'resposta'->>'estado' is distinct from 'limite' or r->'recorte' is distinct from 'null'::jsonb
-    or r->'resposta'->'itens' is distinct from '[]'::jsonb then raise exception 'Recorte incompleto exposto'; end if;
+    or r->'resposta'->'itens' is distinct from '[]'::jsonb or r->'apresentacao' is distinct from '[]'::jsonb
+    or (select count(*) from homya_privado.recortes)<>rec_count then raise exception 'Recorte incompleto exposto ou persistido'; end if;
 end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
 do $$ declare d date:=current_date; r jsonb; begin

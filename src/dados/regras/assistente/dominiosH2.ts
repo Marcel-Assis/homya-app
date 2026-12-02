@@ -35,7 +35,7 @@ function dadosValidos(v:unknown,campos:Readonly<Record<string,string>>):Campos|n
 }
 function invariantes(dominio:DominioH2,acao:string,d:Campos){
   const titulo=d.titulo;
-  if('titulo' in d&&(typeof titulo!=='string'||titulo!==titulo.trim().replace(/\s+/g,' ')||!titulo.length||titulo.length>((dominio==='habitos'||dominio==='rotinas')?60:120)))return false;
+  if('titulo' in d&&(typeof titulo!=='string'||titulo!==titulo.trim().replace(/\s+/g,' ')||!titulo.length||titulo.length>(dominio==='habitos'?60:120)))return false;
   if(dominio==='tarefas'&&acao==='detalhes')return revisarDetalhesTarefaH2(d).estado==='revisar';
   if(dominio==='compromissos')return typeof d.hora==='string'&&typeof d.fim==='string'&&d.hora<d.fim&&
     validarPedidoPrimeiraFatia({versao:1,tipo:'consultar',inicio:d.dia,fim:d.dia,fuso:d.fuso}).ok;
