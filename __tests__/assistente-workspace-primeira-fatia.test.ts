@@ -10,7 +10,19 @@ const resposta={versao:1,inicio:periodo.inicio,fim:periodo.fim,fuso:periodo.fuso
 const concluir={tipo:'concluir' as const,ref:'t1',revisao:0};
 function memoria():DiarioH2 {
   let pendente:TentativaH2|null=null;
-  return {ler:async()=>pendente,reservar:async t=>{if(pendente)return false;pendente=t;return true;},finalizar:async id=>{if(pendente&&pendente.pedido.operacaoId!==id)return false;pendente=null;return true;}};
+  return {
+    ler:async()=>pendente,
+    reservar:async t=>{
+      if(pendente) { return false; }
+      pendente=t;
+      return true;
+    },
+    finalizar:async id=>{
+      if(pendente&&pendente.pedido.operacaoId!==id) { return false; }
+      pendente=null;
+      return true;
+    },
+  };
 }
 function preparar(diario:DiarioH2=memoria()) {
   const porta={consultar:jest.fn().mockResolvedValue({recorte,resposta}),executar:jest.fn().mockResolvedValue({versao:1,operacaoId:op,estado:'confirmado',revisao:1})};

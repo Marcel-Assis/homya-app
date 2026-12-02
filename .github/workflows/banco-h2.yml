@@ -33,9 +33,7 @@ jobs:
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
           test -s "$RUNNER_TEMP/h2-tipos.ts"
-          echo "H2_TYPES_BEGIN"
-          cat "$RUNNER_TEMP/h2-tipos.ts"
-          echo "H2_TYPES_END"
+          cmp tipos/database.types.ts "$RUNNER_TEMP/h2-tipos.ts"
           sha256sum "$RUNNER_TEMP/h2-tipos.ts"
       - uses: actions/upload-artifact@v4
         with:
