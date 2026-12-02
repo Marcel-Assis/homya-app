@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../../../ambientes/homya-2/tipos/database.types';
+import { criarConsultaRecibosH2 } from '../regras/assistente/recibosH2';
 import { criarCasosPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
-import { criarPortaRpcPrimeiraFatia, validarConfiguracaoH2, type ConfiguracaoH2, type SessaoH2 } from './portaPrimeiraFatia';
+import { criarPortaRpcPrimeiraFatia, criarPortaRpcRecibosH2, validarConfiguracaoH2, type ConfiguracaoH2, type SessaoH2 } from './portaPrimeiraFatia';
 import { criarDiarioWebH2 } from './diarioH2';
 import { criarWorkspacePrimeiraFatia } from './workspacePrimeiraFatia';
 
@@ -24,7 +25,8 @@ export function identificarSessaoH2(claims:unknown,usuarioId:string,accessToken:
  * não persiste tokens e não oferece cadastro. Recarregar exige novo login;
  * o diário cifrado permanece separado por titular. Sem publicação de rota.
  */
-export function criarAuthH2(config:ConfiguracaoH2) {
+export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabilitados:boolean}>) {
+  const recibosHabilitados=opcoes?.recibosHabilitados===true;
   validarConfiguracaoH2(config);
   const destino=config.origem;
   const restrito:typeof fetch=(entrada,opcoes)=>{
@@ -70,8 +72,12 @@ export function criarAuthH2(config:ConfiguracaoH2) {
     if(!sessao||encerrado)return null;
     if(workspace)return workspace;
     const diario=criarDiarioWebH2(config.ambiente,sessao.titularId);
-    const porta=criarPortaRpcPrimeiraFatia({...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao});
-    workspace=criarWorkspacePrimeiraFatia(criarCasosPrimeiraFatia(porta),()=>crypto.randomUUID(),diario);
+    const contexto={...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao};
+    const porta=criarPortaRpcPrimeiraFatia(contexto);
+    // Somente composição confiável e aprovação específica após RPC validada.
+    // Nenhum hospedeiro atual habilita recibos; autorização permanece no servidor.
+    const recibos=recibosHabilitados?criarConsultaRecibosH2(criarPortaRpcRecibosH2(contexto)):undefined;
+    workspace=criarWorkspacePrimeiraFatia(criarCasosPrimeiraFatia(porta),()=>crypto.randomUUID(),diario,recibos);
     return workspace;
   }
   async function sair():Promise<boolean> {

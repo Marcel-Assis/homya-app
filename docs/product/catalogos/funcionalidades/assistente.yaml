@@ -78,7 +78,7 @@ funcionalidades:
     aliases: [aplicar, desfazer, aprovar]
     descricao: Cada mudança proposta tem a sua chave; nada se aplica sem o toque em Aplicar; aplica pelas gravações das telas (fila, RLS, Desfazer) e pede o retorno (resolveu, em parte, não).
     onde: /hoje/assistente
-    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
+    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao, src/dados/regras/assistente/recibosH2.ts#criarConsultaRecibosH2, src/dados/homya2/portaPrimeiraFatia.ts#criarPortaRpcPrimeiraFatia, src/dados/homya2/workspacePrimeiraFatia.ts#criarWorkspacePrimeiraFatia, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
@@ -102,6 +102,8 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
         evidencia: src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao
+      - regra: Consulta candidata de recibos H2 valida cursor e campos mínimos, distingue falha de vazio e nunca repete ou altera operação.
+        evidencia: src/dados/regras/assistente/recibosH2.ts#criarConsultaRecibosH2
       - regra: O registro guarda só tipos e contagens, nunca o texto.
         evidencia: src/dados/assistente.ts#useAssistente
     regras_estado: lido-no-codigo
