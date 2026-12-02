@@ -37,3 +37,5 @@ A CLI fixada utiliza auth.email.enable_signup como chave do provedor email (upst
 
 ## Migrações canônicas
 Terceira migração promovida após 69/69 pgTAP, concorrência e HTTP completo aprovados (46760665183). As três migrações versionadas são a única fonte de DDL; os dois jobs passam a usar os mesmos arquivos. Tipos gerados de schema público no log delimitado H2_TYPES_BEGIN/H2_TYPES_END e artefato, sem dados/segredos, para versionamento e verificação futura. Nenhuma aplicação remota autorizada.
+
+Tipos públicos versionados em tipos/database.types.ts, extraídos do run 46762514163. O CI agora compara byte a byte com os tipos gerados pelo mesmo CLI no banco descartável. Não misturar com banco.tipos.ts de H1; mudanças futuras precisam regenerar exclusivamente H2.
