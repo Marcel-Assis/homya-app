@@ -98,6 +98,8 @@ funcionalidades:
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
       - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
         evidencia: src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao
+      - regra: Consulta candidata de recibos H2 valida cursor e campos mínimos, distingue falha de vazio e nunca repete ou altera operação.
+        evidencia: src/dados/regras/assistente/recibosH2.ts#criarConsultaRecibosH2
       - regra: O registro guarda só tipos e contagens, nunca o texto.
         evidencia: src/dados/assistente.ts#useAssistente
     regras_estado: lido-no-codigo
