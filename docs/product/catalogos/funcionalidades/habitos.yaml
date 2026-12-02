@@ -17,7 +17,7 @@ funcionalidades:
     nome: Novo hábito
     descricao: Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
     onde: + › Hábito
-    simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/habitos.ts#useHabitos.criar]
+    simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/habitos.ts#useHabitos.criar, src/dados/regras/assistente/habitosH2.ts#revisarHabitoH2]
     regras_estado: nao-verificado
     estado: implementada
   - id: habitos.registrar
@@ -32,7 +32,7 @@ funcionalidades:
     descricao: Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
     onde: /habito/[id]
     arquivos: ["src/app/(abas)/habito/[id]/index.tsx"]
-    simbolos: ["src/app/(abas)/habito/[id]/index.tsx#PaginaHabito", src/components/eu/Calendario.tsx#CalendarioHabito, src/components/eu/Desempenho.tsx#Desempenho, src/components/eu/Constancia.tsx#ConstanciaNaCapa, src/dados/regras/habitos/constancia.ts#dadosDaConstancia]
+    simbolos: ["src/app/(abas)/habito/[id]/index.tsx#PaginaHabito", src/components/eu/Calendario.tsx#CalendarioHabito, src/components/eu/Desempenho.tsx#Desempenho, src/components/eu/Constancia.tsx#ConstanciaNaCapa, src/dados/regras/habitos/constancia.ts#dadosDaConstancia, src/dados/regras/assistente/habitosH2.ts#resumirHabitoH2]
     plano: "Gráficos e meses anteriores no Plus"
     regras_estado: nao-verificado
     estado: implementada

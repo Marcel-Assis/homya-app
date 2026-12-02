@@ -141,3 +141,52 @@ begin
 end $$;
 revoke all on function homya_privado.alterar_rotina_h2(uuid,uuid,bigint,text,text,uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.alterar_rotina_h2(uuid,uuid,bigint,text,text,uuid,uuid) to homya_h2_executor;
+
+-- Leitura privada da composição atual da rotina, seguindo sucessoras.
+-- Não é histórico de associação: retirar atividade não apaga a série.
+-- Limite fechado: nunca devolver projeção parcial como se fosse completa.
+create function homya_privado.projetar_rotina_h2(alvo uuid,ini date,fim date,zona text)
+returns table(atividade_id uuid,serie_id uuid,posicao bigint,titulo text,hora time without time zone,
+  origem date,dia date,estado text,revisao bigint)
+language plpgsql security invoker set search_path='' as $$
+declare u uuid; itens jsonb;
+begin
+  perform homya_privado.autorizar_h2(); u:=homya_privado.titular_h2();
+  if u is null then raise exception 'Acesso H2 não autorizado' using errcode='42501'; end if;
+  if alvo is null or ini is null or fim is null or ini<date '1001-01-01' or fim>date '9998-12-31'
+    or fim-ini not between 0 and 30 or zona is null
+    or not exists(select 1 from pg_catalog.pg_timezone_names z where z.name=zona)
+    then raise exception 'Consulta inválida' using errcode='22023'; end if;
+  if not exists(select 1 from homya_privado.rotinas r where r.titular_id=u and r.id=alvo and r.estado='ativa')
+    then raise exception 'Rotina indisponível' using errcode='42501'; end if;
+  if exists(select 1 from homya_privado.atividades_rotinas a join homya_privado.series_tarefas s
+    on s.titular_id=a.titular_id and s.id=a.serie_id
+    where a.titular_id=u and a.rotina_id=alvo and not a.arquivada and s.fuso<>zona)
+    then raise exception 'Conversão de fuso não disponível' using errcode='22023'; end if;
+  with recursive cadeia(atividade,serie,ordem) as (
+    select a.id,a.serie_id,a.posicao from homya_privado.atividades_rotinas a
+      where a.titular_id=u and a.rotina_id=alvo and not a.arquivada
+    union
+    select c.atividade,v.sucessora_id,c.ordem from cadeia c join homya_privado.substituicoes_series v
+      on v.titular_id=u and v.predecessora_id=c.serie
+  ), candidatos as (
+    select c.atividade,c.serie,c.ordem,s.titulo,s.hora from cadeia c join homya_privado.series_tarefas s
+      on s.titular_id=u and s.id=c.serie
+      where (s.primeira<=fim and (s.ate is null or s.ate>=ini) and homya_privado.antes_corte_serie_h2(u,s.id,ini))
+       or exists(select 1 from homya_privado.excecoes_tarefas e where e.titular_id=u and e.serie_id=s.id and e.dia_exibido between ini and fim)
+  ), linhas as (
+    select c.atividade as atividade_id,c.serie as serie_id,c.ordem as posicao,c.titulo,c.hora,
+      p.origem,p.dia,p.estado,p.revisao
+    from candidatos c cross join lateral homya_privado.projetar_serie_h2(c.serie,ini,fim) p
+    where p.na_janela order by p.dia,c.hora nulls last,c.ordem,p.origem limit 201
+  )
+  select coalesce(jsonb_agg(to_jsonb(l) order by l.dia,l.hora nulls last,l.posicao,l.origem),'[]'::jsonb)
+    into itens from linhas l;
+  if jsonb_array_length(itens)>200 then raise exception 'Limite de rotina' using errcode='22023'; end if;
+  return query select x.atividade_id,x.serie_id,x.posicao,x.titulo,x.hora,x.origem,x.dia,x.estado,x.revisao
+    from jsonb_to_recordset(itens) as x(atividade_id uuid,serie_id uuid,posicao bigint,titulo text,hora time without time zone,
+      origem date,dia date,estado text,revisao bigint)
+    order by x.dia,x.hora nulls last,x.posicao,x.origem;
+end $$;
+revoke all on function homya_privado.projetar_rotina_h2(uuid,date,date,text) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.projetar_rotina_h2(uuid,date,date,text) to homya_h2_executor;
