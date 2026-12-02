@@ -148,12 +148,15 @@ export function validarConsultaPrimeiraFatia(pedido: Consulta, entrada: unknown)
 
 /** Resposta inválida após tentativa de escrita é indeterminada, nunca sucesso nem autorização para repetir com novo UUID. */
 export function validarResultadoPrimeiraFatia(pedido: Comando, entrada: unknown): ResultadoMutacaoPrimeiraFatia {
-  const { operacaoId } = pedido;
+  return validarReciboMutacaoH2(pedido.operacaoId,pedido.tipo==='criar'?0:pedido.revisao+1,entrada);
+}
+
+/** Validador compartilhado de recibo terminal, sem conceder autorização. */
+export function validarReciboMutacaoH2(operacaoId:string,esperada:number,entrada:unknown):ResultadoMutacaoPrimeiraFatia {
   const incerto = { estado:'indeterminado',operacaoId } as const;
   if (!objeto(entrada) || entrada.versao !== VERSAO_PRIMEIRA_FATIA || entrada.operacaoId !== operacaoId) return incerto;
   const { estado,revisao } = entrada;
   if (estado === 'confirmado') {
-    const esperada = pedido.tipo === 'criar' ? 0 : pedido.revisao+1;
     if (!chaves(entrada,['versao','operacaoId','estado','revisao']) || !revisaoValida(revisao) || revisao !== esperada) return incerto;
     return { estado,operacaoId,revisao };
   }
