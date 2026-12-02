@@ -1,3 +1,4 @@
+import { criarMemoriaWebH2 } from './memoriaWebH2';
 import { criarPortaOrganizacaoH2 } from './portaOrganizacaoH2';
 import { criarPortaDominiosH2,criarDiarioWebDominioH2 } from './portaDominiosH2';
 import { criarDiarioWebSeriesH2 } from './diarioSeriesH2';
@@ -27,6 +28,7 @@ const civil=(fuso:string)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:fu
  * Não importar na composição de ferramentas da IA. */
 export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novoId=()=>crypto.randomUUID()){
   const org=criarPortaOrganizacaoH2(config),{ambiente,identidade}=config;
+  const memoria=criarMemoriaWebH2(ambiente,identidade.titularId);
   const criar=(d:DominioH2)=>{const porta=criarPortaDominiosH2(config,d),diario=criarDiarioWebDominioH2(ambiente,identidade.titularId,d);return {porta,diario,controle:criarControleDominioH2(d,porta,diario,novoId)};};
   const mods={tarefas:criar('tarefas'),compromissos:criar('compromissos'),habitos:criar('habitos'),rotinas:criar('rotinas')};
   const diarioS=criarDiarioWebSeriesH2(ambiente,identidade.titularId),diarioO=criarDiarioWebOcorrenciasH2(ambiente,identidade.titularId);
@@ -125,7 +127,24 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     try{const r=await mods.habitos.porta.consultarRegistros(recorteD.recorte,ref);return encerrado?null:r;}
     catch{return null;}finally{ocupado=false;}
   }
+  async function sessaoMemoria(){
+    if(encerrado)return false;
+    const s=await config.obterSessao();
+    return !encerrado&&s!==null&&s.titularId===identidade.titularId&&s.sessaoId===identidade.sessaoId;
+  }
+  async function consultarMemoria(fuso:string){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const c=await memoria.consultar(civil(fuso));
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return c;
+  }
+  async function alterarMemoria(esperada:number,comando:unknown,fuso:string){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const r=await memoria.alterar(esperada,comando,civil(fuso));
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return r;
+  }
   function cancelar(){invalidar();geracao++;}
   function encerrar(){encerrado=true;limpar();periodo=null;series.encerrar();ocorrencias.encerrar();for(const d of dominios)mods[d].controle.encerrar();}
-  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,confirmar,recuperar,registros,cancelar,encerrar};
+  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,cancelar,encerrar};
 }
