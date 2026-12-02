@@ -1,6 +1,6 @@
 # Ativação privada da primeira fatia H2 — roteiro e gates
 
-**Estado: três migrações aplicadas sob autorização específica; flag e publicação não autorizadas.** Projeto único permitido: homya-2 (tfqhesvkpmleiligoekr), sa-east-1, PostgreSQL 17.12. Não tocar H1, main, dados de usuários, bindings do domínio público ou config Auth via CLI.
+**Estado: três migrações aplicadas; preparação do Worker separado autorizada em 02/12/2026. Publicação fechada ainda não executada; build ativo e flag não autorizados.** Projeto único permitido: homya-2 (tfqhesvkpmleiligoekr), sa-east-1, PostgreSQL 17.12. Não tocar H1, main, dados de usuários, bindings do domínio público ou config Auth via CLI.
 
 ## Pré-aplicação (somente leitura)
 - Confirmar projeto ACTIVE_HEALTHY e ref exata, 1 conta confirmada, 0 anônimas, 0 flags H2, 0 tabelas de negócio, 0 papéis H2 e histórico vazio. Conferido nesta sessão. Sem ler e-mail, senha, token ou outros dados pessoais.
@@ -74,3 +74,6 @@ Checklist de publicação:
 9. Interrupção: desativar flag, revogar sessão se autorizado, publicar pacote fechado e manter Access; não apagar dados. Se houver necessidade de reverter domínio, restaurar configuração anterior somente mediante aprovação, sem abrir Lab publicamente.
 
 Fontes oficiais conferidas: https://developers.cloudflare.com/workers/configuration/cloudflare-access/ ; https://developers.cloudflare.com/workers/configuration/routing/custom-domains/ ; https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ ; https://developers.cloudflare.com/workers/ci-cd/builds/configuration/ ; https://developers.cloudflare.com/workers/static-assets/get-started/ . Configuração real e disponibilidade de upload estático pelo painel ainda não comprovadas.
+
+## Retomada autorizada em 02/12/2026 — pacote fechado
+Marcel autorizou a preparação de homya-lab preservando lab.homya.app privado, Access e H1. Artefato confirmado no GitHub: [run 46797569969](https://github.com/Marcel-Assis/homya-app/actions/runs/46797569969), ID 15564581969, digest sha256:e1b883e5d6d6b59b5d3b8e1cdc2969b068ac3b567ac3883c0cab588afe005a36, 66827 bytes, expira 09/12/2026 02:47 UTC, head 0213456b8c9d3b3d7f8530ead19b8ff14bfc617f. Validar ZIP antes de extrair (macOS: shasum -a 256 homya-lab-fechado.zip); apenas index.html, lab.js, lab.css, _headers. Não trocar por build ativo. Se usar Wrangler, extrair em dist-lab de pasta de trabalho isolada e usar exclusivamente wrangler.lab.jsonc do SHA aprovado. Não habilitar Workers.dev nem Preview URLs, não adicionar domínio até confirmar Access. Se interface de upload criar URL pública automática, não prosseguir por essa via. Não há conector Cloudflare disponível; a criação, a inspeção de Access e o vínculo continuam manuais. Não foi feita alteração de infraestrutura.
