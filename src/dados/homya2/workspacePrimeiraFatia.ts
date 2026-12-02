@@ -1,8 +1,11 @@
 import { validarTentativaH2, type DiarioH2, type TentativaH2 } from './diarioH2';
+import type { criarConsultaRecibosH2 } from '../regras/assistente/recibosH2';
 import type { criarCasosPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
 import { validarPedidoPrimeiraFatia, type ItemPrimeiraFatia, type PedidoPrimeiraFatia } from '../regras/assistente/primeiraFatia';
 
 type Casos = ReturnType<typeof criarCasosPrimeiraFatia>;
+type ConsultaRecibos = ReturnType<typeof criarConsultaRecibosH2>;
+type LeituraRecibos = Awaited<ReturnType<ConsultaRecibos>> | {estado:'desabilitado'|'ocupado'};
 type Consulta = Extract<PedidoPrimeiraFatia,{tipo:'consultar'}>;
 type Acao =
   | {tipo:'criar';titulo:string;dia:string;hora:string|null}
@@ -25,7 +28,7 @@ type Snapshot = Readonly<{
  * Recorte e UUID ficam no controlador confiável; não expor para IA. Não conectar a
  * uma sessão real antes de persistir tentativas incertas de forma segregada.
  */
-export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diario:DiarioH2) {
+export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diario:DiarioH2, consultaRecibos?:ConsultaRecibos) {
   let leitura:EstadoLeitura='inicial';
   let operacao:EstadoOperacao='nenhuma';
   let itens:readonly Readonly<ItemPrimeiraFatia>[]=[];
@@ -130,5 +133,18 @@ export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diar
     try { if (await restaurarDiario() && tentativa) await enviar(); } finally { ocupado=false; }
     return snapshot();
   }
-  return {snapshot,consultar,alterar,repetir,encerrar};
+  // A listagem histórica é independente da agenda e do diário. Nem mesmo um
+  // recibo confirmado permite limpar uma tentativa pendente ou escrever.
+  async function listarRecibos(entrada:unknown):Promise<LeituraRecibos> {
+    if(encerrado)return {estado:'indisponivel'};
+    if(!consultaRecibos)return {estado:'desabilitado'};
+    if(ocupado)return {estado:'ocupado'};
+    ocupado=true;
+    try {
+      const r=await consultaRecibos(entrada);
+      return encerrado?{estado:'indisponivel'}:r;
+    } catch {return {estado:'indisponivel'};}
+    finally {ocupado=false;}
+  }
+  return {snapshot,consultar,alterar,repetir,encerrar,listarRecibos};
 }
