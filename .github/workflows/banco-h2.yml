@@ -112,6 +112,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Provar criação interna de séries e recibo (somente local)
+        run: |
+          sleep 1
+          supabase migration new criacao_series_h2
+          arquivo="$(find supabase/migrations -name '*_criacao_series_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/criacao_series.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/criacao_series.test.sql
+          mkdir -p "$RUNNER_TEMP/h2-criacao-series"
+          cp "$arquivo" "$RUNNER_TEMP/h2-criacao-series/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2-criacao-series-candidata-nao-aplicar
+          path: ${{ runner.temp }}/h2-criacao-series/
+          if-no-files-found: error
+          retention-days: 7
+
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.
     needs: banco-h2
