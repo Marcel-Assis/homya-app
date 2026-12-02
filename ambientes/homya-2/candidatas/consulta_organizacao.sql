@@ -77,18 +77,18 @@ grant execute on function homya_privado.projetar_organizacao_h2(date,date,text,b
 
 -- Consulta anterior continua estritamente sem efeitos de escrita.
 create function homya_privado.consultar_organizacao_h2(ini date,fim date,zona text)
-returns jsonb language sql volatile security invoker set search_path='' as $
+returns jsonb language sql volatile security invoker set search_path='' as $$
  select homya_privado.projetar_organizacao_h2(ini,fim,zona,false)->'resposta';
-$;
+$$;
 revoke all on function homya_privado.consultar_organizacao_h2(date,date,text) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.consultar_organizacao_h2(date,date,text) to homya_h2_executor;
 
 -- Projeção e mapa nascem da mesma consulta, nunca de associação por título.
 -- Somente tN das tarefas avulsas são mapeadas, inclusive quando vN tem lacunas.
 create function homya_privado.consultar_planejamento_h2(ini date,fim date,zona text)
-returns jsonb language sql volatile security invoker set search_path='' as $
+returns jsonb language sql volatile security invoker set search_path='' as $$
  select homya_privado.projetar_organizacao_h2(ini,fim,zona,true);
-$;
+$$;
 revoke all on function homya_privado.consultar_planejamento_h2(date,date,text) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.consultar_planejamento_h2(date,date,text) to homya_h2_executor;
 

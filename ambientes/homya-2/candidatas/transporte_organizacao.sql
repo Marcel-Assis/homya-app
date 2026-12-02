@@ -117,16 +117,16 @@ revoke all on function public.h2_recibo_serie(uuid) from public,anon,authenticat
 grant execute on function public.h2_recibo_serie(uuid) to authenticated;
 
 create function homya_privado.api_consultar_planejamento_h2(ini date,fim date,zona text)
-returns jsonb language sql volatile security definer set search_path='' as $
+returns jsonb language sql volatile security definer set search_path='' as $$
  select homya_privado.consultar_planejamento_h2(ini,fim,zona);
-$;
+$$;
 revoke all on function homya_privado.api_consultar_planejamento_h2(date,date,text) from public,anon,authenticated,service_role;
 alter function homya_privado.api_consultar_planejamento_h2(date,date,text) owner to homya_h2_executor;
 grant execute on function homya_privado.api_consultar_planejamento_h2(date,date,text) to authenticated;
 create function public.h2_consultar_planejamento(ini date,fim date,zona text)
-returns jsonb language sql volatile security invoker set search_path='' as $
+returns jsonb language sql volatile security invoker set search_path='' as $$
  select homya_privado.api_consultar_planejamento_h2(ini,fim,zona);
-$;
+$$;
 revoke all on function public.h2_consultar_planejamento(date,date,text) from public,anon,authenticated,service_role;
 grant execute on function public.h2_consultar_planejamento(date,date,text) to authenticated;
 revoke create on schema homya_privado from homya_h2_executor;

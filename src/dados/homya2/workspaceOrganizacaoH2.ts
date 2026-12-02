@@ -1,3 +1,8 @@
+import { prepararMovimentoPlanejadoH2 } from '../regras/assistente/recortePlanejamentoH2';
+import type { JanelaPlanejamentoH2 } from '../regras/assistente/planejamentoAdaptativoH2';
+import { criarPortaRpcPrimeiraFatia } from './portaPrimeiraFatia';
+import { criarCasosPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
+import { criarDiarioWebH2,validarTentativaH2,type TentativaH2 } from './diarioH2';
 import { criarMemoriaWebH2 } from './memoriaWebH2';
 import { criarPortaOrganizacaoH2 } from './portaOrganizacaoH2';
 import { criarPortaDominiosH2,criarDiarioWebDominioH2 } from './portaDominiosH2';
@@ -29,6 +34,8 @@ const civil=(fuso:string)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:fu
 export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novoId=()=>crypto.randomUUID()){
   const org=criarPortaOrganizacaoH2(config),{ambiente,identidade}=config;
   const memoria=criarMemoriaWebH2(ambiente,identidade.titularId);
+  const diarioP=criarDiarioWebH2(ambiente,identidade.titularId),casosP=criarCasosPrimeiraFatia(criarPortaRpcPrimeiraFatia(config));
+  let recorteP:string|null=null;
   const criar=(d:DominioH2)=>{const porta=criarPortaDominiosH2(config,d),diario=criarDiarioWebDominioH2(ambiente,identidade.titularId,d);return {porta,diario,controle:criarControleDominioH2(d,porta,diario,novoId)};};
   const mods={tarefas:criar('tarefas'),compromissos:criar('compromissos'),habitos:criar('habitos'),rotinas:criar('rotinas')};
   const diarioS=criarDiarioWebSeriesH2(ambiente,identidade.titularId),diarioO=criarDiarioWebOcorrenciasH2(ambiente,identidade.titularId);
@@ -37,12 +44,11 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   let recorteD:RecorteDominioH2|null=null,recorteS:unknown=null,recorteO:ReturnType<typeof validarRecorteOcorrenciasH2>|null=null;
   let pendencia:'nenhuma'|'pendente'|'indisponivel'='nenhuma',operacao='nenhuma';
   function invalidar(){proposta=null;series.invalidar();ocorrencias.invalidar();for(const d of dominios)mods[d].controle.invalidar();}
-  function limpar(){invalidar();recorteD=null;recorteS=null;recorteO=null;leitura={estado:'inicial'};geracao++;}
+  function limpar(){invalidar();recorteD=null;recorteS=null;recorteO=null;recorteP=null;leitura={estado:'inicial'};geracao++;}
   function snapshot(){return {vista,periodo:periodo?{...periodo}:null,leitura,ocupado,geracao,pendencia,operacao,proposta:proposta?{geracao:proposta.geracao,vista:proposta.vista}:null};}
   async function lerPendencia(){
-    if(vista==='agenda'){pendencia='nenhuma';return;}
     try{
-      const d=vista==='series'?diarioS:vista==='ocorrencias'?diarioO:mods[vista].diario;
+      const d=vista==='agenda'?diarioP:vista==='series'?diarioS:vista==='ocorrencias'?diarioO:mods[vista].diario;
       const t=await d.ler();
       if(!encerrado)pendencia=t===null?'nenhuma':'pendente';
     }catch{if(!encerrado)pendencia='indisponivel';}
@@ -54,8 +60,8 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     if(encerrado)return;
     try{
       if(vista==='agenda'){
-        const r=await org.consultarOrganizacao(periodo);
-        if(!encerrado)leitura=r.estado==='completo'?{estado:'completo',vista,itens:Object.freeze(r.itens.map(i=>Object.freeze({...i})))}:{estado:r.estado};
+        const r=await org.consultarPlanejamento(periodo);
+        if(!encerrado){recorteP=r.estado==='completo'?r.recorte:null;leitura=r.estado==='completo'?{estado:'completo',vista,itens:Object.freeze(r.itens.map(i=>Object.freeze({...i})))}:{estado:r.estado};}
       }else if(vista==='series'){
         const bruto=await org.consultarSeries(periodo),r=validarRecorteSeriesH2(periodo,bruto);
         if(!encerrado){recorteS=r.estado==='completo'?bruto:null;leitura=r.estado==='completo'?{estado:'completo',vista,itens:Object.freeze(r.itens.map(i=>Object.freeze({...i,regra:Object.freeze({...i.regra})})))}:{estado:r.estado};}
@@ -100,6 +106,33 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     proposta={geracao:++geracao,vista,confirmar:()=>ocorrencias.confirmar(r.geracao)};
     return {estado:'revisar',geracao,acao:r.acao,destino:r.destino} as const;
   }
+  async function executarPlanejamento(t:TentativaH2){
+    if(encerrado)return {estado:'obsoleto'};
+    try{
+      const r=await casosP.executar(t.pedido,true,t.recorte);
+      if(encerrado)return {estado:'obsoleto'};
+      if(!r.ok)return {estado:'indeterminado'};
+      if(r.resultado.estado!=='indeterminado'&&r.resultado.estado!=='pendente'){
+        if(!await diarioP.finalizar(t.pedido.operacaoId))return {estado:'diario_indisponivel'};
+      }
+      return {estado:r.resultado.estado};
+    }catch{return {estado:'indeterminado'};}
+  }
+  function prepararPlanejamento(j:JanelaPlanejamentoH2,ref:string,g:number){
+    invalidar();
+    if(encerrado||ocupado||pendencia!=='nenhuma'||g!==geracao||vista!=='agenda'||!periodo||j.fuso!==periodo.fuso||j.dia<periodo.inicio||j.dia>periodo.fim||
+      leitura.estado!=='completo'||leitura.vista!=='agenda'||!recorteP)return {estado:'invalido'} as const;
+    const r=prepararMovimentoPlanejadoH2(j,leitura.itens,ref,novoId());
+    if(r.estado!=='revisar')return r;
+    const t=validarTentativaH2({pedido:r.pedido,recorte:recorteP});
+    proposta={geracao:++geracao,vista,confirmar:async()=>{
+      try{
+        if(!await diarioP.reservar(t))return {estado:'ocupado'};
+        return await executarPlanejamento(t);
+      }catch{return {estado:'diario_indisponivel'};}
+    }};
+    return {estado:'revisar',geracao,titulo:r.titulo,anterior:r.anterior,nova:r.nova} as const;
+  }
   async function concluir(acao:()=>Promise<{estado:string}>){
     ocupado=true;proposta=null;
     try{
@@ -116,7 +149,11 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     return concluir(proposta.confirmar);
   }
   async function recuperar(){
-    if(encerrado||ocupado||vista==='agenda'||pendencia!=='pendente')return snapshot();
+    if(encerrado||ocupado||pendencia!=='pendente')return snapshot();
+    if(vista==='agenda')return concluir(async()=>{
+      try{const bruto=await diarioP.ler();return bruto===null?{estado:'obsoleto'}:await executarPlanejamento(validarTentativaH2(bruto));}
+      catch{return {estado:'diario_indisponivel'};}
+    });
     const c=vista==='series'?series:vista==='ocorrencias'?ocorrencias:mods[vista].controle;
     invalidar();
     return concluir(()=>c.repetir());
@@ -146,5 +183,5 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   }
   function cancelar(){invalidar();geracao++;}
   function encerrar(){encerrado=true;limpar();periodo=null;series.encerrar();ocorrencias.encerrar();for(const d of dominios)mods[d].controle.encerrar();}
-  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,cancelar,encerrar};
+  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,prepararPlanejamento,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,cancelar,encerrar};
 }
