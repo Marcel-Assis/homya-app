@@ -6,7 +6,7 @@ export function entradaTemporariaH1(flag:unknown,plataforma:string,origem:string
   return flag==='true'&&plataforma==='web'&&origem==='https://homya.app';
 }
 export function manutencaoH1Ativa():boolean {
-  return entradaTemporariaH1(process.env.EXPO_PUBLIC_H1_MANUTENCAO,Platform.OS,typeof window==='undefined'?'':window.location.origin);
+  return entradaTemporariaH1(process.env.EXPO_PUBLIC_H1_MANUTENCAO,Platform.OS,typeof window==='undefined'?'':window.location?.origin??'');
 }
 let tokenPermitido:string|null=null;
 export function definirTokenH1(token:string|null){tokenPermitido=token;}
