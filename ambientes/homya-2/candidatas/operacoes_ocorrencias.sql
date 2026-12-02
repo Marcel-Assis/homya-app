@@ -70,7 +70,7 @@ begin
     raise exception 'Comando inválido' using errcode='22023';
   end if;
   resposta:=jsonb_build_object('versao',1,'operacaoId',op,'estado','recusado');
-  marca:=sha256(convert_to(jsonb_build_array('ocorrencia-v1',alvo,ancora,esperada,acao,destino)::text,'UTF8'));
+  marca:=sha256(convert_to(jsonb_build_array('ocorrencia-v1',alvo,ancora-date '2000-01-01',esperada,acao,destino-date '2000-01-01')::text,'UTF8'));
   -- Dois namespaces de lock com dois int32; sempre operação antes da ocorrência.
   perform pg_advisory_xact_lock(142701,hashtext(u::text||':'||op::text));
   select * into anterior from homya_privado.operacoes_ocorrencias o
