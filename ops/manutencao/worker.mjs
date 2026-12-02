@@ -1,4 +1,4 @@
-/* Worker temporário independente do app, sem dependências, sem acesso ao Supabase.
+/* Worker temporário independente do app, sem dependências. Consulta somente Supabase Auth H1 com chave pública e token apresentado.
    Configure HOMYA_ORIGEM (Service binding para homya-app) e SUPORTE_EMAIL (canal público verificado). */
 const LEGAIS = new Set(['/privacidade','/privacidade.html','/termos','/termos.html']);
 const EXCLUSAO = new Set(['/excluir-conta','/excluir-conta.html']);
@@ -12,79 +12,66 @@ const HEADERS = {
   'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
 };
 const emailValido = valor => typeof valor === 'string' && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(valor) && valor.length <= 254;
-// Entrada Access específica do H1. Nenhum segredo ou e-mail no código.
-const ENTRADA='/acesso-homya';
-const SAIDA='/sair-homya';
-const COOKIE='__Host-homya-h1';
-const HOST='https://homya.app';
-const MAX_SESSAO=3600;
-const CHAVES=new Map();
-const encoder=new TextEncoder();
-const decoder=new TextDecoder('utf-8',{fatal:true});
+// Login é do H1; cookie de intenção abre somente a tela de entrada, nunca autoriza dados.
+const ENTRADA='/acesso-homya',SAIDA='/sair-homya',AUTORIZAR='/__homya/h1/autorizar';
+const COOKIE='__Host-homya-h1-entrada',HOST='https://homya.app';
+const SUPABASE='https://btxhdniugpyfmhtspiqj.supabase.co';
+const MARCADOR='/__homya_h1_login_v1.txt';
+function chavePublica(k){
+  if(typeof k!=='string'||k.length>4096)return false;
+  if(/^sb_publishable_[A-Za-z0-9_-]+$/.test(k))return true;
+  try{
+    const p=k.split('.');
+    if(p.length!==3||!p.every(s=>/^[A-Za-z0-9_-]+$/.test(s)))return false;
+    const c=JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return c.role==='anon'&&c.ref==='btxhdniugpyfmhtspiqj';
+  }catch{return false;}
+}
 function configuracao(env){
-  if(env.H1_ACESSO_PRIVADO!=='true')return null;
-  const issuer=env.H1_ACCESS_ISSUER,aud=env.H1_ACCESS_AUD;
-  if(typeof issuer!=='string'||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)||typeof aud!=='string'||! /^[a-f0-9]{64}$/.test(aud))return null;
+  if(env.H1_ACESSO_PRIVADO!=='true'||!chavePublica(env.H1_SUPABASE_CHAVE_PUBLICA))return null;
   const emails=typeof env.H1_ACCESS_EMAILS==='string'?env.H1_ACCESS_EMAILS.split(',').map(e=>e.trim().toLowerCase()).filter(Boolean):[];
   if(!emails.length||emails.length>20||!emails.every(emailValido))return null;
-  return {issuer,aud,emails:new Set(emails)};
+  return {chave:env.H1_SUPABASE_CHAVE_PUBLICA,emails:new Set(emails)};
 }
-function bytes(s){
-  if(typeof s!=='string'||! /^[A-Za-z0-9_-]+$/.test(s)||s.length%4===1)throw Error('base64url');
-  return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function intencao(req){
+  const vs=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(COOKIE+'='));
+  return vs.length===1&&vs[0]===COOKIE+'=1';
 }
-function json(s){return JSON.parse(decoder.decode(bytes(s)));}
-async function chaves(issuer){
-  const existente=CHAVES.get(issuer),agora=Date.now();
-  if(existente&&existente.ate>agora)return existente.promessa;
-  // Cache limitado somente de chaves públicas. Falha de rede nunca autoriza.
-  if(CHAVES.size>=4)CHAVES.clear();
-  const promessa=(async()=>{
-    const r=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',headers:{accept:'application/json'},signal:AbortSignal.timeout(4000)});
-    if(!r.ok)throw Error('JWKS');
-    const j=await r.json();
-    if(!Array.isArray(j.keys)||j.keys.length>32)throw Error('JWKS');
-    return j.keys;
-  })();
-  CHAVES.set(issuer,{ate:agora+300000,promessa});
-  try{return await promessa;}catch(e){CHAVES.delete(issuer);throw e;}
-}
-async function verificar(token,cfg){
-  if(!cfg||typeof token!=='string'||token.length>8192)return null;
-  try{
-    const p=token.split('.');
-    if(p.length!==3)return null;
-    const h=json(p[0]),c=json(p[1]),agora=Math.floor(Date.now()/1000);
-    if(h.alg!=='RS256'||typeof h.kid!=='string'||h.kid.length>128||h.crit!==undefined)return null;
-    if(c.iss!==cfg.issuer||c.type!=='app'||!Array.isArray(c.aud)||!c.aud.includes(cfg.aud)||
-       !Number.isSafeInteger(c.exp)||!Number.isSafeInteger(c.iat)||c.exp<=agora||c.iat>agora+30||
-       c.exp-c.iat>MAX_SESSAO||c.iat<agora-MAX_SESSAO||
-       (c.nbf!==undefined&&(!Number.isSafeInteger(c.nbf)||c.nbf>agora))||
-       typeof c.sub!=='string'||!c.sub||!emailValido(c.email)||!cfg.emails.has(c.email.toLowerCase()))return null;
-    const key=(await chaves(cfg.issuer)).find(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
-    if(!key)return null;
-    const pub=await crypto.subtle.importKey('jwk',key,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
-    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pub,bytes(p[2]),encoder.encode(p[0]+'.'+p[1])))return null;
-    return {exp:c.exp};
-  }catch{return null;}
-}
-function cookie(req){
-  const valores=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(COOKIE+'='));
-  return valores.length===1?valores[0].slice(COOKIE.length+1):null;
-}
-function cookieSessao(token,maxAge){
-  return COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+maxAge;
-}
-function redirecionar(req,token,maxAge){
-  return responder(req,'',303,{...HEADERS,'Location':'/','Set-Cookie':cookieSessao(token,maxAge),'Vary':'Cookie'});
+function redirecionar(req,abrir){
+  return responder(req,'',303,{...HEADERS,'Location':abrir?'/entrar':'/','Set-Cookie':COOKIE+'='+(abrir?'1':'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(abrir?86400:0),'Vary':'Cookie'});
 }
 function indisponivel(req,status=503){
   return responder(req,'Serviço temporariamente indisponível.',status,{'Cache-Control':'no-store, private','Vary':'Cookie','Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff'});
 }
+function respostaAutorizacao(req,status,body){
+  return responder(req,JSON.stringify(body),status,{'Cache-Control':'no-store, private','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Vary':'Origin, Cookie, Authorization'});
+}
+async function buildPreparado(env){
+  if(!env.HOMYA_ORIGEM?.fetch)return false;
+  try{
+    const r=await env.HOMYA_ORIGEM.fetch(new Request(HOST+MARCADOR,{redirect:'manual'}));
+    return r.status===200&&(await r.text())==='homya-h1-login-v1';
+  }catch{return false;}
+}
+async function autorizar(req,cfg,env){
+  if(!cfg||req.method!=='POST'||req.headers.get('origin')!==HOST||!intencao(req))return respostaAutorizacao(req,403,{permitido:false});
+  const bearer=req.headers.get('authorization')||'';
+  if(bearer.length>8192||!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(bearer))return respostaAutorizacao(req,401,{permitido:false});
+  if(!await buildPreparado(env))return respostaAutorizacao(req,503,{permitido:false});
+  try{
+    const r=await fetch(SUPABASE+'/auth/v1/user',{method:'GET',headers:{apikey:cfg.chave,authorization:bearer,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(4000)});
+    if(r.status===401||r.status===403)return respostaAutorizacao(req,403,{permitido:false});
+    if(!r.ok)return respostaAutorizacao(req,503,{permitido:false});
+    const u=await r.json();
+    if(u.role!=='authenticated'||u.is_anonymous!==false||!emailValido(u.email)||!cfg.emails.has(u.email.toLowerCase())||
+       typeof u.email_confirmed_at!=='string'||!Number.isFinite(Date.parse(u.email_confirmed_at))||
+       typeof u.id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u.id))return respostaAutorizacao(req,403,{permitido:false});
+    return respostaAutorizacao(req,200,{permitido:true,uid:u.id});
+  }catch{return respostaAutorizacao(req,503,{permitido:false});}
+}
 async function encaminharH1(req,env){
   if(!env.HOMYA_ORIGEM?.fetch)return indisponivel(req);
   try{
-    // O Access JWT e os cookies jamais seguem para a origem H1.
     const alvo=new URL(req.url);alvo.hash='';
     const cab=new Headers();
     for(const nome of ['accept','accept-language','range']){const v=req.headers.get(nome);if(v)cab.set(nome,v);}
@@ -97,7 +84,6 @@ async function encaminharH1(req,env){
     return new Response(req.method==='HEAD'?null:origem.body,{status:origem.status,headers});
   }catch{return indisponivel(req);}
 }
-
 const SW_REDE="/* Manutenção H1: somente rede, preservar registros e notificações. Não ler/apagar caches ou IndexedDB. */\nself.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\n/* avisos (Web Push): as abas do PWA e onde elas moram no app novo (o mesmo que destinoDoAviso, em src/dados/regras/avisos.ts) */\nconst ABAS = { hoje: '/', tarefas: '/', compras: '/compras', contas: '/dinheiro', bills: '/dinheiro', objetivos: '/eu', goals: '/eu', placar: '/casa', anotacoes: '/casa' };\nconst destino = u => {\n  try {\n    const p = new URL(u || '/', self.registration.scope).searchParams;\n    const rota = ABAS[p.get('aba') || ''] || '/';\n    const casa = p.get('casa');\n    return rota + (casa && /^[0-9a-f-]{36}$/i.test(casa) ? '?casa=' + casa : '');\n  } catch (_) {\n    return '/';\n  }\n};\n\nself.addEventListener('push', e => {\n  let d = {};\n  try {\n    d = e.data ? e.data.json() : {};\n  } catch (_) {\n    d = { body: e.data && e.data.text() };\n  }\n  e.waitUntil(\n    self.registration.showNotification(d.title || 'Homya', {\n      body: d.body || '',\n      tag: d.tag,\n      renotify: !!d.renotify,\n      icon: '/icons/icon-192.png',\n      badge: '/icons/selo-96.png', // o Android pinta o selo de uma cor só: o H em branco sobre o transparente (lojas/icones_web.py)\n      data: { url: destino(d.url) },\n    }),\n  );\n});\n\nself.addEventListener('notificationclick', e => {\n  e.notification.close();\n  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.registration.scope).href;\n  e.waitUntil(\n    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {\n      for (const w of ws) if ('navigate' in w && 'focus' in w) return w.navigate(url).then(x => (x || w).focus());\n      return self.clients.openWindow(url);\n    }),\n  );\n});\n";
 const escapar = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function pagina(email, exclusao = false, acessoH1 = false) {
@@ -124,22 +110,26 @@ function responder(req, corpo, status=200, headers=HEADERS){
 }
 export default {
   async fetch(request, env) {
-    if (!['GET','HEAD'].includes(request.method)) return responder(request,'Método não permitido.',405,{'Allow':'GET, HEAD','Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'});
     const url=new URL(request.url);
-    const path = url.pathname.replace(/\/$/,'') || '/';
+    const path=url.pathname.replace(/\/$/,'')||'/';
     const cfg=url.origin===HOST?configuracao(env):null;
-    if(url.origin===HOST&&path===SAIDA)return redirecionar(request,'',0);
+    if(path===AUTORIZAR)return autorizar(request,cfg,env);
+    if (!['GET','HEAD'].includes(request.method)) return responder(request,'Método não permitido.',405,{'Allow':'GET, HEAD','Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'});
+    if(url.origin===HOST&&path===SAIDA)return redirecionar(request,false);
     if(path===ENTRADA){
-      if(!cfg||request.method!=='GET')return indisponivel(request,403);
-      const token=request.headers.get('Cf-Access-Jwt-Assertion');
-      const acesso=await verificar(token,cfg);
-      if(!acesso)return indisponivel(request,403);
-      return redirecionar(request,token,Math.max(0,acesso.exp-Math.floor(Date.now()/1000)));
+      if(!cfg||request.method!=='GET'||!await buildPreparado(env))return indisponivel(request,503);
+      return redirecionar(request,true);
     }
     if(url.origin===HOST&&env.H1_ACESSO_PRIVADO==='true'&&path==='/sw.js')return responder(request,SW_REDE,200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store, private','Service-Worker-Allowed':'/','X-Content-Type-Options':'nosniff'});
-    // Validação independente do Access em TODOS os caminhos que podem servir H1.
-    // Fora do caminho protegido, somente nosso cookie HttpOnly com JWT assinado.
-    if(cfg&&await verificar(cookie(request),cfg))return encaminharH1(request,env);
+    // Nenhum painel de administração ou configuração do painel é encaminhado por esta entrada.
+    const bloqueado=/^\/(?:admin(?:[./]|$)|config\.js$|__homya(?:[\/_]|$))/i.test(path);
+    // Cookie é intenção de abrir a shell. Mesmo com ele forjado, o build precisa ter gate.
+    // PKCE e recuperação voltam ao apex; permitir shell nesses callbacks, não conceder acesso.
+    const callback=path==='/'&&(url.searchParams.has('code')||url.searchParams.get('recuperar')==='1'||url.searchParams.has('error'));
+    if(cfg&&!bloqueado&&!EXCLUSAO.has(path)&&!LEGAIS.has(path)&&(intencao(request)||callback)){
+      if(!await buildPreparado(env))return indisponivel(request);
+      return encaminharH1(request,env);
+    }
     if (LEGAIS.has(path) || PUBLICOS.has(path)) {
       if (!env.HOMYA_ORIGEM?.fetch) return responder(request,'Serviço temporariamente indisponível.',503,{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'});
       try {
