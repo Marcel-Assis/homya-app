@@ -65,7 +65,12 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   // o tempo do programa segue a conta logada, não o uid escondido durante a recuperação de senha
   const contaLogada = sessao?.user.id ?? null;
   const donoTempo=useRef<string|null>(null);
-  useEffect(()=>{if(acessoH1==='verificando'||acessoH1==='negado'||acessoH1==='indisponivel')return;const anterior=donoTempo.current;donoTempo.current=contaLogada;if(anterior&&anterior!==contaLogada){void limparTempoPrograma(anterior);}},[contaLogada,acessoH1]);
+  useEffect(()=>{
+    if(acessoH1==='verificando'||acessoH1==='negado'||acessoH1==='indisponivel'){return;}
+    const anterior=donoTempo.current;
+    donoTempo.current=contaLogada;
+    if(anterior&&anterior!==contaLogada){void limparTempoPrograma(anterior);}
+  },[contaLogada,acessoH1]);
 
   useEffect(() => {
     if (!configurado) return;
@@ -123,13 +128,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         setRec({ tipo: 'invalida' });
       }
       setSessao(s);
-      if(atualRec.current)setCarregando(false);
-      if(s)gravar(JA_ENTROU,1);
-      if(!atualRec.current&&(evento==='SIGNED_IN'||evento==='TOKEN_REFRESHED'))liberarFila();
+      if(atualRec.current){setCarregando(false);}
+      if(s){gravar(JA_ENTROU,1);}
+      if(!atualRec.current&&(evento==='SIGNED_IN'||evento==='TOKEN_REFRESHED')){liberarFila();}
     };
     const receber=(evento:string,s:Session|null,revalidando=false)=>{
       const g=++geracao;
-      if(timer)clearTimeout(timer);
+      if(timer){clearTimeout(timer);}
       ultima=s;ultimoEvento=evento;
       if(!s){
         definirTokenH1(null);setAcessoH1('livre');confirmar(evento,s);return;
@@ -140,14 +145,14 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         void carregarFila(null);
       }
       void verificarAcessoH1(s).then(resultado=>{
-        if(!vivo||g!==geracao)return;
+        if(!vivo||g!==geracao){return;}
         setAcessoH1(resultado);
         if(resultado!=='permitido'){
           definirTokenH1(null);setSessao(null);void carregarFila(null);setCarregando(false);
           return;
         }
         definirTokenH1(s.access_token);
-        if(!revalidando)confirmar(evento,s);
+        if(!revalidando){confirmar(evento,s);}
         // Revalidar a allowlist sem reiniciar a sessão ou abrir nova autenticação.
         timer=setTimeout(()=>{if(vivo&&ultima)receber(ultimoEvento,ultima,true);},240000);
       });
@@ -169,8 +174,19 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         setRec({tipo:'invalida'});
         if(!data.session)setCarregando(false);
       }
-    },()=>{if(vivo&&!recebeuEvento){if(atualRec.current)setRec({tipo:'invalida'});receber('INITIAL_SESSION',null);}});
-    return ()=>{vivo=false;++geracao;if(timer)clearTimeout(timer);definirTokenH1(null);data.subscription.unsubscribe();};
+    },()=>{
+      if(vivo&&!recebeuEvento){
+        if(atualRec.current){setRec({tipo:'invalida'});}
+        receber('INITIAL_SESSION',null);
+      }
+    });
+    return ()=>{
+      vivo=false;
+      ++geracao;
+      if(timer){clearTimeout(timer);}
+      definirTokenH1(null);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   // No app nativo, o PKCE precisa trocar o código explicitamente. O evento de
