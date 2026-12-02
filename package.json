@@ -95,7 +95,8 @@
     "test:module": "node scripts/contexto/catalogo-testes.js --executar --modulo",
     "test:full": "jest --ci",
     "test:docs": "npm run docs:sync && npm run docs:check && node scripts/contexto/gerar-docs.js --conferir && jest --ci __tests__/contexto.test.ts",
-    "test:ci": "node --test scripts/contexto/testar-plano-ci.js"
+    "test:ci": "node --test scripts/contexto/testar-plano-ci.js",
+    "build:lab": "node scripts/build-lab.js"
   },
   "private": true,
   "jest": {

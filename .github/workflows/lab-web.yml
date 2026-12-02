@@ -1,0 +1,48 @@
+name: Lab web isolado
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'apps/homya-lab/**'
+      - 'scripts/build-lab.js'
+      - 'testes-web/homya-lab-entrada.js'
+      - 'src/dados/homya2/**'
+      - 'src/dados/regras/assistente/**'
+      - 'wrangler.lab.jsonc'
+      - '.github/workflows/lab-web.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lab-web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  lab-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ferramentas isoladas, sem modificar dependências do app
+        run: |
+          pasta="$RUNNER_TEMP/homya-lab"
+          npm install --prefix "$pasta" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.63.0 esbuild@0.25.12
+          echo "NODE_PATH=$pasta/node_modules" >> "$GITHUB_ENV"
+          "$pasta/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Validar artefato isolado em Chromium
+        run: node testes-web/homya-lab-entrada.js
+      - name: Gerar artefato fechado para revisão, sem publicar
+        env:
+          EXPO_PUBLIC_HOMYA_H2_HABILITADO: 'false'
+        run: node scripts/build-lab.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homya-lab-fechado
+          path: dist-lab/
+          retention-days: 7

@@ -1,0 +1,49 @@
+name: H2 SDK web descartável
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/dados/homya2/**'
+      - 'src/dados/regras/assistente/primeiraFatia.ts'
+      - 'src/dados/regras/assistente/casosPrimeiraFatia.ts'
+      - 'ambientes/homya-2/**'
+      - 'testes-web/homya-2-sdk.js'
+      - '.github/workflows/h2-sdk-web.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: h2-sdk-web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  h2-sdk-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Dependências fixadas e ferramentas isoladas
+        run: |
+          npm ci
+          pasta="$RUNNER_TEMP/h2-sdk-web"
+          npm install --prefix "$pasta" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.63.0 esbuild@0.25.12
+          echo "NODE_PATH=$pasta/node_modules" >> "$GITHUB_ENV"
+          "$pasta/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Stack H2 local (sem configuração remota)
+        working-directory: ambientes/homya-2
+        run: |
+          if ! supabase start > "$RUNNER_TEMP/h2-sdk-start.log" 2>&1; then
+            echo 'Falha na stack descartável'
+            docker ps -a --format '{{.Names}} {{.Status}}'
+            exit 1
+          fi
+      - name: Cliente real no Chromium com Auth e banco locais
+        run: node testes-web/homya-2-sdk.js
