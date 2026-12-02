@@ -121,6 +121,7 @@ jobs:
           cp candidatas/criacao_series.sql "$arquivo"
           supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/criacao_series.test.sql
+          python3 testes/concorrencia_series.py
           mkdir -p "$RUNNER_TEMP/h2-criacao-series"
           cp "$arquivo" "$RUNNER_TEMP/h2-criacao-series/"
       - uses: actions/upload-artifact@v4
@@ -129,6 +130,26 @@ jobs:
           path: ${{ runner.temp }}/h2-criacao-series/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Provar recorte interno de ocorrências (somente local)
+        run: |
+          sleep 1
+          supabase migration new recorte_ocorrencias_h2
+          arquivo="$(find supabase/migrations -name '*_recorte_ocorrencias_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/recorte_ocorrencias.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/recorte_ocorrencias.test.sql
+
+      - name: Provar aprovação e execução de ocorrências (somente local)
+        run: |
+          sleep 1
+          supabase migration new aprovacao_ocorrencias_h2
+          arquivo="$(find supabase/migrations -name '*_aprovacao_ocorrencias_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/aprovacao_ocorrencias.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/aprovacao_ocorrencias.test.sql
 
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.
