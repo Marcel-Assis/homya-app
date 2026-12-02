@@ -1,3 +1,4 @@
+import { painelConversacionalH2 } from './conversacional';
 import type { criarWorkspaceOrganizacaoH2,VistaOrganizacaoH2 } from '../../src/dados/homya2/workspaceOrganizacaoH2';
 import type { ItemDominioH2 } from '../../src/dados/regras/assistente/dominiosH2';
 import type { SerieVisivelH2 } from '../../src/dados/regras/assistente/recorteSeriesH2';
@@ -120,6 +121,8 @@ export function criarPainelOrganizacaoH2(w:Workspace,periodoInicial:{inicio:stri
       for(const linha of r.linhas)box.append(el('p',linha));
       box.append(botao('Confirmar alteração',()=>void executar(()=>w.confirmar(r.g)),aguardando,true),botao('Cancelar',()=>{w.cancelar();revisao=null;render();}));elemento.append(box);}
     if(l.estado!=='completo'){elemento.append(status(l.estado==='limite'?'Muitos itens. Escolha um período menor.':l.estado==='indisponivel'?'Consulta indisponível. Isso não significa que não existam dados.':'Carregando organização…'));return;}
+    const conversacional=painelConversacionalH2(w,s,ativo,bloqueado,apresentar);
+    if(conversacional)elemento.append(conversacional);
     const lista=el('ul');lista.className='itens';
     if(!l.itens.length)elemento.append(el('p','Nenhum item neste período.'));
     if(l.vista==='agenda'){
