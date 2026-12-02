@@ -78,7 +78,7 @@ funcionalidades:
     aliases: [aplicar, desfazer, aprovar]
     descricao: Cada mudança proposta tem a sua chave; nada se aplica sem o toque em Aplicar; aplica pelas gravações das telas (fila, RLS, Desfazer) e pede o retorno (resolveu, em parte, não).
     onde: /hoje/assistente
-    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao, src/dados/regras/assistente/recibosH2.ts#criarConsultaRecibosH2, src/dados/homya2/portaPrimeiraFatia.ts#criarPortaRpcPrimeiraFatia, src/dados/homya2/workspacePrimeiraFatia.ts#criarWorkspacePrimeiraFatia, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
+    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao, src/dados/regras/assistente/recibosH2.ts#criarConsultaRecibosH2, src/dados/regras/assistente/revisaoOcorrenciaH2.ts#revisarOcorrenciaH2, src/dados/homya2/portaPrimeiraFatia.ts#criarPortaRpcPrimeiraFatia, src/dados/homya2/workspacePrimeiraFatia.ts#criarWorkspacePrimeiraFatia, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
