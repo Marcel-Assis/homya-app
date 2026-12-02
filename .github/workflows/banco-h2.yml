@@ -121,6 +121,7 @@ jobs:
           cp candidatas/criacao_series.sql "$arquivo"
           supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/criacao_series.test.sql
+          python3 testes/concorrencia_series.py
           mkdir -p "$RUNNER_TEMP/h2-criacao-series"
           cp "$arquivo" "$RUNNER_TEMP/h2-criacao-series/"
       - uses: actions/upload-artifact@v4
