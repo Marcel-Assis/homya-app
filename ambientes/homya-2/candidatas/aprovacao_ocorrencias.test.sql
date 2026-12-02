@@ -41,6 +41,8 @@ select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-11111111
 do $$ begin
   if homya_privado.executar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado'<>'recusado'
     or homya_privado.executar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado'<>'confirmado' then raise exception 'Troca de sessão'; end if;
+  if homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado' is distinct from 'confirmado'
+    or homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado' is distinct from 'pendente' then raise exception 'Recibo em outra sessão'; end if;
 end $$;
 reset role;
 update homya_privado.recortes set criado_em=clock_timestamp()-interval '20 minutes',expira_em=clock_timestamp()-interval '10 minutes'
@@ -54,7 +56,8 @@ end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
 do $$ begin
   if homya_privado.executar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado'<>'recusado'
-    or (select count(*) from homya_privado.aprovacoes_ocorrencias)<>0 then raise exception 'Isolamento'; end if;
+    or (select count(*) from homya_privado.aprovacoes_ocorrencias)<>0
+    or homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado' is distinct from 'pendente' then raise exception 'Isolamento'; end if;
 end $$;
 reset role;
 rollback;

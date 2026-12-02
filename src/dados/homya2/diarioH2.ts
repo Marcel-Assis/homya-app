@@ -89,7 +89,7 @@ export interface DiarioOperacoesH2<T> {
 }
 export function criarDiarioWebOperacoesH2<T>(ambiente:'h2'|'local',titularId:string,dominio:'tarefas'|'ocorrencias',
   validar:(v:unknown)=>T,identificar:(v:T)=>string):DiarioOperacoesH2<T> {
-  if (!['h2','local'].includes(ambiente)||!UUID4.test(titularId)||typeof indexedDB==='undefined'||
+  if (!['h2','local'].includes(ambiente)||!['tarefas','ocorrencias'].includes(dominio)||!UUID4.test(titularId)||typeof indexedDB==='undefined'||
       typeof crypto==='undefined'||!crypto.subtle) throw new Error('Diário H2 indisponível');
   const escopo='v1:'+ambiente+':'+titularId+(dominio==='ocorrencias'?':ocorrencias':'');
   const aad=(id:string)=>bytes(escopo+':'+id);
