@@ -1,0 +1,52 @@
+# Recuperação de disparo H2: comentário do titular via integração GitHub.
+# Nenhum checkout, execução de código do PR, segredo externo ou deploy.
+name: Recuperação CI H2
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  disparar:
+    if: >-
+      github.event.issue.pull_request != null &&
+      github.event.comment.author_association == 'OWNER' &&
+      github.event.comment.user.login == github.repository_owner &&
+      startsWith(github.event.comment.body, '/homya-ci ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency:
+      group: recuperar-ci-h2-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validar comando, PR, branch e SHA; disparar somente workflow permitido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number }}
+          COMANDO: ${{ github.event.comment.body }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # O conteúdo não é interpolado em código; validar gramática fechada.
+          if [[ ! "$COMANDO" =~ ^/homya-ci\ ([0-9a-f]{40})\ (testes|banco-h2|lab-web|h2-sdk-web)$ ]]; then
+            echo 'Comando inválido.'; exit 1
+          fi
+          sha="${BASH_REMATCH[1]}"
+          workflow="${BASH_REMATCH[2]}.yml"
+          dados="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")"
+          branch="$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$sha" '
+            select(.state=="open" and .draft==false and .base.ref=="homya-2/revisao-gemini-mvp"
+              and .head.repo.full_name==$repo and .head.sha==$sha)
+            | .head.ref | select(test("^homya-2/[A-Za-z0-9._/-]+$"))' <<<"$dados")"
+          # Verificar a versão atual da branch imediatamente antes do disparo.
+          atual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha)"
+          test "$atual" = "$sha"
+          execucoes="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" -f head_sha="$sha" -F per_page=100)"
+          if jq -e --arg sha "$sha" '.workflow_runs | any(.head_sha==$sha and (.status!="completed" or .conclusion=="success"))' <<<"$execucoes" >/dev/null; then
+            echo 'Já existe execução ativa ou aprovada para este SHA.'; exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" -f ref="$branch" --silent
+          echo "Solicitado $workflow para o SHA $sha. Conferir resultado real por SHA antes do merge."
