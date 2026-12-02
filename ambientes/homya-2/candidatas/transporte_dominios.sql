@@ -87,7 +87,7 @@ begin
   ), limitados as (
     select * from entidades order by tipo,coalesce(pai,alvo),ordem,alvo limit 201
   ), numerados as (
-    select 'e'||row_number() over(order by tipo,coalesce(pai,alvo),ordem,alvo)::text as ref,l.* from limitados l
+    select 'e'||(row_number() over(order by tipo,coalesce(pai,alvo),ordem,alvo))::text as ref,l.* from limitados l
   )
   select coalesce(jsonb_agg(jsonb_build_object('ref',n.ref,'tipo',n.tipo,'alvo',n.alvo,'pai',n.pai,'revisao',n.revisao,
     'dados',n.dados,'paiRef',p.ref) order by substring(n.ref from 2)::int),'[]'::jsonb)
@@ -249,7 +249,7 @@ begin
     if dominio='compromissos' and p->>'fuso'<>janela.fuso then return resposta; end if;
     if tipo_filho is not null then
       select m.alvo into filho from homya_privado.recorte_dominios m where m.titular_id=u and m.recorte_id=rec
-        and m.ref=p->>'filho' and m.tipo=tipo_filho and (tipo_filho='serie' and m.pai is null or m.pai=alvo);
+        and m.ref=(p->>'filho') and m.tipo=tipo_filho and (tipo_filho='serie' and m.pai is null or m.pai=alvo);
       if not found then return resposta; end if;
     end if;
   end if;
