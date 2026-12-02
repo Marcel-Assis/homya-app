@@ -1,3 +1,4 @@
+import { painelComprasH2,painelIndicadoresH2,painelFeedbackH2 } from './compras-indicadores';
 import { painelLembretesH2 } from './lembretes';
 import { painelMemoriaH2,painelPlanejamentoH2 } from './memoria-planejamento';
 import { painelConversacionalH2 } from './conversacional';
@@ -122,6 +123,8 @@ export function criarPainelOrganizacaoH2(w:Workspace,periodoInicial:{inicio:stri
     if(revisao){const r=revisao,box=el('section');box.className='revisao-organizacao';box.tabIndex=-1;box.append(el('h3',r.titulo));
       for(const linha of r.linhas)box.append(el('p',linha));
       box.append(botao('Confirmar alteração',()=>void executar(()=>w.confirmar(r.g)),aguardando,true),botao('Cancelar',()=>{w.cancelar();revisao=null;render();}));elemento.append(box);}
+    const feedback=painelFeedbackH2(w,s,ativo,render);if(feedback&&!aguardando)elemento.append(feedback);
+    if(s.vista==='agenda'&&!aguardando){elemento.append(painelComprasH2(w,periodo.fuso,ativo),painelIndicadoresH2(w,ativo));}
     if(l.estado!=='completo'){elemento.append(status(l.estado==='limite'?'Muitos itens. Escolha um período menor.':l.estado==='indisponivel'?'Consulta indisponível. Isso não significa que não existam dados.':'Carregando organização…'));return;}
     const lembretes=painelLembretesH2(w,s,ativo);
     if(lembretes)elemento.append(lembretes);

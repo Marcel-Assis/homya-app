@@ -3,6 +3,9 @@ import type { JanelaPlanejamentoH2 } from '../regras/assistente/planejamentoAdap
 import { criarPortaRpcPrimeiraFatia } from './portaPrimeiraFatia';
 import { criarCasosPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
 import { criarDiarioWebH2,validarTentativaH2,type TentativaH2 } from './diarioH2';
+import { criarCadernoWebH2 } from './cadernoWebH2';
+import { alterarComprasH2,comprasVaziasH2,validarComprasH2 } from '../regras/assistente/comprasH2';
+import { indicadoresVaziosH2,validarIndicadoresH2,registrarFeedbackH2 } from '../regras/assistente/indicadoresH2';
 import { criarMemoriaWebH2 } from './memoriaWebH2';
 import { criarPortaOrganizacaoH2 } from './portaOrganizacaoH2';
 import { criarPortaDominiosH2,criarDiarioWebDominioH2 } from './portaDominiosH2';
@@ -34,6 +37,9 @@ const civil=(fuso:string)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:fu
 export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novoId=()=>crypto.randomUUID()){
   const org=criarPortaOrganizacaoH2(config),{ambiente,identidade}=config;
   const memoria=criarMemoriaWebH2(ambiente,identidade.titularId);
+  const compras=criarCadernoWebH2(ambiente,identidade.titularId,'compras',validarComprasH2,comprasVaziasH2);
+  const indicadores=criarCadernoWebH2(ambiente,identidade.titularId,'indicadores',validarIndicadoresH2,indicadoresVaziosH2);
+  let feedback:{id:string;dia:string;dominio:VistaOrganizacaoH2}|null=null;
   const diarioP=criarDiarioWebH2(ambiente,identidade.titularId),casosP=criarCasosPrimeiraFatia(criarPortaRpcPrimeiraFatia(config));
   let recorteP:string|null=null;
   const criar=(d:DominioH2)=>{const porta=criarPortaDominiosH2(config,d),diario=criarDiarioWebDominioH2(ambiente,identidade.titularId,d);return {porta,diario,controle:criarControleDominioH2(d,porta,diario,novoId)};};
@@ -44,8 +50,8 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   let recorteD:RecorteDominioH2|null=null,recorteS:unknown=null,recorteO:ReturnType<typeof validarRecorteOcorrenciasH2>|null=null;
   let pendencia:'nenhuma'|'pendente'|'indisponivel'='nenhuma',operacao='nenhuma';
   function invalidar(){proposta=null;series.invalidar();ocorrencias.invalidar();for(const d of dominios)mods[d].controle.invalidar();}
-  function limpar(){invalidar();recorteD=null;recorteS=null;recorteO=null;recorteP=null;leitura={estado:'inicial'};geracao++;}
-  function snapshot(){return {vista,periodo:periodo?{...periodo}:null,leitura,ocupado,geracao,pendencia,operacao,proposta:proposta?{geracao:proposta.geracao,vista:proposta.vista}:null};}
+  function limpar(){feedback=null;invalidar();recorteD=null;recorteS=null;recorteO=null;recorteP=null;leitura={estado:'inicial'};geracao++;}
+  function snapshot(){return {vista,periodo:periodo?{...periodo}:null,leitura,ocupado,geracao,pendencia,operacao,feedback:feedback?{...feedback}:null,proposta:proposta?{geracao:proposta.geracao,vista:proposta.vista}:null};}
   async function lerPendencia(){
     try{
       const d=vista==='agenda'?diarioP:vista==='series'?diarioS:vista==='ocorrencias'?diarioO:mods[vista].diario;
@@ -133,20 +139,23 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     }};
     return {estado:'revisar',geracao,titulo:r.titulo,anterior:r.anterior,nova:r.nova} as const;
   }
-  async function concluir(acao:()=>Promise<{estado:string}>){
+  async function concluir(acao:()=>Promise<{estado:string}>,oferecerFeedback=false){
     ocupado=true;proposta=null;
     try{
       const r=await acao();
       if(encerrado)return snapshot();
       operacao=r.estado;
       await carregar();
+      if(!encerrado&&oferecerFeedback&&r.estado==='confirmado'&&periodo){
+        try{feedback={id:novoId(),dia:civil(periodo.fuso),dominio:vista};}catch{/* Feedback não pode mudar resultado da execução. */}
+      }
     }catch{if(!encerrado){operacao='indeterminado';await lerPendencia();}}
     finally{ocupado=false;}
     return snapshot();
   }
   async function confirmar(g:number){
     if(encerrado||ocupado||!proposta||proposta.geracao!==g||proposta.vista!==vista)return snapshot();
-    return concluir(proposta.confirmar);
+    return concluir(proposta.confirmar,true);
   }
   async function recuperar(){
     if(encerrado||ocupado||pendencia!=='pendente')return snapshot();
@@ -181,7 +190,49 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     if(!await sessaoMemoria())throw Error('Sessão indisponível');
     return r;
   }
+  async function consultarCompras(){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const c=await compras.consultar();
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return c;
+  }
+  async function alterarCompras(esperada:number,comando:unknown,fuso:string){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const r=await compras.alterar(esperada,c=>alterarComprasH2(c,comando,civil(fuso)));
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return r;
+  }
+  async function consultarIndicadores(){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const c=await indicadores.consultar();
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return c;
+  }
+  async function responderFeedback(id:string,resultado:unknown,motivo:unknown){
+    if(ocupado||!feedback||feedback.id!==id||!periodo)return {estado:'obsoleto'} as const;
+    const f=feedback,dia=civil(periodo.fuso);
+    if(f.dia!==dia||!await sessaoMemoria()||feedback?.id!==id)return {estado:'obsoleto'} as const;
+    ocupado=true;
+    try{
+      const c=await indicadores.consultar();
+      if(encerrado||feedback?.id!==id)return {estado:'obsoleto'} as const;
+      const n=registrarFeedbackH2(c,{...f,resultado,motivo},dia);
+      if(n.revisao===c.revisao){feedback=null;return {estado:'limite'} as const;}
+      const r=await indicadores.alterar(c.revisao,()=>n);
+      if(!await sessaoMemoria())return {estado:'obsoleto'} as const;
+      if(r.estado==='confirmado')feedback=null;
+      return {estado:r.estado};
+    }catch{return {estado:'indisponivel'} as const;}
+    finally{ocupado=false;}
+  }
+  async function apagarIndicadores(esperada:number){
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    const r=await indicadores.alterar(esperada,c=>validarIndicadoresH2({versao:1,revisao:c.revisao+1,feedbacks:[]}));
+    if(!await sessaoMemoria())throw Error('Sessão indisponível');
+    return r;
+  }
+  function dispensarFeedback(id:string){if(feedback?.id===id)feedback=null;}
   function cancelar(){invalidar();geracao++;}
   function encerrar(){encerrado=true;limpar();periodo=null;series.encerrar();ocorrencias.encerrar();for(const d of dominios)mods[d].controle.encerrar();}
-  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,prepararPlanejamento,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,cancelar,encerrar};
+  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,prepararPlanejamento,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,consultarCompras,alterarCompras,consultarIndicadores,responderFeedback,dispensarFeedback,apagarIndicadores,cancelar,encerrar};
 }
