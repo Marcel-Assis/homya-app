@@ -1,6 +1,6 @@
 import type { PortaPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
 
-const ORIGEM_H2 = 'https://tfqhesvkpmleiligoekr.supabase.co';
+export const ORIGEM_H2 = 'https://tfqhesvkpmleiligoekr.supabase.co';
 const ORIGEM_LOCAL = 'http://127.0.0.1:55321';
 export type SessaoH2 = Readonly<{ accessToken: string; titularId: string; sessaoId: string }>;
 export type ConfiguracaoH2 = Readonly<{
