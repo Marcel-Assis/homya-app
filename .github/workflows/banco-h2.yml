@@ -153,7 +153,7 @@ jobs:
 
       - name: Provar organização pessoal (somente local)
         run: |
-          for candidata in detalhes_tarefas compromissos habitos rotinas; do
+          for candidata in detalhes_tarefas compromissos habitos rotinas consulta_organizacao; do
             sleep 1
             supabase migration new "${candidata}_h2"
             arquivo="$(find supabase/migrations -name "*_${candidata}_h2.sql" -type f)"
@@ -163,6 +163,7 @@ jobs:
           done
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/organizacao_pessoal.test.sql
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/habitos_rotinas.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/consulta_organizacao.test.sql
 
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.
