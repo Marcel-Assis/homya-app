@@ -36,6 +36,15 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   const prototipo = itens.some(a => PROTOTIPO.test(a.path));
   const soPrototipo = prototipo && itens.every(a => (DOCS.test(a.path) || PROTOTIPO.test(a.path)) && ['A','M'].includes(a.status));
   const soDocs = nomes.length > 0 && nomes.every(p => DOCS.test(p));
+  // Apenas candidatas SQL/Python conhecidas e docs de evolução H2: não são
+  // insumos do build Expo H1. Mudança desconhecida, exclusão, config, código
+  // ou --tudo conserva a regressão web. Banco H2 e SDK continuam obrigatórios.
+  const candidatoH2 = /^ambientes\/homya-2\/(?:candidatas\/(?:recibos_tarefas|series_tarefas|operacoes_ocorrencias)(?:\.test)?\.sql|testes\/(?:http_recibos|concorrencia_ocorrencias)\.py)$/;
+  const docH2 = /^docs\/evolution\/homya-2\/[^/]+\.md$/;
+  const somenteBancoH2 = !tudo && !incerto && itens.some(a => candidatoH2.test(a.path)) &&
+    itens.every(a => ['A','M'].includes(a.status) && (candidatoH2.test(a.path) || docH2.test(a.path) || a.path === '.github/workflows/banco-h2.yml'));
+  const webH1 = !somenteBancoH2;
+
   // Exceção estreita para funções puras já isoladas e testadas, nunca para contratos, fila, banco ou adaptadores.
   const regraPura = /^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/;
   const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || (CRITICO.test(a.path) && !regraPura.test(a.path)) || BANCO.test(a.path)));
@@ -46,7 +55,7 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   else if (soPrototipo) { modo = 'prototipo'; motivo = 'estudo estático isolado; executar sua suíte nativa, sem build H1'; }
   else if (pronto || criticos.length) { modo = 'completo'; motivo = pronto ? 'PR funcional pronto: regressão no SHA atual' : 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }
-  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, prototipo, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
+  return { modo, motivo, webH1, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, prototipo, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
 }
 function git(args) {
   const r = spawnSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
