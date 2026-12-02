@@ -43,6 +43,9 @@ do $$ begin
     or homya_privado.executar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado'<>'confirmado' then raise exception 'Troca de sessão'; end if;
   if homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado' is distinct from 'confirmado'
     or homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado' is distinct from 'pendente' then raise exception 'Recibo em outra sessão'; end if;
+  if homya_privado.encerrar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado' is distinct from 'confirmado' then raise exception 'Encerramento sobrescreveu sucesso'; end if;
+  if homya_privado.encerrar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado' is distinct from 'recusado' then raise exception 'Encerramento de sessão anterior'; end if;
+  if homya_privado.consultar_recibo_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado' is distinct from 'recusado' then raise exception 'Recusa terminal ausente'; end if;
 end $$;
 reset role;
 update homya_privado.recortes set criado_em=clock_timestamp()-interval '20 minutes',expira_em=clock_timestamp()-interval '10 minutes'
@@ -50,6 +53,7 @@ update homya_privado.recortes set criado_em=clock_timestamp()-interval '20 minut
 set local role homya_h2_executor;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"33333333-3333-4333-8333-333333333333"}',true);
 do $$ begin
+  if homya_privado.aprovar_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3',current_setting('h2.teste.recorte')::uuid,'o2',0,'concluir') is distinct from 'recusado' then raise exception 'UUID encerrado reaprovado'; end if;
   if homya_privado.executar_aprovacao_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')->>'estado'<>'recusado'
     or (select count(*) from homya_privado.operacoes_ocorrencias)<>3 then raise exception 'Expiração'; end if;
 end $$;

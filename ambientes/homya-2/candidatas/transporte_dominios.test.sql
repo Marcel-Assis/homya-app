@@ -44,8 +44,8 @@ begin
  p:=jsonb_build_object('titulo','Caminhar','tipo','frequencia','meta',3,'unidade',null,'periodo','week','inicial',null,'primeira',to_char(d,'YYYY-MM-DD'),'fuso','UTC');
  if public.h2_confirmar_dominio(gen_random_uuid(),'habitos',null,null,null,'criar',p)->>'estado' is distinct from 'confirmado' then raise exception 'Hábito'; end if;
  r:=public.h2_consultar_dominio('habitos',d,d,'UTC');rec:=(r->>'recorte')::uuid;h:=r->'resposta'->'itens'->0->>'ref';
- if public.h2_confirmar_dominio(gen_random_uuid(),'habitos',rec,h,0,'registrar',jsonb_build_object('dia',to_char(d,'YYYY-MM-DD'),'valor',1))->>'revisao' is distinct from '1'
- or public.h2_consultar_registros_recorte(rec,h)->'itens'->0->>'valor' is distinct from '1' then raise exception 'Registro'; end if;
+ if public.h2_confirmar_dominio(gen_random_uuid(),'habitos',rec,h,0,'registrar',jsonb_build_object('dia',to_char(d,'YYYY-MM-DD'),'valor',1))->>'revisao' is distinct from '1' then raise exception 'Registro não confirmado'; end if;
+ if public.h2_consultar_registros_recorte(rec,h)->'itens'->0->>'valor' is distinct from '1' then raise exception 'Registro'; end if;
  if public.h2_confirmar_dominio(gen_random_uuid(),'rotinas',null,null,null,'criar','{"titulo":"Manhã"}')->>'estado' is distinct from 'confirmado' then raise exception 'Rotina'; end if;
  if public.h2_confirmar_serie(gen_random_uuid(),null,null,null,null,'Caminhar',d,null,null,'UTC','dias',1,null,null,20,null,null)->>'estado' is distinct from 'confirmado' then raise exception 'Série'; end if;
  r:=public.h2_consultar_dominio('rotinas',d,d,'UTC');rec:=(r->>'recorte')::uuid;

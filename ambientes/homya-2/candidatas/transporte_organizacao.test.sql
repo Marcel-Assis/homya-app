@@ -41,6 +41,10 @@ begin
     or public.h2_aprovar_ocorrencia(oc,orec,'o1',0,'concluir',null) is distinct from 'aprovada'
     or public.h2_executar_ocorrencia(oc)->>'estado' is distinct from 'confirmado'
     or public.h2_recibo_ocorrencia(oc)->>'estado' is distinct from 'confirmado' then raise exception 'Ocorrência'; end if;
+  if public.h2_encerrar_ocorrencia(oc)->>'estado' is distinct from 'confirmado' then raise exception 'Encerramento deve preservar recibo'; end if;
+  oc:=gen_random_uuid();
+  if public.h2_encerrar_ocorrencia(oc)->>'estado' is distinct from 'recusado' then raise exception 'Selar operação sem aprovação'; end if;
+  if public.h2_aprovar_ocorrencia(oc,orec,'o2',0,'concluir',null) is distinct from 'recusado' or public.h2_executar_ocorrencia(oc)->>'estado' is distinct from 'recusado' then raise exception 'Operação selada não pode executar'; end if;
   perform set_config('h2.teste.recorte',rec::text,true);
 end $$;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"55555555-5555-4555-8555-555555555555"}',true);

@@ -9,17 +9,18 @@ function montar(){
   const aprovar=jest.fn(async (_:unknown):Promise<unknown>=>'aprovada');
   const executar=jest.fn(async (_:string):Promise<unknown>=>confirmado);
   const novo=jest.fn(()=>op);
+  const encerrarTentativa=jest.fn(async (_:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'recusado'}));
   const consultarRecibo=jest.fn(async (_:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'pendente'}));
   let salvo:unknown=null;
   const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async (v:unknown)=>{if(salvo!==null)return false;salvo=v;return true;}),
     finalizar:jest.fn(async (_:string)=>{salvo=null;return true;})};
-  const controle=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo},novo,diario);
+  const controle=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo,encerrarTentativa},novo,diario);
   const revisar=()=>controle.revisar(pedido,periodo,resposta,rec);
-  return {controle,aprovar,executar,novo,revisar,consultarRecibo,diario};
+  return {controle,aprovar,executar,novo,revisar,consultarRecibo,diario,encerrarTentativa};
 }
 describe('Controle candidato de ocorrências H2',()=>{
   test('reserva antes da rede; novo controlador recupera recibo sem nova escrita',async()=>{
-    const {controle,aprovar,executar,revisar,consultarRecibo,diario}=montar();
+    const {controle,aprovar,executar,revisar,consultarRecibo,diario,encerrarTentativa}=montar();
     executar.mockRejectedValueOnce(new Error('rede'));
     const r=revisar();
     if(r.estado!=='revisar') throw new Error('Revisão esperada');
@@ -27,7 +28,7 @@ describe('Controle candidato de ocorrências H2',()=>{
     expect(diario.reservar.mock.invocationCallOrder[0]).toBeLessThan(aprovar.mock.invocationCallOrder[0]);
     controle.encerrar();
     consultarRecibo.mockResolvedValueOnce(confirmado);
-    const segundo=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo},()=>op,diario);
+    const segundo=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo,encerrarTentativa},()=>op,diario);
     expect(await segundo.repetir()).toMatchObject({estado:'confirmado'});
     expect(aprovar).toHaveBeenCalledTimes(1);
     expect(executar).toHaveBeenCalledTimes(1);
@@ -85,6 +86,20 @@ describe('Controle candidato de ocorrências H2',()=>{
     if(r.estado!=='revisar') throw new Error('Revisão esperada');
     expect(await controle.confirmar(r.geracao)).toMatchObject({estado:'recusado'});
     expect(executar).not.toHaveBeenCalled();
+  });
+  test('sessão anterior: recibo de encerramento libera diário sem executar novamente',async()=>{
+    const {controle,aprovar,executar,revisar,diario,encerrarTentativa}=montar();
+    executar.mockRejectedValueOnce(new Error('rede'));
+    const r=revisar();if(r.estado!=='revisar')throw Error('Revisão');
+    await controle.confirmar(r.geracao);
+    aprovar.mockResolvedValueOnce('recusado');
+    encerrarTentativa.mockResolvedValueOnce({estado:'recusado'}); // recibo incompleto
+    expect(await controle.repetir()).toMatchObject({estado:'indeterminado'});
+    expect(diario.finalizar).not.toHaveBeenCalled();
+    aprovar.mockResolvedValueOnce('recusado');
+    expect(await controle.repetir()).toMatchObject({estado:'recusado'});
+    expect(diario.finalizar).toHaveBeenCalledWith(op);
+    expect(executar).toHaveBeenCalledTimes(1);
   });
   test('resposta de revisão errada não confirma; encerramento bloqueia',async()=>{
     const {controle,executar,revisar}=montar();
