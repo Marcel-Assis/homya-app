@@ -57,6 +57,40 @@ create policy h2_leitura_titular on homya_privado.series_tarefas for select to h
 create policy h2_leitura_titular on homya_privado.excecoes_tarefas for select to homya_h2_executor
   using ((select homya_privado.titular_h2())=titular_id);
 
+-- Encerramento append-only: a série original permanece imutável.
+create table homya_privado.substituicoes_series (
+  titular_id uuid not null,
+  predecessora_id uuid not null,
+  sucessora_id uuid not null,
+  corte date not null check(corte between date '1001-01-01' and date '9998-12-31'),
+  criado_em timestamptz not null default now(),
+  primary key(titular_id,predecessora_id),
+  unique(titular_id,sucessora_id),
+  foreign key(titular_id,predecessora_id) references homya_privado.series_tarefas(titular_id,id) on delete restrict,
+  foreign key(titular_id,sucessora_id) references homya_privado.series_tarefas(titular_id,id) on delete restrict,
+  check(predecessora_id<>sucessora_id)
+);
+alter table homya_privado.substituicoes_series enable row level security;
+revoke all on homya_privado.substituicoes_series from public,anon,authenticated,service_role;
+grant select on homya_privado.substituicoes_series to homya_h2_executor;
+create policy h2_leitura_titular on homya_privado.substituicoes_series for select to homya_h2_executor
+  using ((select homya_privado.titular_h2())=titular_id);
+
+-- Uma mesma fronteira de serialização para substituição e operações de ocorrência.
+create function homya_privado.bloquear_serie_h2(u uuid, alvo uuid)
+returns void language sql volatile security invoker set search_path='' as $$
+  select pg_advisory_xact_lock(142704,hashtext(u::text||':'||alvo::text))
+$$;
+create function homya_privado.antes_corte_serie_h2(u uuid, alvo uuid, dia date)
+returns boolean language sql stable security invoker set search_path='' as $$
+  select not exists(select 1 from homya_privado.substituicoes_series x
+    where x.titular_id=u and x.predecessora_id=alvo and dia>=x.corte)
+$$;
+revoke all on function homya_privado.bloquear_serie_h2(uuid,uuid),
+  homya_privado.antes_corte_serie_h2(uuid,uuid,date) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.bloquear_serie_h2(uuid,uuid),
+  homya_privado.antes_corte_serie_h2(uuid,uuid,date) to homya_h2_executor;
+
 -- Invariantes relacionais, não orquestração. Regra/âncora/titular são imutáveis nesta
 -- candidata; edição de série futura exige versionamento e política de histórico.
 create function homya_privado.validar_serie_h2() returns trigger language plpgsql security invoker set search_path='' as $$
@@ -75,10 +109,13 @@ end $$;
 create function homya_privado.validar_excecao_serie_h2() returns trigger language plpgsql security invoker set search_path='' as $$
 declare s homya_privado.series_tarefas%rowtype;
 begin
+  perform homya_privado.bloquear_serie_h2(new.titular_id,new.serie_id);
   select * into s from homya_privado.series_tarefas t where t.titular_id=new.titular_id and t.id=new.serie_id;
   if not found then raise exception 'Série indisponível' using errcode='23503'; end if;
   if not homya_privado.serie_ocorre_h2(s.primeira,s.regra,s.intervalo,s.mascara_semana,s.dia_mensal,new.origem)
-    or (s.ate is not null and new.origem>s.ate) then
+    or (s.ate is not null and new.origem>s.ate)
+    or not homya_privado.antes_corte_serie_h2(new.titular_id,new.serie_id,new.origem)
+    or not homya_privado.antes_corte_serie_h2(new.titular_id,new.serie_id,new.dia_exibido) then
     raise exception 'Origem não pertence à série' using errcode='23514';
   end if;
   if tg_op='UPDATE' then
@@ -112,6 +149,7 @@ begin
       select inicio+n from generate_series(0,fim-inicio) n
       where homya_privado.serie_ocorre_h2(s.primeira,s.regra,s.intervalo,s.mascara_semana,s.dia_mensal,inicio+n)
         and (s.ate is null or inicio+n<=s.ate)
+        and homya_privado.antes_corte_serie_h2(u,alvo,inicio+n)
       union
       select e.origem from homya_privado.excecoes_tarefas e
         where e.titular_id=u and e.serie_id=alvo and e.dia_exibido between inicio and fim
@@ -144,7 +182,8 @@ begin
   end if;
   select * into s from homya_privado.series_tarefas t where t.titular_id=u and t.id=alvo;
   if not found then return 'recusado'; end if;
-  if s.revisao<>esperada then return 'conflito'; end if;
+  if s.revisao<>esperada or exists(select 1 from homya_privado.substituicoes_series x
+      where x.titular_id=u and x.predecessora_id=alvo) then return 'conflito'; end if;
   if corte<=(statement_timestamp() at time zone s.fuso)::date
     or corte<=s.primeira or (s.ate is not null and corte>s.ate) then return 'recusado'; end if;
   -- Uma ocorrência com origem futura OU movida para depois do corte

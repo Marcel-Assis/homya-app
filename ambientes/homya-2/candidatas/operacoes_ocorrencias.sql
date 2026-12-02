@@ -71,7 +71,7 @@ begin
   end if;
   resposta:=jsonb_build_object('versao',1,'operacaoId',op,'estado','recusado');
   marca:=sha256(convert_to(jsonb_build_array('ocorrencia-v1',alvo,ancora-date '2000-01-01',esperada,acao,destino-date '2000-01-01')::text,'UTF8'));
-  -- Dois namespaces de lock com dois int32; sempre operação antes da ocorrência.
+  -- Ordem global: operação, série, ocorrência; replay terminal antes do lock de série.
   perform pg_advisory_xact_lock(142701,hashtext(u::text||':'||op::text));
   select * into anterior from homya_privado.operacoes_ocorrencias o
     where o.titular_id=u and o.operacao_id=op;
@@ -81,10 +81,13 @@ begin
     if anterior.resultado='confirmado' then resposta:=resposta||jsonb_build_object('revisao',anterior.revisao); end if;
     return resposta;
   end if;
+  perform homya_privado.bloquear_serie_h2(u,alvo);
   perform pg_advisory_xact_lock(142702,hashtext(u::text||':'||alvo::text||':'||(ancora-date '2000-01-01')::text));
   select * into s from homya_privado.series_tarefas t where t.titular_id=u and t.id=alvo;
   if found and homya_privado.serie_ocorre_h2(s.primeira,s.regra,s.intervalo,s.mascara_semana,s.dia_mensal,ancora)
-    and (s.ate is null or ancora<=s.ate) then
+    and (s.ate is null or ancora<=s.ate)
+    and homya_privado.antes_corte_serie_h2(u,alvo,ancora)
+    and (destino is null or homya_privado.antes_corte_serie_h2(u,alvo,destino)) then
     select * into e from homya_privado.excecoes_tarefas x
       where x.titular_id=u and x.serie_id=alvo and x.origem=ancora;
     atual:=coalesce(e.revisao,0); estado_a:=coalesce(e.estado,'prevista'); dia_a:=coalesce(e.dia_exibido,ancora);
@@ -146,6 +149,7 @@ begin
     if anterior.resultado='confirmado' then resposta:=resposta||jsonb_build_object('revisao',anterior.revisao); end if;
     return resposta;
   end if;
+  perform homya_privado.bloquear_serie_h2(u,alvo);
   perform pg_advisory_xact_lock(142702,hashtext(u::text||':'||alvo::text||':'||(ancora-date '2000-01-01')::text));
   select * into origem_op from homya_privado.operacoes_ocorrencias o
     where o.titular_id=u and o.operacao_id=original and o.resultado='confirmado'
@@ -157,7 +161,8 @@ begin
       if e.revisao<>esperada or origem_op.revisao<>esperada
          or e.estado is distinct from origem_op.estado_novo or e.dia_exibido is distinct from origem_op.dia_novo then
         resultado:='conflito';
-      else
+      elsif homya_privado.antes_corte_serie_h2(u,alvo,ancora)
+        and homya_privado.antes_corte_serie_h2(u,alvo,origem_op.dia_anterior) then
         nova:=e.revisao+1;
         update homya_privado.excecoes_tarefas x
           set estado=origem_op.estado_anterior,dia_exibido=origem_op.dia_anterior,revisao=nova
