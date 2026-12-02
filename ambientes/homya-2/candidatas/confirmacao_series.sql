@@ -117,8 +117,12 @@ begin
     if found then
       resposta:=homya_privado.substituir_serie_detalhada_h2(op,alvo,esperada,corte,nome,inicio,limite,horario,zona,padrao,passo,mascara,mensal,duracao,nivel,aviso);
     else
-      -- Sessão errada/recorte expirado não consome operação potencialmente pendente.
-      return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente');
+      -- Recorte vivo de outra sessão ainda pode ter execução em trânsito.
+      if exists(select 1 from homya_privado.recortes c where c.titular_id=u and c.id=rec and c.expira_em>clock_timestamp()) then
+        return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente');
+      end if;
+      -- Recorte expirado/removido: lock e recibo impedem nova execução.
+      resposta:=jsonb_build_object('versao',1,'operacaoId',op,'estado','recusado');
     end if;
   end if;
   resultado:=resposta->>'estado';

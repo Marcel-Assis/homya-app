@@ -241,7 +241,16 @@ begin
       where m.titular_id=u and m.recorte_id=rec and m.ref=referencia and m.tipo=tipo_alvo
         and d.dominio=confirmar_dominio_h2.dominio and c.sessao_id=sessao and c.expira_em>clock_timestamp()
         and (confirmar_dominio_h2.dominio='habitos' and acao='registrar' or m.revisao=esperada);
-    if not found then return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente'); end if;
+    if not found then
+      -- Recorte vivo de outra sessão pode ter operação em trânsito.
+      -- Recorte expirado/removido não pode mais autorizar escrita.
+      if exists(select 1 from homya_privado.recortes c where c.titular_id=u and c.id=rec and c.expira_em>clock_timestamp()) then
+        return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente');
+      end if;
+      insert into homya_privado.confirmacoes_dominios(titular_id,dominio,operacao_id,fingerprint,resultado,revisao)
+        values(u,dominio,op,marca,'recusado',null);
+      return resposta;
+    end if;
     alvo:=janela.alvo;
     if dominio='habitos' and acao='registrar' and ((p->>'dia')::date not between janela.inicio and janela.fim
       or not exists(select 1 from homya_privado.habitos h where h.titular_id=u and h.id=alvo and h.fuso=janela.fuso))
@@ -253,6 +262,9 @@ begin
       if not found then return resposta; end if;
     end if;
   end if;
+  -- Falhas semânticas das primitivas são recusas terminais. A subtransação
+  -- desfaz qualquer escrita parcial antes de gravar o recibo.
+  begin
   if dominio='tarefas' and acao='detalhes' then resposta:=homya_privado.alterar_detalhes_tarefa_h2(op,alvo,esperada,acao,p->>'titulo',(p->>'duracaoMin')::int,p->>'prioridade',(p->>'prazo')::date,(p->>'avisoMin')::int);
   elsif dominio='tarefas' and acao='adicionar_passo' then resposta:=homya_privado.alterar_detalhes_tarefa_h2(op,alvo,esperada,acao,p->>'titulo');
   elsif dominio='tarefas' and acao='editar_passo' then resposta:=homya_privado.alterar_detalhes_tarefa_h2(op,alvo,esperada,acao,p->>'titulo',passo=>filho);
@@ -273,6 +285,9 @@ begin
   elsif dominio='rotinas' and acao='retirar' then resposta:=homya_privado.alterar_rotina_h2(op,alvo,esperada,acao,atividade=>filho);
   elsif dominio='rotinas' and acao='restaurar' then resposta:=homya_privado.alterar_rotina_h2(op,alvo,esperada,acao,atividade=>filho);
   else raise exception 'Ação inválida' using errcode='22023'; end if;
+  exception when invalid_parameter_value or invalid_datetime_format or datetime_field_overflow then
+    resposta:=jsonb_build_object('versao',1,'operacaoId',op,'estado','recusado');
+  end;
   resultado:=resposta->>'estado'; nova:=(resposta->>'revisao')::bigint;
   insert into homya_privado.confirmacoes_dominios(titular_id,dominio,operacao_id,fingerprint,resultado,revisao)
     values(u,dominio,op,marca,resultado,nova);

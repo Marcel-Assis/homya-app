@@ -26,10 +26,10 @@ export function criarPainelOrganizacaoH2(w:Workspace,periodoInicial:{inicio:stri
   let aguardando=false,mensagem='',revisao:{g:number;titulo:string;linhas:readonly string[]}|null=null;
   let registro:{ref:string;g:number;itens:readonly {dia:string;revisao:number;valor:number|null}[]}|null=null;
   let periodo={...periodoInicial};
-  function botao(txt:string,acao:()=>void,desabilitado=false,primario=false){const b=el('button',txt);b.type='button';b.disabled=desabilitado||aguardando;if(!primario)b.className='secundario';b.addEventListener('click',()=>{if(ativo()&&!aguardando)acao();});return b;}
+  function botao(txt:string,acao:()=>void,desabilitado=false,primario=false){const b=el('button',txt);b.type='button';b.disabled=desabilitado||aguardando;if(!primario)b.className='secundario';b.addEventListener('click',()=>{if(ativo()&&b.isConnected&&!aguardando&&!w.snapshot().ocupado)acao();});return b;}
   function status(txt:string){const n=el('p',txt);n.className='status';n.setAttribute('role','status');return n;}
   async function executar(acao:()=>Promise<unknown>){
-    if(!ativo()||aguardando)return;
+    if(!ativo()||aguardando||w.snapshot().ocupado)return;
     aguardando=true;mensagem='';revisao=null;render();
     try{await acao();}catch{mensagem='Não foi possível consultar ou confirmar os dados.';}
     finally{aguardando=false;if(ativo())render();}
@@ -44,7 +44,7 @@ export function criarPainelOrganizacaoH2(w:Workspace,periodoInicial:{inicio:stri
       i.value=c.valor??(c.opcoes?.[0]?.[0]??'');i.required=!c.opcional;i.disabled=bloqueado;inputs.set(c.nome,i);l.append(i);f.append(l);
     }
     const b=el('button','Revisar '+rotulo.toLowerCase());b.type='submit';b.disabled=bloqueado;f.append(b);
-    f.addEventListener('submit',e=>{e.preventDefault();if(!ativo()||aguardando||bloqueado)return;acao(Object.fromEntries([...inputs].map(([k,i])=>[k,i.value])));});d.append(f);return d;
+    f.addEventListener('submit',e=>{e.preventDefault();if(!ativo()||!f.isConnected||aguardando||bloqueado||w.snapshot().ocupado)return;acao(Object.fromEntries([...inputs].map(([k,i])=>[k,i.value])));});d.append(f);return d;
   }
   function apresentar(g:number,rotulo:string,linhas:readonly string[]){revisao={g,titulo:rotulo,linhas};mensagem='';render();elemento.querySelector<HTMLElement>('.revisao-organizacao')?.focus();}
   function falha(){mensagem='Não foi possível revisar. Confira os campos ou atualize os dados.';revisao=null;render();}
@@ -124,7 +124,7 @@ export function criarPainelOrganizacaoH2(w:Workspace,periodoInicial:{inicio:stri
       for(const linha of r.linhas)box.append(el('p',linha));
       box.append(botao('Confirmar alteração',()=>void executar(()=>w.confirmar(r.g)),aguardando,true),botao('Cancelar',()=>{w.cancelar();revisao=null;render();}));elemento.append(box);}
     const feedback=painelFeedbackH2(w,s,ativo,render);if(feedback&&!aguardando)elemento.append(feedback);
-    if(s.vista==='agenda'&&!aguardando){elemento.append(painelComprasH2(w,periodo.fuso,ativo),painelIndicadoresH2(w,ativo));}
+    if(s.vista==='agenda'&&!aguardando&&!s.ocupado){elemento.append(painelComprasH2(w,periodo.fuso,ativo),painelIndicadoresH2(w,ativo));}
     if(l.estado!=='completo'){elemento.append(status(l.estado==='limite'?'Muitos itens. Escolha um período menor.':l.estado==='indisponivel'?'Consulta indisponível. Isso não significa que não existam dados.':'Carregando organização…'));return;}
     const lembretes=painelLembretesH2(w,s,ativo);
     if(lembretes)elemento.append(lembretes);

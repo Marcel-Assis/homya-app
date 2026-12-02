@@ -26,6 +26,9 @@ begin
  select v->>'ref' into filho from jsonb_array_elements(r->'resposta'->'itens') v where v->>'tipo'='passo';
  if alvo is null or filho is null or r::text like '%aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa%' then raise exception 'Recorte %',r; end if;
  if public.h2_confirmar_dominio(gen_random_uuid(),'tarefas',rec,alvo,0,'marcar_passo',jsonb_build_object('filho',filho,'marcado',true))->>'estado' is distinct from 'recusado' then raise exception 'Passo de outra tarefa'; end if;
+ -- Parâmetro estruturalmente válido, mas semântica inválida: recibo terminal.
+ r:=public.h2_confirmar_dominio(gen_random_uuid(),'tarefas',rec,alvo,0,'detalhes','{"titulo":"Inválida","duracaoMin":0,"prioridade":null,"prazo":null,"avisoMin":null}');
+ if r->>'estado' is distinct from 'recusado' or public.h2_consultar_recibo_dominio('tarefas',(r->>'operacaoId')::uuid) is distinct from r then raise exception 'Recusa terminal %',r; end if;
  p:='{"titulo":"Revisada","duracaoMin":25,"prioridade":"alta","prazo":null,"avisoMin":10}'::jsonb;
  r:=public.h2_confirmar_dominio(op,'tarefas',rec,alvo,0,'detalhes',p);
  if r->>'revisao' is distinct from '1' or public.h2_confirmar_dominio(op,'tarefas',rec,alvo,0,'detalhes',p) is distinct from r then raise exception 'Detalhes/replay %',r; end if;

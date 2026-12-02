@@ -63,7 +63,7 @@ export function painelConversacionalH2(w:Workspace,s:Snapshot,ativo:()=>boolean,
   box.append(f,titulo,preparar,el('p','Contexto para copiar'),saida);
   if(s.iaHabilitada){
     const pedido=el('textarea');pedido.maxLength=500;pedido.rows=3;pedido.setAttribute('aria-label','Imprevisto ou objetivo do reagendamento');
-    const enviar=el('button','Autorizar envio ao Gemini');enviar.type='button';enviar.disabled=bloqueado;
+    const enviar=el('button','Autorizar envio ao Gemini');enviar.type='button';enviar.disabled=true;
     const consumo=el('button','Consultar consumo mensal');consumo.type='button';const saldo=el('p');saldo.setAttribute('role','status');
     const exibirConsumo=async()=>{
       const r=await w.consultarConsumoIA();if(!ativo()||!box.isConnected)return;
@@ -84,6 +84,7 @@ export function painelConversacionalH2(w:Workspace,s:Snapshot,ativo:()=>boolean,
       }catch{status.textContent='Consulta indisponível. Não será repetida automaticamente.';}
       finally{enviando=false;preparar.disabled=bloqueado;for(const i of [...inputs,incluir,pedido])i.disabled=bloqueado;/* novo envio exige preparar novo contexto */}
     })());
+    for(const i of [...inputs,incluir])i.addEventListener('change',()=>{enviar.disabled=true;});
     preparar.addEventListener('click',()=>{enviar.disabled=bloqueado||!preparado;});
     box.append(el('p','Opcional: enviar ao Gemini pago. Serão transmitidos os dados da prévia (sem fuso e limites) e o objetivo abaixo. Evite informações sensíveis. O teto interno não garante a fatura externa.'),pedido,enviar,consumo,saldo);
   }
