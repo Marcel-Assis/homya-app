@@ -46,6 +46,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Gerar e testar candidata de recibos sobre a base aplicada (somente local)
+        run: |
+          supabase migration new recibos_tarefas_h2
+          arquivo="$(find supabase/migrations -name '*_recibos_tarefas_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/recibos_tarefas.sql "$arquivo"
+          supabase migration up --help
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/recibos_tarefas.test.sql
+          supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos-recibos.ts"
+          test -s "$RUNNER_TEMP/h2-tipos-recibos.ts"
+          mkdir -p "$RUNNER_TEMP/h2-recibos-candidata"
+          cp "$arquivo" "$RUNNER_TEMP/h2-recibos-candidata/"
+          cp "$RUNNER_TEMP/h2-tipos-recibos.ts" "$RUNNER_TEMP/h2-recibos-candidata/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2-recibos-candidata-nao-aplicar
+          path: ${{ runner.temp }}/h2-recibos-candidata/
+          if-no-files-found: error
+          retention-days: 7
+
   h2-http:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -72,3 +93,12 @@ jobs:
         run: |
           supabase status --help
           python3 testes/http_auth.py
+      - name: Upgrade candidato e teste HTTP de recibos (somente local)
+        run: |
+          supabase migration new recibos_tarefas_h2
+          arquivo="$(find supabase/migrations -name '*_recibos_tarefas_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/recibos_tarefas.sql "$arquivo"
+          supabase migration up --local
+          docker exec supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "notify pgrst, 'reload schema';"
+          python3 testes/http_recibos.py
