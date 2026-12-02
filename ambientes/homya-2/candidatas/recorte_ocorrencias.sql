@@ -45,7 +45,7 @@ create policy h2_insercao_titular on homya_privado.recorte_ocorrencias for inser
 create function homya_privado.consultar_ocorrencias_h2(ini date, fim_periodo date, zona text)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare u uuid; sessao uuid; rec uuid; item record; n int:=0; r text;
-  itens jsonb:='[]'::jsonb; estado text:='completo'; candidatos uuid[];
+  itens jsonb:='[]'::jsonb; apresentacao jsonb:='[]'::jsonb; estado text:='completo'; candidatos uuid[];
 begin
   perform homya_privado.autorizar_h2();
   u:=homya_privado.titular_h2(); sessao:=homya_privado.sessao_primeira_fatia();
@@ -73,7 +73,7 @@ begin
     -- A escrita futura deve revalidar sessão, revisão e vigência sob lock.
     begin
     for item in
-      select s.id as serie_id,p.origem,p.dia,p.estado,p.revisao,
+      select s.id as serie_id,s.titulo,s.hora,p.origem,p.dia,p.estado,p.revisao,
         case when o.tipo<>'desfazer' and o.estado_novo=case when p.estado='reagendada' then 'prevista' else p.estado end
           and o.dia_novo=p.dia and o.dia_anterior between ini and fim_periodo
           and homya_privado.antes_corte_serie_h2(u,s.id,o.dia_anterior)
@@ -97,14 +97,15 @@ begin
         values(u,rec,r,item.serie_id,item.origem,item.dia,item.estado,item.revisao,item.original);
       itens:=itens||jsonb_build_array(jsonb_build_object('ref',r,'origem',to_char(item.origem,'YYYY-MM-DD'),
         'dia',to_char(item.dia,'YYYY-MM-DD'),'estado',item.estado,'revisao',item.revisao,'desfazivel',item.original is not null));
+      apresentacao:=apresentacao||jsonb_build_array(jsonb_build_object('ref',r,'titulo',item.titulo,'hora',to_char(item.hora::interval,'HH24:MI')));
     end loop;
     exception when sqlstate 'H2001' then
       estado:='limite'; rec:=null; itens:='[]'::jsonb;
     end;
   end if;
   -- Subtransação desfaz inserções parciais quando excede o limite.
-  if estado='limite' then rec:=null; itens:='[]'::jsonb; end if;
-  return jsonb_build_object('recorte',rec,'resposta',jsonb_build_object(
+  if estado='limite' then rec:=null; itens:='[]'::jsonb; apresentacao:='[]'::jsonb; end if;
+  return jsonb_build_object('recorte',rec,'apresentacao',apresentacao,'resposta',jsonb_build_object(
     'versao',1,'inicio',to_char(ini,'YYYY-MM-DD'),'fim',to_char(fim_periodo,'YYYY-MM-DD'),
     'fuso',zona,'estado',estado,'itens',itens));
 end $$;
