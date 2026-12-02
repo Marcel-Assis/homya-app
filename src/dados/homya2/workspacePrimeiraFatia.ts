@@ -92,7 +92,10 @@ export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diar
       }
       if(encerrado)return;
       tentativa=null;
-    } catch { if(!encerrado)operacao='diario_indisponivel';return; }
+    } catch {
+      if(!encerrado) { operacao='diario_indisponivel'; }
+      return;
+    }
     // Não alterar projeção otimisticamente. Nova leitura após resposta terminal.
     if (periodo) await atualizar();
   }
