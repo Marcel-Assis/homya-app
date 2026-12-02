@@ -93,7 +93,12 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   }
   function prepararDominio(acao:string,ref:string|null,revisao:number|null,dados:unknown,g:number){
     invalidar();
-    if(encerrado||ocupado||pendencia!=='nenhuma'||g!==geracao||vista==='agenda'||vista==='series'||vista==='ocorrencias'||!recorteD||recorteD.estado!=='completo')return {estado:'invalido'} as const;
+    if(encerrado||ocupado||pendencia!=='nenhuma'||g!==geracao||vista==='agenda'||vista==='series'||vista==='ocorrencias'||!periodo||!recorteD||recorteD.estado!=='completo')return {estado:'invalido'} as const;
+    if(dados&&typeof dados==='object'){
+      if('fuso' in dados&&dados.fuso!==periodo.fuso)return {estado:'invalido'} as const;
+      if(acao==='registrar'&&(!('dia' in dados)||typeof dados.dia!=='string'||dados.dia<periodo.inicio||dados.dia>periodo.fim||dados.dia>civil(periodo.fuso)))return {estado:'invalido'} as const;
+      if(vista==='habitos'&&acao==='criar'&&(!('primeira' in dados)||typeof dados.primeira!=='string'||dados.primeira<civil(periodo.fuso)))return {estado:'invalido'} as const;
+    }
     const c=mods[vista].controle,r=c.revisar({dominio:vista,acao,ref,revisao,recorte:ref===null?null:recorteD.recorte,dados},recorteD);
     if(r.estado!=='revisar')return {estado:r.estado};
     proposta={geracao:++geracao,vista,confirmar:()=>c.confirmar(r.geracao)};
@@ -230,7 +235,7 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   async function responderFeedback(id:string,resultado:unknown,motivo:unknown){
     if(ocupado||!feedback||feedback.id!==id||!periodo)return {estado:'obsoleto'} as const;
     const f=feedback,dia=civil(periodo.fuso);
-    if(f.dia!==dia||!await sessaoMemoria()||feedback?.id!==id)return {estado:'obsoleto'} as const;
+    if(f.dia!==dia||!await sessaoMemoria()||ocupado||feedback?.id!==id)return {estado:'obsoleto'} as const;
     ocupado=true;
     try{
       const c=await indicadores.consultar();

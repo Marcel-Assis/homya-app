@@ -16,6 +16,12 @@ describe('Planejamento executável candidato',()=>{
   expect(prepararMovimentoPlanejadoH2(j,itens,'v1',op)).toEqual({estado:'invalido'});
   expect(prepararMovimentoPlanejadoH2({...j,flexiveis:[]},itens,'v2',op)).toEqual({estado:'invalido'});
  });
+ test('não executa isoladamente movimento dependente de outra alteração',()=>{
+  const a={...t,ref:'v2',hora:'09:00',duracaoMin:30,prioridade:'alta' as const};
+  const b={...t,ref:'v3',hora:'10:00',duracaoMin:30,prioridade:'baixa' as const};
+  const janela={...j,energia:'baixa' as const,flexiveis:['v2','v3'],imprevisto:{inicio:'09:00',duracaoMin:60}};
+  expect(prepararMovimentoPlanejadoH2(janela,[a,b],'v2',op)).toEqual({estado:'invalido'});
+ });
 });
 describe('Lembretes locais H2',()=>{
  test('antecedência, horário, atraso e ausência explícita',()=>{

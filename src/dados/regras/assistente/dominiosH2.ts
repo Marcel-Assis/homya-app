@@ -1,3 +1,4 @@
+import { revisarDetalhesTarefaH2 } from './detalhesTarefaH2';
 import { REGRAS_DOMINIOS_H2 } from './regrasDominiosH2';
 import { validarPedidoPrimeiraFatia } from './primeiraFatia';
 export type DominioH2='tarefas'|'compromissos'|'habitos'|'rotinas';
@@ -32,14 +33,32 @@ function dadosValidos(v:unknown,campos:Readonly<Record<string,string>>):Campos|n
   }
   return Object.freeze(resultado);
 }
-/** Estrutura canônica de comando manual. Invariantes de negócio no servidor. */
+function invariantes(dominio:DominioH2,acao:string,d:Campos){
+  const titulo=d.titulo;
+  if('titulo' in d&&(typeof titulo!=='string'||titulo!==titulo.trim().replace(/\s+/g,' ')||!titulo.length||titulo.length>((dominio==='habitos'||dominio==='rotinas')?60:120)))return false;
+  if(dominio==='tarefas'&&acao==='detalhes')return revisarDetalhesTarefaH2(d).estado==='revisar';
+  if(dominio==='compromissos')return typeof d.hora==='string'&&typeof d.fim==='string'&&d.hora<d.fim&&
+    validarPedidoPrimeiraFatia({versao:1,tipo:'consultar',inicio:d.dia,fim:d.dia,fuso:d.fuso}).ok;
+  if(dominio==='habitos'&&acao==='criar'){
+    const {tipo,meta,unidade,periodo,inicial}=d;
+    if(typeof meta!=='number'||!validarPedidoPrimeiraFatia({versao:1,tipo:'consultar',inicio:d.primeira,fim:d.primeira,fuso:d.fuso}).ok)return false;
+    if(unidade!==null&&(typeof unidade!=='string'||!unidade.length||unidade.length>20||unidade!==unidade.trim()))return false;
+    if(tipo==='frequencia')return Number.isInteger(meta)&&meta>=1&&meta<=9999&&['day','week','month'].includes(String(periodo))&&unidade===null&&inicial===null;
+    if(tipo==='contador')return meta>0&&unidade!==null&&periodo===null&&(inicial===null||typeof inicial==='number'&&inicial>=0);
+    if(tipo==='medida')return unidade!==null&&periodo===null&&typeof inicial==='number';
+    if(tipo==='corrida')return periodo==='week'&&inicial===null&&(unidade==='km'?meta>0&&meta<=300:unidade==='dias'&&Number.isInteger(meta)&&meta>=1&&meta<=7);
+    return false;
+  }
+  return true;
+}
+/** Estrutura e invariantes locais antes do diário; o servidor revalida tudo. */
 export function validarComandoDominioH2(v:unknown):ComandoDominioH2{
   if(!obj(v)||!keys(v,['dominio','acao','recorte','ref','revisao','dados'])||!dominioValidoH2(v.dominio)||typeof v.acao!=='string')throw Error('Comando H2 inválido');
   const chave=v.dominio+':'+v.acao;
   if(!Object.prototype.hasOwnProperty.call(REGRAS_DOMINIOS_H2,chave))throw Error('Comando H2 inválido');
   const regra=REGRAS_DOMINIOS_H2[chave as keyof typeof REGRAS_DOMINIOS_H2];
   const dados=dadosValidos(v.dados,regra.campos);
-  if(!dados||(regra.criacao?(v.recorte!==null||v.ref!==null||v.revisao!==null):(!uuidDominioH2(v.recorte)||!ref(v.ref)||!rev(v.revisao)||v.revisao>=Number.MAX_SAFE_INTEGER)))throw Error('Comando H2 inválido');
+  if(!dados||!invariantes(v.dominio,v.acao,dados)||(regra.criacao?(v.recorte!==null||v.ref!==null||v.revisao!==null):(!uuidDominioH2(v.recorte)||!ref(v.ref)||!rev(v.revisao)||v.revisao>=Number.MAX_SAFE_INTEGER)))throw Error('Comando H2 inválido');
   return Object.freeze({dominio:v.dominio,acao:v.acao,recorte:typeof v.recorte==='string'?v.recorte:null,ref:typeof v.ref==='string'?v.ref:null,revisao:typeof v.revisao==='number'?v.revisao:null,dados});
 }
 export function validarTentativaDominioH2(v:unknown):TentativaDominioH2{
@@ -87,6 +106,15 @@ export function revisarComandoDominioH2(v:unknown,recorte:RecorteDominioH2|null)
   if(!recorte||recorte.estado!=='completo'||c.recorte!==recorte.recorte)throw Error('Recorte H2 obsoleto');
   const alvo=recorte.itens.find(i=>i.ref===c.ref&&i.tipo===raizes[c.dominio]);
   if(!alvo||(c.acao!=='registrar'&&alvo.revisao!==c.revisao))throw Error('Alvo H2 obsoleto');
+  if(c.dominio==='tarefas'&&alvo.dados.estado!=='aberta')throw Error('Tarefa indisponível');
+  if(c.dominio==='habitos'){
+    if(c.acao==='pausar'&&alvo.dados.estado!=='ativo'||c.acao==='retomar'&&alvo.dados.estado!=='pausado'||alvo.dados.estado==='arquivado')throw Error('Hábito indisponível');
+    if(c.acao==='registrar'){
+      const valor=c.dados.valor,tipo=alvo.dados.tipo;
+      if(alvo.dados.estado!=='ativo'||typeof c.dados.dia!=='string'||typeof alvo.dados.primeira!=='string'||c.dados.dia<alvo.dados.primeira||
+        (valor!==null&&(typeof valor!=='number'||tipo!=='medida'&&valor<0||tipo==='frequencia'&&(!Number.isInteger(valor)||valor>9999)||tipo==='corrida'&&alvo.dados.unidade==='dias'&&valor!==0&&valor!==1)))throw Error('Registro inválido');
+    }
+  }
   if(typeof c.dados.filho==='string'){
     const tipo=c.dominio==='tarefas'?'passo':c.acao==='vincular'?'serie':'atividade';
     if(!recorte.itens.some(i=>i.ref===c.dados.filho&&i.tipo===tipo&&(tipo==='serie'?i.pai===null:i.pai===alvo.ref)))throw Error('Vínculo H2 inválido');

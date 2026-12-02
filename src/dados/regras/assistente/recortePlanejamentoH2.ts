@@ -20,6 +20,10 @@ export function prepararMovimentoPlanejadoH2(j:JanelaPlanejamentoH2,itens:readon
   const alvo=itens.find(i=>i.ref===ref&&i.tipo==='tarefa'&&i.estado==='aberta'&&i.dia===j.dia);
   const m=r.proposta.mudancas.find(x=>x.acao==='mover'&&x.id===ref);
   if(!alvo||!m||m.acao!=='mover'||!j.flexiveis.includes(ref)||!/^v[1-9][0-9]{0,8}$/.test(ref)||m.para<0||m.para>=1440)return falha;
+  // Não aplicar movimento que dependa de mudanças ainda não confirmadas.
+  const isolado=planejarDiaH2({...j,flexiveis:[ref]},itens);
+  if(isolado.estado!=='proposta'||isolado.proposta.conflitos.length||
+    !isolado.proposta.mudancas.some(x=>x.acao==='mover'&&x.id===ref&&x.para===m.para))return falha;
   const hora=String(Math.floor(m.para/60)).padStart(2,'0')+':'+String(m.para%60).padStart(2,'0');
   const p=validarPedidoPrimeiraFatia({versao:1,tipo:'reagendar',operacaoId,ref:'t'+ref.slice(1),revisao:alvo.revisao,dia:j.dia,hora});
   if(!p.ok||p.pedido.tipo!=='reagendar')return falha;

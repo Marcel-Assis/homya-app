@@ -8,6 +8,14 @@ const passo={ref:'e2',tipo:'passo',pai:'e1',revisao:0,dados:{titulo:'Página',po
 const entrada={recorte:rec,resposta:{versao:1,dominio:'tarefas',inicio:dia,fim:dia,fuso:'UTC',estado:'completo',itens:[tarefa,passo]}};
 const comando={dominio:'tarefas',acao:'marcar_passo',recorte:rec,ref:'e1',revisao:0,dados:{filho:'e2',marcado:true}};
 describe('Domínios H2 candidatos',()=>{
+ test('invariantes antes de reservar o diário',()=>{
+   const base={dominio:'tarefas',acao:'detalhes',recorte:rec,ref:'e1',revisao:0,dados:{titulo:'Ler',duracaoMin:30,prioridade:'normal',prazo:null,avisoMin:10}};
+   expect(validarComandoDominioH2(base)).toEqual(base);
+   expect(()=>validarComandoDominioH2({...base,dados:{...base.dados,duracaoMin:0}})).toThrow();
+   expect(()=>validarComandoDominioH2({...base,dados:{...base.dados,prioridade:'urgente'}})).toThrow();
+   expect(()=>validarComandoDominioH2({...base,dados:{...base.dados,titulo:'  '}})).toThrow();
+   expect(()=>validarComandoDominioH2({dominio:'habitos',acao:'criar',recorte:null,ref:null,revisao:null,dados:{titulo:'Correr',tipo:'corrida',meta:9,unidade:'dias',periodo:'week',inicial:null,primeira:dia,fuso:'UTC'}})).toThrow();
+ });
  test('valida referência e vínculo, recusa campos extras',()=>{
    const r=validarRecorteDominioH2('tarefas',periodo,entrada);
    expect(r.estado).toBe('completo');
