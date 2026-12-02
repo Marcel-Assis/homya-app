@@ -100,7 +100,7 @@ function login(){
       await workspace.consultar({versao:1,tipo:'consultar',inicio:config.inicio,fim:config.fim,fuso:config.fuso});
     }catch{mensagem='Homya Lab indisponível. Tente novamente.';}
     finally{
-      if(cliente&&(!w||g!==geracao)){if(auth===cliente)auth=null;await cliente.sair();}
+      if(cliente&&(!w||g!==geracao)){if(auth===cliente){auth=null;organizacao?.encerrar();organizacao=null;painelOrganizacao=null;}await cliente.sair();}
       if(g===geracao){ocupado=false;render();}
     }
   });
