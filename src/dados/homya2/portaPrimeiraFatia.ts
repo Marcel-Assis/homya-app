@@ -2,11 +2,13 @@ import type { PortaPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia
 
 const ORIGEM_H2 = 'https://tfqhesvkpmleiligoekr.supabase.co';
 const ORIGEM_LOCAL = 'http://127.0.0.1:55321';
-type SessaoH2 = Readonly<{ accessToken: string; titularId: string; sessaoId: string }>;
-type Configuracao = Readonly<{
+export type SessaoH2 = Readonly<{ accessToken: string; titularId: string; sessaoId: string }>;
+export type ConfiguracaoH2 = Readonly<{
   ambiente: 'h2' | 'local';
   origem: string;
   chavePublicavel: string;
+}>;
+type Configuracao = ConfiguracaoH2 & Readonly<{
   // Deve consultar exclusivamente a sessão do cliente H2, nunca o cliente H1.
   identidade: Readonly<Pick<SessaoH2,'titularId' | 'sessaoId'>>;
   obterSessao: () => Promise<SessaoH2 | null>;
@@ -24,12 +26,17 @@ function sessaoValida(v: SessaoH2 | null): v is SessaoH2 {
  * Adaptador candidato de transporte. Não inicializa Auth, não lê dados H1,
  * não está ligado a uma tela. A chamada não substitui autorização do banco.
  */
-export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraFatia {
-  const { ambiente,origem,chavePublicavel,obterSessao } = config;
+export function validarConfiguracaoH2(config:ConfiguracaoH2):void {
+  const {ambiente,origem,chavePublicavel}=config;
   const esperado = ambiente === 'h2' ? ORIGEM_H2 : ambiente === 'local' ? ORIGEM_LOCAL : null;
   if (origem !== esperado || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(chavePublicavel)) {
     throw new Error('Configuração H2 inválida');
   }
+}
+
+export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraFatia {
+  validarConfiguracaoH2(config);
+  const {origem,chavePublicavel,obterSessao}=config;
   const transporte = config.transporte ?? fetch;
   const { titularId: titularEsperado,sessaoId: sessaoEsperada } = config.identidade;
   if (!titularEsperado || !sessaoEsperada) throw new Error('Identidade H2 inválida');
