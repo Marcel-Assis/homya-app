@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 3
     outputs:
       modo: ${{ steps.plano.outputs.modo }}
+      web_h1: ${{ steps.plano.outputs.web_h1 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,6 +39,9 @@ jobs:
           cat /tmp/plano.json
           modo=$(node -e 'const p=require("/tmp/plano.json"); if(!["documental","seletivo","completo","nenhum","prototipo"].includes(p.modo)) process.exit(1); console.log(p.modo)')
           echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          web_h1=$(node -e 'const p=require("/tmp/plano.json"); if(typeof p.webH1!=="boolean") process.exit(1); console.log(p.webH1)')
+          echo "web_h1=$web_h1" >> "$GITHUB_OUTPUT"
+          echo "Web H1: $web_h1 (false somente para candidatas H2 isoladas)" >> "$GITHUB_STEP_SUMMARY"
           echo "### Plano de testes: $modo" >> "$GITHUB_STEP_SUMMARY"
           node -e 'console.log(require("/tmp/plano.json").motivo)' >> "$GITHUB_STEP_SUMMARY"
   prototipo:
@@ -112,6 +116,7 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,resumo+'\n');
           NODE
       - name: Compilação web (confere que o app monta)
+        if: needs.plano.outputs.web_h1 != 'false'
         run: npx expo export --platform web --output-dir dist
         env:
           # o mesmo projeto dos dados de exemplo (testes-web/dados.js), para as telas abrirem com a sessão; a rede fica cortada
@@ -131,8 +136,10 @@ jobs:
       - name: Homya 2 — estudo isolado, seis cenários de navegador
         run: node testes-web/homya-2.js
       - name: Telas da web (Full, claro e escuro, sem internet)
+        if: needs.plano.outputs.web_h1 != 'false'
         run: node testes-web/telas.js --modo full --workers 4
       - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
+        if: needs.plano.outputs.web_h1 != 'false'
         run: node testes-web/rolagem.js
 
   testes:

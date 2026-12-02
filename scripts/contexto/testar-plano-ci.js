@@ -69,3 +69,20 @@ test('protótipo isolado usa suíte nativa também no PR pronto; não dispensa f
   assert.equal(classificar([p('prototipos/homya-2/primeira-fatia/modelo.mjs','D')]).modo,'completo');
   assert.equal(classificar([...a,p('.github/workflows/testes.yml')]).modo,'completo');
 });
+
+test('candidata H2 isolada preserva regressão de código mas dispensa apenas web H1',()=>{
+  const a=[p('ambientes/homya-2/candidatas/recibos_tarefas.sql'),p('ambientes/homya-2/candidatas/recibos_tarefas.test.sql','A'),p('ambientes/homya-2/testes/http_recibos.py'),p('.github/workflows/banco-h2.yml'),p('docs/evolution/homya-2/recibos-persistidos-candidata.md')];
+  for(const pronto of [false,true]){
+    const r=classificar(a,{pronto});
+    assert.equal(r.modo,'completo');
+    assert.equal(r.webH1,false);
+  }
+  for(const extra of ['src/dados/homya2/authH2.ts','src/dados/fila.ts','package-lock.json','ambientes/homya-2/supabase/config.toml','ambientes/homya-2/candidatas/desconhecida.sql','supabase/migrations/x.sql','.github/workflows/testes.yml','docs/product/catalogos/funcionalidades/assistente.yaml']){
+    assert.equal(classificar([...a,p(extra)],{pronto:true}).webH1,true,extra);
+  }
+  assert.equal(classificar([...a,p('ambientes/homya-2/candidatas/series_tarefas.sql','D')]).webH1,true);
+  assert.equal(classificar(a,{tudo:true}).webH1,true);
+  assert.equal(classificar(a,{incerto:true}).webH1,true);
+  assert.equal(classificar([p('.github/workflows/banco-h2.yml')]).webH1,true);
+  assert.equal(classificar([],{incerto:true}).webH1,true);
+});
