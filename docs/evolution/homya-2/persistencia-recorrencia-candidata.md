@@ -24,3 +24,9 @@ Após testar o esquema inicial sem grants de escrita, o CI aplica separadamente 
 
 ## Prova concorrente de ocorrências
 Teste com dois processos psql independentes no container descartável, papel executor efetivo, sessão/flag sintéticas e transações sobrepostas. Verifica replay simultâneo com um recibo, concorrência de revisão entre conclusão/pulo e colisão do mesmo UUID com comandos diferentes. Limpa fixtures ao final. Preparado no CI após os asserts SQL; execução ainda não comprovada. Não substitui os testes de recorte, autorização da interface e HTTP da futura RPC.
+
+## Compensação de ocorrência (candidata)
+Desfazer somente a última operação confirmada da mesma ocorrência e titular, com revisão atual e UUID novo; restaura estado e dia anteriores em nova revisão, preservando recibos e exceção. Mesmo namespace de locks (data civil expressa em dias, independente de DateStyle); rejeita alvo trocado, desfazer de desfazer e revisão obsoleta. Replay idêntico devolve o recibo mesmo após alteração posterior, somente enquanto sessão e flag autorizam. Sem exposição pública, sem aprovação implícita ou execução pela IA. FK composta liga o recibo confirmado ao original, sem cascata. Ainda faltam recorte, revisão explícita pelo usuário, API e integração do cliente; não é desfazer universal. Provas SQL ampliadas; somente candidata descartável, CI pendente. A prova anterior de concorrência já passou no #314.
+
+## Prova concorrente específica de compensação
+Dois clientes psql com DateStyle diferentes disputam replay do desfazer (um recibo, uma nova revisão) e depois compensação versus reabertura (uma confirmação, um conflito). Usa a mesma stack e fixture concorrente, sem novos containers; fingerprint civil normalizado em dias também para operações normais. Alteração restrita à candidata ainda não oficializada; não substituir fingerprint de recibos já persistidos em produção. CI pendente.
