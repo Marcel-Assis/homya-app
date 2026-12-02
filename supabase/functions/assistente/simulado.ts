@@ -8,14 +8,27 @@ const NUM: Record<string, number> = { uma: 1, um: 1, duas: 2, dois: 2, tres: 3, 
 const numero = (s: string) => (s in NUM ? NUM[s] : Number(s.replace(',', '.')));
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function interpretarLocal(texto: string, hoje: string): Pedido {
+export function interpretarLocal(texto: string, hoje: string, itensConhecidos: readonly { ref: string; titulo: string; origem: string }[] = []): Pedido {
   const t = semAcento(texto).slice(0, 500);
   const intencoes: Intencao[] = [];
+  // Só resolver referências pelo título exato; ambiguidades ficam para a pessoa.
+  const nome = (s: string) => semAcento(s).trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+  const porNome = (titulo: string, origem: string) => itensConhecidos.filter(i => i.origem === origem && nome(i.titulo) === nome(titulo));
+  const pausar = t.match(/^(?:quero |preciso )?pausar (?:o |a )?(?:plano|programa|rotina)\s*(.*)$/);
+  if (pausar) {
+    const planos = pausar[1].trim() ? porNome(pausar[1], 'plano') : itensConhecidos.filter(i => i.origem === 'plano');
+    return { versao: 1, intencoes: planos.length === 1 ? [{ tipo: 'pausar_plano', ref: planos[0].ref }] : [{ tipo: 'pergunta', texto: 'Qual plano ativo você quer pausar?' }] };
+  }
+  const comprado = t.match(/^comprei\s+(.+)$/);
+  if (comprado) {
+    const xs = porNome(comprado[1], 'compra');
+    return { versao: 1, intencoes: xs.length === 1 ? [{ tipo: 'marcar_comprado', ref: xs[0].ref }] : [{ tipo: 'pergunta', texto: 'Qual item da lista de compras você comprou?' }] };
+  }
   const dia: Extract<Intencao, { tipo: 'replanejar_dia' }> = { tipo: 'replanejar_dia', data: hoje };
   let replanejar = false;
 
   const sono = t.match(/dormi (?:so |apenas )?(\d+(?:[.,]\d)?|uma|duas|tres|quatro|cinco|seis) ?(?:h\b|horas?)/);
-  if (sono) { dia.sonoHoras = numero(sono[1]); replanejar = true; }
+  if (sono && numero(sono[1]) >= 0 && numero(sono[1]) <= 24) { dia.sonoHoras = numero(sono[1]); replanejar = true; }
   if (/(nao vou conseguir|nao consigo fazer|sem condicoes|estou (muito )?mal|to (muito )?mal)/.test(t)) { dia.semCondicoes = true; replanejar = true; }
   if (/(cansad|exaust|sem energia)/.test(t)) { dia.energia = 'baixa'; replanejar = true; }
 
@@ -36,4 +49,16 @@ export function interpretarLocal(texto: string, hoje: string): Pedido {
   }
   if (!intencoes.length) intencoes.push({ tipo: 'nao_suportado', motivo: 'Sem a IA, entendo só pedidos simples: imprevisto com horário, pouco sono, "hoje não consigo" e compras.' });
   return { versao: 1, intencoes: intencoes.slice(0, 5) };
+}
+
+
+/** Caminho econômico deliberadamente estreito. Só evita a IA se a frase inteira
+ * foi reconhecida como operação inequívoca; não descarta um segundo pedido. */
+export function pedidoSemIA(texto: string, hoje: string, itens: readonly { ref: string; titulo: string; origem: string }[]): Pedido | null {
+  const t = semAcento(texto).trim();
+  if (!/^(?:comprei\s+.+|(?:quero |preciso )?pausar (?:o |a )?(?:plano|programa|rotina)\s*.*)$/.test(t)) return null;
+  // "pausar plano" sem nome é ambíguo se a lista de planos foi truncada ou indisponível.
+  if (/^(?:quero |preciso )?pausar (?:o |a )?(?:plano|programa|rotina)[.!?\s]*$/.test(t)) return null;
+  const p = interpretarLocal(texto, hoje, itens);
+  return p.intencoes.length === 1 && ['marcar_comprado','pausar_plano'].includes(p.intencoes[0].tipo) ? p : null;
 }

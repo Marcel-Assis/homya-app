@@ -88,6 +88,17 @@ if (plano.modo === 'seletivo') {
   }
 }
 
+/* Estudo isolado: mesma suíte nativa do CI; sem npm/Expo para alterações só do protótipo. */
+if (plano.prototipo || tudo) {
+  const pasta = 'prototipos/homya-2/primeira-fatia/';
+  for (const argumentos of [['--check',pasta+'interface.mjs'],['--test',pasta+'modelo.test.mjs']]) {
+    const r = roda(process.execPath, argumentos);
+    passo('protótipo: '+argumentos[0], r.ok, r.s, r.ok ? [] : [r.erro || r.saida || 'Falha sem saída']);
+  }
+}
+if (plano.modo === 'prototipo' && !plano.docs) {
+  console.log(linhas.join('\n')); process.exit(falhou ? 1 : 0);
+}
 /* Sincronizar antes de Jest e docs:check, inclusive em execução local. */
 if (plano.docs || tudo || paraTestes.includes('__tests__/contexto.test.ts')) {
   for (const script of ['indexar.js', 'gerar-docs.js']) {
@@ -98,7 +109,7 @@ if (plano.docs || tudo || paraTestes.includes('__tests__/contexto.test.ts')) {
 }
 
 /* 1. tipos: o projeto inteiro, exceto alterações exclusivamente documentais */
-if (plano.modo !== 'documental') {
+if (plano.modo !== 'documental' && plano.modo !== 'prototipo') {
   const r = roda(bin('tsc'), ['--noEmit', '--pretty', 'false', '--incremental', '--tsBuildInfoFile', path.join(os.tmpdir(), 'homya-tsc.tsbuildinfo')]);
   const v = V.lerTipos(r);
   passo('tipos', v.ok, r.s, v.erros);

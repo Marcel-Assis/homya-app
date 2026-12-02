@@ -1,79 +1,79 @@
-# Decisões de produto, design e arquitetura com dono e data, extraídas das frases "(Gus, dd/mm)" do CLAUDE.md e do LEIA-ME.md
+# Decisões de produto, design e arquitetura com dono e data, extraídas das frases "(Marcel, dd/mm)" do CLAUDE.md e do LEIA-ME.md
 # (a importação só acrescenta; decisão nova à mão: DEC-M-nnn, mesma forma). Decisão é decisão, não lei: cada uma pode ser revista com evidência,
 # pelo proprietário. Uma frase pode conter mais de uma decisão; o texto é o da fonte. ADRs com contexto e alternativas: docs/product/decisoes/.
 decisoes:
 - id: DEC-001
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L8
-  texto: com o ok do Marcel ou do Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11).
+  texto: com o ok do Marcel (um "ok" ao pedido que inclui a migração já basta, Marcel 01/11).
   modulos:
   - operacao
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-002
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L15
-  texto: 'Identidade "Suave" (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas'
+  texto: 'Identidade "Suave" (Marcel 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Marcel 01/11), itens em pílulas'
   modulos:
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-003
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L17
-  texto: cartão branco com contorno fino e sem sombra (Gus 12/11), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
+  texto: cartão branco com contorno fino e sem sombra (Marcel 12/11), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
   modulos:
   - design-system
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-004
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L21
-  texto: 'Cores (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no'
+  texto: 'Cores (Marcel 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no'
   modulos:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-005
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L24
-  texto: 'Nenhuma seção tem cor própria (Gus 01/11): o ícone e o círculo de'
+  texto: 'Nenhuma seção tem cor própria (Marcel 01/11): o ícone e o círculo de'
   modulos:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-006
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L28
-  texto: 'Contraste AA sempre (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do'
+  texto: 'Contraste AA sempre (Marcel 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do'
   modulos:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-007
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L35
-  texto: 'abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais
-    opções; cada opção abre a janela ou a página dela, `GRUPOS_CRIAR`; opção nova entra em Mais opções, e só sobe para as 4 com o ok do Gus; abaixo das 4, "Sugeridas para você": até 4 pelo que a pessoa
-    mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus
+  texto: 'abre o Criar (`CriarJanela.tsx`, Marcel 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais
+    opções; cada opção abre a janela ou a página dela, `GRUPOS_CRIAR`; opção nova entra em Mais opções, e só sobe para as 4 com o ok do Marcel; abaixo das 4, "Sugeridas para você": até 4 pelo que a pessoa
+    mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Marcel
     12/11, o visual da Rotina flexível).'
   modulos:
   - busca
@@ -81,185 +81,185 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-008
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L35
   texto: até 4 pelo que a pessoa mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e
-    nome) na cor de destaque (Gus 12/11, o visual da Rotina flexível).
+    nome) na cor de destaque (Marcel 12/11, o visual da Rotina flexível).
   modulos:
   - design-system
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-009
-  quem: Gus
+  quem: Marcel
   datas:
   - 22/10/2026
   fonte: main:CLAUDE.md#L39
-  texto: 'Escolhas de uma janela em linhas (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)'
+  texto: 'Escolhas de uma janela em linhas (Marcel 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)'
   modulos:
   - design-system
   - tarefas
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-010
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L42
-  texto: 'Janela em dois níveis (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),'
+  texto: 'Janela em dois níveis (projeto de UX, Marcel 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),'
   modulos:
   - design-system
   - projetos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-011
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L45
-  texto: 'Aparência (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).'
+  texto: 'Aparência (Marcel 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).'
   modulos:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-012
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L46
-  texto: 'Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram.'
+  texto: 'Um tema só (Marcel 01/11): Pôr do sol e Noite calma saíram.'
   modulos:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-013
-  quem: Gus
+  quem: Marcel
   datas:
   - 13/11/2026
   fonte: main:CLAUDE.md#L51
-  texto: 'Sem Metas (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.'
+  texto: 'Sem Metas (Marcel 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.'
   modulos:
   - rotina
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-014
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:CLAUDE.md#L54
-  texto: 'Cartão de número, um só para toda seção (Gus 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao`'
+  texto: 'Cartão de número, um só para toda seção (Marcel 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao`'
   modulos:
   - habitos
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-015
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L58
-  texto: 'Bolsos (Gus 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro):'
+  texto: 'Bolsos (Marcel 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro):'
   modulos:
   - dinheiro
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-016
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L63
-  texto: 'Ligas (Gus 01/11): a temporada é o mês.'
+  texto: 'Ligas (Marcel 01/11): a temporada é o mês.'
   modulos:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-017
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L70
-  texto: 'Anúncios do Grátis (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título'
+  texto: 'Anúncios do Grátis (Marcel 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título'
   modulos:
   - plus
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-018
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L74
-  texto: '(`GADNativeAdValidatorEnabled: false` no `infoPlist`; Gus 01/11).'
+  texto: '(`GADNativeAdValidatorEnabled: false` no `infoPlist`; Marcel 01/11).'
   modulos:
   - transversal
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-019
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L75
-  texto: 'Moedas do Plus (Gus 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`).'
+  texto: 'Moedas do Plus (Marcel 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`).'
   modulos:
   - gamificacao
   - perfil
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-020
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L79
-  texto: 'Benefícios (Gus 01/11): o catálogo das moedas é cadastrado pelo admin do app (`app_admins`, `useAdminDoApp`) em Seu perfil › Só para o admin ›'
+  texto: 'Benefícios (Marcel 01/11): o catálogo das moedas é cadastrado pelo admin do app (`app_admins`, `useAdminDoApp`) em Seu perfil › Só para o admin ›'
   modulos:
   - perfil
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-021
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L83
-  texto: 'Vídeo premiado (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos'
+  texto: 'Vídeo premiado (Marcel 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos'
   modulos:
   - plus
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-022
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L90
-  texto: com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca.
+  texto: com fio (Marcel 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca.
   modulos:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-023
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L94
-  texto: 'Tamanhos de letra, um por papel (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também);'
+  texto: 'Tamanhos de letra, um por papel (Marcel 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também);'
   modulos:
   - habitos.leitura
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-024
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L100
-  texto: 'Rotina (Gus 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de
+  texto: 'Rotina (Marcel 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de
     `goals`: tire o kind `rotina`).'
   modulos:
   - habitos
@@ -267,11 +267,11 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-025
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L100
-  texto: 'A rotina não pressupõe trabalho (Gus 12/11): o primeiro caminho é "Um dia normal" (um tipo só, "Meu dia", sem turno), e o Hoje não mostra selo de tipo nem de escala, só o "Mudar"; texto da Rotina
+  texto: 'A rotina não pressupõe trabalho (Marcel 12/11): o primeiro caminho é "Um dia normal" (um tipo só, "Meu dia", sem turno), e o Hoje não mostra selo de tipo nem de escala, só o "Mudar"; texto da Rotina
     fala de rotina e de dia, e escala só para quem alterna dias (`alternaOsDias`).'
   modulos:
   - rotina
@@ -279,11 +279,11 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-026
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L100
-  texto: A página Rotina (abre pela Linha do tempo do Hoje, Gus 16/11; acende a aba Hoje) mostra os próximos dias, o dia escolhido e os tipos de dia; os ajustes (Dias da rotina, aviso antes de dormir, rotinas
+  texto: A página Rotina (abre pela Linha do tempo do Hoje, Marcel 16/11; acende a aba Hoje) mostra os próximos dias, o dia escolhido e os tipos de dia; os ajustes (Dias da rotina, aviso antes de dormir, rotinas
     antigas, apagar) moram em Personalizar › Rotina (`EscolherRotina`).
   modulos:
   - hoje
@@ -291,11 +291,11 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-027
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L101
-  texto: 'Remédio (Gus 16/11): Criar › Remédio (`JanelaRemedio`) grava uma tarefa por horário (todo dia, dias da semana com `opts.w` ou a cada N dias com `opts.fix`), com o fim em `repeat_until` e a marca
+  texto: 'Remédio (Marcel 16/11): Criar › Remédio (`JanelaRemedio`) grava uma tarefa por horário (todo dia, dias da semana com `opts.w` ou a cada N dias com `opts.fix`), com o fim em `repeat_until` e a marca
     `opts.rem = { g, s, d, i }` (o remédio, a dose de sempre, a deste horário, como tomar) (`regras/remedios.ts`); sem tabela.'
   modulos:
   - remedios
@@ -303,42 +303,42 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-028
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L102
-  texto: 'Uma porta só para personalizar (projeto de UX, Gus 12/11): toda seção termina com "Personalizar esta tela" (`PersonalizarTela`, `comum/Personalizar.tsx`),'
+  texto: 'Uma porta só para personalizar (projeto de UX, Marcel 12/11): toda seção termina com "Personalizar esta tela" (`PersonalizarTela`, `comum/Personalizar.tsx`),'
   modulos:
   - personalizacao
   - projetos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-029
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L108
-  texto: está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido).
+  texto: está primeiro (`gruposDaSecao`, Marcel 01/11; no Hoje, o de acesso rápido).
   modulos:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-030
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:CLAUDE.md#L112
-  texto: 'Excluir o que tem coisas ligadas (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer.'
+  texto: 'Excluir o que tem coisas ligadas (Marcel, 31/10): sem nada ligado, exclui direto, com Desfazer.'
   modulos:
   - transversal
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-031
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:CLAUDE.md#L115
-  texto: 'Prévia da seção (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza
+  texto: 'Prévia da seção (Marcel, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza
     e, no último, o primeiro passo.'
   modulos:
   - design-system
@@ -346,11 +346,11 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-032
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L115
-  texto: 'É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto
+  texto: 'É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Marcel 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto
     da seção reabre (`useComoFunciona` + `ajuda` da `Tela`).'
   modulos:
   - habitos
@@ -358,31 +358,31 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-033
-  quem: Gus
+  quem: Marcel
   datas:
   - 22/10/2026
   fonte: main:CLAUDE.md#L116
-  texto: 'Movimento (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.'
+  texto: 'Movimento (Marcel 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.'
   modulos:
   - transversal
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-034
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L120
-  texto: 'Concluir dá retorno (Gus 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`;'
+  texto: 'Concluir dá retorno (Marcel 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`;'
   modulos:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-035
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L121
-  texto: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus
+  texto: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Marcel
     02/11); fechar o dia
   modulos:
   - plataforma
@@ -390,42 +390,42 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-036
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:CLAUDE.md#L126
-  texto: 'O que vem antes do nome numa linha (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,'
+  texto: 'O que vem antes do nome numa linha (ícone, foto, número; Marcel 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,'
   modulos:
   - design-system
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-037
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L129
-  texto: 'Campos de número (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra.'
+  texto: 'Campos de número (Marcel 02/11): ninguém digita vírgula, dois-pontos nem barra.'
   modulos:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-038
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L132
-  texto: 'Teclado (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).'
+  texto: 'Teclado (Marcel 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).'
   modulos:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-039
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L135
-  texto: 'A rolagem vem antes do arrastar (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva
+  texto: 'A rolagem vem antes do arrastar (Marcel 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva
     `touchAction: ''pan-y''` no próprio gesto, para a web rolar a partir dele (no `GestureDetector` ele se perde; foi por isso que o `ReanimatedSwipeable` saiu da `LinhaItem`).'
   modulos:
   - plataforma
@@ -433,44 +433,44 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-040
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L136
-  texto: 'Aviso (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão.'
+  texto: 'Aviso (`useAviso`) no alto da tela, abaixo da barra de status (Marcel 01/11): embaixo ele cobria o botão.'
   modulos:
   - design-system
   - notificacoes
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-041
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L137
-  texto: Tocar na aba aberta volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
+  texto: Tocar na aba aberta volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Marcel 01/11).
   modulos:
   - design-system
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-042
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L138
-  texto: 'Janela que fecha fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11).'
+  texto: 'Janela que fecha fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Marcel 01/11).'
   modulos:
   - tarefas
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-043
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L139
-  texto: 'Fichas numa linha só (Gus 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha
+  texto: 'Fichas numa linha só (Marcel 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha
     embaixo parecia quebrada).'
   modulos:
   - design-system
@@ -478,22 +478,22 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-044
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L142
-  texto: 'A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem'
+  texto: 'A fileira é editável (Marcel 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem'
   modulos:
   - personalizacao
   - habitos.treino
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-045
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:CLAUDE.md#L143
-  texto: por pessoa (`EscolherAtalhosDaSecao`); ficha só com contorno, sem fundo (Gus 12/11); seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita
+  texto: por pessoa (`EscolherAtalhosDaSecao`); ficha só com contorno, sem fundo (Marcel 12/11); seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita
     hoje, casa e compras).
   modulos:
   - personalizacao
@@ -501,11 +501,11 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-046
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:CLAUDE.md#L146
-  texto: 'Pedir avaliação nas lojas (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca
+  texto: 'Pedir avaliação nas lojas (Marcel 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca
     uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem).'
   modulos:
   - perfil
@@ -513,88 +513,88 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-047
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L147
-  texto: 'O Hoje é uma linha do tempo (Gus 16/11, `components/hoje/LinhaDoTempo.tsx`, regras em `regras/linhaDoTempo.ts`): no alto a capa Próxima'
+  texto: 'O Hoje é uma linha do tempo (Marcel 16/11, `components/hoje/LinhaDoTempo.tsx`, regras em `regras/linhaDoTempo.ts`): no alto a capa Próxima'
   modulos:
   - hoje
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-048
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L153
-  texto: 'O Resumo do Hoje (Gus 02/11): um `Cartao` por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`) com o que espera a pessoa ali hoje'
+  texto: 'O Resumo do Hoje (Marcel 02/11): um `Cartao` por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`) com o que espera a pessoa ali hoje'
   modulos:
   - hoje
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-049
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L154
-  texto: (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem
+  texto: (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Marcel 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem
   modulos:
   - personalizacao
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-050
-  quem: Gus
+  quem: Marcel
   datas:
   - 30/10/2026
   fonte: main:CLAUDE.md#L157
-  texto: 'Seu perfil pela foto (Gus 30/10; de novo em 16/11, depois de um dia como aba Você, que ficou extensa): o perfil, os ajustes, a aparência, a ajuda e a conta'
+  texto: 'Seu perfil pela foto (Marcel 30/10; de novo em 16/11, depois de um dia como aba Você, que ficou extensa): o perfil, os ajustes, a aparência, a ajuda e a conta'
   modulos:
   - perfil
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-051
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:CLAUDE.md#L160
-  texto: 'Atalhos: até 4 à vista (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar"'
+  texto: 'Atalhos: até 4 à vista (Marcel 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar"'
   modulos:
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-052
-  quem: Gus
+  quem: Marcel
   datas:
   - 25/10/2026
   fonte: main:CLAUDE.md#L162
-  texto: 'Página ou janela (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa'
+  texto: 'Página ou janela (Marcel 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa'
   modulos:
   - habitos.leitura
   - busca
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-053
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L167
   texto: Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`),
-    para o estado não passar de um item para outro; nunca `getId` nas abas (a chave nova deixava a velha no caminho e o voltar do Android saía de tudo, Gus 02/11).
+    para o estado não passar de um item para outro; nunca `getId` nas abas (a chave nova deixava a velha no caminho e o voltar do Android saía de tudo, Marcel 02/11).
   modulos:
   - shell
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-054
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L168
-  texto: 'Erros no Sentry (Gus 02/11, `dados/erros.ts`): liga só no celular fora do desenvolvimento e na web em homya.app (`sentryLigado`); sai só o id da conta, sem e-mail, IP, cabeçalhos, console nem
+  texto: 'Erros no Sentry (Marcel 02/11, `dados/erros.ts`): liga só no celular fora do desenvolvimento e na web em homya.app (`sentryLigado`); sai só o id da conta, sem e-mail, IP, cabeçalhos, console nem
     o "?" dos endereços (`semDadosPessoais`, `migalhaSemDados`, `__tests__/erros.test.ts`); só erros, sem medir velocidade.'
   modulos:
   - observabilidade
@@ -602,32 +602,32 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-055
-  quem: Gus
+  quem: Marcel
   datas:
   - 25/10/2026
   fonte: main:CLAUDE.md#L170
-  texto: 'Acompanhamento e Plus (Gus 25/10): tudo o que se faz é livre.'
+  texto: 'Acompanhamento e Plus (Marcel 25/10): tudo o que se faz é livre.'
   modulos:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-056
-  quem: Gus
+  quem: Marcel
   datas:
   - 25/10/2026
   fonte: main:CLAUDE.md#L171
-  texto: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`).
+  texto: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Marcel 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`).
   modulos:
   - compras
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-057
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:CLAUDE.md#L171
-  texto: 'O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa
+  texto: 'O que se repete é o empurrão para o Plus (Marcel 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa
     nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.'
   modulos:
   - tarefas
@@ -635,131 +635,131 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-058
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:CLAUDE.md#L172
-  texto: 'Widgets da tela inicial (Gus 31/10): o que o widget mostra sai das mesmas regras da aba (uma foto em `src/widgets/fotos.ts`, com'
+  texto: 'Widgets da tela inicial (Marcel 31/10): o que o widget mostra sai das mesmas regras da aba (uma foto em `src/widgets/fotos.ts`, com'
   modulos:
   - widgets
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-059
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L22
-  texto: 'Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num'
+  texto: 'Instalar pela web (Marcel, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num'
   modulos:
   - plataforma
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-060
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:LEIA-ME.md#L43
-  texto: No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o Resumo (Gus, 02/11), um cartão por seção com o que espera você ali hoje
+  texto: No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o Resumo (Marcel, 02/11), um cartão por seção com o que espera você ali hoje
   modulos:
   - hoje
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-061
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:LEIA-ME.md#L46
-  texto: 'O que você já fez hoje fica riscado (Gus 16/11, `feitosDoHoje`): com hora, no horário dele na linha do tempo; sem hora (e o hábito marcado), no fim de'
+  texto: 'O que você já fez hoje fica riscado (Marcel 16/11, `feitosDoHoje`): com hora, no horário dele na linha do tempo; sem hora (e o hábito marcado), no fim de'
   modulos:
   - hoje
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-062
-  quem: Gus
+  quem: Marcel
   datas:
   - 17/11/2026
   fonte: main:LEIA-ME.md#L47
-  texto: O Hoje abre sempre no alto, sem rolar sozinho (Gus 17/11); tocar na aba Hoje aberta sobe até a capa.
+  texto: O Hoje abre sempre no alto, sem rolar sozinho (Marcel 17/11); tocar na aba Hoje aberta sobe até a capa.
   modulos:
   - hoje
   - shell
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-063
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:LEIA-ME.md#L57
-  texto: 'O que se repete (Gus, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado.'
+  texto: 'O que se repete (Marcel, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado.'
   modulos:
   - compras
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-064
-  quem: Gus
+  quem: Marcel
   datas:
   - 31/10/2026
   fonte: main:LEIA-ME.md#L80
-  texto: 'As listas Só eu moram também em Pessoal, em Minhas listas (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em'
+  texto: 'As listas Só eu moram também em Pessoal, em Minhas listas (`/eu/listas`, `minhasListas`; Marcel 31/10): a lista nova de lá já vem em'
   modulos:
   - habitos
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-065
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L177
-  texto: 'Avaliar o Homya (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701)'
+  texto: 'Avaliar o Homya (Marcel 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701)'
   modulos:
   - perfil
   - auth
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-066
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:LEIA-ME.md#L207
-  texto: 'Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque'
+  texto: 'Desligadas sem a pessoa ter escolhido (Marcel, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque'
   modulos:
   - perfil
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-067
-  quem: Gus
+  quem: Marcel
   datas:
   - 25/10/2026
   fonte: main:LEIA-ME.md#L236
-  texto: 'É por pessoa (Gus, 25/10): vale só para quem assinou,'
+  texto: 'É por pessoa (Marcel, 25/10): vale só para quem assinou,'
   modulos:
   - transversal
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-068
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L291
-  texto: 'Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).'
+  texto: 'Um tema só (Marcel 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).'
   modulos:
   - design-system
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-069
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L297
-  texto: 'A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite
+  texto: 'A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Marcel 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite
     (lilás, azul e violeta),'
   modulos:
   - personalizacao
@@ -767,43 +767,43 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-070
-  quem: Gus
+  quem: Marcel
   datas:
   - 26/10/2026
   fonte: main:LEIA-ME.md#L299
-  texto: Plus e abrem o convite (Gus, 26/10).
+  texto: Plus e abrem o convite (Marcel, 26/10).
   modulos:
   - casa
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-071
-  quem: Gus
+  quem: Marcel
   datas:
   - 25/10/2026
   fonte: main:LEIA-ME.md#L441
-  texto: 'Base de alimentos e macros (Gus, 25/10): `regras/habitos/alimentos.ts` tem uns 270 alimentos como se comem (kcal, proteína,'
+  texto: 'Base de alimentos e macros (Marcel, 25/10): `regras/habitos/alimentos.ts` tem uns 270 alimentos como se comem (kcal, proteína,'
   modulos:
   - habitos.dieta
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-072
-  quem: Gus
+  quem: Marcel
   datas:
   - 13/11/2026
   fonte: main:LEIA-ME.md#L474
-  texto: 'Metas saiu do app (Gus, 13/11): em duas semanas ninguém tinha criado uma meta.'
+  texto: 'Metas saiu do app (Marcel, 13/11): em duas semanas ninguém tinha criado uma meta.'
   modulos:
   - transversal
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-073
-  quem: Gus
+  quem: Marcel
   datas:
   - 16/11/2026
   fonte: main:LEIA-ME.md#L477
-  texto: 'O + flutuante abre o Criar (Gus 16/11): uma folha curta, sem campo de escrever, com as 4 opções que mais servem na seção (no Hoje: Tarefa, Compra, Gasto, Anotação) e o resto em Mais opções; cada
+  texto: 'O + flutuante abre o Criar (Marcel 16/11): uma folha curta, sem campo de escrever, com as 4 opções que mais servem na seção (no Hoje: Tarefa, Compra, Gasto, Anotação) e o resto em Mais opções; cada
     uma abre a janela ou a página dela.'
   modulos:
   - tarefas
@@ -811,55 +811,55 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-074
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L495
-  texto: objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta
+  texto: objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Marcel 01/11); a meta
   modulos:
   - dinheiro
   - tarefas
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-075
-  quem: Gus
+  quem: Marcel
   datas:
   - 02/11/2026
   fonte: main:LEIA-ME.md#L516
-  texto: 'Casa: a capa é o resumo (`ResumoDaCasa`, Gus 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a'
+  texto: 'Casa: a capa é o resumo (`ResumoDaCasa`, Marcel 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a'
   modulos:
   - casa
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-076
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L528
-  texto: 'Sem plano do mês (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda.'
+  texto: 'Sem plano do mês (Marcel, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda.'
   modulos:
   - dinheiro
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-077
-  quem: Gus
+  quem: Marcel
   datas:
   - 01/11/2026
   fonte: main:LEIA-ME.md#L558
-  texto: 'O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus'
+  texto: 'O Plus no navegador fica escondido e liberado para todos (Marcel, 01/11): sem compra pelo site, o homya.app serve de teste do Plus'
   modulos:
   - compras
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-078
-  quem: Gus
+  quem: Marcel
   datas:
   - 12/11/2026
   fonte: main:LEIA-ME.md#L607
-  texto: 'Com foco (TDAH, Gus 12/11): cada coisa do bloco pode ter minutos (`Coisa.min`); o bloco de agora ganha "Começar" no Hoje e abre um passo por vez, com o tempo esvaziando (`FazerBloco`, regras em
+  texto: 'Com foco (TDAH, Marcel 12/11): cada coisa do bloco pode ter minutos (`Coisa.min`); o bloco de agora ganha "Começar" no Hoje e abre um passo por vez, com o tempo esvaziando (`FazerBloco`, regras em
     `regras/rotinaFoco.ts`).'
   modulos:
   - rotina
@@ -867,17 +867,17 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-M-001
-  quem: Gus
+  quem: Marcel
   datas:
   - 24/11/2026
   fonte: docs/product/decisoes/0003-backend-versionado.md
-  texto: 'Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadados), sem dados pessoais nem segredos, e sem alterar o histórico de migrações de produção.'
+  texto: 'Backend versionado no homya-app (ADR 0003, Marcel 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadados), sem dados pessoais nem segredos, e sem alterar o histórico de migrações de produção.'
   modulos:
   - sync
   estado: aprovada pelo proprietário
-  revisar_quando: Antes do primeiro `supabase db push` ou `migration repair` em produção (mexe no histórico, que o Gus pediu para não alterar), ou se o Supabase Branching passar a valer o custo.
+  revisar_quando: Antes do primeiro `supabase db push` ou `migration repair` em produção (mexe no histórico, que o Marcel pediu para não alterar), ou se o Supabase Branching passar a valer o custo.
 - id: DEC-M-002
-  quem: Gus
+  quem: Marcel
   datas:
   - 24/11/2026
   fonte: PR #231 (R1), cartão de decisão na thread do projeto
@@ -887,7 +887,7 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Quando a tela da pergunta for desenhada (prints), ou se a comparação de preços da região ficar sem dados.
 - id: DEC-M-003
-  quem: Gus
+  quem: Marcel
   datas:
   - 30/11/2026
   fonte: cartão de decisão na thread "Construir o MVP do Homya 2"; docs/evolution/homya-2/mvp.md (D-01)
@@ -898,7 +898,7 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Quando o custo por resolução útil passar do teto no dogfooding, ou antes do beta comercial (franquias e preços).
 - id: DEC-M-004
-  quem: Gus
+  quem: Marcel
   datas:
   - 30/11/2026
   fonte: docs/product/decisoes/0005-homya-2-hospedeiro.md
@@ -909,7 +909,7 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Se a experiência exigir navegação própria que o app atual não comporte, ou na promoção do 2.0 a todos.
 - id: DEC-M-005
-  quem: Gus
+  quem: Marcel
   datas:
   - 30/11/2026
   fonte: docs/evolution/homya-2/especificacao.md (seções 0, 19 e 20)
@@ -920,3 +920,116 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: A cada marco (MVP, dogfooding, beta), ou se uma nova versão da documentação mestre for enviada.
+
+- id: DEC-M-006
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/arquitetura-core.md
+  texto: 'Homya é infraestrutura de organização da vida pessoal independente de fornecedor de IA. A IA conduz conversa, investigação e estratégia; Homya fornece componentes configuráveis, catálogo versionado de capacidades, dados operacionais, regras de negócio, revisão, execução e resultados. Integrações próprias e compatibilidade MCP por adaptadores; sem reescrita dos módulos e sem acesso irrestrito ao banco. Aprovação de arquitetura não autoriza publicação nem uso comercial de assinatura.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Após a prova local do ChatGPT e antes de expor ferramentas de leitura e escrita a clientes externos.
+
+- id: DEC-M-007
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/reformulacao.md
+  texto: 'Reformulação incremental da estrutura interna e experiência do Homya: responsabilidades coesas, reaproveitamento de regras/gravadores, correção de dívida comprovada e preservação dos dados existentes. Espaços configuráveis não duplicam registros; gate G-DADOS e rollback antes de publicar. Necessidades não atendidas podem ser encaminhadas voluntariamente pelo usuário, sem coleta automática de conversas. Layout específico e produção continuam sujeitos a aprovação.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Na aprovação visual, nos testes de compatibilidade com Homya 1 e antes de ampliar coleta ou alterar schema.
+
+- id: DEC-M-008
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/product/padroes/engenharia.md
+  texto: 'Padrão de engenharia obrigatório para código novo e alterado, legível por pessoas e IAs: Clean Code e SOLID pragmáticos, arquitetura modular, regras canônicas, tipagem e validação, testes e documentação rastreáveis; G-CODIGO. Bibliotecas necessárias permitidas com justificativa e avaliação de compatibilidade, segurança e custo. Preservar G-DADOS, controles de segurança e publicação; não reescrever por estética nem aumentar dívida sem registro.'
+  modulos:
+  - plataforma
+  - sync
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando houver evidência de dívida, incompatibilidade ou custo de manutenção; antes de introduzir dependência ou automatizar novo gate.
+
+- id: DEC-M-009
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/product/padroes/testes-web.md
+  texto: 'Otimizar testes pelo tempo/custo medido e risco, não contagem: manter Jest, pgTAP e Playwright; modos web Quick/Integration explícitos para desenvolvimento, Full final com todos os casos testáveis e ambos os temas, paralelismo e prontidão verificável. Melhorar gestos, seleção de regras puras e consolidar redundâncias somente com evidência e gates preservados. Nenhuma dispensa de G-DADOS/G-SEG/G-CODIGO.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Após CI completo e comparação de duração, antes de reduzir espera histórica ou consolidar checks.
+
+- id: DEC-M-010
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/experiencia.md
+  texto: 'Priorizar definição de arquitetura da informação, componentes, jornadas e testes da nova experiência antes de otimizar telas legadas. Preservação integral dos dados de todos os usuários do protótipo/PWA, inclusive filas e contas temporariamente suspensas; acesso online exclusivo à conta indicada pelo proprietário e suspensão de novos cadastros/logins dos demais solicitados. Implementação do bloqueio depende de autorização de produção e prova de segurança. Layout específico, retirada de telas/testes e publicação sujeitos a aprovação e paridade.'
+  modulos:
+  - plataforma
+  - privacidade
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Ao aprovar protótipos, comprovar G-DADOS, ativar acesso restrito e reabrir acesso.
+
+- id: DEC-M-011
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: AGENTS.md
+  texto: 'Marcel esclareceu que as referências a Gus nas decisões anteriores designam o próprio proprietário, que utilizava outra conta de IA para desenvolver as regras. Unificar autoridade de aprovação de produto, layout, banco, produção, infraestrutura, monetização e publicação em Marcel. Preservar datas, IDs, decisões, escopos e evidências históricas; nenhuma dispensa de validação técnica. O bloqueio temporário solicitado em DEC-M-010 está autorizado pelo proprietário, sujeito aos gates técnicos de segurança e preservação dos dados.'
+  modulos:
+  - plataforma
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o proprietário definir novos papéis ou delegações expressas.
+
+- id: DEC-M-012
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: ops/manutencao/README.md
+  texto: 'Página de manutenção pública temporária em homya.app e ambiente de teste privado (lab.homya.app proposto), Worker separado e reversível sem build Expo, em substituição à suspensão imediata de Auth. Preservar contas, dados, sessões e filas; manter privacidade, termos e canal alternativo de acesso/exclusão de dados. Proteger lab e aliases, validar integração e rollback antes de ativar. Página pública não equivale a revogação de sessão ou bloqueio da API; não alterar Supabase nesta decisão.'
+  modulos:
+  - plataforma
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Na ativação verificada, reabertura ou necessidade de restrição efetiva de Auth/API.
+
+- id: DEC-M-013
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/transicao-dados.md
+  texto: 'Separar o MVP pessoal do Homya 2.0 em projeto Supabase homya-2, Free, São Paulo; pausar casa-em-dia sem excluir e preservar homya-app com todos os usuários. H2 começa vazio, com schema de negócio novo e incremental por capacidade (não aplicar migrações legadas), histórico próprio e acesso exclusivo ao proprietário após configuração de Auth com cadastros públicos e anônimo desativados; dados e usuários dos demais só migrados ao finalizar MVP com G-DADOS, conciliação de identidades e dados pessoais, backup/restauração e rollback. Nenhuma troca de ambiente antes da validação de schema, segurança e configurações.'
+  modulos:
+  - plataforma
+  - sync
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Na preparação do banco H2 e antes da migração/cutover de H1.
+
+- id: DEC-M-014
+  quem: Marcel
+  datas:
+  - 01/12/2026
+  fonte: docs/evolution/homya-2/experiencia.md (seção 8)
+  texto: 'Marcel aprovou separar quatro fases: (1) estrutura funcional, banco, Core, componentes, integrações; (2) UX aprofundada, navegação e jornadas; (3) identidade visual e layouts definitivos; (4) uso pessoal e refinamento. O protótipo atual é funcional, não identidade final. Na fase 1, manter padrões atuais, acessibilidade, clareza, estados honestos e testes; não bloquear contratos, código isolado e componentes funcionais pela aprovação estética definitiva. Aprovação visual específica continua obrigatória antes de substituir navegação/rotas em uso ou publicar novo shell. Não altera escopo, autorizações de banco/produção, segurança, paridade ou migração.'
+  modulos:
+  - plataforma
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Na transição da estrutura funcional para UX e antes de substituir rotas ou publicar a identidade visual definitiva.

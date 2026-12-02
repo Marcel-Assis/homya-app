@@ -7,22 +7,30 @@ import { useCallback, useRef } from 'react';
 
 import { hojeStr } from '@/lib/datas';
 import { interpretarLocal } from '../../supabase/functions/assistente/simulado';
-import { validarPedido, type Pedido } from '../../supabase/functions/assistente/contrato';
+import { blocoHabitoValido, validarPedido, type Pedido } from '../../supabase/functions/assistente/contrato';
 import { useCompras } from './compras';
 import { useCompromissos } from './compromissos';
+import { useHabitos } from './habitos';
+import { MAX_ATIVOS } from './regras/habitos';
+import { meusAtivos } from './regras/habitos/progresso';
+import { montarHabitoComposto } from './regras/assistente/habitos';
+import { listarPlanosPessoais, lerLinhaPlanos, operacaoExcecao, operacaoPlano, enviarOperacaoPlano } from './planosPessoais';
 import { useDados } from './dados';
 import { chamarFuncao, novoId } from './fila';
-import { formDe } from './regras/tarefas';
-import { diaDoAssistente, type DiaDoAssistente } from './regras/assistente/dia';
-import type { Operacao, Revisao } from './regras/assistente/operacoes';
-import { revisaoDoPedido } from './regras/assistente/revisao';
+import { podeMudar } from './regras/tarefas';
+import { diaDoAssistente, incluirAtividades, incluirPlanos, pedePlano, selecionarMemoria, consultarRecorteOperacional, escoposDoPedido, type DiaDoAssistente } from './regras/assistente/dia';
+import { formReagendado, formTarefaDaOperacao, type Operacao, type Revisao } from './regras/assistente/operacoes';
+import { criarControleRevisao, revisaoDoPedido } from './regras/assistente/revisao';
+import { consultarChatGPTLocal } from './regras/assistente/chatgptLocal';
+import { validarConsumo, type ConsumoMes } from './regras/assistente/consumo';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import { useTarefas } from './tarefas';
 
-export type Fonte = 'ia' | 'simulado' | 'local';
-export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente };
-export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => void) | null };
+export type Fonte = 'ia' | 'simulado' | 'local' | 'chatgpt-local';
+export type Entendido = { execucao: string; pedido: Pedido; revisao: Revisao; fonte: Fonte; diaUsado: DiaDoAssistente; limite?: boolean };
+type Desfazer = () => void | Promise<void | string>;
+export type Resultado = { aplicadas: number; falhas: string[]; desfazer: (() => Promise<string[]>) | null };
 export type Fato = { id: string; categoria: string; chave: string; valor: string; fonte: string; valido_ate: string | null; versao: number; updated_at: string };
 
 const agoraMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
@@ -36,44 +44,110 @@ export function useAssistenteLiberado() {
 
 export function useAssistente() {
   const liberado = useAssistenteLiberado();
-  const { dados, eu } = useDados();
+  const { dados, eu, casaId } = useDados();
   const tarefas = useTarefas();
+  const habitos = useHabitos();
   const compromissos = useCompromissos();
   const compras = useCompras();
-  const aplicando = useRef<string | null>(null);
+  const controle = useRef(criarControleRevisao());
 
   const entender = useCallback(
-    async (texto: string, memoria: Fato[] = []): Promise<Entendido> => {
+    async (texto: string, memoria: Fato[] = [], usarIA = false, codigoChatGPT?: string): Promise<Entendido> => {
       const hoje = hojeStr(), agora = agoraMin();
-      const d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
-      let pedido: Pedido | null = null, fonte: Fonte = 'local';
-      try {
+      let d = diaDoAssistente(hoje, agora, dados.tarefas, dados.compromissos, dados.compras, eu ? { eu, membros: dados.membros } : undefined);
+      if (liberado && eu && pedePlano(texto)) {
+        try { d = incluirPlanos(d, await listarPlanosPessoais(eu)); } catch { /* sem rede: não inventar plano */ }
+      }
+      const recorte = consultarRecorteOperacional(d, escoposDoPedido(texto), texto);
+      const contexto = { texto, hoje, agora: hhmm(agora), itens: recorte.itens, memoria: selecionarMemoria(memoria, texto, hoje).map(f => ({ chave: f.chave, valor: f.valor })) };
+      let pedido: Pedido | null = null, fonte: Fonte = 'local', limite = false;
+      if (codigoChatGPT !== undefined) {
+        if (!liberado || !eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta indisponível.');
+        pedido = await consultarChatGPTLocal(contexto, codigoChatGPT);
+        if ((await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('Conta mudou.');
+        fonte = 'chatgpt-local';
+      } else if (usarIA) {
+        try {
+        if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) throw new Error('conta mudou');
         const { data, error } = await supabase.functions.invoke('assistente', {
-          body: { texto, hoje, agora: hhmm(agora), itens: d.refs.map(({ ref, titulo, origem }) => ({ ref, titulo, origem })), memoria: memoria.slice(0, 20).map(f => ({ chave: f.chave, valor: f.valor })) },
+          body: { usarIA: true, ...contexto },
         });
         const v = !error ? validarPedido(data?.pedido) : null; // a resposta do servidor também passa pelo contrato
-        if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; }
-      } catch { /* sem rede: o intérprete local responde */ }
-      if (!pedido) pedido = interpretarLocal(texto, hoje);
-      return { execucao: novoId(), pedido, revisao: revisaoDoPedido(pedido, d), fonte, diaUsado: d };
+        if (v?.ok) { pedido = v.pedido; fonte = data.fonte === 'ia' ? 'ia' : 'simulado'; limite = fonte === 'simulado' && data.motivo === 'limite'; }
+        } catch { /* sem rede: o intérprete local responde */ }
+      }
+      // Uma resposta do fornecedor só pode citar as referências efetivamente compartilhadas.
+      // O planejador mantém o snapshot completo no aparelho para proteger os compromissos.
+      if (pedido) d = { ...d, refs: recorte.refs };
+      else pedido = interpretarLocal(texto, hoje, d.refs);
+      let planosIncompletos = false;
+      if (liberado && eu && pedido.intencoes.some(i => i.tipo === 'replanejar_dia' && i.data === hoje)) {
+        try {
+          const linhas = await lerLinhaPlanos(eu, hoje, Intl.DateTimeFormat().resolvedOptions().timeZone);
+          const antes = d.dia.itens.length;
+          d = incluirAtividades(d, linhas);
+          planosIncompletos = d.dia.itens.length - antes < linhas.filter(a => !a.feito && a.valorRegistro === undefined && a.modo !== 'link').length;
+        } catch { planosIncompletos = true; }
+      }
+      const revisao = revisaoDoPedido(pedido, d);
+      if (planosIncompletos) revisao.observacoes.push('Nem todas as atividades dos planos puderam entrar no cálculo. Confira os horários na tela Hoje.');
+      const e: Entendido = { execucao: novoId(), pedido, revisao, fonte, diaUsado: d, limite };
+      controle.current.publicar(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, e.revisao.operacoes);
+      return e;
     },
-    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu],
+    [dados.tarefas, dados.compromissos, dados.compras, dados.membros, eu, casaId, liberado],
   );
 
   /* aplica uma operação pela gravação da tela dela; devolve o Desfazer ou um motivo de falha */
   const uma = useCallback(
-    async (o: Operacao, hoje: string): Promise<(() => void) | string> => {
+    async (o: Operacao, hoje: string, novosHabitos: number): Promise<Desfazer | string> => {
       const a = o.args;
       switch (o.ferramenta) {
         case 'tarefa.reagendar': {
           const t = tarefas.tarefas.find(x => x.id === o.alvo);
-          if (!t) return 'a tarefa não está mais na lista';
-          const des = tarefas.salvar(t, { ...formDe(t, hoje), dia: String(a.data), hora: a.hora ? String(a.hora) : '' });
+          if (!t || t.status !== 'open') return 'a tarefa não está mais aberta';
+          if (!eu || !podeMudar(t, eu, dados.membros)) return 'você não pode editar esta tarefa';
+          const f = formReagendado(t, a, hoje);
+          if (!f) return 'a mudança não é compatível com o horário ou a recorrência da tarefa';
+          const des = tarefas.salvar(t, f);
           return des ?? (() => {});
         }
         case 'tarefa.criar': {
-          const r = tarefas.criar({ ...formDe(null, hoje), titulo: String(a.titulo), dia: String(a.data ?? hoje), hora: a.hora ? String(a.hora) : '', soEu: true });
+          const r = tarefas.criar(formTarefaDaOperacao(a, hoje, novoId));
           return r ? r.desfazer : 'sem casa aberta para criar a tarefa';
+        }
+        case 'habito.criar': {
+          if (!habitos.ctx || meusAtivos(habitos.ctx).length + novosHabitos >= MAX_ATIVOS) return 'limite de hábitos ativos atingido ou conta indisponível';
+          const b: unknown = JSON.parse(String(a.habito));
+          if (!blocoHabitoValido(b)) return 'parâmetros de hábito inválidos';
+          const m = montarHabitoComposto(b, hoje);
+          if ('erro' in m) return m.erro.frase;
+          const r = habitos.criar(m.row);
+          return r.g ? r.desfazer : 'não foi possível criar o hábito';
+        }
+        case 'atividade.reagendar': {
+          if (!eu || a.data !== hoje || typeof a.plano !== 'string' || typeof a.atividade !== 'string' ||
+            typeof a.revisao !== 'number' || typeof a.versao !== 'number' || typeof a.duracao !== 'number') return 'atividade indisponível';
+          const op = operacaoExcecao(eu, a.plano, a.revisao, hoje, a.atividade, a.versao, true, typeof a.hora === 'string' ? a.hora : null, a.duracao);
+          const r = await enviarOperacaoPlano(op);
+          if (r.estado !== 'ok') return r.estado === 'incerta' ? 'INCERTA: confira o plano antes de tentar novamente.' : r.mensagem;
+          const ativa = a.anteriorAtiva === 1;
+          const inversa = operacaoExcecao(eu, a.plano, a.revisao, hoje, a.atividade, a.versao + 1, ativa, ativa && typeof a.anteriorHora === 'string' ? a.anteriorHora : null, ativa && typeof a.anteriorDuracao === 'number' ? a.anteriorDuracao : null);
+          return async () => {
+            const volta = await enviarOperacaoPlano(inversa);
+            return volta.estado === 'ok' ? undefined : volta.mensagem;
+          };
+        }
+        case 'plano.pausar': {
+          if (!eu || !o.alvo || typeof a.revisao !== 'number') return 'plano indisponível';
+          const op = operacaoPlano(eu, o.alvo, 'status', a.revisao, { from: 'active', to: 'paused' });
+          const r = await enviarOperacaoPlano(op);
+          if (r.estado !== 'ok') return r.estado === 'incerta' ? 'INCERTA: confira o plano antes de tentar novamente.' : r.mensagem;
+          const inversa = operacaoPlano(eu, o.alvo, 'status', a.revisao, { from: 'paused', to: 'active' });
+          return async () => {
+            const volta = await enviarOperacaoPlano(inversa);
+            return volta.estado === 'ok' ? undefined : volta.mensagem;
+          };
         }
         case 'compromisso.criar': {
           const des = compromissos.criar({ titulo: String(a.titulo), dia: String(a.dia), hora: String(a.hora ?? ''), ate: '', todoAno: false, soEu: true });
@@ -96,47 +170,72 @@ export function useAssistente() {
           });
           if (error || !data) return error?.code === '23505' ? 'isso já está na memória' : 'não deu para guardar na memória';
           const id = (data as { id: string }).id;
-          return () => { void supabase.rpc('assistente_memoria_apagar', { p_id: id }); };
+          return async () => { const r = await supabase.rpc('assistente_memoria_apagar', { p_id: id }); return r.error || r.data !== true ? 'Não foi possível confirmar a remoção da memória.' : undefined; };
         }
         default:
           return 'essa ação ainda não é feita pelo assistente';
       }
     },
-    [tarefas, compromissos, compras, dados.compras],
+    [tarefas, habitos, compromissos, compras, dados.compras, dados.membros, eu],
   );
 
-  /** Aplica só as operações aprovadas. Repetir a mesma execução não aplica de novo (idempotente no aparelho e no registro). */
+  /** Aplica uma única vez a proposta local emitida, usando apenas os IDs selecionados e o escopo original. */
   const aplicar = useCallback(
-    async (e: Entendido, aprovadas: Operacao[]): Promise<Resultado> => {
-      if (!liberado || aplicando.current === e.execucao) return { aplicadas: 0, falhas: [], desfazer: null };
-      aplicando.current = e.execucao;
+    async (e: Entendido, ids: readonly string[]): Promise<Resultado> => {
       const hoje = hojeStr();
-      const desfazeres: (() => void)[] = [];
+      const aprovadas = liberado ? controle.current.consumir(e.execucao, { pessoa: eu ?? null, casa: casaId ?? null, dia: hoje }, ids) : null;
+      if (!aprovadas) return { aplicadas: 0, falhas: ['Esta proposta não está mais disponível. Faça um novo pedido.'], desfazer: null };
+      const desfazeres: Desfazer[] = [];
       const falhas: string[] = [];
-      for (const o of aprovadas) {
-        try {
-          const r = await uma(o, hoje);
-          if (typeof r === 'string') falhas.push(`${o.frase}: ${r}`);
-          else desfazeres.push(r);
-        } catch {
-          falhas.push(`${o.frase}: não deu certo`);
-        }
-      }
-      const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado'))];
-      // o registro guarda só tipos e contagens, nunca o texto; vai pela fila, antes do retorno e do Desfazer da mesma execução
-      if (intencoes.length) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
-      return {
-        aplicadas: desfazeres.length,
-        falhas,
-        desfazer: desfazeres.length
-          ? () => {
-              [...desfazeres].reverse().forEach(f => f());
-              chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+      let novosHabitos = 0;
+      try {
+        for (const [indice, o] of aprovadas.entries()) {
+          try {
+            if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) { falhas.push('A conta mudou; operações restantes não executadas.'); break; }
+            const r = await uma(o, hoje, novosHabitos);
+            if (typeof r === 'string') {
+              falhas.push(`${o.frase}: ${r}`);
+              if (r.startsWith('INCERTA:')) {
+                if (indice + 1 < aprovadas.length) {
+                  falhas.push('Operações restantes não executadas.');
+                }
+                break;
+              }
+            } else {
+              desfazeres.push(r);
+              if (o.ferramenta === 'habito.criar') novosHabitos++;
             }
-          : null,
-      };
+          } catch {
+            falhas.push(`${o.frase}: não deu certo`);
+          }
+        }
+        const intencoes = [...new Set(e.pedido.intencoes.map(i => i.tipo).filter(t => t !== 'pergunta' && t !== 'nao_suportado' && t !== 'orientar'))];
+        if (intencoes.length && eu && (await supabase.auth.getSession()).data.session?.user.id === eu) chamarFuncao('assistente_registrar', { p_id: e.execucao, p_dia: hoje, p_intencoes: intencoes, p_aplicadas: desfazeres.length, p_falhas: falhas.length }, null);
+        let desfeita = false;
+        return {
+          aplicadas: desfazeres.length,
+          falhas,
+          desfazer: desfazeres.length
+            ? async () => {
+                if (desfeita) return ['Desfazer já solicitado. Confira as alterações.'];
+                desfeita = true;
+                const erros: string[] = [];
+                for (const f of [...desfazeres].reverse()) {
+                  try {
+                    if (!eu || (await supabase.auth.getSession()).data.session?.user.id !== eu) { erros.push('Conta mudou; desfazer interrompido.'); break; }
+                    const erro = await f(); if (erro) erros.push(erro);
+                  } catch { erros.push('Não foi possível confirmar o desfazer.'); }
+                }
+                if (!erros.length && eu && (await supabase.auth.getSession()).data.session?.user.id === eu) chamarFuncao('assistente_feedback', { p_id: e.execucao, p_resultado: null, p_motivo: null, p_desfeita: true }, null);
+                return erros;
+              }
+            : null,
+        };
+      } finally {
+        controle.current.finalizar(e.execucao);
+      }
     },
-    [liberado, uma],
+    [liberado, uma, eu, casaId],
   );
 
   return { liberado, entender, aplicar };
@@ -165,4 +264,13 @@ export async function salvarFato(f: { id?: string; categoria: string; chave: str
 export async function apagarFato(id: string) {
   const { data, error } = await supabase.rpc('assistente_memoria_apagar', { p_id: id });
   return !error && data === true;
+}
+
+
+/** Consulta autenticada ao gateway; nunca recebe ID de outra conta nem usa a IA. */
+export async function lerConsumoIA(): Promise<ConsumoMes | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('assistente', { body: { acao: 'consumo' } });
+    return error ? null : validarConsumo(data?.consumo);
+  } catch { return null; }
 }

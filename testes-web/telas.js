@@ -1,16 +1,9 @@
-/* Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e falha quando
-   alguma quebra: erro na página, tela de erro do Expo Router, rota que não existe ou a página mais larga que a tela
-   (rolagem para o lado). Roda no CI depois da compilação web. Uso: node testes-web/telas.js [pasta-dos-prints]
-   Página nova com [id] no caminho: uma linha em EXEMPLOS, com um id que existe em dados.js. */
+/* Smoke web offline: full visita cada rota com os dois temas; modos reduzidos são somente desenvolvimento. */
 const { chromium } = require('playwright');
-const http = require('http'),
-  fs = require('fs'),
-  path = require('path');
-const montar = require('./dados');
-
-const RAIZ = path.join(__dirname, '..', 'dist');
-const APP = path.join(__dirname, '..', 'src', 'app');
-const prints = process.argv[2];
+const fs = require('node:fs'), path = require('node:path');
+const { plano } = require('./plano');
+const { servidor, contexto, aguardarTela, ERRO_TELA } = require('./navegador');
+const APP = path.join(__dirname,'..','src','app');
 
 /* os caminhos com [parâmetro] e um exemplo que existe nos dados */
 const EXEMPLOS = {
@@ -57,64 +50,51 @@ function rotas() {
   return lista;
 }
 
-const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const servidor = () =>
-  new Promise(ok => {
-    const srv = http
-      .createServer((q, r) => {
-        let f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]));
-        if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(RAIZ, 'index.html');
-        r.setHeader('content-type', TIPOS[path.extname(f)] || 'application/octet-stream');
-        r.end(fs.readFileSync(f));
-      })
-      .listen(0, () => ok(srv));
-  });
-
-/* barulho de quem está sem internet (a rede do Supabase está cortada de propósito) */
+/* Mantém o filtro anterior de mensagens esperadas de rede; pageerror nunca é ignorado. */
 const RUIDO = /supabase|Failed to load resource|ERR_FAILED|net::|fetch|NetworkError|Network request failed/i;
-
-(async () => {
-  const lista = rotas();
-  const srv = await servidor();
-  const base = `http://localhost:${srv.address().port}`;
-  const nav = await chromium.launch();
-  const erros = [];
-  /* claro no iPhone SE (375) e escuro no Galaxy Z Fold dobrado (344), como pede o CLAUDE.md */
-  for (const [tema, largura] of [
-    ['light', 375],
-    ['dark', 344],
-  ]) {
-    const ctx = await nav.newContext({ viewport: { width: largura, height: 760 }, colorScheme: tema, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
-    await ctx.route(/supabase\.co|googleapis|google\.com|apple\.com|cloudflare/, r => r.abort());
-    const p = await ctx.newPage();
-    let atual = '';
-    p.on('pageerror', e => erros.push(`${tema} ${atual}: erro na página: ${e.message.split('\n')[0]}`));
-    p.on('console', m => m.type() === 'error' && !RUIDO.test(m.text()) && erros.push(`${tema} ${atual}: console: ${m.text().split('\n')[0].slice(0, 300)}`));
-    await p.goto(base + '/');
-    await p.evaluate(montar, { paleta: 'aurora', fake: '1', casa: true, carrinho: false, dinheiro: '1', habitos: true, hojex: '' });
-    for (const r of lista) {
-      atual = r;
-      await p.goto(base + encodeURI(r));
-      await p.waitForTimeout(1500);
-      const { texto, largo } = await p.evaluate(() => ({ texto: document.body.innerText, largo: document.documentElement.scrollWidth - window.innerWidth }));
-      if (/Something went wrong|Unmatched Route|This screen doesn't exist|Unexpected error/i.test(texto)) erros.push(`${tema} ${r}: tela de erro: ${texto.slice(0, 160).replace(/\n/g, ' ')}`);
-      if (largo > 1) erros.push(`${tema} ${r}: a página passa ${largo} px da tela (rola para o lado)`);
-      if (prints) {
-        fs.mkdirSync(prints, { recursive: true });
-        await p.screenshot({ path: path.join(prints, `${tema}${r.replace(/\//g, '_') || '_'}.png`) });
+(async()=>{
+  const p=plano(rotas(),process.argv.slice(2),process.env);
+  const inicio=Date.now(), erros=[], visitadas=new Set();
+  const {srv,base}=await servidor();
+  let nav;
+  try {
+    nav=await chromium.launch();
+    let proxima=0;
+    async function executar(){
+      for(;;){
+        const t=p.tarefas[proxima++];
+        if(!t)return;
+        const ctx=await contexto(nav,base,{viewport:{width:t.largura,height:760},colorScheme:t.tema});
+        try {
+          const page=await ctx.newPage();
+          let atual='';
+          page.on('pageerror',e=>erros.push(t.tema+' '+atual+': erro na página: '+e.message.split('\n')[0]));
+          page.on('console',m=>{if(m.type()==='error'&&!RUIDO.test(m.text()))erros.push(t.tema+' '+atual+': console: '+m.text().split('\n')[0].slice(0,300));});
+          for(const rota of t.rotas){
+            atual=rota;
+            try{
+              await page.goto(base+encodeURI(rota),{timeout:15000});
+              await aguardarTela(page,p.modo);
+              const {texto,largo}=await page.evaluate(()=>({texto:document.body.innerText,largo:document.documentElement.scrollWidth-window.innerWidth}));
+              if(ERRO_TELA.test(texto))erros.push(t.tema+' '+rota+': tela de erro: '+texto.slice(0,160).replace(/\n/g,' '));
+              if(largo>1)erros.push(t.tema+' '+rota+': overflow '+largo+' px');
+              if(p.prints){
+                fs.mkdirSync(p.prints,{recursive:true});
+                await page.screenshot({path:path.join(p.prints,t.tema+(rota.replace(/\//g,'_')||'_')+'.png')});
+              }
+              visitadas.add(t.tema+'|'+rota);
+            }catch(e){erros.push(t.tema+' '+rota+': '+String(e.message||e).split('\n')[0]);}
+          }
+        }finally{await ctx.close();}
       }
     }
-    await ctx.close();
-  }
-  await nav.close();
-  srv.close();
-  console.log(`${lista.length} telas, claro (375 px) e escuro (344 px)`);
-  if (erros.length) {
-    console.error(`\n${erros.length} problema(s):\n` + erros.map(e => ' - ' + e).join('\n'));
-    process.exit(1);
-  }
-  console.log('Nenhuma tela quebrou.');
-})().catch(e => {
-  console.error(e);
-  process.exit(1);
-});
+    // Espera TODOS os workers antes de fechar o navegador; erro de infraestrutura também falha.
+    const resultados=await Promise.allSettled(Array.from({length:Math.min(p.workers,p.tarefas.length)},()=>executar()));
+    for(const x of resultados)if(x.status==='rejected')erros.push('Worker: '+String(x.reason));
+  }finally{try{if(nav)await nav.close();}finally{await new Promise(ok=>srv.close(ok));}}
+  const faltam=p.casos.filter(x=>!visitadas.has(x.tema+'|'+x.rota));
+  if(faltam.length)erros.push('Casos não concluídos: '+faltam.map(x=>x.tema+' '+x.rota).join(', '));
+  console.log(JSON.stringify({modo:p.modo,rotas:p.selecionadas.length,esperadas:p.casos.length,visitadas:visitadas.size,workers:p.workers,segundos:Math.round((Date.now()-inicio)/100)/10}));
+  if(erros.length)throw Error(erros.join('\n'));
+  console.log('Nenhuma tela quebrou. '+(p.modo==='full'?'Cobertura integral do inventário testável.':'Seleção parcial; não vale como gate de publicação.'));
+})().catch(e=>{console.error(e);process.exitCode=1;});

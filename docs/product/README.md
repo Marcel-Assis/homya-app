@@ -16,6 +16,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Monetização | [monetizacao.md](monetizacao.md) |
 | Notificações e automações | [notificacoes-automacoes.md](notificacoes-automacoes.md) |
 | Gamificação | [gamificacao.md](gamificacao.md) |
+| Padrão de engenharia e qualidade | [engenharia.md](padroes/engenharia.md) |
 | Arquitetura | [arquitetura.md](arquitetura.md) · [diagnóstico](arquitetura/diagnostico.md) · [plano de modularização](arquitetura/plano-modularizacao.md) |
 | Banco | [banco.md](banco.md) |
 | Infraestrutura e serviços | [infraestrutura.md](infraestrutura.md) |
@@ -24,6 +25,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Plataformas | [plataformas.md](plataformas.md) |
 | Decisões | [decisoes/](decisoes/README.md) · [catalogos/decisoes.yaml](catalogos/decisoes.yaml) |
 | Problemas conhecidos (150) | [problemas-conhecidos.md](problemas-conhecidos.md) |
+| Padrão de testes web | [testes-web.md](padroes/testes-web.md) |
 | Testes | [testes.md](testes.md) |
 | Histórico | [historico.md](historico.md) |
 | Roadmap | [roadmap.md](roadmap.md) · [docs/evolution](../evolution/README.md) |

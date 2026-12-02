@@ -63,7 +63,7 @@ describe('planejador do dia (ADR 0006)', () => {
     expect(de(p.mudancas, 'remedio')).toMatchObject({ acao: 'manter' });
     expect(de(p.mudancas, 'estudo')).toMatchObject({ acao: 'adiar', motivo: 'descanso' });
     expect(de(p.mudancas, 'faxina')).toMatchObject({ acao: 'adiar', motivo: 'descanso' });
-    expect(p.avisos.join(' ')).toMatch(/sem acumular/);
+    expect(p.avisos.join(' ')).toMatch(/prioriza o essencial e o descanso/);
   });
 
   test('plantão de 12h: flexíveis vão para fora do plantão; o que não cabe é adiado, não apagado', () => {
@@ -128,4 +128,12 @@ describe('planejador do dia (ADR 0006)', () => {
     expect(a.para).toBeGreaterThanOrEqual(h('16:40') + MARGEM);
     conferir(d, p.mudancas);
   });
+});
+
+
+test('três compromissos rígidos sobrepostos exibem todos os pares, sem mover nenhum', () => {
+  const d = dia(['a','b','c'].map(id => item(id, { origem:'compromisso', inicio:h('14:00'), duracao:60, rigido:true })));
+  const p = planejarDia(d,{});
+  expect(p.conflitos).toEqual([{a:'a',b:'b'},{a:'a',b:'c'},{a:'b',b:'c'}]);
+  expect(mudancasReais(p)).toEqual([]);
 });

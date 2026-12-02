@@ -6,7 +6,7 @@ funcionalidades:
   - id: assistente
     nome: Assistente (Homya 2.0)
     aliases: [homya 2, ia, inteligência pessoal]
-    descricao: Pedido em texto vira intenção tipada; o app monta a proposta do dia; a pessoa revisa; o app executa pelas gravações de sempre.
+    descricao: Pedido em texto vira intenção tipada, orientação informativa ou ambas; o app monta a proposta; a pessoa revisa; o app executa pelas gravações de sempre.
     onde: Hoje > atalho Assistente (só com a flag) > /hoje/assistente
     arquivos: ["src/app/(abas)/hoje/assistente.tsx", src/dados/assistente.ts, src/dados/regras/assistente/planejador.ts, src/dados/regras/assistente/operacoes.ts]
     regras_estado: nos-filhos
@@ -15,11 +15,18 @@ funcionalidades:
   - id: assistente.contrato
     nome: Contrato da intenção e política de risco
     descricao: Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
-    simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar]
+    simbolos: [supabase/functions/assistente/contrato.ts#validarPedido, supabase/functions/assistente/contrato.ts#riscoDe, supabase/functions/assistente/contrato.ts#precisaAprovar, src/dados/regras/assistente/primeiraFatia.ts#validarPedidoPrimeiraFatia, src/dados/regras/assistente/primeiraFatia.ts#verificarEdicaoPrimeiraFatia, src/dados/regras/assistente/primeiraFatia.ts#validarConsultaPrimeiraFatia, src/dados/regras/assistente/primeiraFatia.ts#validarResultadoPrimeiraFatia, src/dados/regras/assistente/casosPrimeiraFatia.ts#criarCasosPrimeiraFatia]
+    nota: O contrato candidato e casos de uso da primeira fatia H2 são internos, sem adaptador de persistência real, e não integram o catálogo de ferramentas da IA.
     regras:
+      - regra: Orientação informativa contém resumo, possibilidades e próximos passos com limites de tamanho; não autoriza operação e não integra o registro de gravações.
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
       - regra: Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro.
         evidencia: supabase/functions/assistente/contrato.ts#validarPedido
-      - regra: Ferramenta fora da lista é bloqueada e sempre pede aprovação.
+      - regra: Tarefa composta aceita recorrência diária por intervalo, semanal por dias ou mensal; fim e aviso exigem hora e validade exige recorrência; checklist opcional de até 12 passos.
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
+      - regra: Datas de calendário inexistentes recusam o pedido inteiro (incluindo fevereiro e anos bissextos).
+        evidencia: supabase/functions/assistente/contrato.ts#validarPedido
+      - regra: Ferramenta fora da lista própria (inclusive chaves herdadas de Object) é bloqueada e sempre pede aprovação.
         evidencia: supabase/functions/assistente/contrato.ts#riscoDe
     regras_estado: lido-no-codigo
     estado: escondida
@@ -31,6 +38,8 @@ funcionalidades:
     regras:
       - regra: Item que ainda cabe no horário dele não se move (estabilidade).
         evidencia: src/dados/regras/assistente/planejador.ts#planejarDia
+      - regra: Tarefa com início e fim válidos usa a duração persistida; sem fim válido, usa 30 minutos como estimativa.
+        evidencia: src/dados/regras/assistente/dia.ts#duracaoRealTarefa
       - regra: Compromisso não é movido pelo assistente; conflito entre rígidos é mostrado, não resolvido.
         evidencia: src/dados/regras/assistente/operacoes.ts#operacoesDoDia
     regras_estado: lido-no-codigo
@@ -38,10 +47,22 @@ funcionalidades:
   - id: assistente.interpretar
     nome: Interpretar o pedido (IA no servidor e intérprete local)
     descricao: Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
-    simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro]
+    simbolos: [supabase/functions/assistente/simulado.ts#interpretarLocal, supabase/functions/assistente/ia.ts#custoMicro, supabase/functions/assistente/ia.ts#catalogoCapacidades, supabase/functions/assistente/ia.ts#instrucoesCapacidades]
     regras:
-      - regra: Sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
+      - regra: Pausa de plano e compra concluída podem usar referências de título inequívoco no fallback local; sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação.
         evidencia: supabase/functions/assistente/simulado.ts#interpretarLocal
+      - regra: Catálogo versionado deriva do schema, descreve módulo, proposta, parâmetros, limitações e revisão; adaptadores usam a mesma descrição. Descoberta não concede autorização nem acesso ao banco.
+        evidencia: supabase/functions/assistente/ia.ts#catalogoCapacidades
+      - regra: Recorte operacional local seleciona módulos mencionados e referências de título explícito; a revisão remota só resolve referências compartilhadas, e o planejador conserva os demais itens no aparelho.
+        evidencia: src/dados/regras/assistente/dia.ts#consultarRecorteOperacional
+      - regra: Contexto enviado ao fornecedor usa projeção explícita dos campos permitidos; resposta JSON passa pelo contrato local.
+        evidencia: supabase/functions/assistente/ia.ts#contextoParaIA
+      - regra: O titular escolhe usar IA após aviso dos dados enviados; modo local não transmite o pedido ao gateway. Sem consentimento explícito no corpo, o servidor não chama provedor.
+        evidencia: src/dados/assistente.ts#useAssistente
+      - regra: Transporte Gemini opt-in no servidor, com configuração paga declarada, modelo permitido, reserva prévia e contabilização de tokens de pensamento; sem recibo preserva a reserva.
+        evidencia: supabase/functions/assistente/ia.ts#normalizarGemini
+      - regra: Teto mensal global do MVP de US$ 5; configuração pode reduzir, nunca elevar; valor inválido bloqueia novas reservas.
+        evidencia: supabase/functions/assistente/ia.ts#tetoMicro
       - regra: Modelo sem preço conhecido é contado caro, nunca barato.
         evidencia: supabase/functions/assistente/ia.ts#custoMicro
     regras_estado: lido-no-codigo
@@ -51,15 +72,31 @@ funcionalidades:
     aliases: [aplicar, desfazer, aprovar]
     descricao: Cada mudança proposta tem a sua chave; nada se aplica sem o toque em Aplicar; aplica pelas gravações das telas (fila, RLS, Desfazer) e pede o retorno (resolveu, em parte, não).
     onde: /hoje/assistente
-    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
+    simbolos: [src/dados/regras/assistente/revisao.ts#revisaoDoPedido, src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao, src/dados/regras/assistente/dia.ts#diaDoAssistente, src/dados/assistente.ts#useAssistente, "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente"]
     regras:
       - regra: A IA recebe só referência, título e origem dos itens de hoje; o id real fica no aparelho.
         evidencia: src/dados/regras/assistente/dia.ts#diaDoAssistente
-      - regra: Ferramenta que o app ainda não aplica (plano, atividade) vira observação, nunca ação.
+      - regra: Catálogo único distingue ferramentas executáveis de planejadas; pausa de plano e ajuste de atividade do dia são executáveis pela RPC privada; adiamento entre dias continua observação.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
+      - regra: Criação de tarefa composta usa o formulário e a conversão de colunas existentes; mostra a primeira ocorrência efetiva e recusa término anterior a ela.
+        evidencia: src/dados/regras/assistente/operacoes.ts#formTarefaDaOperacao
+      - regra: Reagendar preserva horário no adiamento e duração na mudança de horário; recusa formulário inválido, ocorrência normalizada diferente da solicitada e tarefa sem permissão de edição.
+        evidencia: src/dados/regras/assistente/operacoes.ts#formReagendado
       - regra: Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado.
         evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
-      - regra: A mesma execução não se aplica duas vezes; o registro guarda só tipos e contagens, nunca o texto.
+      - regra: Plano ativo recebe referência efêmera e revisão esperada apenas em pedido relacionado a planos; pausa usa operação privada com estado esperado e não exclui histórico.
+        evidencia: src/dados/regras/assistente/dia.ts#incluirPlanos
+      - regra: Em confirmação incerta da pausa, interrompe as operações restantes; o desfazer aguarda as operações privadas e apresenta erros.
+        evidencia: src/dados/assistente.ts#useAssistente
+      - regra: Replanejamento usa atividades projetadas pelo módulo privado, com duração conhecida e versão da exceção; altera somente hoje, sem pular ou transferir automaticamente.
+        evidencia: src/dados/regras/assistente/dia.ts#incluirAtividades
+      - regra: Compra concluída e pausa com título inequívoco podem ser resolvidas antes de reservar orçamento ou chamar a IA.
+        evidencia: supabase/functions/assistente/simulado.ts#pedidoSemIA
+      - regra: Orientações de problemas abertos aparecem separadas das operações aprováveis, com aviso de ausência de pesquisa externa confirmada.
+        evidencia: src/dados/regras/assistente/revisao.ts#revisaoDoPedido
+      - regra: A proposta local é consumida uma vez, no mesmo escopo de pessoa, casa e dia; IDs aprovados selecionam argumentos canônicos. Não substitui idempotência durável.
+        evidencia: src/dados/regras/assistente/controleRevisao.ts#criarControleRevisao
+      - regra: O registro guarda só tipos e contagens, nunca o texto.
         evidencia: src/dados/assistente.ts#useAssistente
     regras_estado: lido-no-codigo
     estado: escondida
@@ -70,7 +107,58 @@ funcionalidades:
     onde: /hoje/memoria (link na tela do assistente)
     simbolos: ["src/app/(abas)/hoje/memoria.tsx#PaginaMemoria", src/dados/assistente.ts#salvarFato, src/dados/assistente.ts#apagarFato, src/dados/assistente.ts#lerMemoria]
     regras:
+      - regra: No envio, memória vencida e sem correspondência lexical são excluídas; até seis fatos relevantes, com prioridade para a chave. Não há chamada de IA para seleção.
+        evidencia: src/dados/assistente.ts#useAssistente
       - regra: Acrescentar só com a flag; ler e apagar sempre (direito do titular).
         evidencia: "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria"
     regras_estado: lido-no-codigo
     estado: escondida
+
+  - id: assistente.consumo
+    nome: Métricas de consumo de IA
+    descricao: Painel de consumo no assistente, com saldo, média, projeção, reservas e faixas de orçamento; depende da nova RPC para dados reais.
+    simbolos: [src/dados/regras/assistente/consumo.ts#metricasConsumo, src/dados/regras/assistente/consumo.ts#validarConsumo, src/dados/regras/assistente/consumo.ts#novoAviso, src/dados/assistente.ts#lerConsumoIA, supabase/functions/assistente/ia.ts#ehConsultaConsumo]
+    regras:
+      - regra: Saldo nunca negativo; ausência ou incoerência do agregado não vira consumo zero.
+        evidencia: src/dados/regras/assistente/consumo.ts#validarConsumo
+      - regra: Faixas de aviso em 50, 80, 90 e 100 por cento; projeção e média são estimativas.
+        evidencia: src/dados/regras/assistente/consumo.ts#metricasConsumo
+    regras_estado: lido-no-codigo
+    estado: escondida
+    nota: Tela e rota preparadas, aguardando migração, CI e aprovação visual. Aviso no painel e no fallback por limite; alertas persistentes ainda pendentes.
+  - id: assistente.habitos
+    nome: Composição de hábitos pelo assistente
+    descricao: Criação revisável de hábito por frequência, corrida, contador e medida usando a mesma gravação do módulo.
+    simbolos: [src/dados/regras/assistente/habitos.ts#formHabitoComposto, src/dados/regras/assistente/habitos.ts#montarHabitoComposto, supabase/functions/assistente/contrato.ts#blocoHabitoValido]
+    regras:
+      - regra: A criação passa pelo mesmo formulário e gravação de Hábitos, é privada, valida campos e respeita MAX_ATIVOS inclusive no lote aprovado.
+        evidencia: src/dados/regras/assistente/habitos.ts#formHabitoComposto
+    regras_estado: lido-no-codigo
+    estado: escondida
+    nota: Implementado na branch; depende de v191, versão alinhada do gateway/cliente e validação antes de liberar a flag. Não cria tarefas vinculadas ou agenda automaticamente.
+
+  - id: assistente.chatgpt-local
+    nome: Prova de assinatura própria do ChatGPT
+    descricao: Experimento não comercial, apenas desenvolvimento local em Windows, isolado do gateway e sem armazenamento remoto de OAuth.
+    simbolos: [src/dados/regras/assistente/chatgptLocal.ts#chatGPTLocalDisponivel, src/dados/regras/assistente/chatgptLocal.ts#consultarChatGPTLocal, src/dados/regras/assistente/chatgptLocal.ts#descobrirChatGPTLocal]
+    regras:
+      - regra: Antes de transmitir contexto, o cliente descobre o manifesto da ponte pareada e recusa divergência de catálogo. Descoberta não usa a assinatura nem grava dados.
+        evidencia: src/dados/regras/assistente/chatgptLocal.ts#descobrirChatGPTLocal
+      - regra: A opção só existe em desenvolvimento web no loopback 8081. A ponte exige origem exata e pareamento efêmero; a proposta passa pelo contrato antes da revisão, sem fallback Gemini.
+        evidencia: src/dados/regras/assistente/chatgptLocal.ts#consultarChatGPTLocal
+    regras_estado: lido-no-codigo
+    estado: escondida
+    nota: Prova pessoal em preparação, não publicar o SDK ou prometer integração comercial. A flag, revisão e autorização de gravação existentes continuam obrigatórias.
+
+  - id: assistente.lacunas
+    nome: Sugerir funcionalidade ausente
+    descricao: Relato voluntário de necessidade que a revisão não resolveu, pelo canal de sugestões existente.
+    simbolos: [src/dados/regras/assistente/lacunas.ts#formatarRelatoLacuna, src/components/assistente/JanelaLacuna.tsx#JanelaLacuna, src/dados/equipe.ts#mandarSugestao]
+    regras:
+      - regra: Formulário começa vazio, com área explícita e texto de até 1000 caracteres; nunca copia conversa, contexto, dados de módulos ou memória automaticamente.
+        evidencia: src/dados/regras/assistente/lacunas.ts#formatarRelatoLacuna
+      - regra: Só envia após ação do usuário; canal de atendimento identificado, entrega pela fila, sem garantia de recebimento imediato.
+        evidencia: src/components/assistente/JanelaLacuna.tsx#JanelaLacuna
+    regras_estado: lido-no-codigo
+    estado: escondida
+    nota: Implementado em branch, CI e aprovação visual pendentes. Não é telemetria automática ou painel agregado.

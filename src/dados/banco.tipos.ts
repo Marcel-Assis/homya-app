@@ -3936,6 +3936,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      assistente_ia_consumo: { Args: { p_owner: string }; Returns: Json }
       assistente_ia_reconciliar: {
         Args: {
           p_custo: number

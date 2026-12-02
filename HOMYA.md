@@ -43,4 +43,4 @@ apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com a
 
 ## Papéis
 Claude implementa. ChatGPT faz estratégia e revisão independente. O GitHub é a fonte compartilhada: o que não está aqui não existe para a próxima IA.
-O Gus decide (layout, banco, monetização, prioridades); o Marcel também aprova layout e banco.
+Marcel é o decisor único (produto, layout, banco, monetização, prioridades, produção, infraestrutura e publicação). Referências históricas a Gus correspondem ao mesmo proprietário; ver AGENTS.md.

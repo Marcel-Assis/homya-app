@@ -27,6 +27,7 @@ Antes de enviar: `npm run docs:gerar && npm run docs:check`. O CI roda `docs:che
 | Informação | Fonte canônica | Não copiar para |
 |---|---|---|
 | Regras globais para IAs | `AGENTS.md` | CLAUDE.md (que só importa) |
+| Padrão de engenharia e G-CODIGO | `docs/product/padroes/engenharia.md` | instruções repetidas por agente |
 | Padrões de interface do app | `docs/product/padroes/interface.md` | catálogos, AGENTS.md |
 | Regras e decisões de um módulo | bloco "Notas" de `docs/product/modulos/<módulo>.md` | AGENTS.md |
 | O que existe e onde | catálogos + índice | LEIA-ME, CLAUDE.md |

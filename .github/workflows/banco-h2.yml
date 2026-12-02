@@ -1,0 +1,70 @@
+name: Banco H2 descartável
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'ambientes/homya-2/**'
+      - '.github/workflows/banco-h2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: banco-h2-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  banco-h2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ambientes/homya-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Rebuild inicial isolado
+        run: supabase db start
+      - name: Integridade, grants e isolamento de identidades (pgTAP)
+        run: supabase test db
+      - name: Concorrência real com dois clientes do banco descartável
+        run: python3 testes/concorrencia.py
+      - name: Gerar tipos H2 somente do banco local
+        run: |
+          supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
+          test -s "$RUNNER_TEMP/h2-tipos.ts"
+          cmp tipos/database.types.ts "$RUNNER_TEMP/h2-tipos.ts"
+          sha256sum "$RUNNER_TEMP/h2-tipos.ts"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2-migracoes-e-tipos
+          path: |
+            ambientes/homya-2/supabase/migrations/*_primeira_fatia.sql
+            ${{ runner.temp }}/h2-tipos.ts
+          if-no-files-found: error
+          retention-days: 7
+
+  h2-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ambientes/homya-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Subir Auth, PostgREST e banco locais
+        run: |
+          supabase start --help
+          # Evita publicar chaves efêmeras locais nos logs; não usa nenhum segredo remoto.
+          if ! supabase start > "$RUNNER_TEMP/h2-start.log" 2>&1; then
+            echo 'Falha ao iniciar stack local; conferir estado dos containers.'
+            docker ps -a --format '{{.Names}} {{.Status}}'
+            exit 1
+          fi
+      - name: Teste HTTP de autenticação, RPC e revogação
+        run: |
+          supabase status --help
+          python3 testes/http_auth.py

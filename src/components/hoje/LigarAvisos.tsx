@@ -13,7 +13,7 @@ import { lerAparelho } from '@/dados/instalar';
 import { pedidoDeAvisos } from '@/dados/regras/avisos';
 import { gravar, ler } from '@/lib/guardado';
 import { Botao, CaixaDoIcone, Grupo, Icone, IconeTile, Janela, Texto, useAviso } from '@/components/ui';
-import { JanelaInstalar } from './Instalar';
+import { JanelaInstalar } from './JanelaInstalar';
 
 const kDispensa = 'homya-avisos-pedir-dispensa';
 

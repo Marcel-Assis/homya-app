@@ -1,0 +1,34 @@
+# Validação do banco descartável no PR em rascunho; o workflow Banco cobre o PR pronto.
+name: Assistente - candidato de migração
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'supabase/migrations/20261130231203_v191_assistente_consumo_habitos.sql'
+      - 'supabase/tests/111_assistente_consumo_habitos.test.sql'
+      - 'src/dados/banco.tipos.ts'
+      - '.github/workflows/assistente-migracao.yml'
+  workflow_dispatch:
+concurrency:
+  group: assistente-candidato-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  candidato:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Sobe banco local com migrações versionadas
+        run: supabase db start
+      - name: Testa banco completo
+        run: supabase test db
+      - name: Confere tipos gerados
+        env:
+          SUPABASE_CLI: supabase
+        run: node scripts/banco/tipos.js

@@ -5,16 +5,17 @@
 // Regras: só quem tem a flag app_metadata.homya_assistente (lida no servidor); teto de custo mensal global e por pessoa reservado
 // antes de chamar a IA; o texto do pedido nunca vai para log nem para o banco; a IA recebe só o necessário, sem nome, e-mail ou ids reais.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import Anthropic from "npm:@anthropic-ai/sdk";
-import { validarPedido, type Pedido } from "./contrato.ts";
-import { interpretarLocal } from "./simulado.ts";
-import { ESQUEMA, instrucoes, custoMicro } from "./ia.ts";
+import { lerRespostaIA, type Pedido } from "./contrato.ts";
+import { interpretarLocal, pedidoSemIA } from "./simulado.ts";
+import { custoMicro, contextoParaIA, GEMINI_MODELO, corpoGemini, normalizarGemini, tetoMicro, ehConsultaConsumo } from "./ia.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CHAVE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? "claude-opus-5-5";
-const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês (Gus, 30/11)
-const TETO_PESSOA = Number(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO") ?? 10_000_000);
+const PROVEDOR = Deno.env.get("ASSISTENTE_PROVEDOR") ?? "local";
+const CHAVE = PROVEDOR === "gemini" ? Deno.env.get("GEMINI_API_KEY") ?? "" : "";
+const MODELO = Deno.env.get("ASSISTENTE_MODELO") ?? GEMINI_MODELO;
+const GEMINI_AUTORIZADO = PROVEDOR === "gemini" && MODELO === GEMINI_MODELO && Deno.env.get("ASSISTENTE_GEMINI_PAGO") === "sim";
+const TETO_GLOBAL = tetoMicro(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO")); // US$ 5/mês global (Marcel, 30/11)
+const TETO_PESSOA = Math.min(TETO_GLOBAL, tetoMicro(Deno.env.get("ASSISTENTE_TETO_PESSOA_MICRO")));
 const MAX_SAIDA = 1500; // tokens: a intenção é curta
 const RESERVA = 60_000; // microdólares reservados por pedido antes de saber o custo real (folga sobre o pior caso esperado)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -50,46 +51,52 @@ Deno.serve(async req => {
   if (!user) return json({ error: "sem login" }, 401);
   if (user.app_metadata?.homya_assistente !== true) return json({ error: "indisponível" }, 403); // nunca user_metadata
 
-  let corpo: Corpo | null = null;
-  try { corpo = lerCorpo(await req.json()); } catch { /* corpo inválido */ }
+  let bruto: unknown = null;
+  try { bruto = await req.json(); } catch { /* corpo inválido */ }
+  // Consulta só do titular autenticado, sem chamada ao modelo nem reserva.
+  if (ehConsultaConsumo(bruto)) {
+    const admin = createClient(URL_, SERVICE);
+    const { data, error } = await admin.rpc("assistente_ia_consumo", { p_owner: user.id });
+    if (error || !data || typeof data !== "object" || Array.isArray(data))
+      return json({ error: "consumo indisponível" }, 503);
+    return json({ consumo: { ...data, tetoMicro: TETO_PESSOA } });
+  }
+  const corpo = lerCorpo(bruto);
   if (!corpo) return json({ error: "pedido inválido" }, 400);
 
-  if (!CHAVE) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado" });
+  const local = pedidoSemIA(corpo.texto, corpo.hoje, corpo.itens);
+  if (local) return json({ pedido: local, fonte: "simulado" }); // antes de reservar orçamento ou chamar o provedor
+  if ((bruto as Record<string, unknown>).usarIA !== true || !CHAVE || !GEMINI_AUTORIZADO) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado" });
 
+  const corpoIA = JSON.stringify(corpoGemini(contextoParaIA(corpo), MAX_SAIDA));
+  if (new TextEncoder().encode(corpoIA).length > 24_000) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: "contexto" });
   const admin = createClient(URL_, SERVICE);
   const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
     p_owner: user.id, p_maximo: RESERVA, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA, p_modelo: MODELO,
   });
   if (eRes) return json({ error: "indisponível", motivo: "custo" }, 503);
-  if (reserva === null) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado", motivo: "limite" });
+  if (reserva === null) return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: "limite" });
 
   const inicio = Date.now();
   let resultado: "ok" | "invalida" | "falha" = "falha", tin = 0, tout = 0, pedido: Pedido | null = null;
+  let recibo = false;
   try {
-    const cliente = new Anthropic({ apiKey: CHAVE, timeout: 20_000, maxRetries: 1 });
-    // fallbacks "default": se o modelo recusar por política, a própria API tenta outro modelo na mesma chamada
-    const r = await cliente.beta.messages.create({
-      model: MODELO,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      max_tokens: MAX_SAIDA,
-      output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
-      system: instrucoes(),
-      messages: [{ role: "user", content: JSON.stringify({ hoje: corpo.hoje, agora: corpo.agora, itens: corpo.itens, memoria: corpo.memoria, pedido: corpo.texto }) }],
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELO}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": CHAVE },
+      body: corpoIA, signal: AbortSignal.timeout(20_000),
     });
-    tin = r.usage.input_tokens; tout = r.usage.output_tokens;
-    if (r.stop_reason === "end_turn") {
-      const bloco = r.content.find(b => b.type === "text");
-      const v = validarPedido(bloco && bloco.type === "text" ? JSON.parse(bloco.text) : null);
-      if (v.ok) { pedido = v.pedido; resultado = "ok"; } else resultado = "invalida";
-    } else resultado = "invalida";
-  } catch (e) {
-    console.error("assistente: falha da IA", e instanceof Anthropic.APIError ? e.status : "rede"); // nunca o texto do pedido
+    if (!r.ok) throw new Error("falha do provedor");
+    const n = normalizarGemini(await r.json());
+    tin = n.entrada; tout = n.saida; recibo = n.recibo;
+    pedido = recibo && n.texto ? lerRespostaIA(n.texto) : null;
+    resultado = pedido ? "ok" : "invalida";
+  } catch {
+    console.error("assistente: falha da IA"); // nunca o texto do pedido
   }
   await admin.rpc("assistente_ia_reconciliar", {
-    p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO, tin, tout) : RESERVA,
+    p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: recibo ? custoMicro(MODELO, tin, tout) : RESERVA,
     p_latencia: Date.now() - inicio, p_resultado: resultado,
   });
   if (pedido) return json({ pedido, fonte: "ia" });
-  return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje), fonte: "simulado", motivo: resultado });
+  return json({ pedido: interpretarLocal(corpo.texto, corpo.hoje, corpo.itens), fonte: "simulado", motivo: resultado });
 });

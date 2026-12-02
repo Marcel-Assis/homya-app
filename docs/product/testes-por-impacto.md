@@ -4,6 +4,8 @@
 
 A seleção é automática e conservadora. Nunca diminuir o conjunto para conseguir verde, usar --passWithNoTests como evidência, desabilitar teste, alterar fixture para esconder falha ou aprovar merge com resultado de SHA anterior. Não executar contra produção. Em caso de dúvida, ampliar cobertura. Este documento é o detalhamento da regra global em AGENTS.md.
 
+**DEC-M-009 (01/12/2026):** [padrão de testes web](padroes/testes-web.md) define Quick/Integration/Full, até quatro workers e medição por etapa. Seleção de regras puras isoladas do assistente (planejador, controleRevisao, lacunas) usa complemento core-assistente; todo contrato, adaptador, banco e efeito desconhecido continua conservador. PR funcional pronto e execução manual permanecem completos.
+
 ## Comandos e quando usar
 
 | Comando | Finalidade / quando usar | Limite |

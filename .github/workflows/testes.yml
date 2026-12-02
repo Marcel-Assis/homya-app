@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Testar o classificador
-        run: node --test scripts/contexto/testar-plano-ci.js
+        run: node --test scripts/contexto/testar-plano-ci.js testes-web/testar-plano.js
       - name: Classificar impacto
         id: plano
         env:
@@ -36,10 +36,22 @@ jobs:
           if [ "$PRONTO" = true ]; then args+=(--pronto); fi
           node scripts/contexto/plano-ci.js "${args[@]}" > /tmp/plano.json
           cat /tmp/plano.json
-          modo=$(node -e 'const p=require("/tmp/plano.json"); if(!["documental","seletivo","completo","nenhum"].includes(p.modo)) process.exit(1); console.log(p.modo)')
+          modo=$(node -e 'const p=require("/tmp/plano.json"); if(!["documental","seletivo","completo","nenhum","prototipo"].includes(p.modo)) process.exit(1); console.log(p.modo)')
           echo "modo=$modo" >> "$GITHUB_OUTPUT"
           echo "### Plano de testes: $modo" >> "$GITHUB_STEP_SUMMARY"
           node -e 'console.log(require("/tmp/plano.json").motivo)' >> "$GITHUB_STEP_SUMMARY"
+  prototipo:
+    needs: plano
+    if: needs.plano.outputs.modo == 'prototipo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check prototipos/homya-2/primeira-fatia/interface.mjs
+      - run: node --test prototipos/homya-2/primeira-fatia/modelo.test.mjs
   seletivos:
     needs: plano
     if: needs.plano.outputs.modo == 'seletivo'
@@ -73,6 +85,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run docs:sync
+      - run: node --check prototipos/homya-2/primeira-fatia/interface.mjs
+      - run: node --test prototipos/homya-2/primeira-fatia/modelo.test.mjs
       - run: npx tsc --noEmit
       - name: Lint (regras de bug do sonarjs e dos hooks do React; eslint.config.mjs)
         run: npm run lint
@@ -103,17 +117,25 @@ jobs:
           # o mesmo projeto dos dados de exemplo (testes-web/dados.js), para as telas abrirem com a sessão; a rede fica cortada
           EXPO_PUBLIC_SUPABASE_URL: https://btxhdniugpyfmhtspiqj.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste
-      - name: Telas da web (abre todas no claro e no escuro, sem internet)
+      - name: Instalar Chromium headless para os roteiros web
         run: |
-          npm i --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-          node testes-web/telas.js
+          # Ferramenta de teste isolada: não resolve novamente a árvore Expo do app.
+          pasta="$RUNNER_TEMP/homya-playwright"
+          npm install --prefix "$pasta" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.63.0
+          export NODE_PATH="$pasta/node_modules"
+          node -e 'const path=require("node:path"); const raiz=path.resolve(process.env.NODE_PATH); if(!require.resolve("playwright").startsWith(raiz+path.sep) || require("playwright/package.json").version!=="1.63.0") process.exit(1)'
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
+          "$pasta/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Homya 2 — estudo isolado, seis cenários de navegador
+        run: node testes-web/homya-2.js
+      - name: Telas da web (Full, claro e escuro, sem internet)
+        run: node testes-web/telas.js --modo full --workers 4
       - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
         run: node testes-web/rolagem.js
 
   testes:
     # Nome estável para a proteção de branch. Não interpreta skip inesperado como sucesso.
-    needs: [plano, seletivos, regressao]
+    needs: [plano, prototipo, seletivos, regressao]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -122,13 +144,15 @@ jobs:
         env:
           PLANO: ${{ needs.plano.result }}
           MODO: ${{ needs.plano.outputs.modo }}
+          PROTOTIPO: ${{ needs.prototipo.result }}
           SELETIVOS: ${{ needs.seletivos.result }}
           REGRESSAO: ${{ needs.regressao.result }}
         run: |
           test "$PLANO" = success
           case "$MODO" in
-            completo) test "$REGRESSAO" = success && test "$SELETIVOS" = skipped ;;
-            seletivo) test "$SELETIVOS" = success && test "$REGRESSAO" = skipped ;;
-            documental|nenhum) test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped ;;
+            completo) test "$REGRESSAO" = success && test "$SELETIVOS" = skipped && test "$PROTOTIPO" = skipped ;;
+            seletivo) test "$SELETIVOS" = success && test "$REGRESSAO" = skipped && test "$PROTOTIPO" = skipped ;;
+            prototipo) test "$PROTOTIPO" = success && test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped ;;
+            documental|nenhum) test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped && test "$PROTOTIPO" = skipped ;;
             *) exit 1 ;;
           esac

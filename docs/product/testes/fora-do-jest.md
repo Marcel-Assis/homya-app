@@ -19,6 +19,8 @@ Complemento ao [índice Jest](README.md) e ao [protocolo de testes por impacto](
 | `npm run banco:tipos` | Alteração de esquema ou tipos gerados | Compara tipos public locais ignorando formatação/comentários e metadados internos; não certifica RLS, semântica SQL ou outros schemas. |
 | `python3 -m unittest discover -s scripts/banco -p 'teste_*.py' -v` | Ferramentas de linha de base e comparação de esquema | Testes das ferramentas, não prova igualdade atual com produção. |
 
+**Revisão 01/12/2026:** [padrão de testes web](../padroes/testes-web.md) prevalece para execução: Full paralelizado com contagem esperada/visitada; modos Quick/Integration explícitos, prontidão observável, headless-only, gestos exigidos em ambas as rotas. Estado novo pendente de CI. Não confundir navegação em Chromium com validação nativa.
+
 ## Execução segura e critérios
 
 - Web: replicar configuração de teste do workflow Testes, gerar dist, instalar Playwright na versão ali fixada e Chromium. Usar apenas fixtures, nunca credenciais reais. Uma saída verde não autoriza publicar.

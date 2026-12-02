@@ -4,6 +4,9 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const RAIZ = path.resolve(__dirname, '../..');
 const DOCS = /^(docs\/.*\.(md|csv|json|ya?ml|txt)$|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/i;
+// Somente o estudo estático explicitamente inventariado, fora do build Expo/Worker.
+// Novos caminhos, remoções e alterações em ferramentas continuam conservadores.
+const PROTOTIPO = /^prototipos\/homya-2\/primeira-fatia\/(?:index\.html|estilo\.css|interface\.mjs|modelo\.mjs|modelo\.test\.mjs|README\.md)$/;
 const CURADORIA = /^docs\/product\/curadoria\//;
 const BANCO = /^(supabase\/|scripts\/banco\/|src\/dados\/banco\.tipos\.ts$|\.github\/workflows\/banco\.yml$)/;
 // Lista de permissão estreita: o que não conseguimos classificar exige regressão.
@@ -13,6 +16,7 @@ const DOC_VIVA = /^(docs\/|scripts\/contexto\/|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|RE
 /* Complementos conservadores de contratos conhecidos. Só ampliam a seleção; não substituem
    as dependências descobertas pelo Jest nem a regressão final. Referência: docs/product/testes/fora-do-jest.md. */
 const GRUPOS = [
+  { id:'core-assistente', caminho:/^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/, suites:['assistente-planejador','assistente-revisao','assistente-operacoes','assistente-contrato','assistente-lacunas'] },
   { id:'organizacao', caminho:/^src\/(?:components\/(?:tarefas|hoje|rotina|projetos|habitos|agenda)\/|app\/(?:\([^/]+\)\/)?(?:tarefas|hoje|rotina|projeto|projetos|habito|habitos|agenda)(?:\/|\.))/i, suites:['tarefas','hoje','amanha','agenda-habito','projetos','dia-escolhido','ligacoes.tsx'] },
   { id:'compras-financas', caminho:/^src\/(?:components\/(?:compras|dinheiro)\/|app\/(?:\([^/]+\)\/)?(?:compras|dinheiro|carro|conta)(?:\/|\.))/i, suites:['compras','compras-registrar','bolsos','dinheiro','dinheiro-gasto','paginas-dinheiro','dieta-compra','ligacoes.tsx','hoje'] },
   { id:'casa-pedidos', caminho:/^src\/(?:components\/(?:casa|pedidos|gamificacao)\/|app\/(?:\([^/]+\)\/)?(?:casa|pedidos)(?:\/|\.))/i, suites:['pedidos','casa','pontos-pwa','morador','ligacoes.tsx','hoje'] }
@@ -29,15 +33,20 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   const banco = nomes.some(p => BANCO.test(p));
   const curadoria = nomes.some(p => CURADORIA.test(p));
   const docs = tudo || incerto || nomes.some(p => DOC_VIVA.test(p) || CODIGO.test(p) || BANCO.test(p));
+  const prototipo = itens.some(a => PROTOTIPO.test(a.path));
+  const soPrototipo = prototipo && itens.every(a => (DOCS.test(a.path) || PROTOTIPO.test(a.path)) && ['A','M'].includes(a.status));
   const soDocs = nomes.length > 0 && nomes.every(p => DOCS.test(p));
-  const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || CRITICO.test(a.path) || BANCO.test(a.path)));
+  // Exceção estreita para funções puras já isoladas e testadas, nunca para contratos, fila, banco ou adaptadores.
+  const regraPura = /^src\/dados\/regras\/assistente\/(planejador|controleRevisao|lacunas)\.ts$/;
+  const criticos = itens.filter(a => !DOCS.test(a.path) && (a.status === 'D' || a.status === 'T' || !CODIGO.test(a.path) || (CRITICO.test(a.path) && !regraPura.test(a.path)) || BANCO.test(a.path)));
   let modo, motivo;
   if (tudo || incerto) { modo = 'completo'; motivo = 'solicitação integral ou diff incerto'; }
   else if (!nomes.length) { modo = 'nenhum'; motivo = 'nenhuma alteração detectada'; }
   else if (soDocs) { modo = 'documental'; motivo = 'somente documentação'; }
+  else if (soPrototipo) { modo = 'prototipo'; motivo = 'estudo estático isolado; executar sua suíte nativa, sem build H1'; }
   else if (pronto || criticos.length) { modo = 'completo'; motivo = pronto ? 'PR funcional pronto: regressão no SHA atual' : 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }
-  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
+  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, prototipo, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
 }
 function git(args) {
   const r = spawnSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });

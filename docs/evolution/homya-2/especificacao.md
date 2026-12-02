@@ -1,7 +1,7 @@
-# Homya 2.0: especificação oficial (Documentação mestre v0.4)
+# Homya 2.0: especificação oficial (Documentação mestre v0.4 — revisão de 01/12/2026)
 
-> **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Gus, "Homya_2_Documentacao_Mestre_v0.4.md").
-> **Precedência:** a seção 20 prevalece sobre as anteriores em conflito; a seção 0 limita o escopo do MVP.
+> **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Marcel, "Homya_2_Documentacao_Mestre_v0.4.md").
+> **Precedência:** a seção 21 (DEC-M-006, aprovada em 01/12/2026) prevalece quanto à arquitetura e posicionamento; a seção 20 continua válida nos demais pontos e a seção 0 limita o escopo do MVP. A revisão preserva as decisões de segurança e publicação. Detalhes técnicos: [arquitetura-core.md](arquitetura-core.md).
 > Estado real, lotes e evidências: [execucao.md](execucao.md). Auditoria de 30/11: [auditoria-2026-11-30.md](auditoria-2026-11-30.md).
 > Escopo congelado do MVP: [mvp.md](mvp.md). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > **Diferenças em relação ao arquivo original:** (1) a seção 7 foi generalizada: os dados do caso real do fundador ficam só na conta dele, nunca no Git
@@ -45,7 +45,7 @@ O agente pode recomendar mudanças e melhorias, mas deve distinguir recomendaç�
 
 ## 1. Missão e posicionamento
 
-Transformar o Homya em um hub pessoal que compreende a realidade do usuário, converte intenções em ações, coordena recursos e compromissos, acompanha resultados e adapta os planos. A inspiração é JARVIS: um assistente contextual, resolutivo e disponível, não uma coleção de chatbots nem um sistema com autonomia irrestrita. A experiência deve funcionar primeiro para o proprietário do produto, em uso cotidiano, e posteriormente ser generalizada para comercialização.
+Transformar o Homya em um sistema operacional da vida pessoal, independente do fornecedor de inteligência artificial: um ecossistema de componentes integrados e personalizáveis que inteligências artificiais compatíveis podem descobrir, consultar, combinar e configurar sob autorização do usuário. A IA compreende a realidade, conversa, investiga e elabora estratégias; o Homya organiza o contexto operacional, valida propostas, coordena recursos e compromissos, executa ações autorizadas e acompanha resultados. A inspiração é JARVIS para a experiência integrada, não a obrigação de fornecer um modelo próprio, uma coleção de chatbots ou autonomia irrestrita. A experiência deve funcionar primeiro para o proprietário do produto, em uso cotidiano, e posteriormente ser generalizada para comercialização.
 
 Princípio central: reduzir a carga mental sem retirar autonomia. O usuário expressa o que deseja em linguagem natural; o sistema identifica o que pode fazer, executa dentro das permissões, informa resultados e pede ajuda apenas quando necessário. Não prometer capacidades, integrações ou ações que não existam.
 
@@ -428,3 +428,71 @@ Congelar expansão não essencial da experiência legada, não desligar produç�
 
 ### Critérios de trabalho
 Não reescrever por preferência tecnológica; modularizar apenas fronteiras úteis. Medir custo por resolução e limites de consumo; nenhuma redução de segurança para economizar. Documentar ADRs, evidências, decisões substituídas, riscos e próximos passos. A cada lote perguntar se o MVP já está pronto, não expandir escopo por perfeccionismo. Não exigir aprovação para detalhes reversíveis; pedir autorização específica para custos materiais, produção não autorizada, dados sensíveis e operações irreversíveis. Continuar tarefas independentes quando bloqueado. Não inserir informações privadas do fundador no Git.
+
+
+## 21. Revisão aprovada — ecossistema independente de IA (01/12/2026)
+
+**DEC-M-006, aprovada por Marcel.** Complementa e, quando houver conflito de arquitetura ou posicionamento, substitui as diretrizes anteriores. Não altera as autorizações de produção, publicação, custos, privacidade ou segurança. Não exige reconstruir o aplicativo nem antecipar o escopo comercial.
+
+### 21.1. Divisão de responsabilidades
+
+- **Homya Core:** descoberta de capacidades, consultas escopadas, orquestração, validação, revisão, autorização, execução, idempotência, reversão e resultados. Fonte de verdade operacional no Homya, não na IA.
+- **Homya Components:** funcionalidades existentes e novas, com parâmetros configuráveis, regras de negócio compartilhadas com a interface manual, compatibilidades, restrições e versões.
+- **Homya Connect:** adaptadores independentes de fornecedor para IA própria do usuário, IA oferecida pelo Homya ou clientes externos compatíveis. MCP é um adaptador planejado, não requisito de autoridade nem dependência do domínio.
+- **Homya Workspace:** aplicativo atual para visualizar, editar, personalizar, executar manualmente e acompanhar dados, agendas, tarefas, hábitos, compras, rotinas, planos, finanças e indicadores. Preservar funcionamento sem IA conforme recursos disponíveis.
+
+Essas são fronteiras lógicas de um monólito modular, não quatro produtos ou serviços separados. A IA conduz conversa, investigação e estratégia, propõe ações e interpreta resultados. O usuário autoriza; o Core valida e os módulos executam. Uma sugestão textual não é uma ação confirmada.
+
+### 21.2. Contexto e independência de fornecedor
+
+Separar contexto conversacional da IA (ou da sessão explicitamente autorizada), dados operacionais estruturados mantidos no Homya e preferências pessoais compartilhadas conforme finalidade e consentimento. Conectar assinatura não implica importar memória, conversas anteriores ou permissões do fornecedor. Consultas operacionais devem ser limitadas à necessidade, ao titular e ao escopo autorizado; sem envio indiscriminado do banco, dados sensíveis ou informações de terceiros. A troca de IA não deve apagar os dados ou configurações do Homya.
+
+### 21.3. Descoberta, composição e evolução
+
+Cada capacidade expõe identificador estável, versão, finalidade, parâmetros tipados, limites, compatibilidade, permissões e efeitos de leitura/proposta/execução. A IA descobre o catálogo atualizado em vez de depender de uma descrição estática de todas as funções. Novas capacidades só são anunciadas quando houver contrato, validação, executor e testes correspondentes; negociar versões e falhar de forma segura em incompatibilidade. Componentes como recorrência, horário, duração, prazo, notificações, checklist, metas e métricas são combináveis apenas quando as regras dos módulos permitem. Dependências e revisão parcial devem ser explícitas. Não permitir execução arbitrária de SQL, código, ferramentas inventadas ou acesso irrestrito ao banco. Permitir personalização manual equivalente às capacidades anunciadas.
+
+### 21.4. Integrações e financiamento
+
+Dois caminhos de interação: conversa no Homya com um adaptador autorizado ou conversa no cliente de IA externo com integração compatível. Priorizar a prova pessoal local da assinatura ChatGPT, com login oficial e credenciais sob controle do titular; manter Gemini opcional com teto interno de reservas de US$ 5/mês, ativação paga explícita e benchmark. Não trocar automaticamente para fornecedor pago. Assinatura de consumidor não equivale a API paga: validar elegibilidade, termos, aprovação comercial, faturamento e limites por plataforma. Não presumir acesso comercial ao login ChatGPT, franquia ilimitada ou acesso à memória do fornecedor. Para futuro produto, avaliar modo manual, conta/API própria quando permitida e oferta de IA pelo Homya; preços e planos comerciais não aprovados por esta revisão.
+
+### 21.5. Sequência de entrega
+
+1. Preservar app, banco, módulos, validações, planejador e executor atuais. Validar a prova local ChatGPT com solicitação fictícia, depois integração na conta autorizada.
+2. Evoluir catálogo versionado e descoberta, contexto operacional seletivo, consultas autorizadas, continuidade conversacional e composição dos componentes essenciais. Manter autorização e revisão independentes do fornecedor.
+3. Entregar fluxo pessoal utilizável, validar critérios do MVP e gates de segurança/publicação. Pesquisa externa, finanças automatizadas e outras capacidades só podem ser anunciadas conforme implementação e evidência; requisitos pendentes seguem o MVP e suas decisões explícitas.
+4. Evoluir MCP e integrações comerciais após validação, com escopos, revogação, isolamento, proteção contra replay e conformidade. Não bloquear primeiro uso pessoal por marketplace, infraestrutura distribuída ou integração comercial completa.
+
+**Referências internas:** [arquitetura-core.md](arquitetura-core.md) (detalhes da decisão), [mvp.md](mvp.md) (escopo e critérios), [execucao.md](execucao.md) (evidência e próximo lote), [chatgpt-local.md](chatgpt-local.md) (prova local). A especificação define direção, não comprova implementação; manter o status real separado.
+
+
+### 21.6. Reformulação incremental, preservação e necessidades não atendidas (DEC-M-007, 01/12/2026)
+
+Marcel aprovou a reformulação estrutural e visual incremental; não uma reescrita total nem um layout específico. Código conciso, fronteiras coesas, regras de domínio independentes de UI/fornecedor, gravadores canônicos e remoção comprovada de duplicações. Espaços personalizáveis serão configurações sobre registros existentes, não duplicações. Preservar dados, identificadores, relações, recorrências, histórico, permissões, notificações e configurações do Homya 1. Gate G-DADOS: compatibilidade entre versões, comparação de fixtures representativas, filas offline, backup/restauração testada e rollback antes de publicar. Sem migração destrutiva ou recadastro obrigatório; autorizações vigentes preservadas.
+
+Quando uma necessidade não puder ser atendida, informar limitação e alternativa honesta. Distinguir lacuna funcional de restrição de segurança, permissão, contexto insuficiente, falha técnica ou erro do modelo. Oferecer relato voluntário com área e descrição revisada pelo usuário, reaproveitando o canal de sugestões existente; não enviar conversas, dados de módulos ou memória automaticamente. Triagem de necessidades reais para evolução do catálogo, sem implementação automática nem promessa de entrega. A primeira interface ainda requer validação visual e testes. Ver [reformulacao.md](reformulacao.md) para auditoria dirigida, G-DADOS e critérios.
+
+### 21.7. Padrão técnico obrigatório (DEC-M-008, 01/12/2026)
+
+Marcel autorizou adoção pragmática de Clean Code, SOLID, arquitetura modular e bibliotecas necessárias. O [padrão de engenharia](../../product/padroes/engenharia.md) é normativo para código novo ou alterado: fronteiras coesas, dependências unidirecionais, regras e gravadores canônicos, tipos e validação de fronteira, estados e falhas explícitos, documentação rastreável, testes proporcionais e G-CODIGO. Proteger G-DADOS/G-SEG; não relaxar verificação, introduzir dependência sem motivo ou reescrever por estética. Aprovação técnica não altera controles de despesas, banco, produção, layout ou publicação.
+
+### 21.8. Estratégia de testes eficiente (DEC-M-009, 01/12/2026)
+
+Marcel aprovou otimização por risco e tempo medido, preservando regressão e dados existentes. [Padrão web](../../product/padroes/testes-web.md) normativo: Quick/Integration para investigação com seleção explícita, Full antes de publicar, paralelismo, prontidão observável e verificação de casos efetivamente exercitados. Não reduzir Jest por contagem, remover gate ou afirmar ganho sem medir. G-CODIGO, G-DADOS, G-SEG e G-MVP permanecem.
+
+### 21.9. Experiência primeiro, transição preservada e acesso restrito (DEC-M-010, 01/12/2026)
+
+Marcel aprovou definir experiência, componentes, jornadas, migração e testes antes de aprofundar refatoração de telas antigas. [experiencia.md](experiencia.md) é a base de projeto; navegação e layouts específicos continuam propostas até aprovação visual. [transicao-dados.md](transicao-dados.md) estabelece preservação de todos os dados do protótipo/PWA, inclusive de contas temporariamente bloqueadas, e plano de acesso online exclusivo à conta indicada pelo proprietário, sem novos cadastros/logins dos demais. Bloqueio de produção autorizado pelo proprietário Marcel (DEC-M-011), ainda depende de validação server-side e proteção de filas; não está aplicado. [testes-transicao.md](testes-transicao.md) define ficha de paridade, critérios de retirada e testes de coexistência. Esta decisão permite projetar nova navegação, não revoga ADR 0005 quanto à implementação hospedada por flag até aprovação e migração; não altera controles de produção, custos ou escopo funcional congelado. Não excluir contas, dados, filas ou testes para acelerar. Priorizar fatias verticais com interface e testes juntos.
+
+### 21.10. Manutenção pública temporária (DEC-M-012, 01/12/2026)
+
+Marcel aprovou exibir página de manutenção no domínio público, preservando o aplicativo atual em acesso privado e os dados de todos. Em vez de bloquear Auth em massa neste momento, preparar Worker independente, canal de atendimento de dados e reversão de rota; [runbook](../../../ops/manutencao/README.md) e [transição](transicao-dados.md). Não afirmar bloqueio de API, sessões antigas ou cache offline. Não alterar Supabase, excluir dados ou publicar shell novo por esta decisão. Ativação manual no Cloudflare e validação de acesso privado/links legais pendentes.
+
+### 21.11. Banco separado do MVP pessoal (DEC-M-013, 01/12/2026)
+
+Marcel autorizou separar H2 em projeto Supabase homya-2, Free, São Paulo, inicialmente vazio e exclusivamente pessoal após configuração de Auth. H1 homya-app preservado, legado casa-em-dia autorizado para pausa sem exclusão. Esta decisão prevalece sobre o uso de um único projeto durante o MVP. Ao finalizar MVP, migração controlada de contas, registros, relações, configurações e Storage; conciliar dados pessoais criados durante MVP, validar credenciais compatíveis, não prometer portabilidade de sessões nem exigir recadastro. G-DADOS/G-SEG permanecem obrigatórios. [Contrato de transição §5](transicao-dados.md). Não conectar H2 ao Lab antes de schema e segurança validados; não alterar H1.
+
+**Complemento confirmado por Marcel em 01/12/2026:** o schema de negócio H2 começa novo, não será uma cópia do H1. Criar tabelas, funções e políticas somente conforme cada capacidade for implementada, com histórico de migrações separado, testes e mapeamento de dados legado. Até concluir o MVP, apenas a conta do proprietário poderá existir em Auth H2; desativar cadastro público e sign-in anônimo antes de expor o cliente. A futura migração preserva registros e semântica mesmo quando o modelo físico mudar. Consulte transicao-dados.md §5 (Construção incremental do schema H2).
+
+### 21.12. Desenvolvimento funcional antes da reformulação visual (DEC-M-014, 01/12/2026)
+
+Marcel aprovou separar quatro fases: (1) estrutura funcional, banco, Core, componentes, integrações; (2) UX aprofundada, navegação e jornadas; (3) identidade visual e layouts definitivos; (4) uso pessoal e refinamento. O protótipo atual é funcional, não identidade final. Na fase 1, manter padrões atuais, acessibilidade, clareza, estados honestos e testes; não bloquear contratos, código isolado e componentes funcionais pela aprovação estética definitiva. Aprovação visual específica continua obrigatória antes de substituir navegação/rotas em uso ou publicar novo shell. Não altera escopo, autorizações de banco/produção, segurança, paridade ou migração. Ver [experiencia.md](experiencia.md) §8.
