@@ -1,3 +1,5 @@
+import { criarPortaGatewayH2 } from './portaGatewayH2';
+import { prepararContextoConversacionalH2 } from '../regras/assistente/contextoConversacionalH2';
 import { prepararMovimentoPlanejadoH2 } from '../regras/assistente/recortePlanejamentoH2';
 import type { JanelaPlanejamentoH2 } from '../regras/assistente/planejamentoAdaptativoH2';
 import { criarPortaRpcPrimeiraFatia } from './portaPrimeiraFatia';
@@ -34,8 +36,9 @@ const civil=(fuso:string)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:fu
 /** Composição web manual, ligada a uma sessão. Nenhum transporte ou recorte
  * exposto ao consumidor; a UI recebe projeções e gerações efêmeras.
  * Não importar na composição de ferramentas da IA. */
-export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novoId=()=>crypto.randomUUID()){
+export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novoId=()=>crypto.randomUUID(),iaHabilitada=false){
   const org=criarPortaOrganizacaoH2(config),{ambiente,identidade}=config;
+  const gateway=iaHabilitada?criarPortaGatewayH2(config):null;
   const memoria=criarMemoriaWebH2(ambiente,identidade.titularId);
   const compras=criarCadernoWebH2(ambiente,identidade.titularId,'compras',validarComprasH2,comprasVaziasH2);
   const indicadores=criarCadernoWebH2(ambiente,identidade.titularId,'indicadores',validarIndicadoresH2,indicadoresVaziosH2);
@@ -51,7 +54,7 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   let pendencia:'nenhuma'|'pendente'|'indisponivel'='nenhuma',operacao='nenhuma';
   function invalidar(){proposta=null;series.invalidar();ocorrencias.invalidar();for(const d of dominios)mods[d].controle.invalidar();}
   function limpar(){feedback=null;invalidar();recorteD=null;recorteS=null;recorteO=null;recorteP=null;leitura={estado:'inicial'};geracao++;}
-  function snapshot(){return {vista,periodo:periodo?{...periodo}:null,leitura,ocupado,geracao,pendencia,operacao,feedback:feedback?{...feedback}:null,proposta:proposta?{geracao:proposta.geracao,vista:proposta.vista}:null};}
+  function snapshot(){return {iaHabilitada:gateway!==null,vista,periodo:periodo?{...periodo}:null,leitura,ocupado,geracao,pendencia,operacao,feedback:feedback?{...feedback}:null,proposta:proposta?{geracao:proposta.geracao,vista:proposta.vista}:null};}
   async function lerPendencia(){
     try{
       const d=vista==='agenda'?diarioP:vista==='series'?diarioS:vista==='ocorrencias'?diarioO:mods[vista].diario;
@@ -190,6 +193,22 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
     if(!await sessaoMemoria())throw Error('Sessão indisponível');
     return r;
   }
+  async function consultarConsumoIA(){
+    if(!gateway||encerrado)return null;
+    const r=await gateway.consumo();
+    return encerrado?null:r;
+  }
+  async function pedirSugestaoIA(selecionadas:readonly string[],titulos:boolean,consulta:string,pedido:string,g:number){
+    const falha={estado:'indisponivel'} as const;
+    if(!gateway||encerrado||ocupado||g!==geracao||vista!=='ocorrencias'||!periodo||pendencia!=='nenhuma'||leitura.estado!=='completo'||leitura.vista!=='ocorrencias')return falha;
+    const r=prepararContextoConversacionalH2({inicio:periodo.inicio,fim:periodo.fim,fuso:periodo.fuso},leitura.itens,selecionadas,titulos,consulta);
+    if(r.estado!=='preparado')return falha;
+    ocupado=true;
+    try{
+      const resposta=await gateway.propor({acao:'propor',consulta,inicio:periodo.inicio,fim:periodo.fim,pedido,opcoes:r.contexto.opcoes});
+      return encerrado||g!==geracao?falha:resposta;
+    }finally{ocupado=false;}
+  }
   async function consultarCompras(){
     if(!await sessaoMemoria())throw Error('Sessão indisponível');
     const c=await compras.consultar();
@@ -234,5 +253,5 @@ export function criarWorkspaceOrganizacaoH2(config:ConfiguracaoTransporteH2,novo
   function dispensarFeedback(id:string){if(feedback?.id===id)feedback=null;}
   function cancelar(){invalidar();geracao++;}
   function encerrar(){encerrado=true;limpar();periodo=null;series.encerrar();ocorrencias.encerrar();for(const d of dominios)mods[d].controle.encerrar();}
-  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,prepararPlanejamento,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,consultarCompras,alterarCompras,consultarIndicadores,responderFeedback,dispensarFeedback,apagarIndicadores,cancelar,encerrar};
+  return {snapshot,consultar,prepararDominio,prepararSerie,prepararOcorrencia,prepararPlanejamento,confirmar,recuperar,registros,consultarMemoria,alterarMemoria,consultarConsumoIA,pedirSugestaoIA,consultarCompras,alterarCompras,consultarIndicadores,responderFeedback,dispensarFeedback,apagarIndicadores,cancelar,encerrar};
 }

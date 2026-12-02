@@ -26,7 +26,7 @@ export function identificarSessaoH2(claims:unknown,usuarioId:string,accessToken:
  * não persiste tokens e não oferece cadastro. Recarregar exige novo login;
  * o diário cifrado permanece separado por titular. Sem publicação de rota.
  */
-export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabilitados:boolean;organizacaoHabilitada?:boolean}>) {
+export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabilitados:boolean;organizacaoHabilitada?:boolean;iaHabilitada?:boolean}>) {
   const recibosHabilitados=opcoes?.recibosHabilitados===true;
   validarConfiguracaoH2(config);
   const destino=config.origem;
@@ -86,7 +86,7 @@ export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabi
     if(opcoes?.organizacaoHabilitada!==true)return null;
     const sessao=await obterSessao();
     if(!sessao||encerrado)return null;
-    if(!organizacao)organizacao=criarWorkspaceOrganizacaoH2({...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao,transporte:restrito});
+    if(!organizacao)organizacao=criarWorkspaceOrganizacaoH2({...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao,transporte:restrito},()=>crypto.randomUUID(),opcoes?.iaHabilitada===true);
     return organizacao;
   }
   async function sair():Promise<boolean> {

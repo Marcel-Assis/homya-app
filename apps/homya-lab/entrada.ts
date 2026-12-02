@@ -81,7 +81,7 @@ function login(){
     ocupado=true;mensagem='';render();
     let cliente:Auth|null=null;
     try{
-      cliente=criarAuthH2(config.config,{recibosHabilitados:false,organizacaoHabilitada:organizacaoAtiva});
+      cliente=criarAuthH2(config.config,{recibosHabilitados:false,organizacaoHabilitada:organizacaoAtiva,iaHabilitada:organizacaoAtiva&&process.env.EXPO_PUBLIC_HOMYA_H2_IA==='true'});
       auth=cliente;
       if(!await cliente.entrar(usuario,segredo)){if(g!==geracao)return;mensagem='Não foi possível entrar. Confira suas credenciais.';return;}
       if(g!==geracao||acessoLegado())return;

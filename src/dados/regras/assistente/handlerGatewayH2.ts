@@ -18,7 +18,7 @@ async function corpoLimitado(req:Request){
 export function criarHandlerGatewayH2(d:Dependencias){
  const global=tetoH2(d.tetoGlobal),pessoa=Math.min(global,tetoH2(d.tetoPessoa));
  return async(req:Request)=>{
-  const origem=req.headers.get('Origin'),cors=origem===d.origemWeb?{'Access-Control-Allow-Origin':d.origemWeb,'Vary':'Origin','Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}:{};
+  const origem=req.headers.get('Origin'),cors:Record<string,string>=origem===d.origemWeb?{'Access-Control-Allow-Origin':d.origemWeb,'Vary':'Origin','Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}:{};
   const json=(v:object,status=200)=>new Response(JSON.stringify(v),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
   if(origem!==d.origemWeb)return json({estado:'indisponivel'},403);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
