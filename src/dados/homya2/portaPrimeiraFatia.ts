@@ -16,7 +16,7 @@ export type ConfiguracaoTransporteH2 = ConfiguracaoH2 & Readonly<{
   transporte?: typeof fetch;
 }>;
 type Funcao = 'h2_consultar_primeira_fatia' | 'h2_executar_primeira_fatia' | 'h2_recibos_tarefas'
-  | 'h2_consultar_organizacao' | 'h2_consultar_series' | 'h2_consultar_ocorrencias' | 'h2_aprovar_ocorrencia' | 'h2_executar_ocorrencia' | 'h2_recibo_ocorrencia' | 'h2_confirmar_serie' | 'h2_recibo_serie';
+  | 'h2_consultar_organizacao' | 'h2_consultar_series' | 'h2_consultar_ocorrencias' | 'h2_aprovar_ocorrencia' | 'h2_executar_ocorrencia' | 'h2_recibo_ocorrencia' | 'h2_confirmar_serie' | 'h2_recibo_serie' | 'h2_consultar_dominio' | 'h2_confirmar_dominio' | 'h2_consultar_recibo_dominio' | 'h2_consultar_registros_recorte';
 class AcessoRecibosNegado extends Error {}
 
 function sessaoValida(v: SessaoH2 | null): v is SessaoH2 {

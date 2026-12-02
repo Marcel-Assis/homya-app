@@ -243,7 +243,8 @@ begin
         and (confirmar_dominio_h2.dominio='habitos' and acao='registrar' or m.revisao=esperada);
     if not found then return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente'); end if;
     alvo:=janela.alvo;
-    if dominio='habitos' and acao='registrar' and (p->>'dia')::date not between janela.inicio and janela.fim
+    if dominio='habitos' and acao='registrar' and ((p->>'dia')::date not between janela.inicio and janela.fim
+      or not exists(select 1 from homya_privado.habitos h where h.titular_id=u and h.id=alvo and h.fuso=janela.fuso))
       then return resposta; end if;
     if dominio='compromissos' and p->>'fuso'<>janela.fuso then return resposta; end if;
     if tipo_filho is not null then
