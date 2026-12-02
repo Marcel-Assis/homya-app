@@ -81,7 +81,7 @@ async function main(){
     assert.equal(criada.itens[0].estado,'aberta');
     const {ref,revisao}=criada.itens[0];
     perderResposta=true;
-    const incerta=await p.evaluate(t=>window.w.alterar(t,true),{tipo:'concluir',ref,revisao});
+    const incerta=await p.evaluate(t=>window.w.alterar(t,true),{tipo:'concluir',ref,revisao,geracao:criada.geracao});
     assert.equal(confirmadas,1,'servidor confirmou antes da perda simulada');
     assert.equal(incerta.operacao,'indeterminado');
     assert.equal(incerta.precisaRepetir,true);

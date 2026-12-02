@@ -49,7 +49,7 @@ function acessoLegado(){
   return Boolean(navigator.serviceWorker?.controller);
 }
 async function executar(acao:()=>Promise<unknown>){
-  if(ocupado||!w)return;
+  if(ocupado||!w||acessoLegado())return;
   const sessao=geracao;
   ocupado=true;mensagem='';render();
   try{await acao();}catch{if(sessao===geracao)mensagem='Não foi possível confirmar a solicitação.';}
@@ -57,7 +57,7 @@ async function executar(acao:()=>Promise<unknown>){
 }
 async function sair(){
   const cliente=auth;
-  ++geracao;auth=null;w=null;ocupado=true;mensagem='';rascunho={titulo:'',dia:config?.inicio??'',hora:''};render();
+  ++geracao;auth=null;w?.encerrar();w=null;ocupado=true;mensagem='';rascunho={titulo:'',dia:config?.inicio??'',hora:''};render();
   try{if(cliente&&!await cliente.sair())mensagem='Sessão local encerrada. Revogação remota não confirmada.';}
   catch{mensagem='Sessão local encerrada. Revogação remota não confirmada.';}
   finally{ocupado=false;render();}
@@ -78,7 +78,8 @@ function login(){
     try{
       cliente=criarAuthH2(config.config);
       auth=cliente;
-      if(!await cliente.entrar(usuario,segredo)){mensagem='Não foi possível entrar. Confira suas credenciais.';return;}
+      if(!await cliente.entrar(usuario,segredo)){if(g!==geracao)return;mensagem='Não foi possível entrar. Confira suas credenciais.';return;}
+      if(g!==geracao||acessoLegado())return;
       const workspace=await cliente.criarWorkspace();
       if(!workspace){mensagem='Não foi possível preparar o acesso seguro.';return;}
       if(g!==geracao)return;
@@ -86,7 +87,7 @@ function login(){
       await workspace.consultar({versao:1,tipo:'consultar',inicio:config.inicio,fim:config.fim,fuso:config.fuso});
     }catch{mensagem='Homya Lab indisponível. Tente novamente.';}
     finally{
-      if(cliente&&!w){auth=null;await cliente.sair();}
+      if(cliente&&(!w||g!==geracao)){if(auth===cliente)auth=null;await cliente.sair();}
       if(g===geracao){ocupado=false;render();}
     }
   });
@@ -111,7 +112,7 @@ function agenda(workspace:Workspace){
     else{
       const acao=(tipo:'concluir'|'reabrir')=>{
         if(workspace.snapshot().itens!==s.itens){atualiza();return;}
-        void executar(()=>workspace.alterar({tipo,ref:item.ref,revisao:item.revisao},true));
+        void executar(()=>workspace.alterar({tipo,ref:item.ref,revisao:item.revisao,geracao:s.geracao},true));
       };
       li.append(el('p',item.estado==='concluida'?'Concluída':'Pendente'),botao(item.estado==='concluida'?'Reabrir':'Concluir',()=>acao(item.estado==='concluida'?'reabrir':'concluir'),bloquear,true));
       if(item.estado==='aberta'){
@@ -122,7 +123,7 @@ function agenda(workspace:Workspace){
         f.addEventListener('submit',e=>{
           e.preventDefault();
           if(bloquear||!workspace.snapshot().itens.includes(item as Readonly<Tarefa>)){atualiza();return;}
-          void executar(()=>workspace.alterar({tipo:'reagendar',ref:item.ref,revisao:item.revisao,dia:dia.i.value,hora:hora.i.value||null},true));
+          void executar(()=>workspace.alterar({tipo:'reagendar',ref:item.ref,revisao:item.revisao,geracao:s.geracao,dia:dia.i.value,hora:hora.i.value||null},true));
         });
         editar.append(f);li.append(editar);
       }
@@ -143,7 +144,7 @@ function agenda(workspace:Workspace){
     const comando={tipo:'criar' as const,titulo:nome.i.value,dia:dia.i.value,hora:hora.i.value||null};
     void executar(async()=>{
       const r=await workspace.alterar(comando,true);
-      if(r.operacao==='confirmado')rascunho={titulo:'',dia:config!.inicio,hora:''};
+      if(w===workspace&&r.operacao==='confirmado')rascunho={titulo:'',dia:config!.inicio,hora:''};
     });
   });
   box.append(f);return box;

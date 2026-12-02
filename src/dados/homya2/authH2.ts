@@ -39,6 +39,7 @@ export function criarAuthH2(config:ConfiguracaoH2) {
   let encerrado=false;
   let entrando=false;
   let ativo=false;
+  let workspace:ReturnType<typeof criarWorkspacePrimeiraFatia>|null=null;
   async function obterSessao():Promise<SessaoH2|null> {
     if(encerrado||!ativo)return null;
     try {
@@ -67,15 +68,18 @@ export function criarAuthH2(config:ConfiguracaoH2) {
   async function criarWorkspace() {
     const sessao=await obterSessao();
     if(!sessao||encerrado)return null;
+    if(workspace)return workspace;
     const diario=criarDiarioWebH2(config.ambiente,sessao.titularId);
     const porta=criarPortaRpcPrimeiraFatia({...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao});
-    return criarWorkspacePrimeiraFatia(criarCasosPrimeiraFatia(porta),()=>crypto.randomUUID(),diario);
+    workspace=criarWorkspacePrimeiraFatia(criarCasosPrimeiraFatia(porta),()=>crypto.randomUUID(),diario);
+    return workspace;
   }
   async function sair():Promise<boolean> {
     // Não permitir logout concorrente com login: o hospedeiro deve aguardar login.
     if(entrando)return false;
     encerrado=true;
     ativo=false;
+    workspace?.encerrar();workspace=null;
     try {
       const {error}=await cliente.auth.signOut({scope:'local'});
       return !error;

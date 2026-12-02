@@ -7,7 +7,7 @@ const recorte='22222222-2222-4222-8222-222222222222';
 const op='11111111-1111-4111-8111-111111111111';
 const item={tipo:'tarefa',ref:'t1',titulo:'Ler',dia:'2026-12-01',hora:null,estado:'aberta',revisao:0};
 const resposta={versao:1,inicio:periodo.inicio,fim:periodo.fim,fuso:periodo.fuso,estado:'completo',itens:[item]};
-const concluir={tipo:'concluir' as const,ref:'t1',revisao:0};
+const concluir={tipo:'concluir' as const,ref:'t1',revisao:0,geracao:1};
 function memoria():DiarioH2 {
   let pendente:TentativaH2|null=null;
   return {
@@ -34,7 +34,7 @@ describe('Workspace funcional isolado H2',()=>{
     const {w}=preparar();
     expect(w.snapshot().leitura).toBe('inicial');
     const s=await w.consultar(periodo);
-    expect(s).toEqual({leitura:'completo',operacao:'nenhuma',itens:[item],ocupado:false,precisaRepetir:false});
+    expect(s).toEqual({geracao:1,leitura:'completo',operacao:'nenhuma',itens:[item],ocupado:false,precisaRepetir:false});
   });
   test('recusa edição obsoleta, não aprovada e compromisso',async()=>{
     const {w,porta,novoId}=preparar();
@@ -105,6 +105,33 @@ describe('Workspace funcional isolado H2',()=>{
     const {w,porta}=preparar(diario);await w.consultar(periodo);
     expect((await w.alterar(concluir,true)).operacao).toBe('diario_indisponivel');
     expect(porta.executar).not.toHaveBeenCalled();
+  });
+  test('recorte reciclado com mesma ref e revisão não aceita comando antigo',async()=>{
+    const {w,porta}=preparar();
+    const antes=await w.consultar(periodo);
+    porta.consultar.mockResolvedValueOnce({recorte,resposta:{...resposta,itens:[{...item,titulo:'Outro'}]}});
+    const depois=await w.consultar(periodo);
+    expect(depois.geracao).not.toBe(antes.geracao);
+    expect(Object.isFrozen(depois.itens)).toBe(true);
+    expect((await w.alterar({...concluir,geracao:antes.geracao},true)).operacao).toBe('conflito');
+    expect(porta.executar).not.toHaveBeenCalled();
+  });
+  test('encerrar durante reserva mantém diário e não envia operação',async()=>{
+    const diario=memoria();
+    const reservar=diario.reservar;
+    let liberar!:()=>void;
+    const pausa=new Promise<void>(r=>{liberar=r;});
+    diario.reservar=async t=>{const ok=await reservar(t);await pausa;return ok;};
+    const {w,porta}=preparar(diario);
+    await w.consultar(periodo);
+    const pendente=w.alterar(concluir,true);
+    w.encerrar();liberar();
+    await pendente;
+    expect(await diario.ler()).not.toBeNull();
+    expect(porta.executar).not.toHaveBeenCalled();
+    expect(w.snapshot()).toMatchObject({leitura:'indisponivel',itens:[],precisaRepetir:false});
+    await w.consultar(periodo);await w.repetir(true);
+    expect(porta.consultar).toHaveBeenCalledTimes(1);
   });
   test('duas instâncias disputam reserva; somente uma envia',async()=>{
     const diario=memoria();const a=preparar(diario);const b=preparar(diario);

@@ -7,6 +7,7 @@ const path=require('node:path');
 const root=path.resolve('dist-lab');
 const privada='https://lab.homya.app',publica='https://homya.app';
 async function main(){
+  assert.throws(()=>execFileSync(process.execPath,['scripts/build-lab.js'],{stdio:'pipe',env:{...process.env,EXPO_PUBLIC_HOMYA_H2_HABILITADO:'true',EXPO_PUBLIC_HOMYA_H2_CHAVE_PUBLICAVEL:'sb_secret_fixture_not_a_real_credential'}}), 'build ativo rejeita chave secreta');
   const browser=await chromium.launch({headless:true});
   try{
     for(const ativo of [false,true]){

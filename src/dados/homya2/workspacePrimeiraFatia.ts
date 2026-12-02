@@ -6,11 +6,12 @@ type Casos = ReturnType<typeof criarCasosPrimeiraFatia>;
 type Consulta = Extract<PedidoPrimeiraFatia,{tipo:'consultar'}>;
 type Acao =
   | {tipo:'criar';titulo:string;dia:string;hora:string|null}
-  | {tipo:'concluir'|'reabrir';ref:string;revisao:number}
-  | {tipo:'reagendar';ref:string;revisao:number;dia:string;hora:string|null};
+  | {tipo:'concluir'|'reabrir';ref:string;revisao:number;geracao:number}
+  | {tipo:'reagendar';ref:string;revisao:number;geracao:number;dia:string;hora:string|null};
 type EstadoLeitura = 'inicial'|'carregando'|'completo'|'limite'|'indisponivel';
 type EstadoOperacao = 'nenhuma'|'confirmado'|'conflito'|'recusado'|'indeterminado'|'pendente'|'invalido'|'diario_indisponivel';
 type Snapshot = Readonly<{
+  geracao: number;
   leitura: EstadoLeitura;
   operacao: EstadoOperacao;
   itens: readonly Readonly<ItemPrimeiraFatia>[];
@@ -33,36 +34,42 @@ export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diar
   let periodo:Consulta|null=null;
   let tentativa:TentativaH2|null=null;
   let restaurado=false;
+  let geracao=0;
+  let encerrado=false;
+  function limparRecorte(){geracao++;recorte=null;itens=Object.freeze([]);}
+  function encerrar(){encerrado=true;limparRecorte();periodo=null;tentativa=null;restaurado=false;ocupado=false;leitura='indisponivel';operacao='nenhuma';}
 
   function snapshot():Snapshot {
-    return {leitura,operacao,itens,ocupado,precisaRepetir:tentativa!==null};
+    return Object.freeze({geracao,leitura,operacao,itens,ocupado,precisaRepetir:tentativa!==null});
   }
   async function atualizar():Promise<void> {
-    recorte=null;
-    itens=[];
+    if(encerrado)return;
+    limparRecorte();
     leitura='carregando';
     if (!periodo) { leitura='indisponivel'; return; }
     const r=await casos.consultar(periodo);
+    if(encerrado)return;
     if (!r.ok || r.resultado.estado==='indisponivel') { leitura='indisponivel'; return; }
     leitura=r.resultado.estado;
-    itens=r.resultado.itens.map(item=>Object.freeze({...item}));
+    itens=Object.freeze(r.resultado.itens.map(item=>Object.freeze({...item})));
     recorte=r.recorte;
   }
   async function restaurarDiario():Promise<boolean> {
     try {
       const bruto=await diario.ler();
+      if(encerrado)return false;
       tentativa=bruto===null?null:validarTentativaH2(bruto);
       restaurado=true;
       if (tentativa) operacao='indeterminado';
       else if (operacao==='diario_indisponivel') operacao='nenhuma';
       return true;
-    } catch { restaurado=false;operacao='diario_indisponivel';return false; }
+    } catch { if(!encerrado){restaurado=false;operacao='diario_indisponivel';}return false; }
   }
   async function consultar(entrada:unknown):Promise<Snapshot> {
-    if (ocupado) return snapshot();
+    if (encerrado||ocupado) return snapshot();
     const v=validarPedidoPrimeiraFatia(entrada);
     if (!v.ok || v.pedido.tipo!=='consultar') {
-      leitura='indisponivel'; itens=[]; recorte=null; periodo=null;
+      leitura='indisponivel'; limparRecorte(); periodo=null;
       return snapshot();
     }
     ocupado=true;
@@ -72,8 +79,9 @@ export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diar
   }
   async function enviar():Promise<void> {
     const t=tentativa;
-    if (!t) return;
+    if (encerrado||!t) return;
     const r=await casos.executar(t.pedido,true,t.recorte);
+    if(encerrado)return;
     if (!r.ok) { operacao='invalido'; return; }
     operacao=r.resultado.estado;
     if (operacao==='indeterminado'||operacao==='pendente') return;
@@ -82,39 +90,42 @@ export function criarWorkspacePrimeiraFatia(casos:Casos, novoId:()=>string, diar
         await restaurarDiario();
         return;
       }
+      if(encerrado)return;
       tentativa=null;
-    } catch { operacao='diario_indisponivel';return; }
+    } catch { if(!encerrado)operacao='diario_indisponivel';return; }
     // Não alterar projeção otimisticamente. Nova leitura após resposta terminal.
     if (periodo) await atualizar();
   }
   async function alterar(acao:Acao, aprovado:boolean):Promise<Snapshot> {
-    if (ocupado || tentativa || aprovado!==true) return snapshot();
+    if (encerrado || ocupado || tentativa || aprovado!==true) return snapshot();
     if (!restaurado) {operacao='diario_indisponivel';return snapshot();}
     if (acao.tipo!=='criar') {
       const alvo=itens.find(i=>i.ref===acao.ref && i.revisao===acao.revisao);
-      if (!recorte || !alvo || alvo.tipo!=='tarefa' ||
+      if (acao.geracao!==geracao || !recorte || !alvo || alvo.tipo!=='tarefa' ||
           alvo.estado!==(acao.tipo==='reabrir'?'concluida':'aberta')) {
         operacao='conflito'; return snapshot();
       }
     }
-    const v=validarPedidoPrimeiraFatia({...acao,versao:1,operacaoId:novoId()});
+    const {geracao: _geracao,...comando} = acao.tipo==='criar'?{...acao,geracao:undefined}:acao;
+    const v=validarPedidoPrimeiraFatia({...comando,versao:1,operacaoId:novoId()});
     if (!v.ok || v.pedido.tipo==='consultar') { operacao='invalido'; return snapshot(); }
     const nova={pedido:v.pedido,recorte:v.pedido.tipo==='criar'?null:recorte};
     ocupado=true;
     try {
       if (await diario.reservar(nova)) {
+        if(encerrado)return snapshot();
         tentativa=nova;
         await enviar();
       } else await restaurarDiario();
-    } catch { restaurado=false;operacao='diario_indisponivel'; }
+    } catch { if(!encerrado){restaurado=false;operacao='diario_indisponivel';} }
     finally { ocupado=false; }
     return snapshot();
   }
   async function repetir(aprovado:boolean):Promise<Snapshot> {
-    if (ocupado || aprovado!==true) return snapshot();
+    if (encerrado || ocupado || aprovado!==true) return snapshot();
     ocupado=true;
     try { if (await restaurarDiario() && tentativa) await enviar(); } finally { ocupado=false; }
     return snapshot();
   }
-  return {snapshot,consultar,alterar,repetir};
+  return {snapshot,consultar,alterar,repetir,encerrar};
 }

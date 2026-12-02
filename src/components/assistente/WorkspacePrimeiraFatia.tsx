@@ -55,7 +55,7 @@ export function WorkspacePrimeiraFatia({workspace,inicio,fim,fuso}:Props) {
   const editar=(item:Tarefa,tipo:'concluir'|'reabrir')=>{
     if(workspace.snapshot().itens!==estado.itens){atualizar();return;}
     setReagendar(null);
-    void executar(()=>workspace.alterar({tipo,ref:item.ref,revisao:item.revisao},true));
+    void executar(()=>workspace.alterar({tipo,ref:item.ref,revisao:item.revisao,geracao:estado.geracao},true));
   };
   const criar=()=>void executar(async()=>{
     const resultado=await workspace.alterar({tipo:'criar',titulo,dia,hora:hora.trim()||null},true);
@@ -67,7 +67,7 @@ export function WorkspacePrimeiraFatia({workspace,inicio,fim,fuso}:Props) {
     if(!item)return;
     if(!workspace.snapshot().itens.includes(item)){atualizar();return;}
     void executar(async()=>{
-      const resultado=await workspace.alterar({tipo:'reagendar',ref:item.ref,revisao:item.revisao,dia:novoDia,hora:novaHora.trim()||null},true);
+      const resultado=await workspace.alterar({tipo:'reagendar',ref:item.ref,revisao:item.revisao,geracao:estado.geracao,dia:novoDia,hora:novaHora.trim()||null},true);
       if(resultado.operacao==='confirmado'||resultado.operacao==='conflito'||resultado.operacao==='recusado')setReagendar(null);
       return resultado;
     });

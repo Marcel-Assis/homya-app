@@ -17,7 +17,10 @@ async function main(){
   const indevido=entradas.filter(x=>/^(src\/app\/|src\/dados\/(supabase|sessao|pwa|erros|uso|instalar)\.|src\/tema\/|node_modules\/(expo|react-native|@sentry\/))/u.test(x.replaceAll('\\','/')));
   if(indevido.length)throw Error('Dependência H1 encontrada no bundle privado');
   const js=resultado.outputFiles[0].text;
-  if(js.includes('btxhdniugpyfmhtspiqj')||js.includes('sb_secret_'))throw Error('Origem H1 ou segredo encontrado');
+  if(js.includes('btxhdniugpyfmhtspiqj'))throw Error('Origem H1 encontrada');
+  // O SDK contém a constante literal sb_secret_ para reconhecer tipos de chave.
+  // Rejeitar credencial completa (não o prefixo isolado); a entrada também é allowlistada.
+  if(/sb_secret_[A-Za-z0-9_-]{16,}/.test(js))throw Error('Credencial privada encontrada');
   fs.mkdirSync(out,{recursive:true});
   const permitidos=new Set(['index.html','lab.css','lab.js','_headers']);
   if(fs.readdirSync(out).some(n=>!permitidos.has(n)))throw Error('Pasta dist-lab contém arquivo estranho: limpar manualmente antes de build');
