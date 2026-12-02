@@ -67,6 +67,55 @@ def main():
         assert sql(f"select count(*) from homya_privado.excecoes_tarefas where titular_id='{titular}'") == ["3"]
         assert sql(f"select count(*) from homya_privado.operacoes_ocorrencias where titular_id='{titular}' and resultado='confirmado'") == ["3"]
         print("H2 ocorrências: replay, conflito de revisão e UUID divergente em clientes independentes aprovados")
+
+        # Compensação concorrente de operação confirmada: replay é idempotente.
+        original = primeiro[0]
+        # O UUID original foi reutilizado para dois comandos; o primeiro que
+        # venceu está no recibo, independentemente da ordem dos clientes.
+        desfazer = str(uuid.uuid4())
+
+        def compensar(comando):
+            novo, origem, revisao, anterior, estilo = comando
+            linhas = sql(f"""begin;
+              set local statement_timeout='15s';
+              set local datestyle='{estilo}';
+              set local role homya_h2_executor;
+              set local request.jwt.claims='{claims}';
+              select homya_privado.desfazer_ocorrencia_h2('{novo}','{serie}',
+                date '{origem}',{revisao},'{anterior}');
+              select pg_sleep(1);
+              commit;""")
+            return json.loads(next(l for l in linhas if l.startswith("{")))
+
+        c1 = (desfazer, "2026-12-05", 1, original, "ISO, MDY")
+        c2 = (desfazer, "2026-12-05", 1, original, "SQL, DMY")
+        a, b = simultaneo(c1, c2, compensar)
+        assert a == b and a["estado"] == "confirmado" and a["revisao"] == 2, (a, b)
+        assert sql(f"""select count(*) from homya_privado.operacoes_ocorrencias
+          where titular_id='{titular}' and desfaz_operacao_id='{original}'""") == ["1"]
+        assert sql(f"""select estado||':'||revisao from homya_privado.excecoes_tarefas
+          where titular_id='{titular}' and origem='2026-12-05'""") == ["prevista:2"]
+
+        # Disputa entre uma compensação e reabertura normal na mesma revisão.
+        origem = "2026-12-07"
+        original = str(uuid.uuid4())
+        assert executar((original, origem, 0, "concluir"))["estado"] == "confirmado"
+        op_compensa, op_reabre = str(uuid.uuid4()), str(uuid.uuid4())
+
+        def disputar(tipo):
+            if tipo == "compensar":
+                return compensar((op_compensa, origem, 1, original, "SQL, DMY"))
+            return executar((op_reabre, origem, 1, "reabrir"))
+
+        a, b = simultaneo("compensar", "reabrir", disputar)
+        assert sorted([a["estado"], b["estado"]]) == ["confirmado", "conflito"], (a, b)
+        assert sql(f"""select estado||':'||revisao from homya_privado.excecoes_tarefas
+          where titular_id='{titular}' and origem='{origem}'""") == ["prevista:2"]
+        assert sql(f"""select count(*) from homya_privado.operacoes_ocorrencias
+          where titular_id='{titular}' and operacao_id in ('{op_compensa}','{op_reabre}')
+            and resultado='confirmado'""") == ["1"]
+        print("H2 compensação: replay em DateStyle distintos e disputa com reabertura aprovados")
+
     finally:
         sql(f"""delete from homya_privado.operacoes_ocorrencias where titular_id='{titular}';
           delete from homya_privado.excecoes_tarefas where titular_id='{titular}';

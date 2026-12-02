@@ -85,3 +85,63 @@ do $$ begin
 end $$;
 reset role;
 rollback;
+
+-- Prova da política de corte: datas relativas ao relógio da stack,
+-- independente da data de execução, e exceções nas duas direções.
+begin;
+insert into auth.users(id,aud,role,email,is_anonymous,raw_app_meta_data,raw_user_meta_data) values
+ ('11111111-1111-4111-8111-111111111111','authenticated','authenticated','corte-a@example.invalid',false,'{"homya_h2":true}','{}'),
+ ('22222222-2222-4222-8222-222222222222','authenticated','authenticated','corte-b@example.invalid',false,'{"homya_h2":true}','{}');
+insert into auth.sessions(id,user_id,created_at,updated_at) values
+ ('33333333-3333-4333-8333-333333333333','11111111-1111-4111-8111-111111111111',now(),now()),
+ ('44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222',now(),now());
+do $$
+declare d date:=(statement_timestamp() at time zone 'UTC')::date;
+begin
+  insert into homya_privado.series_tarefas(id,titular_id,titulo,primeira,ate,fuso,regra,intervalo) values
+    ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Histórico',d-3,d+10,'UTC','dias',1),
+    ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','11111111-1111-4111-8111-111111111111','Origem anterior',d-3,null,'UTC','dias',1),
+    ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','11111111-1111-4111-8111-111111111111','Origem futura',d-3,null,'UTC','dias',1);
+  insert into homya_privado.excecoes_tarefas(titular_id,serie_id,origem,dia_exibido,estado,revisao) values
+    ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',d-1,d-1,'concluida',1),
+    ('11111111-1111-4111-8111-111111111111','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',d-1,d+2,'prevista',1),
+    ('11111111-1111-4111-8111-111111111111','cccccccc-cccc-4ccc-8ccc-cccccccccccc',d+2,d-1,'concluida',2);
+  if has_function_privilege('authenticated','homya_privado.revisar_corte_serie_h2(uuid,bigint,date)','EXECUTE')
+     or has_function_privilege('anon','homya_privado.revisar_corte_serie_h2(uuid,bigint,date)','EXECUTE')
+     or has_function_privilege('service_role','homya_privado.revisar_corte_serie_h2(uuid,bigint,date)','EXECUTE') then raise exception 'Corte exposto'; end if;
+end $$;
+set local role homya_h2_executor;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"33333333-3333-4333-8333-333333333333"}',true);
+do $$
+declare d date:=(statement_timestamp() at time zone 'UTC')::date;
+  alvo uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+begin
+  if homya_privado.revisar_corte_serie_h2(alvo,0,d+1) is distinct from 'revisavel' then raise exception 'Histórico anterior bloqueou'; end if;
+  if homya_privado.revisar_corte_serie_h2(alvo,1,d+1) is distinct from 'conflito' then raise exception 'Revisão obsoleta'; end if;
+  if homya_privado.revisar_corte_serie_h2(alvo,0,d) is distinct from 'recusado' then raise exception 'Corte no dia corrente'; end if;
+  if homya_privado.revisar_corte_serie_h2(alvo,0,d+11) is distinct from 'recusado' then raise exception 'Série encerrada'; end if;
+  if homya_privado.revisar_corte_serie_h2('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',0,d+2) is distinct from 'excecoes_futuras' then raise exception 'Transferência para depois do corte perdida'; end if;
+  if homya_privado.revisar_corte_serie_h2('cccccccc-cccc-4ccc-8ccc-cccccccccccc',0,d+2) is distinct from 'excecoes_futuras' then raise exception 'Histórico de origem futura perdido'; end if;
+  if (select count(*) from homya_privado.series_tarefas)<>3 or (select count(*) from homya_privado.excecoes_tarefas)<>3 then raise exception 'Revisão alterou registros'; end if;
+  if not exists(select 1 from homya_privado.series_tarefas where id=alvo and ate=d+10 and revisao=0) then raise exception 'Vigência alterada'; end if;
+  begin
+    perform homya_privado.revisar_corte_serie_h2(alvo,0,null);
+    raise exception 'Corte ausente aceito';
+  exception when invalid_parameter_value then null; end;
+end $$;
+select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
+do $$ declare d date:=(statement_timestamp() at time zone 'UTC')::date; begin
+  if homya_privado.revisar_corte_serie_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',0,d+1) is distinct from 'recusado' then raise exception 'Corte cruzado'; end if;
+end $$;
+reset role;
+update auth.users set raw_app_meta_data='{}' where id='11111111-1111-4111-8111-111111111111';
+set local role homya_h2_executor;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"33333333-3333-4333-8333-333333333333"}',true);
+do $$ declare d date:=(statement_timestamp() at time zone 'UTC')::date; begin
+  begin
+    perform homya_privado.revisar_corte_serie_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',0,d+1);
+    raise exception 'Flag revogada aceita';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+rollback;
