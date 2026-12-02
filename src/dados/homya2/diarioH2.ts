@@ -87,11 +87,11 @@ export interface DiarioOperacoesH2<T> {
   reservar(t:T):Promise<boolean>;
   finalizar(operacaoId:string):Promise<boolean>;
 }
-export function criarDiarioWebOperacoesH2<T>(ambiente:'h2'|'local',titularId:string,dominio:'tarefas'|'ocorrencias',
+export function criarDiarioWebOperacoesH2<T>(ambiente:'h2'|'local',titularId:string,dominio:'tarefas'|'ocorrencias'|'series',
   validar:(v:unknown)=>T,identificar:(v:T)=>string):DiarioOperacoesH2<T> {
-  if (!['h2','local'].includes(ambiente)||!['tarefas','ocorrencias'].includes(dominio)||!UUID4.test(titularId)||typeof indexedDB==='undefined'||
+  if (!['h2','local'].includes(ambiente)||!['tarefas','ocorrencias','series'].includes(dominio)||!UUID4.test(titularId)||typeof indexedDB==='undefined'||
       typeof crypto==='undefined'||!crypto.subtle) throw new Error('Diário H2 indisponível');
-  const escopo='v1:'+ambiente+':'+titularId+(dominio==='ocorrencias'?':ocorrencias':'');
+  const escopo='v1:'+ambiente+':'+titularId+(dominio==='tarefas'?'':':'+dominio);
   const aad=(id:string)=>bytes(escopo+':'+id);
   return {
     ler:()=>comBanco(async db=>{

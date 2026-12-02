@@ -118,7 +118,7 @@ begin
       resposta:=homya_privado.substituir_serie_detalhada_h2(op,alvo,esperada,corte,nome,inicio,limite,horario,zona,padrao,passo,mascara,mensal,duracao,nivel,aviso);
     else
       -- Sessão errada/recorte expirado não consome operação potencialmente pendente.
-      return resposta;
+      return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente');
     end if;
   end if;
   resultado:=resposta->>'estado';
