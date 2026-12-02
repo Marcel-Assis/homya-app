@@ -14,7 +14,7 @@ concurrency:
 jobs:
   banco-h2:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: ambientes/homya-2
@@ -25,12 +25,23 @@ jobs:
           version: 2.58.5
       - name: Conferir conteúdo das três migrações aplicadas
         run: sha256sum -c migracoes-aplicadas.sha256
-      - name: Rebuild inicial isolado
-        run: supabase db start
+      - name: Subir Auth, PostgREST e banco locais
+        run: |
+          supabase start --help
+          # Evita publicar chaves efêmeras locais nos logs; não usa nenhum segredo remoto.
+          if ! supabase start > "$RUNNER_TEMP/h2-start.log" 2>&1; then
+            echo 'Falha ao iniciar stack local; conferir estado dos containers.'
+            docker ps -a --format '{{.Names}} {{.Status}}'
+            exit 1
+          fi
       - name: Integridade, grants e isolamento de identidades (pgTAP)
         run: supabase test db
       - name: Concorrência real com dois clientes do banco descartável
         run: python3 testes/concorrencia.py
+      - name: Teste HTTP de autenticação, RPC e revogação
+        run: |
+          supabase status --help
+          python3 testes/http_auth.py
       - name: Gerar tipos H2 somente do banco local
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/h2-tipos.ts"
@@ -60,6 +71,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/h2-recibos-candidata"
           cp "$arquivo" "$RUNNER_TEMP/h2-recibos-candidata/"
           cp "$RUNNER_TEMP/h2-tipos-recibos.ts" "$RUNNER_TEMP/h2-recibos-candidata/"
+      - name: Provar RPC candidata de recibos na mesma stack local
+        run: |
+          docker exec supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "notify pgrst, 'reload schema';"
+          python3 testes/http_recibos.py
+          # Separar versões geradas no mesmo segundo, inclusive entre candidatas.
+          sleep 1
       - uses: actions/upload-artifact@v4
         with:
           name: h2-recibos-candidata-nao-aplicar
@@ -67,38 +84,42 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  h2-http:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: ambientes/homya-2
-    steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.58.5
-      - name: Conferir conteúdo das três migrações aplicadas
-        run: sha256sum -c migracoes-aplicadas.sha256
-      - name: Subir Auth, PostgREST e banco locais
+      - name: Provar persistência candidata de recorrências (somente local)
         run: |
-          supabase start --help
-          # Evita publicar chaves efêmeras locais nos logs; não usa nenhum segredo remoto.
-          if ! supabase start > "$RUNNER_TEMP/h2-start.log" 2>&1; then
-            echo 'Falha ao iniciar stack local; conferir estado dos containers.'
-            docker ps -a --format '{{.Names}} {{.Status}}'
-            exit 1
-          fi
-      - name: Teste HTTP de autenticação, RPC e revogação
-        run: |
-          supabase status --help
-          python3 testes/http_auth.py
-      - name: Upgrade candidato e teste HTTP de recibos (somente local)
-        run: |
-          supabase migration new recibos_tarefas_h2
-          arquivo="$(find supabase/migrations -name '*_recibos_tarefas_h2.sql' -type f)"
+          supabase migration new series_tarefas_h2
+          arquivo="$(find supabase/migrations -name '*_series_tarefas_h2.sql' -type f)"
           test -f "$arquivo"
-          cp candidatas/recibos_tarefas.sql "$arquivo"
+          cp candidatas/series_tarefas.sql "$arquivo"
+          supabase migration up --help
           supabase migration up --local
-          docker exec supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "notify pgrst, 'reload schema';"
-          python3 testes/http_recibos.py
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/series_tarefas.test.sql
+          mkdir -p "$RUNNER_TEMP/h2-series-candidata"
+          cp "$arquivo" "$RUNNER_TEMP/h2-series-candidata/"
+          # O nome da segunda migração deve ser posterior ao da primeira.
+          sleep 1
+          supabase migration new operacoes_ocorrencias_h2
+          operacoes="$(find supabase/migrations -name '*_operacoes_ocorrencias_h2.sql' -type f)"
+          test -f "$operacoes"
+          cp candidatas/operacoes_ocorrencias.sql "$operacoes"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/operacoes_ocorrencias.test.sql
+          python3 testes/concorrencia_ocorrencias.py
+          cp "$operacoes" "$RUNNER_TEMP/h2-series-candidata/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2-series-candidata-nao-aplicar
+          path: ${{ runner.temp }}/h2-series-candidata/
+          if-no-files-found: error
+          retention-days: 7
+
+  h2-http:
+    # Mantém o nome do check existente, sem subir outra stack.
+    needs: banco-h2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Confirmar que SQL e HTTP obrigatórios passaram
+        env:
+          RESULTADO: ${{ needs.banco-h2.result }}
+        run: test "$RESULTADO" = success

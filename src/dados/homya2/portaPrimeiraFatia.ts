@@ -1,3 +1,4 @@
+import type { PortaRecibosH2 } from '../regras/assistente/recibosH2';
 import type { PortaPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
 
 export const ORIGEM_H2 = 'https://tfqhesvkpmleiligoekr.supabase.co';
@@ -14,7 +15,8 @@ type Configuracao = ConfiguracaoH2 & Readonly<{
   obterSessao: () => Promise<SessaoH2 | null>;
   transporte?: typeof fetch;
 }>;
-type Funcao = 'h2_consultar_primeira_fatia' | 'h2_executar_primeira_fatia';
+type Funcao = 'h2_consultar_primeira_fatia' | 'h2_executar_primeira_fatia' | 'h2_recibos_tarefas';
+class AcessoRecibosNegado extends Error {}
 
 function sessaoValida(v: SessaoH2 | null): v is SessaoH2 {
   return !!v && typeof v.accessToken === 'string' && v.accessToken.length > 0 &&
@@ -34,7 +36,7 @@ export function validarConfiguracaoH2(config:ConfiguracaoH2):void {
   }
 }
 
-export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraFatia {
+function criarTransporteH2(config: Configuracao) {
   validarConfiguracaoH2(config);
   const {origem,chavePublicavel,obterSessao}=config;
   const transporte = config.transporte ?? fetch;
@@ -54,14 +56,21 @@ export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraF
         headers:{ apikey:chavePublicavel,Authorization:'Bearer '+accessToken,'Content-Type':'application/json' },
         body:JSON.stringify(corpo),signal:controlador.signal,redirect:'error',cache:'no-store',
       });
-      if (!resposta.ok) throw new Error('Operação H2 indisponível');
+      if (!resposta.ok) {
+        if (nome==='h2_recibos_tarefas' && (resposta.status===401||resposta.status===403)) {
+          const atual=await obterSessao();
+          if(sessaoValida(atual)&&atual.titularId===titularId&&atual.sessaoId===sessaoId) throw new AcessoRecibosNegado();
+        }
+        throw new Error('Operação H2 indisponível');
+      }
       const dados: unknown = await resposta.json();
       const atual = await obterSessao();
       if (!sessaoValida(atual) || atual.titularId !== titularId || atual.sessaoId !== sessaoId) {
         throw new Error('Sessão H2 mudou');
       }
       return dados;
-    } catch {
+    } catch (erro) {
+      if (nome==='h2_recibos_tarefas' && erro instanceof AcessoRecibosNegado) throw erro;
       // Não propagar corpo de erro, token, URL ou dados do usuário. O Core trata escrita
       // ambígua como indeterminada; não realizar retry automático.
       throw new Error('Operação H2 indisponível');
@@ -70,8 +79,25 @@ export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraF
     }
   }
 
+  return chamar;
+}
+
+export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraFatia {
+  const chamar=criarTransporteH2(config);
   return {
     consultar: pedido => chamar('h2_consultar_primeira_fatia',{ p:pedido }),
     executar: (pedido,recorte) => chamar('h2_executar_primeira_fatia',{ p:pedido,recorte }),
   };
+}
+
+/** Adaptador candidato separado; o Lab v1 não chama esta RPC. */
+export function criarPortaRpcRecibosH2(config:Configuracao):PortaRecibosH2 {
+  const chamar=criarTransporteH2(config);
+  return {consultar:async pedido=>{
+    try {return {estado:'recebido',resposta:await chamar('h2_recibos_tarefas',{p:pedido})};}
+    catch(erro) {
+      if(erro instanceof AcessoRecibosNegado) { return {estado:'acesso_negado'}; }
+      throw erro;
+    }
+  }};
 }
