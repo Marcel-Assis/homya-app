@@ -34,10 +34,12 @@ funcionalidades:
     nome: Planejador do dia (replanejar)
     aliases: [imprevisto, dormi pouco, hoje não consigo, plantão]
     descricao: Compromisso rígido nunca muda; só o que colide se move; o opcional sai no cansaço; nada some (vai para amanhã).
-    simbolos: [src/dados/regras/assistente/planejador.ts#planejarDia, src/dados/regras/assistente/provaLocalH2.ts#simularIntencoesH2, src/dados/regras/assistente/compromissosH2.ts#revisarCompromissoH2, src/dados/regras/assistente/operacoes.ts#operacoesDoDia, src/dados/regras/assistente/operacoes.ts#operacoesDiretas]
+    simbolos: [src/dados/regras/assistente/planejador.ts#planejarDia, src/dados/regras/assistente/provaLocalH2.ts#simularIntencoesH2, src/dados/regras/assistente/recorrenciaH2.ts#projetarSerieH2, src/dados/regras/assistente/compromissosH2.ts#revisarCompromissoH2, src/dados/regras/assistente/operacoes.ts#operacoesDoDia, src/dados/regras/assistente/operacoes.ts#operacoesDiretas]
     regras:
       - regra: Prova local H2 só simula criação simples e adiamento explícito de tarefa aberta compartilhada; não omite atributos sem paridade nem executa proposta.
         evidencia: src/dados/regras/assistente/provaLocalH2.ts#simularIntencoesH2
+      - regra: A projeção candidata H2 de séries preserva a data original da ocorrência, diferencia pulo, conclusão e transferência, e não funde ocorrências no mesmo dia; sem persistência.
+        evidencia: src/dados/regras/assistente/recorrenciaH2.ts#projetarSerieH2
       - regra: Prova manual de compromisso H2 distingue sobreposição conhecida, duração ausente e recorte incompleto; exige revisão e não produz comando de escrita.
         evidencia: src/dados/regras/assistente/compromissosH2.ts#revisarCompromissoH2
       - regra: Item que ainda cabe no horário dele não se move (estabilidade).
