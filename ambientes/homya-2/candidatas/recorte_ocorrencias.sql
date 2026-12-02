@@ -71,6 +71,7 @@ begin
   else
     -- Um único SELECT materializa a projeção usada para refs e recibos.
     -- A escrita futura deve revalidar sessão, revisão e vigência sob lock.
+    begin
     for item in
       select s.id as serie_id,p.origem,p.dia,p.estado,p.revisao,
         case when o.tipo<>'desfazer' and o.estado_novo=case when p.estado='reagendada' then 'prevista' else p.estado end
@@ -84,7 +85,7 @@ begin
       where s.titular_id=u and s.id=any(candidatos) and p.na_janela
       order by p.dia,s.id,p.origem limit 201
     loop
-      if n=200 then estado:='limite'; exit; end if;
+      if n=200 then raise exception 'Limite de ocorrências' using errcode='H2001'; end if;
       if rec is null then
         insert into homya_privado.recortes(titular_id,sessao_id,expira_em)
           values(u,sessao,clock_timestamp()+interval '10 minutes') returning id into rec;
@@ -97,9 +98,11 @@ begin
       itens:=itens||jsonb_build_array(jsonb_build_object('ref',r,'origem',to_char(item.origem,'YYYY-MM-DD'),
         'dia',to_char(item.dia,'YYYY-MM-DD'),'estado',item.estado,'revisao',item.revisao,'desfazivel',item.original is not null));
     end loop;
+    exception when sqlstate 'H2001' then
+      estado:='limite'; rec:=null; itens:='[]'::jsonb;
+    end;
   end if;
-  -- Nunca oferecer um recorte incompleto para execução. Os mapas parciais
-  -- criados na transação permanecem inacessíveis ao cliente e expiram.
+  -- Subtransação desfaz inserções parciais quando excede o limite.
   if estado='limite' then rec:=null; itens:='[]'::jsonb; end if;
   return jsonb_build_object('recorte',rec,'resposta',jsonb_build_object(
     'versao',1,'inicio',to_char(ini,'YYYY-MM-DD'),'fim',to_char(fim_periodo,'YYYY-MM-DD'),

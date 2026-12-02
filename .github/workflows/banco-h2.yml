@@ -141,6 +141,16 @@ jobs:
           supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/recorte_ocorrencias.test.sql
 
+      - name: Provar aprovação e execução de ocorrências (somente local)
+        run: |
+          sleep 1
+          supabase migration new aprovacao_ocorrencias_h2
+          arquivo="$(find supabase/migrations -name '*_aprovacao_ocorrencias_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/aprovacao_ocorrencias.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/aprovacao_ocorrencias.test.sql
+
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.
     needs: banco-h2
