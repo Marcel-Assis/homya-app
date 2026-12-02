@@ -1,6 +1,6 @@
 # Ativação privada da primeira fatia H2 — roteiro e gates
 
-**Estado: preparação; sem autorização de aplicação ou publicação.** Projeto único permitido: homya-2 (tfqhesvkpmleiligoekr), sa-east-1, PostgreSQL 17.12. Não tocar H1, main, dados de usuários, bindings do domínio público ou config Auth via CLI.
+**Estado: três migrações aplicadas sob autorização específica; flag e publicação não autorizadas.** Projeto único permitido: homya-2 (tfqhesvkpmleiligoekr), sa-east-1, PostgreSQL 17.12. Não tocar H1, main, dados de usuários, bindings do domínio público ou config Auth via CLI.
 
 ## Pré-aplicação (somente leitura)
 - Confirmar projeto ACTIVE_HEALTHY e ref exata, 1 conta confirmada, 0 anônimas, 0 flags H2, 0 tabelas de negócio, 0 papéis H2 e histórico vazio. Conferido nesta sessão. Sem ler e-mail, senha, token ou outros dados pessoais.
@@ -28,3 +28,16 @@ Executar ordenadamente por ferramenta de migração com alvo explicitamente H2; 
 
 ## Limites atuais
 E2EE não implementado; AES-GCM local protege o diário contra leitura casual, não XSS/dispositivo comprometido/limpeza de navegador. Contas H1 não migradas. Recorrência, retenção/limpeza de recortes e recibos, backup/exportação, IA e design definitivo não entram nesta primeira fatia. Aguardar gates antes de afirmar uso real.
+
+## Aplicação autorizada e executada — 01/12/2026 23:07 BRT (02/12 UTC)
+O titular aprovou explicitamente a aplicação exclusiva das três migrações H2, sem liberar flag, migrar H1 ou publicar. PR #306 e3bf0ba passou checks finais e foi mesclado em homya-2/revisao-gemini-mvp em c405c8d3f1f8767ebd361b023fa411277829a732; #307 653d2f6 passou todos os workflows, inclusive SDK Chromium real 46787580830/job 143141445508. Preflight H2 ACTIVE_HEALTHY PG17.12, 1 conta confirmada, 0 flags, 0 tabelas, 0 papel e histórico vazio. Hash SHA256 dos três arquivos conferido antes de aplicar; blob SHA verificado na segunda e terceira. Aplicadas ordenadamente via MCP apply_migration no projeto tfqhesvkpmleiligoekr. Cada retorno success:true; list_migrations conferido após cada etapa.
+
+| Arquivo canônico testado | Versão registrada pelo MCP no remoto | Nome |
+|---|---|---|
+| 20261201210728_primeira_fatia.sql | 20261202020732 | primeira_fatia |
+| 20261201212132_executor_primeira_fatia.sql | 20261202020752 | executor_primeira_fatia |
+| 20261201223149_transporte_primeira_fatia.sql | 20261202020757 | transporte_primeira_fatia |
+
+A ferramenta de aplicação atribui timestamps próprios. O conteúdo é o mesmo; o histórico remoto tem exatamente essas três entradas. **Não executar db push, migration repair ou reaplicar arquivos com timestamps antigos.** Antes de novas migrações, reconciliar nomes de arquivos locais às versões registradas, preservando bytes e hashes e validando rebuild/upgrade em CI; não alterar história remota. Nenhuma reconciliação executada neste lote.
+
+Pós-aplicação (somente leitura): 1 conta confirmada, 0 flags H2, 0 registros de negócio; 6/6 tabelas RLS=true, nenhum privilégio de SELECT/INSERT/UPDATE/DELETE para anon/authenticated/service_role; executor NOLOGIN, NOBYPASSRLS, NOSUPERUSER e sem CREATE no schema privado; 9 funções com search_path vazio, 2 RPCs públicos INVOKER somente authenticated, wrappers privados restritos com gate, helpers Auth não acessíveis a clientes. Advisor segurança mantém WARN auth_leaked_password_protection, sem novo alerta de segurança; performance INFO unindexed_foreign_keys (FK composta historico_tarefas_titular_id_operacao_id_tarefa_id_revisao_fkey) e 6 unused_index esperados em banco vazio. Não excluir índices nem aplicar nova migração sem revisão. [Segurança de senha](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection); [FK sem índice](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys). Disponibilidade de backup remoto não comprovada pela integração; preservar conta e não executar DDL destrutivo. Login real do titular, configuração efetiva de signup/anônimo no remoto, exposição Data API, Access e autorização/flag ainda não validados. Nenhum dado H1, usuário, flag, segredo ou publicação alterados.
