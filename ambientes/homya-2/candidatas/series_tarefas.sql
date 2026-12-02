@@ -125,3 +125,38 @@ begin
 end $$;
 revoke all on function homya_privado.projetar_serie_h2(uuid,date,date) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.projetar_serie_h2(uuid,date,date) to homya_h2_executor;
+
+-- Pré-verificação de substituição futura, somente leitura.
+-- Não encerra a série, não reserva a revisão e não concede autorização.
+-- A futura escrita deve repetir estas verificações sob lock da série,
+-- compartilhado com operações de ocorrência, antes de criar a sucessora.
+create function homya_privado.revisar_corte_serie_h2(
+  alvo uuid, esperada bigint, corte date
+) returns text language plpgsql security invoker set search_path='' as $$
+declare u uuid; s homya_privado.series_tarefas%rowtype;
+begin
+  perform homya_privado.autorizar_h2();
+  u:=homya_privado.titular_h2();
+  if u is null then raise exception 'Acesso H2 não autorizado' using errcode='42501'; end if;
+  if alvo is null or esperada is null or esperada not between 0 and 9007199254740990
+    or corte is null or corte not between date '1001-01-01' and date '9998-12-31' then
+    raise exception 'Corte inválido' using errcode='22023';
+  end if;
+  select * into s from homya_privado.series_tarefas t where t.titular_id=u and t.id=alvo;
+  if not found then return 'recusado'; end if;
+  if s.revisao<>esperada then return 'conflito'; end if;
+  if corte<=(statement_timestamp() at time zone s.fuso)::date
+    or corte<=s.primeira or (s.ate is not null and corte>s.ate) then return 'recusado'; end if;
+  -- Uma ocorrência com origem futura OU movida para depois do corte
+  -- exige resolução explícita: não apagar, ocultar ou transferir histórico.
+  if exists(select 1 from homya_privado.excecoes_tarefas e
+     where e.titular_id=u and e.serie_id=alvo and e.origem>=corte)
+    or exists(select 1 from homya_privado.excecoes_tarefas e
+     where e.titular_id=u and e.serie_id=alvo and e.dia_exibido>=corte) then
+    return 'excecoes_futuras';
+  end if;
+  return 'revisavel';
+end $$;
+revoke all on function homya_privado.revisar_corte_serie_h2(uuid,bigint,date)
+  from public,anon,authenticated,service_role;
+grant execute on function homya_privado.revisar_corte_serie_h2(uuid,bigint,date) to homya_h2_executor;
