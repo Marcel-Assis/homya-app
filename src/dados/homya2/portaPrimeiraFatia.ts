@@ -95,6 +95,9 @@ export function criarPortaRpcRecibosH2(config:Configuracao):PortaRecibosH2 {
   const chamar=criarTransporteH2(config);
   return {consultar:async pedido=>{
     try {return {estado:'recebido',resposta:await chamar('h2_recibos_tarefas',{p:pedido})};}
-    catch(erro) {if(erro instanceof AcessoRecibosNegado)return {estado:'acesso_negado'};throw erro;}
+    catch(erro) {
+      if(erro instanceof AcessoRecibosNegado) { return {estado:'acesso_negado'}; }
+      throw erro;
+    }
   }};
 }
