@@ -16,13 +16,16 @@ create table homya_privado.aprovacoes_ocorrencias (
 -- recorte_id é referência histórica opaca, deliberadamente sem FK: expiração
 -- e futura limpeza do mapa não podem invalidar o recibo terminal.
 create table homya_privado.recibos_aprovacoes_ocorrencias (
-  titular_id uuid not null,
+  titular_id uuid not null references auth.users(id) on delete restrict,
   operacao_id uuid not null,
   resultado text not null check(resultado in ('confirmado','conflito','recusado')),
   revisao bigint check(revisao between 1 and 9007199254740991),
   criado_em timestamptz not null default now(),
   primary key(titular_id,operacao_id),
-  foreign key(titular_id,operacao_id) references homya_privado.aprovacoes_ocorrencias(titular_id,operacao_id) on delete restrict,
+  -- Recusa terminal pode selar UUID antes de existir aprovação. Sucesso e
+  -- conflito continuam exigindo a aprovação correspondente.
+  aprovacao_id uuid generated always as (case when resultado='recusado' then null::uuid else operacao_id end) stored,
+  foreign key(titular_id,aprovacao_id) references homya_privado.aprovacoes_ocorrencias(titular_id,operacao_id) on delete restrict,
   check ((resultado='confirmado')=(revisao is not null))
 );
 alter table homya_privado.aprovacoes_ocorrencias enable row level security;
@@ -55,6 +58,7 @@ begin
     or (comando='reagendar')<>(dia_destino is not null) then return 'recusado'; end if;
   -- Mesmo lock do executor primitivo: não permitir colisão de operação.
   perform pg_advisory_xact_lock(142701,hashtext(u::text||':'||op::text));
+  if exists(select 1 from homya_privado.recibos_aprovacoes_ocorrencias x where x.titular_id=u and x.operacao_id=op and x.resultado='recusado') then return 'recusado'; end if;
   select * into a from homya_privado.aprovacoes_ocorrencias x where x.titular_id=u and x.operacao_id=op;
   if found then
     if row(a.sessao_id,a.recorte_id,a.ref,a.revisao,a.acao,a.destino)
@@ -141,3 +145,24 @@ begin
 end $$;
 revoke all on function homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(uuid) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(uuid) to homya_h2_executor;
+
+-- Recuperação explícita após aprovação recusada: sob o MESMO lock, devolver
+-- recibo existente ou selar a operação como recusada sem executar ocorrência.
+-- Mesmo titular pode encerrar tentativa antiga, sem reemitir autorização.
+create function homya_privado.encerrar_aprovacao_ocorrencia_h2(op uuid)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare u uuid; r jsonb;
+begin
+  perform homya_privado.autorizar_h2(); u:=homya_privado.titular_h2();
+  if u is null then raise exception 'Acesso H2 não autorizado' using errcode='42501'; end if;
+  if op is null or op::text !~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then raise exception 'Operação inválida' using errcode='22023'; end if;
+  perform pg_advisory_xact_lock(142701,hashtext(u::text||':'||op::text));
+  r:=homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(op);
+  if r->>'estado'<>'pendente' then return r; end if;
+  -- Colisão com operação primitiva sem recibo de aprovação: não inventar resultado.
+  if exists(select 1 from homya_privado.operacoes_ocorrencias x where x.titular_id=u and x.operacao_id=op) then return r; end if;
+  insert into homya_privado.recibos_aprovacoes_ocorrencias(titular_id,operacao_id,resultado,revisao) values(u,op,'recusado',null);
+  return jsonb_build_object('versao',1,'operacaoId',op,'estado','recusado');
+end $$;
+revoke all on function homya_privado.encerrar_aprovacao_ocorrencia_h2(uuid) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.encerrar_aprovacao_ocorrencia_h2(uuid) to homya_h2_executor;

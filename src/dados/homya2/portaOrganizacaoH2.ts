@@ -26,6 +26,7 @@ export function criarPortaOrganizacaoH2(config:ConfiguracaoTransporteH2){
     },
     executar:op=>chamar('h2_executar_ocorrencia',{op:id(op)}),
     consultarRecibo:op=>chamar('h2_recibo_ocorrencia',{op:id(op)}),
+    encerrarTentativa:op=>chamar('h2_encerrar_ocorrencia',{op:id(op)}),
   };
   return {
     consultarOrganizacao:async(entrada:unknown)=>{

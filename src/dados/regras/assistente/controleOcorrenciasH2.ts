@@ -8,6 +8,7 @@ export interface PortaOcorrenciasH2 {
   aprovar(comando:AprovacaoOcorrenciaH2):Promise<unknown>;
   executar(operacaoId:string):Promise<unknown>;
   consultarRecibo(operacaoId:string):Promise<unknown>;
+  encerrarTentativa(operacaoId:string):Promise<unknown>;
 }
 const uuid = (v:unknown):v is string => typeof v==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 
@@ -60,9 +61,11 @@ export function criarControleOcorrenciasH2(porta:PortaOcorrenciasH2,novoId:()=>s
       const a=await porta.aprovar(t);
       if(encerrado) return {estado:'obsoleto'};
       if(a==='recusado') {
-        // Após reinício ou mudança de sessão, não descartar operação incerta
-        // só porque a aprovação não pode mais ser apresentada.
-        return recuperando?incerto:finalizar(t,{estado:'recusado',operacaoId:t.operacaoId});
+        // Só remover diário com recibo terminal obtido sob lock no servidor.
+        // O encerramento não reapresenta autorização nem escreve ocorrência.
+        const bruto=await porta.encerrarTentativa(t.operacaoId);
+        if(encerrado)return {estado:'obsoleto'};
+        return finalizar(t,validarReciboMutacaoH2(t.operacaoId,t.revisao+1,bruto));
       }
       if(a!=='aprovada') return incerto;
       const bruto=await porta.executar(t.operacaoId);
