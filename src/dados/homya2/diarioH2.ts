@@ -82,10 +82,16 @@ const bytes=(texto:string)=>new TextEncoder().encode(texto);
  * comprometido ou acesso ao dispositivo. Não armazena token nem histórico.
  * Falta de IndexedDB/WebCrypto, corrupção e quota bloqueiam escritas.
  */
-export function criarDiarioWebH2(ambiente:'h2'|'local',titularId:string):DiarioH2 {
+export interface DiarioOperacoesH2<T> {
+  ler():Promise<unknown>;
+  reservar(t:T):Promise<boolean>;
+  finalizar(operacaoId:string):Promise<boolean>;
+}
+export function criarDiarioWebOperacoesH2<T>(ambiente:'h2'|'local',titularId:string,dominio:'tarefas'|'ocorrencias',
+  validar:(v:unknown)=>T,identificar:(v:T)=>string):DiarioOperacoesH2<T> {
   if (!['h2','local'].includes(ambiente)||!UUID4.test(titularId)||typeof indexedDB==='undefined'||
       typeof crypto==='undefined'||!crypto.subtle) throw new Error('Diário H2 indisponível');
-  const escopo='v1:'+ambiente+':'+titularId;
+  const escopo='v1:'+ambiente+':'+titularId+(dominio==='ocorrencias'?':ocorrencias':'');
   const aad=(id:string)=>bytes(escopo+':'+id);
   return {
     ler:()=>comBanco(async db=>{
@@ -95,13 +101,14 @@ export function criarDiarioWebH2(ambiente:'h2'|'local',titularId:string):DiarioH
       const k=await obter<CryptoKey>(db,'chaves',escopo);
       if (!k) throw new Error('Chave H2 indisponível');
       const claro=await crypto.subtle.decrypt({name:'AES-GCM',iv:reg.iv,additionalData:aad(reg.operacaoId)},k,reg.cifrado);
-      const t=validarTentativaH2(JSON.parse(new TextDecoder().decode(claro)));
-      if (t.pedido.operacaoId!==reg.operacaoId) throw new Error('Diário H2 inválido');
+      const t=validar(JSON.parse(new TextDecoder().decode(claro)));
+      if (identificar(t)!==reg.operacaoId) throw new Error('Diário H2 inválido');
       return t;
     }),
     reservar:t=>comBanco(async db=>{
-      const validado=validarTentativaH2(t);
-      const id=validado.pedido.operacaoId;
+      const validado=validar(t);
+      const id=identificar(validado);
+      if (!UUID4.test(id)) throw new Error('Diário H2 inválido');
       const k=await chave(db,escopo);
       const iv=crypto.getRandomValues(new Uint8Array(12));
       const cifrado=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},k,bytes(JSON.stringify(validado)));
@@ -123,4 +130,9 @@ export function criarDiarioWebH2(ambiente:'h2'|'local',titularId:string):DiarioH
       };
     })),
   };
+}
+
+/** Mantém a chave e o formato do diário avulso anterior. */
+export function criarDiarioWebH2(ambiente:'h2'|'local',titularId:string):DiarioH2 {
+  return criarDiarioWebOperacoesH2(ambiente,titularId,'tarefas',validarTentativaH2,t=>t.pedido.operacaoId);
 }

@@ -1,23 +1,24 @@
 import { revisarOcorrenciaH2 } from './revisaoOcorrenciaH2';
 import { validarReciboMutacaoH2, type ResultadoMutacaoPrimeiraFatia } from './primeiraFatia';
+import { validarAprovacaoOcorrenciaH2, type AprovacaoOcorrenciaH2, type DiarioOcorrenciasH2 } from '../../homya2/diarioOcorrenciasH2';
 
 type Revisao = Extract<ReturnType<typeof revisarOcorrenciaH2>,{estado:'revisar'}>;
-type Aprovacao = Readonly<{operacaoId:string;recorte:string;ref:string;revisao:number;acao:Revisao['acao'];destino:string|null}>;
-type Estado = {estado:'recusado'|'ocupado'|'obsoleto'}|ResultadoMutacaoPrimeiraFatia;
+type Estado = {estado:'recusado'|'ocupado'|'obsoleto'|'diario_indisponivel'}|ResultadoMutacaoPrimeiraFatia;
 export interface PortaOcorrenciasH2 {
-  aprovar(comando:Aprovacao):Promise<unknown>;
+  aprovar(comando:AprovacaoOcorrenciaH2):Promise<unknown>;
   executar(operacaoId:string):Promise<unknown>;
+  consultarRecibo(operacaoId:string):Promise<unknown>;
 }
 const uuid = (v:unknown):v is string => typeof v==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 
-/** Controlador candidato por instância de sessão. Só a composição de confiança
- * publica recorte e recebe o gesto humano; não fornecer a porta ou confirmar à IA.
- * Sem diário durável: não conectar à sessão real até persistir tentativas incertas.
+/** Controlador candidato por sessão. Reserva persistida antes de qualquer rede.
+ * Não disponibilizar confirmar/repetir à IA. Após troca de sessão, consulta
+ * recibo do titular; aprovação antiga não é reemitida em outra sessão.
  */
-export function criarControleOcorrenciasH2(porta:PortaOcorrenciasH2,novoId:()=>string) {
+export function criarControleOcorrenciasH2(porta:PortaOcorrenciasH2,novoId:()=>string,diario:DiarioOcorrenciasH2) {
   let geracao=0, encerrado=false, ocupado=false;
   let pendente:{geracao:number;recorte:string;revisao:Revisao}|null=null;
-  let tentativa:Aprovacao|null=null;
+  let tentativa:AprovacaoOcorrenciaH2|null=null;
   function revisar(entrada:unknown,periodo:unknown,resposta:unknown,recorte:unknown) {
     if(encerrado||ocupado||tentativa) return {estado:'ocupado'} as const;
     pendente=null;
@@ -28,26 +29,46 @@ export function criarControleOcorrenciasH2(porta:PortaOcorrenciasH2,novoId:()=>s
     pendente={geracao,recorte,revisao:{...r,anterior:{...r.anterior}}};
     return {...r,geracao};
   }
-  async function enviar():Promise<Estado> {
-    const t=tentativa;
-    if(!t||encerrado) return {estado:'recusado'};
-    ocupado=true;
+  async function restaurar():Promise<boolean> {
+    const bruto=await diario.ler();
+    if(encerrado) return false;
+    tentativa=bruto===null?null:validarAprovacaoOcorrenciaH2(bruto);
+    return true;
+  }
+  async function finalizar(t:AprovacaoOcorrenciaH2,r:ResultadoMutacaoPrimeiraFatia):Promise<Estado> {
+    if(encerrado) return {estado:'obsoleto'};
+    if(r.estado==='indeterminado'||r.estado==='pendente') return r;
     try {
-      // Retry usa exatamente a mesma aprovação e operação, nunca gera novo ID.
+      if(!await diario.finalizar(t.operacaoId)) return {estado:'diario_indisponivel'};
+    } catch { return {estado:'diario_indisponivel'}; }
+    if(encerrado) return {estado:'obsoleto'};
+    tentativa=null;
+    return r;
+  }
+  async function enviar(t:AprovacaoOcorrenciaH2,recuperando:boolean):Promise<Estado> {
+    const incerto={estado:'indeterminado',operacaoId:t.operacaoId} as const;
+    try {
+      if(recuperando){
+        const recebido=await porta.consultarRecibo(t.operacaoId);
+        if(encerrado) return {estado:'obsoleto'};
+        const r=validarReciboMutacaoH2(t.operacaoId,t.revisao+1,recebido);
+        if(r.estado!=='indeterminado'&&r.estado!=='pendente') return finalizar(t,r);
+        // Somente ausência explícita do recibo autoriza retry; resposta inválida
+        // ou consulta indisponível não é prova de que a operação não ocorreu.
+        if(r.estado!=='pendente') return incerto;
+      }
       const a=await porta.aprovar(t);
       if(encerrado) return {estado:'obsoleto'};
       if(a==='recusado') {
-        tentativa=null;
-        return {estado:'recusado',operacaoId:t.operacaoId};
+        // Após reinício ou mudança de sessão, não descartar operação incerta
+        // só porque a aprovação não pode mais ser apresentada.
+        return recuperando?incerto:finalizar(t,{estado:'recusado',operacaoId:t.operacaoId});
       }
-      if(a!=='aprovada') return {estado:'indeterminado',operacaoId:t.operacaoId};
+      if(a!=='aprovada') return incerto;
       const bruto=await porta.executar(t.operacaoId);
       if(encerrado) return {estado:'obsoleto'};
-      const r=validarReciboMutacaoH2(t.operacaoId,t.revisao+1,bruto);
-      if(r.estado!=='indeterminado'&&r.estado!=='pendente') tentativa=null;
-      return r;
-    } catch { return encerrado?{estado:'obsoleto'}:{estado:'indeterminado',operacaoId:t.operacaoId}; }
-    finally { ocupado=false; }
+      return finalizar(t,validarReciboMutacaoH2(t.operacaoId,t.revisao+1,bruto));
+    } catch {return encerrado?{estado:'obsoleto'}:incerto;}
   }
   async function confirmar(g:number):Promise<Estado> {
     if(encerrado||ocupado||tentativa) return {estado:'ocupado'};
@@ -55,13 +76,28 @@ export function criarControleOcorrenciasH2(porta:PortaOcorrenciasH2,novoId:()=>s
     const p=pendente; pendente=null;
     const op=novoId();
     if(!uuid(op)) return {estado:'recusado'};
-    tentativa=Object.freeze({operacaoId:op,recorte:p.recorte,ref:p.revisao.anterior.ref,
-      revisao:p.revisao.anterior.revisao,acao:p.revisao.acao,destino:p.revisao.destino});
-    return enviar();
+    ocupado=true;
+    try{
+      const t=validarAprovacaoOcorrenciaH2({operacaoId:op,recorte:p.recorte,ref:p.revisao.anterior.ref,
+        revisao:p.revisao.anterior.revisao,acao:p.revisao.acao,destino:p.revisao.destino});
+      if(!await diario.reservar(t)){
+        await restaurar();
+        return {estado:'ocupado'};
+      }
+      if(encerrado) return {estado:'obsoleto'};
+      tentativa=t;
+      return await enviar(t,false);
+    }catch{return encerrado?{estado:'obsoleto'}:{estado:'diario_indisponivel'};}
+    finally{ocupado=false;}
   }
   async function repetir():Promise<Estado> {
     if(encerrado||ocupado) return {estado:'ocupado'};
-    return enviar();
+    ocupado=true;pendente=null;
+    try{
+      if(!await restaurar()) return {estado:'obsoleto'};
+      return tentativa?await enviar(tentativa,true):{estado:'recusado'};
+    }catch{return encerrado?{estado:'obsoleto'}:{estado:'diario_indisponivel'};}
+    finally{ocupado=false;}
   }
   function invalidar(){pendente=null;}
   function encerrar(){encerrado=true;pendente=null;tentativa=null;}

@@ -9,11 +9,45 @@ function montar(){
   const aprovar=jest.fn(async (_:unknown):Promise<unknown>=>'aprovada');
   const executar=jest.fn(async (_:string):Promise<unknown>=>confirmado);
   const novo=jest.fn(()=>op);
-  const controle=criarControleOcorrenciasH2({aprovar,executar},novo);
+  const consultarRecibo=jest.fn(async (_:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'pendente'}));
+  let salvo:unknown=null;
+  const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async (v:unknown)=>{if(salvo!==null)return false;salvo=v;return true;}),
+    finalizar:jest.fn(async (_:string)=>{salvo=null;return true;})};
+  const controle=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo},novo,diario);
   const revisar=()=>controle.revisar(pedido,periodo,resposta,rec);
-  return {controle,aprovar,executar,novo,revisar};
+  return {controle,aprovar,executar,novo,revisar,consultarRecibo,diario};
 }
 describe('Controle candidato de ocorrências H2',()=>{
+  test('reserva antes da rede; novo controlador recupera recibo sem nova escrita',async()=>{
+    const {controle,aprovar,executar,revisar,consultarRecibo,diario}=montar();
+    executar.mockRejectedValueOnce(new Error('rede'));
+    const r=revisar();
+    if(r.estado!=='revisar') throw new Error('Revisão esperada');
+    expect(await controle.confirmar(r.geracao)).toMatchObject({estado:'indeterminado'});
+    expect(diario.reservar.mock.invocationCallOrder[0]).toBeLessThan(aprovar.mock.invocationCallOrder[0]);
+    controle.encerrar();
+    consultarRecibo.mockResolvedValueOnce(confirmado);
+    const segundo=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo},()=>op,diario);
+    expect(await segundo.repetir()).toMatchObject({estado:'confirmado'});
+    expect(aprovar).toHaveBeenCalledTimes(1);
+    expect(executar).toHaveBeenCalledTimes(1);
+    expect(diario.finalizar).toHaveBeenCalledWith(op);
+  });
+  test('falha do diário impede rede; recibo inválido não autoriza retry',async()=>{
+    const {controle,aprovar,executar,revisar,diario,consultarRecibo}=montar();
+    diario.reservar.mockRejectedValueOnce(new Error('quota'));
+    const r=revisar();
+    if(r.estado!=='revisar') throw new Error('Revisão esperada');
+    expect(await controle.confirmar(r.geracao)).toEqual({estado:'diario_indisponivel'});
+    expect(aprovar).not.toHaveBeenCalled();
+    const novo=revisar();
+    if(novo.estado!=='revisar') throw new Error('Revisão esperada');
+    executar.mockRejectedValueOnce(new Error('rede'));
+    await controle.confirmar(novo.geracao);
+    consultarRecibo.mockResolvedValueOnce({estado:'confirmado'});
+    expect(await controle.repetir()).toMatchObject({estado:'indeterminado'});
+    expect(aprovar).toHaveBeenCalledTimes(1);
+  });
   test('revisar não escreve; somente gesto atual usa cópia canônica',async()=>{
     const {controle,aprovar,executar,revisar}=montar();
     const r=revisar();

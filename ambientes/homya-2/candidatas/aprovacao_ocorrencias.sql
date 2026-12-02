@@ -123,3 +123,21 @@ revoke all on function homya_privado.aprovar_ocorrencia_h2(uuid,uuid,text,bigint
   homya_privado.executar_aprovacao_ocorrencia_h2(uuid) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.aprovar_ocorrencia_h2(uuid,uuid,text,bigint,text,date),
   homya_privado.executar_aprovacao_ocorrencia_h2(uuid) to homya_h2_executor;
+
+-- Consulta de recibo sem efeito colateral, inclusive após nova sessão viva
+-- do mesmo titular. Pendente significa apenas ausência de recibo terminal.
+create function homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(op uuid)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare u uuid; r homya_privado.recibos_aprovacoes_ocorrencias%rowtype; resposta jsonb;
+begin
+  perform homya_privado.autorizar_h2(); u:=homya_privado.titular_h2();
+  if u is null then raise exception 'Acesso H2 não autorizado' using errcode='42501'; end if;
+  if op is null then raise exception 'Operação inválida' using errcode='22023'; end if;
+  select * into r from homya_privado.recibos_aprovacoes_ocorrencias x where x.titular_id=u and x.operacao_id=op;
+  if not found then return jsonb_build_object('versao',1,'operacaoId',op,'estado','pendente'); end if;
+  resposta:=jsonb_build_object('versao',1,'operacaoId',op,'estado',r.resultado);
+  if r.resultado='confirmado' then resposta:=resposta||jsonb_build_object('revisao',r.revisao); end if;
+  return resposta;
+end $$;
+revoke all on function homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(uuid) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.consultar_recibo_aprovacao_ocorrencia_h2(uuid) to homya_h2_executor;
