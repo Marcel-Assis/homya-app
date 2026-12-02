@@ -1,9 +1,9 @@
 -- Consulta de organização pessoal para visualização, sem criar recortes de escrita.
 -- Nenhum identificador persistido sai desta função. Refs vN são só apresentação.
 -- Recortes específicos de mutação exigem nova consulta e confirmação.
-create function homya_privado.consultar_organizacao_h2(ini date,fim date,zona text)
+create function homya_privado.projetar_organizacao_h2(ini date,fim date,zona text,mapear boolean)
 returns jsonb language plpgsql security invoker set search_path='' as $$
-declare u uuid; candidatos uuid[]; itens jsonb; resultado text:='completo';
+declare u uuid; candidatos uuid[]; itens jsonb; mapas jsonb; rec uuid; resultado text:='completo';
 begin
   perform homya_privado.autorizar_h2(); u:=homya_privado.titular_h2();
   if u is null then raise exception 'Acesso H2 não autorizado' using errcode='42501'; end if;
@@ -11,6 +11,7 @@ begin
     or zona is null or char_length(zona)>100 or zona !~ '^(UTC|[A-Za-z_+-]+(/[A-Za-z0-9_+-]+)+)$'
     or not exists(select 1 from pg_catalog.pg_timezone_names z where z.name=zona)
     then raise exception 'Consulta inválida' using errcode='22023'; end if;
+  if mapear is null then raise exception 'Modo inválido' using errcode='22023'; end if;
   -- Tarefas avulsas não têm fuso persistido nesta fase: datas e horas civis.
   if exists(select 1 from public.compromissos c where c.titular_id=u and c.fuso<>zona)
     then raise exception 'Conversão de fuso não disponível' using errcode='22023'; end if;
@@ -58,14 +59,38 @@ begin
     )
     select coalesce(jsonb_agg(jsonb_build_object('ref','v'||n.n::text,'tipo',n.tipo,'dia',to_char(n.dia,'YYYY-MM-DD'),
       'hora',to_char(n.hora::interval,'HH24:MI'))||n.dados order by n.n),'[]'::jsonb)
-      into itens from numerados n;
+      ,coalesce(jsonb_agg(jsonb_build_object('ref','t'||n.n::text,'alvo',n.id,'revisao',n.dados->'revisao')) filter(where n.tipo='tarefa'),'[]'::jsonb)
+      into itens,mapas from numerados n;
     if jsonb_array_length(itens)>200 then resultado:='limite'; itens:='[]'::jsonb; end if;
   end if;
-  return jsonb_build_object('versao',1,'inicio',to_char(ini,'YYYY-MM-DD'),'fim',to_char(fim,'YYYY-MM-DD'),
-    'fuso',zona,'estado',resultado,'itens',itens);
+  if mapear and resultado='completo' and jsonb_array_length(mapas)>0 then
+    insert into homya_privado.recortes(titular_id,sessao_id,expira_em)
+      values(u,homya_privado.sessao_primeira_fatia(),clock_timestamp()+interval '10 minutes') returning id into rec;
+    insert into homya_privado.recorte_tarefas(titular_id,recorte_id,ref,tarefa_id,revisao)
+      select u,rec,x.ref,x.alvo,x.revisao from jsonb_to_recordset(mapas) x(ref text,alvo uuid,revisao bigint);
+  end if;
+  return jsonb_build_object('recorte',rec,'resposta',jsonb_build_object('versao',1,'inicio',to_char(ini,'YYYY-MM-DD'),'fim',to_char(fim,'YYYY-MM-DD'),
+    'fuso',zona,'estado',resultado,'itens',itens));
 end $$;
+revoke all on function homya_privado.projetar_organizacao_h2(date,date,text,boolean) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.projetar_organizacao_h2(date,date,text,boolean) to homya_h2_executor;
+
+-- Consulta anterior continua estritamente sem efeitos de escrita.
+create function homya_privado.consultar_organizacao_h2(ini date,fim date,zona text)
+returns jsonb language sql volatile security invoker set search_path='' as $
+ select homya_privado.projetar_organizacao_h2(ini,fim,zona,false)->'resposta';
+$;
 revoke all on function homya_privado.consultar_organizacao_h2(date,date,text) from public,anon,authenticated,service_role;
 grant execute on function homya_privado.consultar_organizacao_h2(date,date,text) to homya_h2_executor;
+
+-- Projeção e mapa nascem da mesma consulta, nunca de associação por título.
+-- Somente tN das tarefas avulsas são mapeadas, inclusive quando vN tem lacunas.
+create function homya_privado.consultar_planejamento_h2(ini date,fim date,zona text)
+returns jsonb language sql volatile security invoker set search_path='' as $
+ select homya_privado.projetar_organizacao_h2(ini,fim,zona,true);
+$;
+revoke all on function homya_privado.consultar_planejamento_h2(date,date,text) from public,anon,authenticated,service_role;
+grant execute on function homya_privado.consultar_planejamento_h2(date,date,text) to homya_h2_executor;
 
 -- Retenção operacional de mapas vencidos, sem deletar recibos ou dados pessoais.
 -- Execução manual por administrador no banco isolado; sem grant a cliente,

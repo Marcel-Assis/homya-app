@@ -1,13 +1,13 @@
 import { planejarDia,paraMinutos,type ItemDia } from './planejador';
 import type { ItemOrganizacaoH2 } from './organizacaoH2';
 import { validarPedidoPrimeiraFatia } from './primeiraFatia';
-type Janela={dia:string;fuso:string;inicio:string;fim:string;agora:string;energia:'baixa'|'normal'|'alta';sonoHoras:number|null;flexiveis:readonly string[];imprevisto:{inicio:string;duracaoMin:number}|null};
+export type JanelaPlanejamentoH2={dia:string;fuso:string;inicio:string;fim:string;agora:string;energia:'baixa'|'normal'|'alta';sonoHoras:number|null;flexiveis:readonly string[];imprevisto:{inicio:string;duracaoMin:number}|null};
 const hora=(v:string)=>/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(v);
 /** Adapta o planejador existente, sem criar um segundo motor. Só aceita
  * disponibilidade declarada; compromissos e itens não selecionados rígidos.
  * Sem duração/horário de blocos protegidos, não inventar lacunas. Sugestões
  * são informativas: ref vN não é referência executável. */
-export function planejarDiaH2(j:Janela,itens:readonly ItemOrganizacaoH2[]){
+export function planejarDiaH2(j:JanelaPlanejamentoH2,itens:readonly ItemOrganizacaoH2[]){
   const invalido={estado:'invalido'} as const;
   if(!validarPedidoPrimeiraFatia({versao:1,tipo:'consultar',inicio:j.dia,fim:j.dia,fuso:j.fuso}).ok||
     ![j.inicio,j.fim,j.agora].every(hora)||j.inicio>=j.fim||j.agora>=j.fim||

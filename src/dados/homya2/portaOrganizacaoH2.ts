@@ -1,5 +1,6 @@
 import { criarTransporteH2, type ConfiguracaoTransporteH2 } from './portaPrimeiraFatia';
 import { validarPedidoPrimeiraFatia, validarReciboMutacaoH2 } from '../regras/assistente/primeiraFatia';
+import { validarRecortePlanejamentoH2 } from '../regras/assistente/recortePlanejamentoH2';
 import { validarOrganizacaoH2 } from '../regras/assistente/organizacaoH2';
 import { validarAprovacaoOcorrenciaH2 } from './diarioOcorrenciasH2';
 import { revisarSerieDetalhadaH2 } from '../regras/assistente/serieDetalhadaH2';
@@ -29,6 +30,10 @@ export function criarPortaOrganizacaoH2(config:ConfiguracaoTransporteH2){
   return {
     consultarOrganizacao:async(entrada:unknown)=>{
       try{return validarOrganizacaoH2(entrada,await chamar('h2_consultar_organizacao',consulta(entrada)));}
+      catch{return {estado:'indisponivel'} as const;}
+    },
+    consultarPlanejamento:async(entrada:unknown)=>{
+      try{return validarRecortePlanejamentoH2(entrada,await chamar('h2_consultar_planejamento',consulta(entrada)));}
       catch{return {estado:'indisponivel'} as const;}
     },
     consultarSeries:(entrada:unknown)=>chamar('h2_consultar_series',consulta(entrada)),
