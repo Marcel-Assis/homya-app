@@ -36,9 +36,32 @@ begin
   if (select count(*) from homya_privado.projetar_serie_h2(alvo,'2026-12-03','2026-12-03'))<>2 then raise exception 'Colisão de datas fundida'; end if;
   if (select estado from homya_privado.projetar_serie_h2(alvo,'2026-12-03','2026-12-03') where origem='2026-12-03') is distinct from 'prevista' then raise exception 'Reabertura incorreta'; end if;
 end $$;
+
+do $$
+declare alvo uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  mover uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10';
+  desfazer uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa11'; r jsonb;
+begin
+  if has_function_privilege('authenticated','homya_privado.desfazer_ocorrencia_h2(uuid,uuid,date,bigint,uuid)','EXECUTE')
+    or has_function_privilege('anon','homya_privado.desfazer_ocorrencia_h2(uuid,uuid,date,bigint,uuid)','EXECUTE') then raise exception 'Desfazer exposto'; end if;
+  if homya_privado.executar_ocorrencia_h2(mover,alvo,'2026-12-05',0,'reagendar','2026-12-07')->>'revisao' is distinct from '1' then raise exception 'Preparar transferência'; end if;
+  r:=homya_privado.desfazer_ocorrencia_h2(desfazer,alvo,'2026-12-05',1,mover);
+  if r->>'estado' is distinct from 'confirmado' or r->>'revisao' is distinct from '2' then raise exception 'Desfazer transferência'; end if;
+  if homya_privado.desfazer_ocorrencia_h2(desfazer,alvo,'2026-12-05',1,mover) is distinct from r then raise exception 'Replay desfazer'; end if;
+  if not exists(select 1 from homya_privado.excecoes_tarefas where serie_id=alvo and origem='2026-12-05' and dia_exibido=origem and estado='prevista' and revisao=2) then raise exception 'Estado restaurado incorreto'; end if;
+  if not exists(select 1 from homya_privado.operacoes_ocorrencias where operacao_id=desfazer and desfaz_operacao_id=mover and dia_anterior='2026-12-07' and dia_novo='2026-12-05') then raise exception 'Compensação sem histórico'; end if;
+  if homya_privado.desfazer_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa12',alvo,'2026-12-05',2,mover)->>'estado' is distinct from 'conflito' then raise exception 'Desfazer operação superada'; end if;
+  if homya_privado.desfazer_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa13',alvo,'2026-12-05',2,desfazer)->>'estado' is distinct from 'recusado' then raise exception 'Desfazer de desfazer'; end if;
+  if homya_privado.desfazer_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa14',alvo,'2026-12-03',2,mover)->>'estado' is distinct from 'recusado' then raise exception 'Alvo trocado'; end if;
+  if homya_privado.executar_ocorrencia_h2(desfazer,alvo,'2026-12-05',2,'concluir')->>'estado' is distinct from 'recusado' then raise exception 'UUID cruzado'; end if;
+  if homya_privado.executar_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa15',alvo,'2026-12-07',0,'concluir')->>'revisao' is distinct from '1' then raise exception 'Preparar conclusão'; end if;
+  if homya_privado.desfazer_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa16',alvo,'2026-12-07',1,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa15')->>'revisao' is distinct from '2' then raise exception 'Desfazer conclusão'; end if;
+  if not exists(select 1 from homya_privado.excecoes_tarefas where serie_id=alvo and origem='2026-12-07' and estado='prevista' and revisao=2) then raise exception 'Conclusão não restaurada'; end if;
+end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
 do $$ begin
   if (select count(*) from homya_privado.operacoes_ocorrencias)<>0 then raise exception 'Vazamento de recibos'; end if;
+  if homya_privado.desfazer_ocorrencia_h2('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','2026-12-05',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10')->>'estado' is distinct from 'recusado' then raise exception 'Desfazer cruzado'; end if;
   if homya_privado.executar_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','2026-12-01',3,'concluir')->>'estado' is distinct from 'recusado' then raise exception 'Escrita cruzada'; end if;
 end $$;
 reset role;
@@ -49,6 +72,10 @@ do $$ begin
   begin
     perform homya_privado.executar_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','2026-12-01',0,'reagendar','2026-12-03');
     raise exception 'Replay após revogação aceito';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform homya_privado.desfazer_ocorrencia_h2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa11','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','2026-12-05',1,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10');
+    raise exception 'Desfazer após revogação aceito';
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
