@@ -2,6 +2,8 @@
 
 01/12/2026. Marcel aprovou priorizar a definição da experiência, dos componentes, da transição e dos testes antes de aprofundar a refatoração das telas antigas. O layout, nomes e navegação abaixo são hipóteses para prototipar e aprovar; não são aprovação visual. DEC-M-010. Preservar G-DADOS, G-SEG, G-CODIGO, escopo MVP e autorização de produção.
 
+> **DEC-M-015 (02/12):** a IA escolhida pelo usuário pode organizar e configurar os componentes do ecossistema por Connect, inclusive a partir do cliente externo. Aba de conversa interna é opção, não requisito nem gateway Gemini obrigatório. A interface deve apresentar o resultado real das operações e permitir as mesmas ações manualmente. Ver [arquitetura-core.md](arquitetura-core.md).
+
 ## 1. Objetivo e modelo mental
 
 O Homya é o ambiente em que o usuário organiza e acompanha o que precisa resolver, com ou sem IA. A interface não espelha tabelas ou a lista de ferramentas. A IA pode conversar, esclarecer, pesquisar quando tiver fonte autorizada, propor configuração de componentes e ações; o Core valida a capacidade e autoriza a execução. Toda proposta revela o efeito, destino, limites e oportunidade de revisar. O usuário consegue agir manualmente sem ser obrigado a conversar.
@@ -17,7 +19,7 @@ Três conceitos não confundidos:
 |---|---|---|---|
 | Hoje | O que precisa da minha atenção agora? | Resumo acionável, agenda/linha do tempo, pendências, próximos passos; hoje/amanhã/semana como períodos | Uma lista de todos os módulos |
 | Espaços | Como organizo uma área da minha vida? | Lista de espaços, templates, componentes configuráveis; detalhes por foco | Tela diferente para cada combinação de componente |
-| IA | Como resolver, configurar ou entender algo? | Conversa, contexto autorizado, esclarecimentos, propostas, revisão, resultados, fornecedor conectado | Executor irrestrito ou requisito para usar o app |
+| Conexões / IA (hipótese) | Como conectar minha IA e organizar por conversa? | Conexões, permissões, revisão, resultados; conversa interna apenas se suportada | Chatbot próprio obrigatório, executor irrestrito ou requisito para usar o app |
 | Evolução | O que mudou e o que merece atenção? | Indicadores contextualizados, histórico, metas e feedback | Nota universal, relatório inventado ou gamificação obrigatória |
 
 Perfil/ajustes, conta, privacidade, notificações, ajuda e busca ficam acessíveis por entradas contextuais; não somem. Criar (+) mantém ação rápida manual. IA pode ser invocada a partir de qualquer espaço ou item com contexto explícito; conversar sem compartilhar o espaço inteiro. Alternativa de três destinos com IA contextual poderá ser testada, sem aumentar níveis de navegação. Não fixar quantidade final de rotas: quatro destinos não significam quatro páginas totais; detalhes, conta, rotas de recuperação, links e configurações ainda precisam funcionar.

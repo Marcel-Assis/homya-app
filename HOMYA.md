@@ -3,7 +3,13 @@
 > Base: `main` 35ebd24 (24/11/2026). Regras para IAs: [AGENTS.md](AGENTS.md). Base de conhecimento: [docs/product/](docs/product/README.md).
 > Para achar qualquer coisa: `npm run context -- "<termo, ID, rota, tabela ou símbolo>"`. Antes de mudar: `npm run impact -- <ID ou arquivo#Simbolo>`.
 
-## O que é
+## Homya 2.0 — direção vigente (02/12/2026)
+
+**Ecossistema de organização pessoal que a IA escolhida pelo usuário pode operar**, com interface visual manual e componentes configuráveis. A IA externa conduz estratégia, descobre capacidades e propõe ações; Homya fornece o Core, os registros, regras, autorização e execução. O usuário pode trocar de IA sem trocar seus dados. Referência conceitual: Notion como ambiente que IAs podem organizar, não reprodução de produto/API. Gemini não é fornecedor padrão obrigatório. Primeira conexão oficial H2 e composição de componentes são prioridades; não afirmar compatibilidade universal de assinaturas.
+
+Leia nesta ordem: [arquitetura vigente](docs/evolution/homya-2/arquitetura-core.md) → [MVP](docs/evolution/homya-2/mvp.md) → [documento vivo](docs/evolution/homya-2/execucao.md). DEC-M-015 prevalece. A descrição abaixo é a referência do H1 legado, não a visão final do H2. A branch main continua H1; consulte a branch H2 indicada no documento vivo para o estado candidato.
+
+## O que é o H1 legado
 App (iOS, Android e web em homya.app, pelo mesmo código Expo) para organizar a vida pessoal e a da casa num lugar só, substituindo aos poucos
 apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com até 6 pessoas. [Visão completa](docs/product/visao.md).
 
@@ -35,12 +41,12 @@ apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com a
 | problemas conhecidos (150: IA, F) | [problemas-conhecidos.md](docs/product/problemas-conhecidos.md) |
 | decisões (78 + ADRs) | [decisoes/](docs/product/decisoes/README.md) |
 | propostas e roadmap (523) | [docs/evolution/](docs/evolution/README.md) · [roadmap.md](docs/product/roadmap.md) |
-| Homya 2.0 (assistente): estado, escopo do MVP, especificação | [execucao.md](docs/evolution/homya-2/execucao.md) · [mvp.md](docs/evolution/homya-2/mvp.md) · [especificacao.md](docs/evolution/homya-2/especificacao.md) |
+| Homya 2.0 (ecossistema): arquitetura, estado, escopo do MVP, especificação | [arquitetura-core.md](docs/evolution/homya-2/arquitetura-core.md) · [execucao.md](docs/evolution/homya-2/execucao.md) · [mvp.md](docs/evolution/homya-2/mvp.md) · [especificacao.md](docs/evolution/homya-2/especificacao.md) |
 | padrões de interface | [padroes/interface.md](docs/product/padroes/interface.md) (os de um módulo, na página dele) |
 | como usar o app (para pessoas) | [LEIA-ME.md](LEIA-ME.md) |
 | auditorias (históricas, não editar) | [docs/audit/](docs/audit/README.md) e as branches `audit/*`, `docs/independent-audit` |
 | como investigar e manter | [protocolo-ia.md](docs/product/protocolo-ia.md) · [manutencao.md](docs/product/manutencao.md) · [economia-de-tokens.md](docs/product/economia-de-tokens.md) |
 
 ## Papéis
-Claude implementa. ChatGPT faz estratégia e revisão independente. O GitHub é a fonte compartilhada: o que não está aqui não existe para a próxima IA.
+Para H2, ChatGPT coordena implementação, estratégia, revisão, testes e documentos conforme decisão do proprietário; Claude é cliente de IA possível, não responsável obrigatório. A divisão anterior é histórica. O GitHub é a fonte compartilhada: o que não está aqui não existe para a próxima IA.
 Marcel é o decisor único (produto, layout, banco, monetização, prioridades, produção, infraestrutura e publicação). Referências históricas a Gus correspondem ao mesmo proprietário; ver AGENTS.md.

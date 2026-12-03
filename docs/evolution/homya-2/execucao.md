@@ -1,5 +1,14 @@
 # Homya 2.0: documento vivo de execução
 
+## Direção vigente — DEC-M-015 (02/12/2026)
+
+**Homya não é um assistente Gemini.** O proprietário reafirmou que cada usuário escolhe a IA compatível; Homya disponibiliza um ecossistema de componentes e espaços para essa IA organizar e operar, com controle e execução autorizada, inspirado conceitualmente no Notion. A visão normativa é [arquitetura-core.md](arquitetura-core.md), o escopo vigente é [mvp.md](mvp.md) e a especificação §21.13 prevalece sobre o histórico. Não interpretar menções a Gemini, Claude, gateway pago, nomes de branches ou preços históricos como caminho crítico atual. ChatGPT é candidato inicial do uso pessoal, não requisito comercial; validar conexão oficial sem assumir que assinatura dá acesso à API. Nenhuma chamada paga necessária para preparar Core/Connect. Gateway Gemini candidato preservado desligado e opcional, teto US$5 apenas se futuramente autorizado. Pesquisa via IA escolhida/fonte autorizada quando suportada. Sem conexão, interface manual continua utilizável.
+
+**Estado e ordem:** branch de trabalho `homya-2/preparacao-organizacao`, [PR #328](https://github.com/Marcel-Assis/homya-app/pull/328), base de desenvolvimento `homya-2/revisao-gemini-mvp` (nome histórico); main H1 permanece intocada. #328 ainda candidato: quinta parte não aprovada na última execução do banco H2 porque a stack local não iniciou; não inferir nova falha SQL. Terceira rodada aprovou 151 suítes, 1.320 testes, build web e Chromium; quarta rodada cinco workflows verdes, Banco H2 falhou na infraestrutura de partida, sem validar a última correção SQL. Próximo: concluir CI do lote e integração de desenvolvimento, preparar migrações definitivas sem aplicação remota, depois **Connect H2 + catálogo de capacidades reais + descoberta/consulta autorizada + fluxo externo autenticado de proposta/revisão/execução/recibo/revogação**, e composição de instâncias de componentes e espaços. Não expandir gateway Gemini antes desse caminho. Não existe ainda integração direta de IA H2 nem composição livre por IA; não vender como pronta. Core, módulos, UI manual e contratos já construídos serão reaproveitados. Segurança, LGPD, E2EE como objetivo futuro (não implementada), paridade e fases UX/UI permanecem. Nenhuma nova despesa, mudança de visibilidade, deploy ou migração autorizada.
+
+**Histórico abaixo:** registros cronológicos das decisões e lotes anteriores, inclusive quando Gemini era candidato inicial. Conservar evidências; em caso de conflito, seguir este cabeçalho e DEC-M-015.
+
+
 > **02/12 BRT — PR #328, terceira rodada.** SHA 7f65127: cinco workflows verdes (Banco H1 filtro, Documentação, Lab, SDK e Testes). Regressão integral: 151/151 suítes Jest, 1.320 testes passaram, 1 todo, zero falhas; TypeScript, lint (dois avisos anteriores H1), build web, diário Chromium e roteiros H1/H2 aprovados. Banco H2 passou base, recorrências, aprovações, organização e transporte de séries/ocorrências, falhou na consulta de filho do recorte de domínio: coluna `alvo` ambígua com variável PL/pgSQL. Qualificada variável, teste adicional de vínculo correto além da recusa de filho alheio; comparação numérica de registro e chamadas de reconciliação separadas em fixture. Quarta rodada requerida, sem merge antecipado, sem migração remota ou deploy.
 
 > **02/12 — PR #328, segunda rodada.** SHA d3ac016: documentação, Lab, SDK e filtro Banco H1 verdes; TypeScript passou. Lint identificou nove erros em oito arquivos (blocos sem chaves, sort embutido, atribuição redundante), corrigidos sem desativar regras. Banco H2 passou a projeção de agenda e avançou até prova de transporte; falhou por delimitador dollar-quote incorreto em fixture SQL de recorte expirado. Corrigido e qualificado `fim` na consulta de domínios pelo mesmo risco de ambiguidade. Jest ainda não executado. Nova rodada necessária. Nenhuma alteração de produção.
@@ -141,9 +150,9 @@
 
 ## Estado em 30/11/2026 (histórico, substituído pelo estado vigente)
 - **Marco:** 1 (auditoria curta e escopo congelado) concluído (#293 mesclado 30/11); marco 2 (MVP utilizável) começa no lote 1.
-- **Responsável técnico:** ChatGPT, substituindo Claude (Marcel, 30/11/2026). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
+- **Responsável técnico:** ChatGPT, substituindo Claude (Marcel, 30/11/2026). Decisor: Marcel; Marcel também aprova layout e banco (AGENTS.md).
 - **Hospedeiro:** dentro do app atual, por flag por conta (Gus, 30/11 09:17Z, ADR 0005).
-- **IA:** Claude (API da Anthropic), teto US$ 15/mês com corte automático (Gus, 30/11 09:16Z). Chave ainda não criada: até lá, adaptador simulado.
+- **IA (histórico de 30/11, superado por DEC-M-015):** Claude/Anthropic, teto original US$15. Não é a direção vigente.
 - **Produção:** v190 aplicada (Gus, SQL Editor, 30/11 ~09:40Z, conferida por consulta: 3 tabelas, 7 funções, RLS ligado, anon sem acesso) e função `assistente` v1 publicada
   (30/11, sem chave: só o intérprete local responde; sem login devolve 401). Nenhuma conta tem a flag ainda, então nada aparece para ninguém. Nenhum dado real usado.
   A v190 não está no histórico de migrações do banco (foi pelo SQL Editor); não usar `migration repair` sem decisão.

@@ -1,4 +1,6 @@
-# ADR 0006: a IA interpreta, o código planeja, o banco aplica
+# ADR 0006: histórico da separação de autoridade entre IA e Homya
+
+> **Atualização normativa DEC-M-015 (02/12/2026):** a IA escolhida pelo usuário não se limita a interpretar texto: conduz estratégia, consulta capacidades e propõe configuração de componentes, espaços e operações tipadas. Core valida e executa com autorização; o planejador determinístico é uma capacidade, não o cérebro obrigatório. Gateway Gemini opcional, desligado e fora do caminho crítico. Teto US$5 somente se gateway pago autorizado. Priorizar Connect H2 oficial, descoberta escopada, execução segura e revogação. [Arquitetura vigente](../../evolution/homya-2/arquitetura-core.md). As seções seguintes registram a evolução histórica; não prevalecem sobre DEC-M-015.
 
 - **Estado:** proposta técnica do Claude (30/11/2026), reversível, dentro da autonomia da [§16](../../evolution/homya-2/especificacao.md).
   Fornecedor e teto aprovados pelo Marcel (Claude/Anthropic, US$ 15/mês, DEC-M-003).
