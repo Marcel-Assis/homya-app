@@ -9,7 +9,7 @@
 - **Rumo:** o Homya é um conector MCP que a IA da própria pessoa usa (DEC-M-015, [ADR 0008](../../product/decisoes/0008-homya-2-conector.md)), no app e no banco atuais,
   tabelas `h2_`, flag `homya_2`. Banco `homya-2` e PR #328 congelados. O assistente interno da v190 (flag `homya_assistente`) fica congelado como está.
 - **Quem conduz:** Claude (estratégia, especificação, documentação e desenvolvimento; Gus, 03/12, DEC-M-016). Decisores: Gus e Marcel, com o mesmo peso.
-- **Produção:** v191 (`h2_registro`) aplicada e `homya-mcp` v2 publicada (03/12); OAuth Server do Supabase ligado (03/12 02:08Z);
+- **Produção:** v191 (`h2_registro`) aplicada e `homya-mcp` v3 publicada (03/12); OAuth Server do Supabase ligado (03/12 02:08Z);
   flag `homya_2` só na conta do Marcel. homya.app reaberto (03/12 ~01:37Z).
 - **Visual:** a área do Homya 2 ganha tema próprio, só escuro (DEC-M-017), em outra thread; layout com prints e ok antes do merge.
 
@@ -99,6 +99,12 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Para ligar em produção (ok do Gus): aplicar v191; publicar a função `homya-mcp`; no painel do Supabase, Authentication › OAuth Server
   (ligar, caminho `/oauth/consent` em homya.app, registro dinâmico); ligar `homya_2` nas contas do Gus e do Marcel; layout aprovado e merge.
 - Produção (ok do Gus, 03/12 01:49Z, "só a conta marcel.hrzn"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
-  flag `homya_2` ligada só na conta do Marcel. Falta ligar o OAuth Server no painel do Supabase (hoje responde "OAuth server is disabled").
+  flag `homya_2` ligada só na conta do Marcel.
+- Revisão do Codex (3 achados) corrigida antes do merge: a IA escolhe a casa (`ver_casas` e o campo `casa`, cabeçalho `x-casa`; com 2 ou mais
+  casas nunca adivinha), `ver_dia` com compromissos anuais e de vários dias e `ver_contas` com a vigência do app; `homya-mcp` v3 publicada.
+  PR #329 mesclado (a6f4239) com a regressão completa verde.
+- OAuth Server ligado pelo Gus (03/12 ~02:08Z; o botão do painel não responde no Firefox). Conferido em produção: descoberta, registro dinâmico,
+  `/authorize` levando a `homya.app/oauth/consent`, e no homya.app publicado o pedido fica guardado enquanto a pessoa entra.
+  Sobra: o cliente de teste "Teste do conector (apagar)" em Authentication › OAuth Apps.
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.
