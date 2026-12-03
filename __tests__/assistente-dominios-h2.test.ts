@@ -26,7 +26,7 @@ describe('Domínios H2 candidatos',()=>{
  });
  test('reserva antes de rede e recupera recibo sem repetir escrita',async()=>{
    let salvo:unknown=null;
-   const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async(v:unknown)=>{if(salvo!==null)return false;salvo=v;return true;}),finalizar:jest.fn(async(_id:string)=>{salvo=null;return true;})};
+   const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async(v:unknown)=>{if(salvo!==null){return false;} salvo=v;return true;}),finalizar:jest.fn(async(_id:string)=>{salvo=null;return true;})};
    const porta={confirmar:jest.fn(async(_v:unknown):Promise<ResultadoMutacaoPrimeiraFatia>=>{throw Error('rede');}),consultarRecibo:jest.fn(async(_id:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'confirmado',revisao:1}))};
    const c=criarControleDominioH2('tarefas',porta,diario,()=>op);
    const r=c.revisar(comando,validarRecorteDominioH2('tarefas',periodo,entrada));

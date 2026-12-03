@@ -12,7 +12,7 @@ function montar(){
   const encerrarTentativa=jest.fn(async (_:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'recusado'}));
   const consultarRecibo=jest.fn(async (_:string):Promise<unknown>=>({versao:1,operacaoId:op,estado:'pendente'}));
   let salvo:unknown=null;
-  const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async (v:unknown)=>{if(salvo!==null)return false;salvo=v;return true;}),
+  const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async (v:unknown)=>{if(salvo!==null){return false;} salvo=v;return true;}),
     finalizar:jest.fn(async (_:string)=>{salvo=null;return true;})};
   const controle=criarControleOcorrenciasH2({aprovar,executar,consultarRecibo,encerrarTentativa},novo,diario);
   const revisar=()=>controle.revisar(pedido,periodo,resposta,rec);

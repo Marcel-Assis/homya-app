@@ -40,7 +40,7 @@ export function alterarMemoriaH2(caderno:unknown,comando:unknown,hoje:string):Ca
     novo=item({id:comando.id,tipo:comando.tipo,texto:comando.texto,origem:'usuario',criada:hoje,atualizada:hoje,expira:comando.expira,usoLocal:false});
   }else{
     if(!anterior||hoje<anterior.atualizada)throw Error('Memória indisponível');
-    if(comando.acao==='apagar'&&keys(comando,['acao','id']))novo=null;
+    if(comando.acao==='apagar'&&keys(comando,['acao','id'])){return validarCadernoMemoriaH2({...c,revisao:c.revisao+1,itens:vivos.filter(i=>i.id!==comando.id)});}
     else if(comando.acao==='editar'&&keys(comando,['acao','id','texto','expira']))novo=item({...anterior,texto:comando.texto,expira:comando.expira,atualizada:hoje,usoLocal:false});
     else if(comando.acao==='permitir_local'&&keys(comando,['acao','id','permitido'])&&typeof comando.permitido==='boolean')novo=item({...anterior,usoLocal:comando.permitido,atualizada:hoje});
     else if(comando.acao==='confirmar_inferencia'&&keys(comando,['acao','id'])&&anterior.tipo==='inferencia')novo=item({...anterior,tipo:'fato',origem:'sugestao_confirmada',atualizada:hoje,usoLocal:false});

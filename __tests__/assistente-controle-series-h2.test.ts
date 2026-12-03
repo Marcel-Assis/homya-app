@@ -9,7 +9,7 @@ const criar={versao:2,tipo:'criar_serie',...dados};
 const editar={...criar,tipo:'substituir_serie',ref:'s1',revisao:0,primeira:'2026-12-02',aPartirDe:'2026-12-02'};
 function montar(){
   let salvo:unknown=null;
-  const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async(v:unknown)=>{if(salvo!==null)return false;salvo=v;return true;}),
+  const diario={ler:jest.fn(async()=>salvo),reservar:jest.fn(async(v:unknown)=>{if(salvo!==null){return false;} salvo=v;return true;}),
     finalizar:jest.fn(async(_id:string)=>{salvo=null;return true;})};
   const confirmado={estado:'confirmado',operacaoId:op,revisao:0} as const;
   const porta={confirmarSerie:jest.fn(async(_v:unknown,_h:unknown,_o:string,_r:string|null):Promise<ResultadoMutacaoPrimeiraFatia>=>confirmado),

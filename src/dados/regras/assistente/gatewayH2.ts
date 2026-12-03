@@ -1,7 +1,7 @@
 // Contrato compartilhado candidato H2; não importa H1 ou SDK.
 export const TETO_H2_MICRO=5_000_000,RESERVA_H2_MICRO=60_000;
 export const MODELO_H2='gemini-3.8-flash';
-export function tetoH2(v:string|undefined){if(v===undefined)return TETO_H2_MICRO;return /^\d+$/.test(v)&&Number.isSafeInteger(Number(v))?Math.min(TETO_H2_MICRO,Number(v)):0;}
+export function tetoH2(v:string|undefined){if(v===undefined){return TETO_H2_MICRO;} return /^\d+$/.test(v)&&Number.isSafeInteger(Number(v))?Math.min(TETO_H2_MICRO,Number(v)):0;}
 const obj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const keys=(v:Record<string,unknown>,k:string[])=>Object.keys(v).length===k.length&&k.every(x=>Object.prototype.hasOwnProperty.call(v,x));
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);

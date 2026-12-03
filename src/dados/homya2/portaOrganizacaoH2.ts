@@ -12,7 +12,7 @@ function consulta(v:unknown){
   if(!p.ok||p.pedido.tipo!=='consultar'||p.pedido.inicio<'1001-01-01'||p.pedido.fim>'9998-12-31')throw new Error('Consulta H2 inválida');
   return {ini:p.pedido.inicio,fim:p.pedido.fim,zona:p.pedido.fuso};
 }
-function id(v:unknown){if(!uuid(v))throw new Error('Operação H2 inválida');return v;}
+function id(v:unknown){if(!uuid(v)){throw new Error('Operação H2 inválida');} return v;}
 /** Portas de uso exclusivo da composição confiável. Nunca entregar à IA.
  * O transporte compartilha origem fixa, sessão vinculada, timeout e erro opaco.
  * Métodos de escrita só devem ser chamados após revisão/gesto e diário.

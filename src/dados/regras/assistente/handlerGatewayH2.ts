@@ -8,7 +8,7 @@ const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{
 async function corpoLimitado(req:Request){
  const reader=req.body?.getReader();if(!reader)throw Error('Corpo ausente');
  const decoder=new TextDecoder('utf-8',{fatal:true});let n=0,txt='';
- try{for(;;){const r=await reader.read();if(r.done)break;n+=r.value.byteLength;if(n>8192)throw Error('Limite');txt+=decoder.decode(r.value,{stream:true});}txt+=decoder.decode();return JSON.parse(txt) as unknown;}
+ try{for(;;){const r=await reader.read();if(r.done){break;} n+=r.value.byteLength;if(n>8192){throw Error('Limite');} txt+=decoder.decode(r.value,{stream:true});}txt+=decoder.decode();return JSON.parse(txt) as unknown;}
  finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
 }
 /** Nenhum acesso aos módulos pessoais, nenhuma execução ou log de conteúdo.

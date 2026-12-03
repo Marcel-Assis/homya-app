@@ -23,5 +23,6 @@ export function lembretesLocaisH2(itens:readonly ItemOrganizacaoH2[],agora:Agora
     if(minutosAte>i.avisoMin||minutosAte< -1440)continue;
     lembretes.push(Object.freeze({ref:i.ref,titulo:i.titulo,dia:i.dia,hora:i.hora,estado:minutosAte<0?'atrasado':minutosAte===0?'horario':'antecedencia',minutosAte}));
   }
-  return {estado:'completo',lembretes:Object.freeze(lembretes.sort((a,b)=>a.minutosAte-b.minutosAte||a.ref.localeCompare(b.ref)))} as const;
+  lembretes.sort((a,b)=>a.minutosAte-b.minutosAte||a.ref.localeCompare(b.ref));
+  return {estado:'completo',lembretes:Object.freeze(lembretes)} as const;
 }
