@@ -72,7 +72,7 @@ begin
       from tarefas t join homya_privado.passos_tarefas p on p.titular_id=u and p.tarefa_id=t.id and not p.arquivado
     union all select 'compromisso',c.id,null,c.revisao,0,jsonb_build_object('titulo',c.titulo,'dia',to_char(c.dia,'YYYY-MM-DD'),
       'hora',to_char(c.hora::interval,'HH24:MI'),'fim',to_char(c.fim::interval,'HH24:MI'),'fuso',c.fuso)
-      from public.compromissos c where consultar_dominio_h2.dominio='compromissos' and c.titular_id=u and c.dia between ini and fim
+      from public.compromissos c where consultar_dominio_h2.dominio='compromissos' and c.titular_id=u and c.dia between consultar_dominio_h2.ini and consultar_dominio_h2.fim
     union all select 'habito',h.id,null,h.revisao,0,jsonb_build_object('titulo',h.titulo,'tipo',h.tipo,'meta',h.meta,'unidade',h.unidade,
       'periodo',h.periodo,'inicial',h.inicial,'primeira',to_char(h.primeira,'YYYY-MM-DD'),'fuso',h.fuso,'estado',h.estado)
       from homya_privado.habitos h where consultar_dominio_h2.dominio='habitos' and h.titular_id=u and h.estado<>'arquivado'

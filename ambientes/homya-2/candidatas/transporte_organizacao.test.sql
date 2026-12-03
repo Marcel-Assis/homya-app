@@ -55,10 +55,10 @@ end $$;
 reset role;
 update homya_privado.recortes set criado_em=clock_timestamp()-interval '20 minutes',expira_em=clock_timestamp()-interval '10 minutes' where id=current_setting('h2.teste.recorte')::uuid;
 set local role authenticated;
-do $ declare d date:=(statement_timestamp() at time zone 'UTC')::date; rec uuid:=current_setting('h2.teste.recorte')::uuid; op uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4'; r jsonb; begin
+do $$ declare d date:=(statement_timestamp() at time zone 'UTC')::date; rec uuid:=current_setting('h2.teste.recorte')::uuid; op uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4'; r jsonb; begin
   r:=public.h2_confirmar_serie(op,rec,'s1',0,d+1,'Nova',d+1,null,time '09:00','UTC','dias',1,null,null,30,'alta',5);
   if r->>'estado' is distinct from 'recusado' or public.h2_recibo_serie(op) is distinct from r then raise exception 'Recorte expirado deve ter recibo terminal %',r; end if;
-end $;
+end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false,"session_id":"44444444-4444-4444-8444-444444444444"}',true);
 do $$ begin
   if public.h2_recibo_serie('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1')->>'estado' is distinct from 'pendente'
