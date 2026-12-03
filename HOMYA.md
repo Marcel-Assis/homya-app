@@ -7,7 +7,7 @@
 
 **Ecossistema de organização pessoal que a IA escolhida pelo usuário pode operar**, com interface visual manual e componentes configuráveis. A IA externa conduz estratégia, descobre capacidades e propõe ações; Homya fornece o Core, os registros, regras, autorização e execução. O usuário pode trocar de IA sem trocar seus dados. Referência conceitual: Notion como ambiente que IAs podem organizar, não reprodução de produto/API. Gemini não é fornecedor padrão obrigatório. Primeira conexão oficial H2 e composição de componentes são prioridades; não afirmar compatibilidade universal de assinaturas.
 
-Leia nesta ordem: [arquitetura vigente](docs/evolution/homya-2/arquitetura-core.md) → [MVP](docs/evolution/homya-2/mvp.md) → [documento vivo](docs/evolution/homya-2/execucao.md). DEC-M-015 prevalece. A descrição abaixo é a referência do H1 legado, não a visão final do H2. A branch main continua H1; consulte a branch H2 indicada no documento vivo para o estado candidato.
+Leia nesta ordem: [arquitetura vigente](docs/evolution/homya-2/arquitetura-core.md) → [MVP](docs/evolution/homya-2/mvp.md) → [documento vivo](docs/evolution/homya-2/execucao.md). DEC-M-015 prevalece. Para UX/UI, leia [experiencia.md, seção 6.1](docs/evolution/homya-2/experiencia.md): Notion (espaços/componentes), Scratch (composição), JARVIS (experiência integrada); direção moderna, clean e personalizável, sem layout definitivo aprovado. A descrição abaixo é a referência do H1 legado, não a visão final do H2. A branch main continua H1; consulte a branch H2 indicada no documento vivo para o estado candidato.
 
 ## O que é o H1 legado
 App (iOS, Android e web em homya.app, pelo mesmo código Expo) para organizar a vida pessoal e a da casa num lugar só, substituindo aos poucos

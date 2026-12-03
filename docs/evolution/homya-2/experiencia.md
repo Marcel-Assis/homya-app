@@ -67,6 +67,28 @@ Instância de componente (modelo lógico, ainda sem schema de banco): id, tipo/v
 
 Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 44 px. Prototipar primeiro em viewport móvel (claro/escuro), depois adaptar desktop/PWA. Prioridade visual = próxima ação, estado atual e contexto; não esconder ações essenciais em menus profundos. Estados obrigatórios: vazio, carregamento, offline/pendente, erro recuperável, sem permissão, capacidade ausente, confirmação, desfazer. Explicações curtas e progressivas. Uma ação = feedback de estado, não duplicação de botões. Revisar heurísticas Nielsen e fluxo manual/IA antes de aprovar. Prints e aprovação de Marcel antes de substituir navegação.
 
+## 6.1. Referências de UI/UX e direção visual H2 (02/12/2026)
+
+A referência atual do produto deve ser interpretada em três dimensões, não como uma reprodução de interfaces de terceiros.
+
+| Referência | O que aproveitar | O que não pressupor |
+|---|---|---|
+| Notion | Espaços personalizáveis, componentes/blocos reutilizáveis, múltiplas apresentações dos mesmos registros, organização manual e por IA externa, edição contextual | Copiar aparência, editor de documentos, barra lateral ou modelo de banco; o Homya precisa atender a organização cotidiana e o uso móvel |
+| Scratch (referência de composição registrada na revisão de 30/11) | Componentes e parâmetros combináveis, compatibilidade explícita, composição compreensível para IA e usuário | Editor de programação visual obrigatório, DSL arbitrária ou blocos de código para o usuário |
+| JARVIS (referência conceitual da especificação) | Continuidade entre compreensão de uma necessidade, organização, ação autorizada e acompanhamento; redução de carga mental | Chatbot obrigatório, agente autônomo irrestrito, estética futurista ou interface de filme |
+
+**Preferência vigente:** interface moderna, clean, personalizável e consistente. Como direção de exploração de design, usar hierarquia tipográfica clara, respiro, contraste adequado, poucos elementos decorativos, densidade ajustável quando útil e componentes discretos. Prever tema escuro e claro; paleta, tipografia, tokens, ícones, dimensões e layout definitivos dependem de prototipação e aprovação. Não herdar a identidade do protótipo como obrigação; padrões H1 continuam válidos para H1 e para a construção funcional provisória, sem determinar o design final H2. As referências acima são conceituais, não layouts aprovados. Não retomar propostas de UX/UI anteriores descartadas pelo proprietário.
+
+**Critérios de experiência para a próxima fase (orientações de projeto, não aprovação visual):**
+- Hoje: prioridade, próxima ação e contexto visíveis; detalhes em divulgação progressiva. Uma atividade não deve parecer múltiplas entidades em visões diferentes.
+- Espaços: criar a partir de necessidade/objetivo, escolher ou combinar componentes, configurar propriedades compatíveis, fixar/reordenar/ocultar/restaurar. Mesmo dado canônico em diferentes visões; ocultar/remover instância não exclui registros.
+- IA externa: mostrar conexão, escopos, revogação, propostas com prévia das mudanças, aprovação e resultado real. Alterações por IA devem refletir-se no Workspace e poder ser editadas manualmente; não exigir chat interno para usar o produto.
+- Navegação estável: adaptar conteúdo, não deslocar controles ou impor nova organização; ações frequentes fáceis de encontrar, recuperação de erros e desfazer quando suportado.
+- Acessibilidade e responsividade: revisão móvel/desktop, claro/escuro, teclado/foco, leitores de tela, contraste AA e alvos de toque; aplicar heurísticas de Nielsen com cenários reais e evitar decisões somente cosméticas.
+- Validar protótipos de jornadas completas (criar espaço, registrar hábito, reorganizar agenda, conectar IA, revisar alteração, recuperar falha), com prints reais e feedback antes de aprovar navegação/identidade definitiva. A etapa atual continua funcional, conforme DEC-M-014.
+
+Nenhum outro aplicativo foi confirmado como referência estética obrigatória nesta direção; referências adicionais de benchmarking podem ser propostas e avaliadas posteriormente, sem confundir pesquisa, inspiração e decisão aprovada.
+
 ## 7. Primeira entrega vertical
 
 Hoje + Agenda + Tarefas: inventariar origens, filtros, conclusão, recorrência e edição. Protótipo com fixture sintética que use os mesmos conceitos e ações, ainda não conectado à produção; validar em fluxo diário/semanal/mensal e imprevisto, incluindo estado offline. Em seguida adicionar Espaço com componentes dos mesmos registros, sem cópia. Depois IA, propostas e continuidade, hábitos/planos, compras e demais módulos conforme paridade. Nenhuma publicação nem substituição do shell antes da aprovação visual. Testes e dados seguem documentos irmãos. Preservar prova pessoal da IA em paralelo, sem bloquear por redesign total.

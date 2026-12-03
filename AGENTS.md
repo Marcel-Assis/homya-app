@@ -9,6 +9,8 @@ O Homya 2.0 é um **ecossistema de organização pessoal operável pela IA escol
 
 IA externa é cliente que descobre capacidades, consulta dados autorizados, propõe espaços/componentes/configurações e operações. Homya Core valida, exige autorização, coordena gravadores canônicos e devolve recibos. Interface visual manual tem a mesma autoridade. Priorizar Homya Connect independente de fornecedor, primeira integração oficial real e composição de componentes; não ampliar gateway Gemini como caminho crítico. Assinatura não é automaticamente acesso API; validar suporte oficial, autenticação, escopos, revogação, regras comerciais e custos. Sem pagamento ou fallback automático, SQL arbitrário, exposição de dados, migração/deploy não autorizados. Gemini candidato permanece opcional e desligado. DEC-M-015 prevalece sobre qualquer orientação anterior conflitante, sem revogar segurança, LGPD, E2EE como objetivo futuro, G-DADOS, G-SEG, G-CODIGO ou aprovação visual.
 
+**UI/UX H2:** antes de projetar o Workspace, leia [experiencia.md, seção 6.1](docs/evolution/homya-2/experiencia.md). Notion (composição e espaços), Scratch (composição de capacidades) e JARVIS (continuidade da experiência) são referências conceituais, não layouts a copiar. Direção moderna, clean e personalizável; identidade e navegação definitivas ainda exigem protótipos e aprovação. Não confundir padrões H1 com identidade final H2 nem retomar layouts descartados.
+
 ## Como trabalhar (sempre)
 1. Comece pelo menor contexto suficiente: `npm run context -- "<termo, ID, rota, tabela ou símbolo>"` dá a funcionalidade, as regras, as integrações,
    os problemas conhecidos e **as linhas exatas** do código. Leia só essas linhas antes de abrir arquivos inteiros.
