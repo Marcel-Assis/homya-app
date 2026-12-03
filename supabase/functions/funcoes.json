@@ -19,7 +19,7 @@
   },
   {
     "slug": "importar-pwa",
-    "versao": 5,
+    "versao": 7,
     "verify_jwt": true,
     "entrypoint": "index.ts"
   },
@@ -49,7 +49,7 @@
   },
   {
     "slug": "homya-mcp",
-    "versao": 5,
+    "versao": 7,
     "verify_jwt": false,
     "entrypoint": "index.ts"
   }

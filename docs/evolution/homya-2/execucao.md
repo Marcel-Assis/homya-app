@@ -148,5 +148,8 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   o botão do Hoje do Homya 2 abre o chat. Bloco `criar_habito` só no chat, aplicado no app pela fila (useHabitos).
 - Migrações: nenhuma (usa `assistente_ia_reservar`/`reconciliar` da v190). Segredo novo: `HOMYA_CHAT_ANTHROPIC_KEY` (o assistente congelado segue sem IA).
 - Testes: Jest `h2-chat` (13); `deno check` da função; prints com a função simulada em `/mnt/project-files/homya2-chat/` (projeto).
-- Pendências: o Gus ou o Marcel criar a chave e o segredo; ok do layout; revisão semanal com Sonnet (próximo lote); limite por dia se o custo pedir.
+- Produção (ok do Gus, 03/12 03:42Z, "quando terminar pode aplicar tudo"): layout aprovado pelo Gus (cartão, 03:40Z); segredo colado pelo Gus (03:42Z);
+  PR #336 mesclado; `homya-mcp` v7 publicada da main (03/12 ~04:20Z). No Hoje do H2, o botão do chat fica acima do link da IA conectada (#334).
+- Pendências: a primeira conversa de verdade na conta com a flag (confere a chave); revisão semanal com Sonnet (próximo lote); limite por dia se o custo pedir;
+  se a resposta do "Aplicar" se perder e a pessoa tocar de novo, pode criar em dobro (o chat é só online; uma chave de idempotência pediria migração).
 
