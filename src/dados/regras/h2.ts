@@ -77,3 +77,12 @@ export function proximosDias(tarefas: Tarefa[], compromissos: Compromisso[], eu:
     return { dia, tarefas: ts.map(t => t.title), compromissos: cs };
   });
 }
+
+/** Onde abrir a conversa com a IA conectada, pelo nome com que ela se registrou no login (Claude, ChatGPT, Gemini). Nome que não
+ *  se reconhece não vira link: o botão leva ao Perfil, onde está o conector. */
+export function enderecoDaIa(nome: string): string | null {
+  if (/claude|anthropic/i.test(nome)) return 'https://claude.ai/new';
+  if (/chat\s*gpt|openai/i.test(nome)) return 'https://chatgpt.com/';
+  if (/gemini|google/i.test(nome)) return 'https://gemini.google.com/app';
+  return null;
+}

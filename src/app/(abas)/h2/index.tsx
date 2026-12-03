@@ -2,10 +2,10 @@
    Tempo livre), o que precisa da minha atenção (o Insight do dia, ao lado da forma da IA) e o que fazer agora (Seu dia, em
    Agenda ou Prioridades, com o círculo de feito). Os dados são o mesmo "Para hoje" do app (useHojeDoDia) e as gravações vão pela
    fila, como no Hoje de sempre: marcar aqui é marcar lá. */
-import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Linking, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ArrowUpRight, CalendarDays, Check, Sparkles } from 'lucide-react-native';
 
 import { Orbe } from '@/components/h2/Orbe';
@@ -16,7 +16,8 @@ import { Icone, Segmentado, Texto, useAte, useAviso, useComemorar } from '@/comp
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { duracao, insightDoDia, tempoLivre, vistasDoDia } from '@/dados/regras/h2';
+import { lerAcessos } from '@/dados/homya2';
+import { duracao, enderecoDaIa, insightDoDia, tempoLivre, vistasDoDia } from '@/dados/regras/h2';
 import { feitas } from '@/dados/regras/habitos/dieta';
 import type { ItemHoje } from '@/dados/regras/hoje';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
@@ -74,6 +75,20 @@ export default function HojeH2() {
   const agora = useAgora();
   useCronometro(); // redesenha quando o cronômetro muda a previsão
   const [vista, setVista] = useState<'agenda' | 'prioridades'>('agenda');
+  /* a IA conectada mais recente (os acessos do login OAuth): o botão do fim abre a conversa nela */
+  const [ia, setIa] = useState<{ nome: string; url: string } | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let vivo = true;
+      void lerAcessos().then(l => {
+        const a = l?.find(x => enderecoDaIa(x.nome));
+        if (vivo) setIa(a ? { nome: a.nome, url: enderecoDaIa(a.nome)! } : null);
+      });
+      return () => {
+        vivo = false;
+      };
+    }, []),
+  );
 
   const itens = useMemo(() => h?.itens ?? [], [h?.itens]);
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
@@ -236,6 +251,25 @@ export default function HojeH2() {
         className="mt-6 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
         <Icone icone={Sparkles} cor="muted-foreground" tamanho={18} fino />
         <Texto tom="suave" className="flex-1">Converse com o Homya</Texto>
+        <Icone icone={ArrowUpRight} cor="muted-foreground" tamanho={18} fino />
+      </Pressable>
+
+      {/* a conversa é na IA da pessoa (o conector): conectada, o botão abre a conversa nela; sem conexão, leva ao Perfil */}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={ia ? `Conversar com ${ia.nome}: conectada` : 'Converse com a sua IA: conectar'}
+        onPress={() => (ia?.url ? void Linking.openURL(ia.url) : router.navigate('/h2/perfil'))}
+        className="mt-3 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
+        <Icone icone={Sparkles} cor="muted-foreground" tamanho={18} fino />
+        <View className="flex-1">
+          <Texto tom={ia ? 'normal' : 'suave'}>{ia ? `Conversar com ${ia.nome}` : 'Converse com a sua IA'}</Texto>
+          {ia ? (
+            <View className="flex-row items-center gap-1.5">
+              <View className="h-1.5 w-1.5 rounded-full bg-success" />
+              <Texto estilo="detalhe" tom="suave">Conectada</Texto>
+            </View>
+          ) : null}
+        </View>
         <Icone icone={ArrowUpRight} cor="muted-foreground" tamanho={18} fino />
       </Pressable>
     </TelaH2>

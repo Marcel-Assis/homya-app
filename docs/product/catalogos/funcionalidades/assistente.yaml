@@ -123,7 +123,7 @@ funcionalidades:
     aliases: [visual premium, obsidiana, orbe, forma da ia, minha vida, planejar, insight do dia, tempo livre]
     descricao: A área /h2 tem tema próprio (obsidiana e prata, só escuro), menu próprio (Hoje, Minha vida, Planejar, Perfil) e a forma da IA com quatro estados. O Hoje mostra o Insight do dia, Atividades, Tempo livre e Seu dia (Agenda ou Prioridades) a partir do mesmo "Para hoje" do app.
     onde: Seu perfil > Homya 2 (/h2, só com a flag)
-    simbolos: ["src/app/(abas)/h2/_layout.tsx#AreaH2", "src/app/(abas)/h2/index.tsx#HojeH2", "src/app/(abas)/h2/vida.tsx#MinhaVida", "src/app/(abas)/h2/planejar.tsx#Planejar", "src/app/(abas)/h2/perfil.tsx#PerfilH2", src/components/h2/Orbe.tsx#Orbe, src/components/h2/Tela.tsx#MenuH2, src/tema/h2.ts#coresH2, src/dados/regras/h2.ts#insightDoDia, src/dados/regras/h2.ts#tempoLivre, src/dados/regras/h2.ts#vistasDoDia, src/dados/regras/h2.ts#proximosDias]
+    simbolos: ["src/app/(abas)/h2/_layout.tsx#AreaH2", "src/app/(abas)/h2/index.tsx#HojeH2", "src/app/(abas)/h2/vida.tsx#MinhaVida", "src/app/(abas)/h2/planejar.tsx#Planejar", "src/app/(abas)/h2/perfil.tsx#PerfilH2", src/components/h2/Orbe.tsx#Orbe, src/components/h2/Tela.tsx#MenuH2, src/tema/h2.ts#coresH2, src/dados/regras/h2.ts#insightDoDia, src/dados/regras/h2.ts#tempoLivre, src/dados/regras/h2.ts#vistasDoDia, src/dados/regras/h2.ts#proximosDias, src/dados/regras/h2.ts#enderecoDaIa]
     regras:
       - regra: O tema da área é só escuro e passa no contraste AA como o resto do app.
         evidencia: src/tema/h2.ts#coresH2
@@ -133,6 +133,8 @@ funcionalidades:
         evidencia: src/dados/regras/h2.ts#insightDoDia
       - regra: Com reduzir movimento, a forma da IA fica parada e o estado vai no nome lido pelo leitor de tela.
         evidencia: src/components/h2/Orbe.tsx#Orbe
+      - regra: Com uma IA conectada (Claude, ChatGPT ou Gemini), o botão do fim do Hoje abre a conversa nela e diz "Conectada"; sem conexão, leva ao Perfil.
+        evidencia: src/dados/regras/h2.ts#enderecoDaIa
       - regra: Sem a flag, /h2 diz que ainda não está liberado.
         evidencia: "src/app/(abas)/h2/_layout.tsx#AreaH2"
     regras_estado: lido-no-codigo
