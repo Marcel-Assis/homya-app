@@ -13,6 +13,15 @@ import {
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
+// O endereço público do conector é https://homya.app/mcp: o Worker do site (worker/index.ts) repassa para cá e avisa o endereço
+// pelo cabeçalho x-homya-mcp-base. Só os endereços desta lista são aceitos; sem o cabeçalho, vale o do Supabase (quem já conectou).
+const BASES_PUBLICAS = ["https://homya.app/mcp"];
+const baseDo = (req: Request) => {
+  const b = req.headers.get("x-homya-mcp-base") ?? "";
+  return BASES_PUBLICAS.includes(b) ? b : BASE;
+};
+/** RFC 9728: o metadado de https://homya.app/mcp mora em https://homya.app/.well-known/oauth-protected-resource/mcp. */
+const metadadoDe = (base: string) => base === BASE ? `${BASE}/.well-known/oauth-protected-resource` : base.replace(/\/mcp$/, "/.well-known/oauth-protected-resource/mcp");
 const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -24,8 +33,8 @@ const resp = (b: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(b === null ? null : JSON.stringify(b), { status, headers: { "Content-Type": "application/json", ...CORS, ...extra } });
 const ok = (id: unknown, result: unknown) => resp({ jsonrpc: "2.0", id, result });
 const falha = (id: unknown, code: number, message: string) => resp({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
-const semLogin = (motivo: string) =>
-  resp({ error: motivo }, 401, { "WWW-Authenticate": `Bearer resource_metadata="${BASE}/.well-known/oauth-protected-resource"` });
+const semLogin = (motivo: string, base: string) =>
+  resp({ error: motivo }, 401, { "WWW-Authenticate": `Bearer resource_metadata="${metadadoDe(base)}"` });
 const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
 
 /** O client_id do OAuth está no próprio token (o Auth já conferiu a assinatura em getUser). */
@@ -128,16 +137,17 @@ async function chamar(c: Ctx, nome: string, a: Json) {
 Deno.serve(async req => {
   const caminho = new URL(req.url).pathname.replace(/^.*?\/homya-mcp/, "") || "/";
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const base = baseDo(req);
 
   // Descoberta (RFC 9728): diz à IA onde fazer o login. Pública.
   if (req.method === "GET" && caminho.startsWith("/.well-known/oauth-protected-resource")) {
     return resp({
-      resource: BASE,
+      resource: base,
       authorization_servers: [`${URL_}/auth/v1`],
       bearer_methods_supported: ["header"],
       scopes_supported: ["openid", "email"],
       resource_name: "Homya",
-      resource_documentation: "https://homya.app",
+      resource_documentation: "https://homya.app/conectar-ia.html",
     });
   }
   if (req.method === "GET" || req.method === "DELETE") return resp({ error: "sem sessão: use POST" }, 405, { Allow: "POST" });
@@ -145,11 +155,11 @@ Deno.serve(async req => {
 
   const auth = req.headers.get("Authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!token) return semLogin("sem login");
+  if (!token) return semLogin("sem login", base);
   const db = createClient(URL_, ANON, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: u } = await db.auth.getUser(token);
   const user = u?.user;
-  if (!user) return semLogin("login vencido");
+  if (!user) return semLogin("login vencido", base);
   if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
 
   let msg: Json;

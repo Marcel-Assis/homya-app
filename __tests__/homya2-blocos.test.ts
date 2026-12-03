@@ -18,6 +18,21 @@ describe('catálogo de blocos', () => {
       expect(typeof f.annotations.readOnlyHint).toBe('boolean');
     }
   });
+
+  test('diretórios das IAs: título e as três anotações explícitas em todo bloco', () => {
+    // OpenAI pede readOnlyHint, destructiveHint e openWorldHint como booleanos; a Anthropic pede título e a anotação que se aplica
+    for (const f of FERRAMENTAS) {
+      expect(f.name.length).toBeLessThanOrEqual(64);
+      expect(f.title.trim().length).toBeGreaterThan(0);
+      expect(f.description.trim().length).toBeGreaterThan(0);
+      expect(Object.keys(f.annotations).sort()).toEqual(['destructiveHint', 'openWorldHint', 'readOnlyHint']);
+      expect(f.annotations.openWorldHint).toBe(false); // só a conta da pessoa no Homya, nada aberto
+      if (f.annotations.readOnlyHint) expect(f.annotations.destructiveHint).toBe(false);
+    }
+    // nenhum bloco apaga, sobrescreve nem mexe em dinheiro: só leem ou acrescentam
+    expect(FERRAMENTAS.filter(f => f.annotations.destructiveHint).map(f => f.name)).toEqual([]);
+    expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_casas', 'ver_contas', 'ver_dia']);
+  });
   test('ler é só leitura; nenhum bloco apaga', () => {
     expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_casas', 'ver_contas', 'ver_dia']);
     expect(FERRAMENTAS.some(f => f.annotations.destructiveHint === true)).toBe(false);
