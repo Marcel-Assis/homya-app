@@ -38,7 +38,13 @@ describe('web instalável', () => {
     expect(sw).toContain("includes('text/html')"); // o arquivo que sumiu vira 404 e não fica guardado
   });
   it('as páginas que as lojas pedem ficam no site', () => {
-    for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html']) expect(pub(f)).toContain('<title>');
+    for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html', 'conectar-ia.html']) expect(pub(f)).toContain('<title>');
+  });
+  it('o service worker deixa as páginas soltas abrirem direto, sem virar o app', () => {
+    const linha = pub('sw.js').match(/const PAGINA_SOLTA = (\/.+\/);/)?.[1] ?? '';
+    const solta = new RegExp(linha.slice(1, -1));
+    for (const c of ['/conectar-ia.html', '/conectar-ia', '/privacidade.html', '/admin', '/excluir-conta']) expect(solta.test(c)).toBe(true);
+    for (const c of ['/', '/hoje', '/eu/homya2']) expect(solta.test(c)).toBe(false);
   });
 });
 
