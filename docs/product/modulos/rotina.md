@@ -91,7 +91,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/h2-regras.test.ts`, `__tests__/linhaDoTempo.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/rotina.test.ts`, `__tests__/rotinaFoco.test.ts`. Rodar: `npx jest __tests__/h2-regras.test.ts __tests__/linhaDoTempo.test.ts __tests__/planos-pessoais.test.ts __tests__/rotina.test.ts __tests__/rotinaFoco.test.ts`.
+`__tests__/h2-regras.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/linhaDoTempo.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/rotina.test.ts`, `__tests__/rotinaFoco.test.ts`. Rodar: `npx jest __tests__/h2-regras.test.ts __tests__/homya2-blocos.test.ts __tests__/linhaDoTempo.test.ts __tests__/planos-pessoais.test.ts __tests__/rotina.test.ts __tests__/rotinaFoco.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 
