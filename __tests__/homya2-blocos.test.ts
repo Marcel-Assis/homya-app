@@ -7,6 +7,7 @@ import { compromissoHoje, contaNoMes } from '../src/dados/regras/hoje';
 import {
   blocosDaRotina, ehHabitoDoApp, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoAnotacao,
   lerEdicaoCompromisso, lerEdicaoTarefa, lerPeriodo, lerTirar, rendaNoMes, somarDias, textoDoPeriodo, tipoDoDiaDaRotina,
+  diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta,
 } from '../supabase/functions/homya-mcp/blocos';
 import { ehHabito } from '../src/dados/regras/habitos/base';
 import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
@@ -317,5 +318,30 @@ describe('hábitos, metas, rotina e renda: as mesmas regras do app', () => {
         linhaDoDia(dele).map(b => [hmDe(b.s), hmDe(b.e), b.t, (b.itens ?? []).map(x => x.t)]),
       );
     }
+  });
+});
+
+describe('revisão do lote C2: fuso, metas com conta ligada e moedas', () => {
+  test('as tarefas feitas usam a meia-noite do fuso da casa', () => {
+    expect(meiaNoiteNoFuso('2026-12-03', 'America/Sao_Paulo')).toBe('2026-12-03T03:00:00.000Z');
+    expect(meiaNoiteNoFuso('2026-12-03', 'UTC')).toBe('2026-12-03T00:00:00.000Z');
+    expect(meiaNoiteNoFuso('2026-07-01', 'Europe/Lisbon')).toBe('2026-06-30T23:00:00.000Z');
+    expect(diaNoFuso('2026-12-04T01:00:00Z', 'America/Sao_Paulo')).toBe('2026-12-03');
+  });
+  test('guardar e quitar somam os pagamentos feitos da conta ligada, como o app', () => {
+    const lancs = [{ goal_id: 'g', amount: 100 }];
+    const pgs = [
+      { bill_id: 'b', amount: 50, paid: true },
+      { bill_id: 'b', amount: 50, paid: false },
+      { bill_id: 'x', amount: 999, paid: true },
+    ];
+    expect(feitoDaMeta({ id: 'g', kind: 'debt', bill_id: 'b', start_value: 10 }, lancs, pgs)).toBe(150);
+    expect(feitoDaMeta({ id: 'g', kind: 'save', bill_id: null }, lancs, pgs)).toBe(100);
+    expect(feitoDaMeta({ id: 'g', kind: 'meta', start_value: 10 }, lancs, pgs)).toBe(110);
+    expect(feitoDaMeta({ id: 'g', kind: 'steps' }, lancs, pgs)).toBeNull();
+  });
+  test('renda em moedas diferentes não vira um total só', () => {
+    expect(totaisPorMoeda(3000, null, [{ valor: 100, moeda: 'USD' }, { valor: 200, moeda: 'BRL' }])).toEqual({ BRL: 3200, USD: 100 });
+    expect(totaisPorMoeda(null, null, [])).toEqual({});
   });
 });

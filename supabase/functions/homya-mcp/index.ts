@@ -9,7 +9,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   FERRAMENTAS, NOMES, blocosDaRotina, compromissoNoDia, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, escolherCasa, estruturaDasContas, estruturaDoDia,
   estruturaDoPeriodo, extraNoMes, hojeNoFuso, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId,
-  lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias,
+  lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta,
   tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
@@ -193,16 +193,16 @@ async function chamar(c: Ctx, nome: string, a: Json) {
         const p = lerPeriodo(a, c.hoje, { de: somarDias(c.hoje, -6), dias: 7 });
         if ("erro" in p) return texto(p.erro, true);
         let sel = c.db.from("completions").select("task_id,title,completed_at,due_date,user_id").eq("household_id", c.casa)
-          .gte("completed_at", `${p.de}T00:00:00`).lt("completed_at", `${somarDias(p.ate, 1)}T00:00:00`).order("completed_at", { ascending: false }).limit(300);
+          .gte("completed_at", meiaNoiteNoFuso(p.de, c.tz)).lt("completed_at", meiaNoiteNoFuso(somarDias(p.ate, 1), c.tz)).order("completed_at", { ascending: false }).limit(300);
         if (busca) sel = sel.ilike("title", `%${busca}%`);
         const { data, error } = await sel;
         if (error) return texto("Não deu para ler as tarefas feitas agora.", true);
         const lista = data.map(x => ({
           id: (x.task_id as string | null) ?? null, titulo: x.title as string, dia: String(x.due_date ?? "").slice(0, 10), hora: null,
-          feita_em: String(x.completed_at), por: q.nomes.get(x.user_id as string) ?? "outra pessoa da casa", repete_a_cada_dias: null, responsavel: null,
+          feita_em: String(x.completed_at), feita_no_dia: diaNoFuso(String(x.completed_at), c.tz), por: q.nomes.get(x.user_id as string) ?? "outra pessoa da casa", repete_a_cada_dias: null, responsavel: null,
         }));
         return dados(
-          lista.length ? `Feitas de ${dm(p.de)} a ${dm(p.ate)} (${lista.length}):\n${lista.map(x => `- ${x.titulo} (${x.por}, ${dm(x.feita_em.slice(0, 10))})`).join("\n")}` : `Nada feito de ${dm(p.de)} a ${dm(p.ate)}.`,
+          lista.length ? `Feitas de ${dm(p.de)} a ${dm(p.ate)} (${lista.length}):\n${lista.map(x => `- ${x.titulo} (${x.por}, ${dm(x.feita_no_dia)})`).join("\n")}` : `Nada feito de ${dm(p.de)} a ${dm(p.ate)}.`,
           { situacao: "feitas", tarefas: lista },
         );
       }
@@ -211,7 +211,7 @@ async function chamar(c: Ctx, nome: string, a: Json) {
       if (busca) sel = sel.ilike("title", `%${busca}%`);
       const { data, error } = await sel;
       if (error) return texto("Não deu para ler as tarefas agora.", true);
-      const lista = data.map(t => ({ ...tarefaSaida(t, q), feita_em: null, por: null }));
+      const lista = data.map(t => ({ ...tarefaSaida(t, q), feita_em: null, feita_no_dia: null, por: null }));
       return dados(
         lista.length
           ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel} · id ${t.id}`).join("\n")}`
@@ -285,16 +285,22 @@ async function chamar(c: Ctx, nome: string, a: Json) {
       );
     }
     case "ver_metas": {
-      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps").eq("household_id", c.casa).eq("status", "active").limit(100);
+      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps,bill_id").eq("household_id", c.casa).eq("status", "active").limit(100);
       if (error) return texto("Não deu para ler as metas agora.", true);
       const ms = gs.filter(ehMeta);
-      const { data: es } = ms.length
-        ? await c.db.from("goal_entries").select("goal_id,amount").in("goal_id", ms.filter(m => m.kind !== "steps").map(m => m.id)).limit(5000)
-        : { data: [] as { goal_id: string; amount: number | null }[] };
+      const contas = ms.map(m => m.bill_id as string | null).filter((x): x is string => !!x);
+      const [{ data: es }, { data: ps }] = await Promise.all([
+        ms.length
+          ? c.db.from("goal_entries").select("goal_id,amount").in("goal_id", ms.filter(m => m.kind !== "steps").map(m => m.id)).limit(5000)
+          : Promise.resolve({ data: [] as { goal_id: string; amount: number | null }[] }),
+        contas.length
+          ? c.db.from("bill_payments").select("bill_id,amount,paid").in("bill_id", contas).limit(5000)
+          : Promise.resolve({ data: [] as { bill_id: string; amount: number | null; paid: boolean | null }[] }),
+      ]);
       const lista = ms.map(m => ({
         id: m.id as string, titulo: m.title as string, tipo: tipoDoObjetivo(m.kind), alvo: m.target === null ? null : Number(m.target), unidade: (m.unit as string | null) ?? null,
         prazo: (m.due as string | null)?.slice(0, 10) ?? null,
-        feito: m.kind === "steps" ? null : Number(m.start_value ?? 0) + (es ?? []).filter(x => x.goal_id === m.id).reduce((s, x) => s + Number(x.amount ?? 0), 0),
+        feito: feitoDaMeta(m as { id: string; kind: string; start_value: number | null; bill_id: string | null }, es ?? [], ps ?? []),
         etapas: m.kind === "steps" && Array.isArray(m.steps) ? m.steps.length : null,
       }));
       const fmt = (m: (typeof lista)[number]) =>
@@ -329,13 +335,15 @@ async function chamar(c: Ctx, nome: string, a: Json) {
       if (r.error || x.error) return texto("Não deu para ler a renda agora.", true);
       const renda = rendaNoMes(r.data as { amount: number | null; months: Record<string, unknown> | null } | null, mes);
       const extras = (x.data ?? []).filter(e => extraNoMes(e, mes)).map(e => ({ titulo: e.title as string, valor: Number(e.amount), moeda: (e.currency as string | null) ?? null, repete: !!e.recurring }));
-      const total = (renda ?? 0) + extras.reduce((s, e) => s + e.valor, 0);
       const cur = (r.data?.currency as string | null) ?? null;
+      const totais = totaisPorMoeda(renda, cur, extras);
+      const moedas = Object.keys(totais);
+      const total = moedas.length === 1 ? totais[moedas[0]] : null;
       return dados(
         renda === null && !extras.length
           ? `Nenhuma renda anotada para ${mes.slice(5, 7)}/${mes.slice(0, 4)} (Dinheiro › Sua renda).`
-          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""}`).join(", ")}` : ""}. Total ${moeda(total, cur)}.`,
-        { mes: mes.slice(0, 7), renda, moeda: cur, extras, total },
+          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`,
+        { mes: mes.slice(0, 7), renda, moeda: cur, extras, total, totais_por_moeda: totais },
       );
     }
     case "editar_tarefa": {

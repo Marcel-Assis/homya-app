@@ -154,7 +154,7 @@ FERRAMENTAS.push(
       },
       additionalProperties: false,
     },
-    outputSchema: obj({ situacao: S, tarefas: lista(obj({ id: SN, titulo: S, dia: S, hora: SN, feita_em: SN, por: SN, repete_a_cada_dias: NN, responsavel: SN })) }, ['situacao', 'tarefas']),
+    outputSchema: obj({ situacao: S, tarefas: lista(obj({ id: SN, titulo: S, dia: S, hora: SN, feita_em: SN, feita_no_dia: SN, por: SN, repete_a_cada_dias: NN, responsavel: SN })) }, ['situacao', 'tarefas']),
     annotations: LEITURA,
   },
   {
@@ -206,7 +206,7 @@ FERRAMENTAS.push(
     title: 'Ver a renda',
     description: 'A renda da pessoa no mês: a renda de costume (ou a daquele mês) e as entradas extras. Só leitura.',
     inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
-    outputSchema: obj({ mes: S, renda: NN, moeda: SN, extras: lista(obj({ titulo: S, valor: N, moeda: SN, repete: B })), total: N }, ['mes', 'extras', 'total']),
+    outputSchema: obj({ mes: S, renda: NN, moeda: SN, extras: lista(obj({ titulo: S, valor: N, moeda: SN, repete: B })), total: NN, totais_por_moeda: { type: 'object', additionalProperties: N } }, ['mes', 'extras', 'totais_por_moeda']),
     annotations: LEITURA,
   },
   {
@@ -543,6 +543,26 @@ export function lerPeriodo(a: Json, hoje: string, padrao: { de: string; dias: nu
 }
 export const diasDe = (de: string, ate: string) => Array.from({ length: diasEntre(de, ate) + 1 }, (_, i) => somarDias(de, i));
 
+const fuso = (tz: string) => tz || 'America/Sao_Paulo';
+/** O dia (AAAA-MM-DD) de um instante, no fuso da pessoa. */
+export const diaNoFuso = (iso: string, tz: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: fuso(tz), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+/* quanto o relógio do fuso está à frente do UTC (ms), naquele instante */
+function adiantamento(ms: number, tz: string) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: fuso(tz), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(ms)).map(x => [x.type, x.value]),
+  );
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+/** A meia-noite local de um dia, no fuso da pessoa, como instante UTC (ISO). */
+export function meiaNoiteNoFuso(dia: string, tz: string) {
+  const local = Date.parse(dia + 'T00:00:00Z');
+  let ms = local - adiantamento(local, tz);
+  ms = local - adiantamento(ms, tz);
+  return new Date(ms).toISOString();
+}
+
 /** A busca vai num ilike: sem os curingas do SQL nem a vírgula e os parênteses do filtro do PostgREST. */
 export const lerBusca = (v: unknown): string | null | Erro => {
   if (v === undefined || v === null || v === '') return null;
@@ -805,3 +825,31 @@ export function textoDoPeriodo(p: ReturnType<typeof estruturaDoPeriodo>): string
 }
 
 export const moeda = reais;
+
+/** Renda e extras somados por moeda (sem cotação aqui, nada de somar real com dólar). Moeda vazia = BRL. */
+export function totaisPorMoeda(renda: number | null, moedaDaRenda: string | null, extras: { valor: number; moeda: string | null }[]) {
+  const t: Record<string, number> = {};
+  const por = (v: number, m: string | null) => {
+    const k = m || 'BRL';
+    t[k] = Math.round(((t[k] ?? 0) + v) * 100) / 100;
+  };
+  if (renda !== null) por(renda, moedaDaRenda);
+  extras.forEach(e => por(e.valor, e.moeda));
+  return t;
+}
+
+/** O que a meta já tem, como no app: guardar e quitar = lançamentos + pagamentos feitos da conta ligada (guardar.ts, sem start_value);
+ *  as outras = start_value + lançamentos (habitos/progresso.ts). Etapas não têm número. */
+export function feitoDaMeta(
+  m: { id: string; kind: string; start_value?: number | null; bill_id?: string | null },
+  lancs: { goal_id: string; amount: number | null }[],
+  pagamentos: { bill_id: string; amount: number | null; paid: boolean | null }[],
+): number | null {
+  if (m.kind === 'steps') return null;
+  const l = lancs.filter(x => x.goal_id === m.id).reduce((s, x) => s + Number(x.amount ?? 0), 0);
+  if (m.kind === 'save' || m.kind === 'debt') {
+    const p = m.bill_id ? pagamentos.filter(x => x.bill_id === m.bill_id && x.paid !== false).reduce((s, x) => s + Number(x.amount ?? 0), 0) : 0;
+    return Math.round((l + p) * 100) / 100;
+  }
+  return Number(m.start_value ?? 0) + l;
+}
