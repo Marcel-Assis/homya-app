@@ -121,6 +121,7 @@ jobs:
           cp candidatas/criacao_series.sql "$arquivo"
           supabase migration up --local
           docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/criacao_series.test.sql
+          python3 testes/concorrencia_series.py
           mkdir -p "$RUNNER_TEMP/h2-criacao-series"
           cp "$arquivo" "$RUNNER_TEMP/h2-criacao-series/"
       - uses: actions/upload-artifact@v4
@@ -129,6 +130,45 @@ jobs:
           path: ${{ runner.temp }}/h2-criacao-series/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Provar recorte interno de ocorrências (somente local)
+        run: |
+          sleep 1
+          supabase migration new recorte_ocorrencias_h2
+          arquivo="$(find supabase/migrations -name '*_recorte_ocorrencias_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/recorte_ocorrencias.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/recorte_ocorrencias.test.sql
+
+      - name: Provar aprovação e execução de ocorrências (somente local)
+        run: |
+          sleep 1
+          supabase migration new aprovacao_ocorrencias_h2
+          arquivo="$(find supabase/migrations -name '*_aprovacao_ocorrencias_h2.sql' -type f)"
+          test -f "$arquivo"
+          cp candidatas/aprovacao_ocorrencias.sql "$arquivo"
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/aprovacao_ocorrencias.test.sql
+
+      - name: Provar organização pessoal (somente local)
+        run: |
+          for candidata in detalhes_tarefas compromissos habitos rotinas consulta_organizacao confirmacao_series transporte_organizacao transporte_dominios orcamento_ia; do
+            sleep 1
+            supabase migration new "${candidata}_h2"
+            arquivo="$(find supabase/migrations -name "*_${candidata}_h2.sql" -type f)"
+            test -f "$arquivo"
+            cp "candidatas/$candidata.sql" "$arquivo"
+          done
+          # Todas as provas abaixo já requerem o conjunto completo; uma única
+          # aplicação ordenada preserva cada versão e evita oito inicializações.
+          supabase migration up --local
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/organizacao_pessoal.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/habitos_rotinas.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/consulta_organizacao.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/transporte_organizacao.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/transporte_dominios.test.sql
+          docker exec -i supabase_db_homya-2-local psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < candidatas/orcamento_ia.test.sql
 
   h2-http:
     # Mantém o nome do check existente, sem subir outra stack.

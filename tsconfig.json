@@ -23,6 +23,7 @@
   ],
   "exclude": [
     "node_modules",
-    "supabase/functions"
+    "supabase/functions",
+    "ambientes/homya-2/supabase/functions"
   ]
 }

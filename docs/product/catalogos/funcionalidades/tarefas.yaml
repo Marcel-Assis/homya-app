@@ -16,7 +16,7 @@ funcionalidades:
     nome: Nova tarefa
     descricao: O quê, dia e hora, quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
     onde: + › Tarefa
-    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa]
+    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa, src/dados/regras/assistente/detalhesTarefaH2.ts#revisarDetalhesTarefaH2]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.concluir

@@ -1033,3 +1033,15 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Na transição da estrutura funcional para UX e antes de substituir rotas ou publicar a identidade visual definitiva.
+- id: DEC-M-015
+  quem: Marcel
+  datas:
+  - 02/12/2026
+  fonte: docs/evolution/homya-2/especificacao.md (seção 21.13)
+  texto: 'Homya 2.0 é ecossistema de organização pessoal operável pela IA compatível escolhida pelo usuário, com componentes/espaços configuráveis e interface manual. A IA conduz estratégia e solicita capacidades; Core valida, autoriza e executa pelos módulos. Priorizar Connect H2 oficial, catálogo/consulta escopados, fluxo externo seguro e composição de componentes. Gemini opcional desligado, não caminho crítico; teto US$5 somente para gateway pago autorizado. Conta/plano do usuário conforme suporte e termos do provedor, sem presumir API por assinatura. Preservar dados, LGPD, E2EE como objetivo futuro, segurança, paridade, fases de UX/UI, autorizações de custo/banco/produção. Esta decisão prevalece sobre direções anteriores conflitantes.'
+  modulos:
+  - plataforma
+  - assistente
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Antes de anunciar qualquer conexão comercial, ativar gateway pago ou ampliar autoridade das ferramentas externas.

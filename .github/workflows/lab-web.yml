@@ -5,6 +5,7 @@ on:
     paths:
       - 'apps/homya-lab/**'
       - 'scripts/build-lab.js'
+      - 'ambientes/homya-2/supabase/functions/**'
       - 'testes-web/homya-lab-entrada.js'
       - 'src/dados/homya2/**'
       - 'src/dados/regras/assistente/**'
@@ -37,6 +38,8 @@ jobs:
           "$pasta/node_modules/.bin/playwright" install --with-deps --only-shell chromium
       - name: Validar artefato isolado em Chromium
         run: node testes-web/homya-lab-entrada.js
+      - name: Conferir empacotamento do gateway H2 sem rede ou deploy
+        run: '"$RUNNER_TEMP/homya-lab/node_modules/.bin/esbuild" ambientes/homya-2/supabase/functions/assistente-h2/index.ts --bundle --platform=neutral --format=esm --target=es2022 --outfile="$RUNNER_TEMP/assistente-h2/index.js"'
       - name: Gerar artefato fechado para revisão, sem publicar
         env:
           EXPO_PUBLIC_HOMYA_H2_HABILITADO: 'false'

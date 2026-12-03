@@ -1,4 +1,6 @@
 // Entrada web H2 independente: nenhum import de Expo Router, H1, PWA ou telemetria.
+import { criarPainelOrganizacaoH2 } from './organizacao';
+import type { criarWorkspaceOrganizacaoH2 } from '../../src/dados/homya2/workspaceOrganizacaoH2';
 import { criarAuthH2 } from '../../src/dados/homya2/authH2';
 import { resolverEntradaLabH2 } from '../../src/dados/homya2/entradaLabH2';
 import type { criarWorkspacePrimeiraFatia } from '../../src/dados/homya2/workspacePrimeiraFatia';
@@ -14,6 +16,9 @@ const config=resolverEntradaLabH2({plataforma:'web',origemPagina:location.origin
   ativacao:process.env.EXPO_PUBLIC_HOMYA_H2_HABILITADO,chavePublicavel:process.env.EXPO_PUBLIC_HOMYA_H2_CHAVE_PUBLICAVEL,agora:new Date()});
 let auth:Auth|null=null;
 let w:Workspace|null=null;
+let organizacao:ReturnType<typeof criarWorkspaceOrganizacaoH2>|null=null;
+let painelOrganizacao:ReturnType<typeof criarPainelOrganizacaoH2>|null=null;
+const organizacaoAtiva=process.env.EXPO_PUBLIC_HOMYA_H2_ORGANIZACAO==='true';
 let ocupado=false;
 let geracao=0;
 let mensagem='';
@@ -57,7 +62,7 @@ async function executar(acao:()=>Promise<unknown>){
 }
 async function sair(){
   const cliente=auth;
-  ++geracao;auth=null;w?.encerrar();w=null;ocupado=true;mensagem='';rascunho={titulo:'',dia:config?.inicio??'',hora:''};render();
+  ++geracao;auth=null;w?.encerrar();w=null;organizacao?.encerrar();organizacao=null;painelOrganizacao=null;ocupado=true;mensagem='';rascunho={titulo:'',dia:config?.inicio??'',hora:''};render();
   try{if(cliente&&!await cliente.sair())mensagem='Sessão local encerrada. Revogação remota não confirmada.';}
   catch{mensagem='Sessão local encerrada. Revogação remota não confirmada.';}
   finally{ocupado=false;render();}
@@ -76,18 +81,26 @@ function login(){
     ocupado=true;mensagem='';render();
     let cliente:Auth|null=null;
     try{
-      cliente=criarAuthH2(config.config);
+      cliente=criarAuthH2(config.config,{recibosHabilitados:false,organizacaoHabilitada:organizacaoAtiva,iaHabilitada:organizacaoAtiva&&process.env.EXPO_PUBLIC_HOMYA_H2_IA==='true'});
       auth=cliente;
       if(!await cliente.entrar(usuario,segredo)){if(g!==geracao)return;mensagem='Não foi possível entrar. Confira suas credenciais.';return;}
       if(g!==geracao||acessoLegado())return;
       const workspace=await cliente.criarWorkspace();
       if(!workspace){mensagem='Não foi possível preparar o acesso seguro.';return;}
       if(g!==geracao)return;
+      if(organizacaoAtiva){
+        const nova=await cliente.criarOrganizacao();
+        if(g!==geracao||!nova){mensagem='Não foi possível preparar a organização segura.';return;}
+        organizacao=nova;
+        painelOrganizacao=criarPainelOrganizacaoH2(nova,{inicio:config.inicio,fim:config.fim,fuso:config.fuso},()=>g===geracao&&!acessoLegado());
+        await nova.consultar('agenda',{versao:1,tipo:'consultar',inicio:config.inicio,fim:config.fim,fuso:config.fuso});
+      }
+      if(g!==geracao)return;
       w=workspace;
       await workspace.consultar({versao:1,tipo:'consultar',inicio:config.inicio,fim:config.fim,fuso:config.fuso});
     }catch{mensagem='Homya Lab indisponível. Tente novamente.';}
     finally{
-      if(cliente&&(!w||g!==geracao)){if(auth===cliente)auth=null;await cliente.sair();}
+      if(cliente&&(!w||g!==geracao)){if(auth===cliente){auth=null;organizacao?.encerrar();organizacao=null;painelOrganizacao=null;}await cliente.sair();}
       if(g===geracao){ocupado=false;render();}
     }
   });
@@ -155,7 +168,9 @@ function render(){
   if(acessoLegado()){painel.append(status('Acesso bloqueado: esta origem ainda está sob controle de um service worker anterior. Limpe apenas os dados do site lab.homya.app antes de entrar.'));return;}
   if(mensagem)painel.append(status(mensagem));
   if(!w){painel.append(login());return;}
-  painel.append(botao('Sair do Lab',()=>void sair(),false,true),agenda(w));
+  painel.append(botao('Sair do Lab',()=>void sair(),false,true));
+  if(painelOrganizacao){painel.append(painelOrganizacao.elemento);painelOrganizacao.render();const avulsas=el('details');avulsas.append(el('summary','Criar, concluir ou reagendar tarefas avulsas'),agenda(w));painel.append(avulsas);}
+  else painel.append(agenda(w));
 }
 navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(acessoLegado())void sair();});
 render();

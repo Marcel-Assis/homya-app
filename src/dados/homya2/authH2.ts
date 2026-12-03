@@ -4,6 +4,7 @@ import { criarConsultaRecibosH2 } from '../regras/assistente/recibosH2';
 import { criarCasosPrimeiraFatia } from '../regras/assistente/casosPrimeiraFatia';
 import { criarPortaRpcPrimeiraFatia, criarPortaRpcRecibosH2, validarConfiguracaoH2, type ConfiguracaoH2, type SessaoH2 } from './portaPrimeiraFatia';
 import { criarDiarioWebH2 } from './diarioH2';
+import { criarWorkspaceOrganizacaoH2 } from './workspaceOrganizacaoH2';
 import { criarWorkspacePrimeiraFatia } from './workspacePrimeiraFatia';
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -25,7 +26,7 @@ export function identificarSessaoH2(claims:unknown,usuarioId:string,accessToken:
  * não persiste tokens e não oferece cadastro. Recarregar exige novo login;
  * o diário cifrado permanece separado por titular. Sem publicação de rota.
  */
-export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabilitados:boolean}>) {
+export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabilitados:boolean;organizacaoHabilitada?:boolean;iaHabilitada?:boolean}>) {
   const recibosHabilitados=opcoes?.recibosHabilitados===true;
   validarConfiguracaoH2(config);
   const destino=config.origem;
@@ -41,6 +42,7 @@ export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabi
   let encerrado=false;
   let entrando=false;
   let ativo=false;
+  let organizacao:ReturnType<typeof criarWorkspaceOrganizacaoH2>|null=null;
   let workspace:ReturnType<typeof criarWorkspacePrimeiraFatia>|null=null;
   async function obterSessao():Promise<SessaoH2|null> {
     if(encerrado||!ativo)return null;
@@ -80,16 +82,23 @@ export function criarAuthH2(config:ConfiguracaoH2, opcoes?:Readonly<{recibosHabi
     workspace=criarWorkspacePrimeiraFatia(criarCasosPrimeiraFatia(porta),()=>crypto.randomUUID(),diario,recibos);
     return workspace;
   }
+  async function criarOrganizacao(){
+    if(opcoes?.organizacaoHabilitada!==true)return null;
+    const sessao=await obterSessao();
+    if(!sessao||encerrado)return null;
+    if(!organizacao)organizacao=criarWorkspaceOrganizacaoH2({...config,identidade:{titularId:sessao.titularId,sessaoId:sessao.sessaoId},obterSessao,transporte:restrito},()=>crypto.randomUUID(),opcoes?.iaHabilitada===true);
+    return organizacao;
+  }
   async function sair():Promise<boolean> {
     // Não permitir logout concorrente com login: o hospedeiro deve aguardar login.
     if(entrando)return false;
     encerrado=true;
     ativo=false;
-    workspace?.encerrar();workspace=null;
+    workspace?.encerrar();workspace=null;organizacao?.encerrar();organizacao=null;
     try {
       const {error}=await cliente.auth.signOut({scope:'local'});
       return !error;
     }catch {return false;}
   }
-  return {entrar,criarWorkspace,sair};
+  return {entrar,criarWorkspace,criarOrganizacao,sair};
 }

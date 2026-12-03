@@ -9,13 +9,14 @@ export type ConfiguracaoH2 = Readonly<{
   origem: string;
   chavePublicavel: string;
 }>;
-type Configuracao = ConfiguracaoH2 & Readonly<{
+export type ConfiguracaoTransporteH2 = ConfiguracaoH2 & Readonly<{
   // Deve consultar exclusivamente a sessão do cliente H2, nunca o cliente H1.
   identidade: Readonly<Pick<SessaoH2,'titularId' | 'sessaoId'>>;
   obterSessao: () => Promise<SessaoH2 | null>;
   transporte?: typeof fetch;
 }>;
-type Funcao = 'h2_consultar_primeira_fatia' | 'h2_executar_primeira_fatia' | 'h2_recibos_tarefas';
+type Funcao = 'h2_consultar_primeira_fatia' | 'h2_executar_primeira_fatia' | 'h2_recibos_tarefas'
+  | 'h2_consultar_organizacao' | 'h2_consultar_planejamento' | 'h2_consultar_series' | 'h2_consultar_ocorrencias' | 'h2_aprovar_ocorrencia' | 'h2_executar_ocorrencia' | 'h2_recibo_ocorrencia' | 'h2_encerrar_ocorrencia' | 'h2_confirmar_serie' | 'h2_recibo_serie' | 'h2_consultar_dominio' | 'h2_confirmar_dominio' | 'h2_consultar_recibo_dominio' | 'h2_consultar_registros_recorte';
 class AcessoRecibosNegado extends Error {}
 
 function sessaoValida(v: SessaoH2 | null): v is SessaoH2 {
@@ -36,7 +37,7 @@ export function validarConfiguracaoH2(config:ConfiguracaoH2):void {
   }
 }
 
-function criarTransporteH2(config: Configuracao) {
+export function criarTransporteH2(config: ConfiguracaoTransporteH2) {
   validarConfiguracaoH2(config);
   const {origem,chavePublicavel,obterSessao}=config;
   const transporte = config.transporte ?? fetch;
@@ -82,7 +83,7 @@ function criarTransporteH2(config: Configuracao) {
   return chamar;
 }
 
-export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraFatia {
+export function criarPortaRpcPrimeiraFatia(config: ConfiguracaoTransporteH2): PortaPrimeiraFatia {
   const chamar=criarTransporteH2(config);
   return {
     consultar: pedido => chamar('h2_consultar_primeira_fatia',{ p:pedido }),
@@ -91,7 +92,7 @@ export function criarPortaRpcPrimeiraFatia(config: Configuracao): PortaPrimeiraF
 }
 
 /** Adaptador candidato separado; o Lab v1 não chama esta RPC. */
-export function criarPortaRpcRecibosH2(config:Configuracao):PortaRecibosH2 {
+export function criarPortaRpcRecibosH2(config:ConfiguracaoTransporteH2):PortaRecibosH2 {
   const chamar=criarTransporteH2(config);
   return {consultar:async pedido=>{
     try {return {estado:'recebido',resposta:await chamar('h2_recibos_tarefas',{p:pedido})};}

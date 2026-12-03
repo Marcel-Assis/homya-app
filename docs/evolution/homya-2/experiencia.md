@@ -2,6 +2,8 @@
 
 01/12/2026. Marcel aprovou priorizar a definição da experiência, dos componentes, da transição e dos testes antes de aprofundar a refatoração das telas antigas. O layout, nomes e navegação abaixo são hipóteses para prototipar e aprovar; não são aprovação visual. DEC-M-010. Preservar G-DADOS, G-SEG, G-CODIGO, escopo MVP e autorização de produção.
 
+> **DEC-M-015 (02/12):** a IA escolhida pelo usuário pode organizar e configurar os componentes do ecossistema por Connect, inclusive a partir do cliente externo. Aba de conversa interna é opção, não requisito nem gateway Gemini obrigatório. A interface deve apresentar o resultado real das operações e permitir as mesmas ações manualmente. Ver [arquitetura-core.md](arquitetura-core.md).
+
 ## 1. Objetivo e modelo mental
 
 O Homya é o ambiente em que o usuário organiza e acompanha o que precisa resolver, com ou sem IA. A interface não espelha tabelas ou a lista de ferramentas. A IA pode conversar, esclarecer, pesquisar quando tiver fonte autorizada, propor configuração de componentes e ações; o Core valida a capacidade e autoriza a execução. Toda proposta revela o efeito, destino, limites e oportunidade de revisar. O usuário consegue agir manualmente sem ser obrigado a conversar.
@@ -17,7 +19,7 @@ Três conceitos não confundidos:
 |---|---|---|---|
 | Hoje | O que precisa da minha atenção agora? | Resumo acionável, agenda/linha do tempo, pendências, próximos passos; hoje/amanhã/semana como períodos | Uma lista de todos os módulos |
 | Espaços | Como organizo uma área da minha vida? | Lista de espaços, templates, componentes configuráveis; detalhes por foco | Tela diferente para cada combinação de componente |
-| IA | Como resolver, configurar ou entender algo? | Conversa, contexto autorizado, esclarecimentos, propostas, revisão, resultados, fornecedor conectado | Executor irrestrito ou requisito para usar o app |
+| Conexões / IA (hipótese) | Como conectar minha IA e organizar por conversa? | Conexões, permissões, revisão, resultados; conversa interna apenas se suportada | Chatbot próprio obrigatório, executor irrestrito ou requisito para usar o app |
 | Evolução | O que mudou e o que merece atenção? | Indicadores contextualizados, histórico, metas e feedback | Nota universal, relatório inventado ou gamificação obrigatória |
 
 Perfil/ajustes, conta, privacidade, notificações, ajuda e busca ficam acessíveis por entradas contextuais; não somem. Criar (+) mantém ação rápida manual. IA pode ser invocada a partir de qualquer espaço ou item com contexto explícito; conversar sem compartilhar o espaço inteiro. Alternativa de três destinos com IA contextual poderá ser testada, sem aumentar níveis de navegação. Não fixar quantidade final de rotas: quatro destinos não significam quatro páginas totais; detalhes, conta, rotas de recuperação, links e configurações ainda precisam funcionar.
@@ -64,6 +66,28 @@ Instância de componente (modelo lógico, ainda sem schema de banco): id, tipo/v
 ## 6. Design e estados
 
 Reutilizar tokens, tipografia, componentes UI, acessibilidade AA, toque mínimo 44 px. Prototipar primeiro em viewport móvel (claro/escuro), depois adaptar desktop/PWA. Prioridade visual = próxima ação, estado atual e contexto; não esconder ações essenciais em menus profundos. Estados obrigatórios: vazio, carregamento, offline/pendente, erro recuperável, sem permissão, capacidade ausente, confirmação, desfazer. Explicações curtas e progressivas. Uma ação = feedback de estado, não duplicação de botões. Revisar heurísticas Nielsen e fluxo manual/IA antes de aprovar. Prints e aprovação de Marcel antes de substituir navegação.
+
+## 6.1. Referências de UI/UX e direção visual H2 (02/12/2026)
+
+A referência atual do produto deve ser interpretada em três dimensões, não como uma reprodução de interfaces de terceiros.
+
+| Referência | O que aproveitar | O que não pressupor |
+|---|---|---|
+| Notion | Espaços personalizáveis, componentes/blocos reutilizáveis, múltiplas apresentações dos mesmos registros, organização manual e por IA externa, edição contextual | Copiar aparência, editor de documentos, barra lateral ou modelo de banco; o Homya precisa atender a organização cotidiana e o uso móvel |
+| Scratch (referência de composição registrada na revisão de 30/11) | Componentes e parâmetros combináveis, compatibilidade explícita, composição compreensível para IA e usuário | Editor de programação visual obrigatório, DSL arbitrária ou blocos de código para o usuário |
+| JARVIS (referência conceitual da especificação) | Continuidade entre compreensão de uma necessidade, organização, ação autorizada e acompanhamento; redução de carga mental | Chatbot obrigatório, agente autônomo irrestrito, estética futurista ou interface de filme |
+
+**Preferência vigente:** interface moderna, clean, personalizável e consistente. Como direção de exploração de design, usar hierarquia tipográfica clara, respiro, contraste adequado, poucos elementos decorativos, densidade ajustável quando útil e componentes discretos. Prever tema escuro e claro; paleta, tipografia, tokens, ícones, dimensões e layout definitivos dependem de prototipação e aprovação. Não herdar a identidade do protótipo como obrigação; padrões H1 continuam válidos para H1 e para a construção funcional provisória, sem determinar o design final H2. As referências acima são conceituais, não layouts aprovados. Não retomar propostas de UX/UI anteriores descartadas pelo proprietário.
+
+**Critérios de experiência para a próxima fase (orientações de projeto, não aprovação visual):**
+- Hoje: prioridade, próxima ação e contexto visíveis; detalhes em divulgação progressiva. Uma atividade não deve parecer múltiplas entidades em visões diferentes.
+- Espaços: criar a partir de necessidade/objetivo, escolher ou combinar componentes, configurar propriedades compatíveis, fixar/reordenar/ocultar/restaurar. Mesmo dado canônico em diferentes visões; ocultar/remover instância não exclui registros.
+- IA externa: mostrar conexão, escopos, revogação, propostas com prévia das mudanças, aprovação e resultado real. Alterações por IA devem refletir-se no Workspace e poder ser editadas manualmente; não exigir chat interno para usar o produto.
+- Navegação estável: adaptar conteúdo, não deslocar controles ou impor nova organização; ações frequentes fáceis de encontrar, recuperação de erros e desfazer quando suportado.
+- Acessibilidade e responsividade: revisão móvel/desktop, claro/escuro, teclado/foco, leitores de tela, contraste AA e alvos de toque; aplicar heurísticas de Nielsen com cenários reais e evitar decisões somente cosméticas.
+- Validar protótipos de jornadas completas (criar espaço, registrar hábito, reorganizar agenda, conectar IA, revisar alteração, recuperar falha), com prints reais e feedback antes de aprovar navegação/identidade definitiva. A etapa atual continua funcional, conforme DEC-M-014.
+
+Nenhum outro aplicativo foi confirmado como referência estética obrigatória nesta direção; referências adicionais de benchmarking podem ser propostas e avaliadas posteriormente, sem confundir pesquisa, inspiração e decisão aprovada.
 
 ## 7. Primeira entrega vertical
 

@@ -1,4 +1,6 @@
-# Revisão do MVP pessoal — 30/11/2026
+# Revisão histórica do MVP pessoal — 30/11/2026
+
+> **SUPERADO como direção de fornecedor pela DEC-M-015 (02/12/2026).** Este documento registra a fase anterior; não implementar Gemini como padrão, requisito ou prioridade. A IA escolhida pelo usuário opera o ecossistema Homya via Connect e capacidades autorizadas. Consulte [arquitetura-core.md](arquitetura-core.md), [mvp.md](mvp.md) e [execucao.md](execucao.md). Preservam-se os princípios de segurança, composição e contexto mínimo; gateway pago opcional desligado.
 
 Marcel aprovou no ChatGPT a recomendação de iniciar com Gemini Flash, Google Search integrado e arquitetura híbrida simples. Este registro é insumo para revisão de D-01/D-03 e ADR 0006; não substitui silenciosamente o escopo congelado nem a aprovação de produção do Gus.
 
