@@ -306,7 +306,7 @@ export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamen
 
 /** Comparar itens da lista sem diferença de maiúscula, acento ou espaço. */
 export function normalizar(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** A data de hoje no fuso da casa (padrão São Paulo). */

@@ -53,7 +53,7 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Arquivos: `worker/index.ts` e `wrangler.jsonc` (homya.app/mcp e os metadados do OAuth no domínio do site; verificação de domínio da OpenAI),
   `homya-mcp/index.ts` (metadados com o endereço público), `blocos.ts` (as três anotações explícitas), `public/conectar-ia.html` (documentação pública),
   `public/privacidade.html` (seção "Conectar a sua IA"), `lojas/diretorios-ia/` (fichas, pacote do ChatGPT, casos de teste). PR desta branch (`claude/project-thread-50lq72`).
-- Migrações: nenhuma. Produção: a `homya-mcp` v4 só é publicada com o ok do Gus ou do Marcel; até lá, o endereço do Supabase segue valendo e o app continua mostrando ele.
+- Migrações: nenhuma. Produção: `homya-mcp` v4 publicada em 03/12 com o ok do Gus (cartão, 02:55Z); conferido que o metadado sai com `https://homya.app/mcp` só com o cabeçalho do Worker. O app continua mostrando o endereço do Supabase até o teste do novo.
 - Testes: `__tests__/worker.test.ts` (5) e as anotações em `__tests__/homya2-blocos.test.ts`; `wrangler deploy --dry-run` aceitou a configuração.
 - Riscos: o Auth do Supabase pode recusar o `resource` com o endereço novo; testar com a conta do Marcel antes de trocar o endereço no app.
 
