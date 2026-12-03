@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (71)
+## Rotas (75)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -57,6 +57,10 @@
 | `/eu/recompensas` | `src/app/(abas)/eu/recompensas.tsx` | gamificacao | `gamificacao.moedas` |
 | `/eu/rotina` | `src/app/(abas)/eu/rotina/index.tsx` | rotina | `rotina` |
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
+| `/h2` | `src/app/(abas)/h2/index.tsx` | assistente | `assistente.visual-h2` |
+| `/h2/perfil` | `src/app/(abas)/h2/perfil.tsx` | assistente | `assistente.visual-h2` |
+| `/h2/planejar` | `src/app/(abas)/h2/planejar.tsx` | assistente | `assistente.visual-h2` |
+| `/h2/vida` | `src/app/(abas)/h2/vida.tsx` | assistente | `assistente.visual-h2` |
 | `/habito/[id]` | `src/app/(abas)/habito/[id]/index.tsx` | habitos | `habitos.dieta`, `habitos.pagina` |
 | `/habito/[id]/[ex]` | `src/app/(abas)/habito/[id]/[ex].tsx` | habitos.treino | `habitos.treino` |
 | `/habito/[id]/corrida/[dia]` | `src/app/(abas)/habito/[id]/corrida/[dia].tsx` | habitos.corrida | `habitos.corrida` |

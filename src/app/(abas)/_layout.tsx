@@ -83,6 +83,8 @@ export default function Abas() {
             <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />
             <Tabs.Screen name="eu/homya2" options={{ title: 'Homya 2' }} />
+            {/* a área do Homya 2 (tema e menu próprios, h2/_layout.tsx): o menu do app some lá dentro */}
+            <Tabs.Screen name="h2" options={{ title: 'Homya 2' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
             <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
