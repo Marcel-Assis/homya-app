@@ -254,7 +254,7 @@ function ListaMercado() {
         ) : null}
         {verba && lista.length && prev.conhecidos ? (
           <View className="mt-3">
-            <Barra pct={(verba.usado + prev.total) / verba.verba} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor={verba.sobra - prev.total < 0 ? 'destructive' : 'primary'} />
+            <Barra limite pct={(verba.usado + prev.total) / verba.verba} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor={verba.sobra - prev.total < 0 ? 'destructive' : 'primary'} />
           </View>
         ) : null}
         {verba || ida ? (

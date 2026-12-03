@@ -1200,7 +1200,7 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
             <Texto estilo="numero" className="mb-2">
               {brl(S0.tot)}
             </Texto>
-            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
+            {S0.bud ? <Barra limite pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
             <Texto estilo="detalhe" tom="suave" className="mt-2">
               {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Editar'}
               {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}
