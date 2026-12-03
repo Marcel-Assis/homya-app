@@ -126,3 +126,15 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   `src/tema/h2.ts`, `TemaH2` em `TemaProvider.tsx`, `src/dados/regras/h2.ts`; Seu perfil › Homya 2 agora abre `/h2`. PR da branch `claude/project-thread-si4vn5`, sobre o #329.
 - Migrações: nenhuma. Testes: `__tests__/h2-regras.test.ts` e o AA do tema em `__tests__/tokens.test.ts`; prints no PR.
 - Próximos passos: ligar os estados da forma da IA ao que a IA conectada está fazendo (registro h2_registro), e o tema claro se o Gus pedir.
+
+**03/12/2026 | Claude | Lote C2: o conector com mais leituras, editar e apagar, hábitos, metas, rotina e renda**
+- Origem: o teste do Gus com o ChatGPT (03/12 ~03:00Z): leituras e conexão funcionando; faltavam perfil, anotações, agenda por período,
+  tarefas feitas, editar e apagar, respostas estruturadas e os módulos pessoais. Escopo escolhido pelo Gus no cartão (03/12 03:01Z): "Tudo, com hábitos e metas".
+- Blocos novos (24 no total): `ver_perfil`, `ver_periodo` (até 31 dias), `ver_tarefas` (abertas ou feitas), `ver_anotacoes`, `buscar`, `ver_habitos`,
+  `ver_metas`, `ver_rotina`, `ver_renda`; destrutivos com `confirmado=true`: `editar_tarefa`, `apagar_tarefa`, `editar_compromisso`, `apagar_compromisso`,
+  `editar_anotacao`, `apagar_anotacao`, `tirar_da_lista`. Toda leitura devolve `structuredContent` com `outputSchema`.
+- Regras: só muda ou apaga o que a pessoa criou (a mesma regra do app); hábitos, metas, rotina, renda e contas são só lidos (nada de dinheiro);
+  a descoberta dos blocos é o próprio `tools/list`. Sem migração (o `h2_registro` já aceita tasks, events, shopping_items e notes).
+- Textos: `public/conectar-ia.html`, `public/privacidade.html#ia-conectada` e `lojas/diretorios-ia/` (ficha, tabela dos blocos e 3 casos de teste novos).
+- Testes: Jest `homya2-blocos` 36 (paridade com `ehHabito`, `tipoDoDia` e `linhaDoDia` do app); ponta a ponta local (Deno + Supabase local) dos 24 blocos,
+  incluindo recusa sem `confirmado` e recusa de apagar a tarefa de outra pessoa.
