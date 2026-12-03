@@ -18,14 +18,17 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","is_anonymous":false,"session_id":"33333333-3333-4333-8333-333333333333"}',true);
 do $$
-declare d date:=(statement_timestamp() at time zone 'UTC')::date; rec uuid; r jsonb; alvo text; filho text; h text; rot text; s text;
+declare d date:=(statement_timestamp() at time zone 'UTC')::date; rec uuid; r jsonb; alvo text; filho text; outro text; h text; rot text; s text;
  op uuid:=gen_random_uuid(); ed uuid:=gen_random_uuid(); p jsonb;
 begin
  r:=public.h2_consultar_dominio('tarefas',d,d,'UTC');rec:=(r->>'recorte')::uuid;
  select v->>'ref' into alvo from jsonb_array_elements(r->'resposta'->'itens') v where v->'dados'->>'titulo'='Avulsa';
+ select v->>'ref' into outro from jsonb_array_elements(r->'resposta'->'itens') v where v->>'tipo'='tarefa' and v->'dados'->>'titulo'='Outra';
  select v->>'ref' into filho from jsonb_array_elements(r->'resposta'->'itens') v where v->>'tipo'='passo';
  if alvo is null or filho is null or r::text like '%aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa%' then raise exception 'Recorte %',r; end if;
  if public.h2_confirmar_dominio(gen_random_uuid(),'tarefas',rec,alvo,0,'marcar_passo',jsonb_build_object('filho',filho,'marcado',true))->>'estado' is distinct from 'recusado' then raise exception 'Passo de outra tarefa'; end if;
+ if outro is null then raise exception 'Outra tarefa ausente'; end if;
+ if public.h2_confirmar_dominio(gen_random_uuid(),'tarefas',rec,outro,0,'marcar_passo',jsonb_build_object('filho',filho,'marcado',true))->>'estado' is distinct from 'confirmado' then raise exception 'Passo da própria tarefa'; end if;
  -- Parâmetro estruturalmente válido, mas semântica inválida: recibo terminal.
  r:=public.h2_confirmar_dominio(gen_random_uuid(),'tarefas',rec,alvo,0,'detalhes','{"titulo":"Inválida","duracaoMin":0,"prioridade":null,"prazo":null,"avisoMin":null}');
  if r->>'estado' is distinct from 'recusado' or public.h2_consultar_recibo_dominio('tarefas',(r->>'operacaoId')::uuid) is distinct from r then raise exception 'Recusa terminal %',r; end if;
@@ -45,7 +48,7 @@ begin
  if public.h2_confirmar_dominio(gen_random_uuid(),'habitos',null,null,null,'criar',p)->>'estado' is distinct from 'confirmado' then raise exception 'Hábito'; end if;
  r:=public.h2_consultar_dominio('habitos',d,d,'UTC');rec:=(r->>'recorte')::uuid;h:=r->'resposta'->'itens'->0->>'ref';
  if public.h2_confirmar_dominio(gen_random_uuid(),'habitos',rec,h,0,'registrar',jsonb_build_object('dia',to_char(d,'YYYY-MM-DD'),'valor',1))->>'revisao' is distinct from '1' then raise exception 'Registro não confirmado'; end if;
- if public.h2_consultar_registros_recorte(rec,h)->'itens'->0->>'valor' is distinct from '1' then raise exception 'Registro'; end if;
+ if (public.h2_consultar_registros_recorte(rec,h)->'itens'->0->>'valor')::numeric is distinct from 1::numeric then raise exception 'Registro'; end if;
  if public.h2_confirmar_dominio(gen_random_uuid(),'rotinas',null,null,null,'criar','{"titulo":"Manhã"}')->>'estado' is distinct from 'confirmado' then raise exception 'Rotina'; end if;
  if public.h2_confirmar_serie(gen_random_uuid(),null,null,null,null,'Caminhar',d,null,null,'UTC','dias',1,null,null,20,null,null)->>'estado' is distinct from 'confirmado' then raise exception 'Série'; end if;
  r:=public.h2_consultar_dominio('rotinas',d,d,'UTC');rec:=(r->>'recorte')::uuid;

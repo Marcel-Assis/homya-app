@@ -258,7 +258,7 @@ begin
     if dominio='compromissos' and p->>'fuso'<>janela.fuso then return resposta; end if;
     if tipo_filho is not null then
       select m.alvo into filho from homya_privado.recorte_dominios m where m.titular_id=u and m.recorte_id=rec
-        and m.ref=(p->>'filho') and m.tipo=tipo_filho and (tipo_filho='serie' and m.pai is null or m.pai=alvo);
+        and m.ref=(p->>'filho') and m.tipo=tipo_filho and (tipo_filho='serie' and m.pai is null or m.pai=confirmar_dominio_h2.alvo);
       if not found then return resposta; end if;
     end if;
   end if;

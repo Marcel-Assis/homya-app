@@ -27,7 +27,8 @@ begin
  r:=public.h2_ia_reservar(b,bs,gen_random_uuid(),120000,120000);rid2:=(r->>'reserva')::uuid;
  if rid2 is null or public.h2_ia_reservar(u,s,gen_random_uuid(),120000,120000)->>'estado' is distinct from 'limite' then raise exception 'Teto global'; end if;
  if public.h2_ia_reconciliar(rid,b,100,100,'ok',true) then raise exception 'Titular incorreto'; end if;
- if not public.h2_ia_reconciliar(rid,u,100,100,'ok',true) or public.h2_ia_reconciliar(rid,u,0,0,'falha',false) then raise exception 'Reconciliação'; end if;
+ if not public.h2_ia_reconciliar(rid,u,100,100,'ok',true) then raise exception 'Reconciliação'; end if;
+ if public.h2_ia_reconciliar(rid,u,0,0,'falha',false) then raise exception 'Reconciliação duplicada'; end if;
  if not public.h2_ia_reconciliar(rid2,b,0,0,'falha',false) then raise exception 'Falha sem recibo'; end if;
  r:=public.h2_ia_consumo(u,s,120000,120000);
  if r->>'usadoMicro' is distinct from '900' or r->>'saldoMicro' is distinct from '59100' or r->>'chamadas' is distinct from '1' then raise exception 'Consumo %',r; end if;
