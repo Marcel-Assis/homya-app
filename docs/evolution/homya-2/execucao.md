@@ -68,3 +68,23 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Migrações: nenhuma. Produção: nada (a flag continua desligada para todos).
 - Testes: Jest `assistente-revisao` (7 casos) e os 25 anteriores do assistente verdes; tipos e lint sem erro novo.
 - Riscos: layout novo precisa do ok do Gus antes do merge (AGENTS.md).
+
+**03/12/2026 | Claude | Reabertura do homya.app e lote C1: o Homya como conector da IA da pessoa (DEC-M-015)**
+- Reabertura: a manutenção eram duas coisas no Cloudflare (conta do Marcel): a Route `homya.app/*` do Worker `homya-manutencao` e a
+  variável de build `EXPO_PUBLIC_H1_MANUTENCAO=true` no Worker `homya-app` (o app publicado bloqueava todo mundo sem o Worker de
+  manutenção na frente). O Gus trocou a variável para `false`, refez o build e tirou a Route (03/12 ~01:37Z); conferido no bundle publicado.
+  Sobra inofensiva: a aplicação do Zero Trust Access em `homya.app/acesso-homya`.
+- Decisão (Gus, 03/12): Homya 2 dentro do Homya 1, só para contas escolhidas, no banco atual com prefixo `h2_`; a IA da pessoa
+  (Claude, ChatGPT, Gemini) orquestra blocos prontos. Nada do PR #328 nem do banco `homya-2`.
+- Arquivos: `supabase/functions/homya-mcp/` (MCP Streamable HTTP sem estado; 7 blocos em `blocos.ts`), `src/dados/homya2.ts`,
+  `src/app/(abas)/eu/homya2.tsx` (Seu perfil › Homya 2), `src/app/oauth/consent.tsx` (tela de permissão do OAuth), migração v191 (`h2_registro`).
+- Login da IA: OAuth 2.1 do próprio Supabase Auth (registro dinâmico de cliente, PKCE); o token é da pessoa, então o RLS de sempre vale.
+  A gravação do conector é no servidor (não há aparelho nem fila); o app relê ao abrir.
+- Testes: Jest `homya2-blocos` (16); pgTAP `111_homya2_registro` (11) e banco local 337/337; ponta a ponta local com Deno + Supabase local:
+  sem login 401 com a descoberta, conta sem flag 403, os 7 blocos (criar, concluir com a próxima da repetição, compras sem repetir, contas).
+- Para ligar em produção (ok do Gus): aplicar v191; publicar a função `homya-mcp`; no painel do Supabase, Authentication › OAuth Server
+  (ligar, caminho `/oauth/consent` em homya.app, registro dinâmico); ligar `homya_2` nas contas do Gus e do Marcel; layout aprovado e merge.
+- Produção (ok do Gus, 03/12 01:49Z, "só a conta marcel.hrzn"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
+  flag `homya_2` ligada só na conta marcel.hrzn@gmail.com. Falta ligar o OAuth Server no painel do Supabase (hoje responde "OAuth server is disabled").
+- Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
+  mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.

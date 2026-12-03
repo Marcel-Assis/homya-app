@@ -21,6 +21,7 @@ import { AvisoProvider, BarraDoTeclado, ComemorarProvider,Botao,Texto } from '@/
 import { AvisoDaRecusa } from '@/components/SeloRede';
 import { RecuperarSenha } from '@/components/RecuperarSenha';
 import { useConviteDoLink } from '@/dados/conviteLink';
+import { useRetomarConsentimento } from '@/dados/homya2';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
 import { ligarErros } from '@/dados/erros';
@@ -45,6 +46,7 @@ function Portao() {
   if (!carregando) marcar('sessao');
   if (fontes) marcar('fontes');
   if (erroFontes) marcar('fontesErro');
+  useRetomarConsentimento(!!sessao, pronto); // Homya 2: a IA pediu acesso antes do login
   useEffect(() => {
     if (!pronto) return;
     marcar('pronto');
@@ -71,6 +73,10 @@ function Portao() {
         </Stack.Protected>
         <Stack.Protected guard={!!sessao && !!casa}>
           <Stack.Screen name="(abas)" />
+        </Stack.Protected>
+        {/* Homya 2: a IA da pessoa pede acesso por aqui (OAuth do Supabase Auth); com sessão, com ou sem casa */}
+        <Stack.Protected guard={!!sessao}>
+          <Stack.Screen name="oauth/consent" />
         </Stack.Protected>
       </Stack>
       <BarraDoTeclado />

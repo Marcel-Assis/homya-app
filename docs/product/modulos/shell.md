@@ -26,15 +26,15 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (7 arquivos, 488 linhas)
+## Código (7 arquivos, 501 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/MenuBrilho.tsx` | 201 | O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). | ALTURA_MENU, MenuBrilho |
-| `src/app/(abas)/_layout.tsx` | 113 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
-| `src/app/_layout.tsx` | 94 | A raiz: | Raiz |
+| `src/app/(abas)/_layout.tsx` | 114 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
+| `src/app/_layout.tsx` | 106 | A raiz: | Raiz |
 | `src/components/Logo.tsx` | 33 | A marca do Homya: | SIMBOLO_H, Simbolo, Logo |
 | `src/lib/porItem.tsx` | 19 | A página de um item (/habito/[id], /conta/[id]…) é uma rota só no menu de baixo, que troca de item pelo ender… | chaveDoItem, porItem |
 | `src/dados/regras/link.ts` | 16 | Links que abrem o app (testados em __tests__/link.test.ts). | conviteDoLink |

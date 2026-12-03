@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
 
-Palavras que levam aqui: assistente, homya 2, ia, inteligência, intenção, replanejar, imprevisto, memória, planejador, conversa, jarvis. Consulta rápida: `npm run context -- assistente`.
+Palavras que levam aqui: assistente, homya 2, ia, inteligência, intenção, replanejar, imprevisto, memória, planejador, conversa, jarvis, mcp, conector, oauth, chatgpt, gemini. Consulta rápida: `npm run context -- assistente`.
 
 ## Notas (escritas à mão)
 
@@ -18,13 +18,15 @@ Palavras que levam aqui: assistente, homya 2, ia, inteligência, intenção, rep
   Plano e atividade ainda viram observação ("faça pela tela do plano"). A IA recebe só ref, título e origem; o id real fica no aparelho.
 <!-- /manual -->
 
-## Funcionalidades (6)
+## Funcionalidades (8)
 
 Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Estado = o que existe no código; validação = o que comprova.
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `assistente` | Assistente (Homya 2.0) | Hoje > atalho Assistente (só com a flag) > /hoje/assistente | escondida | todos |
+| · `assistente.area-h2` | Área do Homya 2 e permissão da IA | Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent | escondida | todos |
+| · `assistente.conector` | Conector do Homya para a IA da pessoa (Homya 2) | Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth | escondida | todos |
 | · `assistente.contrato` | Contrato da intenção e política de risco | — | escondida | todos |
 | · `assistente.interpretar` | Interpretar o pedido (IA no servidor e intérprete local) | — | escondida | todos |
 | · `assistente.memoria` | O que o assistente lembra | /hoje/memoria (link na tela do assistente) | escondida | todos |
@@ -34,6 +36,8 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 ### O que cada uma faz
 
 - **Assistente (Homya 2.0)** (`assistente`): Pedido em texto vira intenção tipada; o app monta a proposta do dia; a pessoa revisa; o app executa pelas gravações de sempre. _Também: homya 2, ia, inteligência pessoal._
+- **Área do Homya 2 e permissão da IA** (`assistente.area-h2`): Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA. _Também: homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso._
+- **Conector do Homya para a IA da pessoa (Homya 2)** (`assistente.conector`): A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa blocos prontos (ver o dia, criar e concluir tarefa, compromisso, compras, anotar, ver contas) com o login da própria pessoa. _Também: mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth._
 - **Contrato da intenção e política de risco** (`assistente.contrato`): Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
 - **Interpretar o pedido (IA no servidor e intérprete local)** (`assistente.interpretar`): Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
 - **O que o assistente lembra** (`assistente.memoria`): Fatos só da pessoa (rotina, preferência, restrição...), ver, acrescentar e apagar; apagar vale mesmo sem a flag. _Também: memória, fatos._
@@ -42,8 +46,15 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 
 ### Regras
 
-Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
+- Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
+- O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
+- Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
+- Lê e grava com o token da pessoa (RLS de sempre); nunca service_role. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
+- O que a IA cria é "só minha" por padrão; anotação é sempre só da pessoa; contas só são lidas. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa`)
+- Item que já está na lista de compras não entra de novo (sem diferença de acento ou maiúscula). (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerCompras`)
+- Cada gravação vai para o registro h2_registro (sem o texto da conversa); guarda as 200 mais recentes. (`assistente.conector`; evidência: `supabase/migrations/20261203020000_v191_homya2_conector.sql`)
 - Campo, tipo ou ferramenta desconhecidos recusam o pedido inteiro. (`assistente.contrato`; evidência: `supabase/functions/assistente/contrato.ts#validarPedido`)
 - Ferramenta fora da lista é bloqueada e sempre pede aprovação. (`assistente.contrato`; evidência: `supabase/functions/assistente/contrato.ts#riscoDe`)
 - Sem reconhecer o pedido, responde "não sei fazer isso ainda"; nunca inventa ação. (`assistente.interpretar`; evidência: `supabase/functions/assistente/simulado.ts#interpretarLocal`)
@@ -56,7 +67,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critér
 - Replanejar outro dia que não hoje vira pergunta; nunca um plano inventado. (`assistente.revisao`; evidência: `src/dados/regras/assistente/revisao.ts#revisaoDoPedido`)
 - A mesma execução não se aplica duas vezes; o registro guarda só tipos e contagens, nunca o texto. (`assistente.revisao`; evidência: `src/dados/assistente.ts#useAssistente`)
 
-## Código (7 arquivos, 748 linhas)
+## Código (10 arquivos, 1059 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -65,8 +76,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/assistente.ts` | 169 | Homya 2.0 — o assistente no app (ADR 0005 e 0006): | useAssistenteLiberado, useAssistente, darRetorno, lerMemoria, salvarFato, apagarFato |
 | `src/app/(abas)/hoje/assistente.tsx` | 153 | Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. | PaginaAssistente |
 | `src/dados/regras/assistente/planejador.ts` | 146 | Homya 2.0 — planejador determinístico do dia (ADR 0006, especificação §3.3). | MARGEM, paraMinutos, planejarDia, mudancasReais |
+| `src/app/(abas)/eu/homya2.tsx` | 128 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
+| `src/dados/homya2.ts` | 102 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, consentimentoPendente, esquecerConsentimento, useRetomarConsentimen… |
 | `src/dados/regras/assistente/operacoes.ts` | 97 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
 | `src/app/(abas)/hoje/memoria.tsx` | 91 | Homya 2.0 — o que o assistente lembra (F03, M-02, M-14): | PaginaMemoria |
+| `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/assistente/dia.ts` | 46 | Homya 2.0 — do que o app já tem (tarefas, compromissos e lista de compras) ao dia que o planejador entende e … | DURACAO_TAREFA, DURACAO_COMPROMISSO, INICIO_DO_DIA, FIM_DO_DIA, diaDoAssistente, fatosValidos |
 | `src/dados/regras/assistente/revisao.ts` | 46 | Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). | APLICAVEIS, revisaoDoPedido |
 
@@ -81,3 +95,9 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 ## Testes
 
 `__tests__/assistente-operacoes.test.ts`, `__tests__/assistente-planejador.test.ts`, `__tests__/assistente-revisao.test.ts`. Rodar: `npx jest __tests__/assistente-operacoes.test.ts __tests__/assistente-planejador.test.ts __tests__/assistente-revisao.test.ts`.
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-015` Gus, 03/12/2026: Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não… (thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya))

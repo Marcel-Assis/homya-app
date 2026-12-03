@@ -920,3 +920,15 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: A cada marco (MVP, dogfooding, beta), ou se uma nova versão da documentação mestre for enviada.
+- id: DEC-M-015
+  quem: Gus
+  datas:
+  - 03/12/2026
+  fonte: thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya)
+  texto: 'Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não há migração no fim. Visão: a pessoa conecta a IA que já usa (ChatGPT, Claude, Gemini) e essa IA manda o Homya orquestrar componentes prontos, como blocos de Scratch; o caminho é o Homya ser um conector MCP com o login OAuth do próprio Supabase Auth. (Numeração a partir de 015 porque 006 a 014 existem na branch do PR #328, que não entrou na main.)'
+  modulos:
+  - assistente
+  - plataforma
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o conector for aberto para mais contas, ou se o OAuth do Supabase Auth deixar de servir aos conectores das IAs.
