@@ -61,7 +61,7 @@ export default function SeuPerfil() {
         {/* as moedas do Plus (proposta 01/11): no Grátis a página abre com a prévia e o convite */}
         {ligados && MOEDAS_LIGADAS ? <Linha titulo="Recompensas" icone={Coins} aoTocar={() => router.push('/eu/recompensas')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
-        {homya2 ? <Linha titulo="Homya 2" icone={Blocks} valor="Em testes" aoTocar={() => router.push('/eu/homya2')} /> : null}
+        {homya2 ? <Linha titulo="Homya 2" icone={Blocks} valor="Em testes" aoTocar={() => router.push('/h2')} /> : null}
       </Grupo>
 
       {/* a ajuda: as perguntas, o que é novo e a conversa com a equipe */}
