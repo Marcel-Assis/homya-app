@@ -1,7 +1,8 @@
 # Homya 2.0: especificação oficial (Documentação mestre v0.4)
 
 > **Fonte oficial no repositório** desde 30/11/2026 (importada do arquivo enviado pelo Gus, "Homya_2_Documentacao_Mestre_v0.4.md").
-> **Precedência:** a seção 20 prevalece sobre as anteriores em conflito; a seção 0 limita o escopo do MVP.
+> **Precedência:** DEC-M-015, DEC-M-017 e a [ADR 0008](../../product/decisoes/0008-homya-2-conector.md) (03/12/2026: conector MCP da IA da pessoa, banco único, tema escuro só na área do Homya 2)
+> prevalecem sobre este documento; depois, a seção 20 prevalece sobre as anteriores em conflito. Este documento vale como visão, não como plano de execução.
 > Estado real, lotes e evidências: [execucao.md](execucao.md). Auditoria de 30/11: [auditoria-2026-11-30.md](auditoria-2026-11-30.md).
 > Escopo congelado do MVP: [mvp.md](mvp.md). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > **Diferenças em relação ao arquivo original:** (1) a seção 7 foi generalizada: os dados do caso real do fundador ficam só na conta dele, nunca no Git

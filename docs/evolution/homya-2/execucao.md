@@ -5,7 +5,21 @@
 > Atualizar ao fim de cada lote, no formato abaixo; não marcar como feito o que só foi planejado; citar SHA, PR, run e evidência.
 > O registro do Lab de 29/11 está arquivado em [historico-lab-29-11.md](historico-lab-29-11.md).
 
-## Estado em 30/11/2026
+## Estado em 03/12/2026
+- **Rumo:** o Homya é um conector MCP que a IA da própria pessoa usa (DEC-M-015, [ADR 0008](../../product/decisoes/0008-homya-2-conector.md)), no app e no banco atuais,
+  tabelas `h2_`, flag `homya_2`. Banco `homya-2` e PR #328 congelados. O assistente interno da v190 (flag `homya_assistente`) fica congelado como está.
+- **Quem conduz:** Claude (estratégia, especificação, documentação e desenvolvimento; Gus, 03/12, DEC-M-016). Decisores: Gus e Marcel, com o mesmo peso.
+- **Produção:** v191 (`h2_registro`) aplicada e `homya-mcp` v3 publicada (03/12); OAuth Server do Supabase ligado (03/12 02:08Z);
+  flag `homya_2` só na conta do Marcel. homya.app reaberto (03/12 ~01:37Z).
+- **Visual:** a área do Homya 2 ganha tema próprio, só escuro (DEC-M-017), em outra thread; layout com prints e ok antes do merge.
+
+## Próximo passo
+1. Marcel conecta a IA dele ao conector e usa no dia a dia; registrar o que faltou em blocos (lote C2).
+2. Tema escuro da área do Homya 2 (thread própria), com prints.
+3. Decidir o destino do assistente interno da v190 (manter congelado, remover ou virar bloco do conector).
+
+## Histórico de 30/11 (assistente interno, congelado)
+### Estado em 30/11/2026
 - **Marco:** 1 (auditoria curta e escopo congelado) concluído (#293 mesclado 30/11); marco 2 (MVP utilizável) começa no lote 1.
 - **Responsável técnico:** Claude (pedido do Gus, 30/11). Decisor: Gus; Marcel também aprova layout e banco (AGENTS.md).
 - **Hospedeiro:** dentro do app atual, por flag por conta (Gus, 30/11 09:17Z, ADR 0005).
@@ -15,7 +29,7 @@
   A v190 não está no histórico de migrações do banco (foi pelo SQL Editor); não usar `migration repair` sem decisão.
 - **Prontidão do MVP:** 0 de 15 itens validados ([mvp.md](mvp.md)); 12 em execução. Falta: ok do layout do lote 2, compras com pesquisa real, IA real, gates.
 
-## Próximo passo
+### Próximo passo (30/11)
 1. Lote 2: prints ao Gus; com o ok do layout, mesclar. Depois ligar a flag na conta do Gus (com o ok dele) para o uso real.
 2. Lote 3: IA real (chave), compras com fonte, visão geral e eventos.
 
@@ -85,12 +99,18 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Para ligar em produção (ok do Gus): aplicar v191; publicar a função `homya-mcp`; no painel do Supabase, Authentication › OAuth Server
   (ligar, caminho `/oauth/consent` em homya.app, registro dinâmico); ligar `homya_2` nas contas do Gus e do Marcel; layout aprovado e merge.
 - Produção (ok do Gus, 03/12 01:49Z, "só a conta marcel.hrzn"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
-  flag `homya_2` ligada só na conta marcel.hrzn@gmail.com. Falta ligar o OAuth Server no painel do Supabase (hoje responde "OAuth server is disabled").
+  flag `homya_2` ligada só na conta do Marcel.
+- Revisão do Codex (3 achados) corrigida antes do merge: a IA escolhe a casa (`ver_casas` e o campo `casa`, cabeçalho `x-casa`; com 2 ou mais
+  casas nunca adivinha), `ver_dia` com compromissos anuais e de vários dias e `ver_contas` com a vigência do app; `homya-mcp` v3 publicada.
+  PR #329 mesclado (a6f4239) com a regressão completa verde.
+- OAuth Server ligado pelo Gus (03/12 ~02:08Z; o botão do painel não responde no Firefox). Conferido em produção: descoberta, registro dinâmico,
+  `/authorize` levando a `homya.app/oauth/consent`, e no homya.app publicado o pedido fica guardado enquanto a pessoa entra.
+  Sobra: o cliente de teste "Teste do conector (apagar)" em Authentication › OAuth Apps.
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.
 
 **03/12/2026 | Claude | Visual premium da área do Homya 2**
-- Decisões: DEC-M-016 (visual próprio, só escuro; atualiza a ADR 0005 nesse ponto).
+- Decisões: DEC-M-017 (visual próprio, só escuro; atualiza a ADR 0005 nesse ponto).
 - Arquivos: `src/app/(abas)/h2/` (Hoje, Minha vida, Planejar, Perfil e o layout com a flag), `src/components/h2/` (Orbe, TelaH2, MenuH2),
   `src/tema/h2.ts`, `TemaH2` em `TemaProvider.tsx`, `src/dados/regras/h2.ts`; Seu perfil › Homya 2 agora abre `/h2`. PR da branch `claude/project-thread-si4vn5`, sobre o #329.
 - Migrações: nenhuma. Testes: `__tests__/h2-regras.test.ts` e o AA do tema em `__tests__/tokens.test.ts`; prints no PR.

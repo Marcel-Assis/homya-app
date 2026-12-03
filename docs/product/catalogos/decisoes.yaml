@@ -936,10 +936,20 @@ decisoes:
   quem: Gus
   datas:
   - 03/12/2026
-  fonte: thread "Criar o visual premium do Homya 2" (projeto Homya)
-  texto: 'A área do Homya 2 ganha visual próprio, "moderno, clean, futurista, simples, premium": base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino e uma forma orgânica que representa a IA (disponível, escutando, processando, respondendo). Só tema escuro por enquanto ("nada de claro"). Navegação própria da área: Hoje, Minha vida, Planejar e Perfil. Vale só dentro da área; o resto do app segue o tema Suave. Atualiza a ADR 0005 nesse ponto (lá: sem tema nem abas próprias).'
+  fonte: thread "Reavaliar a documentação do Homya" (projeto Homya)
+  texto: 'O Claude conduz o projeto Homya inteiro: estratégia, especificação, documentação, desenvolvimento, testes e publicação, no lugar da divisão de 24/11 (Claude implementa, ChatGPT faz estratégia e revisão). Outras IAs entram só quando o Gus pedir, como revisão. Aprovação: o Gus e o Marcel decidem com o mesmo peso; o ok de qualquer um dos dois aprova produto, layout, banco, produção e publicação (cartão de decisão do Gus, 03/12 02:17Z). Decisões registradas só em branch fora da `main` (DEC-M-006 a DEC-M-014 e a DEC-M-015 de 02/12 do PR #328) não valem (a DEC-M-011, que unificava a aprovação só no Marcel, fica substituída por esta); o padrão de engenharia (DEC-M-008) e o de testes web (DEC-M-009) podem ser trazidos depois de revisados.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus mudar quem conduz o projeto ou quem aprova, ou ao trazer algum documento da branch do PR #328 para a `main`.
+- id: DEC-M-017
+  quem: Gus
+  datas:
+  - 03/12/2026
+  fonte: docs/product/decisoes/0008-homya-2-conector.md
+  texto: 'A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout novo continua com prints antes e o ok do Gus ou do Marcel. Detalhe (Gus, thread "Criar o visual premium do Homya 2", 03/12): base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino, a forma da IA com quatro estados (disponível, escutando, processando, respondendo) e navegação própria da área (Hoje, Minha vida, Planejar e Perfil); "nada de claro por enquanto".'
   modulos:
   - assistente
   - design-system
   estado: aprovada pelo proprietário
-  revisar_quando: Quando o tema claro voltar a ser pedido, ou quando o Homya 2 for aberto para mais contas.
+  revisar_quando: Quando a identidade visual do Homya 2 for aprovada por prints, ou se o Homya 2 for aberto a todos (decidir se o tema vira o do app).

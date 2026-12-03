@@ -117,4 +117,4 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-015` Gus, 03/12/2026: Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não… (thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya))
-- `DEC-M-016` Gus, 03/12/2026: A área do Homya 2 ganha visual próprio, "moderno, clean, futurista, simples, premium": base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino e uma forma org… (thread "Criar o visual premium do Homya 2" (projeto Homya))
+- `DEC-M-017` Gus, 03/12/2026: A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout… (docs/product/decisoes/0008-homya-2-conector.md)

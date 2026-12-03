@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (5)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -52,3 +52,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-059` Gus, 01/11/2026: Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num (main:LEIA-ME.md#L22)
 - `DEC-M-003` Gus, 30/11/2026: IA do assistente do Homya 2.0 no MVP: Claude (API da Anthropic), com teto de US$ 15 por mês no total e corte automático ao atingir; gateway no servidor (Edge Function) com adaptador trocável; chave só como segredo do Supabase, nunca no app… (cartão de decisão na thread "Construir o MVP do Homya 2"; docs/evolution/homya-2/mvp.md (D-01))
 - `DEC-M-005` Gus, 30/11/2026: Documentação Mestre do Homya 2.0 v0.4 é a especificação oficial (seção 20 prevalece; seção 0 congela o escopo do MVP). Finanças manuais ficam no MVP; Open Finance, WhatsApp e widgets são premium/pós-MVP com autorização própria; E2EE é dife… (docs/evolution/homya-2/especificacao.md (seções 0, 19 e 20))
+- `DEC-M-016` Gus, 03/12/2026: O Claude conduz o projeto Homya inteiro: estratégia, especificação, documentação, desenvolvimento, testes e publicação, no lugar da divisão de 24/11 (Claude implementa, ChatGPT faz estratégia e revisão). Outras IAs entram só quando o Gus p… (thread "Reavaliar a documentação do Homya" (projeto Homya))
