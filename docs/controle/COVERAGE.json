@@ -3027,6 +3027,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/worker.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "plugins/http-da-sefaz.js": {
    "modulo": "ferramentas",
    "soPeloModulo": true
@@ -5822,9 +5826,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 594,
+   "total": 595,
    "ligados": 360,
-   "justificados": 152,
+   "justificados": 153,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

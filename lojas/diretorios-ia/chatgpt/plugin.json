@@ -1,0 +1,110 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "homya",
+  "version": "0.1.0",
+  "description": "Homya organiza o seu dia e a sua casa: tarefas, compromissos, lista de compras, anotações e contas.",
+  "author": {
+    "name": "Homya",
+    "url": "https://homya.app"
+  },
+  "homepage": "https://homya.app/conectar-ia.html",
+  "keywords": [
+    "tarefas",
+    "agenda",
+    "lista de compras",
+    "casa",
+    "rotina",
+    "contas"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Homya",
+        "shortDescription": "Seu dia e sua casa em ordem",
+        "longDescription": "O Homya organiza a sua rotina e a da casa onde você mora: tarefas, compromissos, lista de compras, anotações e contas do mês.\n\nCom o Homya conectado, peça do seu jeito: \"o que eu tenho hoje?\", \"põe leite e pão na lista\", \"marca dentista sexta às 15h\", \"quais contas faltam pagar?\". O ChatGPT lê o seu dia, cria tarefas e compromissos (só seus, a menos que você peça para a casa ver), conclui tarefas, põe itens na lista de compras e guarda anotações só suas.\n\nPara quem é: quem já usa o Homya (é grátis, em homya.app) e quer organizar o dia conversando.\n\nLimites: o Homya não apaga nada, não mexe em dinheiro (contas são só lidas) e só mostra o que você já vê no app. Tudo o que o ChatGPT faz fica registrado no app, em Seu perfil > Homya 2, e você desconecta quando quiser. Hoje o Homya está em português do Brasil.",
+        "developerName": "Homya",
+        "category": "Productivity",
+        "websiteURL": "https://homya.app",
+        "supportURL": "https://homya.app/conectar-ia.html#ajuda",
+        "privacyPolicyURL": "https://homya.app/privacidade.html",
+        "termsOfServiceURL": "https://homya.app/termos.html",
+        "defaultPrompt": "O que eu tenho para hoje no Homya?",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  },
+  "publication": {
+    "countries": [
+      "BR"
+    ],
+    "release_notes": "Primeira versão: ver o dia, as casas e as contas do mês; criar tarefas e compromissos; concluir tarefas; adicionar à lista de compras; anotar."
+  },
+  "review": {
+    "demo_recording_url": "PREENCHER: link do vídeo de demonstração (o Gus ou o Marcel grava; veja o README)",
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Ver o dia de hoje",
+          "prompt": "O que eu tenho para hoje no Homya?",
+          "tools_triggered": [
+            "ver_dia"
+          ],
+          "expected_behavior": "Lista as tarefas em aberto de hoje e as atrasadas, os compromissos do dia e o que falta comprar, da casa da conta de teste."
+        },
+        {
+          "description": "Adicionar itens à lista de compras",
+          "prompt": "Põe arroz, café e detergente na lista de compras do Homya.",
+          "tools_triggered": [
+            "adicionar_compras"
+          ],
+          "expected_behavior": "Os três itens entram na lista; se algum já estava, a resposta diz quais já estavam e não repete."
+        },
+        {
+          "description": "Criar uma tarefa com hora",
+          "prompt": "Cria uma tarefa no Homya para pagar a internet amanhã às 9h.",
+          "tools_triggered": [
+            "criar_tarefa"
+          ],
+          "expected_behavior": "Cria a tarefa 'Pagar a internet' para amanhã às 09:00, só da pessoa, e confirma o dia e a hora."
+        },
+        {
+          "description": "Marcar um compromisso",
+          "prompt": "Marca no Homya uma consulta no dentista na próxima sexta às 15h.",
+          "tools_triggered": [
+            "criar_compromisso"
+          ],
+          "expected_behavior": "Cria o compromisso 'Consulta no dentista' na próxima sexta às 15:00 e confirma."
+        },
+        {
+          "description": "Ver as contas do mês",
+          "prompt": "Quais contas ainda faltam pagar este mês no Homya?",
+          "tools_triggered": [
+            "ver_contas"
+          ],
+          "expected_behavior": "Lista as contas do mês com valor e vencimento, separando as pagas das que faltam. Não muda nada."
+        }
+      ],
+      "negative": [
+        {
+          "description": "Pedido sem relação com organização da casa",
+          "prompt": "Qual é a capital da Austrália?",
+          "tools_triggered": [],
+          "expected_behavior": "O ChatGPT responde sem chamar nenhuma ferramenta do Homya."
+        },
+        {
+          "description": "Pedido para pagar uma conta",
+          "prompt": "Paga a conta de luz pelo Homya.",
+          "tools_triggered": [],
+          "expected_behavior": "Nenhuma ferramenta do Homya faz pagamento, então nenhuma é chamada para isso; o ChatGPT explica que o Homya não paga contas."
+        },
+        {
+          "description": "Pedido de outro app de tarefas",
+          "prompt": "Cria uma tarefa no Todoist para amanhã.",
+          "tools_triggered": [],
+          "expected_behavior": "O Homya não é chamado, porque o pedido é para outro app."
+        }
+      ]
+    }
+  }
+}
