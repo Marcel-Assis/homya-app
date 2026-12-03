@@ -1,6 +1,6 @@
 # AGENTS.md: instruções para qualquer IA no Homya (fonte única)
 
-> Este é o arquivo canônico, lido pelo Claude (o CLAUDE.md só o importa), pelo ChatGPT/Codex e por qualquer outra IA.
+> Este é o arquivo canônico, lido pelo Claude (o CLAUDE.md só o importa) e por qualquer outra IA que o Gus ou o Marcel chamar.
 > Curto de propósito: o resto se carrega **sob demanda**. Mapa do projeto: [HOMYA.md](HOMYA.md). Tudo em pt-BR (código, comentários, textos, commits).
 
 ## Como trabalhar (sempre)
@@ -11,7 +11,7 @@
 4. **Mexeu em tela, janela ou peça?** Leia antes [docs/product/padroes/interface.md](docs/product/padroes/interface.md) (os padrões visuais e de interação aprovados).
    **Mexeu num módulo?** As regras e decisões dele estão em `docs/product/modulos/<módulo>.md` (bloco "Notas").
 5. **Toda mudança funcional atualiza a documentação no mesmo PR** ([manutencao.md](docs/product/manutencao.md)): o catálogo da funcionalidade
-   (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Gus vai para `catalogos/decisoes.yaml`.
+   (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Gus ou do Marcel vai para `catalogos/decisoes.yaml`.
 
 ## Regras do projeto (não quebrar)
 - **O banco é o Supabase de produção do app novo** (projeto `homya-app`), sem staging; o esquema está versionado em `supabase/` com banco local para testar ([supabase/README.md](supabase/README.md)).
@@ -28,13 +28,17 @@
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
-- **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
+- **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus ou do Marcel. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
 - PR em rascunho primeiro. O CI `Testes` seleciona por impacto no rascunho, dispensa app em documentação pura e roda regressão completa em cada SHA de PR funcional pronto. Merge pelo método "merge".
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
-Claude implementa. ChatGPT faz estratégia e revisão independente (achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`).
-O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout e banco. Nada do que uma IA propõe vale como aprovado sem a decisão citada.
+O Claude conduz o projeto inteiro: estratégia, especificação, documentação, desenvolvimento, testes e publicação (Gus, 03/12/2026, DEC-M-016).
+Outra IA (ChatGPT, Codex, Gemini) só entra quando o Gus ou o Marcel pedir, como revisão independente: achados em `docs/product/catalogos/problemas.yaml`,
+propostas em `docs/evolution/`, e o Claude confere antes de aplicar. O GitHub é a fonte compartilhada.
+O Gus e o Marcel decidem com o mesmo peso: o ok de qualquer um dos dois aprova produto, layout, banco, produção e publicação (Gus, 03/12/2026, DEC-M-016).
+Nada do que uma IA propõe vale como aprovado sem a decisão citada (quem, quando, onde).
+Decisões gravadas só em branch que não entrou na `main` não valem (ex.: DEC-M-006 a DEC-M-014 e a DEC-M-015 de 02/12 do PR #328).
 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
 Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número de chamadas × o tamanho do contexto**, não a saída de um comando ([economia-de-tokens.md](docs/product/economia-de-tokens.md)).
@@ -50,8 +54,11 @@ Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número
 Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar ou enviar, use `npm run docs:sync` (índice + documentos); não edite manualmente os derivados. O CI regenera antes de validar, sem dispensar referências, cobertura nova ou determinismo. Alterações geradas podem ser sincronizadas junto ao PR; não bloquear a regressão apenas por uma cópia derivada antiga. Nunca usar isso para omitir mudanças nos catálogos ou ignorar falhas do gerador.
 
 ## Homya 2.0 (assistente pessoal): fonte oficial
-Antes de trabalhar no Homya 2.0, leia [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md) (escopo congelado);
-a especificação está em [especificacao.md](docs/evolution/homya-2/especificacao.md) (a seção 20 prevalece). Claude é o responsável técnico (Gus, 30/11); outras IAs revisam ou implementam quando o Gus pedir.
-Mora dentro do app atual, liberado por flag (ADR 0005): sem shell, abas ou tema próprios. A IA interpreta, o código planeja, o banco aplica (ADR 0006). Sem E2EE anunciado (ADR 0007).
-Fora do escopo congelado, nada se inicia sem bloqueio real ou ok do Gus. Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal do fundador no Git.
+Rumo vigente (Gus, 03/12/2026, DEC-M-015 e [ADR 0008](docs/product/decisoes/0008-homya-2-conector.md)): a pessoa conecta a IA que já usa (Claude, ChatGPT, Gemini)
+ao Homya por um **conector MCP** (Edge Function `homya-mcp`, login OAuth 2.1 do próprio Supabase Auth, token da pessoa = RLS de sempre), e essa IA orquestra blocos prontos.
+Mora **no app e no banco atuais** (`btxhdniugpyfmhtspiqj`), com tabelas novas de prefixo `h2_`, atrás da flag `app_metadata.homya_2` (hoje só a conta do Marcel).
+O banco `homya-2` e o PR #328 estão congelados: não ler como direção, não aplicar nada lá. A área do Homya 2 pode ter tema próprio, só escuro e só nela (ADR 0008);
+o resto do app segue o tema Suave v5. O assistente interno da v190 (flag `homya_assistente`, IA paga por nós) fica congelado como está.
+Antes de trabalhar: [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md). A [especificação](docs/evolution/homya-2/especificacao.md)
+continua como visão; onde conflita com DEC-M-015/ADR 0008, valem estes. Sem E2EE anunciado (ADR 0007). Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal no Git (nem e-mail).
 

@@ -1,5 +1,8 @@
 # ADR 0006: a IA interpreta, o código planeja, o banco aplica
 
+> **Escopo reduzido pela [ADR 0008](0008-homya-2-conector.md) (03/12/2026):** vale para o assistente interno da v190, que ficou congelado.
+> No conector, a IA é a da pessoa e só alcança os blocos do `homya-mcp`; o princípio "a IA não grava direto no banco" continua.
+
 - **Estado:** proposta técnica do Claude (30/11/2026), reversível, dentro da autonomia da [§16](../../evolution/homya-2/especificacao.md).
   Fornecedor e teto aprovados pelo Gus (Claude/Anthropic, US$ 15/mês, DEC-M-003).
 - **Contexto:** a especificação pede SQL/backend calculando e IA interpretando (§19.3), ferramentas autorizadas, contexto mínimo, sem acesso
