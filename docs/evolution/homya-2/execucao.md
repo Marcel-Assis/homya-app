@@ -84,5 +84,7 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   sem login 401 com a descoberta, conta sem flag 403, os 7 blocos (criar, concluir com a próxima da repetição, compras sem repetir, contas).
 - Para ligar em produção (ok do Gus): aplicar v191; publicar a função `homya-mcp`; no painel do Supabase, Authentication › OAuth Server
   (ligar, caminho `/oauth/consent` em homya.app, registro dinâmico); ligar `homya_2` nas contas do Gus e do Marcel; layout aprovado e merge.
+- Produção (ok do Gus, 03/12 01:49Z, "só a conta marcel.hrzn"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
+  flag `homya_2` ligada só na conta marcel.hrzn@gmail.com. Falta ligar o OAuth Server no painel do Supabase (hoje responde "OAuth server is disabled").
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.

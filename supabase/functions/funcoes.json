@@ -49,7 +49,7 @@
   },
   {
     "slug": "homya-mcp",
-    "versao": 0,
+    "versao": 2,
     "verify_jwt": false,
     "entrypoint": "index.ts"
   }
