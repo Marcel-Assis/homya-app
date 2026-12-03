@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (21 arquivos, 2832 linhas)
+## Código (21 arquivos, 2837 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -36,7 +36,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `scripts/sourcemaps-sentry.js` | 37 | Depois do expo export da web (npm run build:web, o comando do Workers Builds): |  |
 | `plugins/http-da-sefaz.js` | 35 | O Android só deixa o app pedir páginas em https. |  |
 | `scripts/contexto/indexar.js` | 30 |  |  |
-| `scripts/config-do-painel.js` | 22 | O painel do admin (public/admin.html, a página que veio do PWA) lê o endereço e a chave pública do Supabase d… |  |
+| `scripts/config-do-painel.js` | 27 | O painel do admin (public/admin.html, a página que veio do PWA) lê o endereço e a chave pública do Supabase d… |  |
 
 ## Testes
 

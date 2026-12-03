@@ -187,6 +187,11 @@
     "casa.trocar"
    ]
   },
+  "/eu/homya2": {
+   "funcionalidades": [
+    "assistente.area-h2"
+   ]
+  },
   "/eu/listas": {
    "funcionalidades": [
     "compras.outras"
@@ -318,6 +323,11 @@
   "/notas": {
    "funcionalidades": [
     "notas"
+   ]
+  },
+  "/oauth/consent": {
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "/plano": {
@@ -873,6 +883,11 @@
     "dinheiro.gastos"
    ]
   },
+  "src/app/(abas)/eu/homya2.tsx#PaginaHomya2": {
+   "funcionalidades": [
+    "assistente.area-h2"
+   ]
+  },
   "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria": {
    "funcionalidades": [
     "assistente.memoria"
@@ -1204,6 +1219,9 @@
     "habitos.treino",
     "rotina.validarplano"
    ]
+  },
+  "h2_registro": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "house_contribs": {
    "funcionalidades": [
@@ -2497,6 +2515,10 @@
   }
  },
  "arquivos": {
+  "__tests__/acesso-temporario-h1.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2762,6 +2784,10 @@
    "justificativa": "Teste"
   },
   "__tests__/hoje.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/homya2-blocos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3296,6 +3322,12 @@
     "casa.trocar"
    ]
   },
+  "src/app/(abas)/eu/homya2.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
+   ]
+  },
   "src/app/(abas)/eu/listas.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -3513,6 +3545,12 @@
    "modulo": "auth",
    "funcionalidades": [
     "auth"
+   ]
+  },
+  "src/app/oauth/consent.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "src/components/Anuncio.tsx": {
@@ -4528,6 +4566,12 @@
    "modulo": "sync",
    "soPeloModulo": true
   },
+  "src/dados/acessoTemporarioH1.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "perfil.acesso_temporario_h1"
+   ]
+  },
   "src/dados/admob.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -4796,6 +4840,12 @@
     "habitos.registrar",
     "habitos.semana",
     "habitos.treino"
+   ]
+  },
+  "src/dados/homya2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "src/dados/icone.ts": {
@@ -5725,6 +5775,10 @@
     "P-WIDGET-VALORES"
    ]
   },
+  "testes-web/acesso-temporario-h1.js": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "testes-web/dados.js": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5740,23 +5794,23 @@
  },
  "totais": {
   "rotas": {
-   "total": 69,
-   "ligados": 69,
+   "total": 71,
+   "ligados": 71,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 115,
-   "ligados": 96,
+   "total": 116,
+   "ligados": 97,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 86,
+   "total": 87,
    "ligados": 42,
-   "justificados": 33,
+   "justificados": 34,
    "soPeloModulo": 11,
    "semClassificacao": 0
   },
@@ -5768,9 +5822,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 587,
-   "ligados": 356,
-   "justificados": 149,
+   "total": 594,
+   "ligados": 360,
+   "justificados": 152,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

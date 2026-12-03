@@ -319,7 +319,7 @@ enabled = false
 [auth.oauth_server]
 # Enable OAuth server functionality
 enabled = false
-# Path for OAuth consent flow UI
+# Path for OAuth consent flow UI (Homya 2: homya.app/oauth/consent, src/app/oauth/consent.tsx; em produção liga-se no painel)
 authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
@@ -371,4 +371,8 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.revenuecat]
+verify_jwt = false
+
+# homya-mcp (Homya 2): a descoberta do OAuth (.well-known) responde sem login; o resto confere o token no Auth e a flag homya_2.
+[functions.homya-mcp]
 verify_jwt = false

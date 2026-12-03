@@ -74,3 +74,35 @@ funcionalidades:
         evidencia: "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria"
     regras_estado: lido-no-codigo
     estado: escondida
+  - id: assistente.conector
+    nome: Conector do Homya para a IA da pessoa (Homya 2)
+    aliases: [mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth]
+    descricao: A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa blocos prontos (ver o dia, criar e concluir tarefa, compromisso, compras, anotar, ver contas) com o login da própria pessoa.
+    onde: Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth
+    simbolos: [supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa, supabase/functions/homya-mcp/blocos.ts#lerCompras, supabase/functions/homya-mcp/blocos.ts#linhaTarefa, supabase/functions/homya-mcp/blocos.ts#textoDoDia, supabase/functions/homya-mcp/blocos.ts#textoDasContas]
+    regras:
+      - regra: Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth.
+        evidencia: supabase/functions/homya-mcp/index.ts
+      - regra: Lê e grava com o token da pessoa (RLS de sempre); nunca service_role.
+        evidencia: supabase/functions/homya-mcp/index.ts
+      - regra: O que a IA cria é "só minha" por padrão; anotação é sempre só da pessoa; contas só são lidas.
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa
+      - regra: Item que já está na lista de compras não entra de novo (sem diferença de acento ou maiúscula).
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerCompras
+      - regra: Cada gravação vai para o registro h2_registro (sem o texto da conversa); guarda as 200 mais recentes.
+        evidencia: supabase/migrations/20261203020000_v191_homya2_conector.sql
+    regras_estado: lido-no-codigo
+    estado: escondida
+  - id: assistente.area-h2
+    nome: Área do Homya 2 e permissão da IA
+    aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]
+    descricao: Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA.
+    onde: Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent
+    simbolos: ["src/app/(abas)/eu/homya2.tsx#PaginaHomya2", src/app/oauth/consent.tsx#Consentimento, src/dados/homya2.ts#useHomya2Liberado, src/dados/homya2.ts#useRetomarConsentimento]
+    regras:
+      - regra: Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA.
+        evidencia: src/app/oauth/consent.tsx#Consentimento
+      - regra: O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar.
+        evidencia: src/dados/homya2.ts#useRetomarConsentimento
+    regras_estado: lido-no-codigo
+    estado: escondida

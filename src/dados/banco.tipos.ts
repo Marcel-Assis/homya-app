@@ -1187,6 +1187,39 @@ export type Database = {
           },
         ]
       }
+      h2_registro: {
+        Row: {
+          alvo: string | null
+          alvo_id: string | null
+          bloco: string
+          cliente: string
+          created_at: string
+          id: string
+          owner_id: string
+          resumo: string
+        }
+        Insert: {
+          alvo?: string | null
+          alvo_id?: string | null
+          bloco: string
+          cliente: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          resumo: string
+        }
+        Update: {
+          alvo?: string | null
+          alvo_id?: string | null
+          bloco?: string
+          cliente?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          resumo?: string
+        }
+        Relationships: []
+      }
       house_contribs: {
         Row: {
           amount: number
