@@ -17,6 +17,8 @@
 1. Marcel conecta a IA dele ao conector e usa no dia a dia; registrar o que faltou em blocos (lote C2).
 2. Tema escuro da área do Homya 2 (thread própria), com prints.
 3. Decidir o destino do assistente interno da v190 (manter congelado, remover ou virar bloco do conector).
+4. Publicar o conector nos diretórios do ChatGPT e do Claude ([lojas/diretorios-ia](../../../lojas/diretorios-ia/README.md)): falta publicar a `homya-mcp` v4,
+   testar `https://homya.app/mcp`, abrir o conector para todos (decisão do Gus), e-mail de suporte, conta de teste e os envios (Gus ou Marcel).
 
 ## Histórico de 30/11 (assistente interno, congelado)
 ### Estado em 30/11/2026
@@ -45,6 +47,15 @@
 
 ## Registro por lote
 Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações | testes e evidências | riscos/bloqueios | próximos passos.
+
+**03/12/2026 | Claude | Preparar a publicação nos diretórios das IAs**
+- Objetivo: a pessoa conecta a IA pelo diretório (procura "Homya", Conectar), sem modo desenvolvedor (pedido do Gus, 03/12 02:41Z).
+- Arquivos: `worker/index.ts` e `wrangler.jsonc` (homya.app/mcp e os metadados do OAuth no domínio do site; verificação de domínio da OpenAI),
+  `homya-mcp/index.ts` (metadados com o endereço público), `blocos.ts` (as três anotações explícitas), `public/conectar-ia.html` (documentação pública),
+  `public/privacidade.html` (seção "Conectar a sua IA"), `lojas/diretorios-ia/` (fichas, pacote do ChatGPT, casos de teste). PR desta branch (`claude/project-thread-50lq72`).
+- Migrações: nenhuma. Produção: `homya-mcp` v4 publicada em 03/12 com o ok do Gus (cartão, 02:55Z); conferido que o metadado sai com `https://homya.app/mcp` só com o cabeçalho do Worker. O app continua mostrando o endereço do Supabase até o teste do novo.
+- Testes: `__tests__/worker.test.ts` (5) e as anotações em `__tests__/homya2-blocos.test.ts`; `wrangler deploy --dry-run` aceitou a configuração.
+- Riscos: o Auth do Supabase pode recusar o `resource` com o endereço novo; testar com a conta do Marcel antes de trocar o endereço no app.
 
 **30/11/2026 | Claude | Lote 0: auditoria e consolidação documental**
 - Decisões: D-01 IA Claude com teto US$ 15/mês; D-02 hospedeiro dentro do app atual por flag (ambas do Gus por cartão); ADR 0006 e 0007 propostas.

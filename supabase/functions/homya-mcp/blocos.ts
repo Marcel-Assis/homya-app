@@ -25,7 +25,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     description:
       'Mostra o dia da pessoa no Homya: tarefas abertas até a data (as atrasadas também), compromissos e a lista de compras. Use antes de planejar ou mudar algo.',
     inputSchema: { type: 'object', properties: { dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' } }, additionalProperties: false },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'criar_tarefa',
@@ -43,14 +43,14 @@ export const FERRAMENTAS: Ferramenta[] = [
       required: ['titulo'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'concluir_tarefa',
     title: 'Concluir tarefa',
     description: 'Marca uma tarefa como feita hoje (dá os pontos e, se repete, cria a próxima). Pegue o id em ver_dia.',
     inputSchema: { type: 'object', properties: { tarefa_id: { type: 'string' } }, required: ['tarefa_id'], additionalProperties: false },
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'criar_compromisso',
@@ -69,7 +69,7 @@ export const FERRAMENTAS: Ferramenta[] = [
       required: ['titulo', 'dia'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'adicionar_compras',
@@ -88,21 +88,21 @@ export const FERRAMENTAS: Ferramenta[] = [
       required: ['itens'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'anotar',
     title: 'Anotar',
     description: 'Guarda uma anotação pessoal no Homya (só a pessoa vê). Bom para ideias, listas soltas e lembretes sem data.',
     inputSchema: { type: 'object', properties: { texto: { type: 'string', maxLength: 2000 } }, required: ['texto'], additionalProperties: false },
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'ver_contas',
     title: 'Ver contas do mês',
     description: 'Lista as contas da casa no mês, com vencimento, valor e se já foram pagas. Só leitura.',
     inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
 ];
 
@@ -114,7 +114,7 @@ FERRAMENTAS.unshift({
   title: 'Ver as casas',
   description: 'Lista as casas da pessoa no Homya. Com mais de uma, pergunte em qual mexer e passe o nome em "casa" nos outros blocos.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-  annotations: { readOnlyHint: true },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 });
 
 export const NOMES = new Set(FERRAMENTAS.map(f => f.name));
@@ -306,7 +306,7 @@ export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamen
 
 /** Comparar itens da lista sem diferença de maiúscula, acento ou espaço. */
 export function normalizar(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** A data de hoje no fuso da casa (padrão São Paulo). */
