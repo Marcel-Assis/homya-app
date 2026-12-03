@@ -5,7 +5,7 @@
 // nada de dinheiro é gravado aqui (contas só são lidas); cada bloco devolve um resumo curto que vai para o registro (h2_registro).
 
 export type Json = Record<string, unknown>;
-export type Ferramenta = { name: string; title: string; description: string; inputSchema: Json; annotations: Json };
+export type Ferramenta = { name: string; title: string; description: string; inputSchema: Json; outputSchema?: Json; annotations: Json };
 export type Erro = { erro: string };
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -106,6 +106,211 @@ export const FERRAMENTAS: Ferramenta[] = [
   },
 ];
 
+/* ---------- rodada 2 (Gus, 03/12, a partir do teste com o ChatGPT): mais leituras, editar e apagar, hábitos, metas, rotina e renda ----------
+   Leitura: { true, false, false }. Editar, apagar e sobrescrever: destructiveHint true, e só com confirmado=true depois do "sim" da pessoa.
+   As leituras devolvem também structuredContent (o outputSchema diz o formato). Hábitos, metas, rotina e renda são só leitura nesta rodada. */
+const LEITURA = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+const DESTRUTIVO = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
+const CONFIRMADO = { type: 'boolean', const: true, description: 'true só depois que a pessoa confirmou nesta conversa.' };
+const obj = (properties: Json, required: string[] = []): Json => ({ type: 'object', properties, ...(required.length ? { required } : {}) });
+const lista = (items: Json): Json => ({ type: 'array', items });
+const S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' };
+const SN = { type: ['string', 'null'] }, NN = { type: ['number', 'null'] };
+const TAREFA_SAIDA = obj({ id: S, titulo: S, dia: S, hora: SN, repete_a_cada_dias: NN, so_minha: B, responsavel: S }, ['id', 'titulo', 'dia']);
+const COMPROMISSO_SAIDA = obj({ id: S, titulo: S, dia: S, hora: SN, hora_fim: SN, local: SN }, ['id', 'titulo', 'dia']);
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_perfil',
+    title: 'Ver o perfil',
+    description: 'Quem é a pessoa no Homya: o nome na casa, as casas, quem mora junto (só os nomes), o fuso e a data de hoje. Bom para começar a conversa.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: obj({ nome: S, casa: S, casas: lista(S), moradores: lista(obj({ nome: S, papel: S })), fuso: S, hoje: S }, ['nome', 'casa', 'hoje']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_periodo',
+    title: 'Ver vários dias',
+    description: 'Tarefas e compromissos de vários dias de uma vez (até 31), dia a dia. Tarefa que repete aparece só na próxima data dela.',
+    inputSchema: {
+      type: 'object',
+      properties: { de: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' }, ate: { type: 'string', description: 'AAAA-MM-DD; vazio = 6 dias depois de "de"' } },
+      additionalProperties: false,
+    },
+    outputSchema: obj({ de: S, ate: S, atrasadas: N, dias: lista(obj({ dia: S, tarefas: lista(TAREFA_SAIDA), compromissos: lista(COMPROMISSO_SAIDA) })) }, ['de', 'ate', 'dias']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_tarefas',
+    title: 'Ver tarefas',
+    description: 'As tarefas abertas (todas, com data, quem faz e se repetem) ou as feitas num período (padrão: últimos 7 dias). Aceita uma busca por palavra.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        situacao: { type: 'string', enum: ['abertas', 'feitas'], default: 'abertas' },
+        de: { type: 'string', description: 'AAAA-MM-DD, só para feitas' },
+        ate: { type: 'string', description: 'AAAA-MM-DD, só para feitas' },
+        busca: { type: 'string', maxLength: 60 },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: obj({ situacao: S, tarefas: lista(obj({ id: SN, titulo: S, dia: S, hora: SN, feita_em: SN, por: SN, repete_a_cada_dias: NN, responsavel: SN })) }, ['situacao', 'tarefas']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_anotacoes',
+    title: 'Ver anotações',
+    description: 'As anotações que a pessoa pode ver (as fixadas primeiro, depois as mais recentes). Aceita uma busca por palavra.',
+    inputSchema: {
+      type: 'object',
+      properties: { busca: { type: 'string', maxLength: 60 }, incluir_arquivadas: { type: 'boolean', default: false } },
+      additionalProperties: false,
+    },
+    outputSchema: obj({ anotacoes: lista(obj({ id: S, texto: S, fixada: B, arquivada: B, pasta: SN, so_minha: B, sua: B, atualizada: S })) }, ['anotacoes']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'buscar',
+    title: 'Buscar no Homya',
+    description: 'Procura uma palavra nas tarefas abertas, compromissos, anotações, lista de compras, hábitos e metas.',
+    inputSchema: { type: 'object', properties: { texto: { type: 'string', minLength: 2, maxLength: 60 } }, required: ['texto'], additionalProperties: false },
+    outputSchema: obj({ texto: S, achados: lista(obj({ tipo: S, id: S, titulo: S, dia: SN })) }, ['texto', 'achados']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_habitos',
+    title: 'Ver hábitos',
+    description: 'Os hábitos ativos (treino, água, sono, estudo, leitura...) com o alvo e o que a pessoa registrou nos últimos 7 dias. Só leitura.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: obj({ habitos: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, periodo: SN, registros_7_dias: N, soma_7_dias: N, ultimo_registro: SN })) }, ['habitos']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_metas',
+    title: 'Ver metas',
+    description: 'As metas, os objetivos de dinheiro (guardar, quitar dívida) e os projetos ativos, com o alvo, o prazo e quanto já foi. Só leitura.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: obj({ metas: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, prazo: SN, feito: NN, etapas: NN })) }, ['metas']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_rotina',
+    title: 'Ver a rotina',
+    description: 'A rotina da pessoa num dia: o tipo do dia pela escala (trabalho, folga, dia livre...) e os blocos com hora, do acordar ao dormir. Só leitura.',
+    inputSchema: { type: 'object', properties: { dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' } }, additionalProperties: false },
+    outputSchema: obj({ dia: S, tem_rotina: B, tipo_do_dia: SN, blocos: lista(obj({ inicio: S, fim: S, titulo: S, papel: SN, itens: lista(S) })) }, ['dia', 'tem_rotina', 'blocos']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_renda',
+    title: 'Ver a renda',
+    description: 'A renda da pessoa no mês: a renda de costume (ou a daquele mês) e as entradas extras. Só leitura.',
+    inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
+    outputSchema: obj({ mes: S, renda: NN, moeda: SN, extras: lista(obj({ titulo: S, valor: N, moeda: SN, repete: B })), total: N }, ['mes', 'extras', 'total']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'editar_tarefa',
+    title: 'Editar tarefa',
+    description: 'Muda título, data, hora, repetição ou quem vê de uma tarefa que a pessoa criou. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tarefa_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 80 },
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        hora: { type: 'string', description: 'HH:MM; "" tira a hora' },
+        repetir_a_cada_dias: { type: 'integer', minimum: 0, maximum: 90, description: '0 = não repete mais' },
+        so_minha: { type: 'boolean' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['tarefa_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_tarefa',
+    title: 'Apagar tarefa',
+    description: 'Apaga uma tarefa que a pessoa criou. Não tem desfazer: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { tarefa_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['tarefa_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'editar_compromisso',
+    title: 'Editar compromisso',
+    description: 'Muda título, data, horas ou local de um compromisso que a pessoa criou. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        compromisso_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 80 },
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        hora: { type: 'string', description: 'HH:MM; "" tira a hora' },
+        hora_fim: { type: 'string', description: 'HH:MM; "" tira a hora de fim' },
+        local: { type: 'string', maxLength: 120, description: '"" tira o local' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['compromisso_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_compromisso',
+    title: 'Apagar compromisso',
+    description: 'Apaga um compromisso que a pessoa criou. Não tem desfazer: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { compromisso_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['compromisso_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'editar_anotacao',
+    title: 'Editar anotação',
+    description: 'Troca o texto, fixa ou arquiva uma anotação que a pessoa criou. Trocar o texto apaga o anterior: confirme antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        anotacao_id: { type: 'string' },
+        texto: { type: 'string', maxLength: 2000 },
+        fixada: { type: 'boolean' },
+        arquivada: { type: 'boolean' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['anotacao_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_anotacao',
+    title: 'Apagar anotação',
+    description: 'Apaga uma anotação que a pessoa criou. Não tem desfazer: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { anotacao_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['anotacao_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'tirar_da_lista',
+    title: 'Tirar da lista de compras',
+    description: 'Tira itens da lista de compras da casa pelo nome (a casa toda vê a lista). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { itens: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', maxLength: 60 } }, confirmado: CONFIRMADO },
+      required: ['itens', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) if (['ver_dia', 'ver_contas'].includes(f.name)) f.annotations = LEITURA;
+FERRAMENTAS.find(f => f.name === 'ver_dia')!.outputSchema = obj(
+  { dia: S, tarefas: lista(TAREFA_SAIDA), atrasadas: lista(TAREFA_SAIDA), compromissos: lista(COMPROMISSO_SAIDA), compras: lista(obj({ nome: S, quantidade: SN })) },
+  ['dia', 'tarefas', 'atrasadas', 'compromissos', 'compras'],
+);
+FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
+  { mes: S, contas: lista(obj({ titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B })), a_pagar: N },
+  ['mes', 'contas', 'a_pagar'],
+);
+
 /* Quem tem mais de uma casa diz em qual (o app guarda a escolha só no aparelho; o conector não sabe qual está aberta). */
 const CAMPO_CASA = { type: 'string', maxLength: 80, description: 'Nome da casa. Obrigatório se a pessoa tiver mais de uma (veja ver_casas).' };
 for (const f of FERRAMENTAS) (f.inputSchema.properties as Json).casa = CAMPO_CASA;
@@ -114,6 +319,7 @@ FERRAMENTAS.unshift({
   title: 'Ver as casas',
   description: 'Lista as casas da pessoa no Homya. Com mais de uma, pergunte em qual mexer e passe o nome em "casa" nos outros blocos.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  outputSchema: { type: 'object', properties: { casas: { type: 'array', items: { type: 'string' } } }, required: ['casas'] },
   annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 });
 
@@ -255,7 +461,7 @@ export const linhaNota = (t: string, casa: string, eu: string) => ({ household_i
 /* ---------- respostas ---------- */
 
 type TarefaLida = { id: string; title: string; due_date: string; due_time: string | null; private: boolean | null; recurrence_days: number | null };
-type CompromissoLido = { id: string; title: string; on_day: string; at_time: string | null; end_time: string | null; place: string | null };
+type CompromissoLido = { id: string; title: string; on_day: string; at_time: string | null; end_time: string | null; place: string | null; yearly?: boolean | null; end_day?: string | null };
 type CompraLida = { title: string; quantity: string | null };
 
 const hm = (t: string | null) => (t ? t.slice(0, 5) : null);
@@ -317,3 +523,285 @@ export function hojeNoFuso(tz: string | null | undefined, agora = new Date()): s
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(agora);
   }
 }
+
+/* ---------- rodada 2: entradas ---------- */
+
+/** Somar dias a AAAA-MM-DD (em UTC, sem fuso). */
+export const somarDias = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate + 'T12:00:00Z') - Date.parse(de + 'T12:00:00Z')) / 864e5);
+
+export const MAX_DIAS = 31;
+/** O período de ver_periodo e das tarefas feitas: de..ate, no máximo 31 dias. */
+export function lerPeriodo(a: Json, hoje: string, padrao: { de: string; dias: number }): { de: string; ate: string } | Erro {
+  const de = a.de === undefined || a.de === null || a.de === '' ? padrao.de : ehDia(a.de) ? a.de : null;
+  if (!de) return { erro: 'de: AAAA-MM-DD.' };
+  const ate = a.ate === undefined || a.ate === null || a.ate === '' ? somarDias(de, padrao.dias - 1) : ehDia(a.ate) ? a.ate : null;
+  if (!ate) return { erro: 'ate: AAAA-MM-DD.' };
+  if (ate < de) return { erro: '"ate" vem depois de "de".' };
+  if (diasEntre(de, ate) + 1 > MAX_DIAS) return { erro: `No máximo ${MAX_DIAS} dias por vez.` };
+  return { de, ate };
+}
+export const diasDe = (de: string, ate: string) => Array.from({ length: diasEntre(de, ate) + 1 }, (_, i) => somarDias(de, i));
+
+/** A busca vai num ilike: sem os curingas do SQL nem a vírgula e os parênteses do filtro do PostgREST. */
+export const lerBusca = (v: unknown): string | null | Erro => {
+  if (v === undefined || v === null || v === '') return null;
+  const t = typeof v === 'string' ? v.replace(/[%_\\,()*]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  return t.length >= 2 && t.length <= 60 ? t : { erro: 'Busca de 2 a 60 letras.' };
+};
+
+const confirmou = (a: Json) => a.confirmado === true;
+const SEM_CONFIRMAR: Erro = { erro: 'Confirme com a pessoa antes e mande confirmado=true.' };
+const vazio = (v: unknown) => v === '';
+const tem = (a: Json, k: string) => a[k] !== undefined && a[k] !== null;
+
+/** O que mudar numa tarefa (só os campos que vieram). */
+export function lerEdicaoTarefa(a: Json): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.tarefa_id);
+  if (!id) return { erro: 'tarefa_id inválido: pegue o id em ver_dia ou ver_tarefas.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 80);
+    if (!t) return { erro: 'Título de até 80 letras.' };
+    mudar.title = t;
+    resumo.push(`título "${t}"`);
+  }
+  if (tem(a, 'dia')) {
+    if (!ehDia(a.dia)) return { erro: 'Dia no formato AAAA-MM-DD.' };
+    mudar.due_date = a.dia;
+    resumo.push(`dia ${dm(a.dia)}`);
+  }
+  if (tem(a, 'hora')) {
+    if (vazio(a.hora)) { mudar.due_time = null; resumo.push('sem hora'); }
+    else if (ehHora(a.hora)) { mudar.due_time = a.hora; resumo.push(`às ${a.hora}`); }
+    else return { erro: 'Hora no formato HH:MM ("" tira a hora).' };
+  }
+  if (tem(a, 'repetir_a_cada_dias')) {
+    const r = a.repetir_a_cada_dias;
+    if (!(Number.isInteger(r) && (r as number) >= 0 && (r as number) <= 90)) return { erro: 'Repetir: de 0 (não repete) a 90 dias.' };
+    mudar.recurrence_days = r === 0 ? null : r; resumo.push(r === 0 ? 'não repete' : `repete a cada ${r} d`);
+  }
+  if (tem(a, 'so_minha')) {
+    if (typeof a.so_minha !== 'boolean') return { erro: 'so_minha: true ou false.' };
+    mudar.private = a.so_minha;
+    resumo.push(a.so_minha ? 'só sua' : 'a casa vê');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias ou so_minha).' };
+  return { id, mudar, resumo };
+}
+
+/** O que mudar num compromisso; confere a hora de fim com a de início que fica (a nova ou a de antes). */
+export function lerEdicaoCompromisso(a: Json, antes: { at_time: string | null; end_time: string | null }): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.compromisso_id);
+  if (!id) return { erro: 'compromisso_id inválido: pegue o id em ver_dia ou ver_periodo.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 80);
+    if (!t) return { erro: 'Título de até 80 letras.' };
+    mudar.title = t;
+    resumo.push(`título "${t}"`);
+  }
+  if (tem(a, 'dia')) {
+    if (!ehDia(a.dia)) return { erro: 'Dia no formato AAAA-MM-DD.' };
+    mudar.on_day = a.dia;
+    resumo.push(`dia ${dm(a.dia)}`);
+  }
+  for (const [k, col, rot] of [['hora', 'at_time', 'início'], ['hora_fim', 'end_time', 'fim']] as const) {
+    if (!tem(a, k)) continue;
+    if (vazio(a[k])) mudar[col] = null;
+    else if (ehHora(a[k])) mudar[col] = a[k];
+    else return { erro: `${k}: HH:MM ("" tira).` };
+    resumo.push(mudar[col] ? `${rot} ${mudar[col]}` : `sem ${rot}`);
+  }
+  if (mudar.at_time === null && !('end_time' in mudar)) mudar.end_time = null; // sem início, sem fim
+  const ini = 'at_time' in mudar ? (mudar.at_time as string | null) : antes.at_time?.slice(0, 5) ?? null;
+  const fim = 'end_time' in mudar ? (mudar.end_time as string | null) : antes.end_time?.slice(0, 5) ?? null;
+  if (fim && !ini) return { erro: 'Para ter hora de fim, diga a hora de início.' };
+  if (fim && ini && fim <= ini) return { erro: 'A hora de fim vem depois da de início.' };
+  if (tem(a, 'local')) {
+    const l = vazio(a.local) ? null : texto(a.local, 120);
+    if (!vazio(a.local) && !l) return { erro: 'Local de até 120 letras.' };
+    mudar.place = l;
+    resumo.push(mudar.place ? `local ${mudar.place}` : 'sem local');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, hora_fim ou local).' };
+  return { id, mudar, resumo };
+}
+
+export function lerEdicaoAnotacao(a: Json): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.anotacao_id);
+  if (!id) return { erro: 'anotacao_id inválido: pegue o id em ver_anotacoes.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'texto')) {
+    const t = texto(a.texto, 2000);
+    if (!t) return { erro: 'Texto de até 2000 letras.' };
+    mudar.body = t;
+    resumo.push('texto novo');
+  }
+  if (tem(a, 'fixada')) {
+    if (typeof a.fixada !== 'boolean') return { erro: 'fixada: true ou false.' };
+    mudar.pinned = a.fixada;
+    resumo.push(a.fixada ? 'fixada' : 'solta');
+  }
+  if (tem(a, 'arquivada')) {
+    if (typeof a.arquivada !== 'boolean') return { erro: 'arquivada: true ou false.' };
+    mudar.archived = a.arquivada;
+    resumo.push(a.arquivada ? 'arquivada' : 'de volta');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (texto, fixada ou arquivada).' };
+  return { id, mudar, resumo };
+}
+
+/** apagar_*: o id e a confirmação. */
+export function lerApagar(a: Json, campo: string): string | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  return lerId(a[campo]) ?? { erro: `${campo} inválido.` };
+}
+
+/** tirar_da_lista: os nomes pedidos que estão na lista (sem diferença de acento e maiúscula) e os que não estão. */
+export function lerTirar(a: Json, naLista: { id: string; title: string }[]): { ids: string[]; tirados: string[]; faltou: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (!Array.isArray(a.itens) || !a.itens.length || a.itens.length > 20) return { erro: 'Mande de 1 a 20 nomes.' };
+  const ids: string[] = [], tirados: string[] = [], faltou: string[] = [];
+  for (const v of a.itens) {
+    const nome = texto(v, 60);
+    if (!nome) return { erro: 'Cada item é um nome de até 60 letras.' };
+    const achados = naLista.filter(i => normalizar(i.title) === normalizar(nome) && !ids.includes(i.id));
+    if (!achados.length) { faltou.push(nome); continue; }
+    for (const i of achados) { ids.push(i.id); tirados.push(i.title); }
+  }
+  return { ids, tirados, faltou };
+}
+
+/* ---------- rodada 2: hábitos, metas, rotina e renda (as mesmas regras do app) ---------- */
+
+/** O que é hábito (FORA e vaiEmHabitos em src/dados/regras/habitos/base.ts). */
+export const FORA_DOS_HABITOS = ['save', 'debt', 'steps', 'meta', 'rotina'];
+export const ehHabitoDoApp = (g: { kind: string }) => !FORA_DOS_HABITOS.includes(g.kind);
+export const ehMeta = (g: { kind: string }) => ['meta', 'save', 'debt', 'steps'].includes(g.kind);
+const TIPOS: Record<string, string> = {
+  habit: 'hábito', count: 'contar vezes', number: 'peso e medidas', tasks: 'tarefas da casa', water: 'beber água', calm: 'respirar',
+  cycle: 'ciclo menstrual', run: 'corrida', diet: 'dieta', study: 'estudo', quit: 'parar de…', mood: 'humor', read: 'leitura',
+  fight: 'luta', sleep: 'sono', gym: 'treino', fast: 'jejum intermitente',
+  meta: 'meta', save: 'guardar dinheiro', debt: 'quitar dívida', steps: 'projeto',
+};
+export const tipoDoObjetivo = (k: string) => TIPOS[k] ?? k;
+
+/** Renda do mês (rendaDoMes do app): o valor daquele mês, se a pessoa mudou, ou o de costume. mes = AAAA-MM-01. */
+export function rendaNoMes(r: { amount: number | null; months: Record<string, unknown> | null } | null, mes: string): number | null {
+  if (!r) return null;
+  const m = r.months ?? {};
+  const v = m[mes] ?? m[mes.slice(0, 7)];
+  return v !== undefined && v !== null ? Number(v) : r.amount === null ? null : Number(r.amount);
+}
+/** Entradas extras do mês (extrasDoMes do app): a que repete vale desde o mês dela; a avulsa só no mês dela. */
+export const extraNoMes = (x: { recurring: boolean | null; month: string | null }, mes: string) =>
+  x.recurring ? String(x.month ?? '').slice(0, 10) <= mes : String(x.month ?? '').slice(0, 10) === mes;
+
+/* a rotina (src/dados/regras/rotina.ts, v178): o tipo do dia pela escala e as trocas, e os blocos do acordar ao dormir */
+type BlocoRotina = { id: string; t: string; papel?: string; h?: string | null; dur?: number | null; antes?: number | null; itens?: { t: string }[]; minimo?: string };
+type TipoRotina = { id: string; nome: string; blocos: BlocoRotina[] };
+type EscalaRotina = { desde: string; ciclo?: string[]; semana?: string[] };
+export type CfgDaRotina = { tipos?: TipoRotina[]; escalas?: EscalaRotina[]; trocas?: Record<string, string> };
+const minDe = (h: string | null | undefined) => { const m = h ? /^(\d{1,2}):(\d{2})/.exec(h) : null; return m ? +m[1] * 60 + +m[2] : null; };
+const hmDe = (min: number) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+function tipoDaEscala(c: CfgDaRotina, dia: string): string | null {
+  let e: EscalaRotina | null = null;
+  for (const x of [...(c.escalas ?? [])].sort((a, b) => a.desde.localeCompare(b.desde))) if (x.desde <= dia) e = x;
+  if (!e) return null;
+  if (e.semana?.length === 7) return e.semana[new Date(dia + 'T12:00:00Z').getUTCDay()] || null;
+  if (e.ciclo?.length) return e.ciclo[mod(diasEntre(e.desde, dia), e.ciclo.length)] || null;
+  return null;
+}
+/** tipoDoDia do app: a troca do dia ou o da escala; 'livre' = Dia livre; 'dificil' = o tipo da escala só com os mínimos. */
+export function tipoDoDiaDaRotina(c: CfgDaRotina, dia: string): TipoRotina | null {
+  const porId = (id: string | null) => (id ? (c.tipos ?? []).find(t => t.id === id) ?? null : null);
+  const id = c.trocas?.[dia] ?? tipoDaEscala(c, dia);
+  if (id === 'livre') return { id: 'livre', nome: 'Dia livre', blocos: [] };
+  if (id === 'dificil') {
+    const t = porId(tipoDaEscala(c, dia));
+    return t && { ...t, id: 'dificil', nome: 'Dia difícil', blocos: t.blocos.filter(b => b.papel || b.minimo).map(b => (b.minimo ? { ...b, itens: [{ t: b.minimo }] } : { ...b, itens: [] })) };
+  }
+  return porId(id);
+}
+/** linhaDoDia do app (sem o atraso): os blocos em ordem, com início e fim; o que passa da meia-noite segue no mesmo dia. */
+export function blocosDaRotina(t: TipoRotina | null): { inicio: string; fim: string; titulo: string; papel: string | null; itens: string[] }[] {
+  if (!t) return [];
+  const a = minDe(t.blocos.find(b => b.papel === 'acordar')?.h) ?? 7 * 60;
+  let d = minDe(t.blocos.find(b => b.papel === 'dormir')?.h) ?? 23 * 60;
+  if (d <= a) d += 1440;
+  const ordem = (b: BlocoRotina) => (b.papel === 'acordar' ? 0 : b.papel === 'dormir' ? 3 : b.papel === 'antes' ? 2 : 1);
+  const ini = (b: BlocoRotina) => {
+    if (b.papel === 'dormir') return d;
+    if (b.papel === 'antes') return d - (b.antes ?? 45);
+    const m = minDe(b.h);
+    return m == null ? null : m < a - 60 ? m + 1440 : m;
+  };
+  const com = t.blocos.map(b => ({ b, s: ini(b) })).filter((x): x is { b: BlocoRotina; s: number } => x.s != null).sort((x, y) => x.s - y.s || ordem(x.b) - ordem(y.b));
+  return com.map(({ b, s }, i) => {
+    const prox = com[i + 1]?.s;
+    const e = b.dur ? s + b.dur : prox != null && prox > s ? prox : s + 30;
+    return { inicio: hmDe(s), fim: hmDe(e), titulo: b.t, papel: b.papel ?? null, itens: (b.itens ?? []).map(x => x.t).filter(Boolean) };
+  });
+}
+
+/* ---------- rodada 2: respostas estruturadas ---------- */
+
+export type Quem = { eu: string; nomes: Map<string, string> };
+const responsavelDe = (t: { assigned_to?: string | null; private?: boolean | null }, q?: Quem) =>
+  !t.assigned_to ? (t.private ? 'você' : 'sem responsável') : t.assigned_to === q?.eu ? 'você' : q?.nomes.get(t.assigned_to) ?? 'outra pessoa da casa';
+export const tarefaSaida = (t: TarefaLida & { assigned_to?: string | null }, q?: Quem) => ({
+  id: t.id, titulo: t.title, dia: t.due_date, hora: hm(t.due_time), repete_a_cada_dias: t.recurrence_days ?? null, so_minha: !!t.private, responsavel: responsavelDe(t, q),
+});
+export const compromissoSaida = (c: CompromissoLido) => ({ id: c.id, titulo: c.title, dia: c.on_day.slice(0, 10), hora: hm(c.at_time), hora_fim: hm(c.end_time), local: c.place ?? null });
+
+export function estruturaDoDia(dia: string, tarefas: (TarefaLida & { assigned_to?: string | null })[], compromissos: CompromissoLido[], compras: CompraLida[], q?: Quem) {
+  const ord = (a: TarefaLida, b: TarefaLida) => (a.due_date + (a.due_time ?? '99')).localeCompare(b.due_date + (b.due_time ?? '99'));
+  return {
+    dia,
+    tarefas: tarefas.filter(t => t.due_date === dia).sort(ord).map(t => tarefaSaida(t, q)),
+    atrasadas: tarefas.filter(t => t.due_date < dia).sort(ord).map(t => tarefaSaida(t, q)),
+    compromissos: [...compromissos].sort((a, b) => (a.at_time ?? '99').localeCompare(b.at_time ?? '99')).map(compromissoSaida),
+    compras: compras.map(c => ({ nome: c.title, quantidade: c.quantity ?? null })),
+  };
+}
+
+export function estruturaDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[]) {
+  const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
+  const lista = [...contas].sort((a, b) => a.due_day - b.due_day).map(c => {
+    const p = pago.get(c.id);
+    return { titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p };
+  });
+  return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga).length };
+}
+
+/** O período dia a dia: as tarefas de cada data e os compromissos que caem nela (anual e de vários dias, como no app). */
+export function estruturaDoPeriodo(de: string, ate: string, tarefas: (TarefaLida & { assigned_to?: string | null })[], compromissos: CompromissoLido[], q?: Quem) {
+  const ord = (a: TarefaLida, b: TarefaLida) => (a.due_time ?? '99').localeCompare(b.due_time ?? '99');
+  return {
+    de, ate,
+    atrasadas: tarefas.filter(t => t.due_date < de).length,
+    dias: diasDe(de, ate).map(dia => ({
+      dia,
+      tarefas: tarefas.filter(t => t.due_date === dia).sort(ord).map(t => tarefaSaida(t, q)),
+      compromissos: compromissos.filter(c => compromissoNoDia(c, dia))
+        .sort((a, b) => (a.at_time ?? '99').localeCompare(b.at_time ?? '99')).map(compromissoSaida),
+    })),
+  };
+}
+
+export function textoDoPeriodo(p: ReturnType<typeof estruturaDoPeriodo>): string {
+  const linhas = p.dias
+    .filter(d => d.tarefas.length || d.compromissos.length)
+    .map(d => `${dm(d.dia)}:\n${[
+      ...d.compromissos.map(c => `- ${c.hora ? c.hora + (c.hora_fim ? '–' + c.hora_fim : '') + ' ' : ''}${c.titulo}${c.local ? ` (${c.local})` : ''} [compromisso]`),
+      ...d.tarefas.map(t => `- ${t.hora ? t.hora + ' ' : ''}${t.titulo}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ''} · id ${t.id}`),
+    ].join('\n')}`);
+  return `De ${dm(p.de)} a ${dm(p.ate)}${p.atrasadas ? ` (${p.atrasadas} tarefa${p.atrasadas > 1 ? 's' : ''} atrasada${p.atrasadas > 1 ? 's' : ''} de antes)` : ''}:\n\n${linhas.length ? linhas.join('\n\n') : 'Nada marcado nesses dias.'}`;
+}
+
+export const moeda = reais;

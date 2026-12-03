@@ -119,3 +119,15 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   Sobra: o cliente de teste "Teste do conector (apagar)" em Authentication › OAuth Apps.
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.
+
+**03/12/2026 | Claude | Lote C2: o conector com mais leituras, editar e apagar, hábitos, metas, rotina e renda**
+- Origem: o teste do Gus com o ChatGPT (03/12 ~03:00Z): leituras e conexão funcionando; faltavam perfil, anotações, agenda por período,
+  tarefas feitas, editar e apagar, respostas estruturadas e os módulos pessoais. Escopo escolhido pelo Gus no cartão (03/12 03:01Z): "Tudo, com hábitos e metas".
+- Blocos novos (24 no total): `ver_perfil`, `ver_periodo` (até 31 dias), `ver_tarefas` (abertas ou feitas), `ver_anotacoes`, `buscar`, `ver_habitos`,
+  `ver_metas`, `ver_rotina`, `ver_renda`; destrutivos com `confirmado=true`: `editar_tarefa`, `apagar_tarefa`, `editar_compromisso`, `apagar_compromisso`,
+  `editar_anotacao`, `apagar_anotacao`, `tirar_da_lista`. Toda leitura devolve `structuredContent` com `outputSchema`.
+- Regras: só muda ou apaga o que a pessoa criou (a mesma regra do app); hábitos, metas, rotina, renda e contas são só lidos (nada de dinheiro);
+  a descoberta dos blocos é o próprio `tools/list`. Sem migração (o `h2_registro` já aceita tasks, events, shopping_items e notes).
+- Textos: `public/conectar-ia.html`, `public/privacidade.html#ia-conectada` e `lojas/diretorios-ia/` (ficha, tabela dos blocos e 3 casos de teste novos).
+- Testes: Jest `homya2-blocos` 36 (paridade com `ehHabito`, `tipoDoDia` e `linhaDoDia` do app); ponta a ponta local (Deno + Supabase local) dos 24 blocos,
+  incluindo recusa sem `confirmado` e recusa de apagar a tarefa de outra pessoa.

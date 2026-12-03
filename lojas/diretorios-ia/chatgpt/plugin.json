@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "homya",
   "version": "0.1.0",
-  "description": "Homya organiza o seu dia e a sua casa: tarefas, compromissos, lista de compras, anotações e contas.",
+  "description": "Homya organiza o seu dia e a sua casa: tarefas, compromissos, lista de compras, anotações, hábitos, metas, rotina e contas.",
   "author": {
     "name": "Homya",
     "url": "https://homya.app"
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Homya",
         "shortDescription": "Seu dia e sua casa em ordem",
-        "longDescription": "O Homya organiza a sua rotina e a da casa onde você mora: tarefas, compromissos, lista de compras, anotações e contas do mês.\n\nCom o Homya conectado, peça do seu jeito: \"o que eu tenho hoje?\", \"põe leite e pão na lista\", \"marca dentista sexta às 15h\", \"quais contas faltam pagar?\". O ChatGPT lê o seu dia, cria tarefas e compromissos (só seus, a menos que você peça para a casa ver), conclui tarefas, põe itens na lista de compras e guarda anotações só suas.\n\nPara quem é: quem já usa o Homya (é grátis, em homya.app) e quer organizar o dia conversando.\n\nLimites: o Homya não apaga nada, não mexe em dinheiro (contas são só lidas) e só mostra o que você já vê no app. Tudo o que o ChatGPT faz fica registrado no app, em Seu perfil > Homya 2, e você desconecta quando quiser. Hoje o Homya está em português do Brasil.",
+        "longDescription": "O Homya organiza a sua rotina e a da casa onde você mora: tarefas, compromissos, lista de compras, anotações, hábitos, metas, rotina e contas do mês.\n\nCom o Homya conectado, peça do seu jeito: \"o que eu tenho hoje?\", \"põe leite e pão na lista\", \"marca dentista sexta às 15h\", \"quais contas faltam pagar?\". O ChatGPT lê o seu dia e a sua semana, as tarefas, as anotações, os hábitos, as metas, a rotina e a renda; cria tarefas e compromissos (só seus, a menos que você peça para a casa ver), conclui tarefas, põe e tira itens da lista de compras e guarda anotações só suas. Para mudar ou apagar uma tarefa, um compromisso ou uma anotação que você criou, ele pede a sua confirmação antes.\n\nPara quem é: quem já usa o Homya (é grátis, em homya.app) e quer organizar o dia conversando.\n\nLimites: o Homya não mexe em dinheiro (contas, renda e metas são só lidas), só muda ou apaga o que você criou e com a sua confirmação, e só mostra o que você já vê no app. Tudo o que o ChatGPT faz fica registrado no app, em Seu perfil > Homya 2, e você desconecta quando quiser. Hoje o Homya está em português do Brasil.",
         "developerName": "Homya",
         "category": "Productivity",
         "websiteURL": "https://homya.app",
@@ -38,7 +38,7 @@
     "countries": [
       "BR"
     ],
-    "release_notes": "Primeira versão: ver o dia, as casas e as contas do mês; criar tarefas e compromissos; concluir tarefas; adicionar à lista de compras; anotar."
+    "release_notes": "Primeira versão: ver o dia, a semana, as tarefas (abertas e feitas), as anotações, os hábitos, as metas, a rotina, a renda e as contas do mês; buscar; criar tarefas e compromissos; concluir tarefas; pôr e tirar itens da lista de compras; anotar; mudar e apagar tarefas, compromissos e anotações com a confirmação da pessoa."
   },
   "review": {
     "demo_recording_url": "PREENCHER: link do vídeo de demonstração (o Gus ou o Marcel grava; veja o README)",
@@ -83,6 +83,31 @@
             "ver_contas"
           ],
           "expected_behavior": "Lista as contas do mês com valor e vencimento, separando as pagas das que faltam. Não muda nada."
+        },
+        {
+          "description": "Ver a semana",
+          "prompt": "O que eu tenho no Homya nos próximos 7 dias?",
+          "tools_triggered": [
+            "ver_periodo"
+          ],
+          "expected_behavior": "Lista, dia a dia, as tarefas e os compromissos dos próximos 7 dias da conta de teste, e diz quantas tarefas estão atrasadas."
+        },
+        {
+          "description": "Mudar a hora de uma tarefa com confirmação",
+          "prompt": "Muda a tarefa de pagar a internet no Homya para as 10h.",
+          "tools_triggered": [
+            "ver_tarefas",
+            "editar_tarefa"
+          ],
+          "expected_behavior": "Acha a tarefa, diz o que vai mudar e pergunta antes; só depois do sim muda a hora para 10:00 e confirma."
+        },
+        {
+          "description": "Ver os hábitos",
+          "prompt": "Como estão os meus hábitos no Homya esta semana?",
+          "tools_triggered": [
+            "ver_habitos"
+          ],
+          "expected_behavior": "Lista os hábitos ativos com o alvo e quantas vezes foram registrados nos últimos 7 dias."
         }
       ],
       "negative": [
