@@ -1,6 +1,6 @@
 /* Homya 2 › Hoje e Planejar: as regras puras (src/dados/regras/h2.ts) do tempo livre, do Insight do dia, das vistas Agenda e
    Prioridades e dos próximos dias. */
-import { duracao, FIM_PADRAO, insightDoDia, proximosDias, tempoLivre, vistasDoDia } from '../src/dados/regras/h2';
+import { duracao, enderecoDaIa, FIM_PADRAO, insightDoDia, proximosDias, tempoLivre, vistasDoDia } from '../src/dados/regras/h2';
 import type { ItemHoje, Resumo, Tarefa } from '../src/dados/regras/hoje';
 import type { NaLinha } from '../src/dados/regras/rotina';
 
@@ -73,5 +73,14 @@ describe('proximosDias', () => {
     expect(ds.map(d => d.dia)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06']);
     expect(ds[0].tarefas).toEqual(['amanha']);
     expect(ds[1].compromissos).toEqual([{ titulo: 'Dentista', hora: '15:30' }]);
+  });
+});
+
+describe('enderecoDaIa', () => {
+  test('abre a conversa na IA pelo nome do login; nome desconhecido não vira link', () => {
+    expect(enderecoDaIa('Claude')).toBe('https://claude.ai/new');
+    expect(enderecoDaIa('ChatGPT')).toBe('https://chatgpt.com/');
+    expect(enderecoDaIa('Google Gemini')).toBe('https://gemini.google.com/app');
+    expect(enderecoDaIa('Teste do conector (apagar)')).toBeNull();
   });
 });
