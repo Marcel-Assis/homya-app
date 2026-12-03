@@ -130,16 +130,16 @@ $$;
 revoke all on function public.h2_consultar_planejamento(date,date,text) from public,anon,authenticated,service_role;
 grant execute on function public.h2_consultar_planejamento(date,date,text) to authenticated;
 create function homya_privado.api_encerrar_ocorrencia_h2(op uuid)
-returns jsonb language sql volatile security definer set search_path='' as $
+returns jsonb language sql volatile security definer set search_path='' as $$
   select homya_privado.encerrar_aprovacao_ocorrencia_h2(op);
-$;
+$$;
 revoke all on function homya_privado.api_encerrar_ocorrencia_h2(uuid) from public,anon,authenticated,service_role;
 alter function homya_privado.api_encerrar_ocorrencia_h2(uuid) owner to homya_h2_executor;
 grant execute on function homya_privado.api_encerrar_ocorrencia_h2(uuid) to authenticated;
 create function public.h2_encerrar_ocorrencia(op uuid)
-returns jsonb language sql volatile security invoker set search_path='' as $
+returns jsonb language sql volatile security invoker set search_path='' as $$
   select homya_privado.api_encerrar_ocorrencia_h2(op);
-$;
+$$;
 revoke all on function public.h2_encerrar_ocorrencia(uuid) from public,anon,authenticated,service_role;
 grant execute on function public.h2_encerrar_ocorrencia(uuid) to authenticated;
 revoke create on schema homya_privado from homya_h2_executor;

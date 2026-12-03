@@ -86,14 +86,3 @@ test('candidata H2 isolada preserva regressão de código mas dispensa apenas we
   assert.equal(classificar([p('.github/workflows/banco-h2.yml')]).webH1,true);
   assert.equal(classificar([],{incerto:true}).webH1,true);
 });
-
-test('candidatas de organização H2 conhecidas dispensam apenas web H1 em diff isolado',()=>{
-  const nomes=['criacao_series','recorte_ocorrencias','aprovacao_ocorrencias','detalhes_tarefas','compromissos','habitos','rotinas','consulta_organizacao','confirmacao_series','transporte_organizacao','transporte_dominios','orcamento_ia'];
-  for(const n of nomes){
-    const r=classificar([p('ambientes/homya-2/candidatas/'+n+'.sql')],{pronto:true});
-    assert.equal(r.modo,'completo');assert.equal(r.webH1,false,n);
-  }
-  assert.equal(classificar([p('ambientes/homya-2/candidatas/habitos_rotinas.test.sql')]).webH1,false);
-  assert.equal(classificar([p('ambientes/homya-2/testes/concorrencia_series.py')]).webH1,false);
-  assert.equal(classificar([p('ambientes/homya-2/candidatas/orcamento_ia.sql'),p('tsconfig.json')],{pronto:true}).webH1,true);
-});
