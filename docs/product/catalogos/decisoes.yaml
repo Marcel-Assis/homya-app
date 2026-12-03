@@ -932,3 +932,14 @@ decisoes:
   - privacidade
   estado: aprovada pelo proprietário
   revisar_quando: Quando o conector for aberto para mais contas, ou se o OAuth do Supabase Auth deixar de servir aos conectores das IAs.
+- id: DEC-M-016
+  quem: Gus
+  datas:
+  - 03/12/2026
+  fonte: thread "Criar o visual premium do Homya 2" (projeto Homya)
+  texto: 'A área do Homya 2 ganha visual próprio, "moderno, clean, futurista, simples, premium": base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino e uma forma orgânica que representa a IA (disponível, escutando, processando, respondendo). Só tema escuro por enquanto ("nada de claro"). Navegação própria da área: Hoje, Minha vida, Planejar e Perfil. Vale só dentro da área; o resto do app segue o tema Suave. Atualiza a ADR 0005 nesse ponto (lá: sem tema nem abas próprias).'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o tema claro voltar a ser pedido, ou quando o Homya 2 for aberto para mais contas.

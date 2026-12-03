@@ -88,3 +88,10 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   flag `homya_2` ligada só na conta marcel.hrzn@gmail.com. Falta ligar o OAuth Server no painel do Supabase (hoje responde "OAuth server is disabled").
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.
+
+**03/12/2026 | Claude | Visual premium da área do Homya 2**
+- Decisões: DEC-M-016 (visual próprio, só escuro; atualiza a ADR 0005 nesse ponto).
+- Arquivos: `src/app/(abas)/h2/` (Hoje, Minha vida, Planejar, Perfil e o layout com a flag), `src/components/h2/` (Orbe, TelaH2, MenuH2),
+  `src/tema/h2.ts`, `TemaH2` em `TemaProvider.tsx`, `src/dados/regras/h2.ts`; Seu perfil › Homya 2 agora abre `/h2`. PR da branch `claude/project-thread-si4vn5`, sobre o #329.
+- Migrações: nenhuma. Testes: `__tests__/h2-regras.test.ts` e o AA do tema em `__tests__/tokens.test.ts`; prints no PR.
+- Próximos passos: ligar os estados da forma da IA ao que a IA conectada está fazendo (registro h2_registro), e o tema claro se o Gus pedir.

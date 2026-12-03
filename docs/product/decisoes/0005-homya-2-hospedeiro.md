@@ -13,3 +13,9 @@
 - **Consequências:** sem segundo produto nem segundo conjunto de regras; tabelas novas só para o que não existe (memória, propostas, uso de IA),
   por migração aditiva; desligar a flag é o rollback. Os PRs da cadeia do Lab são fechados como substituídos quando o código reaproveitado entrar.
 - **Revisar quando:** se a experiência exigir navegação própria que o app atual não comporte (decisão do Gus), ou na promoção do 2.0 a todos.
+
+## Atualização de 03/12/2026 (DEC-M-016)
+
+O Gus pediu um visual próprio para a área do Homya 2 ("moderno, clean, futurista, simples, premium", só escuro). A área continua
+dentro do app (mesmos dados, fila, regras e RLS), mas agora tem tema e menu próprios em `/h2` (`src/app/(abas)/h2/_layout.tsx`,
+`src/tema/h2.ts`, `src/components/h2/`). O resto do app segue o tema Suave, e o menu do app some só enquanto a área está aberta.
