@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (133 arquivos, 10917 linhas)
+## Código (134 arquivos, 11015 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -41,6 +41,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/assistente-planejador.test.ts` | 132 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
+| `__tests__/tokens.test.ts` | 128 | Tokens: |  |
 | `__tests__/perfil.test.ts` | 127 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
@@ -50,7 +51,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
 | `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
-| `__tests__/tokens.test.ts` | 108 | Tokens: |  |
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Dinheiro (Gus, 25/10): |  |
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/habitos-pwa.test.ts` | 91 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
 | `testes-web/acesso-temporario-h1.js` | 87 | Build web temporário real, servidor e Auth simulados. |  |
-| … | | +93 arquivos | |
+| … | | +94 arquivos | |
 
 ## Testes
 

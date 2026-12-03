@@ -257,6 +257,26 @@
     "habitos.semana"
    ]
   },
+  "/h2": {
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "/h2/perfil": {
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "/h2/planejar": {
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "/h2/vida": {
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
   "/habito/[id]": {
    "funcionalidades": [
     "habitos.dieta",
@@ -2779,6 +2799,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/h2-regras.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/habitos-pwa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3408,6 +3432,36 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.semana"
+   ]
+  },
+  "src/app/(abas)/h2/_layout.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "src/app/(abas)/h2/index.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "src/app/(abas)/h2/perfil.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "src/app/(abas)/h2/planejar.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "src/app/(abas)/h2/vida.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
    ]
   },
   "src/app/(abas)/habito/[id]/[ex].tsx": {
@@ -4254,6 +4308,18 @@
   "src/components/eu/campos.tsx": {
    "modulo": "habitos",
    "soPeloModulo": true
+  },
+  "src/components/h2/Orbe.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
+  "src/components/h2/Tela.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
   },
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
@@ -5211,6 +5277,12 @@
     "dinheiro.guardar"
    ]
   },
+  "src/dados/regras/h2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
   "src/dados/regras/habitos/agenda.ts": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5742,6 +5814,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/tema/h2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.visual-h2"
+   ]
+  },
   "src/tema/tokens.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5798,8 +5876,8 @@
  },
  "totais": {
   "rotas": {
-   "total": 71,
-   "ligados": 71,
+   "total": 75,
+   "ligados": 75,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5826,9 +5904,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 595,
-   "ligados": 360,
-   "justificados": 153,
+   "total": 605,
+   "ligados": 369,
+   "justificados": 154,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }
