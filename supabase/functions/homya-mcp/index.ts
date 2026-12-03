@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, lerCompras, lerId, type Json,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, lerCompras, lerId, lerTirar, type Json,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -63,11 +63,9 @@ type Desfazer = { bloco: string; args: Json } | null;
 /** O caminho de volta de cada mudança, montado ANTES de aplicar (o que existia) ou logo depois (o id do que nasceu). */
 async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Promise<Desfazer>) | Desfazer> {
   const s = (v: unknown) => (typeof v === "string" ? v.slice(0, 5) : "");
-  const criado = (apagar: string, campo: string) => async (): Promise<Desfazer> => {
-    const { data } = await c.db.from("h2_registro").select("alvo_id").eq("cliente", CLIENTE_CHAT).eq("bloco", nome)
-      .order("created_at", { ascending: false }).limit(1).maybeSingle();
-    return data?.alvo_id ? { bloco: apagar, args: { [campo]: data.alvo_id, confirmado: true } } : null;
-  };
+  // o id vem do próprio pedido (c.criado, posto pelo executor ao registrar), então dois cartões aplicados juntos não se confundem
+  const criado = (apagar: string, campo: string) => async (): Promise<Desfazer> =>
+    c.criado ? { bloco: apagar, args: { [campo]: c.criado, confirmado: true } } : null;
   switch (nome) {
     case "criar_tarefa": return criado("apagar_tarefa", "tarefa_id");
     case "criar_compromisso": return criado("apagar_compromisso", "compromisso_id");
@@ -78,8 +76,13 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return "erro" in r || !r.novos.length ? null : { bloco: "tirar_da_lista", args: { itens: r.novos.map(i => i.nome), confirmado: true } };
     }
     case "tirar_da_lista": {
-      const itens = Array.isArray(a.itens) ? a.itens.filter(x => typeof x === "string").slice(0, 20) : [];
-      return itens.length ? { bloco: "adicionar_compras", args: { itens } } : null;
+      // o que vai sair de verdade (com a quantidade), no formato que adicionar_compras aceita
+      const { data: lista } = await c.db.from("shopping_items").select("id,title,quantity").eq("household_id", c.casa).eq("checked", false).limit(500);
+      const r = lerTirar(a, lista ?? []);
+      if ("erro" in r || !r.ids.length) return null;
+      const itens = (lista ?? []).filter(i => r.ids.includes(i.id)).slice(0, 20)
+        .map(i => ({ nome: String(i.title).slice(0, 60), ...(i.quantity ? { quantidade: String(i.quantity).slice(0, 20) } : {}) }));
+      return { bloco: "adicionar_compras", args: { itens } };
     }
     case "editar_tarefa": case "apagar_tarefa": {
       const id = lerId(a.tarefa_id);

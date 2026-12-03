@@ -9,7 +9,8 @@ export const texto = (t: string, erro = false) => ({ content: [{ type: "text", t
 /** Leitura: o texto para a conversa e os mesmos dados estruturados (structuredContent, no formato do outputSchema do bloco). */
 const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }], structuredContent: s, isError: false });
 
-export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string };
+/** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
+export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string };
 
 const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
@@ -33,6 +34,7 @@ async function minhaTarefa(c: Ctx, id: string): Promise<{ title: string } | { er
 }
 
 async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
+  if (alvoId) c.criado = alvoId;
   await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo ?? null, alvo_id: alvoId ?? null });
 }
 
