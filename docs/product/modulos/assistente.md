@@ -78,15 +78,16 @@ Estado das regras das 9 funcionalidades: 1 nos-filhos, 8 lido-no-codigo (critér
 - O tempo livre vai de agora até a hora de dormir da Rotina (sem Rotina, 23h), sem o turno que ainda falta e sem a previsão das tarefas. (`assistente.visual-h2`; evidência: `src/dados/regras/h2.ts#tempoLivre`)
 - O Insight do dia é escolhido pelo código, sem IA; o que venceu vem antes de tudo. (`assistente.visual-h2`; evidência: `src/dados/regras/h2.ts#insightDoDia`)
 - Com reduzir movimento, a forma da IA fica parada e o estado vai no nome lido pelo leitor de tela. (`assistente.visual-h2`; evidência: `src/components/h2/Orbe.tsx#Orbe`)
+- Com uma IA conectada (Claude, ChatGPT ou Gemini), o botão do fim do Hoje abre a conversa nela e diz "Conectada"; sem conexão, leva ao Perfil. (`assistente.visual-h2`; evidência: `src/dados/regras/h2.ts#enderecoDaIa`)
 - Sem a flag, /h2 diz que ainda não está liberado. (`assistente.visual-h2`; evidência: `src/app/(abas)/h2/_layout.tsx#AreaH2`)
 
-## Código (19 arquivos, 1916 linhas)
+## Código (19 arquivos, 1969 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/h2/index.tsx` | 244 | Homya 2 › Hoje (Gus, 03/12): | HojeH2 |
+| `src/app/(abas)/h2/index.tsx` | 267 | Homya 2 › Hoje (Gus, 03/12): | HojeH2 |
 | `src/components/h2/Orbe.tsx` | 183 | A forma da IA no Homya 2 (Gus, 03/12): | NOME_DO_ESTADO, Orbe |
 | `src/dados/assistente.ts` | 169 | Homya 2.0 — o assistente no app (ADR 0005 e 0006): | useAssistenteLiberado, useAssistente, darRetorno, lerMemoria, salvarFato, apagarFato |
 | `src/app/(abas)/hoje/assistente.tsx` | 153 | Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. | PaginaAssistente |
@@ -96,11 +97,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/assistente/operacoes.ts` | 97 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
 | `src/app/(abas)/hoje/memoria.tsx` | 91 | Homya 2.0 — o que o assistente lembra (F03, M-02, M-14): | PaginaMemoria |
 | `src/components/h2/Tela.tsx` | 91 | As peças da casca do Homya 2 (Gus, 03/12): | ALTURA_MENU_H2, Marca, TelaH2, CartaoH2, MenuH2 |
+| `src/dados/regras/h2.ts` | 89 | Homya 2: | duracao, FIM_PADRAO, tempoLivre, insightDoDia, vistasDoDia, proximosDias, enderecoDaIa |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
-| `src/dados/regras/h2.ts` | 80 | Homya 2: | duracao, FIM_PADRAO, tempoLivre, insightDoDia, vistasDoDia, proximosDias |
+| `src/app/(abas)/h2/perfil.tsx` | 77 | Homya 2 › Perfil: | PerfilH2 |
 | `src/app/(abas)/h2/planejar.tsx` | 61 | Homya 2 › Planejar: | Planejar |
 | `src/app/(abas)/h2/_layout.tsx` | 58 | Homya 2: | AreaH2 |
-| `src/app/(abas)/h2/perfil.tsx` | 56 | Homya 2 › Perfil: | PerfilH2 |
 | `src/app/(abas)/h2/vida.tsx` | 53 | Homya 2 › Minha vida: | MinhaVida |
 | `src/dados/regras/assistente/dia.ts` | 46 | Homya 2.0 — do que o app já tem (tarefas, compromissos e lista de compras) ao dia que o planejador entende e … | DURACAO_TAREFA, DURACAO_COMPROMISSO, INICIO_DO_DIA, FIM_DO_DIA, diaDoAssistente, fatosValidos |
 | `src/dados/regras/assistente/revisao.ts` | 46 | Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). | APLICAVEIS, revisaoDoPedido |
