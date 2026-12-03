@@ -1,5 +1,10 @@
 # Homya 2.0: escopo congelado do MVP
 
+> **Rumo novo (03/12/2026, DEC-M-015 e [ADR 0008](../../product/decisoes/0008-homya-2-conector.md)):** o Homya 2 virou um conector MCP da IA da pessoa.
+> D-01 (IA da Anthropic paga pelo Homya, US$ 15/mês) e D-03 (ADR 0006) valem só para o assistente interno, que ficou **congelado**; os itens M-01 a M-14
+> abaixo são o registro desse assistente e não estão sendo executados. O escopo do conector está nos lotes C de [execucao.md](execucao.md).
+> Responsável técnico: Claude. Decisores: Gus e Marcel, com o mesmo peso (DEC-M-016).
+
 > Congelado em 30/11/2026 pelo Claude, a partir da [especificação](especificacao.md) (seções 0, 19.7 e 20) e da [auditoria](auditoria-2026-11-30.md).
 > **Regra:** requisito novo só entra se resolver bloqueio real ou com ok explícito do Gus, registrado aqui com data. O que não está aqui é P2/P3.
 > Estados: `proposto` · `aprovado` · `em execução` · `validado` · `bloqueado` · `adiado`. Responsável técnico: Claude. Decisor: Gus.
