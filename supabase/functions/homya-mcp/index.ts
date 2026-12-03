@@ -4,7 +4,8 @@
 // consentimento é homya.app/oauth/consent). verify_jwt = false porque a descoberta (.well-known) precisa responder sem login;
 // todo o resto exige o token, conferido no Auth a cada chamada.
 // Regras: só quem tem app_metadata.homya_2 (o admin liga); cada leitura e gravação usa o token da PESSOA, então o RLS de sempre
-// vale (nunca service_role aqui); cada gravação vai para public.h2_registro (o que a IA fez, sem o texto da conversa).
+// vale; cada gravação vai para public.h2_registro (o que a IA fez, sem o texto da conversa). A service_role só aparece na rota /chat,
+// e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   FERRAMENTAS, NOMES, blocosDaRotina, compromissoNoDia, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, escolherCasa, estruturaDasContas, estruturaDoDia,
@@ -12,6 +13,8 @@ import {
   lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias,
   tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
+import Anthropic from "npm:@anthropic-ai/sdk";
+import { aplicavelNoServidor, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -27,7 +30,7 @@ const metadadoDe = (base: string) => base === BASE ? `${BASE}/.well-known/oauth-
 const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, mcp-protocol-version, mcp-session-id",
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info, mcp-protocol-version, mcp-session-id",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Expose-Headers": "WWW-Authenticate",
 };
@@ -419,6 +422,165 @@ async function chamar(c: Ctx, nome: string, a: Json) {
   return texto("Bloco desconhecido.", true);
 }
 
+/* ---------- o chat dentro do app (rota /chat, chat.ts): os mesmos blocos, com a IA paga pelo Homya ----------
+   Só aqui entra a service_role, e só para o livro de custo (private.ai_usage, v190: reserva antes de chamar a IA, acerta depois).
+   Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
+const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
+const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
+const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês, somando tudo (Gus, 30/11)
+const TETO_PESSOA_CHAT = Number(Deno.env.get("HOMYA_CHAT_TETO_PESSOA_MICRO") ?? 1_000_000); // US$ 1/mês por pessoa (~300 mensagens no Haiku)
+const RESERVA_CHAT = 20_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias)
+const CLIENTE_CHAT = "homya-chat";
+
+type Desfazer = { bloco: string; args: Json } | null;
+
+/** O caminho de volta de cada mudança, montado ANTES de aplicar (o que existia) ou logo depois (o id do que nasceu). */
+async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Promise<Desfazer>) | Desfazer> {
+  const s = (v: unknown) => (typeof v === "string" ? v.slice(0, 5) : "");
+  const criado = (apagar: string, campo: string) => async (): Promise<Desfazer> => {
+    const { data } = await c.db.from("h2_registro").select("alvo_id").eq("cliente", CLIENTE_CHAT).eq("bloco", nome)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return data?.alvo_id ? { bloco: apagar, args: { [campo]: data.alvo_id, confirmado: true } } : null;
+  };
+  switch (nome) {
+    case "criar_tarefa": return criado("apagar_tarefa", "tarefa_id");
+    case "criar_compromisso": return criado("apagar_compromisso", "compromisso_id");
+    case "anotar": return criado("apagar_anotacao", "anotacao_id");
+    case "adicionar_compras": {
+      const { data: lista } = await c.db.from("shopping_items").select("title").eq("household_id", c.casa).eq("checked", false).limit(500);
+      const r = lerCompras(a, (lista ?? []).map(x => x.title));
+      return "erro" in r || !r.novos.length ? null : { bloco: "tirar_da_lista", args: { itens: r.novos.map(i => i.nome), confirmado: true } };
+    }
+    case "tirar_da_lista": {
+      const itens = Array.isArray(a.itens) ? a.itens.filter(x => typeof x === "string").slice(0, 20) : [];
+      return itens.length ? { bloco: "adicionar_compras", args: { itens } } : null;
+    }
+    case "editar_tarefa": case "apagar_tarefa": {
+      const id = lerId(a.tarefa_id);
+      const { data: t } = id ? await c.db.from("tasks").select("title,due_date,due_time,recurrence_days,private").eq("id", id).maybeSingle() : { data: null };
+      if (!t) return null;
+      if (nome === "apagar_tarefa") {
+        return { bloco: "criar_tarefa", args: { titulo: t.title, dia: t.due_date, ...(t.due_time ? { hora: s(t.due_time) } : {}), ...(t.recurrence_days ? { repetir_a_cada_dias: t.recurrence_days } : {}), so_minha: !!t.private } };
+      }
+      const volta: Json = { tarefa_id: id, confirmado: true };
+      if ("titulo" in a) volta.titulo = t.title;
+      if ("dia" in a) volta.dia = t.due_date;
+      if ("hora" in a) volta.hora = s(t.due_time);
+      if ("repetir_a_cada_dias" in a) volta.repetir_a_cada_dias = t.recurrence_days ?? 0;
+      if ("so_minha" in a) volta.so_minha = !!t.private;
+      return { bloco: "editar_tarefa", args: volta };
+    }
+    case "editar_compromisso": case "apagar_compromisso": {
+      const id = lerId(a.compromisso_id);
+      const { data: e } = id ? await c.db.from("events").select("title,on_day,at_time,end_time,place,private").eq("id", id).maybeSingle() : { data: null };
+      if (!e) return null;
+      if (nome === "apagar_compromisso") {
+        return { bloco: "criar_compromisso", args: { titulo: e.title, dia: e.on_day, ...(e.at_time ? { hora: s(e.at_time) } : {}), ...(e.end_time ? { hora_fim: s(e.end_time) } : {}), ...(e.place ? { local: e.place } : {}), so_minha: !!e.private } };
+      }
+      const volta: Json = { compromisso_id: id, confirmado: true };
+      if ("titulo" in a) volta.titulo = e.title;
+      if ("dia" in a) volta.dia = e.on_day;
+      if ("hora" in a) volta.hora = s(e.at_time);
+      if ("hora_fim" in a) volta.hora_fim = s(e.end_time);
+      if ("local" in a) volta.local = e.place ?? "";
+      return { bloco: "editar_compromisso", args: volta };
+    }
+    case "editar_anotacao": case "apagar_anotacao": {
+      const id = lerId(a.anotacao_id);
+      const { data: n } = id ? await c.db.from("notes").select("body,pinned").eq("id", id).maybeSingle() : { data: null };
+      if (!n) return null;
+      if (nome === "apagar_anotacao") return { bloco: "anotar", args: { texto: n.body } };
+      const volta: Json = { anotacao_id: id, confirmado: true };
+      if ("texto" in a) volta.texto = n.body;
+      if ("fixada" in a) volta.fixada = !!n.pinned;
+      return { bloco: "editar_anotacao", args: volta };
+    }
+    default: return null; // concluir_tarefa: sem volta pelo chat (a tarefa que repete já criou a próxima)
+  }
+}
+
+async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
+  let corpo: Json;
+  try { corpo = await req.json(); } catch { return resp({ error: "pedido inválido" }, 400); }
+  const { data: lidas, error: eCasas } = await db.rpc("my_households");
+  if (eCasas) return resp({ error: "Não deu para ler as casas agora." }, 503);
+  const casas = (lidas ?? []).map((c: { id: string; name: string }) => ({ id: c.id, name: c.name }));
+  const casa = escolherCasa(casas, typeof corpo.casa === "string" ? corpo.casa : casas.length > 1 ? casas[0].id : undefined);
+  if ("erro" in casa) return resp({ error: casa.erro }, 400);
+  const naCasa = createClient(URL_, ANON, { global: { headers: { Authorization: auth, "x-casa": casa.id } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: h } = await naCasa.from("households").select("tz").eq("id", casa.id).maybeSingle();
+  const tz = h?.tz || "America/Sao_Paulo";
+  const c: Ctx = { db: naCasa, eu, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: CLIENTE_CHAT };
+
+  // a pessoa tocou em "Aplicar" (ou em "Desfazer", que é aplicar o caminho de volta)
+  if (typeof corpo.aplicar === "object" && corpo.aplicar !== null) {
+    const { bloco, args } = corpo.aplicar as { bloco?: unknown; args?: unknown };
+    if (typeof bloco !== "string" || !aplicavelNoServidor(bloco) || typeof args !== "object" || args === null) return resp({ error: "proposta inválida" }, 400);
+    const a = { ...(args as Json), confirmado: true }; // o cartão aprovado é a confirmação da pessoa
+    try {
+      const volta = await antesDeAplicar(c, bloco, a);
+      const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };
+      const desfazer = r.isError ? null : typeof volta === "function" ? await volta() : volta;
+      return resp({ ok: !r.isError, texto: r.content[0]?.text ?? "", desfazer });
+    } catch {
+      return resp({ ok: false, texto: "Algo falhou no Homya. Tente de novo em instantes.", desfazer: null });
+    }
+  }
+
+  const mensagens = lerConversa(corpo.mensagens);
+  const agora = typeof corpo.agora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corpo.agora) ? corpo.agora : "";
+  if (!mensagens) return resp({ error: "conversa inválida" }, 400);
+  if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
+
+  const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA_CHAT, p_modelo: MODELO_CHAT,
+  });
+  if (eRes) return resp({ error: "O chat está fora do ar agora." }, 503);
+  if (reserva === null) return resp({ texto: "Você chegou ao limite de conversa deste mês. Os blocos do Homya seguem funcionando normalmente.", propostas: [], fonte: "limite" });
+
+  const inicio = Date.now();
+  let tin = 0, tout = 0, resultado = "falha";
+  try {
+    // o contexto da pessoa, lido pelos próprios blocos (as mesmas respostas que a IA dela veria pelo conector)
+    const ler = async (b: string, a: Json = {}) => {
+      try { const r = await chamar(c, b, a) as { content: { text: string }[] }; return r.content[0]?.text ?? ""; } catch { return "(não deu para ler)"; }
+    };
+    const [perfil, rotina, habitos, metas, dia] = await Promise.all([ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia")]);
+    const contexto = blocoDeContexto(c.hoje, agora || "?", [["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia]]);
+    const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
+    const ia: ChamarIa = p => cliente.messages.create({
+      model: MODELO_CHAT, max_tokens: 2000, output_config: { effort: "low" },
+      system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.Tool[],
+    }) as unknown as ReturnType<ChamarIa>;
+    const executar = async (b: string, a: Json) => {
+      const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
+      return { text: r.content[0]?.text ?? "", isError: r.isError };
+    };
+    const r = await conversar({ ia, executar, mensagens, contexto });
+    tin = r.tokensEntrada; tout = r.tokensSaida; resultado = r.recusou ? "invalida" : "ok";
+    // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
+    const propostas = await Promise.all(r.propostas.map(async p => {
+      const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
+        : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : [];
+      const id = campo ? lerId(p.args[campo]) : null;
+      if (!tabela || !id) return p;
+      const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();
+      const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
+      return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
+    }));
+    return resp({ texto: r.texto, propostas, fonte: "ia" });
+  } catch (e) {
+    console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? e.status : "rede"); // nunca o texto da conversa
+    return resp({ texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" });
+  } finally {
+    await admin.rpc("assistente_ia_reconciliar", {
+      p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
+      p_latencia: Date.now() - inicio, p_resultado: resultado,
+    });
+  }
+}
+
 Deno.serve(async req => {
   const caminho = new URL(req.url).pathname.replace(/^.*?\/homya-mcp/, "") || "/";
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -446,6 +608,7 @@ Deno.serve(async req => {
   const user = u?.user;
   if (!user) return semLogin("login vencido", base);
   if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
+  if (caminho === "/chat") return await rotaChat(req, db, auth, user.id);
 
   let msg: Json;
   try { msg = await req.json(); } catch { return falha(null, -32700, "JSON inválido"); }

@@ -48,6 +48,7 @@ export default function AreaH2() {
           <Tabs.Screen name="vida" options={{ title: 'Minha vida' }} />
           <Tabs.Screen name="planejar" options={{ title: 'Planejar' }} />
           <Tabs.Screen name="perfil" options={{ title: 'Perfil' }} />
+          <Tabs.Screen name="conversa" options={{ title: 'Conversa' }} /* fora do menu: o MenuH2 só desenha as quatro abas */ />
         </Tabs>
       ) : (
         <NaoLiberado />

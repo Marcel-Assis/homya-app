@@ -59,6 +59,7 @@ const ABAS: [string, string, LucideIcon][] = [
 export function MenuH2({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const atual = state.routes[state.index]?.name;
+  if (atual === 'conversa') return null; // a conversa ocupa a tela toda, com o campo embaixo
   return (
     <View
       accessibilityRole="tablist"

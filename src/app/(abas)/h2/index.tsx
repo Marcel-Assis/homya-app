@@ -228,14 +228,14 @@ export default function HojeH2() {
         )}
       </View>
 
-      {/* a conversa é na IA da pessoa (o conector); aqui, o caminho até ela */}
+      {/* a conversa com a IA do Homya, aqui dentro (a IA que a pessoa já usa continua no Perfil, pelo conector) */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Converse com a sua IA: conectar e ver o que ela pode fazer"
-        onPress={() => router.navigate('/h2/perfil')}
+        accessibilityLabel="Converse com o Homya"
+        onPress={() => router.navigate('/h2/conversa')}
         className="mt-6 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
         <Icone icone={Sparkles} cor="muted-foreground" tamanho={18} fino />
-        <Texto tom="suave" className="flex-1">Converse com a sua IA</Texto>
+        <Texto tom="suave" className="flex-1">Converse com o Homya</Texto>
         <Icone icone={ArrowUpRight} cor="muted-foreground" tamanho={18} fino />
       </Pressable>
     </TelaH2>

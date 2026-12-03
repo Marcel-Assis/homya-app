@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (75)
+## Rotas (76)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -58,6 +58,7 @@
 | `/eu/rotina` | `src/app/(abas)/eu/rotina/index.tsx` | rotina | `rotina` |
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
 | `/h2` | `src/app/(abas)/h2/index.tsx` | assistente | `assistente.visual-h2` |
+| `/h2/conversa` | `src/app/(abas)/h2/conversa.tsx` | assistente | `assistente.chat-h2` |
 | `/h2/perfil` | `src/app/(abas)/h2/perfil.tsx` | assistente | `assistente.visual-h2` |
 | `/h2/planejar` | `src/app/(abas)/h2/planejar.tsx` | assistente | `assistente.visual-h2` |
 | `/h2/vida` | `src/app/(abas)/h2/vida.tsx` | assistente | `assistente.visual-h2` |
