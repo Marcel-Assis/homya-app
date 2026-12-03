@@ -947,7 +947,7 @@ decisoes:
   datas:
   - 03/12/2026
   fonte: docs/product/decisoes/0008-homya-2-conector.md
-  texto: 'A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout novo continua com prints antes e o ok do Gus ou do Marcel.'
+  texto: 'A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout novo continua com prints antes e o ok do Gus ou do Marcel. Detalhe (Gus, thread "Criar o visual premium do Homya 2", 03/12): base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino, a forma da IA com quatro estados (disponível, escutando, processando, respondendo) e navegação própria da área (Hoje, Minha vida, Planejar e Perfil); "nada de claro por enquanto".'
   modulos:
   - assistente
   - design-system
