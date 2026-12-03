@@ -143,7 +143,7 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Origem: o Gus quer usar a IA dentro do Homya. Nenhuma IA deixa outro app usar a assinatura da pessoa, então a IA é paga pelo Homya, curta e com teto.
 - Decisões: DEC-M-018 (Haiku 5.5 no dia a dia e Sonnet 5.5 na revisão semanal; cartão do Gus 03/12 03:31Z). Preços conferidos 03/12: Haiku US$ 0,10/0,50 por MTok;
   estimativa ~US$ 0,003 por mensagem (~US$ 0,90/mês com 10 mensagens por dia).
-- Arquivos: `supabase/functions/homya-mcp/chat.ts` (conversa pura, propostas, resumo do cartão, custo), rota `/chat` em `homya-mcp/index.ts` (contexto lido pelos
+- Arquivos: `supabase/functions/homya-mcp/chat.ts` (conversa pura, propostas, resumo do cartão, custo), `executar.ts` (o executor dos blocos, agora dividido entre o conector e o chat), rota `/chat` em `homya-mcp/index.ts` (contexto lido pelos
   blocos ver_perfil, ver_rotina, ver_habitos, ver_metas e ver_dia; aplicar e desfazer; livro de custo da v190), `src/dados/chatH2.ts`, `src/app/(abas)/h2/conversa.tsx`;
   o botão do Hoje do Homya 2 abre o chat. Bloco `criar_habito` só no chat, aplicado no app pela fila (useHabitos).
 - Migrações: nenhuma (usa `assistente_ia_reservar`/`reconciliar` da v190). Segredo novo: `HOMYA_CHAT_ANTHROPIC_KEY` (o assistente congelado segue sem IA).
