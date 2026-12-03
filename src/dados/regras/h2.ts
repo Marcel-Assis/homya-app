@@ -49,11 +49,12 @@ export function insightDoDia(r: Resumo | null, livre: { min: number; ate: number
   return { texto: `Seu dia está livre.${folga} Bom momento para avançar em algo seu.`, base };
 }
 
-/** Seu dia em duas vistas: Agenda (o que tem hora, em ordem, com o já feito riscado no horário dele) e Prioridades (o que venceu
- *  primeiro, depois o que é para hoje sem hora; o feito sem hora no fim). */
+/** Seu dia em duas vistas: Agenda (o compromisso de dia inteiro no alto, depois o que tem hora, em ordem, com o já feito riscado
+ *  no horário dele) e Prioridades (o que venceu primeiro, depois o que é para hoje sem hora; o feito sem hora no fim). */
 export function vistasDoDia(itens: ItemHoje[], feitos: ItemHoje[]) {
   const comHora = (i: ItemHoje) => minDe(i.hora) != null;
-  const agenda = [...itens.filter(comHora), ...feitos.filter(comHora)].sort((a, b) => (minDe(a.hora) ?? 0) - (minDe(b.hora) ?? 0));
+  const diaInteiro = itens.filter(i => (i.tipo === 'compromisso' || i.tipo === 'filme') && !comHora(i));
+  const agenda = [...diaInteiro, ...[...itens.filter(comHora), ...feitos.filter(comHora)].sort((a, b) => (minDe(a.hora) ?? 0) - (minDe(b.hora) ?? 0))];
   const prioridades = [
     ...itens.filter(i => i.estado === 'atrasado'),
     ...itens.filter(i => i.estado !== 'atrasado' && !comHora(i) && i.tipo !== 'compromisso' && i.tipo !== 'filme'),

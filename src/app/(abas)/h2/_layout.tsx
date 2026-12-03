@@ -1,7 +1,8 @@
 /* Homya 2: a área nova, com tema e menu próprios (Gus, 03/12: o visual "moderno, clean, futurista, simples, premium", só escuro).
    Mora dentro das abas do app (os mesmos dados, a mesma fila e as mesmas regras, ADR 0005) e esconde o menu do app enquanto está
    aberta. Só abre com a flag homya_2; sem ela, diz que ainda não está liberada (o link pode chegar a qualquer um). */
-import { Tabs, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Tabs, useFocusEffect, useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Blocks } from 'lucide-react-native';
 
@@ -28,8 +29,16 @@ function NaoLiberado() {
 export default function AreaH2() {
   const liberado = useHomya2Liberado();
   const menos = useMenosMovimento();
+  /* a barra do sistema fica escura só com a área à vista (as abas guardam a área montada quando a pessoa sai) */
+  const [foco, setFoco] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFoco(true);
+      return () => setFoco(false);
+    }, []),
+  );
   return (
-    <TemaH2>
+    <TemaH2 ativo={foco}>
       {liberado ? (
         <Tabs
           backBehavior="history"

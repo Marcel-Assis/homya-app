@@ -96,15 +96,17 @@ export function TemaEscuro({ children }: { children: ReactNode }) {
 
 /* Homya 2: a área fechada tem tema próprio (obsidiana e prata, src/tema/h2.ts), só escuro (Gus, 03/12). As peças lá dentro
    leem estas cores, e o fundo e a barra do sistema também */
-export function TemaH2({ children }: { children: ReactNode }) {
+export function TemaH2({ children, ativo = true }: { children: ReactNode; ativo?: boolean }) {
   const t = useTema();
   const cores = useMemo(() => coresH2(), []);
   const valor = useMemo(() => ({ ...t, modo: 'escuro' as const, cores, estilo: estiloDe(cores) }), [t, cores]);
+  /* ativo: a área está à vista. As abas guardam a área montada quando a pessoa sai dela, então a barra do sistema segue o foco,
+     não a montagem: ao sair, volta a cor do Homya */
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (!ativo || Platform.OS !== 'web' || typeof document === 'undefined') return;
     corDaBarraDoSistema(cores.background, 'escuro');
-    return () => corDaBarraDoSistema(t.cores.background, t.modo); // ao sair, volta a cor do Homya
-  }, [cores.background, t.cores.background, t.modo]);
+    return () => corDaBarraDoSistema(t.cores.background, t.modo);
+  }, [ativo, cores.background, t.cores.background, t.modo]);
   return (
     <Ctx.Provider value={valor}>
       <View style={[{ flex: 1, backgroundColor: cores.background }, valor.estilo]}>{children}</View>

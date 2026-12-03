@@ -202,7 +202,7 @@ export default function HojeH2() {
               <View key={`${i.tipo}-${i.id}`} className="min-h-[60px] flex-row items-center">
                 {vista === 'agenda' ? (
                   <Texto estilo="detalhe" tom="suave" className="w-14" style={{ fontVariant: ['tabular-nums'] }}>
-                    {i.hora}
+                    {i.hora ?? 'Dia todo'}
                   </Texto>
                 ) : null}
                 <View className={vista === 'agenda' ? 'w-px self-stretch bg-border' : 'hidden'} />

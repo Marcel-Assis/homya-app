@@ -50,11 +50,11 @@ describe('insightDoDia', () => {
 });
 
 describe('vistasDoDia', () => {
-  test('Agenda: só o que tem hora, em ordem, com o feito no horário; Prioridades: venceu primeiro, sem compromisso', () => {
-    const itens = [item('b', { hora: '14:00' }), item('a', { estado: 'atrasado' }), item('c'), item('d', { tipo: 'compromisso', hora: '09:00' } as Partial<ItemHoje>)];
+  test('Agenda: o de dia inteiro no alto e o que tem hora, em ordem, com o feito no horário; Prioridades: venceu primeiro, sem compromisso', () => {
+    const itens = [item('b', { hora: '14:00' }), item('a', { estado: 'atrasado' }), item('c'), item('d', { tipo: 'compromisso', hora: '09:00' } as Partial<ItemHoje>), item('niver', { tipo: 'compromisso' } as Partial<ItemHoje>)];
     const feitos = [item('f', { tipo: 'feito', hora: '08:00' } as Partial<ItemHoje>), item('g', { tipo: 'feito' } as Partial<ItemHoje>)];
     const { agenda, prioridades } = vistasDoDia(itens, feitos);
-    expect(agenda.map(i => i.id)).toEqual(['f', 'd', 'b']);
+    expect(agenda.map(i => i.id)).toEqual(['niver', 'f', 'd', 'b']); // o de dia inteiro no alto, nunca some
     expect(prioridades.map(i => i.id)).toEqual(['a', 'c', 'g']);
   });
 });
