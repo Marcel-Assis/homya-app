@@ -262,6 +262,11 @@
     "assistente.visual-h2"
    ]
   },
+  "/h2/conversa": {
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "/h2/perfil": {
    "funcionalidades": [
     "assistente.visual-h2"
@@ -2799,6 +2804,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/h2-chat.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/h2-regras.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3438,6 +3447,12 @@
    "modulo": "assistente",
    "funcionalidades": [
     "assistente.visual-h2"
+   ]
+  },
+  "src/app/(abas)/h2/conversa.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/app/(abas)/h2/index.tsx": {
@@ -4746,6 +4761,12 @@
     "casa.votos"
    ]
   },
+  "src/dados/chatH2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/chavesDoAdmin.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -5876,8 +5897,8 @@
  },
  "totais": {
   "rotas": {
-   "total": 75,
-   "ligados": 75,
+   "total": 76,
+   "ligados": 76,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5904,9 +5925,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 605,
-   "ligados": 369,
-   "justificados": 154,
+   "total": 608,
+   "ligados": 371,
+   "justificados": 155,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

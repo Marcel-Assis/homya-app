@@ -243,12 +243,23 @@ export default function HojeH2() {
         )}
       </View>
 
+      {/* a conversa com a IA do Homya, aqui dentro (a IA que a pessoa já usa continua no Perfil, pelo conector) */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Converse com o Homya"
+        onPress={() => router.navigate('/h2/conversa')}
+        className="mt-6 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
+        <Icone icone={Sparkles} cor="muted-foreground" tamanho={18} fino />
+        <Texto tom="suave" className="flex-1">Converse com o Homya</Texto>
+        <Icone icone={ArrowUpRight} cor="muted-foreground" tamanho={18} fino />
+      </Pressable>
+
       {/* a conversa é na IA da pessoa (o conector): conectada, o botão abre a conversa nela; sem conexão, leva ao Perfil */}
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={ia ? `Conversar com ${ia.nome}: conectada` : 'Converse com a sua IA: conectar'}
         onPress={() => (ia?.url ? void Linking.openURL(ia.url) : router.navigate('/h2/perfil'))}
-        className="mt-6 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
+        className="mt-3 min-h-[52px] flex-row items-center gap-3 rounded-full border border-border bg-card px-4">
         <Icone icone={Sparkles} cor="muted-foreground" tamanho={18} fino />
         <View className="flex-1">
           <Texto tom={ia ? 'normal' : 'suave'}>{ia ? `Conversar com ${ia.nome}` : 'Converse com a sua IA'}</Texto>

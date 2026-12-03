@@ -953,3 +953,13 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Quando a identidade visual do Homya 2 for aprovada por prints, ou se o Homya 2 for aberto a todos (decidir se o tema vira o do app).
+- id: DEC-M-018
+  quem: Gus
+  datas:
+  - 03/12/2026
+  fonte: thread "Integrar chat com IA no Homya 2" (projeto Homya), cartão de decisão 03:31Z
+  texto: 'O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo por pessoa e o teto global de US$ 15/mês. Usa os mesmos blocos do conector; a IA propõe, a pessoa aplica e pode desfazer. A conversa fica só no aparelho.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo por pessoa passar de US$ 1/mês, se o chat for aberto a todos, ou se alguma IA passar a permitir login com a assinatura da pessoa.

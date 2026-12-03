@@ -120,13 +120,6 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Riscos: o token OAuth vale como o da sessão (o Supabase ainda não tem escopos próprios); a IA só alcança o que os blocos expõem,
   mas quem guarda o token é o app da IA. Mitigação: só contas com a flag, registro do que foi feito, desconectar na hora.
 
-**03/12/2026 | Claude | Visual premium da área do Homya 2**
-- Decisões: DEC-M-017 (visual próprio, só escuro; atualiza a ADR 0005 nesse ponto).
-- Arquivos: `src/app/(abas)/h2/` (Hoje, Minha vida, Planejar, Perfil e o layout com a flag), `src/components/h2/` (Orbe, TelaH2, MenuH2),
-  `src/tema/h2.ts`, `TemaH2` em `TemaProvider.tsx`, `src/dados/regras/h2.ts`; Seu perfil › Homya 2 agora abre `/h2`. PR da branch `claude/project-thread-si4vn5`, sobre o #329.
-- Migrações: nenhuma. Testes: `__tests__/h2-regras.test.ts` e o AA do tema em `__tests__/tokens.test.ts`; prints no PR.
-- Próximos passos: ligar os estados da forma da IA ao que a IA conectada está fazendo (registro h2_registro), e o tema claro se o Gus pedir.
-
 **03/12/2026 | Claude | Lote C2: o conector com mais leituras, editar e apagar, hábitos, metas, rotina e renda**
 - Origem: o teste do Gus com o ChatGPT (03/12 ~03:00Z): leituras e conexão funcionando; faltavam perfil, anotações, agenda por período,
   tarefas feitas, editar e apagar, respostas estruturadas e os módulos pessoais. Escopo escolhido pelo Gus no cartão (03/12 03:01Z): "Tudo, com hábitos e metas".
@@ -138,3 +131,22 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
 - Textos: `public/conectar-ia.html`, `public/privacidade.html#ia-conectada` e `lojas/diretorios-ia/` (ficha, tabela dos blocos e 3 casos de teste novos).
 - Testes: Jest `homya2-blocos` 36 (paridade com `ehHabito`, `tipoDoDia` e `linhaDoDia` do app); ponta a ponta local (Deno + Supabase local) dos 24 blocos,
   incluindo recusa sem `confirmado` e recusa de apagar a tarefa de outra pessoa.
+
+**03/12/2026 | Claude | Visual premium da área do Homya 2**
+- Decisões: DEC-M-017 (visual próprio, só escuro; atualiza a ADR 0005 nesse ponto).
+- Arquivos: `src/app/(abas)/h2/` (Hoje, Minha vida, Planejar, Perfil e o layout com a flag), `src/components/h2/` (Orbe, TelaH2, MenuH2),
+  `src/tema/h2.ts`, `TemaH2` em `TemaProvider.tsx`, `src/dados/regras/h2.ts`; Seu perfil › Homya 2 agora abre `/h2`. PR da branch `claude/project-thread-si4vn5`, sobre o #329.
+- Migrações: nenhuma. Testes: `__tests__/h2-regras.test.ts` e o AA do tema em `__tests__/tokens.test.ts`; prints no PR.
+- Próximos passos: ligar os estados da forma da IA ao que a IA conectada está fazendo (registro h2_registro), e o tema claro se o Gus pedir.
+
+**03/12/2026 | Claude | Chat com a IA do Homya dentro da área do Homya 2**
+- Origem: o Gus quer usar a IA dentro do Homya. Nenhuma IA deixa outro app usar a assinatura da pessoa, então a IA é paga pelo Homya, curta e com teto.
+- Decisões: DEC-M-018 (Haiku 5.5 no dia a dia e Sonnet 5.5 na revisão semanal; cartão do Gus 03/12 03:31Z). Preços conferidos 03/12: Haiku US$ 0,10/0,50 por MTok;
+  estimativa ~US$ 0,003 por mensagem (~US$ 0,90/mês com 10 mensagens por dia).
+- Arquivos: `supabase/functions/homya-mcp/chat.ts` (conversa pura, propostas, resumo do cartão, custo), `executar.ts` (o executor dos blocos, agora dividido entre o conector e o chat), rota `/chat` em `homya-mcp/index.ts` (contexto lido pelos
+  blocos ver_perfil, ver_rotina, ver_habitos, ver_metas e ver_dia; aplicar e desfazer; livro de custo da v190), `src/dados/chatH2.ts`, `src/app/(abas)/h2/conversa.tsx`;
+  o botão do Hoje do Homya 2 abre o chat. Bloco `criar_habito` só no chat, aplicado no app pela fila (useHabitos).
+- Migrações: nenhuma (usa `assistente_ia_reservar`/`reconciliar` da v190). Segredo novo: `HOMYA_CHAT_ANTHROPIC_KEY` (o assistente congelado segue sem IA).
+- Testes: Jest `h2-chat` (13); `deno check` da função; prints com a função simulada em `/mnt/project-files/homya2-chat/` (projeto).
+- Pendências: o Gus ou o Marcel criar a chave e o segredo; ok do layout; revisão semanal com Sonnet (próximo lote); limite por dia se o custo pedir.
+

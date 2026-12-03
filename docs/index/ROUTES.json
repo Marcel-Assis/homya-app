@@ -49,6 +49,7 @@
   "src/app/(abas)/eu/rotina/index.tsx": {"rota":"/eu/rotina","layout":false,"modulo":"rotina","componente":"RotinaAntiga","importa":[]},
   "src/app/(abas)/eu/semana.tsx": {"rota":"/eu/semana","layout":false,"modulo":"habitos","componente":"PaginaSemana","importa":["src/components/eu/Plus.tsx","src/components/eu/SuaSemana.tsx","src/components/ui/Tela.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/h2/_layout.tsx": {"rota":"/h2","layout":true,"modulo":"assistente","componente":"AreaH2","importa":["src/components/h2/Tela.tsx","src/components/ui/index.ts"]},
+  "src/app/(abas)/h2/conversa.tsx": {"rota":"/h2/conversa","layout":false,"modulo":"assistente","componente":"ConversaH2","importa":["src/components/h2/Orbe.tsx","src/components/h2/Tela.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/h2/index.tsx": {"rota":"/h2","layout":false,"modulo":"assistente","componente":"HojeH2","importa":["src/components/h2/Orbe.tsx","src/components/h2/Tela.tsx","src/components/hoje/useHojeDoDia.ts","src/components/rotina/NoHoje.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/h2/perfil.tsx": {"rota":"/h2/perfil","layout":false,"modulo":"assistente","componente":"PerfilH2","importa":["src/components/h2/Orbe.tsx","src/components/h2/Tela.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/h2/planejar.tsx": {"rota":"/h2/planejar","layout":false,"modulo":"assistente","componente":"Planejar","importa":["src/components/h2/Tela.tsx","src/components/ui/index.ts"]},

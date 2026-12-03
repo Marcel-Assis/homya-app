@@ -18,7 +18,7 @@ Palavras que levam aqui: assistente, homya 2, ia, inteligência, intenção, rep
   Plano e atividade ainda viram observação ("faça pela tela do plano"). A IA recebe só ref, título e origem; o id real fica no aparelho.
 <!-- /manual -->
 
-## Funcionalidades (9)
+## Funcionalidades (10)
 
 Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -26,6 +26,7 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 |---|---|---|---|---|
 | `assistente` | Assistente (Homya 2.0) | Hoje > atalho Assistente (só com a flag) > /hoje/assistente | escondida | todos |
 | · `assistente.area-h2` | Área do Homya 2 e permissão da IA | Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent | escondida | todos |
+| · `assistente.chat-h2` | Chat com a IA do Homya (Homya 2) | Homya 2 › Hoje › Converse com o Homya (/h2/conversa); servidor na rota /chat da Edge Function homya-mcp | escondida | todos |
 | · `assistente.conector` | Conector do Homya para a IA da pessoa (Homya 2) | Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth | escondida | todos |
 | · `assistente.contrato` | Contrato da intenção e política de risco | — | escondida | todos |
 | · `assistente.interpretar` | Interpretar o pedido (IA no servidor e intérprete local) | — | escondida | todos |
@@ -38,6 +39,7 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 
 - **Assistente (Homya 2.0)** (`assistente`): Pedido em texto vira intenção tipada; o app monta a proposta do dia; a pessoa revisa; o app executa pelas gravações de sempre. _Também: homya 2, ia, inteligência pessoal._
 - **Área do Homya 2 e permissão da IA** (`assistente.area-h2`): Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA. _Também: homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso._
+- **Chat com a IA do Homya (Homya 2)** (`assistente.chat-h2`): Na área /h2, a pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer. _Também: chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer._
 - **Conector do Homya para a IA da pessoa (Homya 2)** (`assistente.conector`): A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 24 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas), criar (tarefa, compromisso, compras, anotação), concluir tarefa e, com a confirmação da pessoa, mudar e apagar tarefa, compromisso e anotação e tirar da lista. _Também: mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth._
 - **Contrato da intenção e política de risco** (`assistente.contrato`): Esquema v1 validado no servidor e no app; tudo ou nada; ferramentas em lista fechada; nenhuma ação externa no MVP.
 - **Interpretar o pedido (IA no servidor e intérprete local)** (`assistente.interpretar`): Edge Function com flag lida no servidor, teto mensal reservado antes da chamada e texto fora dos logs; sem chave ou sem rede, o intérprete local entende o básico.
@@ -48,12 +50,18 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 
 ### Regras
 
-Estado das regras das 9 funcionalidades: 1 nos-filhos, 8 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 10 funcionalidades: 1 nos-filhos, 9 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
+- Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
+- O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
+- Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
+- Criar hábito é aplicado no app, pela fila (useHabitos), com a mesma regra da tela de hábitos. (`assistente.chat-h2`; evidência: `src/app/(abas)/h2/conversa.tsx#ConversaH2`)
+- Custo reservado antes de chamar a IA e acertado depois (livro da v190); teto de US$ 1 por pessoa e US$ 15 no total por mês; sem a chave HOMYA_CHAT_ANTHROPIC_KEY, responde que a IA ainda não está ligada. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#rotaChat`)
+- Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#lerConversa`)
 - Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
-- Lê e grava com o token da pessoa (RLS de sempre); nunca service_role. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
+- Lê e grava com o token da pessoa (RLS de sempre); a service_role só entra na rota /chat, e só para o livro de custo da IA. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
 - O que a IA cria é "só minha" por padrão; anotação é sempre só da pessoa; contas só são lidas. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa`)
 - Item que já está na lista de compras não entra de novo (sem diferença de acento ou maiúscula). (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerCompras`)
 - Cada gravação vai para o registro h2_registro (sem o texto da conversa); guarda as 200 mais recentes. (`assistente.conector`; evidência: `supabase/migrations/20261203020000_v191_homya2_conector.sql`)
@@ -81,13 +89,14 @@ Estado das regras das 9 funcionalidades: 1 nos-filhos, 8 lido-no-codigo (critér
 - Com uma IA conectada (Claude, ChatGPT ou Gemini), o botão do fim do Hoje abre a conversa nela e diz "Conectada"; sem conexão, leva ao Perfil. (`assistente.visual-h2`; evidência: `src/dados/regras/h2.ts#enderecoDaIa`)
 - Sem a flag, /h2 diz que ainda não está liberado. (`assistente.visual-h2`; evidência: `src/app/(abas)/h2/_layout.tsx#AreaH2`)
 
-## Código (19 arquivos, 1969 linhas)
+## Código (21 arquivos, 2272 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/h2/index.tsx` | 267 | Homya 2 › Hoje (Gus, 03/12): | HojeH2 |
+| `src/app/(abas)/h2/index.tsx` | 278 | Homya 2 › Hoje (Gus, 03/12): | HojeH2 |
+| `src/app/(abas)/h2/conversa.tsx` | 218 | Homya 2 › Conversa (Gus, 03/12): | ConversaH2 |
 | `src/components/h2/Orbe.tsx` | 183 | A forma da IA no Homya 2 (Gus, 03/12): | NOME_DO_ESTADO, Orbe |
 | `src/dados/assistente.ts` | 169 | Homya 2.0 — o assistente no app (ADR 0005 e 0006): | useAssistenteLiberado, useAssistente, darRetorno, lerMemoria, salvarFato, apagarFato |
 | `src/app/(abas)/hoje/assistente.tsx` | 153 | Homya 2.0 — o Assistente (ADR 0005 e 0006), só para quem tem a flag. | PaginaAssistente |
@@ -95,13 +104,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/homya2.tsx` | 128 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 102 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, consentimentoPendente, esquecerConsentimento, useRetomarConsentimen… |
 | `src/dados/regras/assistente/operacoes.ts` | 97 | Homya 2.0 — da proposta às operações que a pessoa revisa (F13) e o app executa pelas gravações que já existem… | amanhaDe, operacoesDoDia, operacoesDiretas |
+| `src/components/h2/Tela.tsx` | 92 | As peças da casca do Homya 2 (Gus, 03/12): | ALTURA_MENU_H2, Marca, TelaH2, CartaoH2, MenuH2 |
 | `src/app/(abas)/hoje/memoria.tsx` | 91 | Homya 2.0 — o que o assistente lembra (F03, M-02, M-14): | PaginaMemoria |
-| `src/components/h2/Tela.tsx` | 91 | As peças da casca do Homya 2 (Gus, 03/12): | ALTURA_MENU_H2, Marca, TelaH2, CartaoH2, MenuH2 |
 | `src/dados/regras/h2.ts` | 89 | Homya 2: | duracao, FIM_PADRAO, tempoLivre, insightDoDia, vistasDoDia, proximosDias, enderecoDaIa |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/app/(abas)/h2/perfil.tsx` | 77 | Homya 2 › Perfil: | PerfilH2 |
+| `src/dados/chatH2.ts` | 72 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, perguntar, aplicarNoServidor |
 | `src/app/(abas)/h2/planejar.tsx` | 61 | Homya 2 › Planejar: | Planejar |
-| `src/app/(abas)/h2/_layout.tsx` | 58 | Homya 2: | AreaH2 |
+| `src/app/(abas)/h2/_layout.tsx` | 59 | Homya 2: | AreaH2 |
 | `src/app/(abas)/h2/vida.tsx` | 53 | Homya 2 › Minha vida: | MinhaVida |
 | `src/dados/regras/assistente/dia.ts` | 46 | Homya 2.0 — do que o app já tem (tarefas, compromissos e lista de compras) ao dia que o planejador entende e … | DURACAO_TAREFA, DURACAO_COMPROMISSO, INICIO_DO_DIA, FIM_DO_DIA, diaDoAssistente, fatosValidos |
 | `src/dados/regras/assistente/revisao.ts` | 46 | Homya 2.0 — do pedido entendido (intenções v1) à revisão que a pessoa aprova (F13). | APLICAVEIS, revisaoDoPedido |
@@ -119,9 +129,10 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/assistente-operacoes.test.ts`, `__tests__/assistente-planejador.test.ts`, `__tests__/assistente-revisao.test.ts`, `__tests__/h2-regras.test.ts`, `__tests__/tokens.test.ts`. Rodar: `npx jest __tests__/assistente-operacoes.test.ts __tests__/assistente-planejador.test.ts __tests__/assistente-revisao.test.ts __tests__/h2-regras.test.ts __tests__/tokens.test.ts`.
 
-## Decisões do proprietário (2)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-015` Gus, 03/12/2026: Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não… (thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya))
 - `DEC-M-017` Gus, 03/12/2026: A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout… (docs/product/decisoes/0008-homya-2-conector.md)
+- `DEC-M-018` Gus, 03/12/2026: O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo… (thread "Integrar chat com IA no Homya 2" (projeto Homya), cartão de decisão 03:31Z)
