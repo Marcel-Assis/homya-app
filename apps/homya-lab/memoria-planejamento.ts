@@ -58,6 +58,7 @@ const hh=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).p
  * disponibilidade declarada; não há escrita por este painel. */
 export function painelPlanejamentoH2(w:Workspace,s:ReturnType<Workspace['snapshot']>,ativo:()=>boolean,bloqueado:boolean,apresentar:(g:number,titulo:string,linhas:readonly string[])=>void){
   const l=s.leitura,p=s.periodo;if(l.estado!=='completo'||l.vista!=='agenda'||!p)return null;
+  const {itens}=l;
   const d=el('details'),f=el('form'),saida=el('div');d.append(el('summary','Replanejar diante de um imprevisto'),el('p','Declare sua janela disponível e escolha quais atividades podem mudar. Compromissos e demais itens serão preservados. Você poderá revisar movimentos de horário de tarefas avulsas individualmente. As demais sugestões são informativas.'),f,saida);
   const dia=campo(f,'Dia','date',p.inicio);dia.min=p.inicio;dia.max=p.fim;
   const inicio=campo(f,'Disponível a partir de','time'),fim=campo(f,'Disponível até','time'),agora=campo(f,'Horário a considerar como início do replanejamento','time');
@@ -68,7 +69,7 @@ export function painelPlanejamentoH2(w:Workspace,s:ReturnType<Workspace['snapsho
   const inputs:HTMLInputElement[]=[];
   function atividades(){
     lista.replaceChildren(el('legend','Atividades que podem mudar'));inputs.length=0;saida.replaceChildren();
-    for(const i of l.itens){
+    for(const i of itens){
       if(i.dia!==dia.value||i.tipo==='compromisso'||i.estado==='concluida'||i.estado==='pulada')continue;
       const c=el('input');c.type='checkbox';c.value=i.ref;c.disabled=bloqueado;inputs.push(c);const label=el('label');label.append(c,document.createTextNode(i.titulo));lista.append(label);
     }
@@ -81,17 +82,17 @@ export function painelPlanejamentoH2(w:Workspace,s:ReturnType<Workspace['snapsho
     if(!ativo()||bloqueado||w.snapshot().geracao!==s.geracao||dia.value<p.inicio||dia.value>p.fim){saida.append(el('p','Atualize a agenda.'));return;}
     if((imp.value==='')!==(dur.value==='')){saida.append(el('p','Informe horário e duração do imprevisto juntos.'));return;}
     const janela={dia:dia.value,fuso:p.fuso,inicio:inicio.value,fim:fim.value,agora:agora.value,energia:energia.value==='baixa'?'baixa' as const:energia.value==='alta'?'alta' as const:'normal' as const,sonoHoras:sono.value===''?null:Number(sono.value),flexiveis:inputs.filter(c=>c.checked).map(c=>c.value),imprevisto:imp.value?{inicio:imp.value,duracaoMin:Number(dur.value)}:null};
-    const r=planejarDiaH2(janela,l.itens);
+    const r=planejarDiaH2(janela,itens);
     if(r.estado==='invalido'){saida.append(el('p','Confira a janela e os valores informados.'));return;}
-    if(r.estado==='dados_insuficientes'){saida.append(el('p','Não é possível propor horários com segurança. Complete horários e durações destes itens:'),...r.refs.map(ref=>el('p',l.itens.find(i=>i.ref===ref)?.titulo??'Atividade')));return;}
+    if(r.estado==='dados_insuficientes'){saida.append(el('p','Não é possível propor horários com segurança. Complete horários e durações destes itens:'),...r.refs.map(ref=>el('p',itens.find(i=>i.ref===ref)?.titulo??'Atividade')));return;}
     saida.append(el('h3','Sugestão — nenhuma mudança aplicada'));
     for(const aviso of r.proposta.avisos)saida.append(el('p',aviso));
-    const nome=(id:string)=>l.itens.find(i=>i.ref===id)?.titulo??'Imprevisto';
+    const nome=(id:string)=>itens.find(i=>i.ref===id)?.titulo??'Imprevisto';
     for(const conflito of r.proposta.conflitos)saida.append(el('p','Conflito protegido: '+nome(conflito.a)+' / '+nome(conflito.b)+'. Resolva manualmente.'));
     for(const m of r.proposta.mudancas){
       const t=m.acao==='adicionar'?'Imprevisto: '+hh(m.inicio)+' · '+m.duracao+' min':m.acao==='manter'?'Manter '+nome(m.id):m.acao==='mover'?'Sugerir '+nome(m.id)+' às '+hh(m.para):m.acao==='reduzir'?'Sugerir reduzir '+nome(m.id)+' para '+m.para+' min':'Rever ou adiar '+nome(m.id)+' (sem nova data definida)';
       saida.append(el('p',t));
-      if(m.acao==='mover'&&!r.proposta.conflitos.length&&l.itens.some(i=>i.ref===m.id&&i.tipo==='tarefa'&&i.estado==='aberta')){
+      if(m.acao==='mover'&&!r.proposta.conflitos.length&&itens.some(i=>i.ref===m.id&&i.tipo==='tarefa'&&i.estado==='aberta')){
         saida.append(botao('Revisar novo horário',()=>{
           if(!ativo()||w.snapshot().geracao!==s.geracao)return;
           const proposta=w.prepararPlanejamento(janela,m.id,s.geracao);

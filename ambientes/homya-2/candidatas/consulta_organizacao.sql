@@ -30,7 +30,7 @@ begin
       order by t.dia_planejado,t.hora nulls last,t.id limit 201
     ), compromissos as (
       select c.id,c.dia,c.hora,c.fim,c.titulo,c.revisao from public.compromissos c
-      where c.titular_id=u and c.dia between ini and fim order by c.dia,c.hora nulls last,c.id limit 201
+      where c.titular_id=u and c.dia between projetar_organizacao_h2.ini and projetar_organizacao_h2.fim order by c.dia,c.hora nulls last,c.id limit 201
     ), ocorrencias as (
       select s.id,p.dia,s.hora,s.titulo,p.estado,p.revisao,p.origem,s.duracao_min,s.prioridade,s.aviso_min
       from homya_privado.series_tarefas s cross join lateral homya_privado.projetar_serie_h2(s.id,ini,fim) p
