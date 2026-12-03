@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (132 arquivos, 10678 linhas)
+## Código (132 arquivos, 10718 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -29,6 +29,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
+| `__tests__/homya2-blocos.test.ts` | 173 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/dia-escolhido.test.ts` | 170 | Outro dia no Hoje (Gus, 01/11), o Plano sem divisão e o gasto novo num mês que passou: |  |
 | `__tests__/widgets.test.ts` | 166 | Os widgets da tela inicial: |  |
 | `__tests__/pedidos.test.ts` | 163 | Para você responder: |  |
@@ -37,7 +38,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
-| `__tests__/homya2-blocos.test.ts` | 133 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/assistente-planejador.test.ts` | 132 | Homya 2.0 — planejador do dia: |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |

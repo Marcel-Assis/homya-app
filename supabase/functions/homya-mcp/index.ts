@@ -7,7 +7,7 @@
 // vale (nunca service_role aqui); cada gravação vai para public.h2_registro (o que a IA fez, sem o texto da conversa).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, dm, hojeNoFuso, lerCompras, lerDia, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso,
+  FERRAMENTAS, NOMES, compromissoNoDia, contaValeNoMes, dm, escolherCasa, hojeNoFuso, lerCompras, lerDia, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso,
   linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, textoDasContas, textoDoDia, type Json,
 } from "./blocos.ts";
 
@@ -36,7 +36,7 @@ function clienteDo(token: string): string {
   } catch { return "sessao"; }
 }
 
-type Ctx = { db: SupabaseClient; eu: string; casa: string; hoje: string; cliente: string };
+type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; cliente: string };
 
 async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
   await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo ?? null, alvo_id: alvoId ?? null });
@@ -44,16 +44,20 @@ async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, a
 
 async function chamar(c: Ctx, nome: string, a: Json) {
   switch (nome) {
+    case "ver_casas":
+      return texto(c.casas.length === 1 ? `Uma casa: "${c.casas[0].name}".` : `Casas: ${c.casas.map(x => `"${x.name}"`).join(", ")}. Pergunte em qual mexer.`);
     case "ver_dia": {
       const dia = lerDia(a.dia, c.hoje);
       if (!dia) return texto("Dia no formato AAAA-MM-DD.", true);
       const [t, e, s] = await Promise.all([
         c.db.from("tasks").select("id,title,due_date,due_time,private,recurrence_days").eq("household_id", c.casa).eq("status", "open").lte("due_date", dia).limit(200),
-        c.db.from("events").select("id,title,on_day,at_time,end_time,place").eq("household_id", c.casa).eq("on_day", dia).limit(50),
+        // o do dia, o de vários dias que passa por ele e o anual (mesma regra do app: compromissoHoje)
+        c.db.from("events").select("id,title,on_day,end_day,yearly,at_time,end_time,place").eq("household_id", c.casa).lte("on_day", dia)
+          .or(`yearly.eq.true,on_day.eq.${dia},end_day.gte.${dia}`).limit(500),
         c.db.from("shopping_items").select("title,quantity").eq("household_id", c.casa).eq("checked", false).limit(200),
       ]);
       if (t.error || e.error || s.error) return texto("Não deu para ler o dia agora. Tente de novo.", true);
-      return texto(textoDoDia(dia, t.data, e.data, s.data));
+      return texto(textoDoDia(dia, t.data, e.data.filter(x => compromissoNoDia(x, dia)), s.data));
     }
     case "criar_tarefa": {
       const n = lerNovaTarefa(a, c.hoje);
@@ -109,12 +113,12 @@ async function chamar(c: Ctx, nome: string, a: Json) {
       const mes = lerMes(a.mes, c.hoje);
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [b, p] = await Promise.all([
-        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active").eq("household_id", c.casa).neq("active", false).limit(200),
-        c.db.from("bill_payments").select("bill_id,amount,paid").eq("household_id", c.casa).eq("month", mes).limit(400),
+        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly").eq("household_id", c.casa).limit(500),
+        c.db.from("bill_payments").select("bill_id,amount,paid,month").eq("household_id", c.casa).eq("month", mes).limit(500),
       ]);
       if (b.error || p.error) return texto("Não deu para ler as contas agora.", true);
-      // a conta que repete vale todo mês; a avulsa só no mês dela
-      const doMes = b.data.filter(x => x.recurring !== false || (x.month ?? "").slice(0, 7) === mes.slice(0, 7));
+      // a vigência é a mesma do app (contaNoMes): parcelas, anual, início e a inativa que tem pagamento no mês
+      const doMes = b.data.filter(x => contaValeNoMes(x, mes, p.data));
       return texto(textoDasContas(mes, doMes, p.data));
     }
   }
@@ -174,13 +178,17 @@ Deno.serve(async req => {
   if (!NOMES.has(nome)) return falha(id, -32602, "bloco desconhecido");
   const args = (typeof params?.arguments === "object" && params.arguments !== null ? params.arguments : {}) as Json;
 
-  // a casa ativa da pessoa (a mesma que o app abre); o fuso é o dela
-  const { data: casas } = await db.rpc("my_households");
-  const casa = (casas ?? []).find((c: { active: boolean }) => c.active) ?? (casas ?? [])[0];
-  if (!casa) return ok(id, texto("Esta conta ainda não tem casa no Homya. Abra o app uma vez para criar.", true));
-  const { data: h } = await db.from("households").select("tz").eq("id", casa.id).maybeSingle();
+  // a casa: a única, ou a que a IA nomeou (com duas ou mais, nunca adivinha). O banco decide a casa pelo cabeçalho x-casa, como no app.
+  const { data: lidas, error: eCasas } = await db.rpc("my_households");
+  if (eCasas) return ok(id, texto("Não deu para ler as casas agora. Tente de novo.", true));
+  const casas = (lidas ?? []).map((c: { id: string; name: string }) => ({ id: c.id, name: c.name }));
+  if (nome === "ver_casas") return ok(id, await chamar({ db, eu: user.id, casa: "", casas, hoje: "", cliente: "" }, nome, args));
+  const casa = escolherCasa(casas, args.casa);
+  if ("erro" in casa) return ok(id, texto(casa.erro, true));
+  const naCasa = createClient(URL_, ANON, { global: { headers: { Authorization: auth, "x-casa": casa.id } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: h } = await naCasa.from("households").select("tz").eq("id", casa.id).maybeSingle();
   try {
-    return ok(id, await chamar({ db, eu: user.id, casa: casa.id, hoje: hojeNoFuso(h?.tz), cliente: clienteDo(token) }, nome, args));
+    return ok(id, await chamar({ db: naCasa, eu: user.id, casa: casa.id, casas, hoje: hojeNoFuso(h?.tz), cliente: clienteDo(token) }, nome, args));
   } catch {
     return ok(id, texto("Algo falhou no Homya. Tente de novo em instantes.", true));
   }

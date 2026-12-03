@@ -106,7 +106,62 @@ export const FERRAMENTAS: Ferramenta[] = [
   },
 ];
 
+/* Quem tem mais de uma casa diz em qual (o app guarda a escolha só no aparelho; o conector não sabe qual está aberta). */
+const CAMPO_CASA = { type: 'string', maxLength: 80, description: 'Nome da casa. Obrigatório se a pessoa tiver mais de uma (veja ver_casas).' };
+for (const f of FERRAMENTAS) (f.inputSchema.properties as Json).casa = CAMPO_CASA;
+FERRAMENTAS.unshift({
+  name: 'ver_casas',
+  title: 'Ver as casas',
+  description: 'Lista as casas da pessoa no Homya. Com mais de uma, pergunte em qual mexer e passe o nome em "casa" nos outros blocos.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true },
+});
+
 export const NOMES = new Set(FERRAMENTAS.map(f => f.name));
+
+export type Casa = { id: string; name: string };
+/** A casa em que o bloco mexe: a única, ou a que a IA nomeou. Nunca adivinha entre duas. */
+export function escolherCasa(casas: Casa[], pedido: unknown): Casa | Erro {
+  if (!casas.length) return { erro: 'Esta conta ainda não tem casa no Homya. Abra o app uma vez para criar.' };
+  const nomes = casas.map(c => `"${c.name}"`).join(', ');
+  if (pedido === undefined || pedido === null || pedido === '') {
+    return casas.length === 1 ? casas[0] : { erro: `A pessoa tem ${casas.length} casas (${nomes}). Pergunte em qual mexer e passe o nome em "casa".` };
+  }
+  if (typeof pedido !== 'string') return { erro: 'casa: mande o nome da casa.' };
+  const k = normalizar(pedido);
+  const achadas = casas.filter(c => normalizar(c.name) === k || c.id === pedido.trim().toLowerCase());
+  return achadas.length === 1 ? achadas[0] : { erro: `Não achei uma casa só com esse nome. As casas são: ${nomes}.` };
+}
+
+/* ---------- as mesmas regras do app (src/dados/regras/hoje.ts), conferidas lado a lado no teste ---------- */
+
+/** compromissoHoje: o anual cai todo ano no mesmo dia (a partir do primeiro); o de vários dias vale do início ao fim. */
+export function compromissoNoDia(e: { on_day: string; end_day?: string | null; yearly?: boolean | null }, dia: string): boolean {
+  if (e.yearly) return e.on_day.slice(5, 10) === dia.slice(5, 10) && e.on_day.slice(0, 10) <= dia;
+  const fim = (e.end_day ?? e.on_day).slice(0, 10);
+  return e.on_day.slice(0, 10) <= dia && dia <= fim;
+}
+
+export type ContaVigencia = {
+  id: string; recurring?: boolean | null; month?: string | null; active?: boolean | null; installments?: number | null;
+  start_month?: string | null; created_at?: string | null; yearly?: boolean | null;
+};
+const mesDeDataHora = (iso: string | null | undefined) => {
+  const d = iso ? new Date(iso) : new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+};
+/** contaNoMes: a conta vale neste mês? (avulsa no mês dela, parcelada dentro das parcelas, anual no mês dela, desde o início; inativa só se tem pagamento no mês) */
+export function contaValeNoMes(c: ContaVigencia, mes: string, pagamentos: { bill_id: string; month?: string | null }[]): boolean {
+  const temPg = pagamentos.some(p => p.bill_id === c.id && String(p.month ?? mes).slice(0, 10) === mes);
+  if (!c.recurring) return String(c.month ?? '').slice(0, 10) === mes && (c.active !== false || temPg);
+  const ini = c.start_month ? String(c.start_month).slice(0, 10) : mesDeDataHora(c.created_at);
+  if (c.installments) {
+    const n = (Number(mes.slice(0, 4)) - Number(ini.slice(0, 4))) * 12 + Number(mes.slice(5, 7)) - Number(ini.slice(5, 7)) + 1;
+    return n >= 1 && n <= c.installments && (!!c.active || temPg);
+  }
+  if (c.yearly && mes.slice(5, 7) !== ini.slice(5, 7)) return false;
+  return mes >= ini && (!!c.active || temPg);
+}
 
 /* ---------- entradas ---------- */
 

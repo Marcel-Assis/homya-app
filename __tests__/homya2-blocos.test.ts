@@ -1,8 +1,9 @@
 /* Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): entrada validada, linha com as colunas reais, texto de resposta. */
 import {
-  FERRAMENTAS, NOMES, hojeNoFuso, lerCompras, lerDia, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso,
+  FERRAMENTAS, NOMES, compromissoNoDia, contaValeNoMes, escolherCasa, hojeNoFuso, lerCompras, lerDia, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso,
   linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, normalizar, textoDasContas, textoDoDia,
 } from '../supabase/functions/homya-mcp/blocos';
+import { compromissoHoje, contaNoMes } from '../src/dados/regras/hoje';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
@@ -18,7 +19,7 @@ describe('catálogo de blocos', () => {
     }
   });
   test('ler é só leitura; nenhum bloco apaga', () => {
-    expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_contas', 'ver_dia']);
+    expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_casas', 'ver_contas', 'ver_dia']);
     expect(FERRAMENTAS.some(f => f.annotations.destructiveHint === true)).toBe(false);
   });
 });
@@ -128,5 +129,44 @@ describe('respostas', () => {
     );
     expect(t).toBe('Contas de 12/2026 (1 a pagar):\n- dia 05: Luz, R$ 187,40, paga\n- dia 15: Internet, R$ 120,00, a pagar');
     expect(textoDasContas('2026-12-01', [], [])).toBe('Nenhuma conta cadastrada para 12/2026.');
+  });
+});
+
+describe('qual casa', () => {
+  const um = [{ id: 'a1', name: 'Casa do Marcel' }], dois = [...um, { id: 'b2', name: 'Casa da Praia' }];
+  test('uma casa só: não precisa dizer', () => expect(escolherCasa(um, undefined)).toEqual(um[0]));
+  test('duas casas: nunca adivinha', () => {
+    expect(escolherCasa(dois, undefined)).toHaveProperty('erro');
+    expect(escolherCasa(dois, 'casa da praia')).toEqual(dois[1]);
+    expect(escolherCasa(dois, 'Casa')).toHaveProperty('erro');
+  });
+  test('sem casa', () => expect(escolherCasa([], undefined)).toHaveProperty('erro'));
+  test('todo bloco que mexe numa casa aceita "casa"', () => {
+    for (const f of FERRAMENTAS.filter(x => x.name !== 'ver_casas')) expect((f.inputSchema.properties as Record<string, unknown>).casa).toBeDefined();
+  });
+});
+
+describe('as mesmas regras do app', () => {
+  test('compromisso no dia = compromissoHoje', () => {
+    const casos = [
+      { on_day: '2026-12-03' }, { on_day: '2026-12-01', end_day: '2026-12-05' }, { on_day: '2026-12-04', end_day: '2026-12-06' },
+      { on_day: '1990-12-03', yearly: true }, { on_day: '2027-12-03', yearly: true }, { on_day: '1990-12-04', yearly: true }, { on_day: '2026-11-30', end_day: null },
+    ];
+    for (const e of casos) for (const dia of ['2026-12-03', '2026-12-05', '2026-12-06'])
+      expect([dia, e, compromissoNoDia(e, dia)]).toEqual([dia, e, compromissoHoje({ id: 'x', title: 'x', ...e } as never, dia)]);
+  });
+  test('conta no mês = contaNoMes', () => {
+    const base = { id: 'b', title: 'x', amount: 10, due_day: 5, created_at: '2026-06-15T12:00:00Z' };
+    const casos = [
+      { recurring: true, active: true }, { recurring: true, active: false }, { recurring: true, active: true, start_month: '2027-01-01' },
+      { recurring: true, active: true, yearly: true, start_month: '2026-03-01' }, { recurring: true, active: true, yearly: true, start_month: '2025-12-01' },
+      { recurring: true, active: true, installments: 3, start_month: '2026-10-01' }, { recurring: true, active: true, installments: 6, start_month: '2026-10-01' },
+      { recurring: false, month: '2026-12-01', active: true }, { recurring: false, month: '2026-11-01', active: true },
+    ];
+    for (const pgs of [[], [{ bill_id: 'b', month: '2026-12-01', amount: 10, paid: true }]])
+      for (const c of casos) {
+        const conta = { ...base, ...c };
+        expect([c, pgs.length, contaValeNoMes(conta, '2026-12-01', pgs)]).toEqual([c, pgs.length, contaNoMes(conta as never, '2026-12-01', pgs as never)]);
+      }
   });
 });
