@@ -1,47 +1,62 @@
-# Homya Core — arquitetura independente de IA
+# Homya Core — ecossistema operável pela IA escolhida pelo usuário
 
-**DEC-M-006 — aprovada por Marcel em 01/12/2026.** Evolução incremental da direção D-03 e ADR 0006. Não autoriza publicação, alteração de produção, despesa nova ou integração comercial de assinatura. Não substituir os módulos existentes nem criar um segundo aplicativo.
+**Direção vigente (DEC-M-015, reafirmada pelo Marcel em 02/12/2026):** Homya é a infraestrutura de organização da vida pessoal, não um chatbot com um provedor embutido obrigatório. Esta decisão explicita e prevalece sobre as interpretações anteriores de DEC-M-006, D-01/D-03, ADR 0006 e da revisão Gemini. Não autoriza produção, despesa, exposição de dados ou migração.
 
-## Produto
+## Proposta de valor e modelo de produto
 
-Homya oferece infraestrutura de organização da vida pessoal; inteligências artificiais compatíveis conduzem conversa, investigação e estratégia. Usuário mantém seus dados e configurações ao trocar de fornecedor. A interface manual deve continuar plenamente utilizável sem IA.
+O usuário mantém no Homya seus dados, espaços, componentes, preferências, rotinas e indicadores. Escolhe uma IA compatível (ChatGPT, Claude, Gemini ou outra) para ajudá-lo a entender problemas, propor estratégias, montar e configurar a organização e executar ações autorizadas. A referência ao Notion é conceitual: um ambiente visual de componentes e dados que IAs também podem operar; não é cópia de suas telas, produto ou API. Trocar de IA não exige migrar registros nem reconfigurar toda a vida pessoal. É possível utilizar Homya manualmente sem IA.
 
-| Camada lógica | Responsabilidade |
+**A IA é cliente/orquestradora do ecossistema; Homya é a autoridade sobre capacidades, dados, regras, permissões e execução.** A IA decide a estratégia e solicita operações tipadas. Homya oferece ferramentas, valida e aplica apenas o permitido, devolve o resultado verificável. Não limitar a IA à interpretação de texto para um planejador central. Planejamento determinístico é uma capacidade reutilizável, não o único modo de organização.
+
+| Fronteira lógica | Responsabilidade |
 |---|---|
-| Core | descoberta, validação, composição, revisão, escopo, permissões, execução, retorno, idempotência |
-| Components | componentes e parâmetros reais dos módulos existentes, regras compartilhadas com UI manual |
-| Connect | adaptadores de IA, credenciais sob controle apropriado, transporte e compatibilidade com MCP |
-| Workspace | interfaces atuais para visualizar, editar, acompanhar e personalizar |
+| Homya Core | Descoberta, contrato versionado, validação, escopo, autorização, revisão, composição, execução, idempotência, recibos, conflitos e recuperação |
+| Homya Components | Entidades, componentes visuais, configurações e operações canônicas reutilizáveis; mesmas regras para interface e IA |
+| Homya Connect | Conexões e adaptadores independentes de fornecedor; autenticação delegada, consentimento, escopos, revogação, descoberta e transporte oficial |
+| Homya Workspace | Interface visual para explorar, configurar, acompanhar e agir; contexto conversacional opcional, sem dependência de um modelo |
 
-São fronteiras de responsabilidade, não quatro serviços, produtos ou novas telas.
+São responsabilidades lógicas, não quatro serviços nem quatro aplicativos. Não criar outro banco para cada componente, espaço ou fornecedor.
 
-## Contextos e autoridade
+## Como uma IA opera o Homya
 
-- Conversacional: cliente de IA ou sessão conversacional autorizada, não armazenar automaticamente transcrições no Homya. Conectar assinatura não importa histórico ou memória do ChatGPT. No fluxo local atual, cada pedido é isolado; multiturno ainda não implementada.
-- Operacional: Homya é fonte de verdade de agenda, tarefas, compras, hábitos, planos, finanças, preferências operacionais e indicadores. Consultas futuras escopadas, paginadas, minimizadas, conforme titular e permissão. Não enviar banco inteiro.
-- Pessoal: preferências e objetivos compartilhados somente conforme consentimento e necessidade. Separar fatos, inferências e preferências; inferência não autoriza persistência. Dados sensíveis e terceiros não entram automaticamente no contexto.
-- IA decide o que propor. O usuário autoriza; Core decide se proposta é suportada, válida, atual e permitida; módulos executam. Modelo, catálogo, prompt e resultado externo nunca concedem autorização.
+1. Usuário escolhe um cliente compatível, conecta sua conta Homya, concede escopos mínimos e pode revogar depois.
+2. IA descobre catálogo permitido (versão, esquema, limites, capacidade real, efeito, revisão necessária).
+3. IA consulta recortes operacionais autorizados, solicita esclarecimentos e decide como organizar a necessidade.
+4. IA monta proposta declarativa de componentes/configurações e ações, com referências temporárias e dependências explícitas. Homya valida formato, compatibilidade, titularidade, versão, conflito, limites, efeitos e autorização.
+5. Usuário revisa alterações que exigem aprovação; aprovação parcial não executa dependentes sem pré-requisitos. Core usa os mesmos gravadores da interface, registra recibos, mostra conflitos/falhas e permite desfazer quando suportado.
+6. Workspace reflete os dados persistidos; IA recebe somente resultado e contexto permitido. Nova conversa ou novo fornecedor pode continuar a partir do estado Homya, não de uma transcrição obrigatória.
 
-## Descoberta e composição
+Exemplo de visão: “Quero organizar minha rotina de saúde”. A IA esclarece objetivos, propõe criar um espaço com hábitos, agenda, lista de compras e métricas, configura horários/recorrências suportados, revisa o plano e solicita a execução autorizada. O usuário acompanha e altera tudo pela interface visual. Criação/configuração de espaço por IA é objetivo da arquitetura, ainda não uma capacidade publicada.
 
-Contrato atual de propostas v1 mantido. Catálogo v1 derivado do schema em supabase/functions/assistente/ia.ts: catalogoCapacidades retorna identificador estável, módulo, descrição, limites, ferramentas, tipo, necessidade de revisão e schema de parâmetros, sem dados pessoais. instrucoesCapacidades gera descrição usada pelos dois adaptadores atuais. Testes de paridade cobrem as nove ferramentas executáveis e as três intenções informativas. Versão do catálogo é independente da versão do contrato: alterações compatíveis exigem revisão explícita de versão; incompatíveis exigem contrato novo e negociação.
+## Entidades, capacidades, componentes e espaços
 
-Descoberta em execução (01/12): GET /capacidades na ponte ChatGPT local, restrito a loopback e pareamento; cliente compara manifesto inteiro antes de transmitir contexto, e POST /interpretar exige versão do catálogo. Sem consulta ao modelo ou cobrança. Ainda não é endpoint público, registro de componentes instaláveis nem tools/list MCP. Metadados são mantidos no código; adicionar capacidade requer schema, validação, regra de negócio, executor, teste e documentação. Disponibilidade do código não significa autorização da conta, suporte do cliente, versão alinhada em produção ou possibilidade de executar qualquer combinação.
+Entidade é o registro canônico (tarefa, compromisso, hábito, rotina, compra, etc.). Capacidade é o contrato de leitura/proposta/execução (ex.: tarefa.criar), com parâmetros, efeitos, permissão, revisão, reversibilidade e versão. Componente é uma apresentação/configuração reutilizável de dados e ações (lista, agenda, checklist, métrica, recorrência). Espaço é uma composição ordenada de instâncias, filtros, objetivo e preferências, não outra fonte de verdade. Alterações manuais e conversacionais convergem aos mesmos registros. Criar, configurar, reordenar, ativar e remover instâncias será exposto por capacidades específicas quando implementadas. Remover componente visual não apaga registros; exclusão real é ação distinta e autorizada.
 
-Recorte operacional inicial: consultarRecorteOperacional seleciona agenda, compras e planos do snapshot já autorizado, com referência original e projeção explícita. Escopos são inferidos lexicalmente do pedido e títulos citados; não é autorização nova nem consulta autônoma pelo modelo. Pedidos abertos não recebem todos os títulos. Revisão de resposta remota só resolve refs compartilhadas; planejador conserva snapshot local. Consultas interativas, horários detalhados e leitura de outros módulos permanecem pendentes.
+## Conexões e custos: usuário escolhe a IA
 
-Componentes reutilizáveis: recorrência, prazo, horário, duração, checklist, lembrete, métricas e condições somente quando compatíveis. Próximas extensões: catálogo consultável em tempo de execução com capacidades por versão/conta, leitura autorizada dos módulos, propostas compostas com dependências explícitas, confirmação e retorno por operação, revisão e desfazer. Não permitir DSL arbitrária, SQL, código remoto ou ferramentas inventadas. Finanças existentes manuais preservadas; nenhuma operação financeira nova anunciada até existir contrato e executor seguro.
+- Prioridade do MVP pessoal: uma conexão oficialmente suportada com a IA do proprietário (ChatGPT como primeiro candidato de validação por já ser utilizado; não padrão obrigatório do produto), capaz de descobrir, consultar, propor e executar ações revisadas. Validar suporte e autenticação reais antes de anunciar disponibilidade.
+- Cliente externo via protocolo de ferramentas (MCP ou integração oficial equivalente) é a direção principal. Adaptadores nativos podem existir quando necessários, sem acoplar domínio a SDK, formato ou modelo específico.
+- Conta/plano do usuário paga o uso do modelo conforme regras do provedor quando a integração oficial permitir. Homya não paga tokens desse fluxo nem promete que toda assinatura inclui API ou conectores; ChatGPT Plus, Claude ou Gemini não equivalem automaticamente a uma chave API, e suporte pode variar por plano, região e cliente. Nunca pedir senha, cookie, token de sessão extraído ou automatizar interface não autorizada. BYOK/API opcional é um fluxo distinto, com credencial protegida e consentimento.
+- Gateway Gemini preparado é candidato opcional/legado, desligado; não é núcleo, não é padrão, não bloqueia MVP nem deve receber novas integrações prioritárias. Teto interno de US$5/mês refere-se somente ao gateway pago controlado pelo Homya se for explicitamente autorizado no futuro. Sem fallback pago automático, não contratar API para avançar no MVP.
+- Pesquisa de compras ou orientação pode ser realizada pelo cliente de IA escolhido, quando tiver acesso e termos apropriados. Homya registra somente dados verificáveis, fonte/data/lacunas e ações autorizadas; não inventar fontes, preço ou disponibilidade; não exigir Google Search.
+- Sem conexão: experiência manual, regras locais, importação revisada de proposta quando suportada. Sem afirmar uso automático da memória do fornecedor.
 
-## Dois modos de interação
+## Contexto, segurança e LGPD
 
-1. Workspace Homya com adaptador próprio: prova local ChatGPT já preparada; Gemini opcional, sem troca paga automática. Evoluir para conversa em múltiplos turnos sob controle do usuário; não supor acesso à memória da conta.
-2. Cliente de IA externo: adaptador MCP sobre Core, catálogo descoberto e consultas/alterações autorizadas. Autenticação, escopos, revogação, isolamento, aprovação explícita e proteção de replay necessárias antes de publicar qualquer ferramenta. Começar leitura sintética/privada e proposta, não escrita direta. Compatibilidade depende da plataforma; assinatura ChatGPT em projeto local não autoriza serviço comercial hospedado.
+Conversação permanece no cliente escolhido salvo compartilhamento explícito. Homya é fonte de verdade operacional, consultas mínimas, escopadas e paginadas; dados sensíveis, de terceiros, memória e títulos não são transmitidos por padrão. Fatos, preferências e inferências são distintos; consentimento revogável. Credenciais delegadas com escopos mínimos e isolamento por titular; cliente externo, prompt, catálogo e resultados da pesquisa não conferem autoridade. Sem SQL, execução arbitrária, acesso genérico ao banco, ferramentas inventadas ou permissões implícitas. Preservar RLS, sessão viva, validação de servidor, revisão humana de escritas, recibo idempotente e diário de recuperação. E2EE é pilar futuro, não alegação atual; criptografia local não é E2EE. Não disponibilizar dados ou ferramentas externas antes de teste negativo, revogação, revisão e gates aplicáveis.
 
-## Caminho crítico
+## Estado real (02/12/2026)
 
-1. Estabilizar PR #298 e testar login real local com pedido fictício, sem API paga Gemini e sem dados pessoais. Validar depois a revisão integrada no app autorizado. Preservar fluxo atual.
-2. Completar descoberta versionada consultável e consultas escopadas essenciais; conversa multiturno mínima com continuidade e controle do usuário. Proposta continua fechada, aprovação existente, sem publicação externa.
-3. Validar fluxo essencial dos cenários do MVP com dados sintéticos, alinhamento v191, revisão visual e G-SEG/G-MVP. Lançar pessoal conforme autorização registrada; medir utilidade no dogfooding.
-4. Adaptador MCP e integrações comerciais somente com suporte oficial e gates de segurança. Novos módulos/combinações orientados por uso real. Não bloquear MVP pessoal por integração comercial ou por infraestrutura de plugins completa.
+- H1: contrato v1 e catálogo estático de nove ferramentas executáveis/três intenções informativas, ponte local de descoberta/pareamento; não reutilizar credenciais, sessão ou RPCs H1 no H2. Não equivale a integração comercial de assinatura.
+- H2: banco separado, três migrações autorizadas aplicadas; lote #328 candidato de organização, UI manual, operações revisadas, memória/compras/feedback locais, planejamento e gateway opcional. Propostas conversacionais manuais limitadas a ocorrência selecionada. Não há conexão externa H2 operacional, catálogo MCP publicado ou composição livre de espaços. Ver execucao.md para evidências, não confundir PR com deploy.
+- O contrato de operações do H2 e seus executores são aproveitáveis; não reescrever o que funciona. Derivar catálogo de operações comprovadas, expor só capacidades implementadas; metadados de descoberta não concedem execução.
 
-Não implementar arquitetura distribuída, marketplace de módulos, editor visual, motor universal, multiagentes ou reescrita dos módulos antes de evidência de necessidade.
+## Caminho crítico do MVP pessoal
+
+1. Concluir validação do lote #328 sem publicação remota; separar e preparar migrações definitivas após evidência. Preservar H1, G-DADOS, G-SEG, G-CODIGO.
+2. Priorizar Homya Connect H2: inventário de capacidades reais e schemas, descoberta por conta/escopo, leitura mínima e proposta tipada independente de fornecedor; escolher transporte externo suportado após verificar documentação oficial do cliente; primeiro prova local/sintética sem dados pessoais.
+3. Fazer fluxo vertical com IA escolhida: autenticar, descobrir, consultar, propor, revisar, executar, observar resultado e revogar. Validar tentativa sem login/escopo, replay, perda de sessão, falha parcial, conflito e isolamento. Não usar gateway Gemini como atalho.
+4. Implementar composição/configuração de instâncias de componentes e espaços com catálogo e persistência canônicos, em fatias úteis: organização diária, rotina e necessidades/compras. Não anunciar operações inexistentes.
+5. Validar no Lab pessoal, UX e identidade visual conforme DEC-M-014, uso e feedback, sem exigir todos os fornecedores no primeiro MVP. Pesquisa externa pode ficar manual até fonte ou cliente compatível comprovado. Acesso público comercial, marketplace/SDK de terceiros, editor arbitrário, multiagentes, push e E2EE integral são etapas posteriores conforme decisões, não pré-requisitos desta integração.
+
+Aprovação arquitetural não altera autorizações de banco, produção, custo, dados ou publicação.
