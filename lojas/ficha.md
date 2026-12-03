@@ -1,6 +1,6 @@
 # Ficha do Homya nas lojas
 
-Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-BR). O limite de cada campo está entre parênteses
+Rascunho de textos para a App Store Connect e o Google Play Console (pt-BR). Antes de enviar, conferir SDKs, flags, tráfego, formulários de privacidade e assinatura no build candidato. O limite de cada campo está entre parênteses
 (todos conferidos). Mudou o app de um jeito que a pessoa percebe? Atualize aqui no mesmo PR.
 
 ## Os dois
@@ -18,7 +18,7 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 
 - **Subtítulo** (30): Tarefas, compras e contas
 - **Texto promocional** (170, muda sem nova versão):
-  Anote "leite, luz dia 10, lixo terça" e o Homya separa em compra, conta e tarefa. Sua rotina e a da casa num lugar só.
+  Organize tarefas, compras, contas e hábitos em um só lugar. Planeje sua rotina e compartilhe o dia a dia com quem mora com você.
 - **Palavras-chave** (100, separadas por vírgula, sem espaço):
   tarefas,casa,compras,lista,mercado,contas,finanças,hábitos,rotina,família,divisão,faxina,agenda
 - **Descrição** (4000): a mesma do Google Play, abaixo.
@@ -31,9 +31,6 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 
 ```
 O Homya organiza a sua vida e a da casa onde você mora. Primeiro o que é seu: o que você faz hoje, o que vence, o que falta comprar. Depois, para quem mora junto (até 6 pessoas), o que a casa toda combinou.
-
-ANOTE DO SEU JEITO
-Escreva "leite, luz dia 10, lixo terça" e o Homya separa: leite vai para a lista de compras, a luz vira uma conta que vence no dia 10 e o lixo vira a tarefa de terça. Você vê o que ele entendeu e troca num toque.
 
 HOJE
 Uma lista só com o que é seu para hoje: tarefas, contas que vencem, compromissos e os seus hábitos. Marque feito na própria linha. Errou? Desfazer.
@@ -56,7 +53,7 @@ O que você muda aparece na hora e vai para o servidor quando a internet voltar.
 AVISOS NA HORA CERTA
 Lembretes das tarefas e contas, e o que a casa fez, com limite por dia e silêncio à noite. Você escolhe o que recebe.
 
-Sem anúncios. Seus dados são da sua casa: não vendemos nem compartilhamos para propaganda.
+O que você registra como privado fica restrito ao seu cadastro. Consulte a política de privacidade para conhecer os serviços utilizados.
 ```
 
 ## Privacidade (o questionário de cada loja)
@@ -74,10 +71,9 @@ O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os question
 | Diagnóstico (erros) | sim | correção de problemas | não | não |
 | Código do aparelho para avisos | sim, se ligar | avisos | sim | não |
 
-- Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda.
+- Apple: nada é usado para rastrear (sem "App Tracking Transparency"); o build inclui SDK de propaganda; verificar os dados coletados e a configuração efetiva antes de responder ao questionário.
 - Google (Segurança dos dados): dados criptografados em trânsito: **sim**; a pessoa pode pedir para apagar: **sim**, no app
-  (Seu perfil › Sua conta › Excluir cadastro) e pelo link acima; nada é compartilhado com terceiros (os serviços que processam em nosso nome não
-  contam como compartilhamento: Supabase, Cloudflare, Expo).
+  (Seu perfil › Sua conta › Excluir cadastro) e pelo link acima; classificar os fluxos de Supabase, Cloudflare, Expo, AdMob, RevenueCat e Sentry conforme o build real e as regras da loja. Não declarar ausência de compartilhamento sem essa conferência.
 - Câmera: só para o código de barras, o QR da nota e, se a pessoa quiser, a foto de perfil (os textos de permissão estão no `app.json`).
 
 ## Para a revisão da Apple e do Google
@@ -85,10 +81,10 @@ O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os question
 - **Conta de teste** (as duas lojas pedem para entrar): crie no banco de produção um cadastro só para a revisão, com uma casa de
   exemplo (tarefas, lista, uma conta e um hábito), e ponha o e-mail e a senha só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Seu perfil › Sua conta › Excluir cadastro. O app não tem compras dentro dele.`
+  `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Seu perfil › Sua conta › Excluir cadastro. Confirmar com as flags do build se há compras e anúncios ativos.`
 - **Homya Plus**: enquanto `flags.planos` estiver desligado, não aparecem. A venda no app é pela compra dentro do app
   (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"). Ao ligar, a nota para a
-  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis; é de cada pessoa e vale em todas as casas dela (até 3); Seu perfil › Homya Plus.`
+  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com ofertas condicionadas à elegibilidade da loja; é de cada pessoa e vale em todas as casas dela (até 3); Seu perfil › Homya Plus.`
   e na Apple as duas assinaturas sobem com um print da tela dos planos.
 
 ## Imagens
