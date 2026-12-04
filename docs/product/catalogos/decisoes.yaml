@@ -1067,7 +1067,7 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se voltar a ter recompensa visual por conquista.
-- id: DEC-M-028
+- id: DEC-M-029
   quem: Gus
   datas:
   - 04/12/2026

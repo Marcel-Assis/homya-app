@@ -50,9 +50,9 @@ funcionalidades:
         evidencia: src/components/entrada/ExemploDaIa.tsx#EXEMPLOS_DA_ENTRADA
       - regra: 'A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando.'
         evidencia: public/index.html
-      - regra: 'A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-028).'
+      - regra: 'A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029).'
         evidencia: src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga
-      - regra: 'O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-028).'
+      - regra: 'O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029).'
         evidencia: src/components/bordas/anel.ts#anelDe
     regras_estado: lido-no-codigo
     plano: todos

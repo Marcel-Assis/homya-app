@@ -40,7 +40,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Entrada** (lote 8, Gus 04/12 21:06Z): a tela inicial mostra a frase "A casa em ordem. Peça e o Homya monta.", um exemplo do que a IA faz
   (`ExemploDaIa`, nunca com nome de pessoa: quem entra pode ter qualquer nome) e só Apple, Google e "Entrar com e-mail"; o e-mail abre o formulário com
   `AbasSeda` (Criar cadastro · Já tenho cadastro, "Voltar" à direita). Com a IA liberada, a 1ª vez no Hoje abre a janela "Peça ao Homya" (`PecaAoHomya`).
-- **Liga e anel** (DEC-M-028, Gus 04/12 21:28Z): a liga das casas tem cartão próprio na Casa (`CartaoDaLiga`), abaixo de "A casa na semana";
+- **Liga e anel** (DEC-M-029, Gus 04/12 21:28Z): a liga das casas tem cartão próprio na Casa (`CartaoDaLiga`), abaixo de "A casa na semana";
   o anel de luz do avatar tem dez cores livres e Cobre, Prata e Ouro pelo nível (`bordas/anel.ts`), escolhidas em Bordas e títulos.
 - **Check à direita**: o círculo que conclui da `LinhaItem` fica no fim da linha, na mão do polegar (Gus 04/12).
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",

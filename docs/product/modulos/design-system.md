@@ -46,8 +46,8 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores". (`design-system.seda`; evidência: `src/components/entrada/PecaAoHomya.tsx#PecaAoHomya`)
 - A tela inicial mostra quatro exemplos da IA que trocam a cada 2,5 s (dividir o aluguel, faxina de sábado, lista do mercado e uma pergunta de gastos), com pontos embaixo; quem pediu menos movimento vê só o primeiro (Gus 04/12/2026). (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#EXEMPLOS_DA_ENTRADA`)
 - A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando. (`design-system.seda`; evidência: `public/index.html`)
-- A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-028). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
-- O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-028). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
+- A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
+- O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
 ## Código (43 arquivos, 5011 linhas)
 
