@@ -9,7 +9,7 @@ import { Check, ClipboardList, Trash2, Undo2 } from 'lucide-react-native';
 import { NovaEtapa } from '@/components/tarefas/Projetos';
 import { JanelaEtapa } from '@/components/tarefas/Etapa';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, AbasSeda, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
@@ -49,9 +49,9 @@ function PaginaProjeto() {
           </Texto>
         </Pressable>
       }>
-      <CapaDoProjeto g={g} />
+      {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
       <View className="mb-5">
-        <Segmentado
+        <AbasSeda
           rotulo="Seções do projeto"
           opcoes={[
             ['etapas', 'Etapas'],
@@ -63,6 +63,7 @@ function PaginaProjeto() {
           aoMudar={setSec}
         />
       </View>
+      <CapaDoProjeto g={g} />
       {sec === 'etapas' ? <Etapas g={g} /> : sec === 'quadro' ? <Quadro g={g} /> : sec === 'notas' ? <Notas g={g} /> : <Atividade g={g} />}
       <JanelaEditar g={g} aberta={editar} aoFechar={() => setEditar(false)} />
     </Tela>

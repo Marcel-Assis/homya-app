@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Segmentado } from '@/components/ui';
+import { AbasSeda } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Mes, Semana, type Periodo } from '@/components/eu/SuaSemana';
@@ -31,7 +31,7 @@ export default function PaginaSemana() {
   return (
     <Tela titulo={per === 'w' ? 'Sua semana' : 'Seu mês'} voltar={['Pessoal', '/eu']} aba="eu">
       <View className="mb-5">
-        <Segmentado
+        <AbasSeda
           rotulo="Período"
           opcoes={[
             ['w', 'Semana'],
