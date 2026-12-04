@@ -64,3 +64,12 @@ test('a luz do fundo: quase preta no escuro, quase branca no claro, e some antes
   }
   expect(MASCARA_DO_FUNDO[MASCARA_DO_FUNDO.length - 1].opacidade).toBe(0);
 });
+
+test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verde; as paletas escolhidas viram a cor mais perto', () => {
+  const { corDaPaleta } = require('../src/tema/seda');
+  expect(corDaPaleta(undefined)).toBe('verde');
+  expect(corDaPaleta('indigo')).toBe('verde');
+  expect(corDaPaleta('azul')).toBe('azul');
+  expect(corDaPaleta('rosa')).toBe('ambar');
+  expect(corDaPaleta('violeta')).toBe('ametista');
+});

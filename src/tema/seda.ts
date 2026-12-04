@@ -65,11 +65,12 @@ export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSe
   },
 ];
 /* a cor de destaque do Suave que acompanha cada cor da casa, para as telas que ainda não passaram (e o caminho de volta, para quem
-   já tinha escolhido uma no Suave: Índigo e Azul viram Azul, Rosa vira Âmbar, Violeta vira Ametista, o resto vira Verde) */
+   já tinha escolhido uma no Suave: Azul vira Azul, Rosa vira Âmbar, Violeta vira Ametista; o Índigo, que era o padrão e fica guardado
+   mesmo sem escolha, e o resto viram Verde, a cor padrão) */
 const PALETA_DA_COR: Record<CorDaCasa, Paleta> = { verde: 'verde', azul: 'azul', ambar: 'rosa', ametista: 'violeta' };
 export const paletaDaCor = (c: CorDaCasa): Paleta => PALETA_DA_COR[c] ?? 'verde';
 export function corDaPaleta(p: string | undefined): CorDaCasa {
-  if (p === 'indigo' || p === 'azul') return 'azul';
+  if (p === 'azul') return 'azul';
   if (p === 'rosa') return 'ambar';
   if (p === 'violeta') return 'ametista';
   return COR_DA_CASA_PADRAO;
