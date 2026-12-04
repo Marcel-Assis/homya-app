@@ -140,7 +140,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1271` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
-| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:15` | `design-system.seda` |
+| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:16` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:96` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |

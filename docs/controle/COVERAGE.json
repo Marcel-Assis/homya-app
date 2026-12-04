@@ -5518,6 +5518,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/tema/escala.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/tema/seda.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5605,8 +5611,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 575,
-   "ligados": 346,
+   "total": 576,
+   "ligados": 347,
    "justificados": 150,
    "soPeloModulo": 79,
    "semClassificacao": 0
