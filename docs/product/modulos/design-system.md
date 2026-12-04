@@ -39,6 +39,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso). (`design-system.seda`; evidência: `src/tema/escala.ts#tam`)
 - O círculo que conclui um item fica à direita da linha, na mão do polegar, em toda lista de itens (lote 4, Gus aprovou em 04/12/2026 às 19:56Z). (`design-system.seda`; evidência: `src/components/ui/LinhaItem.tsx#LinhaItem`)
 - As subpáginas da Casa trocam o seletor em pílula pelas abas sublinhadas logo abaixo do título (Pontos, Quem fez o quê, Anotações, Para assistir); as Tarefas ficam com Hoje · Todas · Semana · Mês e "de quem" à direita, trocando a cada toque (Gus aprovou em 04/12/2026 às 19:56Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
+- As subpáginas do Dinheiro também usam as abas sublinhadas (Análises com os bolsos e "Ver o ano" à direita, Gastos, Histórico, Plano do mês com Pessoal · Casa · Tudo); o filtro do extrato é um texto à direita que troca Só o que saiu › Só o que entrou › Entrou e saiu (lote 5, Gus aprovou em 04/12/2026 às 20:16Z). (`design-system.seda`; evidência: `src/components/dinheiro/Janelas.tsx#Extrato`)
 
 ## Código (43 arquivos, 5005 linhas)
 
