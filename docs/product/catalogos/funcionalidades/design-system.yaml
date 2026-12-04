@@ -22,8 +22,8 @@ funcionalidades:
         evidencia: src/components/ui/TelaSeda.tsx#TelaSeda
       - regra: 'O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema.'
         evidencia: src/components/ui/SedaLista.tsx#ChaveSeda
-      - regra: 'Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), órbita (Hoje), cesta (Compras) e pizza (Dinheiro); a órbita do meio gira uma volta a cada 12 s e para com reduzir movimento.'
-        evidencia: src/components/ui/Seda.tsx#IconeQueGira
+      - regra: 'Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), linha do tempo (Hoje, ChartNoAxesGantt, parada; Gus escolheu às 15:41Z no lugar da órbita que girava), cesta (Compras) e pizza (Dinheiro).'
+        evidencia: src/components/ui/Seda.tsx#MenuVidro
     regras_estado: lido-no-codigo
     plano: todos
     plataforma: todas
