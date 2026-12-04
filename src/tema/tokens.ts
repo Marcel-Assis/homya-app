@@ -8,6 +8,7 @@
    principal em pílula e a opção escolhida, na cor da paleta (Gus 22/10: o preto no branco deixava o app sem cor).
    Estado (feito, atenção, atrasado) só no texto e sempre com palavra: atenção é o laranja da marca; feito (verde)
    e atrasado (vermelho) são as duas únicas cores de fora do brand book, porque o estado precisa ser reconhecido de cara. */
+import { corDaPaleta, coresSeda } from './seda';
 
 export type Modo = 'claro' | 'escuro';
 export type Paleta = 'indigo' | 'verde' | 'rosa' | 'azul' | 'violeta' | 'grafite';
@@ -205,7 +206,7 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
   const c = { ...BASE[modo] };
   if (cvd !== 'off') Object.assign(c, CVD[cvd]?.[modo]);
   const p = PALETAS.find(x => x.id === paleta);
-  if (!p || paleta === 'indigo') return c;
+  if (!p || paleta === 'indigo') return comPonte(c, modo, paleta);
   const t = TROCAS[paleta][modo];
   /* a cor de destaque vale em tudo o que era do índigo: botão, + do menu, aba aberta, ícone e círculo das tarefas, o primeiro
      cartão, a primeira cor do gráfico, o anel e a foto sem imagem */
@@ -218,7 +219,34 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
     'luz-1': l1, 'luz-2': l2, 'luz-3': l3,
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
-  return c;
+  return comPonte(c, modo, paleta);
+}
+
+/* a ponte para a Homya Seda (Gus, 04/12/2026, lote 1: "a cor de fundo e o design ainda é do tema antigo"): as telas que ainda usam as
+   classes do Suave ganham a base da Seda de uma vez, o fundo quase preto (ou quase branco), os cartões neutros, o botão invertido e
+   as cores de estado da Seda, sem o azul-marinho. A cor de destaque vira o acento da cor da casa (ícones e links); o gráfico, as
+   pessoas e as ligas seguem como estavam. Cada tela ainda passa para as peças da Seda, uma a uma, com prints */
+const PONTE: Record<Modo, Partial<Cores>> = {
+  escuro: {
+    background: '#050607', foreground: '#ECECEC', card: '#141414', 'card-foreground': '#ECECEC',
+    primary: '#ECECEC', 'primary-foreground': '#0D0D0D', secondary: '#1E1E1E', 'secondary-foreground': '#ECECEC',
+    muted: '#1E1E1E', 'muted-foreground': '#A8A8A8', accent: '#1E1E1E', 'accent-foreground': '#ECECEC',
+    border: '#242424', input: '#6E6E6E', success: '#4CC38A', warning: '#F2B154', destructive: '#FF7A7A',
+    vidro: '#050607F2', 'vidro-borda': '#242424FF', capa: '#1E1E1E', 'capa-texto': '#ECECEC', exemplo: '#7C7C7C',
+    'luz-1': '#050607', 'luz-2': '#050607', 'luz-3': '#050607',
+  },
+  claro: {
+    background: '#F7F8F8', foreground: '#0D0D0D', card: '#FFFFFF', 'card-foreground': '#0D0D0D',
+    primary: '#0D0D0D', 'primary-foreground': '#FFFFFF', secondary: '#F0F0F2', 'secondary-foreground': '#0D0D0D',
+    muted: '#F0F0F2', 'muted-foreground': '#5D5D5D', accent: '#F0F0F2', 'accent-foreground': '#0D0D0D',
+    border: '#E6E6E9', input: '#86868C', success: '#087450', warning: '#9A5B00', destructive: '#C62828',
+    vidro: '#F7F8F8F2', 'vidro-borda': '#E6E6E9FF', capa: '#FFFFFF', 'capa-texto': '#0D0D0D', exemplo: '#86868C',
+    'luz-1': '#F7F8F8', 'luz-2': '#F7F8F8', 'luz-3': '#F7F8F8',
+  },
+};
+function comPonte(c: Cores, modo: Modo, paleta: Paleta): Cores {
+  const acento = coresSeda(modo, corDaPaleta(paleta)).marca;
+  return { ...c, ...PONTE[modo], destaque: acento, ring: acento, nome: acento };
 }
 
 /* tipografia: Hanken Grotesk (a gratuita mais perto da Tomato Grotesk da Ticto), um arquivo por peso.
