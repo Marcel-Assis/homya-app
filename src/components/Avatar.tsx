@@ -1,6 +1,6 @@
 /* A pessoa: a foto de perfil (v155), o emoji que ela escolheu (members.avatar, como no PWA: John 🦊 e Jane 🌻 não viram dois "J")
-   ou a inicial na cor da paleta sobre o fundo suave dela, com a borda que ela escolheu
-   (bordas/Borda.tsx). foto é o caminho no Storage (members.photo). No alto das telas, abre Eu. */
+   ou a inicial na cor da paleta sobre o fundo suave dela, com o anel de luz no tom do nível (bordas/Borda.tsx): com uid, o nível vem
+   dos números da casa; sem uid, de borda. foto é o caminho no Storage (members.photo). No alto das telas, abre Eu. */
 import { Image, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -8,13 +8,15 @@ import { useTema } from '@/tema/TemaProvider';
 import { Texto } from './ui/Texto';
 import { ComBorda } from './bordas/Borda';
 import { useFoto } from '@/dados/foto';
+import { useNivelDe } from '@/dados/perfil';
 
-export function Avatar({ nome, tamanho = 36, borda, parado, foto, emoji }: { nome: string; tamanho?: number; borda?: number | null; parado?: boolean; foto?: string | null; emoji?: string | null }) {
+export function Avatar({ nome, tamanho = 36, borda, uid, parado, foto, emoji }: { nome: string; tamanho?: number; borda?: number | null; uid?: string | null; parado?: boolean; foto?: string | null; emoji?: string | null }) {
   const url = useFoto(foto);
+  const n = useNivelDe(uid);
   const { cores } = useTema();
   const letra = tamanho >= 56 ? 'text-titulo' : 'text-rotulo';
   return (
-    <ComBorda k={borda} tamanho={tamanho} parado={parado}>
+    <ComBorda k={uid ? n : borda} tamanho={tamanho} parado={parado}>
       <View style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
         {/* tom sobre tom (Suave): o fundo suave da paleta com a letra na cor dela, que passa no AA em toda paleta e tema de cor */}
         <Svg width={tamanho} height={tamanho} style={{ position: 'absolute' }}>

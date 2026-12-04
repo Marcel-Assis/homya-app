@@ -1,32 +1,23 @@
 /* Você no Eu (o perfil do PWA): o cartão com o avatar, o nível e o título; tocar abre a página do perfil, com o Editar (foto e
-   apelido) no alto, o que você já fez na casa, o Título e as Bordas. As bordas moram numa página só: a surpresa do dia (a barra,
-   abrir), as suas (tocar usa, com Desfazer), as próximas com "?" e só como liberar, e quantas ainda vêm na surpresa. Sem
-   "Pontos e ranking", só a foto e o apelido. */
+   apelido) no alto, o que você já fez na casa, o Título e as Bordas. Na Homya Seda (lote 3, Gus 04/12/2026) a borda é o anel de
+   luz e o tom acompanha o nível (bordas/Borda.tsx): não se escolhe mais, e a surpresa do dia com vídeo saiu. A página das Bordas
+   mostra o seu anel e os quatro tons com o nível de cada um. Sem "Pontos e ranking", só a foto e o apelido. */
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Camera, Check, CircleCheck, Play, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
+import { Camera, Check, CircleCheck, CircleUser, Flame, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, Escolha, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { FAIXAS_DO_ANEL, NOME_DO_TOM, nomeDoAnel } from '@/components/bordas/Borda';
+import { Barra, Campo, Escolha, Grupo, Icone, Janela, Linha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
-import { usePremio } from '@/dados/premios';
-import { fraseDaSurpresaDoVideo, VIDEOS_DA_SURPRESA } from '@/dados/regras/premios';
 import {
-  barraDaSurpresa,
+  LEVELS,
+  statDe,
   bordaDe,
-  catalogo,
-  GIFT_BORDERS,
-  GIFT_DAY,
-  GIFT_GOAL,
-  GIFT_RARITY,
-  GIFT_STEP,
-  giftOf,
   nivel,
-  nomeDaBorda,
-  proximasBordas,
   titulos,
   tituloDe,
   type CtxPerfil,
@@ -77,8 +68,6 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
   );
 }
 
-type Abrindo = null | 'abrindo' | { k: number; rar: string } | { erro: string };
-
 /* a página do perfil (app/(abas)/eu/perfil): você no alto, o que já fez na casa e, com pontos, o título e as bordas, cada um na
    sua página. Mudar a foto e o apelido é a janela do Editar, no alto. */
 export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
@@ -121,7 +110,7 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
           </Grupo>
           <Grupo nota={proximasNota(ctx)}>
             <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
-            <Linha titulo="Bordas" icone={Sparkles} valor={nomeDaBorda(bordaDe(ctx, ctx.eu))} aoTocar={() => router.push('/eu/perfil/bordas')} />
+            <Linha titulo="Bordas" icone={Sparkles} valor={nomeDoAnel(bordaDe(ctx, ctx.eu))} aoTocar={() => router.push('/eu/perfil/bordas')} />
           </Grupo>
         </>
       ) : null}
@@ -134,14 +123,13 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
    mesmo do PWA) e, com pontos, a borda (as suas, numa fileira que rola) e o título. Salva ao fechar, tudo com um Desfazer só;
    a foto continua indo na hora (precisa de internet). */
 export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const router = useRouter();
   const { casa, mudarApelido } = useSessao();
   const { ctx, jogo, salvarTituloBorda, trocarMembro } = usePerfil();
   const aviso = useAviso();
   const { aberta: escolha, abrir } = useAberta();
   const [nome, setNome] = useState(casa?.display_name ?? '');
   const [emoji, setEmoji] = useState<string | null>(ctx ? emojiDe(ctx) : null);
-  const [borda, setBorda] = useState<number | null>(ctx ? bordaDe(ctx, ctx.eu) : null);
+  const borda = ctx ? bordaDe(ctx, ctx.eu) : null;
   const [titulo, setTitulo] = useState<string | null>(ctx ? tituloDe(ctx, ctx.eu) : null);
   const [erro, setErro] = useState<string | null>(null);
   const foto = useTrocarFoto();
@@ -163,10 +151,6 @@ export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFe
     else aviso(emoji ? 'Agora aparece o seu emoji' : 'Agora aparece a sua inicial');
   };
   const antes = { nome: casa.display_name, emoji: emojiDe(ctx), borda: bordaDe(ctx, ctx.eu), titulo: tituloDe(ctx, ctx.eu) };
-  /* a borda em uso vem primeiro, para ficar à vista sem rolar */
-  const seus = catalogo(ctx, ctx.eu)
-    .filter(b => b.on)
-    .sort((a, b) => Number(b.k === antes.borda) - Number(a.k === antes.borda));
   const T = titulos(ctx, ctx.eu).filter(t => t.on);
   /* fechar salva o que mudou, com um Desfazer só; ir às Bordas também salva antes */
   const salvar = () => {
@@ -243,33 +227,6 @@ export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFe
 
       {jogo ? (
         <>
-          {/* a borda: as suas, numa fileira que rola; as que faltam e a surpresa ficam na página das Bordas */}
-          <Grupo
-            rotulo={`Borda · ${seus.length}`}
-            acao={{ titulo: 'Ver todas', rotulo: 'Ver todas as bordas e a surpresa do dia', aoTocar: () => salvar() && router.push('/eu/perfil/bordas') }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-1 px-2 py-2" accessibilityRole="radiogroup" accessibilityLabel="Borda">
-              {seus.map(b => {
-                const on = b.k === borda;
-                return (
-                  <Pressable
-                    key={b.k}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={b.nome}
-                    onPress={() => setBorda(b.k)}
-                    className="w-[76px] items-center gap-1.5 py-1 active:opacity-70">
-                    <Avatar nome={nome || casa.display_name} tamanho={48} borda={b.k} parado foto={foto.atual} emoji={emoji} />
-                    <View className="flex-row items-center gap-0.5">
-                      {on ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
-                      <Texto estilo="detalhe" className={cn('text-micro', on ? 'font-semi text-primary' : '')} numberOfLines={1}>
-                        {b.nome}
-                      </Texto>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </Grupo>
           <Grupo nota="O título aparece embaixo do seu nome, no ranking e na Casa.">
             <Escolha
               titulo="Título"
@@ -312,49 +269,39 @@ export function PaginaTitulo() {
 export function PaginaBordas() {
   const router = useRouter();
   const { casa } = useSessao();
-  const { ctx, salvarTituloBorda, abrirSurpresa } = usePerfil();
-  const aviso = useAviso();
-  const [abrindo, setAbrindo] = useState<Abrindo>(null);
-  const premio = usePremio();
+  const { ctx } = usePerfil();
   if (!casa || !ctx) return null;
+  const L = nivel(ctx, ctx.eu);
   const atual = bordaDe(ctx, ctx.eu);
-  const usar = (k: number) => {
-    setAbrindo(null);
-    if (k === atual) return;
-    const volta = salvarTituloBorda(tituloDe(ctx, ctx.eu), k);
-    aviso(`Borda: ${nomeDaBorda(k)}`, { desfazer: volta });
-  };
-  const abrir = async () => {
-    setAbrindo('abrindo');
-    setAbrindo(await abrirSurpresa());
-  };
-  /* no Grátis, a barra da surpresa enche com vídeos (no Plus, com o uso) */
-  const abrirDoVideo = async () => {
-    setAbrindo('abrindo');
-    setAbrindo(await premio.abrir());
-  };
-  const verVideo = async () => {
-    setAbrindo('abrindo');
-    const r = await premio.verVideo();
-    setAbrindo('erro' in r ? r : null);
-  };
-  /* "Bordas e títulos" (Seu perfil) abre aqui: o título fica a um toque, no alto, com o que está em uso */
+  /* "Bordas e títulos" (Seu perfil) abre aqui: o título fica a um toque, no alto; embaixo, o seu anel e os quatro tons */
   return (
     <>
       <Grupo className="mb-6">
         <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
       </Grupo>
-      <Bordas
-        ctx={ctx}
-        nome={casa.display_name}
-        atual={atual}
-        abrindo={abrindo}
-        aoAbrir={abrir}
-        aoUsar={usar}
-        aoFecharSurpresa={() => setAbrindo(null)}
-        video={premio.modo === 'video' ? { feitos: premio.videos, abriuHoje: premio.abriuHoje, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
-        plusVideo={premio.modo === 'plus' && premio.temVideo ? { feitos: premio.videos, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
-      />
+      <View className="mb-4 items-center gap-2">
+        <Avatar nome={casa.display_name} tamanho={96} borda={atual} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        <Texto estilo="titulo">{nomeDoAnel(atual)}</Texto>
+        <Texto estilo="detalhe" tom="suave" className="text-center">{`Nível ${L.n} · ${L.nome}`}</Texto>
+      </View>
+      <Grupo rotulo="Os tons do anel" nota={proximasNota(ctx)}>
+        <View className="flex-row justify-between px-4 py-3">
+          {FAIXAS_DO_ANEL.map(([tom, n], i) => {
+            const k = tom === 'casa' ? 10 : n;
+            const on = L.n >= n || (tom === 'casa' && atual > 10);
+            return (
+              <View key={tom} className="items-center gap-2" accessibilityLabel={`${NOME_DO_TOM[tom]}, ${on ? 'liberado' : `a partir do nível ${n}`}`}>
+                <View style={{ opacity: on ? 1 : 0.4 }}>
+                  <Avatar nome={casa.display_name} tamanho={40} borda={k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+                </View>
+                <Texto estilo="detalhe" tom={on ? 'normal' : 'suave'} className="text-rotulo">
+                  {i === FAIXAS_DO_ANEL.length - 1 ? `Nível ${n}+` : `Nível ${n}`}
+                </Texto>
+              </View>
+            );
+          })}
+        </View>
+      </Grupo>
     </>
   );
 }
@@ -363,8 +310,12 @@ const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo 
 const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;
 
 const proximasNota = (c: CtxPerfil) => {
-  const p = proximasBordas(c, c.eu);
-  return p.length ? `Próximas bordas: ${p.join('; ')}.` : undefined;
+  const L = nivel(c, c.eu);
+  const prox = FAIXAS_DO_ANEL.find(([, n]) => n > L.n);
+  if (!prox) return 'O seu anel já está na cor da casa, o tom mais alto.';
+  const pts = LEVELS[prox[1] - 1]?.[0];
+  const falta = pts != null ? Math.max(0, pts - (statDe(c, c.eu).total_points)) : null;
+  return `Próximo tom: ${NOME_DO_TOM[prox[0]]} no nível ${prox[1]}${falta != null ? ` · faltam ${falta} pts` : ''}.`;
 };
 
 function Titulos({ ctx, atual, aoEscolher }: { ctx: CtxPerfil; atual: string; aoEscolher: (t: string) => void }) {
@@ -383,155 +334,6 @@ function Titulos({ ctx, atual, aoEscolher }: { ctx: CtxPerfil; atual: string; ao
           {faltam.map(t => (
             <Linha key={t.nome} icone={Lock} titulo={t.nome} detalhe={t.como} />
           ))}
-        </Grupo>
-      ) : null}
-    </>
-  );
-}
-
-function Bordas({
-  ctx,
-  nome,
-  atual,
-  abrindo,
-  aoAbrir,
-  aoUsar,
-  aoFecharSurpresa,
-  video,
-  plusVideo,
-}: {
-  ctx: CtxPerfil;
-  nome: string;
-  atual: number;
-  abrindo: Abrindo;
-  aoAbrir: () => void;
-  aoUsar: (k: number) => void;
-  aoFecharSurpresa: () => void;
-  video?: { feitos: number; abriuHoje: boolean; aoVer: () => void; aoAbrir: () => void } | null;
-  /* no Plus, a barra enche com o uso e, se a pessoa quiser, também com vídeo (Gus, 01/11): cada vídeo vale um terço */
-  plusVideo?: { feitos: number; aoVer: () => void; aoAbrir: () => void } | null;
-}) {
-  const C = catalogo(ctx, ctx.eu),
-    seus = C.filter(b => b.on),
-    prox = C.filter(b => !b.on && b.grupo !== 'presente'),
-    naSurpresa = GIFT_BORDERS.length - (ctx.presente?.owned.length ?? 0);
-  /* a barra: no Plus (e sem vídeo), os pontos do uso; no Grátis, os vídeos de hoje */
-  const P0 = barraDaSurpresa(ctx);
-  const doVideo = plusVideo ? Math.round((plusVideo.feitos * GIFT_GOAL) / VIDEOS_DA_SURPRESA) : 0;
-  const P = doVideo ? { ...P0, pts: P0.pts + doVideo, pronta: !P0.abriuHoje && P0.pts + doVideo >= GIFT_GOAL } : P0;
-  const S = video
-    ? { pts: video.feitos, meta: VIDEOS_DA_SURPRESA, unidade: 'vídeos', abriuHoje: video.abriuHoje, pronta: !video.abriuHoje && video.feitos >= VIDEOS_DA_SURPRESA, frase: fraseDaSurpresaDoVideo(video.feitos, video.abriuHoje) }
-    : {
-        pts: P.pts,
-        meta: GIFT_GOAL,
-        unidade: 'pontos',
-        abriuHoje: P.abriuHoje,
-        pronta: P.pronta,
-        frase: P.abriuHoje
-          ? 'Você já abriu a de hoje. A próxima abre amanhã.'
-          : P.pronta
-            ? 'Pronta para abrir.'
-            : `Hoje: ${P.hoje} de ${GIFT_DAY}. Cada parte do app que você usa no dia (tarefas, compras, contas, hábitos) vale ${GIFT_STEP}.`,
-      };
-  return (
-    <>
-      {/* a surpresa do dia: a barra, ou o que saiu */}
-      {ctx.presente ? (
-        <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
-          <FioDoAlto quente />
-          {abrindo && abrindo !== 'abrindo' && 'k' in abrindo ? (
-            <View className="items-center gap-2" accessibilityLiveRegion="polite">
-              <Texto estilo="rotulo" tom="suave">
-                Saiu na surpresa
-              </Texto>
-              <View className="my-3">
-                <Avatar nome={nome} tamanho={88} borda={abrindo.k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
-              </View>
-              <Texto estilo="titulo">{nomeDaBorda(abrindo.k)}</Texto>
-              <Texto estilo="detalhe" tom="suave">
-                {abrindo.rar || giftOf(abrindo.k)?.[2] || ''}
-              </Texto>
-              <View className="mt-3 w-full gap-2">
-                <Botao titulo="Usar agora" onPress={() => aoUsar(abrindo.k)} />
-                <Botao titulo="Agora não" tipo="contorno" onPress={aoFecharSurpresa} />
-              </View>
-            </View>
-          ) : (
-            <>
-              <View className="mb-2 flex-row items-center gap-2">
-                <Icone icone={Gift} tamanho={18} cor="destaque" />
-                <Texto className="flex-1 font-semi">Surpresa do dia</Texto>
-                <Texto estilo="detalhe" tom="suave">{`${Math.min(S.pts, S.meta)} de ${S.meta}`}</Texto>
-              </View>
-              <Barra pct={S.pts / S.meta} rotulo={`${S.pts} de ${S.meta} ${S.unidade} da surpresa`} />
-              <Texto estilo="detalhe" tom="suave" className="mt-2">
-                {S.frase}
-              </Texto>
-              {abrindo && abrindo !== 'abrindo' && 'erro' in abrindo ? (
-                <Texto estilo="detalhe" tom="atrasado" className="mt-2">
-                  {abrindo.erro}
-                </Texto>
-              ) : null}
-              {S.pronta ? (
-                <Botao titulo={abrindo === 'abrindo' ? 'Abrindo…' : 'Abrir a surpresa'} enviando={abrindo === 'abrindo'} className="mt-3" onPress={video ? video.aoAbrir : plusVideo ? plusVideo.aoAbrir : aoAbrir} />
-              ) : (video || plusVideo) && !S.abriuHoje ? (
-                <>
-                  <Botao titulo="Ver um vídeo" tipo="contorno" icone={Play} enviando={abrindo === 'abrindo'} className="mt-3" onPress={(video ?? plusVideo)!.aoVer} />
-                  {plusVideo ? (
-                    <Texto estilo="detalhe" tom="suave" className="mt-2 text-center">
-                      Se quiser, cada vídeo enche um terço da barra.
-                    </Texto>
-                  ) : null}
-                </>
-              ) : null}
-            </>
-          )}
-        </View>
-      ) : null}
-
-      <Divisoria titulo={`Suas bordas · ${seus.length}`} />
-      <View className="mb-6 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Suas bordas">
-        {seus.map(b => (
-          <Pressable
-            key={b.k}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: b.k === atual }}
-            accessibilityLabel={`${b.nome}${b.rar ? `, ${b.rar}` : ''}`}
-            onPress={() => aoUsar(b.k)}
-            className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-            <Avatar nome={nome} tamanho={44} borda={b.k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
-            <View className="flex-row items-center gap-0.5">
-              {b.k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
-              <Texto estilo="detalhe" className={cn('text-micro', b.k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>
-                {b.nome}
-              </Texto>
-            </View>
-          </Pressable>
-        ))}
-      </View>
-
-      {prox.length ? (
-        <>
-          <Divisoria titulo={`Para liberar · ${prox.length}`} />
-          <View className="mb-6 flex-row flex-wrap">
-            {prox.map(b => (
-              <View key={b.k} accessible accessibilityLabel={`Borda para liberar: ${b.como}`} className="w-1/4 items-center gap-1.5 px-1 py-3">
-                <View className="h-[48px] w-[48px] items-center justify-center rounded-full border border-dashed border-input">
-                  <Texto estilo="botao" tom="suave">
-                    ?
-                  </Texto>
-                </View>
-                <Texto estilo="detalhe" tom="suave" className="text-center text-micro" numberOfLines={2}>
-                  {b.como}
-                </Texto>
-              </View>
-            ))}
-          </View>
-        </>
-      ) : null}
-      {naSurpresa > 0 ? (
-        <Grupo nota={`Chances: ${GIFT_RARITY.map(([r, p]) => `${r} ${p}%`).join(', ')}. As que você já tem não se repetem.`}>
-          <Linha icone={Gift} titulo={`Mais ${naSurpresa} bordas na surpresa do dia`} />
         </Grupo>
       ) : null}
     </>

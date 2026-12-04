@@ -224,16 +224,16 @@ personalizacoes:
     simbolos: [src/dados/equipe.ts#useCompartilharPrecos]
   - id: P-PERFIL-VISUAL
     modulo: gamificacao
-    nome: Borda, título e emoji do perfil
-    onde: Seu perfil › Perfil › Bordas e Título
-    guardado: banco, members (título e borda) pela fila
+    nome: Título e emoji do perfil (o anel de luz segue o nível, não se escolhe)
+    onde: Seu perfil › Perfil › Título
+    guardado: banco, members (título) pela fila
     escopo: pessoa (na casa)
     entre_aparelhos: sim
     funcionalidades: [gamificacao.bordas]
-    simbolos: [src/dados/perfil.ts#usePerfil.salvarTituloBorda, src/dados/perfil.ts#usePerfil.usarBorda]
+    simbolos: [src/dados/perfil.ts#usePerfil.salvarTituloBorda]
   - id: P-CASA-VISUAL
     modulo: casa
-    nome: Nome, emoji, título e moldura da casa
+    nome: Nome, emoji e título da casa (o anel de luz usa a cor da casa)
     onde: Casa › Editar casa
     guardado: banco, households
     escopo: casa

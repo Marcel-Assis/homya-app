@@ -9,9 +9,21 @@ import { useDados } from './dados';
 import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
 import { novaPausa } from './regras/pontos';
-import { barraDaSurpresa, GIFT_GOAL, nivel, usosDe, type CtxPerfil } from './regras/perfil';
+import { barraDaSurpresa, GIFT_GOAL, nivel, nivelDe, usosDe, type CtxPerfil } from './regras/perfil';
 import { limite, planoDe, planoNoAparelho, planosLigados, usado } from './regras/planos';
 import { supabase } from './supabase';
+
+/* o nível de um morador, para o anel de luz do avatar (Homya Seda, Gus 04/12/2026: o tom segue o nível). null com Pontos
+   desligado (sem anel). Lê os números do banco (house_stats) e, sem eles, soma as tarefas carregadas, como statDe. */
+export function useNivelDe(uid: string | null | undefined): number | null {
+  const { dados } = useDados();
+  return useMemo(() => {
+    if (!uid || (dados.perfil.ocultos || []).includes('game')) return null;
+    const m = dados.perfil.stats?.members?.find(x => x.user_id === uid);
+    const total = m ? m.total_points : dados.conclusoes.filter(x => x.user_id === uid).reduce((s, x) => s + Number(x.points || 0), 0);
+    return nivelDe(total).n;
+  }, [uid, dados.perfil.ocultos, dados.perfil.stats, dados.conclusoes]);
+}
 
 export function usePerfil() {
   const { dados, eu, casaId, mudar } = useDados();

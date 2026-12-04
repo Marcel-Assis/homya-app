@@ -225,10 +225,8 @@ export function bordaLiberada(c: CtxPerfil, uid: string, k: number) {
   return uid === c.eu && c.presente ? c.presente.owned.includes(k) : !!giftOf(k);
 }
 /* a borda em uso: a escolhida (se ainda liberada) ou a do nível */
-export function bordaDe(c: CtxPerfil, uid: string) {
-  const b = membro(c, uid)?.border;
-  return b && bordaLiberada(c, uid, b) ? b : nivel(c, uid).n;
-}
+/* a borda que o avatar mostra: o nível (o anel de luz segue o nível, Homya Seda, Gus 04/12/2026); a borda guardada não vale mais */
+export const bordaDe = (c: CtxPerfil, uid: string) => nivel(c, uid).n;
 export type ItemBorda = { k: number; nome: string; grupo: 'nivel' | 'passo' | 'seq' | 'presente'; on: boolean; como: string; rar?: string };
 export function catalogo(c: CtxPerfil, uid: string): ItemBorda[] {
   const n = tudoDe(c, uid) ? BORDERS.length : nivel(c, uid).n;

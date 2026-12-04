@@ -87,7 +87,7 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
             return (
               <View key={p.id} className="flex-row gap-3 px-4 py-3">
                 <CaixaDoIcone>
-                  <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} borda={m?.border} />
+                  <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} uid={m?.user_id} />
                 </CaixaDoIcone>
                 <View className="flex-1">
                   <View className="flex-row items-baseline gap-2">

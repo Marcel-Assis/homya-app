@@ -32,15 +32,15 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/h2-chat.test.ts` | 181 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/widgets.test.ts` | 166 | Os widgets da tela inicial: |  |
-| `__tests__/pedidos.test.ts` | 163 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
+| `__tests__/pedidos.test.ts` | 161 | Para você responder: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
-| `__tests__/perfil.test.ts` | 127 | O perfil e os planos: |  |
+| `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 121 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
@@ -57,7 +57,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
 | `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
 | `__tests__/paginas-casa.test.ts` | 94 | As páginas da Casa (Gus, 25/10): |  |
-| `__tests__/habitos-pwa.test.ts` | 91 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
+| `__tests__/habitos-pwa.test.ts` | 92 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
 | `__tests__/projetos.test.ts` | 84 | Projetos (Tarefas › Projetos): |  |
 | … | | +91 arquivos | |

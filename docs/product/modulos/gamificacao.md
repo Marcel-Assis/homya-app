@@ -29,7 +29,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 |---|---|---|---|---|
 | `gamificacao` | Jogo da casa (pontos, meta e prêmio da semana) | Casa › Pontos e prêmios (/casa/pontos) | implementada | todos |
 | · `gamificacao.beneficios` | Benefícios (catálogo das moedas, só admin) | — | removida | todos |
-| · `gamificacao.bordas` | Bordas, títulos e surpresa do dia | — | implementada | todos |
+| · `gamificacao.bordas` | Anel de luz (borda do perfil e da casa) e títulos | Seu perfil › Perfil › Bordas; avatar da casa | implementada | todos |
 | · `gamificacao.liga` | Liga da casa | — | implementada | todos |
 | · `gamificacao.moedas` | Moedas e recompensas do Plus | Seu perfil › Recompensas (/eu/recompensas, /eu/moedas) | removida | Plus · celular (escondido na web) |
 
@@ -37,6 +37,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 
 - **Jogo da casa (pontos, meta e prêmio da semana)** (`gamificacao`): Pontos por tarefa, meta e prêmio da semana, sequência, harmonia, missão em dupla e loja; só com o jogo ligado. _Também: pontos, ranking, meta da casa, prêmio._
 - **Benefícios (catálogo das moedas, só admin)** (`gamificacao.beneficios`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco fica como está até o ok do Gus ou do Marcel.
+- **Anel de luz (borda do perfil e da casa) e títulos** (`gamificacao.bordas`): Homya Seda (Gus, 04/12/2026, escolheu "A. Anel de luz"): perfis e casas ganham um anel fino com luz difusa; o tom segue o nível (cobre 1 a 3, prata 4 a 6, ouro 7 a 9, a cor da casa do 10). Não se escolhe borda; as 73 bordas antigas e a surpresa do dia com vídeo saíram (o banco das bordas e de gift_state fica como está).
 - **Liga da casa** (`gamificacao.liga`): A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
 - **Moedas e recompensas do Plus** (`gamificacao.moedas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco (coin_award, coin_redeem) fica como está até o ok do Gus ou do Marcel.
 
@@ -48,7 +49,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
-| `P-PERFIL-VISUAL` | Borda, título e emoji do perfil | — | banco, members (título e borda) pela fila | pessoa (na casa) | sim |
+| `P-PERFIL-VISUAL` | Título e emoji do perfil (o anel de luz segue o nível, não se escolhe) | — | banco, members (título) pela fila | pessoa (na casa) | sim |
 | `P-CASA-META` | Meta e prêmio da semana (automática ou escolhida, com votação) | — | banco, households.info pela função da meta | casa | sim |
 
 ## Integrações (2)
@@ -58,7 +59,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2408 linhas)
+## Código (17 arquivos, 2321 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -70,12 +71,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Liga.tsx` | 234 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/dados/regras/ligas.ts` | 202 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
 | `src/components/casa/Escudo.tsx` | 128 | O brasão de uma liga (Gus, 01/11): | fimDaCoroa, Escudo, NaCoroa |
-| `src/components/bordas/Borda.tsx` | 104 | A borda do avatar (css/bordas.css do PWA, redesenhada em SVG): | ComBorda |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
+| `src/components/bordas/Borda.tsx` | 60 | A borda do avatar na Homya Seda: | tomDaBorda, NOME_DO_TOM, nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
 | `src/components/bordas/casa.ts` | 52 | As bordas da casa (css/telas.css do PWA, .hav.fr-*): | ARTE_CASA |
 | `src/dados/liga.ts` | 52 | O lugar da casa na liga do mês, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento do mês que passo… | useLugarNaLiga, useResultadoDaLiga |
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
-| `src/dados/premios.ts` | 43 | A surpresa do dia (bordas) sem o vídeo premiado: | usePremio |
 | `src/dados/ligaCasa.ts` | 38 | A liga vista de fora, como o PWA (js/ranking.js): | useCasaDaLiga |
 | `src/components/casa/ResultadoDaLiga.tsx` | 31 | O fechamento do mês da liga (Gus, 01/11), uma vez, na primeira abertura dos primeiros dias do mês novo: | ResultadoDaLiga |
 | `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Seu perfil › Perfil › Bordas: | Pagina |
@@ -129,9 +129,10 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (2)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-016` Gus, 01/11/2026: Ligas (Gus 01/11): a temporada é o mês. (main:CLAUDE.md#L63)
 - `DEC-019` Gus, 01/11/2026: Moedas do Plus (Gus 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`). (main:CLAUDE.md#L75)
+- `DEC-M-027` Gus, 04/12/2026: As bordas de perfis e casas viram um anel fino com luz difusa (Homya Seda). O tom acompanha o nível: cobre (1 a 3), prata (4 a 6), ouro (7 a 9) e a cor da casa (10 em diante); a casa usa a cor da casa. Não se escolhe borda: saem as 73 bord… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), cartão das bordas, opção "A. Anel de luz")

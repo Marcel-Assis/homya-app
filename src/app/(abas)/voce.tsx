@@ -27,7 +27,8 @@ import { useSino } from '@/components/SinoCtx';
 import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
 import { usePerfil } from '@/dados/perfil';
-import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
+import { bordaDe } from '@/dados/regras/perfil';
+import { nomeDoAnel } from '@/components/bordas/Borda';
 import { pausaDeAgora } from '@/dados/regras/pontos';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { useSessao } from '@/dados/sessao';
@@ -84,7 +85,7 @@ export default function SeuPerfil() {
         {jogo ? (
           <>
             <DivisorSeda />
-            <LinhaSeda icone={Sparkles} titulo="Bordas e títulos" valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
+            <LinhaSeda icone={Sparkles} titulo="Bordas e títulos" valor={ctxP ? nomeDoAnel(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
           </>
         ) : null}
         {ligados ? (

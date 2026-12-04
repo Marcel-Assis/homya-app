@@ -54,7 +54,7 @@ Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lid
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-ATALHOS-CASA` | Atalhos do alto e linhas da Casa | — | banco, set_tela (tela "casa") | pessoa | sim |
-| `P-CASA-VISUAL` | Nome, emoji, título e moldura da casa | — | banco, households | casa | sim |
+| `P-CASA-VISUAL` | Nome, emoji e título da casa (o anel de luz usa a cor da casa) | — | banco, households | casa | sim |
 | `P-CASA-COMODOS` | Cômodos da casa | — | banco, households.rooms | casa | sim |
 
 ## Integrações (4)
@@ -66,7 +66,7 @@ Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (43 arquivos, 5395 linhas)
+## Código (43 arquivos, 5286 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -79,13 +79,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/MontarCasa.tsx` | 238 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/app/(abas)/comodo/[id].tsx` | 228 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/components/casa/Mural.tsx` | 228 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
-| `src/components/casa/EditarCasa.tsx` | 224 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
-| `src/dados/regras/pedidos.ts` | 220 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
+| `src/dados/regras/pedidos.ts` | 216 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/equipe.ts` | 200 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos |
-| `src/components/casa/Pedido.tsx` | 160 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla, abrir a… | LinhaPedido |
+| `src/components/casa/Pedido.tsx` | 158 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla), como o… | LinhaPedido |
 | `src/components/casa/Morador.tsx` | 150 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
 | `src/components/casa/AtalhosDaCasa.tsx` | 133 | Os atalhos do alto da Casa (Compras, Tarefas, Faxina; Gus 01/11): | AtalhosDaCasa, EscolherAtalhos |
+| `src/components/casa/EditarCasa.tsx` | 123 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
 | `src/components/casa/CapaDaSemana.tsx` | 119 | A capa da semana, na Casa e em Pontos e prêmios: | CapaDaSemana |
 | `src/components/casa/Mais.tsx` | 115 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
 | `src/dados/regras/editarCasa.ts` | 104 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji, mudancasDaCasa |
@@ -97,7 +97,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
 | `src/dados/regras/montarCasa.ts` | 74 | "Montar a casa" (Gus, 31/10): | ETAPAS_DA_CASA, etapasDaCasa, PREMIOS_SUGERIDOS, ideiaComum, ideiasDoComodo, ideiasIniciais, chaveDaIdeia, comodoNovo, diasDaSemana, tarefasDaCasa, cabemTarefa… |
 | `src/dados/convite.ts` | 71 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
-| `src/dados/pedidos.ts` | 65 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
+| `src/dados/pedidos.ts` | 63 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
 | `src/components/casa/Moradores.tsx` | 62 | Casa › Quem mora (curadoria de espaço, 01/11): | PaginaMoradores |
 | `src/components/casa/Parado.tsx` | 61 | Tarefas: | TarefasDoParado |
 | `src/dados/editarCasa.ts` | 56 | Editar casa: | useLiberados, useSalvarCasa |

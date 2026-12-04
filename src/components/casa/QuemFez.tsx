@@ -256,7 +256,7 @@ function SemanaDeCada({ p, faixa }: { p: 'semana' | 'mes'; faixa: { de: string; 
             onPress={() => router.push({ pathname: '/casa/morador/[id]', params: { id: x.m.user_id } })}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <CaixaDoIcone>
-              <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+              <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} uid={x.m.user_id} />
             </CaixaDoIcone>
             <View className="flex-1">
               <Texto numberOfLines={1}>{x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}</Texto>

@@ -1,4 +1,4 @@
-/* Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla, abrir a surpresa),
+/* Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla),
    como o pedidoHtml do PWA: quem pediu (ou o ícone da área), o que é, o detalhe e os botões. O resto abre o lugar do pedido.
    Mora no sino, no "Na casa" da Casa e, quando vence hoje, no alto do Hoje. Na Homya Seda (Gus, 04/12/2026): letra e cores da Seda,
    os botões invertido e de contorno dividindo a largura, e a votação com "Votar sim" e "Não" (mockup v19). */
@@ -21,7 +21,7 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
+const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, filme: Clapperboard };
 
 export function LinhaPedido({ p }: { p: Pedido }) {
   const { dados } = useDados();
@@ -62,9 +62,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
             ['Topar', () => (responderMissao(p.m!, true), aviso('Missão aceita: bom trabalho em dupla'))],
             ['Agora não', () => (responderMissao(p.m!, false), aviso('Convite recusado'))],
           ]
-        : p.k === 'surpresa'
-          ? [['Abrir', () => irPara(p)]]
-          : p.k === 'revisao' && p.rev
+        : p.k === 'revisao' && p.rev
             ? p.rev.responder
               ? [
                   ['Está certo', () => (revisar(p.rev!.t, p.rev!.id, 'ok'), aviso('Você confirmou que está certo'))],
