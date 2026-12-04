@@ -68,7 +68,6 @@ export const FUNCOES: Funcao[] = [
   { id: 'cotacoes', titulo: 'Dólar e euro', onde: 'Dinheiro › Análises', palavras: 'dolar euro cotacao moeda cambio', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'tudocasa', titulo: 'Tarefas de todos da casa', onde: 'Tarefas', palavras: 'tarefas todos casa outras pessoas tudo filtro', ir: { rota: '/tarefas' } },
   { id: 'agenda', titulo: 'Agenda do dia e mês das tarefas', onde: 'Tarefas', palavras: 'agenda dia semana mes calendario horario grade', ir: { rota: '/tarefas' } },
-  { id: 'ideias', titulo: 'Ideias para a casa', onde: 'Tarefas', palavras: 'ideias sugestoes tarefas prontas casa organizar', ir: { rota: '/tarefas?abrir=ideias' } },
   { id: 'remedio', titulo: 'Remédio na hora', onde: 'Criar › Remédio', palavras: 'remedio remedios medicamento medicacao comprimido antibiotico tomar horario vezes por dia prazo dose', ir: { janela: 'remedio' } },
   { id: 'adiar', titulo: 'Adiar ou pular uma tarefa', onde: 'Tarefas › deslizar', palavras: 'adiar amanha pular depois deslizar', ir: { rota: '/tarefas' } },
   { id: 'cronometro', titulo: 'Cronômetro da tarefa', onde: 'Tarefas › a tarefa', palavras: 'cronometro tempo quanto tempo levou timer', ir: { rota: '/tarefas' } },

@@ -4,12 +4,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
+import { CalendarDays, ClipboardList, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { TarefasDoParado } from '@/components/casa/Parado';
 import { VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
-import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
@@ -48,7 +47,6 @@ export default function Tarefas() {
   const [quando, setQuando] = useState<'hoje' | 'tudo'>('tudo');
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
-  const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
     if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
@@ -68,7 +66,6 @@ export default function Tarefas() {
   }, [como, toque]);
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // do atalho que leva aos projetos
-    else if (abrirPagina === 'ideias') setIdeias(true);
     else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
     else if (abrirPagina === 'compromisso') setComp({ e: null });
   }, [abrirPagina]);
@@ -283,12 +280,10 @@ export default function Tarefas() {
         {vista === 'lista' ? (
           <Grupo>
             <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
-            <Linha icone={Lightbulb} titulo="Ideias para a casa" aoTocar={() => setIdeias(true)} />
           </Grupo>
         ) : null}
       </Troca>
 
-      <JanelaIdeias aberta={ideias} aoFechar={() => setIdeias(false)} />
       <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />

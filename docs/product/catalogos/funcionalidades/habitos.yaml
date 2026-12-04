@@ -63,9 +63,9 @@ funcionalidades:
     estado: implementada
   - id: habitos.ideias
     nome: Ideias de hábitos (com a fonte)
-    simbolos: [src/components/eu/JanelaIdeias.tsx#JanelaIdeias, src/dados/regras/habitos/ideias.ts#IDEIAS]
+    simbolos: []
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: habitos.semana
     nome: Sua semana e Seu mês
     descricao: A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.

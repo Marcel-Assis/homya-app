@@ -518,16 +518,6 @@
     "habitos.criar"
    ]
   },
-  "src/components/eu/JanelaIdeias.tsx#JanelaIdeias": {
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
-  "src/components/tarefas/Ideias.tsx#JanelaIdeias": {
-   "funcionalidades": [
-    "tarefas.ideias"
-   ]
-  },
   "src/components/hoje/Instalar.tsx#JanelaInstalar": {
    "funcionalidades": [
     "hoje.instalar"
@@ -608,11 +598,6 @@
   "src/components/dinheiro/Janelas.tsx#JanelaPix": {
    "funcionalidades": [
     "dinheiro.contas.dividir"
-   ]
-  },
-  "src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal": {
-   "funcionalidades": [
-    "rotina.validarplano"
    ]
   },
   "src/components/eu/Planos.tsx#JanelaPlanos": {
@@ -3968,12 +3953,6 @@
     "habitos.criar"
    ]
   },
-  "src/components/eu/JanelaIdeias.tsx": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
   "src/components/eu/LinhaHabito.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4118,12 +4097,6 @@
     "onboarding.previas"
    ]
   },
-  "src/components/rotina/AcompanharPlanoPessoal.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina.validarplano"
-   ]
-  },
   "src/components/rotina/FazerBloco.tsx": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -4140,12 +4113,6 @@
    "modulo": "rotina",
    "funcionalidades": [
     "rotina.mudardia"
-   ]
-  },
-  "src/components/rotina/JanelaPlanoPessoal.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina.validarplano"
    ]
   },
   "src/components/rotina/LinhaDoTempo.tsx": {
@@ -4193,12 +4160,6 @@
    "modulo": "projetos",
    "funcionalidades": [
     "projetos"
-   ]
-  },
-  "src/components/tarefas/Ideias.tsx": {
-   "modulo": "tarefas",
-   "funcionalidades": [
-    "tarefas.ideias"
    ]
   },
   "src/components/tarefas/JanelaCompromisso.tsx": {
@@ -5078,12 +5039,6 @@
     "habitos.saude.humor"
    ]
   },
-  "src/dados/regras/habitos/ideias.ts": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
   "src/dados/regras/habitos/index.ts": {
    "modulo": "habitos",
    "soPeloModulo": true
@@ -5583,8 +5538,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 110,
-   "ligados": 93,
+   "total": 107,
+   "ligados": 90,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5604,8 +5559,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 575,
-   "ligados": 346,
+   "total": 570,
+   "ligados": 341,
    "justificados": 150,
    "soPeloModulo": 79,
    "semClassificacao": 0

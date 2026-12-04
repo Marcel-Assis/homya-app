@@ -1,21 +1,19 @@
 /* Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): o espaço só seu. No alto, o seu nome e o campo da IA; o cartão
    "Você hoje" (os hábitos em dia e, quando tem, Mover e Dormir, no lugar dos três anéis); os seus hábitos, um por linha com o toque
-   do dia à direita; e "Também seu" (anotações, tarefas de hoje, listas, semana, mês, ideias, respirar, pausados, planos pessoais)
-   no lugar da fileira de atalhos. Hábitos desligado em Ajustes some com a parte dos hábitos. O perfil, os ajustes, a ajuda e a
+   do dia à direita; e "Também seu" (anotações, tarefas de hoje, listas, semana, mês, respirar, pausados)
+   no lugar da fileira de atalhos. Planos pessoais e Ideias de hábitos saíram (Gus 04/12): a IA monta a rotina e sugere o hábito. Hábitos desligado em Ajustes some com a parte dos hábitos. O perfil, os ajustes, a ajuda e a
    conta abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx). */
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, CalendarRange, Lightbulb, ListChecks, ListTodo, NotebookPen, Plus, Sparkles, Wind } from 'lucide-react-native';
+import { Archive, CalendarDays, CalendarRange, ListChecks, ListTodo, NotebookPen, Wind } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
-import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { CartaoVoceHoje, LinhaHabitoSeda } from '@/components/eu/HabitosSeda';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
@@ -25,7 +23,6 @@ import { useHomya2Liberado } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
 import { aba } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
-import { ideias, type Ideia } from '@/dados/regras/habitos/ideias';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { notasDoHoje, tituloDa } from '@/dados/regras/notas';
@@ -37,7 +34,7 @@ import { PLAN_NAME } from '@/dados/regras/planos';
 import { minhasListas } from '@/dados/regras/compras';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 export default function Eu() {
@@ -49,9 +46,8 @@ export default function Eu() {
   const abrirCriar = useAbrirCriar();
   const comIA = useHomya2Liberado();
   const { plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'ideias' | 'respirar'>('');
+  const [janela, setJanela] = useState<'' | 'respirar'>('');
   const [planos, setPlanos] = useState<string | null>(null);
-  const [previaPlano, setPreviaPlano] = useState(false);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
   const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
@@ -76,20 +72,6 @@ export default function Eu() {
   /* o hábito abre na página dele (Gus, 25/10); o novo também, logo depois de criado */
   const abrir = (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'eu' } });
   const respirar = (g: Habito | null) => (setCalma(g), setJanela('respirar'));
-  const ideia = (x: Ideia) => {
-    const { kind, inicial } = formDaIdeia(x);
-    setJanela('');
-    novo({ novo: true, kind, inicial });
-  };
-  const ativos = A ? A.hoje.length + A.resto.length : 0;
-  const sugestoes = ctx
-    ? ideias(
-        '',
-        ctx.habitos.filter(g => g.status === 'active'),
-        dados.membros.length <= 1,
-        false,
-      ).xs.slice(0, 4)
-    : [];
   const w = ctx ? inicio('week', ctx.hoje) : '';
   const nota = ctx ? notaDa(dados.notasSemana, ctx.eu, w) : null;
   const mes = ctx ? resumoDoMes(ctx) : null;
@@ -116,12 +98,10 @@ export default function Eu() {
       ? [
           { k: 'semana', icone: CalendarDays, titulo: 'Sua semana', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate('/eu/semana') },
           { k: 'mes', icone: CalendarRange, titulo: 'Seu mês', valor: mes ? mes.split(' · ')[0] : undefined, aoTocar: () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }) },
-          { k: 'ideias', icone: Lightbulb, titulo: 'Ideias de hábitos', aoTocar: () => setJanela('ideias') },
         ]
       : []),
     ...(temCalma || A ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
     ...(passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
-    { k: 'planos', icone: Sparkles, titulo: 'Planos pessoais', detalhe: 'rotinas prontas para começar', aoTocar: () => setPreviaPlano(true) },
   ];
 
   return (
@@ -142,20 +122,6 @@ export default function Eu() {
               <BotaoSeda titulo="Criar um hábito" onPress={() => novo()} />
             </View>
           </CartaoVidro>
-        ) : null}
-
-        {/* sem hábito: as ideias de um toque, numa linha só */}
-        {A && !ativos && sugestoes.length ? (
-          <SecaoSeda titulo="Para começar">
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
-              {sugestoes.map(x => (
-                <Pressable key={x.t} accessibilityRole="button" accessibilityLabel={`Criar: ${x.t}`} onPress={() => ideia(x)} style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                  <Plus color={cores['texto-suave']} size={16} strokeWidth={2} />
-                  <Text style={[s.fichaTexto, { color: cores.texto }]}>{x.t}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </SecaoSeda>
         ) : null}
 
         {/* 2. Os seus hábitos: um por linha, o toque do dia à direita */}
@@ -188,10 +154,8 @@ export default function Eu() {
         </SecaoSeda>
       </View>
 
-      <JanelaPlanoPessoal key={eu ?? 'sem-conta'} aberta={previaPlano && !!eu} aoFechar={() => setPreviaPlano(false)} />
       <PersonalizarTela secao="eu" />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
-      <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
@@ -205,8 +169,4 @@ const s = StyleSheet.create({
   numeroMenor: { fontSize: 26, lineHeight: 32, letterSpacing: -0.5, fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
   detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
-  fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6] },
-  fichasDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
-  ficha: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: 12, paddingRight: 16 },
-  fichaTexto: { fontSize: 15, fontFamily: FONTE.regular },
 });

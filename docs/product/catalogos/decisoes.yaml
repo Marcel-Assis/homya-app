@@ -1033,3 +1033,16 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Se uma falha passar sem ser vista por falta de uma das conferências que saíram.
+- id: DEC-M-025
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), cartão "Tiro do app os 4 itens que a IA já faz melhor?", opção "Tirar os 4 já"
+  texto: 'Saem do app, já, os caminhos que a IA do Homya faz melhor pelo pedido (a rotina ou o plano inteiro num cartão, com Aplicar e Desfazer): Planos pessoais (programas e modelos, na Rotina e no Pessoal), Ideias de hábitos (Pessoal), Ideias para a casa (Tarefas) e a lista de Rotinas antigas (Personalizar › Rotina). Os dados dos planos ficam no banco e na exportação da conta até um ok separado.'
+  modulos:
+  - rotina
+  - habitos
+  - tarefas
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem não tem a IA ligada precisar de um caminho sem ela para montar a rotina.

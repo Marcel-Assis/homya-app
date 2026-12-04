@@ -1,5 +1,5 @@
 /* Personalizar › Rotina (Gus 13/11, a porta única do projeto de UX): o que se ajusta uma vez e quase nunca mais saiu do fim da aba Rotina e
-   mora aqui, como nas outras seções: os dias da rotina (trocar não reescreve o passado), o aviso antes de dormir, as rotinas antigas e
+   mora aqui, como nas outras seções: os dias da rotina (trocar não reescreve o passado), o aviso antes de dormir e
    apagar a rotina. A aba fica só com os próximos dias, o dia escolhido inteiro e os seus tipos de dia. */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -8,8 +8,7 @@ import { Bell, Repeat } from 'lucide-react-native';
 import { Botao, Escolha, Grupo, Linha, Texto, useAberta, useAviso } from '@/components/ui';
 import { hojeStr } from '@/lib/datas';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
-import { coisasDoTipo, escalaDoDia, horaCurta, limitesDoTipo, tiposAntigos, type TipoDia } from '@/dados/regras/rotina';
-import { iconeDoDia } from '@/components/rotina/icones';
+import { coisasDoTipo, escalaDoDia, horaCurta, limitesDoTipo, type TipoDia } from '@/dados/regras/rotina';
 import { MontarRotina } from '@/components/rotina/MontarRotina';
 
 const AVISOS: [string, string][] = [
@@ -41,8 +40,6 @@ export function EscolherRotina() {
     );
   const hoje = hojeStr();
   const escala = escalaDoDia(cfg, hoje) ?? [...cfg.escalas].sort((a, b) => a.desde.localeCompare(b.desde))[0] ?? null;
-  const antigos = tiposAntigos(cfg);
-  const abrirTipo = (id: string) => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: id } });
   return (
     <>
       <Grupo rotulo="Sua rotina" nota="Mudar isso não muda os dias que já passaram: cada um guarda o que tinha.">
@@ -57,14 +54,6 @@ export function EscolherRotina() {
           aoAbrir={() => lin.abrir('aviso')}
         />
       </Grupo>
-
-      {antigos.length ? (
-        <Grupo rotulo="Rotinas antigas" nota="Fora da rotina de agora. Escolha uma delas em Dias da rotina para usar de novo.">
-          {antigos.map(t => (
-            <Linha key={t.id} titulo={t.nome} icone={iconeDoDia(t.icone)} detalhe={detalheDoTipo(t)} aoTocar={() => abrirTipo(t.id)} />
-          ))}
-        </Grupo>
-      ) : null}
 
       <Botao
         titulo="Apagar a rotina"
