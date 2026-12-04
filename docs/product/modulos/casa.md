@@ -10,7 +10,7 @@ Palavras que levam aqui: casa, moradores, morador, convite, convidar, cômodo, c
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Funcionalidades (13)
+## Funcionalidades (14)
 
 Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -26,21 +26,28 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 | · `casa.mural` | Mural e regras da casa | — | implementada | todos |
 | · `casa.nacasa` | Na casa (atividade) | — | implementada | todos |
 | · `casa.quemfez` | Quem fez o quê | — | implementada | todos |
+| · `casa.seda` | Casa na Homya Seda (a semana da casa) | aba Casa (/casa) | implementada (__tests__/casa-seda.test.ts; prints v21-casa (mockup v19 aprovado pelo Gus em 04/12/2026)) | todos |
 | · `casa.trocar` | Minhas casas (trocar, criar, sair) | — | implementada | todos |
 | · `casa.votos` | Votação da casa | — | implementada | todos |
 | · `hoje.pedidos` | Pedidos para você responder | — | implementada | todos |
 
 ### O que cada uma faz
 
-- **Casa** (`casa`): Resumo da casa (Em dia, liga), atalhos editáveis, cômodos e Na casa; até 6 pessoas; morando sozinho(a) continua com liga. _Também: lar, família, moradores, república._
+- **Casa** (`casa`): A semana da casa (cartão A casa na semana, agenda até domingo), cômodos, Na casa e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga. _Também: lar, família, moradores, república._
 - **Cômodos** (`casa.comodos`): Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
 - **Quem mora e acesso do morador** (`casa.moradores`): Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
+- **Casa na Homya Seda (a semana da casa)** (`casa.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (em dia, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa. _Também: esta semana, casa na semana, casa seda, agenda da semana._
 - **Votação da casa** (`casa.votos`): Decisão que vale para a casa toda (tirar tarefa, mudar a meta) passa por maioria dos responsáveis.
 - **Pedidos para você responder** (`hoje.pedidos`): Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
 
 ### Regras
 
-Estado das regras das 13 funcionalidades: 1 nos-filhos, 12 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- A agenda da semana mostra as tarefas abertas da casa (sem as "só eu") que vencem até domingo, as atrasadas primeiro, sem as de dentro de um bloco aberto; a aba de um morador mostra só as dele. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#tarefasDaSemana`)
+- O cartão conta as feitas de segunda a domingo mais o que falta até domingo; em dia é a parte que não está atrasada; quem mais fez só aparece na casa toda. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#cartaoDaSemana`)
+- Na linha do cômodo a cor fica só no que pede ação (atrasada em vermelho, hoje em âmbar); em dia e sem tarefas ficam cinza. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#linhaDoComodo`)
+- Sem fileira de atalhos nem + flutuante; o resumo antigo e a liga saem do alto (a liga segue em Pontos e prêmios). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 
 ## Personalizações (3)
 
@@ -59,7 +66,7 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 12 nao-verificado (crit�
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (43 arquivos, 5186 linhas)
+## Código (43 arquivos, 5383 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -68,23 +75,23 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/casa.ts` | 579 | A Casa, sem tela e sem rede (testado em __tests__/casa-pwa.test.ts, conferido com o PWA): | INFO_VAZIA, infoDe, inicioDaSemana, pontosValidos, semana, porSemana, metaAutomatica, metaViva, metaDa, metaParaGuardar, placar, jogoComecou, tarefasQueFaltam,… |
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
 | `src/components/casa/QuemFez.tsx` | 420 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
+| `src/app/(abas)/casa.tsx` | 383 | Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): | Casa |
 | `src/components/casa/MontarCasa.tsx` | 238 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/app/(abas)/comodo/[id].tsx` | 228 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/components/casa/Mural.tsx` | 228 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
 | `src/components/casa/EditarCasa.tsx` | 224 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
 | `src/dados/regras/pedidos.ts` | 220 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
-| `src/app/(abas)/casa.tsx` | 219 | Casa: | Casa |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
 | `src/dados/equipe.ts` | 200 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos |
+| `src/components/casa/Pedido.tsx` | 159 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla, abrir a… | LinhaPedido |
 | `src/components/casa/Morador.tsx` | 150 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
-| `src/components/casa/Pedido.tsx` | 135 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla, abrir a… | LinhaPedido |
 | `src/components/casa/AtalhosDaCasa.tsx` | 133 | Os atalhos do alto da Casa (Compras, Tarefas, Faxina; Gus 01/11): | AtalhosDaCasa, EscolherAtalhos |
 | `src/components/casa/CapaDaSemana.tsx` | 119 | A capa da semana, na Casa e em Pontos e prêmios: | CapaDaSemana |
+| `src/components/casa/Mais.tsx` | 115 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
 | `src/dados/regras/editarCasa.ts` | 104 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji, mudancasDaCasa |
-| `src/components/casa/Mais.tsx` | 98 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
-| `src/components/casa/ResumoDaCasa.tsx` | 96 | O resumo da Casa no alto (Gus 02/11: | ResumoDaCasa |
 | `src/components/casa/Quando.tsx` | 92 | Escolher o dia e a hora sem a roda do iPhone (o app ainda não tem um seletor de data): | lerHora, LinhasDiaHora |
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
+| `src/dados/regras/casaSeda.ts` | 88 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa |
 | `src/components/casa/CartaoDaCasa.tsx` | 83 | O cartão da casa no alto da Casa (Gus, 01/11: | CartaoDaCasa |
 | `src/components/casa/NaCasa.tsx` | 78 | O "Na casa": | useEventosDaCasa, PaginaNaCasa, LinhaEvento |
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
@@ -117,7 +124,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/montar-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts`.
+`__tests__/atalhos-casa.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/casa-pwa.test.ts`, `__tests__/casa-seda.test.ts`, `__tests__/casa.test.ts`, `__tests__/comodo.test.ts`, `__tests__/dicas.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhas-casa.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/morador.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pedidos.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`. Rodar: `npx jest __tests__/atalhos-casa.test.ts __tests__/bolinhas.test.ts __tests__/casa-pwa.test.ts __tests__/casa-seda.test.ts __tests__/casa.test.ts __tests__/comodo.test.ts __tests__/dicas.test.ts __tests__/editar-casa.test.ts __tests__/ligacoes.test.tsx __tests__/linhas-casa.test.ts __tests__/montar-casa.test.ts __tests__/morador.test.ts __tests__/paginas-casa.test.ts __tests__/pedidos.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts`.
 
 ## Problemas conhecidos (9, das auditorias de 24/11)
 
