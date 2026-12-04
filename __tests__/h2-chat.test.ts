@@ -123,3 +123,20 @@ it('com o nome vindo do banco, o cartão diz qual coisa muda', () => {
   expect(resumoDaProposta('apagar_compromisso', { compromisso_id: 'x' }, 'Dentista')).toBe('Apagar o compromisso "Dentista"');
   expect(resumoDaProposta('apagar_tarefa', { tarefa_id: 'x' })).toBe('Apagar uma tarefa');
 });
+
+describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
+  it('tira a linha » do texto e devolve até 3, sem repetir', () => {
+    const { separarAcoes } = require('../supabase/functions/homya-mcp/chat');
+    expect(separarAcoes('Hoje só falta a CIN.\n» Tarefas da semana | Montar rotina de limpeza | Tarefas da semana')).toEqual({
+      texto: 'Hoje só falta a CIN.',
+      acoes: ['Tarefas da semana', 'Montar rotina de limpeza'],
+    });
+    expect(separarAcoes('Sem linha de ações.')).toEqual({ texto: 'Sem linha de ações.', acoes: [] });
+    expect(separarAcoes('Ok.\n» a | b | c | d').acoes).toEqual(['a', 'b', 'c']);
+  });
+  it('as regras pedem resposta curta, sem pergunta no fim, e rotinas da casa e pessoais', () => {
+    const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
+    expect(INSTRUCOES).toContain('no máximo 3 frases');
+    expect(INSTRUCOES).toContain('rotinas, da casa e pessoais');
+  });
+});

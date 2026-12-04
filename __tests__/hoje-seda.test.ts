@@ -1,11 +1,11 @@
 /* O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): só o dia. Regras sem tela de src/dados/regras/hojeSeda.ts. */
-import { cartaoHojeNaCasa, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '../src/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '../src/dados/regras/hojeSeda';
 import type { ItemHoje } from '../src/dados/regras/hoje';
 
 const tarefa = (titulo: string, hora: string | null, estado: 'atrasado' | 'hoje' | 'normal' = 'hoje', due = '2026-12-03') =>
-  ({ tipo: 'tarefa', id: titulo, titulo, detalhe: [], estado, hora, t: { id: titulo, due_date: due, assigned_to: 'eu' } }) as unknown as ItemHoje;
+  ({ tipo: 'tarefa', id: titulo, titulo, detalhe: [], estado, hora, t: { id: titulo, due_date: due, assigned_to: 'eu', private: titulo === 'Resolver CIN' } }) as unknown as ItemHoje;
 const conta = (titulo: string, valor: number | null, estado: 'atrasado' | 'hoje' = 'hoje', est = false) =>
-  ({ tipo: 'conta', id: titulo, titulo, detalhe: [], estado, hora: null, valor, est, simples: true, mes: '2026-12-01', c: { id: titulo } }) as unknown as ItemHoje;
+  ({ tipo: 'conta', id: titulo, titulo, detalhe: [], estado, hora: null, valor, est, simples: true, mes: '2026-12-01', c: { id: titulo, private: false } }) as unknown as ItemHoje;
 
 test('a coluna da hora: "08h", "19h30", "TODO dia" sem hora e o dia de quando venceu', () => {
   expect(colunaDaHora('08:00:00')).toEqual({ semana: '', dia: '08h' });
@@ -27,17 +27,12 @@ test('a barra em segmentos: um por coisa até 8, proporcional depois', () => {
   expect(segmentos(10, 20).filter(Boolean)).toHaveLength(4);
 });
 
-test('o cartão Hoje na casa: a conta de hoje com a pílula, a sua vez e a contagem', () => {
-  const c = cartaoHojeNaCasa([conta('Luz', 218), tarefa('Tirar o lixo', '20:00')], 2, 5);
-  expect(c.rotulo).toBe('2 de 5 feitas');
-  expect(c.conta).toMatchObject({ titulo: 'Luz', valor: 'R$ 218', pilula: 'vence hoje', tom: 'alerta' });
-  expect(c.suaVez?.titulo).toBe('Tirar o lixo');
-  const atrasada = cartaoHojeNaCasa([conta('Água', 80.5, 'atrasado', true)], 0, 1);
-  expect(atrasada.conta).toMatchObject({ valor: '~R$ 80,50', pilula: 'atrasada', tom: 'erro' });
-  const usd = { ...(conta('Spotify', 10) as object), moeda: 'USD' } as unknown as ItemHoje;
-  expect(cartaoHojeNaCasa([usd], 0, 1).conta?.valor).toBe('US$ 10');
-  expect(cartaoHojeNaCasa([], 0, 0)).toMatchObject({ rotulo: 'Nada para hoje', conta: null, suaVez: null });
-  expect(cartaoHojeNaCasa([], 3, 3).rotulo).toBe('Tudo feito');
+test('o cartão Seu dia: só a contagem do dia e a conta para as sugestões', () => {
+  const c = cartaoSeuDia([tarefa('Tirar o lixo', '20:00'), conta('Luz', 218)], 2, 7);
+  expect(c).toMatchObject({ rotulo: '2 de 7 feitas', conta: 'Luz' });
+  expect(cartaoSeuDia([tarefa('Resolver CIN', null)], 0, 1)).toMatchObject({ rotulo: '0 de 1 feita', conta: null });
+  expect(cartaoSeuDia([], 0, 0)).toMatchObject({ rotulo: 'Nada para hoje', conta: null });
+  expect(cartaoSeuDia([], 3, 3).rotulo).toBe('Tudo feito');
 });
 
 test('a frase do dia: o que venceu, o próximo, o mercado, e uma frase calma sem nada', () => {
