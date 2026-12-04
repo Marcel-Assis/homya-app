@@ -38,7 +38,7 @@
 | `/eu` | `src/app/(abas)/eu.tsx` | habitos | `habitos`, `habitos.seda` |
 | `/eu/ajuda` | `src/app/(abas)/eu/ajuda.tsx` | perfil | `perfil.ajuda` |
 | `/eu/ajustes` | `src/app/(abas)/eu/ajustes/index.tsx` | perfil | `perfil.ajustes` |
-| `/eu/ajustes/avisos` | `src/app/(abas)/eu/ajustes/avisos.tsx` | notificacoes | `notificacoes` |
+| `/eu/ajustes/avisos` | `src/app/(abas)/eu/ajustes/avisos.tsx` | notificacoes | `notificacoes`, `perfil.ajustes` |
 | `/eu/ajustes/pausa` | `src/app/(abas)/eu/ajustes/pausa.tsx` | perfil | `perfil.pausa` |
 | `/eu/aparencia` | `src/app/(abas)/eu/aparencia.tsx` | personalizacao | `personalizacao.aparencia` |
 | `/eu/casas` | `src/app/(abas)/eu/casas.tsx` | perfil | `casa.trocar` |
@@ -71,7 +71,7 @@
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
 | `/rotina/[tipo]` | `src/app/(abas)/rotina/[tipo].tsx` | rotina | `rotina` |
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
-| `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
+| `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
 ## Janelas, páginas montadas e formulários (110)
 
@@ -151,8 +151,8 @@
 | `MontarMes` | `src/components/dinheiro/MontarMes.tsx:33` | `dinheiro.montarmes` |
 | `MontarRotina` | `src/components/rotina/MontarRotina.tsx:70` | `rotina.montar` |
 | `Pagina` | `src/app/(abas)/eu/ajuda.tsx:5` | corpo da rota (perfil.ajuda) |
-| `Pagina` | `src/app/(abas)/eu/ajustes/avisos.tsx:5` | corpo da rota (notificacoes) |
-| `Pagina` | `src/app/(abas)/eu/ajustes/index.tsx:5` | corpo da rota (perfil.ajustes) |
+| `Pagina` | `src/app/(abas)/eu/ajustes/avisos.tsx:5` | corpo da rota (notificacoes, perfil.ajustes) |
+| `Pagina` | `src/app/(abas)/eu/ajustes/index.tsx:4` | corpo da rota (perfil.ajustes) |
 | `Pagina` | `src/app/(abas)/eu/ajustes/pausa.tsx:7` | corpo da rota (perfil.pausa) |
 | `Pagina` | `src/app/(abas)/eu/aparencia.tsx:5` | corpo da rota (personalizacao.aparencia) |
 | `Pagina` | `src/app/(abas)/eu/casas.tsx:5` | corpo da rota (casa.trocar) |
@@ -161,7 +161,7 @@
 | `Pagina` | `src/app/(abas)/eu/perfil/bordas.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/perfil/index.tsx:10` | corpo da rota (perfil) |
 | `Pagina` | `src/app/(abas)/eu/perfil/titulo.tsx:5` | corpo da rota (gamificacao.bordas) |
-| `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:13` | corpo da rota (personalizacao) |
+| `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
 | `Pagina` | `src/app/(abas)/eu/plus.tsx:22` | corpo da rota (plus) |
 | `PaginaBolsos` | `src/app/(abas)/dinheiro/bolsos.tsx:22` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:312` | `gamificacao.bordas` |

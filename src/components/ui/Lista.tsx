@@ -1,16 +1,16 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import type { Cor } from '@/tema/tokens';
-import { useTema } from '@/tema/TemaProvider';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
 import { MOV, SetaQueGira } from './Movimento';
+import { ChaveSeda } from './SedaLista';
 import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
@@ -188,7 +188,6 @@ export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita,
 
 /* ligar/desligar: a linha toda é o botão, a chave à direita (nunca dois botões Sim/Não) */
 export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string; icone?: LucideIcon; ligado: boolean; aoMudar: (v: boolean) => void }) {
-  const { cores } = useTema();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -198,15 +197,10 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      {/* a bolinha na cor do texto do botão (branca no claro, escura no escuro), para ter 3:1 sobre o trilho ligado e o desligado (AA); o trilho na cor da paleta */}
-      <Switch
-        value={ligado}
-        onValueChange={aoMudar}
-        trackColor={{ true: cores.destaque, false: cores.input }}
-        thumbColor={cores['primary-foreground']}
-        {...({ activeThumbColor: cores['primary-foreground'] } as object)}
-        importantForAccessibility="no"
-      />
+      {/* a chave da Homya Seda (Gus 04/12/2026, lote 2): pílula de contorno, invertida quando ligada, nunca verde; o toque é da linha toda */}
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <ChaveSeda ligado={ligado} aoMudar={aoMudar} rotulo={titulo} />
+      </View>
     </Pressable>
   );
 }
