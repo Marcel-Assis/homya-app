@@ -27,9 +27,13 @@ type Props = {
   titulo: string;
   children: ReactNode;
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
+  /* ao lado do título, à direita (as setas do mês no Dinheiro) */
+  aoLadoDoTitulo?: ReactNode;
+  /* o toque no título (no Dinheiro, volta ao mês de hoje) */
+  aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
 };
 
-export function TelaSeda({ contexto, titulo, children, rolagem }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -82,9 +86,19 @@ export function TelaSeda({ contexto, titulo, children, rolagem }: Props) {
         <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
           {contexto.toUpperCase()}
         </Text>
-        <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
-          {titulo}
-        </Text>
+        <View style={s.tituloLinha}>
+          <Pressable
+            disabled={!aoTocarTitulo}
+            onPress={aoTocarTitulo?.aoTocar}
+            accessibilityRole={aoTocarTitulo ? 'button' : 'header'}
+            accessibilityLabel={aoTocarTitulo ? `${titulo}. ${aoTocarTitulo.rotulo}` : undefined}
+            style={s.tituloToque}>
+            <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
+              {titulo}
+            </Text>
+          </Pressable>
+          {aoLadoDoTitulo}
+        </View>
         <SeloRede />
         <View style={s.conteudo}>{children}</View>
       </Animated.ScrollView>
@@ -125,6 +139,8 @@ const s = StyleSheet.create({
   numeroTexto: { fontSize: 10, fontFamily: FONTE.semi },
   novo: { position: 'absolute', right: 2, top: 2, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   contexto: { marginTop: ESPACO_SEDA[7], fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  titulo: { marginTop: ESPACO_SEDA[1], fontSize: 34, lineHeight: 40, letterSpacing: -1, fontFamily: FONTE.leve },
+  tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
+  tituloToque: { flex: 1 },
+  titulo: { fontSize: 34, lineHeight: 40, letterSpacing: -1, fontFamily: FONTE.leve },
   conteudo: { marginTop: ESPACO_SEDA[6], gap: ESPACO_SEDA[6] },
 });

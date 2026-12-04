@@ -1,7 +1,7 @@
 /* O menu de baixo. Desde 04/12/2026 (Gus, DEC-M-020, Homya Seda) é o MenuVidro: flutuante, de vidro, na ordem
    Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
    (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Dinheiro desligado some).
-   O + flutuante continua nas abas que ainda estão no Suave; no Hoje (já na Seda) quem cria é o campo da IA no alto.
+   O + flutuante continua nas abas que ainda estão no Suave; no Hoje e no Dinheiro (já na Seda) quem cria é o campo da IA no alto.
    Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
    como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
@@ -60,6 +60,8 @@ const SEM_MENU = new Set(['mercado']);
 const SEM_MAIS = new Set([
   /* o Hoje na Seda (Gus, 04/12): sem botão a mais; o campo da IA no alto abre o Criar */
   'index',
+  /* o Dinheiro na Seda (Gus, 04/12): o mesmo, quem cria é o campo da IA no alto */
+  'dinheiro',
   'pedir',
   'compras',
   'voce',

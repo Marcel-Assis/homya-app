@@ -29,7 +29,7 @@
 | `/compras/mercado-da-casa` | `src/app/(abas)/compras/mercado-da-casa.tsx` | compras | `compras.precos` |
 | `/compras/produto/[k]` | `src/app/(abas)/compras/produto/[k].tsx` | compras | `compras.precos` |
 | `/conta/[id]` | `src/app/(abas)/conta/[id].tsx` | dinheiro | `dinheiro.contas` |
-| `/dinheiro` | `src/app/(abas)/dinheiro.tsx` | dinheiro | `dinheiro` |
+| `/dinheiro` | `src/app/(abas)/dinheiro.tsx` | dinheiro | `dinheiro`, `dinheiro.seda` |
 | `/dinheiro/bolsos` | `src/app/(abas)/dinheiro/bolsos.tsx` | dinheiro | `dinheiro.bolsos` |
 | `/dinheiro/categoria/[k]` | `src/app/(abas)/dinheiro/categoria/[k].tsx` | dinheiro | `dinheiro.gastos` |
 | `/dinheiro/gastos` | `src/app/(abas)/dinheiro/gastos.tsx` | dinheiro | `dinheiro.gastos` |
@@ -77,7 +77,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
 
-## Janelas, páginas montadas e formulários (114)
+## Janelas, páginas montadas e formulários (115)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -147,6 +147,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1271` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
+| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:13` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:96` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |

@@ -29,3 +29,5 @@ export * from './MaisOpcoes';
 /* Homya Seda (Gus, 04/12/2026): a identidade nova; as telas passam para estas peças uma a uma */
 export * from './FundoLuz';
 export * from './Seda';
+export * from './SedaLista';
+export * from './JanelaSeda';

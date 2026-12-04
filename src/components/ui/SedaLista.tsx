@@ -1,0 +1,160 @@
+/* Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com o Dinheiro e para as próximas telas:
+   - SecaoSeda: o título da seção (18 px) com uma ação de texto à direita ("Ordenar", "Ver tudo") e o conteúdo abaixo;
+   - LinhaSeda: a linha de valor dentro de um CartaoVidro (ícone de traço, nome, detalhe, valor à direita, › quando abre);
+   - DivisorSeda: o fio entre as linhas de um cartão;
+   - BarraSeda: a barra fina de progresso (limite do mês, quanto já juntou), na cor do status;
+   - FichasSeda: a fileira de fichas numa linha só, que rola para o lado (Gus 02/11), com a ficha escolhida invertida.
+   Cores só de useSeda(); letras da Hanken Grotesk. */
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ChevronRight, Plus, type LucideIcon } from 'lucide-react-native';
+
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+
+const traco = (t: number) => (2 * 24) / t;
+
+export function SecaoSeda({ titulo, acao, nota, children }: { titulo: string; acao?: { titulo: string; aoTocar: () => void; rotulo?: string }; nota?: string; children: ReactNode }) {
+  const { cores } = useSeda();
+  return (
+    <View>
+      <View style={s.cabecalho}>
+        <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
+          {titulo}
+        </Text>
+        {acao ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link} hitSlop={8}>
+            <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{acao.titulo}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {nota ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>{nota}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+export function DivisorSeda() {
+  const { cores } = useSeda();
+  return <View style={[s.divisor, { backgroundColor: cores.linha }]} />;
+}
+
+type LinhaSedaProps = {
+  icone?: LucideIcon;
+  titulo: string;
+  detalhe?: string;
+  valor?: string;
+  /* a cor do valor quando ele diz um status (o que passou do limite, a falta prevista) */
+  tomValor?: Extract<CorSeda, 'ok' | 'alerta' | 'erro' | 'texto-suave'>;
+  aoTocar?: () => void;
+  rotulo?: string;
+  /* no lugar do ›: um botão pequeno ("Não é") ou uma chave */
+  fim?: ReactNode;
+};
+
+export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar, rotulo, fim }: LinhaSedaProps) {
+  const { cores } = useSeda();
+  return (
+    <View style={s.linha}>
+      <Pressable
+        onPress={aoTocar}
+        disabled={!aoTocar}
+        accessibilityRole={aoTocar ? 'button' : undefined}
+        accessibilityLabel={rotulo ?? [titulo, detalhe, valor].filter(Boolean).join(', ')}
+        style={({ pressed }) => [s.linhaToque, pressed && { opacity: 0.6 }]}>
+        {I ? <I color={cores['texto-suave']} size={20} strokeWidth={traco(20)} /> : null}
+        <View style={s.linhaTexto}>
+          <Text style={[s.titulo, { color: cores.texto }]} numberOfLines={2}>
+            {titulo}
+          </Text>
+          {detalhe ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text> : null}
+        </View>
+        {valor ? <Text style={[s.valor, { color: cores[tomValor ?? 'texto'] }]}>{valor}</Text> : null}
+        {!fim && aoTocar ? <ChevronRight color={cores['texto-suave']} size={18} strokeWidth={traco(18)} /> : null}
+      </Pressable>
+      {fim}
+    </View>
+  );
+}
+
+export function BarraSeda({ parte, tom = 'ok', rotulo }: { parte: number; tom?: Extract<CorSeda, 'ok' | 'alerta' | 'erro'>; rotulo?: string }) {
+  const { cores } = useSeda();
+  const p = Math.max(0, Math.min(1, parte));
+  return (
+    <View style={[s.barra, { backgroundColor: cores.barra }]} accessibilityRole="progressbar" accessibilityLabel={rotulo} accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}>
+      <View style={[s.barraCheia, { width: `${p * 100}%`, backgroundColor: cores[tom] }]} />
+    </View>
+  );
+}
+
+/* as fichas numa linha só (rolam para o lado); a escolhida fica invertida, como o botão. `mais`: a ficha de criar no fim */
+export function FichasSeda<V extends string>({
+  opcoes,
+  valor,
+  aoMudar,
+  rotulo,
+  mais,
+  icones,
+  valores,
+}: {
+  opcoes: [V, string][];
+  valor: V | null;
+  aoMudar: (v: V) => void;
+  rotulo: string;
+  mais?: { rotulo: string; aoTocar: () => void };
+  icones?: Partial<Record<V, LucideIcon>>;
+  valores?: Partial<Record<V, string | undefined>>;
+}) {
+  const { cores } = useSeda();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} contentContainerStyle={s.fichas} style={s.fichasRolagem}>
+      {opcoes.map(([v, nome]) => {
+        const on = v === valor;
+        const I: LucideIcon | undefined = icones?.[v];
+        const extra = valores?.[v];
+        return (
+          <Pressable
+            key={v}
+            onPress={() => aoMudar(v)}
+            accessibilityRole={valor === null ? 'button' : 'tab'}
+            accessibilityState={valor === null ? undefined : { selected: on }}
+            accessibilityLabel={extra ? `${nome}, ${extra}` : nome}
+            style={({ pressed }) => [s.ficha, on ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda, backgroundColor: cores.vidro }, pressed && { opacity: 0.7 }]}>
+            {I ? <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={16} strokeWidth={traco(16)} /> : null}
+            <Text style={[s.fichaTexto, { color: on ? cores['acao-texto'] : cores.texto }]}>{nome}</Text>
+            {extra ? <Text style={[s.fichaValor, { color: on ? cores['acao-texto'] : cores['texto-suave'] }]}>{extra}</Text> : null}
+          </Pressable>
+        );
+      })}
+      {mais ? (
+        <Pressable onPress={mais.aoTocar} accessibilityRole="button" accessibilityLabel={mais.rotulo} style={({ pressed }) => [s.ficha, s.fichaMais, { borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Plus color={cores['texto-suave']} size={16} strokeWidth={traco(16)} />
+        </Pressable>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
+  secao: { fontSize: 18, fontFamily: FONTE.media },
+  link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  linkTexto: { fontSize: 14, fontFamily: FONTE.regular },
+  nota: { fontSize: 13, lineHeight: 18, fontFamily: FONTE.regular, marginBottom: ESPACO_SEDA[2] },
+  divisor: { height: StyleSheet.hairlineWidth, marginVertical: ESPACO_SEDA[1] },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  linhaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: 6 },
+  linhaTexto: { flex: 1 },
+  titulo: { fontSize: 16, fontFamily: FONTE.media },
+  detalhe: { fontSize: 13, fontFamily: FONTE.regular, marginTop: 2 },
+  valor: { fontSize: 16, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  barra: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  barraCheia: { height: 6, borderRadius: 3 },
+  fichasRolagem: { marginHorizontal: -ESPACO_SEDA[6], flexGrow: 0 },
+  fichas: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
+  ficha: { minHeight: ESPACO_SEDA.toque, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  fichaMais: { paddingHorizontal: 12 },
+  fichaTexto: { fontSize: 15, fontFamily: FONTE.media },
+  fichaValor: { fontSize: 14, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+});
