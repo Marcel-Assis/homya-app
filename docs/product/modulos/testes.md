@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (131 arquivos, 10919 linhas)
+## Código (131 arquivos, 10960 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -41,6 +41,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
+| `__tests__/chat-pedido.test.ts` | 127 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 121 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/paginas-casa.test.ts` | 94 | As páginas da Casa (Gus, 25/10): |  |
 | `__tests__/habitos-pwa.test.ts` | 92 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
-| `__tests__/chat-pedido.test.ts` | 86 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | … | | +91 arquivos | |
 
 ## Testes

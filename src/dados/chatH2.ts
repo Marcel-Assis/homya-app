@@ -212,3 +212,99 @@ export function partesDoPacote(ps: PropostaNaConversa[]) {
   const feitas = ps.filter(p => p.estado === 'aplicada').length;
   return { aplicar, desfazer, feitas, total: ps.length };
 }
+
+/* ---- editar o cartão antes de aplicar (Gus 04/12, "Tirar linha e editar no cartão", prints aprovados) ----
+   Só os blocos que criam algo, e só os campos que a pessoa entende; o resto do pedido fica como a IA mandou. A frase do cartão é
+   refeita aqui com as mesmas palavras do servidor (resumoDaProposta em chat.ts; o teste confere lado a lado). */
+export type TipoDoCampo = 'texto' | 'dia' | 'hora' | 'numero' | 'valor';
+export type CampoDoCartao = { chave: string; rotulo: string; tipo: TipoDoCampo; max?: number; min?: number; obrigatorio?: boolean };
+const NOME = (max: number): CampoDoCartao => ({ chave: 'titulo', rotulo: 'Nome', tipo: 'texto', max, obrigatorio: true });
+export const CAMPOS_DO_CARTAO: Record<string, CampoDoCartao[]> = {
+  criar_tarefa: [NOME(80), { chave: 'dia', rotulo: 'Dia', tipo: 'dia' }, { chave: 'hora', rotulo: 'Hora', tipo: 'hora' }, { chave: 'repetir_a_cada_dias', rotulo: 'Repetir a cada (dias)', tipo: 'numero', min: 1, max: 90 }],
+  criar_compromisso: [NOME(80), { chave: 'dia', rotulo: 'Dia', tipo: 'dia', obrigatorio: true }, { chave: 'hora', rotulo: 'Hora', tipo: 'hora' }],
+  criar_conta: [NOME(60), { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'valor' }, { chave: 'dia_vencimento', rotulo: 'Vence no dia', tipo: 'numero', min: 1, max: 31, obrigatorio: true }],
+  anotar_gasto: [NOME(40), { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'valor', obrigatorio: true }],
+  criar_habito: [NOME(60), { chave: 'hora', rotulo: 'Hora do lembrete', tipo: 'hora' }],
+};
+export const editavel = (p: Pick<PropostaNaConversa, 'bloco' | 'estado'>) => p.estado === 'aberta' && !!CAMPOS_DO_CARTAO[p.bloco];
+
+/** Os campos do cartão como texto, no jeito brasileiro (06/12, 129,90). */
+export function valoresDoCartao(p: Pick<Proposta, 'bloco' | 'args'>): Record<string, string> {
+  const v: Record<string, string> = {};
+  for (const c of CAMPOS_DO_CARTAO[p.bloco] ?? []) {
+    const x = p.args[c.chave];
+    if (x === undefined || x === null || x === '') v[c.chave] = '';
+    else if (c.tipo === 'dia' && typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) v[c.chave] = `${x.slice(8, 10)}/${x.slice(5, 7)}`;
+    else if (c.tipo === 'valor' && typeof x === 'number') v[c.chave] = x.toFixed(2).replace('.', ',');
+    else v[c.chave] = String(x);
+  }
+  return v;
+}
+
+/** DD/MM (ou DD/MM/AAAA) para AAAA-MM-DD: o ano do pedido, ou o deste ano; se já passou, o do ano que vem. */
+function lerDiaBr(t: string, anoDoPedido: string | null, hoje: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(t);
+  if (!m) return null;
+  const [dd, mm] = [m[1].padStart(2, '0'), m[2].padStart(2, '0')];
+  let ano = m[3] ?? anoDoPedido ?? hoje.slice(0, 4);
+  const valido = (a: string) => { const d = new Date(`${a}-${mm}-${dd}T12:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === `${a}-${mm}-${dd}`; };
+  if (!valido(ano)) return null;
+  if (!m[3] && `${ano}-${mm}-${dd}` < hoje) ano = String(Number(hoje.slice(0, 4)) + 1);
+  return valido(ano) ? `${ano}-${mm}-${dd}` : null;
+}
+
+/** Confere o que a pessoa escreveu e devolve os args novos (só os campos do cartão mudam), ou o erro de cada campo. */
+export function editarProposta(p: Pick<Proposta, 'bloco' | 'args'>, valores: Record<string, string>, hoje: string): { args: Record<string, unknown> } | { erros: Record<string, string> } {
+  const args: Record<string, unknown> = { ...p.args };
+  const erros: Record<string, string> = {};
+  for (const c of CAMPOS_DO_CARTAO[p.bloco] ?? []) {
+    const t = (valores[c.chave] ?? '').trim();
+    if (!t) {
+      if (c.obrigatorio) erros[c.chave] = c.tipo === 'texto' ? 'Escreva o nome.' : 'Preencha este campo.';
+      else delete args[c.chave];
+      continue;
+    }
+    if (c.tipo === 'texto') {
+      if (t.length > (c.max ?? 80)) erros[c.chave] = `Até ${c.max} letras.`;
+      else args[c.chave] = t;
+    } else if (c.tipo === 'dia') {
+      const antes = typeof p.args[c.chave] === 'string' ? (p.args[c.chave] as string).slice(0, 4) : null;
+      const d = lerDiaBr(t, antes, hoje);
+      if (!d) erros[c.chave] = 'Use dia/mês, como 06/12.';
+      else args[c.chave] = d;
+    } else if (c.tipo === 'hora') {
+      const m = /^(\d{1,2})[:h]?(\d{2})?$/.exec(t.replace(/\s/g, ''));
+      const h = m ? Number(m[1]) : NaN, mi = m?.[2] ? Number(m[2]) : 0;
+      if (!m || h > 23 || mi > 59) erros[c.chave] = 'Use hora:minuto, como 09:30.';
+      else args[c.chave] = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+    } else if (c.tipo === 'numero') {
+      const n = Number(t);
+      if (!Number.isInteger(n) || n < (c.min ?? 1) || n > (c.max ?? 90)) erros[c.chave] = `Um número de ${c.min} a ${c.max}.`;
+      else args[c.chave] = n;
+    } else {
+      const n = Number(t.replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+      if (!Number.isFinite(n) || n <= 0 || n >= 1_000_000) erros[c.chave] = 'Um valor maior que zero, como 129,90.';
+      else args[c.chave] = Math.round(n * 100) / 100;
+    }
+  }
+  return Object.keys(erros).length ? { erros } : { args };
+}
+
+const dmBr = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
+const reaisBr = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
+const aspas = (s: unknown) => (typeof s === 'string' && s.trim() ? `"${s.trim().slice(0, 60)}"` : '');
+/** A frase do cartão depois de editar (as mesmas palavras do resumoDaProposta do servidor, só para os blocos editáveis). */
+export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: string): string {
+  const quando = [a.dia ? `em ${dmBr(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
+  const r = (() => {
+    switch (bloco) {
+      case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}`;
+      case 'criar_compromisso': return `Marcar ${aspas(a.titulo)}${quando ? ' ' + quando : ''}`;
+      case 'criar_habito': return `Criar o hábito ${aspas(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
+      case 'criar_conta': return `Criar a conta ${aspas(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reaisBr(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;
+      case 'anotar_gasto': return `Anotar o gasto ${aspas(a.titulo)}, ${reaisBr(a.valor)}${a.dia ? ` em ${dmBr(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
+      default: return antes;
+    }
+  })();
+  return r.slice(0, 160);
+}

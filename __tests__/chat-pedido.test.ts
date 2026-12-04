@@ -1,7 +1,8 @@
 /* O pedido por frase (Peça ao Homya, 04/12/2026): a conversa guardada não volta pela metade e a proposta fica presa à casa dela. */
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
-import { casaDaProposta, ehPacote, leitorDoFluxo, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
+import { resumoDaProposta } from '../supabase/functions/homya-mcp/chat';
+import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
 
 const msg = (estado: 'aplicando' | 'aplicada'): MensagemChat => ({
   id: 'm', papel: 'homya', texto: 'ok', em: '2026-12-04T03:00:00Z', casa: 'A',
@@ -81,5 +82,45 @@ describe('resposta aos poucos no app', () => {
     const soDaSegunda: string[] = [];
     soDaSegunda[1] = '\n';
     expect(textoAoVivo(soDaSegunda)).toBe('');
+  });
+});
+
+describe('editar o cartão antes de aplicar', () => {
+  const hoje = '2026-12-04';
+  const tarefa = { bloco: 'criar_tarefa', args: { titulo: 'Lavar o banheiro', dia: '2026-12-06', hora: '10:00', repetir_a_cada_dias: 7, so_minha: true } };
+  it('mostra os campos no jeito brasileiro', () => {
+    expect(valoresDoCartao(tarefa)).toEqual({ titulo: 'Lavar o banheiro', dia: '06/12', hora: '10:00', repetir_a_cada_dias: '7' });
+    expect(valoresDoCartao({ bloco: 'anotar_gasto', args: { titulo: 'Padaria', valor: 32.5 } })).toEqual({ titulo: 'Padaria', valor: '32,50' });
+  });
+  it('muda só os campos do cartão e mantém o resto do pedido', () => {
+    const r = editarProposta(tarefa, { titulo: ' Lavar banheiro ', dia: '7/12', hora: '9h', repetir_a_cada_dias: '' }, hoje);
+    expect(r).toEqual({ args: { titulo: 'Lavar banheiro', dia: '2026-12-07', hora: '09:00', so_minha: true } });
+  });
+  it('dia que já passou vai para o ano que vem; valor com vírgula e milhar', () => {
+    const r = editarProposta({ bloco: 'criar_compromisso', args: { titulo: 'Dentista' } }, { titulo: 'Dentista', dia: '10/01', hora: '' }, hoje);
+    expect(r).toEqual({ args: { titulo: 'Dentista', dia: '2027-01-10' } });
+    expect(editarProposta({ bloco: 'criar_conta', args: { titulo: 'Aluguel', dia_vencimento: 5 } }, { titulo: 'Aluguel', valor: 'R$ 1.850,90', dia_vencimento: '5' }, hoje))
+      .toEqual({ args: { titulo: 'Aluguel', valor: 1850.9, dia_vencimento: 5 } });
+  });
+  it('diz o erro de cada campo', () => {
+    const r = editarProposta(tarefa, { titulo: '', dia: '31/02', hora: '25:00', repetir_a_cada_dias: '0' }, hoje);
+    expect(r).toEqual({ erros: { titulo: 'Escreva o nome.', dia: 'Use dia/mês, como 06/12.', hora: 'Use hora:minuto, como 09:30.', repetir_a_cada_dias: 'Um número de 1 a 90.' } });
+    expect(editarProposta({ bloco: 'anotar_gasto', args: {} }, { titulo: 'x', valor: '0' }, hoje)).toEqual({ erros: { valor: 'Um valor maior que zero, como 129,90.' } });
+  });
+  it('a frase nova é a mesma do servidor', () => {
+    const casos: [string, Record<string, unknown>][] = [
+      ['criar_tarefa', { titulo: 'Aspirar', dia: '2026-12-05', hora: '19:00', repetir_a_cada_dias: 3 }],
+      ['criar_compromisso', { titulo: 'Dentista', dia: '2027-01-10', hora: '08:30' }],
+      ['criar_habito', { titulo: 'Ler', vezes: 1, periodo: 'day', hora: '21:00' }],
+      ['criar_conta', { titulo: 'Luz', valor: 180, dia_vencimento: 10, varia: true, so_minha: false, quem_paga: 'Ana' }],
+      ['anotar_gasto', { titulo: 'Padaria', valor: 32.5, da_casa: true }],
+    ];
+    for (const [b, a] of casos) expect(resumoEditado(b, a, '')).toBe(resumoDaProposta(b, a));
+    expect(Object.keys(CAMPOS_DO_CARTAO).sort()).toEqual(casos.map(([b]) => b).sort());
+  });
+  it('só a proposta aberta de criar se edita', () => {
+    expect(editavel({ bloco: 'criar_tarefa', estado: 'aberta' })).toBe(true);
+    expect(editavel({ bloco: 'criar_tarefa', estado: 'aplicada' })).toBe(false);
+    expect(editavel({ bloco: 'apagar_tarefa', estado: 'aberta' })).toBe(false);
   });
 });
