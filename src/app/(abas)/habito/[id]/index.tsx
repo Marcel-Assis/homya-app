@@ -91,6 +91,8 @@ function PaginaHabito() {
   /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
   const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
+  /* o jejum em andamento: o anel é o desse jejum (as horas), não os dias da semana (Codex, #364) */
+  const pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
   const detalheCapa = [
     capa.resto && capa.resto.toLowerCase() !== rotuloCapa.toLowerCase() ? capa.resto : '',
     g.kind === 'quit' ? P.falta.replace(/ para [\d.]+ dias/, '') : P.falta,
@@ -131,7 +133,7 @@ function PaginaHabito() {
               </Texto>
             ) : null}
           </View>
-          {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={P.pct} meio={`${Math.min(100, Math.round(P.pct * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(P.pct * 100)}%`} tamanho={tam(64)} /> : null}
+          {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={pctCapa} meio={`${Math.min(100, Math.round(pctCapa * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(pctCapa * 100)}%`} tamanho={tam(64)} /> : null}
         </View>
       </CartaoVidro>
 
