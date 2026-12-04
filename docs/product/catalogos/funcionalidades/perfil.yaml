@@ -12,9 +12,10 @@ funcionalidades:
     regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes
-    nome: Ajustes
-    arquivos: ["src/app/(abas)/eu/ajustes/index.tsx"]
-    simbolos: [src/components/eu/Ajustes.tsx#Ajustes]
+    nome: Seu perfil numa página só (o que era Ajustes)
+    descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda.'
+    arquivos: ["src/app/(abas)/eu/ajustes/index.tsx", "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/ajustes/avisos.tsx"]
+    simbolos: [src/components/eu/Ajustes.tsx#Notificacoes, src/components/ui/Lista.tsx#LinhaChave]
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.pausa

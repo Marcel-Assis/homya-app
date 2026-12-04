@@ -175,7 +175,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
           <>
             <Grupo
               rotulo="Compartilhar os preços?"
-              nota="Ajudam quem compra na sua cidade a achar o mercado mais barato. Só aparecem quando 2 casas ou mais compraram o mesmo item. A pergunta vem uma vez; dá para mudar em Ajustes.">
+              nota="Ajudam quem compra na sua cidade a achar o mercado mais barato. Só aparecem quando 2 casas ou mais compraram o mesmo item. A pergunta vem uma vez; dá para mudar em Seu perfil › Privacidade e dados.">
               <Linha titulo="Os preços desta e das próximas notas" detalhe="Sem o seu nome e sem o da casa" icone={Receipt} />
             </Grupo>
             <Botao

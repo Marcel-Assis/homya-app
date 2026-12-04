@@ -168,7 +168,8 @@
   },
   "/eu/ajustes/avisos": {
    "funcionalidades": [
-    "notificacoes"
+    "notificacoes",
+    "perfil.ajustes"
    ]
   },
   "/eu/ajustes/pausa": {
@@ -335,7 +336,8 @@
   },
   "/voce": {
    "funcionalidades": [
-    "perfil"
+    "perfil",
+    "perfil.ajustes"
    ]
   }
  },
@@ -699,7 +701,8 @@
   "src/app/(abas)/eu/ajustes/avisos.tsx#Pagina": {
    "justificativa": "Corpo da rota; a rota está no catálogo",
    "funcionalidadesDaRota": [
-    "notificacoes"
+    "notificacoes",
+    "perfil.ajustes"
    ]
   },
   "src/app/(abas)/eu/ajustes/index.tsx#Pagina": {
@@ -3180,7 +3183,8 @@
   "src/app/(abas)/eu/ajustes/avisos.tsx": {
    "modulo": "notificacoes",
    "funcionalidades": [
-    "notificacoes"
+    "notificacoes",
+    "perfil.ajustes"
    ]
   },
   "src/app/(abas)/eu/ajustes/index.tsx": {
@@ -3386,7 +3390,8 @@
   "src/app/(abas)/voce.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
-    "perfil"
+    "perfil",
+    "perfil.ajustes"
    ]
   },
   "src/app/_layout.tsx": {
@@ -4302,7 +4307,9 @@
   },
   "src/components/ui/Lista.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "perfil.ajustes"
+   ]
   },
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
@@ -5580,9 +5587,9 @@
   },
   "arquivos": {
    "total": 572,
-   "ligados": 342,
+   "ligados": 343,
    "justificados": 151,
-   "soPeloModulo": 79,
+   "soPeloModulo": 78,
    "semClassificacao": 0
   }
  }

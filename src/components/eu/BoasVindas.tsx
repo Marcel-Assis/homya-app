@@ -330,7 +330,7 @@ export function BoasVindas() {
               key={h}
               rotulo={h}
               nota={
-                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil › Ajustes muda depois.' : '']
+                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil muda depois.' : '']
                   .filter(Boolean)
                   .join(' ') || undefined
               }>
