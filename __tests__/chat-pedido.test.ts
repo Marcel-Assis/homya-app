@@ -151,7 +151,6 @@ describe('uso dos pedidos da IA no mês', () => {
     expect(textoDoUso({ usados: 9, limite: 10, plus: false }, dez).texto).toContain('Resta 1.');
     const fim = textoDoUso({ usados: 10, limite: 10, plus: false }, dez);
     expect(fim).toMatchObject({ tom: 'erro', acabou: true });
-    expect(fim.texto).toBe('Os 10 pedidos de dezembro acabaram. Voltam no dia 1. No Plus são 400 por mês.');
-    expect(textoDoUso({ usados: 400, limite: 400, plus: true }, dez).texto).not.toContain('No Plus');
+    expect(fim.texto).toBe('Os 10 pedidos de dezembro acabaram. Voltam no dia 1.');
   });
 });

@@ -265,6 +265,7 @@ export default function Pedir() {
 
   const [lida, setLida] = useState(false);
   const [uso, setUso] = useState<UsoIA | null>(null);
+  const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   const linhaUso = uso ? textoDoUso(uso) : null;
   useEffect(() => {
     if (eu) lerConversaLocal(eu).then(x => { setMs(x); setLida(true); });
@@ -554,13 +555,16 @@ export default function Pedir() {
               <TextInput
                 value={texto}
                 onChangeText={setTexto}
-                placeholder={linhaUso?.acabou ? 'Os pedidos do mês acabaram' : 'Escreva um pedido'}
+                placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                editable={!linhaUso?.acabou}
                 placeholderTextColor={cores['texto-suave']}
                 accessibilityLabel="Pedido para o Homya"
-                multiline
+                multiline={!linhaUso?.acabou}
+                numberOfLines={1}
+                onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
                 maxLength={MAX_LETRAS + 50}
                 onSubmitEditing={() => enviar()}
-                style={[s.entrada, { color: cores.texto }]}
+                style={[s.entrada, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
               />
               <Pressable
                 accessibilityRole="button"
@@ -626,6 +630,6 @@ const s = StyleSheet.create({
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
   chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(6) },
-  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8) },
+  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8), textAlignVertical: 'center' },
   enviar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, borderRadius: ESPACO_SEDA.toque / 2, alignItems: 'center', justifyContent: 'center' },
 });

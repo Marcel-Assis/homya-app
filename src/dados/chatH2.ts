@@ -161,7 +161,7 @@ export function lerUso(v: unknown): UsoIA | null {
 export function textoDoUso(u: UsoIA, hoje = new Date()): { texto: string; tom: 'suave' | 'alerta' | 'erro'; acabou: boolean } {
   const mes = MESES_USO[hoje.getMonth()];
   const restam = Math.max(0, u.limite - u.usados);
-  if (!restam) return { texto: `Os ${u.limite} pedidos de ${mes} acabaram. Voltam no dia 1.${u.plus ? '' : ' No Plus são 400 por mês.'}`, tom: 'erro', acabou: true };
+  if (!restam) return { texto: `Os ${u.limite} pedidos de ${mes} acabaram. Voltam no dia 1.`, tom: 'erro', acabou: true }; // uma linha só; o Plus vai no campo
   if (restam <= Math.ceil(u.limite * 0.2)) return { texto: `${u.usados} de ${u.limite} pedidos usados em ${mes}. ${restam === 1 ? 'Resta 1' : `Restam ${restam}`}.`, tom: 'alerta', acabou: false };
   return { texto: `${u.usados} de ${u.limite} pedidos de IA usados em ${mes}`, tom: 'suave', acabou: false };
 }
