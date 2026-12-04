@@ -1,11 +1,6 @@
-/* Seu perfil › Ajustes: o que você usa, pausar, notificações, agenda e compras; cada linha com › empurra uma página */
-import { Ajustes } from '@/components/eu/Ajustes';
-import { Tela } from '@/components/ui/Tela';
+/* Seu perfil › Ajustes saiu (Homya Seda, lote 2, Gus 04/12/2026): tudo mora em Seu perfil; o endereço antigo leva para lá */
+import { Redirect } from 'expo-router';
 
 export default function Pagina() {
-  return (
-    <Tela titulo="Ajustes" voltar={['Seu perfil', '/voce']}>
-      <Ajustes />
-    </Tela>
-  );
+  return <Redirect href="/voce" />;
 }

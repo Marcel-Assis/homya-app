@@ -7,8 +7,8 @@ import { Tela } from '@/components/ui/Tela';
 export default function Pagina() {
   const router = useRouter();
   return (
-    <Tela titulo="Pausar por uns dias" voltar={['Ajustes', '/eu/ajustes']}>
-      <PausarDias aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/eu/ajustes'))} />
+    <Tela titulo="Pausar por uns dias" voltar={['Seu perfil', '/voce']}>
+      <PausarDias aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/voce'))} />
     </Tela>
   );
 }

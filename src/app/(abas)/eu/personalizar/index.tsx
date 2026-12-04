@@ -17,7 +17,7 @@ export default function Pagina() {
   const { prefModo, paleta } = useTema();
   const aparencia = `${PALETAS.find(x => x.id === paleta)?.nome ?? ''} · ${prefModo === 'auto' ? 'Automático' : prefModo === 'claro' ? 'Claro' : 'Escuro'}`;
   return (
-    <Tela titulo="Personalizar" voltar={['Ajustes', '/eu/ajustes']}>
+    <Tela titulo="O que aparece nas telas" voltar={['Seu perfil', '/voce']}>
       <Grupo junto>
         <Linha titulo="Aparência" icone={Palette} valor={aparencia} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>

@@ -1,14 +1,18 @@
-/* Seu perfil (o SHEETS.settings do PWA): abre pela sua foto, no alto de toda aba (VoceTopo), e não mora no Eu, que fica só com o
-   que é seu no dia a dia (Gus, 30/10). Como os Ajustes do iPhone: o cartão do perfil no alto; você (bordas, Homya Plus, Ajustes,
-   Aparência), a ajuda (Ajuda, Novidades, Fale com a gente e Mensagens da equipe) e a conta (Minhas casas, alterar a senha,
-   privacidade, termos e sair; excluir o cadastro mora no fim dos Ajustes, Gus 02/11). As linhas abrem as páginas de app/(abas)/eu; o que é um
-   passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
+/* Seu perfil (o SHEETS.settings do PWA): abre pela sua foto, no alto de toda aba (VoceTopo), e não mora no Pessoal (Gus, 30/10).
+   Na Homya Seda (Gus, 04/12/2026, lote 2): uma página só, sem o degrau dos Ajustes. O cartão do perfil no alto; Você (casas,
+   aparência, avisos, o que aparece em cada tela, pausar, bordas, Plus e a IA), Ajuda e contato, Privacidade e dados (preços das
+   notas, valores no widget, baixar, privacidade e termos) e a Conta (senha, sair e excluir o cadastro, no fim, longe do resto).
+   As linhas abrem as páginas de app/(abas)/eu; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Blocks, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
+import {
+  Bell, Blocks, CircleHelp, Download, Eye, FileText, Gem, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
+  Palette, Pause, Receipt, Shield, SlidersHorizontal, Sparkles, Star, Trash2,
+} from 'lucide-react-native';
 
-import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
+import { CartaoVidro } from '@/components/ui/Seda';
+import { ChaveSeda, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
 import { useAdminDoApp } from '@/dados/adminDoApp';
@@ -16,20 +20,30 @@ import { useHomya2Liberado } from '@/dados/homya2';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
-import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
+import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
 import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 import { useSino } from '@/components/SinoCtx';
-import { temSenha, versaoDoApp } from '@/dados/equipe';
+import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
 import { usePerfil } from '@/dados/perfil';
 import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
+import { pausaDeAgora } from '@/dados/regras/pontos';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { useSessao } from '@/dados/sessao';
+import { curto, hojeStr } from '@/lib/datas';
+import { useSeda, useTema } from '@/tema/TemaProvider';
+import { CORES_DA_CASA, ESPACO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { useValoresNoWidget } from '@/widgets/preferencia';
+
+const TEMA: Record<string, string> = { auto: 'Automático', claro: 'Claro', escuro: 'Escuro' };
 
 export default function SeuPerfil() {
   const router = useRouter();
   const { casa, casas, sessao, sair } = useSessao();
+  const { cores } = useSeda();
+  const { prefModo, corDaCasa } = useTema();
   /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
   const { equipe } = useSino();
   const baixar = useBaixarDados();
@@ -39,83 +53,154 @@ export default function SeuPerfil() {
   const adminDoApp = useAdminDoApp();
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
-  const { ctx: ctxP, jogo, ligados, plano } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'senha' | 'fale'>('');
+  const { ctx: ctxP, jogo, ligados, plano, pausas } = usePerfil();
+  const precos = useCompartilharPrecos();
+  const [valores, setValores] = useValoresNoWidget();
+  const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir'>('');
   if (!casa) return null;
+  const pausa = pausaDeAgora(pausas, hojeStr());
+  const cor = CORES_DA_CASA.find(c => c.id === corDaCasa)?.nome;
+  const mensagens = naoVistas(equipe.respostas).length;
 
   return (
     <Tela titulo="Seu perfil" voltar={['Hoje', '/']}>
-      {/* você: o perfil, as bordas, o plano e os ajustes */}
       <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
       {/* notificações desligadas neste aparelho: ligar num toque, logo abaixo do cartão (Gus, 12/11) */}
       <AvisoLigarNotificacoes lugar="perfil" />
-      {/* Gus 01/11: Minhas casas no alto do perfil, com a casa aberta à vista */}
-      <Grupo junto>
-        <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => router.push('/eu/casas')} />
-      </Grupo>
-      <Grupo junto>
-        {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
-        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
-        <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
-        {homya2 ? <Linha titulo="Conectar a sua IA" icone={Blocks} valor="Em testes" aoTocar={() => router.push('/eu/homya2')} /> : null}
-      </Grupo>
 
-      {/* a ajuda: as perguntas, o que é novo e a conversa com a equipe */}
-      <Grupo junto>
-        <Linha titulo="Ajuda" icone={CircleHelp} aoTocar={() => router.push('/eu/ajuda')} />
-        <Linha
-          titulo="Novidades"
-          icone={Megaphone}
-          direita={equipe.novidade ? <View accessibilityLabel="tem novidade" className="h-2 w-2 rounded-full bg-primary" /> : null}
-          aoTocar={() => router.push('/eu/novidades')}
-        />
-        <Linha titulo="Fale com a gente" icone={MessageCircle} aoTocar={() => setJanela('fale')} />
+      <View style={s.secoes}>
+      <SecaoSeda titulo="Você">
+        <CartaoVidro>
+        <LinhaSeda icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : casa.name} aoTocar={() => router.push('/eu/casas')} />
+        <DivisorSeda />
+        <LinhaSeda icone={Palette} titulo="Aparência" valor={[TEMA[prefModo], cor].filter(Boolean).join(' · ')} aoTocar={() => router.push('/eu/aparencia')} />
+        <DivisorSeda />
+        <LinhaSeda icone={Bell} titulo="Avisos" aoTocar={() => router.push('/eu/ajustes/avisos')} />
+        <DivisorSeda />
+        <LinhaSeda icone={SlidersHorizontal} titulo="O que aparece nas telas" aoTocar={() => router.push('/eu/personalizar')} />
+        <DivisorSeda />
+        <LinhaSeda icone={Pause} titulo="Pausar por uns dias" valor={pausa ? `Até ${curto(pausa[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />
+        {jogo ? (
+          <>
+            <DivisorSeda />
+            <LinhaSeda icone={Sparkles} titulo="Bordas e títulos" valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
+          </>
+        ) : null}
+        {ligados ? (
+          <>
+            <DivisorSeda />
+            <LinhaSeda icone={Gem} titulo="Homya Plus" valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} />
+          </>
+        ) : null}
+        {homya2 ? (
+          <>
+            <DivisorSeda />
+            <LinhaSeda icone={Blocks} titulo="Conectar a sua IA" valor="Em testes" aoTocar={() => router.push('/eu/homya2')} />
+          </>
+        ) : null}
+        </CartaoVidro>
+      </SecaoSeda>
+
+      <SecaoSeda titulo="Ajuda e contato">
+        <CartaoVidro>
+        <LinhaSeda icone={CircleHelp} titulo="Ajuda" aoTocar={() => router.push('/eu/ajuda')} />
+        <DivisorSeda />
+        <LinhaSeda icone={Megaphone} titulo="Novidades" valor={equipe.novidade ? 'Nova' : undefined} tomValor="ok" aoTocar={() => router.push('/eu/novidades')} />
+        <DivisorSeda />
+        <LinhaSeda icone={MessageCircle} titulo="Fale com a gente" aoTocar={() => setJanela('fale')} />
+        {equipe.respostas.length ? (
+          <>
+            <DivisorSeda />
+            <LinhaSeda icone={Inbox} titulo="Mensagens da equipe" valor={mensagens ? String(mensagens) : undefined} aoTocar={() => router.push('/eu/mensagens')} />
+          </>
+        ) : null}
         {/* Gus 01/11: avaliar o app rápido, na loja (no celular; a janela de estrelas sozinha aparece depois de tarefas feitas, dados/avaliar.ts) */}
         {Platform.OS !== 'web' ? (
-          <Linha
-            titulo="Avaliar o Homya"
-            icone={Star}
-            aoTocar={() => void abrirAvaliacao().then(ok => (ok ? null : aviso('Avaliar fica disponível quando o Homya estiver na loja.')))}
-          />
+          <>
+            <DivisorSeda />
+            <LinhaSeda
+              icone={Star}
+              titulo="Avaliar o Homya"
+              aoTocar={() => void abrirAvaliacao().then(ok => (ok ? null : aviso('Avaliar fica disponível quando o Homya estiver na loja.')))}
+            />
+          </>
         ) : null}
-        {equipe.respostas.length ? (
-          <Linha
-            titulo="Mensagens da equipe"
-            icone={Inbox}
-            valor={naoVistas(equipe.respostas).length ? String(naoVistas(equipe.respostas).length) : undefined}
-            aoTocar={() => router.push('/eu/mensagens')}
-          />
-        ) : null}
-      </Grupo>
+        </CartaoVidro>
+      </SecaoSeda>
 
       {tudo.admin || adminDoApp ? (
-        <Grupo
-          junto
-          rotulo="Só para o admin"
-          nota={tudo.admin ? 'Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.' : undefined}>
-          {adminDoApp ? <Linha titulo="Painel do admin" icone={LayoutDashboard} aoTocar={() => void abrirPainel()} /> : null}
-          {tudo.admin ? <LinhaChave titulo="Liberar tudo" icone={Sparkles} ligado={tudo.ligado} aoMudar={tudo.mudar} /> : null}
-        </Grupo>
+        <SecaoSeda titulo="Só para o admin" nota={tudo.admin ? 'Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.' : undefined}>
+        <CartaoVidro>
+          {adminDoApp ? <LinhaSeda icone={LayoutDashboard} titulo="Painel do admin" aoTocar={() => void abrirPainel()} /> : null}
+          {tudo.admin ? <LinhaSeda icone={Sparkles} titulo="Liberar tudo" fim={<ChaveSeda ligado={tudo.ligado} aoMudar={tudo.mudar} rotulo="Liberar tudo" />} /> : null}
+          </CartaoVidro>
+      </SecaoSeda>
       ) : null}
-      <Grupo junto rotulo="Sua conta">
-        {temSenha(sessao?.user) ? <Linha icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} /> : null}
-        <Linha icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
-        <Linha icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
-        <Linha icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
-        <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
-      </Grupo>
-      {/* com que cadastro entrou e qual versão está usando (o que o suporte pergunta primeiro) */}
-      <View className="mb-6 items-center gap-1">
-        {sessao?.user?.email ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {sessao.user.email}
-          </Texto>
+
+      <SecaoSeda titulo="Privacidade e dados">
+        <CartaoVidro>
+        {precos.on != null ? (
+          <>
+            <LinhaSeda
+              icone={Receipt}
+              titulo="Compartilhar os preços das notas"
+              detalhe="Sem o seu nome nem o da casa, para comparar preços na cidade"
+              fim={<ChaveSeda ligado={precos.on} aoMudar={precos.mudar} rotulo="Compartilhar os preços das notas" />}
+            />
+            <DivisorSeda />
+          </>
         ) : null}
-        <Texto estilo="detalhe" tom="suave">{`Homya · versão ${versaoDoApp()}`}</Texto>
+        {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então o valor de Dinheiro vem escondido */}
+        {Platform.OS !== 'web' ? (
+          <>
+            <LinhaSeda icone={Eye} titulo="Mostrar valores no widget" fim={<ChaveSeda ligado={valores} aoMudar={setValores} rotulo="Mostrar valores no widget" />} />
+            <DivisorSeda />
+          </>
+        ) : null}
+        <LinhaSeda icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
+        <DivisorSeda />
+        <LinhaSeda icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
+        <DivisorSeda />
+        <LinhaSeda icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
+        </CartaoVidro>
+      </SecaoSeda>
+
+      <SecaoSeda titulo="Conta">
+        <CartaoVidro>
+        {temSenha(sessao?.user) ? (
+          <>
+            <LinhaSeda icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} />
+            <DivisorSeda />
+          </>
+        ) : null}
+        <LinhaSeda icone={LogOut} titulo="Sair deste aparelho" aoTocar={sair} />
+        <DivisorSeda />
+        {/* excluir o cadastro: no fim, longe do resto (Gus 02/11); as lojas pedem que exista dentro do app */}
+        <LinhaSeda icone={Trash2} titulo="Excluir cadastro" aoTocar={() => setJanela('excluir')} />
+        </CartaoVidro>
+      </SecaoSeda>
+
+      </View>
+
+      {/* com que cadastro entrou e qual versão está usando (o que o suporte pergunta primeiro) */}
+      <View style={s.rodape}>
+        {sessao?.user?.email ? (
+          <Text style={[s.rodapeTexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
+            {sessao.user.email}
+          </Text>
+        ) : null}
+        <Text style={[s.rodapeTexto, { color: cores['texto-suave'] }]}>{`Homya · versão ${versaoDoApp()}`}</Text>
       </View>
 
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
+      <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
     </Tela>
   );
 }
+
+const s = StyleSheet.create({
+  secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
+  rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
+  rodapeTexto: { fontSize: 13, fontFamily: FONTE.regular },
+});

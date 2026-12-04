@@ -119,10 +119,10 @@ function Precos() {
 /* a mesma regra do site: o que chega, o limite do dia e o silêncio da noite valem para todos os aparelhos */
 const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite valem para todos os seus aparelhos. Desligar vale só para este.';
 
-function Notificacoes({ aoAvisos }: { aoAvisos: () => void }) {
+export function Notificacoes({ aoAvisos }: { aoAvisos?: () => void }) {
   const { estado, mudar, naWeb, abrirAjustesDoCelular } = useAvisos();
   /* o que avisar vale para a conta (o site e os celulares), então fica à vista mesmo sem os avisos neste aparelho */
-  const oQue = <Linha titulo="O que avisar" icone={BellRing} aoTocar={aoAvisos} />;
+  const oQue = aoAvisos ? <Linha titulo="O que avisar" icone={BellRing} aoTocar={aoAvisos} /> : null;
   if (estado === 'carregando') return null;
   if (estado === 'instalar')
     return (
