@@ -13,7 +13,7 @@
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { ChevronLeft, ChevronRight, Coins, House, Lock, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
@@ -21,7 +21,7 @@ import { ChevronLeft, ChevronRight, Coins, House, Lock, Repeat, ShoppingCart, Wa
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CampoIA, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
@@ -157,7 +157,7 @@ export default function Dinheiro() {
   const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
   const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const { cores, modo } = useSeda();
+  const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos do Dinheiro */
   const comIA = useHomya2Liberado();
@@ -447,12 +447,10 @@ export default function Dinheiro() {
                     titulo="Dividir o mercado"
                     detalhe="em partes iguais, pago por quem registrou"
                     fim={
-                      <Switch
-                        value={d.dividirMercado}
-                        accessibilityLabel="Dividir o mercado"
-                        trackColor={{ false: cores.barra, true: cores.ok }}
-                        thumbColor={modo === 'escuro' ? cores.texto : cores.superficie}
-                        onValueChange={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
+                      <ChaveSeda
+                        ligado={d.dividirMercado}
+                        rotulo="Dividir o mercado"
+                        aoMudar={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
                       />
                     }
                   />

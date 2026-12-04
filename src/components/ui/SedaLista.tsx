@@ -4,12 +4,14 @@
    - DivisorSeda: o fio entre as linhas de um cartão;
    - BarraSeda: a barra fina de progresso (limite do mês, quanto já juntou), na cor do status;
    - FichasSeda: a fileira de fichas numa linha só, que rola para o lado (Gus 02/11), com a ficha escolhida invertida;
+   - ChaveSeda: o liga/desliga (no lugar do Switch do sistema);
    - AbasSeda: as abas sublinhadas que trocam o que a tela mostra (Pessoal · Casa · Tudo), o padrão de filtro da Seda (Gus, 04/12/2026:
      "o seletor de bolso do B, grava esse padrão pras outras telas"); rolam para o lado quando não cabem, com o + no fim.
    Cores só de useSeda(); letras da Hanken Grotesk. */
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight, Plus, type LucideIcon } from 'lucide-react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
@@ -214,4 +216,33 @@ const s = StyleSheet.create({
   fichaMais: { paddingHorizontal: 12 },
   fichaTexto: { fontSize: 15, fontFamily: FONTE.media },
   fichaValor: { fontSize: 14, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+});
+
+/* ChaveSeda: o liga/desliga da Seda (Gus, 04/12/2026: o Switch do sistema "destoa de todo o design"). Uma pílula de contorno fino;
+   ligada, ela fica invertida como o botão (acao) e a bolinha vai para a direita; desligada, a bolinha em texto-suave à esquerda.
+   O toque tem 44 px (hitSlop) e o leitor de tela ouve "chave, ligada". */
+export function ChaveSeda({ ligado, aoMudar, rotulo, disabled }: { ligado: boolean; aoMudar: (v: boolean) => void; rotulo: string; disabled?: boolean }) {
+  const { cores } = useSeda();
+  const x = useSharedValue(ligado ? 1 : 0);
+  useEffect(() => {
+    x.value = withTiming(ligado ? 1 : 0, { duration: 180 });
+  }, [ligado, x]);
+  const bolinha = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * (CHAVE.largura - CHAVE.bolinha - 6) }] }));
+  return (
+    <Pressable
+      onPress={() => aoMudar(!ligado)}
+      disabled={disabled}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      accessibilityRole="switch"
+      accessibilityLabel={rotulo}
+      accessibilityState={{ checked: ligado, disabled: !!disabled }}
+      style={[sChave.chave, { borderColor: ligado ? cores.acao : cores.borda, backgroundColor: ligado ? cores.acao : cores.barra }, disabled && { opacity: 0.5 }]}>
+      <Animated.View style={[sChave.bolinha, { backgroundColor: ligado ? cores['acao-texto'] : cores['texto-suave'] }, bolinha]} />
+    </Pressable>
+  );
+}
+const CHAVE = { largura: 50, altura: 30, bolinha: 22 } as const;
+const sChave = StyleSheet.create({
+  chave: { width: CHAVE.largura, height: CHAVE.altura, borderRadius: CHAVE.altura / 2, borderWidth: 1, justifyContent: 'center', paddingHorizontal: 3 },
+  bolinha: { width: CHAVE.bolinha, height: CHAVE.bolinha, borderRadius: CHAVE.bolinha / 2 },
 });

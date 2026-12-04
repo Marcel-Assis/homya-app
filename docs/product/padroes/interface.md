@@ -35,7 +35,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   logo abaixo do título, nunca uma fileira de pílulas; o + no fim cria e o texto à direita abre a página de cuidar delas.
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
-  barras com `BarraSeda`. Janela que sobe: `JanelaSeda`.
+  barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
+- **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
 - **Ícones do menu** (Gus 04/12): pessoa (Pessoal), poltrona (Casa), órbita que gira devagar (Hoje, parada com "reduzir movimento"), cesta (Compras)
   e pizza (Dinheiro).
 

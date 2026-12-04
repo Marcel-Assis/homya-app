@@ -1,12 +1,12 @@
-/* A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): a luz do fundo (FundoLuz) atrás de tudo, que sobe com a
-   rolagem e não desce no puxão do alto; no alto, o "homya." com o ponto na cor da casa, o sino e você em botões redondos; a data em
+/* A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): a luz do fundo (FundoLuz) atrás de tudo, parada como
+   um papel de parede (Gus 04/12: fica fixa na rolagem); no alto, o "homya." com o ponto na cor da casa, o sino e você em botões redondos; a data em
    letras pequenas, a saudação grande e fina, e o conteúdo com margem de 16 px. Embaixo, espaço para o menu de vidro.
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
 import { useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
 import { Bell } from 'lucide-react-native';
-import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedRef, useAnimatedScrollHandler } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,13 +40,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   const nav = useNavigation();
   const sv = useAnimatedRef<Animated.ScrollView>();
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
-  const y = useSharedValue(0);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
-    y.value = e.contentOffset.y;
     scheduleOnRN(aoRolar, e.contentOffset.y);
   });
-  /* a luz sobe com a tela, mas fica parada no puxão do alto (como o fundo do iPhone) */
-  const luz = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, y.value) }] }));
   useEffect(() => {
     const aoEntrar = () => mostrarMais();
     if (nav.isFocused()) aoEntrar();
@@ -61,7 +57,8 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   );
   return (
     <View style={[s.tela, { backgroundColor: cores.fundo }]}>
-      <Animated.View pointerEvents="none" style={[s.luz, { height }, luz]}>
+      {/* a luz fica parada atrás da rolagem, como um papel de parede (Gus, 04/12/2026: "não deveria ser fixo?") */}
+      <Animated.View pointerEvents="none" style={[s.luz, { height }]}>
         <FundoLuz modo={modo} cor={cor} />
       </Animated.View>
       <Animated.ScrollView
