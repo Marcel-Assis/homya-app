@@ -45,6 +45,7 @@ const ICONE: Record<string, LucideIcon> = {
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
   rotina: 'index',
+  pedir: 'index',
   tarefas: 'index',
   historico: 'compras',
   analises: 'dinheiro',
@@ -59,6 +60,7 @@ const SEM_MENU = new Set(['mercado']);
 const SEM_MAIS = new Set([
   /* o Hoje na Seda (Gus, 04/12): sem botão a mais; o campo da IA no alto abre o Criar */
   'index',
+  'pedir',
   'compras',
   'voce',
   'dinheiro/bolsos',

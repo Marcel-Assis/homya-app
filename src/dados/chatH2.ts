@@ -7,10 +7,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
-export type EstadoProposta = 'aberta' | 'aplicando' | 'aplicada' | 'dispensada' | 'desfeita' | 'falhou';
+/* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
+   (evita gravar duas vezes) e pede para conferir na tela */
+export type EstadoProposta = 'aberta' | 'aplicando' | 'aplicada' | 'dispensada' | 'desfeita' | 'falhou' | 'incerta';
 export type Desfazer = { bloco: string; args: Record<string, unknown> } | null;
 export type PropostaNaConversa = Proposta & { id: string; estado: EstadoProposta; nota?: string; desfazer?: Desfazer };
-export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; propostas?: PropostaNaConversa[] };
+/* casa: a casa em que a resposta foi gerada; as propostas dela só se aplicam e se desfazem nessa casa */
+export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[] };
 
 export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
 const GUARDAR = 60; // mensagens que ficam no aparelho
@@ -19,12 +22,30 @@ const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).sli
 
 export async function lerConversaLocal(eu: string): Promise<MensagemChat[]> {
   try {
-    const v = JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? '[]');
-    return Array.isArray(v) ? v : [];
+    return restaurarConversa(JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? '[]'));
   } catch {
     return [];
   }
 }
+/** A conversa guardada, sem estado pela metade: o que estava "aplicando" quando o app fechou vira "incerta". */
+export function restaurarConversa(v: unknown): MensagemChat[] {
+  if (!Array.isArray(v)) return [];
+  return (v as MensagemChat[]).map(m =>
+    m.propostas?.some(p => p.estado === 'aplicando')
+      ? {
+          ...m,
+          propostas: m.propostas.map(p =>
+            p.estado === 'aplicando' ? { ...p, estado: 'incerta' as const, nota: 'O app fechou antes da resposta. Confira se já mudou antes de pedir de novo.' } : p,
+          ),
+        }
+      : m,
+  );
+}
+
+/** A proposta só vale na casa em que foi feita (a resposta antiga, sem casa guardada, vale na atual). */
+export const casaDaProposta = (m: Pick<MensagemChat, 'casa'>, atual: string | null) =>
+  m.casa === undefined ? { casa: atual, outra: false } : { casa: m.casa, outra: m.casa !== atual };
+
 export async function guardarConversaLocal(eu: string, ms: MensagemChat[]) {
   try { await AsyncStorage.setItem(chave(eu), JSON.stringify(ms.slice(-GUARDAR))); } catch { /* sem espaço: a conversa só não fica guardada */ }
 }
@@ -47,7 +68,7 @@ const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${Str
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível. */
 export async function perguntar(ms: MensagemChat[], casa: string | null): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = []): MensagemChat => ({
-    id: novoId(), papel: 'homya', texto, em: new Date().toISOString(),
+    id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
   });
   try {
