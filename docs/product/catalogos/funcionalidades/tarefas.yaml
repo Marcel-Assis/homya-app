@@ -5,7 +5,7 @@ funcionalidades:
   - id: tarefas
     nome: Tarefas
     aliases: [afazeres, to-do, todo, lista de tarefas]
-    descricao: As tarefas da pessoa e da casa em Lista, Semana e Mês; filtros Todas · Hoje e Seu · Da casa · Tudo. Abre pela ficha Tarefas do Hoje.
+    descricao: As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca Só as suas › As da casa › De todos. Abre pela ficha Tarefas do Hoje.
     onde: Hoje › Tarefas (/tarefas)
     arquivos: ["src/app/(abas)/tarefas.tsx"]
     simbolos: ["src/app/(abas)/tarefas.tsx#Tarefas", src/dados/tarefas.ts#useTarefas, src/dados/regras/tarefas.ts#filtrar, src/dados/regras/tarefas.ts#agrupar]
