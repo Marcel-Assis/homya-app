@@ -9,6 +9,7 @@
    Estado (feito, atenção, atrasado) só no texto e sempre com palavra: atenção é o laranja da marca; feito (verde)
    e atrasado (vermelho) são as duas únicas cores de fora do brand book, porque o estado precisa ser reconhecido de cara. */
 import { corDaPaleta, coresSeda } from './seda';
+import { tam } from '@/tema/escala';
 
 export type Modo = 'claro' | 'escuro';
 export type Paleta = 'indigo' | 'verde' | 'rosa' | 'azul' | 'violeta' | 'grafite';
@@ -260,14 +261,14 @@ export const FONTE = {
   forte: 'HankenGrotesk_700Bold',
 } as const;
 export const TIPO = {
-  tituloGrande: { fontSize: 34, lineHeight: 40, fontFamily: FONTE.leve, letterSpacing: -1.4 },
-  chamada: { fontSize: 30, lineHeight: 34, fontFamily: FONTE.leve, letterSpacing: -1 },
-  titulo: { fontSize: 20, lineHeight: 25, fontFamily: FONTE.semi, letterSpacing: -0.4 },
-  numero: { fontSize: 28, lineHeight: 34, fontFamily: FONTE.regular, letterSpacing: -0.8 },
-  corpo: { fontSize: 17, lineHeight: 22, fontFamily: FONTE.regular, letterSpacing: -0.1 },
-  botao: { fontSize: 16, lineHeight: 20, fontFamily: FONTE.semi },
-  detalhe: { fontSize: 15, lineHeight: 20, fontFamily: FONTE.regular },
-  rotulo: { fontSize: 13, lineHeight: 18, fontFamily: FONTE.media, letterSpacing: 1 },
+  tituloGrande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.leve, letterSpacing: -tam(1.4) },
+  chamada: { fontSize: tam(30), lineHeight: tam(34), fontFamily: FONTE.leve, letterSpacing: -tam(1) },
+  titulo: { fontSize: tam(20), lineHeight: tam(25), fontFamily: FONTE.semi, letterSpacing: -tam(0.4) },
+  numero: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, letterSpacing: -tam(0.8) },
+  corpo: { fontSize: tam(17), lineHeight: tam(22), fontFamily: FONTE.regular, letterSpacing: -tam(0.1) },
+  botao: { fontSize: tam(16), lineHeight: tam(20), fontFamily: FONTE.semi },
+  detalhe: { fontSize: tam(15), lineHeight: tam(20), fontFamily: FONTE.regular },
+  rotulo: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.media, letterSpacing: tam(1) },
 } as const;
 
 export const ESPACO = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, toque: 44 } as const;

@@ -97,7 +97,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
         placeholder={dica}
         placeholderTextColor={cores.exemplo}
         accessibilityLabel={rotulo}
-        className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
+        className="min-h-toque min-w-0 flex-1 font-regular text-campo text-foreground"
       />
       <Pressable
         accessibilityRole="button"

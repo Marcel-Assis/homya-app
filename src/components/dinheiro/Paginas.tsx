@@ -110,7 +110,7 @@ export function CampoBusca({ valor, aoMudar, dica, rotulo }: { valor: string; ao
         accessibilityLabel={rotulo}
         returnKeyType="search"
         autoCorrect={false}
-        className="min-w-0 flex-1 py-3 font-regular text-corpo text-foreground"
+        className="min-w-0 flex-1 py-3 font-regular text-campo text-foreground"
       />
     </View>
   );

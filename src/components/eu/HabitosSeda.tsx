@@ -19,6 +19,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { ICONE_HUMOR, iconeDo } from './IconeHabito';
+import { tam } from '@/tema/escala';
 
 export function CartaoVoceHoje({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void }) {
   const { cores } = useSeda();
@@ -115,7 +116,7 @@ export function LinhaHabitoSeda({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Hab
               accessibilityLabel={nome}
               onPress={() => aviso(`Humor de hoje: ${nome.toLowerCase()}`, { desfazer: definirDia(g, n) })}
               style={[e.humor, sel && { backgroundColor: cores.acao }]}>
-              <H color={sel ? cores['acao-texto'] : cores['texto-suave']} size={20} strokeWidth={2} />
+              <H color={sel ? cores['acao-texto'] : cores['texto-suave']} size={tam(20)} strokeWidth={2} />
             </Pressable>
           );
         })}
@@ -125,7 +126,7 @@ export function LinhaHabitoSeda({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Hab
     <View>
     <View style={e.linha}>
       <Pressable onPress={aoAbrir} accessibilityRole="button" accessibilityLabel={`${g.title}: ${R.aria}`} style={({ pressed }) => [e.toque, pressed && { opacity: 0.6 }]}>
-        <I color={cores['texto-suave']} size={20} strokeWidth={2} />
+        <I color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
         <View style={e.texto}>
           <Text style={[e.nome, { color: cores.texto }]} numberOfLines={1}>
             {g.title}
@@ -141,12 +142,12 @@ export function LinhaHabitoSeda({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Hab
       {g.kind === 'mood' ? null : acao ? (
         <Pressable onPress={acao.fn} accessibilityRole="button" accessibilityLabel={acao.rot} style={e.acaoToque}>
           <View style={[e.acao, fez ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
-            <acao.icone color={fez ? cores.fundo : cores.texto} size={16} strokeWidth={2.5} />
+            <acao.icone color={fez ? cores.fundo : cores.texto} size={tam(16)} strokeWidth={2.5} />
           </View>
         </Pressable>
       ) : (
         <Pressable onPress={aoAbrir} style={e.acaoToque} accessibilityElementsHidden importantForAccessibility="no">
-          <ChevronRight color={cores['texto-suave']} size={20} strokeWidth={2} />
+          <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
         </Pressable>
       )}
     </View>
@@ -156,24 +157,24 @@ export function LinhaHabitoSeda({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Hab
 }
 
 const e = StyleSheet.create({
-  rotulo: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
-  numero: { fontSize: 38, lineHeight: 46, letterSpacing: -1, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
-  barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
-  segmento: { flex: 1, height: 6, borderRadius: 3 },
+  numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
+  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
   colunas: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
   coluna: { flex: 1, minHeight: ESPACO_SEDA.toque },
-  pequeno: { fontSize: 14, fontFamily: FONTE.regular },
-  valor: { fontSize: 18, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: 4 },
-  mini: { fontSize: 13, fontFamily: FONTE.regular, marginTop: 2 },
+  pequeno: { fontSize: tam(14), fontFamily: FONTE.regular },
+  valor: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
+  mini: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: tam(2) },
   miniBarra: { marginTop: ESPACO_SEDA[2] },
   linha: { flexDirection: 'row', alignItems: 'center', minHeight: 64 },
   toque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[2] },
   texto: { flex: 1 },
-  nome: { fontSize: 16, fontFamily: FONTE.media },
-  acaoToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -10, marginLeft: ESPACO_SEDA[2] },
-  acao: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  humores: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 32, marginBottom: ESPACO_SEDA[2] },
-  humor: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  nome: { fontSize: tam(16), fontFamily: FONTE.media },
+  acaoToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10), marginLeft: ESPACO_SEDA[2] },
+  acao: { width: tam(30), height: tam(30), borderRadius: tam(15), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  humores: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: tam(32), marginBottom: ESPACO_SEDA[2] },
+  humor: { width: 44, height: 44, borderRadius: tam(22), alignItems: 'center', justifyContent: 'center' },
 });

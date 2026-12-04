@@ -36,8 +36,9 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z). (`design-system.seda`; evidência: `src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa`)
 - Ponte para a Seda (lote 1, Gus aprovou em 04/12/2026 às 16:06Z): as telas que ainda usam as classes do Suave ganham o fundo, os cartões, o botão invertido e as cores de estado da Seda; a cor de destaque segue a cor da casa. (`design-system.seda`; evidência: `src/tema/tokens.ts#coresDe`)
 - As subpáginas (Tela) também têm a luz da Seda parada atrás; a luz desce até perto do menu e some devagar, sem parecer que acaba no meio (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/Tela.tsx#Tela`)
+- Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso). (`design-system.seda`; evidência: `src/tema/escala.ts#tam`)
 
-## Código (42 arquivos, 4986 linhas)
+## Código (43 arquivos, 5004 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -45,22 +46,22 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/Lista.tsx` | 331 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
-| `src/components/ui/Seda.tsx` | 326 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
+| `src/components/ui/Seda.tsx` | 327 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Tela.tsx` | 294 | Tela de seção: | Tela |
-| `src/tema/tokens.ts` | 275 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
+| `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 268 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
-| `src/components/ui/SedaLista.tsx` | 249 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com o Dinheiro e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
+| `src/components/ui/SedaLista.tsx` | 250 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com o Dinheiro e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
-| `src/components/ui/TelaSeda.tsx` | 144 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
+| `src/components/ui/TelaSeda.tsx` | 145 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/Ordenar.tsx` | 123 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/tema/TemaProvider.tsx` | 120 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTema, useSeda |
+| `src/tema/seda.ts` | 120 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
-| `src/tema/seda.ts` | 118 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
 | `src/components/ui/Teclado.tsx` | 104 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara |
 | `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
 | `src/components/ui/Botao.tsx` | 72 | Botão em pílula, como na Ticto: | Botao |
@@ -73,7 +74,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
 | `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
-| `src/components/ui/JanelaSeda.tsx` | 54 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
+| `src/components/ui/JanelaSeda.tsx` | 55 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
 | `src/components/ui/rolagem.ts` | 46 | O + flutuante some ao rolar para baixo e volta ao rolar para cima (como no Gmail e no Lembretes), para não co… | aoRolar, mostrarMais, useMaisEscondido, irAoTopoDaAba, aoPedirTopo |
 | `src/components/ui/MaisOpcoes.tsx` | 41 | Mais opções (projeto de UX, Gus 12/11): | MaisOpcoes |
 | `src/components/ui/index.ts` | 34 | As peças de tela. |  |
@@ -83,11 +84,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Bloco.tsx` | 26 | Bloco de um número nas páginas (Casa, Dinheiro, hábitos): | Bloco, Blocos |
 | `src/components/ui/Capa.tsx` | 24 | A capa, como a do brand book: | Capa |
 | `src/lib/cn.ts` | 17 |  | cn |
-| … | | +2 arquivos | |
+| … | | +3 arquivos | |
 
 ## Testes
 
-`__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
+`__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (11, das auditorias de 24/11)
 

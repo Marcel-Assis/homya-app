@@ -1078,7 +1078,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
           placeholder={passos.length ? 'Mais um passo' : 'Ex.: separar a roupa'}
           placeholderTextColor={cores.exemplo}
           accessibilityLabel="Novo passo"
-          className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
+          className="min-h-toque min-w-0 flex-1 font-regular text-campo text-foreground"
         />
         <Pressable
           accessibilityRole="button"

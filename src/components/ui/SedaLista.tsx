@@ -16,6 +16,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 const traco = (t: number) => (2 * 24) / t;
 
@@ -67,7 +68,7 @@ export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar,
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={rotulo ?? [titulo, detalhe, valor].filter(Boolean).join(', ')}
         style={({ pressed }) => [s.linhaToque, pressed && { opacity: 0.6 }]}>
-        {I ? <I color={cores['texto-suave']} size={20} strokeWidth={traco(20)} /> : null}
+        {I ? <I color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} /> : null}
         <View style={s.linhaTexto}>
           <Text style={[s.titulo, { color: cores.texto }]} numberOfLines={2}>
             {titulo}
@@ -75,7 +76,7 @@ export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar,
           {detalhe ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text> : null}
         </View>
         {valor ? <Text style={[s.valor, { color: cores[tomValor ?? 'texto'] }]}>{valor}</Text> : null}
-        {!fim && aoTocar ? <ChevronRight color={cores['texto-suave']} size={18} strokeWidth={traco(18)} /> : null}
+        {!fim && aoTocar ? <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} /> : null}
       </Pressable>
       {fim}
     </View>
@@ -125,7 +126,7 @@ export function FichasSeda<V extends string>({
             accessibilityState={valor === null ? undefined : { selected: on }}
             accessibilityLabel={extra ? `${nome}, ${extra}` : nome}
             style={({ pressed }) => [s.ficha, on ? { backgroundColor: cores.acao, borderColor: cores.acao } : { borderColor: cores.borda, backgroundColor: cores.vidro }, pressed && { opacity: 0.7 }]}>
-            {I ? <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={16} strokeWidth={traco(16)} /> : null}
+            {I ? <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={tam(16)} strokeWidth={traco(tam(16))} /> : null}
             <Text style={[s.fichaTexto, { color: on ? cores['acao-texto'] : cores.texto }]}>{nome}</Text>
             {extra ? <Text style={[s.fichaValor, { color: on ? cores['acao-texto'] : cores['texto-suave'] }]}>{extra}</Text> : null}
           </Pressable>
@@ -133,7 +134,7 @@ export function FichasSeda<V extends string>({
       })}
       {mais ? (
         <Pressable onPress={mais.aoTocar} accessibilityRole="button" accessibilityLabel={mais.rotulo} style={({ pressed }) => [s.ficha, s.fichaMais, { borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
-          <Plus color={cores['texto-suave']} size={16} strokeWidth={traco(16)} />
+          <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={traco(tam(16))} />
         </Pressable>
       ) : null}
     </ScrollView>
@@ -175,7 +176,7 @@ export function AbasSeda<V extends string>({
         })}
         {mais ? (
           <Pressable onPress={mais.aoTocar} accessibilityRole="button" accessibilityLabel={mais.rotulo} style={s.abaMais}>
-            <Plus color={cores['texto-suave']} size={18} strokeWidth={traco(18)} />
+            <Plus color={cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} />
           </Pressable>
         ) : null}
       </ScrollView>
@@ -193,29 +194,29 @@ const s = StyleSheet.create({
   abasRolagem: { flex: 1, flexGrow: 1 },
   abas: { gap: ESPACO_SEDA[7] },
   aba: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -StyleSheet.hairlineWidth },
-  abaTexto: { fontSize: 16, fontFamily: FONTE.regular },
+  abaTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
   abaOn: { fontFamily: FONTE.media },
   abaMais: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
-  secao: { fontSize: 18, fontFamily: FONTE.media },
+  secao: { fontSize: tam(18), fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  linkTexto: { fontSize: 14, fontFamily: FONTE.regular },
-  nota: { fontSize: 13, lineHeight: 18, fontFamily: FONTE.regular, marginBottom: ESPACO_SEDA[2] },
+  linkTexto: { fontSize: tam(14), fontFamily: FONTE.regular },
+  nota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, marginBottom: ESPACO_SEDA[2] },
   divisor: { height: StyleSheet.hairlineWidth, marginVertical: ESPACO_SEDA[1] },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
-  linhaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: 6 },
+  linhaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: tam(6) },
   linhaTexto: { flex: 1 },
-  titulo: { fontSize: 16, fontFamily: FONTE.media },
-  detalhe: { fontSize: 13, fontFamily: FONTE.regular, marginTop: 2 },
-  valor: { fontSize: 16, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
-  barra: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  barraCheia: { height: 6, borderRadius: 3 },
+  titulo: { fontSize: tam(16), fontFamily: FONTE.media },
+  detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: tam(2) },
+  valor: { fontSize: tam(16), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  barra: { height: tam(6), borderRadius: tam(3), overflow: 'hidden' },
+  barraCheia: { height: tam(6), borderRadius: tam(3) },
   fichasRolagem: { marginHorizontal: -ESPACO_SEDA[6], flexGrow: 0 },
   fichas: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
-  ficha: { minHeight: ESPACO_SEDA.toque, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  fichaMais: { paddingHorizontal: 12 },
-  fichaTexto: { fontSize: 15, fontFamily: FONTE.media },
-  fichaValor: { fontSize: 14, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  ficha: { minHeight: ESPACO_SEDA.toque, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: tam(14), flexDirection: 'row', alignItems: 'center', gap: tam(6) },
+  fichaMais: { paddingHorizontal: tam(12) },
+  fichaTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  fichaValor: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
 });
 
 /* ChaveSeda: o liga/desliga da Seda (Gus, 04/12/2026: o Switch do sistema "destoa de todo o design"). Uma pílula de contorno fino;
@@ -232,7 +233,7 @@ export function ChaveSeda({ ligado, aoMudar, rotulo, disabled }: { ligado: boole
     <Pressable
       onPress={() => aoMudar(!ligado)}
       disabled={disabled}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      hitSlop={{ top: tam(8), bottom: tam(8), left: tam(8), right: tam(8) }}
       accessibilityRole="switch"
       accessibilityLabel={rotulo}
       accessibilityState={{ checked: ligado, disabled: !!disabled }}
@@ -243,6 +244,6 @@ export function ChaveSeda({ ligado, aoMudar, rotulo, disabled }: { ligado: boole
 }
 const CHAVE = { largura: 50, altura: 30, bolinha: 22 } as const;
 const sChave = StyleSheet.create({
-  chave: { width: CHAVE.largura, height: CHAVE.altura, borderRadius: CHAVE.altura / 2, borderWidth: 1, justifyContent: 'center', paddingHorizontal: 3 },
+  chave: { width: CHAVE.largura, height: CHAVE.altura, borderRadius: CHAVE.altura / 2, borderWidth: 1, justifyContent: 'center', paddingHorizontal: tam(3) },
   bolinha: { width: CHAVE.bolinha, height: CHAVE.bolinha, borderRadius: CHAVE.bolinha / 2 },
 });

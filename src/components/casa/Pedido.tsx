@@ -19,6 +19,7 @@ import type { Pedido } from '@/dados/regras/pedidos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
 
@@ -90,7 +91,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
     <View style={e.icone}>
       {(() => {
         const I = moto ? Bike : (ICONE[p.k] ?? Gift);
-        return <I color={cores['texto-suave']} size={20} strokeWidth={2} />;
+        return <I color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />;
       })()}
     </View>
   );
@@ -111,7 +112,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
       <Pressable accessibilityRole="button" accessibilityHint="Abre o lugar do pedido" onPress={() => irPara(p)} style={({ pressed }) => [e.linha, e.centro, pressed && { opacity: 0.6 }]}>
         {cabeca}
         <View style={e.corpo}>{corpo}</View>
-        <ChevronRight color={cores['texto-suave']} size={18} strokeWidth={2} />
+        <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
       </Pressable>
     );
   return (
@@ -148,10 +149,10 @@ export function LinhaPedido({ p }: { p: Pedido }) {
 const e = StyleSheet.create({
   linha: { flexDirection: 'row', gap: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[2] },
   centro: { alignItems: 'center', minHeight: ESPACO_SEDA.toque },
-  icone: { width: 32, alignItems: 'center' },
-  corpo: { flex: 1, gap: 2 },
-  texto: { fontSize: 16, lineHeight: 22, fontFamily: FONTE.regular },
-  sub: { fontSize: 13, fontFamily: FONTE.regular },
+  icone: { width: tam(32), alignItems: 'center' },
+  corpo: { flex: 1, gap: tam(2) },
+  texto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular },
+  sub: { fontSize: tam(13), fontFamily: FONTE.regular },
   comentario: { marginTop: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
   botao: { flex: 1 },
