@@ -362,7 +362,7 @@
     "personalizacao.blocos"
    ]
   },
-  "src/components/EscolherPaleta.tsx#EscolherPaleta": {
+  "src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa": {
    "funcionalidades": [
     "P-APARENCIA-COR",
     "personalizacao.aparencia"
@@ -3435,13 +3435,6 @@
     "busca"
    ]
   },
-  "src/components/EscolherPaleta.tsx": {
-   "modulo": "personalizacao",
-   "funcionalidades": [
-    "P-APARENCIA-COR",
-    "personalizacao.aparencia"
-   ]
-  },
   "src/components/IconeProduto.tsx": {
    "modulo": "compras",
    "soPeloModulo": true
@@ -3924,6 +3917,13 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
+   ]
+  },
+  "src/components/eu/EscolherCorDaCasa.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-APARENCIA-COR",
+    "personalizacao.aparencia"
    ]
   },
   "src/components/eu/FormDieta.tsx": {
@@ -5485,6 +5485,7 @@
   "src/tema/seda.ts": {
    "modulo": "design-system",
    "funcionalidades": [
+    "P-APARENCIA-COR",
     "design-system.seda"
    ]
   },

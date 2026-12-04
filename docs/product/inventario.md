@@ -81,7 +81,7 @@
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
 | `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:47` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
-| `EscolherPaleta` | `src/components/EscolherPaleta.tsx:10` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
+| `EscolherCorDaCasa` | `src/components/eu/EscolherCorDaCasa.tsx:14` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |

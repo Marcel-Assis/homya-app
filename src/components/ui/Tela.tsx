@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Pressable, StyleSheet, View, type ScrollView } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions, type ScrollView } from "react-native";
 import { BlurView } from "expo-blur";
 import Animated, {
   Extrapolation,
@@ -41,7 +41,7 @@ import {
 
 import { Icone } from "./Icone";
 import { BotaoComoFunciona } from "./Previa";
-import { LuzDoAlto } from "./Sol";
+import { FundoLuz } from "./FundoLuz";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
 
@@ -84,7 +84,8 @@ export function Tela({
   rolagem,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { cores, modo } = useTema();
+  const { cores, modo, corDaCasa } = useTema();
+  const { height: altura } = useWindowDimensions();
   const router = useRouter();
   const nav = useNavigation();
   const rota = useRoute();
@@ -94,16 +95,12 @@ export function Tela({
     () => sv.current as unknown as ComponentRef<typeof ScrollView>,
     [sv],
   );
-  /* a luz do alto sobe junto com a tela, mas não desce quando a pessoa puxa o alto para baixo (Gus 01/11): fica parada atrás,
-     como o fundo do iPhone, e só o conteúdo estica */
+  /* a rolagem, para a barra fina do alto (a luz da Seda fica parada atrás, como nas abas) */
   const y = useSharedValue(0);
   const aoRolarNaTela = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y;
     scheduleOnRN(aoRolar, e.contentOffset.y);
   });
-  const luz = useAnimatedStyle(() => ({
-    transform: [{ translateY: -Math.max(0, y.value) }],
-  }));
   /* a barra fina do alto (curadoria de espaço, Gus 01/11), como no iPhone: o título grande sobe com a tela e, no lugar dele, uma
      barra de 44 pt com o nome no centro (o toque volta ao alto); nas abas, o sino e você à direita; nas páginas, o voltar */
   const [barra, setBarra] = useState(false);
@@ -155,13 +152,13 @@ export function Tela({
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View className="flex-1 bg-background">
-      {/* Suave: a luz do alto, atrás do título; fora da rolagem, para não descer com o puxão do alto */}
-      <Animated.View
+      {/* a luz da Homya Seda (Gus 04/12/2026, lote 1), parada atrás da rolagem como nas abas; no lugar da luz do alto do Suave */}
+      <View
         pointerEvents="none"
-        style={[{ position: "absolute", top: 0, left: 0, right: 0 }, luz]}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, height: altura }}
       >
-        <LuzDoAlto altura={insets.top + 300} />
-      </Animated.View>
+        <FundoLuz modo={modo} cor={corDaCasa} />
+      </View>
       <Animated.ScrollView
         ref={sv}
         onScroll={aoRolarNaTela}

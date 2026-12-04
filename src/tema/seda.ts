@@ -5,6 +5,8 @@
    Regras: o botão é invertido (acao), nunca verde; a cor da casa (acento) pinta só a luz do fundo e o ponto do "homya."; texto 4,5:1 sobre
    o fundo, o cartão sólido e o vidro nos dois temas (o teste __tests__/seda.test.ts confere cada par). */
 
+import type { Paleta } from './tokens';
+
 export type ModoSeda = 'escuro' | 'claro';
 export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
 export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
@@ -62,6 +64,17 @@ export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSe
     luz: { escuro: { profunda: '#07050A', media: '#170A28', viva: '#8C4FD0' }, claro: { profunda: '#F2EFF5', media: '#E3D7EF', viva: '#B994DE' } },
   },
 ];
+/* a cor de destaque do Suave que acompanha cada cor da casa, para as telas que ainda não passaram (e o caminho de volta, para quem
+   já tinha escolhido uma no Suave: Azul vira Azul, Rosa vira Âmbar, Violeta vira Ametista; o Índigo, que era o padrão e fica guardado
+   mesmo sem escolha, e o resto viram Verde, a cor padrão) */
+const PALETA_DA_COR: Record<CorDaCasa, Paleta> = { verde: 'verde', azul: 'azul', ambar: 'rosa', ametista: 'violeta' };
+export const paletaDaCor = (c: CorDaCasa): Paleta => PALETA_DA_COR[c] ?? 'verde';
+export function corDaPaleta(p: string | undefined): CorDaCasa {
+  if (p === 'azul') return 'azul';
+  if (p === 'rosa') return 'ambar';
+  if (p === 'violeta') return 'ametista';
+  return COR_DA_CASA_PADRAO;
+}
 const casa = (id: CorDaCasa) => CORES_DA_CASA.find(c => c.id === id) ?? CORES_DA_CASA[0];
 
 export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): CoresSeda {
@@ -71,7 +84,7 @@ export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): 
 /* a luz do fundo (FundoLuz): duas dobras grandes quase pretas e um trecho curto de brilho desfocado que vaza pela borda de um cartão.
    Sem fio fino nas bordas, só luz desfocada, que esconde as imperfeições do traço (Gus, 04/12: "luz aparecendo sem querer").
    Desenho num quadro de 390 × 844, alinhado ao topo e cortado nas laterais (xMidYMin slice). */
-export const DOBRA_PRINCIPAL = 'M-60 160 C 80 300, 120 520, 470 560';
+export const DOBRA_PRINCIPAL = 'M-60 160 C 80 330, 150 660, 470 780';
 export const DOBRA_DE_CIMA = 'M140 -60 C 180 120, 300 200, 470 190';
 export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) {
   const e = modo === 'escuro';
@@ -86,11 +99,12 @@ export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) 
     opacidadeDeCima: e ? 1 : 0.9,
   };
 }
-/* a luz some antes da lista: máscara de 100% até 38% da altura, 35% em 70% e zero no fim */
+/* a luz vai até perto do menu e some devagar, sem parecer que o papel de parede acaba no meio (Gus, 04/12/2026): máscara de 100%
+   até 55% da altura, 60% em 85% e zero no fim; a dobra desce até 780 de 844 */
 export const MASCARA_DO_FUNDO = [
   { ate: 0, opacidade: 1 },
-  { ate: 0.38, opacidade: 1 },
-  { ate: 0.7, opacidade: 0.35 },
+  { ate: 0.55, opacidade: 1 },
+  { ate: 0.85, opacidade: 0.6 },
   { ate: 1, opacidade: 0 },
 ] as const;
 
