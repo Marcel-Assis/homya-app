@@ -54,7 +54,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (26 arquivos, 2905 linhas)
+## Código (27 arquivos, 2955 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -63,7 +63,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Perfil.tsx` | 540 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas |
 | `src/dados/regras/ajuda.ts` | 301 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/dados/regras/perfil.ts` | 300 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/components/eu/Ajustes.tsx` | 249 | Ajustes (SHEETS.prefs do PWA) e Aparência. | Ajustes, PausarDias, OQueAvisar, Aparencia |
+| `src/components/eu/Ajustes.tsx` | 250 | Ajustes (SHEETS.prefs do PWA) e Aparência. | Ajustes, PausarDias, OQueAvisar, Aparencia |
 | `src/components/eu/Ajuda.tsx` | 245 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/HabitosSeda.tsx` | 180 | Os hábitos no Pessoal da Homya Seda (Gus, 04/12/2026): | CartaoVoceHoje, LinhaHabitoSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
@@ -74,6 +74,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
+| `src/components/eu/EscolherCorDaCasa.tsx` | 49 | A cor da casa (Homya Seda, Gus 04/12/2026): | EscolherCorDaCasa |
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
 | `src/dados/chavesDoAdmin.ts` | 39 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | ADMINS_DE_TESTE, ehAdminDeTeste, useLiberarTudo |
 | `src/components/Avatar.tsx` | 36 | A pessoa: | Avatar |

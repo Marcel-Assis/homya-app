@@ -1,5 +1,6 @@
 /* Tokens: a lista do Tailwind é a mesma do app, toda paleta tem todas as cores, e o texto sobre a cor de destaque
    passa no contraste AA (4,5:1) nos dois temas e nas 6 paletas. */
+import { corDaPaleta, coresSeda } from '../src/tema/seda';
 import { CORES, DALTONISMO, PALETAS, coresDe, degradeDe, type Cor, type Modo, type Paleta } from '../src/tema/tokens';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { CORES: LISTA_TAILWIND } = require('../src/tema/cores-lista');
@@ -23,7 +24,8 @@ describe.each(MODOS)('tema %s', modo => {
   test.each(PALETAS.map(p => p.id))('paleta %s: todas as cores e contraste AA', paleta => {
     const c = coresDe(modo, paleta);
     for (const k of CORES) expect(c[k]).toMatch(k.startsWith('vidro') ? /^#[0-9a-fA-F]{8}$/ : /^#[0-9a-fA-F]{6}$/);
-    expect(c.destaque).toBe(PALETAS.find(p => p.id === paleta)![modo]);
+    /* a ponte da Seda (Gus 04/12/2026): a cor de destaque é o acento da cor da casa que acompanha a paleta */
+    expect(c.destaque).toBe(coresSeda(modo, corDaPaleta(paleta)).marca);
     expect(contraste(c.destaque, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.destaque, c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
@@ -94,14 +96,14 @@ describe.each(MODOS)('daltonismo no tema %s', modo => {
   });
 });
 
-/* um tema só (Gus 01/11): a cor de destaque troca o botão, o ícone e o que era do índigo; o estado (feito, atenção, atrasado) fica igual */
+/* a ponte da Seda (Gus 04/12/2026, lote 1): o botão é invertido (a cor do texto), a cor de destaque vai no anel e no nome,
+   e o estado (feito, atenção, atrasado), o fundo e o cartão são os da Seda, iguais em toda cor */
 describe.each(PARES)('cor de destaque no tema %s, paleta %s', (modo, paleta) => {
-  test('vai no botão, no ícone das tarefas, no anel e no primeiro cartão; o estado não muda', () => {
+  test('o botão é invertido, o destaque vai no anel e no nome; o estado e o fundo não mudam', () => {
     const c = coresDe(modo, paleta), base = coresDe(modo, 'indigo');
-    for (const k of ['primary', 'ring', 'grafico-1', 'pessoa-1'] as const) expect(c[k]).toBe(c.destaque);
-    /* no Índigo, o nome e o brilho ficam nos tons próprios do índigo (AA sobre a luz do alto) */
-    if (paleta !== 'indigo') for (const k of ['nome', 'brilho-1', 'brilho-2'] as const) expect(c[k]).toBe(c.destaque);
-    for (const k of ['success', 'warning', 'destructive', 'background', 'card', 'foreground'] as const) expect(c[k]).toBe(base[k]);
-    expect(degradeDe(c, 'grafico-1')).toEqual([c.destaque, c.destaque]);
+    expect(c.primary).toBe(c.foreground);
+    for (const k of ['ring', 'nome'] as const) expect(c[k]).toBe(c.destaque);
+    for (const k of ['success', 'warning', 'destructive', 'background', 'card', 'foreground', 'primary'] as const) expect(c[k]).toBe(base[k]);
+    expect(degradeDe(c, 'grafico-1')).toEqual([c['grafico-1'], c['grafico-1']]);
   });
 });

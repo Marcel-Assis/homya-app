@@ -206,7 +206,7 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
   const c = { ...BASE[modo] };
   if (cvd !== 'off') Object.assign(c, CVD[cvd]?.[modo]);
   const p = PALETAS.find(x => x.id === paleta);
-  if (!p || paleta === 'indigo') return comPonte(c, modo, paleta);
+  if (!p || paleta === 'indigo') return comPonte(c, modo, paleta, cvd);
   const t = TROCAS[paleta][modo];
   /* a cor de destaque vale em tudo o que era do índigo: botão, + do menu, aba aberta, ícone e círculo das tarefas, o primeiro
      cartão, a primeira cor do gráfico, o anel e a foto sem imagem */
@@ -219,7 +219,7 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
     'luz-1': l1, 'luz-2': l2, 'luz-3': l3,
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
-  return comPonte(c, modo, paleta);
+  return comPonte(c, modo, paleta, cvd);
 }
 
 /* a ponte para a Homya Seda (Gus, 04/12/2026, lote 1: "a cor de fundo e o design ainda é do tema antigo"): as telas que ainda usam as
@@ -244,9 +244,10 @@ const PONTE: Record<Modo, Partial<Cores>> = {
     'luz-1': '#F7F8F8', 'luz-2': '#F7F8F8', 'luz-3': '#F7F8F8',
   },
 };
-function comPonte(c: Cores, modo: Modo, paleta: Paleta): Cores {
+function comPonte(c: Cores, modo: Modo, paleta: Paleta, cvd: Daltonismo): Cores {
   const acento = coresSeda(modo, corDaPaleta(paleta)).marca;
-  return { ...c, ...PONTE[modo], destaque: acento, ring: acento, nome: acento };
+  /* as cores para daltonismo valem por cima das de estado da Seda */
+  return { ...c, ...PONTE[modo], ...(cvd !== 'off' ? CVD[cvd]?.[modo] : {}), destaque: acento, ring: acento, nome: acento };
 }
 
 /* tipografia: Hanken Grotesk (a gratuita mais perto da Tomato Grotesk da Ticto), um arquivo por peso.

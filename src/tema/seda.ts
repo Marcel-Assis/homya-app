@@ -83,7 +83,7 @@ export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): 
 /* a luz do fundo (FundoLuz): duas dobras grandes quase pretas e um trecho curto de brilho desfocado que vaza pela borda de um cartão.
    Sem fio fino nas bordas, só luz desfocada, que esconde as imperfeições do traço (Gus, 04/12: "luz aparecendo sem querer").
    Desenho num quadro de 390 × 844, alinhado ao topo e cortado nas laterais (xMidYMin slice). */
-export const DOBRA_PRINCIPAL = 'M-60 160 C 80 300, 120 520, 470 560';
+export const DOBRA_PRINCIPAL = 'M-60 160 C 80 330, 150 660, 470 780';
 export const DOBRA_DE_CIMA = 'M140 -60 C 180 120, 300 200, 470 190';
 export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) {
   const e = modo === 'escuro';
@@ -98,11 +98,12 @@ export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) 
     opacidadeDeCima: e ? 1 : 0.9,
   };
 }
-/* a luz some antes da lista: máscara de 100% até 38% da altura, 35% em 70% e zero no fim */
+/* a luz vai até perto do menu e some devagar, sem parecer que o papel de parede acaba no meio (Gus, 04/12/2026): máscara de 100%
+   até 55% da altura, 60% em 85% e zero no fim; a dobra desce até 780 de 844 */
 export const MASCARA_DO_FUNDO = [
   { ate: 0, opacidade: 1 },
-  { ate: 0.38, opacidade: 1 },
-  { ate: 0.7, opacidade: 0.35 },
+  { ate: 0.55, opacidade: 1 },
+  { ate: 0.85, opacidade: 0.6 },
   { ate: 1, opacidade: 0 },
 ] as const;
 
