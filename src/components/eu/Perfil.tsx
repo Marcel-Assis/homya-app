@@ -21,6 +21,7 @@ import {
   LEVELS,
   statDe,
   bordaDe,
+  escolhaDoAnelDe,
   nivel,
   titulos,
   tituloDe,
@@ -42,7 +43,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       onPress={aoAbrir}
       /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
       className="mb-6 flex-row items-center gap-4 rounded-[20px] bg-card p-4 active:bg-accent">
-      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} escolha={jogo ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
           {casa.display_name}
@@ -90,7 +91,7 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
       <View className="mb-6 items-center gap-2">
         {/* tocar na foto abre o Editar, como no contato do iPhone */}
         <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil: foto, emoji, borda e título" onPress={aoEditar} disabled={!aoEditar} className="active:opacity-80">
-          <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+          <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} escolha={jogo ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
         </Pressable>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {jogo ? `Nível ${L.n} · ${tituloDe(ctx, ctx.eu)}` : casa.name}
@@ -177,7 +178,7 @@ export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFe
       {/* a prévia: como a casa te vê (no ranking, nas tarefas e na Casa) */}
       <View className="mb-6 items-center gap-1" accessibilityLiveRegion="polite">
         <View className="mb-2">
-          <Avatar nome={nome || casa.display_name} tamanho={96} borda={jogo ? borda : null} foto={foto.atual} emoji={emoji} />
+          <Avatar nome={nome || casa.display_name} tamanho={96} borda={jogo ? borda : null} escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={foto.atual} emoji={emoji} />
         </View>
         <Texto estilo="titulo" numberOfLines={1}>
           {nome.trim() || casa.display_name}

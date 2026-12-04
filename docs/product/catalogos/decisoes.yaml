@@ -1072,7 +1072,7 @@ decisoes:
   datas:
   - 04/12/2026
   fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya), prints v42 aprovados às 21:28Z ("liga e cores das bordas aprovados")
-  texto: 'Revê a DEC-M-027: o anel de luz segue, mas a pessoa escolhe a cor desde o começo: dez cores livres (Verde, Azul, Ametista, Âmbar, Rosa, Vermelho, Ciano, Lima, Branco e Aurora) e Cobre, Prata e Ouro, que se ganham pelo nível. Sem escolha, o anel segue o tom do nível. members.border guarda a escolha (201 a 213, migração v194). A liga das casas fica em destaque na Casa, num cartão logo abaixo de "A casa na semana".'
+  texto: 'Revê a DEC-M-027: o anel de luz segue, mas a pessoa escolhe a cor desde o começo: dez cores livres (Verde, Azul, Ametista, Âmbar, Rosa, Vermelho, Ciano, Lima, Branco e Aurora) e Cobre, Prata e Ouro, que se ganham pelo nível. Sem escolha, o anel segue o tom do nível. members.border guarda a escolha (201 a 213, migração v194). A liga das casas fica em destaque na Casa, num cartão logo abaixo de "A casa na semana". Às 21:44Z o Gus deu ok à migração v194 e à abertura na Seda (fundo, luz da cor da casa e fio de luz; splash das lojas no mesmo fundo).'
   modulos:
   - gamificacao
   - casa

@@ -17,7 +17,7 @@ export function Avatar({ nome, tamanho = 36, borda, escolha, uid, parado, foto, 
   const { cores } = useTema();
   const letra = tamanho >= 56 ? 'text-titulo' : 'text-rotulo';
   return (
-    <ComBorda k={uid ? n : borda} escolha={escolha !== undefined ? escolha : daCasa} tamanho={tamanho} parado={parado}>
+    <ComBorda k={uid ? n : borda} escolha={escolha !== undefined ? escolha : uid && n == null ? null : daCasa} tamanho={tamanho} parado={parado}>
       <View style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
         {/* tom sobre tom (Suave): o fundo suave da paleta com a letra na cor dela, que passa no AA em toda paleta e tema de cor */}
         <Svg width={tamanho} height={tamanho} style={{ position: 'absolute' }}>
