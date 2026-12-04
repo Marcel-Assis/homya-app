@@ -25,6 +25,13 @@ export function useNivelDe(uid: string | null | undefined): number | null {
   }, [uid, dados.perfil.ocultos, dados.perfil.stats, dados.conclusoes]);
 }
 
+/* a cor do anel que a pessoa escolheu (members.border na casa de agora; bordas/anel.ts decide se ainda vale) */
+export function useEscolhaDoAnel(uid: string | null | undefined): number | null {
+  const { dados } = useDados();
+  if (!uid) return null;
+  return (dados.membros.find(m => m.user_id === uid) as { border?: number | null } | undefined)?.border ?? null;
+}
+
 export function usePerfil() {
   const { dados, eu, casaId, mudar } = useDados();
   const hoje = hojeStr();
@@ -68,12 +75,13 @@ export function usePerfil() {
     },
     [eu, casaId, dados.membros, mudar],
   );
-  /* título e borda do nível atual gravam null: acompanham os próximos níveis */
+  /* título do nível atual grava null: acompanha os próximos níveis. A borda só grava quando muda de verdade: a cor do anel que a pessoa
+     escolheu (members.border, bordas/anel.ts) não some ao trocar o título */
   const salvarTituloBorda = useCallback(
     (titulo: string | null, borda: number | null) => {
       if (!ctx) return () => {};
       const L = nivel(ctx, ctx.eu);
-      return trocarMembro({ title: titulo && titulo !== L.nome ? titulo : null, border: borda && borda !== L.n ? borda : null });
+      return trocarMembro({ title: titulo && titulo !== L.nome ? titulo : null, ...(borda && borda !== L.n ? { border: borda } : {}) });
     },
     [ctx, trocarMembro],
   );

@@ -44,8 +44,12 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - No Pessoal, Sua semana (Semana · Mês), cada hábito e cada projeto têm as seções nas abas sublinhadas logo abaixo do título, acima do cartão; escolha dentro de formulário segue no Segmentado (lote 7, Gus aprovou em 04/12/2026 às 20:37Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - Entrada na Seda (lote 8, Gus aprovou em 04/12/2026 às 21:06Z): a tela inicial diz "A casa em ordem. Peça e o Homya monta.", mostra um exemplo do que a IA faz (sem nome de ninguém) e só Apple, Google e "Entrar com e-mail"; o formulário abre com Criar cadastro · Já tenho cadastro nas abas sublinhadas e "Voltar" à direita. (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#ExemploDaIa`)
 - Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores". (`design-system.seda`; evidência: `src/components/entrada/PecaAoHomya.tsx#PecaAoHomya`)
+- A tela inicial mostra quatro exemplos da IA que trocam a cada 2,5 s (dividir o aluguel, faxina de sábado, lista do mercado e uma pergunta de gastos), com pontos embaixo; quem pediu menos movimento vê só o primeiro (Gus 04/12/2026). (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#EXEMPLOS_DA_ENTRADA`)
+- A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando. (`design-system.seda`; evidência: `public/index.html`)
+- A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
+- O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (43 arquivos, 5005 linhas)
+## Código (43 arquivos, 5011 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -64,7 +68,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/TelaSeda.tsx` | 145 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
-| `src/tema/seda.ts` | 124 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
+| `src/tema/seda.ts` | 130 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
 | `src/components/ui/Ordenar.tsx` | 123 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/tema/TemaProvider.tsx` | 120 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTema, useSeda |

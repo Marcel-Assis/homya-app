@@ -199,3 +199,36 @@ export function resumoDaCasa(D: Ranking | null, o: { liga: boolean; titulo: stri
   }
   return o.titulo || (o.pessoas === 1 ? '1 pessoa' : `${o.pessoas} pessoas`);
 }
+
+/* o cartão da liga na Casa (Gus 04/12/2026: "quero que a liga fique bastante presente em casa"): a liga do mês, o lugar, a barra até a
+   próxima liga, quem passar e as casas em volta da sua (a de cima, a sua e a de baixo) */
+export type CartaoDaLiga = {
+  liga: number;
+  nome: string;
+  lugar: string;
+  pts: number;
+  subir: { texto: string; fracao: number } | null;
+  frase: string;
+  vizinhas: CasaNaLiga[];
+};
+export function cartaoDaLiga(D: Ranking, agora = new Date()): CartaoDaLiga {
+  const me = minhaCasa(D);
+  const pts = ptsDoMes(D);
+  const z = paraSubir(D);
+  const casas = D.houses || D.rows.length;
+  const r = rival(D);
+  const d = diasAteFechar(D, agora);
+  const fecha = d === 0 ? 'Fecha hoje à noite.' : d === 1 ? 'Fecha amanhã.' : `Fecha em ${d} dias.`;
+  const disputa = r ? `Faltam ${r.falta} pts para passar a ${r.casa.name}.` : me?.pos === 1 && casas > 1 ? 'A sua casa lidera a liga.' : '';
+  const i = me ? D.rows.indexOf(me) : -1;
+  const vizinhas = i < 0 || D.rows.length < 2 ? [] : D.rows.slice(Math.max(0, Math.min(i - 1, D.rows.length - 3)), Math.max(0, Math.min(i - 1, D.rows.length - 3)) + 3);
+  return {
+    liga: D.league || 0,
+    nome: `Liga ${nomeDaLiga(D.league)}`,
+    lugar: me && casas > 1 ? `${me.pos}º lugar entre ${casas} casas` : 'A casa entra no ranking ao concluir uma tarefa',
+    pts,
+    subir: z ? { texto: `${z.marca} para subir à ${nomeDaLiga(z.prox)}`, fracao: Math.max(0, Math.min(1, pts / z.marca)) } : null,
+    frase: [disputa, fecha].filter(Boolean).join(' '),
+    vizinhas,
+  };
+}

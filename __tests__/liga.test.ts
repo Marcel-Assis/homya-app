@@ -21,3 +21,31 @@ test('cada liga com a sua cor, da Bronze à Lenda', () => {
   expect(corDaLiga(9)).toBe('liga-9');
   expect(corDaLiga(12)).toBe('liga-9');
 });
+
+import { cartaoDaLiga } from '@/dados/regras/ligas';
+describe('o cartão da liga na Casa', () => {
+  const casa = (pos: number, pts: number, me = false) => ({ pos, id: `c${pos}`, name: me ? 'Sua casa' : `Casa ${pos}`, avatar: null, frame: null, title: null, harmony: null, lg: 2, pts, active: 1, members: 2, me });
+  const D = {
+    ws: '2026-12-01', ends_at: '2027-01-01T03:00:00Z', league: 2, best: 2, public: true, up: 0, down: 0, mix: null, reached: null,
+    rows: [casa(1, 500), casa(2, 434), casa(3, 420, true), casa(4, 398), casa(5, 300)], houses: 12, pts: 150,
+  };
+  test('a liga, o lugar, a barra e quem passar', () => {
+    const c = cartaoDaLiga(D, new Date('2026-12-04T12:00:00Z'));
+    expect(c.nome).toBe('Liga Ouro');
+    expect(c.lugar).toBe('3º lugar entre 12 casas');
+    expect(c.subir?.texto).toBe('180 para subir à Esmeralda');
+    expect(c.frase).toBe('Faltam 15 pts para passar a Casa 2. Fecha em 27 dias.');
+    expect(c.vizinhas.map(r => r.pos)).toEqual([2, 3, 4]);
+  });
+  test('em primeiro, lidera; as vizinhas ficam nas três de cima', () => {
+    const rows = [casa(1, 500, true), casa(2, 400), casa(3, 300), casa(4, 200)];
+    const c = cartaoDaLiga({ ...D, rows, pts: 500 }, new Date('2026-12-31T12:00:00Z'));
+    expect(c.frase).toBe('A sua casa lidera a liga. Fecha hoje à noite.');
+    expect(c.vizinhas.map(r => r.pos)).toEqual([1, 2, 3]);
+  });
+  test('sozinha no ranking: sem lista e com o convite a pontuar', () => {
+    const c = cartaoDaLiga({ ...D, rows: [casa(1, 10, true)], houses: 1, pts: 10 }, new Date('2026-12-04T12:00:00Z'));
+    expect(c.vizinhas).toEqual([]);
+    expect(c.lugar).toBe('A casa entra no ranking ao concluir uma tarefa');
+  });
+});
