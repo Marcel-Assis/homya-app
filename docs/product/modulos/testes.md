@@ -14,13 +14,13 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (130 arquivos, 10821 linhas)
+## Código (130 arquivos, 10835 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `__tests__/homya2-blocos.test.ts` | 490 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/homya2-blocos.test.ts` | 504 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 456 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |

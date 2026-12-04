@@ -1289,7 +1289,10 @@
    ]
   },
   "memory_facts": {
-   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#lerMemoria"
+   ],
+   "soPeloModulo": true
   },
   "movie_people": {
    "funcionalidades": [
@@ -1740,10 +1743,16 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_memoria_apagar": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#esquecerMemoria"
+   ],
+   "soPeloModulo": true
   },
   "assistente_memoria_salvar": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#voltarMemoria"
+   ],
+   "soPeloModulo": true
   },
   "assistente_registrar": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -5547,15 +5556,15 @@
   "tabelas": {
    "total": 84,
    "ligados": 41,
-   "justificados": 32,
-   "soPeloModulo": 11,
+   "justificados": 31,
+   "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 172,
    "ligados": 41,
-   "justificados": 109,
-   "soPeloModulo": 22,
+   "justificados": 107,
+   "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {

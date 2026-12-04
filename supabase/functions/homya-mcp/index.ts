@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerTirar, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -70,6 +70,18 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "criar_tarefa": return criado("apagar_tarefa", "tarefa_id");
     case "criar_compromisso": return criado("apagar_compromisso", "compromisso_id");
     case "anotar": return criado("apagar_anotacao", "anotacao_id");
+    case "lembrar": {
+      // trocar o que já existia volta ao texto antigo; o que nasceu volta com esquecer
+      const m = lerLembrar(a);
+      if ("erro" in m) return null;
+      const { data: v } = await c.db.from("memory_facts").select("valor").eq("owner_id", c.eu).eq("categoria", m.categoria).eq("chave", m.chave).maybeSingle();
+      return v ? { bloco: "lembrar", args: { categoria: m.categoria, assunto: m.chave, o_que: v.valor } } : criado("esquecer", "memoria_id");
+    }
+    case "esquecer": {
+      const id = lerId(a.memoria_id);
+      const { data: m } = id ? await c.db.from("memory_facts").select("categoria,chave,valor").eq("id", id).eq("owner_id", c.eu).maybeSingle() : { data: null };
+      return m ? { bloco: "lembrar", args: { categoria: m.categoria, assunto: m.chave, o_que: m.valor } } : null;
+    }
     case "adicionar_compras": {
       const { data: lista } = await c.db.from("shopping_items").select("title").eq("household_id", c.casa).eq("checked", false).limit(500);
       const r = lerCompras(a, (lista ?? []).map(x => x.title));
@@ -259,12 +271,12 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     // o antes e o depois (Gus 04/12, DEC-M-026): o que foi feito nos últimos 7 dias, os próximos 7 e as contas do mês
     const d = new Date(`${c.hoje}T12:00:00Z`);
     const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
-    const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas] = await Promise.all([
+    const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria] = await Promise.all([
       ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
-      ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"),
+      ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"), ler("ver_memoria"),
     ]);
     const contexto = blocoDeContexto(c.hoje, agora || "?", [
-      ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
+      ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
       ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
     ]);
     const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
@@ -290,7 +302,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     const propostas = await Promise.all(r.propostas.map(async p => {
       const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
         : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : "conta_id" in p.args ? ["bills", "title", "conta_id"]
-        : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : [];
+        : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"] : [];
       const id = campo ? lerId(p.args[campo]) : null;
       if (!tabela || !id) return p;
       const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();

@@ -4,11 +4,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Blocks, Copy, History, Plug, Unplug } from 'lucide-react-native';
+import { Blocks, Brain, Copy, History, Plug, Unplug } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { apagarRegistro, desconectar, ENDERECO_CONECTOR, lerAcessos, lerRegistro, useHomya2Liberado, type Acesso, type Registro } from '@/dados/homya2';
+import { apagarRegistro, desconectar, ENDERECO_CONECTOR, esquecerMemoria, lerAcessos, lerMemoria, lerRegistro, useHomya2Liberado, voltarMemoria, type Acesso, type Lembranca, type Registro } from '@/dados/homya2';
 import { FERRAMENTAS } from '../../../../supabase/functions/homya-mcp/blocos';
 
 const quando = (iso: string) => {
@@ -28,11 +28,13 @@ export default function PaginaHomya2() {
   const aviso = useAviso();
   const [acessos, setAcessos] = useState<Acesso[] | null | 'erro'>(null);
   const [registro, setRegistro] = useState<Registro[] | null | 'erro'>(null);
+  const [memoria, setMemoria] = useState<Lembranca[] | null | 'erro'>(null);
 
   const reler = useCallback(async () => {
-    const [a, r] = await Promise.all([lerAcessos(), lerRegistro()]);
+    const [a, r, m] = await Promise.all([lerAcessos(), lerRegistro(), lerMemoria()]);
     setAcessos(a ?? 'erro');
     setRegistro(r ?? 'erro');
+    setMemoria(m ?? 'erro');
   }, []);
   useEffect(() => { if (liberado) void reler(); }, [liberado, reler]);
 
@@ -57,6 +59,13 @@ export default function PaginaHomya2() {
     setRegistro([]);
     aviso('Registro apagado');
   };
+  /* tocar esquece na hora, com Desfazer (desfazer em vez de confirmar) */
+  const esquecer = async (m: Lembranca) => {
+    setMemoria(l => (Array.isArray(l) ? l.filter(x => x.id !== m.id) : l));
+    if (!(await esquecerMemoria(m.id))) { aviso('Não deu para esquecer. Confira a conexão.'); void reler(); return; }
+    aviso('Esquecido', { desfazer: () => void voltarMemoria(m).then(() => reler()) });
+  };
+  const lembrancas = Array.isArray(memoria) ? memoria : [];
   const nomeDaIa = (id: string) => (Array.isArray(acessos) ? acessos.find(a => a.clienteId === id)?.nome : undefined) ?? 'Sua IA';
   const lista = Array.isArray(registro) ? registro : [];
 
@@ -103,6 +112,16 @@ export default function PaginaHomya2() {
               }
             />
           ))
+        )}
+      </Grupo>
+
+      <Grupo rotulo="O que a IA lembra" nota="Ela só guarda o que você contou e aprovou num cartão. Toque para esquecer.">
+        {memoria === 'erro' ? (
+          <Linha titulo="Não deu para ler" detalhe="Toque para tentar de novo" aoTocar={() => void reler()} />
+        ) : memoria && !lembrancas.length ? (
+          <Linha icone={Brain} titulo="Nada ainda" detalhe='Conte na conversa, por exemplo "não como carne" ou "tenho um gato"' />
+        ) : (
+          lembrancas.map(m => <Linha key={m.id} titulo={m.valor} detalhe={m.chave} aoTocar={() => void esquecer(m)} />)
         )}
       </Grupo>
 
