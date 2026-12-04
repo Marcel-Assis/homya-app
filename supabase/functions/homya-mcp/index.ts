@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, lerCompras, lerId, lerTirar, type Json,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerTirar, type Json,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -124,6 +124,56 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if ("fixada" in a) volta.fixada = !!n.pinned;
       return { bloco: "editar_anotacao", args: volta };
     }
+    case "criar_conta": return criado("apagar_conta", "conta_id");
+    case "anotar_gasto": return criado("apagar_gasto", "gasto_id");
+    case "pagar_conta": case "desmarcar_conta": {
+      const id = lerId(a.conta_id);
+      const mes = lerMes(a.mes, c.hoje);
+      if (!id || !mes) return null;
+      const { data: p } = await c.db.from("bill_payments").select("paid,amount").eq("bill_id", id).eq("month", mes).maybeSingle();
+      const args = { conta_id: id, mes: mes.slice(0, 7), confirmado: true };
+      if (nome === "pagar_conta") return p?.paid ? null : { bloco: "desmarcar_conta", args };
+      return p?.paid ? { bloco: "pagar_conta", args: { ...args, valor: Number(p.amount) } } : null;
+    }
+    case "editar_conta": case "apagar_conta": {
+      const id = lerId(a.conta_id);
+      const { data: b } = id
+        ? await c.db.from("bills").select("title,amount,due_day,variable,recurring,month,start_month,private,assigned_to").eq("id", id).eq("household_id", c.casa).maybeSingle()
+        : { data: null };
+      if (!b) return null;
+      const nomeDe = async (u: string | null) => {
+        if (!u) return "";
+        if (u === c.eu) return "eu";
+        const { data: m } = await c.db.from("members").select("display_name").eq("household_id", c.casa).eq("user_id", u).maybeSingle();
+        return (m?.display_name as string | undefined) ?? "";
+      };
+      if (nome === "apagar_conta") {
+        const quem = b.private ? "" : await nomeDe(b.assigned_to);
+        return {
+          bloco: "criar_conta",
+          args: {
+            titulo: b.title, dia_vencimento: b.due_day, ...(b.amount !== null ? { valor: Number(b.amount) } : {}), varia: !!b.variable,
+            repete: b.recurring ? "todo_mes" : "uma_vez", ...((b.recurring ? b.start_month : b.month) ? { mes: String(b.recurring ? b.start_month : b.month).slice(0, 7) } : {}),
+            so_minha: !!b.private, ...(quem ? { quem_paga: quem } : {}),
+          },
+        };
+      }
+      const volta: Json = { conta_id: id, confirmado: true };
+      if ("titulo" in a) volta.titulo = b.title;
+      if ("valor" in a && b.amount !== null) volta.valor = Number(b.amount);
+      if ("dia_vencimento" in a) volta.dia_vencimento = b.due_day;
+      if ("quem_paga" in a) volta.quem_paga = await nomeDe(b.assigned_to);
+      return Object.keys(volta).length > 2 ? { bloco: "editar_conta", args: volta } : null;
+    }
+    case "apagar_gasto": {
+      const id = lerId(a.gasto_id);
+      const { data: g } = id ? await c.db.from("expenses").select("title,amount,category,day,private").eq("id", id).maybeSingle() : { data: null };
+      if (!g) return null;
+      return {
+        bloco: "anotar_gasto",
+        args: { titulo: String(g.title).slice(0, 40), valor: Number(g.amount), dia: String(g.day).slice(0, 10), ...(TIPOS_DE_GASTO.includes(g.category as string) ? { tipo: g.category } : {}), da_casa: !g.private },
+      };
+    }
     default: return null; // concluir_tarefa: sem volta pelo chat (a tarefa que repete já criou a próxima)
   }
 }
@@ -191,7 +241,8 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
     const propostas = await Promise.all(r.propostas.map(async p => {
       const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
-        : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : [];
+        : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : "conta_id" in p.args ? ["bills", "title", "conta_id"]
+        : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : [];
       const id = campo ? lerId(p.args[campo]) : null;
       if (!tabela || !id) return p;
       const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();
@@ -254,9 +305,9 @@ Deno.serve(async req => {
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "homya", title: "Homya", version: "0.1.0" },
       instructions:
-        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, renda, hábitos, metas e rotina. " +
+        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, gastos, renda, hábitos, metas e rotina. " +
         "Comece por ver_perfil e ver_dia. Crie as coisas como 'só minha' a menos que a pessoa peça para a casa ver. " +
-        "Confirme com a pessoa antes de concluir tarefas em nome dela. Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
+        "Confirme com a pessoa antes de concluir tarefas ou pagar contas em nome dela (pagar avisa a casa). Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
         "da pessoa e só então mande confirmado=true. Responda em português.",
     });
   }

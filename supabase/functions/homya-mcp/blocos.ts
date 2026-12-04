@@ -491,12 +491,15 @@ export function textoDoDia(dia: string, tarefas: TarefaLida[], compromissos: Com
   return partes.join('\n\n');
 }
 
-type Conta = { id: string; title: string; amount: number | null; due_day: number; variable: boolean | null; currency: string | null };
+type Conta = { id: string; title: string; amount: number | null; due_day: number; variable: boolean | null; currency: string | null; assigned_to?: string | null; private?: boolean | null };
+/** Quem paga a conta: o nome ("você" é a pessoa); a só sua é sua; a da casa sem responsável, null. */
+const quemPaga = (c: Conta, q?: Quem): string | null =>
+  c.private ? 'você' : !c.assigned_to ? null : c.assigned_to === q?.eu ? 'você' : q?.nomes.get(c.assigned_to) ?? 'outra pessoa da casa';
 type Pagamento = { bill_id: string; amount: number; paid: boolean | null };
 const reais = (v: number, moeda: string | null) =>
   (moeda && moeda !== 'BRL' ? moeda + ' ' : 'R$ ') + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[]): string {
+export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem): string {
   if (!contas.length) return `Nenhuma conta cadastrada para ${mes.slice(5, 7)}/${mes.slice(0, 4)}.`;
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
   const linhas = [...contas]
@@ -504,7 +507,8 @@ export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamen
     .map(c => {
       const p = pago.get(c.id);
       const valor = p ? reais(Number(p.amount), c.currency) : c.amount !== null ? reais(Number(c.amount), c.currency) + (c.variable ? ' (varia)' : '') : 'sem valor';
-      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : 'a pagar'}`;
+      const quem = q ? quemPaga(c, q) : null;
+      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : 'a pagar'}${quem ? ` (paga: ${quem})` : ''}${q ? ` · id ${c.id}` : ''}`;
     });
   const falta = contas.filter(c => !pago.has(c.id)).length;
   return `Contas de ${mes.slice(5, 7)}/${mes.slice(0, 4)} (${falta} a pagar):\n${linhas.join('\n')}`;
@@ -790,11 +794,11 @@ export function estruturaDoDia(dia: string, tarefas: (TarefaLida & { assigned_to
   };
 }
 
-export function estruturaDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[]) {
+export function estruturaDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem) {
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
   const lista = [...contas].sort((a, b) => a.due_day - b.due_day).map(c => {
     const p = pago.get(c.id);
-    return { titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p };
+    return { id: c.id, titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p, quem_paga: quemPaga(c, q) };
   });
   return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga).length };
 }
@@ -852,4 +856,298 @@ export function feitoDaMeta(
     return Math.round((l + p) * 100) / 100;
   }
   return Number(m.start_value ?? 0) + l;
+}
+
+/* ---------- rodada 3 (Gus, 04/12/2026, DEC-M-019): o dinheiro da casa ----------
+   Ver gastos, pagar conta (o gatilho push_bill_paid do banco avisa a casa), criar e mudar conta (com quem paga), apagar conta sem
+   pagamento, anotar e apagar gasto. Pagar, mudar e apagar pedem confirmado=true: mexem no mês e avisam a casa.
+   As linhas seguem o app (salvarConta, pagarMes e anotarGasto em src/dados/dinheiro.ts), conferidas no teste. */
+
+/** GASTO_TIPOS do app (src/dados/regras/dinheiro.ts): o tipo do gasto pelo nome. O teste confere que é a mesma lista. */
+export const GASTO_TIPOS: [string, RegExp][] = [
+  ['🍽️ Comer fora', /\b(ifood|restaurante|lanche|padaria|almo[çc]o|jantar|pizza|caf[eé]|bar\b|delivery|rappi|sorvete|a[çc]a[ií])/i],
+  ['Mercado', /\b(supermercado|mercado(?! livre)|feira|hortifr|a[çc]ougue|sacol[ãa]o|atacad)/i],
+  ['✈️ Viagem', /\b(viagem|hotel|pousada|airbnb|hospedagem|passagem a[ée]rea)/i],
+  ['Transporte', /\b(uber|99\b|[ôo]nibus|metr[ôo]|gasolina|combust[íi]vel|estacionamento|ped[áa]gio|t[áa]xi|passagem)/i],
+  ['Saúde', /\b(farm[áa]cia|rem[ée]dio|consulta|exame|dentista|drogaria|academia)/i],
+  ['🏠 Casa', /\b(m[óo]ve(l|is)|reforma|conserto|encanador|eletricista|botij[ãa]o|g[áa]s\b|diarista|faxina|material de constru|leroy)/i],
+  ['🐶 Pet', /\b(pet|ra[çc][ãa]o|veterin[áa]ri|banho e tosa|cobasi|petz)/i],
+  ['💅 Beleza', /\b(cabel|sal[ãa]o|manicure|unha|barb(eiro|earia)|maquiagem|perfume|est[ée]tica|depila)/i],
+  ['Educação', /\b(curso|apostila|material escolar|escola|faculdade|mensalidade)/i],
+  ['🎁 Presentes', /\b(presente|anivers[áa]rio|lembrancinha)/i],
+  ['🎉 Lazer', /\b(cinema|show|ingresso|festa|passeio|jogo|livro)/i],
+  ['🛍️ Compras', /\b(roupa|sapato|t[êe]nis|loja|shopping|amazon|shopee|mercado livre)/i],
+];
+export const tipoDoGasto = (t: string) => GASTO_TIPOS.find(([, re]) => re.test(t))?.[0] ?? 'Outros';
+export const TIPOS_DE_GASTO = [...GASTO_TIPOS.map(([t]) => t), 'Outros'];
+
+/** O tipo da conta pelo nome, como o tipoDaConta do app (src/dados/regras/plano.ts: ADIVINHA). O teste confere que dá o mesmo. */
+const CONTA_TIPOS: [RegExp, string][] = [
+  [/^guardar\b|\b(poupan[çc]a|reserva de emerg)/i, 'Guardar'],
+  [/\b(iptu|ipva|irpf|imposto|darf|das\b|mei\b|taxa do lixo|licenciamento)/i, 'Impostos'],
+  [/\b(luz|energia|enel|light|cemig|copel|cpfl)/i, 'Energia'],
+  [/(água|agua|cedae|sabesp|esgoto)/i, 'Água'],
+  [/\b(internet|net|fibra|wi-?fi)\b/i, 'Internet'],
+  [/\b(aluguel|condom[ií]nio|financiamento)/i, 'Moradia'],
+  [/\b(netflix|spotify|disney|prime|max\b|globoplay|youtube)/i, 'Streaming'],
+  [/\b(cart[ãa]o|fatura|nubank)/i, 'Cartão'],
+  [/\b(celular|tim\b|vivo\b|claro\b)/i, 'Celular'],
+  [/\b(plano de sa[úu]de|unimed|amil|farm[áa]cia)/i, 'Saúde'],
+  [/\b(escola|faculdade|curso|mensalidade)/i, 'Educação'],
+];
+export const tipoDaConta = (t: string) => CONTA_TIPOS.find(([re]) => re.test(t || ''))?.[1] ?? null;
+
+const VALOR = { type: 'number', exclusiveMinimum: 0, maximum: 999999.99, description: 'em reais, com centavos (ex.: 129.9)' };
+FERRAMENTAS.push(
+  {
+    name: 'ver_gastos',
+    title: 'Ver gastos do mês',
+    description: 'Os gastos do dia a dia anotados no mês (da casa e os seus), com o total por tipo. Aceita uma busca por palavra. Só leitura.',
+    inputSchema: {
+      type: 'object',
+      properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' }, busca: { type: 'string', maxLength: 60 } },
+      additionalProperties: false,
+    },
+    outputSchema: obj(
+      { mes: S, total: N, por_tipo: lista(obj({ tipo: S, total: N })), gastos: lista(obj({ id: S, titulo: S, valor: N, tipo: S, dia: S, da_casa: B, seu: B })) },
+      ['mes', 'total', 'por_tipo', 'gastos'],
+    ),
+    annotations: LEITURA,
+  },
+  {
+    name: 'pagar_conta',
+    title: 'Marcar conta como paga',
+    description: 'Marca a conta como paga no mês (por você, hoje). A casa recebe o aviso de que foi paga. Pegue o id em ver_contas. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { conta_id: { type: 'string' }, mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' }, valor: { ...VALOR, description: 'o valor pago; vazio = o da conta' }, confirmado: CONFIRMADO },
+      required: ['conta_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'desmarcar_conta',
+    title: 'Desmarcar conta paga',
+    description: 'Volta a conta para "a pagar" no mês (marcada como paga por engano). Pegue o id em ver_contas. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { conta_id: { type: 'string' }, mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' }, confirmado: CONFIRMADO },
+      required: ['conta_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'criar_conta',
+    title: 'Criar conta',
+    description:
+      'Cria uma conta a pagar (aluguel, luz, internet, cartão). Por padrão repete todo mês. Com so_minha=false é da casa, e quem_paga diz o nome de quem paga (a pessoa recebe o lembrete). Conta que varia (luz, água): varia=true, e o valor é a estimativa.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', maxLength: 60 },
+        valor: VALOR,
+        dia_vencimento: { type: 'integer', minimum: 1, maximum: 31 },
+        varia: { type: 'boolean', default: false },
+        repete: { type: 'string', enum: ['todo_mes', 'uma_vez'], default: 'todo_mes' },
+        mes: { type: 'string', description: 'AAAA-MM: o mês da conta (uma_vez) ou o primeiro mês (todo_mes); vazio = mês atual' },
+        so_minha: { type: 'boolean', default: true },
+        quem_paga: { type: 'string', maxLength: 60, description: 'nome de quem mora na casa, ou "eu"; só com so_minha=false' },
+      },
+      required: ['titulo', 'dia_vencimento'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'editar_conta',
+    title: 'Mudar conta',
+    description: 'Muda o nome, o valor, o dia do vencimento ou quem paga uma conta ("" em quem_paga tira o responsável). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        conta_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 60 },
+        valor: VALOR,
+        dia_vencimento: { type: 'integer', minimum: 1, maximum: 31 },
+        quem_paga: { type: 'string', maxLength: 60 },
+        confirmado: CONFIRMADO,
+      },
+      required: ['conta_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_conta',
+    title: 'Apagar conta',
+    description: 'Apaga uma conta que nunca foi paga (a que já tem pagamento se encerra no app, para não perder o histórico). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { conta_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['conta_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'anotar_gasto',
+    title: 'Anotar gasto',
+    description: 'Anota um gasto do dia a dia (padaria, farmácia, uber). Por padrão é só seu; com da_casa=true entra no gasto da casa. O tipo sai do nome se não vier.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', maxLength: 40 },
+        valor: VALOR,
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        tipo: { type: 'string', enum: TIPOS_DE_GASTO },
+        da_casa: { type: 'boolean', default: false },
+      },
+      required: ['titulo', 'valor'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_gasto',
+    title: 'Apagar gasto',
+    description: 'Apaga um gasto que a pessoa anotou. Pegue o id em ver_gastos. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { gasto_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['gasto_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
+  { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, quem_paga: SN })), a_pagar: N },
+  ['mes', 'contas', 'a_pagar'],
+);
+
+const ehValor = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1_000_000;
+const centavos = (v: number) => Math.round(v * 100) / 100;
+
+/** Quem paga: o nome de quem mora na casa (sem acento e maiúscula), "eu"/"você" = a pessoa; "" = ninguém. */
+export function lerQuem(v: unknown, moradores: { user_id: string; nome: string }[], eu: string): string | null | Erro {
+  if (v === '' || v === null) return null;
+  const nome = texto(v, 60);
+  if (!nome) return { erro: 'quem_paga: o nome de quem mora na casa.' };
+  const k = normalizar(nome);
+  if (['eu', 'voce', 'mim', 'eu mesmo', 'eu mesma'].includes(k)) return eu;
+  const achados = moradores.filter(m => normalizar(m.nome) === k || normalizar(m.nome).split(' ')[0] === k);
+  if (achados.length === 1) return achados[0].user_id;
+  return { erro: `Não achei uma pessoa só com o nome "${nome}" na casa. Moram: ${moradores.map(m => m.nome).join(', ')}.` };
+}
+
+export type NovaConta = { titulo: string; valor: number | null; dia: number; varia: boolean; todoMes: boolean; mes: string; soMinha: boolean; quem: string | null };
+export function lerNovaConta(a: Json, hoje: string, moradores: { user_id: string; nome: string }[], eu: string): NovaConta | Erro {
+  const titulo = texto(a.titulo, 60);
+  if (!titulo) return { erro: 'Dê um nome de até 60 letras.' };
+  const dia = a.dia_vencimento;
+  if (!(Number.isInteger(dia) && (dia as number) >= 1 && (dia as number) <= 31)) return { erro: 'dia_vencimento: de 1 a 31.' };
+  if (a.valor !== undefined && a.valor !== null && !ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  if (a.repete !== undefined && a.repete !== 'todo_mes' && a.repete !== 'uma_vez') return { erro: 'repete: todo_mes ou uma_vez.' };
+  const mes = lerMes(a.mes, hoje);
+  if (!mes) return { erro: 'Mês no formato AAAA-MM.' };
+  const soMinha = a.so_minha !== false;
+  let quem: string | null = null;
+  if (a.quem_paga !== undefined && a.quem_paga !== null && a.quem_paga !== '') {
+    if (soMinha) return { erro: 'Quem paga só vale na conta da casa (so_minha=false).' };
+    const q = lerQuem(a.quem_paga, moradores, eu);
+    if (ehErro(q)) return q;
+    quem = q;
+  }
+  return { titulo, valor: a.valor === undefined || a.valor === null ? null : centavos(a.valor as number), dia: dia as number, varia: a.varia === true, todoMes: a.repete !== 'uma_vez', mes, soMinha, quem };
+}
+
+/** A linha de bills como o salvarConta do app grava (sem moeda, divisão, bolso nem parcelas). */
+export const linhaConta = (c: NovaConta, casa: string, eu: string) => ({
+  household_id: casa,
+  title: c.titulo,
+  private: c.soMinha,
+  amount: c.valor,
+  variable: c.varia,
+  due_day: c.dia,
+  recurring: c.todoMes,
+  month: c.todoMes ? null : c.mes,
+  installments: null,
+  start_month: c.todoMes ? c.mes : null,
+  assigned_to: c.soMinha ? null : c.quem,
+  category: tipoDaConta(c.titulo),
+  currency: null,
+  active: true,
+  created_by: eu,
+});
+
+/** O que mudar numa conta (só os campos que vieram). */
+export function lerEdicaoConta(a: Json, antes: { private: boolean | null }, moradores: { user_id: string; nome: string }[], eu: string): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.conta_id);
+  if (!id) return { erro: 'conta_id inválido: pegue o id em ver_contas.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 60);
+    if (!t) return { erro: 'Nome de até 60 letras.' };
+    mudar.title = t; resumo.push(`nome "${t}"`);
+  }
+  if (tem(a, 'valor')) {
+    if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+    mudar.amount = centavos(a.valor); resumo.push(`valor ${reais(mudar.amount as number, null)}`);
+  }
+  if (tem(a, 'dia_vencimento')) {
+    const d = a.dia_vencimento;
+    if (!(Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 31)) return { erro: 'dia_vencimento: de 1 a 31.' };
+    mudar.due_day = d; resumo.push(`vence dia ${d}`);
+  }
+  if (a.quem_paga !== undefined) {
+    if (antes.private) return { erro: 'Quem paga só vale na conta da casa.' };
+    const q = lerQuem(a.quem_paga, moradores, eu);
+    if (ehErro(q)) return q;
+    mudar.assigned_to = q; resumo.push(q ? `paga: ${q === eu ? 'você' : moradores.find(m => m.user_id === q)?.nome ?? 'outra pessoa'}` : 'sem quem paga');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, valor, dia_vencimento ou quem_paga).' };
+  return { id, mudar, resumo };
+}
+
+/** pagar_conta: a conta, o mês (AAAA-MM-01) e o valor (o pedido, senão o da conta). */
+export function lerPagar(a: Json, hoje: string): { id: string; mes: string; valor: number | null } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.conta_id);
+  if (!id) return { erro: 'conta_id inválido: pegue o id em ver_contas.' };
+  const mes = lerMes(a.mes, hoje);
+  if (!mes) return { erro: 'Mês no formato AAAA-MM.' };
+  if (a.valor !== undefined && a.valor !== null && !ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  return { id, mes, valor: a.valor === undefined || a.valor === null ? null : centavos(a.valor as number) };
+}
+
+export type NovoGasto = { titulo: string; valor: number; dia: string; tipo: string; daCasa: boolean };
+export function lerNovoGasto(a: Json, hoje: string): NovoGasto | Erro {
+  const titulo = texto(a.titulo, 40);
+  if (!titulo) return { erro: 'Dê um nome de até 40 letras.' };
+  if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  const dia = lerDia(a.dia, hoje);
+  if (!dia) return { erro: 'Dia no formato AAAA-MM-DD.' };
+  if (a.tipo !== undefined && !TIPOS_DE_GASTO.includes(a.tipo as string)) return { erro: `tipo: um de ${TIPOS_DE_GASTO.join(', ')}.` };
+  return { titulo, valor: centavos(a.valor), dia, tipo: (a.tipo as string | undefined) ?? tipoDoGasto(titulo), daCasa: a.da_casa === true };
+}
+/** A linha de expenses como o anotarGasto do app grava: quem anota é quem pagou. */
+export const linhaGasto = (g: NovoGasto, casa: string, eu: string) => ({
+  household_id: casa, user_id: eu, title: g.titulo, amount: g.valor, category: g.tipo, day: g.dia, private: !g.daCasa, bill_id: null,
+});
+
+/** ver_gastos: total e por tipo (o maior primeiro). */
+export function estruturaDosGastos(mes: string, gastos: { id: string; title: string; amount: number; category: string | null; day: string; private: boolean; user_id: string }[], eu: string) {
+  const lista = [...gastos].sort((a, b) => String(b.day).localeCompare(String(a.day))).map(g => ({
+    id: g.id, titulo: g.title, valor: Number(g.amount), tipo: g.category || tipoDoGasto(g.title), dia: String(g.day).slice(0, 10), da_casa: !g.private, seu: g.user_id === eu,
+  }));
+  const por = new Map<string, number>();
+  for (const g of lista) por.set(g.tipo, centavos((por.get(g.tipo) ?? 0) + g.valor));
+  return {
+    mes: mes.slice(0, 7),
+    total: centavos(lista.reduce((s, g) => s + g.valor, 0)),
+    por_tipo: [...por].map(([tipo, total]) => ({ tipo, total })).sort((a, b) => b.total - a.total),
+    gastos: lista,
+  };
+}
+export function textoDosGastos(s: ReturnType<typeof estruturaDosGastos>): string {
+  const m = `${s.mes.slice(5, 7)}/${s.mes.slice(0, 4)}`;
+  if (!s.gastos.length) return `Nenhum gasto anotado em ${m}.`;
+  return `Gastos de ${m}: ${reais(s.total, null)} em ${s.gastos.length}.\nPor tipo: ${s.por_tipo.map(p => `${p.tipo} ${reais(p.total, null)}`).join('; ')}.\n` +
+    s.gastos.slice(0, 40).map(g => `- ${dm(g.dia)} ${g.titulo}, ${reais(g.valor, null)} (${g.tipo}${g.da_casa ? ', casa' : ''}) · id ${g.id}`).join('\n') +
+    (s.gastos.length > 40 ? `\n(+${s.gastos.length - 40})` : '');
 }

@@ -118,7 +118,7 @@ export const FAQ: Assunto[] = [
     qs: [
       ['O que a IA do Homya faz?', 'Ela entende o que você escreve e mexe no Homya por você: cria e muda tarefas, compromissos, anotações e hábitos, põe e tira itens da lista de compras e lê as suas contas, a renda, os hábitos, as metas e a rotina para responder. Também tira dúvidas e monta rotinas da casa e pessoais (limpeza, cardápio, contas do mês, sono, exercício, estudo).'],
       ['A IA muda as coisas sozinha?', 'Não. Ler é na hora, mas tudo o que muda vira um cartão com o que vai acontecer: nada muda até você tocar em Aplicar, e depois ainda dá para Desfazer. Ela propõe no máximo 3 mudanças por vez; numa rotina maior, oferece o resto como próximo pedido.'],
-      ['A IA pode errar?', 'Pode. Por isso o cartão mostra exatamente o que vai mudar antes de você aplicar. Ela não grava nada de dinheiro (contas e renda são só para ler) e não dá diagnóstico nem remédio: em saúde, fala só em termos gerais.'],
+      ['A IA pode errar?', 'Pode. Por isso o cartão mostra exatamente o que vai mudar antes de você aplicar. Ela pode anotar gastos, criar contas e marcar conta como paga, sempre pelo cartão, mas nunca paga nada no banco nem mexe na renda; e não dá diagnóstico nem remédio: em saúde, fala só em termos gerais.'],
       ['Para onde vai a conversa?', 'O que você escreve vai para a IA (da Anthropic) só para responder, junto com um resumo do seu dia. A conversa fica guardada só neste aparelho, não no banco do Homya. Mais detalhes na Política de privacidade.'],
     ],
   },
