@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  aplicavelNoServidor, conversar, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, MAX_PROPOSTAS, aplicavelNoServidor, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -95,13 +95,16 @@ describe('conversar', () => {
     expect(r.tokensEntrada).toBe(2000);
   });
 
-  it('recusa hábito inválido e bloco desconhecido, e no máximo 3 propostas', async () => {
-    const { ia } = roteiro(
-      usa(['criar_habito', { titulo: 'Ler', vezes: 9, periodo: 'day' }], ['hackear', {}], ...Array.from({ length: 4 }, (_, i) => ['anotar', { texto: `n${i}` }] as [string, Record<string, unknown>])),
+  it('recusa hábito inválido e bloco desconhecido, e o pacote vai até 12 propostas', async () => {
+    const { ia, pedidos } = roteiro(
+      usa(['criar_habito', { titulo: 'Ler', vezes: 9, periodo: 'day' }], ['hackear', {}], ...Array.from({ length: 13 }, (_, i) => ['anotar', { texto: `n${i}` }] as [string, Record<string, unknown>])),
       fala('ok'),
     );
     const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
-    expect(r.propostas.map(p => p.bloco)).toEqual(['anotar', 'anotar', 'anotar']);
+    expect(MAX_PROPOSTAS).toBe(12);
+    expect(r.propostas.map(p => p.bloco)).toEqual(Array(12).fill('anotar'));
+    const resultados = (pedidos[1].messages.at(-1) as { content: { content: string }[] }).content;
+    expect(resultados.at(-1)!.content).toBe('Limite de 12 propostas por resposta.');
   });
 
   it('para nas voltas máximas e trata a recusa', async () => {
@@ -140,5 +143,38 @@ describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
     const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
     expect(INSTRUCOES).toContain('no máximo 3 frases');
     expect(INSTRUCOES).toContain('rotinas, da casa e pessoais');
+  });
+});
+
+describe('pesquisa na web', () => {
+  const executar = jest.fn(async () => ({ text: '', isError: false }));
+  it('manda a busca com teto de 2, junta o texto citado, guarda as fontes e conta as buscas', async () => {
+    const citado: RespostaIa = {
+      content: [
+        { type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'tecido fresco' } },
+        { type: 'web_search_tool_result' },
+        { type: 'text', text: 'Algodão e linho respiram melhor', citations: [{ url: 'https://exemplo.org/tecidos', title: 'Tecidos' }, { url: 'http://inseguro.com', title: 'x' }] },
+        { type: 'text', text: '.\n» Rotina de higiene' },
+      ],
+      stop_reason: 'end_turn',
+      usage: { ...uso, server_tool_use: { web_search_requests: 1 } },
+    };
+    const { ia, pedidos } = roteiro({ content: [{ type: 'server_tool_use', id: 's0', name: 'web_search', input: {} }], stop_reason: 'pause_turn', usage: uso }, citado);
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'que tecido sua menos?' }], contexto: '' });
+    expect(BUSCA).toMatchObject({ name: 'web_search', max_uses: 2 });
+    expect(pedidos[0].tools).toContainEqual(BUSCA);
+    expect(pedidos).toHaveLength(2); // a pausa continua sem mensagem nova da pessoa
+    expect((pedidos[1].messages.at(-1) as { role: string }).role).toBe('assistant');
+    expect(r.texto).toBe('Algodão e linho respiram melhor.');
+    expect(r.acoes).toEqual(['Rotina de higiene']);
+    expect(r.fontes).toEqual([{ url: 'https://exemplo.org/tecidos', titulo: 'Tecidos' }]);
+    expect(r.buscas).toBe(1);
+    expect(custoMicro('claude-haiku-5-5', 0, 0, r.buscas)).toBe(10_000);
+  });
+  it('sem busca quando o servidor desliga, e fonte sem título usa o domínio', async () => {
+    const { ia, pedidos } = roteiro(fala('ok'));
+    await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '', buscar: false });
+    expect(pedidos[0].tools).not.toContainEqual(BUSCA);
+    expect(fontesDa([{ type: 'text', text: 'a', citations: [{ url: 'https://www.gov.br/saude' }] }])).toEqual([{ url: 'https://www.gov.br/saude', titulo: 'www.gov.br' }]);
   });
 });

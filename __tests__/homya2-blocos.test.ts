@@ -8,14 +8,15 @@ import {
   blocosDaRotina, ehHabitoDoApp, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoAnotacao,
   lerEdicaoCompromisso, lerEdicaoTarefa, lerPeriodo, lerTirar, rendaNoMes, somarDias, textoDoPeriodo, tipoDoDiaDaRotina,
   diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta,
+  lerLembrar, textoDaMemoria,
 } from '../supabase/functions/homya-mcp/blocos';
 import { ehHabito } from '../src/dados/regras/habitos/base';
 import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
-const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'mudar_plano', 'pagar_conta', 'tirar_da_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
+const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'esquecer', 'mudar_plano', 'pagar_conta', 'tirar_da_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -485,5 +486,18 @@ describe('plano do mês pela IA', () => {
     expect(textoDoPlano(s)).toContain('passou R$ 15,90');
     expect(textoDoPlano(s)).toContain('Verba do mercado: R$ 1.200,00 por mês');
     expect(estruturaDoPlano('2026-12-01', null, SEM_VERBA, {})).toMatchObject({ dividir_renda: true, divisao: { essencial: 50, desejos: 30, guardar: 20 }, verba_mercado: null });
+  });
+});
+
+describe('memória de preferências', () => {
+  test('lembrar confere categoria, assunto e o que, e apara os espaços', () => {
+    expect(lerLembrar({ categoria: 'restricao', assunto: ' carne ', o_que: 'não come  carne vermelha' })).toEqual({ categoria: 'restricao', chave: 'carne', valor: 'não come carne vermelha' });
+    expect(lerLembrar({ categoria: 'saude', assunto: 'x', o_que: 'y' })).toHaveProperty('erro');
+    expect(lerLembrar({ categoria: 'outro', assunto: '', o_que: 'y' })).toHaveProperty('erro');
+    expect(lerLembrar({ categoria: 'outro', assunto: 'x', o_que: 'y'.repeat(281) })).toHaveProperty('erro');
+  });
+  test('o texto da memória leva o id para esquecer', () => {
+    expect(textoDaMemoria([{ id: 'a1', categoria: 'recurso', chave: 'pet', valor: 'tem um gato' }])).toBe('- [a1] pet: tem um gato');
+    expect(textoDaMemoria([])).toBe('Nada guardado ainda.');
   });
 });

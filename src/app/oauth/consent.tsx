@@ -62,7 +62,7 @@ export default function Consentimento() {
         <>
           <Texto estilo="titulo" className="mb-2">{pedido.nome} quer usar o seu Homya</Texto>
           <Texto tom="suave" className="mb-6">
-            Ela vai poder ler e mudar o que você vê no app, só com os blocos abaixo. Você desconecta quando quiser em Seu perfil › Homya 2.
+            Ela vai poder ler e mudar o que você vê no app, só com os blocos abaixo. Você desconecta quando quiser em Seu perfil › Conectar a sua IA.
           </Texto>
           <Grupo rotulo="O que ela poderá fazer">
             {FERRAMENTAS.map(f => <Linha key={f.name} titulo={f.title} />)}
