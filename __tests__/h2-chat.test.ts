@@ -177,6 +177,19 @@ describe('pesquisa na web', () => {
     expect(pedidos[0].tools).not.toContainEqual(BUSCA);
     expect(fontesDa([{ type: 'text', text: 'a', citations: [{ url: 'https://www.gov.br/saude' }] }])).toEqual([{ url: 'https://www.gov.br/saude', titulo: 'www.gov.br' }]);
   });
+  it('sem citação na resposta, as fontes são os sites que a busca trouxe (até 3, só https)', async () => {
+    const res = (url: string, title?: string) => ({ type: 'web_search_result', url, title });
+    const { ia } = roteiro({
+      content: [
+        { type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'botijão' } },
+        { type: 'web_search_tool_result', content: [res('https://a.com/gas', 'Gás A'), res('http://b.com'), res('https://c.com/x'), res('https://a.com/gas'), res('https://d.com'), res('https://e.com')] },
+        { type: 'text', text: 'Fica perto de R$ 110.' },
+      ],
+      stop_reason: 'end_turn', usage: { ...uso, server_tool_use: { web_search_requests: 1 } },
+    });
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'gás hoje?' }], contexto: '' });
+    expect(r.fontes).toEqual([{ url: 'https://a.com/gas', titulo: 'Gás A' }, { url: 'https://c.com/x', titulo: 'c.com' }, { url: 'https://d.com', titulo: 'd.com' }]);
+  });
 });
 
 describe('resposta aos poucos', () => {

@@ -200,7 +200,7 @@ export function lerHabito(a: Json): { titulo: string; vezes: number; periodo: 'd
 }
 
 // ---- a conversa com a IA (a API chega por injeção, no formato da Messages API) ----
-type Bloco = { type: string; id?: string; name?: string; input?: unknown; text?: string; citations?: { url?: string; title?: string }[] | null };
+type Bloco = { type: string; id?: string; name?: string; input?: unknown; text?: string; citations?: { url?: string; title?: string }[] | null; content?: unknown };
 export type RespostaIa = {
   content: Bloco[]; stop_reason: string | null;
   usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null; server_tool_use?: { web_search_requests?: number } | null };
@@ -216,6 +216,12 @@ export function fontesDa(blocos: Bloco[]): Fonte[] {
   }
   return [...vistas.values()].slice(0, 4);
 }
+/** Os sites que a busca trouxe (o Haiku às vezes resume sem citar): entram como fontes só quando a resposta não citou nenhuma. */
+export function resultadosDaBusca(blocos: Bloco[]): Fonte[] {
+  const itens = blocos.filter(b => b.type === 'web_search_tool_result' && Array.isArray(b.content))
+    .flatMap(b => (b.content as { type?: string; url?: string; title?: string }[]).filter(x => x?.type === 'web_search_result'));
+  return fontesDa([{ type: 'text', citations: itens.map(x => ({ url: x.url, title: x.title })) }]).slice(0, 3);
+}
 /* aoTexto: os pedaços do texto conforme a IA escreve (a resposta aparece aos poucos no app, Gus 04/12). Quem não transmite ignora. */
 export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknown[] }, aoTexto?: (pedaco: string) => void) => Promise<RespostaIa>;
 export type Executar = (bloco: string, args: Json) => Promise<{ text: string; isError: boolean }>;
@@ -230,7 +236,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = o.mensagens.map(m => ({ role: m.papel === 'pessoa' ? 'user' : 'assistant', content: m.texto }));
   const propostas: Proposta[] = [];
   let tin = 0, tout = 0, texto = '', buscas = 0;
-  let fontes: Fonte[] = [];
+  let fontes: Fonte[] = [], achadas: Fonte[] = [];
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const r = await o.ia({ system, messages, tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
     tin += r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
@@ -241,6 +247,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     const pedacos = r.content.filter(b => b.type === 'text' && b.text);
     texto = pedacos.map(b => b.text).join('').trim() || texto;
     fontes = [...fontes, ...fontesDa(pedacos)].filter((f, i, xs) => xs.findIndex(x => x.url === f.url) === i).slice(0, 4);
+    achadas = [...achadas, ...resultadosDaBusca(r.content)];
     // a busca é feita no servidor da Anthropic: numa pausa, devolve o que veio e ela continua de onde parou
     if (r.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: r.content }); continue; }
     const usos = r.content.filter(b => b.type === 'tool_use' && b.id && b.name);
@@ -266,6 +273,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   }
   if (!texto) texto = propostas.length ? 'Preparei a proposta abaixo. É só tocar em "Aplicar" se fizer sentido.' : 'Não consegui responder agora. Tente de novo.';
   const { texto: limpo, acoes } = separarAcoes(texto);
+  if (!fontes.length) fontes = achadas.filter((f, i, xs) => xs.findIndex(x => x.url === f.url) === i).slice(0, 3);
   return { texto: (limpo || texto).slice(0, 1500), propostas, acoes, fontes, buscas, tokensEntrada: tin, tokensSaida: tout, recusou: false };
 }
 
