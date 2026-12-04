@@ -2930,6 +2930,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/semana-pedido.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4428,6 +4432,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/FundoLuz.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Graficos.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4467,6 +4477,12 @@
   "src/components/ui/Previa.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/Seda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/Segmentado.tsx": {
    "modulo": "design-system",
@@ -5635,12 +5651,19 @@
    "modulo": "design-system",
    "funcionalidades": [
     "P-APARENCIA-DALTONISMO",
-    "P-APARENCIA-TEMA"
+    "P-APARENCIA-TEMA",
+    "design-system.seda"
    ]
   },
   "src/tema/cores-lista.js": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/tema/seda.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/tema/tokens.ts": {
    "modulo": "design-system",
@@ -5722,9 +5745,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 582,
-   "ligados": 353,
-   "justificados": 147,
+   "total": 586,
+   "ligados": 356,
+   "justificados": 148,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

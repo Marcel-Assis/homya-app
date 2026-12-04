@@ -4,9 +4,32 @@
 > Leia antes de mexer em qualquer tela, janela ou peça. As regras globais (tokens, contraste, ok do Gus para layout) estão no [AGENTS.md](../../../AGENTS.md);
 > as de um módulo, na página dele ([modulos/](../modulos/)). Mudou um padrão? Atualize aqui no mesmo PR e registre a decisão em [decisoes.yaml](../catalogos/decisoes.yaml).
 
-Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/tokens.ts`. Resumo de onde está cada coisa: [design-system.md](../design-system.md).
+Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts` (Homya Seda, a identidade nova) e `src/tema/tokens.ts` (Suave, até cada tela mudar). Resumo de onde está cada coisa: [design-system.md](../design-system.md).
 
-## Identidade, cores e tema
+## Homya Seda: a identidade nova (Gus, 04/12/2026, DEC-M-020)
+
+> **Vale para toda tela nova ou redesenhada.** O guia completo, com as prévias de cada peça, é o design system
+> [Homya Seda](https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd). As telas passam do Suave (abaixo) para a Seda **uma a uma, com prints e o ok
+> do Gus ou do Marcel**; até lá, o que está abaixo segue valendo nas telas que ainda não mudaram.
+
+- **Cores** em `src/tema/seda.ts` (`coresSeda`, pelo `useSeda()` do `TemaProvider`); nada de cor fixa. Escuro é o padrão. O teste
+  `__tests__/seda.test.ts` confere o AA de cada par nos dois temas e nas quatro cores da casa; cor nova entra lá.
+- **Escuro e calmo**: fundo quase preto com a luz difusa (`FundoLuz`): duas dobras quase pretas e um trecho curto de brilho que vaza pela borda de
+  um cartão, "sem querer". Sem fio fino nas bordas. A luz some antes da lista (`MASCARA_DO_FUNDO`). No claro, a mesma ideia em quase branco.
+- **Vidro, não caixa**: todo bloco de informação é um `CartaoVidro` (vidro desfocado, contorno `borda`, fio de `brilho` no topo, raio 22).
+  No Android, ou com `solido`, vira `superficie`.
+- **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
+  categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`) e na foto do morador (`morador-1`, `morador-2`). A cor da casa (verde,
+  azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
+- **A IA é um campo**: o `CampoIA` fica no topo de toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
+  "reduzir movimento"). Não há botão de IA no menu.
+- **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
+- **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
+- **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Dinheiro, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
+  Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
+- **Letras**: Hanken Grotesk; saudação e números grandes leves (300); campo com 17 px; rótulo de cartão em maiúsculas espaçadas, `texto-suave`.
+
+## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 
 - **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas
   cinza-claras (`Grupo` desenha cada linha numa pílula de 20 px; `Divisoria` com o nome no meio, em maiúsculas, no lugar do título de bloco; o `Cartao` com o mesmo contorno fino da `Capa`; o círculo por fazer em cinza (`input`) e o feito cheio na cor, Gus 12/11), capa (`Capa`) num

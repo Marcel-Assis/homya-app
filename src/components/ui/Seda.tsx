@@ -1,0 +1,239 @@
+/* As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). O guia, com as prévias de cada uma, é o design system "Homya Seda".
+   - CartaoVidro: o bloco de informação sobre a luz do fundo (vidro desfocado, contorno fino e o fio de brilho no topo).
+   - CampoIA: a única porta da IA, no topo de toda aba, com sugestões da seção trocando a cada 1,5 s.
+   - Pilula: o status em uma ou duas palavras (ok, alerta, erro), na mesma linha do valor.
+   - LinhaAgenda: data à esquerda, faixa da categoria, o que é e o check à direita (onde o polegar alcança).
+   - MenuVidro: Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão que sobe; sem botão de IA.
+   Cores só de useSeda() (src/tema/seda.ts); letras da Hanken Grotesk (FONTE). As telas passam a usar estas peças uma a uma, com prints antes. */
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { Check, Sparkles, type LucideIcon } from 'lucide-react-native';
+
+import { useSeda } from '@/tema/TemaProvider';
+import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+
+/* o traço fica com 2 px em qualquer tamanho, como no Icone */
+const traco = (t: number) => (2 * 24) / t;
+
+/* ---------- CartaoVidro ---------- */
+/* no Android o desfoque do expo-blur é caro e falha em aparelhos antigos: lá o cartão é sólido (superficie), com o mesmo raio e contorno */
+const TEM_DESFOQUE = Platform.OS !== 'android';
+
+export function CartaoVidro({ children, estilo, solido }: { children: ReactNode; estilo?: StyleProp<ViewStyle>; solido?: boolean }) {
+  const { cores, modo } = useSeda();
+  const vidro = TEM_DESFOQUE && !solido;
+  return (
+    <View
+      style={[
+        s.cartao,
+        { borderColor: cores.borda, borderTopColor: cores.brilho, backgroundColor: vidro ? cores.vidro : cores.superficie },
+        estilo,
+      ]}>
+      {vidro ? <BlurView intensity={DESFOQUE.vidro * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
+      <View style={s.dentro}>{children}</View>
+    </View>
+  );
+}
+
+/* ---------- CampoIA ---------- */
+function useMenosMovimento() {
+  const [menos, setMenos] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setMenos)
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setMenos);
+    return () => sub.remove();
+  }, []);
+  return menos;
+}
+
+export function CampoIA({ sugestoes, aoTocar }: { sugestoes: string[]; aoTocar: () => void }) {
+  const { cores } = useSeda();
+  const menos = useMenosMovimento();
+  const [i, setI] = useState(0);
+  const n = sugestoes.length;
+  useEffect(() => {
+    if (menos || n < 2) return;
+    const t = setInterval(() => setI(x => (x + 1) % n), TROCA_DA_SUGESTAO_MS);
+    return () => clearInterval(t);
+  }, [menos, n]);
+  const atual = sugestoes[i % Math.max(n, 1)] ?? '';
+  return (
+    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`}>
+      <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
+        <View style={s.campo}>
+          <Sparkles color={cores['texto-suave']} size={20} strokeWidth={traco(20)} />
+          <Text numberOfLines={1} style={[s.campoTexto, { color: cores['texto-suave'] }]}>
+            “{atual}”
+          </Text>
+          {n > 1 ? (
+            <View style={s.pontos}>
+              {sugestoes.map((x, k) => (
+                <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      </CartaoVidro>
+    </Pressable>
+  );
+}
+
+/* ---------- Pilula ---------- */
+export type TomDaPilula = 'ok' | 'alerta' | 'erro';
+const FUNDO_DA_PILULA: Record<TomDaPilula, CorSeda> = { ok: 'ok-fundo', alerta: 'alerta-fundo', erro: 'erro-fundo' };
+
+export function Pilula({ tom, children }: { tom: TomDaPilula; children: string }) {
+  const { cores } = useSeda();
+  return (
+    <View style={[s.pilula, { backgroundColor: cores[FUNDO_DA_PILULA[tom]] }]}>
+      <Text style={[s.pilulaTexto, { color: cores[tom] }]}>{children}</Text>
+    </View>
+  );
+}
+
+/* ---------- LinhaAgenda ---------- */
+export type CategoriaDaAgenda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
+
+type LinhaAgendaProps = {
+  semana: string;
+  dia: string;
+  categoria: CategoriaDaAgenda;
+  nome: string;
+  detalhe?: string;
+  /* as iniciais e a cor do morador (1 ou 2) que aparecem antes do detalhe */
+  morador?: { iniciais: string; n: 1 | 2 };
+  feito: boolean;
+  aoMarcar: () => void;
+  aoTocar?: () => void;
+};
+
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar }: LinhaAgendaProps) {
+  const { cores } = useSeda();
+  const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
+  const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
+  return (
+    <View style={s.agenda}>
+      <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.agendaToque} accessibilityRole={aoTocar ? 'button' : undefined}>
+        <View style={s.data}>
+          <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text>
+          <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+        </View>
+        <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
+        <View style={s.agendaTexto}>
+          <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
+          {detalhe || morador ? (
+            <View style={s.detalheLinha}>
+              {morador ? (
+                <View style={[s.morador, { backgroundColor: fundoMorador }]}>
+                  <Text style={[s.moradorTexto, { color: letraMorador }]}>{morador.iniciais}</Text>
+                </View>
+              ) : null}
+              {detalhe ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text> : null}
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+      <Pressable
+        onPress={aoMarcar}
+        hitSlop={10}
+        style={s.checkToque}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: feito }}
+        accessibilityLabel={nome}>
+        <View style={[s.check, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
+          {feito ? <Check color={cores.fundo} size={14} strokeWidth={3} /> : null}
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+/* ---------- MenuVidro ---------- */
+export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon };
+
+/* as abas na ordem do menu; a do meio (o Hoje) é o botão redondo */
+export function MenuVidro({ abas, ativa, aoTocar }: { abas: AbaDoMenu[]; ativa: string; aoTocar: (id: string) => void }) {
+  const { cores, modo } = useSeda();
+  const meio = Math.floor(abas.length / 2);
+  return (
+    <View
+      style={[s.menu, { borderColor: cores.borda, borderTopColor: cores.brilho, backgroundColor: TEM_DESFOQUE ? cores['vidro-menu'] : cores.superficie }]}
+      accessibilityRole="tablist">
+      {TEM_DESFOQUE ? (
+        <BlurView intensity={DESFOQUE.menu * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, { borderRadius: RAIO_SEDA.menu }]} />
+      ) : null}
+      {abas.map((a, k) => {
+        const on = a.id === ativa;
+        const cor = on ? cores.texto : cores['texto-suave'];
+        const I = a.icone;
+        if (k === meio)
+          return (
+            <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={a.nome}>
+              <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
+                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={22} strokeWidth={traco(22)} />
+              </View>
+              <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
+            </Pressable>
+          );
+        return (
+          <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={a.nome}>
+            <I color={cor} size={22} strokeWidth={traco(22)} />
+            <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  cartao: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1, overflow: 'hidden' },
+  dentro: { padding: ESPACO_SEDA[5] },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: -4, minHeight: ESPACO_SEDA.toque - 8 },
+  campoTexto: { flex: 1, fontSize: 17, fontFamily: FONTE.regular },
+  pontos: { flexDirection: 'row', gap: 3 },
+  ponto: { width: 4, height: 4, borderRadius: 2 },
+  pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'center' },
+  pilulaTexto: { fontSize: 12, lineHeight: 15, fontFamily: FONTE.semi },
+  agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: 10, minHeight: ESPACO_SEDA.toque },
+  data: { width: 38, alignItems: 'center' },
+  semana: { fontSize: 10, letterSpacing: 1, fontFamily: FONTE.regular },
+  dia: { fontSize: 18, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
+  agendaTexto: { flex: 1, justifyContent: 'center' },
+  nome: { fontSize: 16, fontFamily: FONTE.media },
+  riscado: { textDecorationLine: 'line-through' },
+  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  detalhe: { fontSize: 13, fontFamily: FONTE.regular, flexShrink: 1 },
+  morador: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: 8, fontFamily: FONTE.forte },
+  checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  menu: {
+    height: MENU_SEDA.altura,
+    marginHorizontal: MENU_SEDA.margem,
+    borderRadius: RAIO_SEDA.menu,
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingHorizontal: ESPACO_SEDA[2],
+  },
+  aba: { alignItems: 'center', gap: 3, width: 58, minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  hoje: {
+    width: MENU_SEDA.hoje,
+    height: MENU_SEDA.hoje,
+    borderRadius: MENU_SEDA.hoje / 2,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -MENU_SEDA.subidaDoHoje,
+  },
+  abaNome: { fontSize: 11, fontFamily: FONTE.regular },
+  abaNomeOn: { fontFamily: FONTE.media },
+});
