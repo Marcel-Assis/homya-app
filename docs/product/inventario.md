@@ -9,7 +9,7 @@
 | `/` | `src/app/(abas)/index.tsx` | hoje | `hoje` |
 | `/analises` | `src/app/(abas)/analises.tsx` | dinheiro | `dinheiro.analises` |
 | `/carro` | `src/app/(abas)/carro.tsx` | carro | `carro` |
-| `/casa` | `src/app/(abas)/casa.tsx` | casa | `casa` |
+| `/casa` | `src/app/(abas)/casa.tsx` | casa | `casa`, `casa.seda` |
 | `/casa/atividade` | `src/app/(abas)/casa/atividade.tsx` | casa | `casa.nacasa` |
 | `/casa/filme/[id]` | `src/app/(abas)/casa/filme/[id].tsx` | filmes | `filmes` |
 | `/casa/filmes` | `src/app/(abas)/casa/filmes.tsx` | filmes | `filmes` |
@@ -83,7 +83,7 @@
 |---|---|---|
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:82` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:48` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherPaleta` | `src/components/EscolherPaleta.tsx:10` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
 | `EscolherResumo` | `src/components/hoje/Resumo.tsx:172` | `P-HOJE-RESUMO`, `hoje.resumo` |
@@ -147,7 +147,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1271` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
-| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:13` | `design-system.seda` |
+| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:15` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:96` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |

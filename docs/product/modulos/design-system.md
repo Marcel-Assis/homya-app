@@ -34,7 +34,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema. (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#ChaveSeda`)
 - Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), órbita (Hoje), cesta (Compras) e pizza (Dinheiro); a órbita do meio gira uma volta a cada 12 s e para com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#IconeQueGira`)
 
-## Código (42 arquivos, 4945 linhas)
+## Código (42 arquivos, 4953 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -70,7 +70,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
 | `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
-| `src/components/ui/JanelaSeda.tsx` | 46 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
+| `src/components/ui/JanelaSeda.tsx` | 54 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
 | `src/components/ui/rolagem.ts` | 46 | O + flutuante some ao rolar para baixo e volta ao rolar para cima (como no Gmail e no Lembretes), para não co… | aoRolar, mostrarMais, useMaisEscondido, irAoTopoDaAba, aoPedirTopo |
 | `src/components/ui/MaisOpcoes.tsx` | 41 | Mais opções (projeto de UX, Gus 12/11): | MaisOpcoes |
 | `src/components/ui/index.ts` | 34 | As peças de tela. |  |
