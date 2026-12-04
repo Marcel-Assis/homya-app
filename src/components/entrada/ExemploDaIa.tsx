@@ -52,8 +52,8 @@ export const EXEMPLOS_DA_ENTRADA: Exemplo[] = [
   },
 ];
 
-/* um pouco mais lento que as sugestões do campo: aqui se lê o cartão inteiro */
-const TROCA_MS = 3500;
+/* um pouco mais lento que as sugestões do campo (1,5 s): aqui se lê o cartão inteiro (Gus 04/12: 3,5 s era demais) */
+const TROCA_MS = 2500;
 
 export function ExemploDaIa() {
   const { cores } = useSeda();
