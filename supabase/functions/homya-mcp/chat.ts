@@ -159,7 +159,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
           a.dividir_renda === false ? 'sem dividir a renda' : a.dividir_renda === true ? 'dividir a renda' : '',
           typeof a.limite_tipo === 'string' ? (a.limite_valor ? `limite de ${a.limite_tipo}: ${reais(a.limite_valor)} por mês` : `sem limite de ${a.limite_tipo}`) : '',
           typeof a.parte_tipo === 'string' && typeof a.parte === 'string' ? `${a.parte_tipo} em ${a.parte}` : '',
-          a.verba_mercado !== undefined ? (a.verba_mercado ? `verba do mercado ${reais(a.verba_mercado)}` : 'sem verba do mercado') : '',
+          a.verba_mercado !== undefined ? (a.verba_mercado ? `verba do mercado ${reais(a.verba_mercado)} por ${({ viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' } as Record<string, string>)[String(a.verba_periodo ?? 'mes')] ?? 'mês'}` : 'sem verba do mercado') : '',
         ].filter(Boolean);
         return `Mudar o plano do mês da casa: ${partes.join(', ')}`;
       }

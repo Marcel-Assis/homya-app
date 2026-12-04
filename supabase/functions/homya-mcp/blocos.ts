@@ -1028,6 +1028,7 @@ export const TIPOS_DA_PARTE = [...new Set([...Object.keys(PADRAO_PARTE), ...TIPO
 const PARTE_POR_NOME = { essencial: 'n', desejos: 'w', guardar: 's' } as const;
 const NOME_DA_PARTE = { n: 'Essencial', w: 'Desejos', s: 'Guardar' } as const;
 const PERIODO_VERBA = { viagem: 'trip', semana: 'week', quinzena: 'fortnight', mes: 'month' } as const;
+const NOME_DO_PERIODO: Record<string, string> = { viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' };
 const PCT = { type: 'integer', minimum: 0, maximum: 100 };
 FERRAMENTAS.push(
   {
@@ -1283,7 +1284,7 @@ export function lerMudarPlano(a: Json, antes: PlanoDinheiro | null, verba: Verba
     const per = PERIODO_VERBA[(a.verba_periodo ?? 'mes') as keyof typeof PERIODO_VERBA];
     if (!per) return { erro: 'verba_periodo: viagem, semana, quinzena ou mes.' };
     novaVerba = v > 0 ? { market_budget: centavos(v), market_budget_period: per } : { market_budget: null, market_budget_period: verba.market_budget_period };
-    resumo.push(v > 0 ? `verba do mercado ${reais(centavos(v), null)} por ${a.verba_periodo ?? 'mes'}` : 'sem verba do mercado');
+    resumo.push(v > 0 ? `verba do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem verba do mercado');
   }
   if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou verba do mercado).' };
   return { ...(mudouPlano ? { plano: m } : {}), ...(novaVerba ? { verba: novaVerba } : {}), resumo };
@@ -1344,6 +1345,6 @@ export function textoDoPlano(s: ReturnType<typeof estruturaDoPlano>): string {
       ? `Limites em ${m} (o que já saiu: contas pagas e gastos):\n` +
         s.limites.map(l => `- ${l.tipo}: ${reais(l.ja_saiu, null)} de ${reais(l.limite, null)} (${l.sobra >= 0 ? `ainda dá ${reais(l.sobra, null)}` : `passou ${reais(-l.sobra, null)}`})`).join('\n')
       : 'Nenhum limite por tipo.',
-    s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${s.verba_periodo}.` : 'Sem verba do mercado.',
+    s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem verba do mercado.',
   ].filter(Boolean).join('\n');
 }

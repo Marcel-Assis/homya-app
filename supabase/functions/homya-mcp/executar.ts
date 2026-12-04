@@ -492,7 +492,8 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const fim = somarDias(mes, 40).slice(0, 7) + "-01";
       const [h, g, p] = await Promise.all([
         c.db.from("households").select("money_plan,market_budget,market_budget_period").eq("id", c.casa).maybeSingle(),
-        c.db.from("expenses").select("amount,category").eq("household_id", c.casa).gte("day", mes).lt("day", fim).limit(2000),
+        // o gasto lançado num cartão já entra na fatura (gastoNoCartao do app): fica fora, para não contar duas vezes
+        c.db.from("expenses").select("amount,category").eq("household_id", c.casa).is("bill_id", null).gte("day", mes).lt("day", fim).limit(2000),
         c.db.from("bill_payments").select("amount,bill_id").eq("household_id", c.casa).eq("month", mes).eq("paid", true).limit(500),
       ]);
       if (h.error || !h.data || g.error || p.error) return texto("Não deu para ler o plano agora.", true);

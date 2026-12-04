@@ -455,7 +455,7 @@ describe('plano do mês pela IA', () => {
     expect(ok({ limite_tipo: 'Streaming', limite_valor: 0 }).plano).toEqual(comLimite(antes, 'Streaming', 0));
     expect(ok({ limite_tipo: '🍽️ Comer fora', limite_valor: 400 }).plano).toEqual(comLimite(antes, '🍽️ Comer fora', 400));
     expect(ok({ parte_tipo: 'Cartão', parte: 'desejos' }).plano).toEqual(comParte(antes, 'Cartão', 'w'));
-    expect(ok({ verba_mercado: 1200 })).toEqual({ verba: { market_budget: 1200, market_budget_period: 'month' }, resumo: ['verba do mercado R$ 1.200,00 por mes'] });
+    expect(ok({ verba_mercado: 1200 })).toEqual({ verba: { market_budget: 1200, market_budget_period: 'month' }, resumo: ['verba do mercado R$ 1.200,00 por mês'] });
     expect(lerMudarPlano({ divisao: { essencial: 50, desejos: 30, guardar: 30 }, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
     expect(lerMudarPlano({ limite_tipo: 'Mercado', limite_valor: 10, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
     expect(lerMudarPlano({ dividir_renda: false }, antes, SEM_VERBA)).toHaveProperty('erro'); // sem confirmar
@@ -483,6 +483,7 @@ describe('plano do mês pela IA', () => {
     expect(s.limites[0]).toEqual({ tipo: 'Streaming', limite: 80, ja_saiu: 95.9, sobra: -15.9 });
     expect(s.partes_mudadas).toEqual([{ tipo: 'Cartão', parte: 'Essencial' }]);
     expect(textoDoPlano(s)).toContain('passou R$ 15,90');
+    expect(textoDoPlano(s)).toContain('Verba do mercado: R$ 1.200,00 por mês');
     expect(estruturaDoPlano('2026-12-01', null, SEM_VERBA, {})).toMatchObject({ dividir_renda: true, divisao: { essencial: 50, desejos: 30, guardar: 20 }, verba_mercado: null });
   });
 });
