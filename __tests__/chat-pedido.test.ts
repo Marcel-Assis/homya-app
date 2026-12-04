@@ -1,7 +1,7 @@
 /* O pedido por frase (Peça ao Homya, 04/12/2026): a conversa guardada não volta pela metade e a proposta fica presa à casa dela. */
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
-import { casaDaProposta, ehPacote, partesDoPacote, restaurarConversa, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
+import { casaDaProposta, ehPacote, leitorDoFluxo, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
 
 const msg = (estado: 'aplicando' | 'aplicada'): MensagemChat => ({
   id: 'm', papel: 'homya', texto: 'ok', em: '2026-12-04T03:00:00Z', casa: 'A',
@@ -63,4 +63,20 @@ test('as fontes da pesquisa só passam com https, até 4 e com título curto', (
   expect(r.map((f: { url: string }) => f.url)).toEqual(['https://a.org/x', 'https://c.org', 'https://d.org', 'https://e.org']);
   expect(r[0].titulo).toHaveLength(80);
   expect(lerFontes(null)).toEqual([]);
+});
+
+describe('resposta aos poucos no app', () => {
+  it('junta a linha que chega partida e ignora linha estragada', () => {
+    const ler = leitorDoFluxo();
+    expect(ler('{"t":"d","v":0,"x":"Ol')).toEqual([]);
+    expect(ler('á"}\n{quebrada}\n{"t":"fim","texto":"Olá","propostas":[]}\n')).toEqual([
+      { t: 'd', v: 0, x: 'Olá' },
+      { t: 'fim', texto: 'Olá', propostas: [] },
+    ]);
+  });
+  it('mostra a última volta com texto, sem a linha dos próximos pedidos', () => {
+    expect(textoAoVivo(['Vou olhar sua agenda.', ''])).toBe('Vou olhar sua agenda.');
+    expect(textoAoVivo(['Vou olhar.', 'Seu dia está livre.\n» Ver a sem'])).toBe('Seu dia está livre.');
+    expect(textoAoVivo([])).toBe('');
+  });
 });

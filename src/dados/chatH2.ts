@@ -3,6 +3,7 @@
    caminho de volta ("Desfazer"). A conversa mora só neste aparelho (AsyncStorage, por pessoa): não vai para o banco.
    As mudanças do servidor passam pelo RLS da pessoa, como as da IA conectada; o criar_habito é aplicado aqui, pela fila (useHabitos). */
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
 
@@ -77,8 +78,79 @@ export function lerFontes(v: unknown): Fonte[] {
     .map(f => ({ url: f.url, titulo: f.titulo.slice(0, 80) }));
 }
 
-/** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível. */
-export async function perguntar(ms: MensagemChat[], casa: string | null): Promise<MensagemChat> {
+/* ---- a resposta aos poucos (Gus 04/12): o servidor manda uma linha JSON por evento ({"t":"d","v":volta,"x":pedaço} e {"t":"fim",...}) ---- */
+export type EventoDoFluxo = { t: 'd'; v: number; x: string } | ({ t: 'fim' } & Record<string, unknown>);
+
+/** Junta os pedaços que chegam da rede em linhas inteiras (uma linha pode chegar partida em dois pedaços). */
+export function leitorDoFluxo() {
+  let resto = '';
+  return (pedaco: string): EventoDoFluxo[] => {
+    resto += pedaco;
+    const linhas = resto.split('\n');
+    resto = linhas.pop() ?? '';
+    const eventos: EventoDoFluxo[] = [];
+    for (const l of linhas) {
+      if (!l.trim()) continue;
+      try {
+        const e = JSON.parse(l) as Record<string, unknown>;
+        if (e.t === 'd' && typeof e.v === 'number' && typeof e.x === 'string') eventos.push({ t: 'd', v: e.v, x: e.x });
+        else if (e.t === 'fim') eventos.push(e as EventoDoFluxo);
+      } catch {
+        /* linha estragada: ignora; o fim traz o texto inteiro */
+      }
+    }
+    return eventos;
+  };
+}
+
+/** O texto que aparece enquanto a IA escreve: a última volta que já tem texto (a mesma regra do servidor), sem a linha "»" dos
+ *  próximos pedidos, que viram botões só no fim. */
+export function textoAoVivo(voltas: string[]): string {
+  const t = [...voltas].reverse().find(v => v.trim()) ?? '';
+  const linhas = t.split('\n');
+  const k = linhas.findIndex(l => l.trim().startsWith('»'));
+  return (k < 0 ? t : linhas.slice(0, k).join('\n')).trim();
+}
+
+/** Lê a resposta aos poucos. Só onde o fetch entrega o corpo em pedaços (web e expo/fetch); sem isso, devolve null e vai do jeito de sempre. */
+async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (texto: string) => void): Promise<Record<string, unknown> | null> {
+  const url = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!url || !token) return null;
+  const buscar = (Platform.OS === 'web' ? globalThis.fetch : (await import('expo/fetch')).fetch) as typeof globalThis.fetch;
+  const r = await buscar(`${url}/functions/v1/homya-mcp/chat`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...corpo, fluxo: true }),
+  });
+  if (!r.ok) return null;
+  // limite do mês ou sem chave: o servidor responde em JSON de uma vez
+  if (!(r.headers.get('content-type') ?? '').includes('ndjson')) return (await r.json()) as Record<string, unknown>;
+  const leitor = r.body?.getReader();
+  if (!leitor) return null;
+  const ler = leitorDoFluxo();
+  const dec = new TextDecoder();
+  const voltas: string[] = [];
+  let fim: Record<string, unknown> | null = null;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    const eventos = ler(done ? '\n' : dec.decode(value, { stream: true }));
+    for (const e of eventos) {
+      if (e.t === 'fim') fim = e;
+      else {
+        voltas[e.v] = (voltas[e.v] ?? '') + e.x;
+        aoParcial(textoAoVivo(voltas));
+      }
+    }
+    if (done) break;
+  }
+  return fim;
+}
+
+/** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
+ *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
+export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = []): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
@@ -87,11 +159,18 @@ export async function perguntar(ms: MensagemChat[], casa: string | null): Promis
     ...(falha ? { falha } : {}),
   });
   const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
+  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}) };
   try {
-    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}) } });
-    if (error || !data || typeof data.texto !== 'string') return semRede();
+    let data: Record<string, unknown> | null = null;
+    if (aoParcial) data = await perguntarAosPoucos(corpo, aoParcial).catch(() => null);
+    if (!data) {
+      const r = await supabase.functions.invoke('homya-mcp/chat', { body: corpo });
+      if (r.error) return semRede();
+      data = r.data as Record<string, unknown> | null;
+    }
+    if (!data || typeof data.texto !== 'string') return semRede();
     const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
-    return resposta(data.texto, Array.isArray(data.propostas) ? data.propostas : [], acoes, data.fonte === 'falha', lerFontes(data.fontes));
+    return resposta(data.texto, Array.isArray(data.propostas) ? (data.propostas as Proposta[]) : [], acoes, data.fonte === 'falha', lerFontes(data.fontes));
   } catch {
     return semRede();
   }

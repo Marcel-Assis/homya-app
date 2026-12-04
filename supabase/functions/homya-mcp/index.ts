@@ -263,63 +263,87 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const inicio = Date.now();
   let tin = 0, tout = 0, buscas = 0, resultado = "falha";
-  try {
-    // o contexto da pessoa, lido pelos próprios blocos (as mesmas respostas que a IA dela veria pelo conector)
-    const ler = async (b: string, a: Json = {}) => {
-      try { const r = await chamar(c, b, a) as { content: { text: string }[] }; return r.content[0]?.text ?? ""; } catch { return "(não deu para ler)"; }
-    };
-    // o antes e o depois (Gus 04/12, DEC-M-026): o que foi feito nos últimos 7 dias, os próximos 7 e as contas do mês
-    const d = new Date(`${c.hoje}T12:00:00Z`);
-    const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
-    const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria] = await Promise.all([
-      ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
-      ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"), ler("ver_memoria"),
-    ]);
-    const contexto = blocoDeContexto(c.hoje, agora || "?", [
-      ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
-      ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
-    ]);
-    const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
-    const ia: ChamarIa = p => cliente.messages.create({
-      model: MODELO_CHAT, max_tokens: 3000, output_config: { effort: "low" },
-      system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
-    }) as unknown as ReturnType<ChamarIa>;
-    const executar = async (b: string, a: Json) => {
-      const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
-      return { text: r.content[0]?.text ?? "", isError: r.isError };
-    };
-    // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
-    const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-    const r = await conversar({ ia, executar, mensagens, contexto, buscar }).catch(e => {
-      if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
-        console.error("homya-chat: busca na web recusada, respondendo sem ela");
-        return conversar({ ia, executar, mensagens, contexto, buscar: false });
-      }
-      throw e;
-    });
-    tin = r.tokensEntrada; tout = r.tokensSaida; buscas = r.buscas; resultado = r.recusou ? "invalida" : "ok";
-    // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
-    const propostas = await Promise.all(r.propostas.map(async p => {
-      const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
-        : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : "conta_id" in p.args ? ["bills", "title", "conta_id"]
-        : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"] : [];
-      const id = campo ? lerId(p.args[campo]) : null;
-      if (!tabela || !id) return p;
-      const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();
-      const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
-      return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
-    }));
-    return resp({ texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia" });
-  } catch (e) {
-    // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
-    console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
-    return resp({ texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" });
-  } finally {
-    await admin.rpc("assistente_ia_reconciliar", {
-      p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
-      p_latencia: Date.now() - inicio, p_resultado: resultado,
-    });
-  }
+  /** A conversa inteira; aoTexto (só com fluxo) recebe os pedaços conforme a IA escreve. Sempre acerta o livro de custo no fim. */
+  const responder = async (aoTexto?: (volta: number, pedaco: string) => void): Promise<Json> => {
+    try {
+      // o contexto da pessoa, lido pelos próprios blocos (as mesmas respostas que a IA dela veria pelo conector)
+      const ler = async (b: string, a: Json = {}) => {
+        try { const r = await chamar(c, b, a) as { content: { text: string }[] }; return r.content[0]?.text ?? ""; } catch { return "(não deu para ler)"; }
+      };
+      // o antes e o depois (Gus 04/12, DEC-M-026): o que foi feito nos últimos 7 dias, os próximos 7 e as contas do mês
+      const d = new Date(`${c.hoje}T12:00:00Z`);
+      const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
+      const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria] = await Promise.all([
+        ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
+        ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"), ler("ver_memoria"),
+      ]);
+      const contexto = blocoDeContexto(c.hoje, agora || "?", [
+        ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
+        ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
+      ]);
+      const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
+      const ia: ChamarIa = async (p, aoPedaco) => {
+        const params = {
+          model: MODELO_CHAT, max_tokens: 3000, output_config: { effort: "low" },
+          system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
+        } as Anthropic.MessageCreateParamsNonStreaming;
+        if (!aoPedaco) return await cliente.messages.create(params) as unknown as Awaited<ReturnType<ChamarIa>>;
+        // com fluxo: os pedaços de texto saem na hora e a mensagem inteira volta no fim (a mesma forma do create)
+        const fluxo = cliente.messages.stream(params);
+        fluxo.on("text", t => aoPedaco(t));
+        return await fluxo.finalMessage() as unknown as Awaited<ReturnType<ChamarIa>>;
+      };
+      const executar = async (b: string, a: Json) => {
+        const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
+        return { text: r.content[0]?.text ?? "", isError: r.isError };
+      };
+      // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
+      const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, aoTexto }).catch(e => {
+        if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
+          console.error("homya-chat: busca na web recusada, respondendo sem ela");
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, aoTexto });
+        }
+        throw e;
+      });
+      tin = r.tokensEntrada; tout = r.tokensSaida; buscas = r.buscas; resultado = r.recusou ? "invalida" : "ok";
+      // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
+      const propostas = await Promise.all(r.propostas.map(async p => {
+        const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
+          : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : "conta_id" in p.args ? ["bills", "title", "conta_id"]
+          : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"] : [];
+        const id = campo ? lerId(p.args[campo]) : null;
+        if (!tabela || !id) return p;
+        const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();
+        const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
+        return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
+      }));
+      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia" };
+    } catch (e) {
+      // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
+      console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
+      return { texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" };
+    } finally {
+      await admin.rpc("assistente_ia_reconciliar", {
+        p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
+        p_latencia: Date.now() - inicio, p_resultado: resultado,
+      });
+    }
+  };
+
+  if (corpo.fluxo !== true) return resp(await responder());
+  /* fluxo (Gus 04/12, "aparecer aos poucos"): uma linha JSON por evento. {"t":"d","v":volta,"x":pedaço} enquanto a IA escreve e
+     {"t":"fim",...} com a resposta inteira (o mesmo corpo de sempre, com propostas, ações e fontes) no fim. */
+  const cod = new TextEncoder();
+  const corpoFluxo = new ReadableStream<Uint8Array>({
+    async start(ctrl) {
+      const manda = (o: Json) => { try { ctrl.enqueue(cod.encode(JSON.stringify(o) + "\n")); } catch { /* o app fechou: segue até acertar o custo */ } };
+      const fim = await responder((v, x) => manda({ t: "d", v, x }));
+      manda({ t: "fim", ...fim });
+      try { ctrl.close(); } catch { /* já fechado */ }
+    },
+  });
+  return new Response(corpoFluxo, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", ...CORS } });
 }
 
 Deno.serve(async req => {

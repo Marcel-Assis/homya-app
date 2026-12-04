@@ -142,6 +142,8 @@ export default function Pedir() {
   const [ms, setMs] = useState<MensagemChat[]>([]);
   const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
+  /* o texto que vai aparecendo enquanto a IA escreve (Gus 04/12); os cartões chegam no fim */
+  const [parcial, setParcial] = useState('');
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   /* o desfazer do hábito é uma função da fila: fica só na memória desta tela */
   const desfazerHabito = useRef(new Map<string, () => void>());
@@ -161,8 +163,10 @@ export default function Pedir() {
 
   const responder = async (conversa: MensagemChat[]) => {
     setPensando(true);
-    const resposta = await perguntar(conversa, casaId ?? null);
+    setParcial('');
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial);
     setPensando(false);
+    setParcial('');
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
@@ -384,7 +388,15 @@ export default function Pedir() {
             ),
           )
         )}
-        {pensando ? (
+        {pensando && parcial ? (
+          <View style={s.resposta}>
+            <View style={s.quem}>
+              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+              <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
+            </View>
+            <Text style={[s.p, { color: cores.texto }]}>{parcial}</Text>
+          </View>
+        ) : pensando ? (
           <Text style={[s.p, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">
             Pensando…
           </Text>
