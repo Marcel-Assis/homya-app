@@ -38,7 +38,7 @@ import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
-import { cartaoHojeNaCasa, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, donoDoItem, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje, valorDaContaSeda } from '@/dados/regras/hojeSeda';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
@@ -159,9 +159,10 @@ export default function Hoje() {
   const agenda = ordemDaAgenda([...itens, ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
-  const cartao = cartaoHojeNaCasa(itens, R?.feitas ?? 0, R?.total ?? 0);
-  const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
-  const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta?.titulo ?? null, mercado: !!mercado }), [cartao.conta?.titulo, mercado]);
+  const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0, agora);
+  /* o mercado já tem a linha dele no cartão: sai da frase */
+  const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado: null, amanha: amanha?.itens.length ?? 0 });
+  const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado }), [cartao.conta, mercado]);
 
   const linha = (i: ItemHoje) => {
     const venceuEm = i.estado === 'atrasado' && (i.tipo === 'tarefa' || i.tipo === 'bloco') ? i.t.due_date : null;
@@ -201,10 +202,11 @@ export default function Hoje() {
       <AvisoInstalar />
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
-      {/* Hoje na casa: quantas de hoje já foram, a conta de hoje e a sua vez */}
+      {/* Seu dia (Gus 04/12, opção A): o progresso, o resumo numa frase e até 3 coisas para fazer primeiro, cada uma dizendo se é
+          da casa ou pessoal; o mercado entra no fim. Linha vazia não aparece */}
       <CartaoVidro>
         <View style={s.linhaTopo}>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>HOJE NA CASA</Text>
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SEU DIA</Text>
           <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{carregando && !cartao.total ? 'Abrindo…' : cartao.rotulo}</Text>
         </View>
         {cartao.total ? (
@@ -214,43 +216,56 @@ export default function Hoje() {
             ))}
           </View>
         ) : null}
-        {/* a conta de hoje e a sua vez, uma embaixo da outra: os nomes de verdade ("Internet R$ 119,90", "Levar o Thor para passear")
-            não cabem lado a lado num celular de 375 px sem cortar; o valor e a pílula seguem na mesma linha */}
-        <Pressable
-          style={s.item}
-          disabled={!cartao.conta}
-          onPress={cartao.conta ? () => abrirConta(cartao.conta!.item.c, cartao.conta!.item.mes) : undefined}
-          accessibilityRole={cartao.conta ? 'button' : undefined}>
-          <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Conta de hoje</Text>
-          {cartao.conta ? (
-            <View style={s.valorLinha}>
-              <Text style={[s.valor, { color: cores.texto }]} numberOfLines={1}>
-                {cartao.conta.titulo}
-                {cartao.conta.valor ? ` ${cartao.conta.valor}` : ''}
-              </Text>
-              <Pilula tom={cartao.conta.tom}>{cartao.conta.pilula}</Pilula>
+        <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
+        {cartao.linhas.map(i => {
+          const minha = (i.tipo === 'tarefa' || i.tipo === 'bloco') && i.t.assigned_to === eu;
+          const conta = i.tipo === 'conta' ? valorDaContaSeda(i) : null;
+          const detalhe = [
+            donoDoItem(i, comCasa),
+            i.estado === 'atrasado' ? i.detalhe.find(d => d.startsWith('venceu')) : null,
+            minha && comCasa ? 'sua vez' : null,
+            i.hora ? hora(i.hora.slice(0, 5)) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <View key={i.id} style={[s.linhaCartao, { borderTopColor: cores.linha }]}>
+              <LinhaAgenda
+                semana=""
+                dia=""
+                categoria={categoriaDoItem(i)}
+                nome={i.titulo}
+                detalhe={detalhe || undefined}
+                feito={false}
+                aoMarcar={!conta && temCheck(i) ? () => resolver(i) : undefined}
+                aoTocar={abrir(i)}
+                rotuloTocar={conta ? `Abrir ${i.titulo}` : undefined}
+                fim={
+                  conta ? (
+                    <>
+                      {conta.valor ? <Text style={[s.valorConta, { color: cores.texto }]}>{conta.valor}</Text> : null}
+                      <Pilula tom={conta.tom}>{conta.pilula}</Pilula>
+                    </>
+                  ) : undefined
+                }
+              />
             </View>
-          ) : (
-            <Text style={[s.valor, { color: cores['texto-suave'] }]}>Nenhuma</Text>
-          )}
-        </Pressable>
-        <View style={[s.divisor, { backgroundColor: cores.linha }]} />
-        <Pressable style={s.item} disabled={!cartao.suaVez} onPress={cartao.suaVez ? abrir(cartao.suaVez.item) : undefined} accessibilityRole={cartao.suaVez ? 'button' : undefined}>
-          <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Sua vez</Text>
-          <View style={s.valorLinha}>
-            <Text style={[s.valor, { color: cartao.suaVez ? cores.texto : cores['texto-suave'] }]} numberOfLines={1}>
-              {cartao.suaVez?.titulo ?? 'Nada agora'}
-            </Text>
+          );
+        })}
+        {mercado ? (
+          <View style={[s.linhaCartao, { borderTopColor: cores.linha }]}>
+            <LinhaAgenda
+              semana=""
+              dia=""
+              categoria="cat-compras"
+              nome="Mercado"
+              detalhe={mercado.detalhe.join(' · ') || undefined}
+              feito={false}
+              aoTocar={() => router.navigate('/compras')}
+              rotuloTocar="Abrir a lista do mercado"
+            />
           </View>
-        </Pressable>
-      </CartaoVidro>
-
-      {/* o resumo do dia numa frase */}
-      <CartaoVidro>
-        <View style={s.frase}>
-          <View style={[s.pontoFrase, { backgroundColor: cores.marca }]} />
-          <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
-        </View>
+        ) : null}
       </CartaoVidro>
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
@@ -332,14 +347,9 @@ const s = StyleSheet.create({
   contagem: { fontSize: 14, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: 6, borderRadius: 3 },
-  item: { minHeight: ESPACO_SEDA.toque, marginTop: ESPACO_SEDA[4] },
-  divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
-  pequeno: { fontSize: 14, fontFamily: FONTE.regular },
-  valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: 4 },
-  valor: { fontSize: 18, fontFamily: FONTE.regular, flexShrink: 1 },
-  frase: { flexDirection: 'row', gap: ESPACO_SEDA[3], alignItems: 'flex-start' },
-  pontoFrase: { width: 8, height: 8, borderRadius: 4, marginTop: 8 },
-  fraseTexto: { flex: 1, fontSize: 16, lineHeight: 23, fontFamily: FONTE.regular },
+  fraseTexto: { fontSize: 17, lineHeight: 24, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4] },
+  linhaCartao: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[3] },
+  valorConta: { fontSize: 16, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: 18, fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },

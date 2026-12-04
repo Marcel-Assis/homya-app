@@ -21,3 +21,11 @@ test('a proposta só se aplica na casa em que foi feita', () => {
   expect(casaDaProposta({ casa: 'A' }, 'B')).toEqual({ casa: 'A', outra: true });
   expect(casaDaProposta({}, 'B')).toEqual({ casa: 'B', outra: false });
 });
+
+test('a resposta que falhou não fica guardada nem vai para a IA', () => {
+  const { historicoParaEnviar } = require('../src/dados/chatH2');
+  const falha: MensagemChat = { id: 'f', papel: 'homya', texto: 'Não consegui', em: '', falha: true };
+  const pessoa: MensagemChat = { id: 'p', papel: 'pessoa', texto: 'O que falta hoje?', em: '' };
+  expect(restaurarConversa([pessoa, falha])).toEqual([pessoa]);
+  expect(historicoParaEnviar([pessoa, falha])).toEqual([{ papel: 'pessoa', texto: 'O que falta hoje?' }]);
+});

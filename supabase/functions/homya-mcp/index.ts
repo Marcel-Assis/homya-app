@@ -198,7 +198,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
       return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
     }));
-    return resp({ texto: r.texto, propostas, fonte: "ia" });
+    return resp({ texto: r.texto, propostas, acoes: r.acoes, fonte: "ia" });
   } catch (e) {
     // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
     console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");

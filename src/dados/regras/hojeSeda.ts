@@ -1,7 +1,8 @@
 /* O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): só o dia. Sem tela e sem rede, para o teste conferir cada caso
    (__tests__/hoje-seda.test.ts). A tela (src/app/(abas)/index.tsx) monta com estas peças:
-   - o cartão "Hoje na casa": quantas de hoje já foram feitas (a barra em segmentos), a conta de hoje com a pílula e a sua vez;
-   - o resumo do dia numa frase (o que vence, o que vem a seguir, o mercado), por enquanto montado aqui, sem chamar a IA;
+   - o cartão "Seu dia" (Gus 04/12, opção A): quantas de hoje já foram feitas (a barra em segmentos), o resumo do dia numa frase
+     (o que vence, o que vem a seguir, o mercado; por enquanto montado aqui, sem chamar a IA) e até 3 coisas para fazer primeiro,
+     cada uma dizendo se é da casa ou pessoal, mais o mercado; o que não existe não aparece;
    - a agenda de hoje, com a hora à esquerda ("08h", ou "TODO" e "dia" sem hora), e a de amanhã;
    - as sugestões do campo da IA, as do dia. */
 import { hora, minutosDe } from '@/lib/datas';
@@ -61,41 +62,71 @@ export function segmentos(feitas: number, total: number, max = 8): boolean[] {
 }
 
 type ContaDoDia = Extract<ItemHoje, { tipo: 'conta' }>;
-export type CartaoHojeNaCasa = {
-  feitas: number;
-  total: number;
-  /* "2 de 5 feitas", "Tudo feito" ou "Nada para hoje" */
-  rotulo: string;
-  conta: { titulo: string; valor: string | null; pilula: string; tom: TomSeda; item: ContaDoDia } | null;
-  suaVez: { titulo: string; item: ItemHoje } | null;
-};
+
+/* de quem é a coisa (Gus 04/12: o cartão do alto mistura o pessoal e a casa, então cada linha diz qual é). Quem mora sozinho não vê
+   o rótulo. A conta, a tarefa e o compromisso seguem o "só eu" (private); hábito, refeição e etapa são da pessoa; o filme é da casa */
+export type DonoSeda = 'Casa' | 'Pessoal';
+export function donoDoItem(i: ItemHoje, comCasa: boolean): DonoSeda | null {
+  if (!comCasa) return null;
+  switch (i.tipo) {
+    case 'conta':
+      return i.c.private ? 'Pessoal' : 'Casa';
+    case 'tarefa':
+    case 'bloco':
+      return i.t.private ? 'Pessoal' : 'Casa';
+    case 'compromisso':
+      return i.e.private ? 'Pessoal' : 'Casa';
+    case 'habito':
+    case 'refeicao':
+    case 'etapa':
+      return 'Pessoal';
+    case 'filme':
+      return 'Casa';
+    default:
+      return null;
+  }
+}
 
 /* o valor curto, sem ",00" ("R$ 218"), com "~" quando é estimativa */
 /* a conta em dólar ou euro mantém a moeda dela (US$, €), como na agenda */
 const reais = (v: number, moeda?: string | null) =>
   `${(moeda && MOEDAS[moeda]) || 'R$'} ${v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
-export function cartaoHojeNaCasa(itens: ItemHoje[], feitas: number, total: number): CartaoHojeNaCasa {
-  /* a conta de hoje: a que vence hoje primeiro; senão a atrasada mais antiga */
-  const contas = itens.filter((i): i is ContaDoDia => i.tipo === 'conta');
-  const c = contas.find(i => i.estado !== 'atrasado') ?? contas[0] ?? null;
-  /* a sua vez: a tarefa que é sua de hoje (com você), senão a primeira tarefa de hoje que ainda espera */
-  const tarefas = itens.filter(i => i.tipo === 'tarefa' || i.tipo === 'bloco');
-  const sua = tarefas.find(i => i.estado !== 'atrasado') ?? tarefas[0] ?? null;
+/* o fim da linha da conta: o valor e a pílula (vence hoje ou atrasada) */
+export function valorDaContaSeda(c: ContaDoDia): { valor: string | null; pilula: string; tom: TomSeda } {
+  return {
+    valor: c.valor != null ? (c.est ? '~' : '') + reais(c.valor, c.moeda) : null,
+    pilula: c.estado === 'atrasado' ? 'atrasada' : 'vence hoje',
+    tom: c.estado === 'atrasado' ? 'erro' : 'alerta',
+  };
+}
+
+export type CartaoSeuDia = {
+  feitas: number;
+  total: number;
+  /* "2 de 5 feitas", "0 de 1 feita", "Tudo feito" ou "Nada para hoje" */
+  rotulo: string;
+  /* até 3 coisas, na ordem do que fazer primeiro: o que venceu, a conta de hoje, depois a agenda (o que não tem hora no lugar do agora) */
+  linhas: ItemHoje[];
+  /* a primeira conta do dia (para as sugestões do campo da IA) */
+  conta: string | null;
+};
+
+/* o cartão Seu dia (Gus 04/12, opção A no lugar do "Hoje na casa"): o progresso, a frase e o que fazer primeiro; nada de linha vazia */
+export function cartaoSeuDia(itens: ItemHoje[], feitas: number, total: number, agoraMin: number, max = 3): CartaoSeuDia {
+  const ordem = ordemDaAgenda(itens.filter(i => i.tipo !== 'feito'), agoraMin);
+  const primeiro = (i: ItemHoje) => (i.estado === 'atrasado' ? 0 : i.tipo === 'conta' ? 1 : 2);
+  const linhas = ordem
+    .map((i, k) => ({ i, k }))
+    .sort((a, b) => primeiro(a.i) - primeiro(b.i) || a.k - b.k)
+    .slice(0, max)
+    .map(x => x.i);
   return {
     feitas,
     total,
-    rotulo: !total ? 'Nada para hoje' : feitas >= total ? 'Tudo feito' : `${feitas} de ${total} feitas`,
-    conta: c
-      ? {
-          titulo: c.titulo,
-          valor: c.valor != null ? (c.est ? '~' : '') + reais(c.valor, c.moeda) : null,
-          pilula: c.estado === 'atrasado' ? 'atrasada' : 'vence hoje',
-          tom: c.estado === 'atrasado' ? 'erro' : 'alerta',
-          item: c,
-        }
-      : null,
-    suaVez: sua ? { titulo: sua.titulo, item: sua } : null,
+    rotulo: !total ? 'Nada para hoje' : feitas >= total ? 'Tudo feito' : `${feitas} de ${total} ${total === 1 ? 'feita' : 'feitas'}`,
+    linhas,
+    conta: itens.find(i => i.tipo === 'conta')?.titulo ?? null,
   };
 }
 

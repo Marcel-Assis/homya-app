@@ -153,9 +153,11 @@ type LinhaAgendaProps = {
   aoTocar?: () => void;
   /* o nome que o leitor de tela diz no toque da linha (sem ele, o nome) */
   rotuloTocar?: string;
+  /* no lugar do check ou da seta: o valor e a pílula da conta, ou o "ver lista" do mercado (cartão Seu dia) */
+  fim?: ReactNode;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, fim }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -167,10 +169,13 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         style={s.agendaToque}
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
-        <View style={s.data}>
-          {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
-          <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
-        </View>
+        {/* sem dia (o cartão Seu dia), a linha começa na faixa */}
+        {dia ? (
+          <View style={s.data}>
+            {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
+            <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+          </View>
+        ) : null}
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
@@ -186,7 +191,11 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
-      {aoMarcar ? (
+      {fim ? (
+        <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.fim} accessibilityElementsHidden importantForAccessibility="no">
+          {fim}
+        </Pressable>
+      ) : aoMarcar ? (
       <Pressable
         onPress={aoMarcar}
         hitSlop={10}
@@ -291,6 +300,7 @@ const s = StyleSheet.create({
   morador: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: 8, fontFamily: FONTE.forte },
   checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  fim: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque, paddingLeft: ESPACO_SEDA[2] },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   menu: {
     height: MENU_SEDA.altura,

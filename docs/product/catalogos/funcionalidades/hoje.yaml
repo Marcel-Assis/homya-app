@@ -5,10 +5,10 @@ funcionalidades:
   - id: hoje
     nome: Hoje
     aliases: [início, tela inicial, home, meu dia]
-    descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (por enquanto abre o Criar), o cartão Hoje na casa (quantas de hoje foram feitas, a conta de hoje com a pílula e a sua vez), a frase do dia (o que venceu, o próximo, o mercado) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu.'
+    descricao: 'A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12, opção A: quantas de hoje foram feitas, a frase do dia e até 3 coisas para fazer primeiro, cada uma dizendo se é da casa ou pessoal, com o valor e a pílula da conta, e o mercado; o que não existe não aparece) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu.'
     onde: aba Hoje (/)
     arquivos: ["src/app/(abas)/index.tsx"]
-    simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoHojeNaCasa, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
+    simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#donoDoItem, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
     integracoes: [I34]
     regras_estado: nos-filhos
     estado: implementada

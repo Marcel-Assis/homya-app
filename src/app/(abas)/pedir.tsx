@@ -92,18 +92,31 @@ export default function Pedir() {
       return nova;
     });
 
-  const enviar = async (t = texto) => {
-    const limpo = t.trim();
-    if (!limpo || pensando || limpo.length > MAX_LETRAS) return;
-    const minha = mensagemDaPessoa(limpo);
-    const conversa = [...ms, minha];
-    mudar(() => conversa);
-    setTexto('');
+  const responder = async (conversa: MensagemChat[]) => {
     setPensando(true);
     const resposta = await perguntar(conversa, casaId ?? null);
     setPensando(false);
     mudar(x => [...x, resposta]);
   };
+  const enviar = async (t = texto) => {
+    const limpo = t.trim();
+    if (!limpo || pensando || limpo.length > MAX_LETRAS) return;
+    const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
+    mudar(() => conversa);
+    setTexto('');
+    await responder(conversa);
+  };
+  /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
+  const tentarDeNovo = async () => {
+    if (pensando) return;
+    const conversa = ms.filter(m => !m.falha);
+    mudar(() => conversa);
+    await responder(conversa);
+  };
+  /* os botões de baixo: os próximos pedidos que a última resposta trouxe; sem eles, as sugestões fixas que ainda não foram pedidas */
+  const ultima = [...ms].reverse().find(m => m.papel === 'homya' && !m.falha);
+  const pedidos = new Set(ms.filter(m => m.papel === 'pessoa').map(m => m.texto.toLowerCase()));
+  const botoes = (ultima?.acoes?.length ? ultima.acoes : SUGESTOES).filter(t => !pedidos.has(t.toLowerCase()));
 
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
@@ -207,7 +220,13 @@ export default function Pedir() {
                   <Sparkles color={cores['texto-suave']} size={16} strokeWidth={2.4} />
                   <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
                 </View>
-                <Text style={[s.p, { color: cores.texto }]}>{m.texto}</Text>
+                <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
+                {m.falha && m.id === ms[ms.length - 1]?.id ? (
+                  <View style={s.duas}>
+                    <BotaoSeda titulo="Tentar de novo" contorno enviando={pensando} onPress={tentarDeNovo} />
+                    <View style={s.vazio} />
+                  </View>
+                ) : null}
                 {m.propostas?.map(p => (
                   <CartaoProposta
                     key={p.id}
@@ -233,7 +252,7 @@ export default function Pedir() {
         <View style={{ paddingHorizontal: ESPACO_SEDA[6], paddingBottom: insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5], gap: ESPACO_SEDA[3] }}>
           {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11) */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
-            {SUGESTOES.map(t => (
+            {botoes.map(t => (
               <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
                 <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
               </Pressable>
