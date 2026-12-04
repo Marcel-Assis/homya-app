@@ -40,7 +40,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (8 arquivos, 614 linhas)
+## Código (8 arquivos, 615 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -52,8 +52,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/bolinhas.ts` | 55 | A bolinha nas abas do menu: | useBolinhas |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
 | `src/app/(abas)/eu/mensagens.tsx` | 20 | Seu perfil › Mensagens da equipe: | Pagina |
+| `src/app/(abas)/eu/ajustes/avisos.tsx` | 13 | Seu perfil › Avisos (Homya Seda, lote 2): | Pagina |
 | `src/components/SinoCtx.ts` | 13 | O contexto do sino, num arquivo à parte: | CtxDoSino, useSino |
-| `src/app/(abas)/eu/ajustes/avisos.tsx` | 12 | Seu perfil › Ajustes › O que avisar | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 

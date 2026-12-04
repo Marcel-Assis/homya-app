@@ -34,6 +34,7 @@ import { useSessao } from '@/dados/sessao';
 import { curto, hojeStr } from '@/lib/datas';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { CORES_DA_CASA, ESPACO_SEDA } from '@/tema/seda';
+import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 import { useValoresNoWidget } from '@/widgets/preferencia';
 
@@ -202,5 +203,5 @@ export default function SeuPerfil() {
 const s = StyleSheet.create({
   secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
-  rodapeTexto: { fontSize: 13, fontFamily: FONTE.regular },
+  rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
 });

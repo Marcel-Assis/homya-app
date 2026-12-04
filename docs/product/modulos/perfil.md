@@ -28,13 +28,14 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 | `perfil` | Seu perfil | foto no alto (/voce) | implementada | todos |
 | · `perfil.admin` | Só para o admin (chaves de teste e painel) | — | implementada | todos |
 | · `perfil.ajuda` | Ajuda, Novidades e Fale com a gente | — | implementada | todos |
-| · `perfil.ajustes` | Ajustes | — | implementada | todos |
+| · `perfil.ajustes` | Seu perfil numa página só (o que era Ajustes) | — | implementada | todos |
 | · `perfil.avaliar` | Pedir avaliação nas lojas | — | implementada | celular |
 | · `perfil.pausa` | Pausar por uns dias (férias) | — | implementada | todos |
 
 ### O que cada uma faz
 
 - **Seu perfil** (`perfil`): Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
+- **Seu perfil numa página só (o que era Ajustes)** (`perfil.ajustes`): Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda.
 
 ### Regras
 
@@ -54,7 +55,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (27 arquivos, 2956 linhas)
+## Código (27 arquivos, 2986 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -63,12 +64,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Perfil.tsx` | 540 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas |
 | `src/dados/regras/ajuda.ts` | 301 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/dados/regras/perfil.ts` | 300 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/components/eu/Ajustes.tsx` | 250 | Ajustes (SHEETS.prefs do PWA) e Aparência. | Ajustes, PausarDias, OQueAvisar, Aparencia |
 | `src/components/eu/Ajuda.tsx` | 245 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
+| `src/app/(abas)/voce.tsx` | 208 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/components/eu/Ajustes.tsx` | 199 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias, Notificacoes, OQueAvisar, Aparencia |
 | `src/components/eu/HabitosSeda.tsx` | 181 | Os hábitos no Pessoal da Homya Seda (Gus, 04/12/2026): | CartaoVoceHoje, LinhaHabitoSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/components/eu/Conta.tsx` | 135 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
-| `src/app/(abas)/voce.tsx` | 122 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/perfil.ts` | 122 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | usePerfil |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
@@ -85,8 +86,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
 | `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
 | `src/app/(abas)/eu/ajuda.tsx` | 12 | Seu perfil › Ajuda: | Pagina |
-| `src/app/(abas)/eu/ajustes/index.tsx` | 12 | Seu perfil › Ajustes: | Pagina |
 | `src/app/(abas)/eu/casas.tsx` | 12 | Seu perfil › Minhas casas | Pagina |
+| `src/app/(abas)/eu/ajustes/index.tsx` | 7 | Seu perfil › Ajustes saiu (Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 

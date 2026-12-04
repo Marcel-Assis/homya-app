@@ -1,63 +1,27 @@
-/* Ajustes (SHEETS.prefs do PWA) e Aparência. "O que você usa": desligar uma parte some com ela só para você, em todos os aparelhos;
-   o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts), no app das lojas e na web.
-   Compras: compartilhar os preços das notas (set_share_prices); sem resposta, desligado até a pergunta da próxima nota (v182). O que avisar: as categorias, quantos por dia, o
+/* As peças do que era Ajustes (SHEETS.prefs do PWA): a página Ajustes saiu e tudo mora em Seu perfil (Homya Seda, lote 2, Gus 04/12/2026;
+   app/(abas)/voce.tsx, onde ficaram os preços das notas e os valores no widget). Aqui: Pausar por uns dias, Notificações (a chave deste
+   aparelho, dados/avisos.ts) e O que avisar, juntos na página Avisos, e a Aparência. O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
-import { useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Bell, BellRing, Check, Eye, Pause, Receipt, SlidersHorizontal, Sun, Trash2 } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { Bell, BellRing, Check, Sun } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
-import { CATEGORIAS_AVISO, SILENCIOS, useCompartilharPrecos, usePrefsAvisos } from '@/dados/equipe';
+import { CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos } from '@/dados/equipe';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { usePerfil } from '@/dados/perfil';
 import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
-import { useValoresNoWidget } from '@/widgets/preferencia';
 import { EscolherCorDaCasa } from './EscolherCorDaCasa';
 import { IconeDoApp } from './IconeDoApp';
-import { JanelaExcluir } from './Conta';
 
 const MODOS: [PrefModo, string][] = [
   ['auto', 'Automático'],
   ['claro', 'Claro'],
   ['escuro', 'Escuro'],
 ];
-
-export function Ajustes() {
-  const router = useRouter();
-  const { pausas } = usePerfil();
-  const agora = pausaDeAgora(pausas, hojeStr());
-  const [excluir, setExcluir] = useState(false);
-  const [valores, setValores] = useValoresNoWidget();
-  return (
-    <>
-      {/* projeto de UX (Gus 12/11): a Aparência, o que você usa e o que aparece em cada tela moram em Personalizar */}
-      <Grupo junto>
-        <Linha titulo="Personalizar" icone={SlidersHorizontal} aoTocar={() => router.push('/eu/personalizar')} />
-      </Grupo>
-      <Grupo nota="Viagem, doença ou uns dias de folga: a sua sequência não quebra e os seus hábitos saem do Hoje até a volta.">
-        <Linha titulo="Pausar por uns dias" icone={Pause} valor={agora ? `Até ${curto(agora[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />
-      </Grupo>
-      <Notificacoes aoAvisos={() => router.push('/eu/ajustes/avisos')} />
-      {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então o valor de Dinheiro vem escondido */}
-      {Platform.OS !== 'web' ? (
-        <Grupo rotulo="Widgets" nota="Para pôr um widget, toque e segure a tela inicial do celular e procure o Homya. Desligado, o widget Dinheiro mostra R$ ••• no lugar do valor.">
-          <LinhaChave titulo="Mostrar valores no widget" icone={Eye} ligado={valores} aoMudar={setValores} />
-        </Grupo>
-      ) : null}
-      <Precos />
-      {/* excluir o cadastro: no fim dos Ajustes, longe do menu do perfil (Gus 02/11); as lojas pedem que exista dentro do app */}
-      <Grupo>
-        <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setExcluir(true)} />
-      </Grupo>
-      <JanelaExcluir aberta={excluir} aoFechar={() => setExcluir(false)} />
-    </>
-  );
-}
 
 /* Pausar por uns dias (SHEETS.away do PWA, como pausar os anéis do Apple Fitness): de hoje até a data, a sequência fica guardada
    (set_away) e os seus hábitos ativos pausam até lá (voltam sozinhos no dia seguinte). Até 30 dias; "Voltar agora" encerra */
@@ -100,21 +64,6 @@ export function PausarDias({ aoFim }: { aoFim: () => void }) {
   );
 }
 
-function Precos() {
-  const { on, mudar } = useCompartilharPrecos();
-  if (on == null) return null;
-  return (
-    <Grupo
-      rotulo="Compras"
-      nota={
-        on
-          ? 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa. Assim quem compra na mesma cidade pode comparar preços.'
-          : 'Os preços das suas notas ficam só nas compras da casa.'
-      }>
-      <LinhaChave titulo="Compartilhar os preços das notas" icone={Receipt} ligado={on} aoMudar={mudar} />
-    </Grupo>
-  );
-}
 
 /* a mesma regra do site: o que chega, o limite do dia e o silêncio da noite valem para todos os aparelhos */
 const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite valem para todos os seus aparelhos. Desligar vale só para este.';

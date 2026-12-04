@@ -45,7 +45,7 @@ export function PaginaDaLiga() {
           }}
         />
       ) : (
-        <Vazio icone={Shield} titulo="A liga está desligada" texto="A liga entra com os pontos. Ligue Pontos e ranking em Seu perfil › Ajustes › Personalizar." />
+        <Vazio icone={Shield} titulo="A liga está desligada" texto="A liga entra com os pontos. Ligue Pontos e ranking em Seu perfil › O que aparece nas telas." />
       )}
       <Janela aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
         {janela === 'ligas' ? <PaginaLigas /> : null}
