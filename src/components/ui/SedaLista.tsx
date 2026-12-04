@@ -193,7 +193,7 @@ const s = StyleSheet.create({
   abasLinha: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, gap: ESPACO_SEDA[3] },
   abasRolagem: { flex: 1, flexGrow: 1 },
   abas: { gap: ESPACO_SEDA[7] },
-  aba: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -StyleSheet.hairlineWidth },
+  aba: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -StyleSheet.hairlineWidth },
   abaTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
   abaOn: { fontFamily: FONTE.media },
   abaMais: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },

@@ -10,7 +10,7 @@ import { CalendarCheck, Flame, Gift, Handshake, Pencil, Plus, Shield, Trophy, Us
 
 import { Avatar } from '@/components/Avatar';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { Barra, Barras, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Troca, Vazio, corDaFatia, useAviso } from '@/components/ui';
+import { Barra, Barras, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, AbasSeda, Segmentado, Texto, Troca, Vazio, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -69,12 +69,13 @@ export function PaginaPontos() {
   const atual = secoes.some(x => x[0] === sec) ? sec : 'semana';
   return (
     <Tela titulo="Pontos e prêmios" voltar={['Casa', '/casa']} aba="casa">
-      <CapaDaSemana ctx={ctx} aoTocar={() => setJanela('meta')} semLiga />
+      {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
       {secoes.length > 1 ? (
         <View className="mb-5">
-          <Segmentado rotulo="Pontos e prêmios" opcoes={secoes} valor={atual} aoMudar={setSec} />
+          <AbasSeda rotulo="Pontos e prêmios" opcoes={secoes} valor={atual} aoMudar={setSec} />
         </View>
       ) : null}
+      <CapaDaSemana ctx={ctx} aoTocar={() => setJanela('meta')} semLiga />
       <Troca chave={atual}>
         {atual === 'semana' ? (
           <SecaoSemana ir={setJanela} aoLoja={() => setSec('loja')} />

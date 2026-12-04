@@ -9,7 +9,7 @@ import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native'
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
-import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, Divisoria } from '@/components/ui';
+import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, AbasSeda, Texto, Vazio, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -120,7 +120,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       </Grupo>
 
       <View className="mb-3">
-        <Segmentado
+        <AbasSeda
           rotulo="Período"
           opcoes={[
             ['semana', 'Semana'],
@@ -355,7 +355,7 @@ function PaginaTempo() {
   return (
     <PreviaPlus titulo="Quanto tempo cada tarefa levou" motivo="O tempo gasto e os gráficos da casa são do Homya Plus." altura={460}>
       <View className="mb-4">
-        <Segmentado
+        <AbasSeda
           rotulo="Período"
           opcoes={[
             ['dia', 'Hoje'],

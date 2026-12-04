@@ -32,6 +32,10 @@ funcionalidades:
         evidencia: src/components/ui/Tela.tsx#Tela
       - regra: 'Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso).'
         evidencia: src/tema/escala.ts#tam
+      - regra: 'O círculo que conclui um item fica à direita da linha, na mão do polegar, em toda lista de itens (lote 4, Gus aprovou em 04/12/2026 às 19:56Z).'
+        evidencia: src/components/ui/LinhaItem.tsx#LinhaItem
+      - regra: 'As subpáginas da Casa trocam o seletor em pílula pelas abas sublinhadas logo abaixo do título (Pontos, Quem fez o quê, Anotações, Para assistir); as Tarefas ficam com Hoje · Todas · Semana · Mês e "de quem" à direita, trocando a cada toque (Gus aprovou em 04/12/2026 às 19:56Z).'
+        evidencia: src/components/ui/SedaLista.tsx#AbasSeda
     regras_estado: lido-no-codigo
     plano: todos
     plataforma: todas
