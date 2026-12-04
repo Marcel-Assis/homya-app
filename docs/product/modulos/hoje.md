@@ -7,6 +7,12 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 ## Notas (escritas à mão)
 
 <!-- manual -->
+- **O Hoje na Homya Seda** (Gus, 04/12/2026, DEC-M-020; prints aprovados em `homya-casa-visual/v13`). Quando o Hoje passar para a Seda, ele mostra **só o dia**:
+  o `CampoIA` no alto; o cartão "Hoje na casa" (`CartaoVidro`: quantas coisas de hoje já foram feitas numa barra segmentada, a conta que vence hoje com a
+  `Pilula` na mesma linha e o que é a sua vez); o resumo da IA sobre o dia, com uma sugestão que a pessoa aplica; e a agenda em **Hoje** e **Amanhã**
+  (`LinhaAgenda`: a hora à esquerda, ou "todo dia" sem hora, a faixa da categoria, de quem é a vez e o check à direita). O mês e o acerto ficam no
+  Dinheiro; a semana, na agenda da Casa. Isto substitui, na Seda, a regra de 16/11 de nunca pôr a hora numa coluna à esquerda.
+
 **Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
 
 - **O Hoje é uma linha do tempo** (Gus 16/11, `components/hoje/LinhaDoTempo.tsx`, regras em `regras/linhaDoTempo.ts`): no alto a capa Próxima

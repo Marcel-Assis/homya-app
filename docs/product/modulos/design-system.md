@@ -31,7 +31,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
 - As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CampoIA`)
 
-## Código (39 arquivos, 4402 linhas)
+## Código (39 arquivos, 4403 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -42,7 +42,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Tela.tsx` | 299 | Tela de seção: | Tela |
 | `src/components/ui/LinhaItem.tsx` | 268 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
 | `src/tema/tokens.ts` | 246 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
-| `src/components/ui/Seda.tsx` | 240 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, Pilula, LinhaAgenda, MenuVidro |
+| `src/components/ui/Seda.tsx` | 241 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |

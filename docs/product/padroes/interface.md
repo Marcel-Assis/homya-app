@@ -28,6 +28,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Dinheiro, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
 - **Letras**: Hanken Grotesk; saudação e números grandes leves (300); campo com 17 px; rótulo de cartão em maiúsculas espaçadas, `texto-suave`.
+- **Cada aba mostra o que é dela** (Gus 04/12): o Hoje mostra só o dia (cartão "Hoje na casa", resumo da IA do dia, agenda Hoje e Amanhã com a hora à
+  esquerda; detalhe em [modulos/hoje.md](../modulos/hoje.md)); o mês, o gasto e o acerto ficam no Dinheiro; a semana e a agenda inteira, na Casa. Nada de
+  cartão de outra aba "só para preencher".
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 

@@ -99,6 +99,7 @@ export function Pilula({ tom, children }: { tom: TomDaPilula; children: string }
 export type CategoriaDaAgenda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
 
 type LinhaAgendaProps = {
+  /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'TODO' e 'dia' sem hora */
   semana: string;
   dia: string;
   categoria: CategoriaDaAgenda;
