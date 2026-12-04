@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, Users, X, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -286,7 +286,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
     <>
       {/* A casa · Só eu sempre à vista, também morando sozinho (Gus 01/11): a da casa fica para quem entrar depois */}
       <View className="mb-4">
-        <Segmentado
+        <AbasSeda
           rotulo="Quem vê"
           opcoes={[
             ['house', 'A casa'],

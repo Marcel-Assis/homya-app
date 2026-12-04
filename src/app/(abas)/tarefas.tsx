@@ -1,5 +1,5 @@
-/* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, Lista · Semana · Mês e, morando
-   junto, Seu · Da casa · Tudo (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
+/* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, as abas Hoje · Todas · Semana · Mês e, morando
+   junto, Seu › Da casa › Tudo à direita delas (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
    nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -16,7 +16,7 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { PassosDaTarefa } from '@/components/tarefas/LinhaBloco';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
-import { Barras, FiltroFichas, Grupo, Linha, LinhaItem, Segmentado, Vazio, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, Barras, Grupo, Linha, LinhaItem, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
@@ -33,6 +33,9 @@ function comDia(grupo: string, t: Tarefa, partes: string[]) {
   const d = diaCurto(t.due_date);
   return t.due_time ? [`${d} ${partes[0]}`, ...partes.slice(1)] : [d, ...partes].slice(0, 2);
 }
+
+const DE_QUEM: Record<Filtro, string> = { seu: 'Só as suas', casa: 'As da casa', tudo: 'De todos' };
+const PROXIMO_DE_QUEM: Record<Filtro, Filtro> = { seu: 'casa', casa: 'tudo', tudo: 'seu' };
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina, ver, como, t: toque } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string }>();
@@ -107,40 +110,29 @@ export default function Tarefas() {
 
   return (
     <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Pessoal', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
-      <View className="mb-6 gap-3">
-        <Segmentado
+      {/* Homya Seda (DEC-M-022): uma fileira de abas sublinhadas, Hoje · Todas · Semana · Mês; morando junto, "de quem" é o texto à
+          direita da fileira, que troca Seu › Da casa › Tudo a cada toque */}
+      <View className="mb-6">
+        <AbasSeda
           rotulo="Como ver"
           opcoes={[
-            ['lista', 'Lista'],
+            ['hoje', 'Hoje'],
+            ['lista', 'Todas'],
             ['semana', 'Semana'],
             ['mes', 'Mês'],
           ]}
-          valor={vista}
-          aoMudar={setVista}
+          valor={vista === 'lista' && quando === 'hoje' ? 'hoje' : vista}
+          aoMudar={v => (v === 'hoje' ? (setVista('lista'), setQuando('hoje')) : (setVista(v), setQuando('tudo')))}
+          acao={
+            junto
+              ? {
+                  titulo: DE_QUEM[filtro],
+                  rotulo: `De quem: ${DE_QUEM[filtro]}. Toque para trocar`,
+                  aoTocar: () => setFiltro(PROXIMO_DE_QUEM[filtro]),
+                }
+              : undefined
+          }
         />
-        {vista === 'lista' ? (
-          <FiltroFichas
-            rotulo="Quando"
-            opcoes={[
-              ['tudo', 'Todas'],
-              ['hoje', 'Hoje'],
-            ]}
-            valor={quando}
-            aoMudar={setQuando}
-          />
-        ) : null}
-        {junto ? (
-          <FiltroFichas
-            rotulo="De quem"
-            opcoes={[
-              ['seu', 'Seu'],
-              ['casa', 'Da casa'],
-              ['tudo', 'Tudo'],
-            ]}
-            valor={filtro}
-            aoMudar={setFiltro}
-          />
-        ) : null}
       </View>
 
       {/* zona 5: as tarefas de hoje com quem não abre o app há 2 dias, para passar para você */}
