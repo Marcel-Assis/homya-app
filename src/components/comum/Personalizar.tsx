@@ -4,21 +4,20 @@
    mora em /eu/personalizar/[secao], e Ajustes › Personalizar junta todas, com a Aparência e O que você usa. */
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
-import { Clock, House, ShoppingCart, SlidersHorizontal, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Clock, House, ShoppingCart, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { Grupo, Icone, LinhaChave, Texto } from '@/components/ui';
 import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 
-export type SecaoPersonalizar = 'rotina' | 'eu' | 'casa' | 'compras' | 'dinheiro';
+/* o Pessoal e o Dinheiro na Seda não têm mais atalhos no alto (DEC-M-022): não há o que personalizar neles (varredura, Gus 04/12) */
+export type SecaoPersonalizar = 'rotina' | 'casa' | 'compras';
 
 /* a ordem do menu de baixo (o Pessoal fica depois do Hoje, como antes), com Compras logo depois da Casa (onde ela mora); a parte que a pessoa desligou sai da lista */
 export const SECOES_PERSONALIZAR: { k: SecaoPersonalizar; titulo: string; icone: LucideIcon; parte?: 'bills' | 'goals'; frase: string }[] = [
   { k: 'rotina', titulo: 'Rotina', icone: Clock, frase: 'Os dias da rotina e o aviso antes de dormir.' },
-  { k: 'eu', titulo: 'Pessoal', icone: User, frase: 'Os atalhos do alto do Pessoal.' },
-  { k: 'casa', titulo: 'Casa', icone: House, frase: 'Os atalhos do alto e as linhas da Casa.' },
+  { k: 'casa', titulo: 'Casa', icone: House, frase: 'As linhas de Mais da casa.' },
   { k: 'compras', titulo: 'Compras', icone: ShoppingCart, frase: 'O que aparece no Mercado.' },
-  { k: 'dinheiro', titulo: 'Dinheiro', icone: Wallet, parte: 'bills', frase: 'Os atalhos do alto do Dinheiro.' },
 ];
 
 export const ehSecaoPersonalizar = (x: unknown): x is SecaoPersonalizar => SECOES_PERSONALIZAR.some(s => s.k === x);

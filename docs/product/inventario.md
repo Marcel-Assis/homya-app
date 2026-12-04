@@ -79,8 +79,8 @@
 |---|---|---|
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
-| `EscolherCompras` | `src/components/comum/Personalizar.tsx:47` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:98` | `P-ATALHOS-CASA` |
+| `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherCorDaCasa` | `src/components/eu/EscolherCorDaCasa.tsx:14` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |

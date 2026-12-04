@@ -72,6 +72,10 @@ const SEM_MAIS = new Set([
   'dinheiro/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
+  /* varredura (Gus, 04/12): nada a criar na Conectar a sua IA; Anotações e Minhas listas já têm a linha de criar */
+  'eu/homya2',
+  'casa/notas',
+  'eu/listas',
   /* a anotação (Gus 02/11): o + cobria o + do item da lista e o Salvar do fim */
   'nota/[id]',
   'casa/nota/[id]',
