@@ -1,4 +1,5 @@
-/* A linha de um item (itemRowHtml do PWA): o círculo que conclui, o nome, uma linha de detalhe e no máximo uma coisa à direita.
+/* A linha de um item (itemRowHtml do PWA): o nome, uma linha de detalhe e o círculo que conclui à direita (Homya Seda),
+   e antes dele no máximo uma coisa à direita. Antes era: o círculo que conclui, o nome, uma linha de detalhe e no máximo uma coisa à direita.
    Cor só no texto do detalhe, e só para estado (atrasado, hoje), sempre com a palavra; sem faixa nem fundo colorido.
    O círculo tem área de toque de 44 px e, ao tocar, enche na hora com um pulinho (o item sai da lista logo depois). */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -160,7 +161,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
   const det = detalhe.filter(Boolean);
   const arrastando = useContext(Arrastando);
   return (
-    <View className="min-h-toque flex-row items-center gap-3 py-2 pl-2 pr-4">
+    <View className={cn('min-h-toque flex-row items-center gap-3 py-2', marca || icone ? 'pl-2' : 'pl-4', marca || icone || seta ? 'pr-4' : 'pr-2')}>
       {marca ? (
         <View className="h-11 w-11 items-center justify-center">
           <View className="h-3 w-3 rounded-full" style={{ backgroundColor: marca }} />
@@ -169,25 +170,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
         <View className="h-11 w-11 items-center justify-center">
           <Icone icone={icone} tamanho={20} cor={cor ?? 'destaque'} />
         </View>
-      ) : (
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: marcado, disabled: marcado ? !aoDesmarcar : !aoConcluir }}
-          accessibilityLabel={rotuloConcluir ?? `Concluir ${titulo}`}
-          disabled={marcado ? !aoDesmarcar : !aoConcluir}
-          onPress={() => {
-            if (confirmarAntes) return marcado ? aoDesmarcar?.() : aoConcluir?.();
-            if (!(abreAntes && !marcado)) setMarcado(!marcado);
-            if (marcado) return aoDesmarcar?.();
-            if (abreAntes) return aoConcluir?.();
-            /* a linha fica à vista, riscada, enquanto o círculo estoura, e só então sai da lista (como no Lembretes) */
-            vibrar();
-            setTimeout(() => aoConcluir?.(), ANTES_DE_SAIR);
-          }}
-          className="h-11 w-11 items-center justify-center">
-          <Circulo marcado={marcado} cor={cor} />
-        </Pressable>
-      )}
+      ) : null}
       {figura ? <View className="w-6 items-center">{figura}</View> : null}
       <Pressable
         className="flex-1 self-stretch justify-center"
@@ -219,6 +202,26 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
         </Texto>
       ) : null}
       {controle}
+      {/* o círculo que conclui fica à direita, na mão do polegar (Homya Seda, Gus 04/12/2026) */}
+      {marca || icone ? null : (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: marcado, disabled: marcado ? !aoDesmarcar : !aoConcluir }}
+          accessibilityLabel={rotuloConcluir ?? `Concluir ${titulo}`}
+          disabled={marcado ? !aoDesmarcar : !aoConcluir}
+          onPress={() => {
+            if (confirmarAntes) return marcado ? aoDesmarcar?.() : aoConcluir?.();
+            if (!(abreAntes && !marcado)) setMarcado(!marcado);
+            if (marcado) return aoDesmarcar?.();
+            if (abreAntes) return aoConcluir?.();
+            /* a linha fica à vista, riscada, enquanto o círculo estoura, e só então sai da lista (como no Lembretes) */
+            vibrar();
+            setTimeout(() => aoConcluir?.(), ANTES_DE_SAIR);
+          }}
+          className="h-11 w-11 items-center justify-center">
+          <Circulo marcado={marcado} cor={cor} />
+        </Pressable>
+      )}
       {seta ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </View>
   );

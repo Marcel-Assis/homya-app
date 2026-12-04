@@ -11,7 +11,7 @@ import { Calendar, Check, Clapperboard, Film, Star, Tag, User } from 'lucide-rea
 import { Avatar } from '@/components/Avatar';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, AbasSeda, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useFilmes } from '@/dados/filmes';
@@ -103,13 +103,8 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
   };
   return (
     <>
-      <CampoAnotar
-        placeholder={ver === 'seen' ? (solo ? 'Anotar o que você assistiu' : 'Anotar o que vocês assistiram') : 'Anotar o que quer assistir'}
-        rotulo={ver === 'seen' ? 'Anotar o que já assistiu' : 'Anotar para assistir'}
-        aoAnotar={anotar}
-      />
       <View className="mb-5">
-        <Segmentado
+        <AbasSeda
           rotulo="Para assistir"
           opcoes={[
             ['want', 'Na fila'],
@@ -119,6 +114,11 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
           aoMudar={setTipo}
         />
       </View>
+      <CampoAnotar
+        placeholder={ver === 'seen' ? (solo ? 'Anotar o que você assistiu' : 'Anotar o que vocês assistiram') : 'Anotar o que quer assistir'}
+        rotulo={ver === 'seen' ? 'Anotar o que já assistiu' : 'Anotar para assistir'}
+        aoAnotar={anotar}
+      />
       {ver === 'seen' ? (
         !L.nVistos ? (
           <Vazio

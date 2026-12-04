@@ -33,6 +33,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   cartão de outra aba "só para preencher".
 - **Filtro em abas sublinhadas** (Gus 04/12, DEC-M-022): quando a tela troca o que mostra (Pessoal · Casa · Tudo, os bolsos), é a `AbasSeda`
   logo abaixo do título, nunca uma fileira de pílulas; o + no fim cria e o texto à direita abre a página de cuidar delas.
+  Vale também nas subpáginas (lote 4, Gus 04/12 19:56Z): Pontos, Quem fez o quê, Anotações, Para assistir e Tarefas (Hoje · Todas · Semana · Mês;
+  "de quem" é o texto à direita, que troca Só as suas › As da casa › De todos). O `Segmentado` fica só para escolha dentro de formulário.
+- **Check à direita**: o círculo que conclui da `LinhaItem` fica no fim da linha, na mão do polegar (Gus 04/12).
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
