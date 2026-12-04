@@ -97,7 +97,6 @@ const SEM_MAIS = new Set([
   'compras/mercado-da-casa',
   'casa/atividade',
   'casa/morador/[id]',
-  'hoje/editar',
   'dinheiro/gastos',
   'historico',
   'analises',
