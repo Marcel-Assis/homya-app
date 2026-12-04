@@ -1,6 +1,6 @@
 /* As regras do Dinheiro na Homya Seda (src/dados/regras/dinheiroSeda.ts): o cartão do mês, a coluna da conta, a frase do acerto e
    as sugestões do campo da IA. */
-import { cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, sugestoesDoDinheiro } from '../src/dados/regras/dinheiroSeda';
+import { cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '../src/dados/regras/dinheiroSeda';
 
 const base = { mes: 'dezembro', ultimoDia: 31, passou: false, abertas: 3, atrasadas: 0, pagas: 2, semValor: 0 };
 
@@ -50,4 +50,11 @@ it('partDoLimite: fica entre 0 e 1', () => {
   expect(partDoLimite(50, 100)).toBe(0.5);
   expect(partDoLimite(150, 100)).toBe(1);
   expect(partDoLimite(10, 0)).toBe(0);
+});
+
+it('quandoFoi: hoje, ontem, o dia da semana e o dia do mês', () => {
+  expect(quandoFoi('2026-12-04', '2026-12-04')).toBe('hoje');
+  expect(quandoFoi('2026-12-03', '2026-12-04')).toBe('ontem');
+  expect(quandoFoi('2026-12-01', '2026-12-04')).toBe('ter');
+  expect(quandoFoi('2026-11-20', '2026-12-04')).toBe('dia 20');
 });

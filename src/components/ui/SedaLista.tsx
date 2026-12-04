@@ -3,7 +3,9 @@
    - LinhaSeda: a linha de valor dentro de um CartaoVidro (ícone de traço, nome, detalhe, valor à direita, › quando abre);
    - DivisorSeda: o fio entre as linhas de um cartão;
    - BarraSeda: a barra fina de progresso (limite do mês, quanto já juntou), na cor do status;
-   - FichasSeda: a fileira de fichas numa linha só, que rola para o lado (Gus 02/11), com a ficha escolhida invertida.
+   - FichasSeda: a fileira de fichas numa linha só, que rola para o lado (Gus 02/11), com a ficha escolhida invertida;
+   - AbasSeda: as abas sublinhadas que trocam o que a tela mostra (Pessoal · Casa · Tudo), o padrão de filtro da Seda (Gus, 04/12/2026:
+     "o seletor de bolso do B, grava esse padrão pras outras telas"); rolam para o lado quando não cabem, com o + no fim.
    Cores só de useSeda(); letras da Hanken Grotesk. */
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -136,7 +138,62 @@ export function FichasSeda<V extends string>({
   );
 }
 
+export function AbasSeda<V extends string>({
+  opcoes,
+  valor,
+  aoMudar,
+  rotulo,
+  mais,
+  acao,
+}: {
+  opcoes: [V, string][];
+  valor: V;
+  aoMudar: (v: V) => void;
+  rotulo: string;
+  mais?: { rotulo: string; aoTocar: () => void };
+  /* o texto à direita da fileira ("Bolsos"), que abre a página de cuidar das abas */
+  acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
+}) {
+  const { cores } = useSeda();
+  return (
+    <View style={[s.abasLinha, { borderBottomColor: cores.linha }]}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel={rotulo} contentContainerStyle={s.abas} style={s.abasRolagem}>
+        {opcoes.map(([v, nome]) => {
+          const on = v === valor;
+          return (
+            <Pressable
+              key={v}
+              onPress={() => aoMudar(v)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              style={[s.aba, on && { borderBottomColor: cores.texto }]}>
+              <Text style={[s.abaTexto, { color: on ? cores.texto : cores['texto-suave'] }, on && s.abaOn]}>{nome}</Text>
+            </Pressable>
+          );
+        })}
+        {mais ? (
+          <Pressable onPress={mais.aoTocar} accessibilityRole="button" accessibilityLabel={mais.rotulo} style={s.abaMais}>
+            <Plus color={cores['texto-suave']} size={18} strokeWidth={traco(18)} />
+          </Pressable>
+        ) : null}
+      </ScrollView>
+      {acao ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link}>
+          <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{acao.titulo}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  abasLinha: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, gap: ESPACO_SEDA[3] },
+  abasRolagem: { flex: 1, flexGrow: 1 },
+  abas: { gap: ESPACO_SEDA[7] },
+  aba: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -StyleSheet.hairlineWidth },
+  abaTexto: { fontSize: 16, fontFamily: FONTE.regular },
+  abaOn: { fontFamily: FONTE.media },
+  abaMais: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: 18, fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },

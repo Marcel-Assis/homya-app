@@ -999,3 +999,14 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Se um bug escapar para o homya.app por falta de um teste que a seleção não pegou.
+- id: DEC-M-022
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya); prints em homya-casa-visual/v17-dinheiro-avisos-icones e v18-dinheiro-aplicado
+  texto: 'Padrão das telas na Seda, a partir do Dinheiro: o filtro do que a tela mostra (Pessoal, Casa, Tudo e os bolsos) são abas sublinhadas logo abaixo do título, não pílulas; não há fileira de atalhos, cada página abre pelo bloco que fala dela (Para onde foi abre as Análises, Últimos gastos abre o Extrato, Limites do mês abre o Plano). Ícones do menu: pessoa, poltrona, órbita (que gira devagar), cesta e pizza. A janela Avisos do sino passa para a Seda.'
+  modulos:
+  - plataforma
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem as páginas que eram atalhos (Plano, Bolsos, Carro) pelos blocos.
