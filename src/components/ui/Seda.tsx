@@ -8,7 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { Check, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
 import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
@@ -108,19 +108,27 @@ type LinhaAgendaProps = {
   /* as iniciais e a cor do morador (1 ou 2) que aparecem antes do detalhe */
   morador?: { iniciais: string; n: 1 | 2 };
   feito: boolean;
-  aoMarcar: () => void;
+  /* sem aoMarcar (o compromisso, o filme, as atrasadas de outros meses), o lugar do check vira a seta de abrir */
+  aoMarcar?: () => void;
   aoTocar?: () => void;
+  /* o nome que o leitor de tela diz no toque da linha (sem ele, o nome) */
+  rotuloTocar?: string;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
   return (
     <View style={s.agenda}>
-      <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.agendaToque} accessibilityRole={aoTocar ? 'button' : undefined}>
+      <Pressable
+        onPress={aoTocar}
+        disabled={!aoTocar}
+        style={s.agendaToque}
+        accessibilityRole={aoTocar ? 'button' : undefined}
+        accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
         <View style={s.data}>
-          <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text>
+          {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
           <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
         </View>
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
@@ -138,6 +146,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
+      {aoMarcar ? (
       <Pressable
         onPress={aoMarcar}
         hitSlop={10}
@@ -149,6 +158,11 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           {feito ? <Check color={cores.fundo} size={14} strokeWidth={3} /> : null}
         </View>
       </Pressable>
+      ) : (
+        <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.checkToque} accessibilityElementsHidden importantForAccessibility="no">
+          <ChevronRight color={cores['texto-suave']} size={20} strokeWidth={traco(20)} />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -156,10 +170,26 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
 /* ---------- MenuVidro ---------- */
 export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon };
 
-/* as abas na ordem do menu; a do meio (o Hoje) é o botão redondo */
-export function MenuVidro({ abas, ativa, aoTocar }: { abas: AbaDoMenu[]; ativa: string; aoTocar: (id: string) => void }) {
+/* as abas na ordem do menu; a do meio (o Hoje, ou a de id `destaque`) é o botão redondo. `novas`: as abas com algo que você
+   ainda não viu (um ponto no ícone, e "novidade" no leitor de tela) */
+export function MenuVidro({
+  abas,
+  ativa,
+  aoTocar,
+  destaque,
+  novas,
+}: {
+  abas: AbaDoMenu[];
+  ativa: string;
+  aoTocar: (id: string) => void;
+  destaque?: string;
+  novas?: ReadonlySet<string>;
+}) {
   const { cores, modo } = useSeda();
-  const meio = Math.floor(abas.length / 2);
+  const k0 = destaque ? abas.findIndex(a => a.id === destaque) : -1;
+  const meio = k0 >= 0 ? k0 : Math.floor(abas.length / 2);
+  const ponto = (id: string) => (novas?.has(id) && id !== ativa ? <View style={[s.novidade, { backgroundColor: cores.marca, borderColor: cores.fundo }]} /> : null);
+  const rotulo = (a: AbaDoMenu) => (novas?.has(a.id) && a.id !== ativa ? `${a.nome} (novidade)` : a.nome);
   return (
     <View
       style={[s.menu, { borderColor: cores.borda, borderTopColor: cores.brilho, backgroundColor: TEM_DESFOQUE ? cores['vidro-menu'] : cores.superficie }]}
@@ -173,16 +203,20 @@ export function MenuVidro({ abas, ativa, aoTocar }: { abas: AbaDoMenu[]; ativa: 
         const I = a.icone;
         if (k === meio)
           return (
-            <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={a.nome}>
+            <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
               <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
                 <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={22} strokeWidth={traco(22)} />
+                {ponto(a.id)}
               </View>
               <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
             </Pressable>
           );
         return (
-          <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={a.nome}>
-            <I color={cor} size={22} strokeWidth={traco(22)} />
+          <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
+            <View>
+              <I color={cor} size={22} strokeWidth={traco(22)} />
+              {ponto(a.id)}
+            </View>
             <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
           </Pressable>
         );
@@ -202,7 +236,8 @@ const s = StyleSheet.create({
   pilulaTexto: { fontSize: 12, lineHeight: 15, fontFamily: FONTE.semi },
   agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: 10, minHeight: ESPACO_SEDA.toque },
-  data: { width: 38, alignItems: 'center' },
+  /* cabe "15h30" e "QUA 10" */
+  data: { width: 48, alignItems: 'center', justifyContent: 'center' },
   semana: { fontSize: 10, letterSpacing: 1, fontFamily: FONTE.regular },
   dia: { fontSize: 18, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
@@ -236,5 +271,6 @@ const s = StyleSheet.create({
     marginTop: -MENU_SEDA.subidaDoHoje,
   },
   abaNome: { fontSize: 11, fontFamily: FONTE.regular },
+  novidade: { position: 'absolute', right: -3, top: -2, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   abaNomeOn: { fontFamily: FONTE.media },
 });

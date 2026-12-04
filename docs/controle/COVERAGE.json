@@ -2730,6 +2730,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/hoje-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/hoje.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3555,6 +3559,7 @@
   "src/components/MenuBrilho.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "design-system.seda",
     "shell"
    ]
   },
@@ -4500,6 +4505,13 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/TelaSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda",
+    "hoje"
+   ]
+  },
   "src/components/ui/Texto.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4933,6 +4945,7 @@
   "src/dados/regras/amanha.ts": {
    "modulo": "tarefas",
    "funcionalidades": [
+    "hoje",
     "tarefas.amanha"
    ]
   },
@@ -5313,6 +5326,12 @@
     "tarefas.passos"
    ]
   },
+  "src/dados/regras/hojeSeda.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
   "src/dados/regras/icone.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
@@ -5340,7 +5359,6 @@
   "src/dados/regras/linhaDoTempo.ts": {
    "modulo": "hoje",
    "funcionalidades": [
-    "hoje",
     "hoje.linhadotempo",
     "hoje.proxima"
    ]
@@ -5745,9 +5763,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 586,
-   "ligados": 356,
-   "justificados": 148,
+   "total": 589,
+   "ligados": 358,
+   "justificados": 149,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }
