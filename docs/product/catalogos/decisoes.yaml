@@ -989,3 +989,13 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Quando todas as abas estiverem na Seda (aí o Suave sai do tokens.ts), ou se o teste com o casal mostrar problema de leitura no escuro.
+- id: DEC-M-021
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya)
+  texto: 'Trabalhar em lotes grandes antes de mandar ao GitHub e rodar só os testes pertinentes ao que mudou: mexeu no Hoje, rodam os testes do Hoje; mexeu na agenda, os da agenda. O PR pronto deixa de rodar a regressão inteira a cada envio e usa a mesma seleção por impacto do rascunho; a regressão completa fica para arquivo crítico (compartilhado por todas as telas), diff incerto e acionamento manual.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um bug escapar para o homya.app por falta de um teste que a seleção não pegou.

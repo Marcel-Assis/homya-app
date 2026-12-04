@@ -31,7 +31,7 @@
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus ou do Marcel. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
-- PR em rascunho primeiro. O CI `Testes` seleciona por impacto no rascunho, dispensa app em documentação pura e roda regressão completa em cada SHA de PR funcional pronto. Merge pelo método "merge".
+- PR em rascunho primeiro. **Lotes grandes e só os testes pertinentes** (Gus, 04/12/2026, DEC-M-021): junte o trabalho num lote e envie ao GitHub uma vez; o CI `Testes` seleciona por impacto (mexeu no Hoje, testes do Hoje), dispensa app em documentação pura e só roda a regressão completa para arquivo crítico (fila, dados, tema, peças compartilhadas, configuração), diff incerto ou acionamento manual. Merge pelo método "merge".
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
