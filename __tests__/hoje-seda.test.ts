@@ -10,7 +10,7 @@ const conta = (titulo: string, valor: number | null, estado: 'atrasado' | 'hoje'
 test('a coluna da hora: "08h", "19h30", "TODO dia" sem hora e o dia de quando venceu', () => {
   expect(colunaDaHora('08:00:00')).toEqual({ semana: '', dia: '08h' });
   expect(colunaDaHora('19:30')).toEqual({ semana: '', dia: '19h30' });
-  expect(colunaDaHora(null)).toEqual({ semana: 'TODO', dia: 'dia' });
+  expect(colunaDaHora(null)).toEqual({ semana: 'TODO\nDIA', dia: '' });
   expect(colunaDaHora(null, '2026-12-01')).toEqual({ semana: 'TER', dia: '1' });
 });
 
