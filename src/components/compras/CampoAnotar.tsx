@@ -3,13 +3,16 @@
    embaixo com a quantidade de costume ("ov" → Ovos · 30 un); um toque põe na lista (shopChipsHtml do PWA).
    Com `colar`, o campo aceita uma lista colada com várias linhas (a do WhatsApp): o Enter continua pondo na lista, e quem
    chama separa as linhas (linhasColadas em dados/regras/compras.ts). No celular, o campo aceita as linhas; no navegador, que
-   juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista. */
+   juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista.
+   Com `seda` (as telas na Homya Seda, Gus 04/12/2026): o campo de vidro com o + invertido e as sugestões em fichas de contorno. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
 import { Icone, Texto, type CampoRef, EntradaDeTexto } from '@/components/ui';
-import { useTema } from '@/tema/TemaProvider';
+import { useSeda, useTema } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
 
 const NATIVO = Platform.OS !== 'web';
 
@@ -21,6 +24,7 @@ export function CampoAnotar({
   extra,
   sugerir,
   colar,
+  seda,
 }: {
   placeholder: string;
   rotulo: string;
@@ -28,8 +32,10 @@ export function CampoAnotar({
   extra?: ReactNode;
   sugerir?: (t: string) => Sugestao[];
   colar?: boolean;
+  seda?: boolean;
 }) {
   const { cores } = useTema();
+  const { cores: cs } = useSeda();
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
   const enviar = () => {
@@ -54,6 +60,58 @@ export function CampoAnotar({
     return () => el.removeEventListener('paste', colou as EventListener);
   }, [colar]);
   const sug = texto.trim() && sugerir ? sugerir(texto) : [];
+  const pegar = (x: Sugestao) => {
+    aoAnotar(x.titulo, x.qtd);
+    setTexto('');
+    campo.current?.focus();
+  };
+  if (seda)
+    return (
+      <View>
+        <View style={[e.campo, { borderColor: cs.borda, backgroundColor: cs.superficie }]}>
+          <EntradaDeTexto
+            ref={campo}
+            value={texto}
+            onChangeText={setTexto}
+            onSubmitEditing={enviar}
+            submitBehavior="submit"
+            multiline={NATIVO && colar}
+            scrollEnabled={false}
+            textAlignVertical="center"
+            returnKeyType="done"
+            placeholder={placeholder}
+            placeholderTextColor={cs['texto-suave']}
+            accessibilityLabel={rotulo}
+            style={[e.entrada, { color: cs.texto }, NATIVO && colar ? e.varias : null]}
+          />
+          {extra}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Pôr na lista"
+            disabled={!texto.trim()}
+            onPress={enviar}
+            style={({ pressed }) => [e.mais, { backgroundColor: cs.acao }, (!texto.trim() || pressed) && { opacity: 0.4 }]}>
+            <Plus color={cs['acao-texto']} size={22} strokeWidth={2} />
+          </Pressable>
+        </View>
+        {sug.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityLabel="Sugestões" style={e.sugestoes} contentContainerStyle={e.sugestoesDentro}>
+            {sug.map(x => (
+              <Pressable
+                key={x.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Pôr ${x.titulo}${x.qtd ? `, ${x.qtd},` : ''} na lista`}
+                onPress={() => pegar(x)}
+                style={({ pressed }) => [e.ficha, { borderColor: cs.borda }, pressed && { opacity: 0.6 }]}>
+                <Plus color={cs['texto-suave']} size={16} strokeWidth={2} />
+                <Text style={[e.fichaTexto, { color: cs.texto }]}>{x.titulo}</Text>
+                {x.qtd ? <Text style={[e.fichaTexto, { color: cs['texto-suave'] }]}>{x.qtd}</Text> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
+      </View>
+    );
   return (
     <View className="mb-6">
       <View className="min-h-[52px] flex-row items-center gap-1 rounded-full border border-input bg-card pl-5 pr-1">
@@ -89,11 +147,7 @@ export function CampoAnotar({
               key={x.id}
               accessibilityRole="button"
               accessibilityLabel={`Pôr ${x.titulo}${x.qtd ? `, ${x.qtd},` : ''} na lista`}
-              onPress={() => {
-                aoAnotar(x.titulo, x.qtd);
-                setTexto('');
-                campo.current?.focus();
-              }}
+              onPress={() => pegar(x)}
               className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border bg-card pl-3 pr-4 active:bg-accent">
               <Icone icone={Plus} tamanho={16} cor="muted-foreground" />
               <Texto estilo="detalhe">{x.titulo}</Texto>
@@ -109,3 +163,14 @@ export function CampoAnotar({
     </View>
   );
 }
+
+const e = StyleSheet.create({
+  campo: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 52, borderWidth: 1, borderRadius: RAIO_SEDA.campo, paddingLeft: ESPACO_SEDA[5], paddingRight: 4 },
+  entrada: { flex: 1, minWidth: 0, minHeight: 50, fontSize: 17, fontFamily: FONTE.regular },
+  varias: { maxHeight: 160, paddingVertical: 12 },
+  mais: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  sugestoes: { flexGrow: 0, marginTop: ESPACO_SEDA[3], marginHorizontal: -ESPACO_SEDA[6] },
+  sugestoesDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
+  ficha: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: 12, paddingRight: 16 },
+  fichaTexto: { fontSize: 15, fontFamily: FONTE.regular },
+});

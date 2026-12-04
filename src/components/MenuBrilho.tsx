@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartPie, Orbit, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -37,7 +37,7 @@ const ORDEM = ['eu', 'casa', 'index', 'compras', 'dinheiro'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
    (que gira devagar, ver MenuVidro), a cesta e a pizza */
 const ICONE: Record<string, LucideIcon> = {
-  index: Orbit,
+  index: ChartNoAxesGantt,
   eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
@@ -63,8 +63,9 @@ const SEM_MAIS = new Set([
   'index',
   /* o Dinheiro na Seda (Gus, 04/12): o mesmo, quem cria é o campo da IA no alto */
   'dinheiro',
-  /* a Casa na Seda (Gus, 04/12): o mesmo */
+  /* a Casa e o Pessoal na Seda (Gus, 04/12): o mesmo */
   'casa',
+  'eu',
   'pedir',
   'compras',
   'voce',

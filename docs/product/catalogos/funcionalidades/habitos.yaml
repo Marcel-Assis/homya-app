@@ -6,13 +6,27 @@ funcionalidades:
   - id: habitos
     nome: Hábitos (aba Pessoal)
     aliases: [pessoal, eu, objetivos, rotina pessoal, metas pessoais]
-    descricao: O que se repete ou se acompanha; cartões de hábitos com anel do dia, atalhos editáveis (Sua semana, Minhas listas, Anotações).
+    descricao: O que se repete ou se acompanha; o cartão Você hoje, um hábito por linha com o toque do dia e Também seu (Sua semana, Minhas listas, Anotações).
     onde: aba Pessoal (/eu)
     arquivos: ["src/app/(abas)/eu.tsx"]
     simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/PainelEu.tsx#PainelEu, src/dados/habitos.ts#useHabitos, src/dados/regras/habitos/progresso.ts#progresso]
     plano: "Grátis: 3 hábitos ativos (PLAN_LIMITS)"
     regras_estado: nos-filhos
     estado: implementada
+  - id: habitos.seda
+    nome: Pessoal na Homya Seda
+    aliases: [você hoje, pessoal seda, também seu]
+    descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022): o nome no título, o campo da IA, o cartão Você hoje (hábitos em dia, Mover e Dormir com barra, no lugar dos três anéis), um hábito por linha com o toque do dia à direita (o humor com as cinco carinhas embaixo) e Também seu no lugar da fileira de atalhos e dos cartões de anotações e tarefas.'
+    onde: aba Pessoal (/eu)
+    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/HabitosSeda.tsx#CartaoVoceHoje, src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
+    regras:
+    - regra: O toque do dia de cada hábito fica à direita da linha (+ copo, ✓ fiz hoje, ▶ respirar, lutar, estudar, jejum; + registrar nos outros); tocar na linha abre o hábito.
+      evidencia: src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda
+    - regra: Sem fileira de atalhos nem + flutuante; Anotações, Tarefas de hoje, Minhas listas, Sua semana, Seu mês, Ideias, Respirar, Pausados e Planos pessoais ficam em Também seu.
+      evidencia: "src/app/(abas)/eu.tsx#Eu"
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: "__tests__/pessoal-seda.test.ts; prints v23-pessoal (layout aprovado pelo Gus em 04/12/2026 às 15:31Z)"
   - id: habitos.criar
     nome: Novo hábito
     descricao: Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.

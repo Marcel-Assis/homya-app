@@ -23,7 +23,7 @@
 | `/casa/quem-fez` | `src/app/(abas)/casa/quem-fez.tsx` | casa | `casa.quemfez` |
 | `/casas` | `src/app/casas.tsx` | auth | `casa.trocar` |
 | `/comodo/[id]` | `src/app/(abas)/comodo/[id].tsx` | casa | `casa.comodos` |
-| `/compras` | `src/app/(abas)/compras.tsx` | compras | `compras`, `compras.lista` |
+| `/compras` | `src/app/(abas)/compras.tsx` | compras | `compras`, `compras.lista`, `compras.seda` |
 | `/compras/compra/[id]` | `src/app/(abas)/compras/compra/[id].tsx` | compras | `compras.historico` |
 | `/compras/lista/[k]` | `src/app/(abas)/compras/lista/[k].tsx` | compras | `compras.outras` |
 | `/compras/mercado-da-casa` | `src/app/(abas)/compras/mercado-da-casa.tsx` | compras | `compras.precos` |
@@ -35,7 +35,7 @@
 | `/dinheiro/gastos` | `src/app/(abas)/dinheiro/gastos.tsx` | dinheiro | `dinheiro.gastos` |
 | `/dinheiro/objetivo/[id]` | `src/app/(abas)/dinheiro/objetivo/[id].tsx` | dinheiro | `dinheiro.guardar` |
 | `/entrar` | `src/app/entrar.tsx` | auth | `auth` |
-| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `habitos` |
+| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `habitos`, `habitos.seda` |
 | `/eu/ajuda` | `src/app/(abas)/eu/ajuda.tsx` | perfil | `perfil.ajuda` |
 | `/eu/ajustes` | `src/app/(abas)/eu/ajustes/index.tsx` | perfil | `perfil.ajustes` |
 | `/eu/ajustes/avisos` | `src/app/(abas)/eu/ajustes/avisos.tsx` | notificacoes | `notificacoes` |

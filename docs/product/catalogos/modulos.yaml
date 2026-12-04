@@ -43,7 +43,7 @@ modulos:
     nome: Hábitos (Pessoal)
     doc: docs/product/modulos/habitos.md
     termos: [hábito, hábitos, pessoal, eu, objetivo do dia, alvo, sequência, constância, contar vezes, número, kit, pronto, registrar, goals]
-    padroes: [src/dados/regras/habitos/**, src/dados/habitos.ts, src/dados/anotarHabitos.ts, src/dados/agendaHabito.ts, src/components/eu/FormHabito.tsx, src/components/eu/JanelaHabito.tsx, src/components/eu/LinhaHabito.tsx, src/components/eu/IconeHabito.tsx, src/components/eu/Registrar.tsx, src/components/eu/Constancia.tsx, src/components/eu/Desempenho.tsx, src/components/eu/Calendario.tsx, src/components/eu/PaginaNumero.tsx, src/components/eu/PaginaOutros.tsx, src/components/eu/PainelEu.tsx, src/components/eu/SuaSemana.tsx, src/components/eu/JanelaIdeias.tsx, src/components/eu/CartaoTarefas.tsx, src/components/eu/CartaoNotas.tsx, src/components/eu/campos.tsx, src/components/tarefas/DoHabito.tsx, src/dados/regras/tarefaHabito.ts, "src/app/(abas)/eu.tsx", "src/app/(abas)/habito/**", "src/app/(abas)/eu/semana.tsx", "src/app/(abas)/eu/listas.tsx", "src/app/(abas)/metas.tsx"]
+    padroes: [src/dados/regras/habitos/**, src/dados/regras/pessoalSeda.ts, src/dados/habitos.ts, src/dados/anotarHabitos.ts, src/dados/agendaHabito.ts, src/components/eu/FormHabito.tsx, src/components/eu/JanelaHabito.tsx, src/components/eu/LinhaHabito.tsx, src/components/eu/IconeHabito.tsx, src/components/eu/Registrar.tsx, src/components/eu/Constancia.tsx, src/components/eu/Desempenho.tsx, src/components/eu/Calendario.tsx, src/components/eu/PaginaNumero.tsx, src/components/eu/PaginaOutros.tsx, src/components/eu/PainelEu.tsx, src/components/eu/SuaSemana.tsx, src/components/eu/JanelaIdeias.tsx, src/components/eu/CartaoTarefas.tsx, src/components/eu/CartaoNotas.tsx, src/components/eu/campos.tsx, src/components/tarefas/DoHabito.tsx, src/dados/regras/tarefaHabito.ts, "src/app/(abas)/eu.tsx", "src/app/(abas)/habito/**", "src/app/(abas)/eu/semana.tsx", "src/app/(abas)/eu/listas.tsx", "src/app/(abas)/metas.tsx"]
   - id: remedios
     nome: Remédios
     doc: docs/product/modulos/remedios.md
@@ -78,7 +78,7 @@ modulos:
     nome: Compras
     doc: docs/product/modulos/compras.md
     termos: [compras, compra, lista, mercado, supermercado, carrinho, item, produto, preço, preços, nota fiscal, nfc-e, qr, cupom, código de barras, ean, verba, finalizar, histórico, em casa, despensa, outras listas, farmácia]
-    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
+    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/comprasSeda.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
   - id: carro
     nome: Carro
     doc: docs/product/modulos/carro.md

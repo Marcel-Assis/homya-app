@@ -90,7 +90,8 @@
   "/compras": {
    "funcionalidades": [
     "compras",
-    "compras.lista"
+    "compras.lista",
+    "compras.seda"
    ]
   },
   "/compras/compra/[id]": {
@@ -151,7 +152,8 @@
   },
   "/eu": {
    "funcionalidades": [
-    "habitos"
+    "habitos",
+    "habitos.seda"
    ]
   },
   "/eu/ajuda": {
@@ -2530,6 +2532,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/compras-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/compras.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2787,6 +2793,10 @@
    "justificativa": "Teste"
   },
   "__tests__/perfil.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pessoal-seda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3091,7 +3101,8 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras",
-    "compras.lista"
+    "compras.lista",
+    "compras.seda"
    ]
   },
   "src/app/(abas)/compras/compra/[id].tsx": {
@@ -3158,7 +3169,8 @@
   "src/app/(abas)/eu.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
-    "habitos"
+    "habitos",
+    "habitos.seda"
    ]
   },
   "src/app/(abas)/eu/ajuda.tsx": {
@@ -3649,7 +3661,8 @@
   "src/components/compras/CampoAnotar.tsx": {
    "modulo": "compras",
    "funcionalidades": [
-    "compras.lista.anotar"
+    "compras.lista.anotar",
+    "compras.seda"
    ]
   },
   "src/components/compras/CodigoDeBarras.tsx": {
@@ -3930,6 +3943,12 @@
    "funcionalidades": [
     "P-HABITO-COR",
     "habitos.criar"
+   ]
+  },
+  "src/components/eu/HabitosSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.seda"
    ]
   },
   "src/components/eu/IconeDoApp.tsx": {
@@ -4899,6 +4918,12 @@
     "compras.precos.compartilhar"
    ]
   },
+  "src/dados/regras/comprasSeda.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.seda"
+   ]
+  },
   "src/dados/regras/dicas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -5276,6 +5301,12 @@
     "gamificacao.bordas"
    ]
   },
+  "src/dados/regras/pessoalSeda.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/dados/regras/plano.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5573,9 +5604,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 570,
-   "ligados": 343,
-   "justificados": 148,
+   "total": 575,
+   "ligados": 346,
+   "justificados": 150,
    "soPeloModulo": 79,
    "semClassificacao": 0
   }
