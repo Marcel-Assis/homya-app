@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2, X } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoVidro, FundoLuz, Pilula, useAviso } from '@/components/ui';
 import {
@@ -14,8 +14,13 @@ import {
   aplicarLoteNoServidor,
   aplicarNoServidor,
   apagarConversaLocal,
+  CAMPOS_DO_CARTAO,
   casaDaProposta,
+  editarProposta,
+  editavel,
   ehPacote,
+  resumoEditado,
+  valoresDoCartao,
   guardarConversaLocal,
   lerConversaLocal,
   mensagemDaPessoa,
@@ -36,19 +41,91 @@ import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 const SUGESTOES = ['O que falta hoje?', 'Põe leite e café na lista', 'Me lembra de pagar a luz dia 10', 'O que tenho amanhã?'];
 const SEM_VOLTA = new Set(['concluir_tarefa']);
 
-function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void }) {
+const hojeLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+type Editar = (args: Record<string, unknown>, resumo: string) => void;
+
+/* Editar uma mudança antes de aplicar (Gus 04/12, prints aprovados): os campos abrem dentro do próprio cartão, o erro fica embaixo do
+   campo e "Pronto" volta para a linha já com a frase nova. Nada vai para o servidor aqui: só muda o que o Aplicar vai mandar. */
+function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; aoPronto: Editar; aoCancelar: () => void }) {
   const { cores } = useSeda();
+  const campos = CAMPOS_DO_CARTAO[p.bloco] ?? [];
+  const [valores, setValores] = useState(() => valoresDoCartao(p));
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const pronto = () => {
+    const r = editarProposta(p, valores, hojeLocal());
+    if ('erros' in r) return setErros(r.erros);
+    aoPronto(r.args, resumoEditado(p.bloco, r.args, p.resumo));
+  };
+  const campo = (c: (typeof campos)[number], primeiro: boolean) => (
+    <View key={c.chave} style={s.vazio}>
+      <Text style={[s.rotuloCampo, { color: cores['texto-suave'] }]}>{c.rotulo}</Text>
+      <TextInput
+        value={valores[c.chave] ?? ''}
+        onChangeText={t => setValores(v => ({ ...v, [c.chave]: t }))}
+        accessibilityLabel={c.rotulo}
+        autoFocus={primeiro}
+        keyboardType={c.tipo === 'texto' ? 'default' : c.tipo === 'valor' ? 'decimal-pad' : 'numbers-and-punctuation'}
+        placeholder={c.tipo === 'dia' ? 'dd/mm' : c.tipo === 'hora' ? 'hh:mm' : undefined}
+        placeholderTextColor={cores['texto-suave']}
+        maxLength={c.tipo === 'texto' ? (c.max ?? 80) + 10 : 12}
+        style={[s.campoCartao, { color: cores.texto, backgroundColor: cores.superficie, borderColor: erros[c.chave] ? cores.erro : cores.borda }]}
+      />
+      {erros[c.chave] ? (
+        <Text style={[s.notaLinha, { color: cores.erro }]} accessibilityLiveRegion="polite">{erros[c.chave]}</Text>
+      ) : null}
+    </View>
+  );
+  /* dia e hora lado a lado; o resto um embaixo do outro */
+  const par = campos.findIndex(c => c.tipo === 'dia');
+  const juntos = par >= 0 && campos[par + 1]?.tipo === 'hora';
+  return (
+    <View style={[s.edicao, { backgroundColor: cores['superficie-2'] }]}>
+      {campos.map((c, i) =>
+        juntos && i === par + 1 ? null : juntos && i === par ? (
+          <View key={c.chave} style={s.lado}>
+            {campo(c, false)}
+            {campo(campos[par + 1], false)}
+          </View>
+        ) : (
+          campo(c, i === 0)
+        ),
+      )}
+      <View style={s.duas}>
+        <BotaoSeda titulo="Cancelar" contorno onPress={aoCancelar} />
+        <BotaoSeda titulo="Pronto" onPress={pronto} rotulo="Pronto, guardar a mudança no cartão" />
+      </View>
+    </View>
+  );
+}
+
+function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoEditar }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void; aoEditar: Editar }) {
+  const { cores } = useSeda();
+  const [editando, setEditando] = useState(false);
   const aberta = p.estado === 'aberta' || p.estado === 'aplicando' || p.estado === 'falhou';
   const pilula =
     p.estado === 'aplicada' ? { tom: 'ok' as const, t: 'aplicada' } : p.estado === 'falhou' ? { tom: 'erro' as const, t: 'não deu' } : p.estado === 'desfeita' ? { tom: 'alerta' as const, t: 'desfeita' } : p.estado === 'incerta' ? { tom: 'alerta' as const, t: 'conferir' } : null;
   return (
     <CartaoVidro estilo={s.proposta}>
-      <View style={s.propostaTopo}>
-        <Text style={[s.propostaTitulo, { color: cores.texto }]}>{p.resumo}</Text>
-        {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
-      </View>
+      {editando ? (
+        <EdicaoDoCartao p={p} aoCancelar={() => setEditando(false)} aoPronto={(a, r) => { aoEditar(a, r); setEditando(false); }} />
+      ) : (
+        <View style={s.propostaTopo}>
+          <Pressable
+            disabled={!editavel(p)}
+            onPress={() => setEditando(true)}
+            accessibilityRole={editavel(p) ? 'button' : undefined}
+            accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}
+            style={s.vazio}>
+            <Text style={[s.propostaTitulo, { color: cores.texto }]}>{p.resumo}</Text>
+          </Pressable>
+          {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
+        </View>
+      )}
       {p.nota && p.estado !== 'aberta' ? <Text style={[s.nota, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text> : null}
-      {aberta ? (
+      {aberta && !editando ? (
         <>
           {SEM_VOLTA.has(p.bloco) ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Isto não tem desfazer por aqui.</Text> : null}
           <View style={s.duas}>
@@ -70,8 +147,12 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: {
 
 /* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, com uma linha por mudança,
    um Aplicar e um Desfazer para tudo. O que falhar fica marcado na linha e o Aplicar passa a tentar só o resto. */
-function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void }) {
+function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTirar, aoVoltar, aoEditar }: {
+  ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void;
+  aoTirar: (pid: string) => void; aoVoltar: (pid: string) => void; aoEditar: (pid: string, args: Record<string, unknown>, resumo: string) => void;
+}) {
   const { cores } = useSeda();
+  const [editando, setEditando] = useState<string | null>(null);
   const { aplicar, desfazer, feitas, total } = partesDoPacote(ps);
   const aplicando = ps.some(p => p.estado === 'aplicando');
   const falhas = ps.filter(p => p.estado === 'falhou').length;
@@ -87,39 +168,67 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { 
             ? { tom: 'alerta' as const, t: 'desfeito' }
             : null;
   const dispensado = ps.every(p => p.estado === 'dispensada');
+  /* tirar uma linha (X) a deixa riscada com "Voltar"; antes de aplicar qualquer coisa, o cartão conta só as que ficam */
+  const tiradas = ps.filter(p => p.estado === 'dispensada').length;
+  const mexendo = aplicando || desfazendo;
   const semVolta = ps.some(p => SEM_VOLTA.has(p.bloco) && (p.estado === 'aberta' || p.estado === 'falhou'));
   return (
     <CartaoVidro estilo={s.proposta}>
       <View style={s.propostaTopo}>
-        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{total} MUDANÇAS JUNTAS</Text>
+        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{total - tiradas} MUDANÇA{total - tiradas === 1 ? '' : 'S'} JUNTAS</Text>
         {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
       </View>
       <View style={s.linhas}>
-        {ps.map(p => (
-          <View key={p.id} style={s.linha}>
-            <View style={s.marca}>
-              {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
-            </View>
-            <View style={s.vazio}>
-              <Text style={[s.linhaTexto, { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto }]}>{p.resumo}</Text>
-              {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
-                <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
+        {ps.map(p =>
+          editando === p.id ? (
+            <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />
+          ) : (
+            <View key={p.id} style={s.linha}>
+              <View style={s.marca}>
+                {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
+              </View>
+              <Pressable
+                style={s.vazio}
+                disabled={!editavel(p) || mexendo}
+                onPress={() => setEditando(p.id)}
+                accessibilityRole={editavel(p) ? 'button' : undefined}
+                accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}>
+                <Text
+                  style={[
+                    s.linhaTexto,
+                    { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto },
+                    p.estado === 'dispensada' && !dispensado ? s.riscada : null,
+                  ]}>
+                  {p.resumo}
+                </Text>
+                {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
+                  <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
+                ) : null}
+              </Pressable>
+              {p.estado === 'aberta' && !mexendo ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Tirar: ${p.resumo}`} onPress={() => aoTirar(p.id)} style={s.tirar}>
+                  <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
+                </Pressable>
+              ) : p.estado === 'dispensada' && !dispensado && !mexendo ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Voltar: ${p.resumo}`} onPress={() => aoVoltar(p.id)} style={s.tirar}>
+                  <Text style={[s.voltarLinha, { color: cores.texto }]}>Voltar</Text>
+                </Pressable>
               ) : null}
             </View>
-          </View>
-        ))}
+          ),
+        )}
       </View>
       {semVolta ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Concluir tarefa não tem desfazer por aqui.</Text> : null}
       {dispensado ? (
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
-      ) : aplicar.length || aplicando ? (
+      ) : editando ? null /* enquanto uma linha está aberta, o Aplicar some (como no cartão único): o que se digita só vale depois do Pronto */ : aplicar.length || aplicando ? (
         <View style={s.duas}>
           {desfazer.length ? (
             <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo || aplicando} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
           ) : (
             <BotaoSeda titulo="Agora não" contorno disabled={aplicando} onPress={aoDispensar} />
           )}
-          <BotaoSeda titulo={feitas ? 'Aplicar o resto' : 'Aplicar tudo'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+          <BotaoSeda titulo={feitas ? 'Aplicar o resto' : tiradas ? `Aplicar ${aplicar.length}` : 'Aplicar tudo'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
         </View>
       ) : desfazer.length ? (
         <View style={s.duas}>
@@ -195,7 +304,7 @@ export default function Pedir() {
   /* o hábito usa a regra do próprio app (useHabitos): é criado aqui, pela fila */
   const aplicarHabito = (m: MensagemChat, p: PropostaNaConversa) => {
     const a = p.args as { titulo: string; vezes: number; periodo: 'day' | 'week'; hora: string | null };
-    const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora });
+    const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora ?? null });
     if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
     desfazerHabito.current.set(p.id, r.desfazer);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
@@ -373,6 +482,9 @@ export default function Pedir() {
                     aoAplicar={() => aplicarPacote(m)}
                     aoDesfazer={() => desfazerPacote(m)}
                     aoDispensar={() => mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p))}
+                    aoTirar={pid => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, estado: 'dispensada' } : x))}
+                    aoVoltar={pid => mudarProposta(m.id, pid, x => (x.estado === 'dispensada' ? { ...x, estado: 'aberta' } : x))}
+                    aoEditar={(pid, args, resumo) => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
                   />
                 ) : m.propostas?.map(p => (
                   <CartaoProposta
@@ -382,6 +494,7 @@ export default function Pedir() {
                     aoAplicar={() => aplicar(m, p)}
                     aoDesfazer={() => desfazer(m, p)}
                     aoDispensar={() => mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' }))}
+                    aoEditar={(args, resumo) => mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
                   />
                 ))}
               </View>
@@ -474,6 +587,13 @@ const s = StyleSheet.create({
   notaLinha: { marginTop: tam(2), fontSize: tam(14), fontFamily: FONTE.regular },
   duas: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4] },
   vazio: { flex: 1 },
+  tirar: { minWidth: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginTop: -tam(11), marginRight: -tam(10) },
+  riscada: { textDecorationLine: 'line-through' },
+  voltarLinha: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  edicao: { borderRadius: RAIO_SEDA.campo, padding: ESPACO_SEDA[3], gap: ESPACO_SEDA[2] },
+  lado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
+  rotuloCampo: { fontSize: tam(13), fontFamily: FONTE.media, marginBottom: tam(4), marginLeft: tam(2) },
+  campoCartao: { minHeight: ESPACO_SEDA.toque + tam(4), borderRadius: tam(12), borderWidth: 1, paddingHorizontal: ESPACO_SEDA[3], fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
   chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(6) },

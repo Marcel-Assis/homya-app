@@ -42,7 +42,8 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
 - Memória de preferências (memory_facts da v190, liberada para a flag homya_2 pela v193): a IA propõe lembrar só o que a pessoa contou, pelo cartão; esquecer é destrutivo e volta com Desfazer; o que ela lembra vai em cada pedido; a pessoa vê e esquece em Seu perfil › Conectar a sua IA (toque, com Desfazer). Até 300 itens, só da pessoa, some com a conta. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerLembrar`)
 - A resposta aparece aos poucos (Gus 04/12): o app pede com fluxo=true e o servidor manda uma linha JSON por pedaço de texto e, no fim, a resposta inteira com propostas, botões e fontes; a tela mostra a última volta que já tem texto, sem a linha » dos próximos pedidos. Onde o fetch não entrega em pedaços, vai do jeito de sempre, de uma vez. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#textoAoVivo`)
-- Pesquisa na web pela busca da própria API (web_search_20250305 no Haiku), no máximo 2 por mensagem, só quando precisa de algo atual ou a pessoa pede; cada busca (US$ 0,01) entra no custo da pessoa e as fontes (só https, até 4) aparecem como links embaixo da resposta (Gus 04/12, DEC-M-026). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#fontesDa`)
+- Mexer na proposta antes de aplicar (Gus 04/12, "Tirar linha e editar no cartão"): no pacote, cada linha aberta tem um X que a deixa riscada com Voltar, e o botão vira "Aplicar N"; tocar numa linha (ou no cartão único) abre os campos ali mesmo (nome, dia, hora, fim, repetir, valor, vencimento, conforme o bloco), com o erro embaixo do campo; o campo que não mudou fica como veio, e o fim do compromisso precisa de início e vem depois dele. Só tarefa, compromisso, conta, gasto e hábito são editáveis; o resumo novo segue o do servidor. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#editarProposta`)
+- Pesquisa na web pela busca da própria API (web_search_20250305 no Haiku), no máximo 2 por mensagem, só quando precisa de algo atual ou a pessoa pede; cada busca (US$ 0,01) entra no custo da pessoa e as fontes (só https, até 4; quando a resposta não cita nenhuma, os até 3 sites que a busca trouxe) aparecem como links embaixo da resposta (Gus 04/12, DEC-M-026). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#fontesDa`)
 - Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
 - O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
 - Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
@@ -62,14 +63,14 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (5 arquivos, 1046 linhas)
+## Código (5 arquivos, 1270 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 483 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
-| `src/dados/chatH2.ts` | 215 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, restaurarConversa, casaDaProposta, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, lerFontes, l… |
+| `src/app/(abas)/pedir.tsx` | 603 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/dados/chatH2.ts` | 319 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, restaurarConversa, casaDaProposta, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, lerFontes, l… |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 120 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consentimentoPendente, … |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
