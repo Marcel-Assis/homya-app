@@ -33,16 +33,17 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `gamificacao` | Jogo da casa (pontos, meta e prêmio da semana) | Casa › Pontos e prêmios (/casa/pontos) | implementada | todos |
-| · `gamificacao.beneficios` | Benefícios (catálogo das moedas, só admin) | — | implementada | todos |
+| · `gamificacao.beneficios` | Benefícios (catálogo das moedas, só admin) | — | removida | todos |
 | · `gamificacao.bordas` | Bordas, títulos e surpresa do dia | — | implementada | todos |
 | · `gamificacao.liga` | Liga da casa | — | implementada | todos |
-| · `gamificacao.moedas` | Moedas e recompensas do Plus | Seu perfil › Recompensas (/eu/recompensas, /eu/moedas) | escondida | Plus · celular (escondido na web) |
+| · `gamificacao.moedas` | Moedas e recompensas do Plus | Seu perfil › Recompensas (/eu/recompensas, /eu/moedas) | removida | Plus · celular (escondido na web) |
 
 ### O que cada uma faz
 
 - **Jogo da casa (pontos, meta e prêmio da semana)** (`gamificacao`): Pontos por tarefa, meta e prêmio da semana, sequência, harmonia, missão em dupla e loja; só com o jogo ligado. _Também: pontos, ranking, meta da casa, prêmio._
+- **Benefícios (catálogo das moedas, só admin)** (`gamificacao.beneficios`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco fica como está até o ok do Gus ou do Marcel.
 - **Liga da casa** (`gamificacao.liga`): A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
-- **Moedas e recompensas do Plus** (`gamificacao.moedas`): Pessoais, só de quem paga o Plus; o banco dá (coin_award) e troca (coin_redeem); desligadas por MOEDAS_LIGADAS.
+- **Moedas e recompensas do Plus** (`gamificacao.moedas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco (coin_award, coin_redeem) fica como está até o ok do Gus ou do Marcel.
 
 ### Regras
 
@@ -60,9 +61,9 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | ID | De → para | Estado | Como |
 |---|---|---|---|
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
-| `I32` | gamificacao → plus | existente | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar. |
+| `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (27 arquivos, 3574 linhas)
+## Código (18 arquivos, 2408 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -73,22 +74,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/pontos.ts` | 320 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
 | `src/components/casa/Liga.tsx` | 234 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/dados/regras/ligas.ts` | 202 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
-| `src/dados/regras/moedas.ts` | 159 | Moedas do Plus (Gus, 01/11: | TETO_DO_MES, DIAS_A_LIBERAR, MESES_DE_VALIDADE, DESAFIO_DO_MES, MARCOS_DA_SEQUENCIA, REGRAS_DAS_MOEDAS, NAO_CONTA, milhar, diaMes, ritmoAte, fraseDoTeto, andam… |
-| `src/app/(abas)/eu/recompensas.tsx` | 152 | Seu perfil › Recompensas (as moedas do Plus, layout aprovado pelo Gus em 01/11): | Pagina |
-| `src/dados/premios.ts` | 148 | O vídeo premiado (Gus, 01/11): | SDK_DO_PREMIO, usePremio |
-| `src/components/eu/Beneficios.tsx` | 136 | A janela de um benefício (só admin): | JanelaBeneficio |
 | `src/components/casa/Escudo.tsx` | 128 | O brasão de uma liga (Gus, 01/11): | fimDaCoroa, Escudo, NaCoroa |
-| `src/dados/beneficios.ts` | 122 | Os benefícios das moedas, para o admin (v171 no banco do app novo). | useAdminDoApp, useBeneficios |
-| `src/components/eu/Moedas.tsx` | 113 | As peças das moedas do Plus: | ICONE_DO_ITEM, JanelaDoItem |
-| `src/dados/regras/beneficios.ts` | 109 | Seu perfil › Benefícios (só admin, Gus 01/11: | TIPOS_DO_BENEFICIO, precisaDeCodigo, MAX_CODIGOS, separarCodigos, idDoNome, conferirBeneficio, fraseDoPreco, detalheDoBeneficio, avisoDoBeneficio, formDe, bene… |
 | `src/components/bordas/Borda.tsx` | 104 | A borda do avatar (css/bordas.css do PWA, redesenhada em SVG): | ComBorda |
-| `src/app/(abas)/eu/moedas.tsx` | 99 | Recompensas › Como ganhar moedas (Gus 01/11: | Pagina |
-| `src/dados/moedas.ts` | 97 | As moedas do Plus (v170 no banco do app novo): | MOEDAS_LIGADAS, useMoedas |
-| `src/app/(abas)/eu/beneficios.tsx` | 74 | Seu perfil › Benefícios (só admin, Gus 01/11): | Beneficios |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
 | `src/components/bordas/casa.ts` | 52 | As bordas da casa (css/telas.css do PWA, .hav.fr-*): | ARTE_CASA |
 | `src/dados/liga.ts` | 52 | O lugar da casa na liga do mês, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento do mês que passo… | useLugarNaLiga, useResultadoDaLiga |
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
+| `src/dados/premios.ts` | 43 | A surpresa do dia (bordas) sem o vídeo premiado: | usePremio |
 | `src/dados/ligaCasa.ts` | 38 | A liga vista de fora, como o PWA (js/ranking.js): | useCasaDaLiga |
 | `src/components/casa/ResultadoDaLiga.tsx` | 31 | O fechamento do mês da liga (Gus, 01/11), uma vez, na primeira abertura dos primeiros dias do mês novo: | ResultadoDaLiga |
 | `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Seu perfil › Perfil › Bordas: | Pagina |
@@ -100,13 +92,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 Tabelas: `house_posts` (exclui, insere), `house_seasons` (le), `households` (altera).
 
-Funções do banco: `coin_redeem`, `coin_set_goal`, `coin_state`, `duo_answer`, `duo_cancel`, `duo_claim`, `duo_propose`, `gift_video`, `house_detail`, `house_ranking`, `house_video`, `house_video_state`, `reward_shop`.
+Funções do banco: `duo_answer`, `duo_cancel`, `duo_claim`, `duo_propose`, `house_detail`, `house_ranking`, `reward_shop`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/beneficios.test.ts`, `__tests__/editar-casa.test.ts`, `__tests__/liga-e-anuncios.test.ts`, `__tests__/liga-mensal.test.ts`, `__tests__/liga-pedido.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/moedas.test.ts`, `__tests__/paginas-casa.test.ts`, `__tests__/pausa.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`. Rodar: `npx jest __tests__/beneficios.test.ts __tests__/editar-casa.test.ts __tests__/liga-e-anuncios.test.ts __tests__/liga-mensal.test.ts __tests__/liga-pedido.test.ts __tests__/ligacoes.test.tsx __tests__/moedas.test.ts __tests__/paginas-casa.test.ts __tests__/pausa.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts`.
+`__tests__/editar-casa.test.ts`, `__tests__/liga-mensal.test.ts`, `__tests__/liga-pedido.test.ts`, `__tests__/liga.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/paginas-casa.test.ts`, `__tests__/pausa.test.ts`, `__tests__/pontos-pwa.test.ts`, `__tests__/premios.test.ts`. Rodar: `npx jest __tests__/editar-casa.test.ts __tests__/liga-mensal.test.ts __tests__/liga-pedido.test.ts __tests__/liga.test.ts __tests__/ligacoes.test.tsx __tests__/paginas-casa.test.ts __tests__/pausa.test.ts __tests__/pontos-pwa.test.ts __tests__/premios.test.ts`.
 
 ## Problemas conhecidos (9, das auditorias de 24/11)
 
@@ -126,7 +118,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 ## Oportunidades de evolução (21)
 
-Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo: [gamificacao.yaml](../../evolution/oportunidades/gamificacao.yaml).
+Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar listado. Arquivo: [gamificacao.yaml](../../evolution/oportunidades/gamificacao.yaml).
 
 - `EVO-02ATAREFAS-005` [em análise; P2] - **IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão…
 - `EVO-02ATAREFAS-007` [em análise; P1] - **IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para…
@@ -136,7 +128,7 @@ Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CINVENTORY-006` [em análise] - Só para o admin: Benefícios (catálogo das moedas), "Ver anúncios neste aparelho", "Liberar tudo"; painel…
 - `EVO-CPROPOSTAS-002` [em análise] O app tem 67 rotas, 93 janelas e páginas, 17 tipos de hábito, 15 opções no Criar, 5 moedas de jogo (pts da…
 - `EVO-F-020` [em análise; P3] Resolver F-020: "Sequência" quer dizer duas coisas (dias no app e hábito)
-- `EVO-F-025` [em análise; P2] Resolver F-025: Grátis vê "Como ganhar moedas" com progresso (moedas são só do Plus)
+- `EVO-F-025` [rejeitada; P2] Resolver F-025: Grátis vê "Como ganhar moedas" com progresso (moedas são só do Plus)
 - `EVO-FINALREPOR-005` [em análise] P-03 gamificação
 - `EVO-IA-035` [em análise; P0] Resolver IA-035: Opt-in explícito casa e morador, preview dos dados, pseudônimo opcional, exclusão imediata de cache e RPC pública, não…
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…

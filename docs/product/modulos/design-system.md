@@ -31,7 +31,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
 - As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CampoIA`)
 
-## Código (40 arquivos, 4612 linhas)
+## Código (40 arquivos, 4610 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -40,7 +40,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/Lista.tsx` | 331 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Seda.tsx` | 319 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
-| `src/components/ui/Tela.tsx` | 299 | Tela de seção: | Tela |
+| `src/components/ui/Tela.tsx` | 297 | Tela de seção: | Tela |
 | `src/components/ui/LinhaItem.tsx` | 268 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
 | `src/tema/tokens.ts` | 246 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
@@ -102,7 +102,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 ## Oportunidades de evolução (19)
 
-Estados: em análise 19. Nada aqui está aprovado só por estar listado. Arquivo: [design-system.yaml](../../evolution/oportunidades/design-system.yaml).
+Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar listado. Arquivo: [design-system.yaml](../../evolution/oportunidades/design-system.yaml).
 
 - `EVO-04AVEICULO-007` [em análise] - Veículo→manutenção→agenda/tarefa→registro realizado→dinheiro: um evento com ID estável, separado da…
 - `EVO-05BUXDESIG-001` [em análise] Inspecionados trechos de app/_layout, app/(abas)/_layout, MenuBrilho, CriarJanela, regras/busca, tema/tokens…
@@ -112,7 +112,7 @@ Estados: em análise 19. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CDESIGNSYST-001` [em análise] 2.3.3 Movimento
 - `EVO-CINVENTORY-002` [em análise] Aviso, Bloco, Botao, Brilho (LuzDoAlto), Campo, Capa, Cartao/Cartoes, Comemorar (Estouro, confete), Dica,…
 - `EVO-CODEXHANDO-008` [em análise] COVERAGE-RESULTS.md: ID, caminho real, estado, método, versão, evidência, resultado e lacuna.…
-- `EVO-F-024` [em análise; P2] Resolver F-024: Anúncio acima do cartão principal do Hoje
+- `EVO-F-024` [rejeitada; P2] Resolver F-024: Anúncio acima do cartão principal do Hoje
 - `EVO-F-035` [em análise; P3] Resolver F-035: Prévia "Como funciona" não apareceu no primeiro acesso sem internet
 - `EVO-F-042` [em análise; P3] Resolver F-042: Margem de 20 px fora da régua de espaço (107 lugares)
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…

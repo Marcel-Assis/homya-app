@@ -19,7 +19,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 | `personalizacao` | Personalizar (uma porta só) | — | implementada | todos |
 | · `personalizacao.aparencia` | Aparência (tema, cor de destaque, ícone do app) | — | implementada | todos |
 | · `personalizacao.atalhos` | Atalhos editáveis das seções | — | implementada | todos |
-| · `personalizacao.blocos` | Blocos de cada tela (Hoje, Compras) | — | implementada | todos |
+| · `personalizacao.blocos` | Blocos de cada tela (Compras) | — | implementada | todos |
 | · `personalizacao.ordem` | Ordenar (arrastar) | — | implementada | todos |
 | · `personalizacao.partes` | O que você usa (partes ligadas) e o que o Homya mostra primeiro | — | implementada | todos |
 
@@ -31,7 +31,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (12)
+## Personalizações (11)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
@@ -39,7 +39,6 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `P-APARENCIA-COR` | Cor de destaque | Índigo | aparelho, chave homya-aparencia | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
 | `P-APARENCIA-ICONE` | Ícone do app | Preto | sistema do celular (ícone alternativo) | aparelho | não |
-| `P-HOJE-BLOCOS` | Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h, concluídas) | Próximos dias e concluídas desligados; Próximo passo e Amanhã ligados (BLOCOS_HOJE) | banco, função set_tela (tela "hoje"; lida por get_orders) | pessoa | sim |
 | `P-FOCO-EU` | O Homya mostra primeiro (O que é meu) | desligado | banco, set_tela (tela "hoje", chave foco) | pessoa | sim |
 | `P-COMPRAS-BLOCOS` | O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir) | todos ligados (BLOCOS_COMPRAS) | banco, set_tela (tela "compras") | pessoa | sim |
 | `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
@@ -54,7 +53,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (16 arquivos, 785 linhas)
+## Código (16 arquivos, 757 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -64,16 +63,16 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/IconeDoApp.tsx` | 89 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
-| `src/components/comum/Personalizar.tsx` | 59 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
-| `src/app/(abas)/eu/personalizar/[secao].tsx` | 57 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
+| `src/components/comum/Personalizar.tsx` | 58 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
-| `src/dados/regras/telas.ts` | 46 | Editar Hoje (G23 do PWA: | BLOCOS_HOJE, RESUMO_NO_ALTO, DENTRO_DO_HOJE, BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
+| `src/app/(abas)/eu/personalizar/[secao].tsx` | 47 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 37 | Ajustes › Personalizar (projeto de UX, Gus 12/11): | Pagina |
 | `src/components/EscolherPaleta.tsx` | 36 | A cor de destaque (Gus 01/11): | EscolherPaleta |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Dinheiro): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
+| `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
 | `src/dados/regras/icone.ts` | 26 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência: | Pagina |
 

@@ -43,79 +43,56 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `hoje` | Hoje | aba Hoje (/) | implementada | todos |
-| · `hoje.editar` | Editar o Hoje (endereço antigo) | — | legado | todos |
+| · `hoje.editar` | Editar o Hoje (endereço antigo) | — | removida | todos |
 | · `hoje.instalar` | Instalar o app e ligar avisos | — | implementada | web do celular (instalar); todas (avisos) |
-| · `hoje.linhadotempo` | Linha do tempo do dia | — | legado | todos |
-| · `hoje.outrodia` | Ver outro dia | — | legado | todos |
-| · `hoje.pilulas` | Pílulas do Hoje (surpresa e avisos de uma vez) | — | legado | todos |
-| · `hoje.proxima` | Capa Próxima | — | legado | todos |
-| · `hoje.resumo` | Resumo do Hoje | — | implementada | todos |
+| · `hoje.linhadotempo` | Linha do tempo do dia | — | removida | todos |
+| · `hoje.outrodia` | Ver outro dia | — | removida | todos |
+| · `hoje.pilulas` | Pílulas do Hoje (surpresa e avisos de uma vez) | — | removida | todos |
+| · `hoje.proxima` | Capa Próxima | — | removida | todos |
+| · `hoje.resumo` | Resumo do Hoje | — | removida | todos |
 
 ### O que cada uma faz
 
 - **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu. _Também: início, tela inicial, home, meu dia._
-- **Editar o Hoje (endereço antigo)** (`hoje.editar`): /hoje/editar leva a Personalizar › Hoje.
-- **Linha do tempo do dia** (`hoje.linhadotempo`): Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período. Filtros opcionais Tudo, Foco, Planos pessoais e Tarefas e agenda alteram apenas a leitura; Foco mantém pendências e a próxima hora, sem alterar a capa nem os totais. Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
-- **Ver outro dia** (`hoje.outrodia`): Consulta atividades dos planos ativos na data selecionada; o passado usa a revisão efetiva e o futuro é apenas uma prévia sem registros. Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
-- **Pílulas do Hoje (surpresa e avisos de uma vez)** (`hoje.pilulas`): Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
-- **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, incluindo atividade marcável não opcional do plano quando relevante, com progresso privado separado; à noite, a Hora de dormir. Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
-- **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Após importação, a pessoa pode ativar a linha do tempo no próprio módulo; quando ligada, o Resumo mostra marcações e registros diários e atividades marcáveis aceitam registro direto por círculo individual no Hoje, com confirmação e retentativa, sem alterar contagens gerais; indicadores e atividades informativas abrem o detalhe.
+- **Editar o Hoje (endereço antigo)** (`hoje.editar`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Linha do tempo do dia** (`hoje.linhadotempo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O Hoje usa a agenda da Seda; feitosDoHoje segue em uso.
+- **Ver outro dia** (`hoje.outrodia`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Pílulas do Hoje (surpresa e avisos de uma vez)** (`hoje.pilulas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Capa Próxima** (`hoje.proxima`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). As regras da próxima seguem em linhaDoTempo.ts.
+- **Resumo do Hoje** (`hoje.resumo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 
 ### Regras
 
 Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (3)
-
-| ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
-|---|---|---|---|---|---|
-| `P-HOJE-BLOCOS` | Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h, concluídas) | Próximos dias e concluídas desligados; Próximo passo e Amanhã ligados (BLOCOS_HOJE) | banco, função set_tela (tela "hoje"; lida por get_orders) | pessoa | sim |
-| `P-HOJE-DENTRO` | O que entra na linha do tempo (hábitos de hoje, contas que vencem, a sua rotina) | todos ligados (DENTRO_DO_HOJE) | banco, set_tela (tela "hoje") | pessoa | sim |
-| `P-HOJE-RESUMO` | Resumo do Hoje (quais cartões, a ordem, no alto ou no fim) | no fim (resumoalto desligado); cartões de CARTOES_DO_HOJE | banco, set_tela (tela "hoje", prefixo r_) | pessoa | sim |
-
 ## Integrações (3)
 
 | ID | De → para | Estado | Como |
 |---|---|---|---|
-| `I09` | rotina → hoje | existente | O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje quando a rotina está ligada em DENTRO_DO_HOJE. |
+| `I09` | rotina → hoje | existente | O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje (a Personalizar › Hoje saiu na limpeza de 04/12/2026). |
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (17 arquivos, 2835 linhas)
+## Código (10 arquivos, 1580 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/hoje/Blocos.tsx` | 445 | Os blocos do fim do Hoje: | useSurpresaDoDia, BlocoAmanha, usePrimeirosPassos, PrimeirosPassos, PilulasDoHoje, PassarParaAlguem, ProximoPasso, EditarHoje, ConteudoEditarHoje, ProximosDias… |
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
 | `src/app/(abas)/index.tsx` | 306 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
-| `src/components/hoje/LinhaDoTempo.tsx` | 279 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, AcaoPlanoNaLinha, LinhaDoTempoDoHoje |
-| `src/components/hoje/Resumo.tsx` | 216 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
-| `src/components/hoje/DiaEscolhido.tsx` | 167 | Outro dia no Hoje (Gus, 01/11): | nomeDoDia, DiaEscolhido |
 | `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
-| `src/dados/regras/diaEscolhido.ts` | 135 | Outro dia no Hoje (Gus, 01/11): | diaEscolhido, resumoDoDiaEscolhido |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
 | `src/dados/regras/linhaDoTempo.ts` | 127 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje, progressoPlanoHoje, proximoPlanoHoje, agruparLinhaHoje, filtrarVisaoHoje |
 | `src/components/hoje/Instalar.tsx` | 119 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/dados/regras/hojeSeda.ts` | 118 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje |
-| `src/components/hoje/useHojeDoDia.ts` | 68 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
-| `src/dados/regras/resumo-hoje.ts` | 68 | O Resumo no fim do Hoje (Gus, 02/11: | cartoesDoResumo |
-| `src/components/hoje/OQueMudou.tsx` | 30 | "O que mudou": | OQueMudou |
+| `src/components/hoje/Blocos.tsx` | 94 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |
+| `src/components/hoje/useHojeDoDia.ts` | 66 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/diaDois.ts` | 21 | O aviso do dia 2 (curadoria 01/11): | marcarAvisoDoDia2 |
-| `src/app/(abas)/hoje/editar.tsx` | 7 | Editar Hoje virou Personalizar › Hoje (projeto de UX, Gus 12/11): | EditarHojePagina |
-
-## Banco (o que o código deste módulo lê e grava)
-
-Tabelas: `members` (altera).
-
-Funções do banco: `mark_guide_done`.
-
-Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/dia-escolhido.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resumo-hoje.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartaoTarefas.test.ts __tests__/dia-escolhido.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/remedios.test.ts __tests__/resumo-hoje.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/remedios.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartaoTarefas.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/remedios.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (4, das auditorias de 24/11)
 

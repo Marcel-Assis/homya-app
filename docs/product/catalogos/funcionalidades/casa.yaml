@@ -108,22 +108,18 @@ funcionalidades:
   - id: gamificacao.moedas
     modulo: gamificacao
     nome: Moedas e recompensas do Plus
-    descricao: Pessoais, só de quem paga o Plus; o banco dá (coin_award) e troca (coin_redeem); desligadas por MOEDAS_LIGADAS.
+    descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco (coin_award, coin_redeem) fica como está até o ok do Gus ou do Marcel.'
     onde: Seu perfil › Recompensas (/eu/recompensas, /eu/moedas)
-    arquivos: ["src/app/(abas)/eu/recompensas.tsx", "src/app/(abas)/eu/moedas.tsx"]
-    simbolos: ["src/app/(abas)/eu/recompensas.tsx#Recompensas", "src/app/(abas)/eu/moedas.tsx#ComoGanhar", src/dados/moedas.ts#useMoedas, src/dados/moedas.ts#MOEDAS_LIGADAS, src/components/eu/Moedas.tsx#JanelaDoItem]
     plano: Plus
     plataforma: celular (escondido na web)
-    integracoes: [I32]
     regras_estado: nao-verificado
-    estado: escondida
+    estado: removida
   - id: gamificacao.beneficios
     modulo: gamificacao
     nome: Benefícios (catálogo das moedas, só admin)
-    arquivos: ["src/app/(abas)/eu/beneficios.tsx"]
-    simbolos: ["src/app/(abas)/eu/beneficios.tsx#Beneficios", src/components/eu/Beneficios.tsx#JanelaBeneficio, src/dados/beneficios.ts#useBeneficios, src/dados/regras/beneficios.ts#separarCodigos]
+    descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco fica como está até o ok do Gus ou do Marcel.'
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
 
   - id: notas
     modulo: notas

@@ -177,11 +177,6 @@
     "personalizacao.aparencia"
    ]
   },
-  "/eu/beneficios": {
-   "funcionalidades": [
-    "gamificacao.beneficios"
-   ]
-  },
   "/eu/casas": {
    "funcionalidades": [
     "casa.trocar"
@@ -200,11 +195,6 @@
   "/eu/mensagens": {
    "funcionalidades": [
     "perfil.ajuda"
-   ]
-  },
-  "/eu/moedas": {
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "/eu/novidades": {
@@ -240,11 +230,6 @@
   "/eu/plus": {
    "funcionalidades": [
     "plus"
-   ]
-  },
-  "/eu/recompensas": {
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "/eu/rotina": {
@@ -286,11 +271,6 @@
   "/historico": {
    "funcionalidades": [
     "compras.historico"
-   ]
-  },
-  "/hoje/editar": {
-   "funcionalidades": [
-    "hoje.editar"
    ]
   },
   "/mercado": {
@@ -384,12 +364,6 @@
     "personalizacao.aparencia"
    ]
   },
-  "src/components/hoje/Resumo.tsx#EscolherResumo": {
-   "funcionalidades": [
-    "P-HOJE-RESUMO",
-    "hoje.resumo"
-   ]
-  },
   "src/components/rotina/PersonalizarRotina.tsx#EscolherRotina": {
    "funcionalidades": [
     "P-ROTINA",
@@ -429,11 +403,6 @@
   "src/components/dinheiro/Banco.tsx#JanelaBanco": {
    "funcionalidades": [
     "dinheiro.conferir"
-   ]
-  },
-  "src/components/eu/Beneficios.tsx#JanelaBeneficio": {
-   "funcionalidades": [
-    "gamificacao.beneficios"
    ]
   },
   "src/components/rotina/JanelaBloco.tsx#JanelaBloco": {
@@ -479,11 +448,6 @@
   "src/components/dinheiro/Plano.tsx#JanelaDivisao": {
    "funcionalidades": [
     "dinheiro.plano"
-   ]
-  },
-  "src/components/eu/Moedas.tsx#JanelaDoItem": {
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "src/components/casa/EditarCasa.tsx#JanelaEditarCasa": {
@@ -774,12 +738,6 @@
     "perfil.ajuda"
    ]
   },
-  "src/app/(abas)/eu/moedas.tsx#Pagina": {
-   "justificativa": "Corpo da rota; a rota está no catálogo",
-   "funcionalidadesDaRota": [
-    "gamificacao.moedas"
-   ]
-  },
   "src/app/(abas)/eu/novidades.tsx#Pagina": {
    "justificativa": "Corpo da rota; a rota está no catálogo",
    "funcionalidadesDaRota": [
@@ -814,12 +772,6 @@
    "justificativa": "Corpo da rota; a rota está no catálogo",
    "funcionalidadesDaRota": [
     "plus"
-   ]
-  },
-  "src/app/(abas)/eu/recompensas.tsx#Pagina": {
-   "justificativa": "Corpo da rota; a rota está no catálogo",
-   "funcionalidadesDaRota": [
-    "gamificacao.moedas"
    ]
   },
   "src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos": {
@@ -1346,7 +1298,6 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
-    "hoje.primeirospassos",
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
@@ -1858,19 +1809,13 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "coin_redeem": {
-   "funcionalidades": [
-    "gamificacao.moedas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "coin_set_goal": {
-   "funcionalidades": [
-    "gamificacao.moedas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "coin_state": {
-   "funcionalidades": [
-    "gamificacao.moedas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "complete_task": {
    "funcionalidades": [
@@ -2001,9 +1946,7 @@
    "soPeloModulo": true
   },
   "gift_video": {
-   "funcionalidades": [
-    "gamificacao.bordas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "global_ranking": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2076,17 +2019,15 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "house_video": {
-   "funcionalidades": [
-    "gamificacao.bordas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "house_video_state": {
-   "funcionalidades": [
-    "gamificacao.bordas"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "is_app_admin": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "funcionalidades": [
+    "perfil.admin"
+   ]
   },
   "is_house_admin": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2121,7 +2062,6 @@
   },
   "mark_guide_done": {
    "funcionalidades": [
-    "hoje.primeirospassos",
     "onboarding.dicas"
    ]
   },
@@ -2438,7 +2378,6 @@
   },
   "set_tela": {
    "funcionalidades": [
-    "P-HOJE-BLOCOS",
     "personalizacao.blocos"
    ]
   },
@@ -2551,10 +2490,6 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/beneficios.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/boasvindas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2644,10 +2579,6 @@
    "justificativa": "Teste"
   },
   "__tests__/curadoria-hoje.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/dia-escolhido.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2779,15 +2710,15 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/liga-e-anuncios.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/liga-mensal.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
   "__tests__/liga-pedido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/liga.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2816,10 +2747,6 @@
    "justificativa": "Teste"
   },
   "__tests__/metricas-do-assunto.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/moedas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2920,10 +2847,6 @@
    "justificativa": "Teste"
   },
   "__tests__/remedios.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/resumo-hoje.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3278,12 +3201,6 @@
     "personalizacao.aparencia"
    ]
   },
-  "src/app/(abas)/eu/beneficios.tsx": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.beneficios"
-   ]
-  },
   "src/app/(abas)/eu/casas.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -3306,12 +3223,6 @@
    "modulo": "notificacoes",
    "funcionalidades": [
     "perfil.ajuda"
-   ]
-  },
-  "src/app/(abas)/eu/moedas.tsx": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "src/app/(abas)/eu/novidades.tsx": {
@@ -3354,12 +3265,6 @@
    "modulo": "plus",
    "funcionalidades": [
     "plus"
-   ]
-  },
-  "src/app/(abas)/eu/recompensas.tsx": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "src/app/(abas)/eu/rotina/index.tsx": {
@@ -3409,12 +3314,6 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.historico"
-   ]
-  },
-  "src/app/(abas)/hoje/editar.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.editar"
    ]
   },
   "src/app/(abas)/index.tsx": {
@@ -3513,22 +3412,6 @@
    "funcionalidades": [
     "assistente.area-h2"
    ]
-  },
-  "src/components/Anuncio.tsx": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus.anuncios"
-   ]
-  },
-  "src/components/AnuncioNativo.tsx": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus.anuncios"
-   ]
-  },
-  "src/components/AnuncioNativo.web.tsx": {
-   "modulo": "plus",
-   "soPeloModulo": true
   },
   "src/components/Avatar.tsx": {
    "modulo": "perfil",
@@ -4004,12 +3887,6 @@
     "habitos.dieta.alimentos"
    ]
   },
-  "src/components/eu/Beneficios.tsx": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.beneficios"
-   ]
-  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4103,12 +3980,6 @@
    "modulo": "habitos.treino",
    "funcionalidades": [
     "habitos.treino.luta"
-   ]
-  },
-  "src/components/eu/Moedas.tsx": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.moedas"
    ]
   },
   "src/components/eu/NovaCasa.tsx": {
@@ -4216,16 +4087,7 @@
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
-    "hoje.outrodia",
-    "hoje.pilulas",
-    "hoje.primeirospassos",
-    "tarefas.amanha"
-   ]
-  },
-  "src/components/hoje/DiaEscolhido.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.outrodia"
+    "hoje.primeirospassos"
    ]
   },
   "src/components/hoje/Instalar.tsx": {
@@ -4238,26 +4100,6 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.instalar"
-   ]
-  },
-  "src/components/hoje/LinhaDoTempo.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.linhadotempo",
-    "hoje.proxima"
-   ]
-  },
-  "src/components/hoje/OQueMudou.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.oquemudou"
-   ]
-  },
-  "src/components/hoje/Resumo.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "P-HOJE-RESUMO",
-    "hoje.resumo"
    ]
   },
   "src/components/hoje/useHojeDoDia.ts": {
@@ -4548,15 +4390,11 @@
    "modulo": "sync",
    "soPeloModulo": true
   },
-  "src/dados/admob.ts": {
-   "modulo": "plus",
+  "src/dados/adminDoApp.ts": {
+   "modulo": "perfil",
    "funcionalidades": [
-    "plus.video"
+    "perfil.admin"
    ]
-  },
-  "src/dados/admob.web.ts": {
-   "modulo": "plus",
-   "soPeloModulo": true
   },
   "src/dados/agendaHabito.ts": {
    "modulo": "habitos",
@@ -4568,12 +4406,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.anotar"
-   ]
-  },
-  "src/dados/anuncios.ts": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus.anuncios"
    ]
   },
   "src/dados/aprovar.ts": {
@@ -4598,13 +4430,6 @@
   "src/dados/banco.tipos.ts": {
    "modulo": "sync",
    "justificativa": "Tipos gerados do banco"
-  },
-  "src/dados/beneficios.ts": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.beneficios",
-    "perfil.admin"
-   ]
   },
   "src/dados/boasvindas.ts": {
    "modulo": "onboarding",
@@ -4862,12 +4687,6 @@
     "compras.mercado"
    ]
   },
-  "src/dados/moedas.ts": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.moedas"
-   ]
-  },
   "src/dados/morador.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -4977,12 +4796,6 @@
     "busca"
    ]
   },
-  "src/dados/regras/anuncios.ts": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus.anuncios"
-   ]
-  },
   "src/dados/regras/assinaturas.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -4994,7 +4807,6 @@
    "funcionalidades": [
     "P-ATALHOS-DINHEIRO",
     "P-ATALHOS-PESSOAL",
-    "P-HOJE-RESUMO",
     "personalizacao.atalhos"
    ]
   },
@@ -5014,12 +4826,6 @@
   "src/dados/regras/avisos.ts": {
    "modulo": "notificacoes",
    "soPeloModulo": true
-  },
-  "src/dados/regras/beneficios.ts": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.beneficios"
-   ]
   },
   "src/dados/regras/boasvindas.ts": {
    "modulo": "onboarding",
@@ -5090,16 +4896,9 @@
     "compras.precos.compartilhar"
    ]
   },
-  "src/dados/regras/diaEscolhido.ts": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.outrodia"
-   ]
-  },
   "src/dados/regras/dicas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
-    "hoje.oquemudou",
     "onboarding.dicas"
    ]
   },
@@ -5409,10 +5208,6 @@
     "rotina.validarplano"
    ]
   },
-  "src/dados/regras/moedas.ts": {
-   "modulo": "gamificacao",
-   "soPeloModulo": true
-  },
   "src/dados/regras/montarCasa.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5517,12 +5312,6 @@
     "remedios"
    ]
   },
-  "src/dados/regras/resumo-hoje.ts": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "hoje.resumo"
-   ]
-  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5568,9 +5357,6 @@
    "modulo": "personalizacao",
    "funcionalidades": [
     "P-COMPRAS-BLOCOS",
-    "P-HOJE-BLOCOS",
-    "P-HOJE-DENTRO",
-    "P-HOJE-RESUMO",
     "personalizacao.blocos"
    ]
   },
@@ -5616,7 +5402,6 @@
    "modulo": "personalizacao",
    "funcionalidades": [
     "P-FOCO-EU",
-    "P-HOJE-BLOCOS",
     "personalizacao.blocos",
     "personalizacao.partes"
    ]
@@ -5751,16 +5536,16 @@
  },
  "totais": {
   "rotas": {
-   "total": 70,
-   "ligados": 70,
+   "total": 66,
+   "ligados": 66,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 114,
-   "ligados": 95,
-   "justificados": 19,
+   "total": 109,
+   "ligados": 92,
+   "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
@@ -5773,16 +5558,16 @@
   },
   "funcoesDoBanco": {
    "total": 178,
-   "ligados": 46,
-   "justificados": 110,
+   "ligados": 41,
+   "justificados": 115,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 591,
-   "ligados": 359,
-   "justificados": 150,
-   "soPeloModulo": 82,
+   "total": 565,
+   "ligados": 340,
+   "justificados": 146,
+   "soPeloModulo": 79,
    "semClassificacao": 0
   }
  }

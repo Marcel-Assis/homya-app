@@ -132,8 +132,6 @@ oportunidades:
   relacionadas:
   - EVO-IA-009
   estado: em análise
-  arquivos:
-  - src/dados/regras/resumo-hoje.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

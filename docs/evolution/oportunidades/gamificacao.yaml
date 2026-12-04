@@ -247,7 +247,6 @@ oportunidades:
   - CLAUDE.md
   - src/app/(abas)/habito/[id]/index.tsx
   - src/components/casa/Pontos.tsx
-  - src/dados/regras/moedas.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -284,10 +283,10 @@ oportunidades:
   frente: T12
   relacionadas:
   - EVO-IA-071
-  estado: em análise
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   arquivos:
   - CLAUDE.md
-  - src/app/(abas)/eu/moedas.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -401,9 +400,8 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P1
   frente: T12
-  estado: em análise
-  arquivos:
-  - src/dados/moedas.ts
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -433,10 +431,8 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P1
   frente: T12
-  estado: em análise
-  arquivos:
-  - src/app/(abas)/eu/moedas.tsx
-  - src/app/(abas)/eu/recompensas.tsx
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -465,9 +461,8 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P1
   frente: T12
-  estado: em análise
-  arquivos:
-  - src/dados/moedas.ts
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -528,9 +523,8 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P2
   frente: T12
-  estado: em análise
-  arquivos:
-  - src/dados/regras/moedas.ts
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

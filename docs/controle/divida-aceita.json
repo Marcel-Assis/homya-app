@@ -1,7 +1,6 @@
 {
  "nota": "Lacunas de cobertura que já existiam (aceitas como dívida). Gerado por npm run docs:check -- --gravar-divida; só deve diminuir. Lacuna nova trava o docs:check.",
  "itens": [
-  "arquivo-sem-funcionalidade src/components/AnuncioNativo.web.tsx",
   "arquivo-sem-funcionalidade src/components/Avatar.tsx",
   "arquivo-sem-funcionalidade src/components/Captcha.web.tsx",
   "arquivo-sem-funcionalidade src/components/IconeProduto.tsx",
@@ -58,7 +57,6 @@
   "arquivo-sem-funcionalidade src/components/ui/index.ts",
   "arquivo-sem-funcionalidade src/components/ui/rolagem.ts",
   "arquivo-sem-funcionalidade src/dados/abertura.ts",
-  "arquivo-sem-funcionalidade src/dados/admob.web.ts",
   "arquivo-sem-funcionalidade src/dados/diaDois.ts",
   "arquivo-sem-funcionalidade src/dados/fila-regras.ts",
   "arquivo-sem-funcionalidade src/dados/idas.ts",
@@ -69,7 +67,6 @@
   "arquivo-sem-funcionalidade src/dados/regras/avisos.ts",
   "arquivo-sem-funcionalidade src/dados/regras/bolinhas.ts",
   "arquivo-sem-funcionalidade src/dados/regras/habitos/index.ts",
-  "arquivo-sem-funcionalidade src/dados/regras/moedas.ts",
   "arquivo-sem-funcionalidade src/dados/regras/paginasDinheiro.ts",
   "arquivo-sem-funcionalidade src/dados/regras/rotinaLigas.ts",
   "arquivo-sem-funcionalidade src/dados/regras/tarefaHabito.ts",
