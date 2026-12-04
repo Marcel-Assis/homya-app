@@ -56,17 +56,16 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/personalizar' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
-export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
-
-/* o que só vale com os planos ligados (as moedas são do Plus): sem eles (na web), a Ajuda não mostra */
-export const doPlus = (texto: string) => /\bmoedas?\b/i.test(texto);
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/personalizar' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/casas' | '/pedir';
+/* soComIA: só aparece para quem tem a IA do Homya liberada (a flag homya_2, enquanto está em testes) */
+export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string; soComIA?: boolean };
 
 export const COMO_FACO: ComoFaco[] = [
-  { id: 'anotar', t: 'Criar uma tarefa, compra, gasto ou anotação', onde: 'o + do menu', passos: 'Toque no + e escolha o que criar: a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções.', ir: '/', kw: 'criar novo adicionar' },
+  { id: 'pedir', t: 'Pedir ao Homya por frase', onde: 'o campo no alto de cada aba', passos: 'Toque no campo do alto e escreva como falaria: "põe leite e pão na lista", "monta uma rotina de limpeza para a semana", "quais contas vencem até sexta?". O Homya responde curto e, quando é para mudar algo, mostra um cartão: nada muda até você tocar em Aplicar, e depois ainda dá para Desfazer.', ir: '/pedir', kw: 'ia inteligencia artificial assistente chat conversar perguntar pedir frase montar rotina estrategia duvida', soComIA: true },
+  { id: 'pedirduvida', t: 'Tirar uma dúvida ou montar uma estratégia com a IA', onde: 'o campo no alto de cada aba', passos: 'Pergunte do seu jeito ("como eu crio o hábito de ler?", "como dividir as tarefas da casa?"). A IA olha o que já está no seu Homya, explica em poucas frases e sugere um começo pronto para aplicar. Os botões embaixo da resposta são os próximos pedidos: é só tocar.', ir: '/pedir', kw: 'ia duvida ajuda estrategia plano organizar habito sugestao conselho', soComIA: true },
+  { id: 'anotar', t: 'Criar uma tarefa, compra, gasto ou anotação', onde: 'o + do menu, ou o campo do alto no Hoje', passos: 'Toque no + (ou, no Hoje, no campo do alto) e escolha o que criar: a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções.', ir: '/', kw: 'criar novo adicionar' },
   { id: 'mudou', t: 'Achar o que mudou de lugar desde o site', onde: 'Hoje', passos: 'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras têm aba própria no menu. Hábitos ficam em Pessoal. O Criar é o botão +. Perfil, ajustes e ajuda ficam na sua foto, no alto.', ir: '/', kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil' },
-  { id: 'tarefas', t: 'Ver todas as minhas tarefas', onde: 'Hoje › Tarefas, ou Casa › Tarefas', passos: 'No Hoje, toque na ficha Tarefas, logo abaixo da capa. Na Casa, a linha Tarefas mostra as de todos. Lá dá para ver por Lista, Semana ou Mês; a ficha Agenda do Hoje abre direto no Mês.', ir: '/tarefas', kw: 'aba lista afazeres semana mes calendario' },
-  { id: 'moedas', t: 'Ganhar e trocar moedas', onde: 'Seu perfil › Recompensas', passos: 'No Homya Plus, cada dia organizado vale moedas, contadas de madrugada. Toque na sua foto e em Recompensas: veja o saldo, escolha um item como objetivo e troque quando chegar lá. Como ganhar moedas mostra cada regra e o limite do mês.', ir: '/eu/recompensas', kw: 'moedas recompensas premios cupom vale trocar ganhar pontos plus' },
+  { id: 'tarefas', t: 'Ver todas as minhas tarefas', onde: 'Casa › Tarefas', passos: 'O Hoje mostra as suas de hoje e de amanhã. Para ver todas, na Casa, toque em Tarefas: ali ficam as de todos, por Lista, Semana ou Mês.', ir: '/tarefas', kw: 'aba lista afazeres semana mes calendario' },
   { id: 'avaliar', t: 'Avaliar o Homya na loja', onde: 'Seu perfil', passos: 'Toque na sua foto, no alto, e em Avaliar o Homya. A loja do seu celular abre para você dar as estrelas e escrever.', ir: '/voce', kw: 'avaliacao estrelas nota review app store play store recomendar' },
   { id: 'concluir', t: 'Marcar uma tarefa como feita', onde: 'Hoje', passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.', ir: '/', kw: 'feito concluir terminar' },
   { id: 'pagar', t: 'Pagar uma conta', onde: 'Hoje ou Dinheiro', passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.', ir: '/dinheiro', kw: 'paguei boleto' },
@@ -110,15 +109,25 @@ export const COMO_FACO: ComoFaco[] = [
 
 /* ---------- perguntas frequentes, por assunto ---------- */
 export type Pergunta = [string, string];
-export type Assunto = { t: string; qs: Pergunta[] };
+export type Assunto = { t: string; qs: Pergunta[]; soComIA?: boolean };
 
 export const FAQ: Assunto[] = [
+  {
+    t: 'Peça ao Homya (IA)',
+    soComIA: true,
+    qs: [
+      ['O que a IA do Homya faz?', 'Ela entende o que você escreve e mexe no Homya por você: cria e muda tarefas, compromissos, anotações e hábitos, põe e tira itens da lista de compras e lê as suas contas, a renda, os hábitos, as metas e a rotina para responder. Também tira dúvidas e monta rotinas da casa e pessoais (limpeza, cardápio, contas do mês, sono, exercício, estudo).'],
+      ['A IA muda as coisas sozinha?', 'Não. Ler é na hora, mas tudo o que muda vira um cartão com o que vai acontecer: nada muda até você tocar em Aplicar, e depois ainda dá para Desfazer. Ela propõe no máximo 3 mudanças por vez; numa rotina maior, oferece o resto como próximo pedido.'],
+      ['A IA pode errar?', 'Pode. Por isso o cartão mostra exatamente o que vai mudar antes de você aplicar. Ela pode anotar gastos, criar contas e marcar conta como paga, sempre pelo cartão, mas nunca paga nada no banco nem mexe na renda; e não dá diagnóstico nem remédio: em saúde, fala só em termos gerais.'],
+      ['Para onde vai a conversa?', 'O que você escreve vai para a IA (da Anthropic) só para responder, junto com um resumo do seu dia. A conversa fica guardada só neste aparelho, não no banco do Homya. Mais detalhes na Política de privacidade.'],
+    ],
+  },
   {
     t: 'Primeiros passos',
     qs: [
       ['Como vejo outro dia no Hoje?', 'Toque num dia da semana no alto do Hoje: o que passou mostra o que você fez e o que ficou para fazer; o que vem mostra suas tarefas, compromissos e contas do dia. Deslize a semana para os lados para ir mais longe, e toque em Voltar para hoje.'],
-      ['O que aparece no Hoje?', 'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
-      ['Como crio alguma coisa?', 'Toque no + e escolha o que criar (tarefa, compra, gasto, anotação…): a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções. Na lista de compras, o campo Anotar item fica no alto.'],
+      ['O que aparece no Hoje?', 'Só o seu dia. No alto, o campo para pedir ou criar. Logo abaixo, o cartão Seu dia, com a barra de quanto do dia já foi feito. Embaixo, a agenda de Hoje e de Amanhã, com a hora à esquerda e o círculo à direita para marcar como feito ou pago (com Desfazer). A tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
+      ['Como crio alguma coisa?', 'Toque no + (no Hoje, no campo do alto) e escolha o que criar (tarefa, compra, gasto, anotação…): a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções. Na lista de compras, o campo Anotar item fica no alto.'],
       ['Abriu uma página "Como funciona". Dá para ver de novo?', 'Na primeira vez que você abre Pessoal, Casa, Dinheiro ou Compras, o Homya mostra como a seção fica, com exemplos (os números são de mentira). Ela aparece uma vez só, numa janela por cima da seção. Para ver de novo, toque no ? no alto da seção (ou em Seu perfil › Ajuda › Como funciona cada seção).'],
       ['O que é Montar o seu mês?', 'É o jeito rápido de começar o Dinheiro: em 5 passos você diz a renda, as contas que chegam todo mês (luz e água podem variar), o valor e o dia de cada uma e a verba do mercado, e o Homya mostra quanto deve sobrar. A conta cujo dia já passou neste mês começa no mês que vem, para não aparecer atrasada. Aparece na capa do Dinheiro enquanto não há conta nem renda.'],
       ['O que quer dizer "em dia" no anel Hábitos do Pessoal?', 'O anel conta os hábitos em dia: os que já bateram o alvo e os que estão no ritmo para bater até o fim da semana ou do mês. Exemplo: a corrida de 10 km na semana, com 5,8 km na quarta, está em dia. O ritmo conta os dias que já passaram, sem hoje, porque hoje ainda dá tempo.'],
@@ -180,12 +189,12 @@ export const FAQ: Assunto[] = [
   {
     t: 'Rotina',
     qs: [
-      ['Como monto a minha rotina?', 'No Hoje, toque em Montar rotina, ao lado da Linha do tempo. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
+      ['Como monto a minha rotina?', 'Procure Rotina na busca do Homya (ou em Criar › Mais opções) e toque em Montar rotina. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
       ['Como o Hoje usa a rotina?', 'O alto do Hoje mostra o que vem agora e depois, e o Para hoje fica separado pelos momentos do dia. À noite, ele mostra a hora de dormir, o que fazer antes e quanto falta.'],
-      ['Um imprevisto mudou o meu dia. E agora?', 'No alto do Hoje, toque em Mudar, ou em Rotina, ao lado da Linha do tempo, e num dos próximos dias. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
+      ['Um imprevisto mudou o meu dia. E agora?', 'Abra a Rotina (pela busca do Homya) e toque num dos próximos dias. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
       ['Se eu mudar a rotina, perco o que fiz?', 'Não. Cada dia guarda o tipo que tinha e o que foi marcado. Os tipos que saem da escala vão para Rotinas antigas, com tudo dentro, e dá para usá-los de novo ao trocar a escala.'],
       ['Um bloco da rotina pode mostrar o meu treino ou a lista do mercado?', 'Sim. Ao abrir um bloco, escolha em Mostrar do app um hábito (o treino com os exercícios do dia, o estudo com a matéria), uma tarefa (com os passos) ou a lista do mercado. Ligue Tarefas sem hora vêm para cá para juntar nesse bloco as tarefas sem horário; sem isso, elas aparecem no momento do dia em que você está.'],
-      ['Como faço um bloco da rotina um passo por vez?', 'Abra o bloco na Rotina (no Hoje, ao lado da Linha do tempo), ponha as coisas para marcar e toque no tempo de cada uma. No Hoje, quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.'],
+      ['Como faço um bloco da rotina um passo por vez?', 'Abra o bloco na Rotina (pela busca do Homya), ponha as coisas para marcar e toque no tempo de cada uma. Quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.'],
       ['O que é o Dia difícil?', 'Em Mudar o dia de hoje, escolha Dia difícil: o dia fica só com o mínimo de cada bloco (o que você escreveu em Mais opções › No dia difícil, só). Muda só aquele dia; a escala segue igual depois.'],
       ['Onde foram parar as Metas?', 'Saíram do app em novembro. Para algo grande em etapas (uma mudança, uma reforma), use Projetos, em Tarefas › Mais. Para juntar dinheiro ou sair de uma dívida, use Dinheiro › Plano. O que se repete no dia a dia fica em Hábitos, no Pessoal.'],
       ['Quem vê a minha rotina?', 'Só você. A rotina não entra no desafio da semana nem no ranking da casa.'],
@@ -215,8 +224,6 @@ export const FAQ: Assunto[] = [
   {
     t: 'Pontos e ranking',
     qs: [
-      ['Como ganho moedas?', 'As moedas são do Homya Plus e são suas. Cada dia com uma tarefa feita ou um hábito marcado vale 5; a semana com 5 dias ativos, 15; o Desafio da semana da casa, 20; 1.000 pts da casa no mês, 50; e 30, 100 e 365 dias seguidos valem 100, 300 e 1.000. O máximo é 400 por mês. Tudo está em Seu perfil › Recompensas › Como ganhar moedas.'],
-      ['Quando posso usar as moedas?', 'Elas são contadas de madrugada, pelo dia anterior, e ficam a liberar por 7 dias. Depois disso, troque em Seu perfil › Recompensas por cupons, doação ou vales (os vales têm estoque por mês e saem um a cada 3 meses). Cada moeda vale 12 meses; se cancelar o Plus, o saldo fica guardado. Vídeo e anúncio não dão moedas, e elas não passam para outra pessoa.'],
       ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a sua sequência, a missão em dupla e os combinados; a liga tem a página dela, Casa › Liga: o que a casa topa dar em troca do saldo de pontos. Nada se compra no app.'],
       ['Como funciona a liga?', 'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › Personalizar, em O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],

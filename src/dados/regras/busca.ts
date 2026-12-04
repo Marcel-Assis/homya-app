@@ -90,7 +90,6 @@ export const FUNCOES: Funcao[] = [
   { id: 'widget', titulo: 'Widgets na tela inicial', onde: 'Seu perfil › Ajustes', palavras: 'widget tela inicial inicio home bloqueada mostrar valores esconder', ir: { rota: '/eu/ajustes' } },
   { id: 'usar', titulo: 'O que você usa', onde: 'Ajustes › Personalizar', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/personalizar' } },
   { id: 'plus', titulo: 'Homya Plus', onde: 'Seu perfil', palavras: 'plus assinatura plano premium pagar limite repetir recorrente conta fixa', ir: { rota: '/eu/plus' }, parte: 'plus' },
-  { id: 'recompensas', titulo: 'Recompensas', onde: 'Seu perfil', palavras: 'moedas recompensas premios cupom vale trocar ganhar como ganhar moedas', ir: { rota: '/eu/recompensas' }, parte: 'plus' },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Seu perfil', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Seu perfil', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
   { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },

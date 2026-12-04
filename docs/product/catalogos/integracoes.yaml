@@ -109,9 +109,9 @@ integracoes:
     origem: rotina
     destino: hoje
     estado: existente
-    como: O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje quando a rotina está ligada em DENTRO_DO_HOJE.
+    como: O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje (a Personalizar › Hoje saiu na limpeza de 04/12/2026).
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
-    simbolos: [src/dados/regras/rotina.ts#linhaDoDia, src/dados/regras/rotina.ts#tipoDoDia, src/components/rotina/NoHoje.tsx#CapaDaRotina, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/telas.ts#DENTRO_DO_HOJE]
+    simbolos: [src/dados/regras/rotina.ts#linhaDoDia, src/dados/regras/rotina.ts#tipoDoDia, src/components/rotina/NoHoje.tsx#CapaDaRotina, src/dados/regras/linhaDoTempo.ts#linhaDoHoje]
     invariante: projeção no tempo; compromissos fixos preservados
     problemas: [IA-026, IA-031, IA-032, IA-033]
   - id: I10
@@ -326,10 +326,9 @@ integracoes:
     nome: Jogo da casa e moedas do Plus
     origem: gamificacao
     destino: plus
-    estado: existente
-    como: As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar.
+    estado: removida
+    como: As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus ou do Marcel.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
-    simbolos: [src/dados/moedas.ts#MOEDAS_LIGADAS, src/dados/moedas.ts#useMoedas, src/dados/regras/moedas.ts#REGRAS_DAS_MOEDAS]
     invariante: registro próprio (ledger), custo e consentimento, não premiar saúde
     problemas: [IA-070, IA-071, IA-072, IA-073, IA-074, IA-075, IA-076]
 
@@ -349,7 +348,7 @@ integracoes:
     estado: existente
     como: montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe).
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
-    simbolos: [src/dados/regras/hoje.ts#montarHoje, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/hoje-mais.ts#habitosNoHoje, src/dados/regras/hoje-mais.ts#refeicoesNoHoje, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
+    simbolos: [src/dados/regras/hoje.ts#montarHoje, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/hoje-mais.ts#habitosNoHoje, src/dados/regras/hoje-mais.ts#refeicoesNoHoje]
   - id: I35
     nome: Bolsos separam Dinheiro e Compras por dono
     origem: dinheiro

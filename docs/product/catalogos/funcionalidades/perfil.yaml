@@ -51,7 +51,7 @@ funcionalidades:
     estado: implementada
   - id: perfil.admin
     nome: Só para o admin (chaves de teste e painel)
-    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#useTesteDeAnuncios, src/dados/beneficios.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel]
+    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#ehAdminDeTeste, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel]
     arquivos: [public/admin.html]
     regras_estado: nao-verificado
     estado: implementada
@@ -90,28 +90,18 @@ funcionalidades:
   - id: plus.anuncios
     modulo: plus
     nome: Anúncios do Grátis
-    descricao: Um anúncio nativo no alto de seção e página; só no celular, no Grátis, com flags.anuncios, para responsável e depois de 7 dias; SDK ainda não entrou.
-    simbolos: [src/components/Anuncio.tsx#AnuncioDaTela, src/components/AnuncioNativo.tsx#AnuncioNativo, src/dados/regras/anuncios.ts#mostraAnuncio, src/dados/regras/anuncios.ts#lugarDaRota, src/dados/anuncios.ts#SDK_DE_ANUNCIOS]
+    descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). Sem anúncios no app; o SDK do AdMob saiu.'
     plataforma: celular
-    regras:
-    - regra: Anúncio só no Grátis, com a chave do admin, só no celular, nunca para dependente nem nos 7 primeiros dias.
-      evidencia: src/dados/regras/anuncios.ts#mostraAnuncio
-    - regra: Nunca nas páginas de ajuste, do Plus, no Criar nem no Mercado; um por tela, no alto.
-      evidencia: src/dados/regras/anuncios.ts#lugarDaRota
-    regras_estado: lido-no-codigo
-    estado: desligada
+    regras_estado: nao-verificado
+    estado: removida
   - id: plus.video
     modulo: plus
     nome: Vídeo premiado (surpresa)
-    simbolos: [src/dados/admob.ts#useVideoPremiado, src/dados/regras/premios.ts#VIDEOS_DA_SURPRESA]
+    descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). A surpresa do perfil ainda mostra a barra antiga; a troca é da thread do design.'
+    simbolos: [src/dados/regras/premios.ts#VIDEOS_DA_SURPRESA]
     plataforma: celular
-    regras:
-    - regra: No Grátis, a surpresa do dia abre com 3 vídeos; uma por dia; no Plus, a barra enche com o uso do app. O vídeo nunca dá pontos.
-      evidencia: src/dados/regras/premios.ts#fraseDaSurpresaDoVideo
-    - regra: O vídeo só conta se a pessoa viu até o fim; anúncio sem personalização.
-      evidencia: src/dados/admob.ts#useVideoPremiado
-    regras_estado: lido-no-codigo
-    estado: desligada
+    regras_estado: nao-verificado
+    estado: removida
 
   - id: personalizacao
     modulo: personalizacao
@@ -136,8 +126,8 @@ funcionalidades:
     estado: implementada
   - id: personalizacao.blocos
     modulo: personalizacao
-    nome: Blocos de cada tela (Hoje, Compras)
-    simbolos: [src/dados/regras/telas.ts#BLOCOS_HOJE, src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
+    nome: Blocos de cada tela (Compras)
+    simbolos: [src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.partes

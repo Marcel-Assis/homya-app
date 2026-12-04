@@ -11,7 +11,6 @@ import { ChartColumn, ChevronLeft, Gem, Lock } from 'lucide-react-native';
 import { Botao, Grupo, Icone, Linha, Texto, Vazio } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 import { usePerfil } from '@/dados/perfil';
-import { useAnuncios } from '@/dados/anuncios';
 import { FRASE_HISTORICO, PLAN_HIST_MESES } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
 import { JanelaPlanos } from './Planos';
@@ -97,7 +96,6 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
 export function PreviaPlus({ titulo, motivo, children, altura }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
   const { graficos } = useTravas();
   const { modo } = useTema();
-  const { mostra: anuncios } = useAnuncios();
   const [aberta, setAberta] = useState(false);
   if (!graficos) return <>{children}</>;
   return (
@@ -112,8 +110,6 @@ export function PreviaPlus({ titulo, motivo, children, altura }: { titulo: strin
           {titulo}
         </Texto>
         <Botao titulo="Ver com o Homya Plus" pequeno onPress={() => setAberta(true)} />
-        {/* o vídeo em troca de 24 h (anúncio premiado do AdMob; Gus, 01/11), só com os anúncios ligados e só se a pessoa quiser */}
-        {anuncios ? <Botao titulo="Ver hoje com um vídeo curto" pequeno tipo="texto" onPress={() => {}} /> : null}
       </View>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </View>

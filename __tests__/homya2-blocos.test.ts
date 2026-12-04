@@ -14,8 +14,8 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
-const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_tarefa', 'editar_anotacao', 'editar_compromisso', 'editar_tarefa', 'tirar_da_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
+const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'pagar_conta', 'tirar_da_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -282,7 +282,7 @@ describe('respostas estruturadas', () => {
       atrasadas: [{ id: ID, titulo: 'A', dia: '2026-12-01', hora: null, repete_a_cada_dias: 7, so_minha: true, responsavel: 'você' }],
     });
     const c = estruturaDasContas('2026-12-01', [{ id: 'x', title: 'Luz', amount: 100, due_day: 15, variable: true, currency: null }], [{ bill_id: 'x', amount: 120, paid: true }]);
-    expect(c).toEqual({ mes: '2026-12', contas: [{ titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true }], a_pagar: 0 });
+    expect(c).toEqual({ mes: '2026-12', contas: [{ id: 'x', titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true, quem_paga: null }], a_pagar: 0 });
   });
 });
 
@@ -343,5 +343,85 @@ describe('revisão do lote C2: fuso, metas com conta ligada e moedas', () => {
   test('renda em moedas diferentes não vira um total só', () => {
     expect(totaisPorMoeda(3000, null, [{ valor: 100, moeda: 'USD' }, { valor: 200, moeda: 'BRL' }])).toEqual({ BRL: 3200, USD: 100 });
     expect(totaisPorMoeda(null, null, [])).toEqual({});
+  });
+});
+
+/* rodada 3: o dinheiro da casa (Gus, 04/12/2026) */
+import {
+  GASTO_TIPOS as GASTO_TIPOS_IA, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, lerQuem, linhaConta, linhaGasto,
+  textoDosGastos, tipoDaConta as tipoDaContaIa, tipoDoGasto as tipoDoGastoIa,
+} from '../supabase/functions/homya-mcp/blocos';
+import { GASTO_TIPOS, tipoDoGasto } from '../src/dados/regras/dinheiro';
+import { tipoDaConta } from '../src/dados/regras/plano';
+
+describe('dinheiro da casa pela IA', () => {
+  const OUTRA = '33333333-3333-4333-8333-333333333333';
+  const MORADORES = [{ user_id: EU, nome: 'Gus' }, { user_id: OUTRA, nome: 'Ana Souza' }];
+
+  test('os tipos de gasto e de conta são os mesmos do app', () => {
+    expect(GASTO_TIPOS_IA.map(([t, re]) => [t, re.source, re.flags])).toEqual(GASTO_TIPOS.map(([t, re]) => [t, re.source, re.flags]));
+    for (const t of ['iFood', 'Uber pra casa', 'farmácia', 'ração', 'qualquer coisa', 'mercado livre']) expect(tipoDoGastoIa(t)).toBe(tipoDoGasto(t));
+    for (const t of ['Luz', 'Aluguel', 'Netflix', 'Fatura Nubank', 'Academia', 'Água']) expect(tipoDaContaIa(t)).toBe(tipoDaConta(t));
+  });
+
+  test('quem paga: pelo nome (sem acento, primeiro nome) ou "eu"', () => {
+    expect(lerQuem('ana', MORADORES, EU)).toBe(OUTRA);
+    expect(lerQuem('Ana Souza', MORADORES, EU)).toBe(OUTRA);
+    expect(lerQuem('eu', MORADORES, EU)).toBe(EU);
+    expect(lerQuem('', MORADORES, EU)).toBeNull();
+    expect(lerQuem('Zé', MORADORES, EU)).toHaveProperty('erro');
+  });
+
+  test('conta nova: todo mês por padrão, só minha, com a linha do salvarConta do app', () => {
+    const n = lerNovaConta({ titulo: 'Luz', dia_vencimento: 10, valor: 180.456, varia: true }, HOJE, MORADORES, EU);
+    if ('erro' in n) throw new Error(n.erro);
+    expect(linhaConta(n, CASA, EU)).toEqual({
+      household_id: CASA, title: 'Luz', private: true, amount: 180.46, variable: true, due_day: 10, recurring: true, month: null,
+      installments: null, start_month: '2026-12-01', assigned_to: null, category: 'Energia', currency: null, active: true, created_by: EU,
+    });
+    const casa = lerNovaConta({ titulo: 'IPTU', dia_vencimento: 5, repete: 'uma_vez', mes: '2027-02', so_minha: false, quem_paga: 'Ana' }, HOJE, MORADORES, EU);
+    if ('erro' in casa) throw new Error(casa.erro);
+    expect(linhaConta(casa, CASA, EU)).toMatchObject({ private: false, recurring: false, month: '2027-02-01', start_month: null, assigned_to: OUTRA, amount: null });
+    expect(lerNovaConta({ titulo: 'X', dia_vencimento: 10, quem_paga: 'Ana' }, HOJE, MORADORES, EU)).toHaveProperty('erro');
+    expect(lerNovaConta({ titulo: 'X', dia_vencimento: 32 }, HOJE, MORADORES, EU)).toHaveProperty('erro');
+    expect(lerNovaConta({ titulo: 'X', dia_vencimento: 5, valor: -3 }, HOJE, MORADORES, EU)).toHaveProperty('erro');
+  });
+
+  test('pagar e mudar conta pedem confirmado; quem paga não vale na conta só minha', () => {
+    expect(lerPagar({ conta_id: CASA }, HOJE)).toHaveProperty('erro');
+    expect(lerPagar({ conta_id: CASA, confirmado: true, valor: 99.999 }, HOJE)).toEqual({ id: CASA, mes: '2026-12-01', valor: 100 });
+    expect(lerEdicaoConta({ conta_id: CASA, valor: 50 }, { private: false }, MORADORES, EU)).toHaveProperty('erro');
+    expect(lerEdicaoConta({ conta_id: CASA, quem_paga: 'Ana', confirmado: true }, { private: true }, MORADORES, EU)).toHaveProperty('erro');
+    expect(lerEdicaoConta({ conta_id: CASA, quem_paga: 'Ana', dia_vencimento: 15, confirmado: true }, { private: false }, MORADORES, EU))
+      .toEqual({ id: CASA, mudar: { due_day: 15, assigned_to: OUTRA }, resumo: ['vence dia 15', 'paga: Ana Souza'] });
+  });
+
+  test('gasto: o tipo sai do nome, só meu por padrão, linha do anotarGasto', () => {
+    const g = lerNovoGasto({ titulo: 'Padaria', valor: 32 }, HOJE);
+    if ('erro' in g) throw new Error(g.erro);
+    expect(linhaGasto(g, CASA, EU)).toEqual({ household_id: CASA, user_id: EU, title: 'Padaria', amount: 32, category: '🍽️ Comer fora', day: HOJE, private: true, bill_id: null });
+    expect(lerNovoGasto({ titulo: 'X', valor: 0 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovoGasto({ titulo: 'X', valor: 5, tipo: 'Inventado' }, HOJE)).toHaveProperty('erro');
+  });
+
+  test('ver_gastos soma por tipo, o maior primeiro', () => {
+    const s = estruturaDosGastos('2026-12-01', [
+      { id: 'a', title: 'Uber', amount: 20, category: null, day: '2026-12-02', private: true, user_id: EU },
+      { id: 'b', title: 'Mercado', amount: 150.5, category: 'Mercado', day: '2026-12-03', private: false, user_id: 'x' },
+      { id: 'c', title: '99', amount: 12.3, category: 'Transporte', day: '2026-12-01', private: true, user_id: EU },
+    ], EU);
+    expect(s.total).toBe(182.8);
+    expect(s.por_tipo).toEqual([{ tipo: 'Mercado', total: 150.5 }, { tipo: 'Transporte', total: 32.3 }]);
+    expect(s.gastos[0]).toEqual({ id: 'b', titulo: 'Mercado', valor: 150.5, tipo: 'Mercado', dia: '2026-12-03', da_casa: true, seu: false });
+    expect(textoDosGastos(s)).toContain('Gastos de 12/2026');
+  });
+
+  test('ver_contas dá o id e quem paga', () => {
+    const q = { eu: EU, nomes: new Map([[OUTRA, 'Ana Souza']]) };
+    const s = estruturaDasContas('2026-12-01', [
+      { id: 'b1', title: 'Aluguel', amount: 2000, due_day: 5, variable: false, currency: null, assigned_to: OUTRA, private: false },
+      { id: 'b2', title: 'Celular', amount: 50, due_day: 9, variable: false, currency: null, assigned_to: null, private: true },
+    ], [], q);
+    expect(s.contas.map(c => [c.id, c.quem_paga])).toEqual([['b1', 'Ana Souza'], ['b2', 'você']]);
   });
 });

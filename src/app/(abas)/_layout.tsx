@@ -46,7 +46,6 @@ export default function Abas() {
             <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
-            <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
             {/* o pedido por frase (Homya Seda, 04/12): abre pelo campo da IA */}
             <Tabs.Screen name="pedir" options={{ title: 'Peça ao Homya' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
@@ -79,9 +78,6 @@ export default function Abas() {
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
             <Tabs.Screen name="eu/rotina/index" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
-            <Tabs.Screen name="eu/recompensas" options={{ title: 'Recompensas' }} />
-            <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
-            <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />
             <Tabs.Screen name="eu/homya2" options={{ title: 'Conectar a sua IA' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />

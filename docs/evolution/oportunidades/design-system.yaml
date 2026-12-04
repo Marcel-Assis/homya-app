@@ -269,10 +269,10 @@ oportunidades:
   esforco: baixo
   prioridade_sugerida: P2
   frente: T14
-  estado: em análise
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   arquivos:
   - src/components/ui/Tela.tsx
-  - src/dados/regras/anuncios.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

@@ -130,7 +130,7 @@ for (const f of grupos.funcionalidade) {
   conferirRefs(f, onde);
   const pai = f.id.includes('.') ? f.id.slice(0, f.id.lastIndexOf('.')) : null;
   if (pai && !idsFunc.has(pai) && !idsModulo.has(pai)) aviso('pai', onde, `o pai ${pai} não está catalogado`);
-  if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta') aviso('sem-codigo', onde, 'funcionalidade sem símbolo nem arquivo');
+  if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta' && f.estado !== 'removida') aviso('sem-codigo', onde, 'funcionalidade sem símbolo nem arquivo');
   conferirRegras(f, onde);
 }
 for (const it of grupos.integracao) {
@@ -233,7 +233,7 @@ for (const [p, c] of Object.entries(ix.codeMap)) {
     if (s.exp && s.tipo !== 'tipo' && /^(Janela|Pagina|Form|Escolher|Montar|Etapas$)/.test(s.nome) && !citadoSim.has(`${p}#${s.nome}`) && !(ix.rotas[p] && citado.has(p)) && (ix.chamadores[`${p}#${s.nome}`] || []).length && !p.startsWith('src/components/ui/'))
       lacuna('janela-sem-funcionalidade', `${p}#${s.nome}`, 'janela ou página usada que nenhuma funcionalidade cita pelo símbolo');
 }
-for (const f of grupos.funcionalidade) if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta') lacuna('sem-codigo', f.id, 'funcionalidade sem símbolo nem arquivo');
+for (const f of grupos.funcionalidade) if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta' && f.estado !== 'removida') lacuna('sem-codigo', f.id, 'funcionalidade sem símbolo nem arquivo');
 const DIVIDA = 'docs/controle/divida-aceita.json';
 const chaveL = l => `${l.tipo} ${l.onde}`;
 if (GRAVAR_DIVIDA) {

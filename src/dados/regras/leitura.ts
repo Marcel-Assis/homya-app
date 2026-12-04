@@ -75,7 +75,6 @@ export const RPC_TABELAS: Record<string, string[]> = {
   save_app_push: [],
   save_push_subscription: [],
   remove_app_push: [],
-  coin_set_goal: [],
   set_morning: [],
   set_notify_done: [],
   set_nudges: [],
