@@ -3,19 +3,21 @@
    acende só um ponto, como a versão nova ("Novo no Homya", depois de "Para você responder", leva às Novidades). Abre a janela Avisos, que o Hoje também abre (a linha "Para você responder"): por isso a janela, e as
    páginas que um pedido abre, moram no SinoProvider, uma só para todas as abas. */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
 
-import { Avatar } from '@/components/Avatar';
 import { LinhaPedido } from '@/components/casa/Pedido';
-import { Grupo, Icone, Janela, Linha, Texto } from '@/components/ui';
+import { CartaoVidro, Icone, JanelaSeda, LinhaSeda, SecaoSeda, Texto } from '@/components/ui';
 import { daCasaHoje, useDados } from '@/dados/dados';
 import { useEquipe } from '@/dados/equipe';
 import { NOVIDADES } from '@/dados/regras/ajuda';
 import { usePedidos } from '@/dados/pedidos';
 import { numeroDoSino, type Pedido } from '@/dados/regras/pedidos';
 import { ler, gravar } from '@/lib/guardado';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
 import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
@@ -26,6 +28,7 @@ export { useSino };
 export function SinoProvider({ children }: { children: ReactNode }) {
   const { dados, eu } = useDados();
   const router = useRouter();
+  const { cores } = useSeda();
   const [aberta, setAberta] = useState(false);
   const [visto, setVisto] = useState<string>('');
   useEffect(() => {
@@ -65,51 +68,67 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={valor}>
       {children}
-      <Janela aberta={aberta} titulo="Avisos" aoFechar={() => setAberta(false)}>
-        <Grupo rotulo="Para você responder">
+      {/* a janela Avisos na Homya Seda (Gus, 04/12/2026): o que espera você, as novidades e o que a casa fez hoje, com a hora à esquerda */}
+      <JanelaSeda aberta={aberta} titulo="Avisos" aoFechar={() => setAberta(false)}>
+        <SecaoSeda titulo="Para você responder">
           {pedidos.length ? (
-            pedidos.map(p => <LinhaPedido key={p.id} p={p} />)
+            <CartaoVidro solido>
+              {pedidos.map(p => (
+                <LinhaPedido key={p.id} p={p} />
+              ))}
+            </CartaoVidro>
           ) : (
-            <View className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-              <Icone icone={CircleCheck} tamanho={20} cor="muted-foreground" />
-              <Texto tom="suave" className="flex-1">
-                Nada esperando a sua resposta.
-              </Texto>
+            <View style={s.nada}>
+              <CircleCheck color={cores.ok} size={20} strokeWidth={2} />
+              <Text style={[s.nadaTexto, { color: cores['texto-suave'] }]}>Nada esperando a sua resposta.</Text>
             </View>
           )}
-        </Grupo>
+        </SecaoSeda>
         {equipe.novidade ? (
-          <Grupo rotulo="Novo no Homya">
-            <Linha
-              icone={Megaphone}
-              titulo="Novidades"
-              valor={`Versão ${NOVIDADES[0]?.v ?? ''}`}
-              aoTocar={() => {
-                setAberta(false);
-                router.push('/eu/novidades');
-              }}
-            />
-          </Grupo>
+          <SecaoSeda titulo="Novo no Homya">
+            <CartaoVidro>
+              <LinhaSeda
+                icone={Megaphone}
+                titulo="Novidades"
+                valor={`Versão ${NOVIDADES[0]?.v ?? ''}`}
+                tomValor="texto-suave"
+                aoTocar={() => {
+                  setAberta(false);
+                  router.push('/eu/novidades');
+                }}
+              />
+            </CartaoVidro>
+          </SecaoSeda>
         ) : null}
         {casa.length ? (
-          <Grupo rotulo="Na casa hoje">
+          <SecaoSeda titulo="Na casa hoje">
             {casa.slice(0, 20).map(c => {
               const h = new Date(c.completed_at);
+              const quem = nome(c.user_id);
+              const minha = c.user_id === eu;
               return (
-                <View key={c.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-                  <Avatar nome={nome(c.user_id)} tamanho={28} foto={dados.membros.find(m => m.user_id === c.user_id)?.photo} emoji={dados.membros.find(m => m.user_id === c.user_id)?.avatar} />
-                  <View className="flex-1">
-                    <Texto numberOfLines={1}>{c.title}</Texto>
-                    <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                      {nome(c.user_id)} fez às {h.getHours()}h{String(h.getMinutes()).padStart(2, '0')}
-                    </Texto>
+                <View key={c.id} style={s.feito} accessibilityLabel={`${c.title}: ${minha ? 'você fez' : `${quem} fez`} às ${h.getHours()}h${String(h.getMinutes()).padStart(2, '0')}`}>
+                  <Text style={[s.hora, { color: cores.texto }]}>{`${String(h.getHours()).padStart(2, '0')}h${String(h.getMinutes()).padStart(2, '0')}`}</Text>
+                  <View style={[s.faixa, { backgroundColor: cores['cat-limpeza'] }]} />
+                  <View style={s.feitoTexto}>
+                    <Text style={[s.feitoNome, { color: cores.texto }]} numberOfLines={1}>
+                      {c.title}
+                    </Text>
+                    <View style={s.quemLinha}>
+                      <View style={[s.morador, { backgroundColor: cores[minha ? 'morador-1' : 'morador-2'] }]}>
+                        <Text style={[s.moradorTexto, { color: cores[minha ? 'morador-1-texto' : 'morador-2-texto'] }]}>{(quem[0] ?? '?').toUpperCase()}</Text>
+                      </View>
+                      <Text style={[s.quem, { color: cores['texto-suave'] }]} numberOfLines={1}>
+                        {minha ? 'você fez' : `${quem} fez`}
+                      </Text>
+                    </View>
                   </View>
                 </View>
               );
             })}
-          </Grupo>
+          </SecaoSeda>
         ) : null}
-      </Janela>
+      </JanelaSeda>
     </Ctx.Provider>
   );
 }
@@ -135,3 +154,17 @@ export function Sino() {
     </Pressable>
   );
 }
+
+const s = StyleSheet.create({
+  nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
+  nadaTexto: { flex: 1, fontSize: 15, fontFamily: FONTE.regular },
+  feito: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: 10, minHeight: ESPACO_SEDA.toque },
+  hora: { width: 48, textAlign: 'center', alignSelf: 'center', fontSize: 16, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
+  feitoTexto: { flex: 1, justifyContent: 'center' },
+  feitoNome: { fontSize: 16, fontFamily: FONTE.media },
+  quemLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  morador: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: 8, fontFamily: FONTE.forte },
+  quem: { fontSize: 13, fontFamily: FONTE.regular, flexShrink: 1 },
+});

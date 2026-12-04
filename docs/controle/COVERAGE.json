@@ -119,7 +119,8 @@
   },
   "/dinheiro": {
    "funcionalidades": [
-    "dinheiro"
+    "dinheiro",
+    "dinheiro.seda"
    ]
   },
   "/dinheiro/bolsos": {
@@ -685,6 +686,11 @@
   "src/components/Criar.tsx#JanelasDoCriar": {
    "funcionalidades": [
     "busca"
+   ]
+  },
+  "src/components/ui/JanelaSeda.tsx#JanelaSeda": {
+   "funcionalidades": [
+    "design-system.seda"
    ]
   },
   "src/components/eu/Conta.tsx#JanelaSenha": {
@@ -2675,6 +2681,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/dinheiro-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/dinheiro-sobra.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3215,7 +3225,8 @@
   "src/app/(abas)/dinheiro.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro"
+    "dinheiro",
+    "dinheiro.seda"
    ]
   },
   "src/app/(abas)/dinheiro/bolsos.tsx": {
@@ -4470,6 +4481,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/JanelaSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/LinhaItem.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4502,6 +4519,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.chat-h2",
+    "design-system.seda"
+   ]
+  },
+  "src/components/ui/SedaLista.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
     "design-system.seda"
    ]
   },
@@ -5118,6 +5141,12 @@
     "dinheiro.gastos",
     "dinheiro.renda",
     "dinheiro.resumo"
+   ]
+  },
+  "src/dados/regras/dinheiroSeda.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.seda"
    ]
   },
   "src/dados/regras/dividirGasto.ts": {
@@ -5758,8 +5787,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 114,
-   "ligados": 95,
+   "total": 115,
+   "ligados": 96,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5779,9 +5808,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 591,
-   "ligados": 359,
-   "justificados": 150,
+   "total": 595,
+   "ligados": 362,
+   "justificados": 151,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }
