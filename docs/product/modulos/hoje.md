@@ -9,11 +9,9 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 <!-- manual -->
 - **O Hoje na Homya Seda** (Gus, 04/12/2026, DEC-M-020; prints aprovados em `homya-casa-visual/v13`, aplicado em 04/12). O Hoje mostra **só o dia**
   (`TelaSeda` com a luz do fundo): o `CampoIA` no alto (com a IA liberada abre o Peça ao Homya, `/pedir`; sem ela, o Criar);
-  o cartão **Seu dia** (Gus 04/12, opção A, prints em `homya-casa-visual/v16-cartao-hoje`; no lugar do "Hoje na casa", que misturava o pessoal
-  e mostrava "Nenhuma"): a barra em segmentos com quantas de hoje foram feitas, a frase do dia (`resumoDaFrase`, sem o mercado, que tem linha
-  própria) e até 3 coisas para fazer primeiro (`cartaoSeuDia`: o que venceu, a conta de hoje, depois a agenda), cada uma dizendo se é da
-  **Casa** ou **Pessoal** (`donoDoItem`, pelo "só eu"; quem mora sozinho não vê o rótulo), a conta com o valor e a `Pilula` no fim
-  (`valorDaContaSeda`), e a linha do mercado que abre Compras. Linha vazia não aparece; e a agenda em **Hoje** e **Amanhã** (`LinhaAgenda`: a hora à esquerda, "TODO dia" sem hora, o dia da semana na que venceu,
+  o cartão **Seu dia** (Gus 04/12; no lugar do "Hoje na casa", que misturava o pessoal e mostrava "Nenhuma"): simples, só a barra em
+  segmentos com quantas de hoje foram feitas e a frase do dia (`resumoDaFrase`, sem chamar a IA por enquanto). As coisas para marcar
+  ficam só na agenda logo abaixo (Gus: no cartão ficava redundante); e a agenda em **Hoje** e **Amanhã** (`LinhaAgenda`: a hora à esquerda, "TODO dia" sem hora, o dia da semana na que venceu,
   a faixa da categoria, de quem é a vez e o check à direita; o que você fez fica riscado; até 8 e "Ver mais"). Ordem: o que venceu, o que já
   passou, o sem hora no lugar do agora, o que ainda vem (`ordemDaAgenda`). Regras sem tela em `regras/hojeSeda.ts`, testadas em
   `__tests__/hoje-seda.test.ts`. O mês e o acerto ficam no Dinheiro; a semana, na agenda da Casa. Saíram do Hoje (o código fica): a capa
@@ -55,7 +53,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 ### O que cada uma faz
 
-- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12, opção A: quantas de hoje foram feitas, a frase do dia e até 3 coisas para fazer primeiro, cada uma dizendo se é da casa ou pessoal, com o valor e a pílula da conta, e o mercado; o que não existe não aparece) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu. _Também: início, tela inicial, home, meu dia._
+- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): /hoje/editar leva a Personalizar › Hoje.
 - **Linha do tempo do dia** (`hoje.linhadotempo`): Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período. Filtros opcionais Tudo, Foco, Planos pessoais e Tarefas e agenda alteram apenas a leitura; Foco mantém pendências e a próxima hora, sem alterar a capa nem os totais. Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
 - **Ver outro dia** (`hoje.outrodia`): Consulta atividades dos planos ativos na data selecionada; o passado usa a revisão efetiva e o futuro é apenas uma prévia sem registros. Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
@@ -83,7 +81,7 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (17 arquivos, 2939 linhas)
+## Código (17 arquivos, 2835 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -91,16 +89,16 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/hoje/Blocos.tsx` | 445 | Os blocos do fim do Hoje: | useSurpresaDoDia, BlocoAmanha, usePrimeirosPassos, PrimeirosPassos, PilulasDoHoje, PassarParaAlguem, ProximoPasso, EditarHoje, ConteudoEditarHoje, ProximosDias… |
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
-| `src/app/(abas)/index.tsx` | 359 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 306 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/LinhaDoTempo.tsx` | 279 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, AcaoPlanoNaLinha, LinhaDoTempoDoHoje |
 | `src/components/hoje/Resumo.tsx` | 216 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
-| `src/dados/regras/hojeSeda.ts` | 169 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, donoDoItem, valorDaContaSeda, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje |
 | `src/components/hoje/DiaEscolhido.tsx` | 167 | Outro dia no Hoje (Gus, 01/11): | nomeDoDia, DiaEscolhido |
 | `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/diaEscolhido.ts` | 135 | Outro dia no Hoje (Gus, 01/11): | diaEscolhido, resumoDoDiaEscolhido |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
 | `src/dados/regras/linhaDoTempo.ts` | 127 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje, progressoPlanoHoje, proximoPlanoHoje, agruparLinhaHoje, filtrarVisaoHoje |
 | `src/components/hoje/Instalar.tsx` | 119 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
+| `src/dados/regras/hojeSeda.ts` | 118 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje |
 | `src/components/hoje/useHojeDoDia.ts` | 68 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/regras/resumo-hoje.ts` | 68 | O Resumo no fim do Hoje (Gus, 02/11: | cartoesDoResumo |
 | `src/components/hoje/OQueMudou.tsx` | 30 | "O que mudou": | OQueMudou |

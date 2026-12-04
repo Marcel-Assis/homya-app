@@ -1,5 +1,5 @@
 /* O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): só o dia. Regras sem tela de src/dados/regras/hojeSeda.ts. */
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, donoDoItem, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje, valorDaContaSeda } from '../src/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '../src/dados/regras/hojeSeda';
 import type { ItemHoje } from '../src/dados/regras/hoje';
 
 const tarefa = (titulo: string, hora: string | null, estado: 'atrasado' | 'hoje' | 'normal' = 'hoje', due = '2026-12-03') =>
@@ -27,28 +27,12 @@ test('a barra em segmentos: um por coisa até 8, proporcional depois', () => {
   expect(segmentos(10, 20).filter(Boolean)).toHaveLength(4);
 });
 
-test('o cartão Seu dia: o que venceu, a conta de hoje e a agenda, até 3, sem linha vazia', () => {
-  const L = [tarefa('Tirar o lixo', '20:00'), tarefa('Resolver CIN', null), conta('Luz', 218), tarefa('Antiga', null, 'atrasado'), tarefa('Plantas', '08:00')];
-  const c = cartaoSeuDia(L, 2, 7, 18 * 60);
-  expect(c.rotulo).toBe('2 de 7 feitas');
-  expect(c.linhas.map(i => i.titulo)).toEqual(['Antiga', 'Luz', 'Plantas']);
-  expect(c.conta).toBe('Luz');
-  expect(cartaoSeuDia([tarefa('Resolver CIN', null)], 0, 1, 0)).toMatchObject({ rotulo: '0 de 1 feita', conta: null });
-  expect(cartaoSeuDia([], 0, 0, 0)).toMatchObject({ rotulo: 'Nada para hoje', linhas: [], conta: null });
-  expect(cartaoSeuDia([], 3, 3, 0).rotulo).toBe('Tudo feito');
-});
-
-test('de quem é cada linha: casa ou pessoal, e nada para quem mora sozinho', () => {
-  expect(donoDoItem(tarefa('Resolver CIN', null), true)).toBe('Pessoal');
-  expect(donoDoItem(tarefa('Tirar o lixo', '20:00'), true)).toBe('Casa');
-  expect(donoDoItem(conta('Luz', 218), true)).toBe('Casa');
-  expect(donoDoItem(tarefa('Tirar o lixo', '20:00'), false)).toBeNull();
-});
-
-test('o valor e a pílula da conta: vence hoje, atrasada, estimativa e outra moeda', () => {
-  expect(valorDaContaSeda(conta('Luz', 218) as never)).toEqual({ valor: 'R$ 218', pilula: 'vence hoje', tom: 'alerta' });
-  expect(valorDaContaSeda(conta('Água', 80.5, 'atrasado', true) as never)).toEqual({ valor: '~R$ 80,50', pilula: 'atrasada', tom: 'erro' });
-  expect(valorDaContaSeda({ ...(conta('Spotify', 10) as object), moeda: 'USD' } as never).valor).toBe('US$ 10');
+test('o cartão Seu dia: só a contagem do dia e a conta para as sugestões', () => {
+  const c = cartaoSeuDia([tarefa('Tirar o lixo', '20:00'), conta('Luz', 218)], 2, 7);
+  expect(c).toMatchObject({ rotulo: '2 de 7 feitas', conta: 'Luz' });
+  expect(cartaoSeuDia([tarefa('Resolver CIN', null)], 0, 1)).toMatchObject({ rotulo: '0 de 1 feita', conta: null });
+  expect(cartaoSeuDia([], 0, 0)).toMatchObject({ rotulo: 'Nada para hoje', conta: null });
+  expect(cartaoSeuDia([], 3, 3).rotulo).toBe('Tudo feito');
 });
 
 test('a frase do dia: o que venceu, o próximo, o mercado, e uma frase calma sem nada', () => {

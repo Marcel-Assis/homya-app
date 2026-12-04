@@ -23,7 +23,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { CampoIA, CartaoVidro, LinhaAgenda, Pilula, useAviso, useComemorar } from '@/components/ui';
+import { CampoIA, CartaoVidro, LinhaAgenda, useAviso, useComemorar } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
@@ -38,7 +38,7 @@ import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, donoDoItem, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje, valorDaContaSeda } from '@/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
@@ -159,9 +159,8 @@ export default function Hoje() {
   const agenda = ordemDaAgenda([...itens, ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
-  const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0, agora);
-  /* o mercado já tem a linha dele no cartão: sai da frase */
-  const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado: null, amanha: amanha?.itens.length ?? 0 });
+  const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
+  const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
   const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado }), [cartao.conta, mercado]);
 
   const linha = (i: ItemHoje) => {
@@ -202,8 +201,7 @@ export default function Hoje() {
       <AvisoInstalar />
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
-      {/* Seu dia (Gus 04/12, opção A): o progresso, o resumo numa frase e até 3 coisas para fazer primeiro, cada uma dizendo se é
-          da casa ou pessoal; o mercado entra no fim. Linha vazia não aparece */}
+      {/* Seu dia (Gus 04/12): simples, só o progresso e o resumo numa frase; as coisas para marcar ficam na agenda logo abaixo */}
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SEU DIA</Text>
@@ -217,55 +215,6 @@ export default function Hoje() {
           </View>
         ) : null}
         <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
-        {cartao.linhas.map(i => {
-          const minha = (i.tipo === 'tarefa' || i.tipo === 'bloco') && i.t.assigned_to === eu;
-          const conta = i.tipo === 'conta' ? valorDaContaSeda(i) : null;
-          const detalhe = [
-            donoDoItem(i, comCasa),
-            i.estado === 'atrasado' ? i.detalhe.find(d => d.startsWith('venceu')) : null,
-            minha && comCasa ? 'sua vez' : null,
-            i.hora ? hora(i.hora.slice(0, 5)) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <View key={i.id} style={[s.linhaCartao, { borderTopColor: cores.linha }]}>
-              <LinhaAgenda
-                semana=""
-                dia=""
-                categoria={categoriaDoItem(i)}
-                nome={i.titulo}
-                detalhe={detalhe || undefined}
-                feito={false}
-                aoMarcar={!conta && temCheck(i) ? () => resolver(i) : undefined}
-                aoTocar={abrir(i)}
-                rotuloTocar={conta ? [`Abrir ${i.titulo}`, conta.valor, conta.pilula].filter(Boolean).join(', ') : undefined}
-                fim={
-                  conta ? (
-                    <>
-                      {conta.valor ? <Text style={[s.valorConta, { color: cores.texto }]}>{conta.valor}</Text> : null}
-                      <Pilula tom={conta.tom}>{conta.pilula}</Pilula>
-                    </>
-                  ) : undefined
-                }
-              />
-            </View>
-          );
-        })}
-        {mercado ? (
-          <View style={[s.linhaCartao, { borderTopColor: cores.linha }]}>
-            <LinhaAgenda
-              semana=""
-              dia=""
-              categoria="cat-compras"
-              nome="Mercado"
-              detalhe={mercado.detalhe.join(' · ') || undefined}
-              feito={false}
-              aoTocar={() => router.navigate('/compras')}
-              rotuloTocar="Abrir a lista do mercado"
-            />
-          </View>
-        ) : null}
       </CartaoVidro>
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
@@ -348,8 +297,6 @@ const s = StyleSheet.create({
   barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: 6, borderRadius: 3 },
   fraseTexto: { fontSize: 17, lineHeight: 24, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4] },
-  linhaCartao: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[3] },
-  valorConta: { fontSize: 16, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: 18, fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
