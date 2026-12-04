@@ -4,7 +4,7 @@
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2, X } from 'lucide-react-native';
 
@@ -260,8 +260,9 @@ export default function Pedir() {
   const [desfazendo, setDesfazendo] = useState<Set<string>>(new Set());
   const travaDesfazer = useRef(new Set<string>());
 
+  const [lida, setLida] = useState(false);
   useEffect(() => {
-    if (eu) lerConversaLocal(eu).then(setMs);
+    if (eu) lerConversaLocal(eu).then(x => { setMs(x); setLida(true); });
   }, [eu]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
@@ -286,6 +287,16 @@ export default function Pedir() {
     setTexto('');
     await responder(conversa);
   };
+  /* a sugestão tocada no Hoje chega como ?pedido= e vai sozinha, uma vez, depois que a conversa guardada foi lida */
+  const { pedido } = useLocalSearchParams<{ pedido?: string }>();
+  const enviado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lida || typeof pedido !== 'string' || !pedido.trim() || enviado.current === pedido) return;
+    enviado.current = pedido;
+    router.setParams({ pedido: undefined });
+    void enviar(pedido);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um pedido novo; enviar muda a cada render
+  }, [lida, pedido]);
   /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
   const tentarDeNovo = async () => {
     if (pensando) return;

@@ -26,6 +26,8 @@ import { concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { CampoIA, CartaoVidro, LinhaAgenda, useAviso, useComemorar } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
+import { SugestoesIA } from '@/components/hoje/SugestoesIA';
+import { sugestoesDaIA } from '@/dados/regras/sugestoesIA';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -160,6 +162,8 @@ export default function Hoje() {
   const agenda = ordemDaAgenda([...itens, ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
+  /* o que a IA pode resolver agora (só com a IA liberada; sem chamar a IA) */
+  const paraIA = useMemo(() => (comIA && eu && !carregando ? sugestoesDaIA(dados, eu, hojeStr(), dados.casa.sozinho) : []), [comIA, carregando, dados, eu]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
   const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
   const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado }), [cartao.conta, mercado]);
@@ -197,6 +201,7 @@ export default function Hoje() {
   return (
     <TelaSeda rolagem={rolagem} contexto={dia} titulo={`${saudacao()}, ${nome}.`}>
       <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index')))} />
+      <SugestoesIA itens={paraIA} />
 
       {/* na web do celular: instalar na tela inicial (some no X, por um tempo) */}
       <AvisoInstalar />

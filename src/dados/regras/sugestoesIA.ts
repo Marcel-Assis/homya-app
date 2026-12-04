@@ -1,0 +1,51 @@
+/* Sugestões no Hoje (Gus 04/12, próximo lote da IA): até 3 coisas que a IA pode resolver agora, montadas aqui a partir dos dados da casa
+   (sem chamar a IA e sem custo). Cada uma é uma frase curta e um pedido pronto: o toque abre o chat com o pedido já enviado.
+   Só aparece para quem tem a IA liberada (a flag homya_2). Sem tela e sem rede: conferido em __tests__/sugestoes-ia.test.ts. */
+import { contaNoMes, vencimento, venceu, type Conta, type Membro, type Pagamento, type Tarefa } from './hoje';
+
+export type SugestaoIA = { id: string; frase: string; acao: string; pedido: string };
+type Entrada = { contas: Conta[]; pagamentos: Pagamento[]; tarefas: Tarefa[]; membros: Membro[]; compras: { checked?: boolean | null }[] };
+
+const somar = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const paga = (c: Conta, k: string, ps: Pagamento[]) => ps.some(p => p.bill_id === c.id && String(p.month).slice(0, 10) === k && p.paid);
+
+export function sugestoesDaIA(d: Entrada, eu: string, hoje: string, sozinho: boolean): SugestaoIA[] {
+  const r: SugestaoIA[] = [];
+  const k = `${hoje.slice(0, 8)}01`;
+  const amanha = somar(hoje, 1);
+
+  /* a conta que vence hoje ou amanhã e ainda não foi paga (a primeira; com mais, diz quantas) */
+  const vencendo = d.contas
+    .filter(c => contaNoMes(c, k, d.pagamentos) && !paga(c, k, d.pagamentos))
+    .map(c => ({ c, dia: vencimento(c, k) }))
+    .filter(x => x.dia === hoje || x.dia === amanha)
+    .sort((a, b) => a.dia.localeCompare(b.dia));
+  if (vencendo.length) {
+    const { c, dia } = vencendo[0];
+    const quando = dia === hoje ? 'hoje' : 'amanhã';
+    r.push(vencendo.length === 1
+      ? { id: 'conta', frase: `${c.title} vence ${quando}`, acao: 'Pagar', pedido: `Marca a conta ${c.title} como paga` }
+      : { id: 'conta', frase: `${vencendo.length} contas vencem até amanhã`, acao: 'Ver', pedido: 'Quais contas vencem até amanhã e quem paga cada uma?' });
+  }
+
+  /* três ou mais tarefas atrasadas: a IA espalha pela semana */
+  const atrasadas = d.tarefas.filter(t => venceu(t, hoje) && (!t.private || t.created_by === eu));
+  if (atrasadas.length >= 3) {
+    r.push({ id: 'atrasadas', frase: `${atrasadas.length} tarefas atrasadas`, acao: 'Reorganizar', pedido: 'Reorganiza minhas tarefas atrasadas pelos próximos dias' });
+  }
+
+  /* com mais gente: as tarefas da casa que se repetem e não têm dono */
+  if (!sozinho && d.membros.length > 1) {
+    const semDono = d.tarefas.filter(t => t.status === 'open' && !t.private && !t.assigned_to && t.recurrence_days);
+    if (semDono.length >= 2) r.push({ id: 'dono', frase: `${semDono.length} tarefas da casa sem dono`, acao: 'Dividir', pedido: 'Divide as tarefas da casa sem dono entre a gente' });
+  }
+
+  /* a casa ainda sem contas: a IA cadastra pela frase */
+  if (!d.contas.length) r.push({ id: 'sem-contas', frase: 'A casa ainda não tem contas', acao: 'Cadastrar', pedido: 'Quero cadastrar as contas fixas da casa' });
+
+  /* a lista de compras grande: a IA confere e ajuda a planejar a ida */
+  const naLista = d.compras.filter(i => !i.checked).length;
+  if (naLista >= 8) r.push({ id: 'lista', frase: `${naLista} itens na lista de compras`, acao: 'Planejar', pedido: 'Organiza a lista de compras para a ida ao mercado' });
+
+  return r.slice(0, 3);
+}

@@ -2877,6 +2877,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/sugestoes-ia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/tarefaHabito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4101,6 +4105,12 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/SugestoesIA.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/components/hoje/useHojeDoDia.ts": {
@@ -5345,6 +5355,12 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/dados/regras/sugestoesIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/tarefaHabito.ts": {
    "modulo": "habitos",
    "soPeloModulo": true
@@ -5579,9 +5595,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 571,
-   "ligados": 342,
-   "justificados": 151,
+   "total": 574,
+   "ligados": 344,
+   "justificados": 152,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
