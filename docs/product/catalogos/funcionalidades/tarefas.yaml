@@ -52,9 +52,9 @@ funcionalidades:
     estado: implementada
   - id: tarefas.ideias
     nome: Ideias de tarefas para a casa
-    simbolos: [src/components/tarefas/Ideias.tsx#JanelaIdeias, src/dados/regras/tarefas.ts#IDEIAS, src/dados/regras/tarefas.ts#tarefasDaIdeia]
+    simbolos: [src/dados/regras/tarefas.ts#IDEIAS, src/dados/regras/tarefas.ts#tarefasDaIdeia]
     regras_estado: nao-verificado
-    estado: implementada
+    estado: removida
   - id: tarefas.amanha
     nome: Amanhã (depois das 20h)
     simbolos: [src/dados/regras/amanha.ts#montarAmanha, src/dados/regras/amanha.ts#mostraAmanha]

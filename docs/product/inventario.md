@@ -73,7 +73,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (110)
+## Janelas, páginas montadas e formulários (107)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -82,7 +82,7 @@
 | `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:47` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherCorDaCasa` | `src/components/eu/EscolherCorDaCasa.tsx:14` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
-| `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:29` | `P-ROTINA`, `rotina.personalizar` |
+| `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:54` | `P-HABITO-COR`, `habitos.criar` |
@@ -113,8 +113,6 @@
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:978` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:766` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:37` | `habitos.criar` |
-| `JanelaIdeias` | `src/components/eu/JanelaIdeias.tsx:21` | `habitos.ideias` |
-| `JanelaIdeias` | `src/components/tarefas/Ideias.tsx:21` | `tarefas.ideias` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:72` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
 | `JanelaItem` | `src/components/dinheiro/Carro.tsx:468` | `carro.gastos` |
@@ -131,7 +129,6 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1511` | `dinheiro.contas.dividir` |
-| `JanelaPlanoPessoal` | `src/components/rotina/JanelaPlanoPessoal.tsx:348` | `rotina.validarplano` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:21` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:22` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:19` | `projetos` |
@@ -184,6 +181,6 @@
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:42` | `casa.quemfez` |
-| `PaginaRotina` | `src/app/(abas)/rotina.tsx:43` | `rotina` |
+| `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:251` | `gamificacao.bordas` |

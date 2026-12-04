@@ -1,7 +1,7 @@
 /* A página Rotina (Gus 16/11: saiu do menu e abre pela Linha do tempo do Hoje): no alto os próximos 14 dias (tocar escolhe o
    dia); logo abaixo, o dia escolhido inteiro, do acordar ao dormir, com os blocos e o que o app já põe nele sozinho (a tarefa, o
    compromisso e a conta com hora caem no bloco da hora deles); "Mudar este dia" muda só ele. Depois, um cartão por tipo de dia
-   (abre o modelo) e, no fim, "Personalizar esta tela" (os dias da rotina, o aviso antes de dormir, as rotinas antigas). Sem rotina, a página
+   (abre o modelo) e, no fim, "Personalizar esta tela" (os dias da rotina e o aviso antes de dormir). Os programas e as rotinas antigas saíram (Gus 04/12: a IA monta a rotina). Sem rotina, a página
    explica em três linhas e abre o Montar em etapas. O Hoje continua com o agora e o depois. */
 import { useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
@@ -31,8 +31,6 @@ import {
   type TipoDia,
 } from '@/dados/regras/rotina';
 import { iconeDoDia } from '@/components/rotina/icones';
-import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
-import { useSessao } from '@/dados/sessao';
 import { MontarRotina } from '@/components/rotina/MontarRotina';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useComoFunciona, PreviaDaSecao } from '@/components/previas/Previas';
@@ -42,8 +40,6 @@ const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t
 
 export default function PaginaRotina() {
   const router = useRouter();
-  const {sessao}=useSessao();
-  const [programas,setProgramas]=useState(false);
   const { cfg } = useRotina();
   const { gravar } = useGravarRotina();
   const aviso = useAviso();
@@ -56,12 +52,9 @@ export default function PaginaRotina() {
 
   const abrirTipo = (id: string) => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: id } });
 
-  const entradaProgramas=sessao?.user.id?<><Grupo rotulo="Programas"><Linha titulo="Meus programas e modelos" detalhe="Atividades, registros e evolução" aoTocar={()=>setProgramas(true)}/></Grupo><JanelaPlanoPessoal aberta={programas} aoFechar={()=>setProgramas(false)}/></>:null;
-
   if (!cfg)
     return (
       <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
-        {entradaProgramas}
         <Capa rotulo="Meus horários" className="mb-6">
           <Texto estilo="titulo" className="font-regular">
             Monte o seu dia, do acordar ao dormir
@@ -128,7 +121,6 @@ export default function PaginaRotina() {
   return (
     <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
       {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Personalizar › Rotina › Dias da rotina) */}
-      {entradaProgramas}
       <Capa rotulo="Seus próximos dias" className="mb-6">
         {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-1" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>

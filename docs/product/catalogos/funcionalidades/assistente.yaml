@@ -15,7 +15,7 @@ funcionalidades:
   - id: assistente.conector
     nome: Conector do Homya para a IA da pessoa (Homya 2)
     aliases: [mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth]
-    descricao: A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 34 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas, gastos, plano do mês), criar (tarefa, compromisso, compras, anotação, conta, gasto), concluir tarefa e, com a confirmação da pessoa, pagar e desmarcar conta, mudar e apagar tarefa, compromisso, anotação e conta, apagar gasto, mudar o plano do mês e tirar da lista.
+    descricao: A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 37 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas, gastos, plano do mês, o que lembra), criar (tarefa, compromisso, compras, anotação, conta, gasto), lembrar, concluir tarefa e, com a confirmação da pessoa, pagar e desmarcar conta, mudar e apagar tarefa, compromisso, anotação e conta, apagar gasto, mudar o plano do mês, esquecer e tirar da lista.
     onde: Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth
     simbolos: [worker/index.ts#destinoDe, worker/index.ts#repassar, supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa, supabase/functions/homya-mcp/blocos.ts#lerCompras, supabase/functions/homya-mcp/blocos.ts#linhaTarefa, supabase/functions/homya-mcp/blocos.ts#textoDoDia, supabase/functions/homya-mcp/blocos.ts#textoDasContas, supabase/functions/homya-mcp/blocos.ts#lerEdicaoTarefa, supabase/functions/homya-mcp/blocos.ts#lerTirar, supabase/functions/homya-mcp/blocos.ts#estruturaDoPeriodo, supabase/functions/homya-mcp/blocos.ts#tipoDoDiaDaRotina, supabase/functions/homya-mcp/blocos.ts#rendaNoMes]
     regras:
@@ -50,7 +50,7 @@ funcionalidades:
   - id: assistente.area-h2
     nome: Área do Homya 2 e permissão da IA
     aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]
-    descricao: Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA.
+    descricao: Em Seu perfil › Conectar a sua IA (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA.
     onde: Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent
     simbolos: ["src/app/(abas)/eu/homya2.tsx#PaginaHomya2", src/app/oauth/consent.tsx#Consentimento, src/dados/homya2.ts#useHomya2Liberado, src/dados/homya2.ts#useRetomarConsentimento]
     regras:
@@ -68,7 +68,11 @@ funcionalidades:
     arquivos: ["src/app/(abas)/pedir.tsx"]
     simbolos: [supabase/functions/homya-mcp/chat.ts#conversar, supabase/functions/homya-mcp/chat.ts#lerConversa, supabase/functions/homya-mcp/chat.ts#resumoDaProposta, supabase/functions/homya-mcp/chat.ts#lerHabito, supabase/functions/homya-mcp/chat.ts#custoMicro, supabase/functions/homya-mcp/index.ts#rotaChat, supabase/functions/homya-mcp/index.ts#antesDeAplicar, src/dados/chatH2.ts#perguntar, src/dados/chatH2.ts#aplicarNoServidor, "src/app/(abas)/pedir.tsx#Pedir", src/components/ui/Seda.tsx#BotaoSeda]
     regras:
-      - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
+      - regra: 'Memória de preferências (memory_facts da v190, liberada para a flag homya_2 pela v193): a IA propõe lembrar só o que a pessoa contou, pelo cartão; esquecer é destrutivo e volta com Desfazer; o que ela lembra vai em cada pedido; a pessoa vê e esquece em Seu perfil › Conectar a sua IA (toque, com Desfazer). Até 300 itens, só da pessoa, some com a conta.'
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerLembrar
+      - regra: 'Pesquisa na web pela busca da própria API (web_search_20250305 no Haiku), no máximo 2 por mensagem, só quando precisa de algo atual ou a pessoa pede; cada busca (US$ 0,01) entra no custo da pessoa e as fontes (só https, até 4) aparecem como links embaixo da resposta (Gus 04/12, DEC-M-026).'
+        evidencia: supabase/functions/homya-mcp/chat.ts#fontesDa
+      - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
         evidencia: supabase/functions/homya-mcp/chat.ts#conversar
       - regra: 'O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA.'
         evidencia: supabase/functions/homya-mcp/chat.ts#resumoDaProposta

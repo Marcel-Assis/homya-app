@@ -14,7 +14,7 @@ export type SecaoPersonalizar = 'rotina' | 'eu' | 'casa' | 'compras' | 'dinheiro
 
 /* a ordem do menu de baixo (o Pessoal fica depois do Hoje, como antes), com Compras logo depois da Casa (onde ela mora); a parte que a pessoa desligou sai da lista */
 export const SECOES_PERSONALIZAR: { k: SecaoPersonalizar; titulo: string; icone: LucideIcon; parte?: 'bills' | 'goals'; frase: string }[] = [
-  { k: 'rotina', titulo: 'Rotina', icone: Clock, frase: 'Os dias da rotina, o aviso antes de dormir e as rotinas antigas.' },
+  { k: 'rotina', titulo: 'Rotina', icone: Clock, frase: 'Os dias da rotina e o aviso antes de dormir.' },
   { k: 'eu', titulo: 'Pessoal', icone: User, frase: 'Os atalhos do alto do Pessoal.' },
   { k: 'casa', titulo: 'Casa', icone: House, frase: 'Os atalhos do alto e as linhas da Casa.' },
   { k: 'compras', titulo: 'Compras', icone: ShoppingCart, frase: 'O que aparece no Mercado.' },

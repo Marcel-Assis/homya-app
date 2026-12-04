@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useSessao } from './sessao';
-import { supabase } from './supabase';
+import { solto, supabase } from './supabase';
 
 const URL_SUPABASE = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
 /** O endereço que a pessoa cola na IA dela (Claude, ChatGPT...). */
@@ -55,6 +55,24 @@ export async function apagarRegistro(): Promise<boolean> {
   const eu = s.session?.user.id;
   if (!eu) return false;
   const { error } = await supabase.from('h2_registro').delete().eq('owner_id', eu);
+  return !error;
+}
+
+/* ---- o que a IA lembra (memória de preferências, v190 liberada pela v193; Gus 04/12, DEC-M-026) ----
+   Só da pessoa (RLS). Esquecer usa a função do banco, que vale mesmo sem a flag (direito do titular); o Desfazer guarda de novo. */
+export type Lembranca = { id: string; categoria: string; chave: string; valor: string };
+
+export async function lerMemoria(): Promise<Lembranca[] | null> {
+  const { data, error } = await supabase.from('memory_facts').select('id,categoria,chave,valor').order('updated_at', { ascending: false }).limit(300);
+  return error ? null : data;
+}
+export async function esquecerMemoria(id: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('assistente_memoria_apagar', { p_id: id });
+  return !error && data === true;
+}
+export async function voltarMemoria(m: Lembranca): Promise<boolean> {
+  // p_id e p_valido_ate nulos de propósito (guardar de novo, sem validade): o cliente sem tipos aceita o null
+  const { error } = await solto.rpc('assistente_memoria_salvar', { p_id: null, p_categoria: m.categoria, p_chave: m.chave, p_valor: m.valor, p_valido_ate: null, p_versao: 1, p_fonte: 'usuario' });
   return !error;
 }
 

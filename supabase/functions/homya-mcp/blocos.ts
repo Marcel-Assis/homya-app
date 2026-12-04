@@ -1073,6 +1073,49 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
 );
+/* ---------- memória de preferências (Gus 04/12, DEC-M-026; banco da v190, liberado pela v193) ----------
+   O que a pessoa conta de duradouro sobre ela ("não como carne", "trabalho em casa às terças", "tenho um gato"), só dela, até 300
+   itens. A IA só guarda pelo cartão (Aplicar) e a pessoa vê, pede para esquecer e apaga; excluir a conta apaga tudo. Nada de saúde
+   que ela não disse, senha, documento ou dado de outra pessoa. */
+export const CATEGORIAS_MEMORIA = ['rotina', 'preferencia', 'restricao', 'objetivo', 'recurso', 'outro'] as const;
+export type Memoria = { categoria: string; chave: string; valor: string };
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_memoria',
+    title: 'Ver o que a IA lembra',
+    description: 'O que a pessoa pediu para a IA lembrar sobre ela (gostos, restrições, rotina, o que tem em casa). Só leitura.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: obj({ memoria: lista(obj({ id: S, categoria: S, assunto: S, o_que: S })) }, ['memoria']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'lembrar',
+    title: 'Lembrar de algo sobre a pessoa',
+    description:
+      'Guarda algo duradouro que a pessoa contou sobre ela, para usar nos próximos pedidos (ex.: assunto "carne", o_que "não come carne vermelha"). ' +
+      'Proponha só o que ela disse; nunca saúde que ela não contou, senha, documento ou dado de outra pessoa. Mesmo assunto e categoria: troca o que estava.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        categoria: { type: 'string', enum: [...CATEGORIAS_MEMORIA] },
+        assunto: { type: 'string', maxLength: 60, description: 'curto, para achar depois' },
+        o_que: { type: 'string', maxLength: 280 },
+      },
+      required: ['categoria', 'assunto', 'o_que'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'esquecer',
+    title: 'Esquecer algo',
+    description: 'Apaga algo que a IA lembrava (o id vem de ver_memoria ou do contexto).',
+    inputSchema: { type: 'object', properties: { memoria_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['memoria_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+);
+
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
@@ -1348,3 +1391,17 @@ export function textoDoPlano(s: ReturnType<typeof estruturaDoPlano>): string {
     s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem verba do mercado.',
   ].filter(Boolean).join('\n');
 }
+
+/** lembrar: a categoria da lista e o assunto e o que, aparados e no tamanho do banco. */
+export function lerLembrar(a: Json): Memoria | Erro {
+  const categoria = typeof a.categoria === 'string' && (CATEGORIAS_MEMORIA as readonly string[]).includes(a.categoria) ? a.categoria : '';
+  const chave = typeof a.assunto === 'string' ? a.assunto.replace(/\s+/g, ' ').trim() : '';
+  const valor = typeof a.o_que === 'string' ? a.o_que.replace(/\s+/g, ' ').trim() : '';
+  if (!categoria) return { erro: `categoria: ${CATEGORIAS_MEMORIA.join(', ')}.` };
+  if (!chave || chave.length > 60) return { erro: 'assunto de 1 a 60 letras.' };
+  if (!valor || valor.length > 280) return { erro: 'o_que de 1 a 280 letras.' };
+  return { categoria, chave, valor };
+}
+
+export const textoDaMemoria = (ms: { id: string; categoria: string; chave: string; valor: string }[]) =>
+  ms.length ? ms.map(m => `- [${m.id}] ${m.chave}: ${m.valor}`).join('\n') : 'Nada guardado ainda.';

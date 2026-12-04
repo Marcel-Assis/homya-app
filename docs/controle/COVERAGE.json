@@ -520,16 +520,6 @@
     "habitos.criar"
    ]
   },
-  "src/components/eu/JanelaIdeias.tsx#JanelaIdeias": {
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
-  "src/components/tarefas/Ideias.tsx#JanelaIdeias": {
-   "funcionalidades": [
-    "tarefas.ideias"
-   ]
-  },
   "src/components/hoje/Instalar.tsx#JanelaInstalar": {
    "funcionalidades": [
     "hoje.instalar"
@@ -610,11 +600,6 @@
   "src/components/dinheiro/Janelas.tsx#JanelaPix": {
    "funcionalidades": [
     "dinheiro.contas.dividir"
-   ]
-  },
-  "src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal": {
-   "funcionalidades": [
-    "rotina.validarplano"
    ]
   },
   "src/components/eu/Planos.tsx#JanelaPlanos": {
@@ -1307,7 +1292,10 @@
    ]
   },
   "memory_facts": {
-   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#lerMemoria"
+   ],
+   "soPeloModulo": true
   },
   "movie_people": {
    "funcionalidades": [
@@ -1758,10 +1746,16 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_memoria_apagar": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#esquecerMemoria"
+   ],
+   "soPeloModulo": true
   },
   "assistente_memoria_salvar": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "usadoPor": [
+    "src/dados/homya2.ts#voltarMemoria"
+   ],
+   "soPeloModulo": true
   },
   "assistente_registrar": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -3977,12 +3971,6 @@
     "habitos.criar"
    ]
   },
-  "src/components/eu/JanelaIdeias.tsx": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
   "src/components/eu/LinhaHabito.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4127,12 +4115,6 @@
     "onboarding.previas"
    ]
   },
-  "src/components/rotina/AcompanharPlanoPessoal.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina.validarplano"
-   ]
-  },
   "src/components/rotina/FazerBloco.tsx": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -4149,12 +4131,6 @@
    "modulo": "rotina",
    "funcionalidades": [
     "rotina.mudardia"
-   ]
-  },
-  "src/components/rotina/JanelaPlanoPessoal.tsx": {
-   "modulo": "rotina",
-   "funcionalidades": [
-    "rotina.validarplano"
    ]
   },
   "src/components/rotina/LinhaDoTempo.tsx": {
@@ -4202,12 +4178,6 @@
    "modulo": "projetos",
    "funcionalidades": [
     "projetos"
-   ]
-  },
-  "src/components/tarefas/Ideias.tsx": {
-   "modulo": "tarefas",
-   "funcionalidades": [
-    "tarefas.ideias"
    ]
   },
   "src/components/tarefas/JanelaCompromisso.tsx": {
@@ -5083,12 +5053,6 @@
     "habitos.saude.humor"
    ]
   },
-  "src/dados/regras/habitos/ideias.ts": {
-   "modulo": "habitos",
-   "funcionalidades": [
-    "habitos.ideias"
-   ]
-  },
   "src/dados/regras/habitos/index.ts": {
    "modulo": "habitos",
    "soPeloModulo": true
@@ -5594,8 +5558,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 110,
-   "ligados": 93,
+   "total": 107,
+   "ligados": 90,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5603,20 +5567,20 @@
   "tabelas": {
    "total": 84,
    "ligados": 41,
-   "justificados": 32,
-   "soPeloModulo": 11,
+   "justificados": 31,
+   "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 172,
    "ligados": 41,
-   "justificados": 109,
-   "soPeloModulo": 22,
+   "justificados": 107,
+   "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 576,
-   "ligados": 347,
+   "total": 571,
+   "ligados": 342,
    "justificados": 151,
    "soPeloModulo": 78,
    "semClassificacao": 0

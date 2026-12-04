@@ -22,7 +22,7 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 | · `tarefas.amanha` | Amanhã (depois das 20h) | — | implementada | todos |
 | · `tarefas.concluir` | Concluir tarefa | — | implementada | todos |
 | · `tarefas.criar` | Nova tarefa | + › Tarefa | implementada | todos |
-| · `tarefas.ideias` | Ideias de tarefas para a casa | — | implementada | todos |
+| · `tarefas.ideias` | Ideias de tarefas para a casa | — | removida | todos |
 | · `tarefas.passos` | Passos e tarefas dentro de tarefas | — | implementada | todos |
 | · `tarefas.repetir` | Tarefa que se repete | — | implementada | todos |
 | · `tarefas.tempo` | Tempo gasto e cronômetro | — | implementada | todos |
@@ -53,7 +53,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 9 nao-verificado (crité
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (8 arquivos, 2555 linhas)
+## Código (7 arquivos, 2370 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -61,9 +61,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/tarefas/JanelaTarefa.tsx` | 1095 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
 | `src/dados/regras/tarefas.ts` | 581 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formDe, colunasDe,… |
-| `src/app/(abas)/tarefas.tsx` | 325 | Tarefas: | Tarefas |
+| `src/app/(abas)/tarefas.tsx` | 320 | Tarefas: | Tarefas |
 | `src/dados/tarefas.ts` | 206 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
-| `src/components/tarefas/Ideias.tsx` | 180 | Ideias para a casa (SHEETS.ideias do PWA, js/agenda.js): | JanelaIdeias |
 | `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
 | `src/components/tarefas/acoes.ts` | 59 | As ações de deslizar uma tarefa (Hoje e Tarefas), como no Todoist, no Things e no Lembretes: | useAcoesDaTarefa |
 | `src/components/tarefas/LinhaAtrasadas.tsx` | 34 | "Mover para Hoje · Amanhã": | LinhaAtrasadas |

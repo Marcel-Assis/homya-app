@@ -14,7 +14,9 @@ export type Desfazer = { bloco: string; args: Record<string, unknown> } | null;
 export type PropostaNaConversa = Proposta & { id: string; estado: EstadoProposta; nota?: string; desfazer?: Desfazer };
 /* casa: a casa em que a resposta foi gerada; as propostas dela só se aplicam e se desfazem nessa casa */
 /* acoes: os próximos pedidos que viram botões; falha: a resposta que não veio (não fica guardada nem vai para a IA, e tem "Tentar de novo") */
-export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; falha?: boolean };
+/* fontes: os links da pesquisa na web que a resposta usou (só https) */
+export type Fonte = { url: string; titulo: string };
+export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; fontes?: Fonte[]; falha?: boolean };
 
 export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
 const GUARDAR = 60; // mensagens que ficam no aparelho
@@ -66,12 +68,22 @@ export function historicoParaEnviar(ms: MensagemChat[]) {
 
 const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
+/** As fontes que vieram do servidor: só https, com título curto, até 4. */
+export function lerFontes(v: unknown): Fonte[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((f): f is Fonte => !!f && typeof f.url === 'string' && /^https:\/\/\S+$/.test(f.url) && typeof f.titulo === 'string')
+    .slice(0, 4)
+    .map(f => ({ url: f.url, titulo: f.titulo.slice(0, 80) }));
+}
+
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível. */
 export async function perguntar(ms: MensagemChat[], casa: string | null): Promise<MensagemChat> {
-  const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false): MensagemChat => ({
+  const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = []): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
     ...(acoes.length ? { acoes } : {}),
+    ...(fontes.length ? { fontes } : {}),
     ...(falha ? { falha } : {}),
   });
   const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
@@ -79,7 +91,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null): Promis
     const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}) } });
     if (error || !data || typeof data.texto !== 'string') return semRede();
     const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
-    return resposta(data.texto, Array.isArray(data.propostas) ? data.propostas : [], acoes, data.fonte === 'falha');
+    return resposta(data.texto, Array.isArray(data.propostas) ? data.propostas : [], acoes, data.fonte === 'falha', lerFontes(data.fontes));
   } catch {
     return semRede();
   }
@@ -94,4 +106,30 @@ export async function aplicarNoServidor(bloco: string, args: Record<string, unkn
   } catch {
     return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
   }
+}
+
+export type ResultadoAplicar = { ok: boolean; texto: string; desfazer: Desfazer };
+
+/** O pacote (Gus 04/12): a lista inteira vai numa ida só e volta o resultado de cada uma, na mesma ordem. */
+export async function aplicarLoteNoServidor(itens: { bloco: string; args: Record<string, unknown> }[], casa: string | null): Promise<ResultadoAplicar[]> {
+  const falhou = (): ResultadoAplicar[] => itens.map(() => ({ ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null }));
+  if (!itens.length) return [];
+  try {
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens, ...(casa ? { casa } : {}) } });
+    if (error || !data || !Array.isArray(data.resultados) || data.resultados.length !== itens.length) return falhou();
+    return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: String(r?.texto ?? ''), desfazer: r?.desfazer ?? null }));
+  } catch {
+    return falhou();
+  }
+}
+
+/** As propostas de uma resposta com duas ou mais viram um pacote: um cartão, um Aplicar e um Desfazer para tudo. */
+export const ehPacote = (m: Pick<MensagemChat, 'propostas'>) => (m.propostas?.length ?? 0) > 1;
+
+/** O que o Aplicar do pacote ainda aplica (as abertas e as que falharam) e o que o Desfazer desfaz (as aplicadas, da última para a primeira). */
+export function partesDoPacote(ps: PropostaNaConversa[]) {
+  const aplicar = ps.filter(p => p.estado === 'aberta' || p.estado === 'falhou');
+  const desfazer = ps.filter(p => p.estado === 'aplicada' && p.desfazer).reverse();
+  const feitas = ps.filter(p => p.estado === 'aplicada').length;
+  return { aplicar, desfazer, feitas, total: ps.length };
 }

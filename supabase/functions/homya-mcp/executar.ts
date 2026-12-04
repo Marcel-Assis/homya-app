@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -33,9 +33,12 @@ async function minhaTarefa(c: Ctx, id: string): Promise<{ title: string } | { er
   return { title: data.title as string };
 }
 
+/* o banco (v191) só aceita estas tabelas em alvo: as outras (contas, gastos, plano, memória) entram sem alvo, com o id e o resumo */
+const ALVOS_DO_REGISTRO = new Set(["tasks", "events", "shopping_items", "notes"]);
+
 async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
   if (alvoId) c.criado = alvoId;
-  await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo ?? null, alvo_id: alvoId ?? null });
+  await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo && ALVOS_DO_REGISTRO.has(alvo) ? alvo : null, alvo_id: alvoId ?? null });
 }
 
 export async function chamar(c: Ctx, nome: string, a: Json) {
@@ -100,6 +103,34 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         (r.novos.length ? `Na lista: ${r.novos.map(i => i.nome).join(", ")}.` : "Nada novo para pôr.") +
           (r.repetidos.length ? ` Já estavam: ${r.repetidos.join(", ")}.` : ""),
       );
+    }
+    case "ver_memoria": {
+      const { data, error } = await c.db.from("memory_facts").select("id,categoria,chave,valor").eq("owner_id", c.eu).order("updated_at", { ascending: false }).limit(100);
+      if (error) return texto("Não deu para ler a memória agora.", true);
+      const ms = (data ?? []) as { id: string; categoria: string; chave: string; valor: string }[];
+      return dados(textoDaMemoria(ms), { memoria: ms.map(m => ({ id: m.id, categoria: m.categoria, assunto: m.chave, o_que: m.valor })) });
+    }
+    case "lembrar": {
+      const m = lerLembrar(a);
+      if ("erro" in m) return texto(m.erro, true);
+      // o mesmo assunto na mesma categoria troca o que estava (a função do banco confere a versão)
+      const { data: velho } = await c.db.from("memory_facts").select("id,versao").eq("owner_id", c.eu).eq("categoria", m.categoria).eq("chave", m.chave).maybeSingle();
+      const { data, error } = await c.db.rpc("assistente_memoria_salvar", {
+        p_id: velho?.id ?? null, p_categoria: m.categoria, p_chave: m.chave, p_valor: m.valor, p_valido_ate: null, p_versao: velho?.versao ?? 1, p_fonte: "assistente_confirmado",
+      });
+      if (error) return texto(error.code === "54000" ? "A memória está cheia (300 itens): peça para esquecer algo antes." : "O Homya recusou guardar isso.", true);
+      await registrar(c, nome, `Lembrou: ${m.chave}`, "memory_facts", (data as { id: string }).id);
+      return texto(velho ? `Atualizado: ${m.chave}.` : `Vou lembrar: ${m.valor}`);
+    }
+    case "esquecer": {
+      const id = lerApagar(a, "memoria_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: m } = await c.db.from("memory_facts").select("chave").eq("id", id).eq("owner_id", c.eu).maybeSingle();
+      if (!m) return texto("Não achei isso na memória: veja em ver_memoria.", true);
+      const { data, error } = await c.db.rpc("assistente_memoria_apagar", { p_id: id });
+      if (error || !data) return texto("O Homya recusou esquecer isso.", true);
+      await registrar(c, nome, `Esqueceu: ${m.chave}`, "memory_facts", id);
+      return texto(`Esquecido: ${m.chave}.`);
     }
     case "anotar": {
       const t = typeof a.texto === "string" ? a.texto.trim() : "";

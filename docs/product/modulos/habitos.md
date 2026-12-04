@@ -24,7 +24,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
 | · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | + › Hábito | implementada | todos |
-| · `habitos.ideias` | Ideias de hábitos (com a fonte) | — | implementada | todos |
+| · `habitos.ideias` | Ideias de hábitos (com a fonte) | — | removida | todos |
 | · `habitos.numero` | Peso e medidas | — | implementada | todos |
 | · `habitos.pagina` | Página do hábito | /habito/[id] | implementada | Gráficos e meses anteriores no Plus |
 | · `habitos.pausar` | Pausar e protetores da sequência | — | implementada | todos |
@@ -64,7 +64,7 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lid
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (39 arquivos, 7348 linhas)
+## Código (37 arquivos, 7001 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -80,9 +80,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
-| `src/dados/regras/habitos/ideias.ts` | 244 | Ideias para uma vida melhor (GIDEAS em js/goals-sleep.js): | TEMAS, IDEIAS, ideiaEmUso, ideias, formDaIdeia |
-| `src/app/(abas)/eu.tsx` | 214 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
+| `src/app/(abas)/eu.tsx` | 174 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
@@ -94,7 +93,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
 | `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
-| `src/components/eu/JanelaIdeias.tsx` | 63 | Ideias para você (GIDEAS do PWA): | formDe, JanelaIdeias |
 | `src/components/eu/IconeHabito.tsx` | 58 | O ícone de cada tipo de hábito (no lugar do emoji, Gus 21/10): | ICONE_DO_TIPO, iconeDo, ICONE_HUMOR, IconeHabito |
 | `src/app/(abas)/eu/listas.tsx` | 54 | Minhas listas (Gus 31/10): | MinhasListas |
 | `src/app/(abas)/eu/semana.tsx` | 54 | Sua semana e Seu mês como página (no lugar da janela, Gus 25/10): | PaginaSemana |
