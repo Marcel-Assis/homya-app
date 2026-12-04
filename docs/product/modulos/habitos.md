@@ -29,7 +29,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | · `habitos.pagina` | Página do hábito | /habito/[id] | implementada | Gráficos e meses anteriores no Plus |
 | · `habitos.pausar` | Pausar e protetores da sequência | — | implementada | todos |
 | · `habitos.registrar` | Registrar o dia do hábito | — | implementada | todos |
-| · `habitos.seda` | Pessoal na Homya Seda | aba Pessoal (/eu) | implementada (__tests__/pessoal-seda.test.ts; prints v23-pessoal (aguardando o ok do Gus)) | todos |
+| · `habitos.seda` | Pessoal na Homya Seda | aba Pessoal (/eu) | implementada (__tests__/pessoal-seda.test.ts; prints v23-pessoal (layout aprovado pelo Gus em 04/12/202…) | todos |
 | · `habitos.semana` | Sua semana e Seu mês | Pessoal › Sua semana (/eu/semana) | implementada | todos |
 | · `habitos.tarefasdacasa` | Fazer tarefas da casa (hábito) | — | implementada | todos |
 
