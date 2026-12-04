@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000e1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'gratis@teste.invalid'),
@@ -39,7 +39,12 @@ select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000e2') ->> 'limite')::
 -- 5. O teto geral pausa para todo mundo, antes do limite da pessoa
 select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000e2', 1) ->> 'motivo', 'geral', 'teto geral pausa a IA');
 
--- 6. Ninguém de fora chama a função
+-- 6. A leitura do uso (v195) bate com a reserva e não gasta pedido
+select is(public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'limite', '5', 'uso: limite com o pacote extra');
+select is(public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'usados',
+          public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'usados', 'ler o uso não conta pedido');
+
+-- 7. Ninguém de fora chama a função
 set local role authenticated;
 select throws_ok($$ select public.assistente_ia_reservar_pedido('00000000-0000-4000-a000-0000000000e1', 1, 1, 1, 1, 'x') $$, '42501', null, 'só o servidor reserva');
 reset role;

@@ -3894,6 +3894,10 @@ export type Database = {
         }
         Returns: Json
       }
+      assistente_ia_uso: {
+        Args: { p_gratis: number; p_owner: string; p_plus: number }
+        Returns: Json
+      }
       assistente_memoria_apagar: { Args: { p_id: string }; Returns: boolean }
       assistente_memoria_salvar: {
         Args: {

@@ -218,6 +218,13 @@ async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: bool
 async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
   let corpo: Json;
   try { corpo = await req.json(); } catch { return resp({ error: "pedido inválido" }, 400); }
+  // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v195): só lê, não gasta pedido; o app mostra embaixo do campo
+  if (corpo.uso === true) {
+    const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS });
+    return error || !data ? resp({ error: "sem uso agora" }, 503) : resp({ uso: data });
+  }
+
   const { data: lidas, error: eCasas } = await db.rpc("my_households");
   if (eCasas) return resp({ error: "Não deu para ler as casas agora." }, 503);
   const casas = (lidas ?? []).map((c: { id: string; name: string }) => ({ id: c.id, name: c.name }));
@@ -261,7 +268,8 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
   const reserva = (cota as Cota).id;
-  if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite" });
+  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus };
+  if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite", ...((cota as Cota).motivo === "pessoa" ? { uso } : {}) });
 
   const inicio = Date.now();
   let tin = 0, tout = 0, buscas = 0, resultado = "falha";
@@ -320,7 +328,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
         return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
       }));
-      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia" };
+      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia", uso };
     } catch (e) {
       // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
       console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");

@@ -26,6 +26,9 @@ import {
   mensagemDaPessoa,
   partesDoPacote,
   perguntar,
+  buscarUso,
+  textoDoUso,
+  type UsoIA,
   type MensagemChat,
   type PropostaNaConversa,
 } from '@/dados/chatH2';
@@ -261,9 +264,15 @@ export default function Pedir() {
   const travaDesfazer = useRef(new Set<string>());
 
   const [lida, setLida] = useState(false);
+  const [uso, setUso] = useState<UsoIA | null>(null);
+  const linhaUso = uso ? textoDoUso(uso) : null;
   useEffect(() => {
     if (eu) lerConversaLocal(eu).then(x => { setMs(x); setLida(true); });
   }, [eu]);
+  /* o uso do mês aparece ao abrir, antes do primeiro pedido */
+  useEffect(() => {
+    if (liberado) buscarUso().then(u => u && setUso(u));
+  }, [liberado]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
@@ -274,14 +283,14 @@ export default function Pedir() {
   const responder = async (conversa: MensagemChat[]) => {
     setPensando(true);
     setParcial('');
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial);
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso);
     setPensando(false);
     setParcial('');
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
     const limpo = t.trim();
-    if (!limpo || pensando || limpo.length > MAX_LETRAS) return;
+    if (!limpo || pensando || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
     const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
     mudar(() => conversa);
     setTexto('');
@@ -416,7 +425,7 @@ export default function Pedir() {
 
   const voltar = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const longo = texto.length > MAX_LETRAS;
-  const pode = !!texto.trim() && !pensando && !longo;
+  const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou;
 
   return (
     <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -545,7 +554,7 @@ export default function Pedir() {
               <TextInput
                 value={texto}
                 onChangeText={setTexto}
-                placeholder="Escreva um pedido"
+                placeholder={linhaUso?.acabou ? 'Os pedidos do mês acabaram' : 'Escreva um pedido'}
                 placeholderTextColor={cores['texto-suave']}
                 accessibilityLabel="Pedido para o Homya"
                 multiline
@@ -564,6 +573,12 @@ export default function Pedir() {
             </View>
           </CartaoVidro>
           {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
+          {/* quanto já usou dos pedidos do mês (Gus 04/12): discreto; em alerta perto do fim; quando acaba, o envio para */}
+          {linhaUso && !longo ? (
+            <Text accessibilityLiveRegion="polite" style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores[linhaUso.tom] }]}>
+              {linhaUso.texto}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </KeyboardAvoidingView>
@@ -589,6 +604,7 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
+  uso: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
   fontes: { gap: tam(2) },
   fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },

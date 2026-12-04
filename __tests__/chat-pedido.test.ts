@@ -2,7 +2,7 @@
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 import { resumoDaProposta } from '../supabase/functions/homya-mcp/chat';
-import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
+import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, lerUso, textoDoUso, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
 
 const msg = (estado: 'aplicando' | 'aplicada'): MensagemChat => ({
   id: 'm', papel: 'homya', texto: 'ok', em: '2026-12-04T03:00:00Z', casa: 'A',
@@ -134,5 +134,24 @@ describe('editar o cartão antes de aplicar', () => {
     expect(editavel({ bloco: 'criar_tarefa', estado: 'aberta' })).toBe(true);
     expect(editavel({ bloco: 'criar_tarefa', estado: 'aplicada' })).toBe(false);
     expect(editavel({ bloco: 'apagar_tarefa', estado: 'aberta' })).toBe(false);
+  });
+});
+
+describe('uso dos pedidos da IA no mês', () => {
+  const dez = new Date(2026, 11, 4);
+  it('lê só o que veio certo do servidor', () => {
+    expect(lerUso({ usados: 3, limite: 400, plus: true })).toEqual({ usados: 3, limite: 400, plus: true });
+    expect(lerUso({ usados: '3', limite: 10 })).toBeNull();
+    expect(lerUso({ usados: 3, limite: 0 })).toBeNull();
+    expect(lerUso(null)).toBeNull();
+  });
+  it('discreto no uso normal, em alerta perto do fim, e acabou no limite', () => {
+    expect(textoDoUso({ usados: 3, limite: 400, plus: true }, dez)).toEqual({ texto: '3 de 400 pedidos de IA usados em dezembro', tom: 'suave', acabou: false });
+    expect(textoDoUso({ usados: 8, limite: 10, plus: false }, dez)).toEqual({ texto: '8 de 10 pedidos usados em dezembro. Restam 2.', tom: 'alerta', acabou: false });
+    expect(textoDoUso({ usados: 9, limite: 10, plus: false }, dez).texto).toContain('Resta 1.');
+    const fim = textoDoUso({ usados: 10, limite: 10, plus: false }, dez);
+    expect(fim).toMatchObject({ tom: 'erro', acabou: true });
+    expect(fim.texto).toBe('Os 10 pedidos de dezembro acabaram. Voltam no dia 1. No Plus são 400 por mês.');
+    expect(textoDoUso({ usados: 400, limite: 400, plus: true }, dez).texto).not.toContain('No Plus');
   });
 });

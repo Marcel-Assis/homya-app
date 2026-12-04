@@ -1748,6 +1748,9 @@
   "assistente_ia_reservar_pedido": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "assistente_ia_uso": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "assistente_memoria_apagar": {
    "usadoPor": [
     "src/dados/homya2.ts#esquecerMemoria"
@@ -5603,9 +5606,9 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 173,
+   "total": 174,
    "ligados": 41,
-   "justificados": 108,
+   "justificados": 109,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },

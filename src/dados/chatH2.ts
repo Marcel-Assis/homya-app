@@ -148,9 +148,35 @@ async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (te
   return fim;
 }
 
+/* Quanto a pessoa já usou dos pedidos da IA no mês (Gus 04/12: "pra ele saber se pode pedir algo antes ou não").
+   O servidor manda { usados, limite, plus } ao abrir o chat ({uso:true}, não gasta pedido) e junto de cada resposta. */
+export type UsoIA = { usados: number; limite: number; plus: boolean };
+const MESES_USO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+export function lerUso(v: unknown): UsoIA | null {
+  const u = v as Partial<UsoIA> | null;
+  if (!u || typeof u !== 'object' || !Number.isInteger(u.usados) || !Number.isInteger(u.limite) || (u.limite as number) < 1) return null;
+  return { usados: Math.max(0, u.usados as number), limite: u.limite as number, plus: u.plus === true };
+}
+/** A linha embaixo do campo: discreta no uso normal, em alerta quando faltam 20% ou menos, e em erro quando acabou. */
+export function textoDoUso(u: UsoIA, hoje = new Date()): { texto: string; tom: 'suave' | 'alerta' | 'erro'; acabou: boolean } {
+  const mes = MESES_USO[hoje.getMonth()];
+  const restam = Math.max(0, u.limite - u.usados);
+  if (!restam) return { texto: `Os ${u.limite} pedidos de ${mes} acabaram. Voltam no dia 1.${u.plus ? '' : ' No Plus são 400 por mês.'}`, tom: 'erro', acabou: true };
+  if (restam <= Math.ceil(u.limite * 0.2)) return { texto: `${u.usados} de ${u.limite} pedidos usados em ${mes}. ${restam === 1 ? 'Resta 1' : `Restam ${restam}`}.`, tom: 'alerta', acabou: false };
+  return { texto: `${u.usados} de ${u.limite} pedidos de IA usados em ${mes}`, tom: 'suave', acabou: false };
+}
+export async function buscarUso(): Promise<UsoIA | null> {
+  try {
+    const r = await supabase.functions.invoke('homya-mcp/chat', { body: { uso: true } });
+    return r.error ? null : lerUso((r.data as { uso?: unknown } | null)?.uso);
+  } catch {
+    return null;
+  }
+}
+
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
  *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
-export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void): Promise<MensagemChat> {
+export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = []): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
@@ -169,6 +195,8 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
       data = r.data as Record<string, unknown> | null;
     }
     if (!data || typeof data.texto !== 'string') return semRede();
+    const uso = lerUso(data.uso);
+    if (uso) aoUso?.(uso);
     const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
     return resposta(data.texto, Array.isArray(data.propostas) ? (data.propostas as Proposta[]) : [], acoes, data.fonte === 'falha', lerFontes(data.fontes));
   } catch {
