@@ -8,7 +8,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -154,9 +153,11 @@ type LinhaAgendaProps = {
   aoTocar?: () => void;
   /* o nome que o leitor de tela diz no toque da linha (sem ele, o nome) */
   rotuloTocar?: string;
+  /* no lugar da data, uma figura (o ícone do produto na lista de Compras) */
+  figura?: ReactNode;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -169,8 +170,12 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
         <View style={s.data}>
-          {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
-          <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+          {figura ?? (
+            <>
+              {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
+              <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+            </>
+          )}
         </View>
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
         <View style={s.agendaTexto}>
@@ -209,28 +214,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
 }
 
 /* ---------- MenuVidro ---------- */
-/* o ícone do meio (a órbita do Hoje) gira devagar, uma volta a cada 12 s (Gus, 04/12/2026); parado com reduzir movimento */
-const VOLTA_MS = 12000;
-function IconeQueGira({ icone: I, cor }: { icone: LucideIcon; cor: string }) {
-  const menos = useMenosMovimento();
-  const giro = useSharedValue(0);
-  useEffect(() => {
-    if (menos) {
-      cancelAnimation(giro);
-      giro.value = 0;
-      return;
-    }
-    giro.value = withRepeat(withTiming(360, { duration: VOLTA_MS, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(giro);
-  }, [menos, giro]);
-  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value}deg` }] }));
-  return (
-    <Animated.View style={estilo}>
-      <I color={cor} size={22} strokeWidth={traco(22)} />
-    </Animated.View>
-  );
-}
-
+/* o ícone do meio (a linha do tempo do Hoje, Gus 04/12/2026) fica parado: a órbita que girava saiu */
 export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon };
 
 /* as abas na ordem do menu; a do meio (o Hoje, ou a de id `destaque`) é o botão redondo. `novas`: as abas com algo que você
@@ -268,7 +252,7 @@ export function MenuVidro({
           return (
             <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
               <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
-                <IconeQueGira icone={I} cor={on ? cores['acao-texto'] : cores['texto-suave']} />
+                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={22} strokeWidth={traco(22)} />
                 {ponto(a.id)}
               </View>
               <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
