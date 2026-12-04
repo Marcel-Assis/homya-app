@@ -20,6 +20,7 @@ import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { aoPedirTopo, aoRolar, mostrarMais } from './rolagem';
+import { tam } from '@/tema/escala';
 
 type Props = {
   /* a linha pequena de cima ("QUINTA, 3 DE DEZEMBRO") e o título grande ("Boa noite, Gus.") */
@@ -113,7 +114,7 @@ function SinoSeda() {
       accessibilityLabel={n ? `Avisos: ${n} para você responder` : novo ? 'Avisos: tem novidade' : 'Avisos'}
       onPress={abrir}
       style={[s.redondo, { borderColor: cores.borda }]}>
-      <Bell color={cores.texto} size={20} strokeWidth={2.4} />
+      <Bell color={cores.texto} size={tam(20)} strokeWidth={2.4} />
       {n ? (
         <View style={[s.numero, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
           <Text style={[s.numeroTexto, { color: cores['acao-texto'] }]}>{n > 9 ? '9+' : n}</Text>
@@ -129,15 +130,15 @@ const s = StyleSheet.create({
   tela: { flex: 1 },
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, marginTop: ESPACO_SEDA[4] },
-  marca: { fontSize: 22, fontFamily: FONTE.forte, letterSpacing: -0.5 },
+  marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  redondo: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  numero: { position: 'absolute', right: -2, top: -2, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
-  numeroTexto: { fontSize: 10, fontFamily: FONTE.semi },
-  novo: { position: 'absolute', right: 2, top: 2, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
-  contexto: { marginTop: ESPACO_SEDA[7], fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
+  redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
+  numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },
+  novo: { position: 'absolute', right: tam(2), top: tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
+  contexto: { marginTop: ESPACO_SEDA[7], fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
   tituloToque: { flex: 1 },
-  titulo: { fontSize: 34, lineHeight: 40, letterSpacing: -1, fontFamily: FONTE.leve },
+  titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.leve },
   conteudo: { marginTop: ESPACO_SEDA[6], gap: ESPACO_SEDA[6] },
 });

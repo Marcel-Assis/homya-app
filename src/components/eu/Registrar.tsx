@@ -748,7 +748,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
             placeholder="Exercício novo"
             placeholderTextColor={cores.exemplo}
             maxLength={40}
-            className="min-h-[44px] flex-1 font-regular text-corpo text-foreground outline-none"
+            className="min-h-[44px] flex-1 font-regular text-campo text-foreground outline-none"
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Pôr o exercício no treino" onPress={porExercicio} className="min-h-toque min-w-toque items-center justify-center">
             <Icone icone={Plus} tamanho={20} cor={novoEx.trim() ? 'destaque' : 'muted-foreground'} />
@@ -774,7 +774,7 @@ function CampoSerie({ valor, aoMudar, rotulo, decimal, erro, largo }: { valor: s
       placeholderTextColor={cores.exemplo}
       selectTextOnFocus
       className={cn(
-        'min-h-[44px] rounded-full border bg-card px-2 text-center font-regular text-corpo text-foreground outline-none',
+        'min-h-[44px] rounded-full border bg-card px-2 text-center font-regular text-campo text-foreground outline-none',
         largo ? 'w-20' : 'w-16',
         erro ? 'border-destructive' : 'border-input focus:border-ring',
       )}

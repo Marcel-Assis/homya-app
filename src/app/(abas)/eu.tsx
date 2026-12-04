@@ -36,6 +36,7 @@ import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 export default function Eu() {
   const router = useRouter();
@@ -165,8 +166,8 @@ export default function Eu() {
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
-  rotulo: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  numeroMenor: { fontSize: 26, lineHeight: 32, letterSpacing: -0.5, fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
-  detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  numeroMenor: { fontSize: tam(26), lineHeight: tam(32), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
+  detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
 });

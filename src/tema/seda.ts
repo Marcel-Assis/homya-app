@@ -5,6 +5,7 @@
    Regras: o botão é invertido (acao), nunca verde; a cor da casa (acento) pinta só a luz do fundo e o ponto do "homya."; texto 4,5:1 sobre
    o fundo, o cartão sólido e o vidro nos dois temas (o teste __tests__/seda.test.ts confere cada par). */
 
+import { tam } from './escala';
 import type { Paleta } from './tokens';
 
 export type ModoSeda = 'escuro' | 'claro';
@@ -109,9 +110,10 @@ export const MASCARA_DO_FUNDO = [
 ] as const;
 
 /* forma, espaço e desfoque da Seda (os mesmos números do guia) */
-export const RAIO_SEDA = { faixa: 3, botao: 14, campo: 16, cartao: 22, menu: 34, pilula: 999 } as const;
-export const ESPACO_SEDA = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 18, 6: 20, 7: 24, 8: 32, toque: 44 } as const;
+/* no tamanho do app (tam, 85%, Gus 04/12/2026); a área de toque fica em 44 */
+export const RAIO_SEDA = { faixa: 3, botao: tam(14), campo: tam(16), cartao: tam(22), menu: tam(34), pilula: 999 } as const;
+export const ESPACO_SEDA = { 1: tam(4), 2: tam(8), 3: tam(12), 4: tam(16), 5: tam(18), 6: tam(20), 7: tam(24), 8: tam(32), toque: 44 } as const;
 export const DESFOQUE = { vidro: 22, menu: 20 } as const;
-export const MENU_SEDA = { altura: 68, hoje: 46, subidaDoHoje: 14, margem: 16 } as const;
+export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
 /* as sugestões do campo da IA trocam a cada 1,5 s (Gus, 04/12: "a cada 1 ou 2 segundos") */
 export const TROCA_DA_SUGESTAO_MS = 1500;

@@ -53,7 +53,7 @@ export function Quantidade({ m, aoMudar, erro, rotulo = 'Quantidade' }: { m: Med
           placeholder="1"
           placeholderTextColor={cores.exemplo}
           maxLength={20}
-          className="min-h-[52px] min-w-0 flex-1 rounded-full border border-input bg-card px-5 py-3 text-center font-regular text-corpo text-foreground"
+          className="min-h-[52px] min-w-0 flex-1 rounded-full border border-input bg-card px-5 py-3 text-center font-regular text-campo text-foreground"
         />
         <Passo sinal={1} rotulo="Aumentar a quantidade" aoTocar={() => aoMudar(somarQtd(m, 1))} desligado={livre} />
       </View>
@@ -106,7 +106,7 @@ export function CampoDinheiro({
           autoFocus={autoFocus}
           returnKeyType="done"
           onSubmitEditing={aoEnviar}
-          className="min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground"
+          className="min-h-[50px] min-w-0 flex-1 font-regular text-campo text-foreground"
         />
       </View>
       {erro ? (

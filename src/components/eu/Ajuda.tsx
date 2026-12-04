@@ -76,7 +76,7 @@ export function Ajuda() {
           accessibilityLabel="Buscar na Ajuda"
           returnKeyType="search"
           autoCorrect={false}
-          className="min-w-0 flex-1 py-3 font-regular text-corpo text-foreground"
+          className="min-w-0 flex-1 py-3 font-regular text-campo text-foreground"
         />
       </View>
 

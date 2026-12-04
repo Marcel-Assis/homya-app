@@ -30,6 +30,7 @@ import { useHomya2Liberado } from '@/dados/homya2';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
 /* o que dá para pedir hoje (os blocos que já existem: compras, tarefas, compromissos, anotações e o dia) */
 const SUGESTOES = ['O que falta hoje?', 'Põe leite e café na lista', 'Me lembra de pagar a luz dia 10', 'O que tenho amanhã?'];
@@ -97,7 +98,7 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { 
         {ps.map(p => (
           <View key={p.id} style={s.linha}>
             <View style={s.marca}>
-              {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={16} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
+              {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
             </View>
             <View style={s.vazio}>
               <Text style={[s.linhaTexto, { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto }]}>{p.resumo}</Text>
@@ -304,14 +305,14 @@ export default function Pedir() {
         contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
-            <ChevronLeft color={cores.texto} size={22} strokeWidth={2.2} />
+            <ChevronLeft color={cores.texto} size={tam(22)} strokeWidth={2.2} />
             <Text style={[s.voltarTexto, { color: cores.texto }]}>Hoje</Text>
           </Pressable>
           <View style={s.botoesTopo}>
             <Text style={[s.mini, { color: cores['texto-suave'] }]}>em testes</Text>
             {ms.length ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Apagar a conversa deste aparelho" onPress={limpar} style={s.icone}>
-                <Trash2 color={cores['texto-suave']} size={20} strokeWidth={2.2} />
+                <Trash2 color={cores['texto-suave']} size={tam(20)} strokeWidth={2.2} />
               </Pressable>
             ) : null}
           </View>
@@ -340,7 +341,7 @@ export default function Pedir() {
             ) : (
               <View key={m.id} style={s.resposta}>
                 <View style={s.quem}>
-                  <Sparkles color={cores['texto-suave']} size={16} strokeWidth={2.4} />
+                  <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
                   <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
                 </View>
                 <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
@@ -402,7 +403,7 @@ export default function Pedir() {
           </ScrollView>
           <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
             <View style={s.campo}>
-              <Sparkles color={cores['texto-suave']} size={20} strokeWidth={2.4} />
+              <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
               <TextInput
                 value={texto}
                 onChangeText={setTexto}
@@ -420,7 +421,7 @@ export default function Pedir() {
                 accessibilityState={{ disabled: !pode }}
                 onPress={() => enviar()}
                 style={[s.enviar, { backgroundColor: pode ? cores.acao : cores.barra }]}>
-                <ArrowUp color={pode ? cores['acao-texto'] : cores['texto-suave']} size={20} strokeWidth={2.4} />
+                <ArrowUp color={pode ? cores['acao-texto'] : cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
               </Pressable>
             </View>
           </CartaoVidro>
@@ -434,36 +435,36 @@ export default function Pedir() {
 const s = StyleSheet.create({
   tela: { flex: 1 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, marginTop: ESPACO_SEDA[4] },
-  voltar: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque, marginLeft: -6 },
-  voltarTexto: { fontSize: 17, fontFamily: FONTE.media },
+  voltar: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque, marginLeft: -tam(6) },
+  voltarTexto: { fontSize: tam(17), fontFamily: FONTE.media },
   botoesTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   icone: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
-  mini: { fontSize: 14, fontFamily: FONTE.regular },
-  contexto: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  titulo: { marginTop: ESPACO_SEDA[1], fontSize: 30, lineHeight: 36, letterSpacing: -1, fontFamily: FONTE.leve },
-  p: { fontSize: 17, lineHeight: 24, fontFamily: FONTE.regular },
+  mini: { fontSize: tam(14), fontFamily: FONTE.regular },
+  contexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  titulo: { marginTop: ESPACO_SEDA[1], fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
+  p: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
   bolha: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: RAIO_SEDA.campo, paddingHorizontal: ESPACO_SEDA[4], paddingVertical: ESPACO_SEDA[3] },
   resposta: { gap: ESPACO_SEDA[3] },
-  quem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  quemTexto: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
+  quem: { flexDirection: 'row', alignItems: 'center', gap: tam(6) },
+  quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   proposta: { marginTop: 0 },
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
-  propostaTitulo: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
-  nota: { marginTop: ESPACO_SEDA[2], fontSize: 14, fontFamily: FONTE.regular },
-  fontes: { gap: 2 },
+  propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
+  nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
+  fontes: { gap: tam(2) },
   fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  fonteTexto: { fontSize: 15, fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   linhas: { marginTop: ESPACO_SEDA[3], gap: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
-  marca: { width: 18, height: 22, alignItems: 'center', justifyContent: 'center' },
-  ponto: { width: 6, height: 6, borderRadius: 3 },
-  linhaTexto: { fontSize: 16, lineHeight: 22, fontFamily: FONTE.media },
-  notaLinha: { marginTop: 2, fontSize: 14, fontFamily: FONTE.regular },
+  marca: { width: tam(18), height: tam(22), alignItems: 'center', justifyContent: 'center' },
+  ponto: { width: tam(6), height: tam(6), borderRadius: tam(3) },
+  linhaTexto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
+  notaLinha: { marginTop: tam(2), fontSize: tam(14), fontFamily: FONTE.regular },
   duas: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4] },
   vazio: { flex: 1 },
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
-  chipTexto: { fontSize: 14, fontFamily: FONTE.media },
-  campo: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: -6 },
-  entrada: { flex: 1, fontSize: 17, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: 8 },
+  chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(6) },
+  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8) },
   enviar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, borderRadius: ESPACO_SEDA.toque / 2, alignItems: 'center', justifyContent: 'center' },
 });

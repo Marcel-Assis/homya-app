@@ -46,6 +46,7 @@ import { brl, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 /* o valor da conta: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
@@ -292,14 +293,14 @@ export default function Hoje() {
 
 const s = StyleSheet.create({
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rotulo: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  contagem: { fontSize: 14, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
-  barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
-  segmento: { flex: 1, height: 6, borderRadius: 3 },
-  fraseTexto: { fontSize: 17, lineHeight: 24, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4] },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
+  fraseTexto: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4] },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
-  secao: { fontSize: 18, fontFamily: FONTE.media },
+  secao: { fontSize: tam(18), fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  linkTexto: { fontSize: 14, fontFamily: FONTE.regular },
-  vazio: { fontSize: 15, fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
+  linkTexto: { fontSize: tam(14), fontFamily: FONTE.regular },
+  vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
 });

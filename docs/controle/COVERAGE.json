@@ -2622,6 +2622,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/escala.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/estante.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5482,6 +5486,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/tema/escala.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/tema/seda.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5569,9 +5579,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 570,
-   "ligados": 341,
-   "justificados": 150,
+   "total": 572,
+   "ligados": 342,
+   "justificados": 151,
    "soPeloModulo": 79,
    "semClassificacao": 0
   }

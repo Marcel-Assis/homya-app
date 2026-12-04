@@ -35,6 +35,7 @@ import { brl } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 export default function Casa() {
   const { casa } = useSessao();
@@ -266,7 +267,7 @@ export default function Casa() {
                 <>
                   <DivisorSeda />
                   <Pressable accessibilityRole="button" onPress={() => setComodo('novo')} style={({ pressed }) => [s.adicionar, pressed && { opacity: 0.6 }]}>
-                    <Plus color={cores['texto-suave']} size={18} strokeWidth={2} />
+                    <Plus color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
                     <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Adicionar cômodo</Text>
                   </Pressable>
                 </>
@@ -296,7 +297,7 @@ export default function Casa() {
         ) : varias ? (
           <SecaoSeda titulo="Na casa">
             <View style={s.nada}>
-              <CircleCheck color={cores['texto-suave']} size={20} strokeWidth={2} />
+              <CircleCheck color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
               <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Nada novo nos últimos 3 dias.</Text>
             </View>
           </SecaoSeda>
@@ -338,7 +339,7 @@ function LinhaDoEvento({ e, agora, morador, aoVotar }: { e: Evento; agora: Date;
       accessibilityLabel={`${e.texto}, ${detalhe}`}
       onPress={e.tipo === 'voto' ? () => aoVotar(e.v) : undefined}
       style={s.evento}>
-      {e.tipo === 'voto' ? <Vote color={cores['texto-suave']} size={20} strokeWidth={2} /> : morador ? <Morador m={morador} /> : null}
+      {e.tipo === 'voto' ? <Vote color={cores['texto-suave']} size={tam(20)} strokeWidth={2} /> : morador ? <Morador m={morador} /> : null}
       <View style={s.eventoTexto}>
         <Text style={[s.eventoTitulo, { color: cores.texto }]} numberOfLines={2}>
           {e.texto}
@@ -355,38 +356,38 @@ function LinhaDoEvento({ e, agora, morador, aoVotar }: { e: Evento; agora: Date;
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  link: { fontSize: 14, fontFamily: FONTE.regular },
+  rotulo: { flexShrink: 1, fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },
-  numero: { fontSize: 34, lineHeight: 42, letterSpacing: -1, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
-  numeroMenor: { fontSize: 24, lineHeight: 30, letterSpacing: -0.5, fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
-  barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
-  segmento: { flex: 1, height: 6, borderRadius: 3 },
-  contagem: { fontSize: 14, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
+  numero: { fontSize: tam(34), lineHeight: tam(42), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
+  numeroMenor: { fontSize: tam(24), lineHeight: tam(30), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
+  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
+  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
   divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
   colunas: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
   coluna: { flex: 1, minHeight: ESPACO_SEDA.toque },
-  pequeno: { fontSize: 14, fontFamily: FONTE.regular },
-  valor: { fontSize: 18, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: 4 },
+  pequeno: { fontSize: tam(14), fontFamily: FONTE.regular },
+  valor: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
   semMargem: { marginTop: 0 },
-  quemMais: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: 4 },
-  mini: { fontSize: 13, fontFamily: FONTE.regular },
-  detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular },
+  quemMais: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: tam(4) },
+  mini: { fontSize: tam(13), fontFamily: FONTE.regular },
+  detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   vazioCartao: { marginTop: ESPACO_SEDA[2] },
   comecar: { gap: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
   comodo: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   comodoMais: { marginTop: ESPACO_SEDA[3] },
-  comodoNome: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
+  comodoNome: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   comodoBarra: { marginTop: ESPACO_SEDA[2] },
-  semNada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 },
+  semNada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tam(6) },
   semNadaNome: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   sublinhado: { textDecorationLine: 'underline' },
   adicionar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
   nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
-  morador: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  moradorTexto: { fontSize: 10, fontFamily: FONTE.forte },
+  morador: { width: tam(24), height: tam(24), borderRadius: tam(12), alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: tam(10), fontFamily: FONTE.forte },
   evento: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 56, paddingVertical: ESPACO_SEDA[2] },
-  eventoTexto: { flex: 1, gap: 2 },
-  eventoTitulo: { fontSize: 16, fontFamily: FONTE.regular },
+  eventoTexto: { flex: 1, gap: tam(2) },
+  eventoTitulo: { fontSize: tam(16), fontFamily: FONTE.regular },
 });
