@@ -17,7 +17,7 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { AbasSeda, Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -70,13 +70,15 @@ export default function Mercado() {
     <View className="flex-1 bg-background">
       <Tela titulo="No mercado" voltar={['Compras', '/compras']} direita={<View />}>
         {lojasCmp.length >= 2 ? (
-          <Fichas
-            rotulo="Em qual mercado"
-            opcoes={[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map(x => [x, x] as [string, string])}
-            valor={lojaAtual}
-            aoTocar={setLojaAqui}
-            className="mb-4"
-          />
+          /* em qual mercado: as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */
+          <View className="mb-4">
+            <AbasSeda
+              rotulo="Em qual mercado"
+              opcoes={[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map(x => [x, x] as [string, string])}
+              valor={lojaAtual ?? ''}
+              aoMudar={setLojaAqui}
+            />
+          </View>
         ) : null}
         {/* quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
         {carrinho.length + faltam.length ? (
