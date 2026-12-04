@@ -2,7 +2,6 @@
    o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts), no app das lojas e na web.
    Compras: compartilhar os preços das notas (set_share_prices); sem resposta, desligado até a pergunta da próxima nota (v182). O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
-import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -18,6 +17,7 @@ import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 import { useValoresNoWidget } from '@/widgets/preferencia';
+import { EscolherCorDaCasa } from './EscolherCorDaCasa';
 import { IconeDoApp } from './IconeDoApp';
 import { JanelaExcluir } from './Conta';
 
@@ -220,7 +220,8 @@ export function OQueAvisar() {
 }
 
 /* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
-   (IconeDoApp, Gus 26/10), com a cor de destaque no meio (EscolherPaleta: Índigo, Verde ou Rosa). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
+   (IconeDoApp, Gus 26/10), com a cor da casa no meio (EscolherCorDaCasa: Verde, Azul, Âmbar ou Ametista, Homya Seda, Gus 04/12/2026, no lugar
+   da cor de destaque). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
@@ -239,8 +240,8 @@ export function Aparencia() {
           </Pressable>
         ))}
       </Grupo>
-      <Grupo rotulo="Cor de destaque" nota="Muda os botões, os ícones, os gráficos e o brilho do alto. Fica só neste aparelho.">
-        <EscolherPaleta />
+      <Grupo rotulo="Cor da casa" nota="Muda a luz do fundo e o ponto do homya. Feito, atenção e atrasado continuam nas cores de sempre. Fica só neste aparelho.">
+        <EscolherCorDaCasa />
       </Grupo>
       <IconeDoApp />
     </>

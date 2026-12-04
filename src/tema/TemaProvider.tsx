@@ -1,4 +1,6 @@
-/* Tema e paleta do app: Automático, Claro ou Escuro, a cor de destaque (Índigo, Verde ou Rosa) e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
+/* Tema e paleta do app: Automático, Claro ou Escuro, a cor da casa da Homya Seda (Verde, Azul, Âmbar ou Ametista, Gus 04/12/2026) e as cores
+   para daltonismo. Ficam só neste aparelho, como no PWA. A cor de destaque do Suave não se escolhe mais: segue a cor da casa (paletaDaCor),
+   para as telas que ainda não passaram para a Seda.
    As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
    em JavaScript (ícones, barra de status, navegação). */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -6,8 +8,8 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresSeda, COR_DA_CASA_PADRAO, type CorDaCasa } from './seda';
-import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, PALETAS, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
+import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, paletaDaCor, type CorDaCasa } from './seda';
+import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
 type Tema = {
@@ -19,6 +21,9 @@ type Tema = {
   setCvd: (d: Daltonismo) => void;
   setPrefModo: (m: PrefModo) => void;
   setPaleta: (p: Paleta) => void;
+  /* a cor da casa (Seda), escolhida em Aparência */
+  corDaCasa: CorDaCasa;
+  setCorDaCasa: (c: CorDaCasa) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
   estilo: ReturnType<typeof vars>;
 };
@@ -29,24 +34,26 @@ const CHAVE = 'homya-aparencia';
 export function TemaProvider({ children }: { children: ReactNode }) {
   const sistema = useColorScheme();
   const [prefModo, setPrefModo] = useState<PrefModo>('auto');
-  const [paleta, setPaleta] = useState<Paleta>(PALETA_PADRAO);
+  const [corDaCasa, setCorDaCasa] = useState<CorDaCasa>(COR_DA_CASA_PADRAO);
+  const paleta: Paleta = paletaDaCor(corDaCasa);
   const [cvd, setCvd] = useState<Daltonismo>('off');
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cvd: 'off' as Daltonismo }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, cvd: 'off' as Daltonismo }).then(p => {
       setPrefModo(p.modo);
       setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
-      setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : PALETA_PADRAO); // as paletas de antes (Aurora, Framboesa, Azul…) viram o Índigo
+      /* quem já tinha escolhido uma cor de destaque no Suave começa na cor da casa mais perto dela */
+      setCorDaCasa(CORES_DA_CASA.some(x => x.id === p.cor) ? (p.cor as CorDaCasa) : corDaPaleta(p.paleta));
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cvd });
-  }, [pronto, prefModo, paleta, cvd]);
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, cvd });
+  }, [pronto, prefModo, paleta, corDaCasa, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
-  /* um tema só (Gus 01/11): a cor de destaque (Índigo, Verde ou Rosa) é o que muda; o daltonismo segue desligado */
+  /* um tema só (Gus 01/11): a cor de destaque segue a cor da casa; o daltonismo segue desligado */
   const cores = useMemo(() => coresDe(modo, paleta, 'off'), [modo, paleta]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
   /* na web (homya.app instalado na tela inicial), a barra de status do celular segue o tema do app, não o do sistema:
@@ -55,8 +62,11 @@ export function TemaProvider({ children }: { children: ReactNode }) {
     if (Platform.OS === 'web' && typeof document !== 'undefined') corDaBarraDoSistema(cores.background, modo);
   }, [cores.background, modo]);
   const valor = useMemo(
-    () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
-    [cores, modo, prefModo, paleta, estilo],
+    () => ({
+      cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo,
+      setPaleta: (p: Paleta) => setCorDaCasa(corDaPaleta(p)), corDaCasa, setCorDaCasa, estilo,
+    }),
+    [cores, modo, prefModo, paleta, corDaCasa, estilo],
   );
 
   return (
@@ -100,9 +110,10 @@ export function useTema() {
   return t;
 }
 
-/* as cores da identidade Homya Seda (src/tema/seda.ts) no tema da pessoa; a cor da casa ainda é a padrão (verde) até a Aparência ganhar a escolha */
-export function useSeda(cor: CorDaCasa = COR_DA_CASA_PADRAO) {
-  const { modo } = useTema();
+/* as cores da identidade Homya Seda (src/tema/seda.ts) no tema da pessoa, com a cor da casa que ela escolheu em Aparência */
+export function useSeda(outra?: CorDaCasa) {
+  const { modo, corDaCasa } = useTema();
+  const cor = outra ?? corDaCasa;
   const cores = useMemo(() => coresSeda(modo, cor), [modo, cor]);
   return { cores, modo, cor };
 }

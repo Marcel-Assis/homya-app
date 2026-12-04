@@ -95,7 +95,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },
   { id: 'casas', titulo: 'Minhas casas', onde: 'Seu perfil', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Ajustes › Personalizar', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
-  { id: 'cores', titulo: 'Cor de destaque', onde: 'Ajustes › Personalizar › Aparência', palavras: 'cor cores tema destaque índigo indigo verde rosa azul violeta roxo grafite cinza paleta', ir: { rota: '/eu/aparencia' } },
+  { id: 'cores', titulo: 'Cor da casa', onde: 'Ajustes › Personalizar › Aparência', palavras: 'cor cores tema destaque casa verde azul ambar âmbar ametista roxo violeta paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'icone', titulo: 'Ícone do app', onde: 'Ajustes › Personalizar › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Seu perfil', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];

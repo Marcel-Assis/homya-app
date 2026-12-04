@@ -5,6 +5,8 @@
    Regras: o botão é invertido (acao), nunca verde; a cor da casa (acento) pinta só a luz do fundo e o ponto do "homya."; texto 4,5:1 sobre
    o fundo, o cartão sólido e o vidro nos dois temas (o teste __tests__/seda.test.ts confere cada par). */
 
+import type { Paleta } from './tokens';
+
 export type ModoSeda = 'escuro' | 'claro';
 export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
 export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
@@ -62,6 +64,16 @@ export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSe
     luz: { escuro: { profunda: '#07050A', media: '#170A28', viva: '#8C4FD0' }, claro: { profunda: '#F2EFF5', media: '#E3D7EF', viva: '#B994DE' } },
   },
 ];
+/* a cor de destaque do Suave que acompanha cada cor da casa, para as telas que ainda não passaram (e o caminho de volta, para quem
+   já tinha escolhido uma no Suave: Índigo e Azul viram Azul, Rosa vira Âmbar, Violeta vira Ametista, o resto vira Verde) */
+const PALETA_DA_COR: Record<CorDaCasa, Paleta> = { verde: 'verde', azul: 'azul', ambar: 'rosa', ametista: 'violeta' };
+export const paletaDaCor = (c: CorDaCasa): Paleta => PALETA_DA_COR[c] ?? 'verde';
+export function corDaPaleta(p: string | undefined): CorDaCasa {
+  if (p === 'indigo' || p === 'azul') return 'azul';
+  if (p === 'rosa') return 'ambar';
+  if (p === 'violeta') return 'ametista';
+  return COR_DA_CASA_PADRAO;
+}
 const casa = (id: CorDaCasa) => CORES_DA_CASA.find(c => c.id === id) ?? CORES_DA_CASA[0];
 
 export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): CoresSeda {

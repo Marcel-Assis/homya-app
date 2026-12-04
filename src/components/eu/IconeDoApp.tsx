@@ -1,6 +1,7 @@
 /* Seu perfil › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
    é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. Os coloridos, no Grátis com os
-   planos ligados, levam o selo do Plus e abrem o convite. Some onde o celular não troca o ícone (web, Expo Go). */
+   planos ligados, levam o selo do Plus e abrem o convite. Desde a Homya Seda (Gus 04/12/2026), a grade mostra só o Preto e o Branco
+   (ICONES_A_ESCOLHER) até chegarem os ícones nas cores da casa. Some onde o celular não troca o ícone (web, Expo Go). */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
@@ -8,7 +9,7 @@ import { Gem } from 'lucide-react-native';
 
 import { Apertavel, Grupo, Icone, Texto, useAviso } from '@/components/ui';
 import { iconeDisponivel, iconeNoCelular, trocarIcone } from '@/dados/icone';
-import { FRASE_ICONE, ICONES_APP, iconeDe, podeUsarIcone, type IconeApp } from '@/dados/regras/icone';
+import { FRASE_ICONE, ICONES_A_ESCOLHER, iconeDe, podeUsarIcone, type IconeApp } from '@/dados/regras/icone';
 import { cn } from '@/lib/cn';
 import { useJanelaPlanos, useTravas } from './Plus';
 
@@ -55,7 +56,7 @@ export function IconeDoApp() {
     <>
       <Grupo rotulo="Ícone do app" nota="O ícone muda na tela inicial deste celular. O celular avisa da troca.">
         <View className="flex-row flex-wrap px-2 py-3">
-          {ICONES_APP.map(i => {
+          {ICONES_A_ESCOLHER.map(i => {
             const on = i.id === atual;
             const trava = !podeUsarIcone(i, gratis);
             return (
