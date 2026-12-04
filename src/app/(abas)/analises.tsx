@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { BarraDividida, Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
+import { BarraDividida, Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, AbasSeda, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
 import { PreviaPlus } from '@/components/eu/Plus';
@@ -87,16 +87,27 @@ export default function Analises() {
   return (
     <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       <PreviaPlus titulo="Análises no Homya Plus" motivo="As análises e os gráficos são do Homya Plus." altura={680}>
+      {/* Homya Seda (DEC-M-022): os bolsos nas abas sublinhadas, como no Dinheiro, e Mês ou Ano no texto à direita; sozinho, Mês · Ano nas abas */}
       <View className="mb-3">
-        <Segmentado
-          rotulo="Período"
-          opcoes={[
-            ['mes', 'Mês'],
-            ['ano', 'Ano'],
-          ]}
-          valor={periodo}
-          aoMudar={setPeriodo}
-        />
+        {filtros.length > 2 ? (
+          <AbasSeda
+            rotulo="O que mostrar"
+            opcoes={filtros}
+            valor={filtro}
+            aoMudar={mudarFiltro}
+            acao={{ titulo: periodo === 'mes' ? 'Ver o ano' : 'Ver o mês', aoTocar: () => setPeriodo(periodo === 'mes' ? 'ano' : 'mes') }}
+          />
+        ) : (
+          <AbasSeda
+            rotulo="Período"
+            opcoes={[
+              ['mes', 'Mês'],
+              ['ano', 'Ano'],
+            ]}
+            valor={periodo}
+            aoMudar={setPeriodo}
+          />
+        )}
       </View>
       {periodo === 'mes'
         ? nav(
@@ -113,11 +124,6 @@ export default function Analises() {
             Y > primeiroAno,
             Y < +agora.slice(0, 4),
           )}
-      {filtros.length > 2 ? (
-        <View className="mb-4">
-          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} />
-        </View>
-      ) : null}
 
       {/* trocar o período, o mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${periodo}-${k}-${Y}-${filtro}`}>

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Landmark, Plus, Receipt } from 'lucide-react-native';
 
-import { Botao, Grupo, Linha, LinhaItem, Segmentado, Troca, Vazio } from '@/components/ui';
+import { AbasSeda, Botao, Grupo, Linha, LinhaItem, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { CampoBusca, CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
 import { Extrato, JanelaEntrada, JanelaGasto, JanelaGastos, type VistaExtrato } from '@/components/dinheiro/Janelas';
@@ -65,6 +65,19 @@ export default function PaginaGastos() {
 
   return (
     <Tela titulo="Gastos" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+      {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
+      <View className="mb-5">
+        <AbasSeda<Secao>
+          rotulo="O que ver"
+          opcoes={[
+            ['lista', 'Lista'],
+            ['categorias', 'Categorias'],
+            ['evolucao', 'Evolução'],
+          ]}
+          valor={sec}
+          aoMudar={setSec}
+        />
+      </View>
       <MesDaPagina k={k} aoMudar={setK} desde={desde} />
       <CapaNumero {...capa} />
       {/* conferir com o banco (Gus 10/11): só no mês atual, logo abaixo da capa, onde a pessoa compara o que sobrou */}
@@ -78,18 +91,6 @@ export default function PaginaGastos() {
           />
         </Grupo>
       ) : null}
-      <View className="mb-5">
-        <Segmentado<Secao>
-          rotulo="O que ver"
-          opcoes={[
-            ['lista', 'Lista'],
-            ['categorias', 'Categorias'],
-            ['evolucao', 'Evolução'],
-          ]}
-          valor={sec}
-          aoMudar={setSec}
-        />
-      </View>
       <Troca chave={sec}>
         {sec === 'lista' ? (
           <>

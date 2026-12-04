@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, LinhaChave, LinhaItem, MaisOpcoes, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, LinhaChave, LinhaItem, MaisOpcoes, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -832,6 +832,8 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
 /* Extrato do mês (SHEETS.gastos do PWA): Saiu · Entrou · Tudo, o resumo (entrou, saiu, sobrou até agora), para onde foi e a
    lista por dia, o mais novo em cima. A linha Gastos abre em Saiu; as entradas abrem em Entrou. */
 export type VistaExtrato = 'saiu' | 'entrou' | 'tudo';
+const VISTA_DO_EXTRATO: Record<VistaExtrato, string> = { saiu: 'Só o que saiu', entrou: 'Só o que entrou', tudo: 'Entrou e saiu' };
+const PROXIMA_VISTA: Record<VistaExtrato, VistaExtrato> = { saiu: 'entrou', entrou: 'tudo', tudo: 'saiu' };
 /* busca: na página dos gastos, só as linhas com essas letras no nome (sem acento, sem maiúscula) */
 export function Extrato({
   mes,
@@ -900,18 +902,17 @@ export function Extrato({
   };
   return (
     <>
-      {/* é um filtro, não uma seção: fichas pequenas (como Seu · Da casa · Tudo), para não empilhar dois segmentados na página */}
-      <View className="mb-4">
-        <FiltroFichas<VistaExtrato>
-          rotulo="O que mostrar"
-          opcoes={[
-            ['saiu', 'Saiu'],
-            ['entrou', 'Entrou'],
-            ['tudo', 'Tudo'],
-          ]}
-          valor={v}
-          aoMudar={setV}
-        />
+      {/* é um filtro, não uma seção (Homya Seda, sem fileira de pílulas): um texto à direita que troca Só o que saiu › Só o que entrou › Tudo */}
+      <View className="mb-2 flex-row justify-end">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`O que mostrar: ${VISTA_DO_EXTRATO[v]}. Toque para trocar`}
+          onPress={() => setV(PROXIMA_VISTA[v])}
+          className="min-h-toque justify-center px-1">
+          <Texto estilo="detalhe" tom="suave">
+            {VISTA_DO_EXTRATO[v]}
+          </Texto>
+        </Pressable>
       </View>
       {naPagina ? null : (
       <Grupo brilho>
