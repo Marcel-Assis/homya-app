@@ -61,6 +61,8 @@ describe('blocos do chat', () => {
   it('o resumo do cartão vem do código', () => {
     expect(resumoDaProposta('criar_tarefa', { titulo: 'Pagar luz', dia: '2026-12-05', hora: '09:00' })).toBe('Criar a tarefa "Pagar luz" em 05/12 às 09:00');
     expect(resumoDaProposta('criar_habito', { titulo: 'Ler', vezes: 5, periodo: 'week', hora: '21:30' })).toBe('Criar o hábito "Ler", 5x por semana, lembrete às 21:30');
+    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200, verba_periodo: 'semana' })).toBe('Mudar o plano do mês da casa: verba do mercado R$ 1.200,00 por semana');
+    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200 })).toBe('Mudar o plano do mês da casa: verba do mercado R$ 1.200,00 por mês');
     expect(resumoDaProposta('adicionar_compras', { itens: [{ nome: 'leite' }, 'pão'] })).toBe('Pôr na lista: leite, pão');
   });
 });

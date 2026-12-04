@@ -1012,6 +1012,67 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
 );
+
+/* ---------- rodada 3b (Gus, 04/12/2026, DEC-M-019): o plano do mês da casa ----------
+   O mesmo households.money_plan do Dinheiro › Plano (src/dados/regras/plano.ts): a divisão da renda em Essencial, Desejos e Guardar,
+   a parte de cada tipo e o limite por tipo; e a verba do mercado de Compras (households.market_budget). Vale para a casa toda. */
+/** TIPOS_CONTA e PADRAO do app (src/dados/regras/plano.ts). O teste confere que são os mesmos. */
+export const TIPOS_CONTA = ['Moradia', 'Energia', 'Água', 'Internet', 'Celular', 'Cartão', 'Streaming', 'Transporte', 'Saúde', 'Educação', 'Impostos', 'Guardar', 'Outros'];
+export const PADRAO_PARTE: Record<string, 'n' | 'w' | 's'> = {
+  Moradia: 'n', Energia: 'n', Água: 'n', Internet: 'n', Celular: 'n', Transporte: 'n', Saúde: 'n', Educação: 'n', Impostos: 'n', Mercado: 'n', Carro: 'n',
+  'Sua parte da casa': 'n', Cartão: 'w', Streaming: 'w', Outros: 'w', Guardar: 's',
+};
+/** Como a janela do limite do app: Guardar é alvo e o mercado tem a verba dele. */
+export const TIPOS_DO_LIMITE = [...new Set([...TIPOS_DE_GASTO, ...TIPOS_CONTA])].filter(t => t !== 'Guardar' && t !== 'Mercado');
+export const TIPOS_DA_PARTE = [...new Set([...Object.keys(PADRAO_PARTE), ...TIPOS_DE_GASTO, ...TIPOS_CONTA])];
+const PARTE_POR_NOME = { essencial: 'n', desejos: 'w', guardar: 's' } as const;
+const NOME_DA_PARTE = { n: 'Essencial', w: 'Desejos', s: 'Guardar' } as const;
+const PERIODO_VERBA = { viagem: 'trip', semana: 'week', quinzena: 'fortnight', mes: 'month' } as const;
+const NOME_DO_PERIODO: Record<string, string> = { viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' };
+const PCT = { type: 'integer', minimum: 0, maximum: 100 };
+FERRAMENTAS.push(
+  {
+    name: 'ver_plano',
+    title: 'Ver o plano do mês',
+    description:
+      'O plano do mês da casa (Dinheiro › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e a verba do mercado. Só leitura.',
+    inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
+    outputSchema: obj(
+      {
+        mes: S, dividir_renda: B, divisao: obj({ essencial: N, desejos: N, guardar: N }, ['essencial', 'desejos', 'guardar']),
+        partes_mudadas: lista(obj({ tipo: S, parte: S })), limites: lista(obj({ tipo: S, limite: N, ja_saiu: N, sobra: N })),
+        verba_mercado: NN, verba_periodo: SN,
+      },
+      ['mes', 'dividir_renda', 'divisao', 'partes_mudadas', 'limites', 'verba_mercado', 'verba_periodo'],
+    ),
+    annotations: LEITURA,
+  },
+  {
+    name: 'mudar_plano',
+    title: 'Mudar o plano do mês',
+    description:
+      'Muda o plano do mês da casa (vale para todos os meses e para a casa toda). Mande só o que muda: dividir_renda (false = sem plano, guarda a divisão); ' +
+      'divisao em % (as três somam 100, ex.: 50/30/20); limite_tipo com limite_valor por mês (0 tira o limite); parte_tipo com parte (em que parte o tipo entra); ' +
+      'verba_mercado (0 tira a verba) com verba_periodo. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dividir_renda: { type: 'boolean' },
+        divisao: { type: 'object', properties: { essencial: PCT, desejos: PCT, guardar: PCT }, required: ['essencial', 'desejos', 'guardar'], additionalProperties: false },
+        limite_tipo: { type: 'string', enum: TIPOS_DO_LIMITE },
+        limite_valor: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais por mês; 0 tira o limite' },
+        parte_tipo: { type: 'string', enum: TIPOS_DA_PARTE },
+        parte: { type: 'string', enum: Object.keys(PARTE_POR_NOME) },
+        verba_mercado: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais; 0 tira a verba' },
+        verba_periodo: { type: 'string', enum: Object.keys(PERIODO_VERBA), default: 'mes' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+);
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
@@ -1150,4 +1211,140 @@ export function textoDosGastos(s: ReturnType<typeof estruturaDosGastos>): string
   return `Gastos de ${m}: ${reais(s.total, null)} em ${s.gastos.length}.\nPor tipo: ${s.por_tipo.map(p => `${p.tipo} ${reais(p.total, null)}`).join('; ')}.\n` +
     s.gastos.slice(0, 40).map(g => `- ${dm(g.dia)} ${g.titulo}, ${reais(g.valor, null)} (${g.tipo}${g.da_casa ? ', casa' : ''}) · id ${g.id}`).join('\n') +
     (s.gastos.length > 40 ? `\n(+${s.gastos.length - 40})` : '');
+}
+
+/* ---------- o plano do mês (rodada 3b) ---------- */
+export type PlanoDinheiro = { p?: number[]; g?: Record<string, string>; l?: Record<string, number>; sem?: boolean; [k: string]: unknown };
+export type Verba = { market_budget: number | null; market_budget_period: string | null };
+const divisaoOk = (p: unknown): p is number[] =>
+  Array.isArray(p) && p.length === 3 && p.every(x => Number.isInteger(x) && x >= 0 && x <= 100) && p[0] + p[1] + p[2] === 100;
+export const divisaoDoPlano = (m: PlanoDinheiro | null | undefined) => (divisaoOk(m?.p) ? m!.p! : [50, 30, 20]);
+/** A parte de um tipo: a escolhida, a do padrão ou, no tipo criado pela pessoa, Desejos (parteDoTipo do app). */
+export function parteDoTipo(m: PlanoDinheiro | null | undefined, c: string): 'n' | 'w' | 's' {
+  const g = m?.g && typeof m.g === 'object' ? m.g[c] : undefined;
+  return g === 'n' || g === 'w' || g === 's' ? g : (PADRAO_PARTE[c] ?? 'w');
+}
+const limites = (m: PlanoDinheiro | null | undefined): Record<string, number> => (m?.l && typeof m.l === 'object' ? m.l : {});
+const nomePeriodo = (p: string | null) => (Object.entries(PERIODO_VERBA).find(([, v]) => v === p)?.[0] ?? 'mes');
+
+/** mudar_plano: o money_plan novo (o mesmo comDivisao, comSemPlano, comParte e comLimite do app) e a verba, só no que veio. */
+export function lerMudarPlano(a: Json, antes: PlanoDinheiro | null, verba: Verba): { plano?: PlanoDinheiro; verba?: Verba; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  let m: PlanoDinheiro = { ...(antes ?? {}) };
+  let mudouPlano = false;
+  const resumo: string[] = [];
+  if (a.divisao !== undefined) {
+    const d = a.divisao as Json | null;
+    const p = d && typeof d === 'object' ? [d.essencial, d.desejos, d.guardar] : null;
+    if (!divisaoOk(p)) return { erro: 'divisao: essencial, desejos e guardar em % inteiros que somam 100.' };
+    const { sem: _sem, ...resto } = m;
+    m = { ...resto, p };
+    mudouPlano = true;
+    resumo.push(`divisão ${p.join('/')}`);
+  }
+  if (a.dividir_renda !== undefined) {
+    if (typeof a.dividir_renda !== 'boolean') return { erro: 'dividir_renda: true ou false.' };
+    if (a.dividir_renda) {
+      const { sem: _sem, ...resto } = m;
+      m = resto;
+      resumo.push('dividir a renda');
+    } else {
+      m = { ...m, sem: true };
+      resumo.push('sem dividir a renda');
+    }
+    mudouPlano = true;
+  }
+  if (a.limite_tipo !== undefined || a.limite_valor !== undefined) {
+    const t = a.limite_tipo as string;
+    if (!TIPOS_DO_LIMITE.includes(t)) return { erro: `limite_tipo: um de ${TIPOS_DO_LIMITE.join(', ')}.` };
+    const v = a.limite_valor;
+    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'limite_valor: em reais por mês (0 tira o limite).' };
+    const l = { ...limites(m) };
+    if (v > 0) l[t] = centavos(v);
+    else delete l[t];
+    m = { ...m, l };
+    mudouPlano = true;
+    resumo.push(v > 0 ? `limite de ${t}: ${reais(centavos(v), null)} por mês` : `sem limite de ${t}`);
+  }
+  if (a.parte_tipo !== undefined || a.parte !== undefined) {
+    const t = a.parte_tipo as string, g = PARTE_POR_NOME[a.parte as keyof typeof PARTE_POR_NOME];
+    if (!TIPOS_DA_PARTE.includes(t)) return { erro: `parte_tipo: um de ${TIPOS_DA_PARTE.join(', ')}.` };
+    if (!g) return { erro: 'parte: essencial, desejos ou guardar.' };
+    const gs = { ...(m.g && typeof m.g === 'object' ? m.g : {}) };
+    if (PADRAO_PARTE[t] === g || (!PADRAO_PARTE[t] && g === 'w')) delete gs[t]; // o padrão não precisa ser gravado
+    else gs[t] = g;
+    m = { ...m, g: gs };
+    mudouPlano = true;
+    resumo.push(`${t} entra em ${NOME_DA_PARTE[g]}`);
+  }
+  let novaVerba: Verba | undefined;
+  if (a.verba_mercado !== undefined || a.verba_periodo !== undefined) {
+    const v = a.verba_mercado;
+    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'verba_mercado: em reais (0 tira a verba).' };
+    const per = PERIODO_VERBA[(a.verba_periodo ?? 'mes') as keyof typeof PERIODO_VERBA];
+    if (!per) return { erro: 'verba_periodo: viagem, semana, quinzena ou mes.' };
+    novaVerba = v > 0 ? { market_budget: centavos(v), market_budget_period: per } : { market_budget: null, market_budget_period: verba.market_budget_period };
+    resumo.push(v > 0 ? `verba do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem verba do mercado');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou verba do mercado).' };
+  return { ...(mudouPlano ? { plano: m } : {}), ...(novaVerba ? { verba: novaVerba } : {}), resumo };
+}
+
+/** O desfazer de mudar_plano: os mesmos campos com o que era antes. */
+export function voltaDoPlano(a: Json, antes: PlanoDinheiro | null, verba: Verba): Json | null {
+  const volta: Json = { confirmado: true };
+  if (a.divisao !== undefined) {
+    const [essencial, desejos, guardar] = divisaoDoPlano(antes);
+    volta.divisao = { essencial, desejos, guardar };
+  }
+  // a divisão nova liga o plano: volta a ficar sem, se estava
+  if (a.dividir_renda !== undefined || (a.divisao !== undefined && antes?.sem)) volta.dividir_renda = !antes?.sem;
+  if (typeof a.limite_tipo === 'string') {
+    volta.limite_tipo = a.limite_tipo;
+    volta.limite_valor = Number(limites(antes)[a.limite_tipo]) || 0;
+  }
+  if (typeof a.parte_tipo === 'string') {
+    volta.parte_tipo = a.parte_tipo;
+    const g = parteDoTipo(antes, a.parte_tipo);
+    volta.parte = Object.entries(PARTE_POR_NOME).find(([, v]) => v === g)![0];
+  }
+  if (a.verba_mercado !== undefined || a.verba_periodo !== undefined) {
+    volta.verba_mercado = verba.market_budget === null ? 0 : Number(verba.market_budget);
+    if (verba.market_budget !== null) volta.verba_periodo = nomePeriodo(verba.market_budget_period);
+  }
+  return Object.keys(volta).length > 1 ? volta : null;
+}
+
+/** ver_plano: a configuração e, nos limites, o que já saiu no tipo (contas pagas pelo tipo delas e gastos pelo deles). */
+export function estruturaDoPlano(mes: string, plano: PlanoDinheiro | null, verba: Verba, saiuPorTipo: Record<string, number>) {
+  const [essencial, desejos, guardar] = divisaoDoPlano(plano);
+  const g = plano?.g && typeof plano.g === 'object' ? plano.g : {};
+  return {
+    mes: mes.slice(0, 7),
+    dividir_renda: !plano?.sem,
+    divisao: { essencial, desejos, guardar },
+    partes_mudadas: Object.keys(g).filter(t => ['n', 'w', 's'].includes(g[t])).map(t => ({ tipo: t, parte: NOME_DA_PARTE[g[t] as 'n' | 'w' | 's'] })),
+    limites: Object.entries(limites(plano))
+      .filter(([, L]) => Number(L) > 0)
+      .map(([tipo, L]) => {
+        const ja = centavos(saiuPorTipo[tipo] ?? 0);
+        return { tipo, limite: Number(L), ja_saiu: ja, sobra: centavos(Number(L) - ja) };
+      })
+      .sort((x, y) => x.sobra - y.sobra),
+    verba_mercado: verba.market_budget === null ? null : Number(verba.market_budget),
+    verba_periodo: verba.market_budget === null ? null : nomePeriodo(verba.market_budget_period),
+  };
+}
+export function textoDoPlano(s: ReturnType<typeof estruturaDoPlano>): string {
+  const m = `${s.mes.slice(5, 7)}/${s.mes.slice(0, 4)}`;
+  const d = s.divisao;
+  return [
+    s.dividir_renda ? `Plano do mês: Essencial ${d.essencial}%, Desejos ${d.desejos}%, Guardar ${d.guardar}% da renda.` : `A casa está sem dividir a renda (a divisão guardada é ${d.essencial}/${d.desejos}/${d.guardar}).`,
+    s.partes_mudadas.length ? `Tipos fora da parte de sempre: ${s.partes_mudadas.map(p => `${p.tipo} em ${p.parte}`).join(', ')}.` : '',
+    s.limites.length
+      ? `Limites em ${m} (o que já saiu: contas pagas e gastos):\n` +
+        s.limites.map(l => `- ${l.tipo}: ${reais(l.ja_saiu, null)} de ${reais(l.limite, null)} (${l.sobra >= 0 ? `ainda dá ${reais(l.sobra, null)}` : `passou ${reais(-l.sobra, null)}`})`).join('\n')
+      : 'Nenhum limite por tipo.',
+    s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem verba do mercado.',
+  ].filter(Boolean).join('\n');
 }
