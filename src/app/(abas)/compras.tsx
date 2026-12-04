@@ -54,7 +54,8 @@ export default function Compras() {
   const listas = listasOutras(dados.outros);
   /* cada outra lista é uma página (/compras/lista/[k]); a aba leva até ela */
   const abrir = (l: string) => router.push({ pathname: '/compras/lista/[k]', params: { k: l } });
-  const abas: [string, string][] = [['mercado', 'Mercado'], ...listas.map(l => [l, l] as [string, string])];
+  /* a chave da aba fixa não colide com o nome de uma lista (uma lista chamada "mercado" continua abrindo a sua página) */
+  const abas: [string, string][] = [[':mercado', 'Mercado'], ...listas.map(l => [`l:${l}`, l] as [string, string])];
   const acabandoAgora = dados.frequentes.find(f => f.stock === 1)?.title ?? null;
   const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia });
 
@@ -66,8 +67,8 @@ export default function Compras() {
       <AbasSeda
         rotulo="Listas"
         opcoes={abas}
-        valor="mercado"
-        aoMudar={v => (v === 'mercado' ? undefined : abrir(v))}
+        valor=":mercado"
+        aoMudar={v => (v.startsWith('l:') ? abrir(v.slice(2)) : undefined)}
         mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
       />
       <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras')))} />
