@@ -68,7 +68,7 @@ funcionalidades:
     arquivos: ["src/app/(abas)/pedir.tsx"]
     simbolos: [supabase/functions/homya-mcp/chat.ts#conversar, supabase/functions/homya-mcp/chat.ts#lerConversa, supabase/functions/homya-mcp/chat.ts#resumoDaProposta, supabase/functions/homya-mcp/chat.ts#lerHabito, supabase/functions/homya-mcp/chat.ts#custoMicro, supabase/functions/homya-mcp/index.ts#rotaChat, supabase/functions/homya-mcp/index.ts#antesDeAplicar, src/dados/chatH2.ts#perguntar, src/dados/chatH2.ts#aplicarNoServidor, "src/app/(abas)/pedir.tsx#Pedir", src/components/ui/Seda.tsx#BotaoSeda]
     regras:
-      - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
+      - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
         evidencia: supabase/functions/homya-mcp/chat.ts#conversar
       - regra: 'O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA.'
         evidencia: supabase/functions/homya-mcp/chat.ts#resumoDaProposta

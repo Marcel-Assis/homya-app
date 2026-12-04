@@ -95,3 +95,29 @@ export async function aplicarNoServidor(bloco: string, args: Record<string, unkn
     return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
   }
 }
+
+export type ResultadoAplicar = { ok: boolean; texto: string; desfazer: Desfazer };
+
+/** O pacote (Gus 04/12): a lista inteira vai numa ida só e volta o resultado de cada uma, na mesma ordem. */
+export async function aplicarLoteNoServidor(itens: { bloco: string; args: Record<string, unknown> }[], casa: string | null): Promise<ResultadoAplicar[]> {
+  const falhou = (): ResultadoAplicar[] => itens.map(() => ({ ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null }));
+  if (!itens.length) return [];
+  try {
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens, ...(casa ? { casa } : {}) } });
+    if (error || !data || !Array.isArray(data.resultados) || data.resultados.length !== itens.length) return falhou();
+    return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: String(r?.texto ?? ''), desfazer: r?.desfazer ?? null }));
+  } catch {
+    return falhou();
+  }
+}
+
+/** As propostas de uma resposta com duas ou mais viram um pacote: um cartão, um Aplicar e um Desfazer para tudo. */
+export const ehPacote = (m: Pick<MensagemChat, 'propostas'>) => (m.propostas?.length ?? 0) > 1;
+
+/** O que o Aplicar do pacote ainda aplica (as abertas e as que falharam) e o que o Desfazer desfaz (as aplicadas, da última para a primeira). */
+export function partesDoPacote(ps: PropostaNaConversa[]) {
+  const aplicar = ps.filter(p => p.estado === 'aberta' || p.estado === 'falhou');
+  const desfazer = ps.filter(p => p.estado === 'aplicada' && p.desfazer).reverse();
+  const feitas = ps.filter(p => p.estado === 'aplicada').length;
+  return { aplicar, desfazer, feitas, total: ps.length };
+}

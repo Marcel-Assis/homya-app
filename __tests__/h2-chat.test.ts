@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  aplicavelNoServidor, conversar, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  MAX_PROPOSTAS, aplicavelNoServidor, conversar, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -95,13 +95,16 @@ describe('conversar', () => {
     expect(r.tokensEntrada).toBe(2000);
   });
 
-  it('recusa hábito inválido e bloco desconhecido, e no máximo 3 propostas', async () => {
-    const { ia } = roteiro(
-      usa(['criar_habito', { titulo: 'Ler', vezes: 9, periodo: 'day' }], ['hackear', {}], ...Array.from({ length: 4 }, (_, i) => ['anotar', { texto: `n${i}` }] as [string, Record<string, unknown>])),
+  it('recusa hábito inválido e bloco desconhecido, e o pacote vai até 12 propostas', async () => {
+    const { ia, pedidos } = roteiro(
+      usa(['criar_habito', { titulo: 'Ler', vezes: 9, periodo: 'day' }], ['hackear', {}], ...Array.from({ length: 13 }, (_, i) => ['anotar', { texto: `n${i}` }] as [string, Record<string, unknown>])),
       fala('ok'),
     );
     const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
-    expect(r.propostas.map(p => p.bloco)).toEqual(['anotar', 'anotar', 'anotar']);
+    expect(MAX_PROPOSTAS).toBe(12);
+    expect(r.propostas.map(p => p.bloco)).toEqual(Array(12).fill('anotar'));
+    const resultados = (pedidos[1].messages.at(-1) as { content: { content: string }[] }).content;
+    expect(resultados.at(-1)!.content).toBe('Limite de 12 propostas por resposta.');
   });
 
   it('para nas voltas máximas e trata a recusa', async () => {

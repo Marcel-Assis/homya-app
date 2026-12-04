@@ -12,7 +12,7 @@ import {
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { aplicavelNoServidor, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa } from "./chat.ts";
+import { MAX_PROPOSTAS, aplicavelNoServidor, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -184,6 +184,25 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
   }
 }
 
+const propostaValida = (v: unknown) => {
+  const { bloco, args } = (typeof v === "object" && v !== null ? v : {}) as { bloco?: unknown; args?: unknown };
+  return typeof bloco === "string" && aplicavelNoServidor(bloco) && typeof args === "object" && args !== null && !Array.isArray(args);
+};
+
+/** Aplica uma proposta aprovada no cartão e devolve o caminho de volta dela. */
+async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: boolean; texto: string; desfazer: Desfazer }> {
+  const a = { ...args, confirmado: true }; // o cartão aprovado é a confirmação da pessoa
+  c.criado = undefined; // no pacote, o id criado é sempre o desta proposta
+  try {
+    const volta = await antesDeAplicar(c, bloco, a);
+    const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };
+    const desfazer = r.isError ? null : typeof volta === "function" ? await volta() : volta;
+    return { ok: !r.isError, texto: r.content[0]?.text ?? "", desfazer };
+  } catch {
+    return { ok: false, texto: "Algo falhou no Homya. Tente de novo em instantes.", desfazer: null };
+  }
+}
+
 async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
   let corpo: Json;
   try { corpo = await req.json(); } catch { return resp({ error: "pedido inválido" }, 400); }
@@ -197,19 +216,19 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   const tz = h?.tz || "America/Sao_Paulo";
   const c: Ctx = { db: naCasa, eu, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: CLIENTE_CHAT };
 
-  // a pessoa tocou em "Aplicar" (ou em "Desfazer", que é aplicar o caminho de volta)
+  // a pessoa tocou em "Aplicar" (ou em "Desfazer", que é aplicar o caminho de volta); o pacote manda a lista inteira de uma vez
+  if (Array.isArray(corpo.aplicar)) {
+    const lote = corpo.aplicar as unknown[];
+    if (!lote.length || lote.length > MAX_PROPOSTAS || !lote.every(propostaValida)) return resp({ error: "proposta inválida" }, 400);
+    const resultados = [];
+    // em ordem, uma de cada vez: o desfazer de cada uma depende do que existia logo antes dela
+    for (const item of lote as { bloco: string; args: Json }[]) resultados.push(await aplicarUma(c, item.bloco, item.args));
+    return resp({ resultados });
+  }
   if (typeof corpo.aplicar === "object" && corpo.aplicar !== null) {
-    const { bloco, args } = corpo.aplicar as { bloco?: unknown; args?: unknown };
-    if (typeof bloco !== "string" || !aplicavelNoServidor(bloco) || typeof args !== "object" || args === null) return resp({ error: "proposta inválida" }, 400);
-    const a = { ...(args as Json), confirmado: true }; // o cartão aprovado é a confirmação da pessoa
-    try {
-      const volta = await antesDeAplicar(c, bloco, a);
-      const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };
-      const desfazer = r.isError ? null : typeof volta === "function" ? await volta() : volta;
-      return resp({ ok: !r.isError, texto: r.content[0]?.text ?? "", desfazer });
-    } catch {
-      return resp({ ok: false, texto: "Algo falhou no Homya. Tente de novo em instantes.", desfazer: null });
-    }
+    if (!propostaValida(corpo.aplicar)) return resp({ error: "proposta inválida" }, 400);
+    const { bloco, args } = corpo.aplicar as { bloco: string; args: Json };
+    return resp(await aplicarUma(c, bloco, args));
   }
 
   const mensagens = lerConversa(corpo.mensagens);
@@ -235,7 +254,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     const contexto = blocoDeContexto(c.hoje, agora || "?", [["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia]]);
     const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
     const ia: ChamarIa = p => cliente.messages.create({
-      model: MODELO_CHAT, max_tokens: 2000, output_config: { effort: "low" },
+      model: MODELO_CHAT, max_tokens: 3000, output_config: { effort: "low" },
       system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.Tool[],
     }) as unknown as ReturnType<ChamarIa>;
     const executar = async (b: string, a: Json) => {

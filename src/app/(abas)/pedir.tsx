@@ -6,17 +6,20 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, ChevronLeft, Sparkles, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2 } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoVidro, FundoLuz, Pilula, useAviso } from '@/components/ui';
 import {
   MAX_LETRAS,
+  aplicarLoteNoServidor,
   aplicarNoServidor,
   apagarConversaLocal,
   casaDaProposta,
+  ehPacote,
   guardarConversaLocal,
   lerConversaLocal,
   mensagemDaPessoa,
+  partesDoPacote,
   perguntar,
   type MensagemChat,
   type PropostaNaConversa,
@@ -59,6 +62,67 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: {
         </View>
       ) : p.estado === 'dispensada' ? (
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
+      ) : null}
+    </CartaoVidro>
+  );
+}
+
+/* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, com uma linha por mudança,
+   um Aplicar e um Desfazer para tudo. O que falhar fica marcado na linha e o Aplicar passa a tentar só o resto. */
+function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void }) {
+  const { cores } = useSeda();
+  const { aplicar, desfazer, feitas, total } = partesDoPacote(ps);
+  const aplicando = ps.some(p => p.estado === 'aplicando');
+  const falhas = ps.filter(p => p.estado === 'falhou').length;
+  const pilula = ps.some(p => p.estado === 'incerta')
+    ? { tom: 'alerta' as const, t: 'conferir' }
+    : feitas === total
+      ? { tom: 'ok' as const, t: 'aplicado' }
+      : feitas && falhas
+        ? { tom: 'alerta' as const, t: `${feitas} de ${total}` }
+        : falhas
+          ? { tom: 'erro' as const, t: 'não deu' }
+          : ps.every(p => p.estado === 'desfeita')
+            ? { tom: 'alerta' as const, t: 'desfeito' }
+            : null;
+  const dispensado = ps.every(p => p.estado === 'dispensada');
+  const semVolta = ps.some(p => SEM_VOLTA.has(p.bloco) && (p.estado === 'aberta' || p.estado === 'falhou'));
+  return (
+    <CartaoVidro estilo={s.proposta}>
+      <View style={s.propostaTopo}>
+        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{total} MUDANÇAS JUNTAS</Text>
+        {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
+      </View>
+      <View style={s.linhas}>
+        {ps.map(p => (
+          <View key={p.id} style={s.linha}>
+            <View style={s.marca}>
+              {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={16} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
+            </View>
+            <View style={s.vazio}>
+              <Text style={[s.linhaTexto, { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto }]}>{p.resumo}</Text>
+              {p.estado === 'falhou' && p.nota ? <Text style={[s.notaLinha, { color: cores.erro }]}>{p.nota}</Text> : null}
+            </View>
+          </View>
+        ))}
+      </View>
+      {semVolta ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Concluir tarefa não tem desfazer por aqui.</Text> : null}
+      {dispensado ? (
+        <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
+      ) : aplicar.length || aplicando ? (
+        <View style={s.duas}>
+          {desfazer.length ? (
+            <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo || aplicando} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
+          ) : (
+            <BotaoSeda titulo="Agora não" contorno disabled={aplicando} onPress={aoDispensar} />
+          )}
+          <BotaoSeda titulo={feitas ? 'Aplicar o resto' : 'Aplicar tudo'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+        </View>
+      ) : desfazer.length ? (
+        <View style={s.duas}>
+          <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
+          <View style={s.vazio} />
+        </View>
       ) : null}
     </CartaoVidro>
   );
@@ -121,17 +185,20 @@ export default function Pedir() {
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
 
+  /* o hábito usa a regra do próprio app (useHabitos): é criado aqui, pela fila */
+  const aplicarHabito = (m: MensagemChat, p: PropostaNaConversa) => {
+    const a = p.args as { titulo: string; vezes: number; periodo: 'day' | 'week'; hora: string | null };
+    const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora });
+    if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
+    desfazerHabito.current.set(p.id, r.desfazer);
+    mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
+  };
+
   const aplicar = async (m: MensagemChat, p: PropostaNaConversa) => {
     if (p.estado === 'aplicando') return;
     const origem = casaDaProposta(m, casaId ?? null);
     if (origem.outra) return aviso('Este pedido foi feito em outra casa. Troque para ela para aplicar.');
-    if (p.bloco === 'criar_habito') {
-      const a = p.args as { titulo: string; vezes: number; periodo: 'day' | 'week'; hora: string | null };
-      const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora });
-      if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
-      desfazerHabito.current.set(p.id, r.desfazer);
-      return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
-    }
+    if (p.bloco === 'criar_habito') return aplicarHabito(m, p);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicando' }));
     const r = await aplicarNoServidor(p.bloco, p.args, origem.casa);
     mudarProposta(m.id, p.id, x => (r.ok ? { ...x, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...x, estado: 'falhou', nota: r.texto }));
@@ -156,6 +223,60 @@ export default function Pedir() {
     if (!r.ok) return aviso(r.texto || 'Não deu para desfazer agora.');
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     recarregar();
+  };
+
+  /* o pacote: muda várias propostas da mesma resposta de uma vez */
+  const mudarVarias = (mid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
+    mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(f) })));
+  const travaPacote = useRef(new Set<string>());
+
+  const aplicarPacote = async (m: MensagemChat) => {
+    const { aplicar: fila } = partesDoPacote(m.propostas ?? []);
+    if (!fila.length || travaPacote.current.has(m.id)) return;
+    const origem = casaDaProposta(m, casaId ?? null);
+    if (origem.outra) return aviso('Este pedido foi feito em outra casa. Troque para ela para aplicar.');
+    travaPacote.current.add(m.id);
+    fila.filter(p => p.bloco === 'criar_habito').forEach(p => aplicarHabito(m, p));
+    const servidor = fila.filter(p => p.bloco !== 'criar_habito');
+    if (servidor.length) {
+      const ids = new Set(servidor.map(p => p.id));
+      mudarVarias(m.id, p => (ids.has(p.id) ? { ...p, estado: 'aplicando' } : p));
+      const rs = await aplicarLoteNoServidor(servidor.map(p => ({ bloco: p.bloco, args: p.args })), origem.casa);
+      const porId = new Map(servidor.map((p, i) => [p.id, rs[i]]));
+      mudarVarias(m.id, p => {
+        const r = porId.get(p.id);
+        if (!r) return p;
+        return r.ok ? { ...p, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...p, estado: 'falhou', nota: r.texto };
+      });
+      if (rs.some(r => r.ok)) recarregar();
+    }
+    travaPacote.current.delete(m.id);
+  };
+
+  const desfazerPacote = async (m: MensagemChat) => {
+    const { desfazer: lista } = partesDoPacote(m.propostas ?? []);
+    if (!lista.length || travaDesfazer.current.has(m.id)) return;
+    const origem = casaDaProposta(m, casaId ?? null);
+    if (origem.outra) return aviso('Este pedido foi feito em outra casa. Troque para ela para desfazer.');
+    const desfeitas = new Set<string>();
+    let habitoSemVolta = false;
+    for (const p of lista.filter(x => x.bloco === 'criar_habito')) {
+      const f = desfazerHabito.current.get(p.id);
+      if (f) { f(); desfeitas.add(p.id); } else habitoSemVolta = true;
+    }
+    const servidor = lista.filter(p => p.bloco !== 'criar_habito');
+    if (servidor.length) {
+      travaDesfazer.current.add(m.id);
+      setDesfazendo(new Set(travaDesfazer.current));
+      const rs = await aplicarLoteNoServidor(servidor.map(p => p.desfazer!), origem.casa);
+      travaDesfazer.current.delete(m.id);
+      setDesfazendo(new Set(travaDesfazer.current));
+      servidor.forEach((p, i) => (rs[i]?.ok ? desfeitas.add(p.id) : null));
+      if (rs.some(r => !r.ok)) aviso('Parte não deu para desfazer agora. Tente de novo.');
+      if (rs.some(r => r.ok)) recarregar();
+    }
+    if (habitoSemVolta) aviso('Para desfazer o hábito, apague-o em Hábitos.');
+    mudarVarias(m.id, p => (desfeitas.has(p.id) ? { ...p, estado: 'desfeita', desfazer: null } : p));
   };
 
   const limpar = () => {
@@ -227,7 +348,15 @@ export default function Pedir() {
                     <View style={s.vazio} />
                   </View>
                 ) : null}
-                {m.propostas?.map(p => (
+                {ehPacote(m) ? (
+                  <CartaoPacote
+                    ps={m.propostas ?? []}
+                    desfazendo={desfazendo.has(m.id)}
+                    aoAplicar={() => aplicarPacote(m)}
+                    aoDesfazer={() => desfazerPacote(m)}
+                    aoDispensar={() => mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p))}
+                  />
+                ) : m.propostas?.map(p => (
                   <CartaoProposta
                     key={p.id}
                     p={p}
@@ -308,6 +437,12 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: 14, fontFamily: FONTE.regular },
+  linhas: { marginTop: ESPACO_SEDA[3], gap: ESPACO_SEDA[3] },
+  linha: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
+  marca: { width: 18, height: 22, alignItems: 'center', justifyContent: 'center' },
+  ponto: { width: 6, height: 6, borderRadius: 3 },
+  linhaTexto: { fontSize: 16, lineHeight: 22, fontFamily: FONTE.media },
+  notaLinha: { marginTop: 2, fontSize: 14, fontFamily: FONTE.regular },
   duas: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4] },
   vazio: { flex: 1 },
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
