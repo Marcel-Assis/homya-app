@@ -1,0 +1,73 @@
+# IA do Homya (blocos, conector e chat) (`assistente`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: assistente, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase. Consulta rápida: `npm run context -- assistente`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+- **Rumo (Gus, 04/12/2026, DEC-M-019, [ADR 0009](../decisoes/0009-foco-na-casa.md)):** o Homya volta ao foco da casa e a IA fica como o motor que monta as coisas por
+  frase ("treino de perna seg e qui", "conta de luz todo dia 10, dividida"), sem a pessoa precisar de plano de IA por fora. A área escura `/h2` e o assistente da v190 saíram.
+- **Blocos:** a IA nunca recebe SQL; só chama os blocos de `supabase/functions/homya-mcp/blocos.ts`, com o token da pessoa (RLS de sempre).
+- **Dois caminhos, o mesmo motor:** o conector MCP (a IA da pessoa, OAuth do Supabase Auth, consentimento em `/oauth/consent`) e o chat (rota `/chat`, IA paga pelo Homya,
+  livro de custo `private.ai_usage` da v190 e teto por pessoa). No chat, o que muda vira proposta e só se aplica com o toque em Aplicar, com Desfazer.
+- **Flag:** `app_metadata.homya_2` (só o admin muda); hoje só a conta do Marcel.
+- **Próximo:** a estratégia do plano com IA (custo por pedido, cota, preço) e a tela do pedido por frase no app normal, com prints antes.
+<!-- /manual -->
+
+## Funcionalidades (4)
+
+Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Estado = o que existe no código; validação = o que comprova.
+
+| ID | Nome | Onde | Estado | Plano / plataforma |
+|---|---|---|---|---|
+| `assistente` | IA do Homya (blocos, conector e chat) | Seu perfil › Conectar a sua IA (só com a flag); Edge Function homya-mcp | escondida | todos |
+| · `assistente.area-h2` | Área do Homya 2 e permissão da IA | Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent | escondida | todos |
+| · `assistente.chat-h2` | Chat com a IA do Homya | Servidor na rota /chat da Edge Function homya-mcp; a tela no app normal ainda vai ser desenhada (prints antes) | escondida | todos |
+| · `assistente.conector` | Conector do Homya para a IA da pessoa (Homya 2) | Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth | escondida | todos |
+
+### O que cada uma faz
+
+- **IA do Homya (blocos, conector e chat)** (`assistente`): O motor de blocos do Homya: a IA (a da pessoa, pelo conector, ou a do Homya, pelo chat) só lê e muda o Homya com blocos prontos, pelo RLS da pessoa. Em testes, só para contas com a flag homya_2. _Também: homya 2, ia, inteligência, homya core, criar por frase._
+- **Área do Homya 2 e permissão da IA** (`assistente.area-h2`): Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA. _Também: homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso._
+- **Chat com a IA do Homya** (`assistente.chat-h2`): A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer. _Também: chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer._
+- **Conector do Homya para a IA da pessoa (Homya 2)** (`assistente.conector`): A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 24 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas), criar (tarefa, compromisso, compras, anotação), concluir tarefa e, com a confirmação da pessoa, mudar e apagar tarefa, compromisso e anotação e tirar da lista. _Também: mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth._
+
+### Regras
+
+Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
+- O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
+- Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
+- O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
+- Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
+- Custo reservado antes de chamar a IA e acertado depois (livro da v190); teto de US$ 1 por pessoa e US$ 15 no total por mês; sem a chave HOMYA_CHAT_ANTHROPIC_KEY, responde que a IA ainda não está ligada. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#rotaChat`)
+- Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#lerConversa`)
+- Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
+- Lê e grava com o token da pessoa (RLS de sempre); a service_role só entra na rota /chat, e só para o livro de custo da IA. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
+- O que a IA cria é "só minha" por padrão; anotação é sempre só da pessoa; contas só são lidas. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa`)
+- Item que já está na lista de compras não entra de novo (sem diferença de acento ou maiúscula). (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerCompras`)
+- Cada gravação vai para o registro h2_registro (sem o texto da conversa); guarda as 200 mais recentes. (`assistente.conector`; evidência: `supabase/migrations/20261203020000_v191_homya2_conector.sql`)
+- Todo bloco tem título e as três anotações explícitas (readOnlyHint, destructiveHint, openWorldHint), como pedem os diretórios do ChatGPT e do Claude; os 7 que mudam ou apagam são destrutivos. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts`)
+- Mudar e apagar (tarefa, compromisso, anotação) e tirar da lista só com confirmado=true, que a IA manda depois do sim da pessoa; tarefa, compromisso e anotação só se a pessoa criou (a mesma regra do app). (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerEdicaoTarefa`)
+- Hábitos, metas, rotina, renda e contas são só lidos; as regras de hábito, rotina (tipoDoDia, linhaDoDia) e renda do mês são as do app, conferidas lado a lado no teste. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#tipoDoDiaDaRotina`)
+- Toda leitura devolve também structuredContent no formato do outputSchema do bloco; a busca tira os curingas do SQL e o que quebraria o filtro. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerBusca`)
+- O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
+- A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
+
+## Código (4 arquivos, 383 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `src/app/(abas)/eu/homya2.tsx` | 128 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
+| `src/dados/homya2.ts` | 102 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, consentimentoPendente, esquecerConsentimento, useRetomarConsentimen… |
+| `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
+| `src/dados/chatH2.ts` | 72 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, perguntar, aplicarNoServidor |
+
+## Testes
+
+Nenhum teste importa os arquivos deste módulo (lacuna).

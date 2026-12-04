@@ -8,7 +8,7 @@
 | De onde veio cada uma (2.268 trechos de 40 fontes) | [rastreabilidade/](rastreabilidade/README.md) |
 | Fontes lidas, commits e o que ficou de fora | [fontes.md](fontes.md) |
 | Revisão de cobertura da curadoria | [revisao-cobertura.md](revisao-cobertura.md) |
-| Homya 2.0 (encerrado em 04/12/2026, ADR 0009): só histórico | [homya-2/](homya-2/execucao.md) |
+| Homya 2.0 (histórico; rumo atual na ADR 0009) | [homya-2/](homya-2/execucao.md) |
 
 ## Esquema de uma oportunidade
 `id` (EVO-…; as que nasceram de um problema guardam o ID dele, ex.: EVO-IA-001), `titulo`, `modulos`, `temas` (dos 30 do pedido: aprimorar, aprofundar,

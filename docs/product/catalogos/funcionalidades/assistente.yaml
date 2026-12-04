@@ -1,0 +1,77 @@
+# A IA do Homya: motor de blocos, conector e chat (escondidas: só contas com a flag app_metadata.homya_2). Formato: veja compras.yaml.
+# Rumo: ADR 0009 (foco na casa).
+verificado_em: lote-2
+modulo: assistente
+funcionalidades:
+  - id: assistente
+    nome: IA do Homya (blocos, conector e chat)
+    aliases: [homya 2, ia, inteligência, homya core, criar por frase]
+    descricao: 'O motor de blocos do Homya: a IA (a da pessoa, pelo conector, ou a do Homya, pelo chat) só lê e muda o Homya com blocos prontos, pelo RLS da pessoa. Em testes, só para contas com a flag homya_2.'
+    onde: Seu perfil › Conectar a sua IA (só com a flag); Edge Function homya-mcp
+    arquivos: [supabase/functions/homya-mcp/blocos.ts, supabase/functions/homya-mcp/executar.ts, supabase/functions/homya-mcp/chat.ts, supabase/functions/homya-mcp/index.ts]
+    regras_estado: nos-filhos
+    estado: escondida
+    nota: 'Foco na casa (DEC-M-019): a área escura /h2 e o assistente da v190 saíram; o chat ganha tela no app normal depois dos prints e da estratégia do plano com IA.'
+  - id: assistente.conector
+    nome: Conector do Homya para a IA da pessoa (Homya 2)
+    aliases: [mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth]
+    descricao: A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 24 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas), criar (tarefa, compromisso, compras, anotação), concluir tarefa e, com a confirmação da pessoa, mudar e apagar tarefa, compromisso e anotação e tirar da lista.
+    onde: Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth
+    simbolos: [worker/index.ts#destinoDe, worker/index.ts#repassar, supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa, supabase/functions/homya-mcp/blocos.ts#lerCompras, supabase/functions/homya-mcp/blocos.ts#linhaTarefa, supabase/functions/homya-mcp/blocos.ts#textoDoDia, supabase/functions/homya-mcp/blocos.ts#textoDasContas, supabase/functions/homya-mcp/blocos.ts#lerEdicaoTarefa, supabase/functions/homya-mcp/blocos.ts#lerTirar, supabase/functions/homya-mcp/blocos.ts#estruturaDoPeriodo, supabase/functions/homya-mcp/blocos.ts#tipoDoDiaDaRotina, supabase/functions/homya-mcp/blocos.ts#rendaNoMes]
+    regras:
+      - regra: Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth.
+        evidencia: supabase/functions/homya-mcp/index.ts
+      - regra: Lê e grava com o token da pessoa (RLS de sempre); a service_role só entra na rota /chat, e só para o livro de custo da IA.
+        evidencia: supabase/functions/homya-mcp/index.ts
+      - regra: O que a IA cria é "só minha" por padrão; anotação é sempre só da pessoa; contas só são lidas.
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa
+      - regra: Item que já está na lista de compras não entra de novo (sem diferença de acento ou maiúscula).
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerCompras
+      - regra: Cada gravação vai para o registro h2_registro (sem o texto da conversa); guarda as 200 mais recentes.
+        evidencia: supabase/migrations/20261203020000_v191_homya2_conector.sql
+      - regra: Todo bloco tem título e as três anotações explícitas (readOnlyHint, destructiveHint, openWorldHint), como pedem os diretórios do ChatGPT e do Claude; os 7 que mudam ou apagam são destrutivos.
+        evidencia: supabase/functions/homya-mcp/blocos.ts
+      - regra: Mudar e apagar (tarefa, compromisso, anotação) e tirar da lista só com confirmado=true, que a IA manda depois do sim da pessoa; tarefa, compromisso e anotação só se a pessoa criou (a mesma regra do app).
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerEdicaoTarefa
+      - regra: Hábitos, metas, rotina, renda e contas são só lidos; as regras de hábito, rotina (tipoDoDia, linhaDoDia) e renda do mês são as do app, conferidas lado a lado no teste.
+        evidencia: supabase/functions/homya-mcp/blocos.ts#tipoDoDiaDaRotina
+      - regra: Toda leitura devolve também structuredContent no formato do outputSchema do bloco; a busca tira os curingas do SQL e o que quebraria o filtro.
+        evidencia: supabase/functions/homya-mcp/blocos.ts#lerBusca
+      - regra: O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS).
+        evidencia: worker/index.ts#destinoDe
+      - regra: A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404).
+        evidencia: worker/index.ts
+    regras_estado: lido-no-codigo
+    estado: escondida
+  - id: assistente.area-h2
+    nome: Área do Homya 2 e permissão da IA
+    aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]
+    descricao: Em Seu perfil › Homya 2 (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA.
+    onde: Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent
+    simbolos: ["src/app/(abas)/eu/homya2.tsx#PaginaHomya2", src/app/oauth/consent.tsx#Consentimento, src/dados/homya2.ts#useHomya2Liberado, src/dados/homya2.ts#useRetomarConsentimento]
+    regras:
+      - regra: Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA.
+        evidencia: src/app/oauth/consent.tsx#Consentimento
+      - regra: O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar.
+        evidencia: src/dados/homya2.ts#useRetomarConsentimento
+    regras_estado: lido-no-codigo
+    estado: escondida
+  - id: assistente.chat-h2
+    nome: Chat com a IA do Homya
+    aliases: [chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer]
+    descricao: 'A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer.'
+    onde: 'Servidor na rota /chat da Edge Function homya-mcp; a tela no app normal ainda vai ser desenhada (prints antes)'
+    simbolos: [supabase/functions/homya-mcp/chat.ts#conversar, supabase/functions/homya-mcp/chat.ts#lerConversa, supabase/functions/homya-mcp/chat.ts#resumoDaProposta, supabase/functions/homya-mcp/chat.ts#lerHabito, supabase/functions/homya-mcp/chat.ts#custoMicro, supabase/functions/homya-mcp/index.ts#rotaChat, supabase/functions/homya-mcp/index.ts#antesDeAplicar, src/dados/chatH2.ts#perguntar, src/dados/chatH2.ts#aplicarNoServidor]
+    regras:
+      - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
+        evidencia: supabase/functions/homya-mcp/chat.ts#conversar
+      - regra: 'O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA.'
+        evidencia: supabase/functions/homya-mcp/chat.ts#resumoDaProposta
+      - regra: 'Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat.'
+        evidencia: supabase/functions/homya-mcp/index.ts#antesDeAplicar
+      - regra: 'Custo reservado antes de chamar a IA e acertado depois (livro da v190); teto de US$ 1 por pessoa e US$ 15 no total por mês; sem a chave HOMYA_CHAT_ANTHROPIC_KEY, responde que a IA ainda não está ligada.'
+        evidencia: supabase/functions/homya-mcp/index.ts#rotaChat
+      - regra: 'Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log).'
+        evidencia: supabase/functions/homya-mcp/chat.ts#lerConversa
+    regras_estado: lido-no-codigo
+    estado: escondida

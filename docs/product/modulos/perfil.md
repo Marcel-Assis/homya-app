@@ -54,7 +54,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (24 arquivos, 2697 linhas)
+## Código (24 arquivos, 2701 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -67,7 +67,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Ajuda.tsx` | 245 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/components/eu/Conta.tsx` | 135 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
-| `src/app/(abas)/voce.tsx` | 124 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/app/(abas)/voce.tsx` | 128 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/perfil.ts` | 122 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | usePerfil |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |

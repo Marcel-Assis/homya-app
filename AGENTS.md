@@ -56,6 +56,7 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 ## Foco do produto: a casa
 Rumo vigente (Gus, 04/12/2026, DEC-M-019 e [ADR 0009](docs/product/decisoes/0009-foco-na-casa.md)): o Homya é para quem mora junto organizar a casa:
 contas (quem paga, aviso quando alguém pagou), o orçamento doméstico do mês (no lugar da planilha), tarefas e compras. Prioridade nas telas da Casa, do Dinheiro e das Compras.
-O Homya 2 (área `/h2`, chat com IA, conector MCP, assistente da v190) foi **encerrado** e saiu do código: não recriar nada dele sem uma decisão nova do Gus ou do Marcel.
-`docs/evolution/homya-2/`, o banco `homya-2` e os PRs #267 a #328 são só histórico. O lado pessoal fica como está; nada dele sai sem o ok do Gus ou do Marcel.
-Nenhum dado pessoal no Git (nem e-mail).
+A IA é o **motor** que cria e configura as coisas por frase: só pelos blocos de `supabase/functions/homya-mcp` (conector da IA da pessoa e chat com a IA do Homya),
+com o RLS da pessoa, atrás da flag `app_metadata.homya_2` enquanto está em testes ([módulo](docs/product/modulos/assistente.md)). Um tema só (Suave v5): a área escura `/h2`
+e o assistente da v190 saíram. `docs/evolution/homya-2/`, o banco `homya-2` e os PRs #267 a #328 são só histórico. O lado pessoal fica como está; nada dele sai sem o ok
+do Gus ou do Marcel. Nenhum dado pessoal no Git (nem e-mail).

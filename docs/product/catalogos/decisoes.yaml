@@ -929,7 +929,7 @@ decisoes:
   modulos:
   - plataforma
   - privacidade
-  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
+  estado: aprovada pelo proprietário
   revisar_quando: Quando o conector for aberto para mais contas, ou se o OAuth do Supabase Auth deixar de servir aos conectores das IAs.
 - id: DEC-M-016
   quem: Gus
@@ -960,17 +960,18 @@ decisoes:
   texto: 'O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo por pessoa e o teto global de US$ 15/mês. Usa os mesmos blocos do conector; a IA propõe, a pessoa aplica e pode desfazer. A conversa fica só no aparelho.'
   modulos:
   - plataforma
-  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
+  estado: aprovada pelo proprietário
   revisar_quando: Se o custo por pessoa passar de US$ 1/mês, se o chat for aberto a todos, ou se alguma IA passar a permitir login com a assinatura da pessoa.
 - id: DEC-M-019
   quem: Gus
   datas:
   - 04/12/2026
   fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya); docs/product/decisoes/0009-foco-na-casa.md
-  texto: 'O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). O Homya 2 e a IA saem do app e do servidor: área /h2, chat, conector MCP (homya-mcp, homya.app/mcp, OAuth), assistente da v190 e o modo de manutenção temporário (#308). Substitui DEC-M-003, DEC-M-004, DEC-M-005, DEC-M-015, DEC-M-017 e DEC-M-018. O lado pessoal fica como está até uma avaliação própria; nada dele sai sem o ok do Gus ou do Marcel. Motivo: o casal que testa elogiou justamente a parte da casa (aviso quando alguém paga uma conta, atribuir as contas, ver quanto estão gastando).'
+  texto: 'O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). A IA fica como o motor que cria e configura as coisas por frase, com os blocos do conector (homya-mcp), sem a pessoa precisar de plano de IA por fora; o custo entra num plano pago com cota de uso, com estratégia comercial a propor. Saem do app a área escura /h2, o assistente da v190 e o modo de manutenção temporário (#308). Substitui DEC-M-003, DEC-M-004, DEC-M-005 e DEC-M-017. O lado pessoal fica como está até uma avaliação própria; nada dele sai sem o ok do Gus ou do Marcel. Motivo: o casal que testa elogiou a parte da casa (aviso quando alguém paga uma conta, atribuir as contas, ver quanto estão gastando), e criar tudo por IA tirou a preguiça de configurar.'
   modulos:
   - plataforma
   - dinheiro
   - casa
+  - assistente
   estado: aprovada pelo proprietário
-  revisar_quando: Se o Gus ou o Marcel quiserem retomar uma IA no Homya; nesse caso, começar por uma proposta nova, não pelo código antigo (que fica só no histórico do git).
+  revisar_quando: Quando a estratégia do plano com IA for aprovada, ou se o custo por pessoa passar da cota.

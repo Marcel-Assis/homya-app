@@ -187,6 +187,11 @@
     "casa.trocar"
    ]
   },
+  "/eu/homya2": {
+   "funcionalidades": [
+    "assistente.area-h2"
+   ]
+  },
   "/eu/listas": {
    "funcionalidades": [
     "compras.outras"
@@ -307,6 +312,11 @@
   "/notas": {
    "funcionalidades": [
     "notas"
+   ]
+  },
+  "/oauth/consent": {
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "/plano": {
@@ -855,6 +865,11 @@
   "src/app/(abas)/dinheiro/gastos.tsx#PaginaGastos": {
    "funcionalidades": [
     "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/eu/homya2.tsx#PaginaHomya2": {
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
@@ -2707,11 +2722,19 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/h2-chat.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/habitos-pwa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
   "__tests__/hoje.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/homya2-blocos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2948,6 +2971,10 @@
    "justificativa": "Teste"
   },
   "__tests__/widgets.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/worker.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3246,6 +3273,12 @@
     "casa.trocar"
    ]
   },
+  "src/app/(abas)/eu/homya2.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
+   ]
+  },
   "src/app/(abas)/eu/listas.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -3450,6 +3483,12 @@
    "modulo": "auth",
    "funcionalidades": [
     "auth"
+   ]
+  },
+  "src/app/oauth/consent.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "src/components/Anuncio.tsx": {
@@ -4561,6 +4600,12 @@
     "casa.votos"
    ]
   },
+  "src/dados/chatH2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/chavesDoAdmin.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4725,6 +4770,12 @@
     "habitos.registrar",
     "habitos.semana",
     "habitos.treino"
+   ]
+  },
+  "src/dados/homya2.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.area-h2"
    ]
   },
   "src/dados/icone.ts": {
@@ -5643,15 +5694,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 67,
-   "ligados": 67,
+   "total": 69,
+   "ligados": 69,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 113,
-   "ligados": 94,
+   "total": 114,
+   "ligados": 95,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5671,9 +5722,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 575,
-   "ligados": 349,
-   "justificados": 144,
+   "total": 582,
+   "ligados": 353,
+   "justificados": 147,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

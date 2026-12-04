@@ -373,3 +373,7 @@ verify_jwt = false
 [functions.revenuecat]
 verify_jwt = false
 
+# homya-mcp (IA do Homya: conector e chat): a descoberta do OAuth (.well-known) responde sem login; o resto confere o token no Auth e a flag homya_2.
+[functions.homya-mcp]
+verify_jwt = false
+

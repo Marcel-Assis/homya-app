@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (67)
+## Rotas (69)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -43,6 +43,7 @@
 | `/eu/aparencia` | `src/app/(abas)/eu/aparencia.tsx` | personalizacao | `personalizacao.aparencia` |
 | `/eu/beneficios` | `src/app/(abas)/eu/beneficios.tsx` | gamificacao | `gamificacao.beneficios` |
 | `/eu/casas` | `src/app/(abas)/eu/casas.tsx` | perfil | `casa.trocar` |
+| `/eu/homya2` | `src/app/(abas)/eu/homya2.tsx` | assistente | `assistente.area-h2` |
 | `/eu/listas` | `src/app/(abas)/eu/listas.tsx` | habitos | `compras.outras` |
 | `/eu/mensagens` | `src/app/(abas)/eu/mensagens.tsx` | notificacoes | `perfil.ajuda` |
 | `/eu/moedas` | `src/app/(abas)/eu/moedas.tsx` | gamificacao | `gamificacao.moedas` |
@@ -67,6 +68,7 @@
 | `/metas` | `src/app/(abas)/metas.tsx` | habitos | `rotina` |
 | `/nota/[id]` | `src/app/(abas)/nota/[id].tsx` | notas | `notas` |
 | `/notas` | `src/app/(abas)/notas.tsx` | notas | `notas` |
+| `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
@@ -74,7 +76,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
 
-## Janelas, páginas montadas e formulários (113)
+## Janelas, páginas montadas e formulários (114)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -178,6 +180,7 @@
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
 | `PaginaGastos` | `src/app/(abas)/dinheiro/gastos.tsx:26` | `dinheiro.gastos` |
+| `PaginaHomya2` | `src/app/(abas)/eu/homya2.tsx:26` | `assistente.area-h2` |
 | `PaginaMercadoDaCasa` | `src/components/compras/MercadoDaCasa.tsx:19` | `compras.precos` |
 | `PaginaMorador` | `src/components/casa/Morador.tsx:23` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |

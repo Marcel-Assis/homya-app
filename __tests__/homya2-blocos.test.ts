@@ -1,0 +1,347 @@
+/* Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): entrada validada, linha com as colunas reais, texto de resposta. */
+import {
+  FERRAMENTAS, NOMES, compromissoNoDia, contaValeNoMes, escolherCasa, hojeNoFuso, lerCompras, lerDia, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso,
+  linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, normalizar, textoDasContas, textoDoDia,
+} from '../supabase/functions/homya-mcp/blocos';
+import { compromissoHoje, contaNoMes } from '../src/dados/regras/hoje';
+import {
+  blocosDaRotina, ehHabitoDoApp, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoAnotacao,
+  lerEdicaoCompromisso, lerEdicaoTarefa, lerPeriodo, lerTirar, rendaNoMes, somarDias, textoDoPeriodo, tipoDoDiaDaRotina,
+  diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta,
+} from '../supabase/functions/homya-mcp/blocos';
+import { ehHabito } from '../src/dados/regras/habitos/base';
+import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
+
+const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
+const HOJE = '2026-12-03';
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
+const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_tarefa', 'editar_anotacao', 'editar_compromisso', 'editar_tarefa', 'tirar_da_lista'];
+
+describe('catálogo de blocos', () => {
+  test('nomes únicos, esquema de objeto e sem campo extra', () => {
+    expect(NOMES.size).toBe(FERRAMENTAS.length);
+    for (const f of FERRAMENTAS) {
+      expect(f.name).toMatch(/^[a-z_]{2,40}$/); // o mesmo formato que o h2_registro aceita
+      expect(f.inputSchema.type).toBe('object');
+      expect(f.inputSchema.additionalProperties).toBe(false);
+      expect(typeof f.annotations.readOnlyHint).toBe('boolean');
+    }
+  });
+
+  test('diretórios das IAs: título e as três anotações explícitas em todo bloco', () => {
+    // OpenAI pede readOnlyHint, destructiveHint e openWorldHint como booleanos; a Anthropic pede título e a anotação que se aplica
+    for (const f of FERRAMENTAS) {
+      expect(f.name.length).toBeLessThanOrEqual(64);
+      expect(f.title.trim().length).toBeGreaterThan(0);
+      expect(f.description.trim().length).toBeGreaterThan(0);
+      expect(Object.keys(f.annotations).sort()).toEqual(['destructiveHint', 'openWorldHint', 'readOnlyHint']);
+      expect(f.annotations.openWorldHint).toBe(false); // só a conta da pessoa no Homya, nada aberto
+      if (f.annotations.readOnlyHint) expect(f.annotations.destructiveHint).toBe(false);
+    }
+    // rodada 2 (Gus, 03/12): editar e apagar são destrutivos; nenhum bloco mexe em dinheiro
+    expect(FERRAMENTAS.filter(f => f.annotations.destructiveHint).map(f => f.name).sort()).toEqual(DESTRUTIVOS);
+    expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(LEITURAS);
+  });
+  test('ler é só leitura; quem apaga ou sobrescreve é destrutivo e pede confirmado=true', () => {
+    expect(FERRAMENTAS.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(LEITURAS);
+    for (const f of FERRAMENTAS.filter(x => x.annotations.destructiveHint)) {
+      expect(f.inputSchema.required).toContain('confirmado');
+      expect((f.inputSchema.properties as Record<string, { const?: unknown }>).confirmado.const).toBe(true);
+    }
+  });
+  test('toda leitura diz o formato da resposta estruturada (outputSchema)', () => {
+    for (const f of FERRAMENTAS.filter(x => x.annotations.readOnlyHint)) {
+      expect(f.outputSchema?.type).toBe('object');
+      expect(Array.isArray(f.outputSchema?.required)).toBe(true);
+    }
+    for (const f of FERRAMENTAS.filter(x => !x.annotations.readOnlyHint)) expect(f.outputSchema).toBeUndefined();
+  });
+});
+
+describe('criar tarefa', () => {
+  test('padrão: hoje e só minha, sem responsável', () => {
+    const t = lerNovaTarefa({ titulo: '  Regar as plantas ' }, HOJE);
+    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true });
+    if ('erro' in t) throw new Error();
+    expect(linhaTarefa(t, CASA, EU)).toEqual({
+      household_id: CASA, title: 'Regar as plantas', due_date: HOJE, due_time: null, recurrence_days: null, private: true, assigned_to: null, points: 10, created_by: EU,
+    });
+  });
+  test('para a casa, com hora e repetição', () => {
+    const t = lerNovaTarefa({ titulo: 'Lixo', dia: '2026-12-04', hora: '20:00', repetir_a_cada_dias: 2, so_minha: false }, HOJE);
+    expect(t).toMatchObject({ dia: '2026-12-04', hora: '20:00', repetir: 2, soMinha: false });
+  });
+  test('recusa o que o banco recusaria', () => {
+    expect(lerNovaTarefa({ titulo: '' }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'x'.repeat(81) }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', dia: '03/12/2026' }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', dia: '2026-02-30x' }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', hora: '24:00' }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', repetir_a_cada_dias: 0 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', repetir_a_cada_dias: 91 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', repetir_a_cada_dias: 1.5 }, HOJE)).toHaveProperty('erro');
+  });
+});
+
+describe('criar compromisso', () => {
+  test('monta a linha de events', () => {
+    const c = lerNovoCompromisso({ titulo: 'Dentista', dia: '2026-12-10', hora: '14:00', hora_fim: '15:30', local: 'Centro' });
+    if ('erro' in c) throw new Error(c.erro);
+    expect(linhaCompromisso(c, CASA, EU)).toEqual({
+      household_id: CASA, title: 'Dentista', on_day: '2026-12-10', at_time: '14:00', end_time: '15:30', place: 'Centro', private: true, created_by: EU,
+    });
+  });
+  test('fim sem início, ou antes do início, recusa', () => {
+    expect(lerNovoCompromisso({ titulo: 'a', dia: HOJE, hora_fim: '10:00' })).toHaveProperty('erro');
+    expect(lerNovoCompromisso({ titulo: 'a', dia: HOJE, hora: '10:00', hora_fim: '09:00' })).toHaveProperty('erro');
+    expect(lerNovoCompromisso({ titulo: 'a' })).toHaveProperty('erro');
+  });
+});
+
+describe('lista de compras', () => {
+  test('não repete o que já está (sem acento e maiúscula) nem dentro do mesmo pedido', () => {
+    const r = lerCompras({ itens: [{ nome: 'Café' }, { nome: 'arroz', quantidade: '5 kg' }, { nome: 'CAFE ' }, { nome: 'Pão' }] }, ['Pao']);
+    expect(r).toEqual({ novos: [{ nome: 'Café', quantidade: null }, { nome: 'arroz', quantidade: '5 kg' }], repetidos: ['CAFE', 'Pão'] });
+    expect(linhaCompra({ nome: 'Café', quantidade: null }, CASA, EU)).toEqual({ household_id: CASA, title: 'Café', quantity: null, added_by: EU, checked: false, checked_at: null, price: null });
+  });
+  test('limites', () => {
+    expect(lerCompras({ itens: [] }, [])).toHaveProperty('erro');
+    expect(lerCompras({ itens: Array.from({ length: 21 }, (_, i) => ({ nome: 'i' + i })) }, [])).toHaveProperty('erro');
+    expect(lerCompras({ itens: [{ nome: '' }] }, [])).toHaveProperty('erro');
+  });
+  test('normalizar', () => expect(normalizar('  Açúcar   Mascavo ')).toBe('acucar mascavo'));
+});
+
+describe('entradas simples', () => {
+  test('id, dia e mês', () => {
+    expect(lerId('ABCDEF01-2345-4678-9abc-def012345678')).toBe('abcdef01-2345-4678-9abc-def012345678');
+    expect(lerId("1; drop table tasks")).toBeNull();
+    expect(lerDia(undefined, HOJE)).toBe(HOJE);
+    expect(lerDia('amanhã', HOJE)).toBeNull();
+    expect(lerMes(undefined, HOJE)).toBe('2026-12-01');
+    expect(lerMes('2027-01', HOJE)).toBe('2027-01-01');
+    expect(lerMes('2027-13', HOJE)).toBeNull();
+  });
+  test('anotação é sempre só da pessoa', () => expect(linhaNota('ideia', CASA, EU)).toEqual({ household_id: CASA, body: 'ideia', private: true, created_by: EU }));
+  test('hoje no fuso da casa', () => {
+    const quaseMeiaNoite = new Date('2026-12-04T02:30:00Z'); // 23:30 em São Paulo
+    expect(hojeNoFuso('America/Sao_Paulo', quaseMeiaNoite)).toBe('2026-12-03');
+    expect(hojeNoFuso(null, quaseMeiaNoite)).toBe('2026-12-03');
+    expect(hojeNoFuso('Fuso/Inexistente', quaseMeiaNoite)).toBe('2026-12-03');
+  });
+});
+
+describe('respostas', () => {
+  test('o dia separa atrasadas, mostra ids e compromissos em ordem', () => {
+    const t = textoDoDia(
+      HOJE,
+      [
+        { id: 't1', title: 'Pagar luz', due_date: '2026-12-01', due_time: null, private: false, recurrence_days: null },
+        { id: 't2', title: 'Remédio', due_date: HOJE, due_time: '20:00:00', private: true, recurrence_days: 1 },
+      ],
+      [
+        { id: 'e2', title: 'Academia', on_day: HOJE, at_time: '18:00:00', end_time: null, place: null },
+        { id: 'e1', title: 'Reunião', on_day: HOJE, at_time: '09:00:00', end_time: '10:00:00', place: 'Escritório' },
+      ],
+      [{ title: 'Leite', quantity: '2' }],
+    );
+    expect(t).toContain('Tarefas do dia:\n- 20:00 Remédio (repete a cada 1 d) [só minha] · id t2');
+    expect(t).toContain('Atrasadas:\n- Pagar luz (desde 01/12) · id t1');
+    expect(t.indexOf('Reunião')).toBeLessThan(t.indexOf('Academia'));
+    expect(t).toContain('09:00–10:00 Reunião (Escritório)');
+    expect(t).toContain('Lista de compras (1): Leite (2)');
+  });
+  test('dia vazio', () => expect(textoDoDia(HOJE, [], [], [])).toBe('Dia 03/12\n\nTarefas do dia: nenhuma.\n\nCompromissos: nenhum.\n\nLista de compras: vazia.'));
+  test('contas: pagas e a pagar, valor pago vence o previsto', () => {
+    const t = textoDasContas(
+      '2026-12-01',
+      [
+        { id: 'b2', title: 'Internet', amount: 120, due_day: 15, variable: false, currency: 'BRL' },
+        { id: 'b1', title: 'Luz', amount: 200, due_day: 5, variable: true, currency: null },
+      ],
+      [{ bill_id: 'b1', amount: 187.4, paid: true }],
+    );
+    expect(t).toBe('Contas de 12/2026 (1 a pagar):\n- dia 05: Luz, R$ 187,40, paga\n- dia 15: Internet, R$ 120,00, a pagar');
+    expect(textoDasContas('2026-12-01', [], [])).toBe('Nenhuma conta cadastrada para 12/2026.');
+  });
+});
+
+describe('qual casa', () => {
+  const um = [{ id: 'a1', name: 'Casa do Marcel' }], dois = [...um, { id: 'b2', name: 'Casa da Praia' }];
+  test('uma casa só: não precisa dizer', () => expect(escolherCasa(um, undefined)).toEqual(um[0]));
+  test('duas casas: nunca adivinha', () => {
+    expect(escolherCasa(dois, undefined)).toHaveProperty('erro');
+    expect(escolherCasa(dois, 'casa da praia')).toEqual(dois[1]);
+    expect(escolherCasa(dois, 'Casa')).toHaveProperty('erro');
+  });
+  test('sem casa', () => expect(escolherCasa([], undefined)).toHaveProperty('erro'));
+  test('todo bloco que mexe numa casa aceita "casa"', () => {
+    for (const f of FERRAMENTAS.filter(x => x.name !== 'ver_casas')) expect((f.inputSchema.properties as Record<string, unknown>).casa).toBeDefined();
+  });
+});
+
+describe('as mesmas regras do app', () => {
+  test('compromisso no dia = compromissoHoje', () => {
+    const casos = [
+      { on_day: '2026-12-03' }, { on_day: '2026-12-01', end_day: '2026-12-05' }, { on_day: '2026-12-04', end_day: '2026-12-06' },
+      { on_day: '1990-12-03', yearly: true }, { on_day: '2027-12-03', yearly: true }, { on_day: '1990-12-04', yearly: true }, { on_day: '2026-11-30', end_day: null },
+    ];
+    for (const e of casos) for (const dia of ['2026-12-03', '2026-12-05', '2026-12-06'])
+      expect([dia, e, compromissoNoDia(e, dia)]).toEqual([dia, e, compromissoHoje({ id: 'x', title: 'x', ...e } as never, dia)]);
+  });
+  test('conta no mês = contaNoMes', () => {
+    const base = { id: 'b', title: 'x', amount: 10, due_day: 5, created_at: '2026-06-15T12:00:00Z' };
+    const casos = [
+      { recurring: true, active: true }, { recurring: true, active: false }, { recurring: true, active: true, start_month: '2027-01-01' },
+      { recurring: true, active: true, yearly: true, start_month: '2026-03-01' }, { recurring: true, active: true, yearly: true, start_month: '2025-12-01' },
+      { recurring: true, active: true, installments: 3, start_month: '2026-10-01' }, { recurring: true, active: true, installments: 6, start_month: '2026-10-01' },
+      { recurring: false, month: '2026-12-01', active: true }, { recurring: false, month: '2026-11-01', active: true },
+    ];
+    for (const pgs of [[], [{ bill_id: 'b', month: '2026-12-01', amount: 10, paid: true }]])
+      for (const c of casos) {
+        const conta = { ...base, ...c };
+        expect([c, pgs.length, contaValeNoMes(conta, '2026-12-01', pgs)]).toEqual([c, pgs.length, contaNoMes(conta as never, '2026-12-01', pgs as never)]);
+      }
+  });
+});
+
+/* ---------- rodada 2 (Gus, 03/12): leituras, editar e apagar, hábitos, metas, rotina e renda ---------- */
+
+const ID = '33333333-3333-4333-8333-333333333333';
+
+describe('período', () => {
+  test('padrão: 7 dias a partir de hoje; até 31; ordem', () => {
+    expect(lerPeriodo({}, HOJE, { de: HOJE, dias: 7 })).toEqual({ de: HOJE, ate: '2026-12-09' });
+    expect(lerPeriodo({ de: '2026-12-01', ate: '2026-12-31' }, HOJE, { de: HOJE, dias: 7 })).toEqual({ de: '2026-12-01', ate: '2026-12-31' });
+    expect(lerPeriodo({ de: '2026-12-01', ate: '2027-01-01' }, HOJE, { de: HOJE, dias: 7 })).toHaveProperty('erro');
+    expect(lerPeriodo({ de: '2026-12-05', ate: '2026-12-01' }, HOJE, { de: HOJE, dias: 7 })).toHaveProperty('erro');
+    expect(somarDias('2026-12-31', 1)).toBe('2027-01-01');
+  });
+  test('dia a dia, com o compromisso anual e o de vários dias', () => {
+    const p = estruturaDoPeriodo('2026-12-24', '2026-12-26', [
+      { id: ID, title: 'Antiga', due_date: '2026-12-20', due_time: null, private: true, recurrence_days: null },
+      { id: ID, title: 'Ceia', due_date: '2026-12-24', due_time: '20:00:00', private: false, recurrence_days: null, assigned_to: EU },
+    ], [
+      { id: ID, title: 'Viagem', on_day: '2026-12-23', end_day: '2026-12-25', at_time: null, end_time: null, place: null },
+      { id: ID, title: 'Aniversário', on_day: '1990-12-26', yearly: true, at_time: null, end_time: null, place: null },
+    ], { eu: EU, nomes: new Map() });
+    expect(p.atrasadas).toBe(1);
+    expect(p.dias.map(d => [d.dia, d.tarefas.map(t => t.titulo), d.compromissos.map(c => c.titulo)])).toEqual([
+      ['2026-12-24', ['Ceia'], ['Viagem']], ['2026-12-25', [], ['Viagem']], ['2026-12-26', [], ['Aniversário']],
+    ]);
+    expect(p.dias[0].tarefas[0]).toMatchObject({ hora: '20:00', responsavel: 'você', so_minha: false });
+    expect(textoDoPeriodo(p)).toContain('24/12:');
+  });
+});
+
+describe('busca', () => {
+  test('tira os curingas e o que quebra o filtro', () => {
+    expect(lerBusca(undefined)).toBeNull();
+    expect(lerBusca('café, (pão)%')).toBe('café pão');
+    expect(lerBusca('a')).toHaveProperty('erro');
+  });
+});
+
+describe('editar e apagar', () => {
+  test('sem confirmado=true não faz nada', () => {
+    expect(lerEdicaoTarefa({ tarefa_id: ID, titulo: 'x' })).toHaveProperty('erro');
+    expect(lerApagar({ tarefa_id: ID }, 'tarefa_id')).toHaveProperty('erro');
+    expect(lerApagar({ tarefa_id: ID, confirmado: 'sim' }, 'tarefa_id')).toHaveProperty('erro');
+    expect(lerApagar({ tarefa_id: ID, confirmado: true }, 'tarefa_id')).toBe(ID);
+  });
+  test('tarefa: só os campos que vieram; "" tira a hora; 0 para de repetir', () => {
+    expect(lerEdicaoTarefa({ tarefa_id: ID, confirmado: true, hora: '', repetir_a_cada_dias: 0, so_minha: false })).toEqual({
+      id: ID, mudar: { due_time: null, recurrence_days: null, private: false }, resumo: ['sem hora', 'não repete', 'a casa vê'],
+    });
+    expect(lerEdicaoTarefa({ tarefa_id: ID, confirmado: true })).toHaveProperty('erro');
+    expect(lerEdicaoTarefa({ tarefa_id: ID, confirmado: true, dia: '2026-13-01' })).toHaveProperty('erro');
+  });
+  test('compromisso: a hora de fim confere com a de início que fica', () => {
+    const antes = { at_time: '10:00:00', end_time: '11:00:00' };
+    expect(lerEdicaoCompromisso({ compromisso_id: ID, confirmado: true, hora_fim: '09:00' }, antes)).toHaveProperty('erro');
+    expect(lerEdicaoCompromisso({ compromisso_id: ID, confirmado: true, hora: '08:00' }, antes)).toMatchObject({ mudar: { at_time: '08:00' } });
+    expect(lerEdicaoCompromisso({ compromisso_id: ID, confirmado: true, hora: '' }, antes)).toMatchObject({ mudar: { at_time: null, end_time: null } });
+    expect(lerEdicaoCompromisso({ compromisso_id: ID, confirmado: true, local: '' }, antes)).toMatchObject({ mudar: { place: null } });
+  });
+  test('anotação', () => {
+    expect(lerEdicaoAnotacao({ anotacao_id: ID, confirmado: true, fixada: true, texto: 'novo' })).toMatchObject({ mudar: { body: 'novo', pinned: true } });
+    expect(lerEdicaoAnotacao({ anotacao_id: ID, confirmado: true, texto: '' })).toHaveProperty('erro');
+  });
+  test('tirar da lista pelo nome, sem acento e maiúscula', () => {
+    const lista = [{ id: 'a', title: 'Açúcar' }, { id: 'b', title: 'Pão' }];
+    expect(lerTirar({ itens: ['acucar', 'leite'], confirmado: true }, lista)).toEqual({ ids: ['a'], tirados: ['Açúcar'], faltou: ['leite'] });
+    expect(lerTirar({ itens: ['acucar'] }, lista)).toHaveProperty('erro');
+  });
+});
+
+describe('respostas estruturadas', () => {
+  test('o dia e as contas no formato do outputSchema', () => {
+    const d = estruturaDoDia(HOJE, [{ id: ID, title: 'A', due_date: '2026-12-01', due_time: null, private: true, recurrence_days: 7 }], [], [{ title: 'Pão', quantity: null }]);
+    expect(d).toEqual({
+      dia: HOJE, tarefas: [], compromissos: [], compras: [{ nome: 'Pão', quantidade: null }],
+      atrasadas: [{ id: ID, titulo: 'A', dia: '2026-12-01', hora: null, repete_a_cada_dias: 7, so_minha: true, responsavel: 'você' }],
+    });
+    const c = estruturaDasContas('2026-12-01', [{ id: 'x', title: 'Luz', amount: 100, due_day: 15, variable: true, currency: null }], [{ bill_id: 'x', amount: 120, paid: true }]);
+    expect(c).toEqual({ mes: '2026-12', contas: [{ titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true }], a_pagar: 0 });
+  });
+});
+
+describe('hábitos, metas, rotina e renda: as mesmas regras do app', () => {
+  test('hábito = ehHabito do app', () => {
+    for (const kind of ['habit', 'water', 'gym', 'save', 'debt', 'steps', 'meta', 'rotina']) expect(ehHabitoDoApp({ kind })).toBe(ehHabito({ kind }));
+  });
+  test('renda do mês: o valor daquele mês vence o de costume; extra que repete vale desde o mês dela', () => {
+    expect(rendaNoMes({ amount: 3000, months: { '2026-12-01': 3500 } }, '2026-12-01')).toBe(3500);
+    expect(rendaNoMes({ amount: 3000, months: null }, '2026-12-01')).toBe(3000);
+    expect(rendaNoMes(null, '2026-12-01')).toBeNull();
+    expect(extraNoMes({ recurring: true, month: '2026-10-01' }, '2026-12-01')).toBe(true);
+    expect(extraNoMes({ recurring: false, month: '2026-10-01' }, '2026-12-01')).toBe(false);
+  });
+  test('rotina: tipo e blocos iguais ao tipoDoDia e linhaDoDia do app', () => {
+    const cfg = {
+      tipos: [
+        { id: 't', nome: 'Trabalho', icone: 'trabalho', blocos: [
+          { id: 'a', t: 'Acordar', papel: 'acordar' as const, h: '06:00' }, { id: 'j', t: 'Turno', papel: 'turno' as const, h: '07:00', dur: 720 },
+          { id: 'n', t: 'Antes de dormir', papel: 'antes' as const, antes: 30, minimo: 'Escovar os dentes', itens: [{ id: 'i', t: 'Remédio' }] },
+          { id: 'd', t: 'Dormir', papel: 'dormir' as const, h: '00:30' }, { id: 'x', t: 'Jantar', h: '20:00' },
+        ] },
+        { id: 'f', nome: 'Folga', icone: 'folga', blocos: [{ id: 'a2', t: 'Acordar', papel: 'acordar' as const, h: '09:00' }] },
+      ],
+      escalas: [{ desde: '2026-12-01', nome: '12x36', ciclo: ['t', 'f'] }],
+      trocas: { '2026-12-05': 'livre', '2026-12-07': 'dificil' },
+    };
+    const app = cfgDe({ cfg });
+    for (const dia of ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-07']) {
+      const meu = tipoDoDiaDaRotina(cfg, dia), dele = tipoDoDia(app, dia);
+      expect(meu?.nome ?? null).toBe(dele?.nome ?? null);
+      expect(blocosDaRotina(meu).map(b => [b.inicio, b.fim, b.titulo, b.itens])).toEqual(
+        linhaDoDia(dele).map(b => [hmDe(b.s), hmDe(b.e), b.t, (b.itens ?? []).map(x => x.t)]),
+      );
+    }
+  });
+});
+
+describe('revisão do lote C2: fuso, metas com conta ligada e moedas', () => {
+  test('as tarefas feitas usam a meia-noite do fuso da casa', () => {
+    expect(meiaNoiteNoFuso('2026-12-03', 'America/Sao_Paulo')).toBe('2026-12-03T03:00:00.000Z');
+    expect(meiaNoiteNoFuso('2026-12-03', 'UTC')).toBe('2026-12-03T00:00:00.000Z');
+    expect(meiaNoiteNoFuso('2026-07-01', 'Europe/Lisbon')).toBe('2026-06-30T23:00:00.000Z');
+    expect(diaNoFuso('2026-12-04T01:00:00Z', 'America/Sao_Paulo')).toBe('2026-12-03');
+  });
+  test('guardar e quitar somam os pagamentos feitos da conta ligada, como o app', () => {
+    const lancs = [{ goal_id: 'g', amount: 100 }];
+    const pgs = [
+      { bill_id: 'b', amount: 50, paid: true },
+      { bill_id: 'b', amount: 50, paid: false },
+      { bill_id: 'x', amount: 999, paid: true },
+    ];
+    expect(feitoDaMeta({ id: 'g', kind: 'debt', bill_id: 'b', start_value: 10 }, lancs, pgs)).toBe(150);
+    expect(feitoDaMeta({ id: 'g', kind: 'save', bill_id: null }, lancs, pgs)).toBe(100);
+    expect(feitoDaMeta({ id: 'g', kind: 'meta', start_value: 10 }, lancs, pgs)).toBe(110);
+    expect(feitoDaMeta({ id: 'g', kind: 'steps' }, lancs, pgs)).toBeNull();
+  });
+  test('renda em moedas diferentes não vira um total só', () => {
+    expect(totaisPorMoeda(3000, null, [{ valor: 100, moeda: 'USD' }, { valor: 200, moeda: 'BRL' }])).toEqual({ BRL: 3200, USD: 100 });
+    expect(totaisPorMoeda(null, null, [])).toEqual({});
+  });
+});

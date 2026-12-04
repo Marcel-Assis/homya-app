@@ -1,6 +1,6 @@
 # ADR 0005: o Homya 2.0 mora dentro do app atual, liberado por flag
 
-> **Substituída pela [ADR 0009](0009-foco-na-casa.md) (Gus, 04/12/2026):** o Homya volta ao foco da casa e o Homya 2 sai do app e do servidor. Mantida só como histórico.
+> **Substituída pela [ADR 0009](0009-foco-na-casa.md) (Gus, 04/12/2026):** o Homya volta ao foco da casa; o assistente da v190 saiu e a IA ficou só como motor de blocos (conector e chat). Mantida só como histórico.
 
 > **Substituída em parte pela [ADR 0008](0008-homya-2-conector.md) (03/12/2026):** continua valendo "dentro do app atual, por flag";
 > deixam de valer "sem tema próprio" (a área do Homya 2 tem tema escuro próprio) e "entrada pelo Hoje" (fica em Seu perfil › Homya 2).

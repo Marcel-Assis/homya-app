@@ -21,6 +21,7 @@ import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/u
 import { AvisoDaRecusa } from '@/components/SeloRede';
 import { RecuperarSenha } from '@/components/RecuperarSenha';
 import { useConviteDoLink } from '@/dados/conviteLink';
+import { useRetomarConsentimento } from '@/dados/homya2';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
 import { ligarErros } from '@/dados/erros';
@@ -42,6 +43,7 @@ function Portao() {
      Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   const pronto = !carregando && (fontes || !!erroFontes || Platform.OS === 'web');
+  useRetomarConsentimento(!!sessao, pronto); // a IA pediu acesso antes do login
   if (!carregando) marcar('sessao');
   if (fontes) marcar('fontes');
   if (erroFontes) marcar('fontesErro');
@@ -65,6 +67,10 @@ function Portao() {
         </Stack.Protected>
         <Stack.Protected guard={!!sessao && !!casa}>
           <Stack.Screen name="(abas)" />
+        </Stack.Protected>
+        {/* a IA da pessoa pede acesso por aqui (OAuth do Supabase Auth); com sessão, com ou sem casa */}
+        <Stack.Protected guard={!!sessao}>
+          <Stack.Screen name="oauth/consent" />
         </Stack.Protected>
       </Stack>
       <BarraDoTeclado />

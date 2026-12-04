@@ -15,7 +15,7 @@ Duas formas, uma para cada tamanho:
 | [0005](0005-homya-2-hospedeiro.md) | Homya 2.0 dentro do app atual, liberado por flag | substituída pela 0009 (Gus, 04/12) |
 | [0006](0006-assistente-ia-interpreta.md) | A IA interpreta, o código planeja, o banco aplica | substituída pela 0009 (Gus, 04/12) |
 | [0007](0007-e2ee-sem-alegacao.md) | E2EE fora do MVP e sem alegação | proposta |
-| [0008](0008-homya-2-conector.md) | O Homya 2 é um conector da IA da pessoa, no app e no banco atuais | substituída pela 0009 (Gus, 04/12) |
-| [0009](0009-foco-na-casa.md) | O Homya volta ao foco da casa e o Homya 2 sai do app e do servidor | aprovada (Gus, 04/12) |
+| [0008](0008-homya-2-conector.md) | O Homya 2 é um conector da IA da pessoa, no app e no banco atuais | aprovada (Gus, 03/12); visual substituído pela 0009 |
+| [0009](0009-foco-na-casa.md) | O Homya volta ao foco da casa, e a IA vira o motor que monta as coisas por frase | aprovada (Gus, 04/12) |
 
 Modelo de ADR: copie [0001](0001-indice-gerado.md). Número novo = o próximo livre; nunca reescreva uma ADR aceita: crie outra que a substitui.

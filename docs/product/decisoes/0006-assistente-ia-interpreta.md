@@ -1,6 +1,6 @@
 # ADR 0006: a IA interpreta, o código planeja, o banco aplica
 
-> **Substituída pela [ADR 0009](0009-foco-na-casa.md) (Gus, 04/12/2026):** o Homya volta ao foco da casa e o Homya 2 sai do app e do servidor. Mantida só como histórico.
+> **Substituída pela [ADR 0009](0009-foco-na-casa.md) (Gus, 04/12/2026):** o Homya volta ao foco da casa; o assistente da v190 saiu e a IA ficou só como motor de blocos (conector e chat). Mantida só como histórico.
 
 > **Escopo reduzido pela [ADR 0008](0008-homya-2-conector.md) (03/12/2026):** vale para o assistente interno da v190, que ficou congelado.
 > No conector, a IA é a da pessoa e só alcança os blocos do `homya-mcp`; o princípio "a IA não grava direto no banco" continua.

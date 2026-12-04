@@ -1,0 +1,125 @@
+/* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
+import {
+  aplicavelNoServidor, conversar, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+} from '../supabase/functions/homya-mcp/chat';
+
+const uso = { input_tokens: 1000, output_tokens: 100 };
+const fala = (texto: string): RespostaIa => ({ content: [{ type: 'text', text: texto }], stop_reason: 'end_turn', usage: uso });
+const usa = (...chamadas: [string, Record<string, unknown>][]): RespostaIa => ({
+  content: chamadas.map(([name, input], i) => ({ type: 'tool_use', id: `t${i}`, name, input })),
+  stop_reason: 'tool_use',
+  usage: uso,
+});
+const roteiro = (...rs: RespostaIa[]) => {
+  const pedidos: Parameters<ChamarIa>[0][] = [];
+  const ia: ChamarIa = async p => { pedidos.push(structuredClone(p)); return rs.shift() ?? fala(''); };
+  return { ia, pedidos };
+};
+
+describe('lerConversa', () => {
+  it('aceita a conversa e junta mensagens seguidas do mesmo papel', () => {
+    expect(lerConversa([{ papel: 'pessoa', texto: 'oi' }, { papel: 'pessoa', texto: 'tudo bem?' }])).toEqual([{ papel: 'pessoa', texto: 'oi\ntudo bem?' }]);
+  });
+  it('recusa conversa que termina na IA, papel estranho ou mensagem longa', () => {
+    expect(lerConversa([{ papel: 'homya', texto: 'oi' }])).toBeNull();
+    expect(lerConversa([{ papel: 'sistema', texto: 'oi' }])).toBeNull();
+    expect(lerConversa([{ papel: 'pessoa', texto: 'x'.repeat(601) }])).toBeNull();
+    expect(lerConversa([])).toBeNull();
+  });
+  it('manda só as 12 mais recentes, começando pela pessoa', () => {
+    const v = Array.from({ length: 20 }, (_, i) => ({ papel: i % 2 ? 'homya' : 'pessoa', texto: `m${i}` }));
+    v.push({ papel: 'pessoa', texto: 'fim' });
+    const r = lerConversa(v)!;
+    expect(r.length).toBeLessThanOrEqual(12);
+    expect(r[0].papel).toBe('pessoa');
+    expect(r[r.length - 1].texto).toBe('fim');
+  });
+});
+
+describe('blocos do chat', () => {
+  it('ler é livre; mudar vira proposta; o hábito é aplicado no app', () => {
+    expect(ehLeitura('ver_dia')).toBe(true);
+    expect(ehLeitura('criar_tarefa')).toBe(false);
+    expect(aplicavelNoServidor('criar_tarefa')).toBe(true);
+    expect(aplicavelNoServidor('ver_dia')).toBe(false);
+    expect(aplicavelNoServidor('criar_habito')).toBe(false);
+    expect(aplicavelNoServidor('nao_existe')).toBe(false);
+  });
+  it('a IA não vê o "confirmado": quem confirma é o cartão', () => {
+    const apagar = ferramentasDaIa().find(f => f.name === 'apagar_tarefa')!;
+    expect(JSON.stringify(apagar.input_schema)).not.toContain('confirmado');
+    expect(ferramentasDaIa().some(f => f.name === 'criar_habito')).toBe(true);
+    expect(ferramentasDaIa().some(f => f.name === 'ver_casas')).toBe(false);
+  });
+  it('lerHabito limpa a entrada', () => {
+    expect(lerHabito({ titulo: 'Ler 20 minutos', vezes: 5, periodo: 'week', hora: '21:00' })).toEqual({ titulo: 'Ler 20 minutos', vezes: 5, periodo: 'week', hora: '21:00' });
+    expect(lerHabito({ titulo: 'Água', vezes: 7, periodo: 'day' })).toEqual({ titulo: 'Água', vezes: 3, periodo: 'day', hora: null });
+    expect(lerHabito({ titulo: '', vezes: 1, periodo: 'day' })).toBeNull();
+    expect(lerHabito({ titulo: 'Ler', vezes: 1, periodo: 'month' })).toBeNull();
+    expect(lerHabito({ titulo: 'Ler', vezes: 1, periodo: 'day', hora: '25:00' })).toBeNull();
+  });
+  it('o resumo do cartão vem do código', () => {
+    expect(resumoDaProposta('criar_tarefa', { titulo: 'Pagar luz', dia: '2026-12-05', hora: '09:00' })).toBe('Criar a tarefa "Pagar luz" em 05/12 às 09:00');
+    expect(resumoDaProposta('criar_habito', { titulo: 'Ler', vezes: 5, periodo: 'week', hora: '21:30' })).toBe('Criar o hábito "Ler", 5x por semana, lembrete às 21:30');
+    expect(resumoDaProposta('adicionar_compras', { itens: [{ nome: 'leite' }, 'pão'] })).toBe('Pôr na lista: leite, pão');
+  });
+});
+
+describe('conversar', () => {
+  const executar = jest.fn(async (b: string) => ({ text: `lido ${b}`, isError: false }));
+  beforeEach(() => executar.mockClear());
+
+  it('responde direto, com as regras fixas antes do contexto (cache)', async () => {
+    const { ia, pedidos } = roteiro(fala('Bom dia!'));
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'oi' }], contexto: '<contexto>x</contexto>' });
+    expect(r).toMatchObject({ texto: 'Bom dia!', propostas: [], recusou: false, tokensEntrada: 1000, tokensSaida: 100 });
+    const sys = pedidos[0].system as { text: string; cache_control?: unknown }[];
+    expect(sys[0].cache_control).toEqual({ type: 'ephemeral' });
+    expect(sys[0].text).not.toContain('<contexto>x');
+    expect(sys[1].text).toBe('<contexto>x</contexto>');
+  });
+
+  it('lê na hora e transforma a mudança em proposta, sem executar', async () => {
+    const { ia, pedidos } = roteiro(
+      usa(['ver_tarefas', {}], ['criar_tarefa', { titulo: 'Ligar pro médico', dia: '2026-12-04' }]),
+      fala('Propus a tarefa: é só tocar em Aplicar.'),
+    );
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'me lembra de ligar pro médico amanhã' }], contexto: '' });
+    expect(executar).toHaveBeenCalledTimes(1);
+    expect(executar).toHaveBeenCalledWith('ver_tarefas', {});
+    expect(r.propostas).toEqual([{ bloco: 'criar_tarefa', args: { titulo: 'Ligar pro médico', dia: '2026-12-04' }, resumo: 'Criar a tarefa "Ligar pro médico" em 04/12' }]);
+    const resultados = (pedidos[1].messages.at(-1) as { content: { content: string }[] }).content;
+    expect(resultados[1].content).toContain('Ainda não foi feito');
+    expect(r.tokensEntrada).toBe(2000);
+  });
+
+  it('recusa hábito inválido e bloco desconhecido, e no máximo 3 propostas', async () => {
+    const { ia } = roteiro(
+      usa(['criar_habito', { titulo: 'Ler', vezes: 9, periodo: 'day' }], ['hackear', {}], ...Array.from({ length: 4 }, (_, i) => ['anotar', { texto: `n${i}` }] as [string, Record<string, unknown>])),
+      fala('ok'),
+    );
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
+    expect(r.propostas.map(p => p.bloco)).toEqual(['anotar', 'anotar', 'anotar']);
+  });
+
+  it('para nas voltas máximas e trata a recusa', async () => {
+    const sempre: ChamarIa = async () => usa(['ver_dia', {}]);
+    const r = await conversar({ ia: sempre, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
+    expect(executar).toHaveBeenCalledTimes(4);
+    expect(r.texto).toBeTruthy();
+    const { ia } = roteiro({ content: [], stop_reason: 'refusal', usage: uso });
+    expect((await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' })).recusou).toBe(true);
+  });
+});
+
+it('custo em microdólares (modelo desconhecido conta caro)', () => {
+  expect(custoMicro('claude-haiku-5-5', 10_000, 1_000)).toBe(1500);
+  expect(custoMicro('claude-sonnet-5-5', 10_000, 1_000)).toBe(30_000);
+  expect(custoMicro('outro', 1, 1)).toBe(60);
+});
+
+it('com o nome vindo do banco, o cartão diz qual coisa muda', () => {
+  expect(resumoDaProposta('editar_tarefa', { tarefa_id: 'x', dia: '2026-12-03', hora: '19:00' }, 'Tirar o lixo')).toBe('Mudar a tarefa "Tirar o lixo": em 03/12 às 19:00');
+  expect(resumoDaProposta('apagar_compromisso', { compromisso_id: 'x' }, 'Dentista')).toBe('Apagar o compromisso "Dentista"');
+  expect(resumoDaProposta('apagar_tarefa', { tarefa_id: 'x' })).toBe('Apagar uma tarefa');
+});

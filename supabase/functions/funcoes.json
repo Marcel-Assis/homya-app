@@ -40,5 +40,11 @@
     "versao": 2,
     "verify_jwt": false,
     "entrypoint": "index.ts"
+  },
+  {
+    "slug": "homya-mcp",
+    "versao": 7,
+    "verify_jwt": false,
+    "entrypoint": "index.ts"
   }
 ]
