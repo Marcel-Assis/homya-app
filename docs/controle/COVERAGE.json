@@ -18,7 +18,8 @@
   },
   "/casa": {
    "funcionalidades": [
-    "casa"
+    "casa",
+    "casa.seda"
    ]
   },
   "/casa/atividade": {
@@ -2509,6 +2510,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/casa-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/casa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3006,7 +3011,8 @@
   "src/app/(abas)/casa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
-    "casa"
+    "casa",
+    "casa.seda"
    ]
   },
   "src/app/(abas)/casa/atividade.tsx": {
@@ -3494,8 +3500,7 @@
   "src/components/casa/AtalhosDaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
-    "P-ATALHOS-CASA",
-    "casa"
+    "P-ATALHOS-CASA"
    ]
   },
   "src/components/casa/AvatarCasa.tsx": {
@@ -3558,7 +3563,8 @@
   "src/components/casa/Mais.tsx": {
    "modulo": "casa",
    "funcionalidades": [
-    "P-ATALHOS-CASA"
+    "P-ATALHOS-CASA",
+    "casa"
    ]
   },
   "src/components/casa/MontarCasa.tsx": {
@@ -3604,6 +3610,7 @@
   "src/components/casa/Pedido.tsx": {
    "modulo": "casa",
    "funcionalidades": [
+    "casa.seda",
     "hoje.pedidos"
    ]
   },
@@ -3627,12 +3634,6 @@
    "modulo": "gamificacao",
    "funcionalidades": [
     "gamificacao.liga"
-   ]
-  },
-  "src/components/casa/ResumoDaCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa"
    ]
   },
   "src/components/compras/CameraLeitora.tsx": {
@@ -4870,6 +4871,12 @@
     "gamificacao"
    ]
   },
+  "src/dados/regras/casaSeda.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
+   ]
+  },
   "src/dados/regras/comodo.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5566,9 +5573,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 569,
+   "total": 570,
    "ligados": 343,
-   "justificados": 147,
+   "justificados": 148,
    "soPeloModulo": 79,
    "semClassificacao": 0
   }

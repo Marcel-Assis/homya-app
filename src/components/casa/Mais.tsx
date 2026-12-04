@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
 
-import { Grupo, Linha, LinhaChave } from '@/components/ui';
+import { CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { View } from 'react-native';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
@@ -34,7 +35,8 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
 }
 /* as linhas logo abaixo de Compras e Tarefas, no alto da Casa (Gus 01/11: Anotações estava lá embaixo); editar: só o Editar casa,
    que é configuração e fica no fim */
-export function MaisDaCasa({ soEditar, moradores }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void } } = {}) {
+/* seda: no jeito da Homya Seda (a Casa nova, Gus 04/12/2026), um bloco "Mais da casa" com as linhas no cartão de vidro */
+export function MaisDaCasa({ soEditar, moradores, seda }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -57,6 +59,21 @@ export function MaisDaCasa({ soEditar, moradores }: { soEditar?: boolean; morado
     },
   );
   const linhas = todas.filter(l => tela.ligado(l.k, true));
+  if (seda && !soEditar) {
+    const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
+    return todasAsLinhas.length ? (
+      <SecaoSeda titulo="Mais da casa">
+        <CartaoVidro>
+          {todasAsLinhas.map((l, i) => (
+            <View key={l.k}>
+              {i ? <DivisorSeda /> : null}
+              <LinhaSeda icone={l.icone} titulo={l.titulo} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
+            </View>
+          ))}
+        </CartaoVidro>
+      </SecaoSeda>
+    ) : null;
+  }
   return (
     <>
       {!soEditar && linhas.length ? (

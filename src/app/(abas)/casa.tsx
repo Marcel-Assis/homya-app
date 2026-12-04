@@ -1,53 +1,58 @@
-/* Casa: como está a casa? A capa é o resumo (Gus 02/11): a casa, quanto ela está em dia e a liga do mês; o desafio da semana mora em
-   Pontos e prêmios. Depois, os atalhos, os cômodos
-   (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
-   outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
-   "Pontos e ranking" ligado (gameOn do PWA). */
-import { AtalhosDaCasa } from '@/components/casa/AtalhosDaCasa';
+/* Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): a aba mostra só a semana da casa.
+   No alto, o nome da casa e "Esta semana"; os moradores em abas sublinhadas (o filtro da Seda); o campo da IA; o cartão "A casa na
+   semana" (quanto está em dia, as feitas de segunda a domingo, hoje e quem mais fez); a agenda da semana com o check à direita; os
+   cômodos com a barra de cada um (Faxina no título); o "Na casa" (a votação com a resposta na linha, depois o que os outros fizeram)
+   e as páginas da Casa. Sem fileira de atalhos: cada página abre pelo bloco dela. As regras puras moram em regras/casaSeda.ts. */
 import { MontarCasa } from '@/components/casa/MontarCasa';
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
-import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { History, ListChecks } from 'lucide-react-native';
+import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 
-import { IconeComodo } from '@/components/casa/IconeComodo';
+import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
-import { ResumoDaCasa } from '@/components/casa/ResumoDaCasa';
 import { MaisDaCasa } from '@/components/casa/Mais';
+import { LinhaPedido } from '@/components/casa/Pedido';
+import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
-import { LinhaEvento } from '@/components/casa/NaCasa';
-import { Capa, CartaoNovo, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
-import { Tela } from '@/components/ui/Tela';
+import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
+import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite, useConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
-import {
-  comodosDe,
-  ehDependente,
-  emDia,
-  
-  jogoComecou,
-  metaParaGuardar,
-  naCasa,
-  
-  resumoDoComodo,
-  tarefasDoComodo,
-  type CtxCasa,
-  
-  type Voto,
-} from '@/dados/regras/casa';
+import { useHomya2Liberado } from '@/dados/homya2';
+import { comodosDe, ehDependente, haQuanto, metaParaGuardar, naCasa, tarefasDoComodo, type Evento, type Voto } from '@/dados/regras/casa';
+import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSemana, type QuemNaCasa } from '@/dados/regras/casaSeda';
+import { colunaDaConta } from '@/dados/regras/dinheiroSeda';
+import { segmentos } from '@/dados/regras/hojeSeda';
+import { secaoDaAba } from '@/dados/regras/busca';
+import { detalheDaTarefa } from '@/dados/regras/tarefas';
 import { useSessao } from '@/dados/sessao';
-
-const TOM_ESTADO = { atrasado: 'atrasado', hoje: 'atencao', ok: 'feito', normal: 'suave' } as const;
+import { brl } from '@/lib/datas';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
 
 export default function Casa() {
   const { casa } = useSessao();
-  const { dados, eu, doBanco } = useDados();
+  const { dados, eu, doBanco, feita } = useDados();
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
+  const { cores } = useSeda();
   const router = useRouter();
+  const aviso = useAviso();
+  const abrirCriar = useAbrirCriar();
+  const concluirTarefa = useConcluirTarefa();
+  const comIA = useHomya2Liberado();
+  const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
+  const [quem, setQuem] = useState<QuemNaCasa>('todos');
+  const [comodo, setComodo] = useState<string | null>(null);
+  const [voto, setVoto] = useState<Voto | null>(null);
+  const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
     if (abrir === 'faxina') setFaxina(true); // da busca do Anotar
@@ -58,8 +63,6 @@ export default function Casa() {
       router.setParams({ abrir: undefined });
     }
   }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [comodo, setComodo] = useState<string | null>(null);
-  const [voto, setVoto] = useState<Voto | null>(null);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
@@ -69,150 +72,321 @@ export default function Casa() {
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { codigo: convite, mandar: convidar } = useConvite();
+  const comoFunciona = useComoFunciona('casa');
 
-  const comoFunciona = useComoFunciona('casa'); // o ? do alto reabre o Como funciona
-  if (!casa || !ctx || !eu) return null;
+  /* quem saiu da casa enquanto a aba dele estava aberta: volta para Todos */
+  const quemValido = quem === 'todos' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
+  const semana = useMemo(() => (ctx ? tarefasDaSemana(ctx, quemValido) : []), [ctx, quemValido]);
+  const cartao = useMemo(() => (ctx ? cartaoDaSemana(ctx, quemValido) : null), [ctx, quemValido]);
+  if (!casa || !ctx || !eu || !cartao) return null;
+
   const nome = dados.casa.nome || casa.name;
-  const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
-  /* na Casa: o que pede o seu voto e os 2 últimos; o resto em Casa › Na casa (curadoria de espaço, 01/11) */
-  const resumo = [...eventos.filter(e => e.tipo === 'voto' && e.minhaVez), ...eventos.filter(e => !(e.tipo === 'voto' && e.minhaVez)).slice(0, 2)];
-  const abertas = dados.tarefas.filter(t => t.status === 'open').length;
   const varias = dados.membros.length > 1;
-  /* casa nova (nenhuma tarefa e nada feito): a capa leva a Montar a casa, em etapas */
+  const nomeDe = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const primeiro = (u: string) => (u === eu ? 'Você' : nomeDe(u).split(/\s+/)[0]!);
+  const moradorDe = (u: string | null | undefined) =>
+    varias && u && dados.membros.some(m => m.user_id === u) ? { iniciais: iniciais(nomeDe(u) === 'Você' ? (casa.display_name ?? 'Você') : nomeDe(u)), n: (u === eu ? 1 : 2) as 1 | 2 } : undefined;
+  const abas: [QuemNaCasa, string][] = [
+    ['todos', 'Todos'],
+    [eu, 'Você'],
+    ...dados.membros.filter(m => m.user_id !== eu).map(m => [m.user_id, m.display_name.split(/\s+/)[0]!] as [QuemNaCasa, string]),
+  ];
+
+  const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
+  /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino); depois, os 2 últimos acontecimentos */
+  const pedidosDeVoto = sino.pedidos.filter(p => p.k === 'voto' && p.v);
+  const outros = eventos.filter(e => !(e.tipo === 'voto' && pedidosDeVoto.some(p => p.v!.id === e.v.id))).slice(0, 2);
+  const abertas = dados.tarefas.filter(t => t.status === 'open').length;
+  /* casa nova (nenhuma tarefa e nada feito): o cartão do alto leva a Montar a casa, em etapas */
   const nova = !abertas && !ctx.conclusoes.length;
   const comecar = nova && podeCasa && !ehDependente(dados.membros.find(m => m.user_id === eu));
+  const outroMorador = dados.membros.find(m => m.user_id !== eu)?.display_name.split(/\s+/)[0] ?? null;
+  const sugestoes = sugestoesDaCasa({ outro: outroMorador, faxina: !!ctx.tarefas.find(t => t.title === 'Dia da faxina') });
+
+  const L = comodosDe(ctx.info);
+  const comodos = L.map(r => ({ r, l: linhaDoComodo(ctx, r.id), tem: tarefasDoComodo(ctx, r.id).length > 0 }));
+  const medidos = comodos.filter(x => x.tem);
+  const semNada = comodos.filter(x => !x.tem);
+
+  /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
+  const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
+  const marcar = (t: (typeof semana)[number]) => {
+    const { desfazer } = concluirTarefa(t);
+    aviso(feita(t), { desfazer });
+  };
+  const textoDoQuemMais = cartao.quemMais ? `${primeiro(cartao.quemMais.u)} · ${cartao.quemMais.n}` : null;
 
   return (
-    <Tela
-      titulo="Casa"
-      contexto={nome}
-      ajuda={comoFunciona.abrir}
-      cabecalho={
-        <Texto estilo="tituloGrande" accessibilityRole="header">
-          Casa
-        </Texto>
-      }>
-      {/* a capa é o resumo da Casa (Gus 02/11), como a do Pessoal: a casa no alto e quanto ela está em dia, com a liga ao lado.
-          A liga só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
-      <ResumoDaCasa ctx={ctx} nome={nome} comLiga={jogo && jogoComecou(ctx)} />
-      {/* os atalhos que a pessoa escolhe (Gus 01/11), logo abaixo do primeiro cartão: Tarefas, Faxina e Quem mora por padrão (Gus 16/11:
-          Compras virou aba do menu); "Editar" no fim da fileira */}
-      <AtalhosDaCasa ctx={ctx} aoFaxina={() => setFaxina(true)} />
-      {comecar ? (
-        <Capa rotulo="Comece por aqui" className="mb-6">
-          <Texto estilo="chamada" className="text-capa-texto">
-            Monte a casa em poucos passos
-          </Texto>
-          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-            Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece em Tarefas e no Hoje.
-          </Texto>
-          <View className="mt-4 flex-row">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setMontar(true)}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
-              <Icone icone={ListChecks} tamanho={18} cor="primary-foreground" />
-              <Texto estilo="botao" className="text-primary-foreground">
-                Montar a casa
-              </Texto>
-            </Pressable>
-          </View>
-        </Capa>
-      ) : null}
-
-
-      <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
-
-      {eventos.length ? (
-        <Grupo rotulo="Na casa">
-          {resumo.map(e => (
-            <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
-          ))}
-          {/* "Ver tudo" numa linha no fim do bloco: à direita do título, o + flutuante cobria */}
-          {eventos.length > resumo.length ? (
-            <Linha icone={History} titulo="Ver tudo" valor={`${eventos.length}`} rotuloAcessivel={`Ver tudo o que aconteceu na casa (${eventos.length})`} aoTocar={() => router.push('/casa/atividade')} />
-          ) : null}
-        </Grupo>
-      ) : null}
-
-      <MaisDaCasa moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
-
+    <TelaSeda contexto={nome} titulo="Esta semana">
       <PreviaDaSecao secao="casa" controle={comoFunciona} acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
+      {/* os moradores em abas sublinhadas (o filtro da Seda, DEC-M-022): o cartão e a agenda mostram só o de cada um */}
+      {varias ? <AbasSeda rotulo="De quem mostrar" opcoes={abas} valor={quemValido} aoMudar={setQuem} /> : null}
+
+      <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa')))} />
+
+      <View style={s.blocos}>
+        {/* 1. A casa na semana */}
+        <CartaoVidro>
+          <View style={s.linhaTopo}>
+            <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
+              {quemValido === 'todos' ? 'A CASA NA SEMANA' : quemValido === eu ? 'VOCÊ NA SEMANA' : `${primeiro(quemValido).toUpperCase()} NA SEMANA`}
+            </Text>
+            {ctx.conclusoes.length ? (
+              <Pressable accessibilityRole="link" accessibilityLabel="Quem fez o quê" onPress={() => router.push('/casa/quem-fez')} hitSlop={12}>
+                <Text style={[s.link, { color: cores['texto-suave'] }]}>Quem fez o quê ›</Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {comecar ? (
+            <View style={s.comecar}>
+              <Text style={[s.numeroMenor, { color: cores.texto }]}>Monte a casa em poucos passos</Text>
+              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece aqui e no Hoje.</Text>
+              <View style={s.botoes}>
+                <BotaoSeda titulo="Montar a casa" onPress={() => setMontar(true)} />
+              </View>
+            </View>
+          ) : (
+            <>
+              <View style={s.valorLinha}>
+                <Text style={[s.numero, { color: cores.texto }]} accessibilityLiveRegion="polite">
+                  {cartao.emDia == null ? 'Nada na semana' : `${Math.round(cartao.emDia * 100)}% em dia`}
+                </Text>
+                {cartao.pilula ? <Pilula tom={cartao.pilula.tom}>{cartao.pilula.texto}</Pilula> : null}
+              </View>
+              {cartao.total ? (
+                <>
+                  <View style={s.barra} accessibilityRole="progressbar" accessibilityLabel={`${cartao.feitas} de ${cartao.total} feitas na semana`} accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
+                    {segmentos(cartao.feitas, cartao.total, 7).map((cheio, i) => (
+                      <View key={i} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
+                    ))}
+                  </View>
+                  <View style={s.linhaTopo}>
+                    <Text style={[s.contagem, { color: cores['texto-suave'] }]}>seg a dom</Text>
+                    <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{`${cartao.feitas} de ${cartao.total} feitas`}</Text>
+                  </View>
+                </>
+              ) : (
+                <Text style={[s.detalhe, s.vazioCartao, { color: cores['texto-suave'] }]}>
+                  {quemValido === 'todos' ? 'Nenhuma tarefa da casa até domingo.' : 'Nenhuma tarefa com essa pessoa até domingo.'}
+                </Text>
+              )}
+              <View style={[s.divisor, { backgroundColor: cores.linha }]} />
+              <View style={s.colunas}>
+                <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Hoje: ${cartao.hoje.feitas} de ${cartao.hoje.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
+                  <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Hoje</Text>
+                  <Text style={[s.valor, { color: cores.texto }]}>{cartao.hoje.total ? `${cartao.hoje.feitas} de ${cartao.hoje.total} feitas` : 'nada para hoje'}</Text>
+                </Pressable>
+                {textoDoQuemMais ? (
+                  <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Quem mais fez: ${textoDoQuemMais} tarefas. Ver quem fez o quê`} onPress={() => router.push('/casa/quem-fez')}>
+                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Quem mais fez</Text>
+                    <View style={s.quemMais}>
+                      {moradorDe(cartao.quemMais!.u) ? <Morador m={moradorDe(cartao.quemMais!.u)!} /> : null}
+                      <Text style={[s.valor, s.semMargem, { color: cores.texto }]}>{textoDoQuemMais}</Text>
+                    </View>
+                  </Pressable>
+                ) : (
+                  <View style={s.coluna}>
+                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Até domingo</Text>
+                    <Text style={[s.valor, { color: cores.texto }]}>{semana.length === 1 ? '1 a fazer' : `${semana.length} a fazer`}</Text>
+                  </View>
+                )}
+              </View>
+            </>
+          )}
+        </CartaoVidro>
+
+        {/* 2. Na semana: o que vence até domingo, as atrasadas primeiro; o check à direita (a mão direita) */}
+        {semana.length ? (
+          <SecaoSeda titulo="Na semana" acao={{ titulo: 'Agenda', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
+            {semana.map(t => {
+              const col = colunaDaConta(t.due_date);
+              return (
+                <LinhaAgenda
+                  key={t.id}
+                  semana={col.semana}
+                  dia={col.dia}
+                  categoria={t.title === 'Dia da faxina' ? 'cat-casa' : 'cat-limpeza'}
+                  nome={t.title}
+                  detalhe={detalheDaTarefa(t, eu, dados.membros, ctx.hoje).join(' · ') || undefined}
+                  morador={moradorDe(t.assigned_to)}
+                  feito={false}
+                  aoMarcar={() => marcar(t)}
+                  aoTocar={() => setAlvo({ t })}
+                  rotuloTocar={`Abrir ${t.title}`}
+                />
+              );
+            })}
+          </SecaoSeda>
+        ) : null}
+
+        {/* 3. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
+        {!nova ? (
+          <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
+            <CartaoVidro>
+              {medidos.map(({ r, l }, i) => (
+                <Pressable
+                  key={r.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.n}: ${l.texto}`}
+                  onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: r.id } })}
+                  style={({ pressed }) => [s.comodo, i ? s.comodoMais : null, pressed && { opacity: 0.6 }]}>
+                  <View style={s.linhaTopo}>
+                    <Text style={[s.comodoNome, { color: cores.texto }]} numberOfLines={1}>
+                      {r.n}
+                    </Text>
+                    <Text style={[s.mini, { color: l.tom ? cores[l.tom] : cores['texto-suave'] }]} numberOfLines={1}>
+                      {l.texto}
+                    </Text>
+                  </View>
+                  {l.parte != null ? (
+                    <View style={s.comodoBarra}>
+                      <BarraSeda parte={l.parte} tom={l.tom === 'erro' ? 'erro' : l.tom === 'alerta' ? 'alerta' : 'ok'} rotulo={`${r.n} em dia`} />
+                    </View>
+                  ) : null}
+                </Pressable>
+              ))}
+              {/* os cômodos sem tarefas numa linha só, cada nome abre o seu (editar ou excluir mora na página do cômodo) */}
+              {semNada.length ? (
+                <View style={[s.semNada, medidos.length ? s.comodoMais : null]}>
+                  {medidos.length ? <Text style={[s.mini, { color: cores['texto-suave'] }]}>+</Text> : null}
+                  {semNada.map(({ r }, i) => (
+                    <Pressable
+                      key={r.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${r.n}: sem tarefas`}
+                      onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: r.id } })}
+                      style={({ pressed }) => [s.semNadaNome, pressed && { opacity: 0.6 }]}>
+                      <Text style={[s.mini, s.sublinhado, { color: cores['texto-suave'] }]}>{`${r.n}${i < semNada.length - 1 ? ',' : ''}`}</Text>
+                    </Pressable>
+                  ))}
+                  <Text style={[s.mini, { color: cores['texto-suave'] }]}>sem nada a medir</Text>
+                </View>
+              ) : null}
+              {podeCasa && L.length < 20 ? (
+                <>
+                  <DivisorSeda />
+                  <Pressable accessibilityRole="button" onPress={() => setComodo('novo')} style={({ pressed }) => [s.adicionar, pressed && { opacity: 0.6 }]}>
+                    <Plus color={cores['texto-suave']} size={18} strokeWidth={2} />
+                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Adicionar cômodo</Text>
+                  </Pressable>
+                </>
+              ) : null}
+            </CartaoVidro>
+          </SecaoSeda>
+        ) : null}
+
+        {/* 4. Na casa: a votação com a resposta na linha, depois o que os outros fizeram (o resto em Ver tudo) */}
+        {pedidosDeVoto.length || outros.length ? (
+          <SecaoSeda titulo="Na casa" acao={eventos.length > outros.length + pedidosDeVoto.length ? { titulo: 'Ver tudo', aoTocar: () => router.push('/casa/atividade'), rotulo: `Ver tudo o que aconteceu na casa (${eventos.length})` } : undefined}>
+            <CartaoVidro solido>
+              {pedidosDeVoto.map((p, i) => (
+                <View key={p.id}>
+                  {i ? <DivisorSeda /> : null}
+                  <LinhaPedido p={p} />
+                </View>
+              ))}
+              {outros.map((e, i) => (
+                <View key={e.id}>
+                  {i || pedidosDeVoto.length ? <DivisorSeda /> : null}
+                  <LinhaDoEvento e={e} agora={ctx.agora} morador={moradorDe(e.quem)} aoVotar={setVoto} />
+                </View>
+              ))}
+            </CartaoVidro>
+          </SecaoSeda>
+        ) : varias ? (
+          <SecaoSeda titulo="Na casa">
+            <View style={s.nada}>
+              <CircleCheck color={cores['texto-suave']} size={20} strokeWidth={2} />
+              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Nada novo nos últimos 3 dias.</Text>
+            </View>
+          </SecaoSeda>
+        ) : null}
+
+        {/* 5. As páginas da Casa e quem mora */}
+        <MaisDaCasa seda moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+      </View>
+
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
-
       <PersonalizarTela secao="casa" />
-
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
-    </Tela>
+      <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
+    </TelaSeda>
   );
 }
 
-/* os cômodos no cartão de número (dois por fileira, como os hábitos do Eu), cada um com a sua cor: o ícone, o nome, quanto está em dia e o que pede ação */
-function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: boolean; aoAbrir: (id: string) => void; vazio: boolean }) {
-  const [aberto, setAberto] = useState(false);
-  const L = comodosDe(ctx.info);
-  /* casa sem nenhuma tarefa: seis cartões "Sem tarefas" não dizem nada; uma linha que abre os cartões, e a frase do que eles mostram */
-  if (vazio && !aberto)
-    return (
-      <Grupo rotulo="Cômodos" nota="Ao criar uma tarefa, escolha o cômodo: o cartão dele mostra o que está em dia.">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: false }}
-          accessibilityLabel={`Ver os ${L.length} cômodos`}
-          onPress={() => setAberto(true)}
-          className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-          <Texto className="flex-1" numberOfLines={1}>
-            {L.length > 2 ? `${L.slice(0, 2).map(r => r.n).join(', ')} e mais ${L.length - 2}` : L.map(r => r.n).join(' e ')}
-          </Texto>
-          <SetaQueGira aberta={false} />
-        </Pressable>
-      </Grupo>
-    );
+/* o círculo do morador, na cor dele */
+function Morador({ m }: { m: { iniciais: string; n: 1 | 2 } }) {
+  const { cores } = useSeda();
   return (
-    <View className="mb-6">
-      {/* o Adicionar saiu do título (Gus 02/11: tirava o nome do meio); virou o último cartão da grade */}
-      <Divisoria titulo="Cômodos" />
-      {/* curadoria de espaço (Gus 01/11, "a Casa ainda rola muito"): três por fileira, só o ícone, o nome e quanto está em dia
-         (na cor do estado); o que pede ação abre no cômodo */}
-      <View className="flex-row flex-wrap gap-3">
-        {L.map(r => {
-          const F = emDia(ctx, r.id),
-            R = resumoDoComodo(ctx, r.id),
-            pede = R.estado === 'atrasado' || R.estado === 'hoje';
-          return (
-            <Pressable
-              key={r.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
-              onPress={() => aoAbrir(r.id)}
-              className="w-[31%] grow justify-between gap-2 rounded-[20px] bg-card px-3 py-3 active:opacity-80">
-              <View className="flex-row items-start gap-1.5">
-                <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor="destaque" />
-                <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={2}>
-                  {r.n}
-                </Texto>
-              </View>
-              {/* o número e o estado no pé do cartão: o nome em duas linhas (Área de serviço) não desalinha a fileira (Gus 01/11) */}
-              <View className="gap-1">
-                <Texto estilo="titulo" tom={R.estado === 'atrasado' ? 'atrasado' : R.estado === 'hoje' ? 'atencao' : 'normal'}>
-                  {F ? `${Math.round(F.p * 100)}%` : '–'}
-                </Texto>
-                {/* a cor só no que pede ação (atrasada, hoje); "em dia", "sem tarefas" e "nada a medir" ficam cinza em todos os
-                   cômodos (Gus 16/11: a Cozinha sem tarefa ficava verde e as outras não) */}
-                <Texto estilo="rotulo" tom={pede ? TOM_ESTADO[R.estado] : 'suave'} className="normal-case tracking-normal" numberOfLines={1}>
-                  {pede ? R.texto : F ? 'em dia' : tarefasDoComodo(ctx, r.id).length ? 'nada a medir' : 'sem tarefas'}
-                </Texto>
-              </View>
-            </Pressable>
-          );
-        })}
-        {podeCasa && L.length < 20 ? (
-<CartaoNovo titulo="Adicionar cômodo" aoTocar={() => aoAbrir('novo')} className="w-[31%] grow" />
-        ) : null}
-      </View>
+    <View style={[s.morador, { backgroundColor: cores[m.n === 1 ? 'morador-1' : 'morador-2'] }]}>
+      <Text style={[s.moradorTexto, { color: cores[m.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] }]}>{m.iniciais}</Text>
     </View>
   );
 }
 
+/* um acontecimento da casa: quem (o círculo), o que e quando; a votação que não é a sua vez abre a janela dela */
+function LinhaDoEvento({ e, agora, morador, aoVotar }: { e: Evento; agora: Date; morador?: { iniciais: string; n: 1 | 2 }; aoVotar: (v: Voto) => void }) {
+  const { cores } = useSeda();
+  const onde = e.tipo === 'feita' ? 'Tarefas' : e.tipo === 'compras' ? 'Compras' : e.tipo === 'pagou' ? brl(e.valor) : e.tipo === 'recado' ? 'Mural' : null;
+  const detalhe = e.tipo === 'voto' ? (e.minhaVez ? 'sua vez de votar' : 'votação aberta') : [haQuanto(e.quando, agora).toLowerCase(), onde].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      disabled={e.tipo !== 'voto'}
+      accessibilityRole={e.tipo === 'voto' ? 'button' : undefined}
+      accessibilityLabel={`${e.texto}, ${detalhe}`}
+      onPress={e.tipo === 'voto' ? () => aoVotar(e.v) : undefined}
+      style={s.evento}>
+      {e.tipo === 'voto' ? <Vote color={cores['texto-suave']} size={20} strokeWidth={2} /> : morador ? <Morador m={morador} /> : null}
+      <View style={s.eventoTexto}>
+        <Text style={[s.eventoTitulo, { color: cores.texto }]} numberOfLines={2}>
+          {e.texto}
+        </Text>
+        <Text style={[s.mini, { color: cores['texto-suave'] }]} numberOfLines={1}>
+          {detalhe}
+        </Text>
+      </View>
+      {e.tipo === 'feita' && e.pts ? <Text style={[s.mini, { color: cores.ok }]}>{`+${e.pts} pts`}</Text> : null}
+    </Pressable>
+  );
+}
+
+const s = StyleSheet.create({
+  blocos: { gap: ESPACO_SEDA[6] },
+  linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
+  rotulo: { flexShrink: 1, fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
+  link: { fontSize: 14, fontFamily: FONTE.regular },
+  valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },
+  numero: { fontSize: 34, lineHeight: 42, letterSpacing: -1, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
+  numeroMenor: { fontSize: 24, lineHeight: 30, letterSpacing: -0.5, fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
+  barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: 6, borderRadius: 3 },
+  contagem: { fontSize: 14, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
+  divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
+  colunas: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
+  coluna: { flex: 1, minHeight: ESPACO_SEDA.toque },
+  pequeno: { fontSize: 14, fontFamily: FONTE.regular },
+  valor: { fontSize: 18, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: 4 },
+  semMargem: { marginTop: 0 },
+  quemMais: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: 4 },
+  mini: { fontSize: 13, fontFamily: FONTE.regular },
+  detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular },
+  vazioCartao: { marginTop: ESPACO_SEDA[2] },
+  comecar: { gap: ESPACO_SEDA[2] },
+  botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
+  comodo: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  comodoMais: { marginTop: ESPACO_SEDA[3] },
+  comodoNome: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
+  comodoBarra: { marginTop: ESPACO_SEDA[2] },
+  semNada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 },
+  semNadaNome: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  sublinhado: { textDecorationLine: 'underline' },
+  adicionar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
+  nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
+  morador: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: 10, fontFamily: FONTE.forte },
+  evento: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 56, paddingVertical: ESPACO_SEDA[2] },
+  eventoTexto: { flex: 1, gap: 2 },
+  eventoTitulo: { fontSize: 16, fontFamily: FONTE.regular },
+});

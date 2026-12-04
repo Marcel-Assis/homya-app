@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (127 arquivos, 10545 linhas)
+## Código (128 arquivos, 10640 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -54,13 +54,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Dinheiro (Gus, 25/10): |  |
 | `testes-web/rolagem.js` | 103 | A rolagem vem antes do arrastar das linhas (Gus 02/11: |  |
+| `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
 | `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
 | `__tests__/paginas-casa.test.ts` | 94 | As páginas da Casa (Gus, 25/10): |  |
 | `__tests__/habitos-pwa.test.ts` | 91 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
 | `__tests__/projetos.test.ts` | 84 | Projetos (Tarefas › Projetos): |  |
-| `__tests__/voltar-e-versao.test.ts` | 80 | O voltar do Android (Gus 02/11) e a tela em branco depois de uma versão nova. |  |
-| … | | +87 arquivos | |
+| … | | +88 arquivos | |
 
 ## Testes
 
