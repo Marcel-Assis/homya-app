@@ -239,7 +239,7 @@ export default function Hoje() {
                 feito={false}
                 aoMarcar={!conta && temCheck(i) ? () => resolver(i) : undefined}
                 aoTocar={abrir(i)}
-                rotuloTocar={conta ? `Abrir ${i.titulo}` : undefined}
+                rotuloTocar={conta ? [`Abrir ${i.titulo}`, conta.valor, conta.pilula].filter(Boolean).join(', ') : undefined}
                 fim={
                   conta ? (
                     <>
