@@ -18,6 +18,8 @@ funcionalidades:
         evidencia: src/components/ui/Seda.tsx#CartaoVidro
       - regra: 'As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento.'
         evidencia: src/components/ui/Seda.tsx#CampoIA
+      - regra: 'Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), órbita (Hoje), cesta (Compras) e pizza (Dinheiro); a órbita do meio gira uma volta a cada 12 s e para com reduzir movimento.'
+        evidencia: src/components/ui/Seda.tsx#IconeQueGira
     regras_estado: lido-no-codigo
     plano: todos
     plataforma: todas

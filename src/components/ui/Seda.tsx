@@ -8,6 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -208,6 +209,28 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
 }
 
 /* ---------- MenuVidro ---------- */
+/* o ícone do meio (a órbita do Hoje) gira devagar, uma volta a cada 12 s (Gus, 04/12/2026); parado com reduzir movimento */
+const VOLTA_MS = 12000;
+function IconeQueGira({ icone: I, cor }: { icone: LucideIcon; cor: string }) {
+  const menos = useMenosMovimento();
+  const giro = useSharedValue(0);
+  useEffect(() => {
+    if (menos) {
+      cancelAnimation(giro);
+      giro.value = 0;
+      return;
+    }
+    giro.value = withRepeat(withTiming(360, { duration: VOLTA_MS, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(giro);
+  }, [menos, giro]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value}deg` }] }));
+  return (
+    <Animated.View style={estilo}>
+      <I color={cor} size={22} strokeWidth={traco(22)} />
+    </Animated.View>
+  );
+}
+
 export type AbaDoMenu = { id: string; nome: string; icone: LucideIcon };
 
 /* as abas na ordem do menu; a do meio (o Hoje, ou a de id `destaque`) é o botão redondo. `novas`: as abas com algo que você
@@ -245,7 +268,7 @@ export function MenuVidro({
           return (
             <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
               <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
-                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={22} strokeWidth={traco(22)} />
+                <IconeQueGira icone={I} cor={on ? cores['acao-texto'] : cores['texto-suave']} />
                 {ponto(a.id)}
               </View>
               <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>

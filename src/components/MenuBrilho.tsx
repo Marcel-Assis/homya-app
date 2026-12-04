@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { House, ShoppingBag, Plus, Sun, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartPie, Orbit, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -34,13 +34,14 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
    o Seu perfil abre pela foto do alto */
 /* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio */
 const ORDEM = ['eu', 'casa', 'index', 'compras', 'dinheiro'];
-/* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
+/* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
+   (que gira devagar, ver MenuVidro), a cesta e a pizza */
 const ICONE: Record<string, LucideIcon> = {
-  index: Sun,
-  eu: User,
-  compras: ShoppingBag,
-  casa: House,
-  dinheiro: Wallet,
+  index: Orbit,
+  eu: UserRound,
+  compras: ShoppingBasket,
+  casa: Armchair,
+  dinheiro: ChartPie,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
