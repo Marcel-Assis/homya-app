@@ -18,7 +18,6 @@ import { Botao, Campo, Divisoria, LuzDoAlto, MarcaApple, MarcaGoogle, Segmentado
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
-import { manutencaoH1Ativa } from '@/dados/acessoTemporarioH1';
 import { useTema } from '@/tema/TemaProvider';
 
 type Modo = 'entrar' | 'criar';
@@ -35,7 +34,7 @@ const jaEntrouNaWeb = () => {
 export default function Entrar() {
   const insets = useSafeAreaInsets();
   const { modo: tema } = useTema();
-  const [modo, setModoBruto] = useState<Modo>(() => (manutencaoH1Ativa()||jaEntrouNaWeb() ? 'entrar' : 'criar'));
+  const [modo, setModoBruto] = useState<Modo>(() => (jaEntrouNaWeb() ? 'entrar' : 'criar'));
   const escolheu = useRef(false);
   const [verSenha, setVerSenha] = useState(false);
   const [desvio, setDesvio] = useState<Desvio | undefined>();
@@ -63,7 +62,6 @@ export default function Entrar() {
   }, []);
   /* trocar de caminho guarda o e-mail e a senha e limpa os erros */
   const setModo = (m: Modo) => {
-    if(m==='criar'&&manutencaoH1Ativa())return;
     escolheu.current = true;
     setErro({});
     setAviso('');
@@ -99,7 +97,7 @@ export default function Entrar() {
     setEnviando('');
     novoCaptcha();
     if (r.erro) setErro({ geral: r.erro });
-    setDesvio(manutencaoH1Ativa()?undefined:r.desvio);
+    setDesvio(r.desvio);
     if (r.confirmar) setConfirmar(true);
   };
 
@@ -163,7 +161,7 @@ export default function Entrar() {
           </View>
         ) : (
           <>
-            {!manutencaoH1Ativa()?<View className="mb-6">
+            <View className="mb-6">
               <Segmentado
                 rotulo="Criar cadastro ou entrar"
                 opcoes={[
@@ -173,7 +171,7 @@ export default function Entrar() {
                 valor={modo}
                 aoMudar={setModo}
               />
-            </View>:<Texto tom="suave" className="mb-4">Acesso temporário para contas existentes autorizadas.</Texto>}
+            </View>
             {!configurado ? (
               <Texto estilo="detalhe" tom="atrasado" className="mb-4">
                 Falta o arquivo .env com o endereço do Supabase. Veja o LEIA-ME.

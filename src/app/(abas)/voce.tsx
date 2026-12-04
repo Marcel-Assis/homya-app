@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Blocks, CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
+import { CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
 import { MOEDAS_LIGADAS } from '@/dados/moedas';
 import { useAdminDoApp } from '@/dados/beneficios';
-import { useHomya2Liberado } from '@/dados/homya2';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
@@ -39,8 +38,6 @@ export default function SeuPerfil() {
   const tudo = useLiberarTudo();
   /* admin do app (app_admins): os benefícios das moedas */
   const adminDoApp = useAdminDoApp();
-  /* Homya 2: a área fechada, só para as contas com a flag (Gus, 03/12) */
-  const homya2 = useHomya2Liberado();
   const { ctx: ctxP, jogo, ligados, plano } = usePerfil();
   const [janela, setJanela] = useState<'' | 'senha' | 'fale'>('');
   if (!casa) return null;
@@ -61,7 +58,6 @@ export default function SeuPerfil() {
         {/* as moedas do Plus (proposta 01/11): no Grátis a página abre com a prévia e o convite */}
         {ligados && MOEDAS_LIGADAS ? <Linha titulo="Recompensas" icone={Coins} aoTocar={() => router.push('/eu/recompensas')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
-        {homya2 ? <Linha titulo="Homya 2" icone={Blocks} valor="Em testes" aoTocar={() => router.push('/h2')} /> : null}
       </Grupo>
 
       {/* a ajuda: as perguntas, o que é novo e a conversa com a equipe */}

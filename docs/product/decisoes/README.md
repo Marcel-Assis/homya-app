@@ -12,9 +12,10 @@ Duas formas, uma para cada tamanho:
 | [0002](0002-estrutura-da-documentacao.md) | Documentação viva: catálogos YAML + páginas geradas + AGENTS.md canônico | proposta |
 | [0003](0003-backend-versionado.md) | Versionar o backend no homya-app com ambiente descartável | aprovada (Gus, 24/11) e executada |
 | [0004](0004-monolito-modular.md) | Monólito modular por funcionalidade, sem microsserviços | proposta |
-| [0005](0005-homya-2-hospedeiro.md) | Homya 2.0 dentro do app atual, liberado por flag | aprovada (Gus, 30/11); tema e entrada substituídos pela 0008 |
-| [0006](0006-assistente-ia-interpreta.md) | A IA interpreta, o código planeja, o banco aplica | proposta técnica; vale para o assistente interno (congelado), não para o conector (0008) |
+| [0005](0005-homya-2-hospedeiro.md) | Homya 2.0 dentro do app atual, liberado por flag | substituída pela 0009 (Gus, 04/12) |
+| [0006](0006-assistente-ia-interpreta.md) | A IA interpreta, o código planeja, o banco aplica | substituída pela 0009 (Gus, 04/12) |
 | [0007](0007-e2ee-sem-alegacao.md) | E2EE fora do MVP e sem alegação | proposta |
-| [0008](0008-homya-2-conector.md) | O Homya 2 é um conector da IA da pessoa, no app e no banco atuais | aprovada (Gus, 03/12) |
+| [0008](0008-homya-2-conector.md) | O Homya 2 é um conector da IA da pessoa, no app e no banco atuais | substituída pela 0009 (Gus, 04/12) |
+| [0009](0009-foco-na-casa.md) | O Homya volta ao foco da casa e o Homya 2 sai do app e do servidor | aprovada (Gus, 04/12) |
 
 Modelo de ADR: copie [0001](0001-indice-gerado.md). Número novo = o próximo livre; nunca reescreva uma ADR aceita: crie outra que a substitui.

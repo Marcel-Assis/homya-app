@@ -1,5 +1,8 @@
 # Homya 2.0: documento vivo de execução
 
+> **ENCERRADO (Gus, 04/12/2026, [ADR 0009](../../product/decisoes/0009-foco-na-casa.md), DEC-M-019):** o Homya volta ao foco da casa e o código do Homya 2 saiu do app.
+> Esta pasta é só histórico: não ler como direção nem retomar daqui.
+
 > Estado operacional do Homya 2.0. **Ler primeiro** em toda sessão, depois [mvp.md](mvp.md). Especificação oficial: [especificacao.md](especificacao.md)
 > (a seção 20 prevalece). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > Atualizar ao fim de cada lote, no formato abaixo; não marcar como feito o que só foi planejado; citar SHA, PR, run e evidência.
@@ -17,7 +20,7 @@
 1. Marcel conecta a IA dele ao conector e usa no dia a dia; registrar o que faltou em blocos (lote C2).
 2. Tema escuro da área do Homya 2 (thread própria), com prints.
 3. Decidir o destino do assistente interno da v190 (manter congelado, remover ou virar bloco do conector).
-4. Publicar o conector nos diretórios do ChatGPT e do Claude ([lojas/diretorios-ia](../../../lojas/diretorios-ia/README.md)): falta publicar a `homya-mcp` v4,
+4. Publicar o conector nos diretórios do ChatGPT e do Claude (lojas/diretorios-ia, removida em 04/12): falta publicar a `homya-mcp` v4,
    testar `https://homya.app/mcp`, abrir o conector para todos (decisão do Gus), e-mail de suporte, conta de teste e os envios (Gus ou Marcel).
 
 ## Histórico de 30/11 (assistente interno, congelado)

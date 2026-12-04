@@ -895,7 +895,7 @@ decisoes:
   modulos:
   - plataforma
   - privacidade
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: Quando o custo por resolução útil passar do teto no dogfooding, ou antes do beta comercial (franquias e preços).
 - id: DEC-M-004
   quem: Gus
@@ -906,7 +906,7 @@ decisoes:
   modulos:
   - hoje
   - plataforma
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: Se a experiência exigir navegação própria que o app atual não comporte, ou na promoção do 2.0 a todos.
 - id: DEC-M-005
   quem: Gus
@@ -918,7 +918,7 @@ decisoes:
   - plataforma
   - privacidade
   - dinheiro
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: A cada marco (MVP, dogfooding, beta), ou se uma nova versão da documentação mestre for enviada.
 - id: DEC-M-015
   quem: Gus
@@ -927,10 +927,9 @@ decisoes:
   fonte: thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya)
   texto: 'Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não há migração no fim. Visão: a pessoa conecta a IA que já usa (ChatGPT, Claude, Gemini) e essa IA manda o Homya orquestrar componentes prontos, como blocos de Scratch; o caminho é o Homya ser um conector MCP com o login OAuth do próprio Supabase Auth. (Numeração a partir de 015 porque 006 a 014 existem na branch do PR #328, que não entrou na main.)'
   modulos:
-  - assistente
   - plataforma
   - privacidade
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: Quando o conector for aberto para mais contas, ou se o OAuth do Supabase Auth deixar de servir aos conectores das IAs.
 - id: DEC-M-016
   quem: Gus
@@ -949,9 +948,9 @@ decisoes:
   fonte: docs/product/decisoes/0008-homya-2-conector.md
   texto: 'A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout novo continua com prints antes e o ok do Gus ou do Marcel. Detalhe (Gus, thread "Criar o visual premium do Homya 2", 03/12): base obsidiana e grafite, texto titânio e branco, destaque prata azulada, cor só quando carrega significado, ícones Lucide de traço fino, a forma da IA com quatro estados (disponível, escutando, processando, respondendo) e navegação própria da área (Hoje, Minha vida, Planejar e Perfil); "nada de claro por enquanto".'
   modulos:
-  - assistente
+  - plataforma
   - design-system
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: Quando a identidade visual do Homya 2 for aprovada por prints, ou se o Homya 2 for aberto a todos (decidir se o tema vira o do app).
 - id: DEC-M-018
   quem: Gus
@@ -960,6 +959,18 @@ decisoes:
   fonte: thread "Integrar chat com IA no Homya 2" (projeto Homya), cartão de decisão 03:31Z
   texto: 'O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo por pessoa e o teto global de US$ 15/mês. Usa os mesmos blocos do conector; a IA propõe, a pessoa aplica e pode desfazer. A conversa fica só no aparelho.'
   modulos:
-  - assistente
-  estado: aprovada pelo proprietário
+  - plataforma
+  estado: substituída pela DEC-M-019 (Gus, 04/12/2026)
   revisar_quando: Se o custo por pessoa passar de US$ 1/mês, se o chat for aberto a todos, ou se alguma IA passar a permitir login com a assinatura da pessoa.
+- id: DEC-M-019
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya); docs/product/decisoes/0009-foco-na-casa.md
+  texto: 'O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). O Homya 2 e a IA saem do app e do servidor: área /h2, chat, conector MCP (homya-mcp, homya.app/mcp, OAuth), assistente da v190 e o modo de manutenção temporário (#308). Substitui DEC-M-003, DEC-M-004, DEC-M-005, DEC-M-015, DEC-M-017 e DEC-M-018. O lado pessoal fica como está até uma avaliação própria; nada dele sai sem o ok do Gus ou do Marcel. Motivo: o casal que testa elogiou justamente a parte da casa (aviso quando alguém paga uma conta, atribuir as contas, ver quanto estão gastando).'
+  modulos:
+  - plataforma
+  - dinheiro
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus ou o Marcel quiserem retomar uma IA no Homya; nesse caso, começar por uma proposta nova, não pelo código antigo (que fica só no histórico do git).

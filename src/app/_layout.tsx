@@ -2,7 +2,7 @@
 import '@/global.css';
 
 import { useEffect } from 'react';
-import { Platform,View } from 'react-native';
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,11 +17,10 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AvisoProvider, BarraDoTeclado, ComemorarProvider,Botao,Texto } from '@/components/ui';
+import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/ui';
 import { AvisoDaRecusa } from '@/components/SeloRede';
 import { RecuperarSenha } from '@/components/RecuperarSenha';
 import { useConviteDoLink } from '@/dados/conviteLink';
-import { useRetomarConsentimento } from '@/dados/homya2';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
 import { ligarErros } from '@/dados/erros';
@@ -35,7 +34,7 @@ SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
 function Portao() {
-  const { carregando, sessao, casa, recuperacao, encerrarRecuperacao,acessoH1,trocarContaH1 } = useSessao();
+  const { carregando, sessao, casa, recuperacao, encerrarRecuperacao } = useSessao();
   const { modo, cores } = useTema();
   useMedirUso(); // abertura, abas e erros para o painel do administrador
   useConviteDoLink(); // o link de convite que abriu o app fica guardado até as boas-vindas
@@ -46,7 +45,6 @@ function Portao() {
   if (!carregando) marcar('sessao');
   if (fontes) marcar('fontes');
   if (erroFontes) marcar('fontesErro');
-  useRetomarConsentimento(!!sessao, pronto); // Homya 2: a IA pediu acesso antes do login
   useEffect(() => {
     if (!pronto) return;
     marcar('pronto');
@@ -54,12 +52,6 @@ function Portao() {
     tirarAbertura();
   }, [pronto]);
   if (!pronto) return null;
-  if(acessoH1==='negado'||acessoH1==='indisponivel')return <View className="flex-1 justify-center p-6 gap-4">
-    <Texto estilo="titulo">{acessoH1==='negado'?'Acesso temporariamente restrito':'Não foi possível verificar o acesso'}</Texto>
-    <Texto tom="suave">{acessoH1==='negado'?'Esta conta ainda não está autorizada durante a manutenção. Seus dados foram preservados.':'Confira sua conexão e tente novamente.'}</Texto>
-    <Botao titulo="Entrar com outra conta" onPress={()=>void trocarContaH1()}/>
-    <Botao titulo="Voltar à manutenção" tipo="contorno" onPress={()=>{if(Platform.OS==='web')window.location.assign('/sair-homya');}}/>
-  </View>;
   if (recuperacao) return <RecuperarSenha recuperacao={recuperacao} aoSair={encerrarRecuperacao} />;
   return (
     <>
@@ -73,10 +65,6 @@ function Portao() {
         </Stack.Protected>
         <Stack.Protected guard={!!sessao && !!casa}>
           <Stack.Screen name="(abas)" />
-        </Stack.Protected>
-        {/* Homya 2: a IA da pessoa pede acesso por aqui (OAuth do Supabase Auth); com sessão, com ou sem casa */}
-        <Stack.Protected guard={!!sessao}>
-          <Stack.Screen name="oauth/consent" />
         </Stack.Protected>
       </Stack>
       <BarraDoTeclado />

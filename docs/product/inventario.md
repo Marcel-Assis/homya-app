@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (76)
+## Rotas (67)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -43,7 +43,6 @@
 | `/eu/aparencia` | `src/app/(abas)/eu/aparencia.tsx` | personalizacao | `personalizacao.aparencia` |
 | `/eu/beneficios` | `src/app/(abas)/eu/beneficios.tsx` | gamificacao | `gamificacao.beneficios` |
 | `/eu/casas` | `src/app/(abas)/eu/casas.tsx` | perfil | `casa.trocar` |
-| `/eu/homya2` | `src/app/(abas)/eu/homya2.tsx` | assistente | `assistente.area-h2` |
 | `/eu/listas` | `src/app/(abas)/eu/listas.tsx` | habitos | `compras.outras` |
 | `/eu/mensagens` | `src/app/(abas)/eu/mensagens.tsx` | notificacoes | `perfil.ajuda` |
 | `/eu/moedas` | `src/app/(abas)/eu/moedas.tsx` | gamificacao | `gamificacao.moedas` |
@@ -57,25 +56,17 @@
 | `/eu/recompensas` | `src/app/(abas)/eu/recompensas.tsx` | gamificacao | `gamificacao.moedas` |
 | `/eu/rotina` | `src/app/(abas)/eu/rotina/index.tsx` | rotina | `rotina` |
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
-| `/h2` | `src/app/(abas)/h2/index.tsx` | assistente | `assistente.visual-h2` |
-| `/h2/conversa` | `src/app/(abas)/h2/conversa.tsx` | assistente | `assistente.chat-h2` |
-| `/h2/perfil` | `src/app/(abas)/h2/perfil.tsx` | assistente | `assistente.visual-h2` |
-| `/h2/planejar` | `src/app/(abas)/h2/planejar.tsx` | assistente | `assistente.visual-h2` |
-| `/h2/vida` | `src/app/(abas)/h2/vida.tsx` | assistente | `assistente.visual-h2` |
 | `/habito/[id]` | `src/app/(abas)/habito/[id]/index.tsx` | habitos | `habitos.dieta`, `habitos.pagina` |
 | `/habito/[id]/[ex]` | `src/app/(abas)/habito/[id]/[ex].tsx` | habitos.treino | `habitos.treino` |
 | `/habito/[id]/corrida/[dia]` | `src/app/(abas)/habito/[id]/corrida/[dia].tsx` | habitos.corrida | `habitos.corrida` |
 | `/habito/[id]/livro/[livro]` | `src/app/(abas)/habito/[id]/livro/[livro].tsx` | habitos.leitura | `habitos.leitura` |
 | `/habito/[id]/materia/[sid]` | `src/app/(abas)/habito/[id]/materia/[sid].tsx` | habitos.estudo | `habitos.estudo` |
 | `/historico` | `src/app/(abas)/historico.tsx` | compras | `compras.historico` |
-| `/hoje/assistente` | `src/app/(abas)/hoje/assistente.tsx` | assistente | `assistente`, `assistente.revisao` |
 | `/hoje/editar` | `src/app/(abas)/hoje/editar.tsx` | hoje | `hoje.editar` |
-| `/hoje/memoria` | `src/app/(abas)/hoje/memoria.tsx` | assistente | `assistente.memoria` |
 | `/mercado` | `src/app/(abas)/mercado.tsx` | compras | `compras.finalizar`, `compras.mercado` |
 | `/metas` | `src/app/(abas)/metas.tsx` | habitos | `rotina` |
 | `/nota/[id]` | `src/app/(abas)/nota/[id].tsx` | notas | `notas` |
 | `/notas` | `src/app/(abas)/notas.tsx` | notas | `notas` |
-| `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
@@ -83,7 +74,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
 
-## Janelas, páginas montadas e formulários (116)
+## Janelas, páginas montadas e formulários (113)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -177,7 +168,6 @@
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:13` | corpo da rota (personalizacao) |
 | `Pagina` | `src/app/(abas)/eu/plus.tsx:22` | corpo da rota (plus) |
 | `Pagina` | `src/app/(abas)/eu/recompensas.tsx:110` | corpo da rota (gamificacao.moedas) |
-| `PaginaAssistente` | `src/app/(abas)/hoje/assistente.tsx:23` | `assistente.revisao` |
 | `PaginaBolsos` | `src/app/(abas)/dinheiro/bolsos.tsx:22` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:312` | `gamificacao.bordas` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
@@ -188,8 +178,6 @@
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
 | `PaginaGastos` | `src/app/(abas)/dinheiro/gastos.tsx:26` | `dinheiro.gastos` |
-| `PaginaHomya2` | `src/app/(abas)/eu/homya2.tsx:26` | `assistente.area-h2` |
-| `PaginaMemoria` | `src/app/(abas)/hoje/memoria.tsx:22` | `assistente.memoria` |
 | `PaginaMercadoDaCasa` | `src/components/compras/MercadoDaCasa.tsx:19` | `compras.precos` |
 | `PaginaMorador` | `src/components/casa/Morador.tsx:23` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |

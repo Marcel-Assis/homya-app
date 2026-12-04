@@ -47,15 +47,12 @@ const DENTRO: Record<string, string> = {
   carro: 'dinheiro',
 };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
-const SEM_MENU = new Set(['mercado', 'h2']); // o Homya 2 tem o menu dele (h2/_layout.tsx)
+const SEM_MENU = new Set(['mercado']);
 /* telas sem o + flutuante (curadoria 01/11, aprovado pelo Gus): as que já têm o campo de anotar no alto (Compras, outra lista,
    Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
   'compras',
-  /* o assistente (Homya 2.0): o + cobria o Aplicar e o Guardar do fim */
-  'hoje/assistente',
-  'hoje/memoria',
   'voce',
   'dinheiro/bolsos',
   'compras/lista/[k]',

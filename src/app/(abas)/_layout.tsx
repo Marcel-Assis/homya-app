@@ -47,8 +47,6 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
-            <Tabs.Screen name="hoje/assistente" options={{ title: 'Assistente' }} />
-            <Tabs.Screen name="hoje/memoria" options={{ title: 'Memória do assistente' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} />
             {/* as páginas de Dinheiro (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}
@@ -82,9 +80,6 @@ export default function Abas() {
             <Tabs.Screen name="eu/recompensas" options={{ title: 'Recompensas' }} />
             <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />
-            <Tabs.Screen name="eu/homya2" options={{ title: 'Homya 2' }} />
-            {/* a área do Homya 2 (tema e menu próprios, h2/_layout.tsx): o menu do app some lá dentro */}
-            <Tabs.Screen name="h2" options={{ title: 'Homya 2' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
             <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
