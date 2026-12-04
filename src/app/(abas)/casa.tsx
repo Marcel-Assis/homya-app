@@ -108,6 +108,8 @@ export default function Casa() {
   const medidos = comodos.filter(x => x.tem);
   const semNada = comodos.filter(x => !x.tem);
 
+  /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
+  const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
   const marcar = (t: (typeof semana)[number]) => {
     const { desfazer } = concluirTarefa(t);
     aviso(feita(t), { desfazer });
@@ -170,7 +172,7 @@ export default function Casa() {
               )}
               <View style={[s.divisor, { backgroundColor: cores.linha }]} />
               <View style={s.colunas}>
-                <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Hoje: ${cartao.hoje.feitas} de ${cartao.hoje.total} feitas. Abrir Tarefas`} onPress={() => router.navigate('/tarefas')}>
+                <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Hoje: ${cartao.hoje.feitas} de ${cartao.hoje.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
                   <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Hoje</Text>
                   <Text style={[s.valor, { color: cores.texto }]}>{cartao.hoje.total ? `${cartao.hoje.feitas} de ${cartao.hoje.total} feitas` : 'nada para hoje'}</Text>
                 </Pressable>
@@ -195,7 +197,7 @@ export default function Casa() {
 
         {/* 2. Na semana: o que vence até domingo, as atrasadas primeiro; o check à direita (a mão direita) */}
         {semana.length ? (
-          <SecaoSeda titulo="Na semana" acao={{ titulo: 'Agenda', aoTocar: () => router.navigate('/tarefas'), rotulo: 'Abrir todas as tarefas' }}>
+          <SecaoSeda titulo="Na semana" acao={{ titulo: 'Agenda', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
             {semana.map(t => {
               const col = colunaDaConta(t.due_date);
               return (
@@ -243,16 +245,22 @@ export default function Casa() {
                   ) : null}
                 </Pressable>
               ))}
+              {/* os cômodos sem tarefas numa linha só, cada nome abre o seu (editar ou excluir mora na página do cômodo) */}
               {semNada.length ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${semNada.map(x => x.r.n).join(', ')}: sem tarefas. Abrir o primeiro`}
-                  onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: semNada[0]!.r.id } })}
-                  style={[s.semNada, medidos.length ? s.comodoMais : null]}>
-                  <Text style={[s.mini, { color: cores['texto-suave'] }]} numberOfLines={2}>
-                    {`${medidos.length ? '+ ' : ''}${semNada.length > 2 ? `${semNada.slice(0, 2).map(x => x.r.n).join(', ')} e mais ${semNada.length - 2}` : semNada.map(x => x.r.n).join(' e ')}, sem nada a medir`}
-                  </Text>
-                </Pressable>
+                <View style={[s.semNada, medidos.length ? s.comodoMais : null]}>
+                  {medidos.length ? <Text style={[s.mini, { color: cores['texto-suave'] }]}>+</Text> : null}
+                  {semNada.map(({ r }, i) => (
+                    <Pressable
+                      key={r.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${r.n}: sem tarefas`}
+                      onPress={() => router.navigate({ pathname: '/comodo/[id]', params: { id: r.id } })}
+                      style={({ pressed }) => [s.semNadaNome, pressed && { opacity: 0.6 }]}>
+                      <Text style={[s.mini, s.sublinhado, { color: cores['texto-suave'] }]}>{`${r.n}${i < semNada.length - 1 ? ',' : ''}`}</Text>
+                    </Pressable>
+                  ))}
+                  <Text style={[s.mini, { color: cores['texto-suave'] }]}>sem nada a medir</Text>
+                </View>
               ) : null}
               {podeCasa && L.length < 20 ? (
                 <>
@@ -371,7 +379,9 @@ const s = StyleSheet.create({
   comodoMais: { marginTop: ESPACO_SEDA[3] },
   comodoNome: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
   comodoBarra: { marginTop: ESPACO_SEDA[2] },
-  semNada: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  semNada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 },
+  semNadaNome: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  sublinhado: { textDecorationLine: 'underline' },
   adicionar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
   nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
   morador: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
