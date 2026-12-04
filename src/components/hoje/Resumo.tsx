@@ -52,7 +52,8 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
     let vivo=true;
     if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
     return()=>{vivo=false;};
-  },[owner,reler,revisaoPlanos]));
+  /* reler e revisaoPlanos estão de propósito: mudam para contar os planos de novo */
+  },[owner,reler,revisaoPlanos])); // eslint-disable-line react-hooks/exhaustive-deps
   const ativos=painelPlanos?.ativos??(planos?.owner===owner?(planos?.n??0):0);
   const progresso=painelPlanos?.resumo;
   const { marcar: marcarDica } = useDicas();

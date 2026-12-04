@@ -16,11 +16,15 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
-| · `hoje.oquemudou` | O que mudou de lugar | — | implementada | todos |
+| · `hoje.oquemudou` | O que mudou de lugar | — | legado | todos |
 | · `hoje.primeirospassos` | Primeiros passos e Próximo passo | — | implementada | todos |
 | `onboarding` | Boas-vindas e nova casa | — | implementada | todos |
 | · `onboarding.dicas` | Dicas de uma vez | — | implementada | todos |
 | · `onboarding.previas` | Como funciona (prévia de cada seção) | — | implementada | todos |
+
+### O que cada uma faz
+
+- **O que mudou de lugar** (`hoje.oquemudou`): Fora do Hoje desde a Homya Seda (Gus, 04/12/2026, DEC-M-020: o Hoje mostra só o dia); o código fica guardado.
 
 ### Regras
 

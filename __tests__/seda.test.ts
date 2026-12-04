@@ -1,0 +1,66 @@
+/* Homya Seda (DEC-M-020): todas as cores nos dois temas e nas quatro cores da casa, e o contraste AA de cada par que a tela usa:
+   texto 4,5:1 sobre o fundo, o cartão sólido e o vidro (misturado sobre o fundo, que é o pior caso); pílula sobre o fundo dela;
+   o que se toca ou desenha informação (check, faixa, barra cheia) 3:1. */
+import { CORES_DA_CASA, CORES_SEDA, coresSeda, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
+
+const rgb = (hex: string) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
+const lum = (hex: string) => {
+  const [r, g, b] = rgb(hex).map(v => v / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contraste = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+/* a cor translúcida (#rrggbbaa) pousada sobre um fundo liso */
+const sobre = (rgba: string, fundo: string) => {
+  const a = parseInt(rgba.slice(7, 9), 16) / 255;
+  const [f, b] = [rgb(rgba), rgb(fundo)];
+  return '#' + f.map((v, i) => Math.round(v * a + b[i] * (1 - a)).toString(16).padStart(2, '0')).join('');
+};
+
+const MODOS: ModoSeda[] = ['escuro', 'claro'];
+const PARES = MODOS.flatMap(m => CORES_DA_CASA.map(c => [m, c.id] as const));
+
+describe.each(PARES)('Seda no tema %s, cor da casa %s', (modo, cor) => {
+  const c = coresSeda(modo, cor);
+  const vidro = sobre(c.vidro, c.fundo);
+  const fundos = [c.fundo, c.superficie, vidro];
+
+  test('todas as cores existem, em hex', () => {
+    for (const k of CORES_SEDA) expect(c[k]).toMatch(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/);
+  });
+  test('texto e texto suave: 4,5:1 sobre o fundo, o cartão e o vidro', () => {
+    for (const f of fundos) {
+      expect(contraste(c.texto, f)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(c['texto-suave'], f)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test('o ponto do homya. (a cor da casa) e o botão: 4,5:1', () => {
+    expect(contraste(c.marca, c.fundo)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.acao, c['acao-texto'])).toBeGreaterThanOrEqual(4.5);
+  });
+  test('pílulas: 4,5:1 sobre o fundo delas', () => {
+    expect(contraste(c.ok, c['ok-fundo'])).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.alerta, c['alerta-fundo'])).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.erro, c['erro-fundo'])).toBeGreaterThanOrEqual(4.5);
+  });
+  test('iniciais do morador: 4,5:1', () => {
+    expect(contraste(c['morador-1-texto'], c['morador-1'])).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c['morador-2-texto'], c['morador-2'])).toBeGreaterThanOrEqual(4.5);
+  });
+  test('o que se toca ou desenha informação: 3:1 sobre o fundo e o vidro', () => {
+    for (const f of [c.fundo, vidro]) {
+      for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'texto-suave', 'alerta'] as const)
+        expect(contraste(c[k], f)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+test('a luz do fundo: quase preta no escuro, quase branca no claro, e some antes da lista', () => {
+  for (const cor of CORES_DA_CASA) {
+    expect(lum(luzDoFundo('escuro', cor.id).media)).toBeLessThan(0.02);
+    expect(lum(luzDoFundo('claro', cor.id).profunda)).toBeGreaterThan(0.8);
+  }
+  expect(MASCARA_DO_FUNDO[MASCARA_DO_FUNDO.length - 1].opacidade).toBe(0);
+});

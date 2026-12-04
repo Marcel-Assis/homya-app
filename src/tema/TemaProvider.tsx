@@ -6,6 +6,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
+import { coresSeda, COR_DA_CASA_PADRAO, type CorDaCasa } from './seda';
 import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, PALETAS, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
@@ -97,4 +98,11 @@ export function useTema() {
   const t = useContext(Ctx);
   if (!t) throw new Error('useTema fora do TemaProvider');
   return t;
+}
+
+/* as cores da identidade Homya Seda (src/tema/seda.ts) no tema da pessoa; a cor da casa ainda é a padrão (verde) até a Aparência ganhar a escolha */
+export function useSeda(cor: CorDaCasa = COR_DA_CASA_PADRAO) {
+  const { modo } = useTema();
+  const cores = useMemo(() => coresSeda(modo, cor), [modo, cor]);
+  return { cores, modo, cor };
 }

@@ -975,3 +975,27 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando a estratégia do plano com IA for aprovada, ou se o custo por pessoa passar da cota.
+- id: DEC-M-020
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya); design system Homya Seda (https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd); prints em homya-casa-visual/v5 a v13
+  texto: 'A identidade visual nova do Homya é a Homya Seda: escuro por padrão, cartões de vidro desfocado sobre uma luz difusa quase preta que vaza "sem querer" pela borda de um cartão, cor só em status, categoria e morador, botão invertido (nunca verde), quatro cores da casa para a pessoa trocar (verde, azul, âmbar, ametista), o campo da IA no topo de toda aba com sugestões da seção trocando a cada 1 a 2 segundos e sem botão de IA, valor e pílula de status na mesma linha, agenda com data à esquerda, faixa colorida da categoria e check à direita, e o menu flutuante de vidro Pessoal · Casa · Hoje · Compras · Dinheiro com o Hoje no meio; ícones Lucide de contorno. Cada aba mostra o que é dela: o Hoje só o dia (cartão Hoje na casa, resumo da IA do dia, agenda Hoje e Amanhã com a hora à esquerda), o mês e o acerto no Dinheiro, a semana na Casa (prints v13 aprovados). Toda tela nova ou redesenhada segue a Seda à risca; as telas atuais passam uma a uma, com prints e o ok do Gus ou do Marcel. Substitui a identidade Suave conforme cada tela muda.'
+  modulos:
+  - plataforma
+  - hoje
+  - casa
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando todas as abas estiverem na Seda (aí o Suave sai do tokens.ts), ou se o teste com o casal mostrar problema de leitura no escuro.
+- id: DEC-M-021
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya)
+  texto: 'Trabalhar em lotes grandes antes de mandar ao GitHub e rodar só os testes pertinentes ao que mudou: mexeu no Hoje, rodam os testes do Hoje; mexeu na agenda, os da agenda. O PR pronto deixa de rodar a regressão inteira a cada envio e usa a mesma seleção por impacto do rascunho; a regressão completa fica para arquivo crítico (compartilhado por todas as telas), diff incerto e acionamento manual.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um bug escapar para o homya.app por falta de um teste que a seleção não pegou.

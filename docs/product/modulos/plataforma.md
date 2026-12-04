@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (10)
+## Decisões do proprietário (12)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -57,3 +57,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-017` Gus, 03/12/2026: A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout… (docs/product/decisoes/0008-homya-2-conector.md)
 - `DEC-M-018` Gus, 03/12/2026: O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo… (thread "Integrar chat com IA no Homya 2" (projeto Homya), cartão de decisão 03:31Z)
 - `DEC-M-019` Gus, 04/12/2026: O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). A IA fica como o motor que cria e configura as coisas por frase, com os blocos do conector … (thread "Voltar o foco do Homya para a casa" (projeto Homya); docs/product/decisoes/0009-foco-na-casa.md)
+- `DEC-M-020` Gus, 04/12/2026: A identidade visual nova do Homya é a Homya Seda: escuro por padrão, cartões de vidro desfocado sobre uma luz difusa quase preta que vaza "sem querer" pela borda de um cartão, cor só em status, categoria e morador, botão invertido (nunca v… (thread "Voltar o foco do Homya para a casa" (projeto Homya); design system Homya Seda (https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd); prints em homya-casa-visual/v5 a v13)
+- `DEC-M-021` Gus, 04/12/2026: Trabalhar em lotes grandes antes de mandar ao GitHub e rodar só os testes pertinentes ao que mudou: mexeu no Hoje, rodam os testes do Hoje; mexeu na agenda, os da agenda. O PR pronto deixa de rodar a regressão inteira a cada envio e usa a … (thread "Voltar o foco do Homya para a casa" (projeto Homya))

@@ -2730,6 +2730,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/hoje-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/hoje.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2927,6 +2931,10 @@
    "justificativa": "Teste"
   },
   "__tests__/rotinaFoco.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/seda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3551,6 +3559,7 @@
   "src/components/MenuBrilho.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "design-system.seda",
     "shell"
    ]
   },
@@ -4428,6 +4437,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/FundoLuz.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Graficos.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4468,6 +4483,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/Seda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Segmentado.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4483,6 +4504,13 @@
   "src/components/ui/Tela.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/TelaSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda",
+    "hoje"
+   ]
   },
   "src/components/ui/Texto.tsx": {
    "modulo": "design-system",
@@ -4917,6 +4945,7 @@
   "src/dados/regras/amanha.ts": {
    "modulo": "tarefas",
    "funcionalidades": [
+    "hoje",
     "tarefas.amanha"
    ]
   },
@@ -5297,6 +5326,12 @@
     "tarefas.passos"
    ]
   },
+  "src/dados/regras/hojeSeda.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
   "src/dados/regras/icone.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
@@ -5324,7 +5359,6 @@
   "src/dados/regras/linhaDoTempo.ts": {
    "modulo": "hoje",
    "funcionalidades": [
-    "hoje",
     "hoje.linhadotempo",
     "hoje.proxima"
    ]
@@ -5635,12 +5669,19 @@
    "modulo": "design-system",
    "funcionalidades": [
     "P-APARENCIA-DALTONISMO",
-    "P-APARENCIA-TEMA"
+    "P-APARENCIA-TEMA",
+    "design-system.seda"
    ]
   },
   "src/tema/cores-lista.js": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/tema/seda.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/tema/tokens.ts": {
    "modulo": "design-system",
@@ -5722,9 +5763,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 582,
-   "ligados": 353,
-   "justificados": 147,
+   "total": 589,
+   "ligados": 358,
+   "justificados": 149,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

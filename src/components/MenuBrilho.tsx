@@ -1,39 +1,44 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
+/* O menu de baixo. Desde 04/12/2026 (Gus, DEC-M-020, Homya Seda) é o MenuVidro: flutuante, de vidro, na ordem
+   Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
+   (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Dinheiro desligado some).
+   O + flutuante continua nas abas que ainda estão no Suave; no Hoje (já na Seda) quem cria é o campo da IA no alto.
+   Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
    como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
    O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10); desde 30/10 flutua à direita, acima do
    menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras tem a aba dela desde 16/11 (antes morava dentro da Casa). */
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { CalendarDays, House, ShoppingCart, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { House, ShoppingBag, Plus, Sun, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho } from '@/components/ui';
+import { MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
-import type { Aba } from '@/dados/regras/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 
-export const ALTURA_MENU = 70;
+/* a altura do menu de vidro mais a folga dele até a borda de baixo */
+export const ALTURA_MENU = MENU_SEDA.altura + 8;
 
 /* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado);
    16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
    o Seu perfil abre pela foto do alto */
-const ORDEM = ['index', 'eu', 'casa', 'compras', 'dinheiro'];
+/* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio */
+const ORDEM = ['eu', 'casa', 'index', 'compras', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
-  index: CalendarDays,
+  index: Sun,
   eu: User,
-  compras: ShoppingCart,
+  compras: ShoppingBag,
   casa: House,
   dinheiro: Wallet,
 };
@@ -52,6 +57,8 @@ const SEM_MENU = new Set(['mercado']);
    Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
+  /* o Hoje na Seda (Gus, 04/12): sem botão a mais; o campo da IA no alto abre o Criar */
+  'index',
   'compras',
   'voce',
   'dinheiro/bolsos',
@@ -94,18 +101,6 @@ const SEM_MAIS = new Set([
   'analises',
   'eu/semana',
 ]);
-
-/* o pulinho do ícone quando a aba abre (só na troca; ao abrir o app, fica parado) */
-function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
-  const e = useSharedValue(1);
-  const antes = useRef(aberta);
-  useEffect(() => {
-    if (aberta && !antes.current) e.value = withSequence(withTiming(0.84, { duration: 90 }), withSpring(1, MOV.pulo));
-    antes.current = aberta;
-  }, [aberta, e]);
-  const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
-  return <Animated.View style={estilo}>{children}</Animated.View>;
-}
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.
    Na Grafite, sem degradê, fica em preto (branco no escuro) */
@@ -157,40 +152,30 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
   if (SEM_MENU.has(atual)) return null;
+  const abas = ORDEM.flatMap(nomeRota => {
+    if (nomeRota === 'dinheiro' && semDinheiro) return [];
+    const rota = state.routes.find(r => r.name === nomeRota);
+    if (!rota) return [];
+    return [{ id: nomeRota, nome: String(descriptors[rota.key].options.title ?? rota.name), icone: ICONE[nomeRota] }];
+  });
+  /* a aba acesa: a aberta, ou a dona da página dedicada */
+  const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
       {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16} />}
-      <View
-        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-border bg-background px-1.5 pt-2"
-        style={{ height: ALTURA_MENU + insets.bottom }}>
-        {ORDEM.map(nomeRota => {
-          if (nomeRota === 'dinheiro' && semDinheiro) return null;
-          const i = state.routes.findIndex(r => r.name === nomeRota);
-          const rota = state.routes[i];
-          if (!rota) return null;
-          const nome = descriptors[rota.key].options.title ?? rota.name;
-          const aberta = state.index === i || dona === nomeRota;
-          /* alguém da casa fez algo ali que você não viu (o mesmo que acende o sino) */
-          const nova = !aberta && novas.has(nomeRota as Aba);
-          return (
-            <Pressable
-              key={rota.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: aberta }}
-              accessibilityLabel={nova ? `${nome} (novidade)` : nome}
-              onPress={() => (state.index !== i ? navigateToTab(rota.key) : irAoTopoDaAba())}
-              className="min-h-toque flex-1 items-center gap-1">
-              <Pulo aberta={aberta}>
-                <Icone icone={ICONE[nomeRota]} cor={aberta ? 'destaque' : 'muted-foreground'} tamanho={24} />
-                {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
-              </Pulo>
-              <Texto className={cn('text-micro', aberta ? 'font-semi text-destaque' : 'font-media text-muted-foreground')} numberOfLines={1}>
-                {nome}
-              </Texto>
-              {null}
-            </Pressable>
-          );
-        })}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }}>
+        <MenuVidro
+          abas={abas}
+          ativa={ativa}
+          destaque="index"
+          novas={novas as ReadonlySet<string>}
+          aoTocar={id => {
+            const i = state.routes.findIndex(r => r.name === id);
+            if (i < 0) return;
+            if (state.index !== i) navigateToTab(state.routes[i].key);
+            else irAoTopoDaAba();
+          }}
+        />
       </View>
     </>
   );

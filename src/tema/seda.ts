@@ -1,0 +1,103 @@
+/* Homya Seda: a identidade visual nova (Gus, 04/12/2026, DEC-M-020). Telas escuras e calmas, cartões de vidro sobre uma luz difusa que
+   aparece quase sem querer, e cor só onde ela diz alguma coisa (status, categoria, morador). O guia completo é o design system
+   "Homya Seda" (https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd); este arquivo é a fonte das cores dela no app, como o tokens.ts é a do Suave.
+   As telas passam para cá uma a uma, sempre com prints e o ok do Gus ou do Marcel; enquanto isso, o Suave (tokens.ts) segue valendo nas outras.
+   Regras: o botão é invertido (acao), nunca verde; a cor da casa (acento) pinta só a luz do fundo e o ponto do "homya."; texto 4,5:1 sobre
+   o fundo, o cartão sólido e o vidro nos dois temas (o teste __tests__/seda.test.ts confere cada par). */
+
+export type ModoSeda = 'escuro' | 'claro';
+export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
+export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
+/* o tema escuro é o padrão da Seda (Gus, 04/12) */
+export const MODO_SEDA_PADRAO: ModoSeda = 'escuro';
+
+export const CORES_SEDA = [
+  'fundo', 'superficie', 'superficie-2', 'vidro', 'vidro-menu', 'borda', 'brilho', 'linha',
+  'texto', 'texto-suave', 'acao', 'acao-texto', 'marca',
+  'ok', 'ok-fundo', 'alerta', 'alerta-fundo', 'erro', 'erro-fundo', 'barra',
+  'cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos',
+  'morador-1', 'morador-1-texto', 'morador-2', 'morador-2-texto',
+] as const;
+export type CorSeda = (typeof CORES_SEDA)[number];
+export type CoresSeda = Record<CorSeda, string>;
+
+/* vidro, borda, brilho e linha são translúcidos (#rrggbbaa); o vidro pede desfoque (DESFOQUE) e, sem ele, o cartão usa superficie */
+const BASE: Record<ModoSeda, CoresSeda> = {
+  escuro: {
+    fundo: '#050607', superficie: '#1E1E1E', 'superficie-2': '#2A2A2A', vidro: '#1414149E', 'vidro-menu': '#1E1E1EB8',
+    borda: '#FFFFFF14', brilho: '#FFFFFF12', linha: '#FFFFFF12',
+    texto: '#ECECEC', 'texto-suave': '#A8A8A8', acao: '#ECECEC', 'acao-texto': '#0D0D0D', marca: '#4CC38A',
+    ok: '#4CC38A', 'ok-fundo': '#1D3529', alerta: '#F2B154', 'alerta-fundo': '#3A2D1C', erro: '#FF7A7A', 'erro-fundo': '#432424', barra: '#2E2E2E',
+    'cat-casa': '#4CC38A', 'cat-limpeza': '#B79CFF', 'cat-compras': '#7AAEFF', 'cat-servicos': '#F0A35E',
+    'morador-1': '#24364F', 'morador-1-texto': '#A9CBFF', 'morador-2': '#3A2847', 'morador-2-texto': '#E0B8FF',
+  },
+  claro: {
+    fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
+    borda: '#0000000F', brilho: '#FFFFFFFF', linha: '#00000012',
+    texto: '#0D0D0D', 'texto-suave': '#5D5D5D', acao: '#0D0D0D', 'acao-texto': '#FFFFFF', marca: '#087450',
+    ok: '#087450', 'ok-fundo': '#E3F4EC', alerta: '#9A5B00', 'alerta-fundo': '#FDF0DC', erro: '#C62828', 'erro-fundo': '#FCE6E6', barra: '#E6E6E9',
+    'cat-casa': '#0A7F5A', 'cat-limpeza': '#7A4FD1', 'cat-compras': '#2F6FDB', 'cat-servicos': '#B4570B',
+    'morador-1': '#DCEBFF', 'morador-1-texto': '#1D4F9E', 'morador-2': '#F6E3FF', 'morador-2-texto': '#6B2D8F',
+  },
+};
+
+/* as quatro cores da casa, que a pessoa troca em Aparência: o acento é o ponto do "homya." (AA sobre o fundo) e a luz do fundo usa
+   a profunda (a dobra), a media (o corpo da dobra) e a viva (o brilho que vaza). No claro, a mesma ideia em quase branco */
+type Luz = { profunda: string; media: string; viva: string };
+export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSeda, string>; luz: Record<ModoSeda, Luz> }[] = [
+  {
+    id: 'verde', nome: 'Verde', acento: { escuro: '#4CC38A', claro: '#087450' },
+    luz: { escuro: { profunda: '#040807', media: '#07160F', viva: '#2C9A70' }, claro: { profunda: '#EEF3F1', media: '#D5E9E0', viva: '#7FC5A6' } },
+  },
+  {
+    id: 'azul', nome: 'Azul', acento: { escuro: '#7AAEFF', claro: '#2A62C9' },
+    luz: { escuro: { profunda: '#04060C', media: '#08112A', viva: '#3A6FD0' }, claro: { profunda: '#EEF1F6', media: '#D6E0F2', viva: '#89A9E3' } },
+  },
+  {
+    id: 'ambar', nome: 'Âmbar', acento: { escuro: '#F0A35E', claro: '#A64F0A' },
+    luz: { escuro: { profunda: '#080504', media: '#1F0E05', viva: '#C8682A' }, claro: { profunda: '#F5F0EC', media: '#F0DCCB', viva: '#E2A777' } },
+  },
+  {
+    id: 'ametista', nome: 'Ametista', acento: { escuro: '#B79CFF', claro: '#7A4FD1' },
+    luz: { escuro: { profunda: '#07050A', media: '#170A28', viva: '#8C4FD0' }, claro: { profunda: '#F2EFF5', media: '#E3D7EF', viva: '#B994DE' } },
+  },
+];
+const casa = (id: CorDaCasa) => CORES_DA_CASA.find(c => c.id === id) ?? CORES_DA_CASA[0];
+
+export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): CoresSeda {
+  return { ...BASE[modo], marca: casa(cor).acento[modo] };
+}
+
+/* a luz do fundo (FundoLuz): duas dobras grandes quase pretas e um trecho curto de brilho desfocado que vaza pela borda de um cartão.
+   Sem fio fino nas bordas, só luz desfocada, que esconde as imperfeições do traço (Gus, 04/12: "luz aparecendo sem querer").
+   Desenho num quadro de 390 × 844, alinhado ao topo e cortado nas laterais (xMidYMin slice). */
+export const DOBRA_PRINCIPAL = 'M-60 160 C 80 300, 120 520, 470 560';
+export const DOBRA_DE_CIMA = 'M140 -60 C 180 120, 300 200, 470 190';
+export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) {
+  const e = modo === 'escuro';
+  const l = casa(cor).luz[modo];
+  return {
+    fundo: e ? '#050607' : '#F5F6F6',
+    ...l,
+    /* o trecho que brilha: de 50% a 86% do comprimento da dobra, mais forte em 70% */
+    brilho: { inicio: 0.5, pico: 0.7, fim: 0.86, opacidade: e ? 1 : 0.5, largura: 40, desfoque: 13 },
+    sombra: e ? 0.8 : 0.12,
+    corDaSombra: e ? '#000000' : '#2B5D48',
+    opacidadeDeCima: e ? 1 : 0.9,
+  };
+}
+/* a luz some antes da lista: máscara de 100% até 38% da altura, 35% em 70% e zero no fim */
+export const MASCARA_DO_FUNDO = [
+  { ate: 0, opacidade: 1 },
+  { ate: 0.38, opacidade: 1 },
+  { ate: 0.7, opacidade: 0.35 },
+  { ate: 1, opacidade: 0 },
+] as const;
+
+/* forma, espaço e desfoque da Seda (os mesmos números do guia) */
+export const RAIO_SEDA = { faixa: 3, botao: 14, campo: 16, cartao: 22, menu: 34, pilula: 999 } as const;
+export const ESPACO_SEDA = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 18, 6: 20, 7: 24, 8: 32, toque: 44 } as const;
+export const DESFOQUE = { vidro: 22, menu: 20 } as const;
+export const MENU_SEDA = { altura: 68, hoje: 46, subidaDoHoje: 14, margem: 16 } as const;
+/* as sugestões do campo da IA trocam a cada 1,5 s (Gus, 04/12: "a cada 1 ou 2 segundos") */
+export const TROCA_DA_SUGESTAO_MS = 1500;

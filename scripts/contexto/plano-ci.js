@@ -35,7 +35,9 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   if (tudo || incerto) { modo = 'completo'; motivo = 'solicitação integral ou diff incerto'; }
   else if (!nomes.length) { modo = 'nenhum'; motivo = 'nenhuma alteração detectada'; }
   else if (soDocs) { modo = 'documental'; motivo = 'somente documentação'; }
-  else if (pronto || criticos.length) { modo = 'completo'; motivo = pronto ? 'PR funcional pronto: regressão no SHA atual' : 'arquivo crítico, removido ou não classificado'; }
+  /* PR pronto também usa a seleção por impacto: o Gus quer lotes grandes e só os testes do que mudou (04/12/2026, DEC-M-021).
+     A regressão inteira fica para arquivo crítico (compartilhado por todas as telas), diff incerto e acionamento manual. */
+  else if (criticos.length) { modo = 'completo'; motivo = 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }
   return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
 }

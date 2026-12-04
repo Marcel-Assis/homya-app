@@ -6,10 +6,10 @@ test('curadoria isolada não roda aplicação nem banco', () => {
   const r = classificar([p('docs/product/curadoria/inventario/3.1/README.md')], { pronto: true });
   assert.equal(r.modo, 'documental'); assert.equal(r.curadoria, true); assert.equal(r.banco, false);
 });
-test('código localizado em rascunho usa seleção; PR pronto usa tudo', () => {
+test('código localizado usa seleção, em rascunho e no PR pronto (DEC-M-021)', () => {
   const a = [p('src/regras/carro.ts'), p('docs/product/modulos/carro.md')];
   assert.equal(classificar(a).modo, 'seletivo');
-  assert.equal(classificar(a, { pronto: true }).modo, 'completo');
+  assert.equal(classificar(a, { pronto: true }).modo, 'seletivo');
 });
 test('autenticação, dados, tema, UI compartilhada e configuração exigem tudo', () => {
   for (const a of ['src/dados/fila.ts','src/auth/login.ts','src/tema/tokens.ts','src/components/ui/Botao.tsx','package-lock.json','scripts/contexto/verificar.js','.github/workflows/testes.yml']) {
@@ -39,11 +39,11 @@ test('contratos de organização, finanças e casa ampliam sem duplicar', () => 
   assert.ok(c.testes.includes('__tests__/pedidos.test.ts'));
   assert.equal(new Set(c.testes).size, c.testes.length);
 });
-test('complementos não dispensam regressão nem são acionados por mera documentação', () => {
+test('complementos valem também no PR pronto e não são acionados por mera documentação', () => {
   const a = [p('src/components/compras/Item.tsx')];
   assert.equal(classificar(a).modo, 'seletivo');
   assert.ok(classificar(a).complementos.testes.includes('__tests__/compras.test.ts'));
-  assert.deepEqual(classificar(a, { pronto: true }).complementos.testes, []);
+  assert.ok(classificar(a, { pronto: true }).complementos.testes.includes('__tests__/compras.test.ts'));
   assert.deepEqual(classificar([p('docs/product/modulos/compras.md')]).complementos.testes, []);
   assert.deepEqual(classificar([p('__tests__/compras.test.ts')]).complementos.testes, []);
 });

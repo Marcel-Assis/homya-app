@@ -22,14 +22,16 @@
 - **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; o cliente tem os tipos do banco (`src/dados/banco.tipos.ts`, gerado: depois de cada migração, gere de novo; `chamarFuncao` e `gravarLinha` só aceitam nome que existe, e `solto` é o cliente sem tipos para o argumento null de propósito); tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
-- **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
-  quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/tokens.test.ts`; cor nova entra lá. Detalhe em padroes/interface.md.
+- **Identidade visual: Homya Seda** (Gus, 04/12/2026, DEC-M-020; guia em [padroes/interface.md](docs/product/padroes/interface.md#homya-seda-a-identidade-nova-gus-04122026-dec-m-020)).
+  Toda tela nova ou redesenhada segue a Seda à risca: cores de `src/tema/seda.ts` (`useSeda().cores`) e as peças `FundoLuz`, `CartaoVidro`, `CampoIA`,
+  `Pilula`, `LinhaAgenda` e `MenuVidro`. As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
+  uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
+- **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/seda.test.ts` (Seda) e `__tests__/tokens.test.ts` (Suave); cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus ou do Marcel. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
-- PR em rascunho primeiro. O CI `Testes` seleciona por impacto no rascunho, dispensa app em documentação pura e roda regressão completa em cada SHA de PR funcional pronto. Merge pelo método "merge".
+- PR em rascunho primeiro. **Lotes grandes e só os testes pertinentes** (Gus, 04/12/2026, DEC-M-021): junte o trabalho num lote e envie ao GitHub uma vez; o CI `Testes` seleciona por impacto (mexeu no Hoje, testes do Hoje), dispensa app em documentação pura e só roda a regressão completa para arquivo crítico (fila, dados, tema, peças compartilhadas, configuração), diff incerto ou acionamento manual. Merge pelo método "merge".
 - Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
@@ -57,6 +59,6 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 Rumo vigente (Gus, 04/12/2026, DEC-M-019 e [ADR 0009](docs/product/decisoes/0009-foco-na-casa.md)): o Homya é para quem mora junto organizar a casa:
 contas (quem paga, aviso quando alguém pagou), o orçamento doméstico do mês (no lugar da planilha), tarefas e compras. Prioridade nas telas da Casa, do Dinheiro e das Compras.
 A IA é o **motor** que cria e configura as coisas por frase: só pelos blocos de `supabase/functions/homya-mcp` (conector da IA da pessoa e chat com a IA do Homya),
-com o RLS da pessoa, atrás da flag `app_metadata.homya_2` enquanto está em testes ([módulo](docs/product/modulos/assistente.md)). Um tema só (Suave v5): a área escura `/h2`
+com o RLS da pessoa, atrás da flag `app_metadata.homya_2` enquanto está em testes ([módulo](docs/product/modulos/assistente.md)). A identidade é a Homya Seda (acima); a área escura `/h2`
 e o assistente da v190 saíram. `docs/evolution/homya-2/`, o banco `homya-2` e os PRs #267 a #328 são só histórico. O lado pessoal fica como está; nada dele sai sem o ok
 do Gus ou do Marcel. Nenhum dado pessoal no Git (nem e-mail).

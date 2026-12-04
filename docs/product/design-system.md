@@ -1,10 +1,11 @@
 # Design system
 
-> As regras vivas estão em [padroes/interface.md](padroes/interface.md) (identidade "Suave", cores, contraste, espaço, letras, movimento), vindas do CLAUDE.md em 24/11. Esta página só aponta onde estão no código.
+> As regras vivas estão em [padroes/interface.md](padroes/interface.md) (a identidade nova **Homya Seda** no alto; o "Suave", cores, contraste, espaço, letras, movimento abaixo), vindas do CLAUDE.md em 24/11. Esta página só aponta onde estão no código.
 
 | Assunto | Onde |
 |---|---|
-| Tokens (cores, paletas, famílias, letras, espaço) | `src/tema/tokens.ts`; o AA de cada par em `__tests__/tokens.test.ts` |
+| **Homya Seda** (a identidade nova, DEC-M-020; guia: [design system Homya Seda](https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd)) | `src/tema/seda.ts` (`coresSeda`, `CORES_DA_CASA`, `luzDoFundo`); `useSeda()` no `TemaProvider`; peças `FundoLuz` e `Seda.tsx` (`CartaoVidro`, `CampoIA`, `Pilula`, `LinhaAgenda`, `MenuVidro`); o AA em `__tests__/seda.test.ts` |
+| Tokens do Suave (até cada tela passar para a Seda) | `src/tema/tokens.ts`; o AA de cada par em `__tests__/tokens.test.ts` |
 | Tema e paleta da pessoa | `src/tema/TemaProvider.tsx` (`coresDe`, `PALETAS`) |
 | Peças | `src/components/ui/` (lista em `ui/index.ts`): `Tela`, `Grupo`, `Linha`, `LinhaItem`, `Escolha`, `MaisOpcoes`, `Cartao`, `Capa`, `Divisoria`, `Fichas`, `Atalhos`, `Graficos`, `Etapas`, `Previa`, `Excluir`, `Movimento`, `Comemorar` |
 | Ícones | só Lucide, pelo `Icone` |
