@@ -14,8 +14,8 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
-const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'pagar_conta', 'tirar_da_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
+const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'mudar_plano', 'pagar_conta', 'tirar_da_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -423,5 +423,67 @@ describe('dinheiro da casa pela IA', () => {
       { id: 'b2', title: 'Celular', amount: 50, due_day: 9, variable: false, currency: null, assigned_to: null, private: true },
     ], [], q);
     expect(s.contas.map(c => [c.id, c.quem_paga])).toEqual([['b1', 'Ana Souza'], ['b2', 'você']]);
+  });
+});
+
+/* rodada 3b: o plano do mês (Gus, 04/12/2026) */
+import {
+  PADRAO_PARTE, TIPOS_CONTA as TIPOS_CONTA_IA, TIPOS_DO_LIMITE, estruturaDoPlano, lerMudarPlano, parteDoTipo as parteDoTipoIa, textoDoPlano, voltaDoPlano,
+} from '../supabase/functions/homya-mcp/blocos';
+import { PADRAO, TIPOS_CONTA, comDivisao, comLimite, comParte, comSemPlano, parteDoTipo } from '../src/dados/regras/plano';
+
+describe('plano do mês pela IA', () => {
+  const SEM_VERBA = { market_budget: null, market_budget_period: null };
+  const antes = { p: [60, 30, 10], g: { Cartão: 'n' }, l: { Streaming: 80 } };
+
+  test('as listas são as do app', () => {
+    expect(TIPOS_CONTA_IA).toEqual(TIPOS_CONTA);
+    expect(PADRAO_PARTE).toEqual(PADRAO);
+    expect(TIPOS_DO_LIMITE).not.toContain('Guardar');
+    expect(TIPOS_DO_LIMITE).not.toContain('Mercado');
+    for (const t of ['Cartão', 'Streaming', 'Inventado', 'Mercado']) expect(parteDoTipoIa(antes, t)).toBe(parteDoTipo(antes, t));
+  });
+
+  test('grava o mesmo que as janelas do Plano', () => {
+    const ok = (a: Record<string, unknown>) => {
+      const r = lerMudarPlano({ ...a, confirmado: true }, antes, SEM_VERBA);
+      if ('erro' in r) throw new Error(r.erro);
+      return r;
+    };
+    expect(ok({ divisao: { essencial: 50, desejos: 30, guardar: 20 } }).plano).toEqual(comDivisao(antes, [50, 30, 20]));
+    expect(ok({ dividir_renda: false }).plano).toEqual(comSemPlano(antes));
+    expect(ok({ limite_tipo: 'Streaming', limite_valor: 0 }).plano).toEqual(comLimite(antes, 'Streaming', 0));
+    expect(ok({ limite_tipo: '🍽️ Comer fora', limite_valor: 400 }).plano).toEqual(comLimite(antes, '🍽️ Comer fora', 400));
+    expect(ok({ parte_tipo: 'Cartão', parte: 'desejos' }).plano).toEqual(comParte(antes, 'Cartão', 'w'));
+    expect(ok({ verba_mercado: 1200 })).toEqual({ verba: { market_budget: 1200, market_budget_period: 'month' }, resumo: ['verba do mercado R$ 1.200,00 por mês'] });
+    expect(lerMudarPlano({ divisao: { essencial: 50, desejos: 30, guardar: 30 }, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
+    expect(lerMudarPlano({ limite_tipo: 'Mercado', limite_valor: 10, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
+    expect(lerMudarPlano({ dividir_renda: false }, antes, SEM_VERBA)).toHaveProperty('erro'); // sem confirmar
+  });
+
+  test('desfazer volta ao que era', () => {
+    const verba = { market_budget: 900, market_budget_period: 'week' };
+    const pedido = { divisao: { essencial: 50, desejos: 30, guardar: 20 }, limite_tipo: 'Streaming', limite_valor: 0, parte_tipo: 'Cartão', parte: 'desejos', verba_mercado: 0, confirmado: true };
+    const volta = voltaDoPlano(pedido, antes, verba)!;
+    expect(volta).toEqual({ confirmado: true, divisao: { essencial: 60, desejos: 30, guardar: 10 }, limite_tipo: 'Streaming', limite_valor: 80, parte_tipo: 'Cartão', parte: 'essencial', verba_mercado: 900, verba_periodo: 'semana' });
+    // aplicar e desfazer dá o plano de antes
+    const ida = lerMudarPlano(pedido, antes, verba);
+    if ('erro' in ida) throw new Error(ida.erro);
+    const vol = lerMudarPlano(volta, ida.plano!, ida.verba!);
+    if ('erro' in vol) throw new Error(vol.erro);
+    expect(vol.plano).toEqual({ ...antes, g: { Cartão: 'n' }, l: { Streaming: 80 } });
+    expect(vol.verba).toEqual(verba);
+    // a casa sem plano volta a ficar sem depois de uma divisão nova
+    expect(voltaDoPlano({ divisao: { essencial: 50, desejos: 30, guardar: 20 } }, { ...antes, sem: true }, verba)).toMatchObject({ dividir_renda: false });
+  });
+
+  test('ver_plano: limites com o que já saiu, o mais apertado primeiro', () => {
+    const s = estruturaDoPlano('2026-12-01', { ...antes, l: { Streaming: 80, '🍽️ Comer fora': 400 } }, { market_budget: 1200, market_budget_period: 'month' }, { Streaming: 95.9, '🍽️ Comer fora': 120 });
+    expect(s.divisao).toEqual({ essencial: 60, desejos: 30, guardar: 10 });
+    expect(s.limites[0]).toEqual({ tipo: 'Streaming', limite: 80, ja_saiu: 95.9, sobra: -15.9 });
+    expect(s.partes_mudadas).toEqual([{ tipo: 'Cartão', parte: 'Essencial' }]);
+    expect(textoDoPlano(s)).toContain('passou R$ 15,90');
+    expect(textoDoPlano(s)).toContain('Verba do mercado: R$ 1.200,00 por mês');
+    expect(estruturaDoPlano('2026-12-01', null, SEM_VERBA, {})).toMatchObject({ dividir_renda: true, divisao: { essencial: 50, desejos: 30, guardar: 20 }, verba_mercado: null });
   });
 });

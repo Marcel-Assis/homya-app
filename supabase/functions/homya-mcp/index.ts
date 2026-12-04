@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerTirar, type Json,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerTirar, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -174,6 +174,12 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         args: { titulo: String(g.title).slice(0, 40), valor: Number(g.amount), dia: String(g.day).slice(0, 10), ...(TIPOS_DE_GASTO.includes(g.category as string) ? { tipo: g.category } : {}), da_casa: !g.private },
       };
     }
+    case "mudar_plano": {
+      const { data: h } = await c.db.from("households").select("money_plan,market_budget,market_budget_period").eq("id", c.casa).maybeSingle();
+      if (!h) return null;
+      const volta = voltaDoPlano(a, h.money_plan as PlanoDinheiro | null, h as Verba);
+      return volta ? { bloco: "mudar_plano", args: volta } : null;
+    }
     default: return null; // concluir_tarefa: sem volta pelo chat (a tarefa que repete já criou a próxima)
   }
 }
@@ -305,9 +311,9 @@ Deno.serve(async req => {
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "homya", title: "Homya", version: "0.1.0" },
       instructions:
-        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, gastos, renda, hábitos, metas e rotina. " +
+        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, gastos, plano do mês, renda, hábitos, metas e rotina. " +
         "Comece por ver_perfil e ver_dia. Crie as coisas como 'só minha' a menos que a pessoa peça para a casa ver. " +
-        "Confirme com a pessoa antes de concluir tarefas ou pagar contas em nome dela (pagar avisa a casa). Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
+        "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela (pagar avisa a casa; o plano vale para a casa toda). Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
         "da pessoa e só então mande confirmado=true. Responda em português.",
     });
   }

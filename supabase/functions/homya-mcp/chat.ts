@@ -3,7 +3,7 @@
 // volta como proposta, e só a pessoa aplica (com "Desfazer" depois). Este arquivo é puro (sem Deno, sem rede): a IA e o executor
 // dos blocos chegam de fora, então roda no Jest. Quem chama é o index.ts (rota /chat).
 // Regras: a conversa não vai para o banco nem para log; o contexto da pessoa vai para a IA como DADO, nunca como instrução;
-// dinheiro (pagar conta, criar conta, anotar gasto) também só por cartão; conselho de saúde só geral (sem diagnóstico nem remédio).
+// dinheiro (pagar conta, criar conta, anotar gasto, mudar o plano do mês) também só por cartão; conselho de saúde só geral (sem diagnóstico nem remédio).
 // @ts-ignore o Deno exige a extensão .ts; o tsc do app só aceitaria com allowImportingTsExtensions (os tipos continuam valendo)
 import { FERRAMENTAS, type Json } from './blocos.ts';
 
@@ -83,6 +83,8 @@ O que você faz:
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
+   Também cuida do plano do mês da casa (ver_plano e mudar_plano): a divisão da renda (ex.: 50/30/20), o limite por tipo
+   ("no máximo 400 de comer fora"), a parte de cada tipo e a verba do mercado. O plano vale para a casa toda: diga isso na proposta.
 Limites: a renda é só leitura; não dá diagnóstico, dose ou remédio (saúde só em termos gerais, e sugere
 procurar um profissional quando for o caso); não promete o que os blocos não fazem (pagar no banco, comprar sozinho, mandar mensagem): pagar_conta só marca como paga no Homya.
 Proponha no máximo 3 mudanças por resposta (numa rotina maior, as 3 primeiras, e ofereça o resto como próximo pedido). Se faltar um dado indispensável, faça uma pergunta curta.
@@ -150,6 +152,17 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'apagar_conta': return alvo ? `Apagar a conta${o}` : 'Apagar uma conta';
       case 'anotar_gasto': return `Anotar o gasto ${q(a.titulo)}, ${reais(a.valor)}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
       case 'apagar_gasto': return alvo ? `Apagar o gasto${o}` : 'Apagar um gasto';
+      case 'mudar_plano': {
+        const d = a.divisao as Json | undefined;
+        const partes = [
+          d && typeof d === 'object' ? `divisão ${d.essencial}/${d.desejos}/${d.guardar}` : '',
+          a.dividir_renda === false ? 'sem dividir a renda' : a.dividir_renda === true ? 'dividir a renda' : '',
+          typeof a.limite_tipo === 'string' ? (a.limite_valor ? `limite de ${a.limite_tipo}: ${reais(a.limite_valor)} por mês` : `sem limite de ${a.limite_tipo}`) : '',
+          typeof a.parte_tipo === 'string' && typeof a.parte === 'string' ? `${a.parte_tipo} em ${a.parte}` : '',
+          a.verba_mercado !== undefined ? (a.verba_mercado ? `verba do mercado ${reais(a.verba_mercado)} por ${({ viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' } as Record<string, string>)[String(a.verba_periodo ?? 'mes')] ?? 'mês'}` : 'sem verba do mercado') : '',
+        ].filter(Boolean);
+        return `Mudar o plano do mês da casa: ${partes.join(', ')}`;
+      }
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }
