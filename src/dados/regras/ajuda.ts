@@ -245,9 +245,23 @@ export const FAQ: Assunto[] = [
 ];
 
 /* ---------- Novidades: as versões do app novo (a mais nova primeiro) ---------- */
-export type Versao = { v: string; dia: string; itens: string[] };
+/* titulo: o nome da leva ("Dezembro de 2026"); itens "Nome: frase" mostram o nome em destaque. antiga: fica em "Versões anteriores"
+   (Homya Seda, lote 8, Gus 04/12/2026: as Novidades recomeçam com o que mudou agora) */
+export type Versao = { v: string; dia: string; itens: string[]; titulo?: string; antiga?: boolean };
 export const NOVIDADES: Versao[] = [
   {
+    v: '0.1',
+    dia: '2026-12-04',
+    titulo: 'Dezembro de 2026',
+    itens: [
+      'Peça ao Homya: escreva no campo do alto de qualquer aba. Ele tira dúvidas, monta rotinas e cria contas, tarefas e compras.',
+      'Visual novo: fundo escuro com luz, cartões de vidro e a cor da casa em Aparência.',
+      'Anel de luz: o seu perfil ganha um anel que muda de tom com o nível.',
+      'Tudo mais confortável: letras e caixas no tamanho dos outros apps.',
+    ],
+  },
+  {
+    antiga: true,
     v: '0.1',
     dia: '2026-10-21',
     itens: [

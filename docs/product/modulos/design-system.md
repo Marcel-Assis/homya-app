@@ -42,6 +42,8 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - As subpáginas do Dinheiro também usam as abas sublinhadas (Análises com os bolsos e "Ver o ano" à direita, Gastos, Histórico, Plano do mês com Pessoal · Casa · Tudo); o filtro do extrato é um texto à direita que troca Só o que saiu › Só o que entrou › Entrou e saiu (lote 5, Gus aprovou em 04/12/2026 às 20:16Z). (`design-system.seda`; evidência: `src/components/dinheiro/Janelas.tsx#Extrato`)
 - No mercado: a escolha do mercado fica nas abas sublinhadas logo abaixo do título (lote 6, Gus aprovou em 04/12/2026 às 20:28Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - No Pessoal, Sua semana (Semana · Mês), cada hábito e cada projeto têm as seções nas abas sublinhadas logo abaixo do título, acima do cartão; escolha dentro de formulário segue no Segmentado (lote 7, Gus aprovou em 04/12/2026 às 20:37Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
+- Entrada na Seda (lote 8, Gus aprovou em 04/12/2026 às 21:06Z): a tela inicial diz "A casa em ordem. Peça e o Homya monta.", mostra um exemplo do que a IA faz (sem nome de ninguém) e só Apple, Google e "Entrar com e-mail"; o formulário abre com Criar cadastro · Já tenho cadastro nas abas sublinhadas e "Voltar" à direita. (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#ExemploDaIa`)
+- Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores". (`design-system.seda`; evidência: `src/components/entrada/PecaAoHomya.tsx#PecaAoHomya`)
 
 ## Código (43 arquivos, 5005 linhas)
 
