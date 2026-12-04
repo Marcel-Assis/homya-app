@@ -50,7 +50,8 @@ test('bordas: a do nível, a da sequência e a da surpresa; a escolhida só vale
   expect(bordaLiberada(c, EU, 5)).toBe(false);
   expect(bordaLiberada(c, EU, 103)).toBe(true);
   expect(bordaLiberada(c, EU, 104)).toBe(false);
-  expect(bordaDe(ctx({ membros: [{ user_id: EU, display_name: 'Gus', border: 103 }] }), EU)).toBe(103);
+  /* o anel de luz segue o nível (Gus 04/12/2026): a borda guardada não vale mais */
+  expect(bordaDe(ctx({ membros: [{ user_id: EU, display_name: 'Gus', border: 103 }] }), EU)).toBe(4);
   expect(bordaDe(ctx({ membros: [{ user_id: EU, display_name: 'Gus', border: 9 }] }), EU)).toBe(4);
   expect(catalogo(c, EU).filter(b => b.on).length).toBeGreaterThanOrEqual(5);
   expect(proximasBordas(c, EU)[0]).toBe('Nível 5 · faltam 200 pts');

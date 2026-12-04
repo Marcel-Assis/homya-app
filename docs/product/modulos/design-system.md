@@ -38,7 +38,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - As subpáginas (Tela) também têm a luz da Seda parada atrás; a luz desce até perto do menu e some devagar, sem parecer que acaba no meio (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/Tela.tsx#Tela`)
 - Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso). (`design-system.seda`; evidência: `src/tema/escala.ts#tam`)
 
-## Código (43 arquivos, 4998 linhas)
+## Código (43 arquivos, 5002 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -57,10 +57,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/TelaSeda.tsx` | 145 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
+| `src/tema/seda.ts` | 124 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
 | `src/components/ui/Ordenar.tsx` | 123 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/tema/TemaProvider.tsx` | 120 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTema, useSeda |
-| `src/tema/seda.ts` | 120 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/Teclado.tsx` | 104 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara |
 | `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |

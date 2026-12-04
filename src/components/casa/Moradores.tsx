@@ -30,7 +30,7 @@ export function PaginaMoradores() {
             onPress={() => (m.user_id === eu ? router.push('/eu/perfil') : router.push({ pathname: '/casa/morador/[id]', params: { id: m.user_id } }))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <CaixaDoIcone>
-              <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
+              <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} uid={m.user_id} />
             </CaixaDoIcone>
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
