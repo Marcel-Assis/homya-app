@@ -1,5 +1,6 @@
 /* Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): uma pergunta por tela, com a barra de progresso e o voltar.
-   Primeiro "Começar" ou "Recebi um convite". As regras moram em dados/regras/boasvindas.ts; criar e gravar, em dados/boasvindas.ts. */
+   Primeiro "Criar a minha casa" ou "Recebi um convite". Na Homya Seda (lote 8, Gus 04/12/2026): a luz da Seda atrás e a chamada
+   "Oi! Vamos montar a sua casa."; os exemplos nunca usam nome de ninguém (Gus: "a pessoa pode ter outro nome"). As regras moram em dados/regras/boasvindas.ts; criar e gravar, em dados/boasvindas.ts. */
 import { useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -27,7 +28,8 @@ import {
 } from 'lucide-react-native';
 
 import { Logo } from '@/components/Logo';
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
+import { Barra, Botao, Campo, Fichas, FundoLuz, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
+import { useTema } from '@/tema/TemaProvider';
 import { comecarCasa } from '@/dados/boasvindas';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
 import { conviteDoLink } from '@/dados/regras/link';
@@ -102,6 +104,7 @@ function Opcao({ icone, titulo, sub, sel, varias, aoTocar }: { icone: LucideIcon
 
 export function BoasVindas() {
   const insets = useSafeAreaInsets();
+  const { modo, corDaCasa } = useTema();
   const { sessao, escolherCasa, recarregar, sair } = useSessao();
   const [caminho, setCaminho] = useState<Caminho | null>(null);
   const [i, setI] = useState(0); // o passo dentro do caminho
@@ -195,16 +198,17 @@ export function BoasVindas() {
   let pergunta = '';
   let sub = '';
   if (!caminho) {
-    pergunta = 'Vamos começar';
+    pergunta = 'Oi! Vamos montar a sua casa.';
+    sub = 'Contas, compras e tarefas de quem mora junto, ou só suas. Dá para mudar tudo depois.';
     corpo = (
       <>
         {sessao?.user.email ? (
-          <Texto estilo="detalhe" tom="suave" className="-mt-4 mb-6">
+          <Texto estilo="detalhe" tom="suave" className="mb-4">
             {`Cadastro: ${sessao.user.email}`}
           </Texto>
         ) : null}
         <Grupo>
-          <Opcao icone={Plus} titulo="Começar" sub="Para você; quem mora com você entra quando quiser" aoTocar={() => (setCaminho('criar'), setI(0))} />
+          <Opcao icone={Plus} titulo="Criar a minha casa" sub="Moro com alguém ou sozinho(a): você escolhe no próximo passo" aoTocar={() => (setCaminho('criar'), setI(0))} />
           <Opcao icone={KeyRound} titulo="Recebi um convite" sub="Entrar com o código que mandaram" aoTocar={() => (setCaminho('entrar'), setI(0))} />
         </Grupo>
         <Botao titulo="Sair do Homya" tipo="texto" onPress={sair} />
@@ -348,6 +352,7 @@ export function BoasVindas() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+      <FundoLuz modo={modo} cor={corDaCasa} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{

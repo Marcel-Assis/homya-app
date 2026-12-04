@@ -4,7 +4,10 @@
    "ou com e-mail" e os campos direto no fundo, sem caixa (rótulos sempre à vista, erro embaixo do campo).
    Criar ou entrar (Gus 02/11: quem nunca usou achava que "Entrar" era o cadastro e era barrado): o segmentado no alto,
    Criar cadastro · Já tenho cadastro, abre em Criar para quem nunca entrou neste aparelho (`JA_ENTROU`); o erro que é do
-   outro caminho oferece o outro com o mesmo e-mail; criado com confirmação de e-mail, a tela vira "Confira o seu e-mail". */
+   outro caminho oferece o outro com o mesmo e-mail; criado com confirmação de e-mail, a tela vira "Confira o seu e-mail".
+   Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): a primeira tela é a chamada "A casa em ordem. Peça e o Homya monta.",
+   um exemplo do que a IA faz (ExemploDaIa, sem nome de ninguém) e só Apple, Google e "Entrar com e-mail"; o formulário de e-mail
+   abre depois do toque, com o Criar · Já tenho em abas sublinhadas e o fundo com a luz da Seda. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -14,7 +17,8 @@ import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
-import { Botao, Campo, Divisoria, LuzDoAlto, MarcaApple, MarcaGoogle, Segmentado, Texto, type CampoRef } from '@/components/ui';
+import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
+import { ExemploDaIa } from '@/components/entrada/ExemploDaIa';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
@@ -33,7 +37,9 @@ const jaEntrouNaWeb = () => {
 
 export default function Entrar() {
   const insets = useSafeAreaInsets();
-  const { modo: tema } = useTema();
+  const { modo: tema, corDaCasa } = useTema();
+  /* a primeira tela só tem os botões de um toque; o e-mail abre o formulário (volta com Voltar) */
+  const [comEmail, setComEmail] = useState(false);
   const [modo, setModoBruto] = useState<Modo>(() => (jaEntrouNaWeb() ? 'entrar' : 'criar'));
   const escolheu = useRef(false);
   const [verSenha, setVerSenha] = useState(false);
@@ -127,29 +133,34 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <LuzDoAlto altura={insets.top + 340} />
+      <FundoLuz modo={tema} cor={corDaCasa} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingTop: insets.top + 48,
           paddingBottom: insets.bottom + 32,
           paddingHorizontal: 16,
+          flexGrow: 1,
         }}>
         <View className="mb-8">
           <Logo tamanho={36} />
           <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-            {confirmar ? 'Confira o seu ' : modo === 'entrar' ? 'Entre no seu ' : 'Crie o seu '}
-            <Texto estilo="chamada" className="text-nome">
-              {confirmar ? 'e-mail' : 'Homya'}
-            </Texto>
+            {confirmar ? 'Confira o seu e-mail' : !comEmail ? 'A casa em ordem.\nPeça e o Homya monta.' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
           </Texto>
           <Texto estilo="corpo" tom="suave" className="mt-2">
             {confirmar
               ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
-              : modo === 'criar'
-                ? 'Grátis, em menos de um minuto.'
-                : 'Que bom ver você de novo.'}
+              : !comEmail
+                ? 'Contas, compras e tarefas de quem mora junto, com uma IA que tira dúvidas e organiza tudo por você.'
+                : modo === 'criar'
+                  ? 'Grátis, em menos de um minuto.'
+                  : 'Que bom ver você de novo.'}
           </Texto>
+          {!confirmar && !comEmail ? (
+            <View className="mt-6">
+              <ExemploDaIa />
+            </View>
+          ) : null}
         </View>
         {confirmar ? (
           <View>
@@ -161,8 +172,9 @@ export default function Entrar() {
           </View>
         ) : (
           <>
+            {comEmail ? (
             <View className="mb-6">
-              <Segmentado
+              <AbasSeda
                 rotulo="Criar cadastro ou entrar"
                 opcoes={[
                   ['criar', 'Criar cadastro'],
@@ -170,13 +182,19 @@ export default function Entrar() {
                 ]}
                 valor={modo}
                 aoMudar={setModo}
+                acao={{ titulo: 'Voltar', aoTocar: () => setComEmail(false) }}
               />
             </View>
+            ) : null}
             {!configurado ? (
               <Texto estilo="detalhe" tom="atrasado" className="mb-4">
                 Falta o arquivo .env com o endereço do Supabase. Veja o LEIA-ME.
               </Texto>
             ) : null}
+            {!comEmail ? (
+            <>
+            {/* os botões de um toque descem para perto do polegar */}
+            <View className="min-h-8 flex-1" />
             {appleNoAparelho ? (
               <AppleAuthentication.AppleAuthenticationButton
                 buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -194,8 +212,7 @@ export default function Entrar() {
             ) : (
               <Botao
                 titulo="Continuar com a Apple"
-                tipo="suave"
-                marca={<MarcaApple />}
+                marca={<MarcaApple noBotaoCheio />}
                 onPress={() => umToque('apple')}
                 enviando={enviando === 'apple'}
                 className="mb-3"
@@ -207,7 +224,9 @@ export default function Entrar() {
                 {erro.social}
               </Texto>
             ) : null}
-            <Divisoria titulo="ou com e-mail" className="mb-4 mt-6" />
+            <Botao titulo="Entrar com e-mail" tipo="texto" onPress={() => setComEmail(true)} className="mt-3" />
+            </>
+            ) : (
             <View className="mb-6">
               <Campo
                 rotulo="E-mail"
@@ -273,9 +292,10 @@ export default function Entrar() {
               <Botao titulo={modo === 'entrar' ? 'Entrar' : 'Criar cadastro'} onPress={enviar} enviando={enviando === 'senha'} />
               {modo === 'entrar' ? <Botao titulo="Esqueci a senha" tipo="texto" onPress={esqueci} enviando={enviando === 'esqueci'} className="mt-1" /> : null}
             </View>
-            {modo === 'criar' ? (
-              <Texto estilo="detalhe" tom="suave" className="text-center">
-                Ao criar, você aceita os{' '}
+            )}
+            {modo === 'criar' || !comEmail ? (
+              <Texto estilo="detalhe" tom="suave" className="mt-4 text-center">
+                Ao continuar, você aceita os{' '}
                 <Texto estilo="detalhe" className="font-media text-primary" accessibilityRole="link" onPress={abrirTermos}>
                   Termos de uso
                 </Texto>{' '}

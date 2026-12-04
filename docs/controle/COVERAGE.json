@@ -3860,6 +3860,18 @@
    "modulo": "dinheiro",
    "soPeloModulo": true
   },
+  "src/components/entrada/ExemploDaIa.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/PecaAoHomya.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
   "src/components/eu/Ajuda.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -5579,8 +5591,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 571,
-   "ligados": 342,
+   "total": 573,
+   "ligados": 344,
    "justificados": 151,
    "soPeloModulo": 78,
    "semClassificacao": 0
