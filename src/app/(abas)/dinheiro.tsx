@@ -50,6 +50,7 @@ import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } fro
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 const iniciais = (nome: string) =>
   nome
@@ -319,7 +320,7 @@ export default function Dinheiro() {
             accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : 'Mês anterior'}
             onPress={() => (trancado ? planos.abrir('Os meses anteriores ficam no Homya Plus.') : setK(somarMeses(k, -1)))}
             style={[s.seta, { borderColor: cores.borda }]}>
-            {trancado ? <Lock color={cores['texto-suave']} size={18} strokeWidth={2} /> : <ChevronLeft color={cores.texto} size={20} strokeWidth={2} />}
+            {trancado ? <Lock color={cores['texto-suave']} size={tam(18)} strokeWidth={2} /> : <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />}
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -327,7 +328,7 @@ export default function Dinheiro() {
             disabled={k >= somarMeses(agora, 12)}
             onPress={() => setK(somarMeses(k, 1))}
             style={[s.seta, { borderColor: cores.borda }]}>
-            <ChevronRight color={cores.texto} size={20} strokeWidth={2} />
+            <ChevronRight color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
         </View>
       }>
@@ -602,7 +603,7 @@ export default function Dinheiro() {
                           accessibilityLabel={`${a.titulo} não é conta`}
                           onPress={() => (setFora([...fora, a.chave]), gravar(chaveFora, [...fora, a.chave]))}
                           style={s.naoE}>
-                          <X color={cores['texto-suave']} size={18} strokeWidth={2} />
+                          <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
                         </Pressable>
                       }
                     />
@@ -727,39 +728,39 @@ export default function Dinheiro() {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   setas: { flexDirection: 'row', gap: ESPACO_SEDA[2] },
-  seta: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  seta: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rotulo: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },
-  numero: { fontSize: 38, lineHeight: 46, letterSpacing: -1, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
-  barra: { flexDirection: 'row', gap: 3, marginTop: ESPACO_SEDA[4] },
-  segmento: { flex: 1, height: 6, borderRadius: 3 },
-  contagem: { fontSize: 14, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
+  numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
+  barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
+  segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
+  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
   divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
   colunas: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
   coluna: { flex: 1, minHeight: ESPACO_SEDA.toque },
-  pequeno: { fontSize: 14, fontFamily: FONTE.regular },
-  valor: { fontSize: 18, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: 4 },
-  mini: { fontSize: 13, fontFamily: FONTE.regular, marginTop: 2 },
+  pequeno: { fontSize: tam(14), fontFamily: FONTE.regular },
+  valor: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
+  mini: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: tam(2) },
   miniBaixo: { marginTop: ESPACO_SEDA[2] },
-  detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular },
+  detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   renda: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
   acerto: { marginTop: ESPACO_SEDA[3] },
   divida: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
-  dividaTexto: { flex: 1, fontSize: 17, fontFamily: FONTE.regular },
-  dividaValor: { fontSize: 22, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
-  morador: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  moradorTexto: { fontSize: 12, fontFamily: FONTE.forte },
-  pergunta: { gap: 4, marginTop: ESPACO_SEDA[2] },
-  notaAcerto: { marginTop: ESPACO_SEDA[3], lineHeight: 18 },
-  grupo: { fontSize: 12, letterSpacing: 1.6, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], marginBottom: 2 },
-  vazio: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[2] },
+  dividaTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
+  dividaValor: { fontSize: tam(22), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
+  morador: { width: tam(32), height: tam(32), borderRadius: tam(16), alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: tam(12), fontFamily: FONTE.forte },
+  pergunta: { gap: tam(4), marginTop: ESPACO_SEDA[2] },
+  notaAcerto: { marginTop: ESPACO_SEDA[3], lineHeight: tam(18) },
+  grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], marginBottom: tam(2) },
+  vazio: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[2] },
   limiteMais: { marginTop: ESPACO_SEDA[4] },
-  limiteNome: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
+  limiteNome: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   limiteBarra: { marginTop: ESPACO_SEDA[2] },
-  valorLista: { fontSize: 16, fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
-  barraFundo: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  barraCheia: { height: 6, borderRadius: 3 },
-  naoE: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  valorLista: { fontSize: tam(16), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  barraFundo: { height: tam(6), borderRadius: tam(3), overflow: 'hidden' },
+  barraCheia: { height: tam(6), borderRadius: tam(3) },
+  naoE: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
 });

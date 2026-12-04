@@ -19,6 +19,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { CtxDoSino, useSino } from './SinoCtx';
+import { tam } from '@/tema/escala';
 
 const CHAVE = 'homya-sino-visto';
 
@@ -79,7 +80,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
             </CartaoVidro>
           ) : (
             <View style={s.nada}>
-              <CircleCheck color={cores.ok} size={20} strokeWidth={2} />
+              <CircleCheck color={cores.ok} size={tam(20)} strokeWidth={2} />
               <Text style={[s.nadaTexto, { color: cores['texto-suave'] }]}>Nada esperando a sua resposta.</Text>
             </View>
           )}
@@ -157,14 +158,14 @@ export function Sino() {
 
 const s = StyleSheet.create({
   nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
-  nadaTexto: { flex: 1, fontSize: 15, fontFamily: FONTE.regular },
-  feito: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: 10, minHeight: ESPACO_SEDA.toque },
-  hora: { width: 48, textAlign: 'center', alignSelf: 'center', fontSize: 16, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
-  faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
+  nadaTexto: { flex: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  feito: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10), minHeight: ESPACO_SEDA.toque },
+  hora: { width: 48, textAlign: 'center', alignSelf: 'center', fontSize: tam(16), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  faixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
   feitoTexto: { flex: 1, justifyContent: 'center' },
-  feitoNome: { fontSize: 16, fontFamily: FONTE.media },
-  quemLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  morador: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  moradorTexto: { fontSize: 8, fontFamily: FONTE.forte },
-  quem: { fontSize: 13, fontFamily: FONTE.regular, flexShrink: 1 },
+  feitoNome: { fontSize: tam(16), fontFamily: FONTE.media },
+  quemLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(2) },
+  morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
+  quem: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
 });

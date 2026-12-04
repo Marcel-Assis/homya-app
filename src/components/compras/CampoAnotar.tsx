@@ -13,6 +13,7 @@ import { Icone, Texto, type CampoRef, EntradaDeTexto } from '@/components/ui';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
 const NATIVO = Platform.OS !== 'web';
 
@@ -91,7 +92,7 @@ export function CampoAnotar({
             disabled={!texto.trim()}
             onPress={enviar}
             style={({ pressed }) => [e.mais, { backgroundColor: cs.acao }, (!texto.trim() || pressed) && { opacity: 0.4 }]}>
-            <Plus color={cs['acao-texto']} size={22} strokeWidth={2} />
+            <Plus color={cs['acao-texto']} size={tam(22)} strokeWidth={2} />
           </Pressable>
         </View>
         {sug.length ? (
@@ -103,7 +104,7 @@ export function CampoAnotar({
                 accessibilityLabel={`Pôr ${x.titulo}${x.qtd ? `, ${x.qtd},` : ''} na lista`}
                 onPress={() => pegar(x)}
                 style={({ pressed }) => [e.ficha, { borderColor: cs.borda }, pressed && { opacity: 0.6 }]}>
-                <Plus color={cs['texto-suave']} size={16} strokeWidth={2} />
+                <Plus color={cs['texto-suave']} size={tam(16)} strokeWidth={2} />
                 <Text style={[e.fichaTexto, { color: cs.texto }]}>{x.titulo}</Text>
                 {x.qtd ? <Text style={[e.fichaTexto, { color: cs['texto-suave'] }]}>{x.qtd}</Text> : null}
               </Pressable>
@@ -128,7 +129,7 @@ export function CampoAnotar({
           placeholder={placeholder}
           placeholderTextColor={cores.exemplo}
           accessibilityLabel={rotulo}
-          className={`min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground${NATIVO && colar ? ' max-h-40 py-3' : ''}`}
+          className={`min-h-[50px] min-w-0 flex-1 font-regular text-campo text-foreground${NATIVO && colar ? ' max-h-40 py-3' : ''}`}
         />
         {extra}
         <Pressable
@@ -165,12 +166,12 @@ export function CampoAnotar({
 }
 
 const e = StyleSheet.create({
-  campo: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 52, borderWidth: 1, borderRadius: RAIO_SEDA.campo, paddingLeft: ESPACO_SEDA[5], paddingRight: 4 },
-  entrada: { flex: 1, minWidth: 0, minHeight: 50, fontSize: 17, fontFamily: FONTE.regular },
-  varias: { maxHeight: 160, paddingVertical: 12 },
-  mais: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: 52, borderWidth: 1, borderRadius: RAIO_SEDA.campo, paddingLeft: ESPACO_SEDA[5], paddingRight: tam(4) },
+  entrada: { flex: 1, minWidth: 0, minHeight: 50, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
+  varias: { maxHeight: 160, paddingVertical: tam(12) },
+  mais: { width: 44, height: 44, borderRadius: tam(22), alignItems: 'center', justifyContent: 'center' },
   sugestoes: { flexGrow: 0, marginTop: ESPACO_SEDA[3], marginHorizontal: -ESPACO_SEDA[6] },
   sugestoesDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
-  ficha: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: 12, paddingRight: 16 },
-  fichaTexto: { fontSize: 15, fontFamily: FONTE.regular },
+  ficha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(12), paddingRight: tam(16) },
+  fichaTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
 });

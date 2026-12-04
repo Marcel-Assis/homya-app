@@ -165,7 +165,7 @@ export function PaginaDividir({ f, aoMudar, valor, erro }: { f: FormDivisao; aoM
                         mascara={f.modo === 'pct' ? undefined : 'decimal'}
                         placeholder="depois"
                         placeholderTextColor={cores.exemplo}
-                        className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-corpo text-foreground outline-none focus:border-ring"
+                        className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-campo text-foreground outline-none focus:border-ring"
                       />
                       <Texto tom="suave">{f.modo === 'pct' ? '%' : 'R$'}</Texto>
                     </View>
@@ -463,7 +463,7 @@ export function PaginaDividirGasto({
           mascara="decimal"
           placeholder="0,00"
           placeholderTextColor={cores.exemplo}
-          className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-corpo text-foreground outline-none focus:border-ring"
+          className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-campo text-foreground outline-none focus:border-ring"
         />
       </View>
     ) : (
@@ -550,7 +550,7 @@ export function PaginaDividirGasto({
                   returnKeyType="done"
                   placeholder="Nome de quem estava"
                   placeholderTextColor={cores.exemplo}
-                  className="min-h-[44px] flex-1 font-regular text-corpo text-foreground outline-none"
+                  className="min-h-[44px] flex-1 font-regular text-campo text-foreground outline-none"
                 />
                 <Pressable accessibilityRole="button" accessibilityLabel="Pôr na divisão" onPress={pôr} className="h-11 w-11 items-center justify-center">
                   <Icone icone={Plus} tamanho={20} cor="primary" />

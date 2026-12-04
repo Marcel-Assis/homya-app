@@ -13,6 +13,7 @@ import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-nat
 import { useSeda } from '@/tema/TemaProvider';
 import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 /* o traço fica com 2 px em qualquer tamanho, como no Icone */
 const traco = (t: number) => (2 * 24) / t;
@@ -65,7 +66,7 @@ export function CampoIA({ sugestoes, aoTocar }: { sugestoes: string[]; aoTocar: 
     <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`}>
       <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
         <View style={s.campo}>
-          <Sparkles color={cores['texto-suave']} size={20} strokeWidth={traco(20)} />
+          <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} />
           <Text numberOfLines={1} style={[s.campoTexto, { color: cores['texto-suave'] }]}>
             “{atual}”
           </Text>
@@ -201,12 +202,12 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         accessibilityState={{ checked: feito }}
         accessibilityLabel={nome}>
         <View style={[s.check, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
-          {feito ? <Check color={cores.fundo} size={14} strokeWidth={3} /> : null}
+          {feito ? <Check color={cores.fundo} size={tam(14)} strokeWidth={3} /> : null}
         </View>
       </Pressable>
       ) : (
         <Pressable onPress={aoTocar} disabled={!aoTocar} style={s.checkToque} accessibilityElementsHidden importantForAccessibility="no">
-          <ChevronRight color={cores['texto-suave']} size={20} strokeWidth={traco(20)} />
+          <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} />
         </Pressable>
       )}
     </View>
@@ -252,7 +253,7 @@ export function MenuVidro({
           return (
             <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
               <View style={[s.hoje, { borderColor: cores.borda, backgroundColor: on ? cores.acao : cores.superficie }]}>
-                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={22} strokeWidth={traco(22)} />
+                <I color={on ? cores['acao-texto'] : cores['texto-suave']} size={tam(22)} strokeWidth={traco(tam(22))} />
                 {ponto(a.id)}
               </View>
               <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
@@ -261,7 +262,7 @@ export function MenuVidro({
         return (
           <Pressable key={a.id} onPress={() => aoTocar(a.id)} style={s.aba} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rotulo(a)}>
             <View>
-              <I color={cor} size={22} strokeWidth={traco(22)} />
+              <I color={cor} size={tam(22)} strokeWidth={traco(tam(22))} />
               {ponto(a.id)}
             </View>
             <Text style={[s.abaNome, { color: cor }, on && s.abaNomeOn]}>{a.nome}</Text>
@@ -275,30 +276,30 @@ export function MenuVidro({
 const s = StyleSheet.create({
   cartao: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1, overflow: 'hidden' },
   dentro: { padding: ESPACO_SEDA[5] },
-  campo: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: -4, minHeight: ESPACO_SEDA.toque - 8 },
-  campoTexto: { flex: 1, fontSize: 17, fontFamily: FONTE.regular },
-  pontos: { flexDirection: 'row', gap: 3 },
-  ponto: { width: 4, height: 4, borderRadius: 2 },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(4), minHeight: ESPACO_SEDA.toque - 8 },
+  campoTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
+  pontos: { flexDirection: 'row', gap: tam(3) },
+  ponto: { width: tam(4), height: tam(4), borderRadius: tam(2) },
   botao: { flex: 1, minHeight: ESPACO_SEDA.toque + 4, borderRadius: RAIO_SEDA.botao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[4] },
-  botaoTexto: { fontSize: 16, fontFamily: FONTE.semi },
-  pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'center' },
-  pilulaTexto: { fontSize: 12, lineHeight: 15, fontFamily: FONTE.semi },
+  botaoTexto: { fontSize: tam(16), fontFamily: FONTE.semi },
+  pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: tam(9), paddingVertical: tam(3), alignSelf: 'center' },
+  pilulaTexto: { fontSize: tam(12), lineHeight: tam(15), fontFamily: FONTE.semi },
   agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
-  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: 10, minHeight: ESPACO_SEDA.toque },
+  agendaToque: { flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10), minHeight: ESPACO_SEDA.toque },
   /* cabe "15h30" e "QUA 10" */
   data: { width: 48, alignItems: 'center', justifyContent: 'center' },
-  semana: { fontSize: 10, letterSpacing: 1, fontFamily: FONTE.regular },
-  dia: { fontSize: 18, fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
-  faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
+  semana: { fontSize: tam(10), letterSpacing: tam(1), fontFamily: FONTE.regular },
+  dia: { fontSize: tam(18), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  faixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
   agendaTexto: { flex: 1, justifyContent: 'center' },
-  nome: { fontSize: 16, fontFamily: FONTE.media },
+  nome: { fontSize: tam(16), fontFamily: FONTE.media },
   riscado: { textDecorationLine: 'line-through' },
-  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  detalhe: { fontSize: 13, fontFamily: FONTE.regular, flexShrink: 1 },
-  morador: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  moradorTexto: { fontSize: 8, fontFamily: FONTE.forte },
-  checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
-  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  detalheLinha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), marginTop: tam(2) },
+  detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, flexShrink: 1 },
+  morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
+  moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
+  checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
+  check: { width: tam(24), height: tam(24), borderRadius: tam(12), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   menu: {
     height: MENU_SEDA.altura,
     marginHorizontal: MENU_SEDA.margem,
@@ -309,7 +310,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: ESPACO_SEDA[2],
   },
-  aba: { alignItems: 'center', gap: 3, width: 58, minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  aba: { alignItems: 'center', gap: tam(3), width: 58, minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   hoje: {
     width: MENU_SEDA.hoje,
     height: MENU_SEDA.hoje,
@@ -319,7 +320,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginTop: -MENU_SEDA.subidaDoHoje,
   },
-  abaNome: { fontSize: 11, fontFamily: FONTE.regular },
-  novidade: { position: 'absolute', right: -3, top: -2, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  abaNome: { fontSize: tam(11), fontFamily: FONTE.regular },
+  novidade: { position: 'absolute', right: -tam(3), top: -tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
   abaNomeOn: { fontFamily: FONTE.media },
 });

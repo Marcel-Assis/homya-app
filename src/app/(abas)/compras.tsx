@@ -41,6 +41,7 @@ import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 export default function Compras() {
   const { dados } = useDados();
@@ -188,7 +189,7 @@ function ListaMercado() {
         key={i.id}
         semana=""
         dia=""
-        figura={<I color={cores['texto-suave']} size={20} strokeWidth={2} />}
+        figura={<I color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />}
         categoria="cat-compras"
         nome={i.title}
         detalhe={[i.quantity ?? '', preco].filter(Boolean).join(' · ') || undefined}
@@ -243,7 +244,7 @@ function ListaMercado() {
             /* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */
             <Pressable accessibilityRole="button" accessibilityLabel={`Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
               <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>{`previsto no ${lojaSel.nome}`}</Text>
-              <ChevronDown color={cores.texto} size={16} strokeWidth={2} />
+              <ChevronDown color={cores.texto} size={tam(16)} strokeWidth={2} />
             </Pressable>
           ) : (
             <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>{prev.conhecidos < prev.de ? `previsto, pelo preço de ${prev.conhecidos}` : 'previsto'}</Text>
@@ -281,7 +282,7 @@ function ListaMercado() {
           sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
           extra={
             <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} style={s.codigo}>
-              <ScanBarcode color={cores['texto-suave']} size={22} strokeWidth={2} />
+              <ScanBarcode color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
             </Pressable>
           }
         />
@@ -310,7 +311,7 @@ function ListaMercado() {
                   accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
                   onPress={() => anotar(f.titulo, f.quantidade)}
                   style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                  <Plus color={cores['texto-suave']} size={16} strokeWidth={2} />
+                  <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
                   <Text style={[s.fichaTexto, { color: cores.texto }]}>{f.titulo}</Text>
                   {det ? <Text style={[s.fichaTexto, { color: cores['texto-suave'] }]}>{det}</Text> : null}
                 </Pressable>
@@ -324,7 +325,7 @@ function ListaMercado() {
       {sugestao ? (
         <CartaoVidro>
           <View style={s.sugestaoTopo}>
-            <Lightbulb color={cores['texto-suave']} size={18} strokeWidth={2} />
+            <Lightbulb color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SUGESTÃO</Text>
           </View>
           <Text style={[s.texto, { color: cores.texto }]}>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Text>
@@ -399,23 +400,23 @@ function ListaMercado() {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  link: { fontSize: 14, fontFamily: FONTE.regular },
+  rotulo: { flexShrink: 1, fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
-  numero: { fontSize: 38, lineHeight: 46, letterSpacing: -1, fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
-  numeroMenor: { fontSize: 28, lineHeight: 36, letterSpacing: -0.6, fontFamily: FONTE.leve },
-  loja: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: ESPACO_SEDA.toque, alignSelf: 'flex-start' },
-  pequeno: { fontSize: 14, lineHeight: 20, fontFamily: FONTE.regular },
+  numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
+  numeroMenor: { fontSize: tam(28), lineHeight: tam(36), letterSpacing: -tam(0.6), fontFamily: FONTE.leve },
+  loja: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: ESPACO_SEDA.toque, alignSelf: 'flex-start' },
+  pequeno: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
   abaixo: { marginTop: ESPACO_SEDA[2] },
   barra: { marginTop: ESPACO_SEDA[3] },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[4] },
   codigo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   lista: { marginTop: ESPACO_SEDA[3] },
-  grupo: { fontSize: 12, letterSpacing: 1.6, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: 2 },
+  grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: tam(2) },
   fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6] },
   fichasDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
-  ficha: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: 12, paddingRight: 16 },
-  fichaTexto: { fontSize: 15, fontFamily: FONTE.regular },
+  ficha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(12), paddingRight: tam(16) },
+  fichaTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
   sugestaoTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
-  texto: { fontSize: 16, lineHeight: 22, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  texto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
 });

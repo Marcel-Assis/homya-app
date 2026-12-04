@@ -40,7 +40,7 @@ export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, masc
           {...p}
           {...m}
           className={cn(
-            'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-corpo text-foreground',
+            'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-campo text-foreground',
             erro ? 'border-destructive' : 'border-input focus:border-ring',
             direita ? 'pr-28' : null,
             className,

@@ -472,7 +472,7 @@ function FormDaConta({
               placeholderTextColor={cores.exemplo}
               maxLength={300}
               autoCapitalize="none"
-              className="mt-2 min-h-[48px] rounded-full border border-input bg-card px-4 font-regular text-corpo text-foreground outline-none focus:border-ring"
+              className="mt-2 min-h-[48px] rounded-full border border-input bg-card px-4 font-regular text-campo text-foreground outline-none focus:border-ring"
             />
           }
         />

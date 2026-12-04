@@ -11,6 +11,7 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { BarraDaJanela, ComBarraDoTeclado } from './Teclado';
+import { tam } from '@/tema/escala';
 
 export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode }) {
   const { cores } = useSeda();
@@ -28,7 +29,7 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boo
             {titulo}
           </Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={[s.fechar, { borderColor: cores.borda }]}>
-            <X color={cores.texto} size={20} strokeWidth={2} />
+            <X color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
         </View>
         <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={[s.conteudo, { paddingBottom: insets.bottom + ESPACO_SEDA[8] }]}>
@@ -47,7 +48,7 @@ const contida = Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as ob
 const s = StyleSheet.create({
   folha: { flex: 1 },
   topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[2] },
-  titulo: { flex: 1, fontSize: 30, lineHeight: 36, letterSpacing: -0.8, fontFamily: FONTE.leve },
-  fechar: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  titulo: { flex: 1, fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(0.8), fontFamily: FONTE.leve },
+  fechar: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   conteudo: { paddingHorizontal: ESPACO_SEDA[6], paddingTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[6] },
 });

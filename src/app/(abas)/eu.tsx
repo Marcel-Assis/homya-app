@@ -39,6 +39,7 @@ import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 export default function Eu() {
   const router = useRouter();
@@ -150,7 +151,7 @@ export default function Eu() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
               {sugestoes.map(x => (
                 <Pressable key={x.t} accessibilityRole="button" accessibilityLabel={`Criar: ${x.t}`} onPress={() => ideia(x)} style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                  <Plus color={cores['texto-suave']} size={16} strokeWidth={2} />
+                  <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
                   <Text style={[s.fichaTexto, { color: cores.texto }]}>{x.t}</Text>
                 </Pressable>
               ))}
@@ -201,12 +202,12 @@ export default function Eu() {
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
-  rotulo: { fontSize: 12, letterSpacing: 1.8, fontFamily: FONTE.regular },
-  numeroMenor: { fontSize: 26, lineHeight: 32, letterSpacing: -0.5, fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
-  detalhe: { fontSize: 15, lineHeight: 21, fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  numeroMenor: { fontSize: tam(26), lineHeight: tam(32), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
+  detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
   fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6] },
   fichasDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
-  ficha: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: 12, paddingRight: 16 },
-  fichaTexto: { fontSize: 15, fontFamily: FONTE.regular },
+  ficha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(12), paddingRight: tam(16) },
+  fichaTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
 });

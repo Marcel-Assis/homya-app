@@ -16,16 +16,18 @@ module.exports = {
     },
     fontSize: {
       micro: ['11px', '13px'],
-      rotulo: ['13px', '18px'],
-      detalhe: ['15px', '20px'],
-      botao: ['16px', '20px'],
-      corpo: ['17px', '22px'],
-      titulo: ['20px', '25px'],
-      numero: ['28px', '34px'],
-      chamada: ['30px', '34px'],
-      'titulo-grande': ['34px', '40px'],
+      rotulo: ['11px', '15.5px'],
+      detalhe: ['13px', '17px'],
+      botao: ['13.5px', '17px'],
+      corpo: ['14.5px', '18.5px'],
+      /* a letra dos campos de texto: 16 px, abaixo disso o iPhone aproxima a tela no campo (src/tema/escala.ts) */
+      campo: ['16px', '21px'],
+      titulo: ['17px', '21px'],
+      numero: ['24px', '29px'],
+      chamada: ['25.5px', '29px'],
+      'titulo-grande': ['29px', '34px'],
       /* o cronômetro grande (a luta), como o Timer do iPhone */
-      relogio: ['80px', '88px'],
+      relogio: ['68px', '75px'],
     },
     /* Hanken Grotesk, um arquivo por peso (no Android o peso não troca o arquivo sozinho): use font-leve…font-forte, nunca font-bold */
     fontFamily: {
@@ -35,7 +37,14 @@ module.exports = {
       semi: ['HankenGrotesk_600SemiBold'],
       forte: ['HankenGrotesk_700Bold'],
     },
-    borderRadius: { none: '0', sm: '9px', md: '14px', lg: '18px', xl: '22px', full: '999px' },
+    borderRadius: { none: '0', sm: '8px', md: '12px', lg: '15px', xl: '19px', full: '999px' },
+    /* o tamanho do app em 85% (Gus, 04/12/2026; src/tema/escala.ts): a régua de espaço do Tailwind (4 px por passo) em px,
+       igual na web e no celular; a área de toque continua em 44 px (min-h-toque) */
+    spacing: Object.fromEntries(
+      [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96]
+        .map(n => [String(n), `${Math.round(n * 4 * 0.85 * 2) / 2}px`])
+        .concat([['px', '1px']]),
+    ),
     extend: {
       minHeight: { toque: '44px' },
       minWidth: { toque: '44px' },
