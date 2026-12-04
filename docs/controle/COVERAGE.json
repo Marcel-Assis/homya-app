@@ -2599,6 +2599,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/chat-pedido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/comodo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5775,9 +5779,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 590,
+   "total": 591,
    "ligados": 359,
-   "justificados": 149,
+   "justificados": 150,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

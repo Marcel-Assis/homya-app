@@ -514,6 +514,7 @@
   "src/dados/chatH2.ts#MAX_LETRAS": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.enviar"],
   "src/dados/chatH2.ts#apagarConversaLocal": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.limpar"],
   "src/dados/chatH2.ts#aplicarNoServidor": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.aplicar","src/app/(abas)/pedir.tsx#Pedir.desfazer"],
+  "src/dados/chatH2.ts#casaDaProposta": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.aplicar","src/app/(abas)/pedir.tsx#Pedir.desfazer"],
   "src/dados/chatH2.ts#guardarConversaLocal": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.mudar"],
   "src/dados/chatH2.ts#lerConversaLocal": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/dados/chatH2.ts#mensagemDaPessoa": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.enviar"],

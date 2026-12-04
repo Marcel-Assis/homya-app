@@ -13,6 +13,7 @@ import {
   MAX_LETRAS,
   aplicarNoServidor,
   apagarConversaLocal,
+  casaDaProposta,
   guardarConversaLocal,
   lerConversaLocal,
   mensagemDaPessoa,
@@ -31,11 +32,11 @@ import { FONTE } from '@/tema/tokens';
 const SUGESTOES = ['O que falta hoje?', 'Põe leite e café na lista', 'Me lembra de pagar a luz dia 10', 'O que tenho amanhã?'];
 const SEM_VOLTA = new Set(['concluir_tarefa']);
 
-function CartaoProposta({ p, aoAplicar, aoDispensar, aoDesfazer }: { p: PropostaNaConversa; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void }) {
+function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void }) {
   const { cores } = useSeda();
   const aberta = p.estado === 'aberta' || p.estado === 'aplicando' || p.estado === 'falhou';
   const pilula =
-    p.estado === 'aplicada' ? { tom: 'ok' as const, t: 'aplicada' } : p.estado === 'falhou' ? { tom: 'erro' as const, t: 'não deu' } : p.estado === 'desfeita' ? { tom: 'alerta' as const, t: 'desfeita' } : null;
+    p.estado === 'aplicada' ? { tom: 'ok' as const, t: 'aplicada' } : p.estado === 'falhou' ? { tom: 'erro' as const, t: 'não deu' } : p.estado === 'desfeita' ? { tom: 'alerta' as const, t: 'desfeita' } : p.estado === 'incerta' ? { tom: 'alerta' as const, t: 'conferir' } : null;
   return (
     <CartaoVidro estilo={s.proposta}>
       <View style={s.propostaTopo}>
@@ -53,7 +54,7 @@ function CartaoProposta({ p, aoAplicar, aoDispensar, aoDesfazer }: { p: Proposta
         </>
       ) : p.estado === 'aplicada' && p.desfazer ? (
         <View style={s.duas}>
-          <BotaoSeda titulo="Desfazer" contorno onPress={aoDesfazer} rotulo={`Desfazer: ${p.resumo}`} />
+          <BotaoSeda titulo="Desfazer" contorno enviando={desfazendo} disabled={desfazendo} onPress={aoDesfazer} rotulo={`Desfazer: ${p.resumo}`} />
           <View style={s.vazio} />
         </View>
       ) : p.estado === 'dispensada' ? (
@@ -77,6 +78,9 @@ export default function Pedir() {
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   /* o desfazer do hábito é uma função da fila: fica só na memória desta tela */
   const desfazerHabito = useRef(new Map<string, () => void>());
+  /* o desfazer em andamento: um toque só por proposta (dois toques restaurariam o item duas vezes) */
+  const [desfazendo, setDesfazendo] = useState<Set<string>>(new Set());
+  const travaDesfazer = useRef(new Set<string>());
 
   useEffect(() => {
     if (eu) lerConversaLocal(eu).then(setMs);
@@ -105,6 +109,9 @@ export default function Pedir() {
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
 
   const aplicar = async (m: MensagemChat, p: PropostaNaConversa) => {
+    if (p.estado === 'aplicando') return;
+    const origem = casaDaProposta(m, casaId ?? null);
+    if (origem.outra) return aviso('Este pedido foi feito em outra casa. Troque para ela para aplicar.');
     if (p.bloco === 'criar_habito') {
       const a = p.args as { titulo: string; vezes: number; periodo: 'day' | 'week'; hora: string | null };
       const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora });
@@ -113,7 +120,7 @@ export default function Pedir() {
       return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
     }
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicando' }));
-    const r = await aplicarNoServidor(p.bloco, p.args, casaId ?? null);
+    const r = await aplicarNoServidor(p.bloco, p.args, origem.casa);
     mudarProposta(m.id, p.id, x => (r.ok ? { ...x, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...x, estado: 'falhou', nota: r.texto }));
     if (r.ok) recarregar();
   };
@@ -125,8 +132,14 @@ export default function Pedir() {
       f();
       return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     }
-    if (!p.desfazer) return;
-    const r = await aplicarNoServidor(p.desfazer.bloco, p.desfazer.args, casaId ?? null);
+    if (!p.desfazer || travaDesfazer.current.has(p.id)) return;
+    const origem = casaDaProposta(m, casaId ?? null);
+    if (origem.outra) return aviso('Este pedido foi feito em outra casa. Troque para ela para desfazer.');
+    travaDesfazer.current.add(p.id);
+    setDesfazendo(new Set(travaDesfazer.current));
+    const r = await aplicarNoServidor(p.desfazer.bloco, p.desfazer.args, origem.casa);
+    travaDesfazer.current.delete(p.id);
+    setDesfazendo(new Set(travaDesfazer.current));
     if (!r.ok) return aviso(r.texto || 'Não deu para desfazer agora.');
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     recarregar();
@@ -199,6 +212,7 @@ export default function Pedir() {
                   <CartaoProposta
                     key={p.id}
                     p={p}
+                    desfazendo={desfazendo.has(p.id)}
                     aoAplicar={() => aplicar(m, p)}
                     aoDesfazer={() => desfazer(m, p)}
                     aoDispensar={() => mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' }))}
