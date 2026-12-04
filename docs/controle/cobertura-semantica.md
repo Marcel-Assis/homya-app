@@ -35,7 +35,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 14 | 6 | 2 | 0 | 0 | 1 | 0 | 12 | 1 | 4 | 0 |
-| design-system | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 15 | 0 |
+| design-system | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 16 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 0 | 0 | 4 | 1 | 0 | 0 |
 | habitos | 12 | 6 | 5 | 2 | 0 | 1 | 0 | 10 | 1 | 2 | 0 |

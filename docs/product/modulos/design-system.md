@@ -41,6 +41,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - As subpáginas da Casa trocam o seletor em pílula pelas abas sublinhadas logo abaixo do título (Pontos, Quem fez o quê, Anotações, Para assistir); as Tarefas ficam com Hoje · Todas · Semana · Mês e "de quem" à direita, trocando a cada toque (Gus aprovou em 04/12/2026 às 19:56Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - As subpáginas do Dinheiro também usam as abas sublinhadas (Análises com os bolsos e "Ver o ano" à direita, Gastos, Histórico, Plano do mês com Pessoal · Casa · Tudo); o filtro do extrato é um texto à direita que troca Só o que saiu › Só o que entrou › Entrou e saiu (lote 5, Gus aprovou em 04/12/2026 às 20:16Z). (`design-system.seda`; evidência: `src/components/dinheiro/Janelas.tsx#Extrato`)
 - No mercado: a escolha do mercado fica nas abas sublinhadas logo abaixo do título (lote 6, Gus aprovou em 04/12/2026 às 20:28Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
+- No Pessoal, Sua semana (Semana · Mês), cada hábito e cada projeto têm as seções nas abas sublinhadas logo abaixo do título, acima do cartão; escolha dentro de formulário segue no Segmentado (lote 7, Gus aprovou em 04/12/2026 às 20:37Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 
 ## Código (43 arquivos, 5005 linhas)
 
