@@ -9,7 +9,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Barras, Bloco, Blocos, Capa, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
@@ -90,6 +90,19 @@ function PaginaHabito() {
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
   return (
     <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
+      {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
+      <View className="mb-5">
+        <AbasSeda
+          rotulo="Seções do hábito"
+          opcoes={[
+            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Registrar'],
+            ['meio', meio],
+            ['evolucao', 'Evolução'],
+          ]}
+          valor={sec}
+          aoMudar={setSec}
+        />
+      </View>
       <Capa className="mb-5">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           {(P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
@@ -103,18 +116,6 @@ function PaginaHabito() {
             .join(' · ')}
         </Texto>
       </Capa>
-      <View className="mb-5">
-        <Segmentado
-          rotulo="Seções do hábito"
-          opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Registrar'],
-            ['meio', meio],
-            ['evolucao', 'Evolução'],
-          ]}
-          valor={sec}
-          aoMudar={setSec}
-        />
-      </View>
 
       {sec === 'hoje' ? (
         <View>
