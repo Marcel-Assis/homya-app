@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (13)
+## Decisões do proprietário (14)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -60,3 +60,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-020` Gus, 04/12/2026: A identidade visual nova do Homya é a Homya Seda: escuro por padrão, cartões de vidro desfocado sobre uma luz difusa quase preta que vaza "sem querer" pela borda de um cartão, cor só em status, categoria e morador, botão invertido (nunca v… (thread "Voltar o foco do Homya para a casa" (projeto Homya); design system Homya Seda (https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd); prints em homya-casa-visual/v5 a v13)
 - `DEC-M-021` Gus, 04/12/2026: Trabalhar em lotes grandes antes de mandar ao GitHub e rodar só os testes pertinentes ao que mudou: mexeu no Hoje, rodam os testes do Hoje; mexeu na agenda, os da agenda. O PR pronto deixa de rodar a regressão inteira a cada envio e usa a … (thread "Voltar o foco do Homya para a casa" (projeto Homya))
 - `DEC-M-022` Gus, 04/12/2026: Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a … (thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza)
+- `DEC-M-023` Gus, 04/12/2026: O GitHub confere cada envio com só 2 workflows: Testes (o plano por impacto, agora com a documentação viva no mesmo job) e Banco (que só sobe o banco de teste quando o envio mexe no banco). Saem o workflow Documentação, que virou passos do… (thread "Voltar o foco do Homya para a casa" (projeto Homya), cartão "Enxugar os testes do GitHub de 4 para 2?", opção "Enxugar para 2")
