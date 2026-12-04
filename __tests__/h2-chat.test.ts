@@ -178,3 +178,27 @@ describe('pesquisa na web', () => {
     expect(fontesDa([{ type: 'text', text: 'a', citations: [{ url: 'https://www.gov.br/saude' }] }])).toEqual([{ url: 'https://www.gov.br/saude', titulo: 'www.gov.br' }]);
   });
 });
+
+describe('resposta aos poucos', () => {
+  it('passa os pedaços de cada volta para quem transmite, e o resultado final não muda', async () => {
+    const rs = [usa(['ver_dia', {}]), fala('Seu dia está livre.\n» Ver a semana')];
+    const pedacos: [number, string][] = [];
+    const ia: ChamarIa = async (_p, aoTexto) => {
+      const r = rs.shift() ?? fala('');
+      for (const b of r.content) if (b.type === 'text' && b.text) for (const x of b.text.match(/.{1,5}/gs) ?? []) aoTexto?.(x);
+      return r;
+    };
+    const executar = async () => ({ text: 'Dia 04/12', isError: false });
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'como está meu dia?' }], contexto: '', aoTexto: (v, x) => pedacos.push([v, x]) });
+    expect(pedacos.every(([v]) => v === 1)).toBe(true);
+    expect(pedacos.map(([, x]) => x).join('')).toBe('Seu dia está livre.\n» Ver a semana');
+    expect(r.texto).toBe('Seu dia está livre.');
+    expect(r.acoes).toEqual(['Ver a semana']);
+  });
+  it('sem aoTexto, a IA é chamada sem o segundo argumento', async () => {
+    const args: unknown[] = [];
+    const ia: ChamarIa = async (_p, aoTexto) => { args.push(aoTexto); return fala('oi'); };
+    await conversar({ ia, executar: async () => ({ text: '', isError: false }), mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
+    expect(args).toEqual([undefined]);
+  });
+});

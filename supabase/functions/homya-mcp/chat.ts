@@ -216,10 +216,12 @@ export function fontesDa(blocos: Bloco[]): Fonte[] {
   }
   return [...vistas.values()].slice(0, 4);
 }
-export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknown[] }) => Promise<RespostaIa>;
+/* aoTexto: os pedaços do texto conforme a IA escreve (a resposta aparece aos poucos no app, Gus 04/12). Quem não transmite ignora. */
+export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknown[] }, aoTexto?: (pedaco: string) => void) => Promise<RespostaIa>;
 export type Executar = (bloco: string, args: Json) => Promise<{ text: string; isError: boolean }>;
 
-export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean }): Promise<Resultado> {
+/** aoTexto recebe a volta e o pedaço: cada volta com a IA escreve do zero, e o app mostra a última que tem texto (a mesma regra do texto final). */
+export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; aoTexto?: (volta: number, pedaco: string) => void }): Promise<Resultado> {
   const system = [
     { type: 'text', text: INSTRUCOES, cache_control: { type: 'ephemeral' } },
     { type: 'text', text: o.contexto },
@@ -230,7 +232,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   let tin = 0, tout = 0, texto = '', buscas = 0;
   let fontes: Fonte[] = [];
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-    const r = await o.ia({ system, messages, tools });
+    const r = await o.ia({ system, messages, tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
     tin += r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
     tout += r.usage.output_tokens;
     buscas += r.usage.server_tool_use?.web_search_requests ?? 0;
