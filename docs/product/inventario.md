@@ -85,7 +85,7 @@
 | `EscolherCasa` | `src/components/casa/Mais.tsx:82` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:48` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherPaleta` | `src/components/EscolherPaleta.tsx:10` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
-| `EscolherResumo` | `src/components/hoje/Resumo.tsx:171` | `P-HOJE-RESUMO`, `hoje.resumo` |
+| `EscolherResumo` | `src/components/hoje/Resumo.tsx:172` | `P-HOJE-RESUMO`, `hoje.resumo` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:29` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |

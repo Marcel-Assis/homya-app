@@ -34,6 +34,8 @@ test('o cartão Hoje na casa: a conta de hoje com a pílula, a sua vez e a conta
   expect(c.suaVez?.titulo).toBe('Tirar o lixo');
   const atrasada = cartaoHojeNaCasa([conta('Água', 80.5, 'atrasado', true)], 0, 1);
   expect(atrasada.conta).toMatchObject({ valor: '~R$ 80,50', pilula: 'atrasada', tom: 'erro' });
+  const usd = { ...(conta('Spotify', 10) as object), moeda: 'USD' } as unknown as ItemHoje;
+  expect(cartaoHojeNaCasa([usd], 0, 1).conta?.valor).toBe('US$ 10');
   expect(cartaoHojeNaCasa([], 0, 0)).toMatchObject({ rotulo: 'Nada para hoje', conta: null, suaVez: null });
   expect(cartaoHojeNaCasa([], 3, 3).rotulo).toBe('Tudo feito');
 });

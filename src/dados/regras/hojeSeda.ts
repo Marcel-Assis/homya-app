@@ -6,6 +6,7 @@
    - as sugestões do campo da IA, as do dia. */
 import { hora, minutosDe } from '@/lib/datas';
 import type { ItemHoje } from './hoje';
+import { MOEDAS } from './partes';
 
 export type CategoriaSeda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
 export type TomSeda = 'ok' | 'alerta' | 'erro';
@@ -70,7 +71,9 @@ export type CartaoHojeNaCasa = {
 };
 
 /* o valor curto, sem ",00" ("R$ 218"), com "~" quando é estimativa */
-const reais = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/* a conta em dólar ou euro mantém a moeda dela (US$, €), como na agenda */
+const reais = (v: number, moeda?: string | null) =>
+  `${(moeda && MOEDAS[moeda]) || 'R$'} ${v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 export function cartaoHojeNaCasa(itens: ItemHoje[], feitas: number, total: number): CartaoHojeNaCasa {
   /* a conta de hoje: a que vence hoje primeiro; senão a atrasada mais antiga */
@@ -86,7 +89,7 @@ export function cartaoHojeNaCasa(itens: ItemHoje[], feitas: number, total: numbe
     conta: c
       ? {
           titulo: c.titulo,
-          valor: c.valor != null ? (c.est ? '~' : '') + reais(c.valor) : null,
+          valor: c.valor != null ? (c.est ? '~' : '') + reais(c.valor, c.moeda) : null,
           pilula: c.estado === 'atrasado' ? 'atrasada' : 'vence hoje',
           tom: c.estado === 'atrasado' ? 'erro' : 'alerta',
           item: c,

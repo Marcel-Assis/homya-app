@@ -16,7 +16,9 @@ import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
-import { useHojeDoDia, minAgora } from '@/components/hoje/useHojeDoDia';
+import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
+import { useAgora } from '@/components/rotina/NoHoje';
+import { detalheDoRemedio, ehRemedio } from '@/dados/regras/remedios';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
@@ -79,7 +81,8 @@ export default function Hoje() {
   const nome = casa?.display_name ?? 'você';
   const eu1 = { iniciais: iniciais(nome), n: 1 as const };
   const comCasa = !dados.casa.sozinho;
-  const agora = minAgora();
+  /* o relógio do Hoje: redesenha a cada meio minuto, para a frase e a ordem da agenda seguirem a hora com a tela aberta */
+  const agora = useAgora();
 
   const abrirConta = (c: Conta, mes?: string) => router.push({ pathname: '/conta/[id]', params: { id: c.id, de: 'hoje', ...(mes ? { mes } : {}) } });
 
@@ -165,6 +168,8 @@ export default function Hoje() {
       i.tipo === 'conta' && i.valor != null ? valorDaConta(i) : null,
       i.tipo === 'feito' ? 'feito por você' : minha && comCasa ? 'sua vez' : null,
       /* a hora já está na coluna da esquerda: sai do detalhe */
+      /* o remédio mostra a dose e como tomar, antes de marcar que tomou */
+      i.tipo === 'tarefa' && ehRemedio(i.t) ? detalheDoRemedio(i.t) : null,
       ...i.detalhe.filter(d => !i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))),
     ].filter(Boolean);
     return (
@@ -174,7 +179,7 @@ export default function Hoje() {
         dia={col.dia}
         categoria={categoriaDoItem(i)}
         nome={i.titulo}
-        detalhe={partes.slice(0, 2).join(' · ') || undefined}
+        detalhe={partes.slice(0, i.tipo === 'tarefa' && ehRemedio(i.t) ? 3 : 2).join(' · ') || undefined}
         morador={comCasa && (i.tipo === 'feito' || minha) ? eu1 : undefined}
         feito={i.tipo === 'feito'}
         aoMarcar={temCheck(i) ? () => resolver(i) : undefined}
