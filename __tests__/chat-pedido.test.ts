@@ -102,6 +102,18 @@ describe('editar o cartão antes de aplicar', () => {
     expect(editarProposta({ bloco: 'criar_conta', args: { titulo: 'Aluguel', dia_vencimento: 5 } }, { titulo: 'Aluguel', valor: 'R$ 1.850,90', dia_vencimento: '5' }, hoje))
       .toEqual({ args: { titulo: 'Aluguel', valor: 1850.9, dia_vencimento: 5 } });
   });
+  it('o campo que não mudou fica como veio: a data que já passou não pula de ano', () => {
+    const velha = { bloco: 'criar_tarefa', args: { titulo: 'Varrer', dia: '2026-12-03' } };
+    expect(editarProposta(velha, { ...valoresDoCartao(velha), titulo: 'Varrer a sala' }, hoje)).toEqual({ args: { titulo: 'Varrer a sala', dia: '2026-12-03' } });
+  });
+  it('o fim do compromisso precisa de início e vem depois dele', () => {
+    const c = { bloco: 'criar_compromisso', args: { titulo: 'Reunião', dia: '2026-12-10', hora: '10:00', hora_fim: '11:00' } };
+    const v = valoresDoCartao(c);
+    expect(editarProposta(c, { ...v, hora: '' }, hoje)).toEqual({ erros: { hora_fim: 'Preencha a hora de início antes.' } });
+    expect(editarProposta(c, { ...v, hora: '12:00' }, hoje)).toEqual({ erros: { hora_fim: 'Depois da hora de início.' } });
+    expect(editarProposta(c, { ...v, hora: '12:00', hora_fim: '13h' }, hoje)).toEqual({ args: { ...c.args, hora: '12:00', hora_fim: '13:00' } });
+    expect(editarProposta(c, { ...v, hora: '', hora_fim: '' }, hoje)).toEqual({ args: { titulo: 'Reunião', dia: '2026-12-10' } });
+  });
   it('diz o erro de cada campo', () => {
     const r = editarProposta(tarefa, { titulo: '', dia: '31/02', hora: '25:00', repetir_a_cada_dias: '0' }, hoje);
     expect(r).toEqual({ erros: { titulo: 'Escreva o nome.', dia: 'Use dia/mês, como 06/12.', hora: 'Use hora:minuto, como 09:30.', repetir_a_cada_dias: 'Um número de 1 a 90.' } });

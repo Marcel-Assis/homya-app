@@ -221,7 +221,7 @@ export type CampoDoCartao = { chave: string; rotulo: string; tipo: TipoDoCampo; 
 const NOME = (max: number): CampoDoCartao => ({ chave: 'titulo', rotulo: 'Nome', tipo: 'texto', max, obrigatorio: true });
 export const CAMPOS_DO_CARTAO: Record<string, CampoDoCartao[]> = {
   criar_tarefa: [NOME(80), { chave: 'dia', rotulo: 'Dia', tipo: 'dia' }, { chave: 'hora', rotulo: 'Hora', tipo: 'hora' }, { chave: 'repetir_a_cada_dias', rotulo: 'Repetir a cada (dias)', tipo: 'numero', min: 1, max: 90 }],
-  criar_compromisso: [NOME(80), { chave: 'dia', rotulo: 'Dia', tipo: 'dia', obrigatorio: true }, { chave: 'hora', rotulo: 'Hora', tipo: 'hora' }],
+  criar_compromisso: [NOME(80), { chave: 'dia', rotulo: 'Dia', tipo: 'dia', obrigatorio: true }, { chave: 'hora', rotulo: 'Hora', tipo: 'hora' }, { chave: 'hora_fim', rotulo: 'Até (hora)', tipo: 'hora' }],
   criar_conta: [NOME(60), { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'valor' }, { chave: 'dia_vencimento', rotulo: 'Vence no dia', tipo: 'numero', min: 1, max: 31, obrigatorio: true }],
   anotar_gasto: [NOME(40), { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'valor', obrigatorio: true }],
   criar_habito: [NOME(60), { chave: 'hora', rotulo: 'Hora do lembrete', tipo: 'hora' }],
@@ -257,8 +257,11 @@ function lerDiaBr(t: string, anoDoPedido: string | null, hoje: string): string |
 export function editarProposta(p: Pick<Proposta, 'bloco' | 'args'>, valores: Record<string, string>, hoje: string): { args: Record<string, unknown> } | { erros: Record<string, string> } {
   const args: Record<string, unknown> = { ...p.args };
   const erros: Record<string, string> = {};
+  const antes = valoresDoCartao(p);
   for (const c of CAMPOS_DO_CARTAO[p.bloco] ?? []) {
     const t = (valores[c.chave] ?? '').trim();
+    /* o campo que a pessoa não mexeu fica como veio (a data guardada não muda de ano só porque o cartão mostra dia/mês) */
+    if (t && t === (antes[c.chave] ?? '').trim()) continue;
     if (!t) {
       if (c.obrigatorio) erros[c.chave] = c.tipo === 'texto' ? 'Escreva o nome.' : 'Preencha este campo.';
       else delete args[c.chave];
@@ -286,6 +289,11 @@ export function editarProposta(p: Pick<Proposta, 'bloco' | 'args'>, valores: Rec
       if (!Number.isFinite(n) || n <= 0 || n >= 1_000_000) erros[c.chave] = 'Um valor maior que zero, como 129,90.';
       else args[c.chave] = Math.round(n * 100) / 100;
     }
+  }
+  /* o fim do compromisso precisa de início e vem depois dele (a mesma regra do servidor) */
+  if (typeof args.hora_fim === 'string' && args.hora_fim && !erros.hora && !erros.hora_fim) {
+    if (typeof args.hora !== 'string' || !args.hora) erros.hora_fim = 'Preencha a hora de início antes.';
+    else if (args.hora_fim <= args.hora) erros.hora_fim = 'Depois da hora de início.';
   }
   return Object.keys(erros).length ? { erros } : { args };
 }
