@@ -220,9 +220,15 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (Array.isArray(corpo.aplicar)) {
     const lote = corpo.aplicar as unknown[];
     if (!lote.length || lote.length > MAX_PROPOSTAS || !lote.every(propostaValida)) return resp({ error: "proposta inválida" }, 400);
-    const resultados = [];
-    // em ordem, uma de cada vez: o desfazer de cada uma depende do que existia logo antes dela
-    for (const item of lote as { bloco: string; args: Json }[]) resultados.push(await aplicarUma(c, item.bloco, item.args));
+    const resultados: { ok: boolean; texto: string; desfazer: Desfazer }[] = [];
+    // em ordem, uma de cada vez: o desfazer de cada uma depende do que existia logo antes dela. Na primeira falha, para: duas
+    // mudanças no mesmo campo (um limite de 100 para 200 e depois para 300) só voltam certo na ordem, então o resto espera
+    for (const item of lote as { bloco: string; args: Json }[]) {
+      const r = resultados.some(x => !x.ok)
+        ? { ok: false, texto: "Ficou para depois: uma mudança antes desta não deu.", desfazer: null }
+        : await aplicarUma(c, item.bloco, item.args);
+      resultados.push(r);
+    }
     return resp({ resultados });
   }
   if (typeof corpo.aplicar === "object" && corpo.aplicar !== null) {

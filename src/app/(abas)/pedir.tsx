@@ -101,7 +101,9 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer }: { 
             </View>
             <View style={s.vazio}>
               <Text style={[s.linhaTexto, { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto }]}>{p.resumo}</Text>
-              {p.estado === 'falhou' && p.nota ? <Text style={[s.notaLinha, { color: cores.erro }]}>{p.nota}</Text> : null}
+              {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
+                <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
+              ) : null}
             </View>
           </View>
         ))}
