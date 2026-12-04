@@ -2,7 +2,7 @@
 // Este arquivo é puro (sem Deno, sem rede): valida a entrada, monta a linha que vai para o banco e o texto da resposta.
 // Quem grava é o index.ts, com o token da própria pessoa: o RLS de sempre decide o que ela pode ver e mudar.
 // Regras: a IA nunca recebe e-mail nem ids de outras pessoas; "só minha" (private) é o padrão do que a IA cria;
-// nada de dinheiro é gravado aqui (contas só são lidas); cada bloco devolve um resumo curto que vai para o registro (h2_registro).
+// dinheiro só pelos blocos da rodada 3 (contas e gastos, com confirmação); cada bloco devolve um resumo curto que vai para o registro (h2_registro).
 
 export type Json = Record<string, unknown>;
 export type Ferramenta = { name: string; title: string; description: string; inputSchema: Json; outputSchema?: Json; annotations: Json };
@@ -1012,7 +1012,7 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
 );
-for (const f of FERRAMENTAS) (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
   { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, quem_paga: SN })), a_pagar: N },
