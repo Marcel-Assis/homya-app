@@ -106,7 +106,7 @@ export function leitorDoFluxo() {
 /** O texto que aparece enquanto a IA escreve: a última volta que já tem texto (a mesma regra do servidor), sem a linha "»" dos
  *  próximos pedidos, que viram botões só no fim. */
 export function textoAoVivo(voltas: string[]): string {
-  const t = [...voltas].reverse().find(v => v.trim()) ?? '';
+  const t = [...voltas].reverse().find(v => v?.trim()) ?? ''; // a volta só de ferramentas não tem texto: a posição fica vazia
   const linhas = t.split('\n');
   const k = linhas.findIndex(l => l.trim().startsWith('»'));
   return (k < 0 ? t : linhas.slice(0, k).join('\n')).trim();

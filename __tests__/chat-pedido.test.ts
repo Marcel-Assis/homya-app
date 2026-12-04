@@ -78,5 +78,8 @@ describe('resposta aos poucos no app', () => {
     expect(textoAoVivo(['Vou olhar sua agenda.', ''])).toBe('Vou olhar sua agenda.');
     expect(textoAoVivo(['Vou olhar.', 'Seu dia está livre.\n» Ver a sem'])).toBe('Seu dia está livre.');
     expect(textoAoVivo([])).toBe('');
+    const soDaSegunda: string[] = [];
+    soDaSegunda[1] = '\n';
+    expect(textoAoVivo(soDaSegunda)).toBe('');
   });
 });
