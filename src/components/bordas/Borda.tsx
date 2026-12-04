@@ -10,9 +10,8 @@ import Svg, { Circle } from 'react-native-svg';
 import { useSeda } from '@/tema/TemaProvider';
 import type { Arte } from './arte';
 
-/* os tons do anel por faixa de nível; a última faixa é a cor da casa (marca) */
-export const TONS_DO_ANEL = { cobre: '#B07A4E', prata: '#9AA3AD', ouro: '#C9A44A' } as const;
-export type TomDoAnel = keyof typeof TONS_DO_ANEL | 'casa';
+/* os tons do anel por faixa de nível, nos tokens da Seda (anel-cobre, anel-prata, anel-ouro); a última faixa é a cor da casa (marca) */
+export type TomDoAnel = 'cobre' | 'prata' | 'ouro' | 'casa';
 
 /* a faixa de uma borda: 1 a 10 são as do nível; o resto (11 em diante) são especiais e ganham a cor da casa */
 export function tomDaBorda(k: number | null | undefined): TomDoAnel | null {
@@ -35,7 +34,7 @@ export function ComBorda({ k, arte, casa, tamanho, children }: { k?: number | nu
   const { cores, modo } = useSeda();
   const tom: TomDoAnel | null = casa || arte ? 'casa' : tomDaBorda(k);
   if (!tom) return <>{children}</>;
-  const cor = tom === 'casa' ? cores.marca : TONS_DO_ANEL[tom];
+  const cor = tom === 'casa' ? cores.marca : cores[`anel-${tom}`];
   const grande = tamanho >= 56;
   const fio = grande ? 2 : 1.5,
     vao = grande ? 3 : 2,

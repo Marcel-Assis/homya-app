@@ -59,7 +59,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (17 arquivos, 2322 linhas)
+## Código (17 arquivos, 2321 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -72,7 +72,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/ligas.ts` | 202 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
 | `src/components/casa/Escudo.tsx` | 128 | O brasão de uma liga (Gus, 01/11): | fimDaCoroa, Escudo, NaCoroa |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
-| `src/components/bordas/Borda.tsx` | 61 | A borda do avatar na Homya Seda: | TONS_DO_ANEL, tomDaBorda, NOME_DO_TOM, nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
+| `src/components/bordas/Borda.tsx` | 60 | A borda do avatar na Homya Seda: | tomDaBorda, NOME_DO_TOM, nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
 | `src/components/bordas/casa.ts` | 52 | As bordas da casa (css/telas.css do PWA, .hav.fr-*): | ARTE_CASA |
 | `src/dados/liga.ts` | 52 | O lugar da casa na liga do mês, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento do mês que passo… | useLugarNaLiga, useResultadoDaLiga |
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
