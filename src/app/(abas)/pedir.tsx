@@ -221,7 +221,7 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
       {semVolta ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Concluir tarefa não tem desfazer por aqui.</Text> : null}
       {dispensado ? (
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
-      ) : aplicar.length || aplicando ? (
+      ) : editando ? null /* enquanto uma linha está aberta, o Aplicar some (como no cartão único): o que se digita só vale depois do Pronto */ : aplicar.length || aplicando ? (
         <View style={s.duas}>
           {desfazer.length ? (
             <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo || aplicando} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
