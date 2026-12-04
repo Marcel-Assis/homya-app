@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2, X } from 'lucide-react-native';
@@ -265,6 +265,7 @@ export default function Pedir() {
 
   const [lida, setLida] = useState(false);
   const [uso, setUso] = useState<UsoIA | null>(null);
+  const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   const linhaUso = uso ? textoDoUso(uso) : null;
   useEffect(() => {
@@ -549,7 +550,7 @@ export default function Pedir() {
               </Pressable>
             ))}
           </ScrollView>
-          <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
+          <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
             <View style={s.campo}>
               <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
               <TextInput
@@ -562,9 +563,11 @@ export default function Pedir() {
                 multiline={!linhaUso?.acabou}
                 numberOfLines={1}
                 onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
+                onFocus={() => setFocado(true)}
+                onBlur={() => setFocado(false)}
                 maxLength={MAX_LETRAS + 50}
                 onSubmitEditing={() => enviar()}
-                style={[s.entrada, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
+                style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
               />
               <Pressable
                 accessibilityRole="button"
@@ -588,6 +591,9 @@ export default function Pedir() {
     </KeyboardAvoidingView>
   );
 }
+
+/* na web, o navegador desenha um contorno próprio no campo em foco; aqui quem mostra o foco é a borda do campo inteiro */
+const SEM_CONTORNO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
 
 const s = StyleSheet.create({
   tela: { flex: 1 },
