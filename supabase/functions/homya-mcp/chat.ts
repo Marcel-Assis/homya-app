@@ -19,6 +19,16 @@ export const MAX_PROPOSTAS = 12;
 export const MAX_BUSCAS = 2;
 export const PRECO_BUSCA_MICRO = 10_000;
 export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses: MAX_BUSCAS, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } };
+/* Cota de pedidos (Gus 04/12, DEC-M-029, v194): Grátis 10 por mês, Plus 400, pacote extra de +100 somado pelo banco.
+   O teto geral (em custo) pausa a IA para todos antes de passar do orçamento. Ao bater, o chat avisa e o resto do app segue. */
+export const PEDIDOS_GRATIS = 10;
+export const PEDIDOS_PLUS = 400;
+export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; motivo: 'pessoa' | 'geral' | null };
+export function avisoDeLimite(c: Cota): string {
+  if (c.motivo === 'geral') return 'A IA do Homya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  const base = `Você usou os ${c.limite} pedidos de IA deste mês. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
+  return c.plus ? base : `${base} No Plus são ${PEDIDOS_PLUS} por mês.`;
+}
 export type Fonte = { url: string; titulo: string };
 
 export type Papel = 'pessoa' | 'homya';

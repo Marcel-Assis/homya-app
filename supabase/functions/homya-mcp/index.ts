@@ -12,7 +12,7 @@ import {
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { MAX_PROPOSTAS, aplicavelNoServidor, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -53,8 +53,8 @@ function clienteDo(token: string): string {
    Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
 const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
-const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês, somando tudo (Gus, 30/11)
-const TETO_PESSOA_CHAT = Number(Deno.env.get("HOMYA_CHAT_TETO_PESSOA_MICRO") ?? 1_000_000); // US$ 1/mês por pessoa (~300 mensagens no Haiku)
+// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-029): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
+const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
 const RESERVA_CHAT = 40_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
@@ -255,11 +255,13 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
-    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA_CHAT, p_modelo: MODELO_CHAT,
+  // a cota de pedidos do mês (v194): Grátis 10, Plus 400, mais o pacote extra; e o teto geral em custo
+  const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
   });
-  if (eRes) return resp({ error: "O chat está fora do ar agora." }, 503);
-  if (reserva === null) return resp({ texto: "Você chegou ao limite de conversa deste mês. Os blocos do Homya seguem funcionando normalmente.", propostas: [], fonte: "limite" });
+  if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
+  const reserva = (cota as Cota).id;
+  if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite" });
 
   const inicio = Date.now();
   let tin = 0, tout = 0, buscas = 0, resultado = "falha";

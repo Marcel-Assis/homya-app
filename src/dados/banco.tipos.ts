@@ -3883,6 +3883,17 @@ export type Database = {
         }
         Returns: number
       }
+      assistente_ia_reservar_pedido: {
+        Args: {
+          p_gratis: number
+          p_maximo: number
+          p_modelo: string
+          p_owner: string
+          p_plus: number
+          p_teto_global: number
+        }
+        Returns: Json
+      }
       assistente_memoria_apagar: { Args: { p_id: string }; Returns: boolean }
       assistente_memoria_salvar: {
         Args: {

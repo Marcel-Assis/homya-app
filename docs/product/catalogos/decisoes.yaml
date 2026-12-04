@@ -1067,3 +1067,13 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se voltar a ter recompensa visual por conquista.
+- id: DEC-M-029
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: 'thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), mensagens do Gus "acha melhor termos um teto pra cada usuario...", "ou pagam a IA no plus" e "pode colocar"'
+  texto: 'A IA do Homya tem cota de pedidos por mês: Grátis 10, Plus 400, e um pacote extra de +100 pedidos por R$ 4,90 (preparado no banco; a cobrança vem depois). Um teto geral em custo (US$ 4 por mês, dentro dos US$ 5 de crédito) pausa a IA para todos antes de passar do orçamento. Ao bater qualquer limite, o app avisa e o resto segue funcionando.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando a cobrança do pacote existir, ou se o custo médio por pedido passar de US$ 0,01.

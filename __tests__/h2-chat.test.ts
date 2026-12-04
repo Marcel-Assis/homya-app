@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, MAX_PROPOSTAS, aplicavelNoServidor, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -213,5 +213,23 @@ describe('resposta aos poucos', () => {
     const ia: ChamarIa = async (_p, aoTexto) => { args.push(aoTexto); return fala('oi'); };
     await conversar({ ia, executar: async () => ({ text: '', isError: false }), mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
     expect(args).toEqual([undefined]);
+  });
+});
+
+describe('cota de pedidos da IA (v194)', () => {
+  it('Grátis 10 e Plus 400 por mês', () => {
+    expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([10, 400]);
+  });
+  it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
+    const gratis = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: false, motivo: 'pessoa' });
+    expect(gratis).toContain('os 10 pedidos de IA deste mês');
+    expect(gratis).toContain('O resto do Homya segue normal');
+    expect(gratis).toContain('No Plus são 400');
+    expect(avisoDeLimite({ id: null, usados: 400, limite: 400, plus: true, motivo: 'pessoa' })).not.toContain('No Plus');
+  });
+  it('o teto geral pausa sem culpar a pessoa', () => {
+    const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });
+    expect(t).toContain('pausada');
+    expect(t).not.toContain('pedidos de IA deste mês');
   });
 });
