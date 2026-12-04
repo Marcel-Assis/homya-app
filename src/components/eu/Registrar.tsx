@@ -72,7 +72,7 @@ import { alvoMacros, balancoDoDia, corpoDe, KCAL_GASTA_MAX, kcalEscrita, macrosD
 import { daBase, nutrientes, type ItemBase } from '@/dados/regras/habitos/alimentos';
 import { macrosTexto, SugestoesAlimento } from './Alimentos';
 import { cfgDe } from '@/dados/regras/habitos';
-import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
+import { cfgParar, economia } from '@/dados/regras/habitos/parar';
 import { cfgJejum, emJejum, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, horasTexto, jejumEncerrado } from '@/dados/regras/habitos/jejum';
 import { useDinheiro } from '@/dados/dinheiro';
 import { brl, hora } from '@/lib/datas';
@@ -184,7 +184,6 @@ function Parar({ g, c }: Props) {
   };
   return (
     <View className="mb-6">
-      <Nota>{`Seu recorde: ${recorde(g, c)} dias sem.`}</Nota>
       {E ? (
         <>
           <Grupo nota={E.livre > 0 ? undefined : 'Tudo o que deixou de gastar já está guardado.'}>

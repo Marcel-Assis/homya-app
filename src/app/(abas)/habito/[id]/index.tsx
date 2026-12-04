@@ -9,7 +9,9 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Capa, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Anel, Barras, Bloco, Blocos, CartaoVidro, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
+import { tam } from '@/tema/escala';
+import { recorde } from '@/dados/regras/habitos/parar';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
@@ -88,6 +90,15 @@ function PaginaHabito() {
   );
   /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
+  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
+  const detalheCapa = [
+    capa.resto && capa.resto.toLowerCase() !== rotuloCapa.toLowerCase() ? capa.resto : '',
+    g.kind === 'quit' ? P.falta.replace(/ para [\d.]+ dias/, '') : P.falta,
+    g.kind === 'quit' ? `recorde ${recorde(g, ctx)} dias` : '',
+    seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
       {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
@@ -103,19 +114,26 @@ function PaginaHabito() {
           aoMudar={setSec}
         />
       </View>
-      <Capa className="mb-5">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {(P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
-        </Texto>
-        <Texto estilo="numero" className="mt-2 text-capa-texto">
-          {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
-        </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          {[capa.resto, P.falta, seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '']
-            .filter(Boolean)
-            .join(' · ')}
-        </Texto>
-      </Capa>
+      {/* a capa na Seda (varredura, Gus 04/12: "espaço desnecessário"): o número à esquerda e o anel do quanto falta à direita,
+          sem repetir o que o número já diz ("de 365" e "faltam 345 para 365 dias"; "Hoje" e "hoje"); o recorde do parar entra aqui */}
+      <CartaoVidro estilo={{ marginBottom: tam(16) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: tam(16) }}>
+          <View style={{ flex: 1 }}>
+            <Texto estilo="rotulo" tom="suave">
+              {rotuloCapa}
+            </Texto>
+            <Texto estilo="numero" className="mt-1">
+              {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
+            </Texto>
+            {detalheCapa ? (
+              <Texto estilo="detalhe" tom="suave" className="mt-1">
+                {detalheCapa}
+              </Texto>
+            ) : null}
+          </View>
+          {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={P.pct} meio={`${Math.min(100, Math.round(P.pct * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(P.pct * 100)}%`} tamanho={tam(64)} /> : null}
+        </View>
+      </CartaoVidro>
 
       {sec === 'hoje' ? (
         <View>
