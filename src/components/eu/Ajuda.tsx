@@ -139,7 +139,21 @@ export function Ajuda() {
 }
 
 /* Novidades: os avisos da equipe primeiro (os mesmos do site), depois o que mudou em cada versão */
+/* "Nome: frase" mostra o nome em destaque e a frase embaixo, como nos cartões da Seda */
+function ItemDaNovidade({ texto }: { texto: string }) {
+  const i = texto.indexOf(': ');
+  return (
+    <View className="gap-0.5 px-4 py-3">
+      {i > 0 ? <Texto className="font-media">{texto.slice(0, i)}</Texto> : null}
+      <Texto estilo="detalhe" tom={i > 0 ? 'suave' : undefined}>
+        {i > 0 ? texto.slice(i + 2).replace(/^./, c => c.toUpperCase()) : texto}
+      </Texto>
+    </View>
+  );
+}
+
 export function Novidades({ avisos }: { avisos: Aviso[] }) {
+  const [anteriores, setAnteriores] = useState(false);
   return (
     <>
       {avisos.length ? (
@@ -155,18 +169,33 @@ export function Novidades({ avisos }: { avisos: Aviso[] }) {
           ))}
         </Grupo>
       ) : null}
-      {NOVIDADES.map(n => (
-        <Grupo key={n.v} rotulo={`Versão ${n.v} · ${dataCurta(n.dia + 'T12:00:00')}`}>
+      {NOVIDADES.filter(n => !n.antiga).map(n => (
+        <Grupo key={n.dia} rotulo={n.titulo ?? `Versão ${n.v} · ${dataCurta(n.dia + 'T12:00:00')}`}>
           {n.itens.map(t => (
-            <View key={t} className="flex-row gap-3 px-4 py-3">
-              <Icone icone={Sparkles} tamanho={18} cor="destaque" />
-              <Texto estilo="detalhe" className="flex-1">
-                {t}
-              </Texto>
-            </View>
+            <ItemDaNovidade key={t} texto={t} />
           ))}
         </Grupo>
       ))}
+      {NOVIDADES.some(n => n.antiga) ? (
+        anteriores ? (
+          NOVIDADES.filter(n => n.antiga).map(n => (
+            <Grupo key={n.dia} rotulo={`Versão ${n.v} · ${dataCurta(n.dia + 'T12:00:00')}`}>
+              {n.itens.map(t => (
+                <View key={t} className="flex-row gap-3 px-4 py-3">
+                  <Icone icone={Sparkles} tamanho={18} cor="destaque" />
+                  <Texto estilo="detalhe" className="flex-1">
+                    {t}
+                  </Texto>
+                </View>
+              ))}
+            </Grupo>
+          ))
+        ) : (
+          <Grupo>
+            <Linha titulo="Versões anteriores" aoTocar={() => setAnteriores(true)} />
+          </Grupo>
+        )
+      ) : null}
     </>
   );
 }
