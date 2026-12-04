@@ -78,7 +78,7 @@ modulos:
     nome: Compras
     doc: docs/product/modulos/compras.md
     termos: [compras, compra, lista, mercado, supermercado, carrinho, item, produto, preço, preços, nota fiscal, nfc-e, qr, cupom, código de barras, ean, verba, finalizar, histórico, em casa, despensa, outras listas, farmácia]
-    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
+    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/comprasSeda.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
   - id: carro
     nome: Carro
     doc: docs/product/modulos/carro.md

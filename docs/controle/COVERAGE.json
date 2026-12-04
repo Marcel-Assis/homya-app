@@ -90,7 +90,8 @@
   "/compras": {
    "funcionalidades": [
     "compras",
-    "compras.lista"
+    "compras.lista",
+    "compras.seda"
    ]
   },
   "/compras/compra/[id]": {
@@ -2622,6 +2623,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/compras-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/compras.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3195,7 +3200,8 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras",
-    "compras.lista"
+    "compras.lista",
+    "compras.seda"
    ]
   },
   "src/app/(abas)/compras/compra/[id].tsx": {
@@ -3793,7 +3799,8 @@
   "src/components/compras/CampoAnotar.tsx": {
    "modulo": "compras",
    "funcionalidades": [
-    "compras.lista.anotar"
+    "compras.lista.anotar",
+    "compras.seda"
    ]
   },
   "src/components/compras/CodigoDeBarras.tsx": {
@@ -5120,6 +5127,12 @@
     "compras.precos.compartilhar"
    ]
   },
+  "src/dados/regras/comprasSeda.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.seda"
+   ]
+  },
   "src/dados/regras/diaEscolhido.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -5815,9 +5828,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 596,
-   "ligados": 362,
-   "justificados": 152,
+   "total": 598,
+   "ligados": 363,
+   "justificados": 153,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

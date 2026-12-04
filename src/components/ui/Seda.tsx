@@ -154,9 +154,11 @@ type LinhaAgendaProps = {
   aoTocar?: () => void;
   /* o nome que o leitor de tela diz no toque da linha (sem ele, o nome) */
   rotuloTocar?: string;
+  /* no lugar da data, uma figura (o ícone do produto na lista de Compras) */
+  figura?: ReactNode;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -169,8 +171,12 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
         <View style={s.data}>
-          {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
-          <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+          {figura ?? (
+            <>
+              {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
+              <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+            </>
+          )}
         </View>
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
         <View style={s.agendaTexto}>

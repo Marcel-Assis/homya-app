@@ -23,7 +23,7 @@
 | `/casa/quem-fez` | `src/app/(abas)/casa/quem-fez.tsx` | casa | `casa.quemfez` |
 | `/casas` | `src/app/casas.tsx` | auth | `casa.trocar` |
 | `/comodo/[id]` | `src/app/(abas)/comodo/[id].tsx` | casa | `casa.comodos` |
-| `/compras` | `src/app/(abas)/compras.tsx` | compras | `compras`, `compras.lista` |
+| `/compras` | `src/app/(abas)/compras.tsx` | compras | `compras`, `compras.lista`, `compras.seda` |
 | `/compras/compra/[id]` | `src/app/(abas)/compras/compra/[id].tsx` | compras | `compras.historico` |
 | `/compras/lista/[k]` | `src/app/(abas)/compras/lista/[k].tsx` | compras | `compras.outras` |
 | `/compras/mercado-da-casa` | `src/app/(abas)/compras/mercado-da-casa.tsx` | compras | `compras.precos` |

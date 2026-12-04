@@ -23,7 +23,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | `lido-no-codigo` | `parcial` | `nao-verificado` | `nos-filhos` | Regras com evidência | Regras sem evidência |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 4 | 1 |
-| **compras** | 20 | 20 | 11 | 3 | 2 | 15 | 2 | 2 | 1 | 50 | 2 |
+| **compras** | 21 | 21 | 12 | 3 | 2 | 16 | 2 | 2 | 1 | 52 | 2 |
 | **dinheiro** | 21 | 21 | 10 | 4 | 0 | 14 | 6 | 0 | 1 | 49 | 5 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 10 | 0 |
@@ -56,11 +56,11 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 163 | 99 | 48 | 12 | 11 | 52 | 11 | 87 | 13 | 174 | 13 |
+| **Total** | 164 | 100 | 49 | 12 | 11 | 53 | 11 | 87 | 13 | 176 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
-Nos módulos priorizados: 49 de 62 funcionalidades com regras lidas no código (ou agrupadoras), 11 parciais e
+Nos módulos priorizados: 50 de 63 funcionalidades com regras lidas no código (ou agrupadoras), 11 parciais e
 2 não verificadas: `compras.mercado.escolher`, `compras.historico`.
 
 ## Integrações (existentes)
