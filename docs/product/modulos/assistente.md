@@ -40,6 +40,7 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 
 - Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
+- Pesquisa na web pela busca da própria API (web_search_20250305 no Haiku), no máximo 2 por mensagem, só quando precisa de algo atual ou a pessoa pede; cada busca (US$ 0,01) entra no custo da pessoa e as fontes (só https, até 4) aparecem como links embaixo da resposta (Gus 04/12, DEC-M-026). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#fontesDa`)
 - Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
 - O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
 - Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
@@ -59,18 +60,24 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (5 arquivos, 889 linhas)
+## Código (5 arquivos, 917 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 454 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 470 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/dados/chatH2.ts` | 136 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, restaurarConversa, casaDaProposta, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, lerFontes, p… |
 | `src/app/(abas)/eu/homya2.tsx` | 128 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
-| `src/dados/chatH2.ts` | 124 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, restaurarConversa, casaDaProposta, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, perguntar, a… |
 | `src/dados/homya2.ts` | 102 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, consentimentoPendente, esquecerConsentimento, useRetomarConsentimen… |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 
 ## Testes
 
 `__tests__/chat-pedido.test.ts`. Rodar: `npx jest __tests__/chat-pedido.test.ts`.
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-026` Gus, 04/12/2026: A IA do Homya pesquisa na web (até 2 buscas por mensagem, só quando precisa de algo atual ou a pessoa pede, com as fontes como links), passa a receber o resumo dos últimos e dos próximos 7 dias em cada pedido, ganha memória de preferências… (thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), cartão "Sigo a ordem da proposta: pesquisa, contexto, memória e sugestões?", opção "Seguir a ordem da proposta" (proposta https://claude.ai/artifact/LoaBRErJmGgUgnFkJDSGYb))

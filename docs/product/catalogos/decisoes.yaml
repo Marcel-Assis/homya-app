@@ -1046,3 +1046,13 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se quem não tem a IA ligada precisar de um caminho sem ela para montar a rotina.
+- id: DEC-M-026
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: 'thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), cartão "Sigo a ordem da proposta: pesquisa, contexto, memória e sugestões?", opção "Seguir a ordem da proposta" (proposta https://claude.ai/artifact/LoaBRErJmGgUgnFkJDSGYb)'
+  texto: 'A IA do Homya pesquisa na web (até 2 buscas por mensagem, só quando precisa de algo atual ou a pessoa pede, com as fontes como links), passa a receber o resumo dos últimos e dos próximos 7 dias em cada pedido, ganha memória de preferências que a pessoa vê e apaga (migração com ok) e sugestões no Hoje (prints antes). Nessa ordem.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo por pessoa passar de R$ 3 por mês num uso ativo.

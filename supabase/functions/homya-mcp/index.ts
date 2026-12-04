@@ -55,7 +55,7 @@ const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome própri
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
 const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês, somando tudo (Gus, 30/11)
 const TETO_PESSOA_CHAT = Number(Deno.env.get("HOMYA_CHAT_TETO_PESSOA_MICRO") ?? 1_000_000); // US$ 1/mês por pessoa (~300 mensagens no Haiku)
-const RESERVA_CHAT = 20_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias)
+const RESERVA_CHAT = 40_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
 type Desfazer = { bloco: string; args: Json } | null;
@@ -250,25 +250,42 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (reserva === null) return resp({ texto: "Você chegou ao limite de conversa deste mês. Os blocos do Homya seguem funcionando normalmente.", propostas: [], fonte: "limite" });
 
   const inicio = Date.now();
-  let tin = 0, tout = 0, resultado = "falha";
+  let tin = 0, tout = 0, buscas = 0, resultado = "falha";
   try {
     // o contexto da pessoa, lido pelos próprios blocos (as mesmas respostas que a IA dela veria pelo conector)
     const ler = async (b: string, a: Json = {}) => {
       try { const r = await chamar(c, b, a) as { content: { text: string }[] }; return r.content[0]?.text ?? ""; } catch { return "(não deu para ler)"; }
     };
-    const [perfil, rotina, habitos, metas, dia] = await Promise.all([ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia")]);
-    const contexto = blocoDeContexto(c.hoje, agora || "?", [["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia]]);
+    // o antes e o depois (Gus 04/12, DEC-M-026): o que foi feito nos últimos 7 dias, os próximos 7 e as contas do mês
+    const d = new Date(`${c.hoje}T12:00:00Z`);
+    const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
+    const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas] = await Promise.all([
+      ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
+      ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"),
+    ]);
+    const contexto = blocoDeContexto(c.hoje, agora || "?", [
+      ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
+      ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
+    ]);
     const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
     const ia: ChamarIa = p => cliente.messages.create({
       model: MODELO_CHAT, max_tokens: 3000, output_config: { effort: "low" },
-      system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.Tool[],
+      system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
     }) as unknown as ReturnType<ChamarIa>;
     const executar = async (b: string, a: Json) => {
       const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
       return { text: r.content[0]?.text ?? "", isError: r.isError };
     };
-    const r = await conversar({ ia, executar, mensagens, contexto });
-    tin = r.tokensEntrada; tout = r.tokensSaida; resultado = r.recusou ? "invalida" : "ok";
+    // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
+    const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
+    const r = await conversar({ ia, executar, mensagens, contexto, buscar }).catch(e => {
+      if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
+        console.error("homya-chat: busca na web recusada, respondendo sem ela");
+        return conversar({ ia, executar, mensagens, contexto, buscar: false });
+      }
+      throw e;
+    });
+    tin = r.tokensEntrada; tout = r.tokensSaida; buscas = r.buscas; resultado = r.recusou ? "invalida" : "ok";
     // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
     const propostas = await Promise.all(r.propostas.map(async p => {
       const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
@@ -280,14 +297,14 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
       return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
     }));
-    return resp({ texto: r.texto, propostas, acoes: r.acoes, fonte: "ia" });
+    return resp({ texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia" });
   } catch (e) {
     // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
     console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
     return resp({ texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" });
   } finally {
     await admin.rpc("assistente_ia_reconciliar", {
-      p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
+      p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
       p_latencia: Date.now() - inicio, p_resultado: resultado,
     });
   }

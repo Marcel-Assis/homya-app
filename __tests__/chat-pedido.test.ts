@@ -54,3 +54,13 @@ test('o lote vai numa ida só e cada resultado volta no seu lugar; resposta estr
   sb.functions.invoke.mockResolvedValue({ data: { resultados: [] }, error: null });
   expect((await aplicarLoteNoServidor(itens, null)).every((x: { ok: boolean }) => !x.ok)).toBe(true);
 });
+
+test('as fontes da pesquisa só passam com https, até 4 e com título curto', () => {
+  const { lerFontes } = require('../src/dados/chatH2');
+  const v = [{ url: 'https://a.org/x', titulo: 'A'.repeat(100) }, { url: 'javascript:alert(1)', titulo: 'x' }, { url: 'http://b.org', titulo: 'b' }, 'lixo',
+    ...['c', 'd', 'e', 'f'].map(k => ({ url: `https://${k}.org`, titulo: k }))];
+  const r = lerFontes(v);
+  expect(r.map((f: { url: string }) => f.url)).toEqual(['https://a.org/x', 'https://c.org', 'https://d.org', 'https://e.org']);
+  expect(r[0].titulo).toHaveLength(80);
+  expect(lerFontes(null)).toEqual([]);
+});

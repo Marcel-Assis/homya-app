@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2 } from 'lucide-react-native';
@@ -344,6 +344,17 @@ export default function Pedir() {
                   <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
                 </View>
                 <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
+                {/* as fontes da pesquisa na web: links que abrem fora do app */}
+                {m.fontes?.length ? (
+                  <View style={s.fontes}>
+                    <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>FONTES</Text>
+                    {m.fontes.map(f => (
+                      <Pressable key={f.url} accessibilityRole="link" accessibilityLabel={`Abrir a fonte: ${f.titulo}`} onPress={() => Linking.openURL(f.url)} style={s.fonte}>
+                        <Text numberOfLines={1} style={[s.fonteTexto, { color: cores.texto }]}>{f.titulo}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
                 {m.falha && m.id === ms[ms.length - 1]?.id ? (
                   <View style={s.duas}>
                     <BotaoSeda titulo="Tentar de novo" contorno enviando={pensando} onPress={tentarDeNovo} />
@@ -439,6 +450,9 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: 16, fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: 14, fontFamily: FONTE.regular },
+  fontes: { gap: 2 },
+  fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  fonteTexto: { fontSize: 15, fontFamily: FONTE.media, textDecorationLine: 'underline' },
   linhas: { marginTop: ESPACO_SEDA[3], gap: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
   marca: { width: 18, height: 22, alignItems: 'center', justifyContent: 'center' },
