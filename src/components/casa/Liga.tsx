@@ -14,7 +14,7 @@ import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
 import { ETAPAS, nomeDoTitulo } from '@/dados/regras/editarCasa';
 import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
-import { bordaDeFora, nivelDe } from '@/dados/regras/perfil';
+import { nivelDe } from '@/dados/regras/perfil';
 import { curto } from '@/lib/datas';
 import { AvatarCasa } from './AvatarCasa';
 import { Escudo, NaCoroa } from './Escudo';
@@ -191,7 +191,7 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
             const L = nivelDe(m.total || 0);
             return (
               <View key={i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${m.name}, nível ${L.n}`}>
-                <Avatar nome={m.name} tamanho={32} borda={bordaDeFora(m.border, L.n)} parado />
+                <Avatar nome={m.name} tamanho={32} borda={L.n} parado />
                 <View className="flex-1">
                   <Texto numberOfLines={1}>{m.name}</Texto>
                   <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

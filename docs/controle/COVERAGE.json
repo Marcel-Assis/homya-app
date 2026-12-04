@@ -4780,12 +4780,6 @@
     "sync.copia-por-pessoa"
    ]
   },
-  "src/dados/premios.ts": {
-   "modulo": "gamificacao",
-   "funcionalidades": [
-    "gamificacao.bordas"
-   ]
-  },
   "src/dados/pwa.ts": {
    "modulo": "sync",
    "funcionalidades": [
@@ -5347,7 +5341,6 @@
   "src/dados/regras/premios.ts": {
    "modulo": "gamificacao",
    "funcionalidades": [
-    "gamificacao.bordas",
     "plus.video"
    ]
   },
@@ -5622,8 +5615,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 577,
-   "ligados": 348,
+   "total": 576,
+   "ligados": 347,
    "justificados": 151,
    "soPeloModulo": 78,
    "semClassificacao": 0

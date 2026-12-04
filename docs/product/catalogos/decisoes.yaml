@@ -1033,3 +1033,14 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Se uma falha passar sem ser vista por falta de uma das conferências que saíram.
+- id: DEC-M-027
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya), cartão das bordas, opção "A. Anel de luz"
+  texto: 'As bordas de perfis e casas viram um anel fino com luz difusa (Homya Seda). O tom acompanha o nível: cobre (1 a 3), prata (4 a 6), ouro (7 a 9) e a cor da casa (10 em diante); a casa usa a cor da casa. Não se escolhe borda: saem as 73 bordas antigas, a escolha de borda da casa e a surpresa do dia com vídeo. O banco (bordas guardadas, gift_state) fica como está.'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se voltar a ter recompensa visual por conquista.

@@ -1,6 +1,6 @@
 /* Para você responder: o que espera a sua resposta, de todas as áreas, como o HOJE_PEDIDOS do PWA (js/ui.js). O sino conta e
    mostra todos; o Hoje mostra inteiro um que vence hoje, acima da lista, e os outros na linha "Para você responder (N)".
-   ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (surpresa, filme). lista: já é uma linha
+   ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (filme). lista: já é uma linha
    de "Para hoje" e não conta de novo no Hoje (a sessão de filme de hoje, filmesNoHoje em hoje-mais.ts). A tarefa que alguém passou para você fica só no sino,
    e conta no número até você abrir o sino. */
 import { curto, deYmd, diaLocal, diasEntre } from '@/lib/datas';
@@ -14,7 +14,7 @@ import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 import { pedidoDaLiga, type Ranking } from './ligas';
 import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'pontos' | 'liga' | 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao' | 'semana';
+export type TipoDePedido = 'pontos' | 'liga' | 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'filme' | 'tarefa' | 'revisao' | 'semana';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -50,7 +50,6 @@ export type Entrada = {
   carros: Carro[];
   abastecimentos: Abastecimento[];
   itensCarro: ItemCarro[];
-  surpresaPronta: boolean;
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
   /* Dinheiro: os pedidos para ver um gasto ou uma conta */
@@ -157,9 +156,6 @@ export function pedidos(e: Entrada): Pedido[] {
   if (e.dinheiro && !e.solo)
     for (const r of e.revs ?? [])
       out.push({ id: 'r' + r.t + r.id, k: 'revisao', texto: r.texto, sub: r.sub, quem: r.quem, rev: { t: r.t, id: r.id, responder: r.responder }, hoje: false, ord: r.responder ? 1 : 3 });
-
-  /* a surpresa pronta, inteira no Hoje */
-  if (e.jogo && e.surpresaPronta) out.push({ id: 'gift', k: 'surpresa', texto: 'Sua surpresa está pronta', sub: 'Abra para ver a borda que saiu', hoje: true, ord: 3 });
 
   /* filmes: responder se vai à sessão de hoje; senão, dar nota ao que viram ontem ou hoje */
   const sessao = proximas(e.filmes, agora).find(m => diaLocal(m.session_at as string) === hoje && minhaParte(m, e.pessoasFilmes, c.eu)?.going == null);

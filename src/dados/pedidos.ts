@@ -7,7 +7,6 @@ import { useDados } from './dados';
 import { usePerfil } from './perfil';
 import { useJogo, useRanking, useSequencia } from './pontos';
 import { faltaParaRecuperar } from './regras/pontos';
-import { barraDaSurpresa } from './regras/perfil';
 import { pedidos, type Pedido } from './regras/pedidos';
 import { pedidosRev } from './regras/revisao';
 import { useCtxHabitos } from './habitos';
@@ -29,7 +28,7 @@ export function useSemanaParaMarcar(): string | null {
 export function usePedidos(visto: string): Pedido[] {
   const { dados } = useDados();
   const ctx = useCtxCasa();
-  const { ctx: perfil, jogo } = usePerfil();
+  const { jogo } = usePerfil();
   const seq = useSequencia();
   const ch = useCtxHabitos();
   /* o ranking só nos 3 últimos dias do mês, quando a temporada vai fechar (uma leitura por abertura) */
@@ -50,7 +49,6 @@ export function usePedidos(visto: string): Pedido[] {
       carros: dados.carros,
       abastecimentos: dados.abastecimentos,
       itensCarro: dados.itensCarro,
-      surpresaPronta: !!perfil && barraDaSurpresa(perfil).pronta,
       filmes: dados.filmes,
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
@@ -60,5 +58,5 @@ export function usePedidos(visto: string): Pedido[] {
       ranking: liga && fimDoMes ? ranking : null,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, ch, jogo, seq, perfil, dados, visto, liga, fimDoMes, ranking]);
+  }, [ctx, ch, jogo, seq, dados, visto, liga, fimDoMes, ranking]);
 }

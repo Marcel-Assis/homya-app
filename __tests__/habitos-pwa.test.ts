@@ -83,7 +83,8 @@ test('o perfil: nível, título, borda e os títulos liberados', () => {
       n: p.n,
       pct: p.pct,
       titulo: p.titulo,
-      borda: p.borda,
+      /* o anel de luz segue o nível (Gus 04/12/2026), não a borda do PWA */
+      borda: p.n,
       titulos: p.titulos,
     });
   }

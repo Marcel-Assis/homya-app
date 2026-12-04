@@ -30,7 +30,6 @@ const entrada = (o: Partial<Entrada> = {}): Entrada => ({
   carros: [],
   abastecimentos: [],
   itensCarro: [],
-  surpresaPronta: false,
   filmes: [],
   pessoasFilmes: [],
   visto: '',
@@ -54,22 +53,21 @@ const nota = (id: string, due_on: string | null, o = {}) => ({
 });
 const missao = { id: 'm', ws: '2026-10-19', created_by: 'ma', partner: 'eu', kind: 'each' as const, target: 5, status: 'open' as const, created_at: hoje, accepted_at: null, done_at: null };
 
-test('a missão em dupla trava alguém e vem antes; a surpresa só avisa e vai inteira no Hoje', () => {
-  const ps = pedidos(entrada({ missoes: [missao], surpresaPronta: true, seq: { n: 12, falta: 1 } }));
+test('a missão em dupla trava alguém e vem antes; a surpresa com vídeo saiu (Gus 04/12/2026)', () => {
+  const ps = pedidos(entrada({ missoes: [missao], seq: { n: 12, falta: 1 } }));
   expect(ps.map(p => [p.k, p.texto])).toEqual([
     ['dupla', 'Marcel chamou você para uma missão em dupla'],
     ['sequencia', 'Faça mais 1 tarefa hoje'],
-    ['surpresa', 'Sua surpresa está pronta'],
   ]);
   expect(ps[0].sub).toBe('5 tarefas cada · +10 pts');
   expect(ps[1].sub).toBe('para manter a sequência de 12 dias');
-  /* o Hoje: a sequência (vence hoje) no alto; a dupla e a surpresa na linha, que conta todos */
+  /* o Hoje: a sequência (vence hoje) no alto; a dupla na linha, que conta todos */
   const H = pedidosDoHoje(ps);
   expect(H.alto?.k).toBe('sequencia');
-  expect(H.resto.map(p => p.k)).toEqual(['dupla', 'surpresa']);
-  expect(H.n).toBe(3);
+  expect(H.resto.map(p => p.k)).toEqual(['dupla']);
+  expect(H.n).toBe(2);
   /* sem Pontos e ranking, nada disso aparece */
-  expect(pedidos(entrada({ jogo: false, missoes: [missao], surpresaPronta: true, seq: { n: 12, falta: 1 } }))).toEqual([]);
+  expect(pedidos(entrada({ jogo: false, missoes: [missao], seq: { n: 12, falta: 1 } }))).toEqual([]);
 });
 
 test('anotações: só as suas, que vencem em até 7 dias ou venceram há até 7, as 2 mais perto', () => {
