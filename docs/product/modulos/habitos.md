@@ -14,7 +14,7 @@ Palavras que levam aqui: hábito, hábitos, pessoal, eu, objetivo do dia, alvo, 
   o que se repete é **hábito** (Pessoal). Linhas `goals` de kind 'meta' antigas ficam no banco e fora das telas (`FORA`).
 <!-- /manual -->
 
-## Funcionalidades (11)
+## Funcionalidades (12)
 
 Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -29,20 +29,25 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | · `habitos.pagina` | Página do hábito | /habito/[id] | implementada | Gráficos e meses anteriores no Plus |
 | · `habitos.pausar` | Pausar e protetores da sequência | — | implementada | todos |
 | · `habitos.registrar` | Registrar o dia do hábito | — | implementada | todos |
+| · `habitos.seda` | Pessoal na Homya Seda | aba Pessoal (/eu) | implementada (__tests__/pessoal-seda.test.ts; prints v23-pessoal (aguardando o ok do Gus)) | todos |
 | · `habitos.semana` | Sua semana e Seu mês | Pessoal › Sua semana (/eu/semana) | implementada | todos |
 | · `habitos.tarefasdacasa` | Fazer tarefas da casa (hábito) | — | implementada | todos |
 
 ### O que cada uma faz
 
-- **Hábitos (aba Pessoal)** (`habitos`): O que se repete ou se acompanha; cartões de hábitos com anel do dia, atalhos editáveis (Sua semana, Minhas listas, Anotações). _Também: pessoal, eu, objetivos, rotina pessoal, metas pessoais._
+- **Hábitos (aba Pessoal)** (`habitos`): O que se repete ou se acompanha; o cartão Você hoje, um hábito por linha com o toque do dia e Também seu (Sua semana, Minhas listas, Anotações). _Também: pessoal, eu, objetivos, rotina pessoal, metas pessoais._
 - **Novo hábito** (`habitos.criar`): Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
 - **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
 - **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
+- **Pessoal na Homya Seda** (`habitos.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022): o nome no título, o campo da IA, o cartão Você hoje (hábitos em dia, Mover e Dormir com barra, no lugar dos três anéis), um hábito por linha com o toque do dia à direita (o humor com as cinco carinhas embaixo) e Também seu no lugar da fileira de atalhos e dos cartões de anotações e tarefas. _Também: você hoje, pessoal seda, também seu._
 - **Sua semana e Seu mês** (`habitos.semana`): A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
 
 ### Regras
 
-Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- O toque do dia de cada hábito fica à direita da linha (+ copo, ✓ fiz hoje, ▶ respirar, lutar, estudar, jejum; + registrar nos outros); tocar na linha abre o hábito. (`habitos.seda`; evidência: `src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda`)
+- Sem fileira de atalhos nem + flutuante; Anotações, Tarefas de hoje, Minhas listas, Sua semana, Seu mês, Ideias, Respirar, Pausados e Planos pessoais ficam em Também seu. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
 
 ## Personalizações (2)
 
@@ -59,7 +64,7 @@ Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (crit�
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (38 arquivos, 7282 linhas)
+## Código (39 arquivos, 7347 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -76,8 +81,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/ideias.ts` | 244 | Ideias para uma vida melhor (GIDEAS em js/goals-sleep.js): | TEMAS, IDEIAS, ideiaEmUso, ideias, formDaIdeia |
+| `src/app/(abas)/eu.tsx` | 213 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
-| `src/app/(abas)/eu.tsx` | 189 | Eu: | Eu |
 | `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
@@ -95,6 +100,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/semana.tsx` | 54 | Sua semana e Seu mês como página (no lugar da janela, Gus 25/10): | PaginaSemana |
 | `src/components/tarefas/DoHabito.tsx` | 49 | Na janela da tarefa que um hábito pôs em Tarefas (kitTaskHtml do PWA): | DoHabito |
 | `src/components/eu/CartaoTarefas.tsx` | 44 | As suas tarefas de hoje no Eu (Gus 01/11): | CartaoTarefas |
+| `src/dados/regras/pessoalSeda.ts` | 41 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | horas, voceHoje, sugestoesDoPessoal |
 | `src/dados/agendaHabito.ts` | 40 | Pôr a agenda do hábito em Tarefas (kitAgenda do PWA): | useAgendaDoHabito |
 | `src/dados/regras/tarefaHabito.ts` | 38 | A tarefa que um hábito pôs em Tarefas (kitTaskHtml e studyTaskHtml do PWA, js/goals-kits.js e js/estudo.js): | habitoDaTarefa |
 | `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
@@ -114,7 +120,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/projetos.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/projetos.test.ts __tests__/r1-privacidade.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/pessoal-seda.test.ts`, `__tests__/projetos.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/pessoal-seda.test.ts __tests__/projetos.test.ts __tests__/r1-privacidade.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 

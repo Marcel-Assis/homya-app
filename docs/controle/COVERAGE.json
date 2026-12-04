@@ -152,7 +152,8 @@
   },
   "/eu": {
    "funcionalidades": [
-    "habitos"
+    "habitos",
+    "habitos.seda"
    ]
   },
   "/eu/ajuda": {
@@ -2895,6 +2896,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pessoal-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/plano-pwa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3268,7 +3273,8 @@
   "src/app/(abas)/eu.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
-    "habitos"
+    "habitos",
+    "habitos.seda"
    ]
   },
   "src/app/(abas)/eu/ajuda.tsx": {
@@ -4087,6 +4093,12 @@
    "funcionalidades": [
     "P-HABITO-COR",
     "habitos.criar"
+   ]
+  },
+  "src/components/eu/HabitosSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.seda"
    ]
   },
   "src/components/eu/IconeDoApp.tsx": {
@@ -5521,6 +5533,12 @@
     "gamificacao.bordas"
    ]
   },
+  "src/dados/regras/pessoalSeda.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/dados/regras/plano.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5828,9 +5846,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 598,
-   "ligados": 363,
-   "justificados": 153,
+   "total": 601,
+   "ligados": 365,
+   "justificados": 154,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

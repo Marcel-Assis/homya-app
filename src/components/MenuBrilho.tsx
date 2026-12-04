@@ -63,8 +63,9 @@ const SEM_MAIS = new Set([
   'index',
   /* o Dinheiro na Seda (Gus, 04/12): o mesmo, quem cria é o campo da IA no alto */
   'dinheiro',
-  /* a Casa na Seda (Gus, 04/12): o mesmo */
+  /* a Casa e o Pessoal na Seda (Gus, 04/12): o mesmo */
   'casa',
+  'eu',
   'pedir',
   'compras',
   'voce',

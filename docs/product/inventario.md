@@ -35,7 +35,7 @@
 | `/dinheiro/gastos` | `src/app/(abas)/dinheiro/gastos.tsx` | dinheiro | `dinheiro.gastos` |
 | `/dinheiro/objetivo/[id]` | `src/app/(abas)/dinheiro/objetivo/[id].tsx` | dinheiro | `dinheiro.guardar` |
 | `/entrar` | `src/app/entrar.tsx` | auth | `auth` |
-| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `habitos` |
+| `/eu` | `src/app/(abas)/eu.tsx` | habitos | `habitos`, `habitos.seda` |
 | `/eu/ajuda` | `src/app/(abas)/eu/ajuda.tsx` | perfil | `perfil.ajuda` |
 | `/eu/ajustes` | `src/app/(abas)/eu/ajustes/index.tsx` | perfil | `perfil.ajustes` |
 | `/eu/ajustes/avisos` | `src/app/(abas)/eu/ajustes/avisos.tsx` | notificacoes | `notificacoes` |
