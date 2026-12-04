@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import app from '../../app.json';
 
 import { ler, gravar } from '@/lib/guardado';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
@@ -14,7 +15,8 @@ import { avisosParaMim, naoVistas, temNovidade, versaoMenor, type Aviso, type Re
 import { traduzirErro } from './entrar';
 import { estadoDosPrecos } from './regras/compras';
 
-export const versaoDoApp = () => Constants.expoConfig?.version ?? '0.1.0';
+/* na web o expoConfig pode não vir: a versão do app.json (antes caía em 0.1.0, varredura 04/12) */
+export const versaoDoApp = () => Constants.expoConfig?.version ?? app.expo.version;
 const plataforma = () => (Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'desktop');
 const kVista = (uid: string) => `homya-novidades-${uid}`;
 

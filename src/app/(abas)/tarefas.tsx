@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, ClipboardList, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
+import { ClipboardList, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { TarefasDoParado } from '@/components/casa/Parado';
@@ -156,7 +156,7 @@ export default function Tarefas() {
               {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
               {g.extras.map(x =>
                 x.tipo === 'compromisso' ? (
-                  <LinhaItem key={x.id} titulo={x.e.title} detalhe={[[x.dia ? diaCurto(x.dia) : '', x.hora ? hora(x.hora) : 'o dia todo'].filter(Boolean).join(' '), 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
+                  <LinhaItem key={x.id} titulo={x.e.title} detalhe={[[x.dia ? diaCurto(x.dia) : '', x.hora ? hora(x.hora) : 'o dia todo'].filter(Boolean).join(' '), 'compromisso']} aoTocar={() => abrir.compromisso(x.e)} />
                 ) : (
                   <LinhaItem
                     key={x.id}

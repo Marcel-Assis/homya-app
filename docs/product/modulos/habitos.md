@@ -64,7 +64,7 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lid
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (37 arquivos, 7017 linhas)
+## Código (37 arquivos, 7021 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -75,7 +75,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/JanelaHabito.tsx` | 372 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
 | `src/dados/habitos.ts` | 360 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
-| `src/app/(abas)/habito/[id]/index.tsx` | 352 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
+| `src/app/(abas)/habito/[id]/index.tsx` | 356 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/dados/regras/habitos/form.ts` | 351 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |

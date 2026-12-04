@@ -133,7 +133,7 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
     naSemana = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= s0 && e.on_day < proximo('week', s0));
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco
             className="w-[48.25%]"
@@ -151,7 +151,7 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
       </View>
       {(<PreviaPlus titulo="Os livros do ano, o alvo e o ritmo de cada livro" motivo="As análises da leitura (o ano, o alvo e o ritmo de cada livro) são do Homya Plus.">
         <>
-          <View className="mb-6">
+          <View>
             <Blocos>
               <Bloco className="w-[48.25%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `alvo: ${meta}` : 'terminados'} quente />
               <Bloco

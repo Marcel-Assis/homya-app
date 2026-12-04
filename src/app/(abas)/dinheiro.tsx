@@ -486,7 +486,7 @@ export default function Dinheiro() {
           ) : !carregando ? (
             <SecaoSeda titulo="A pagar" acao={dep ? undefined : { titulo: 'Nova conta', aoTocar: () => setConta({ c: null }) }}>
               <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
-                {M.lista.length ? `Tudo pago em ${mes}. As pagas estão no fim da tela.` : 'Nenhuma conta no mês. Toque numa para cadastrar: ela se repete todo mês e o Homya avisa antes de vencer.'}
+                {M.lista.length || pagas.length ? `Tudo pago em ${mes}. As pagas estão no fim da tela.` : 'Nenhuma conta no mês. Toque numa para cadastrar: ela se repete todo mês e o Homya avisa antes de vencer.'}
               </Text>
               {!M.lista.length && !dep ? (
                 <FichasSeda rotulo="Contas mais comuns" opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])} valor={null} aoMudar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })} />

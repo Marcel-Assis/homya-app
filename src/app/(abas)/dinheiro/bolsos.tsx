@@ -3,7 +3,6 @@
    plano dele (pockets, v174), na janela do bolso. O bolso nasce no + das fichas de Dinheiro
    (vazio, guardado no aparelho) ou ao anotar um gasto, uma conta ou uma entrada (a linha Bolso › Novo bolso…), e mora no próprio item (pocket, v172). */
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
 import { House, PieChart, User, Wallet } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
@@ -94,7 +93,6 @@ export default function PaginaBolsos() {
         <Linha titulo="Pessoal" icone={User} valor={n(conta[''] || 0, 'item', 'itens')} />
         <Linha titulo="Casa" icone={House} valor={n(conta[BOLSO_CASA] || 0, 'item', 'itens')} />
       </Grupo>
-      <View className="h-6" />
       {bolsos.length ? (
         <Grupo rotulo="Seus bolsos" nota="Toque para mudar o nome, a renda do mês ou o plano. Só você vê o que está neles.">
           {bolsos.map(b => {
@@ -104,7 +102,7 @@ export default function PaginaBolsos() {
         </Grupo>
       ) : (
         <Texto estilo="detalhe" tom="suave" className="px-4">
-          Para criar um bolso, como Empresa, toque no + ao lado das fichas, no alto de Dinheiro.
+          Para criar um bolso, como Empresa, toque no + ao lado das abas, no alto de Dinheiro.
         </Texto>
       )}
 

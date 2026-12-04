@@ -15,7 +15,8 @@ import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
 /* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
-export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; junto?: boolean }) {
+/* semIcone: as linhas não têm ícone, então o fio começa no nome, junto da margem (varredura, Gus 04/12: o fio recuado ficava desalinhado) */
+export function Grupo({ rotulo, nota, children, className, brilho, acao, junto, semIcone }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; junto?: boolean; semIcone?: boolean }) {
   const filhos = Children.toArray(children).filter(Boolean);
   /* menu num cartão só (curadoria de espaço, Gus 01/11): quando todas as linhas são de menu (Linha, LinhaChave, Escolha), o grupo
      vira um cartão com o fio entre elas, como nos Ajustes do iPhone; o que se marca (LinhaItem) continua em pílulas soltas */
@@ -34,7 +35,7 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }
               <View key={k} className="overflow-hidden rounded-[20px] bg-card">
                 {p.linhas.map((f, i) => (
                   <Fragment key={i}>
-                    {i ? <View className="ml-16 h-px bg-border" /> : null}
+                    {i ? <View className={cn(semIcone ? 'ml-4' : 'ml-16', 'h-px bg-border')} /> : null}
                     {f}
                   </Fragment>
                 ))}

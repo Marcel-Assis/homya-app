@@ -1163,7 +1163,7 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
     pw = PERIODOS_DIETA[per][2],
     pesa = S0.bud && S0.tot > S0.bud && S0.L[0]?.cost ? S0.L[0] : null;
   return (
-    <View className="mb-6">
+    <View className={parte === 'hoje' ? undefined : 'mb-6'}>
       {/* a Dieta que nasceu de uma meta, ainda sem alimentos: o convite para montar o plano, no lugar das kcal */}
       {planoVazio(g) ? (
         <Nota>Seu plano ainda está vazio. Toque em Editar, no alto, e escreva o que come em cada refeição: o Homya calcula as kcal, o preço e o que comprar.</Nota>

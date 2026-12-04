@@ -51,7 +51,7 @@ function PaginaCorrida() {
           {r ? `${segParaRitmo(r)} por km` : 'sem o tempo anotado'}
         </Texto>
       </Capa>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Tempo" valor={min ? tempoComoSeDigita(min) : '—'} detalhe={min ? 'min:seg' : 'não anotado'} />
           <Bloco

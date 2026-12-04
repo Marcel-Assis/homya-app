@@ -49,7 +49,7 @@ export function AvisoInstalar() {
   };
   return (
     <>
-      <View className="mb-6 flex-row items-center overflow-hidden rounded-[20px] bg-card">
+      <View className="flex-row items-center overflow-hidden rounded-[20px] bg-card">
         <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}. ${detalhe}`} onPress={tocar} className="min-h-toque flex-1 flex-row items-center gap-3 py-3 pl-4 active:bg-accent">
           <IconeTile icone={antigo ? RefreshCw : Download} />
           <View className="flex-1">
