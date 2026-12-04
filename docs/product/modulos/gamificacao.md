@@ -16,14 +16,9 @@ Palavras que levam aqui: pontos, pts, ranking, liga, ligas, brasão, escudo, pr�
   Liga, com a vizinhança e a casa para passar, `rival`), a posição na linha da casa do Hoje e o fechamento do mês uma vez, nos 7 primeiros dias (`useResultadoDaLiga`). Brasão (`Escudo`): o cristal
   facetado na cor do nome da liga numa coroa de louros que enche a cada liga e fecha na Lenda (`fimDaCoroa`), sem número; `liga-0..9`
   e `faceta-luz`/`faceta-sombra` nos tokens, iguais em todas as paletas, a exceção à família do lilás.
-- **Moedas do Plus** (Gus 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`).
-  O app nunca dá moedas: quem dá é a contagem de madrugada no banco (v170, `private.coin_award`) e quem gasta é `coin_redeem`;
-  a tela lê `coin_state` (`dados/moedas.ts`). Regra de ganho nova = o banco e `REGRAS_DAS_MOEDAS` juntos, com o limite à vista
-  em Como ganhar moedas. Sem Pix, sem mês de Plus grátis, sem sorteio nem prêmio por posição (promoção comercial); a liga não dá moedas.
-- **Benefícios** (Gus 01/11): o catálogo das moedas é cadastrado pelo admin do app (`app_admins`, `useAdminDoApp`) em Seu perfil › Só para o admin ›
-  Benefícios (`/eu/beneficios`): nome, tipo, preço, limite do mês, a chave "Aparece em Recompensas" e os códigos do parceiro colados um por linha
-  (`separarCodigos`, até 500 por vez). O banco confere de novo (v171: `coin_admin_list`, `coin_admin_save`, `coin_admin_codes`) e grava em `admin_log`;
-  os códigos nunca saem pela API. Salvar espera o banco, como a troca, para o admin ver quantos códigos entraram.
+- **Moedas, Recompensas e Benefícios saíram do app** (Gus, 04/12/2026, limpeza do layout novo): as telas, as regras e o cadastro do admin
+  foram apagados. O banco (v170 e v171: `coin_award`, `coin_redeem`, `coin_state`, `coin_admin_*` e o cron da madrugada) fica como está
+  até o ok do Gus ou do Marcel para tirar.
 <!-- /manual -->
 
 ## Funcionalidades (5)
@@ -108,12 +103,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-035` | P0 | corrigido | Bloqueado no backend | IA-035 P0 condicional, transparência/privacidade liga — Liga.tsx 92–95 diz só nome/foto/liga/pontos; 160–207 renderiza título, harmonia, medalhas, semanas, ape… |
 | `IA-069` | P1 | corrigido | Bloqueado no backend | IA-069 — P1 investigação — dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de casaId/ligada. … |
-| `IA-070` | P1 | aberto | Risco/hipótese de ativação | IA-070 — P1 gate ativação moedas — dados/moedas.ts 67–85 novoId() por chamada de coin_redeem; retry após resposta perdida terá nova chave. RPC pode ter outra p… |
-| `IA-071` | P1 | aberto | Risco/hipótese de ativação | IA-071 — P1 gate ativação — eu/moedas.tsx 94 diz saldo guardado após cancelamento; eu/recompensas.tsx 118–148 substitui estado real por exemplo quando Free e i… |
-| `IA-072` | P1 | aberto | Limitado no cliente · P1 ativação | IA-072 — P1 gate ativação — dados/moedas.ts 14 flag false só oculta linha no perfil (voce.tsx 59); comentário diz página abre via endereço; 37–46 usa chave loc… |
+| `IA-070` | P1 | corrigido | Risco/hipótese de ativação | IA-070 — P1 gate ativação moedas — dados/moedas.ts 67–85 novoId() por chamada de coin_redeem; retry após resposta perdida terá nova chave. RPC pode ter outra p… |
+| `IA-071` | P1 | corrigido | Risco/hipótese de ativação | IA-071 — P1 gate ativação — eu/moedas.tsx 94 diz saldo guardado após cancelamento; eu/recompensas.tsx 118–148 substitui estado real por exemplo quando Free e i… |
+| `IA-072` | P1 | corrigido | Limitado no cliente · P1 ativação | IA-072 — P1 gate ativação — dados/moedas.ts 14 flag false só oculta linha no perfil (voce.tsx 59); comentário diz página abre via endereço; 37–46 usa chave loc… |
 | `IA-074` | P1 | aberto | Pendente | IA-074 — P1 investigação — regras/pontos.ts 24–33 fallback local para semanas, 36–52 compara metaDa atual/histórica; 230–248 recomputa harmonia até 104 semanas… |
-| `F-025` | P2 | aberto | Risco/hipótese de ativação | Grátis vê "Como ganhar moedas" com progresso (moedas são só do Plus) |
-| `IA-076` | P2 | aberto | Risco/hipótese de ativação | IA-076 — P2 hipótese de produto — regras/moedas.ts 6–34 prevê até 400/mês, 7 dias pendente, 12 meses validade; marcos 100/300/1000 e várias regras simultâneas.… |
+| `F-025` | P2 | corrigido | Risco/hipótese de ativação | Grátis vê "Como ganhar moedas" com progresso (moedas são só do Plus) |
+| `IA-076` | P2 | corrigido | Risco/hipótese de ativação | IA-076 — P2 hipótese de produto — regras/moedas.ts 6–34 prevê até 400/mês, 7 dias pendente, 12 meses validade; marcos 100/300/1000 e várias regras simultâneas.… |
 | `F-020` | P3 | aberto | Pendente | "Sequência" quer dizer duas coisas (dias no app e hábito) |
 
 ## Oportunidades de evolução (21)

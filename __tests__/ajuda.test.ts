@@ -58,10 +58,19 @@ test('senha: 8 caracteres, com letras e números (a regra do PWA)', () => {
   expect(problemaDaSenha('casa2026')).toBeNull();
 });
 
-test('as moedas do Plus ficam marcadas para sair da Ajuda sem os planos', () => {
-  const { COMO_FACO, FAQ, doPlus } = require('../src/dados/regras/ajuda');
-  expect(COMO_FACO.filter((c: { t: string }) => doPlus(c.t)).map((c: { id: string }) => c.id)).toEqual(['moedas']);
-  const qs = FAQ.flatMap((a: { qs: [string, string][] }) => a.qs).filter(([p]: [string, string]) => doPlus(p));
-  expect(qs.length).toBe(2);
-  expect(doPlus('Como funcionam os pontos?')).toBe(false);
+test('a Ajuda não fala mais de moedas, recompensas nem linha do tempo (limpeza, Gus 04/12/2026)', () => {
+  const { COMO_FACO, FAQ } = require('../src/dados/regras/ajuda');
+  const textos = [
+    ...COMO_FACO.map((c: { t: string; onde: string; passos: string }) => `${c.t} ${c.onde} ${c.passos}`),
+    ...FAQ.flatMap((a: { qs: [string, string][] }) => a.qs.map(([p, r]) => `${p} ${r}`)),
+  ];
+  expect(textos.filter((s: string) => /moedas?\b|Recompensas|Linha do tempo|capa Agora/i.test(s))).toEqual([]);
+});
+
+test('o que é da IA fica marcado para aparecer só com a IA liberada', () => {
+  const { COMO_FACO, FAQ } = require('../src/dados/regras/ajuda');
+  const daIA = COMO_FACO.filter((c: { soComIA?: boolean }) => c.soComIA).map((c: { id: string }) => c.id);
+  expect(daIA).toEqual(['pedir', 'pedirduvida']);
+  expect(FAQ.filter((a: { soComIA?: boolean }) => a.soComIA).map((a: { t: string }) => a.t)).toEqual(['Peça ao Homya (IA)']);
+  expect(COMO_FACO.filter((c: { soComIA?: boolean; ir?: string }) => c.soComIA).every((c: { ir?: string }) => c.ir === '/pedir')).toBe(true);
 });

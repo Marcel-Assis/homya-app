@@ -999,3 +999,16 @@ decisoes:
   - plataforma
   estado: aprovada pelo proprietário
   revisar_quando: Se um bug escapar para o homya.app por falta de um teste que a seleção não pegou.
+- id: DEC-M-022
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza
+  texto: 'Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a Ajuda, a Privacidade e os Termos passam a falar da IA (Peça ao Homya: nada muda sem Aplicar, a conversa fica no aparelho). As 4 cores da casa no lugar das cores de destaque, a surpresa do perfil, as boas-vindas e os tutoriais mostrando a IA, e Ajustes e Personalizar são da thread do design. O banco das moedas fica até um ok novo.'
+  modulos:
+  - plataforma
+  - gamificacao
+  - plus
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as moedas ou os anúncios voltarem ao plano do produto.

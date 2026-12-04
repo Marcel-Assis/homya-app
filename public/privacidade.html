@@ -28,7 +28,7 @@ a{color:var(--pine)}
 <main>
 <header><img src="icons/icon-192.png" alt=""><b class="wordmark">homya</b></header>
 <h1>Política de privacidade</h1>
-<p class="sub">Versão de 3 de dezembro de 2026</p>
+<p class="sub">Versão de 4 de dezembro de 2026</p>
 <p class="note">O Homya está em fase de testes. Este texto pode mudar antes do lançamento público; quando isso acontecer, avisaremos no app.</p>
 
 <p>O Homya é um app para organizar as tarefas e as compras da casa com as pessoas que moram com você. Esta política explica, em linguagem simples, quais dados o app guarda, para quê, com quem eles são compartilhados e como você controla tudo isso, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
@@ -83,9 +83,19 @@ a{color:var(--pine)}
 <li>os serviços de notificação do seu navegador (Apple, Google ou Mozilla), que só entregam o aviso ao seu aparelho;</li>
 <li><b>Sentry</b> (nos Estados Unidos), que recebe os erros do app para a equipe corrigir: a mensagem do erro, a tela onde aconteceu, a versão do app, o tipo de aparelho e o código do seu cadastro (sem nome, e-mail, IP nem o conteúdo das suas tarefas, compras ou contas);</li>
 <li>no app instalado da App Store ou do Google Play, o serviço de avisos da <b>Expo</b> (nos Estados Unidos), que recebe o código do aparelho e o texto do aviso só para entregá-lo pela Apple ou pelo Google.</li>
-<li>se você assinar o Homya Plus ou o Max pelo app, a <b>Apple</b> ou o <b>Google Play</b> cobram a assinatura, e o <b>RevenueCat</b> (nos Estados Unidos) confirma a compra para nós. Ele recebe só o código do seu cadastro (sem nome nem e-mail) e o que a loja informa da assinatura (plano, datas e país); os dados de pagamento ficam com a loja.</li>
+<li>se você assinar o Homya Plus pelo app, a <b>Apple</b> ou o <b>Google Play</b> cobram a assinatura, e o <b>RevenueCat</b> (nos Estados Unidos) confirma a compra para nós. Ele recebe só o código do seu cadastro (sem nome nem e-mail) e o que a loja informa da assinatura (plano, datas e país); os dados de pagamento ficam com a loja.</li>
 </ul>
 <p>Como alguns desses servidores ficam fora do Brasil, há transferência internacional de dados, feita com fornecedores que adotam medidas de segurança compatíveis com a LGPD.</p>
+
+<h2 id="ia-do-homya">A IA dentro do Homya (Peça ao Homya)</h2>
+<p>O Homya tem um campo no alto das telas onde você pode pedir ou perguntar por frase (por exemplo, “põe leite na lista” ou “monta uma rotina de limpeza”). Enquanto está em testes, ele aparece só para algumas contas. Como funciona:</p>
+<ul>
+<li><b>Quem responde:</b> a IA Claude, da <b>Anthropic</b> (nos Estados Unidos). Para responder, ela recebe o que você escreveu nas últimas mensagens da conversa e um resumo do seu Homya lido na hora: o seu nome na casa e o de quem mora com você, a sua rotina do dia, os hábitos e o que você registrou neles, as metas e o seu dia (tarefas, compromissos e a lista de compras). Se você perguntar, ela também lê as contas, a renda, as anotações e outros dias. Ela vê só o que você vê no app.</li>
+<li><b>O que a IA pode fazer:</b> ler na hora e propor mudanças (criar, mudar ou apagar tarefas, compromissos e anotações seus, pôr e tirar itens da lista de compras, concluir tarefas e criar hábitos). Nada muda até você tocar em <b>Aplicar</b> no cartão da proposta, e depois dá para <b>Desfazer</b>. Ela não grava nada de dinheiro.</li>
+<li><b>Onde fica a conversa:</b> só no seu aparelho, e você pode apagá-la quando quiser. O Homya não guarda o texto da conversa no banco nem nos registros. A Anthropic processa a conversa só para responder, pelas regras dela para uso por empresas (sem usar para treinar a IA).</li>
+<li><b>O que guardamos:</b> para controlar o custo, quantas palavras (tokens) cada pedido usou, quanto custou e quando, ligado ao código do seu cadastro, sem o texto. Quando você aplica uma proposta, entra no registro do que a IA fez em seu nome, como na conexão da sua IA (abaixo).</li>
+</ul>
+<p>A base legal é a execução do serviço que você pediu ao usar o campo (art. 7º, V, da LGPD).</p>
 
 <h2 id="ia-conectada">Conectar a sua IA ao Homya (opcional)</h2>
 <p>Você pode conectar ao Homya a IA que já usa (por exemplo, o ChatGPT ou o Claude), para ela ver o seu dia e organizar as coisas por você. Só funciona se você mesmo conectar, entrando com a sua conta do Homya e tocando em <b>Permitir</b>. Como funciona:</p>
@@ -94,7 +104,7 @@ a{color:var(--pine)}
 <li><b>O que a IA pode fazer:</b> criar tarefas e compromissos (só seus, a menos que você peça para a casa ver), concluir uma tarefa, pôr e tirar itens da lista de compras e guardar anotações só suas. Ela também pode mudar ou apagar tarefas, compromissos e anotações que você criou, sempre depois de você confirmar na conversa. Ela não mexe em dinheiro (contas, renda e metas ela só lê) e não vê e-mail nem dados de outras pessoas além do que a casa já mostra.</li>
 <li><b>O que guardamos:</b> um registro do que a IA fez em seu nome (qual ação, um resumo curto como “Criou a tarefa Comprar pão”, qual IA e quando), para você conferir no app. Guardamos os 200 mais recentes e descartamos o mais antigo; você pode apagar. Não recebemos nem guardamos o texto da sua conversa com a IA.</li>
 <li><b>O que a IA leva:</b> o que o Homya responde a ela passa a fazer parte da conversa na empresa da IA (OpenAI, Anthropic ou outra), pelas regras de privacidade dela. O Homya não recebe dados da sua conta da IA.</li>
-<li><b>Desconectar:</b> a qualquer momento, no app em Seu perfil › Homya 2 › desconectar, ou nas configurações de conectores da própria IA. Excluir o cadastro apaga também esse registro.</li>
+<li><b>Desconectar:</b> a qualquer momento, no app em Seu perfil › Conectar a sua IA › desconectar, ou nas configurações de conectores da própria IA. Excluir o cadastro apaga também esse registro.</li>
 </ul>
 <p>A base legal é a execução do serviço que você pediu ao conectar (art. 7º, V, da LGPD).</p>
 

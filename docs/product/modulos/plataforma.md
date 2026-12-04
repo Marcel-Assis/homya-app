@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -59,3 +59,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-019` Gus, 04/12/2026: O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). A IA fica como o motor que cria e configura as coisas por frase, com os blocos do conector … (thread "Voltar o foco do Homya para a casa" (projeto Homya); docs/product/decisoes/0009-foco-na-casa.md)
 - `DEC-M-020` Gus, 04/12/2026: A identidade visual nova do Homya é a Homya Seda: escuro por padrão, cartões de vidro desfocado sobre uma luz difusa quase preta que vaza "sem querer" pela borda de um cartão, cor só em status, categoria e morador, botão invertido (nunca v… (thread "Voltar o foco do Homya para a casa" (projeto Homya); design system Homya Seda (https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd); prints em homya-casa-visual/v5 a v13)
 - `DEC-M-021` Gus, 04/12/2026: Trabalhar em lotes grandes antes de mandar ao GitHub e rodar só os testes pertinentes ao que mudou: mexeu no Hoje, rodam os testes do Hoje; mexeu na agenda, os da agenda. O PR pronto deixa de rodar a regressão inteira a cada envio e usa a … (thread "Voltar o foco do Homya para a casa" (projeto Homya))
+- `DEC-M-022` Gus, 04/12/2026: Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a … (thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza)

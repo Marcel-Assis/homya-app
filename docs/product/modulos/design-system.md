@@ -91,7 +91,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-090` | P1 | aberto | Pendente | IA-090 — P1 — Aviso.tsx 28–37 usa estado único, nova mensagem substitui a anterior e timeout 6s com ação/3,5s sem; gesto pausa temporizador, não há no trecho f… |
 | `IA-093` | P1 | aberto | Pendente | IA-093 — P1 — Lista.tsx 153–183 exibe detalhe, mas label padrão do Pressable é título+valor, omite detalhe (pode conter prazo/status); rótulo customizado pode … |
 | `IA-094` | P1 | aberto | Pendente | IA-094 — P1 validar — Janela.tsx 65–84 lados w-24 e título uma linha; Ordenar.tsx 12,109–111 altura 56 e título uma linha; MenuBrilho 164–187 altura 70 e micro… |
-| `F-024` | P2 | aberto | Risco condicional | Anúncio acima do cartão principal do Hoje |
+| `F-024` | P2 | corrigido | Risco condicional | Anúncio acima do cartão principal do Hoje |
 | `IA-088` | P2 | aberto | Pendente | IA-088 — P2 — tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre #141C38 = 4,24:1. Texto corpo… |
 | `IA-091` | P2 | aberto | Pendente | IA-091 — P2 — Ordenar.tsx 89–115 oferece ações subir/descer para leitor de tela (positivo), mas usuário de toque comum só alça PanResponder; não há botões visí… |
 | `IA-092` | P2 | aberto | Pendente | IA-092 — P2 — Graficos.tsx 263–273 sobrepõe Pressables w-11 centrados em cada ponto; distâncias menores que 44 unidades geram sobreposição; Barras 164 distribu… |

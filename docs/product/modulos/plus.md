@@ -9,15 +9,10 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
 <!-- manual -->
 **Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
 
-- **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título
-  (`AnuncioDaTela` na `Tela`); nunca em janela, no Criar, nos ajustes do Seu perfil, no Plus nem no Mercado (`lugarDaRota`). Só no
-  celular, no Grátis, com `flags.anuncios`, para responsável e depois de 7 dias (`mostraAnuncio`). O SDK do AdMob ainda não entrou
-  (`SDK_DE_ANUNCIOS`): até lá nada aparece. O validador de anúncio nativo do Google (a janelinha sobre o anúncio de teste) fica desligado
-  (`GADNativeAdValidatorEnabled: false` no `infoPlist`; Gus 01/11). Nunca dar pontos por anúncio.
-- **Vídeo premiado** (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos
-  (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
-  as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
-  vídeo; web e dependente não têm vídeo (`modoDoPremio`, `regras/premios.ts`). Vídeo nunca dá pontos.
+- **Sem anúncios e sem vídeo premiado** (Gus, 04/12/2026, limpeza do layout novo): o AdMob, os anúncios do Grátis e o vídeo
+  premiado saíram do app (dependência, plugin e código). As decisões antigas (DEC-017, Gus 01/11) ficam só como histórico.
+- **Surpresa do dia** (Gus 01/11): enche com o uso no Plus. No Grátis, sem o vídeo, ela não enche mais; o que fica no lugar sai na troca
+  do perfil para a Seda (thread do design, item 4 da limpeza).
 - **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre. Gráfico, média,
   evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`). O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.
 - **Plus na web**: escondido e liberado (`planoNoAparelho`). As páginas do Plus ficam dentro de `SoComPlanos` (sem os planos, voltam para o
@@ -86,17 +81,17 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-003` | P0 | aberto | Confirmado em parte · P0 condicional | IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.t… |
 | `IA-098` | P0 | aberto | Confirmado no predicado/consumidor · P0 condicional | IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; P… |
-| `F-004` | P1 | aberto | Confirmado na configuração · Android | Android com o ID de exemplo do AdMob na configuração |
+| `F-004` | P1 | corrigido | Confirmado na configuração · Android | Android com o ID de exemplo do AdMob na configuração |
 | `F-007` | P1 | aberto | Confirmado em parte · P1 | Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site) |
 | `F-008` | P1 | aberto | Confirmado no plano efetivo · decisão de produto | Na web todo mundo é Plus de graça; precisa de decisão para o lançamento |
 | `IA-004` | P1 | aberto | Confirmado em parte · P1 | IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de… |
-| `IA-007` | P1 | aberto | Limitado ao código · P1 | IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; re… |
+| `IA-007` | P1 | corrigido | Limitado ao código · P1 | IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; re… |
 | `IA-008` | P1 | aberto | Pendente | IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com 'Nada foi cobrado'; falha de rede após… |
 | `IA-099` | P1 | aberto | Confirmado no consumidor · P1 | IA-099 — P1 — Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode misturar preços e moeda. Calcula… |
-| `IA-100` | P1 | aberto | Confirmado no consumidor · P1 condicional | IA-100 — P1 se recurso ativo — Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse componente. Ocult… |
+| `IA-100` | P1 | corrigido | Confirmado no consumidor · P1 condicional | IA-100 — P1 se recurso ativo — Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse componente. Ocult… |
 | `IA-101` | P1 | aberto | Risco condicional · P1 | IA-101 — P1 investigação — Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement SDK, enquanto pl… |
 | `IA-106` | P2 | aberto | Confirmado no plano efetivo · decisão de produto | IA-106 — P2 hipótese comercial — planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho 122–124 web … |
-| `F-038` | P3 | aberto | Confirmado estático | Comentário de `anuncios.ts` diz que o SDK não entrou (entrou) |
+| `F-038` | P3 | corrigido | Confirmado estático | Comentário de `anuncios.ts` diz que o SDK não entrou (entrou) |
 
 ## Oportunidades de evolução (21)
 
