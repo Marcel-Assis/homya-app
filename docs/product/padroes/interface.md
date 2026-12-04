@@ -129,6 +129,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
   está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). Nas 5 abas da Seda o + fica (DEC-M-030): o campo do alto pede à IA e o + cria à mão.
   O Criar na Seda: título à esquerda, as 4 da seção em ladrilhos de vidro e as outras todas à vista numa grade de duas colunas.
+- **Título de seção à esquerda** (Gus, 04/12, DEC-M-030): o `Divisoria` (e o rótulo do `Grupo`) segue o título das telas Seda, à esquerda e sem os fios; a ação fica à direita em texto suave.
 - **Sem espaço sobrando** (Gus, 04/12, DEC-M-030): cartão do tamanho do conteúdo (nada de altura mínima que abre vão), sem texto que repete o número ou o rótulo; cartão largo com pouca informação ganha o anel ou a barra à direita em vez de ficar vazio. A linha "Novo X" só
   aparece com a lista vazia, e o vazio não repete o que a capa já diz.
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
