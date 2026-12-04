@@ -166,7 +166,7 @@ Quando usar: preview de amanhã, recorrência prevista, filtro de contas e taref
 
 Limites: previsão não cria ocorrência, não confirma conclusão, nem prova exclusão de duplicatas em todos os cenários, fuso ou envio de notificação. Cruzar com tarefas, hoje e recorrência do servidor.
 
-## 7. resumo-hoje.test.ts — Resumo do Hoje (removido)
+## Removido: resumo-hoje.test.ts — Resumo do Hoje
 
 Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
@@ -184,7 +184,7 @@ Quando usar: passo atual, pular passo, duração, mínimos do dia difícil e res
 
 Limites: não testa cronômetro em segundo plano, retomada, persistência, efeitos de pular no histórico, autorização de automação ou benefício clínico. Não confundir modo mínimo voluntário com meta cumprida; texto de medicação é fixture, não prescrição.
 
-## 9. dia-escolhido.test.ts — ver outro dia (removido) (5 casos)
+## Removido: dia-escolhido.test.ts — ver outro dia
 
 Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 

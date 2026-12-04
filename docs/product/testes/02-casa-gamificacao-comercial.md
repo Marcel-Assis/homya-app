@@ -52,7 +52,7 @@ Quando usar: papel, permissão granular, transferência de responsabilidade, per
 
 Limites: não comprova administração no servidor, invariância de último responsável sob concorrência, privacidade de menores, justiça de pontuação ou aprovação atômica. Pontos arredondados para cima podem totalizar mais que o original; não presumir conservação. IA-036/F-009 e banco/RLS exigem verificação separada.
 
-## 4. beneficios.test.ts — catálogo de benefícios (removido) (5 casos)
+## Removido: beneficios.test.ts — catálogo de benefícios
 
 Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
@@ -72,7 +72,7 @@ Quando usar: rival, cor de liga e cartão da casa. Os casos de anúncios saíram
 
 Limites: não comprova ranking autorizado. Cruzar com ligas e privacidade.
 
-## 6. moedas.test.ts — moedas (removido) (6 casos)
+## Removido: moedas.test.ts — moedas
 
 Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
