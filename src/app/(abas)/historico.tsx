@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
 
-import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, AbasSeda, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -62,7 +62,7 @@ export default function Historico() {
   return (
     <Tela titulo="Histórico" voltar={['Compras', '/compras']}>
       <View className="mb-6">
-        <Segmentado
+        <AbasSeda
           rotulo="Mostrar"
           opcoes={[
             ['compras', 'Compras'],
