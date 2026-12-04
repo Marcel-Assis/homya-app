@@ -59,15 +59,9 @@ const SEM_MENU = new Set(['mercado']);
    Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
-  /* o Hoje na Seda (Gus, 04/12): sem botão a mais; o campo da IA no alto abre o Criar */
-  'index',
-  /* o Dinheiro na Seda (Gus, 04/12): o mesmo, quem cria é o campo da IA no alto */
-  'dinheiro',
-  /* a Casa e o Pessoal na Seda (Gus, 04/12): o mesmo */
-  'casa',
-  'eu',
+  /* o + voltou ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro (Gus, 04/12 22:49Z, opção B): sem ele, quem tem a IA ligada
+     não tinha como criar à mão, porque o campo do alto vai à IA */
   'pedir',
-  'compras',
   'voce',
   'dinheiro/bolsos',
   'compras/lista/[k]',
