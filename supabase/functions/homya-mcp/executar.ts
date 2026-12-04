@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -485,6 +485,36 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("O Homya recusou apagar o gasto.", true);
       await registrar(c, nome, `Apagou o gasto "${g.title}"`, "expenses", id);
       return texto(`Gasto "${g.title}" apagado.`);
+    }
+    case "ver_plano": {
+      const mes = lerMes(a.mes, c.hoje);
+      if (!mes) return texto("Mês no formato AAAA-MM.", true);
+      const fim = somarDias(mes, 40).slice(0, 7) + "-01";
+      const [h, g, p] = await Promise.all([
+        c.db.from("households").select("money_plan,market_budget,market_budget_period").eq("id", c.casa).maybeSingle(),
+        c.db.from("expenses").select("amount,category").eq("household_id", c.casa).gte("day", mes).lt("day", fim).limit(2000),
+        c.db.from("bill_payments").select("amount,bill_id").eq("household_id", c.casa).eq("month", mes).eq("paid", true).limit(500),
+      ]);
+      if (h.error || !h.data || g.error || p.error) return texto("Não deu para ler o plano agora.", true);
+      const ids = [...new Set((p.data ?? []).map(x => x.bill_id as string))];
+      const { data: bs } = ids.length ? await c.db.from("bills").select("id,category").in("id", ids) : { data: [] };
+      const tipoDe = new Map((bs ?? []).map(b => [b.id as string, (b.category as string | null) || "Outros"]));
+      const saiu: Record<string, number> = {};
+      for (const x of g.data ?? []) saiu[(x.category as string | null) || "Outros"] = (saiu[(x.category as string | null) || "Outros"] ?? 0) + Number(x.amount);
+      for (const x of p.data ?? []) { const t = tipoDe.get(x.bill_id as string) ?? "Outros"; saiu[t] = (saiu[t] ?? 0) + Number(x.amount); }
+      const s = estruturaDoPlano(mes, h.data.money_plan as PlanoDinheiro | null, h.data as Verba, saiu);
+      return dados(textoDoPlano(s), s);
+    }
+    case "mudar_plano": {
+      const { data: h } = await c.db.from("households").select("money_plan,market_budget,market_budget_period").eq("id", c.casa).maybeSingle();
+      if (!h) return texto("Não deu para ler o plano agora.", true);
+      const r = lerMudarPlano(a, h.money_plan as PlanoDinheiro | null, h as Verba);
+      if ("erro" in r) return texto(r.erro, true);
+      const patch: Json = { ...(r.plano ? { money_plan: r.plano } : {}), ...(r.verba ?? {}) };
+      const { data, error } = await c.db.from("households").update(patch).eq("id", c.casa).select("id");
+      if (error || !data?.length) return texto("O Homya recusou mudar o plano.", true);
+      await registrar(c, nome, `Mudou o plano do mês: ${r.resumo.join(", ")}`, "households", c.casa);
+      return texto(`Plano do mês mudado: ${r.resumo.join(", ")}. Vale para a casa toda.`);
     }
   }
   return texto("Bloco desconhecido.", true);
