@@ -40,6 +40,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Entrada** (lote 8, Gus 04/12 21:06Z): a tela inicial mostra a frase "A casa em ordem. Peça e o Homya monta.", um exemplo do que a IA faz
   (`ExemploDaIa`, nunca com nome de pessoa: quem entra pode ter qualquer nome) e só Apple, Google e "Entrar com e-mail"; o e-mail abre o formulário com
   `AbasSeda` (Criar cadastro · Já tenho cadastro, "Voltar" à direita). Com a IA liberada, a 1ª vez no Hoje abre a janela "Peça ao Homya" (`PecaAoHomya`).
+- **Liga e anel** (DEC-M-029, Gus 04/12 21:28Z): a liga das casas tem cartão próprio na Casa (`CartaoDaLiga`), abaixo de "A casa na semana";
+  o anel de luz do avatar tem dez cores livres e Cobre, Prata e Ouro pelo nível (`bordas/anel.ts`), escolhidas em Bordas e títulos.
 - **Check à direita**: o círculo que conclui da `LinhaItem` fica no fim da linha, na mão do polegar (Gus 04/12).
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
@@ -125,7 +127,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 
 - **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Para assistir) e o Seu
   perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
-  está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). A linha "Novo X" só
+  está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). Nas 5 abas da Seda o + fica (DEC-M-030): o campo do alto pede à IA e o + cria à mão.
+  O Criar na Seda: título à esquerda, as 4 da seção em ladrilhos de vidro e as outras todas à vista numa grade de duas colunas. A linha "Novo X" só
   aparece com a lista vazia, e o vazio não repete o que a capa já diz.
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.

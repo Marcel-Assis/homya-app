@@ -1067,7 +1067,40 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se voltar a ter recompensa visual por conquista.
+- id: DEC-M-028
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização"
+  texto: 'A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depois.'
+  modulos:
+  - plus
+  - plataforma
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o preço do Plus e a cota da IA forem aprovados.
 - id: DEC-M-029
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya), prints v42 aprovados às 21:28Z ("liga e cores das bordas aprovados")
+  texto: 'Revê a DEC-M-027: o anel de luz segue, mas a pessoa escolhe a cor desde o começo: dez cores livres (Verde, Azul, Ametista, Âmbar, Rosa, Vermelho, Ciano, Lima, Branco e Aurora) e Cobre, Prata e Ouro, que se ganham pelo nível. Sem escolha, o anel segue o tom do nível. members.border guarda a escolha (201 a 213, migração v194). A liga das casas fica em destaque na Casa, num cartão logo abaixo de "A casa na semana". Às 21:44Z o Gus deu ok à migração v194 e à abertura na Seda (fundo, luz da cor da casa e fio de luz; splash das lojas no mesmo fundo).'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a escolha de cor pesar no ranking ou nas lojas (prints).
+- id: DEC-M-030
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya), varredura de layout (ok às 22:37Z) e prints v44-botao-criar (opção B às 22:49Z)
+  texto: 'O + flutuante volta ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro: com a IA ligada, o campo do alto vai à IA e não sobrava jeito de criar à mão. O Criar passa à Seda (título à esquerda, as 4 da seção em ladrilhos de vidro, ícones no tom do texto, as outras todas à vista numa grade, sem Mais opções). Varredura aprovada: sem o + na Conectar a sua IA, em Anotações e em Minhas listas (já têm a linha de criar); Sua parte da casa não se repete no Dinheiro quando já está em Para onde foi; Personalizar só com Rotina, Casa e Compras (o Pessoal e o Dinheiro não têm mais atalhos); Semana e Mês de Quem fez o quê logo abaixo do título; sai a pergunta da Ajuda sobre o site antigo; o que vale o dia todo na agenda mostra TODO DIA pequeno.'
+  modulos:
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o + cobrir conteúdo nas telas Seda ou a IA abrir para todos.
+- id: DEC-M-031
   quem: Gus
   datas:
   - 04/12/2026

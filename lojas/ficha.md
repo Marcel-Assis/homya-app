@@ -5,94 +5,111 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 
 ## Os dois
 
-- **Nome** (30): Homya: casa e rotina
-- **Categoria**: Produtividade (principal) · Estilo de vida (secundária, só na Apple)
-- **Classificação**: Livre / 4+ (sem violência, sem compras com dinheiro real dentro do app por enquanto, sem conteúdo gerado
-  para desconhecidos: o mural e as anotações só a casa vê)
+- **Nome** (30): Homya: a casa em dia
+- **Categoria**: Produtividade (principal) · Finanças (secundária, só na Apple)
+- **Classificação**: Livre / 4+ (sem violência, sem conteúdo gerado para desconhecidos: o mural e as anotações só a casa vê).
+  Compras dentro do app: **não** na 1.0 (o Plus fica desligado, `flags.planos`); ao ligar o Plus, marcar "sim" nas duas lojas.
 - **Site**: https://homya.app · **Suporte**: https://homya.app (Ajuda › Fale com a gente; uma página de suporte com e-mail ainda falta)
-- **Política de privacidade**: https://homya.app/privacidade.html
-- **Excluir o cadastro (Google pede o link)**: https://homya.app/excluir-conta.html
+- **Política de privacidade**: https://homya.app/privacidade · **Termos**: https://homya.app/termos
+- **Excluir o cadastro (Google pede o link)**: https://homya.app/excluir-conta
 - **E-mail de contato**: o do suporte do Homya (o Marcel define)
 
 ## App Store
 
-- **Subtítulo** (30): Tarefas, compras e contas
+- **Subtítulo** (30): Contas, tarefas e compras
 - **Texto promocional** (170, muda sem nova versão):
-  Anote "leite, luz dia 10, lixo terça" e o Homya separa em compra, conta e tarefa. Sua rotina e a da casa num lugar só.
+  Quem paga cada conta, quanto a casa gastou no mês e o que falta comprar. Avisa a casa quando alguém paga. Sem planilha.
 - **Palavras-chave** (100, separadas por vírgula, sem espaço):
-  tarefas,casa,compras,lista,mercado,contas,finanças,hábitos,rotina,família,divisão,faxina,agenda
+  casa,contas,dividir,orçamento,despesas,tarefas,compras,mercado,lista,casal,família,república,faxina
 - **Descrição** (4000): a mesma do Google Play, abaixo.
 
 ## Google Play
 
-- **Título** (30): Homya: casa e rotina
-- **Descrição curta** (80): Tarefas, lista de compras, contas e hábitos: você e a sua casa num app só.
+- **Título** (30): Homya: a casa em dia
+- **Descrição curta** (80): Contas, orçamento, tarefas e compras de quem mora junto, num app só.
 - **Descrição completa** (4000):
 
 ```
-O Homya organiza a sua vida e a da casa onde você mora. Primeiro o que é seu: o que você faz hoje, o que vence, o que falta comprar. Depois, para quem mora junto (até 6 pessoas), o que a casa toda combinou.
+O Homya é para quem mora junto organizar a casa: quem paga cada conta, quanto foi o mês, de quem é a vez da louça e o que falta no mercado. Casal, família ou república, até 6 pessoas na mesma casa.
 
-ANOTE DO SEU JEITO
-Escreva "leite, luz dia 10, lixo terça" e o Homya separa: leite vai para a lista de compras, a luz vira uma conta que vence no dia 10 e o lixo vira a tarefa de terça. Você vê o que ele entendeu e troca num toque.
+CONTAS DA CASA
+Cada conta com valor, vencimento e quem paga. Quando alguém paga, a casa toda recebe o aviso. Conta atrasada fica à vista até ser paga, e a conta que repete todo mês se cria sozinha.
 
-HOJE
-Uma lista só com o que é seu para hoje: tarefas, contas que vencem, compromissos e os seus hábitos. Marque feito na própria linha. Errou? Desfazer.
+O ORÇAMENTO DO MÊS, SEM PLANILHA
+Quanto a casa gastou, para onde foi o dinheiro e quanto ainda falta pagar. Divida as contas entre os moradores e veja no fim do mês quem deve para quem.
+
+TAREFAS QUE SE REVEZAM
+Combine as tarefas da casa e o Homya reveza entre os moradores. Cada um vê a sua vez no dia certo e marca feito na própria linha. Errou? Desfazer.
 
 COMPRAS
-Lista do mercado em ordem de corredor, carrinho com o total na hora, verba da ida ou do mês, preço da última vez de cada produto e código de barras. Outras listas (farmácia, pet) ficam separadas. Leia o QR da nota fiscal e o Homya guarda o que veio e quanto custou.
+Lista do mercado compartilhada, carrinho com o total na hora, preço da última vez de cada produto e leitura do código de barras. No app, leia o QR da nota fiscal e o Homya guarda o que veio e quanto custou.
 
-DINHEIRO
-Quanto falta pagar e quanto sobra no mês. Contas fixas, que variam e divididas entre a casa, gastos do dia a dia, carro e combustível, e o que você está guardando.
+HOJE
+O dia da casa numa tela: as contas que vencem, a sua vez nas tarefas e os compromissos de hoje e de amanhã.
 
-HÁBITOS
-Água, sono, leitura, treino, corrida, humor, estudo e mais, com o alvo do dia, os anéis de progresso e o seu desempenho na semana e no mês.
-
-A CASA
-Tarefas que se revezam, mural, anotações da casa, filmes para ver e, se vocês quiserem, pontos da semana com um prêmio combinado. O que é "Só eu" só você vê.
+O SEU LADO
+Uma área só sua para as suas tarefas, listas e hábitos. O que é "Só eu" só você vê.
 
 FUNCIONA SEM INTERNET
 O que você muda aparece na hora e vai para o servidor quando a internet voltar.
 
 AVISOS NA HORA CERTA
-Lembretes das tarefas e contas, e o que a casa fez, com limite por dia e silêncio à noite. Você escolhe o que recebe.
+Lembretes de contas e tarefas, e o que a casa fez, com limite por dia e silêncio à noite. Você escolhe o que recebe.
 
-Sem anúncios. Seus dados são da sua casa: não vendemos nem compartilhamos para propaganda.
+CLARO OU ESCURO, NA SUA COR
+Tema claro e escuro e quatro cores para a casa.
+
+Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos nada para propaganda.
+```
+
+- **Parágrafo da IA** (só quando a IA abrir para todos; entra depois de "HOJE"):
+
+```
+PEÇA EM UMA FRASE
+Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a IA do Homya monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar.
 ```
 
 ## Privacidade (o questionário de cada loja)
 
-O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os questionários:
+O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade.html`). Para os questionários:
 
 | Dado | Coleta? | Para quê | Ligado à pessoa | Rastreio |
 |---|---|---|---|---|
 | E-mail, nome (apelido) | sim | funcionamento do app (cadastro) | sim | não |
 | Foto de perfil | opcional | funcionamento do app | sim | não |
-| Conteúdo da pessoa (tarefas, listas, anotações, mural) | sim | funcionamento do app | sim | não |
+| Conteúdo da pessoa (tarefas, listas, anotações, mural, conversa com a IA) | sim | funcionamento do app | sim | não |
 | Dados financeiros (contas, renda, gastos que a pessoa digita) | opcional | funcionamento do app | sim | não |
 | Saúde e condicionamento (hábitos: sono, água, corrida, ciclo) | opcional | funcionamento do app | sim | não |
 | Uso do app (abas e recursos, por nome) | sim | análise e melhoria | sim | não |
-| Diagnóstico (erros) | sim | correção de problemas | não | não |
+| Diagnóstico (erros, pelo Sentry) | sim | correção de problemas | não | não |
 | Código do aparelho para avisos | sim, se ligar | avisos | sim | não |
+| Compras (só com o Plus ligado) | sim | funcionamento do app | sim | não |
 
-- Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda.
+- Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda (o AdMob saiu do app).
 - Google (Segurança dos dados): dados criptografados em trânsito: **sim**; a pessoa pode pedir para apagar: **sim**, no app
   (Seu perfil › Sua conta › Excluir cadastro) e pelo link acima; nada é compartilhado com terceiros (os serviços que processam em nosso nome não
-  contam como compartilhamento: Supabase, Cloudflare, Expo).
+  contam como compartilhamento: Supabase, Cloudflare, Expo, Sentry, Anthropic para a IA e RevenueCat para o Plus).
+- **IA (regra 5.1.2 da Apple)**: quem usa a IA tem os dados enviados à Anthropic, que só processa para responder. A política diz isso, e a
+  tela da IA tem de dizer o mesmo e pedir o ok da pessoa antes do primeiro pedido. Se a IA abrir para todos, a revisão confere isso.
 - Câmera: só para o código de barras, o QR da nota e, se a pessoa quiser, a foto de perfil (os textos de permissão estão no `app.json`).
 
 ## Para a revisão da Apple e do Google
 
-- **Conta de teste** (as duas lojas pedem para entrar): crie no banco de produção um cadastro só para a revisão, com uma casa de
-  exemplo (tarefas, lista, uma conta e um hábito), e ponha o e-mail e a senha só no campo da loja, nunca neste repositório.
+- **Conta de teste** (as duas lojas pedem para entrar): um cadastro só para a revisão, com e-mail e senha (sem verificação em duas etapas),
+  numa casa de exemplo com dois moradores (contas divididas, uma paga com aviso, tarefas que se revezam, lista de compras e o mês no Dinheiro).
+  Criar no banco de produção só com o ok do Gus ou do Marcel; o e-mail e a senha ficam só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Seu perfil › Sua conta › Excluir cadastro. O app não tem compras dentro dele.`
+  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Pessoal › Seu perfil › Sua conta › Excluir cadastro. O app não tem compras dentro dele.`
+  Conferir o caminho do excluir cadastro no build final (as telas estão passando para a Homya Seda).
 - **Homya Plus**: enquanto `flags.planos` estiver desligado, não aparecem. A venda no app é pela compra dentro do app
-  (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"). Ao ligar, a nota para a
-  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis; é de cada pessoa e vale em todas as casas dela (até 3); Seu perfil › Homya Plus.`
-  e na Apple as duas assinaturas sobem com um print da tela dos planos.
+  (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"; a função `revenuecat` ainda não
+  existe no Supabase do app novo). Ao ligar, a nota para a revisão troca a última frase pela descrição do plano aprovado (preço,
+  teste grátis, quem da casa ele cobre e onde fica no app), e na Apple as assinaturas sobem com um print da tela dos planos.
 
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints**: iPhone 6,9" (1320 × 2868) e Android (1080 × 1920 ou maior), de 3 a 8 cada, claro, na ordem: Hoje com o Anotar,
-  Compras, Dinheiro, Pessoal (hábitos), a Casa. Tirar quando as telas das fases 3 a 5 forem aprovadas.
+- **Prints**: iPhone 6,9" (1320 × 2868) e Android (1080 × 1920 ou maior), de 3 a 8 cada, na Homya Seda (escuro, a cor verde), na ordem:
+  Hoje, Dinheiro (o mês e quem paga), Casa (tarefas que se revezam), Compras, Pessoal. Tirar depois que a Seda chegar a todas as telas,
+  com uma frase curta no alto de cada um, e só com o ok do Gus ou do Marcel.
+- **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).

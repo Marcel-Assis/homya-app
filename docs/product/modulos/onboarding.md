@@ -31,7 +31,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 Estado das regras das 5 funcionalidades: 4 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (10 arquivos, 1369 linhas)
+## Código (10 arquivos, 1439 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -42,10 +42,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/boasvindas.ts` | 192 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, NOMES_CASA, NOMES_SOZINHO… |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
 | `src/dados/boasvindas.ts` | 113 | Boas-vindas: | chaveMetas, comecarCasa |
+| `src/components/entrada/ExemploDaIa.tsx` | 109 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | EXEMPLOS_DA_ENTRADA, ExemploDaIa |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/entrada/PecaAoHomya.tsx` | 58 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
-| `src/components/entrada/ExemploDaIa.tsx` | 39 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | ExemploDaIa |
 | `src/dados/regras/dicas.ts` | 33 | As dicas de uma vez (DicaUmaVez) e o "O que mudou" de quem vem do site (homya.app), sem tela e sem rede (test… | NOVATO, O_QUE_MUDOU, CHAVE_DICA, ehVeterano, mostraDica, juntarVistas, MUDOU_DE_LUGAR |
 
 ## Banco (o que o código deste módulo lê e grava)

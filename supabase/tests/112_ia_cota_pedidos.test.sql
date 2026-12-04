@@ -1,4 +1,4 @@
--- v194: cota de pedidos da IA (Grátis 10, Plus 400, extras do mês, teto geral em custo). Só o servidor chama.
+-- v195: cota de pedidos da IA (Grátis 10, Plus 400, extras do mês, teto geral em custo). Só o servidor chama.
 -- Pessoas de mentira, banco local descartável, tudo numa transação que se desfaz. Nenhum dado real.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -39,7 +39,7 @@ select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000e2') ->> 'limite')::
 -- 5. O teto geral pausa para todo mundo, antes do limite da pessoa
 select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000e2', 1) ->> 'motivo', 'geral', 'teto geral pausa a IA');
 
--- 6. A leitura do uso (v195) bate com a reserva e não gasta pedido
+-- 6. A leitura do uso (v196) bate com a reserva e não gasta pedido
 select is(public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'limite', '5', 'uso: limite com o pacote extra');
 select is(public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'usados',
           public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'usados', 'ler o uso não conta pedido');

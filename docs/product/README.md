@@ -5,6 +5,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Tema | Arquivo |
 |---|---|
 | Visão e princípios | [visao.md](visao.md) |
+| Lançamento nas lojas (1.0) | [lancamento-lojas.md](lancamento-lojas.md) |
 | Funcionalidades (154) | [funcionalidades.md](funcionalidades.md) → [catalogos/funcionalidades/](catalogos/funcionalidades/) |
 | Módulos (38, páginas geradas) | [modulos/](modulos/) · [catalogos/modulos.yaml](catalogos/modulos.yaml) |
 | Integrações (43) | [integracoes.md](integracoes.md) · [mapa-modulos.md](mapa-modulos.md) |

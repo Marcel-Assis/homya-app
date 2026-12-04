@@ -12,6 +12,7 @@ import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
+import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
@@ -195,6 +196,9 @@ export default function Casa() {
             </>
           )}
         </CartaoVidro>
+
+        {/* 1b. A liga das casas, em destaque (Gus 04/12/2026): a disputa com as outras casas à vista de todo mundo */}
+        {comecar ? null : <CartaoDaLiga />}
 
         {/* 2. Na semana: o que vence até domingo, as atrasadas primeiro; o check à direita (a mão direita) */}
         {semana.length ? (

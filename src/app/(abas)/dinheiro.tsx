@@ -23,7 +23,6 @@ import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CampoIA, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
-import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
@@ -542,8 +541,9 @@ export default function Dinheiro() {
             </SecaoSeda>
           ) : null}
 
-          {/* em "Seu", a sua parte da casa entra como um gasto seu; o toque mostra as contas da casa (Tudo) */}
-          {M.parteCasa && M.parteCasa.v > 0 ? (
+          {/* em "Seu", a sua parte da casa entra como um gasto seu; o toque mostra as contas da casa (Tudo).
+              Se ela já está em "Para onde foi", não se repete (varredura, Gus 04/12) */}
+          {M.parteCasa && M.parteCasa.v > 0 && !fatiasDoMes.some(x => x.tipo === 'Sua parte da casa') ? (
             <CartaoVidro>
               <LinhaSeda
                 icone={House}
@@ -699,7 +699,6 @@ export default function Dinheiro() {
           ) : null}
         </View>
       </Troca>
-      <PersonalizarTela secao="dinheiro" />
 
       <JanelaConta
         aberta={!!conta}

@@ -1,5 +1,5 @@
--- v195: a pessoa vê quanto já usou dos pedidos da IA no mês (Gus, 04/12/2026: "pra ele saber se pode pedir algo antes ou não").
--- Só lê: as mesmas contas da v194 (pedidos ok, invalida ou em andamento; limite do plano mais o pacote extra do mês), sem reservar nada.
+-- v196: a pessoa vê quanto já usou dos pedidos da IA no mês (Gus, 04/12/2026: "pra ele saber se pode pedir algo antes ou não").
+-- Só lê: as mesmas contas da v195 (pedidos ok, invalida ou em andamento; limite do plano mais o pacote extra do mês), sem reservar nada.
 -- Só o servidor (homya-mcp, rota /chat com {uso:true}) chama, com o id de quem entrou.
 create or replace function public.assistente_ia_uso(p_owner uuid, p_gratis integer, p_plus integer)
 returns jsonb language sql stable security definer set search_path = '' as $$

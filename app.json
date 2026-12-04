@@ -2,7 +2,7 @@
   "expo": {
     "name": "Homya",
     "slug": "homya",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "homya",
@@ -52,9 +52,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#000000",
+          "backgroundColor": "#F5F6F6",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 88,
+          "dark": {
+            "backgroundColor": "#050607",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       [

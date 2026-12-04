@@ -92,6 +92,32 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   const semana = tempoGasto(dados.conclusoes, ctx.membros, 'semana', hojeStr(), ctx.eu);
   return (
     <>
+      {/* Semana · Mês logo abaixo do título, como nas outras telas Seda (varredura, Gus 04/12) */}
+      <View className="mb-3">
+        <AbasSeda
+          rotulo="Período"
+          opcoes={[
+            ['semana', 'Semana'],
+            ['mes', 'Mês'],
+          ]}
+          valor={p}
+          aoMudar={v => (setP(v), setK(0))}
+        />
+        <View className="mt-2 flex-row items-center">
+          <SetaMesAnterior trancado={trancado} pode={k > P.minK} aoTocar={() => setK(k - 1)} rotulo={p === 'semana' ? 'Semana anterior' : 'Mês anterior'} />
+          <Texto estilo="botao" className="flex-1 text-center" accessibilityLiveRegion="polite">
+            {P.nome}
+          </Texto>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={p === 'semana' ? 'Próxima semana' : 'Próximo mês'}
+            disabled={k >= 0}
+            onPress={() => setK(k + 1)}
+            className={`min-h-toque min-w-toque items-center justify-center ${k < 0 ? '' : 'opacity-0'}`}>
+            <Icone icone={ChevronRight} tamanho={22} />
+          </Pressable>
+        </View>
+      </View>
       {E && E.areas.length ? (
         <Grupo brilho rotulo="Casa em dia" nota={E.frase}>
           <View className="flex-row items-center gap-4 px-4 py-4">
@@ -119,31 +145,6 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
       </Grupo>
 
-      <View className="mb-3">
-        <AbasSeda
-          rotulo="Período"
-          opcoes={[
-            ['semana', 'Semana'],
-            ['mes', 'Mês'],
-          ]}
-          valor={p}
-          aoMudar={v => (setP(v), setK(0))}
-        />
-        <View className="mt-2 flex-row items-center">
-          <SetaMesAnterior trancado={trancado} pode={k > P.minK} aoTocar={() => setK(k - 1)} rotulo={p === 'semana' ? 'Semana anterior' : 'Mês anterior'} />
-          <Texto estilo="botao" className="flex-1 text-center" accessibilityLiveRegion="polite">
-            {P.nome}
-          </Texto>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={p === 'semana' ? 'Próxima semana' : 'Próximo mês'}
-            disabled={k >= 0}
-            onPress={() => setK(k + 1)}
-            className={`min-h-toque min-w-toque items-center justify-center ${k < 0 ? '' : 'opacity-0'}`}>
-            <Icone icone={ChevronRight} tamanho={22} />
-          </Pressable>
-        </View>
-      </View>
       {varias ? <SemanaDeCada p={p} faixa={P} /> : null}
 
       <Divisoria titulo="Acompanhamento" />

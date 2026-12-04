@@ -55,7 +55,7 @@ export function MinhasCasas() {
       <Grupo
         nota={
           pode("house")
-            ? "Toque na casa aberta para mudar o nome, o emoji e a borda. A casa aberta vale só neste aparelho."
+            ? "Toque na casa aberta para mudar o nome e o emoji. A casa aberta vale só neste aparelho."
             : "A casa aberta vale só neste aparelho: no outro celular, continua a mesma."
         }
       >

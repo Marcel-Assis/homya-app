@@ -1,4 +1,4 @@
--- v194: cota de pedidos da IA do Homya (Gus, 04/12/2026, DEC-M-029).
+-- v195: cota de pedidos da IA do Homya (Gus, 04/12/2026, DEC-M-031).
 -- Grátis: 10 pedidos por mês; Plus: 400. Pacote extra de +100 (R$ 4,90) fica preparado: a tabela private.ai_pedidos_extra
 -- soma ao limite do mês, mas ainda não há cobrança (só o admin grava, pelo SQL). Um teto geral em custo pausa a IA
 -- antes de passar do orçamento do Gus. Ao bater qualquer limite, o chat avisa e o resto do app segue igual.

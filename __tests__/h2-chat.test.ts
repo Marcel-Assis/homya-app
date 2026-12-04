@@ -216,7 +216,7 @@ describe('resposta aos poucos', () => {
   });
 });
 
-describe('cota de pedidos da IA (v194)', () => {
+describe('cota de pedidos da IA (v195)', () => {
   it('Grátis 10 e Plus 400 por mês', () => {
     expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([10, 400]);
   });

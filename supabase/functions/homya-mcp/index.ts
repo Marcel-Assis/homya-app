@@ -53,7 +53,7 @@ function clienteDo(token: string): string {
    Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
 const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
-// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-029): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
+// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
 const RESERVA_CHAT = 40_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
@@ -218,7 +218,7 @@ async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: bool
 async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
   let corpo: Json;
   try { corpo = await req.json(); } catch { return resp({ error: "pedido inválido" }, 400); }
-  // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v195): só lê, não gasta pedido; o app mostra embaixo do campo
+  // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v196): só lê, não gasta pedido; o app mostra embaixo do campo
   if (corpo.uso === true) {
     const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS });
@@ -262,7 +262,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  // a cota de pedidos do mês (v194): Grátis 10, Plus 400, mais o pacote extra; e o teto geral em custo
+  // a cota de pedidos do mês (v195): Grátis 10, Plus 400, mais o pacote extra; e o teto geral em custo
   const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
     p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
   });
