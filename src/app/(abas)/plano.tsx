@@ -14,7 +14,7 @@ import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano, PlanoDoBolso } f
 import { JanelaRendaDoBolso } from '@/components/dinheiro/Bolso';
 import { useBolsos } from '@/dados/bolsos';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
-import { Abre, Barra, Botao, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, Troca, useAviso } from '@/components/ui';
+import { Abre, Barra, Botao, Capa, AbasSeda, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -25,8 +25,8 @@ import type { Cor } from '@/tema/tokens';
 
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 const VISTAS: [Vista, string][] = [
-  ['eu', 'Seu'],
-  ['casa', 'Da casa'],
+  ['eu', 'Pessoal'],
+  ['casa', 'Casa'],
   ['tudo', 'Tudo'],
 ];
 const COR: Record<string, Cor> = {
@@ -189,6 +189,12 @@ export default function Plano() {
           </Pressable>
         ) : undefined
       }>
+      {/* de quem: as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
+      {varios && !sem && !bolso ? (
+        <View className="mb-4">
+          <AbasSeda rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+        </View>
+      ) : null}
       {/* o mês: anterior e próximo (sem plano, não há o que trocar) */}
       {sem ? null : (
         <View className="mb-3 flex-row items-center justify-between">
@@ -217,11 +223,6 @@ export default function Plano() {
           </Pressable>
         </View>
       )}
-      {varios && !sem && !bolso ? (
-        <View className="mb-4">
-          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
-        </View>
-      ) : null}
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${vista}`}>
