@@ -13,7 +13,8 @@ export type EstadoProposta = 'aberta' | 'aplicando' | 'aplicada' | 'dispensada' 
 export type Desfazer = { bloco: string; args: Record<string, unknown> } | null;
 export type PropostaNaConversa = Proposta & { id: string; estado: EstadoProposta; nota?: string; desfazer?: Desfazer };
 /* casa: a casa em que a resposta foi gerada; as propostas dela só se aplicam e se desfazem nessa casa */
-export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[] };
+/* acoes: os próximos pedidos que viram botões; falha: a resposta que não veio (não fica guardada nem vai para a IA, e tem "Tentar de novo") */
+export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; falha?: boolean };
 
 export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
 const GUARDAR = 60; // mensagens que ficam no aparelho
@@ -30,7 +31,7 @@ export async function lerConversaLocal(eu: string): Promise<MensagemChat[]> {
 /** A conversa guardada, sem estado pela metade: o que estava "aplicando" quando o app fechou vira "incerta". */
 export function restaurarConversa(v: unknown): MensagemChat[] {
   if (!Array.isArray(v)) return [];
-  return (v as MensagemChat[]).map(m =>
+  return (v as MensagemChat[]).filter(m => !m.falha).map(m =>
     m.propostas?.some(p => p.estado === 'aplicando')
       ? {
           ...m,
@@ -47,7 +48,7 @@ export const casaDaProposta = (m: Pick<MensagemChat, 'casa'>, atual: string | nu
   m.casa === undefined ? { casa: atual, outra: false } : { casa: m.casa, outra: m.casa !== atual };
 
 export async function guardarConversaLocal(eu: string, ms: MensagemChat[]) {
-  try { await AsyncStorage.setItem(chave(eu), JSON.stringify(ms.slice(-GUARDAR))); } catch { /* sem espaço: a conversa só não fica guardada */ }
+  try { await AsyncStorage.setItem(chave(eu), JSON.stringify(ms.filter(m => !m.falha).slice(-GUARDAR))); } catch { /* sem espaço: a conversa só não fica guardada */ }
 }
 export async function apagarConversaLocal(eu: string) {
   try { await AsyncStorage.removeItem(chave(eu)); } catch { /* nada */ }
@@ -57,7 +58,7 @@ export const mensagemDaPessoa = (texto: string): MensagemChat => ({ id: novoId()
 
 /** O que vai para o servidor: só papel e texto (a proposta não volta para a IA; o resumo dela, sim, como texto da resposta). */
 export function historicoParaEnviar(ms: MensagemChat[]) {
-  return ms.slice(-12).map(m => ({
+  return ms.filter(m => !m.falha).slice(-12).map(m => ({
     papel: m.papel,
     texto: m.propostas?.length ? `${m.texto}\n(Propostas: ${m.propostas.map(p => `${p.resumo} [${p.estado}]`).join('; ')})` : m.texto,
   }));
@@ -67,16 +68,20 @@ const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${Str
 
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível. */
 export async function perguntar(ms: MensagemChat[], casa: string | null): Promise<MensagemChat> {
-  const resposta = (texto: string, propostas: Proposta[] = []): MensagemChat => ({
+  const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
+    ...(acoes.length ? { acoes } : {}),
+    ...(falha ? { falha } : {}),
   });
+  const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
   try {
     const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}) } });
-    if (error || !data || typeof data.texto !== 'string') return resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.');
-    return resposta(data.texto, Array.isArray(data.propostas) ? data.propostas : []);
+    if (error || !data || typeof data.texto !== 'string') return semRede();
+    const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
+    return resposta(data.texto, Array.isArray(data.propostas) ? data.propostas : [], acoes, data.fonte === 'falha');
   } catch {
-    return resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.');
+    return semRede();
   }
 }
 
