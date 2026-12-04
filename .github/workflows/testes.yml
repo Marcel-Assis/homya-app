@@ -149,3 +149,15 @@ jobs:
             documental|nenhum) test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped ;;
             *) exit 1 ;;
           esac
+
+  docs:
+    # Nome exigido pela proteção da main (era o workflow Documentação). A conferência roda no job plano; aqui só o resultado.
+    needs: plano
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Documentação viva conferida no job plano
+        env:
+          PLANO: ${{ needs.plano.result }}
+        run: test "$PLANO" = success
