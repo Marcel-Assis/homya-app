@@ -2628,6 +2628,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/escala.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/estante.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5611,9 +5615,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 576,
+   "total": 577,
    "ligados": 347,
-   "justificados": 150,
+   "justificados": 151,
    "soPeloModulo": 79,
    "semClassificacao": 0
   }

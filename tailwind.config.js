@@ -39,10 +39,11 @@ module.exports = {
     },
     borderRadius: { none: '0', sm: '8px', md: '12px', lg: '15px', xl: '19px', full: '999px' },
     /* o tamanho do app em 85% (Gus, 04/12/2026; src/tema/escala.ts): a régua de espaço do Tailwind (4 px por passo) em px,
-       igual na web e no celular; a área de toque continua em 44 px (min-h-toque) */
+       igual na web e no celular; a área de toque continua em 44 px (min-h-toque), e o 11 e o 12 (44 e 48 px) ficam inteiros, porque
+       são o tamanho dos botões redondos e dos círculos de marcar (h-11 w-11) */
     spacing: Object.fromEntries(
       [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96]
-        .map(n => [String(n), `${Math.round(n * 4 * 0.85 * 2) / 2}px`])
+        .map(n => [String(n), n === 11 || n === 12 ? `${n * 4}px` : `${Math.round(n * 4 * 0.85 * 2) / 2}px`])
         .concat([['px', '1px']]),
     ),
     extend: {
