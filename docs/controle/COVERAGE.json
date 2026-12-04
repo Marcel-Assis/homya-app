@@ -319,6 +319,11 @@
     "assistente.area-h2"
    ]
   },
+  "/pedir": {
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "/plano": {
    "funcionalidades": [
     "dinheiro.plano"
@@ -3439,6 +3444,12 @@
     "notas"
    ]
   },
+  "src/app/(abas)/pedir.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/app/(abas)/plano.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4486,6 +4497,7 @@
   "src/components/ui/Seda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.chat-h2",
     "design-system.seda"
    ]
   },
@@ -5735,8 +5747,8 @@
  },
  "totais": {
   "rotas": {
-   "total": 69,
-   "ligados": 69,
+   "total": 70,
+   "ligados": 70,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5763,8 +5775,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 589,
-   "ligados": 358,
+   "total": 590,
+   "ligados": 359,
    "justificados": 149,
    "soPeloModulo": 82,
    "semClassificacao": 0

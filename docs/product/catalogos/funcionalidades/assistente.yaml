@@ -60,8 +60,9 @@ funcionalidades:
     nome: Chat com a IA do Homya
     aliases: [chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer]
     descricao: 'A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer.'
-    onde: 'Servidor na rota /chat da Edge Function homya-mcp; a tela no app normal ainda vai ser desenhada (prints antes)'
-    simbolos: [supabase/functions/homya-mcp/chat.ts#conversar, supabase/functions/homya-mcp/chat.ts#lerConversa, supabase/functions/homya-mcp/chat.ts#resumoDaProposta, supabase/functions/homya-mcp/chat.ts#lerHabito, supabase/functions/homya-mcp/chat.ts#custoMicro, supabase/functions/homya-mcp/index.ts#rotaChat, supabase/functions/homya-mcp/index.ts#antesDeAplicar, src/dados/chatH2.ts#perguntar, src/dados/chatH2.ts#aplicarNoServidor]
+    onde: 'Tela Peça ao Homya (/pedir, Homya Seda, prints v15 aprovados), aberta pelo campo da IA do Hoje para as contas com a flag homya_2; servidor na rota /chat da Edge Function homya-mcp'
+    arquivos: ["src/app/(abas)/pedir.tsx"]
+    simbolos: [supabase/functions/homya-mcp/chat.ts#conversar, supabase/functions/homya-mcp/chat.ts#lerConversa, supabase/functions/homya-mcp/chat.ts#resumoDaProposta, supabase/functions/homya-mcp/chat.ts#lerHabito, supabase/functions/homya-mcp/chat.ts#custoMicro, supabase/functions/homya-mcp/index.ts#rotaChat, supabase/functions/homya-mcp/index.ts#antesDeAplicar, src/dados/chatH2.ts#perguntar, src/dados/chatH2.ts#aplicarNoServidor, "src/app/(abas)/pedir.tsx#Pedir", src/components/ui/Seda.tsx#BotaoSeda]
     regras:
       - regra: 'Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (no máximo 3 por resposta) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas.'
         evidencia: supabase/functions/homya-mcp/chat.ts#conversar

@@ -6,7 +6,7 @@
    - MenuVidro: Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão que sobe; sem botão de IA.
    Cores só de useSeda() (src/tema/seda.ts); letras da Hanken Grotesk (FONTE). As telas passam a usar estas peças uma a uma, com prints antes. */
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
@@ -78,6 +78,46 @@ export function CampoIA({ sugestoes, aoTocar }: { sugestoes: string[]; aoTocar: 
           ) : null}
         </View>
       </CartaoVidro>
+    </Pressable>
+  );
+}
+
+/* ---------- BotaoSeda ---------- */
+/* o botão da Seda: invertido (claro no escuro, escuro no claro), nunca verde; o de contorno para a ação secundária */
+export function BotaoSeda({
+  titulo,
+  onPress,
+  contorno,
+  enviando,
+  disabled,
+  rotulo,
+}: {
+  titulo: string;
+  onPress: () => void;
+  contorno?: boolean;
+  enviando?: boolean;
+  disabled?: boolean;
+  rotulo?: string;
+}) {
+  const { cores } = useSeda();
+  const parado = disabled || enviando;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={parado}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo ?? titulo}
+      accessibilityState={{ disabled: !!parado, busy: !!enviando }}
+      style={({ pressed }) => [
+        s.botao,
+        contorno ? { borderWidth: 1, borderColor: cores.borda } : { backgroundColor: cores.acao },
+        (pressed || disabled) && { opacity: 0.6 },
+      ]}>
+      {enviando ? (
+        <ActivityIndicator color={contorno ? cores.texto : cores['acao-texto']} />
+      ) : (
+        <Text style={[s.botaoTexto, { color: contorno ? cores.texto : cores['acao-texto'] }]}>{titulo}</Text>
+      )}
     </Pressable>
   );
 }
@@ -232,6 +272,8 @@ const s = StyleSheet.create({
   campoTexto: { flex: 1, fontSize: 17, fontFamily: FONTE.regular },
   pontos: { flexDirection: 'row', gap: 3 },
   ponto: { width: 4, height: 4, borderRadius: 2 },
+  botao: { flex: 1, minHeight: ESPACO_SEDA.toque + 4, borderRadius: RAIO_SEDA.botao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[4] },
+  botaoTexto: { fontSize: 16, fontFamily: FONTE.semi },
   pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'center' },
   pilulaTexto: { fontSize: 12, lineHeight: 15, fontFamily: FONTE.semi },
   agenda: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
