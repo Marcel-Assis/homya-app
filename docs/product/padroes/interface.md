@@ -31,6 +31,14 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Cada aba mostra o que é dela** (Gus 04/12): o Hoje mostra só o dia (cartão "Hoje na casa", resumo da IA do dia, agenda Hoje e Amanhã com a hora à
   esquerda; detalhe em [modulos/hoje.md](../modulos/hoje.md)); o mês, o gasto e o acerto ficam no Dinheiro; a semana e a agenda inteira, na Casa. Nada de
   cartão de outra aba "só para preencher".
+- **Filtro em abas sublinhadas** (Gus 04/12, DEC-M-022): quando a tela troca o que mostra (Pessoal · Casa · Tudo, os bolsos), é a `AbasSeda`
+  logo abaixo do título, nunca uma fileira de pílulas; o + no fim cria e o texto à direita abre a página de cuidar delas.
+- **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
+  "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
+  barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
+- **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
+- **Ícones do menu** (Gus 04/12): pessoa (Pessoal), poltrona (Casa), órbita que gira devagar (Hoje, parada com "reduzir movimento"), cesta (Compras)
+  e pizza (Dinheiro).
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 

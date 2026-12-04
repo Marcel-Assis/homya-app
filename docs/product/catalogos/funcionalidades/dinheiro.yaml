@@ -25,6 +25,22 @@ funcionalidades:
       evidencia: src/dados/regras/dinheiro.ts#totalDoMes
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.seda
+    nome: Dinheiro na Homya Seda (cartão do mês e acerto)
+    aliases: [cartão do mês, acerto do mês, dinheiro seda]
+    descricao: 'A aba na identidade Seda (DEC-M-020, Gus 04/12/2026: "o mês e o acerto ficam no Dinheiro"): o mês no título com setas, o campo da IA, os bolsos em fichas, o cartão do mês (falta pagar, pílula, contas pagas, saiu e sobra), o acerto do mês morando junto e A pagar na lista da agenda com o check à direita.'
+    onde: aba Dinheiro (/dinheiro)
+    simbolos: ["src/app/(abas)/dinheiro.tsx#Dinheiro", src/dados/regras/dinheiroSeda.ts#quandoFoi, src/dados/regras/dinheiroSeda.ts#cartaoDoMes, src/dados/regras/dinheiroSeda.ts#colunaDaConta, src/dados/regras/dinheiroSeda.ts#fraseDoAcerto, src/dados/regras/dinheiroSeda.ts#sugestoesDoDinheiro]
+    regras:
+    - regra: A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada.
+      evidencia: src/dados/regras/dinheiroSeda.ts#cartaoDoMes
+    - regra: Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022).
+      evidencia: "src/app/(abas)/dinheiro.tsx#Dinheiro"
+    - regra: Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar.
+      evidencia: "src/app/(abas)/dinheiro.tsx#Dinheiro"
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: __tests__/dinheiro-seda.test.ts; prints v18 (design aprovado pelo Gus em 04/12/2026, DEC-M-022)
   - id: dinheiro.bolsos
     nome: Bolsos
     aliases: [bolso, carteira, pessoal e casa]

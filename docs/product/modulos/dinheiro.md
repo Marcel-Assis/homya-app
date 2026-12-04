@@ -16,7 +16,7 @@ Palavras que levam aqui: dinheiro, conta, contas, pagar, pagamento, boleto, gast
   (`__tests__/bolsos.test.ts`). Lugar novo que soma dinheiro: respeite o bolso (`dadosDoBolso`, `idasDaVista`).
 <!-- /manual -->
 
-## Funcionalidades (20)
+## Funcionalidades (21)
 
 Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -42,6 +42,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 | · `dinheiro.renda` | Renda e entradas extras | — | implementada | todos |
 | · `dinheiro.resumo` | Falta pagar e sobra do mês | — | implementada | todos |
 | · `dinheiro.revisao` | Revisão do mês | — | implementada | todos |
+| · `dinheiro.seda` | Dinheiro na Homya Seda (cartão do mês e acerto) | aba Dinheiro (/dinheiro) | implementada (__tests__/dinheiro-seda.test.ts; prints v18 (design aprovado pelo Gus em 04/12/2026, DEC-…) | todos |
 
 ### O que cada uma faz
 
@@ -65,10 +66,11 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 - **Renda e entradas extras** (`dinheiro.renda`): A renda do mês (por pessoa ou bolso) e as entradas extras; a renda guarda o valor antigo nos meses passados.
 - **Falta pagar e sobra do mês** (`dinheiro.resumo`): A capa com o que falta pagar, o que já saiu e o que sobra da renda; segue o bolso escolhido.
 - **Revisão do mês** (`dinheiro.revisao`): Lembrete para revisar contas e gastos do mês que passou.
+- **Dinheiro na Homya Seda (cartão do mês e acerto)** (`dinheiro.seda`): A aba na identidade Seda (DEC-M-020, Gus 04/12/2026: "o mês e o acerto ficam no Dinheiro"): o mês no título com setas, o campo da IA, os bolsos em fichas, o cartão do mês (falta pagar, pílula, contas pagas, saiu e sobra), o acerto do mês morando junto e A pagar na lista da agenda com o check à direita. _Também: cartão do mês, acerto do mês, dinheiro seda._
 
 ### Regras
 
-Estado das regras das 20 funcionalidades: 1 nos-filhos, 13 lido-no-codigo, 6 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - As Análises mostram só o que já saiu até o dia, sem previsão e sem o Guardar (Gus 22/11). (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
 - Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra. (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
@@ -121,6 +123,9 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 13 lido-no-codigo, 6 par
 - O Guardar não entra no que saiu (não é gasto). (`dinheiro.resumo`; evidência: `src/dados/regras/dinheiro.ts#totalDoMes`)
 - Pedir para outra pessoa ver vale para gasto e conta da casa; o que é "Só eu" não entra no sino nem no Hoje. (`dinheiro.revisao`; evidência: `src/dados/regras/revisao.ts#pedidosRev`)
 - Quem recebe responde "Está certo" ou comenta (até 200 caracteres); quem pediu vê a resposta e dá Ok, e o pedido some. (`dinheiro.revisao`; evidência: `src/dados/regras/revisao.ts#revisaoDepois`)
+- A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada. (`dinheiro.seda`; evidência: `src/dados/regras/dinheiroSeda.ts#cartaoDoMes`)
+- Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022). (`dinheiro.seda`; evidência: `src/app/(abas)/dinheiro.tsx#Dinheiro`)
+- Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar. (`dinheiro.seda`; evidência: `src/app/(abas)/dinheiro.tsx#Dinheiro`)
 
 ## Personalizações (1)
 
@@ -141,15 +146,15 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 13 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (33 arquivos, 8743 linhas)
+## Código (34 arquivos, 9681 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1649 | As janelas de Dinheiro: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/app/(abas)/dinheiro.tsx` | 1556 | Dinheiro, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Dinheiro |
 | `src/dados/dinheiro.ts` | 908 | As gravações de Dinheiro: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/dinheiro.tsx` | 695 | Dinheiro: | Dinheiro |
 | `src/dados/regras/dinheiro.ts` | 633 | Dinheiro, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/components/dinheiro/Dividir.tsx` | 581 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Dinheiro (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
@@ -173,6 +178,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Banco.tsx` | 100 | Conferir com o banco (Gus 10/11): | JanelaBanco |
 | `src/dados/bolsos.ts` | 98 | Os bolsos que a pessoa criou (pockets, v174, Gus 02/11): | useBolsos |
 | `src/dados/regras/montarMes.ts` | 85 | "Montar o seu mês" (Gus, 31/10): | CONTAS_FIXAS, ETAPAS_DO_MES, contaDaFicha, lerReais, erroDaConta, formDaConta, verbaNoMes, sobraDoMes, outraEtapa |
+| `src/dados/regras/dinheiroSeda.ts` | 77 | As regras sem tela do Dinheiro na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, CORES_DOS_TIPOS, quandoFoi |
 | `src/dados/regras/dividirGasto.ts` | 73 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar |
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |
 | `src/components/dinheiro/iconesDosTipos.ts` | 60 | O ícone de cada tipo de gasto e de conta (Gus 25/10: | iconeDoTipo, iconeDaLinha |
@@ -191,7 +197,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/revisao.test.ts`.
+`__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/revisao.test.ts`.
 
 ## Problemas conhecidos (8, das auditorias de 24/11)
 

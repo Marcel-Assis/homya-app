@@ -1,4 +1,4 @@
--- v192: saem as moedas do banco (Gus, 04/12/2026, "ok" ao pedido de tirar o banco das moedas; DEC-M-022).
+-- v192: saem as moedas do banco (Gus, 04/12/2026, "ok" ao pedido de tirar o banco das moedas; DEC-M-023).
 -- O app já não mostra moedas, recompensas nem benefícios (PR #342). Nada mais no banco depende destes objetos
 -- (conferido em produção: sem gatilhos, views nem outras funções que os chamem). coin_ledger e coin_redemptions
 -- estavam vazias; coin_catalog tinha só os 3 itens de exemplo.

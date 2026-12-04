@@ -1003,6 +1003,17 @@ decisoes:
   quem: Gus
   datas:
   - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya); prints em homya-casa-visual/v17-dinheiro-avisos-icones e v18-dinheiro-aplicado
+  texto: 'Padrão das telas na Seda, a partir do Dinheiro: o filtro do que a tela mostra (Pessoal, Casa, Tudo e os bolsos) são abas sublinhadas logo abaixo do título, não pílulas; não há fileira de atalhos, cada página abre pelo bloco que fala dela (Para onde foi abre as Análises, Últimos gastos abre o Extrato, Limites do mês abre o Plano). Ícones do menu: pessoa, poltrona, órbita (que gira devagar), cesta e pizza. A janela Avisos do sino passa para a Seda.'
+  modulos:
+  - plataforma
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem as páginas que eram atalhos (Plano, Bolsos, Carro) pelos blocos.
+- id: DEC-M-023
+  quem: Gus
+  datas:
+  - 04/12/2026
   fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza
   texto: 'Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a Ajuda, a Privacidade e os Termos passam a falar da IA (Peça ao Homya: nada muda sem Aplicar, a conversa fica no aparelho). As 4 cores da casa no lugar das cores de destaque, a surpresa do perfil, as boas-vindas e os tutoriais mostrando a IA, e Ajustes e Personalizar são da thread do design. O banco das moedas saiu na v192 (Gus, 04/12, "ok").'
   modulos:
@@ -1012,7 +1023,7 @@ decisoes:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Se as moedas ou os anúncios voltarem ao plano do produto.
-- id: DEC-M-023
+- id: DEC-M-024
   quem: Gus
   datas:
   - 04/12/2026

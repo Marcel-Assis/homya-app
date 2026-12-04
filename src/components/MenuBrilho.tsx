@@ -1,7 +1,7 @@
 /* O menu de baixo. Desde 04/12/2026 (Gus, DEC-M-020, Homya Seda) é o MenuVidro: flutuante, de vidro, na ordem
    Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
    (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Dinheiro desligado some).
-   O + flutuante continua nas abas que ainda estão no Suave; no Hoje (já na Seda) quem cria é o campo da IA no alto.
+   O + flutuante continua nas abas que ainda estão no Suave; no Hoje e no Dinheiro (já na Seda) quem cria é o campo da IA no alto.
    Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
    como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { House, ShoppingBag, Plus, Sun, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartPie, Orbit, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -34,13 +34,14 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
    o Seu perfil abre pela foto do alto */
 /* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio */
 const ORDEM = ['eu', 'casa', 'index', 'compras', 'dinheiro'];
-/* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
+/* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
+   (que gira devagar, ver MenuVidro), a cesta e a pizza */
 const ICONE: Record<string, LucideIcon> = {
-  index: Sun,
-  eu: User,
-  compras: ShoppingBag,
-  casa: House,
-  dinheiro: Wallet,
+  index: Orbit,
+  eu: UserRound,
+  compras: ShoppingBasket,
+  casa: Armchair,
+  dinheiro: ChartPie,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
@@ -60,6 +61,8 @@ const SEM_MENU = new Set(['mercado']);
 const SEM_MAIS = new Set([
   /* o Hoje na Seda (Gus, 04/12): sem botão a mais; o campo da IA no alto abre o Criar */
   'index',
+  /* o Dinheiro na Seda (Gus, 04/12): o mesmo, quem cria é o campo da IA no alto */
+  'dinheiro',
   'pedir',
   'compras',
   'voce',
