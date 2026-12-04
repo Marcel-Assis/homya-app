@@ -3,17 +3,21 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2, X } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, FundoLuz, Pilula, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, Pilula, useAviso } from '@/components/ui';
 import {
   MAX_LETRAS,
   aplicarLoteNoServidor,
   aplicarNoServidor,
   apagarConversaLocal,
+  lerConversas,
+  novaConversaId,
+  quandoDaConversa,
+  type ConversaSalva,
   CAMPOS_DO_CARTAO,
   casaDaProposta,
   editarProposta,
@@ -26,6 +30,9 @@ import {
   mensagemDaPessoa,
   partesDoPacote,
   perguntar,
+  buscarUso,
+  textoDoUso,
+  type UsoIA,
   type MensagemChat,
   type PropostaNaConversa,
 } from '@/dados/chatH2';
@@ -260,32 +267,65 @@ export default function Pedir() {
   const [desfazendo, setDesfazendo] = useState<Set<string>>(new Set());
   const travaDesfazer = useRef(new Set<string>());
 
+  const [lida, setLida] = useState(false);
+  const [uso, setUso] = useState<UsoIA | null>(null);
+  const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
+  const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
+  const linhaUso = uso ? textoDoUso(uso) : null;
+  /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
+  const [conversas, setConversas] = useState<ConversaSalva[]>([]);
+  const [listaAberta, setListaAberta] = useState(false);
+  const conversaId = useRef<string>(novaConversaId());
   useEffect(() => {
-    if (eu) lerConversaLocal(eu).then(setMs);
+    if (!eu) return;
+    lerConversas(eu).then(async lista => {
+      setConversas(lista);
+      if (lista[0]) {
+        conversaId.current = lista[0].id;
+        setMs(await lerConversaLocal(eu, lista[0].id));
+      }
+      setLida(true);
+    });
   }, [eu]);
+  /* o uso do mês aparece ao abrir, antes do primeiro pedido */
+  useEffect(() => {
+    if (liberado) buscarUso().then(u => u && setUso(u));
+  }, [liberado]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
-      if (eu) guardarConversaLocal(eu, nova);
+      if (eu) guardarConversaLocal(eu, conversaId.current, nova).then(l => l && setConversas(l));
       return nova;
     });
 
   const responder = async (conversa: MensagemChat[]) => {
     setPensando(true);
     setParcial('');
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial);
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso);
     setPensando(false);
     setParcial('');
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
     const limpo = t.trim();
-    if (!limpo || pensando || limpo.length > MAX_LETRAS) return;
+    if (!limpo || pensando || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
     const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
     mudar(() => conversa);
     setTexto('');
     await responder(conversa);
   };
+  /* a sugestão tocada no Hoje chega como ?pedido= e vai sozinha, uma vez, depois que a conversa guardada foi lida */
+  /* vez: cada toque no Hoje é uma navegação nova (a tela fica montada entre as visitas), então o mesmo pedido pode ir de novo */
+  const { pedido, vez } = useLocalSearchParams<{ pedido?: string; vez?: string }>();
+  const enviado = useRef<string | null>(null);
+  useEffect(() => {
+    const chave = `${pedido ?? ''}|${vez ?? ''}`;
+    if (!lida || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
+    enviado.current = chave;
+    router.setParams({ pedido: undefined, vez: undefined });
+    void enviar(pedido);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um toque novo; enviar muda a cada render
+  }, [lida, pedido, vez]);
   /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
   const tentarDeNovo = async () => {
     if (pensando) return;
@@ -395,15 +435,33 @@ export default function Pedir() {
     mudarVarias(m.id, p => (desfeitas.has(p.id) ? { ...p, estado: 'desfeita', desfazer: null } : p));
   };
 
-  const limpar = () => {
-    if (eu) apagarConversaLocal(eu);
+  const novaConversa = () => {
+    conversaId.current = novaConversaId();
     setMs([]);
+    setTexto('');
     desfazerHabito.current.clear();
+    setListaAberta(false);
+  };
+  const abrirConversa = async (id: string) => {
+    if (!eu) return;
+    conversaId.current = id;
+    desfazerHabito.current.clear();
+    setMs(await lerConversaLocal(eu, id));
+    setListaAberta(false);
+  };
+  const apagarConversa = async (id: string) => {
+    if (!eu) return;
+    setConversas(await apagarConversaLocal(eu, id));
+    if (id === conversaId.current) {
+      conversaId.current = novaConversaId();
+      setMs([]);
+      desfazerHabito.current.clear();
+    }
   };
 
   const voltar = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const longo = texto.length > MAX_LETRAS;
-  const pode = !!texto.trim() && !pensando && !longo;
+  const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou;
 
   return (
     <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -423,9 +481,14 @@ export default function Pedir() {
           </Pressable>
           <View style={s.botoesTopo}>
             <Text style={[s.mini, { color: cores['texto-suave'] }]}>em testes</Text>
-            {ms.length ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Apagar a conversa deste aparelho" onPress={limpar} style={s.icone}>
-                <Trash2 color={cores['texto-suave']} size={tam(20)} strokeWidth={2.2} />
+            {liberado && conversas.length ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Conversas salvas" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => setListaAberta(true)} style={s.icone}>
+                <MessagesSquare color={cores.texto} size={tam(20)} strokeWidth={2.2} />
+              </Pressable>
+            ) : null}
+            {liberado && ms.length ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Nova conversa" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={novaConversa} style={s.icone}>
+                <SquarePen color={cores.texto} size={tam(20)} strokeWidth={2.2} />
               </Pressable>
             ) : null}
           </View>
@@ -526,19 +589,24 @@ export default function Pedir() {
               </Pressable>
             ))}
           </ScrollView>
-          <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
+          <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
             <View style={s.campo}>
               <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
               <TextInput
                 value={texto}
                 onChangeText={setTexto}
-                placeholder="Escreva um pedido"
+                placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                editable={!linhaUso?.acabou}
                 placeholderTextColor={cores['texto-suave']}
                 accessibilityLabel="Pedido para o Homya"
-                multiline
+                multiline={!linhaUso?.acabou}
+                numberOfLines={1}
+                onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
+                onFocus={() => setFocado(true)}
+                onBlur={() => setFocado(false)}
                 maxLength={MAX_LETRAS + 50}
                 onSubmitEditing={() => enviar()}
-                style={[s.entrada, { color: cores.texto }]}
+                style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
               />
               <Pressable
                 accessibilityRole="button"
@@ -551,11 +619,45 @@ export default function Pedir() {
             </View>
           </CartaoVidro>
           {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
+          {/* quanto já usou dos pedidos do mês (Gus 04/12): discreto; em alerta perto do fim; quando acaba, o envio para */}
+          {linhaUso && !longo ? (
+            <Text accessibilityLiveRegion="polite" style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores[linhaUso.tom] }]}>
+              {linhaUso.texto}
+            </Text>
+          ) : null}
         </View>
       ) : null}
+
+      <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
+        <BotaoSeda titulo="Nova conversa" onPress={novaConversa} />
+        <Text style={[s.nota, { color: cores['texto-suave'] }]}>Ficam só neste aparelho; as 30 mais recentes.</Text>
+        <View>
+          {conversas.map((c, i) => {
+            const aberta = c.id === conversaId.current;
+            return (
+              <View key={c.id} style={[s.conversa, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.titulo}, ${quandoDaConversa(c.em)}${aberta ? ', aberta' : ''}`}
+                  onPress={() => abrirConversa(c.id)}
+                  style={s.conversaAbrir}>
+                  <Text numberOfLines={1} style={[s.conversaTitulo, { color: cores.texto, fontFamily: aberta ? FONTE.media : FONTE.regular }]}>{c.titulo}</Text>
+                  <Text style={[s.conversaQuando, { color: cores['texto-suave'] }]}>{aberta ? 'aberta agora' : quandoDaConversa(c.em)}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Apagar a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
+                  <Trash2 color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      </JanelaSeda>
     </KeyboardAvoidingView>
   );
 }
+
+/* na web, o navegador desenha um contorno próprio no campo em foco; aqui quem mostra o foco é a borda do campo inteiro */
+const SEM_CONTORNO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
 
 const s = StyleSheet.create({
   tela: { flex: 1 },
@@ -565,6 +667,10 @@ const s = StyleSheet.create({
   botoesTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   icone: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   mini: { fontSize: tam(14), fontFamily: FONTE.regular },
+  conversa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  conversaAbrir: { flex: 1, minHeight: ESPACO_SEDA.toque + ESPACO_SEDA[3], justifyContent: 'center', gap: tam(2) },
+  conversaTitulo: { fontSize: tam(16), lineHeight: tam(22) },
+  conversaQuando: { fontSize: tam(13), fontFamily: FONTE.regular },
   contexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   titulo: { marginTop: ESPACO_SEDA[1], fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
   p: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
@@ -576,6 +682,7 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
+  uso: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
   fontes: { gap: tam(2) },
   fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
@@ -597,6 +704,6 @@ const s = StyleSheet.create({
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
   chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(6) },
-  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8) },
+  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8), textAlignVertical: 'center' },
   enviar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, borderRadius: ESPACO_SEDA.toque / 2, alignItems: 'center', justifyContent: 'center' },
 });

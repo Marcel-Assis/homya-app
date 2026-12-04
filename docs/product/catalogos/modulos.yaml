@@ -8,7 +8,7 @@ modulos:
     nome: IA do Homya (blocos, conector e chat)
     doc: docs/product/modulos/assistente.md
     termos: [assistente, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase]
-    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
+    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, src/dados/regras/sugestoesIA.ts, "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md
