@@ -288,15 +288,17 @@ export default function Pedir() {
     await responder(conversa);
   };
   /* a sugestão tocada no Hoje chega como ?pedido= e vai sozinha, uma vez, depois que a conversa guardada foi lida */
-  const { pedido } = useLocalSearchParams<{ pedido?: string }>();
+  /* vez: cada toque no Hoje é uma navegação nova (a tela fica montada entre as visitas), então o mesmo pedido pode ir de novo */
+  const { pedido, vez } = useLocalSearchParams<{ pedido?: string; vez?: string }>();
   const enviado = useRef<string | null>(null);
   useEffect(() => {
-    if (!lida || typeof pedido !== 'string' || !pedido.trim() || enviado.current === pedido) return;
-    enviado.current = pedido;
-    router.setParams({ pedido: undefined });
+    const chave = `${pedido ?? ''}|${vez ?? ''}`;
+    if (!lida || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
+    enviado.current = chave;
+    router.setParams({ pedido: undefined, vez: undefined });
     void enviar(pedido);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um pedido novo; enviar muda a cada render
-  }, [lida, pedido]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um toque novo; enviar muda a cada render
+  }, [lida, pedido, vez]);
   /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
   const tentarDeNovo = async () => {
     if (pensando) return;

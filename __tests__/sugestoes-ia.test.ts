@@ -10,14 +10,20 @@ const membros = [{ user_id: 'eu' }, { user_id: 'ma' }] as Membro[];
 const vazio = { contas: [conta('x', 'Internet', 20)], pagamentos: [], tarefas: [], membros, compras: [] };
 
 describe('sugestões da IA no Hoje', () => {
-  it('a conta que vence hoje ou amanhã e não foi paga vira "Pagar"', () => {
+  it('a conta que vence hoje ou amanhã e não foi paga vira "Já paguei"', () => {
     const r = sugestoesDaIA({ ...vazio, contas: [conta('a', 'Luz', 5), conta('b', 'Água', 20)] }, 'eu', hoje, false);
-    expect(r[0]).toEqual({ id: 'conta', frase: 'Luz vence amanhã', acao: 'Pagar', pedido: 'Marca a conta Luz como paga' });
+    expect(r[0]).toEqual({ id: 'conta', frase: 'Luz vence amanhã', acao: 'Já paguei', pedido: 'Já paguei a conta Luz' });
   });
   it('a conta já paga não aparece; duas vencendo viram uma linha só', () => {
     const pg = { id: 'p', bill_id: 'a', month: '2026-12-01', amount: 100, paid: true, paid_by: 'eu', paid_on: hoje };
     expect(sugestoesDaIA({ ...vazio, contas: [conta('a', 'Luz', 4)], pagamentos: [pg] }, 'eu', hoje, false)).toEqual([]);
     expect(sugestoesDaIA({ ...vazio, contas: [conta('a', 'Luz', 4), conta('b', 'Gás', 5)] }, 'eu', hoje, false)[0].frase).toBe('2 contas vencem até amanhã');
+  });
+  it('no último dia do mês, a conta do dia 1 do mês seguinte vence amanhã (e paga no mês dela some)', () => {
+    const c = conta('a', 'Aluguel', 1);
+    expect(sugestoesDaIA({ ...vazio, contas: [c] }, 'eu', '2026-12-31', false)[0].frase).toBe('Aluguel vence amanhã');
+    const pg = { id: 'p', bill_id: 'a', month: '2027-01-01', amount: 100, paid: true, paid_by: 'eu', paid_on: '2026-12-30' };
+    expect(sugestoesDaIA({ ...vazio, contas: [c], pagamentos: [pg] }, 'eu', '2026-12-31', false).map(x => x.id)).not.toContain('conta');
   });
   it('três atrasadas, tarefas da casa sem dono e lista grande; no máximo 3', () => {
     const tarefas = [

@@ -23,7 +23,7 @@ export function SugestoesIA({ itens }: { itens: SugestaoIA[] }) {
           key={x.id}
           accessibilityRole="button"
           accessibilityLabel={`${x.frase}. ${x.acao} com a IA`}
-          onPress={() => router.push({ pathname: '/pedir', params: { pedido: x.pedido } })}
+          onPress={() => router.push({ pathname: '/pedir', params: { pedido: x.pedido, vez: String(Date.now()) } })}
           style={[s.linha, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
           <Text style={[s.frase, { color: cores.texto }]} numberOfLines={2}>{x.frase}</Text>
           <View style={s.acao}>

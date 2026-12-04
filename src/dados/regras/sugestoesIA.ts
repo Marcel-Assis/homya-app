@@ -15,16 +15,17 @@ export function sugestoesDaIA(d: Entrada, eu: string, hoje: string, sozinho: boo
   const amanha = somar(hoje, 1);
 
   /* a conta que vence hoje ou amanhã e ainda não foi paga (a primeira; com mais, diz quantas) */
-  const vencendo = d.contas
-    .filter(c => contaNoMes(c, k, d.pagamentos) && !paga(c, k, d.pagamentos))
-    .map(c => ({ c, dia: vencimento(c, k) }))
+  /* no último dia do mês, amanhã já é do mês seguinte: olha os dois meses, cada um com os pagamentos dele */
+  const meses = [...new Set([k, `${amanha.slice(0, 8)}01`])];
+  const vencendo = meses
+    .flatMap(m => d.contas.filter(c => contaNoMes(c, m, d.pagamentos) && !paga(c, m, d.pagamentos)).map(c => ({ c, dia: vencimento(c, m) })))
     .filter(x => x.dia === hoje || x.dia === amanha)
     .sort((a, b) => a.dia.localeCompare(b.dia));
   if (vencendo.length) {
     const { c, dia } = vencendo[0];
     const quando = dia === hoje ? 'hoje' : 'amanhã';
     r.push(vencendo.length === 1
-      ? { id: 'conta', frase: `${c.title} vence ${quando}`, acao: 'Pagar', pedido: `Marca a conta ${c.title} como paga` }
+      ? { id: 'conta', frase: `${c.title} vence ${quando}`, acao: 'Já paguei', pedido: `Já paguei a conta ${c.title}` }
       : { id: 'conta', frase: `${vencendo.length} contas vencem até amanhã`, acao: 'Ver', pedido: 'Quais contas vencem até amanhã e quem paga cada uma?' });
   }
 
