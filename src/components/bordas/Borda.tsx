@@ -2,27 +2,18 @@
    em volta, como a luz que vaza do fundo; parado, sem emoji e sem giro. O tom acompanha o nível: cobre (níveis 1 a 3), prata (4 a 6),
    ouro (7 a 9) e a cor da casa do nível 10 em diante e nas bordas especiais (Estreia, Aurora, sequência e as que eram da surpresa).
    A casa tem sempre o anel na cor da casa. O brilho são círculos empilhados, cada vez mais largos e fracos (sem filtro de desfoque,
-   que o Android e o iOS desenham diferente), como na FundoLuz. As bordas antigas (arte.ts e casa.ts) ficam só como nomes. */
-import type { ReactNode } from 'react';
+   que o Android e o iOS desenham diferente), como na FundoLuz. As bordas antigas (arte.ts e casa.ts) ficam só como nomes.
+   Desde 04/12/2026 (Gus, prints v42) a pessoa escolhe a cor do anel desde o começo (dez cores livres; Cobre, Prata e Ouro pelo nível):
+   a escolha vem de members.border e as regras estão em anel.ts. Sem escolha, segue o tom do nível. */
+import { useId, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useSeda } from '@/tema/TemaProvider';
 import type { Arte } from './arte';
+import { anelDe, NOME_DO_TOM, tomDaBorda, TOKENS_DA_AURORA, type TomDoAnel } from './anel';
 
-/* os tons do anel por faixa de nível, nos tokens da Seda (anel-cobre, anel-prata, anel-ouro); a última faixa é a cor da casa (marca) */
-export type TomDoAnel = 'cobre' | 'prata' | 'ouro' | 'casa';
-
-/* a faixa de uma borda: 1 a 10 são as do nível; o resto (11 em diante) são especiais e ganham a cor da casa */
-export function tomDaBorda(k: number | null | undefined): TomDoAnel | null {
-  if (!k) return null;
-  if (k <= 3) return 'cobre';
-  if (k <= 6) return 'prata';
-  if (k <= 9) return 'ouro';
-  return 'casa';
-}
-
-export const NOME_DO_TOM: Record<TomDoAnel, string> = { cobre: 'Cobre', prata: 'Prata', ouro: 'Ouro', casa: 'Cor da casa' };
+export { NOME_DO_TOM, tomDaBorda, type TomDoAnel } from './anel';
 /* o nome do anel de uma borda (o que aparece em Seu perfil) */
 export const nomeDoAnel = (k: number | null | undefined) => NOME_DO_TOM[tomDaBorda(k) ?? 'cobre'];
 /* as faixas, para a página das bordas: o nível em que cada tom chega */
@@ -30,11 +21,13 @@ export const FAIXAS_DO_ANEL: [TomDoAnel, number][] = [['cobre', 1], ['prata', 4]
 
 const CAMADAS = 5;
 
-export function ComBorda({ k, arte, casa, tamanho, children }: { k?: number | null; arte?: Arte | null; casa?: boolean; tamanho: number; children: ReactNode; parado?: boolean }) {
+/* escolha: members.border (a cor que a pessoa escolheu, bordas/anel.ts); k: o nível */
+export function ComBorda({ k, escolha, arte, casa, tamanho, children }: { k?: number | null; escolha?: number | null; arte?: Arte | null; casa?: boolean; tamanho: number; children: ReactNode; parado?: boolean }) {
   const { cores, modo } = useSeda();
-  const tom: TomDoAnel | null = casa || arte ? 'casa' : tomDaBorda(k);
-  if (!tom) return <>{children}</>;
-  const cor = tom === 'casa' ? cores.marca : cores[`anel-${tom}`];
+  const anel = casa || arte ? ({ tipo: 'tom', tom: 'casa' } as const) : anelDe(escolha, k);
+  const id = useId().replace(/:/g, '');
+  if (!anel) return <>{children}</>;
+  const cor = anel.tipo === 'aurora' ? `url(#aurora${id})` : anel.tipo === 'cor' ? cores[anel.token] : anel.tom === 'casa' ? cores.marca : cores[`anel-${anel.tom}`];
   const grande = tamanho >= 56;
   const fio = grande ? 2 : 1.5,
     vao = grande ? 3 : 2,
@@ -48,6 +41,15 @@ export function ComBorda({ k, arte, casa, tamanho, children }: { k?: number | nu
   return (
     <View style={{ width: S, height: S, margin: -(vao + fio + brilho) }} className="items-center justify-center">
       <Svg width={S} height={S} style={{ position: 'absolute' }}>
+        {anel.tipo === 'aurora' ? (
+          <Defs>
+            <LinearGradient id={`aurora${id}`} x1="0" y1="0" x2="1" y2="1">
+              {TOKENS_DA_AURORA.map((t, i) => (
+                <Stop key={t} offset={i / (TOKENS_DA_AURORA.length - 1)} stopColor={cores[t]} />
+              ))}
+            </LinearGradient>
+          </Defs>
+        ) : null}
         {camadas.map(i => (
           <Circle key={i} cx={c} cy={c} r={r} fill="none" stroke={cor} strokeWidth={fio + (brilho * 2 * i) / CAMADAS} strokeOpacity={forca / i} />
         ))}

@@ -3,12 +3,16 @@
    luz e o tom acompanha o nível (bordas/Borda.tsx): não se escolhe mais, e a surpresa do dia com vídeo saiu. A página das Bordas
    mostra o seu anel e os quatro tons com o nível de cada um. Sem "Pontos e ranking", só a foto e o apelido. */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Camera, Check, CircleCheck, CircleUser, Flame, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { FAIXAS_DO_ANEL, NOME_DO_TOM, nomeDoAnel } from '@/components/bordas/Borda';
+import { anelDe, CORES_LIVRES, escolhaValida, TONS_DO_NIVEL } from '@/components/bordas/anel';
+import { useSeda } from '@/tema/TemaProvider';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 import { Barra, Campo, Escolha, Grupo, Icone, Janela, Linha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
@@ -269,42 +273,74 @@ export function PaginaTitulo() {
 export function PaginaBordas() {
   const router = useRouter();
   const { casa } = useSessao();
-  const { ctx } = usePerfil();
+  const { ctx, usarBorda } = usePerfil();
+  const aviso = useAviso();
+  const { cores, modo } = useSeda();
   if (!casa || !ctx) return null;
   const L = nivel(ctx, ctx.eu);
-  const atual = bordaDe(ctx, ctx.eu);
-  /* "Bordas e títulos" (Seu perfil) abre aqui: o título fica a um toque, no alto; embaixo, o seu anel e os quatro tons */
+  const guardada = ctx.membros.find(m => m.user_id === ctx.eu)?.border ?? null;
+  const escolha = escolhaValida(guardada, L.n);
+  const anel = anelDe(escolha, L.n);
+  /* tocar já usa, com Desfazer; tocar de novo na que está valendo volta ao tom do nível */
+  const escolher = (codigo: number | null, nome: string) => {
+    const volta = usarBorda(codigo as number);
+    aviso(codigo == null ? 'O anel volta ao tom do nível' : `Anel ${nome}`, { desfazer: volta });
+  };
+  const opcao = (codigo: number, nome: string, liberada: boolean, sub?: string, nivelDaPrevia = L.n) => {
+    const ativa = escolha === codigo;
+    return (
+      <Pressable
+        key={codigo}
+        style={[s.opcao, ativa ? { backgroundColor: cores.vidro, borderColor: cores.borda } : null]}
+        accessibilityRole="button"
+        accessibilityState={{ selected: ativa, disabled: !liberada }}
+        accessibilityLabel={`${nome}${sub ? `, ${sub}` : ''}${liberada ? '' : ', ainda bloqueada'}`}
+        disabled={!liberada}
+        onPress={() => escolher(ativa ? null : codigo, nome)}
+      >
+        <View style={{ opacity: liberada ? 1 : 0.4 }}>
+          <Avatar nome={casa.display_name} tamanho={tam(40)} borda={nivelDaPrevia} escolha={codigo} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        </View>
+        <Text style={[s.nome, { color: ativa ? cores.texto : cores['texto-suave'], fontFamily: ativa ? FONTE.semi : FONTE.regular }]} numberOfLines={1}>
+          {nome}
+        </Text>
+        {sub ? <Text style={[s.sub, { color: cores['texto-suave'] }]}>{sub}</Text> : null}
+      </Pressable>
+    );
+  };
+  /* "Bordas e títulos" (Seu perfil) abre aqui: o título fica a um toque, no alto; embaixo, o seu anel e as cores para escolher
+     (Gus 04/12/2026, prints v42): dez livres desde o começo e Cobre, Prata e Ouro pelo nível */
   return (
     <>
       <Grupo className="mb-6">
         <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
       </Grupo>
       <View className="mb-4 items-center gap-2">
-        <Avatar nome={casa.display_name} tamanho={96} borda={atual} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
-        <Texto estilo="titulo">{nomeDoAnel(atual)}</Texto>
-        <Texto estilo="detalhe" tom="suave" className="text-center">{`Nível ${L.n} · ${L.nome}`}</Texto>
+        <Avatar nome={casa.display_name} tamanho={tam(88)} borda={L.n} escolha={escolha} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        <Texto estilo="titulo">{anel ? anel.nome : nomeDoAnel(L.n)}</Texto>
+        <Texto estilo="detalhe" tom="suave" className="text-center">
+          {escolha == null ? `Pelo nível · Nível ${L.n} · ${L.nome}` : `Nível ${L.n} · ${L.nome}`}
+        </Texto>
       </View>
-      <Grupo rotulo="Os tons do anel" nota={proximasNota(ctx)}>
-        <View className="flex-row justify-between px-4 py-3">
-          {FAIXAS_DO_ANEL.map(([tom, n], i) => {
-            const k = tom === 'casa' ? 10 : n;
-            const on = L.n >= n || (tom === 'casa' && atual > 10);
-            return (
-              <View key={tom} className="items-center gap-2" accessibilityLabel={`${NOME_DO_TOM[tom]}, ${on ? 'liberado' : `a partir do nível ${n}`}`}>
-                <View style={{ opacity: on ? 1 : 0.4 }}>
-                  <Avatar nome={casa.display_name} tamanho={40} borda={k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
-                </View>
-                <Texto estilo="detalhe" tom={on ? 'normal' : 'suave'} className="text-rotulo">
-                  {i === FAIXAS_DO_ANEL.length - 1 ? `Nível ${n}+` : `Nível ${n}`}
-                </Texto>
-              </View>
-            );
-          })}
-        </View>
-      </Grupo>
+      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>PARA ESCOLHER</Text>
+      <View style={s.grade}>{CORES_LIVRES.map(c => opcao(c.codigo, c.codigo === 209 && modo === 'claro' ? 'Grafite' : c.nome, true))}</View>
+      <Text style={[s.rotulo, s.rotuloDepois, { color: cores['texto-suave'] }]}>GANHAS PELO NÍVEL</Text>
+      <View style={s.grade}>{TONS_DO_NIVEL.map(t => opcao(t.codigo, t.nome, L.n >= t.nivel, `nível ${t.nivel}`, Math.max(L.n, t.nivel)))}</View>
+      <Texto estilo="detalhe" tom="suave" className="mt-4 px-1">
+        {escolha == null ? proximasNota(ctx) : 'Toque de novo na cor marcada para o anel voltar a seguir o seu nível.'}
+      </Texto>
     </>
   );
 }
+
+const s = StyleSheet.create({
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular, marginBottom: tam(6), paddingHorizontal: tam(4) },
+  rotuloDepois: { marginTop: tam(18) },
+  grade: { flexDirection: 'row', flexWrap: 'wrap' },
+  opcao: { width: '20%', alignItems: 'center', gap: tam(10), paddingTop: tam(14), paddingBottom: tam(10), borderRadius: tam(18), borderWidth: 1, borderColor: 'transparent', minHeight: 44 },
+  nome: { fontSize: tam(12), textAlign: 'center' },
+  sub: { fontSize: tam(11), marginTop: -tam(8) },
+});
 
 const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
 const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;

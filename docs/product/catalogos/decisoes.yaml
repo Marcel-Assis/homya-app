@@ -1067,3 +1067,14 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se voltar a ter recompensa visual por conquista.
+- id: DEC-M-028
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Levar o Homya Seda a todas as telas" (projeto Homya), prints v42 aprovados às 21:28Z ("liga e cores das bordas aprovados")
+  texto: 'Revê a DEC-M-027: o anel de luz segue, mas a pessoa escolhe a cor desde o começo: dez cores livres (Verde, Azul, Ametista, Âmbar, Rosa, Vermelho, Ciano, Lima, Branco e Aurora) e Cobre, Prata e Ouro, que se ganham pelo nível. Sem escolha, o anel segue o tom do nível. members.border guarda a escolha (201 a 213, migração v194). A liga das casas fica em destaque na Casa, num cartão logo abaixo de "A casa na semana".'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a escolha de cor pesar no ranking ou nas lojas (prints).
