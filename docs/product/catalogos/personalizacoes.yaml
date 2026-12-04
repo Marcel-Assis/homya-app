@@ -23,18 +23,18 @@ personalizacoes:
     simbolos: [src/tema/TemaProvider.tsx#TemaProvider]
   - id: P-APARENCIA-COR
     modulo: personalizacao
-    nome: Cor de destaque
+    nome: Cor da casa (Homya Seda, no lugar da cor de destaque)
     onde: Seu perfil › Ajustes › Aparência
-    opcoes: [Índigo, Verde, Rosa, Azul, Violeta, Grafite]
-    padrao: Índigo
-    guardado: aparelho, chave homya-aparencia
+    opcoes: [Verde, Azul, Âmbar, Ametista]
+    padrao: Verde
+    guardado: aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto)
     escopo: aparelho
-    efeito: A família inteira de cores (botão, +, aba aberta, nome do alto, gráficos vizinhos no OKLCH) é refeita por coresDe; contraste AA conferido em __tests__/tokens.test.ts.
-    plano: todos (as "Cores do Plus" ficam na mesma tela)
-    voltar: escolher Índigo
+    efeito: 'Pinta a luz do fundo e o ponto do homya. (luzDoFundo, coresSeda); nas telas ainda no Suave, a cor de destaque segue a cor da casa (paletaDaCor). Contraste em __tests__/seda.test.ts e __tests__/tokens.test.ts.'
+    plano: todos
+    voltar: escolher Verde
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/EscolherPaleta.tsx#EscolherPaleta, src/tema/tokens.ts#PALETAS]
+    simbolos: [src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
   - id: P-APARENCIA-DALTONISMO
     modulo: personalizacao
     nome: Cores para daltonismo

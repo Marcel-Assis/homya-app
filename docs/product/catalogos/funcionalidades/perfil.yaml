@@ -113,9 +113,9 @@ funcionalidades:
     estado: implementada
   - id: personalizacao.aparencia
     modulo: personalizacao
-    nome: Aparência (tema, cor de destaque, ícone do app)
-    arquivos: ["src/app/(abas)/eu/aparencia.tsx"]
-    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/EscolherPaleta.tsx#EscolherPaleta, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone]
+    nome: Aparência (tema, cor da casa, ícone do app)
+    arquivos: ["src/app/(abas)/eu/aparencia.tsx", src/components/eu/EscolherCorDaCasa.tsx]
+    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos

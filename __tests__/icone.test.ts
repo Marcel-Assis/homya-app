@@ -33,3 +33,8 @@ test('no Grátis, só o Preto e o Branco; no Plus, todos', () => {
 test('a busca acha o ícone do app', () => {
   expect(buscar('icone').map(f => f.id)).toContain('icone');
 });
+
+test('na grade, só o Preto e o Branco até chegarem os ícones nas cores da casa (Seda)', () => {
+  const { ICONES_A_ESCOLHER } = require('../src/dados/regras/icone');
+  expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['Preto', 'Branco']);
+});

@@ -17,7 +17,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `personalizacao` | Personalizar (uma porta só) | — | implementada | todos |
-| · `personalizacao.aparencia` | Aparência (tema, cor de destaque, ícone do app) | — | implementada | todos |
+| · `personalizacao.aparencia` | Aparência (tema, cor da casa, ícone do app) | — | implementada | todos |
 | · `personalizacao.atalhos` | Atalhos editáveis das seções | — | implementada | todos |
 | · `personalizacao.blocos` | Blocos de cada tela (Compras) | — | implementada | todos |
 | · `personalizacao.ordem` | Ordenar (arrastar) | — | implementada | todos |
@@ -36,7 +36,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-APARENCIA-TEMA` | Tema (Automático, Claro, Escuro) | auto (segue o sistema) | aparelho, chave homya-aparencia | aparelho | não |
-| `P-APARENCIA-COR` | Cor de destaque | Índigo | aparelho, chave homya-aparencia | aparelho | não |
+| `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
 | `P-APARENCIA-ICONE` | Ícone do app | Preto | sistema do celular (ícone alternativo) | aparelho | não |
 | `P-FOCO-EU` | O Homya mostra primeiro (O que é meu) | desligado | banco, set_tela (tela "hoje", chave foco) | pessoa | sim |
@@ -53,14 +53,14 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (16 arquivos, 757 linhas)
+## Código (15 arquivos, 726 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 89 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
+| `src/components/eu/IconeDoApp.tsx` | 90 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/components/comum/Personalizar.tsx` | 58 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
@@ -68,12 +68,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 47 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 37 | Ajustes › Personalizar (projeto de UX, Gus 12/11): | Pagina |
-| `src/components/EscolherPaleta.tsx` | 36 | A cor de destaque (Gus 01/11): | EscolherPaleta |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Dinheiro): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
+| `src/dados/regras/icone.ts` | 30 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
-| `src/dados/regras/icone.ts` | 26 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência: | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
