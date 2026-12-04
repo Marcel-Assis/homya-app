@@ -28,6 +28,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { SugestoesIA } from '@/components/hoje/SugestoesIA';
 import { sugestoesDaIA } from '@/dados/regras/sugestoesIA';
+import { PecaAoHomya } from '@/components/entrada/PecaAoHomya';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -205,6 +206,7 @@ export default function Hoje() {
 
       {/* na web do celular: instalar na tela inicial (some no X, por um tempo) */}
       <AvisoInstalar />
+      <PecaAoHomya comIA={comIA} />
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
       {/* Seu dia (Gus 04/12): simples, só o progresso e o resumo numa frase; as coisas para marcar ficam na agenda logo abaixo */}

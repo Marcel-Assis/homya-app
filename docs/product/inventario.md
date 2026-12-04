@@ -108,7 +108,7 @@
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:48` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
-| `JanelaFale` | `src/components/eu/Ajuda.tsx:175` | `perfil.ajuda` |
+| `JanelaFale` | `src/components/eu/Ajuda.tsx:204` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:979` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:766` | `dinheiro.gastos` |
