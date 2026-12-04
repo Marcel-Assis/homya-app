@@ -1,6 +1,5 @@
 /* Tokens: a lista do Tailwind é a mesma do app, toda paleta tem todas as cores, e o texto sobre a cor de destaque
    passa no contraste AA (4,5:1) nos dois temas e nas 6 paletas. */
-import { coresH2 } from '../src/tema/h2';
 import { CORES, DALTONISMO, PALETAS, coresDe, degradeDe, type Cor, type Modo, type Paleta } from '../src/tema/tokens';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { CORES: LISTA_TAILWIND } = require('../src/tema/cores-lista');
@@ -104,24 +103,5 @@ describe.each(PARES)('cor de destaque no tema %s, paleta %s', (modo, paleta) => 
     if (paleta !== 'indigo') for (const k of ['nome', 'brilho-1', 'brilho-2'] as const) expect(c[k]).toBe(c.destaque);
     for (const k of ['success', 'warning', 'destructive', 'background', 'card', 'foreground'] as const) expect(c[k]).toBe(base[k]);
     expect(degradeDe(c, 'grafico-1')).toEqual([c.destaque, c.destaque]);
-  });
-});
-
-/* Homya 2 (Gus, 03/12): o tema próprio da área fechada (obsidiana e prata, só escuro) passa no mesmo AA */
-describe('tema do Homya 2', () => {
-  const c = coresH2();
-  test('todas as cores e contraste AA', () => {
-    for (const k of CORES) expect(c[k]).toMatch(k.startsWith('vidro') ? /^#[0-9a-fA-F]{8}$/ : /^#[0-9a-fA-F]{6}$/);
-    for (const f of [c.background, c.card, c.capa]) {
-      expect(contraste(c.foreground, f)).toBeGreaterThanOrEqual(4.5);
-      expect(contraste(c['muted-foreground'], f)).toBeGreaterThanOrEqual(4.5);
-      expect(contraste(c.destaque, f)).toBeGreaterThanOrEqual(4.5);
-      expect(contraste(c.input, f)).toBeGreaterThanOrEqual(3);
-      expect(contraste(c.exemplo, f)).toBeGreaterThanOrEqual(3);
-    }
-    expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
-    expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
-    expect(contraste(c['primary-foreground'], c.input)).toBeGreaterThanOrEqual(3);
-    for (const k of ['success', 'warning', 'destructive'] as Cor[]) expect(contraste(c[k], c.card)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -1,5 +1,7 @@
 # ADR 0008: o Homya 2 é um conector da IA da pessoa, no app e no banco atuais
 
+> **Em parte substituída pela [ADR 0009](0009-foco-na-casa.md) (Gus, 04/12/2026):** o conector e os blocos continuam; a área escura e o tema próprio saíram.
+
 - **Estado:** aprovada pelo Gus em 03/12/2026 (threads "Reabrir o homya.app e criar área do Homya 2" e "Reavaliar a documentação do Homya";
   DEC-M-015 e DEC-M-017). Substitui em parte a [ADR 0005](0005-homya-2-hospedeiro.md) (tema e entrada) e a [ADR 0006](0006-assistente-ia-interpreta.md)
   e a DEC-M-003 (quem paga e chama a IA) para o Homya 2. Implementada no PR #329 (lote C1, [execucao.md](../../evolution/homya-2/execucao.md)).

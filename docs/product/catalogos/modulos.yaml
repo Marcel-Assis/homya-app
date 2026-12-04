@@ -5,10 +5,10 @@
 # termos (palavras do dia a dia e nomes antigos, para a busca).
 modulos:
   - id: assistente
-    nome: Assistente (Homya 2.0)
+    nome: IA do Homya (blocos, conector e chat)
     doc: docs/product/modulos/assistente.md
-    termos: [assistente, homya 2, ia, inteligência, intenção, replanejar, imprevisto, memória, planejador, conversa, jarvis, mcp, conector, oauth, chatgpt, gemini, orbe, obsidiana, minha vida, planejar]
-    padroes: [src/dados/regras/assistente/**, supabase/functions/assistente/**, src/dados/assistente.ts, "src/app/(abas)/hoje/assistente.tsx", "src/app/(abas)/hoje/memoria.tsx", supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, "src/app/(abas)/eu/homya2.tsx", src/app/oauth/**, "src/app/(abas)/h2/**", src/components/h2/**, src/dados/regras/h2.ts, src/tema/h2.ts]
+    termos: [assistente, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase]
+    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, "src/app/(abas)/eu/homya2.tsx", src/app/oauth/**, worker/**]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md
@@ -138,7 +138,7 @@ modulos:
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md
     termos: [entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa]
-    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/dados/acessoTemporarioH1.ts, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
+    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
   - id: busca
     nome: Criar (+) e busca
     doc: docs/product/modulos/busca.md

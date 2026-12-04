@@ -43,7 +43,7 @@ Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
 - … +27 (veja o arquivo)
 
-## Decisões do proprietário (6)
+## Decisões do proprietário (10)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -52,4 +52,8 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-059` Gus, 01/11/2026: Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num (main:LEIA-ME.md#L22)
 - `DEC-M-003` Gus, 30/11/2026: IA do assistente do Homya 2.0 no MVP: Claude (API da Anthropic), com teto de US$ 15 por mês no total e corte automático ao atingir; gateway no servidor (Edge Function) com adaptador trocável; chave só como segredo do Supabase, nunca no app… (cartão de decisão na thread "Construir o MVP do Homya 2"; docs/evolution/homya-2/mvp.md (D-01))
 - `DEC-M-005` Gus, 30/11/2026: Documentação Mestre do Homya 2.0 v0.4 é a especificação oficial (seção 20 prevalece; seção 0 congela o escopo do MVP). Finanças manuais ficam no MVP; Open Finance, WhatsApp e widgets são premium/pós-MVP com autorização própria; E2EE é dife… (docs/evolution/homya-2/especificacao.md (seções 0, 19 e 20))
+- `DEC-M-015` Gus, 03/12/2026: Reabrir o homya.app e desenvolver o Homya 2 dentro do Homya 1, numa área que só abre para contas escolhidas (Gus e Marcel), usando o banco atual: as tabelas novas ficam num canto separado (prefixo h2_), os dados de hoje são os mesmos e não… (thread "Reabrir o homya.app e criar área do Homya 2" (projeto Homya))
 - `DEC-M-016` Gus, 03/12/2026: O Claude conduz o projeto Homya inteiro: estratégia, especificação, documentação, desenvolvimento, testes e publicação, no lugar da divisão de 24/11 (Claude implementa, ChatGPT faz estratégia e revisão). Outras IAs entram só quando o Gus p… (thread "Reavaliar a documentação do Homya" (projeto Homya))
+- `DEC-M-017` Gus, 03/12/2026: A área do Homya 2 tem visual próprio, só no modo escuro, premium e futurista, com tokens próprios e contraste AA conferido como os demais; o resto do app segue o tema Suave v5. Substitui o "sem tema próprio" da ADR 0005 (DEC-M-004). Layout… (docs/product/decisoes/0008-homya-2-conector.md)
+- `DEC-M-018` Gus, 03/12/2026: O Homya 2 ganha um chat com a IA dentro do app, pago pelo Homya (nenhuma IA deixa usar a assinatura da pessoa em outro app): Claude Haiku 5.5 no dia a dia e Claude Sonnet 5.5 na revisão semanal do progresso. Mensagens curtas, teto de custo… (thread "Integrar chat com IA no Homya 2" (projeto Homya), cartão de decisão 03:31Z)
+- `DEC-M-019` Gus, 04/12/2026: O Homya volta ao foco inicial: organizar a casa de quem mora junto (contas, tarefas, compras e o orçamento doméstico do mês, no lugar da planilha). A IA fica como o motor que cria e configura as coisas por frase, com os blocos do conector … (thread "Voltar o foco do Homya para a casa" (projeto Homya); docs/product/decisoes/0009-foco-na-casa.md)

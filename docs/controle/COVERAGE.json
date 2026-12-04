@@ -257,31 +257,6 @@
     "habitos.semana"
    ]
   },
-  "/h2": {
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "/h2/conversa": {
-   "funcionalidades": [
-    "assistente.chat-h2"
-   ]
-  },
-  "/h2/perfil": {
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "/h2/planejar": {
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "/h2/vida": {
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
   "/habito/[id]": {
    "funcionalidades": [
     "habitos.dieta",
@@ -313,20 +288,9 @@
     "compras.historico"
    ]
   },
-  "/hoje/assistente": {
-   "funcionalidades": [
-    "assistente",
-    "assistente.revisao"
-   ]
-  },
   "/hoje/editar": {
    "funcionalidades": [
     "hoje.editar"
-   ]
-  },
-  "/hoje/memoria": {
-   "funcionalidades": [
-    "assistente.memoria"
    ]
   },
   "/mercado": {
@@ -853,11 +817,6 @@
     "gamificacao.moedas"
    ]
   },
-  "src/app/(abas)/hoje/assistente.tsx#PaginaAssistente": {
-   "funcionalidades": [
-    "assistente.revisao"
-   ]
-  },
   "src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -911,11 +870,6 @@
   "src/app/(abas)/eu/homya2.tsx#PaginaHomya2": {
    "funcionalidades": [
     "assistente.area-h2"
-   ]
-  },
-  "src/app/(abas)/hoje/memoria.tsx#PaginaMemoria": {
-   "funcionalidades": [
-    "assistente.memoria"
    ]
   },
   "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
@@ -1394,9 +1348,7 @@
    ]
   },
   "memory_facts": {
-   "funcionalidades": [
-    "assistente.memoria"
-   ]
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "movie_people": {
    "funcionalidades": [
@@ -1838,9 +1790,7 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_feedback": {
-   "funcionalidades": [
-    "assistente.revisao"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_ia_reconciliar": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -1849,21 +1799,13 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_memoria_apagar": {
-   "funcionalidades": [
-    "assistente.memoria",
-    "assistente.revisao"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_memoria_salvar": {
-   "funcionalidades": [
-    "assistente.memoria",
-    "assistente.revisao"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "assistente_registrar": {
-   "funcionalidades": [
-    "assistente.revisao"
-   ]
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "build_league_groups": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2540,10 +2482,6 @@
   }
  },
  "arquivos": {
-  "__tests__/acesso-temporario-h1.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2589,26 +2527,6 @@
    "justificativa": "Teste"
   },
   "__tests__/assinaturas.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/assistente-contrato.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/assistente-operacoes.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/assistente-planejador.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/assistente-revisao.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/assistente-simulado.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2805,10 +2723,6 @@
    "justificativa": "Teste"
   },
   "__tests__/h2-chat.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
-  "__tests__/h2-regras.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3443,42 +3357,6 @@
     "habitos.semana"
    ]
   },
-  "src/app/(abas)/h2/_layout.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "src/app/(abas)/h2/conversa.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.chat-h2"
-   ]
-  },
-  "src/app/(abas)/h2/index.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "src/app/(abas)/h2/perfil.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "src/app/(abas)/h2/planejar.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "src/app/(abas)/h2/vida.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
   "src/app/(abas)/habito/[id]/[ex].tsx": {
    "modulo": "habitos.treino",
    "funcionalidades": [
@@ -3516,23 +3394,10 @@
     "compras.historico"
    ]
   },
-  "src/app/(abas)/hoje/assistente.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente",
-    "assistente.revisao"
-   ]
-  },
   "src/app/(abas)/hoje/editar.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.editar"
-   ]
-  },
-  "src/app/(abas)/hoje/memoria.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.memoria"
    ]
   },
   "src/app/(abas)/index.tsx": {
@@ -4324,18 +4189,6 @@
    "modulo": "habitos",
    "soPeloModulo": true
   },
-  "src/components/h2/Orbe.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
-  "src/components/h2/Tela.tsx": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -4651,12 +4504,6 @@
    "modulo": "sync",
    "soPeloModulo": true
   },
-  "src/dados/acessoTemporarioH1.ts": {
-   "modulo": "auth",
-   "funcionalidades": [
-    "perfil.acesso_temporario_h1"
-   ]
-  },
   "src/dados/admob.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -4689,14 +4536,6 @@
    "modulo": "casa",
    "funcionalidades": [
     "gamificacao"
-   ]
-  },
-  "src/dados/assistente.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente",
-    "assistente.memoria",
-    "assistente.revisao"
    ]
   },
   "src/dados/avaliar.ts": {
@@ -5105,32 +4944,6 @@
     "dinheiro.assinaturas"
    ]
   },
-  "src/dados/regras/assistente/dia.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.revisao"
-   ]
-  },
-  "src/dados/regras/assistente/operacoes.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente",
-    "assistente.planejador"
-   ]
-  },
-  "src/dados/regras/assistente/planejador.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente",
-    "assistente.planejador"
-   ]
-  },
-  "src/dados/regras/assistente/revisao.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.revisao"
-   ]
-  },
   "src/dados/regras/atalhos.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
@@ -5296,12 +5109,6 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.guardar"
-   ]
-  },
-  "src/dados/regras/h2.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
    ]
   },
   "src/dados/regras/habitos/agenda.ts": {
@@ -5835,12 +5642,6 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
-  "src/tema/h2.ts": {
-   "modulo": "assistente",
-   "funcionalidades": [
-    "assistente.visual-h2"
-   ]
-  },
   "src/tema/tokens.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5878,10 +5679,6 @@
     "P-WIDGET-VALORES"
    ]
   },
-  "testes-web/acesso-temporario-h1.js": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "testes-web/dados.js": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5897,37 +5694,37 @@
  },
  "totais": {
   "rotas": {
-   "total": 76,
-   "ligados": 76,
+   "total": 69,
+   "ligados": 69,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 116,
-   "ligados": 97,
+   "total": 114,
+   "ligados": 95,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
    "total": 87,
-   "ligados": 42,
-   "justificados": 34,
+   "ligados": 41,
+   "justificados": 35,
    "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 178,
-   "ligados": 50,
-   "justificados": 106,
+   "ligados": 46,
+   "justificados": 110,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 608,
-   "ligados": 371,
-   "justificados": 155,
+   "total": 582,
+   "ligados": 353,
+   "justificados": 147,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

@@ -53,12 +53,10 @@ Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número
 
 Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar ou enviar, use `npm run docs:sync` (índice + documentos); não edite manualmente os derivados. O CI regenera antes de validar, sem dispensar referências, cobertura nova ou determinismo. Alterações geradas podem ser sincronizadas junto ao PR; não bloquear a regressão apenas por uma cópia derivada antiga. Nunca usar isso para omitir mudanças nos catálogos ou ignorar falhas do gerador.
 
-## Homya 2.0 (assistente pessoal): fonte oficial
-Rumo vigente (Gus, 03/12/2026, DEC-M-015 e [ADR 0008](docs/product/decisoes/0008-homya-2-conector.md)): a pessoa conecta a IA que já usa (Claude, ChatGPT, Gemini)
-ao Homya por um **conector MCP** (Edge Function `homya-mcp`, login OAuth 2.1 do próprio Supabase Auth, token da pessoa = RLS de sempre), e essa IA orquestra blocos prontos.
-Mora **no app e no banco atuais** (`btxhdniugpyfmhtspiqj`), com tabelas novas de prefixo `h2_`, atrás da flag `app_metadata.homya_2` (hoje só a conta do Marcel).
-O banco `homya-2` e o PR #328 estão congelados: não ler como direção, não aplicar nada lá. A área do Homya 2 pode ter tema próprio, só escuro e só nela (ADR 0008);
-o resto do app segue o tema Suave v5. O assistente interno da v190 (flag `homya_assistente`, IA paga por nós) fica congelado como está.
-Antes de trabalhar: [execucao.md](docs/evolution/homya-2/execucao.md) (estado e próximo passo) e [mvp.md](docs/evolution/homya-2/mvp.md). A [especificação](docs/evolution/homya-2/especificacao.md)
-continua como visão; onde conflita com DEC-M-015/ADR 0008, valem estes. Sem E2EE anunciado (ADR 0007). Atualize execucao.md ao fim de cada lote. Nenhum dado pessoal no Git (nem e-mail).
-
+## Foco do produto: a casa
+Rumo vigente (Gus, 04/12/2026, DEC-M-019 e [ADR 0009](docs/product/decisoes/0009-foco-na-casa.md)): o Homya é para quem mora junto organizar a casa:
+contas (quem paga, aviso quando alguém pagou), o orçamento doméstico do mês (no lugar da planilha), tarefas e compras. Prioridade nas telas da Casa, do Dinheiro e das Compras.
+A IA é o **motor** que cria e configura as coisas por frase: só pelos blocos de `supabase/functions/homya-mcp` (conector da IA da pessoa e chat com a IA do Homya),
+com o RLS da pessoa, atrás da flag `app_metadata.homya_2` enquanto está em testes ([módulo](docs/product/modulos/assistente.md)). Um tema só (Suave v5): a área escura `/h2`
+e o assistente da v190 saíram. `docs/evolution/homya-2/`, o banco `homya-2` e os PRs #267 a #328 são só histórico. O lado pessoal fica como está; nada dele sai sem o ok
+do Gus ou do Marcel. Nenhum dado pessoal no Git (nem e-mail).

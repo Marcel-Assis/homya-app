@@ -1,5 +1,8 @@
 # Homya 2.0: documento vivo de execução
 
+> **ENCERRADO (Gus, 04/12/2026, [ADR 0009](../../product/decisoes/0009-foco-na-casa.md), DEC-M-019):** o Homya volta ao foco da casa. A área escura e o assistente da v190 saíram;
+> o motor de blocos (homya-mcp), o conector e o chat no servidor ficaram. Esta pasta é só histórico: o rumo está na ADR 0009.
+
 > Estado operacional do Homya 2.0. **Ler primeiro** em toda sessão, depois [mvp.md](mvp.md). Especificação oficial: [especificacao.md](especificacao.md)
 > (a seção 20 prevalece). Decisões de arquitetura: ADRs 0005 a 0007 em [docs/product/decisoes](../../product/decisoes/README.md).
 > Atualizar ao fim de cada lote, no formato abaixo; não marcar como feito o que só foi planejado; citar SHA, PR, run e evidência.

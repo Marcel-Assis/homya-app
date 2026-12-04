@@ -5,7 +5,6 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './banco.tipos';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { manutencaoH1Ativa,transporteH1Permitido } from './acessoTemporarioH1';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const chave = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -20,15 +19,6 @@ export const definirCasaDoAparelho = (id: string | null) => {
 
 const comCasa: typeof fetch = (entrada, opcoes) => {
   const alvo = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
-  if(manutencaoH1Ativa()){
-    const destino=new URL(alvo);
-    const headers=new Headers(typeof Request!=='undefined'&&entrada instanceof Request?entrada.headers:undefined);
-    new Headers(opcoes?.headers).forEach((v,k)=>headers.set(k,v));
-    // Auth continua disponível para login/PKCE/recuperação; dados só após autorização.
-    if(destino.origin===url.replace(/\/$/,'')&&!destino.pathname.startsWith('/auth/v1/')&&!transporteH1Permitido(headers.get('authorization'))){
-      return Promise.resolve(new Response(JSON.stringify({message:'Acesso temporário não autorizado',code:'H1_ACCESS_DENIED'}),{status:403,headers:{'Content-Type':'application/json'}}));
-    }
-  }
   if (!casaDoAparelho || !/\/rest\/v1\//.test(alvo)) return fetch(entrada, opcoes);
   const h = new Headers(opcoes?.headers);
   if (!h.has('x-casa')) h.set('x-casa', casaDoAparelho);
