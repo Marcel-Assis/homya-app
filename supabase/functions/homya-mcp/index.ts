@@ -12,7 +12,7 @@ import {
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { MAX_PROPOSTAS, aplicavelNoServidor, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -53,8 +53,8 @@ function clienteDo(token: string): string {
    Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
 const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
-const TETO_GLOBAL = Number(Deno.env.get("ASSISTENTE_TETO_GLOBAL_MICRO") ?? 15_000_000); // US$ 15/mês, somando tudo (Gus, 30/11)
-const TETO_PESSOA_CHAT = Number(Deno.env.get("HOMYA_CHAT_TETO_PESSOA_MICRO") ?? 1_000_000); // US$ 1/mês por pessoa (~300 mensagens no Haiku)
+// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
+const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
 const RESERVA_CHAT = 40_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
@@ -218,6 +218,13 @@ async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: bool
 async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: string): Promise<Response> {
   let corpo: Json;
   try { corpo = await req.json(); } catch { return resp({ error: "pedido inválido" }, 400); }
+  // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v196): só lê, não gasta pedido; o app mostra embaixo do campo
+  if (corpo.uso === true) {
+    const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS });
+    return error || !data ? resp({ error: "sem uso agora" }, 503) : resp({ uso: data });
+  }
+
   const { data: lidas, error: eCasas } = await db.rpc("my_households");
   if (eCasas) return resp({ error: "Não deu para ler as casas agora." }, 503);
   const casas = (lidas ?? []).map((c: { id: string; name: string }) => ({ id: c.id, name: c.name }));
@@ -255,11 +262,14 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: reserva, error: eRes } = await admin.rpc("assistente_ia_reservar", {
-    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_teto_pessoa: TETO_PESSOA_CHAT, p_modelo: MODELO_CHAT,
+  // a cota de pedidos do mês (v195): Grátis 10, Plus 400, mais o pacote extra; e o teto geral em custo
+  const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
   });
-  if (eRes) return resp({ error: "O chat está fora do ar agora." }, 503);
-  if (reserva === null) return resp({ texto: "Você chegou ao limite de conversa deste mês. Os blocos do Homya seguem funcionando normalmente.", propostas: [], fonte: "limite" });
+  if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
+  const reserva = (cota as Cota).id;
+  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus };
+  if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite", ...((cota as Cota).motivo === "pessoa" ? { uso } : {}) });
 
   const inicio = Date.now();
   let tin = 0, tout = 0, buscas = 0, resultado = "falha";
@@ -318,7 +328,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
         return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
       }));
-      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia" };
+      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia", uso };
     } catch (e) {
       // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
       console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
