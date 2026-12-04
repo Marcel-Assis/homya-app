@@ -124,7 +124,6 @@ oportunidades:
   arquivos:
   - lojas/ficha.md
   - src/components/eu/Ajustes.tsx
-  - src/dados/anuncios.ts
   - src/dados/loja.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

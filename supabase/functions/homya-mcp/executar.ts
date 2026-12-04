@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -113,13 +113,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const mes = lerMes(a.mes, c.hoje);
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [b, p] = await Promise.all([
-        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly").eq("household_id", c.casa).limit(500),
+        c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly,assigned_to,private").eq("household_id", c.casa).limit(500),
         c.db.from("bill_payments").select("bill_id,amount,paid,month").eq("household_id", c.casa).eq("month", mes).limit(500),
       ]);
       if (b.error || p.error) return texto("Não deu para ler as contas agora.", true);
       // a vigência é a mesma do app (contaNoMes): parcelas, anual, início e a inativa que tem pagamento no mês
       const doMes = b.data.filter(x => contaValeNoMes(x, mes, p.data));
-      return dados(textoDasContas(mes, doMes, p.data), estruturaDasContas(mes, doMes, p.data));
+      const q = await quemDaCasa(c);
+      return dados(textoDasContas(mes, doMes, p.data, q), estruturaDasContas(mes, doMes, p.data, q));
     }
     case "ver_perfil": {
       const q = await quemDaCasa(c);
@@ -384,6 +385,106 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         await registrar(c, nome, `Tirou da lista: ${r.tirados.join(", ")}`, "shopping_items");
       }
       return texto((r.tirados.length ? `Saiu da lista: ${r.tirados.join(", ")}.` : "Nada saiu da lista.") + (r.faltou.length ? ` Não estavam: ${r.faltou.join(", ")}.` : ""));
+    }
+    case "ver_gastos": {
+      const mes = lerMes(a.mes, c.hoje);
+      if (!mes) return texto("Mês no formato AAAA-MM.", true);
+      const busca = lerBusca(a.busca);
+      if (busca && typeof busca === "object") return texto(busca.erro, true);
+      const fim = somarDias(mes, 40).slice(0, 7) + "-01";
+      let sel = c.db.from("expenses").select("id,title,amount,category,day,private,user_id").eq("household_id", c.casa).gte("day", mes).lt("day", fim).limit(1000);
+      if (busca) sel = sel.ilike("title", `%${busca}%`);
+      const { data, error } = await sel;
+      if (error) return texto("Não deu para ler os gastos agora.", true);
+      const s = estruturaDosGastos(mes, data, c.eu);
+      return dados(textoDosGastos(s), s);
+    }
+    case "pagar_conta": {
+      const pg = lerPagar(a, c.hoje);
+      if ("erro" in pg) return texto(pg.erro, true);
+      const { data: conta } = await c.db.from("bills").select("id,title,amount").eq("id", pg.id).eq("household_id", c.casa).maybeSingle();
+      if (!conta) return texto("Conta não encontrada: pegue o id em ver_contas.", true);
+      const valor = pg.valor ?? (conta.amount === null ? null : Number(conta.amount));
+      if (valor === null) return texto(`"${conta.title}" não tem valor de costume: diga quanto foi pago.`, true);
+      const { data: antes } = await c.db.from("bill_payments").select("id,paid").eq("bill_id", pg.id).eq("month", pg.mes).maybeSingle();
+      if (antes?.paid) return texto(`"${conta.title}" já estava paga em ${pg.mes.slice(5, 7)}/${pg.mes.slice(0, 4)}.`);
+      // a mesma linha do pagarMes do app; o gatilho push_bill_paid do banco avisa a casa
+      const row = { bill_id: pg.id, month: pg.mes, amount: valor, paid: true, paid_by: c.eu, paid_on: c.hoje };
+      const r = antes
+        ? await c.db.from("bill_payments").update(row).eq("id", antes.id).select("id").single()
+        : await c.db.from("bill_payments").insert({ household_id: c.casa, ...row }).select("id").single();
+      if (r.error) return texto("O Homya recusou marcar a conta como paga.", true);
+      await registrar(c, nome, `Pagou "${conta.title}" (${moeda(valor, null)})`, "bill_payments", r.data.id);
+      return texto(`"${conta.title}" paga: ${moeda(valor, null)} em ${pg.mes.slice(5, 7)}/${pg.mes.slice(0, 4)}. A casa recebe o aviso.`);
+    }
+    case "desmarcar_conta": {
+      const pg = lerPagar(a, c.hoje);
+      if ("erro" in pg) return texto(pg.erro, true);
+      const { data: conta } = await c.db.from("bills").select("id,title").eq("id", pg.id).eq("household_id", c.casa).maybeSingle();
+      if (!conta) return texto("Conta não encontrada: pegue o id em ver_contas.", true);
+      const { data: antes } = await c.db.from("bill_payments").select("id,paid").eq("bill_id", pg.id).eq("month", pg.mes).maybeSingle();
+      if (!antes?.paid) return texto(`"${conta.title}" não estava paga em ${pg.mes.slice(5, 7)}/${pg.mes.slice(0, 4)}.`);
+      // como o pagarMes do app com pago=false: o valor anotado fica, sai quem pagou e o dia
+      const { error } = await c.db.from("bill_payments").update({ paid: false, paid_by: null, paid_on: null }).eq("id", antes.id);
+      if (error) return texto("O Homya recusou desmarcar a conta.", true);
+      await registrar(c, nome, `Desmarcou "${conta.title}"`, "bill_payments", antes.id);
+      return texto(`"${conta.title}" voltou para a pagar em ${pg.mes.slice(5, 7)}/${pg.mes.slice(0, 4)}.`);
+    }
+    case "criar_conta": {
+      const q = await quemDaCasa(c);
+      const n = lerNovaConta(a, c.hoje, q.moradores, c.eu);
+      if ("erro" in n) return texto(n.erro, true);
+      const { data, error } = await c.db.from("bills").insert(linhaConta(n, c.casa, c.eu)).select("id").single();
+      if (error) return texto("O Homya recusou a conta.", true);
+      const quem = n.quem ? (n.quem === c.eu ? "você" : q.nomes.get(n.quem) ?? "outra pessoa") : null;
+      await registrar(c, nome, `Criou a conta "${n.titulo}" (dia ${n.dia})`, "bills", data.id);
+      return texto(
+        `Conta criada: "${n.titulo}", vence dia ${n.dia}${n.valor !== null ? `, ${moeda(n.valor, null)}${n.varia ? " (varia)" : ""}` : ""}, ` +
+          `${n.todoMes ? "todo mês" : `só em ${n.mes.slice(5, 7)}/${n.mes.slice(0, 4)}`}${n.soMinha ? " (só sua)" : quem ? `, paga: ${quem}` : ", da casa"}. id ${data.id}`,
+      );
+    }
+    case "editar_conta": {
+      const id = lerId(a.conta_id);
+      const { data: antes } = id ? await c.db.from("bills").select("id,title,private,created_by").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!antes) return texto("Conta não encontrada: pegue o id em ver_contas.", true);
+      const q = await quemDaCasa(c);
+      const ed = lerEdicaoConta(a, antes, q.moradores, c.eu);
+      if ("erro" in ed) return texto(ed.erro, true);
+      const { data, error } = await c.db.from("bills").update(ed.mudar).eq("id", ed.id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou a mudança.", true);
+      await registrar(c, nome, `Mudou a conta "${antes.title}": ${ed.resumo.join(", ")}`, "bills", ed.id);
+      return texto(`Conta "${antes.title}" mudada: ${ed.resumo.join(", ")}.`);
+    }
+    case "apagar_conta": {
+      const id = lerApagar(a, "conta_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: conta } = await c.db.from("bills").select("id,title").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!conta) return texto("Conta não encontrada.", true);
+      const { count } = await c.db.from("bill_payments").select("id", { count: "exact", head: true }).eq("bill_id", id);
+      if (count) return texto(`"${conta.title}" já tem pagamento: para não perder o histórico, encerre no app (Dinheiro › a conta › Encerrar).`, true);
+      const { data, error } = await c.db.from("bills").delete().eq("id", id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou apagar a conta.", true);
+      await registrar(c, nome, `Apagou a conta "${conta.title}"`, "bills", id);
+      return texto(`Conta "${conta.title}" apagada.`);
+    }
+    case "anotar_gasto": {
+      const g = lerNovoGasto(a, c.hoje);
+      if ("erro" in g) return texto(g.erro, true);
+      const { data, error } = await c.db.from("expenses").insert(linhaGasto(g, c.casa, c.eu)).select("id").single();
+      if (error) return texto("O Homya recusou o gasto.", true);
+      await registrar(c, nome, `Anotou o gasto "${g.titulo}" (${moeda(g.valor, null)})`, "expenses", data.id);
+      return texto(`Gasto anotado: "${g.titulo}", ${moeda(g.valor, null)} em ${dm(g.dia)} (${g.tipo}${g.daCasa ? ", da casa" : ", só seu"}). id ${data.id}`);
+    }
+    case "apagar_gasto": {
+      const id = lerApagar(a, "gasto_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: g } = await c.db.from("expenses").select("id,title,user_id").eq("id", id).maybeSingle();
+      if (!g) return texto("Gasto não encontrado: pegue o id em ver_gastos.", true);
+      if (g.user_id !== c.eu) return texto(`"${g.title}" foi anotado por outra pessoa da casa: só ela apaga.`, true);
+      const { data, error } = await c.db.from("expenses").delete().eq("id", id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou apagar o gasto.", true);
+      await registrar(c, nome, `Apagou o gasto "${g.title}"`, "expenses", id);
+      return texto(`Gasto "${g.title}" apagado.`);
     }
   }
   return texto("Bloco desconhecido.", true);

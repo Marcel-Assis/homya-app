@@ -166,21 +166,9 @@ Quando usar: preview de amanhã, recorrência prevista, filtro de contas e taref
 
 Limites: previsão não cria ocorrência, não confirma conclusão, nem prova exclusão de duplicatas em todos os cenários, fuso ou envio de notificação. Cruzar com tarefas, hoje e recorrência do servidor.
 
-## 7. resumo-hoje.test.ts — passos e cartões agregados (5 casos)
+## Removido: resumo-hoje.test.ts — Resumo do Hoje
 
-[Fonte](../../../__tests__/resumo-hoje.test.ts) · blob `ce0c3695e3b22619667e51de95b9078a02b28efe`.
-
-Quando usar: detalhes de passos, cartões de resumo do Hoje, módulos ocultos, alertas e estados vazios.
-
-| Caso | Asserções reais |
-|---|---|
-| 1 | Passos próprios ou sem atribuição, inclusive r, aparecem; outro usuário, vazio e null excluídos. |
-| 2 | Treino às 18h com 1/3 passos gera detalhe correspondente. |
-| 3 | Ordem Tarefas/Hábitos/Compras/Dinheiro/Casa, valores e textos, percentual 0,25; entrada base só Tarefas. |
-| 4 | Atrasos e verba excedida alertam; contas de hoje sem atraso não alertam. |
-| 5 | Zero tarefas tudo em dia; 3/3 hábitos todos feitos, 0/0 sem cartão; lista vazia, mercado hoje e zero contas tudo pago. |
-
-Limites: não testa toggles de interface nem origem dos dados, conclusão de passo por interação, sincronização, contraste real ou privacidade de backend. null/zero têm significados locais; ausência de dado não comprova ausência de obrigação.
+Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
 ## 8. rotinaFoco.test.ts — passo a passo e dia difícil (3 casos)
 
@@ -196,21 +184,9 @@ Quando usar: passo atual, pular passo, duração, mínimos do dia difícil e res
 
 Limites: não testa cronômetro em segundo plano, retomada, persistência, efeitos de pular no histórico, autorização de automação ou benefício clínico. Não confundir modo mínimo voluntário com meta cumprida; texto de medicação é fixture, não prescrição.
 
-## 9. dia-escolhido.test.ts — projeção histórica/futura e regras financeiras (5 casos)
+## Removido: dia-escolhido.test.ts — ver outro dia
 
-[Fonte](../../../__tests__/dia-escolhido.test.ts) · blob `7b36bed8e8ab78f365fe4e93208e34bdd2317c65`.
-
-Quando usar: dia passado/futuro no Hoje, histórico e projeção de recorrências, desativar divisão do orçamento e data padrão de novo gasto.
-
-| Caso | Asserções reais |
-|---|---|
-| 1 | 30/10 passado mostra duas conclusões próprias ordenadas, pagamento 2400 e hábito agregado; exclui conclusão de outro; tarefa própria aberta e resumo 4 feitas/1 pendente. |
-| 2 | 03/11 futuro contém Dentista, Lixo previsto e revisão; conta Luz sem valor conhecido, não conta de outro; resumo 4 coisas/1 conta. |
-| 3 | Passado vazio diz Nada marcado como feito; futuro vazio Nada marcado ainda. |
-| 4 | Sem plano preserva divisão anterior e limite; escolher divisão nova reativa e mantém limite; null não significa sem plano. |
-| 5 | Novo gasto em mês passado usa último dia (setembro 30/fevereiro 28); atual, futuro e undefined usam hoje. |
-
-Limites: arquivo reúne três responsabilidades; não selecionar somente para calendário. Não testa consistência de histórico mutável, projeção de passado com edição posterior, fusos, ano bissexto do gasto ou persistência financeira. Cruzar com plano.test.ts, plano-pwa.test.ts e Dinheiro quando alterar os casos 4/5.
+Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
 ## Síntese e lacunas
 

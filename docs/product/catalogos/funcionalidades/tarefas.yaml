@@ -57,7 +57,7 @@ funcionalidades:
     estado: implementada
   - id: tarefas.amanha
     nome: Amanhã (depois das 20h)
-    simbolos: [src/dados/regras/amanha.ts#montarAmanha, src/dados/regras/amanha.ts#mostraAmanha, src/components/hoje/Blocos.tsx#BlocoAmanha]
+    simbolos: [src/dados/regras/amanha.ts#montarAmanha, src/dados/regras/amanha.ts#mostraAmanha]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.acompanhamento

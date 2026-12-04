@@ -61,9 +61,6 @@ export const PLAN_GRATIS = [
   'O progresso do dia e da semana',
   'Ranking, pontos e ligas da casa',
 ];
-/* com os anúncios ligados (Gus, 01/11): o Plus tira os anúncios, e o Grátis diz onde eles ficam */
-export const PLAN_SEM_ANUNCIOS = 'Sem anúncios';
-export const PLAN_COM_ANUNCIOS = 'Um anúncio de uma linha no alto das telas';
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
   ['Quem usa o Plus?', 'Só quem assinou, em todas as casas onde mora (até 3). Quem mora com você continua no Grátis; para ver as análises, cada pessoa assina o seu. Trocar ou sair de casa não muda o seu plano.'],

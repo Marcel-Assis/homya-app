@@ -61,39 +61,6 @@ personalizacoes:
     simbolos: [src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/regras/icone.ts#ICONES_APP, src/dados/regras/icone.ts#podeUsarIcone]
 
   # ---------- Telas (set_tela: por pessoa, na conta; cópia no aparelho) ----------
-  - id: P-HOJE-BLOCOS
-    modulo: hoje
-    nome: Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h, concluídas)
-    onde: Hoje › Personalizar esta tela
-    opcoes: [ligado, desligado]
-    padrao: "Próximos dias e concluídas desligados; Próximo passo e Amanhã ligados (BLOCOS_HOJE)"
-    guardado: banco, função set_tela (tela "hoje"; lida por get_orders)
-    escopo: pessoa
-    entre_aparelhos: sim
-    voltar: ligar de novo
-    funcionalidades: [hoje, personalizacao.blocos]
-    simbolos: [src/dados/regras/telas.ts#BLOCOS_HOJE, src/dados/telas.ts#useTela]
-  - id: P-HOJE-DENTRO
-    modulo: hoje
-    nome: O que entra na linha do tempo (hábitos de hoje, contas que vencem, a sua rotina)
-    onde: Hoje › Personalizar esta tela
-    padrao: todos ligados (DENTRO_DO_HOJE)
-    guardado: banco, set_tela (tela "hoje")
-    escopo: pessoa
-    efeito: Esconde do Hoje sem apagar nem concluir (I26).
-    entre_aparelhos: sim
-    funcionalidades: [hoje.linhadotempo, rotina.nohoje]
-    simbolos: [src/dados/regras/telas.ts#DENTRO_DO_HOJE]
-  - id: P-HOJE-RESUMO
-    modulo: hoje
-    nome: Resumo do Hoje (quais cartões, a ordem, no alto ou no fim)
-    onde: Hoje › Personalizar › Resumo
-    padrao: no fim (resumoalto desligado); cartões de CARTOES_DO_HOJE
-    guardado: banco, set_tela (tela "hoje", prefixo r_)
-    escopo: pessoa
-    entre_aparelhos: sim
-    funcionalidades: [hoje.resumo]
-    simbolos: [src/components/hoje/Resumo.tsx#EscolherResumo, src/dados/regras/telas.ts#RESUMO_NO_ALTO, src/dados/regras/atalhos.ts#CARTOES_DO_HOJE]
   - id: P-FOCO-EU
     modulo: personalizacao
     nome: O Homya mostra primeiro (O que é meu)
@@ -292,9 +259,9 @@ personalizacoes:
     simbolos: [src/components/casa/Janelas.tsx#JanelaMeta, src/dados/regras/casa.ts#metaAutomatica]
   - id: P-ADMIN-CHAVES
     modulo: perfil
-    nome: Chaves do admin (Ver anúncios neste aparelho, Liberar tudo)
-    guardado: aparelho (anúncios) e banco private.enfeites_livres (Liberar tudo)
-    escopo: aparelho / pessoa
+    nome: Chaves do admin (Liberar tudo)
+    guardado: banco private.enfeites_livres
+    escopo: pessoa
     depende: ADMINS_DE_TESTE
     funcionalidades: [perfil.admin]
-    simbolos: [src/dados/chavesDoAdmin.ts#useTesteDeAnuncios, src/dados/chavesDoAdmin.ts#useLiberarTudo]
+    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo]

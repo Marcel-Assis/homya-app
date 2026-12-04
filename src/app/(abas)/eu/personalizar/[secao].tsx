@@ -6,8 +6,6 @@ import { EscolherCasa } from '@/components/casa/Mais';
 import { EscolherAtalhosDaSecao } from '@/components/comum/AtalhosEditaveis';
 import { ICONES_DO_DINHEIRO, ICONES_DO_PESSOAL } from '@/components/comum/iconesDosAtalhos';
 import { EscolherCompras, SECOES_PERSONALIZAR, ehSecaoPersonalizar, type SecaoPersonalizar } from '@/components/comum/Personalizar';
-import { ConteudoEditarHoje } from '@/components/hoje/Blocos';
-import { EscolherResumo } from '@/components/hoje/Resumo';
 import { EscolherRotina } from '@/components/rotina/PersonalizarRotina';
 import { Texto } from '@/components/ui';
 import { Tela, type AbaDoMenu } from '@/components/ui/Tela';
@@ -16,7 +14,6 @@ import { porItem } from '@/lib/porItem';
 
 const ONDE: Record<SecaoPersonalizar, [AbaDoMenu, string]> = {
   rotina: ['index', '/rotina'],
-  hoje: ['index', '/'],
   eu: ['eu', '/eu'],
   casa: ['casa', '/casa'],
   compras: ['compras', '/compras'],
@@ -24,13 +21,6 @@ const ONDE: Record<SecaoPersonalizar, [AbaDoMenu, string]> = {
 };
 
 function Conteudo({ secao }: { secao: SecaoPersonalizar }) {
-  if (secao === 'hoje')
-    return (
-      <>
-        <ConteudoEditarHoje />
-        <EscolherResumo />
-      </>
-    );
   if (secao === 'eu') return <EscolherAtalhosDaSecao secao={ATALHOS_DO_PESSOAL} icones={ICONES_DO_PESSOAL} />;
   if (secao === 'dinheiro') return <EscolherAtalhosDaSecao secao={ATALHOS_DO_DINHEIRO} icones={ICONES_DO_DINHEIRO} />;
   if (secao === 'casa') return <EscolherCasa />;

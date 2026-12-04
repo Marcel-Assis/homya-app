@@ -15,7 +15,6 @@
 | **EAS / Expo** | builds do iOS e do Android (perfis `teste` e `producao`), envio às lojas, push pelo Expo | `eas.json`, `app.json` | mudar plugin nativo, ícone alternativo ou widget pede build novo das lojas |
 | **App Store / Google Play** | distribuição, cobrança do Plus | App Store Connect, Play Console | Android da loja ainda sem `google-services.json` (push nativo); Google no TestFlight pede os clientes iOS/Android |
 | **RevenueCat** | confirma a assinatura das lojas (`react-native-purchases`, `src/dados/loja.ts`) | painel RevenueCat; chaves `EXPO_PUBLIC_REVENUECAT_IOS` e `_ANDROID` | **não há a função `revenuecat` no Supabase de produção**: a assinatura não chegaria ao `user_plans` ([GAPS](../controle/GAPS.md)) |
-| **Google AdMob** | anúncio nativo do Grátis (`react-native-google-mobile-ads`) | `app.json`; `flags.anuncios` no admin | o SDK ainda não entra (`SDK_DE_ANUNCIOS`): nada aparece |
 | **Sentry** | erros (só celular fora do desenvolvimento e web em homya.app), source maps no build web | `src/dados/erros.ts`, `scripts/sourcemaps-sentry.js` | sai só o id da conta (`semDadosPessoais`) |
 | **Cloudflare Turnstile** | captcha das telas de entrar na web | `EXPO_PUBLIC_TURNSTILE_SITE_KEY`, `src/components/Captcha*.tsx` | chave pública |
 | **TMDB** | busca de filmes (Para assistir) pela Edge Function `filmes` | segredo na função | — |

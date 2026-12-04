@@ -1,4 +1,5 @@
 # Seleção em rascunho, regressão integral no SHA final funcional; documentos não compilam o app.
+# A conferência da documentação viva roda aqui, no job do plano (antes era o workflow Documentação; Gus, 04/12/2026, enxugar de 4 para 2).
 name: Testes
 on:
   pull_request:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   plano:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     outputs:
       modo: ${{ steps.plano.outputs.modo }}
     steps:
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Testar o classificador
         run: node --test scripts/contexto/testar-plano-ci.js
       - name: Classificar impacto
@@ -40,6 +42,21 @@ jobs:
           echo "modo=$modo" >> "$GITHUB_OUTPUT"
           echo "### Plano de testes: $modo" >> "$GITHUB_STEP_SUMMARY"
           node -e 'console.log(require("/tmp/plano.json").motivo)' >> "$GITHUB_STEP_SUMMARY"
+      # Documentação viva (em todo envio, inclusive o só de documentos). Trava: referência quebrada, lacuna NOVA de cobertura
+      # (a antiga está em docs/controle/divida-aceita.json), falha de geração ou determinismo, importação que mudaria o catálogo vivo.
+      - run: npm ci
+      - name: Sincronizar derivados antes de validar
+        run: npm run docs:sync
+      - name: Validar catálogos e referências
+        run: npm run docs:check
+      - name: Conferir determinismo
+        run: node scripts/contexto/gerar-docs.js --conferir
+      - name: Ferramentas de contexto (busca, impacto, docs:check negativo)
+        run: npx jest --ci __tests__/contexto.test.ts
+      - name: Importação não destrutiva (IDs estáveis, nada do catálogo vivo apagado)
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -m unittest discover -s scripts/contexto/importacao -v
   seletivos:
     needs: plano
     if: needs.plano.outputs.modo == 'seletivo'
@@ -132,3 +149,15 @@ jobs:
             documental|nenhum) test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped ;;
             *) exit 1 ;;
           esac
+
+  docs:
+    # Nome exigido pela proteção da main (era o workflow Documentação). A conferência roda no job plano; aqui só o resultado.
+    needs: plano
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Documentação viva conferida no job plano
+        env:
+          PLANO: ${{ needs.plano.result }}
+        run: test "$PLANO" = success

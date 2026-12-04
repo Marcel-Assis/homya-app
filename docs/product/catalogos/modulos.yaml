@@ -103,7 +103,7 @@ modulos:
     nome: Pontos, liga, prêmios, bordas e moedas
     doc: docs/product/modulos/gamificacao.md
     termos: [pontos, pts, ranking, liga, ligas, brasão, escudo, prêmio, prêmios, surpresa, borda, bordas, título, nível, moedas, recompensas, benefícios, harmonia, conquista, sequência, loja de pontos]
-    padroes: [src/components/casa/Pontos.tsx, src/components/casa/Liga.tsx, src/components/casa/Escudo.tsx, src/components/casa/ResultadoDaLiga.tsx, src/components/bordas/**, src/components/eu/Moedas.tsx, src/components/eu/Beneficios.tsx, src/dados/pontos.ts, src/dados/liga.ts, src/dados/ligaCasa.ts, src/dados/premios.ts, src/dados/moedas.ts, src/dados/beneficios.ts, src/dados/regras/pontos.ts, src/dados/regras/ligas.ts, src/dados/regras/premios.ts, src/dados/regras/moedas.ts, src/dados/regras/beneficios.ts, "src/app/(abas)/casa/liga.tsx", "src/app/(abas)/casa/pontos.tsx", "src/app/(abas)/eu/moedas.tsx", "src/app/(abas)/eu/recompensas.tsx", "src/app/(abas)/eu/beneficios.tsx", "src/app/(abas)/eu/perfil/bordas.tsx", "src/app/(abas)/eu/perfil/titulo.tsx"]
+    padroes: [src/components/casa/Pontos.tsx, src/components/casa/Liga.tsx, src/components/casa/Escudo.tsx, src/components/casa/ResultadoDaLiga.tsx, src/components/bordas/**, src/dados/pontos.ts, src/dados/liga.ts, src/dados/ligaCasa.ts, src/dados/premios.ts, src/dados/regras/pontos.ts, src/dados/regras/ligas.ts, src/dados/regras/premios.ts, "src/app/(abas)/casa/liga.tsx", "src/app/(abas)/casa/pontos.tsx", "src/app/(abas)/eu/perfil/bordas.tsx", "src/app/(abas)/eu/perfil/titulo.tsx"]
   - id: casa
     nome: Casa
     doc: docs/product/modulos/casa.md
@@ -113,7 +113,7 @@ modulos:
     nome: Homya Plus, planos e anúncios
     doc: docs/product/modulos/plus.md
     termos: [plus, assinatura, assinar, plano, planos, grátis, limite, premium, anúncio, anúncios, admob, vídeo premiado, revenuecat, trial, teste grátis, restaurar compra]
-    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/Anuncio.tsx, src/components/AnuncioNativo.tsx, src/components/AnuncioNativo.web.tsx, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/anuncios.ts, src/dados/admob.ts, src/dados/admob.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/anuncios.ts, src/dados/regras/assinaturas.ts, "src/app/(abas)/eu/plus.tsx"]
+    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, "src/app/(abas)/eu/plus.tsx"]
   - id: personalizacao
     nome: Personalizar e aparência
     doc: docs/product/modulos/personalizacao.md
@@ -133,7 +133,7 @@ modulos:
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
     termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
-    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/exportar.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
+    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/exportar.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
   - id: auth
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md

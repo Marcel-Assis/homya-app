@@ -169,9 +169,8 @@ oportunidades:
   esforco: baixo (depende do Gus ou do Marcel no AdMob)
   prioridade_sugerida: P1
   frente: T14
-  estado: em análise
-  arquivos:
-  - src/dados/regras/anuncios.ts
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -278,10 +277,10 @@ oportunidades:
   esforco: muito baixo
   prioridade_sugerida: P3
   frente: T14
-  estado: em análise
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   arquivos:
   - CLAUDE.md
-  - src/dados/anuncios.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -305,7 +304,6 @@ oportunidades:
   estado: em análise
   arquivos:
   - lojas/ficha.md
-  - src/dados/anuncios.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -363,10 +361,8 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P1
   frente: T02
-  estado: em análise
-  arquivos:
-  - src/components/AnuncioNativo.tsx
-  - src/dados/regras/anuncios.ts
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -485,10 +481,10 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   prioridade_sugerida: P1
   frente: T14
-  estado: em análise
+  estado: rejeitada
+  motivo_estado: 'O código saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou tirar moedas, recompensas, anúncios e vídeo do app).'
   arquivos:
   - src/components/eu/Plus.tsx
-  - src/dados/admob.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

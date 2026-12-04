@@ -52,56 +52,29 @@ Quando usar: papel, permissão granular, transferência de responsabilidade, per
 
 Limites: não comprova administração no servidor, invariância de último responsável sob concorrência, privacidade de menores, justiça de pontuação ou aprovação atômica. Pontos arredondados para cima podem totalizar mais que o original; não presumir conservação. IA-036/F-009 e banco/RLS exigem verificação separada.
 
-## 4. beneficios.test.ts — catálogo administrativo de benefícios (5 casos)
+## Removido: beneficios.test.ts — catálogo de benefícios
 
-[Fonte](../../../__tests__/beneficios.test.ts) · blob `903078cd616b317b7f7b57f5036d63b8c8038061`.
+Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
-Quando usar: formulário administrativo, códigos, identificador de benefício, estoque apresentado e aviso de preço.
+## 5. liga.test.ts — ranking e cartões (5 casos)
 
-| Caso | Asserções |
-|---|---|
-| 1 | Separa códigos por espaços de margem, linhas/vírgula/ponto e vírgula; remove duplicidade e rejeita string de 121 caracteres. |
-| 2 | Slug de nome normalizado, sufixo -2 em colisão, fallback item e máximo 30 caracteres. |
-| 3 | Formulário válido passa; nome vazio, moedas vazias/excessivas e estoque não numérico apontam campo. |
-| 4 | 150 e 2400 moedas sem alerta; 3000 exibe estimativa mínima de oito meses com teto histórico de 400. |
-| 5 | Linha de fixture exibe preço/códigos; alerta três livres, esgotado com zero e sem alerta quando inativo. |
+[Fonte](../../../__tests__/liga.test.ts) · blob `3b1024cdd417299ec0f47d96981d6eaea2111cce`.
 
-Limites: não testa restrição admin, transação, segredo de códigos, colisão simultânea, parceiro, inventário real, preço sustentável ou resgate. Teto e valores da fixture são regras existentes do código, não política comercial aprovada.
-
-## 5. liga-e-anuncios.test.ts — ranking, cartões e anúncios (7 casos)
-
-[Fonte](../../../__tests__/liga-e-anuncios.test.ts) · blob `3b1024cdd417299ec0f47d96981d6eaea2111cce`.
-
-Quando usar: rival, cor de liga, cartão da casa, gate local de anúncios, rotas e elegibilidade.
+Quando usar: rival, cor de liga e cartão da casa. Os casos de anúncios saíram com os anúncios (Gus, 04/12/2026).
 
 | Caso | Asserções |
 |---|---|
 | 1 | Casa imediatamente acima é rival, diferença mais um ponto (13). |
 | 2 | Primeiro lugar não tem rival. |
 | 3 | Tokens liga-0, liga-9; valores acima são limitados ao último no cenário. |
-| 4 | Anúncio permitido para Free, flag ligada, nativo, responsável e 10 dias; bloqueia Plus, flag desligada, web, dependente ou 3 dias. |
-| 5 | Classifica Hoje/Compras/Dinheiro/Casa/Metas pelas rotas fornecidas; exclui ajustes, Plus, perfil, edição Hoje e mercado. |
 | 6 | Cartão com liga mostra nome, posição 2 e 268 pontos. |
 | 7 | Sem liga mostra título; sem ranking mostra uma pessoa; casa única mostra liga/pontos sem posição. |
 
-Limites: caso 4 não testa o limite exato de 7 dias; não comprova consentimento, SDK, frequência, tráfego, anúncio exibido, elegibilidade real ou ranking autorizado. Cruzar com loja, premios, moedas, ligas, privacidade, rotas e gates comerciais.
+Limites: não comprova ranking autorizado. Cruzar com ligas e privacidade.
 
-## 6. moedas.test.ts — apresentação de saldo e progresso comercial (6 casos)
+## Removido: moedas.test.ts — moedas
 
-[Fonte](../../../__tests__/moedas.test.ts) · blob `6396ad4f0f5aea655666a09e744ac66c623bb58f`.
-
-Quando usar: regras de moedas no cliente, teto, progresso, estimativa, extrato e catálogo. Não confundir com pontos de tarefa ou XP.
-
-| Caso | Asserções |
-|---|---|
-| 1 | Constantes dia 5, semana 15, desafio 20, mês 50, sequência 100; teto 400; soma hipotética ultrapassa teto. |
-| 2 | Com 230 faltam 170 para teto; com 400 informa reset dia 1. |
-| 3 | Ritmo: pronto com zero falta, sem ritmo mostra falta, 300/300 mostra 5 semanas, 1160/340 mostra 3 meses. |
-| 4 | Fixture: semana 3/5 e concluída, desafio 120/200 ou sem casa, mês 640/1000, sequência 22→30 (+100), 30→100 (+300), 400 com progresso 1. |
-| 5 | Extrato de exemplo distingue ganho +5 com data de liberação 07/11 e resgate -150 identificado pelo catálogo. |
-| 6 | Item de exemplo disponível sem aviso; mostra estoque 12/20 e falta 1160, falta 50 e esgotado até dia 1. |
-
-Limites: título fala em valores do banco, mas teste não executa private.coin_award. Não testa saldo real, isolamento uid, aplicação do teto servidor, validade, concorrência, reembolso, idempotência ou direito de resgate. Exemplos não são saldo. IA-069–076 requerem verificações próprias; números históricos não são novas decisões comerciais.
+Saiu na limpeza do layout novo (Gus, 04/12/2026): o código e o teste foram apagados.
 
 ## 7. liga-mensal.test.ts — progressão mensal e apresentação do ranking (11 casos)
 

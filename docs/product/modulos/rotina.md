@@ -37,18 +37,17 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 
 - A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA). (`rotina`; sem evidência)
 
-## Personalizações (2)
+## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
-| `P-HOJE-DENTRO` | O que entra na linha do tempo (hábitos de hoje, contas que vencem, a sua rotina) | todos ligados (DENTRO_DO_HOJE) | banco, set_tela (tela "hoje") | pessoa | sim |
 | `P-ROTINA` | Rotina (dias da rotina, aviso antes de dormir, rotinas antigas, apagar) | aviso 45 min antes de dormir (AVISO_PADRAO) | banco, goals kind rotina (cfg até 16 KB) | pessoa | sim |
 
 ## Integrações (3)
 
 | ID | De → para | Estado | Como |
 |---|---|---|---|
-| `I09` | rotina → hoje | existente | O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje quando a rotina está ligada em DENTRO_DO_HOJE. |
+| `I09` | rotina → hoje | existente | O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje (a Personalizar › Hoje saiu na limpeza de 04/12/2026). |
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 

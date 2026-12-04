@@ -45,7 +45,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-PAUSA` | Pausar por uns dias | — | banco, função set_away (até a data) | pessoa | sim |
-| `P-ADMIN-CHAVES` | Chaves do admin (Ver anúncios neste aparelho, Liberar tudo) | — | aparelho (anúncios) e banco private.enfeites_livres (Liberar tudo) | aparelho / pessoa | — |
+| `P-ADMIN-CHAVES` | Chaves do admin (Liberar tudo) | — | banco private.enfeites_livres | pessoa | — |
 
 ## Integrações (2)
 
@@ -54,32 +54,33 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (25 arquivos, 2881 linhas)
+## Código (26 arquivos, 2905 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Perfil.tsx` | 540 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas |
+| `src/dados/regras/ajuda.ts` | 301 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/dados/regras/perfil.ts` | 300 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/dados/regras/ajuda.ts` | 294 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, doPlus, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSen… |
 | `src/components/eu/Ajustes.tsx` | 249 | Ajustes (SHEETS.prefs do PWA) e Aparência. | Ajustes, PausarDias, OQueAvisar, Aparencia |
 | `src/components/eu/Ajuda.tsx` | 245 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/HabitosSeda.tsx` | 180 | Os hábitos no Pessoal da Homya Seda (Gus, 04/12/2026): | CartaoVoceHoje, LinhaHabitoSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/components/eu/Conta.tsx` | 135 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
-| `src/app/(abas)/voce.tsx` | 128 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/app/(abas)/voce.tsx` | 122 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/perfil.ts` | 122 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | usePerfil |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
-| `src/dados/chavesDoAdmin.ts` | 41 | As chaves do admin (só ehAdminDeTeste, em regras/anuncios.ts), guardadas no aparelho e lidas por todas as tel… | testeDoAdminLigado, useTesteDeAnuncios, useLiberarTudo |
+| `src/dados/chavesDoAdmin.ts` | 39 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | ADMINS_DE_TESTE, ehAdminDeTeste, useLiberarTudo |
 | `src/components/Avatar.tsx` | 36 | A pessoa: | Avatar |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
 | `src/app/(abas)/eu/perfil/index.tsx` | 26 | Seu perfil › Perfil: | Pagina |
 | `src/components/VoceTopo.tsx` | 25 | Você, no alto de toda tela, ao lado do sino: | VoceTopo |
+| `src/dados/adminDoApp.ts` | 25 | É admin do app? (app_admins no banco, is_app_admin): | useAdminDoApp |
 | `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
 | `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
 | `src/app/(abas)/eu/ajuda.tsx` | 12 | Seu perfil › Ajuda: | Pagina |
@@ -90,7 +91,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 Tabelas: `members` (altera).
 
-Funções do banco: `open_gift`, `set_away`, `set_hide`, `set_photo`.
+Funções do banco: `is_app_admin`, `open_gift`, `set_away`, `set_hide`, `set_photo`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 

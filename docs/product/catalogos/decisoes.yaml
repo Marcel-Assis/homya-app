@@ -1010,3 +1010,26 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas não acharem as páginas que eram atalhos (Plano, Bolsos, Carro) pelos blocos.
+- id: DEC-M-023
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya), "aprovo todos" aos 9 itens da limpeza
+  texto: 'Limpar o app para o layout novo antes das lojas: saem as partes antigas do Hoje (Próxima, linha do tempo, pílulas, outro dia, O que mudou, Personalizar › Hoje), as moedas, Recompensas, Benefícios, o vídeo premiado e os anúncios (AdMob); a Ajuda, a Privacidade e os Termos passam a falar da IA (Peça ao Homya: nada muda sem Aplicar, a conversa fica no aparelho). As 4 cores da casa no lugar das cores de destaque, a surpresa do perfil, as boas-vindas e os tutoriais mostrando a IA, e Ajustes e Personalizar são da thread do design. O banco das moedas saiu na v192 (Gus, 04/12, "ok").'
+  modulos:
+  - plataforma
+  - gamificacao
+  - plus
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as moedas ou os anúncios voltarem ao plano do produto.
+- id: DEC-M-024
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Voltar o foco do Homya para a casa" (projeto Homya), cartão "Enxugar os testes do GitHub de 4 para 2?", opção "Enxugar para 2"
+  texto: 'O GitHub confere cada envio com só 2 workflows: Testes (o plano por impacto, agora com a documentação viva no mesmo job) e Banco (que só sobe o banco de teste quando o envio mexe no banco). Saem o workflow Documentação, que virou passos do job plano, e o Planos - banco descartável, temporário e repetido com o Banco.'
+  modulos:
+  - plataforma
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma falha passar sem ser vista por falta de uma das conferências que saíram.

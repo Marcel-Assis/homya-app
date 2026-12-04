@@ -564,110 +564,6 @@ export type Database = {
         }
         Relationships: []
       }
-      coin_catalog: {
-        Row: {
-          active: boolean
-          coins: number
-          id: string
-          kind: string
-          name: string
-          sort: number
-          stock_month: number | null
-        }
-        Insert: {
-          active?: boolean
-          coins: number
-          id: string
-          kind: string
-          name: string
-          sort?: number
-          stock_month?: number | null
-        }
-        Update: {
-          active?: boolean
-          coins?: number
-          id?: string
-          kind?: string
-          name?: string
-          sort?: number
-          stock_month?: number | null
-        }
-        Relationships: []
-      }
-      coin_ledger: {
-        Row: {
-          amount: number
-          created_at: string
-          expires_on: string | null
-          id: number
-          on_day: string
-          ref: string
-          release_on: string
-          rule: string
-          user_id: string
-        }
-        Insert: {
-          amount: number
-          created_at?: string
-          expires_on?: string | null
-          id?: number
-          on_day: string
-          ref: string
-          release_on: string
-          rule: string
-          user_id: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          expires_on?: string | null
-          id?: number
-          on_day?: string
-          ref?: string
-          release_on?: string
-          rule?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      coin_redemptions: {
-        Row: {
-          code: string | null
-          coins: number
-          created_at: string
-          id: string
-          item_id: string
-          op: string | null
-          user_id: string
-        }
-        Insert: {
-          code?: string | null
-          coins: number
-          created_at?: string
-          id?: string
-          item_id: string
-          op?: string | null
-          user_id: string
-        }
-        Update: {
-          code?: string | null
-          coins?: number
-          created_at?: string
-          id?: string
-          item_id?: string
-          op?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "coin_redemptions_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "coin_catalog"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       completions: {
         Row: {
           completed_at: string
@@ -3696,7 +3592,6 @@ export type Database = {
       user_state: {
         Row: {
           away: Json
-          coin_goal: string | null
           gift_carry: number
           gift_from: string | null
           gift_videos: number
@@ -3721,7 +3616,6 @@ export type Database = {
         }
         Insert: {
           away?: Json
-          coin_goal?: string | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
@@ -3746,7 +3640,6 @@ export type Database = {
         }
         Update: {
           away?: Json
-          coin_goal?: string | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
@@ -4084,25 +3977,6 @@ export type Database = {
       close_house_month: { Args: { p_month?: string }; Returns: number }
       close_house_week: { Args: { p_ws?: string }; Returns: number }
       close_person_week: { Args: { p_ws?: string }; Returns: number }
-      coin_admin_codes: {
-        Args: { p_codes: string[]; p_item: string }
-        Returns: Json
-      }
-      coin_admin_list: { Args: never; Returns: Json }
-      coin_admin_save: {
-        Args: {
-          p_active: boolean
-          p_coins: number
-          p_id: string
-          p_kind: string
-          p_name: string
-          p_stock: number
-        }
-        Returns: undefined
-      }
-      coin_redeem: { Args: { p_item: string; p_op: string }; Returns: Json }
-      coin_set_goal: { Args: { p_item: string }; Returns: undefined }
-      coin_state: { Args: never; Returns: Json }
       complete_task: {
         Args: {
           p_by?: string[]

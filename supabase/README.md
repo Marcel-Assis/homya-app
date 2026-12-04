@@ -62,7 +62,7 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
 
 ## Achados ao reproduzir (24/11)
 
-- As 4 tabelas de `private` (`coin_codes`, `enfeites_livres`, `house_rev`, `rpc_ops`) não têm RLS, mas nenhum papel do app tem
+- As tabelas de `private` (`coin_codes` saiu na v192; `enfeites_livres`, `house_rev`, `rpc_ops`) não têm RLS, mas nenhum papel do app tem
   permissão nelas e `anon` nem usa o esquema: sem risco hoje (teste 6 de `00_estrutura`).
 - `support_codes` tem permissão de leitura para `authenticated`, mas RLS sem política barra as linhas.
 - `anon` executa 9 funções de `public`, todas puras e sem leitura de tabela (calendário, liga e dois classificadores de texto do painel,

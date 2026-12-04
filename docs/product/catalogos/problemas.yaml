@@ -77,7 +77,8 @@ problemas:
   - plus
   validacao_codex: Confirmado na configuração · Android
   validacao_evidencia: '[app.json] inclui ID de exemplo. Android fora do gate iOS, SDK compartilhado continua relevante.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-F-004
 - id: F-005
@@ -450,7 +451,8 @@ problemas:
   - plus
   validacao_codex: Risco condicional
   validacao_evidencia: '[SDK] e gating de cliente presentes. Posição e ativação nativas com anúncios de teste pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-F-024
 - id: F-025
@@ -468,7 +470,8 @@ problemas:
   - gamificacao
   validacao_codex: Risco/hipótese de ativação
   validacao_evidencia: '[Hook] e [rota]/eu/recompensas.tsx) disponíveis no cliente. Resgate, downgrade e contrato/economia do servidor pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-F-025
   equivale_a: IA-071
@@ -691,7 +694,8 @@ problemas:
   - plus
   validacao_codex: Confirmado estático
   validacao_evidencia: '[anuncios.ts] contém comentário antigo e SDK_DE_ANUNCIOS=true.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-F-038
 - id: F-039
@@ -911,7 +915,8 @@ problemas:
   - plus
   validacao_codex: Limitado ao código · P1
   validacao_evidencia: '[Anúncio nativo] e [regras] descrevem configuração e contexto. Tráfego, política, App Privacy e ATT pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-007
 - id: IA-008
@@ -1967,7 +1972,8 @@ problemas:
   - gamificacao
   validacao_codex: Risco/hipótese de ativação
   validacao_evidencia: '[Hook] e [rota]/eu/recompensas.tsx) disponíveis no cliente. Resgate, downgrade e contrato/economia do servidor pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-070
 - id: IA-071
@@ -1984,7 +1990,8 @@ problemas:
   - gamificacao
   validacao_codex: Risco/hipótese de ativação
   validacao_evidencia: '[Hook] e [rota]/eu/recompensas.tsx) disponíveis no cliente. Resgate, downgrade e contrato/economia do servidor pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-071
 - id: IA-072
@@ -2001,7 +2008,8 @@ problemas:
   validacao_codex: Limitado no cliente · P1 ativação
   validacao_evidencia: '[Flag] oculta entrada no [perfil]/voce.tsx#L59). Na web, [SoComPlanos] redireciona a rota para /voce. Com planos ativos no nativo, essa proteção difere da flag de moedas. RPC/resgate
     não verificados.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-072
 - id: IA-073
@@ -2067,7 +2075,8 @@ problemas:
   - gamificacao
   validacao_codex: Risco/hipótese de ativação
   validacao_evidencia: '[Hook] e [rota]/eu/recompensas.tsx) disponíveis no cliente. Resgate, downgrade e contrato/economia do servidor pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-076
 - id: IA-077
@@ -2460,7 +2469,8 @@ problemas:
   - plus
   validacao_codex: Confirmado no consumidor · P1 condicional
   validacao_evidencia: '[Plus.tsx L116] mostra o CTA conforme anúncios e usa callback vazio; ativação real pendente.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: 'Resolvido pela remoção (limpeza do layout novo, Gus 04/12/2026): o código citado saiu do app.'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-100
 - id: IA-101

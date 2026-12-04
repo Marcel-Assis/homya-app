@@ -3,7 +3,6 @@
    da capa. Segue o Editar Hoje (sem os hábitos ou sem as contas) e vira o dia sozinho à meia-noite. Só o que é seu. */
 import { useEffect, useMemo, useState } from 'react';
 
-import { useBlocosDoHoje } from '@/components/hoje/Blocos';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { permDe } from '@/dados/regras/acesso';
@@ -28,11 +27,10 @@ export function useDia() {
 export function useHojeDoDia() {
   const { dados, eu } = useDados();
   const ctxH = useCtxHabitos();
-  const bloco = useBlocosDoHoje();
-  /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
   const diaDeHoje = useDia();
-  const comHabitos = bloco('habitos'),
-    comContas = bloco('contas');
+  /* o Editar Hoje saiu (limpeza, Gus 04/12): os hábitos de hoje e as contas que vencem sempre entram */
+  const comHabitos = true,
+    comContas = true;
   const h = useMemo(() => {
     if (!eu) return null;
     const hoje = hojeStr();

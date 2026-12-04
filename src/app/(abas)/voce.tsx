@@ -6,15 +6,14 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Blocks, CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
+import { Blocks, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
-import { MOEDAS_LIGADAS } from '@/dados/moedas';
-import { useAdminDoApp } from '@/dados/beneficios';
+import { useAdminDoApp } from '@/dados/adminDoApp';
 import { useHomya2Liberado } from '@/dados/homya2';
-import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
+import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
@@ -35,9 +34,8 @@ export default function SeuPerfil() {
   const { equipe } = useSino();
   const baixar = useBaixarDados();
   const aviso = useAviso();
-  const teste = useTesteDeAnuncios();
   const tudo = useLiberarTudo();
-  /* admin do app (app_admins): os benefícios das moedas */
+  /* admin do app (app_admins): o painel */
   const adminDoApp = useAdminDoApp();
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
@@ -58,8 +56,6 @@ export default function SeuPerfil() {
       <Grupo junto>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
-        {/* as moedas do Plus (proposta 01/11): no Grátis a página abre com a prévia e o convite */}
-        {ligados && MOEDAS_LIGADAS ? <Linha titulo="Recompensas" icone={Coins} aoTocar={() => router.push('/eu/recompensas')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
         {homya2 ? <Linha titulo="Conectar a sua IA" icone={Blocks} valor="Em testes" aoTocar={() => router.push('/eu/homya2')} /> : null}
       </Grupo>
@@ -92,15 +88,13 @@ export default function SeuPerfil() {
         ) : null}
       </Grupo>
 
-      {teste.admin || adminDoApp ? (
+      {tudo.admin || adminDoApp ? (
         <Grupo
           junto
           rotulo="Só para o admin"
-          nota={teste.admin ? 'Os anúncios de teste do Google aparecem neste aparelho, em qualquer plano. Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.' : undefined}>
+          nota={tudo.admin ? 'Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.' : undefined}>
           {adminDoApp ? <Linha titulo="Painel do admin" icone={LayoutDashboard} aoTocar={() => void abrirPainel()} /> : null}
-          {adminDoApp ? <Linha titulo="Benefícios" icone={Gift} aoTocar={() => router.push('/eu/beneficios')} /> : null}
-          {teste.admin ? <LinhaChave titulo="Ver anúncios neste aparelho" icone={Megaphone} ligado={teste.ligado} aoMudar={teste.mudar} /> : null}
-          {teste.admin ? <LinhaChave titulo="Liberar tudo" icone={Sparkles} ligado={tudo.ligado} aoMudar={tudo.mudar} /> : null}
+          {tudo.admin ? <LinhaChave titulo="Liberar tudo" icone={Sparkles} ligado={tudo.ligado} aoMudar={tudo.mudar} /> : null}
         </Grupo>
       ) : null}
       <Grupo junto rotulo="Sua conta">
