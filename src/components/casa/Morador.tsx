@@ -17,7 +17,7 @@ import { ehDependente, haQuanto, regraDoParado } from '@/dados/regras/casa';
 import { quemFezAgora } from '@/dados/regras/pontos';
 import { usePerfil } from '@/dados/perfil';
 import { erroDoAcesso, PERMISSOES, permDe, podeMudarAcesso } from '@/dados/regras/acesso';
-import { bordaDe, nivel, nomeDaBorda, selos, tituloDe } from '@/dados/regras/perfil';
+import { bordaDe, escolhaDoAnelDe, nivel, nomeDaBorda, selos, tituloDe } from '@/dados/regras/perfil';
 
 /* a página de quem mora (/casa/morador/[id]), aberta em "Quem mora" da Casa e em Quem fez o quê */
 export function PaginaMorador() {
@@ -39,7 +39,7 @@ export function PaginaMorador() {
             className="mb-6 flex-row items-center gap-4"
             accessible
             accessibilityLabel={[m.display_name, jogo ? tituloDe(ctx, m.user_id) : '', dep ? 'dependente' : ''].filter(Boolean).join(', ')}>
-            <Avatar nome={m.display_name} tamanho={72} borda={jogo ? bordaDe(ctx, m.user_id) : null} foto={m.photo} emoji={m.avatar} />
+            <Avatar nome={m.display_name} tamanho={72} borda={jogo ? bordaDe(ctx, m.user_id) : null} escolha={jogo ? escolhaDoAnelDe(ctx, m.user_id) : null} foto={m.photo} emoji={m.avatar} />
             <View className="flex-1 items-start gap-0.5">
             {jogo ? (
               <>

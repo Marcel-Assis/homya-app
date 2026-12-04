@@ -2421,6 +2421,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/anel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/anotar-habitos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3493,6 +3497,12 @@
     "gamificacao.bordas"
    ]
   },
+  "src/components/bordas/anel.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
   "src/components/bordas/arte.ts": {
    "modulo": "gamificacao",
    "soPeloModulo": true
@@ -3522,6 +3532,12 @@
   "src/components/casa/CartaoDaCasa.tsx": {
    "modulo": "casa",
    "soPeloModulo": true
+  },
+  "src/components/casa/CartaoDaLiga.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
   },
   "src/components/casa/ConvidarAgora.tsx": {
    "modulo": "casa",
@@ -5591,9 +5607,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 573,
-   "ligados": 344,
-   "justificados": 151,
+   "total": 576,
+   "ligados": 346,
+   "justificados": 152,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

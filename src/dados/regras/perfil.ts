@@ -124,6 +124,9 @@ export type CtxPerfil = {
 };
 const tudoDe = (c: CtxPerfil, uid: string) => !!c.tudo && uid === c.eu;
 
+/* a cor do anel que a pessoa escolheu (members.border; bordas/anel.ts decide se ainda vale) */
+export const escolhaDoAnelDe = (c: CtxPerfil, uid: string) => c.membros.find(m => m.user_id === uid)?.border ?? null;
+
 export function nivelDe(total: number) {
   let i = 0;
   while (i + 1 < LEVELS.length && total >= LEVELS[i + 1][0]) i++;

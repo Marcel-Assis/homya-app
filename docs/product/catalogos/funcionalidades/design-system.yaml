@@ -46,6 +46,14 @@ funcionalidades:
         evidencia: src/components/entrada/ExemploDaIa.tsx#ExemploDaIa
       - regra: 'Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores".'
         evidencia: src/components/entrada/PecaAoHomya.tsx#PecaAoHomya
+      - regra: 'A tela inicial mostra quatro exemplos da IA que trocam a cada 2,5 s (dividir o aluguel, faxina de sábado, lista do mercado e uma pergunta de gastos), com pontos embaixo; quem pediu menos movimento vê só o primeiro (Gus 04/12/2026).'
+        evidencia: src/components/entrada/ExemploDaIa.tsx#EXEMPLOS_DA_ENTRADA
+      - regra: 'A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando.'
+        evidencia: public/index.html
+      - regra: 'A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029).'
+        evidencia: src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga
+      - regra: 'O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029).'
+        evidencia: src/components/bordas/anel.ts#anelDe
     regras_estado: lido-no-codigo
     plano: todos
     plataforma: todas

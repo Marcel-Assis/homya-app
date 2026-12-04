@@ -22,6 +22,8 @@ export const CORES_SEDA = [
   'morador-1', 'morador-1-texto', 'morador-2', 'morador-2-texto',
   /* os tons do anel de luz do avatar, pelo nível (DEC-M-027); o quarto tom é a marca (a cor da casa) */
   'anel-cobre', 'anel-prata', 'anel-ouro',
+  /* as cores do anel que a pessoa escolhe desde o começo (Gus 04/12/2026, prints v42); a Aurora mistura verde, azul e ametista */
+  'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco',
 ] as const;
 export type CorSeda = (typeof CORES_SEDA)[number];
 export type CoresSeda = Record<CorSeda, string>;
@@ -36,6 +38,8 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'cat-casa': '#4CC38A', 'cat-limpeza': '#B79CFF', 'cat-compras': '#7AAEFF', 'cat-servicos': '#F0A35E',
     'morador-1': '#24364F', 'morador-1-texto': '#A9CBFF', 'morador-2': '#3A2847', 'morador-2-texto': '#E0B8FF',
     'anel-cobre': '#B07A4E', 'anel-prata': '#9AA3AD', 'anel-ouro': '#C9A44A',
+    'anel-verde': '#4CC38A', 'anel-azul': '#7AAEFF', 'anel-ametista': '#B79CFF', 'anel-ambar': '#F0A35E', 'anel-rosa': '#FF8FB8',
+    'anel-vermelho': '#FF7A7A', 'anel-ciano': '#5ED3E0', 'anel-lima': '#B8E05E', 'anel-branco': '#ECECEC',
   },
   claro: {
     fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
@@ -45,6 +49,8 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'cat-casa': '#0A7F5A', 'cat-limpeza': '#7A4FD1', 'cat-compras': '#2F6FDB', 'cat-servicos': '#B4570B',
     'morador-1': '#DCEBFF', 'morador-1-texto': '#1D4F9E', 'morador-2': '#F6E3FF', 'morador-2-texto': '#6B2D8F',
     'anel-cobre': '#9A5E32', 'anel-prata': '#6B7580', 'anel-ouro': '#8E6F12',
+    'anel-verde': '#087450', 'anel-azul': '#2A62C9', 'anel-ametista': '#7A4FD1', 'anel-ambar': '#A64F0A', 'anel-rosa': '#B8306A',
+    'anel-vermelho': '#C62828', 'anel-ciano': '#0F7A86', 'anel-lima': '#557A0F', 'anel-branco': '#3A3A40',
   },
 };
 
