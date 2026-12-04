@@ -1067,3 +1067,15 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se voltar a ter recompensa visual por conquista.
+- id: DEC-M-028
+  quem: Gus
+  datas:
+  - 04/12/2026
+  fonte: thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização"
+  texto: 'A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depois.'
+  modulos:
+  - plus
+  - plataforma
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o preço do Plus e a cota da IA forem aprovados.
