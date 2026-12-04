@@ -182,7 +182,14 @@ export default function Entrar() {
                 ]}
                 valor={modo}
                 aoMudar={setModo}
-                acao={{ titulo: 'Voltar', aoTocar: () => setComEmail(false) }}
+                acao={{
+                  titulo: 'Voltar',
+                  /* o teste some com o formulário: o token velho não vale na volta (Codex, #359) */
+                  aoTocar: () => {
+                    novoCaptcha();
+                    setComEmail(false);
+                  },
+                }}
               />
             </View>
             ) : null}
