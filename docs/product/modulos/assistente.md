@@ -48,6 +48,7 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
 - O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
 - Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
+- Várias conversas (Gus 04/12, como no ChatGPT; guardadas só no aparelho, escolha do Gus): no alto do chat, um ícone abre a lista "Conversas" (título = primeiro pedido, a hora, ontem ou o dia, a aberta marcada, lixeira por linha) com "Nova conversa"; outro ícone começa uma nova. Abre a mais recente; ficam as 30 mais recentes; a conversa única de antes vira a primeira da lista. Trocar fica travado enquanto a IA responde. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#juntarNoIndice`)
 - Cota de pedidos (Gus 04/12, DEC-M-029, v194): cada mensagem que chega à IA é um pedido; Grátis tem 10 por mês e Plus 400 (private.plus_de), mais o pacote extra do mês (private.ai_pedidos_extra, +100 por R$ 4,90, ainda sem cobrança: só o admin grava); falha do servidor não conta. Um teto geral em custo (HOMYA_CHAT_TETO_GLOBAL_MICRO, US$ 4 por mês) pausa a IA para todos antes de passar do orçamento. Ao bater, o chat avisa (quantos pedidos, que voltam no dia 1 e, para quem não é Plus, que no Plus são 400) e o resto do app segue igual. Embaixo do campo do chat, a pessoa vê quanto já usou no mês ("3 de 400 pedidos de IA usados em dezembro"; em alerta quando faltam 20% ou menos; quando acaba, o envio para), lido ao abrir pela rota /chat com uso=true (v195, não gasta pedido) e atualizado a cada resposta. O custo segue reservado antes e acertado depois (livro da v190); sem a chave HOMYA_CHAT_ANTHROPIC_KEY, responde que a IA ainda não está ligada. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#rotaChat`)
 - Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#lerConversa`)
 - Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
@@ -64,14 +65,14 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (6 arquivos, 1380 linhas)
+## Código (6 arquivos, 1522 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 632 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
-| `src/dados/chatH2.ts` | 347 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, lerConversaLocal, restaurarConversa, casaDaProposta, guardarConversaLocal, apagarConversaLocal, mensagemDaPessoa, historicoParaEnviar, lerFontes, l… |
+| `src/app/(abas)/pedir.tsx` | 710 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/dados/chatH2.ts` | 411 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, lerConversaLoca… |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 120 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consentimentoPendente, … |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |

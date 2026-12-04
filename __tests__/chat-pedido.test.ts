@@ -2,7 +2,7 @@
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 import { resumoDaProposta } from '../supabase/functions/homya-mcp/chat';
-import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, lerUso, textoDoUso, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
+import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, juntarNoIndice, quandoDaConversa, tituloDaConversa, lerUso, textoDoUso, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
 
 const msg = (estado: 'aplicando' | 'aplicada'): MensagemChat => ({
   id: 'm', papel: 'homya', texto: 'ok', em: '2026-12-04T03:00:00Z', casa: 'A',
@@ -152,5 +152,28 @@ describe('uso dos pedidos da IA no mês', () => {
     const fim = textoDoUso({ usados: 10, limite: 10, plus: false }, dez);
     expect(fim).toMatchObject({ tom: 'erro', acabou: true });
     expect(fim.texto).toBe('Os 10 pedidos de dezembro acabaram. Voltam no dia 1.');
+  });
+});
+
+describe('várias conversas no aparelho', () => {
+  const m = (papel: 'pessoa' | 'homya', texto: string): MensagemChat => ({ id: texto, papel, texto, em: '2026-12-04T10:00:00Z' });
+  it('o título é o primeiro pedido, numa linha e curto', () => {
+    expect(tituloDaConversa([m('pessoa', 'Monta a faxina\nde sábado')])).toBe('Monta a faxina de sábado');
+    expect(tituloDaConversa([])).toBe('Conversa nova');
+    expect(tituloDaConversa([m('pessoa', 'x'.repeat(80))])).toHaveLength(48);
+  });
+  it('a usada por último sobe; passando de 30, a mais antiga sai', () => {
+    const lista = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, titulo: 't', em: '' }));
+    const r = juntarNoIndice(lista, { id: 'nova', titulo: 't', em: '' });
+    expect(r.lista[0].id).toBe('nova');
+    expect(r.lista).toHaveLength(30);
+    expect(r.fora).toEqual(['c29']);
+    expect(juntarNoIndice(lista, { id: 'c5', titulo: 'novo', em: '' }).lista.map(c => c.id).slice(0, 2)).toEqual(['c5', 'c0']);
+  });
+  it('quando: a hora hoje, ontem, ou o dia', () => {
+    const agora = new Date(2026, 11, 4, 20, 0);
+    expect(quandoDaConversa(new Date(2026, 11, 4, 9, 5).toISOString(), agora)).toBe('09:05');
+    expect(quandoDaConversa(new Date(2026, 11, 3, 23, 0).toISOString(), agora)).toBe('ontem');
+    expect(quandoDaConversa(new Date(2026, 10, 28, 9, 0).toISOString(), agora)).toBe('28/11');
   });
 });

@@ -24,13 +24,6 @@ const GUARDAR = 60; // mensagens que ficam no aparelho
 const chave = (eu: string) => `homya.h2.chat.${eu}`;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-export async function lerConversaLocal(eu: string): Promise<MensagemChat[]> {
-  try {
-    return restaurarConversa(JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? '[]'));
-  } catch {
-    return [];
-  }
-}
 /** A conversa guardada, sem estado pela metade: o que estava "aplicando" quando o app fechou vira "incerta". */
 export function restaurarConversa(v: unknown): MensagemChat[] {
   if (!Array.isArray(v)) return [];
@@ -50,11 +43,82 @@ export function restaurarConversa(v: unknown): MensagemChat[] {
 export const casaDaProposta = (m: Pick<MensagemChat, 'casa'>, atual: string | null) =>
   m.casa === undefined ? { casa: atual, outra: false } : { casa: m.casa, outra: m.casa !== atual };
 
-export async function guardarConversaLocal(eu: string, ms: MensagemChat[]) {
-  try { await AsyncStorage.setItem(chave(eu), JSON.stringify(ms.filter(m => !m.falha).slice(-GUARDAR))); } catch { /* sem espaço: a conversa só não fica guardada */ }
+/* Várias conversas, como no ChatGPT (Gus 04/12): guardadas só neste aparelho. Um índice (id, título, quando) e cada conversa na
+   própria chave; ficam as 30 mais recentes. A conversa única de antes (homya.h2.chat.<eu>) vira a primeira da lista. */
+export type ConversaSalva = { id: string; titulo: string; em: string };
+export const MAX_CONVERSAS = 30;
+const chaveIndice = (eu: string) => `homya.h2.conversas.${eu}`;
+const chaveConversa = (eu: string, id: string) => `homya.h2.chat.${eu}.${id}`;
+export const novaConversaId = () => novoId();
+
+/** O título é o primeiro pedido da pessoa, numa linha e curto. */
+export function tituloDaConversa(ms: MensagemChat[]): string {
+  const t = (ms.find(m => m.papel === 'pessoa')?.texto ?? '').replace(/\s+/g, ' ').trim();
+  return !t ? 'Conversa nova' : t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t;
 }
-export async function apagarConversaLocal(eu: string) {
-  try { await AsyncStorage.removeItem(chave(eu)); } catch { /* nada */ }
+/** Põe a conversa no topo do índice (a mais recente primeiro) e devolve também as que saíram por passar do máximo. */
+export function juntarNoIndice(lista: ConversaSalva[], c: ConversaSalva, max = MAX_CONVERSAS): { lista: ConversaSalva[]; fora: string[] } {
+  const todas = [c, ...lista.filter(x => x.id !== c.id)];
+  return { lista: todas.slice(0, max), fora: todas.slice(max).map(x => x.id) };
+}
+/** Quando foi, para a lista: a hora se foi hoje, "ontem", ou o dia e o mês. */
+export function quandoDaConversa(em: string, agora = new Date()): string {
+  const d = new Date(em);
+  if (Number.isNaN(d.getTime())) return '';
+  const dia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dif = Math.round((dia(agora) - dia(d)) / 86_400_000);
+  if (dif === 0) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (dif === 1) return 'ontem';
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export async function lerConversas(eu: string): Promise<ConversaSalva[]> {
+  try {
+    const lista = JSON.parse((await AsyncStorage.getItem(chaveIndice(eu))) ?? '[]') as ConversaSalva[];
+    if (Array.isArray(lista) && lista.length) return lista.filter(c => c && typeof c.id === 'string');
+    // a conversa única de antes vira a primeira da lista (uma vez)
+    const antiga = restaurarConversa(JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? '[]'));
+    if (!antiga.length) return [];
+    const c = { id: novoId(), titulo: tituloDaConversa(antiga), em: antiga[antiga.length - 1].em };
+    await AsyncStorage.setItem(chaveConversa(eu, c.id), JSON.stringify(antiga));
+    await AsyncStorage.setItem(chaveIndice(eu), JSON.stringify([c]));
+    await AsyncStorage.removeItem(chave(eu));
+    return [c];
+  } catch {
+    return [];
+  }
+}
+export async function lerConversaLocal(eu: string, id: string): Promise<MensagemChat[]> {
+  try {
+    return restaurarConversa(JSON.parse((await AsyncStorage.getItem(chaveConversa(eu, id))) ?? '[]'));
+  } catch {
+    return [];
+  }
+}
+/** Guarda a conversa e a põe no topo da lista; devolve a lista nova (ou null se não deu para guardar). */
+export async function guardarConversaLocal(eu: string, id: string, ms: MensagemChat[]): Promise<ConversaSalva[] | null> {
+  const guardar = ms.filter(m => !m.falha).slice(-GUARDAR);
+  if (!guardar.length) return null;
+  try {
+    await AsyncStorage.setItem(chaveConversa(eu, id), JSON.stringify(guardar));
+    const atual = JSON.parse((await AsyncStorage.getItem(chaveIndice(eu))) ?? '[]') as ConversaSalva[];
+    const { lista, fora } = juntarNoIndice(Array.isArray(atual) ? atual : [], { id, titulo: tituloDaConversa(guardar), em: guardar[guardar.length - 1].em });
+    await AsyncStorage.setItem(chaveIndice(eu), JSON.stringify(lista));
+    await Promise.all(fora.map(f => AsyncStorage.removeItem(chaveConversa(eu, f))));
+    return lista;
+  } catch {
+    return null; // sem espaço: a conversa só não fica guardada
+  }
+}
+export async function apagarConversaLocal(eu: string, id: string): Promise<ConversaSalva[]> {
+  try {
+    await AsyncStorage.removeItem(chaveConversa(eu, id));
+    const atual = (JSON.parse((await AsyncStorage.getItem(chaveIndice(eu))) ?? '[]') as ConversaSalva[]).filter(c => c.id !== id);
+    await AsyncStorage.setItem(chaveIndice(eu), JSON.stringify(atual));
+    return atual;
+  } catch {
+    return [];
+  }
 }
 
 export const mensagemDaPessoa = (texto: string): MensagemChat => ({ id: novoId(), papel: 'pessoa', texto: texto.trim(), em: new Date().toISOString() });

@@ -6,14 +6,18 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, Sparkles, Trash2, X } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, FundoLuz, Pilula, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, Pilula, useAviso } from '@/components/ui';
 import {
   MAX_LETRAS,
   aplicarLoteNoServidor,
   aplicarNoServidor,
   apagarConversaLocal,
+  lerConversas,
+  novaConversaId,
+  quandoDaConversa,
+  type ConversaSalva,
   CAMPOS_DO_CARTAO,
   casaDaProposta,
   editarProposta,
@@ -268,8 +272,20 @@ export default function Pedir() {
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   const linhaUso = uso ? textoDoUso(uso) : null;
+  /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
+  const [conversas, setConversas] = useState<ConversaSalva[]>([]);
+  const [listaAberta, setListaAberta] = useState(false);
+  const conversaId = useRef<string>(novaConversaId());
   useEffect(() => {
-    if (eu) lerConversaLocal(eu).then(x => { setMs(x); setLida(true); });
+    if (!eu) return;
+    lerConversas(eu).then(async lista => {
+      setConversas(lista);
+      if (lista[0]) {
+        conversaId.current = lista[0].id;
+        setMs(await lerConversaLocal(eu, lista[0].id));
+      }
+      setLida(true);
+    });
   }, [eu]);
   /* o uso do mês aparece ao abrir, antes do primeiro pedido */
   useEffect(() => {
@@ -278,7 +294,7 @@ export default function Pedir() {
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
-      if (eu) guardarConversaLocal(eu, nova);
+      if (eu) guardarConversaLocal(eu, conversaId.current, nova).then(l => l && setConversas(l));
       return nova;
     });
 
@@ -419,10 +435,28 @@ export default function Pedir() {
     mudarVarias(m.id, p => (desfeitas.has(p.id) ? { ...p, estado: 'desfeita', desfazer: null } : p));
   };
 
-  const limpar = () => {
-    if (eu) apagarConversaLocal(eu);
+  const novaConversa = () => {
+    conversaId.current = novaConversaId();
     setMs([]);
+    setTexto('');
     desfazerHabito.current.clear();
+    setListaAberta(false);
+  };
+  const abrirConversa = async (id: string) => {
+    if (!eu) return;
+    conversaId.current = id;
+    desfazerHabito.current.clear();
+    setMs(await lerConversaLocal(eu, id));
+    setListaAberta(false);
+  };
+  const apagarConversa = async (id: string) => {
+    if (!eu) return;
+    setConversas(await apagarConversaLocal(eu, id));
+    if (id === conversaId.current) {
+      conversaId.current = novaConversaId();
+      setMs([]);
+      desfazerHabito.current.clear();
+    }
   };
 
   const voltar = () => (router.canGoBack() ? router.back() : router.navigate('/'));
@@ -447,9 +481,14 @@ export default function Pedir() {
           </Pressable>
           <View style={s.botoesTopo}>
             <Text style={[s.mini, { color: cores['texto-suave'] }]}>em testes</Text>
-            {ms.length ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Apagar a conversa deste aparelho" onPress={limpar} style={s.icone}>
-                <Trash2 color={cores['texto-suave']} size={tam(20)} strokeWidth={2.2} />
+            {liberado && conversas.length ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Conversas salvas" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => setListaAberta(true)} style={s.icone}>
+                <MessagesSquare color={cores.texto} size={tam(20)} strokeWidth={2.2} />
+              </Pressable>
+            ) : null}
+            {liberado && ms.length ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Nova conversa" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={novaConversa} style={s.icone}>
+                <SquarePen color={cores.texto} size={tam(20)} strokeWidth={2.2} />
               </Pressable>
             ) : null}
           </View>
@@ -588,6 +627,31 @@ export default function Pedir() {
           ) : null}
         </View>
       ) : null}
+
+      <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
+        <BotaoSeda titulo="Nova conversa" onPress={novaConversa} />
+        <Text style={[s.nota, { color: cores['texto-suave'] }]}>Ficam só neste aparelho; as 30 mais recentes.</Text>
+        <View>
+          {conversas.map((c, i) => {
+            const aberta = c.id === conversaId.current;
+            return (
+              <View key={c.id} style={[s.conversa, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.titulo}, ${quandoDaConversa(c.em)}${aberta ? ', aberta' : ''}`}
+                  onPress={() => abrirConversa(c.id)}
+                  style={s.conversaAbrir}>
+                  <Text numberOfLines={1} style={[s.conversaTitulo, { color: cores.texto, fontFamily: aberta ? FONTE.media : FONTE.regular }]}>{c.titulo}</Text>
+                  <Text style={[s.conversaQuando, { color: cores['texto-suave'] }]}>{aberta ? 'aberta agora' : quandoDaConversa(c.em)}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Apagar a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
+                  <Trash2 color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      </JanelaSeda>
     </KeyboardAvoidingView>
   );
 }
@@ -603,6 +667,10 @@ const s = StyleSheet.create({
   botoesTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   icone: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   mini: { fontSize: tam(14), fontFamily: FONTE.regular },
+  conversa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  conversaAbrir: { flex: 1, minHeight: ESPACO_SEDA.toque + ESPACO_SEDA[3], justifyContent: 'center', gap: tam(2) },
+  conversaTitulo: { fontSize: tam(16), lineHeight: tam(22) },
+  conversaQuando: { fontSize: tam(13), fontFamily: FONTE.regular },
   contexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   titulo: { marginTop: ESPACO_SEDA[1], fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
   p: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
