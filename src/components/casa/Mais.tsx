@@ -15,7 +15,6 @@ import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
-import { EscolherAtalhos } from './AtalhosDaCasa';
 import { JanelaEditarCasa } from './EditarCasa';
 import { valorDoMural } from './Mural';
 import { useValorDosPontos } from './Pontos';
@@ -103,7 +102,6 @@ export function EscolherCasa() {
   const todas = linhasDaCasa(dados.perfil.telas, { jogo, mural, quem: dados.conclusoes.length > 0 });
   return (
     <>
-      <EscolherAtalhos />
       <Grupo rotulo="Linhas" nota="Só muda para você, em todos os seus aparelhos. A semana, os cômodos e quem mora ficam sempre.">
         {todas.map(l => (
           <LinhaChave key={l.k} icone={l.icone} titulo={l.titulo} ligado={tela.ligado(l.k, true)} aoMudar={v => tela.trocar(l.k, v, true)} />

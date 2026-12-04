@@ -140,7 +140,7 @@ export function Pilula({ tom, children }: { tom: TomDaPilula; children: string }
 export type CategoriaDaAgenda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
 
 type LinhaAgendaProps = {
-  /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'TODO' e 'dia' sem hora */
+  /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'TODO\nDIA' pequeno sem hora (dia vazio) */
   semana: string;
   dia: string;
   categoria: CategoriaDaAgenda;
@@ -173,8 +173,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         <View style={s.data}>
           {figura ?? (
             <>
-              {semana ? <Text style={[s.semana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
-              <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text>
+              {semana ? <Text style={[s.semana, s.semanaCentro, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
+              {dia ? <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text> : null}
             </>
           )}
         </View>
@@ -289,6 +289,7 @@ const s = StyleSheet.create({
   /* cabe "15h30" e "QUA 10" */
   data: { width: 48, alignItems: 'center', justifyContent: 'center' },
   semana: { fontSize: tam(10), letterSpacing: tam(1), fontFamily: FONTE.regular },
+  semanaCentro: { textAlign: 'center', lineHeight: tam(13) },
   dia: { fontSize: tam(18), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   faixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
   agendaTexto: { flex: 1, justifyContent: 'center' },

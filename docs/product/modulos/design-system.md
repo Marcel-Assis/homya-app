@@ -49,14 +49,14 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (43 arquivos, 5011 linhas)
+## Código (43 arquivos, 5012 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
-| `src/components/ui/Seda.tsx` | 327 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
+| `src/components/ui/Seda.tsx` | 328 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Lista.tsx` | 325 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 294 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
@@ -137,7 +137,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (13)
+## Decisões do proprietário (14)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -154,3 +154,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-041` Gus, 01/11/2026: Tocar na aba aberta volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11). (main:CLAUDE.md#L137)
 - `DEC-043` Gus, 02/11/2026: Fichas numa linha só (Gus 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha embaixo parecia quebrada). (main:CLAUDE.md#L139)
 - `DEC-068` Gus, 01/11/2026: Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`). (main:LEIA-ME.md#L291)
+- `DEC-M-030` Gus, 04/12/2026: O + flutuante volta ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro: com a IA ligada, o campo do alto vai à IA e não sobrava jeito de criar à mão. O Criar passa à Seda (título à esquerda, as 4 da seção em ladrilhos de vidro, ícones n… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), varredura de layout (ok às 22:37Z) e prints v44-botao-criar (opção B às 22:49Z))
