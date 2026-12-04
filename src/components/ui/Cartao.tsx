@@ -74,7 +74,7 @@ export function Cartao({
       accessibilityRole={aoTocar ? 'button' : undefined}
       accessibilityLabel={aria ?? `${nome}: ${[numero, unidade].filter(Boolean).join(' ')}${detalhe ? `, ${detalhe}` : ''}`}
       className={cn(
-        'min-h-[132px] justify-between overflow-hidden rounded-[20px] border border-border bg-card p-4 active:opacity-80',
+        'justify-between overflow-hidden rounded-[20px] border border-border bg-card p-4 active:opacity-80',
         largo ? 'w-full' : 'w-[48.25%]',
         className,
       )}
