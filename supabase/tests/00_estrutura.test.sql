@@ -6,14 +6,14 @@ set search_path = public, extensions;
 select plan(10);
 
 -- 1. Toda tabela de public tem RLS ligado (AGENTS.md: regra do banco nunca fica só no app).
--- As 4 de private (coin_codes, enfeites_livres, house_rev, rpc_ops) não têm RLS, mas ninguém do app tem permissão nelas (teste 6).
+-- As 3 de private (enfeites_livres, house_rev, rpc_ops) não têm RLS, mas ninguém do app tem permissão nelas (teste 6).
 select is(
   (select array_agg(c.relname order by c.relname) from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity),
   null, 'toda tabela de public tem RLS ligado');
 
 -- 2 a 4. A foto de produção de 24/11 (docs/product/banco.md): mudou de propósito? atualize o número aqui e lá.
-select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'), 87, '87 tabelas em public (v190: memory_facts, assistant_runs; v191: h2_registro)');
+select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'), 84, '84 tabelas em public (v190: memory_facts, assistant_runs; v191: h2_registro; v192: saem as 3 das moedas)');
 select cmp_ok((select count(*)::int from pg_policies where schemaname = 'public'), '>=', 169, 'pelo menos as 169 políticas de public');
 select cmp_ok((select count(*)::int from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace)), '>=', 226, 'pelo menos as 226 funções');
 
@@ -46,7 +46,7 @@ select is(
   null, 'toda SECURITY DEFINER tem search_path fixo');
 
 -- 9. Os agendamentos de produção existem (nome e horário)
-select cmp_ok((select count(*)::int from cron.job), '>=', 16, 'os 16 agendamentos do pg_cron');
+select cmp_ok((select count(*)::int from cron.job), '>=', 15, 'os 15 agendamentos do pg_cron (v192: sai homya-moedas)');
 
 select * from finish();
 rollback;

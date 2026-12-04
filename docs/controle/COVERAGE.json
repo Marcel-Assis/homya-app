@@ -1014,15 +1014,6 @@
    ],
    "soPeloModulo": true
   },
-  "coin_catalog": {
-   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
-  },
-  "coin_ledger": {
-   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
-  },
-  "coin_redemptions": {
-   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
-  },
   "completions": {
    "usadoPor": [
     "src/dados/partes.ts#PARTES"
@@ -1797,24 +1788,6 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "close_person_week": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_admin_codes": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_admin_list": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_admin_save": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_redeem": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_set_goal": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "coin_state": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "complete_task": {
@@ -5550,16 +5523,16 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 87,
+   "total": 84,
    "ligados": 41,
-   "justificados": 35,
+   "justificados": 32,
    "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 178,
+   "total": 172,
    "ligados": 41,
-   "justificados": 115,
+   "justificados": 109,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },

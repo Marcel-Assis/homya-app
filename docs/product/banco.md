@@ -50,7 +50,6 @@ todos, então nada quebra hoje; no celular com `flags.planos` ligado, a assinatu
 | `casa-ranking-semanal` | segunda 03:05 | fecha a semana do ranking |
 | `casa-harmonia-semanal` | segunda 03:00 | harmonia da casa |
 | `homya-liga-mensal` | dia 1, 03:05 | fecha o mês da liga (`close_house_month`) |
-| `homya-moedas` | 06:15 | conta as moedas do Plus (`private.coin_award`) |
 | `casa-compras-repetir`, `casa-outras-repetir` | 09:10, 09:12 | itens que voltam para a lista |
 | `casa-limpeza-uso` | 06:30 | limpa a medição de uso antiga |
 | `casa-backup-diario` | 06:00 | backup para o R2 |
@@ -65,6 +64,8 @@ Em produção, todas existem:
 | tabelas `pockets`, `store_prices`, `house_seasons`, `house_video_days`, `house_video_rounds`, `coin_catalog`, `coin_ledger`, `coin_redemptions` | sim, as 8 | bolsos, preços por mercado, liga, vídeo da casa, moedas |
 | funções `close_house_month`, `league_marks`, `league_of_pts`, `month_start_sp`, `gift_video`, `house_video`, `house_video_state`, `coin_state`, `coin_redeem`, `coin_set_goal`, `coin_admin_codes`, `coin_admin_list`, `coin_admin_save` | sim, as 13 | liga, surpresa, vídeo, moedas, Benefícios |
 | colunas `households.league_reached`, `purchases.private`, `purchases.pocket`, `bill_payments.left_unpaid`, `movies.kind` | sim | liga, bolsos, contas, filmes |
+
+As 3 tabelas e as 6 funções das moedas saíram na v192 (04/12/2026, Gus).
 
 Conclusão: a lacuna do R0/R1 é **de versionamento**, não de produção. O SQL dessas mudanças (v166 em diante) não está em nenhum repositório.
 
@@ -98,9 +99,6 @@ Tabela que o app não cita é usada só por funções do banco, cron, painel adm
 | `car_items` | carro, dinheiro, sync | exclui,insere,altera,le | 5 | 5 |
 | `cars` | carro, sync | exclui,insere,le | 5 | 5 |
 | `client_errors` | observabilidade | le | 1 | 2 |
-| `coin_catalog` | — (o app não cita) | — | 1 | 0 |
-| `coin_ledger` | — (o app não cita) | — | 1 | 0 |
-| `coin_redemptions` | — (o app não cita) | — | 1 | 0 |
 | `completions` | sync | le | 1 | 6 |
 | `duo_missions` | sync | le | 1 | 5 |
 | `events` | agenda, sync | altera,exclui,insere,le | 4 | 6 |
