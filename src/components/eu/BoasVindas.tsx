@@ -36,7 +36,7 @@ import {
 } from 'lucide-react-native';
 
 import { Simbolo } from '@/components/Logo';
-import { Barra, Botao, Campo, Fichas, FundoLuz, Grupo, Icone, IconeTile, JanelaSeda, Linha, Texto, vibrar } from '@/components/ui';
+import { Barra, Botao, BotaoSeda, Campo, Fichas, FundoLuz, Grupo, Icone, IconeTile, JanelaSeda, Linha, Texto, vibrar } from '@/components/ui';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { useAvisos } from '@/dados/avisos';
@@ -167,6 +167,7 @@ function LinhaTarefa({ t, cor, aoEditar, aoMarcar }: { t: TarefaPronta; cor: str
 
 /* a janela de uma tarefa: o nome (na nova), os dias da semana e o horário */
 function EditarTarefa({ t, aoFechar, aoMudar }: { t: TarefaPronta | null; aoFechar: () => void; aoMudar: (t: TarefaPronta) => void }) {
+  const { cores } = useSeda();
   const [titulo, setTitulo] = useState('');
   const [semana, setSemana] = useState<number[]>([]);
   const [hora, setHora] = useState('');
@@ -194,20 +195,44 @@ function EditarTarefa({ t, aoFechar, aoMudar }: { t: TarefaPronta | null; aoFech
     <JanelaSeda aberta titulo={nova ? 'Outra tarefa' : t.titulo} aoFechar={aoFechar}>
       {nova ? <Campo rotulo="Nome da tarefa" value={titulo} onChangeText={x => (setTitulo(x), setErro(null))} placeholder="Como: limpar a geladeira" maxLength={60} autoFocus erro={erro} /> : null}
       <View>
-        <Texto estilo="detalhe" tom="suave" className="mb-2">
-          {semana.length === 7 ? 'Dias: todo dia' : 'Dias'}
-        </Texto>
-        <Fichas rotulo="Dias da semana" opcoes={DIAS} valores={semana} aoTocar={d => setSemana(s => (s.includes(d) ? s.filter(x => x !== d) : [...s, d]))} />
-        <Botao titulo={semana.length === 7 ? 'Só alguns dias' : 'Todo dia'} tipo="texto" onPress={() => setSemana(semana.length === 7 ? [] : TODO_DIA)} className="mt-1 self-start" />
+        <View className="mb-2 flex-row items-center justify-between">
+          <Texto estilo="detalhe" tom="suave">
+            {semana.length === 7 ? 'Dias: todo dia' : `Dias: ${quandoDaTarefa({ semana, hora: '' }) || 'escolha pelo menos um'}`}
+          </Texto>
+          <Botao titulo={semana.length === 7 ? 'Limpar' : 'Todo dia'} tipo="texto" pequeno onPress={() => setSemana(semana.length === 7 ? [] : TODO_DIA)} />
+        </View>
+        {/* os 7 dias numa linha só, do mesmo tamanho (cabem em qualquer celular: 7 × 44 px) */}
+        <View className="flex-row justify-between">
+          {DIAS.map(([d, l]) => {
+            const sel = semana.includes(d);
+            return (
+              <Pressable
+                key={d}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: sel }}
+                accessibilityLabel={l}
+                onPress={() => setSemana(x => (x.includes(d) ? x.filter(y => y !== d) : [...x, d]))}
+                style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: sel ? cores.acao : cores.borda, backgroundColor: sel ? cores.acao : 'transparent' }}>
+                <Texto estilo="detalhe" className="font-semi" style={{ color: sel ? cores['acao-texto'] : cores.texto }}>
+                  {l}
+                </Texto>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
       <View>
         <Texto estilo="detalhe" tom="suave" className="mb-2">
           Horário
         </Texto>
-        <Fichas rotulo="Horário" opcoes={HORAS} valor={outra.trim() ? null : hora} aoTocar={h => (setHora(h), setOutra(''))} />
-        <Campo rotulo="Outro horário" value={outra} onChangeText={x => (setOutra(x), setErroHora(null))} placeholder="Como 20:30" mascara="hora" className="mt-4" erro={erroHora} />
+        <View style={{ minHeight: 48 }}>
+          <Fichas rotulo="Horário" opcoes={HORAS} valor={outra.trim() ? null : hora} aoTocar={h => (setHora(h), setOutra(''), setErroHora(null))} sobreCartao />
+        </View>
+        <View className="mt-4">
+          <Campo rotulo="Ou escreva a hora" value={outra} onChangeText={x => (setOutra(x), setErroHora(null))} placeholder="Como 20:30" mascara="hora" erro={erroHora} />
+        </View>
       </View>
-      <Botao titulo="Pronto" onPress={pronto} />
+      <BotaoSeda titulo="Pronto" onPress={pronto} />
     </JanelaSeda>
   );
 }

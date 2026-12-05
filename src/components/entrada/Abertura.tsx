@@ -5,6 +5,7 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sparkles } from 'lucide-react-native';
 
 import { Botao, CartaoVidro, LinhaAgenda, Texto } from '@/components/ui';
 import { ExemploDaIa } from '@/components/entrada/ExemploDaIa';
@@ -36,7 +37,7 @@ function Orcamento() {
     [16, cores.barra, ''],
   ];
   return (
-    <Linhas leitura="Exemplo: sobra do mês de 1.240 reais, com o que foi para casa, mercado e serviços, e o acerto do mês entre duas pessoas.">
+    <Linhas leitura="Exemplo: sobra do mês de 1.240 reais, com o que foi para casa, mercado e serviços; o acerto do mês entre duas pessoas; mercado de 860 reais; 7 de 9 contas pagas.">
       <CartaoVidro>
         <View style={{ padding: ESPACO_SEDA[4] }}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Sobra do mês</Text>
@@ -58,7 +59,30 @@ function Orcamento() {
         </View>
       </CartaoVidro>
       <LinhaAgenda semana="" dia="DEZ" categoria="cat-servicos" nome="Acerto de dezembro" detalhe="Bia passa R$ 86,30 para o Léo" feito={false} aoMarcar={nada} />
+      <LinhaAgenda semana="" dia="DEZ" categoria="cat-compras" nome="Mercado" detalhe="R$ 860 · 12% a mais que novembro" feito={false} aoMarcar={nada} />
+      <LinhaAgenda semana="" dia="DEZ" categoria="cat-casa" nome="Contas pagas" detalhe="7 de 9 · faltam R$ 175,80" feito={false} aoMarcar={nada} />
     </Linhas>
+  );
+}
+
+/* o exemplo que troca sozinho e, embaixo, mais pedidos do dia a dia da casa */
+const PEDIDOS = ['Lixo terça e sexta, revezando entre a gente', 'Dividir o aluguel meio a meio', 'Faça a lista do mercado da semana', 'Quanto falta pagar este mês?', 'Monte uma faxina de sábado'];
+function ComAIa() {
+  const { cores } = useSeda();
+  return (
+    <View style={{ gap: ESPACO_SEDA[4] }}>
+      <ExemploDaIa />
+      <Linhas leitura={`Outros pedidos: ${PEDIDOS.join('; ')}.`}>
+        {PEDIDOS.map(p => (
+          <View key={p} style={[s.pedido, { borderColor: cores.borda }]}>
+            <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={(2 * 24) / tam(16)} />
+            <Text style={[s.rotulo, { color: cores.texto, flex: 1 }]} numberOfLines={1}>
+              {p}
+            </Text>
+          </View>
+        ))}
+      </Linhas>
+    </View>
   );
 }
 
@@ -72,7 +96,10 @@ const CARTOES: Cartao[] = [
         <LinhaAgenda semana="" dia="21h" categoria="cat-casa" nome="Lavar a louça" detalhe="vez do Léo" morador={{ iniciais: 'L', n: 2 }} feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="TER" dia="19h" categoria="cat-limpeza" nome="Tirar o lixo" detalhe="ter e sex · vez da Bia" morador={{ iniciais: 'B', n: 1 }} feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="SÁB" dia="" categoria="cat-compras" nome="Limpar o banheiro" detalhe="revezando" feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="QUA" dia="" categoria="cat-servicos" nome="Lavar roupa" detalhe="vez do Léo" morador={{ iniciais: 'L', n: 2 }} feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="SÁB" dia="10h" categoria="cat-limpeza" nome="Varrer a casa" detalhe="vez da Bia" morador={{ iniciais: 'B', n: 1 }} feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="" dia="9h" categoria="cat-servicos" nome="Regar as plantas" detalhe="feito pelo Léo" feito aoMarcar={nada} />
+        <LinhaAgenda semana="" dia="8h" categoria="cat-casa" nome="Dar comida ao gato" detalhe="feito pela Bia" feito aoMarcar={nada} />
       </Linhas>
     ),
   },
@@ -80,10 +107,13 @@ const CARTOES: Cartao[] = [
     titulo: 'Quem paga o quê, sem perguntar.',
     sub: 'Cada conta da casa tem dono e dia. Quando alguém paga, todo mundo fica sabendo.',
     figura: (
-      <Linhas leitura="Exemplo: luz de 182 reais e 40 centavos, paga pelo Léo; internet vence amanhã, quem paga é a Bia; aluguel dividido em dois.">
+      <Linhas leitura="Exemplo: luz de 182 reais e 40 centavos, paga pelo Léo; internet vence amanhã, quem paga é a Bia; aluguel e condomínio divididos em dois; água paga pela Bia; streaming do Léo.">
         <LinhaAgenda semana="DEZ" dia="10" categoria="cat-casa" nome="Luz" detalhe="R$ 182,40 · pago pelo Léo" morador={{ iniciais: 'L', n: 2 }} feito aoMarcar={nada} />
         <LinhaAgenda semana="DEZ" dia="06" categoria="cat-servicos" nome="Internet" detalhe="R$ 119,90 · vence amanhã" morador={{ iniciais: 'B', n: 1 }} feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="DEZ" dia="05" categoria="cat-compras" nome="Aluguel" detalhe="R$ 2.400 · dividido em 2" feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="DEZ" dia="12" categoria="cat-limpeza" nome="Condomínio" detalhe="R$ 650 · metade cada" feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="DEZ" dia="15" categoria="cat-casa" nome="Água" detalhe="R$ 96,30 · paga pela Bia" morador={{ iniciais: 'B', n: 1 }} feito aoMarcar={nada} />
+        <LinhaAgenda semana="DEZ" dia="20" categoria="cat-servicos" nome="Streaming" detalhe="R$ 55,90 · Léo" morador={{ iniciais: 'L', n: 2 }} feito={false} aoMarcar={nada} />
       </Linhas>
     ),
   },
@@ -91,11 +121,14 @@ const CARTOES: Cartao[] = [
     titulo: 'Uma lista de compras para a casa toda.',
     sub: 'Quem está no mercado vê na hora o que falta. Marcou, sumiu da lista de todo mundo.',
     figura: (
-      <Linhas leitura="Exemplo: leite, café já comprado, detergente pedido pelo Léo e pão de forma.">
+      <Linhas leitura="Exemplo: leite, café já comprado, detergente pedido pelo Léo, pão de forma, ovos pedidos pela Bia, arroz já comprado e sabão em pó.">
         <LinhaAgenda semana="" dia="2" categoria="cat-compras" nome="Leite" detalhe="caixas" feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="" dia="1" categoria="cat-compras" nome="Café" feito aoMarcar={nada} />
         <LinhaAgenda semana="" dia="1" categoria="cat-limpeza" nome="Detergente" detalhe="pedido pelo Léo" morador={{ iniciais: 'L', n: 2 }} feito={false} aoMarcar={nada} />
         <LinhaAgenda semana="" dia="1" categoria="cat-compras" nome="Pão de forma" feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="" dia="30" categoria="cat-compras" nome="Ovos" detalhe="pedido pela Bia" morador={{ iniciais: 'B', n: 1 }} feito={false} aoMarcar={nada} />
+        <LinhaAgenda semana="" dia="5kg" categoria="cat-compras" nome="Arroz" feito aoMarcar={nada} />
+        <LinhaAgenda semana="" dia="1" categoria="cat-limpeza" nome="Sabão em pó" feito={false} aoMarcar={nada} />
       </Linhas>
     ),
   },
@@ -107,7 +140,7 @@ const CARTOES: Cartao[] = [
   {
     titulo: 'Peça com uma frase. O Homya monta.',
     sub: 'Escreva do seu jeito. O Homya cria as tarefas, as contas e a lista, e você confere antes de aplicar.',
-    figura: <ExemploDaIa />,
+    figura: <ComAIa />,
   },
 ];
 
@@ -166,4 +199,5 @@ const s = StyleSheet.create({
   legenda: { flexDirection: 'row', justifyContent: 'space-between', marginTop: ESPACO_SEDA[3] },
   pontos: { flexDirection: 'row', justifyContent: 'center', gap: 7, marginBottom: ESPACO_SEDA[4] },
   ponto: { height: 7, borderRadius: 4 },
+  pedido: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingHorizontal: ESPACO_SEDA[4], minHeight: 40 },
 });

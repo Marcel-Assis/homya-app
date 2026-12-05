@@ -12,10 +12,11 @@ export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'tarefas' | 'metas'
 
 /* [valor, rótulo, a frase de baixo] */
 export const COM_QUEM: [ComQuem, string, string][] = [
-  ['alone', 'Sozinho(a)', 'Lista calma, sem ranking'],
-  ['couple', 'Casal', 'Dividir é o principal'],
-  ['family', 'Família', 'Com controle para crianças'],
-  ['shared', 'República', 'Contas divididas'],
+  /* as frases não prometem o que só uma serve (Gus, 05/12: casal e família também dividem contas; quem mora sozinho também quer o resto) */
+  ['alone', 'Sozinho(a)', 'Tarefas, contas e compras de uma casa só sua'],
+  ['couple', 'Casal', 'Tarefas, contas e compras a dois'],
+  ['family', 'Família', 'Para a casa toda, com perfil para as crianças'],
+  ['shared', 'República', 'Tarefas e contas divididas entre todos'],
 ];
 
 /* as necessidades (ONB_GOALS): [valor, rótulo, só para quem mora junto] */
