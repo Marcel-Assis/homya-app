@@ -8,6 +8,8 @@ Palavras que levam aqui: boas-vindas, começo, primeiros passos, como funciona, 
 
 <!-- manual -->
 - Entrada na Seda (lote 8, Gus 04/12/2026): a tela inicial já mostra que a IA tira dúvidas e monta estratégias (`ExemploDaIa`); os exemplos nunca usam nome de pessoa.
+- Boas-vindas inspiradas no Bevel (Gus 05/12/2026, DEC-M-037): Abertura (5 cartões, uma vez por aparelho, `homya-abertura-vista`) → entrar com a promessa de privacidade → "Prazer, nome!" (nome da Apple/Google; sem ele, o apelido) → perguntas → "Montando a casa" (a casa nasce aqui) → avisos (pula se já ligados ou sem push) → convite (só quem mora junto) → "Como conheceu" (v197, opcional) → "Tudo pronto". A tela `casas` segura as boas-vindas abertas até o "Começar", mesmo se a lista de casas recarregar.
+- "Revezando entre vocês": quem cria ainda está sozinho(a) e o rodízio pede 2 pessoas; a tarefa nasce com `opts.rj` e o gatilho `members_revezar` (v197) põe quem entra no fim da vez. As 3 tarefas prontas antigas (TRES) saíram: agora são as que a pessoa marca.
 - As boas-vindas não têm campo de frase: quem chega ainda não tem a IA liberada (flag `homya_2`). Com ela, a 1ª vez no Hoje abre "Peça ao Homya" (`PecaAoHomya`, guardado no aparelho).
 <!-- /manual -->
 
@@ -26,23 +28,25 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 ### O que cada uma faz
 
 - **O que mudou de lugar** (`hoje.oquemudou`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Boas-vindas e nova casa** (`onboarding`): Abertura de cinco cartões antes de entrar (tarefas, contas, compras, orçamento, IA), "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037). _Também: abertura, bevel, prazer, como conheceu, revezamento ao entrar._
 
 ### Regras
 
 Estado das regras das 5 funcionalidades: 4 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (10 arquivos, 1440 linhas)
+## Código (11 arquivos, 1928 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/BoasVindas.tsx` | 401 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
+| `src/components/eu/BoasVindas.tsx` | 637 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
-| `src/dados/regras/boasvindas.ts` | 193 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, NOMES_CASA, NOMES_SOZINHO… |
+| `src/dados/regras/boasvindas.ts` | 255 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
+| `src/components/entrada/Abertura.tsx` | 209 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, IA_NA_ABERTURA, Abertura |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
-| `src/dados/boasvindas.ts` | 113 | Boas-vindas: | chaveMetas, comecarCasa |
 | `src/components/entrada/ExemploDaIa.tsx` | 109 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | EXEMPLOS_DA_ENTRADA, ExemploDaIa |
+| `src/dados/boasvindas.ts` | 94 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/entrada/PecaAoHomya.tsx` | 58 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
@@ -52,7 +56,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 Tabelas: `households` (altera), `shopping_items` (insere), `tasks` (insere).
 
-Funções do banco: `create_household`, `get_orders`, `get_prefs`, `join_household`, `mark_guide_done`, `set_hide`, `set_tela`.
+Funções do banco: `create_household`, `get_orders`, `get_prefs`, `join_household`, `mark_guide_done`, `set_como_conheceu`, `set_hide`, `set_tela`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
@@ -74,3 +78,9 @@ Estados: em análise 2. Nada aqui está aprovado só por estar listado. Arquivo:
 
 - `EVO-FINALREPOR-008` [em análise] P-07 onboarding
 - `EVO-IA-103` [em análise; P2] Resolver IA-103: regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando…
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-037` Gus, 05/12/2026: As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer… (thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu"))

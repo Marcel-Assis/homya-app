@@ -172,6 +172,8 @@ export type FormTarefa = {
   diaMes: number; // 1 a 31, -1 = o último
   quem: string; // '' = qualquer pessoa
   revezar: string[]; // rodízio, na ordem da vez (duas pessoas ou mais, só no que se repete)
+  /* "Revezando entre vocês" das boas-vindas (opts.rj, v197): o banco põe quem entrar na casa na vez; sai quando a pessoa escolhe outro "Quem faz" */
+  revezarAoEntrar: boolean;
   soEu: boolean;
   comodo: string;
   /* vários cômodos (cs do PWA): com dois ou mais, cada um vira um passo (r: true) e a tarefa fica feita no último */
@@ -202,6 +204,7 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
     diaMes: o.m || Number(d.slice(8, 10)),
     quem: t?.assigned_to ?? '',
     revezar: Array.isArray(o.r) ? [...(o.r as string[])] : [],
+    revezarAoEntrar: o.rj === true,
     soEu: !!t?.private,
     comodo: typeof o.c === 'string' ? o.c : '',
     comodos: Array.isArray(o.cs) ? (o.cs as string[]).filter(x => typeof x === 'string') : typeof o.c === 'string' ? [o.c] : [],
@@ -219,7 +222,7 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
 /* do formulário para as colunas: recurrence_days e opts (o resto da regra antiga fica: rodízio, avisos, mãe…) */
 export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null = null) {
   const A = (antes ?? {}) as Regra;
-  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, ...resto } = A;
+  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, rj: _rj, ...resto } = A;
   const o: Regra = { ...resto };
   let rec: number | null = null;
   if (f.repete === 'w') {
@@ -243,6 +246,7 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
   if (f.hora && f.aviso2 != null) o.a2 = f.aviso2;
   const rot = rec && !f.soEu && f.revezar.length >= 2 ? f.revezar : null; // sem repetir (ou só seu) não há rodízio
   if (rot) o.r = rot;
+  if (rec && !f.soEu && f.revezarAoEntrar) o.rj = true;
   const cs = f.comodos.length ? f.comodos : f.comodo ? [f.comodo] : [];
   if (cs.length) o.c = cs[0];
   if (cs.length > 1) o.cs = cs;
