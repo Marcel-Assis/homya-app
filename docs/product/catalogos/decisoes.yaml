@@ -1131,3 +1131,15 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo embaixo cobrir o fim das listas ou se o chat da IA mudar de lugar.
+- id: DEC-M-034
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu")
+  texto: 'As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer, nome!" com o nome da Apple ou do Google (sem perguntar o apelido), a pergunta "Quais tarefas a casa tem toda semana?" (as comuns marcadas; tocar no nome muda dias e horário; revezando ou cada um pega), "O que você quer resolver agora?" sem as opções de tarefas, "Montando a casa" com o que é feito de verdade, os avisos explicados antes do pedido do celular, o convite, "Como você conheceu o Homya?" (opcional, guardado em private.como_conheceu) e "Tudo pronto". Nos exemplos, só nomes de mentira. Migração v197: set_como_conheceu e o revezamento que espera quem entrar (opts.rj; o banco põe a pessoa na vez ao entrar na casa). Sem tela de assinatura, localização ou unidades.'
+  modulos:
+  - onboarding
+  - auth
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se poucas pessoas passarem da abertura, ou quando a tela de consentimento da IA entrar no fluxo.
