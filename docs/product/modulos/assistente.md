@@ -51,6 +51,7 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - Várias conversas (Gus 04/12, como no ChatGPT; guardadas só no aparelho, escolha do Gus): no alto do chat, um ícone abre a lista "Conversas" (título = primeiro pedido, a hora, ontem ou o dia, a aberta marcada, lixeira por linha) com "Nova conversa"; outro ícone começa uma nova. Abre a mais recente; ficam as 30 mais recentes; a conversa única de antes vira a primeira da lista. Trocar fica travado enquanto a IA responde. (`assistente.chat-h2`; evidência: `src/dados/chatH2.ts#juntarNoIndice`)
 - Cota de pedidos (Gus 04/12, DEC-M-031, v195): cada mensagem que chega à IA é um pedido; Grátis tem 10 por mês e Plus 400 (private.plus_de), mais o pacote extra do mês (private.ai_pedidos_extra, +100 por R$ 4,90, ainda sem cobrança: só o admin grava); falha do servidor não conta. Um teto geral em custo (HOMYA_CHAT_TETO_GLOBAL_MICRO, US$ 4 por mês) pausa a IA para todos antes de passar do orçamento. Ao bater, o chat avisa (quantos pedidos, que voltam no dia 1 e, para quem não é Plus, que no Plus são 400) e o resto do app segue igual. Embaixo do campo do chat, a pessoa vê quanto já usou no mês ("3 de 400 pedidos de IA usados em dezembro"; em alerta quando faltam 20% ou menos; quando acaba, o envio para), lido ao abrir pela rota /chat com uso=true (v196, não gasta pedido) e atualizado a cada resposta. O custo segue reservado antes e acertado depois (livro da v190); sem a chave HOMYA_CHAT_ANTHROPIC_KEY, responde que a IA ainda não está ligada. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#rotaChat`)
 - Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#lerConversa`)
+- Rodapé compacto (Gus 05/12/2026, prints em project-files/chat-rodape-compacto): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo do pedido, para sobrar área de leitura; ao subir (folga de 12 px para o tremor do dedo), perto do alto, ao tocar no campo, ao trocar de conversa ou ao sair do chat, tudo volta. A rolagem que o próprio app faz (ir ao fim quando a resposta cresce) e o quique do iPhone no fim não contam; com "reduzir movimento", troca sem animação. (`assistente.chat-h2`; evidência: `src/dados/regras/rodapeDoChat.ts#rodapeAoRolar`)
 - Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
 - Lê e grava com o token da pessoa (RLS de sempre); a service_role só entra na rota /chat, e só para o livro de custo da IA. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
 - O que a IA cria é "só minha" por padrão (conta e gasto também); anotação é sempre só da pessoa. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerNovaTarefa`)
@@ -65,18 +66,19 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (6 arquivos, 1522 linhas)
+## Código (7 arquivos, 1623 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 710 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 792 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/chatH2.ts` | 411 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, lerConversaLoca… |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 120 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consentimentoPendente, … |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 53 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA |
+| `src/dados/regras/rodapeDoChat.ts` | 19 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | PERTO_DO_ALTO, FOLGA_DO_DEDO, rodapeAoRolar |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -88,7 +90,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/chat-pedido.test.ts`, `__tests__/sugestoes-ia.test.ts`. Rodar: `npx jest __tests__/chat-pedido.test.ts __tests__/sugestoes-ia.test.ts`.
+`__tests__/chat-pedido.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`. Rodar: `npx jest __tests__/chat-pedido.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts`.
 
 ## Decisões do proprietário (2)
 

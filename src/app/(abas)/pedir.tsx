@@ -2,13 +2,16 @@
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, Pilula, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { recolherMenu } from '@/components/ui/rolagem';
+import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import {
   MAX_LETRAS,
   aplicarLoteNoServidor,
@@ -272,6 +275,62 @@ export default function Pedir() {
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   const linhaUso = uso ? textoDoUso(uso) : null;
+
+  /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;
+     ao subir, perto do alto ou ao tocar no campo, tudo volta (regra em regras/rodapeDoChat.ts) */
+  const menos = useMenosMovimento();
+  const [recolhido, setRecolhido] = useState(false);
+  const rodape = useRef<RodapeDoChat>({ recolhido: false, ultimo: 0 });
+  /* a rolagem que o próprio app faz (ir ao fim quando a resposta cresce) e a troca de tamanho do rodapé não contam como a pessoa rolar */
+  const ignorarAte = useRef(0);
+  const segurar = () => {
+    ignorarAte.current = Date.now() + MOV.normal + 250;
+  };
+  const trocarRodape = (v: boolean) => {
+    if (rodape.current.recolhido === v) return;
+    rodape.current = { ...rodape.current, recolhido: v };
+    segurar();
+    setRecolhido(v);
+  };
+  const aoRolarConversa = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    const fim = contentSize.height - layoutMeasurement.height;
+    if (Date.now() < ignorarAte.current) {
+      rodape.current = { ...rodape.current, ultimo: Math.max(0, Math.min(contentOffset.y, Math.max(0, fim))) };
+      return;
+    }
+    const novo = rodapeAoRolar(rodape.current, contentOffset.y, fim);
+    const trocou = novo.recolhido !== rodape.current.recolhido;
+    rodape.current = novo;
+    if (trocou) {
+      segurar();
+      setRecolhido(novo.recolhido);
+    }
+  };
+  useEffect(() => recolherMenu(recolhido), [recolhido]);
+  /* saiu do chat: o menu volta para as outras abas, e o chat reabre aberto */
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        rodape.current = { recolhido: false, ultimo: 0 };
+        setRecolhido(false);
+        recolherMenu(false);
+      },
+      [],
+    ),
+  );
+  const fecho = useSharedValue(0);
+  useEffect(() => {
+    fecho.value = menos ? (recolhido ? 1 : 0) : withTiming(recolhido ? 1 : 0, { duration: MOV.normal, easing: MOV.saida });
+  }, [recolhido, menos, fecho]);
+  const altSugestoes = useSharedValue(0);
+  const altUso = useSharedValue(0);
+  const baixoAberto = insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5];
+  const baixoCompacto = insets.bottom + ESPACO_SEDA[3];
+  const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
+  const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
+  const usoAnim = useAnimatedStyle(() => (altUso.value ? { height: altUso.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
+  const escondeDoLeitor = { accessibilityElementsHidden: recolhido, importantForAccessibility: recolhido ? ('no-hide-descendants' as const) : ('auto' as const), 'aria-hidden': recolhido };
   /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
   const [conversas, setConversas] = useState<ConversaSalva[]>([]);
   const [listaAberta, setListaAberta] = useState(false);
@@ -441,6 +500,7 @@ export default function Pedir() {
     setTexto('');
     desfazerHabito.current.clear();
     setListaAberta(false);
+    trocarRodape(false);
   };
   const abrirConversa = async (id: string) => {
     if (!eu) return;
@@ -448,6 +508,7 @@ export default function Pedir() {
     desfazerHabito.current.clear();
     setMs(await lerConversaLocal(eu, id));
     setListaAberta(false);
+    trocarRodape(false);
   };
   const apagarConversa = async (id: string) => {
     if (!eu) return;
@@ -472,7 +533,14 @@ export default function Pedir() {
         ref={rolagem}
         style={s.tela}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => (ms.length ? rolagem.current?.scrollToEnd({ animated: true }) : undefined)}
+        scrollEventThrottle={16}
+        onScroll={aoRolarConversa}
+        onLayout={segurar}
+        onContentSizeChange={() => {
+          if (!ms.length) return;
+          segurar();
+          rolagem.current?.scrollToEnd({ animated: true });
+        }}
         contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
@@ -580,15 +648,19 @@ export default function Pedir() {
       </ScrollView>
 
       {liberado ? (
-        <View style={{ paddingHorizontal: ESPACO_SEDA[6], paddingBottom: insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5], gap: ESPACO_SEDA[3] }}>
-          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11) */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
-            {botoes.map(t => (
-              <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
-                <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[6] }, rodapeAnim]}>
+          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
+          <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
+            <View style={s.abaixoDasSugestoes} onLayout={e => (altSugestoes.value = e.nativeEvent.layout.height)}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
+                {botoes.map(t => (
+                  <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                    <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          </Animated.View>
           <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
             <View style={s.campo}>
               <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
@@ -602,7 +674,10 @@ export default function Pedir() {
                 multiline={!linhaUso?.acabou}
                 numberOfLines={1}
                 onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
-                onFocus={() => setFocado(true)}
+                onFocus={() => {
+                  setFocado(true);
+                  trocarRodape(false);
+                }}
                 onBlur={() => setFocado(false)}
                 maxLength={MAX_LETRAS + 50}
                 onSubmitEditing={() => enviar()}
@@ -621,11 +696,15 @@ export default function Pedir() {
           {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
           {/* quanto já usou dos pedidos do mês (Gus 04/12): discreto; em alerta perto do fim; quando acaba, o envio para */}
           {linhaUso && !longo ? (
-            <Text accessibilityLiveRegion="polite" style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores[linhaUso.tom] }]}>
-              {linhaUso.texto}
-            </Text>
+            <Animated.View style={[s.recolhe, usoAnim]} {...escondeDoLeitor}>
+              <View style={s.acimaDoUso} onLayout={e => (altUso.value = e.nativeEvent.layout.height)}>
+                <Text accessibilityLiveRegion="polite" style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores[linhaUso.tom] }]}>
+                  {linhaUso.texto}
+                </Text>
+              </View>
+            </Animated.View>
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
 
       <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
@@ -682,6 +761,9 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
+  recolhe: { overflow: 'hidden' },
+  abaixoDasSugestoes: { paddingBottom: ESPACO_SEDA[3] },
+  acimaDoUso: { paddingTop: ESPACO_SEDA[3] },
   uso: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
   fontes: { gap: tam(2) },
   fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },

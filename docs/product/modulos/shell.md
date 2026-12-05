@@ -26,13 +26,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (7 arquivos, 475 linhas)
+## Código (7 arquivos, 483 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/MenuBrilho.tsx` | 185 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
+| `src/components/MenuBrilho.tsx` | 193 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
 | `src/app/(abas)/_layout.tsx` | 110 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
 | `src/app/_layout.tsx` | 100 | A raiz: | Raiz |
 | `src/components/Logo.tsx` | 33 | A marca do Homya: | SIMBOLO_H, Simbolo, Logo |
