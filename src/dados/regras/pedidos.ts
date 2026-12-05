@@ -41,7 +41,7 @@ export type Pedido = {
 export type Entrada = {
   ctx: CtxCasa;
   jogo: boolean;
-  /* o placar na tela (DEC-M-034): votação do desafio, pontos para aprovar, missão em dupla e sequência; sem ele, vale o jogo */
+  /* o placar na tela (DEC-M-035): votação do desafio, pontos para aprovar, missão em dupla e sequência; sem ele, vale o jogo */
   placar?: boolean;
   solo: boolean;
   /* sem a parte Dinheiro (Ajustes › O que você usa), o carro não pede nada */

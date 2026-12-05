@@ -34,7 +34,7 @@ export function MontarCasa({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
   const { ctx, salvarComodos, salvarMeta } = useCasa();
   const { criarLinhas } = useTarefas();
   const { jogo: jogoLigado, ligados, plano } = usePerfil();
-  /* o prêmio da semana só com o placar na tela (DEC-M-034) */
+  /* o prêmio da semana só com o placar na tela (DEC-M-035) */
   const jogo = placarNaTela(jogoLigado);
   const aviso = useAviso();
   const hoje = hojeStr();

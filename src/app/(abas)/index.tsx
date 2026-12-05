@@ -23,7 +23,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { CampoIA, CartaoVidro, LinhaAgenda, useAviso, useComemorar } from '@/components/ui';
+import { CartaoVidro, LinhaAgenda, useAviso, useComemorar } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { SugestoesIA } from '@/components/hoje/SugestoesIA';
@@ -200,12 +200,11 @@ export default function Hoje() {
 
   const dia = diaPorExtenso();
   return (
-    <TelaSeda rolagem={rolagem} contexto={dia} titulo={`${saudacao()}, ${nome}.`}>
-      <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index')))} />
-      <SugestoesIA itens={paraIA} />
-
-      {/* na web do celular: instalar na tela inicial (some no X, por um tempo) */}
-      <AvisoInstalar />
+    <TelaSeda
+      rolagem={rolagem}
+      contexto={dia}
+      titulo={`${saudacao()}, ${nome}.`}
+      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index'))) }}>
       <PecaAoHomya comIA={comIA} />
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
@@ -224,6 +223,10 @@ export default function Hoje() {
         ) : null}
         <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
       </CartaoVidro>
+
+      {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal): o que a IA pode resolver e, na web do celular, instalar */}
+      <SugestoesIA itens={paraIA} />
+      <AvisoInstalar />
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
       {P.alto ? (

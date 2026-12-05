@@ -109,7 +109,7 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
       {jogo ? (
         <>
           <Grupo rotulo="Na casa">
-            {/* sequência e pontos fora de vista com o placar (DEC-M-034); o nível segue, pelo anel */}
+            {/* sequência e pontos fora de vista com o placar (DEC-M-035); o nível segue, pelo anel */}
             {placarNaTela(jogo) ? (
               <>
                 <Linha titulo="Sequência" icone={Flame} valor={dias(seq)} />

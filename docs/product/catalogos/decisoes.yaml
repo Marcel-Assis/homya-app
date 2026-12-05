@@ -1125,13 +1125,23 @@ decisoes:
   quem: Gus
   datas:
   - 05/12/2026
+  fonte: thread "Enxugar o topo das telas principais" (projeto Homya), pedido do Gus "muita informação em cima, antes do card principal", ideia dele do campo flutuante acima do menu ("pode subir o botão do +") e escolha da opção C às 07:37Z (prints em project-files/topo-enxuto)
+  texto: 'O topo das cinco abas (Pessoal, Casa, Hoje, Compras, Dinheiro) fica enxuto: o "homya." com o sino e a foto, a linha pequena, o título menor e as abas; logo depois, o cartão principal. O campo da IA sai do alto e fica parado logo acima do menu de baixo, numa pílula sólida, perto do polegar; o + flutuante sobe para cima dele. Os dois somem juntos ao rolar para baixo e voltam ao subir ou assim que a rolagem para (Gus às 07:41Z: "quando pare a rolagem ele volte a aparecer"), em todo o app. No Hoje, o Seu dia vem primeiro, e "A IA pode resolver" e os avisos (instalar, notificações) vêm abaixo dele.'
+  modulos:
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o campo embaixo cobrir o fim das listas ou se o chat da IA mudar de lugar.
+- id: DEC-M-034
+  quem: Gus
+  datas:
+  - 05/12/2026
   fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "Tirar a Harmonia do app?", opção "Tirar a Harmonia de vista" às 07:44Z
   texto: 'A Harmonia sai de vista: some de Quem fez o quê (linha e janela), da página da casa na Liga e do texto de Nova casa; na lista de Título da casa, os 9 títulos da harmonia que a casa ainda não ganhou somem (os já ganhos e o em uso ficam). Sem migração: o banco segue calculando households.harmony e as bordas da harmonia continuam valendo para quem já tem.'
   modulos:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Se o jogo da casa sair de vez, ou se a Harmonia voltar.
-- id: DEC-M-034
+- id: DEC-M-035
   quem: Gus
   datas:
   - 05/12/2026

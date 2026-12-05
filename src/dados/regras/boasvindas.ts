@@ -83,7 +83,7 @@ export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
   ['game', 'Liga das casas, bordas e títulos', null, false],
 ];
 /* a frase que explica os pontos, embaixo da chave (quem chega não sabe o que são) */
-/* o placar saiu de vista (DEC-M-034): os pontos seguem por trás, para a liga e o nível */
+/* o placar saiu de vista (DEC-M-035): os pontos seguem por trás, para a liga e o nível */
 export const NOTA_PONTOS = 'Cada tarefa feita conta para a liga das casas e libera bordas e títulos.';
 export const resumoDe = (metas: Meta[], sozinho: boolean) => {
   const on = metasLigadas(metas, sozinho);

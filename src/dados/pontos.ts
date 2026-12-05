@@ -46,7 +46,7 @@ export function useJogo() {
   const flags = dados.perfil.flags;
   const flag = (k: string) => !flags || flags[k] !== false;
   const solo = dados.membros.length < 2;
-  /* jogo: o placar (pontos, desafio, prêmios), fora de vista pela DEC-M-034; a liga segue a chave da pessoa */
+  /* jogo: o placar (pontos, desafio, prêmios), fora de vista pela DEC-M-035; a liga segue a chave da pessoa */
   return {
     jogo: placarNaTela(jogo),
     solo,

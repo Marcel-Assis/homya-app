@@ -6,7 +6,7 @@
 import { useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
 import { Bell } from 'lucide-react-native';
-import Animated, { useAnimatedRef, useAnimatedScrollHandler } from 'react-native-reanimated';
+import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,12 +15,14 @@ import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
+import { MOV } from './Movimento';
+import { CampoIA } from './Seda';
 import { SobeComTeclado } from './Teclado';
-import { aoPedirTopo, aoRolar, mostrarMais } from './rolagem';
+import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
 
 type Props = {
@@ -33,9 +35,14 @@ type Props = {
   aoLadoDoTitulo?: ReactNode;
   /* o toque no título (no Dinheiro, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
+  /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
+  ia?: { sugestoes: string[]; aoTocar: () => void };
+  /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
+  abas?: ReactNode;
 };
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo }: Props) {
+
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -71,7 +78,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72,
+          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia ? ALTURA_DO_CAMPO_EMBAIXO : 0),
           paddingHorizontal: ESPACO_SEDA[6],
         }}>
         <View style={s.topo}>
@@ -99,11 +106,29 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </Pressable>
           {aoLadoDoTitulo}
         </View>
+        {abas ? <View style={s.abas}>{abas}</View> : null}
         <SeloRede />
         <View style={s.conteudo}>{children}</View>
       </Animated.ScrollView>
       </SobeComTeclado>
+      {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele */}
+      {ia ? <CampoEmbaixo ia={ia} baixo={insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[2] + ESPACO_SEDA[3]} /> : null}
     </View>
+  );
+}
+
+/* o campo da IA de baixo some junto com o + ao rolar para baixo e volta com ele (ao subir ou quando a rolagem para) */
+function CampoEmbaixo({ ia, baixo }: { ia: NonNullable<Props['ia']>; baixo: number }) {
+  const escondido = useMaisEscondido();
+  const v = useSharedValue(1);
+  useEffect(() => {
+    v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
+  }, [escondido, v]);
+  const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }] }));
+  return (
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, anim]}>
+      <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} />
+    </Animated.View>
   );
 }
 
@@ -132,16 +157,18 @@ function SinoSeda() {
 const s = StyleSheet.create({
   tela: { flex: 1 },
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, marginTop: ESPACO_SEDA[4] },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
+  campoBaixo: { position: 'absolute', left: ESPACO_SEDA[4], right: ESPACO_SEDA[4], flexDirection: 'row', alignItems: 'center' },
+  abas: { marginTop: ESPACO_SEDA[3] },
   marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },
   novo: { position: 'absolute', right: tam(2), top: tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
-  contexto: { marginTop: ESPACO_SEDA[7], fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  contexto: { marginTop: ESPACO_SEDA[6], fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
   tituloToque: { flex: 1 },
-  titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.leve },
-  conteudo: { marginTop: ESPACO_SEDA[6], gap: ESPACO_SEDA[6] },
+  titulo: { fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
+  conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[6] },
 });
