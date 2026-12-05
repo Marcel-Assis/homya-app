@@ -10,6 +10,7 @@ import { MessageSquare, NotebookPen } from 'lucide-react-native';
 import { CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural } from '@/dados/pontos';
+import { useTela } from '@/dados/telas';
 import { iniciais } from '@/dados/regras/casaSeda';
 import { haQuanto, valorDasNotas } from '@/dados/regras/notas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -22,7 +23,11 @@ const NA_CASA = 2;
 
 export function MuralNaCasa() {
   const { dados, eu } = useDados();
-  const { mural } = useJogo();
+  const { mural: existe } = useJogo();
+  /* as escolhas de Personalizar › Casa valem aqui também (as mesmas chaves das linhas do Mais da casa) */
+  const tela = useTela('casa');
+  const mural = existe && tela.ligado('mural', true);
+  const comNotas = tela.ligado('notas', true);
   const M = useMural();
   const router = useRouter();
   const { cores } = useSeda();
@@ -41,6 +46,7 @@ export function MuralNaCasa() {
     />
   );
 
+  if (!mural && !comNotas) return null;
   if (!mural)
     return (
       <SecaoSeda titulo="Anotações">
@@ -53,7 +59,7 @@ export function MuralNaCasa() {
       <CartaoVidro>
         {ultimos.length ? (
           ultimos.map((p, i) => {
-            const novo = M.novos > i && p.user_id !== eu;
+            const novo = M.ehNovo(p);
             return (
               <View key={p.id}>
                 {i ? <DivisorSeda /> : null}
@@ -92,8 +98,12 @@ export function MuralNaCasa() {
             <LinhaSeda titulo="Ver o mural" valor={`${M.recados.length} recados`} tomValor="texto-suave" aoTocar={abrirMural} />
           </>
         ) : null}
-        <DivisorSeda />
-        {linhaNotas}
+        {comNotas ? (
+          <>
+            <DivisorSeda />
+            {linhaNotas}
+          </>
+        ) : null}
       </CartaoVidro>
     </SecaoSeda>
   );
