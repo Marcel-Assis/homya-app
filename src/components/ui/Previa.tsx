@@ -55,7 +55,7 @@ export function Previa({ aberta, secao, paginas, acao, aoFechar }: Props) {
   const fechar = () => (setI(0), aoFechar());
   const passo = `${secao} · ${i + 1} de ${paginas.length}`;
   return (
-    <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent onRequestClose={fechar}>
+    <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={fechar}>
       <View className="flex-1 justify-end" style={estilo}>
         {/* o véu: a seção de verdade aparece escurecida atrás (no escuro, o próprio fundo por cima); tocar nele fecha, como nas janelas do iPhone */}
         <Pressable

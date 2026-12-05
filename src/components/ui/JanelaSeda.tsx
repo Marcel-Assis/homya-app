@@ -10,7 +10,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
-import { BarraDaJanela, ComBarraDoTeclado } from './Teclado';
+import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
 import { tam } from '@/tema/escala';
 
 export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode }) {
@@ -21,10 +21,10 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boo
     if (aberta) rolagem.current?.scrollTo({ y: 0, animated: false });
   }, [aberta]);
   return (
-    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
+    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
       <ComBarraDoTeclado>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.folha, { backgroundColor: cores.fundo }]}>
-        <View style={[s.topo, { paddingTop: ESPACO_SEDA[4] }]}>
+        <KeyboardAvoidingView behavior="padding" style={[s.folha, { backgroundColor: cores.fundo }]}>
+        <View style={[s.topo, { paddingTop: ESPACO_SEDA[4] + topoNoAndroid(insets.top) }]}>
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
             {titulo}
           </Text>

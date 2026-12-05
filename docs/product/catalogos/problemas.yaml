@@ -2575,3 +2575,69 @@ problemas:
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-106
+- id: PRB-001
+  origem: Claude (varredura do app instalado, 05/12/2026)
+  prioridade_original: P0
+  resumo: No Android, o teclado cobre o campo tocado (entrar, janelas, boas-vindas, chat e telas das abas)
+  arquivos:
+  - src/components/ui/Teclado.tsx
+  - src/components/ui/Tela.tsx
+  - src/components/ui/TelaSeda.tsx
+  - src/components/ui/Janela.tsx
+  - src/components/ui/JanelaSeda.tsx
+  - src/components/ui/Etapas.tsx
+  - src/app/entrar.tsx
+  - src/app/(abas)/pedir.tsx
+  modulos:
+  - design-system
+  - plataforma
+  estado_na_main: corrigido
+  nota: 'O Expo deixa o Android de ponta a ponta (edge-to-edge): a janela não encolhe mais com o teclado, e o KeyboardAvoidingView sem "behavior" no Android deixava o campo embaixo dele (docs.expo.dev/guides/keyboard-handling). Agora todo KeyboardAvoidingView usa "padding" nas duas plataformas e as telas de aba (Tela, TelaSeda) encolhem a rolagem com o teclado no Android (SobeComTeclado). Falta conferir num Android de verdade.'
+- id: PRB-002
+  origem: Claude (varredura do app instalado, 05/12/2026)
+  prioridade_original: P1
+  resumo: No Android, o título e o X das janelas podiam ficar embaixo da barra de status
+  arquivos:
+  - src/components/ui/Janela.tsx
+  - src/components/ui/JanelaSeda.tsx
+  - src/components/ui/Etapas.tsx
+  - src/components/CriarJanela.tsx
+  - src/components/ui/Previa.tsx
+  modulos:
+  - design-system
+  - plataforma
+  estado_na_main: corrigido
+  nota: 'O Modal do React Native roda numa janela própria; no app de ponta a ponta, as janelas agora são translúcidas sempre (statusBarTranslucent e navigationBarTranslucent) e o topo da folha desce a altura da barra de status no Android (topoNoAndroid). No iPhone, nada muda.'
+- id: PRB-003
+  origem: Claude (varredura do app instalado, 05/12/2026)
+  prioridade_original: P0
+  resumo: Abrir o app sem internet depois de uma hora caía em Entrar, em vez de abrir com a cópia do aparelho
+  arquivos:
+  - src/dados/sessao.tsx
+  - src/dados/supabase.ts
+  modulos:
+  - auth
+  - sync
+  estado_na_main: corrigido
+  nota: 'O login vence em 1 h; sem internet ele não renova e o Supabase avisa INITIAL_SESSION sem sessão, mas guarda o login (só apaga quando o servidor recusa). A sessão agora abre com o login guardado e a cópia do aparelho, e segue o próximo evento (renovou ou saiu). No celular, o login renova ao voltar para o app (startAutoRefresh no AppState, como o Supabase manda no React Native). Teste: __tests__/sessao-sem-rede.test.tsx.'
+- id: PRB-004
+  origem: Claude (varredura do app instalado, 05/12/2026)
+  prioridade_original: P1
+  resumo: Sem internet e com o login vencido, o selo pedia "Entre de novo para enviar" em vez de dizer "Sem internet"
+  arquivos:
+  - src/dados/fila.ts
+  - src/dados/fila-regras.ts
+  modulos:
+  - sync
+  estado_na_main: corrigido
+  nota: 'A fila tratava a falha de rede ao renovar o login (AuthRetryableFetchError) como "sem login" e só voltava a enviar no próximo evento do login. Agora é "sem rede": espera e tenta de novo, e a volta da internet envia. Testes em __tests__/fila.test.ts.'
+- id: PRB-005
+  origem: Claude (varredura do app instalado, 05/12/2026)
+  prioridade_original: P1
+  resumo: No Android, o Google com a assinatura fora do Google Cloud (código 10) travava a entrada
+  arquivos:
+  - src/dados/entrar.ts
+  modulos:
+  - auth
+  estado_na_main: corrigido
+  nota: 'A Play assina o app com outra chave (Play App Signing): sem o SHA-1 dela no Google Cloud, a janela do Google dá DEVELOPER_ERROR (10). Agora a entrada cai para o Google pelo navegador, que não depende da assinatura. O certo continua sendo cadastrar os SHA-1 (EAS e Play) no cliente Android do Google Cloud.'

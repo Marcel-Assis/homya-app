@@ -19,6 +19,7 @@ import { ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
+import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais } from './rolagem';
 import { tam } from '@/tema/escala';
 
@@ -62,6 +63,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
       <Animated.View pointerEvents="none" style={[s.luz, { height }]}>
         <FundoLuz modo={modo} cor={cor} />
       </Animated.View>
+      <SobeComTeclado style={{ flex: 1 }}>
       <Animated.ScrollView
         ref={sv}
         onScroll={aoRolarNaTela}
@@ -100,6 +102,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         <SeloRede />
         <View style={s.conteudo}>{children}</View>
       </Animated.ScrollView>
+      </SobeComTeclado>
     </View>
   );
 }

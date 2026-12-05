@@ -2883,6 +2883,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/sessao-sem-rede.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/sono-pagina.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5629,9 +5633,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 579,
+   "total": 580,
    "ligados": 348,
-   "justificados": 153,
+   "justificados": 154,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

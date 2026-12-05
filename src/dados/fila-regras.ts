@@ -43,6 +43,12 @@ export function enfileirar(fila: readonly Op[], op: Op, protegerPrimeira = false
 
 /* o que fazer com a resposta do servidor */
 export type Desfecho = 'ok' | 'sem-rede' | 'sem-login' | 'recusada';
+/* a sessão não renovou porque faltou rede (o login venceu com o celular sem sinal): é "sem internet", não "entre de novo";
+   o Supabase marca esse erro como AuthRetryableFetchError e não apaga a sessão, que renova sozinha quando a rede volta */
+export function sessaoSemRede(erro: { name?: string; status?: number } | null | undefined) {
+  return !!erro && (erro.name === 'AuthRetryableFetchError' || (erro.status ?? 0) >= 500 || erro.status === 408 || erro.status === 429);
+}
+
 export function desfecho(status: number, erro: boolean): Desfecho {
   if (!erro) return 'ok';
   if (status === 0 || status === 408 || status === 429 || status >= 500) return 'sem-rede'; // tenta de novo depois

@@ -44,6 +44,7 @@ import { BotaoComoFunciona } from "./Previa";
 import { FundoLuz } from "./FundoLuz";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
+import { SobeComTeclado } from "./Teclado";
 
 /* as abas do menu de baixo (os nomes das rotas) */
 export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "dinheiro";
@@ -159,6 +160,7 @@ export function Tela({
       >
         <FundoLuz modo={modo} cor={corDaCasa} />
       </View>
+      <SobeComTeclado style={{ flex: 1 }}>
       <Animated.ScrollView
         ref={sv}
         onScroll={aoRolarNaTela}
@@ -218,6 +220,7 @@ export function Tela({
         {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         {children}
       </Animated.ScrollView>
+      </SobeComTeclado>
       {/* o estilo animado num Animated.View sem classe (com cssInterop, o Reanimated o descarta no aparelho); a cor vem da View de dentro */}
       <Animated.View
         pointerEvents={barra ? "auto" : "none"}

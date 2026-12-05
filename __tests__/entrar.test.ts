@@ -2,7 +2,7 @@
    caminho devolve o desvio, para a tela oferecer "Criar cadastro com este e-mail" ou "Entrar com este e-mail". */
 jest.mock('@/dados/supabase', () => ({ supabase: { auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), getSession: jest.fn(), updateUser: jest.fn() } } }));
 import { supabase } from '@/dados/supabase';
-import { entrarComSenha, traduzirErro, linkDeRecuperacao, erroDaNovaSenha, salvarSenhaRecuperada } from '../src/dados/entrar';
+import { entrarComSenha, traduzirErro, linkDeRecuperacao, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle } from '../src/dados/entrar';
 
 const mockAuth = supabase.auth as unknown as { signInWithPassword: jest.Mock; signUp: jest.Mock; getSession: jest.Mock; updateUser: jest.Mock };
 
@@ -65,4 +65,12 @@ test('falha no servidor ou rede nunca anuncia senha alterada', async () => {
   expect(await salvarSenhaRecuperada('a','abcdef','abcdef')).toMatchObject({ok:false});
   mockAuth.updateUser.mockRejectedValueOnce(Error('network'));
   expect(await salvarSenhaRecuperada('a','abcdef','abcdef')).toMatchObject({ok:false});
+});
+
+test('Google no Android: só o erro de configuração (código 10) cai para o navegador', () => {
+  expect(erroDeConfiguracaoDoGoogle({ code: '10' })).toBe(true);
+  expect(erroDeConfiguracaoDoGoogle({ code: 10 })).toBe(true);
+  expect(erroDeConfiguracaoDoGoogle({ code: 'DEVELOPER_ERROR' })).toBe(true);
+  expect(erroDeConfiguracaoDoGoogle({ code: '12501' })).toBe(false);
+  expect(erroDeConfiguracaoDoGoogle(null)).toBe(false);
 });

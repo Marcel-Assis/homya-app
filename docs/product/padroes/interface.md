@@ -149,6 +149,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
   `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
   `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado: nas abas o InputAccessoryView, na janela um View comum no pé, `BarraDaJanela`, nunca o InputAccessoryView dentro do Modal; no Android a tecla ✓ nos campos de uma linha).
+  **Android de ponta a ponta** (varredura do app instalado, 05/12/2026, PRB-001 e PRB-002): a janela do Android não encolhe com o teclado.
+  Todo `KeyboardAvoidingView` usa `behavior="padding"` nas duas plataformas, e a tela nova que rola com campo dentro passa pelo `SobeComTeclado`
+  (a `Tela` e a `TelaSeda` já passam). Todo `Modal` leva `statusBarTranslucent` e `navigationBarTranslucent`, e a folha cheia desce o topo com `topoNoAndroid(insets.top)`.
 
 ## Movimento, gestos e avisos
 

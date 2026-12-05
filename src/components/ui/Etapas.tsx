@@ -2,7 +2,7 @@
    "Pular esta etapa" quando a resposta é opcional. Só para o que tem 4 ou mais decisões feitas uma vez (montar o mês em
    Dinheiro); o que se cria todo dia continua numa janela de um passo. O botão fica no fim dos campos, rolando junto. */
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
 
@@ -36,9 +36,9 @@ export function Etapas({ aberta, i, n, pergunta, sub, botao, enviando, aoContinu
   const insets = useSafeAreaInsets();
   const { estilo } = useTema();
   return (
-    <Modal visible={aberta} animationType="slide" presentationStyle="fullScreen" onRequestClose={i ? aoVoltar : aoFechar}>
+    <Modal visible={aberta} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={i ? aoVoltar : aoFechar}>
       <ComBarraDoTeclado>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
+      <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background" style={estilo}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
