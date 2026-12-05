@@ -27,7 +27,10 @@ Decisão: a 1.0 sai grátis, sem compras no app, com a IA só para testadores (D
 
 1. A Homya Seda chega a todas as telas (thread de design) e o lote atual da IA é mesclado.
 2. Varredura de bugs no app nativo com as telas finais.
-3. Build: `eas build --profile producao --platform all` e `eas submit --profile producao` (Android vai para o teste interno, como rascunho).
+3. Build pelo GitHub (o Mac do Gus é antigo e não roda o `eas-cli`): Actions › **Build das lojas** › Run workflow
+   (`.github/workflows/lojas.yml`, segredo `EXPO_TOKEN`). Com "enviar", o iPhone vai ao TestFlight e o Android ao teste interno.
+   O **primeiro** envio do Android é manual: baixar o `.aab` no expo.dev e arrastar no Play Console › Teste interno (o Google não
+   aceita envio automático na primeira vez). Sem keystore do Android no EAS, gerar no expo.dev › Credentials › Android.
 4. Teste no aparelho:
    1. Entrar com Apple, Google e e-mail; esqueci a senha e definir a nova.
    2. Criar casa, convidar pelo link num segundo aparelho e entrar.

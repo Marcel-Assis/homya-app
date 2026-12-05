@@ -65,7 +65,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1181 linhas)
+## Código (12 arquivos, 1182 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -78,7 +78,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Previas.tsx` | 111 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-034): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/components/eu/CartaoDoResultado.tsx` | 88 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
-| `src/components/eu/PreviaDaCasa.tsx` | 87 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
+| `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/dados/regras/loja.ts` | 33 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_RC, pacoteDe, temTeste, precoDaLoja, nivelDaLoja |
 | `src/dados/loja.web.ts` | 26 | Na web não há loja (o Plus fica liberado para todos, planoNoAparelho): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |

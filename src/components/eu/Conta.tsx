@@ -1,12 +1,13 @@
 /* Seu perfil › Sua conta: alterar a senha, a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
    pede para escrever EXCLUIR (o erro fica embaixo do campo) e diz antes o que some; a casa onde só tem você some junto. */
 import { useCallback, useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 import { Botao, Campo, Grupo, Janela, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { excluirCadastro } from '@/dados/conta';
 import { exportarPlanosPessoais } from '@/dados/planosPessoais';
+import { compartilharArquivo } from '@/dados/compartilharArquivo';
 import { supabase } from '@/dados/supabase';
 import { useDados } from '@/dados/dados';
 import { alterarSenha, versaoDoApp } from '@/dados/equipe';
@@ -40,7 +41,7 @@ export function useBaixarDados() {
       setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
       return aviso('Arquivo com seus dados baixado');
     }
-    await Share.share({ title: nome, message: texto }).catch(() => aviso('Não deu para abrir o Compartilhar. Tente de novo.'));
+    await compartilharArquivo(nome, texto).catch(() => aviso('Não deu para abrir o Compartilhar. Tente de novo.'));
   }, [dados, eu, casaId, casas, sessao, aviso]);
 }
 export const abrirTermos = () => WebBrowser.openBrowserAsync('https://homya.app/termos.html');

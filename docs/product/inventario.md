@@ -106,7 +106,7 @@
 | `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:15` | `compras.lista.emcasa` |
 | `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1413` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
-| `JanelaExcluir` | `src/components/eu/Conta.tsx:48` | `perfil.conta` |
+| `JanelaExcluir` | `src/components/eu/Conta.tsx:49` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
 | `JanelaFale` | `src/components/eu/Ajuda.tsx:204` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
@@ -138,7 +138,7 @@
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:16` | `design-system.seda` |
-| `JanelaSenha` | `src/components/eu/Conta.tsx:96` | `perfil.conta` |
+| `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
 | `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:76` | `tarefas.criar` |
