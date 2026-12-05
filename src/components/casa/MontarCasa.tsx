@@ -26,13 +26,16 @@ import {
 import { limite, usado } from '@/dados/regras/planos';
 import { frequenciaDaIdeia, temIdeia } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
+import { placarNaTela } from '@/dados/regras/pontos';
 import { hojeStr } from '@/lib/datas';
 
 export function MontarCasa({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const { dados, eu } = useDados();
   const { ctx, salvarComodos, salvarMeta } = useCasa();
   const { criarLinhas } = useTarefas();
-  const { jogo, ligados, plano } = usePerfil();
+  const { jogo: jogoLigado, ligados, plano } = usePerfil();
+  /* o prêmio da semana só com o placar na tela (DEC-M-034) */
+  const jogo = placarNaTela(jogoLigado);
   const aviso = useAviso();
   const hoje = hojeStr();
   const varias = dados.membros.length > 1;

@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (134 arquivos, 11353 linhas)
+## Código (134 arquivos, 11358 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -33,8 +33,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/chat-pedido.test.ts` | 180 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
+| `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
-| `__tests__/pedidos.test.ts` | 161 | Para você responder: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
@@ -58,7 +58,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/sessao-sem-rede.test.tsx` | 99 | Abrir o app sem internet com o login vencido: |  |
 | `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
 | `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
-| `__tests__/paginas-casa.test.ts` | 94 | As páginas da Casa (Gus, 25/10): |  |
+| `__tests__/paginas-casa.test.ts` | 95 | As páginas da Casa (Gus, 25/10): |  |
 | `__tests__/habitos-pwa.test.ts` | 92 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
 | … | | +94 arquivos | |
 

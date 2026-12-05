@@ -1131,3 +1131,14 @@ decisoes:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Se o jogo da casa sair de vez, ou se a Harmonia voltar.
+- id: DEC-M-034
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z
+  texto: 'O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" nas listas, e no perfil Sequência e Pontos no total. Ficam a Liga em destaque na Casa, as bordas, os títulos, o nível (o tom do anel) e as medalhas e prêmios do pódio. A chave em O que aparece nas telas passa a se chamar "Liga, bordas e títulos". Sem migração: o banco segue somando os pontos, que fazem a liga. Voltar = PLACAR_NA_TELA true em regras/pontos.ts.'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as casas sentirem falta do desafio da semana ou do prêmio combinado.

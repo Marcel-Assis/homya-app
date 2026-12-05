@@ -40,7 +40,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (8 arquivos, 614 linhas)
+## Código (8 arquivos, 615 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -49,7 +49,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/avisos.ts` | 221 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
 | `src/components/Sino.tsx` | 171 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
 | `src/dados/regras/avisos.ts` | 89 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos |
-| `src/dados/bolinhas.ts` | 55 | A bolinha nas abas do menu: | useBolinhas |
+| `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
 | `src/app/(abas)/eu/mensagens.tsx` | 20 | Seu perfil › Mensagens da equipe: | Pagina |
 | `src/app/(abas)/eu/ajustes/avisos.tsx` | 13 | Seu perfil › Avisos (Homya Seda, lote 2): | Pagina |

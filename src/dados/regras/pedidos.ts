@@ -41,6 +41,8 @@ export type Pedido = {
 export type Entrada = {
   ctx: CtxCasa;
   jogo: boolean;
+  /* o placar na tela (DEC-M-034): votação do desafio, pontos para aprovar, missão em dupla e sequência; sem ele, vale o jogo */
+  placar?: boolean;
   solo: boolean;
   /* sem a parte Dinheiro (Ajustes › O que você usa), o carro não pede nada */
   dinheiro: boolean;
@@ -82,15 +84,16 @@ export function pedidos(e: Entrada): Pedido[] {
   if (pa) out.push({ id: 'parado', k: 'parado', texto: pa.texto, sub: 'O recado vai pelo WhatsApp.', quem: pa.quem, hoje: true, ord: 1 });
 
   /* a liga no fim do mês: perto da próxima liga antes de a temporada fechar (só avisa; abre Pontos e prêmios) */
+  const placar = e.placar ?? e.jogo;
   const lg = e.jogo ? pedidoDaLiga(e.ranking ?? null, new Date(agora)) : null;
   if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, soSino: !lg.hoje, ord: 3 });
 
   /* votações em que é a sua vez */
-  for (const p of pedidosDaCasa(c, e.jogo))
+  for (const p of pedidosDaCasa(c, placar))
     out.push({ id: 'v' + p.id, k: 'voto', texto: p.texto, sub: p.fecha, tom: p.hoje ? 'atencao' : undefined, quem: p.quem, v: p.v, hoje: p.hoje, ord: 1 });
 
   /* os pontos de um dependente que esperam o seu ok (só um responsável aprova; heldLineHtml do PWA): os 3 mais antigos */
-  if (ehResponsavel(c.membros.find(m => m.user_id === c.eu)))
+  if (placar && ehResponsavel(c.membros.find(m => m.user_id === c.eu)))
     c.conclusoes
       .filter(x => x.held)
       .sort((a, b) => a.completed_at.localeCompare(b.completed_at))
@@ -98,7 +101,7 @@ export function pedidos(e: Entrada): Pedido[] {
       .forEach(x => out.push({ id: 'p' + x.id, k: 'pontos', texto: `${nome(x.user_id)} fez “${x.title}”`, sub: `${x.held} pts esperando o seu ok`, quem: x.user_id, ref: x.id, hoje: false, ord: 1 }));
 
   /* o convite para a missão em dupla, só para quem foi chamado */
-  if (e.jogo && !e.solo) {
+  if (placar && !e.solo) {
     const m = e.missoes.find(x => x.status === 'open' && x.partner === c.eu && x.ws <= hoje && c.membros.some(y => y.user_id === x.created_by));
     if (m)
       out.push({
@@ -114,7 +117,7 @@ export function pedidos(e: Entrada): Pedido[] {
   }
 
   /* a sequência que ainda dá para recuperar hoje */
-  if (e.jogo && e.seq && e.seq.falta > 0)
+  if (placar && e.seq && e.seq.falta > 0)
     out.push({
       id: 'seq',
       k: 'sequencia',

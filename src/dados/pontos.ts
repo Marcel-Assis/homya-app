@@ -18,6 +18,7 @@ import {
   DUO_TITULO,
   harmonia,
   minhaMissao,
+  placarNaTela,
   pontosPorSemana,
   progressoDaMissao,
   semanasBatidas,
@@ -45,8 +46,9 @@ export function useJogo() {
   const flags = dados.perfil.flags;
   const flag = (k: string) => !flags || flags[k] !== false;
   const solo = dados.membros.length < 2;
+  /* jogo: o placar (pontos, desafio, prêmios), fora de vista pela DEC-M-034; a liga segue a chave da pessoa */
   return {
-    jogo,
+    jogo: placarNaTela(jogo),
     solo,
     mural: !solo && flag('mural'),
     liga: ligaLigada({ jogo, flagRanking: flag('ranking') }),

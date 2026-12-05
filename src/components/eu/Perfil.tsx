@@ -17,6 +17,7 @@ import { Barra, Campo, Escolha, Grupo, Icone, Janela, Linha, Texto, useAberta, u
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
+import { placarNaTela } from '@/dados/regras/pontos';
 import {
   LEVELS,
   statDe,
@@ -108,9 +109,14 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
       {jogo ? (
         <>
           <Grupo rotulo="Na casa">
-            <Linha titulo="Sequência" icone={Flame} valor={dias(seq)} />
-            <Linha titulo="Melhor sequência" icone={Trophy} valor={dias(Math.max(seq, melhor))} />
-            <Linha titulo="Pontos no total" icone={Star} valor={String(tot)} />
+            {/* sequência e pontos fora de vista com o placar (DEC-M-034); o nível segue, pelo anel */}
+            {placarNaTela(jogo) ? (
+              <>
+                <Linha titulo="Sequência" icone={Flame} valor={dias(seq)} />
+                <Linha titulo="Melhor sequência" icone={Trophy} valor={dias(Math.max(seq, melhor))} />
+                <Linha titulo="Pontos no total" icone={Star} valor={String(tot)} />
+              </>
+            ) : null}
             <Linha titulo="Tarefas feitas" icone={CircleCheck} valor={String(st?.tasks_done ?? 0)} />
           </Grupo>
           <Grupo nota={proximasNota(ctx)}>

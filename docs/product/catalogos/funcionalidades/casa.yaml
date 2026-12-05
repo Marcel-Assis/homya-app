@@ -102,7 +102,7 @@ funcionalidades:
     modulo: gamificacao
     nome: Jogo da casa (pontos, meta e prêmio da semana)
     aliases: [pontos, ranking, meta da casa, prêmio]
-    descricao: Pontos por tarefa, meta e prêmio da semana, sequência, missão em dupla e loja; só com o jogo ligado. A Harmonia saiu de vista (DEC-M-033); o banco segue calculando households.harmony.
+    descricao: Pontos por tarefa, meta e prêmio da semana, sequência, missão em dupla e loja; só com o jogo ligado. Fora de vista desde a DEC-M-034 (PLACAR_NA_TELA = false em regras/pontos.ts) e a Harmonia desde a DEC-M-033; ficam a Liga, as bordas, os títulos e o nível. O banco segue somando os pontos.
     onde: Casa › Pontos e prêmios (/casa/pontos)
     arquivos: ["src/app/(abas)/casa/pontos.tsx"]
     simbolos: [src/components/casa/Pontos.tsx#PaginaPontos, src/dados/pontos.ts#useJogo, src/dados/pontos.ts#useRanking, src/dados/regras/casa.ts#placar, src/components/casa/Janelas.tsx#JanelaMeta, src/dados/aprovar.ts#useAprovarPontos]

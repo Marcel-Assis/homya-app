@@ -31,6 +31,7 @@ import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSema
 import { colunaDaConta } from '@/dados/regras/dinheiroSeda';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
+import { placarNaTela } from '@/dados/regras/pontos';
 import { detalheDaTarefa } from '@/dados/regras/tarefas';
 import { useSessao } from '@/dados/sessao';
 import { brl } from '@/lib/datas';
@@ -66,7 +67,7 @@ export default function Casa() {
       router.setParams({ abrir: undefined });
     }
   }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
