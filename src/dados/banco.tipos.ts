@@ -4690,6 +4690,7 @@ export type Database = {
       }
       seen_announcements: { Args: { p_ids: string[] }; Returns: undefined }
       set_away: { Args: { p_until: string }; Returns: Json }
+      set_como_conheceu: { Args: { p_resposta: string }; Returns: undefined }
       set_completion_minutes: {
         Args: { p_completion_id: string; p_minutes: number }
         Returns: undefined

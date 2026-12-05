@@ -547,7 +547,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                 mudar({ revezar: f.quem ? [f.quem] : [] });
               } else {
                 setRevezando(false);
-                mudar({ quem: v, revezar: [] });
+                mudar({ quem: v, revezar: [], revezarAoEntrar: false });
               }
               setAberta(null);
             }}

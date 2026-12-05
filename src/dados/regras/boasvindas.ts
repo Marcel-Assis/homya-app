@@ -4,16 +4,19 @@
    A pessoa diz a necessidade, não a aba: cada resposta liga o que ajuda nela e nada some (todas as abas continuam no menu).
    As chaves são as do PWA, para a escolha valer nos dois apps. */
 
+import { colunasDe, formDe, type FormTarefa } from './tarefas';
+
 export type Caminho = 'criar' | 'entrar';
 export type ComQuem = 'alone' | 'couple' | 'family' | 'shared';
-export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'metas' | 'resumo';
+export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'tarefas' | 'metas';
 
 /* [valor, rótulo, a frase de baixo] */
 export const COM_QUEM: [ComQuem, string, string][] = [
-  ['alone', 'Sozinho(a)', 'Lista calma, sem ranking'],
-  ['couple', 'Casal', 'Dividir é o principal'],
-  ['family', 'Família', 'Com controle para crianças'],
-  ['shared', 'República', 'Contas divididas'],
+  /* as frases não prometem o que só uma serve (Gus, 05/12: casal e família também dividem contas; quem mora sozinho também quer o resto) */
+  ['alone', 'Sozinho(a)', 'Tarefas, contas e compras de uma casa só sua'],
+  ['couple', 'Casal', 'Tarefas, contas e compras a dois'],
+  ['family', 'Família', 'Para a casa toda, com perfil para as crianças'],
+  ['shared', 'República', 'Tarefas e contas divididas entre todos'],
 ];
 
 /* as necessidades (ONB_GOALS): [valor, rótulo, só para quem mora junto] */
@@ -31,6 +34,8 @@ export const METAS: [Meta, string, boolean?][] = [
   ['grande', 'Chegar a um objetivo grande, como morar fora'],
 ];
 export const metasDe = (sozinho: boolean) => METAS.filter(m => !(m[2] && sozinho));
+/* na pergunta "O que você quer resolver agora?" as tarefas da casa não aparecem: elas têm a pergunta delas (Gus, 05/12/2026) */
+export const metasNaPergunta = (sozinho: boolean) => metasDe(sozinho).filter(m => m[0] !== 'dividir');
 /* sozinho(a), "Dividir" não vale mesmo se marcado antes de trocar a resposta */
 export const metasLigadas = (escolhidas: Meta[], sozinho: boolean) =>
   metasDe(sozinho)
@@ -72,14 +77,13 @@ export const ondeFica = (metas: Meta[], sozinho: boolean): [Meta | 'mais', strin
 
 /* o resumo (ONB_RES): [chave, rótulo, as metas que trazem a linha (null: sempre), bloco do Hoje?]. Só o que o app novo tem:
    os blocos do Hoje que a pessoa liga (Editar Hoje), as 3 tarefas prontas e os pontos */
-export type ItemResumo = 'amanha' | 'mercado' | 'cinco' | 'tres' | 'game';
+export type ItemResumo = 'amanha' | 'mercado' | 'cinco' | 'game';
 export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
   ['amanha', 'À noite, o que vem amanhã', ['lembrar'], true],
   ['mercado', 'O que falta comprar', ['mercado'], true],
   /* primeiros dias (curadoria 01/11, aprovado pelo Gus): a lista já começa com 5 itens comuns, para apagar ou marcar; a
      primeira tela útil chega antes do primeiro trabalho */
   ['cinco', '5 itens comuns na lista para começar', ['mercado'], false],
-  ['tres', '3 tarefas da casa para começar', ['dividir'], false],
   ['game', 'Liga das casas, bordas e títulos', null, false],
 ];
 /* a frase que explica os pontos, embaixo da chave (quem chega não sabe o que são) */
@@ -92,8 +96,74 @@ export const resumoDe = (metas: Meta[], sozinho: boolean) => {
 /* sem mexer, tudo vem ligado; sozinho(a), os pontos começam desligados ("lista calma, sem ranking"), e dá para ligar ali mesmo */
 export const ligadoNoResumo = (res: Partial<Record<ItemResumo, boolean>>, k: ItemResumo, sozinho: boolean) => res[k] ?? !(k === 'game' && sozinho);
 
-export const passosDe = (c: Caminho, sozinho: boolean): Passo[] =>
-  c === 'entrar' ? ['codigo', 'apelido'] : ['apelido', 'quem', ...(sozinho ? [] : ['casa' as const]), 'metas', 'resumo'];
+/* boas-vindas novas (Gus, 05/12/2026, inspiradas no Bevel): com o nome que veio da Apple ou do Google, o apelido não é perguntado
+   ("Prazer, Bia!"); as tarefas da casa têm a pergunta delas; o resumo virou o "Tudo pronto" (depois de criar) */
+export const passosDe = (c: Caminho, sozinho: boolean, temNome = false): Passo[] => {
+  const apelido: Passo[] = temNome ? [] : ['apelido'];
+  return c === 'entrar' ? ['codigo', ...apelido] : [...apelido, 'quem', ...(sozinho ? [] : ['casa' as const]), 'tarefas', 'metas'];
+};
+
+/* o primeiro nome do cadastro da Apple ou do Google (user_metadata), para chamar a pessoa pelo nome; sem ele, o apelido é perguntado */
+export function nomeDoCadastro(meta: Record<string, unknown> | null | undefined): string {
+  const m = meta ?? {};
+  const txt = (k: string) => (typeof m[k] === 'string' ? (m[k] as string).trim() : '');
+  const n = txt('given_name') || txt('first_name') || txt('full_name').split(/\s+/)[0] || txt('name').split(/\s+/)[0];
+  return n.includes('@') ? '' : n.slice(0, 20);
+}
+
+/* ---------- as tarefas da casa (a pergunta "Quais tarefas a casa tem toda semana?") ----------
+   As mais comuns já vêm marcadas, com dias e horário que a pessoa troca tocando na linha. semana: 0 = domingo; hora '' = sem hora */
+export type TarefaPronta = { id: string; titulo: string; semana: number[]; hora: string; marcada: boolean };
+export const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
+export const TAREFAS_PRONTAS: TarefaPronta[] = [
+  { id: 'louca', titulo: 'Lavar a louça', semana: TODO_DIA, hora: '21:00', marcada: true },
+  { id: 'lixo', titulo: 'Tirar o lixo', semana: [2, 5], hora: '19:00', marcada: true },
+  { id: 'banheiro', titulo: 'Limpar o banheiro', semana: [6], hora: '', marcada: true },
+  { id: 'roupa', titulo: 'Lavar roupa', semana: [3], hora: '', marcada: true },
+  { id: 'varrer', titulo: 'Varrer a casa', semana: [6], hora: '', marcada: false },
+  { id: 'plantas', titulo: 'Regar as plantas', semana: [1, 4], hora: '', marcada: false },
+  { id: 'pet', titulo: 'Cuidar do pet', semana: TODO_DIA, hora: '', marcada: false },
+  { id: 'cama', titulo: 'Trocar a roupa de cama', semana: [0], hora: '', marcada: false },
+];
+/* "Revezando entre vocês": o banco põe quem entrar na vez (opts.rj, v197); "Cada um escolhe": a tarefa fica sem dono */
+export type Divisao = 'revezar' | 'livre';
+export const DIVISOES: [Divisao, string][] = [
+  ['revezar', 'Revezando entre vocês'],
+  ['livre', 'Cada um pega a que quiser'],
+];
+const SEG_A_DOM = [1, 2, 3, 4, 5, 6, 0];
+const DIA_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/* "todo dia · 21h", "ter e sex · 19h", "sábado" */
+export function quandoDaTarefa(t: Pick<TarefaPronta, 'semana' | 'hora'>): string {
+  const w = [...new Set(t.semana)].sort((a, b) => SEG_A_DOM.indexOf(a) - SEG_A_DOM.indexOf(b));
+  const k = w.join('');
+  const dias =
+    w.length === 7 ? 'todo dia' : k === '12345' ? 'dias úteis' : k === '60' ? 'fim de semana' : w.length === 1 ? ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][w[0]] : w.map(i => DIA_CURTO[i]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const h = t.hora ? (t.hora.endsWith(':00') ? `${Number(t.hora.slice(0, 2))}h` : t.hora) : '';
+  return [dias, h].filter(Boolean).join(' · ');
+}
+
+/* do que a pessoa marcou para as colunas da tarefa (tasks): toda semana nos dias escolhidos (os 7 = todo dia), na hora escolhida.
+   Revezando e morando junto: começa com quem criou e leva opts.rj, para o banco pôr na vez quem entrar (v197) */
+export function colunasDaTarefaPronta(t: Pick<TarefaPronta, 'titulo' | 'semana' | 'hora'>, divisao: Divisao, sozinho: boolean, hoje: string, eu: string) {
+  const semana = [...new Set(t.semana)];
+  const todoDia = semana.length === 7;
+  const rj = !sozinho && divisao === 'revezar';
+  const f: FormTarefa = { ...formDe(null, hoje), titulo: t.titulo, hora: t.hora, repete: todoDia ? 'd' : 'w', cada: 1, semana: semana.length ? semana : [new Date(`${hoje}T12:00:00`).getDay()], quem: rj ? eu : '', revezarAoEntrar: rj };
+  return colunasDe(f);
+}
+
+/* ---------- "Como você conheceu o Homya?" (opcional; private.origem_cadastro, v197) ---------- */
+export type Origem = 'indicacao' | 'instagram' | 'tiktok' | 'youtube' | 'google' | 'loja' | 'outro';
+export const ORIGENS: [Origem, string][] = [
+  ['indicacao', 'Indicação de alguém'],
+  ['instagram', 'Instagram'],
+  ['tiktok', 'TikTok'],
+  ['youtube', 'YouTube'],
+  ['google', 'Pesquisa no Google'],
+  ['loja', 'Na loja de apps'],
+  ['outro', 'Outro'],
+];
 
 /* nomes prontos da casa (HN_IDEAS e HN_SOLO): a sugestão já vem no campo e as fichas (as mesmas 8) trocam */
 export const NOMES_CASA = ['Ninho', 'QG da Galera', 'Toca', 'Lar Doce Lar', 'Cantinho Feliz', 'Base Secreta', 'Refúgio', 'Casa da Árvore'];
@@ -116,13 +186,6 @@ export const nomePronto = (sozinho: boolean, sorte = Math.random()) => {
   return L[Math.floor(sorte * L.length) % L.length];
 };
 
-/* as 3 tarefas prontas de quem quer dividir (ONB_TRES, com a repetição de CI_TASKS do PWA): [nome, repete, a cada, dias da semana] */
-export const TRES: [string, 'd' | 'w', number, number[]][] = [
-  ['Lavar a louça', 'd', 1, []],
-  ['Tirar o lixo', 'w', 1, [1, 3, 5]],
-  ['Limpar o banheiro', 'd', 7, []],
-];
-
 /* os 5 itens da lista de quem quer gastar menos no mercado */
 export const CINCO = ['Leite', 'Pão', 'Café', 'Arroz', 'Ovos'];
 
@@ -143,7 +206,6 @@ export function aplicarDe(r: Respostas) {
     ocultar: on('game') ? [] : ['game'],
     /* só os blocos que vieram das respostas, e só o que a pessoa desligou (o padrão já é ligado) */
     blocosDesligados: linhas.filter(l => l[3] && !on(l[0])).map(l => l[0]),
-    tres: linhas.some(l => l[0] === 'tres') && on('tres'),
     cinco: linhas.some(l => l[0] === 'cinco') && on('cinco'),
   };
 }

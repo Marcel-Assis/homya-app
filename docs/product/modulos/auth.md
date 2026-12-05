@@ -28,19 +28,19 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (8 arquivos, 944 linhas)
+## Código (8 arquivos, 972 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/entrar.tsx` | 322 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
+| `src/app/entrar.tsx` | 347 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
 | `src/dados/sessao.tsx` | 255 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 180 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle, appleNoAparelho, … |
 | `src/components/RecuperarSenha.tsx` | 59 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
-| `src/app/casas.tsx` | 32 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
+| `src/app/casas.tsx` | 35 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
 | `src/components/captcha-comum.ts` | 17 | O que as duas versões do captcha dividem. | CHAVE_CAPTCHA_PADRAO, fraseDoCaptcha |
 
 ## Banco (o que o código deste módulo lê e grava)

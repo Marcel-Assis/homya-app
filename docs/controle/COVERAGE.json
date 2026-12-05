@@ -2247,6 +2247,11 @@
     "plus.limites"
    ]
   },
+  "set_como_conheceu": {
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
   "set_completion_minutes": {
    "usadoPor": [
     "src/dados/fila.ts#anotarMinutos"
@@ -3915,6 +3920,13 @@
   "src/components/dinheiro/tipos.ts": {
    "modulo": "dinheiro",
    "soPeloModulo": true
+  },
+  "src/components/entrada/Abertura.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth",
+    "onboarding"
+   ]
   },
   "src/components/entrada/ExemploDaIa.tsx": {
    "modulo": "onboarding",
@@ -5702,15 +5714,15 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 174,
-   "ligados": 41,
+   "total": 175,
+   "ligados": 42,
    "justificados": 109,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 594,
-   "ligados": 357,
+   "total": 595,
+   "ligados": 358,
    "justificados": 159,
    "soPeloModulo": 78,
    "semClassificacao": 0

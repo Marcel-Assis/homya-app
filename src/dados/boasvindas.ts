@@ -1,16 +1,15 @@
 /* Boas-vindas: criar a casa ou entrar com o convite (create_household e join_household esperam o servidor, porque o id da
    casa vem dele) e depois gravar o que as respostas pedem, pela fila e já na casa nova (doOnboard e orgApply do PWA):
-   morar sozinho(a) (households.lives_alone), Sem pontos (set_hide), os blocos do Hoje desligados (set_tela), as 3 tarefas
-   prontas e as necessidades escolhidas, guardadas no aparelho para o Hoje mostrar os primeiros passos. */
+   morar sozinho(a) (households.lives_alone), Sem pontos (set_hide), os blocos do Hoje desligados (set_tela), as tarefas da casa
+   que a pessoa marcou (com dias, hora e o revezamento, v197) e as necessidades escolhidas, guardadas no aparelho para o Hoje
+   mostrar os primeiros passos. O convite agora é um passo das boas-vindas (não abre mais a janela "Casa criada!"). */
 import { hojeStr } from '@/lib/datas';
 import { gravar } from '@/lib/guardado';
-import { pedirConvite } from './convite';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
 import { marcarAvisoDoDia2 } from './diaDois';
-import { aplicarDe, CINCO, TRES, type Caminho, type Respostas } from './regras/boasvindas';
-import { colunasDe, formDe } from './regras/tarefas';
+import { aplicarDe, CINCO, colunasDaTarefaPronta, type Caminho, type Divisao, type Origem, type Respostas, type TarefaPronta } from './regras/boasvindas';
 import { mudarNa, telaDe, type Tela } from './regras/telas';
 
 export const chaveMetas = (casa: string) => `homya-metas-${casa}`;
@@ -18,9 +17,9 @@ export const chaveMetas = (casa: string) => `homya-metas-${casa}`;
 export async function comecarCasa(
   c: Caminho,
   f: { apelido: string; nome: string; codigo: string },
-  r: Respostas,
+  r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao },
   eu: string,
-): Promise<{ id: string } | { erro: string; campo?: 'codigo' }> {
+): Promise<{ id: string; nome: string; codigo: string | null } | { erro: string; campo?: 'codigo' }> {
   const q =
     c === 'criar'
       ? supabase.rpc('create_household', {
@@ -37,7 +36,8 @@ export async function comecarCasa(
     x => x,
     () => ({ data: null, error: { message: 'network' }, status: 0 }),
   );
-  const id = (res.data as { id?: string } | null)?.id;
+  const casa = res.data as { id?: string; name?: string; invite_code?: string } | null;
+  const id = casa?.id;
   if (res.error || !id) {
     if (res.status === 0) return { erro: 'Sem internet. Conecte e tente de novo.' };
     return c === 'entrar'
@@ -50,12 +50,10 @@ export async function comecarCasa(
   /* quem entrou por convite também vê os primeiros passos (a casa é nova neste aparelho), na ordem padrão */
   if (c === 'criar') await aplicar(id, r, eu);
   else await gravar(chaveMetas(id), []);
-  /* quem mora junto: a janela "Casa criada!" pede o convite uma vez */
-  if (c === 'criar' && !aplicarDe(r).sozinho) pedirConvite(id);
-  return { id };
+  return { id, nome: casa?.name ?? f.nome.trim(), codigo: casa?.invite_code ?? null };
 }
 
-async function aplicar(casa: string, r: Respostas, eu: string) {
+async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao }, eu: string) {
   const a = aplicarDe(r);
   /* quem fez as boas-vindas no app novo nunca vê o "O que mudou" nem as dicas de quem vem do site (src/dados/regras/dicas.ts) */
   chamarFuncao('mark_guide_done', { p_id: NOVATO }, casa);
@@ -79,34 +77,17 @@ async function aplicar(casa: string, r: Respostas, eu: string) {
       chamarFuncao('set_tela', { p_key: 'hoje', p_cfg: t }, casa);
     }
   }
-  if (a.tres) {
-    const hoje = hojeStr();
-    for (const [titulo, repete, cada, semana] of TRES) {
-      const f = {
-        ...formDe(null, hoje),
-        titulo,
-        repete,
-        cada,
-        ...(semana.length ? { semana } : {}),
-      };
-      gravarLinha(
-        'tasks',
-        { id: novoId() },
-        {
-          ins: {
-            household_id: casa,
-            ...colunasDe(f),
-            points: 10,
-            created_by: eu,
-          },
-        },
-        casa,
-      );
-    }
-  }
+  const hoje = hojeStr();
+  for (const t of r.tarefas.filter(x => x.marcada))
+    gravarLinha('tasks', { id: novoId() }, { ins: { household_id: casa, ...colunasDaTarefaPronta(t, r.divisao, a.sozinho, hoje, eu), points: 10, created_by: eu } }, casa);
   if (a.cinco)
     for (const title of CINCO)
       gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
   void marcarAvisoDoDia2(a.cinco);
   await gravar(chaveMetas(casa), a.metas);
+}
+
+/* "Como você conheceu o Homya?" (opcional): uma resposta por pessoa, pela fila; o app não lê de volta (v197) */
+export function gravarComoConheceu(o: Origem, casa: string) {
+  chamarFuncao('set_como_conheceu', { p_resposta: o }, casa);
 }
