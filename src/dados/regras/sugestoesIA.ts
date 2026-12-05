@@ -50,3 +50,17 @@ export function sugestoesDaIA(d: Entrada, eu: string, hoje: string, sozinho: boo
 
   return r.slice(0, 3);
 }
+
+/* As sugestões do chat quando a última resposta não trouxe próximos pedidos (Gus 05/12: "são sempre as mesmas?"): primeiro os pedidos
+   do que está acontecendo (os mesmos do cartão do Hoje), depois os de costume conforme a hora e o que a casa tem. Até 4, sem repetir. */
+export function sugestoesDoChat(d: Entrada, eu: string, hoje: string, sozinho: boolean, hora: number): string[] {
+  const doDia = sugestoesDaIA(d, eu, hoje, sozinho).map(x => x.pedido);
+  const naLista = d.compras.filter(i => !i.checked).length;
+  const deCostume = [
+    hora >= 18 ? 'O que tenho amanhã?' : 'O que falta hoje?',
+    naLista ? 'O que falta comprar?' : 'Põe leite e café na lista',
+    d.contas.length ? 'Quanto falta pagar este mês?' : 'Me lembra de pagar a luz dia 10',
+    hora >= 18 ? 'O que falta hoje?' : 'O que tenho amanhã?',
+  ];
+  return [...new Set([...doDia, ...deCostume])].slice(0, 4);
+}

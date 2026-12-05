@@ -2859,15 +2859,15 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/resultado-plus.test.ts": {
-   "modulo": "testes",
-   "justificativa": "Teste"
-  },
   "__tests__/revenuecat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
   "__tests__/revisao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/rodape-do-chat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3937,12 +3937,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
-   ]
-  },
-  "src/components/eu/CartaoDoResultado.tsx": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
    ]
   },
   "src/components/eu/CartaoNotas.tsx": {
@@ -5378,16 +5372,16 @@
     "remedios"
    ]
   },
-  "src/dados/regras/resultadoPlus.ts": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.revisao"
+   ]
+  },
+  "src/dados/regras/rodapeDoChat.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/regras/rotina.ts": {
@@ -5649,8 +5643,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 583,
-   "ligados": 350,
+   "total": 582,
+   "ligados": 349,
    "justificados": 155,
    "soPeloModulo": 78,
    "semClassificacao": 0

@@ -31,7 +31,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 12 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 4 | 4 | 4 | 0 | 0 | 3 | 0 | 0 | 1 | 26 | 0 |
+| assistente | 4 | 4 | 4 | 0 | 0 | 3 | 0 | 0 | 1 | 28 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 14 | 6 | 2 | 0 | 0 | 1 | 0 | 12 | 1 | 4 | 0 |
