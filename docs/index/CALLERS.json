@@ -517,6 +517,7 @@
   "src/dados/chatH2.ts#perguntar": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.responder"],
   "src/dados/chatH2.ts#quandoDaConversa": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/dados/chatH2.ts#textoDoUso": ["src/app/(abas)/pedir.tsx#Pedir"],
+  "src/dados/regras/sugestoesIA.ts#sugestoesDoChat": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/tema/seda.ts#MENU_SEDA": ["src/app/(abas)/pedir.tsx#Pedir","src/components/MenuBrilho.tsx#ALTURA_MENU","src/components/MenuBrilho.tsx#MenuBrilho","src/components/ui/Seda.tsx#s","src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/tema/escala.ts#LETRA_DO_CAMPO": ["src/app/(abas)/pedir.tsx#s","src/components/compras/CampoAnotar.tsx#e"],
   "src/components/dinheiro/Plano.tsx#JanelaDivisao": ["src/app/(abas)/plano.tsx#Plano"],

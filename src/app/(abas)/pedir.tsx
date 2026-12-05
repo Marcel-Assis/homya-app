@@ -2,7 +2,7 @@
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -12,6 +12,7 @@ import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash
 import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
+import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
 import {
   MAX_LETRAS,
   aplicarLoteNoServidor,
@@ -47,8 +48,6 @@ import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
-/* o que dá para pedir hoje (os blocos que já existem: compras, tarefas, compromissos, anotações e o dia) */
-const SUGESTOES = ['O que falta hoje?', 'Põe leite e café na lista', 'Me lembra de pagar a luz dia 10', 'O que tenho amanhã?'];
 const SEM_VOLTA = new Set(['concluir_tarefa']);
 
 const hojeLocal = () => {
@@ -256,7 +255,7 @@ export default function Pedir() {
   const { cores, modo, cor } = useSeda();
   const aviso = useAviso();
   const liberado = useHomya2Liberado();
-  const { eu, casaId, recarregar } = useDados();
+  const { dados, eu, casaId, recarregar, carregando } = useDados();
   const { criar } = useHabitos();
   const [ms, setMs] = useState<MensagemChat[]>([]);
   const [texto, setTexto] = useState('');
@@ -395,7 +394,9 @@ export default function Pedir() {
   /* os botões de baixo: os próximos pedidos que a última resposta trouxe; sem eles, as sugestões fixas que ainda não foram pedidas */
   const ultima = [...ms].reverse().find(m => m.papel === 'homya' && !m.falha);
   const pedidos = new Set(ms.filter(m => m.papel === 'pessoa').map(m => m.texto.toLowerCase()));
-  const botoes = (ultima?.acoes?.length ? ultima.acoes : SUGESTOES).filter(t => !pedidos.has(t.toLowerCase()));
+  /* sem próximos pedidos na resposta: o que está acontecendo na casa (conta vencendo, lista cheia...) e os de costume pela hora */
+  const doDia = useMemo(() => (eu && !carregando ? sugestoesDoChat(dados, eu, hojeLocal(), dados.casa.sozinho, new Date().getHours()) : []), [dados, eu, carregando]);
+  const botoes = (ultima?.acoes?.length ? ultima.acoes : doDia).filter(t => !pedidos.has(t.toLowerCase()));
 
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
