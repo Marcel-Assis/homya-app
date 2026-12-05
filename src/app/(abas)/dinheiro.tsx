@@ -30,7 +30,7 @@ import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
-import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
+import { CartaoDoResultado, PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { usePerfil } from '@/dados/perfil';
 import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
@@ -40,7 +40,7 @@ import { useHomya2Liberado } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { analiseDoMes } from '@/dados/regras/analises';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor } from '@/dados/regras/dinheiro';
+import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { CORES_DOS_TIPOS, cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
@@ -307,6 +307,13 @@ export default function Dinheiro() {
   const maiorFatia = Math.max(...fatiasDoMes.map(x => x.v), 1);
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
+  /* a prévia do Plus no Grátis: o mês da casa inteira (vista Casa, sem o filtro de bolso), o que ela vai ver no Plus */
+  const vistaPlus: Vista = varios ? 'casa' : 'eu';
+  const previaPlus = useMemo(() => {
+    if (!gratis || k !== agora) return null;
+    const a = analiseDoMes(d0, k, euU, hoje, vistaPlus).partes.slice(0, 4);
+    return { fatias: a, maior: Math.max(...a.map(x => x.v), 1), saiu: totalDoMes(d0, k, euU, hoje, vistaPlus, true).saiu, dividas: varios ? quemDeve(d0, k, hoje) : [] };
+  }, [gratis, k, agora, d0, euU, hoje, vistaPlus, varios]);
 
   return (
     <TelaSeda
@@ -498,15 +505,19 @@ export default function Dinheiro() {
 
           {/* 5. Para onde foi: os tipos que mais levaram no mês, com a barra de cada um (o que saiu de verdade, como as Análises);
               o toque no tipo abre a página dele (o Mercado, o histórico do mercado; o Carro, o carro) e o título, as Análises */}
-          {gratis && k === agora && (M.lista.length || T.saiu) ? (
-            <CartaoDoResultado
-              aba="dinheiro"
-              dados={{
-                mes: Maiuscula(mes),
-                outro: varios ? (dados.membros.find(m => m.user_id !== eu)?.display_name ?? null) : null,
-                verbaDoMercado: dados.mercado.valor ? brl(dados.mercado.valor).replace(/,00$/, '') : null,
-              }}
-            />
+          {previaPlus && (previaPlus.fatias.length || previaPlus.dividas.length) ? (
+            <CartaoDoResultado aba="dinheiro" mes={k} moradores={dados.membros.length}>
+              <PreviaNumero rotulo={`${Maiuscula(mes)} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(previaPlus.saiu)} nota={previaPlus.fatias.length ? 'Para onde foi cada real:' : undefined} />
+              {previaPlus.fatias.length ? (
+                <PreviaBarras linhas={previaPlus.fatias.map((x, i) => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / previaPlus.maior, cor: CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length] }))} />
+              ) : null}
+              {lims.slice(0, 1).map(x => (
+                <PreviaBarras key={x.c} linhas={[{ nome: `${nomeNoPlano(x.c)} contra o combinado`, valor: `${brl(x.v)} de ${brl(x.L)}`, parte: partDoLimite(x.v, x.L), cor: x.v > x.L ? 'erro' : 'ok' }]} />
+              ))}
+              {previaPlus.dividas.slice(0, 1).map(x => (
+                <PreviaAcerto key={x.de + x.para} de={dados.membros.find(m => m.user_id === x.de)?.display_name ?? '?'} para={dados.membros.find(m => m.user_id === x.para)?.display_name ?? '?'} frase={fraseDoAcerto(x.de, x.para, eu, u => nome(u, true))} valor={brl(x.v)} />
+              ))}
+            </CartaoDoResultado>
           ) : null}
 
           {fatiasDoMes.length && !gratis ? (

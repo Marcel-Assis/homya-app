@@ -19,8 +19,8 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos } from '@/components/eu/Plus';
-import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
-import { produtoEmVariosMercados } from '@/dados/regras/resultadoPlus';
+import { CartaoDoResultado, PreviaBarras, PreviaNumero } from '@/components/eu/CartaoDoResultado';
+import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
@@ -93,6 +93,9 @@ export default function Compras() {
 
 function ListaMercado() {
   const { dados, carregando } = useDados();
+  /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
+  const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
+  const precoPlus = useMemo(() => precoPorMercado(dados.idas, dados.itensIdas), [dados.idas, dados.itensIdas]);
   const { cores } = useSeda();
   const { anotarItem, anotarColada, alternar, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
@@ -345,8 +348,16 @@ function ListaMercado() {
       ) : null}
 
       {/* no Grátis, depois da primeira compra registrada, o cartão do resultado do mercado (estratégia do Plus, Gus 05/12/2026) */}
-      {dados.idas.length ? (
-        <CartaoDoResultado aba="compras" dados={{ mes: nomeMes(mesChave()), outro: null, produto: produtoEmVariosMercados(dados.idas, dados.itensIdas) }} />
+      {mercadoPlus.compras ? (
+        <CartaoDoResultado aba="compras" mes={mesChave()} moradores={dados.membros.length}>
+          <PreviaNumero rotulo={`O mercado custou em ${nomeMes(mesChave())}`} valor={brl(mercadoPlus.total)} nota={`${mercadoPlus.compras} ${mercadoPlus.compras === 1 ? 'compra registrada' : 'compras registradas'}`} />
+          {precoPlus ? (
+            <PreviaBarras
+              rotulo={`${precoPlus.produto} em cada mercado (economia de ${brl(precoPlus.economia)})`}
+              linhas={precoPlus.lojas.map((l, i) => ({ nome: l.loja, valor: brl(l.preco), parte: l.preco / precoPlus.lojas[precoPlus.lojas.length - 1].preco, cor: i ? 'cat-servicos' : 'cat-casa', destaque: i ? undefined : 'mais barato' }))}
+            />
+          ) : null}
+        </CartaoDoResultado>
       ) : null}
 
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}

@@ -62,7 +62,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   const [per, setPer] = useState<Periodo>('ano');
   const [mais, setMais] = useState(false);
   const [faq, setFaq] = useState<number | null>(null);
-  const { recarregar } = useDados();
+  const { recarregar, dados } = useDados();
   const loja = lojaDisponivel();
   const [pacotes, setPacotes] = useState<Pacote[] | null>(null);
   const [enviando, setEnviando] = useState<string | null>(null);
@@ -106,6 +106,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
     n === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto(n);
   };
   const { cores } = useSeda();
+  const moradores = dados.membros.length;
   const v = PLAN_MONEY.plus[per],
     atual = plano === 'plus',
     p = pacoteDe(pacotes, per),
@@ -119,7 +120,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           {PROMESSA_DO_PLUS}
         </Text>
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
-          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. O Plus é só seu e vale em todas as suas casas.` : `Você está no ${PLAN_NAME[plano]}.`)}
+          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Uma assinatura libera o Plus para a casa toda.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Text>
       </View>
 
@@ -139,6 +140,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           <Text style={[s.preco, { color: cores.texto }]}>{`${precoDaLoja(p, brl(v))}/${per === 'ano' ? 'ano' : 'mês'}`}</Text>
         </View>
         <Text style={[s.pitch, { color: cores['texto-suave'] }]}>{per === 'ano' ? `${PLAN_PITCH} · só ${brl(v / 12)} por mês` : PLAN_PITCH}</Text>
+        {moradores > 1 ? <Text style={[s.porPessoa, { color: cores.ok }]}>{`${brl((per === 'ano' ? v / 12 : v) / moradores)} por pessoa por mês, com ${moradores} na casa`}</Text> : null}
         <DivisorSeda />
         <View style={s.resultado}>
           {RESULTADO_DO_PLUS.map(x => (
@@ -252,6 +254,7 @@ const s = StyleSheet.create({
   linhaPreco: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   nome: { fontSize: tam(20), fontFamily: FONTE.media },
   preco: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  porPessoa: { fontSize: tam(14), fontFamily: FONTE.semi, marginBottom: ESPACO_SEDA[2] },
   pitch: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: tam(2), marginBottom: ESPACO_SEDA[2] },
   lista: { gap: ESPACO_SEDA[2], paddingVertical: ESPACO_SEDA[2] },
   resultado: { gap: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[3], paddingBottom: ESPACO_SEDA[2] },

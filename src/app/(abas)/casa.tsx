@@ -13,7 +13,8 @@ import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
-import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
+import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
+import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
@@ -33,7 +34,7 @@ import { segmentos } from '@/dados/regras/hojeSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { detalheDaTarefa } from '@/dados/regras/tarefas';
 import { useSessao } from '@/dados/sessao';
-import { brl } from '@/lib/datas';
+import { brl, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -42,6 +43,8 @@ import { tam } from '@/tema/escala';
 export default function Casa() {
   const { casa } = useSessao();
   const { dados, eu, doBanco, feita } = useDados();
+  /* a prévia do Plus: a semana de cada morador (estratégia do Plus, Gus 05/12/2026) */
+  const semanaPlus = useMemo(() => semanaDaCasa(dados.conclusoes, dados.membros), [dados.conclusoes, dados.membros]);
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
   const { cores } = useSeda();
   const router = useRouter();
@@ -226,7 +229,12 @@ export default function Casa() {
         ) : null}
 
         {/* no Grátis, o cartão do resultado da casa (estratégia do Plus, Gus 05/12/2026), só com mais de um morador */}
-        {dados.membros.length > 1 ? <CartaoDoResultado aba="casa" dados={{ mes: '', outro: dados.membros.find(m => m.user_id !== eu)?.display_name ?? null }} /> : null}
+        {semanaPlus ? (
+          <CartaoDoResultado aba="casa" mes={mesChave()} moradores={dados.membros.length}>
+            <PreviaNumero rotulo="Nos últimos 7 dias, a casa fez" valor={`${semanaPlus.total} ${semanaPlus.total === 1 ? 'tarefa' : 'tarefas'}`} nota="Quem fez cada parte:" />
+            <PreviaDivisao linhas={semanaPlus.linhas.map((l, i) => ({ nome: l.id === eu ? 'Você' : l.nome, parte: l.parte, cor: CORES_DA_PREVIA[i % CORES_DA_PREVIA.length], detalhe: `${l.feitas} ${l.feitas === 1 ? 'tarefa' : 'tarefas'}` }))} />
+          </CartaoDoResultado>
+        ) : null}
 
         {/* 3. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
         {!nova ? (

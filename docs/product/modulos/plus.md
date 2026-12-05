@@ -17,10 +17,13 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
   evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`). O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.
 - **Plus na web**: escondido e liberado (`planoNoAparelho`). As páginas do Plus ficam dentro de `SoComPlanos` (sem os planos, voltam para o
   Seu perfil); na busca, `parte: 'plus'`; na Ajuda, o que fala das moedas sai (`doPlus`).
-- **Vender o resultado** (Gus 05/12/2026, estratégia em https://claude.ai/artifact/UYF2vrMD8Pep1iCudUwTUX, aguardando ok do layout): a tela do
-  Plus abre com a promessa "Troque a planilha: o Homya fecha o mês por vocês" e as 5 linhas de `RESULTADO_DO_PLUS`; a lista antiga fica em
-  "E mais". No Grátis, `CartaoDoResultado` no fim de cada aba mostra o resultado com o número escondido (nunca calculado nem inventado),
-  com "Agora não" por 30 dias. A cota da IA na tela vem de `PLAN_IA` (igual a `PEDIDOS_*` do homya-mcp).
+- **Vender o resultado** (Gus 05/12/2026, estratégia em https://claude.ai/artifact/UYF2vrMD8Pep1iCudUwTUX): a tela do Plus abre com a
+  promessa "Troque a planilha: o Homya fecha o mês por vocês" e as 5 linhas de `RESULTADO_DO_PLUS`, com o Anual já escolhido e o preço por
+  pessoa. No Grátis, `CartaoDoResultado` no fim de cada aba mostra a prévia com os dados de verdade e os nomes (Gus 07:49Z: "não precisa
+  borrar nada"): o mês da casa por categoria e o acerto, a semana de cada morador, o preço de um produto em cada mercado e a constância
+  dos hábitos, mais o que se perde sem o Plus (o mês sai da tela no dia 1) e "Agora não" por 30 dias. A cota da IA vem de `PLAN_IA`.
+- **Plus da casa toda** (Gus 05/12/2026: "um plano ativo libera plus pra casa toda"): `planoDe` vale para quem mora na casa de quem assinou.
+  O banco (`private.plus_de` e a cota da IA) ainda conta só quem assinou: a migração espera o ok do preço e da cota.
 <!-- /manual -->
 
 ## Funcionalidades (4)
@@ -60,18 +63,18 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (10 arquivos, 943 linhas)
+## Código (10 arquivos, 1071 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 281 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
-| `src/dados/regras/planos.ts` | 128 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, economi… |
+| `src/components/eu/Planos.tsx` | 284 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
+| `src/components/eu/CartaoDoResultado.tsx` | 181 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CORES_DA_PREVIA, CartaoDoResultado, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto |
+| `src/dados/regras/resultadoPlus.ts` | 142 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
+| `src/dados/regras/planos.ts` | 130 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, economi… |
 | `src/components/eu/Plus.tsx` | 118 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, PreviaPlus |
-| `src/dados/regras/resultadoPlus.ts` | 115 | O cartão do resultado (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, cartaoDoResultado, DIAS_SEM_O_CARTAO, cartaoEscondido, produtoEmVariosMercados, RESULTADO_DO_PLUS |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
-| `src/components/eu/CartaoDoResultado.tsx` | 85 | O cartão do resultado (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/dados/regras/loja.ts` | 33 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_RC, pacoteDe, temTeste, precoDaLoja, nivelDaLoja |
 | `src/dados/loja.web.ts` | 26 | Na web não há loja (o Plus fica liberado para todos, planoNoAparelho): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
