@@ -278,6 +278,18 @@ funcionalidades:
       evidencia: src/dados/compras.ts#useCompras.anotarPreco
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: compras.precos.desde-a-ultima
+    nome: Preços desde a última vez
+    aliases: [variação de preço, histórico de preços, subiu, baixou]
+    descricao: "No Plus, a tela de Compras mostra, abaixo da lista, quanto o preço de cada item mudou desde a compra anterior (antes › agora e a pílula +8% ou −5%); o toque abre o gráfico do produto e Ver todos abre Histórico › Preços. No Grátis, o cartão do mercado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-034)."
+    onde: Compras (Preços desde a última vez); Compras › cartão O mercado, no Plus
+    simbolos: [src/dados/regras/compras.ts#variacoesDePreco, src/components/eu/Previas.tsx#PreviaVariacoes]
+    plano: "Plus; no Grátis, só a prévia no cartão do resultado"
+    regras:
+    - regra: Compara o último preço com o anterior na mesma medida; comprado no mesmo tamanho, compara o pacote como foi pago; mudança menor que 1% não aparece; a compra mais nova vem primeiro, até 5 itens.
+      evidencia: src/dados/regras/compras.ts#variacoesDePreco
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: compras.precos.compartilhar
     nome: Compartilhar preços com outras casas
     descricao: A pessoa escolhe se manda os preços das notas (anônimos) para a comparação entre casas. Vem como pergunta na confirmação da primeira nota (v182, DEC-M-002) e muda em Ajustes.

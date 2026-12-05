@@ -18,8 +18,8 @@ import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
-import { useJanelaPlanos } from '@/components/eu/Plus';
-import { CartaoDoResultado, PreviaBarras, PreviaNumero } from '@/components/eu/CartaoDoResultado';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
+import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '@/components/eu/CartaoDoResultado';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
@@ -34,7 +34,7 @@ import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
 import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
-  sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type ItemLista,
+  sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -96,6 +96,13 @@ function ListaMercado() {
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
   const precoPlus = useMemo(() => precoPorMercado(dados.idas, dados.itensIdas), [dados.idas, dados.itensIdas]);
+  /* o preço de cada item desde a última vez (Gus 05/12/2026: o histórico de preços é do Plus e fica à vista aqui) */
+  const { gratis } = useTravas();
+  const variacoes = useMemo(
+    () => variacoesDePreco(produtos(dados.itensIdas, dados.idas)).map(v => ({ chave: v.chave, nome: v.titulo, antes: brl(v.antes), agora: `${brl(v.agora)}${v.suf}`, pct: v.pct })),
+    [dados.itensIdas, dados.idas],
+  );
+  const abrirProduto = (k: string) => router.navigate({ pathname: '/compras/produto/[k]', params: { k } });
   const { cores } = useSeda();
   const { anotarItem, anotarColada, alternar, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
@@ -303,6 +310,15 @@ function ListaMercado() {
         </View>
       </SecaoSeda>
 
+      {/* 2b. No Plus: o preço de cada item desde a última vez; o toque abre o gráfico do produto (Gus 05/12/2026) */}
+      {!gratis && variacoes.length ? (
+        <SecaoSeda titulo="Preços desde a última vez" acao={{ titulo: 'Ver todos', rotulo: 'Ver o histórico de preços', aoTocar: () => router.navigate({ pathname: '/historico', params: { aba: 'precos' } }) }}>
+          <CartaoVidro>
+            <PreviaVariacoes linhas={variacoes} aoTocar={abrirProduto} />
+          </CartaoVidro>
+        </SecaoSeda>
+      ) : null}
+
       {/* 3. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque; numa linha só */}
       {acabar.length ? (
         <SecaoSeda titulo="Pode estar acabando">
@@ -357,6 +373,7 @@ function ListaMercado() {
               linhas={precoPlus.lojas.map((l, i) => ({ nome: l.loja, valor: `${brl(l.preco)}${precoPlus.suf}`, parte: l.preco / precoPlus.lojas[precoPlus.lojas.length - 1].preco, cor: i ? 'cat-servicos' : 'cat-casa', destaque: i ? undefined : 'mais barato' }))}
             />
           ) : null}
+          {variacoes.length ? <PreviaVariacoes rotulo="Desde a última vez que vocês compraram" linhas={variacoes.slice(0, 3)} /> : null}
         </CartaoDoResultado>
       ) : null}
 

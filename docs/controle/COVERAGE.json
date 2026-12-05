@@ -4123,6 +4123,7 @@
   "src/components/eu/Previas.tsx": {
    "modulo": "plus",
    "funcionalidades": [
+    "compras.precos.desde-a-ultima",
     "plus"
    ]
   },
@@ -4974,7 +4975,8 @@
     "compras.mercado.preco",
     "compras.outras",
     "compras.precos",
-    "compras.precos.compartilhar"
+    "compras.precos.compartilhar",
+    "compras.precos.desde-a-ultima"
    ]
   },
   "src/dados/regras/comprasSeda.ts": {

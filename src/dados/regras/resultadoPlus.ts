@@ -41,9 +41,9 @@ export function textoDoCartao(aba: AbaDoResultado, mes: string, proximo: string)
     return {
       rotulo: 'O MERCADO, NO PLUS',
       titulo: 'Saiba onde o mercado sai mais barato',
-      perda: `No dia 1º de ${proximo}, as compras de ${mes} saem da sua tela. No Plus, o histórico de preços fica todo.`,
+      perda: `No dia 1º de ${proximo}, as compras de ${mes} saem da sua tela. No Plus, o histórico de preço de cada item fica todo.`,
       motivo: 'Os preços por mercado e as compras anteriores ficam no Homya Plus.',
-      extras: ['Preço de cada produto em cada mercado', ia, 'Compras dos meses anteriores'],
+      extras: ['Quanto cada item subiu ou baixou desde a última vez', 'Preço de cada produto em cada mercado', ia],
     };
   return {
     rotulo: 'O SEU MÊS EM HÁBITOS, NO PLUS',
@@ -143,6 +143,7 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'O mês da casa fechado', detalhe: 'Para onde foi cada real, por categoria e por pessoa' },
   { titulo: 'Quem deve para quem', detalhe: 'O acerto calculado sozinho, pago num toque com Pix' },
   { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
+  { titulo: 'O preço de cada item, com o histórico', detalhe: 'Quanto subiu ou baixou desde a última vez, e onde sai mais barato' },
   { titulo: 'Todas as contas fixas se repetem', detalhe: `No Grátis são ${gratis('bills')}; com o Plus, o mês se monta sozinho` },
   { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `No Grátis são ${PLAN_IA.gratis} por pessoa. “Divide o aluguel meio a meio e me avisa no dia 5”` },
 ];

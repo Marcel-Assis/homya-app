@@ -53,6 +53,7 @@ export const fraseDoLimite = (k: string) => {
 export const PLAN_IA = { gratis: 5, plus: 500 } as const;
 export const PLAN_PLUS = [
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
+  'O histórico de preço de cada item do mercado, e quanto mudou desde a última vez',
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
   'Contas e tarefas que se repetem sozinhas, sem limite',

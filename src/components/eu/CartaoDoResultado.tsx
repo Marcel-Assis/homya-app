@@ -19,7 +19,7 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* as peças da prévia moram em Previas.tsx (sem ciclo com a tela do Plus); ficam exportadas daqui para as abas */
-export { CORES_DA_PREVIA, PreviaAcerto, PreviaBarras, PreviaDivisao, PreviaNumero } from '@/components/eu/Previas';
+export { CORES_DA_PREVIA, PreviaAcerto, PreviaBarras, PreviaDivisao, PreviaNumero, PreviaVariacoes } from '@/components/eu/Previas';
 
 const traco = (t: number) => (2 * 24) / t;
 

@@ -1,6 +1,6 @@
 /* As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-034):
    o número grande, as barras, a divisão da semana e o acerto. Usadas no CartaoDoResultado de cada aba e na PreviaDaCasa da tela do Plus. */
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -89,7 +89,40 @@ export function PreviaAcerto({ de, para, valor, frase }: { de: string; para: str
     </View>
   );
 }
+/* o preço de cada item desde a última vez: o nome, o antes › o agora e a pílula (subiu em alerta, baixou em ok) */
+export function PreviaVariacoes({ linhas, rotulo, aoTocar }: { linhas: { chave: string; nome: string; antes: string; agora: string; pct: number }[]; rotulo?: string; aoTocar?: (chave: string) => void }) {
+  const { cores } = useSeda();
+  return (
+    <View style={s.barras}>
+      {rotulo ? <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{rotulo}</Text> : null}
+      {linhas.map(l => {
+        const sobe = l.pct > 0;
+        const pct = sobe ? `+${l.pct}%` : `−${Math.abs(l.pct)}%`;
+        return (
+          <Pressable
+            key={l.chave}
+            disabled={!aoTocar}
+            onPress={() => aoTocar?.(l.chave)}
+            accessibilityRole={aoTocar ? 'button' : undefined}
+            accessibilityLabel={`${l.nome}: ${sobe ? 'subiu' : 'baixou'} ${Math.abs(l.pct)}%, de ${l.antes} para ${l.agora}`}
+            style={({ pressed }) => [s.variacao, pressed && { opacity: 0.6 }]}>
+            <View style={s.variacaoTexto}>
+              <Text style={[s.barraNome, { color: cores.texto }]} numberOfLines={1}>
+                {l.nome}
+              </Text>
+              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`${l.antes} › ${l.agora}`}</Text>
+            </View>
+            <Text style={[s.destaque, { color: cores[sobe ? 'alerta' : 'ok'], backgroundColor: cores[sobe ? 'alerta-fundo' : 'ok-fundo'] }]}>{pct}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  variacao: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 44 },
+  variacaoTexto: { flex: 1, gap: tam(2) },
   pequeno: { fontSize: tam(13), fontFamily: FONTE.regular },
   numero: { fontSize: tam(36), lineHeight: tam(42), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
   barras: { gap: ESPACO_SEDA[3] },

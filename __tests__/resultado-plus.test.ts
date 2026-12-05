@@ -58,3 +58,19 @@ describe('prévia do Plus', () => {
     expect(cartaoEscondido(null, '2026-12-05')).toBe(false);
   });
 });
+
+describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
+  const { variacoesDePreco, textoDaVariacao } = require('@/dados/regras/compras');
+  const vez = (dia: string, preco: number, qtd: string | null = null) => ({ dia, loja: 'A', qtd, preco, marca: null });
+  it('compara o último com o anterior na mesma medida e põe a compra mais nova primeiro', () => {
+    const r = variacoesDePreco([
+      { chave: 'cafe', titulo: 'Café', vezes: [vez('2026-12-03', 20, '500 g'), vez('2026-11-10', 16, '500 g')], menor: 16, media: 18 },
+      { chave: 'arroz', titulo: 'Arroz', vezes: [vez('2026-12-04', 23.5), vez('2026-11-20', 25)], menor: 23.5, media: 24 },
+      { chave: 'sal', titulo: 'Sal', vezes: [vez('2026-12-04', 3), vez('2026-11-20', 3)], menor: 3, media: 3 },
+      { chave: 'leite', titulo: 'Leite', vezes: [vez('2026-12-04', 5)], menor: 5, media: 5 },
+    ]);
+    expect(r.map((v: { chave: string; pct: number }) => [v.chave, v.pct])).toEqual([['arroz', -6], ['cafe', 25]]);
+    expect(textoDaVariacao(25)).toBe('+25%');
+    expect(textoDaVariacao(-6)).toBe('−6%');
+  });
+});
