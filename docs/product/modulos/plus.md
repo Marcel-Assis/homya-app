@@ -24,7 +24,7 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
   dos hábitos, mais o que se perde sem o Plus (o mês sai da tela no dia 1) e "Agora não" por 30 dias. A cota da IA vem de `PLAN_IA`.
 - **Plus da casa toda** (Gus 05/12/2026: "um plano ativo libera plus pra casa toda"): `planoDe` vale para quem mora na casa de quem assinou.
   No banco (v197, aplicada 05/12/2026), `private.plus_de` vale para quem divide a casa com quem assinou e a cota da IA no Plus soma os
-  pedidos da casa (`private.grupo_da_ia`, v198: o grupo parte de quem assinou, igual para todos da casa). Preço R$ 19,90/mês ou R$ 179,90/ano, 500 pedidos por casa (DEC-M-034). A tela do Plus abre
+  pedidos da casa (`private.grupo_da_ia`, v198: o grupo parte de quem assinou, igual para todos da casa). Preço R$ 19,90/mês ou R$ 179,90/ano, 500 pedidos por casa (DEC-M-036). A tela do Plus abre
   com `PreviaDaCasa` (o mês da casa de verdade, ou um exemplo quando ainda não há dados).
 <!-- /manual -->
 
@@ -73,7 +73,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/eu/Planos.tsx` | 287 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
 | `src/dados/regras/resultadoPlus.ts` | 150 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
-| `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-034): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
+| `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
 | `src/dados/regras/planos.ts` | 133 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, economi… |
 | `src/components/eu/Plus.tsx` | 118 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, PreviaPlus |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
@@ -134,4 +134,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-021` Gus, 01/11/2026: Vídeo premiado (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos (main:CLAUDE.md#L83)
 - `DEC-055` Gus, 25/10/2026: Acompanhamento e Plus (Gus 25/10): tudo o que se faz é livre. (main:CLAUDE.md#L170)
 - `DEC-M-028` Gus, 04/12/2026: A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depo… (thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização")
-- `DEC-M-034` Gus, 05/12/2026: O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis… (thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa")
+- `DEC-M-036` Gus, 05/12/2026: O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis… (thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa")

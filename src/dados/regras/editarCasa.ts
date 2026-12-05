@@ -67,6 +67,12 @@ export const nomeDaMoldura = (k: string | null | undefined) => MOLDURAS.find(m =
 /* tudo: o admin com "Liberar tudo" ligado (Seu perfil), que o banco deixa usar tudo (private.libera_enfeites, v167) */
 export type Liberados = { titulos: string[]; itens: string[]; harmonia: number | null; liga: number | null; ligaMelhor: number | null; publica: boolean; tudo?: boolean };
 export const tituloLiberado = (k: string, L: Liberados) => !!L.tudo || L.itens.includes('title:' + k) || (L.titulos.length ? L.titulos : ['h0']).includes(k);
+/* a Harmonia saiu de vista (Gus, 05/12/2026): os títulos dela que a casa ainda não ganhou somem da lista; os já ganhos continuam */
+export function titulosDaLista(L: Liberados, atual: string | null) {
+  const on = (k: string) => k === atual || tituloLiberado(k, L);
+  const lista = TITULOS.filter(t => t[3] !== 'harm' || on(t[0]));
+  return { seus: lista.filter(t => on(t[0])), faltam: lista.filter(t => !on(t[0])), total: lista.length };
+}
 export function molduraLiberada(k: string, L: Liberados) {
   if (L.tudo) return true;
   if (k.startsWith('tt')) return tituloLiberado(k.slice(2), L);

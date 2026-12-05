@@ -1,4 +1,4 @@
-/* As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-034):
+/* As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036):
    o número grande, as barras, a divisão da semana e o acerto. Usadas no CartaoDoResultado de cada aba e na PreviaDaCasa da tela do Plus. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
