@@ -1120,3 +1120,13 @@ decisoes:
   - widgets
   estado: aprovada pelo proprietário
   revisar_quando: Quando o widget puder marcar sem o app (gravação fora da fila) ou atualizar com o que outra pessoa da casa fez sem o app abrir.
+- id: DEC-M-033
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Enxugar o topo das telas principais" (projeto Homya), pedido do Gus "muita informação em cima, antes do card principal", ideia dele do campo flutuante acima do menu ("pode subir o botão do +") e escolha da opção C às 07:37Z (prints em project-files/topo-enxuto)
+  texto: 'O topo das cinco abas (Pessoal, Casa, Hoje, Compras, Dinheiro) fica enxuto: o "homya." com o sino e a foto, a linha pequena, o título menor e as abas; logo depois, o cartão principal. O campo da IA sai do alto e fica parado logo acima do menu de baixo, numa pílula sólida, perto do polegar; o + flutuante sobe para cima dele. Os dois somem juntos ao rolar para baixo e voltam ao subir ou assim que a rolagem para (Gus às 07:41Z: "quando pare a rolagem ele volte a aparecer"), em todo o app. No Hoje, o Seu dia vem primeiro, e "A IA pode resolver" e os avisos (instalar, notificações) vêm abaixo dele.'
+  modulos:
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o campo embaixo cobrir o fim das listas ou se o chat da IA mudar de lugar.

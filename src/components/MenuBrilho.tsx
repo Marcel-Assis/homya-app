@@ -20,7 +20,7 @@ import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho } from '@/components/ui';
-import { MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
@@ -164,7 +164,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16} />}
+      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0)} />}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }}>
         <MenuVidro
           abas={abas}

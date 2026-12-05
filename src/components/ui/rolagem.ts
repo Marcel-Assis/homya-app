@@ -1,9 +1,13 @@
-/* O + flutuante some ao rolar para baixo e volta ao rolar para cima (como no Gmail e no Lembretes), para não cobrir o valor à
-   direita das linhas. A Tela conta para onde a pessoa rola; o menu de baixo escuta. */
+/* O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o valor à direita das
+   linhas, e volta ao rolar para cima ou quando a rolagem para (Gus, 05/12/2026: "quando pare a rolagem ele volte a aparecer").
+   A Tela conta para onde a pessoa rola; o menu de baixo e a TelaSeda escutam. */
 import { useSyncExternalStore } from 'react';
 
 let escondido = false;
 let ultimo = 0;
+let parou: ReturnType<typeof setTimeout> | undefined;
+/* sem evento de rolagem por este tempo (o embalo do dedo também conta), a rolagem parou e o + volta */
+export const VOLTA_AO_PARAR_MS = 700;
 const ouvintes = new Set<() => void>();
 const trocar = (v: boolean) => {
   if (v === escondido) return;
@@ -13,6 +17,8 @@ const trocar = (v: boolean) => {
 
 /* y: a rolagem de agora; perto do alto, sempre à vista; 8 px de folga para o tremor do dedo não piscar o botão */
 export function aoRolar(y: number) {
+  clearTimeout(parou);
+  parou = setTimeout(() => trocar(false), VOLTA_AO_PARAR_MS);
   if (y < 40) trocar(false);
   else if (y - ultimo > 8) trocar(true);
   else if (ultimo - y > 8) trocar(false);
@@ -21,9 +27,11 @@ export function aoRolar(y: number) {
 }
 /* trocou de aba ou de página: o + volta */
 export function mostrarMais() {
+  clearTimeout(parou);
   ultimo = 0;
   trocar(false);
 }
+export const maisEscondido = () => escondido;
 export const useMaisEscondido = () =>
   useSyncExternalStore(
     f => (ouvintes.add(f), () => ouvintes.delete(f)),
