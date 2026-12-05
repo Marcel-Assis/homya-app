@@ -353,8 +353,8 @@ function ListaMercado() {
           <PreviaNumero rotulo={`O mercado custou em ${nomeMes(mesChave())}`} valor={brl(mercadoPlus.total)} nota={`${mercadoPlus.compras} ${mercadoPlus.compras === 1 ? 'compra registrada' : 'compras registradas'}`} />
           {precoPlus ? (
             <PreviaBarras
-              rotulo={`${precoPlus.produto} em cada mercado (economia de ${brl(precoPlus.economia)})`}
-              linhas={precoPlus.lojas.map((l, i) => ({ nome: l.loja, valor: brl(l.preco), parte: l.preco / precoPlus.lojas[precoPlus.lojas.length - 1].preco, cor: i ? 'cat-servicos' : 'cat-casa', destaque: i ? undefined : 'mais barato' }))}
+              rotulo={`${precoPlus.produto} em cada mercado (economia de ${brl(precoPlus.economia)}${precoPlus.suf})`}
+              linhas={precoPlus.lojas.map((l, i) => ({ nome: l.loja, valor: `${brl(l.preco)}${precoPlus.suf}`, parte: l.preco / precoPlus.lojas[precoPlus.lojas.length - 1].preco, cor: i ? 'cat-servicos' : 'cat-casa', destaque: i ? undefined : 'mais barato' }))}
             />
           ) : null}
         </CartaoDoResultado>

@@ -9,6 +9,7 @@
    Regras puras: a tela passa os dados que já tem e recebe o que desenhar. */
 import { PLAN_IA, PLAN_LIMITS, PLAN_MONEY, PLAN_TRIAL } from './planos';
 import { brl } from '@/lib/datas';
+import { porMedida } from './compras';
 
 export type AbaDoResultado = 'dinheiro' | 'casa' | 'compras' | 'pessoal';
 export type TextoDoCartao = { rotulo: string; titulo: string; perda: string; motivo: string; extras: string[] };
@@ -91,27 +92,33 @@ export function mercadoDoMes(idas: { purchased_on: string; total: number | null 
 /* Compras: um produto comprado em dois mercados ou mais, com o último preço em cada um (o mais barato primeiro) e quanto economiza */
 export function precoPorMercado(
   idas: { id: string; store: string | null; purchased_on: string }[],
-  itens: { purchase_id: string; title: string; price: number | null }[],
+  itens: { purchase_id: string; title: string; price: number | null; quantity?: string | null }[],
 ) {
+  /* compara só medidas compatíveis (Codex no #373: 2 L por R$ 10 não é mais caro que 1 L por R$ 6): a chave é o produto e a medida;
+     no mesmo tamanho em todos os mercados, compara o pacote como foi pago; senão, o preço por kg, litro ou unidade */
   const ida = new Map(idas.map(i => [i.id, i]));
-  const por = new Map<string, Map<string, { loja: string; preco: number; dia: string }>>();
+  const por = new Map<string, { produto: string; m: Map<string, { loja: string; preco: number; v: number; suf: string; qtd: string; dia: string }> }>();
   for (const it of itens) {
     const c = ida.get(it.purchase_id);
     const loja = c?.store?.trim();
     if (!c || !loja || !(Number(it.price) > 0)) continue;
-    const k = it.title.trim();
-    if (!por.has(k)) por.set(k, new Map());
-    const m = por.get(k)!,
+    const produto = it.title.trim(), qtd = (it.quantity ?? '').trim();
+    const med = porMedida(Number(it.price), qtd || null);
+    const k = `${produto.toLowerCase()}|${med.ck}`;
+    if (!por.has(k)) por.set(k, { produto, m: new Map() });
+    const m = por.get(k)!.m,
       kl = loja.toLowerCase(),
       ja = m.get(kl);
-    if (!ja || c.purchased_on > ja.dia) m.set(kl, { loja, preco: Number(it.price), dia: c.purchased_on });
+    if (!ja || c.purchased_on > ja.dia) m.set(kl, { loja, preco: Number(it.price), v: med.v, suf: med.suf, qtd, dia: c.purchased_on });
   }
-  let melhor: { produto: string; lojas: { loja: string; preco: number }[]; economia: number } | null = null;
-  for (const [produto, m] of por) {
+  let melhor: { produto: string; lojas: { loja: string; preco: number }[]; economia: number; suf: string } | null = null;
+  for (const { produto, m } of por.values()) {
     if (m.size < 2) continue;
-    const lojas = [...m.values()].map(({ loja, preco }) => ({ loja, preco })).sort((a, b) => a.preco - b.preco);
+    const vs = [...m.values()];
+    const mesmo = vs.every(x => x.qtd === vs[0].qtd);
+    const lojas = vs.map(x => ({ loja: x.loja, preco: mesmo ? x.preco : x.v })).sort((a, b) => a.preco - b.preco);
     const economia = lojas[lojas.length - 1].preco - lojas[0].preco;
-    if (!melhor || economia > melhor.economia) melhor = { produto, lojas: lojas.slice(0, 3), economia };
+    if (!melhor || economia > melhor.economia) melhor = { produto, lojas: lojas.slice(0, 3), economia, suf: mesmo ? '' : vs[0].suf };
   }
   return melhor && melhor.economia > 0 ? melhor : null;
 }

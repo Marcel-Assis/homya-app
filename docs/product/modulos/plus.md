@@ -24,7 +24,7 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
   dos hábitos, mais o que se perde sem o Plus (o mês sai da tela no dia 1) e "Agora não" por 30 dias. A cota da IA vem de `PLAN_IA`.
 - **Plus da casa toda** (Gus 05/12/2026: "um plano ativo libera plus pra casa toda"): `planoDe` vale para quem mora na casa de quem assinou.
   No banco (v197, aplicada 05/12/2026), `private.plus_de` vale para quem divide a casa com quem assinou e a cota da IA no Plus soma os
-  pedidos da casa (`private.grupo_da_ia`). Preço R$ 19,90/mês ou R$ 179,90/ano, 500 pedidos por casa (DEC-M-034). A tela do Plus abre
+  pedidos da casa (`private.grupo_da_ia`, v198: o grupo parte de quem assinou, igual para todos da casa). Preço R$ 19,90/mês ou R$ 179,90/ano, 500 pedidos por casa (DEC-M-034). A tela do Plus abre
   com `PreviaDaCasa` (o mês da casa de verdade, ou um exemplo quando ainda não há dados).
 <!-- /manual -->
 
@@ -65,14 +65,14 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1182 linhas)
+## Código (12 arquivos, 1189 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Planos.tsx` | 287 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
-| `src/dados/regras/resultadoPlus.ts` | 142 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
+| `src/dados/regras/resultadoPlus.ts` | 149 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
 | `src/dados/regras/planos.ts` | 132 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, economi… |
 | `src/components/eu/Plus.tsx` | 118 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, PreviaPlus |
 | `src/components/eu/Previas.tsx` | 111 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-034): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto |

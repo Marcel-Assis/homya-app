@@ -39,6 +39,14 @@ describe('prévia do Plus', () => {
     expect(p.lojas).toEqual([{ loja: 'Atacadão', preco: 19.9 }, { loja: 'Pão de Açúcar', preco: 24.5 }]);
     expect(p.economia).toBeCloseTo(4.6);
     expect(precoPorMercado(idas, [{ purchase_id: 'a', title: 'Arroz', price: 10 }])).toBeNull();
+    /* tamanhos diferentes: compara por litro (2 L por R$ 10 é mais barato que 1 L por R$ 6) */
+    const q = precoPorMercado(idas, [
+      { purchase_id: 'a', title: 'Leite', price: 10, quantity: '2 L' },
+      { purchase_id: 'b', title: 'Leite', price: 6, quantity: '1 L' },
+    ])!;
+    expect(q.lojas.map(l => l.loja)).toEqual(['Atacadão', 'Pão de Açúcar']);
+    expect(q.suf).toBe('/L');
+    expect(q.economia).toBeCloseTo(1);
   });
   it('a constância: dias com registro seu nos últimos 30', () => {
     const e = (d: string, u = 'g') => ({ goal_id: 'h', on_day: d, user_id: u });

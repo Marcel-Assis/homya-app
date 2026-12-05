@@ -462,7 +462,7 @@
   "src/dados/regras/compras.ts#nomesParecidos": ["src/app/(abas)/historico.tsx#Historico"],
   "src/dados/regras/compras.ts#ondeMaisBarato": ["src/app/(abas)/historico.tsx#Historico"],
   "src/dados/regras/compras.ts#paraOndeFoi": ["src/app/(abas)/historico.tsx#Historico"],
-  "src/dados/regras/compras.ts#porMedida": ["src/app/(abas)/historico.tsx#Historico"],
+  "src/dados/regras/compras.ts#porMedida": ["src/app/(abas)/historico.tsx#Historico","src/dados/regras/resultadoPlus.ts#precoPorMercado"],
   "src/dados/regras/compras.ts#serieDe": ["src/app/(abas)/historico.tsx#Historico","src/components/compras/Produto.tsx#PaginaProduto"],
   "src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga": ["src/app/(abas)/index.tsx#Hoje"],
   "src/components/entrada/PecaAoHomya.tsx#PecaAoHomya": ["src/app/(abas)/index.tsx#Hoje"],
