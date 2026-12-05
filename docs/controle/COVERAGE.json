@@ -2879,6 +2879,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/rolagem.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/rotina.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5669,9 +5673,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 587,
+   "total": 588,
    "ligados": 352,
-   "justificados": 157,
+   "justificados": 158,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

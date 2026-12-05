@@ -51,7 +51,8 @@ function useMenosMovimento() {
   return menos;
 }
 
-export function CampoIA({ sugestoes, aoTocar }: { sugestoes: string[]; aoTocar: () => void }) {
+/* compacto: a pílula de 44 px do alto da TelaSeda (Gus 05/12/2026, topo mais enxuto): sem os pontinhos, letra menor */
+export function CampoIA({ sugestoes, aoTocar, compacto, solido }: { sugestoes: string[]; aoTocar: () => void; compacto?: boolean; solido?: boolean }) {
   const { cores } = useSeda();
   const menos = useMenosMovimento();
   const [i, setI] = useState(0);
@@ -63,14 +64,14 @@ export function CampoIA({ sugestoes, aoTocar }: { sugestoes: string[]; aoTocar: 
   }, [menos, n]);
   const atual = sugestoes[i % Math.max(n, 1)] ?? '';
   return (
-    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`}>
-      <CartaoVidro estilo={{ borderRadius: RAIO_SEDA.campo }}>
-        <View style={s.campo}>
-          <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={traco(tam(20))} />
-          <Text numberOfLines={1} style={[s.campoTexto, { color: cores['texto-suave'] }]}>
+    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`} style={compacto ? s.campoCompactoToque : undefined}>
+      <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
+        <View style={compacto ? s.campoCompactoDentro : s.campo}>
+          <Sparkles color={cores['texto-suave']} size={tam(compacto ? 18 : 20)} strokeWidth={traco(tam(compacto ? 18 : 20))} />
+          <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
             “{atual}”
           </Text>
-          {n > 1 ? (
+          {n > 1 && !compacto ? (
             <View style={s.pontos}>
               {sugestoes.map((x, k) => (
                 <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
@@ -278,6 +279,10 @@ const s = StyleSheet.create({
   dentro: { padding: ESPACO_SEDA[5] },
   campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(4), minHeight: ESPACO_SEDA.toque - 8 },
   campoTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
+  campoCompactoToque: { flex: 1 },
+  campoCompacto: { borderRadius: RAIO_SEDA.pilula },
+  campoCompactoDentro: { flexDirection: 'row', alignItems: 'center', gap: tam(8), minHeight: ESPACO_SEDA.toque - 2, margin: -ESPACO_SEDA[5], paddingHorizontal: ESPACO_SEDA[4] },
+  campoCompactoTexto: { fontSize: tam(15) },
   pontos: { flexDirection: 'row', gap: tam(3) },
   ponto: { width: tam(4), height: tam(4), borderRadius: tam(2) },
   botao: { flex: 1, minHeight: ESPACO_SEDA.toque + 4, borderRadius: RAIO_SEDA.botao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[4] },
