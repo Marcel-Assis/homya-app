@@ -34,7 +34,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 Estado das regras das 5 funcionalidades: 4 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (11 arquivos, 1922 linhas)
+## Código (11 arquivos, 1927 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -43,7 +43,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/BoasVindas.tsx` | 637 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/dados/regras/boasvindas.ts` | 254 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
-| `src/components/entrada/Abertura.tsx` | 204 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, Abertura |
+| `src/components/entrada/Abertura.tsx` | 209 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, IA_NA_ABERTURA, Abertura |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
 | `src/components/entrada/ExemploDaIa.tsx` | 109 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | EXEMPLOS_DA_ENTRADA, ExemploDaIa |
 | `src/dados/boasvindas.ts` | 94 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu |
