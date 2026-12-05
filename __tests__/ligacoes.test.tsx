@@ -302,9 +302,10 @@ describe('4. Pontos: a tarefa feita conta na Casa', () => {
     await casa.fechar();
   });
 
-  test('com "Pontos e ranking" desligado, a Casa esconde o placar', async () => {
+  /* o placar está fora de vista para todos (DEC-M-035): jogo é sempre false; a chave da pessoa liga e desliga a liga */
+  test('com "Liga, bordas e títulos" desligado, a Casa esconde a liga; o placar fica sempre fora de vista', async () => {
     const casa = await abrirCasa(comTarefas(), useJogo);
-    expect(casa.c.jogo).toBe(true);
+    expect(casa.c.jogo).toBe(false);
     await casa.fazer(() => casa.c.mudar(d => ({ ...d, perfil: { ...d.perfil, ocultos: ['game'] } })));
     expect(casa.c.jogo).toBe(false);
     expect(casa.c.liga).toBe(false);

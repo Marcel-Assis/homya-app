@@ -87,7 +87,8 @@ test('a busca leva às páginas da Casa', () => {
   const ir = (q: string) => buscar(q)[0]?.ir;
   expect(ir('filmes')).toEqual({ rota: '/casa/filmes' });
   expect(ir('mural')).toEqual({ rota: '/casa/mural' });
-  expect(ir('loja')).toEqual({ rota: '/casa/pontos' });
+  /* o placar fora de vista (DEC-M-035): a busca não leva mais a Pontos e prêmios */
+  expect(ir('loja')).not.toEqual({ rota: '/casa/pontos' });
   expect(ir('anotacoes')).toEqual({ rota: '/notas?v=mine' });
   expect(ATALHOS.find(a => a.id === 'notas')?.ir).toEqual({ rota: '/nota/nova?v=mine' });
 });

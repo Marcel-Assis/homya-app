@@ -395,3 +395,9 @@ export function pcts(vals: number[], casas = 1) {
 }
 export { fmtPct };
 export type { Membro };
+
+/* O placar fora de vista (Gus, 05/12/2026, DEC-M-035: "Ficar só com a Liga"): Pontos e prêmios, o desafio e o prêmio da semana, os
+   combinados, a sequência, a missão em dupla e os "+pts" das listas saem das telas. A Liga, as bordas e os títulos ficam, e o banco
+   segue somando os pontos (a Liga é feita deles). Voltar = true aqui. */
+export const PLACAR_NA_TELA = false;
+export const placarNaTela = (jogo: boolean) => PLACAR_NA_TELA && jogo;

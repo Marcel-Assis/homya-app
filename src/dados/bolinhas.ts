@@ -8,6 +8,7 @@ import { useCtxCasa } from './casa';
 import { useDados } from './dados';
 import { abasComNovidade, type Aba } from './regras/bolinhas';
 import { naCasa } from './regras/casa';
+import { placarNaTela } from './regras/pontos';
 
 const ABAS: Aba[] = ['index', 'eu', 'casa', 'dinheiro'];
 /* Compras e as outras telas de dentro marcam a aba da seção */
@@ -36,7 +37,7 @@ export function useBolinhas(atual: string | undefined) {
     };
   }, [casaId, aba]);
 
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
   return useMemo(() => {
     if (!ctx || !eu) return new Set<Aba>();
     const hoje = hojeStr();

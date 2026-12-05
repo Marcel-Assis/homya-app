@@ -35,7 +35,8 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
 /* as linhas logo abaixo de Compras e Tarefas, no alto da Casa (Gus 01/11: Anotações estava lá embaixo); editar: só o Editar casa,
    que é configuração e fica no fim */
 /* seda: no jeito da Homya Seda (a Casa nova, Gus 04/12/2026), um bloco "Mais da casa" com as linhas no cartão de vidro */
-export function MaisDaCasa({ soEditar, moradores, seda }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean } = {}) {
+/* semMuralENotas: a Casa Seda já mostra o Mural e as Anotações num bloco próprio (MuralNaCasa, Gus 05/12/2026) */
+export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -57,7 +58,7 @@ export function MaisDaCasa({ soEditar, moradores, seda }: { soEditar?: boolean; 
       analises: E?.areas.length ? `Em dia ${E.pct}%` : undefined,
     },
   );
-  const linhas = todas.filter(l => tela.ligado(l.k, true));
+  const linhas = todas.filter(l => tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (

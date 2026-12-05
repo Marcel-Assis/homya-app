@@ -35,7 +35,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 
 ### O que cada uma faz
 
-- **Jogo da casa (pontos, meta e prêmio da semana)** (`gamificacao`): Pontos por tarefa, meta e prêmio da semana, sequência, harmonia, missão em dupla e loja; só com o jogo ligado. _Também: pontos, ranking, meta da casa, prêmio._
+- **Jogo da casa (pontos, meta e prêmio da semana)** (`gamificacao`): Pontos por tarefa, meta e prêmio da semana, sequência, missão em dupla e loja; só com o jogo ligado. Fora de vista desde a DEC-M-035 (PLACAR_NA_TELA = false em regras/pontos.ts) e a Harmonia desde a DEC-M-034; ficam a Liga, as bordas, os títulos e o nível. O banco segue somando os pontos. _Também: pontos, ranking, meta da casa, prêmio._
 - **Benefícios (catálogo das moedas, só admin)** (`gamificacao.beneficios`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O banco fica como está até o ok do Gus ou do Marcel.
 - **Anel de luz (borda do perfil e da casa) e títulos** (`gamificacao.bordas`): Homya Seda (Gus, 04/12/2026, escolheu "A. Anel de luz"): perfis e casas ganham um anel fino com luz difusa; o tom segue o nível (cobre 1 a 3, prata 4 a 6, ouro 7 a 9, a cor da casa do 10). Não se escolhe borda; as 73 bordas antigas e a surpresa do dia com vídeo saíram (o banco das bordas e de gift_state fica como está).
 - **Liga da casa** (`gamificacao.liga`): A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
@@ -59,17 +59,17 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2418 linhas)
+## Código (18 arquivos, 2426 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/casa/Pontos.tsx` | 651 | Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): | PaginaPontos, useValorDosPontos |
-| `src/dados/regras/pontos.ts` | 398 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
-| `src/dados/pontos.ts` | 320 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
+| `src/dados/regras/pontos.ts` | 404 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
+| `src/dados/pontos.ts` | 323 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
 | `src/dados/regras/ligas.ts` | 235 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
-| `src/components/casa/Liga.tsx` | 234 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
+| `src/components/casa/Liga.tsx` | 233 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/components/casa/Escudo.tsx` | 128 | O brasão de uma liga (Gus, 01/11): | fimDaCoroa, Escudo, NaCoroa |
 | `src/components/bordas/arte.ts` | 70 | O desenho de cada borda: | ARTE |
 | `src/components/bordas/Borda.tsx` | 62 | A borda do avatar na Homya Seda: | nomeDoAnel, FAIXAS_DO_ANEL, ComBorda |
@@ -130,7 +130,7 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (4)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -138,3 +138,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-019` Gus, 01/11/2026: Moedas do Plus (Gus 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`). (main:CLAUDE.md#L75)
 - `DEC-M-027` Gus, 04/12/2026: As bordas de perfis e casas viram um anel fino com luz difusa (Homya Seda). O tom acompanha o nível: cobre (1 a 3), prata (4 a 6), ouro (7 a 9) e a cor da casa (10 em diante); a casa usa a cor da casa. Não se escolhe borda: saem as 73 bord… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), cartão das bordas, opção "A. Anel de luz")
 - `DEC-M-029` Gus, 04/12/2026: Revê a DEC-M-027: o anel de luz segue, mas a pessoa escolhe a cor desde o começo: dez cores livres (Verde, Azul, Ametista, Âmbar, Rosa, Vermelho, Ciano, Lima, Branco e Aurora) e Cobre, Prata e Ouro, que se ganham pelo nível. Sem escolha, o… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), prints v42 aprovados às 21:28Z ("liga e cores das bordas aprovados"))
+- `DEC-M-034` Gus, 05/12/2026: A Harmonia sai de vista: some de Quem fez o quê (linha e janela), da página da casa na Liga e do texto de Nova casa; na lista de Título da casa, os 9 títulos da harmonia que a casa ainda não ganhou somem (os já ganhos e o em uso ficam). Se… (thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "Tirar a Harmonia do app?", opção "Tirar a Harmonia de vista" às 07:44Z)
+- `DEC-M-035` Gus, 05/12/2026: O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" n… (thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z)

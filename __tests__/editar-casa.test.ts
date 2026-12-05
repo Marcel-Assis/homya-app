@@ -1,5 +1,5 @@
 /* Editar casa: o que libera cada borda e título e o que vai para households. */
-import { emojiDaCasa, molduraLiberada, MOLDURAS, mudancasDaCasa, primeiroEmoji, tituloLiberado, TITULOS, type Liberados } from '../src/dados/regras/editarCasa';
+import { emojiDaCasa, molduraLiberada, MOLDURAS, mudancasDaCasa, primeiroEmoji, tituloLiberado, titulosDaLista, TITULOS, type Liberados } from '../src/dados/regras/editarCasa';
 import { ARTE_CASA } from '../src/components/bordas/casa';
 
 const L = (p: Partial<Liberados> = {}): Liberados => ({ titulos: ['h0'], itens: [], harmonia: 0, liga: 0, ligaMelhor: 0, publica: true, ...p });
@@ -50,4 +50,14 @@ test('Liberar tudo (admin): todo título e toda borda da casa valem', () => {
   expect(TITULOS.every(t => tituloLiberado(t[0], L({ tudo: true })))).toBe(true);
   expect(MOLDURAS.every(m => molduraLiberada(m[0], L({ tudo: true })))).toBe(true);
   expect(MOLDURAS.every(m => molduraLiberada(m[0], L()))).toBe(false);
+});
+
+test('títulos: os da Harmonia ainda não ganhos saem da lista; os ganhos e o em uso ficam (Gus, 05/12/2026)', () => {
+  const a = titulosDaLista(L(), null);
+  expect(a.faltam.some(t => t[3] === 'harm')).toBe(false);
+  expect(a.seus.map(t => t[0])).toEqual(['h0']);
+  expect(a.total).toBe(TITULOS.length - 9);
+  const b = titulosDaLista(L({ titulos: ['h0', 'h2'] }), 'h5');
+  expect(b.seus.map(t => t[0])).toEqual(['h0', 'h2', 'h5']);
+  expect(b.total).toBe(TITULOS.length - 7);
 });
