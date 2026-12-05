@@ -14,7 +14,7 @@ import { useDados } from '@/dados/dados';
 import { useMudarAcesso } from '@/dados/morador';
 import { useParados } from '@/dados/parado';
 import { ehDependente, haQuanto, regraDoParado } from '@/dados/regras/casa';
-import { quemFezAgora } from '@/dados/regras/pontos';
+import { placarNaTela, quemFezAgora } from '@/dados/regras/pontos';
 import { usePerfil } from '@/dados/perfil';
 import { erroDoAcesso, PERMISSOES, permDe, podeMudarAcesso } from '@/dados/regras/acesso';
 import { bordaDe, escolhaDoAnelDe, nivel, nomeDaBorda, selos, tituloDe } from '@/dados/regras/perfil';
@@ -114,7 +114,7 @@ function OQueFez({ uid, jogo }: { uid: string; jogo: boolean }) {
   const sem = quemFezAgora(ctx, 'semana').find(x => x.m.user_id === uid),
     mes = quemFezAgora(ctx, 'mes').find(x => x.m.user_id === uid);
   const ultimas = ctx.conclusoes.filter(x => x.user_id === uid && !x.private).slice(0, 5);
-  const det = (x?: { n: number; p: number }) => (x?.n ? `${x.n} ${x.n === 1 ? 'tarefa' : 'tarefas'}${jogo ? ` · ${x.p} pts` : ''}` : 'nada ainda');
+  const det = (x?: { n: number; p: number }) => (x?.n ? `${x.n} ${x.n === 1 ? 'tarefa' : 'tarefas'}${placarNaTela(jogo) ? ` · ${x.p} pts` : ''}` : 'nada ainda');
   return (
     <>
       <Grupo rotulo="O que fez">

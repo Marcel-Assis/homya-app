@@ -1135,6 +1135,27 @@ decisoes:
   quem: Gus
   datas:
   - 05/12/2026
+  fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "Tirar a Harmonia do app?", opção "Tirar a Harmonia de vista" às 07:44Z
+  texto: 'A Harmonia sai de vista: some de Quem fez o quê (linha e janela), da página da casa na Liga e do texto de Nova casa; na lista de Título da casa, os 9 títulos da harmonia que a casa ainda não ganhou somem (os já ganhos e o em uso ficam). Sem migração: o banco segue calculando households.harmony e as bordas da harmonia continuam valendo para quem já tem.'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o jogo da casa sair de vez, ou se a Harmonia voltar.
+- id: DEC-M-035
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z
+  texto: 'O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" nas listas, e no perfil Sequência e Pontos no total. Ficam a Liga em destaque na Casa, as bordas, os títulos, o nível (o tom do anel) e as medalhas e prêmios do pódio. A chave em O que aparece nas telas passa a se chamar "Liga, bordas e títulos". Sem migração: o banco segue somando os pontos, que fazem a liga. Voltar = PLACAR_NA_TELA true em regras/pontos.ts.'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as casas sentirem falta do desafio da semana ou do prêmio combinado.
+- id: DEC-M-036
+  quem: Gus
+  datas:
+  - 05/12/2026
   fonte: thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu")
   texto: 'As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer, nome!" com o nome da Apple ou do Google (sem perguntar o apelido), a pergunta "Quais tarefas a casa tem toda semana?" (as comuns marcadas; tocar no nome muda dias e horário; revezando ou cada um pega), "O que você quer resolver agora?" sem as opções de tarefas, "Montando a casa" com o que é feito de verdade, os avisos explicados antes do pedido do celular, o convite, "Como você conheceu o Homya?" (opcional, guardado em private.como_conheceu) e "Tudo pronto". Nos exemplos, só nomes de mentira. Migração v197: set_como_conheceu e o revezamento que espera quem entrar (opts.rj; o banco põe a pessoa na vez ao entrar na casa). Sem tela de assinatura, localização ou unidades.'
   modulos:

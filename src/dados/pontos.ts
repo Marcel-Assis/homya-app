@@ -18,6 +18,7 @@ import {
   DUO_TITULO,
   harmonia,
   minhaMissao,
+  placarNaTela,
   pontosPorSemana,
   progressoDaMissao,
   semanasBatidas,
@@ -45,8 +46,9 @@ export function useJogo() {
   const flags = dados.perfil.flags;
   const flag = (k: string) => !flags || flags[k] !== false;
   const solo = dados.membros.length < 2;
+  /* jogo: o placar (pontos, desafio, prêmios), fora de vista pela DEC-M-035; a liga segue a chave da pessoa */
   return {
-    jogo,
+    jogo: placarNaTela(jogo),
     solo,
     mural: !solo && flag('mural'),
     liga: ligaLigada({ jogo, flagRanking: flag('ranking') }),
@@ -271,7 +273,8 @@ export function useMural() {
     if (casaId) ler<string>(vistoKey(casaId), '').then(setVisto);
   }, [casaId]);
   /* recados novos: de outra pessoa, depois da última vez que você abriu o mural */
-  const novos = visto == null ? 0 : dados.recados.filter(p => p.user_id !== eu && String(p.created_at) > visto).length;
+  const ehNovo = (p: { user_id: string; created_at: string }) => visto != null && p.user_id !== eu && String(p.created_at) > visto;
+  const novos = dados.recados.filter(ehNovo).length;
   const marcarVisto = useCallback(() => {
     if (!casaId) return;
     const agora = new Date().toISOString();
@@ -315,5 +318,5 @@ export function useMural() {
     },
     [casaId, dados.casa.regras, mudar, escrever],
   );
-  return { recados: dados.recados, regras: regrasDe(dados.casa.regras), novos, marcarVisto, escrever, apagar, salvarRegras };
+  return { recados: dados.recados, regras: regrasDe(dados.casa.regras), novos, ehNovo, marcarVisto, escrever, apagar, salvarRegras };
 }

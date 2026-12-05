@@ -74,8 +74,9 @@ funcionalidades:
     estado: implementada
   - id: casa.mural
     nome: Mural e regras da casa
-    arquivos: ["src/app/(abas)/casa/mural.tsx"]
-    simbolos: [src/components/casa/Mural.tsx#PaginaMural, src/dados/pontos.ts#useMural, src/dados/pontos.ts#regrasDe]
+    descricao: Recados da casa (30 dias) e regras. Na Casa, um bloco "Mural" abaixo de "Na semana" mostra os 2 últimos recados e a linha das Anotações da casa; "Escrever" abre o mural já na janela de escrever (/casa/mural?abrir=escrever). Sozinho, o bloco mostra só as Anotações.
+    arquivos: ["src/app/(abas)/casa/mural.tsx", src/components/casa/MuralNaCasa.tsx]
+    simbolos: [src/components/casa/Mural.tsx#PaginaMural, src/components/casa/MuralNaCasa.tsx#MuralNaCasa, src/dados/pontos.ts#useMural, src/dados/pontos.ts#regrasDe]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.quemfez
@@ -101,7 +102,7 @@ funcionalidades:
     modulo: gamificacao
     nome: Jogo da casa (pontos, meta e prêmio da semana)
     aliases: [pontos, ranking, meta da casa, prêmio]
-    descricao: Pontos por tarefa, meta e prêmio da semana, sequência, harmonia, missão em dupla e loja; só com o jogo ligado.
+    descricao: Pontos por tarefa, meta e prêmio da semana, sequência, missão em dupla e loja; só com o jogo ligado. Fora de vista desde a DEC-M-035 (PLACAR_NA_TELA = false em regras/pontos.ts) e a Harmonia desde a DEC-M-034; ficam a Liga, as bordas, os títulos e o nível. O banco segue somando os pontos.
     onde: Casa › Pontos e prêmios (/casa/pontos)
     arquivos: ["src/app/(abas)/casa/pontos.tsx"]
     simbolos: [src/components/casa/Pontos.tsx#PaginaPontos, src/dados/pontos.ts#useJogo, src/dados/pontos.ts#useRanking, src/dados/regras/casa.ts#placar, src/components/casa/Janelas.tsx#JanelaMeta, src/dados/aprovar.ts#useAprovarPontos]

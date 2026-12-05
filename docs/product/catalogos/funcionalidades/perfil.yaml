@@ -149,7 +149,7 @@ funcionalidades:
     modulo: onboarding
     nome: Boas-vindas e nova casa
     aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar]
-    descricao: 'Abertura de cinco cartões antes de entrar (tarefas, contas, compras, orçamento, IA), "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-034).'
+    descricao: 'Abertura de cinco cartões antes de entrar (tarefas, contas, compras, orçamento, IA), "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-036).'
     simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
     regras_estado: nos-filhos
     estado: implementada

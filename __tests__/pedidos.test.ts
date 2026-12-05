@@ -158,3 +158,7 @@ test('a liga perto da próxima nos últimos dias do mês fica no sino; no últim
   const ult = pedidos(entrada({ ranking, agora: new Date('2026-10-31T12:00:00-03:00').getTime() }));
   expect(pedidosDoHoje(ult).alto?.k).toBe('liga');
 });
+
+test('com o placar fora de vista (DEC-M-035), saem a dupla e a sequência; o jogo ligado segue valendo para a liga', () => {
+  expect(pedidos(entrada({ jogo: true, placar: false, missoes: [missao], seq: { n: 12, falta: 1 } }))).toEqual([]);
+});
