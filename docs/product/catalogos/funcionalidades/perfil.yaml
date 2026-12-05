@@ -34,7 +34,7 @@ funcionalidades:
     modulo: privacidade
     nome: Conta (senha, baixar dados, excluir cadastro, termos)
     aliases: [lgpd, exportar dados, excluir conta, apagar conta]
-    simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/components/eu/Conta.tsx#abrirPrivacidade]
+    simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/dados/compartilharArquivo.ts#compartilharArquivo, src/components/eu/Conta.tsx#abrirPrivacidade]
     integracoes: [I31]
     regras:
     - regra: 'Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho.'

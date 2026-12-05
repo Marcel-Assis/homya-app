@@ -113,7 +113,7 @@
   "src/components/eu/CartaoTarefas.tsx": [[29,"Tarefas"]],
   "src/components/eu/Casas.tsx": [[91,"Criar casa"],[96,"Entrar com código"],[117,"Isso não pode ser desfeito"]],
   "src/components/eu/Constancia.tsx": [[104,"Constância"],[119,"Fechar as 5 semanas"]],
-  "src/components/eu/Conta.tsx": [[71,"Excluir cadastro"],[72,"Isso não pode ser desfeito"],[82,"Para confirmar, escreva EXCLUIR"],[114,"Alterar senha"],[116,"Nova senha"],[129,"Mostrar a senha"]],
+  "src/components/eu/Conta.tsx": [[72,"Excluir cadastro"],[73,"Isso não pode ser desfeito"],[83,"Para confirmar, escreva EXCLUIR"],[115,"Alterar senha"],[117,"Nova senha"],[130,"Mostrar a senha"]],
   "src/components/eu/Desempenho.tsx": [[20,"Desempenho"],[22,"Média, melhor dia e constância"],[28,"Período do gráfico"]],
   "src/components/eu/EscolherCorDaCasa.tsx": [[17,"Cor da casa"]],
   "src/components/eu/FormDieta.tsx": [[219,"Hora"],[233,"Alimento"],[237,"Arroz"],[243,"Quantas"],[251,"Por dia"],[314,"Medida"],[368,"Adicionar refeição"],[386,"Em que dias"],[388,"Dias da dieta"],[396,"Quantas pessoas comem"],[407,"Alvo de kcal (opcional)"],[410,"Objetivo"],[418,"Sexo"],[427,"Peso (kg)"],[436,"Altura (cm)"],[446,"Idade"],[456,"Ou escreva o alvo (kcal por dia)"],[474,"Período da compra"],[477,"Período da compra"],[485,"Verba"],[494,"Outro valor (R$)"],[506,"O anel mostra"],[508,"O anel mostra"],[516,"Avisar da verba"],[538,"Voltar"],[576,"O Homya não conhece este alimento: escreva as kcal para ele entrar na conta do dia."],[599,"Mudar kcal"]],
