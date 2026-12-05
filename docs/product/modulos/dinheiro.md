@@ -146,7 +146,7 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (34 arquivos, 8900 linhas)
+## Código (34 arquivos, 8898 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -166,9 +166,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Bolso.tsx` | 218 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
 | `src/app/(abas)/dinheiro/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
-| `src/app/(abas)/dinheiro/bolsos.tsx` | 147 | Bolsos (Dinheiro › Bolsos, Gus 02/11): | PaginaBolsos |
 | `src/app/(abas)/dinheiro/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
 | `src/dados/regras/plano.ts` | 146 | O Plano do mês (js/plano.js do PWA), sem tela e sem rede (testado em __tests__/plano-pwa.test.ts): | semPlano, PARTES, DIVISOES, PADRAO, TIPOS_CONTA, tipoDaConta, divisaoOk, divisaoTxt, configDoPlano, parteDoTipo, limitesDoPlano, planoDoMes, fraseDoPlano, limi… |
+| `src/app/(abas)/dinheiro/bolsos.tsx` | 145 | Bolsos (Dinheiro › Bolsos, Gus 02/11): | PaginaBolsos |
 | `src/dados/regras/analises.ts` | 139 | Análises de Dinheiro, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
 | `src/dados/regras/guardar.ts` | 130 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam |
 | `src/app/(abas)/dinheiro/categoria/[k].tsx` | 122 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |

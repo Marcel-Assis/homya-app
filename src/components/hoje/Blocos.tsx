@@ -70,7 +70,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
   const criar = useCriarDireto();
   const feitos = p.xs.filter(x => x.feito).length;
   return (
-    <View className="mb-6">
+    <View>
       <Divisoria titulo={`Primeiros passos · ${feitos} de ${p.xs.length}`} />
       <Grupo className="mb-0">
         {p.xs.map(x => (

@@ -1,12 +1,14 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
-import type { Cor } from '@/tema/tokens';
+import { FONTE, type Cor } from '@/tema/tokens';
+import { useSeda } from '@/tema/TemaProvider';
+import { tam } from '@/tema/escala';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
 import { MOV, SetaQueGira } from './Movimento';
@@ -15,7 +17,8 @@ import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
 /* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
-export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; junto?: boolean }) {
+/* semIcone: as linhas não têm ícone, então o fio começa no nome, junto da margem (varredura, Gus 04/12: o fio recuado ficava desalinhado) */
+export function Grupo({ rotulo, nota, children, className, brilho, acao, junto, semIcone }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; junto?: boolean; semIcone?: boolean }) {
   const filhos = Children.toArray(children).filter(Boolean);
   /* menu num cartão só (curadoria de espaço, Gus 01/11): quando todas as linhas são de menu (Linha, LinhaChave, Escolha), o grupo
      vira um cartão com o fio entre elas, como nos Ajustes do iPhone; o que se marca (LinhaItem) continua em pílulas soltas */
@@ -34,7 +37,7 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }
               <View key={k} className="overflow-hidden rounded-[20px] bg-card">
                 {p.linhas.map((f, i) => (
                   <Fragment key={i}>
-                    {i ? <View className="ml-16 h-px bg-border" /> : null}
+                    {i ? <View className={cn(semIcone ? 'ml-4' : 'ml-16', 'h-px bg-border')} /> : null}
                     {f}
                   </Fragment>
                 ))}
@@ -73,22 +76,21 @@ export function SecaoDoGrupo({ titulo }: { titulo: string }) {
 }
 
 /* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11), em maiúsculas como na Rotina flexível (Gus 12/11): separa os blocos de uma lista ("Agora", "Da casa") */
+/* o título de seção: à esquerda, no tamanho e no tom das telas Seda (SecaoSeda), com a ação à direita em texto suave
+   (varredura, Gus 04/12: antes ficava centrado entre dois fios, diferente das telas novas) */
 export function Divisoria({ titulo, acao, className }: { titulo: string; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; className?: string }) {
+  const { cores } = useSeda();
   return (
-    <View accessibilityRole="header" className={cn('mb-2 min-h-[28px] flex-row items-center gap-3', className)}>
-      <View className="h-px flex-1 bg-border" />
-      <Texto estilo="rotulo" tom="suave" numberOfLines={1}>
+    <View accessibilityRole="header" className={cn('mb-2 min-h-[28px] flex-row items-center gap-3 px-1', className)}>
+      <Text numberOfLines={1} style={{ flex: 1, fontSize: tam(18), fontFamily: FONTE.media, color: cores.texto }}>
         {titulo}
-      </Texto>
-      <View className="h-px flex-1 bg-border" />
+      </Text>
       {acao ? (
         <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} hitSlop={8} className="-my-2 min-h-toque justify-center">
           {acao.icone ? (
             <Icone icone={acao.icone} tamanho={16} cor="muted-foreground" />
           ) : (
-            <Texto estilo="detalhe" tom="destaque" className="font-media">
-              {acao.titulo}
-            </Texto>
+            <Text style={{ fontSize: tam(14), fontFamily: FONTE.regular, color: cores['texto-suave'] }}>{acao.titulo}</Text>
           )}
         </Pressable>
       ) : null}

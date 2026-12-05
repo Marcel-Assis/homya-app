@@ -82,7 +82,7 @@ function PaginaLivro() {
       </Capa>
 
       {e !== 'quero' ? (
-        <View className="mb-6">
+        <View>
           <Blocos>
             <Bloco className="w-[48.25%]" rotulo="Começou" valor={l.de ? curto(l.de) : '—'} detalhe={l.de ? 'primeira leitura' : 'nada anotado'} />
             <Bloco className="w-[48.25%]" rotulo="Páginas lidas" valor={fmt(Math.round(l.pags))} detalhe={`em ${l.dias} ${l.dias === 1 ? 'dia' : 'dias'}`} quente />

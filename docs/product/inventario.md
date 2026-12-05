@@ -160,7 +160,7 @@
 | `Pagina` | `src/app/(abas)/eu/perfil/titulo.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
 | `Pagina` | `src/app/(abas)/eu/plus.tsx:22` | corpo da rota (plus) |
-| `PaginaBolsos` | `src/app/(abas)/dinheiro/bolsos.tsx:22` | `dinheiro.bolsos` |
+| `PaginaBolsos` | `src/app/(abas)/dinheiro/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:274` | `gamificacao.bordas` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:30` | `gamificacao.liga` |

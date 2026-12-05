@@ -62,7 +62,7 @@ export function EvolucaoEstudo({ g, c }: { g: Habito; c: Ctx }) {
     qs = questoesDe(doEstudo(g, c).filter(e => e.on_day >= s0));
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Na semana" valor={hm(minutos(g, c, s0, proximo('week', s0)))} detalhe="de estudo" />
           <Bloco className="w-[48.25%]" rotulo="Questões na semana" valor={String(qs.q)} detalhe={qs.q ? `${qs.a} certas` : 'nenhuma anotada'} quente />
@@ -70,7 +70,7 @@ export function EvolucaoEstudo({ g, c }: { g: Habito; c: Ctx }) {
       </View>
       {(<PreviaPlus titulo="O mês, cada matéria, o acerto e quando você rende mais" motivo="As análises do estudo (o mês, cada matéria, o acerto e a parte do dia) são do Homya Plus.">
         <>
-          <View className="mb-6">
+          <View>
             <Blocos>
               <Bloco className="w-full" rotulo="No mês" valor={hm(noMes)} detalhe={`${new Set(doMes.map(e => e.on_day)).size} dias de estudo`} />
             </Blocos>

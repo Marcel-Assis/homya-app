@@ -51,7 +51,7 @@ export function EvolucaoHumor({ g, c }: { g: Habito; c: Ctx }) {
     P = oQuePesa(g, c);
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Na semana" valor={S.length ? nomeDoHumor(m) : '—'} detalhe={S.length ? `média ${fmt(Math.round(m * 10) / 10)} de 5` : 'nada anotado'} />
           <Bloco className="w-[48.25%]" rotulo="Dias anotados" valor={String(S.length)} detalhe="nesta semana" quente />
@@ -77,7 +77,7 @@ export function EvolucaoAgua({ g, c }: { g: Habito; c: Ctx }) {
     melhor = U.reduce<{ dia: string; v: number } | null>((a, x) => (!a || x.v > a.v ? x : a), null);
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Média da semana" valor={ml(D.reduce((a, x) => a + x, 0) / D.length)} detalhe={`alvo: ${ml(T)}`} />
           <Bloco className="w-[48.25%]" rotulo="No alvo" valor={`${D.filter(x => T && x >= T).length} de ${D.length}`} detalhe="dias da semana" quente />
@@ -100,7 +100,7 @@ export function EvolucaoParar({ g, c }: { g: Habito; c: Ctx }) {
     m0 = inicio('month', c.hoje);
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Dias sem" valor={fmt(diasSem(g, c))} detalhe="desde a última vez" quente />
           <Bloco className="w-[48.25%]" rotulo="Na semana" valor={String(R.filter(e => e.on_day >= s0).length)} detalhe="recaídas" />
@@ -148,7 +148,7 @@ export function EvolucaoCiclo({ g, c }: { g: Habito; c: Ctx }) {
     .map(x => nomeDoSintoma(x[0]));
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Hoje" valor={I.day ? `Dia ${I.day}` : '—'} detalhe={I.phase || 'do ciclo'} />
           <Bloco className="w-[48.25%]" rotulo="Próxima" valor={I.next ? curto(I.next) : '—'} detalhe={I.next ? `em ${dias(Math.max(0, diasEntre(c.hoje, I.next)))}` : 'anote um ciclo'} quente />

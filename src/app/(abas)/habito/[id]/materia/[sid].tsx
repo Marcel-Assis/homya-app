@@ -48,7 +48,7 @@ function PaginaMateria() {
           {ehCiclo(x) ? (daVez(g, ctx, x)?.id === m.id ? 'é a da vez no ciclo' : `peso ${m.w || 1} no ciclo`) : diasTexto(m.wd)}
         </Texto>
       </Capa>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo={travas.histDesde ? 'Este mês' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
           <Bloco className="w-[48.25%]" rotulo="Questões" valor={String(q.q)} detalhe={q.q ? `${q.a} certas` : 'nenhuma anotada'} quente />

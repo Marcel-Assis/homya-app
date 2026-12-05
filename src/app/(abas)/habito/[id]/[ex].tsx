@@ -32,7 +32,7 @@ function PaginaExercicio() {
     <Tela titulo={nomeDoExercicio(g, ex)} voltar={[g.title, `/habito/${g.id}` as never]} aba="eu">
       <SeriesDoExercicio key={ex} g={g} c={ctx} ex={ex} aoSair={sair} />
       {<PreviaPlus titulo="Recorde e melhor volume" motivo="Os recordes de cada exercício são do Homya Plus.">
-        <View className="mb-6">
+        <View>
           <Blocos>
             <Bloco className="w-[48.25%]" rotulo="Recorde" valor={rec ? `${fmt(rec)} kg` : '—'} detalhe="maior peso" quente />
             <Bloco className="w-[48.25%]" rotulo="Melhor volume" valor={melhorVol ? `${fmt(Math.round(melhorVol))} kg` : '—'} detalhe="num treino" />
