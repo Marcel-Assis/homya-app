@@ -58,7 +58,8 @@ export function PreviaDaCasa() {
                 { nome: 'Lazer', valor: brl(310), parte: 0.13, cor: CORES_DOS_TIPOS[2] },
               ]}
             />
-            <PreviaAcerto de="Ana" para="Bruno" frase="Ana deve a Bruno" valor={brl(293)} />
+            {/* o exemplo nunca usa nome de pessoa (Gus 05/12: a casa de cada um tem outros nomes) */}
+            <PreviaAcerto de="Outra" para="Você" frase="Alguém da casa te deve" valor={brl(293)} />
           </>
         ) : (
           <>
