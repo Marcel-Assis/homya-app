@@ -2859,6 +2859,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/revenuecat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3933,6 +3937,12 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
+   ]
+  },
+  "src/components/eu/CartaoDoResultado.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/CartaoNotas.tsx": {
@@ -5368,6 +5378,12 @@
     "remedios"
    ]
   },
+  "src/dados/regras/resultadoPlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5633,9 +5649,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 580,
-   "ligados": 348,
-   "justificados": 154,
+   "total": 583,
+   "ligados": 350,
+   "justificados": 155,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

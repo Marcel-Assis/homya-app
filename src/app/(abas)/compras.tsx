@@ -19,6 +19,8 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos } from '@/components/eu/Plus';
+import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
+import { produtoEmVariosMercados } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
@@ -36,7 +38,7 @@ import {
 } from '@/dados/regras/compras';
 import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { brl, hojeStr } from '@/lib/datas';
+import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -340,6 +342,11 @@ function ListaMercado() {
             <BotaoSeda titulo="Agora não" contorno onPress={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
           </View>
         </CartaoVidro>
+      ) : null}
+
+      {/* no Grátis, depois da primeira compra registrada, o cartão do resultado do mercado (estratégia do Plus, Gus 05/12/2026) */}
+      {dados.idas.length ? (
+        <CartaoDoResultado aba="compras" dados={{ mes: nomeMes(mesChave()), outro: null, produto: produtoEmVariosMercados(dados.idas, dados.itensIdas) }} />
       ) : null}
 
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}

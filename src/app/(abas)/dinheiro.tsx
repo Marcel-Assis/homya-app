@@ -30,6 +30,7 @@ import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
+import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
 import { usePerfil } from '@/dados/perfil';
 import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
@@ -74,7 +75,7 @@ export default function Dinheiro() {
     agora = mesChave();
   const [k0, setK] = useState(agora);
   /* no Grátis, os meses de antes de histDesde ficam no Homya Plus (o dado continua guardado) */
-  const { histDesde } = useTravas();
+  const { histDesde, gratis } = useTravas();
   const k = histDesde && k0 < histDesde ? histDesde : k0;
   // vindo do Ano das Análises: abre naquele mês
   const q = useLocalSearchParams<{ k?: string }>();
@@ -424,7 +425,8 @@ export default function Dinheiro() {
           </CartaoVidro>
 
           {/* 2. O acerto do mês: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
-          {varios && vista !== 'eu' && k <= agora ? (
+          {/* no Grátis, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão do resultado (estratégia do Plus, Gus 05/12/2026) */}
+          {varios && vista !== 'eu' && k <= agora && !gratis ? (
             <CartaoVidro>
               <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>ACERTO DO MÊS</Text>
               <View style={s.acerto}>
@@ -496,7 +498,18 @@ export default function Dinheiro() {
 
           {/* 5. Para onde foi: os tipos que mais levaram no mês, com a barra de cada um (o que saiu de verdade, como as Análises);
               o toque no tipo abre a página dele (o Mercado, o histórico do mercado; o Carro, o carro) e o título, as Análises */}
-          {fatiasDoMes.length ? (
+          {gratis && k === agora && (M.lista.length || T.saiu) ? (
+            <CartaoDoResultado
+              aba="dinheiro"
+              dados={{
+                mes: Maiuscula(mes),
+                outro: varios ? (dados.membros.find(m => m.user_id !== eu)?.display_name ?? null) : null,
+                verbaDoMercado: dados.mercado.valor ? brl(dados.mercado.valor).replace(/,00$/, '') : null,
+              }}
+            />
+          ) : null}
+
+          {fatiasDoMes.length && !gratis ? (
             <SecaoSeda titulo="Para onde foi" acao={{ titulo: 'Análises', aoTocar: abrirAnalises, rotulo: 'Abrir as Análises' }}>
               <CartaoVidro>
                 {fatiasDoMes.map((x, i) => (
@@ -522,7 +535,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 6. Os últimos gastos do mês; o título abre o Extrato */}
-          {ultimos.length ? (
+          {ultimos.length && !gratis ? (
             <SecaoSeda titulo="Últimos gastos" acao={{ titulo: 'Extrato', aoTocar: () => abrirGastos(), rotulo: 'Abrir o extrato' }}>
               <CartaoVidro>
                 {ultimos.map((g, i) => (
@@ -557,7 +570,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 5. Os limites por tipo do Plano, à vista: quanto já foi e quanto ainda dá */}
-          {lims.length || (!dep && k === agora) ? (
+          {(lims.length || (!dep && k === agora)) && !gratis ? (
             <SecaoSeda titulo="Limites do mês" acao={{ titulo: 'Plano', aoTocar: abrirPlano, rotulo: 'Abrir o Plano' }}>
               {!lims.length ? (
                 <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Diga quanto pode ir para o mercado, o lazer e o resto: o Homya avisa antes de passar.</Text>

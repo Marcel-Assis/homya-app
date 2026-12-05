@@ -21,8 +21,9 @@ import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
 import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
+import { PROMESSA_DO_PLUS, RESULTADO_DO_PLUS } from '@/dados/regras/resultadoPlus';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -57,7 +58,9 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   const aoFechar = aoFim;
   const { plano } = usePerfil();
   const aviso = useAviso();
-  const [per, setPer] = useState<Periodo>('mes');
+  /* o Anual já escolhido: o valor por mês dele (R$ 9,99) faz do Mensal a âncora (estratégia do Plus, Gus 05/12/2026) */
+  const [per, setPer] = useState<Periodo>('ano');
+  const [mais, setMais] = useState(false);
   const [faq, setFaq] = useState<number | null>(null);
   const { recarregar } = useDados();
   const loja = lojaDisponivel();
@@ -113,10 +116,10 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
       <View style={s.alto}>
         <Gem color={cores.texto} size={tam(28)} strokeWidth={traco(tam(28))} />
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
-          O seu Plus, em todas as suas casas
+          {PROMESSA_DO_PLUS}
         </Text>
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
-          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Teste ${PLAN_TRIAL} dias grátis e cancele quando quiser.` : `Você está no ${PLAN_NAME[plano]}.`)}
+          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. O Plus é só seu e vale em todas as suas casas.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Text>
       </View>
 
@@ -137,14 +140,37 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
         </View>
         <Text style={[s.pitch, { color: cores['texto-suave'] }]}>{per === 'ano' ? `${PLAN_PITCH} · só ${brl(v / 12)} por mês` : PLAN_PITCH}</Text>
         <DivisorSeda />
-        <View style={s.lista}>
-          {PLAN_PLUS.map(x => (
-            <View key={x} style={s.item}>
-              <Check color={cores.ok} size={tam(18)} strokeWidth={traco(tam(18))} />
-              <Text style={[s.itemTexto, { color: cores.texto }]}>{x}</Text>
+        <View style={s.resultado}>
+          {RESULTADO_DO_PLUS.map(x => (
+            <View key={x.titulo} style={s.linhaResultado}>
+              <View style={[s.faixa, { backgroundColor: cores.ok }]} />
+              <View style={s.flex}>
+                <Text style={[s.resultadoTitulo, { color: cores.texto }]}>{x.titulo}</Text>
+                <Text style={[s.resultadoDetalhe, { color: cores['texto-suave'] }]}>{x.detalhe}</Text>
+              </View>
             </View>
           ))}
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: mais }}
+          onPress={() => setMais(!mais)}
+          style={({ pressed }) => [s.maisLinha, pressed && { opacity: 0.6 }]}>
+          <Text style={[s.maisTexto, { color: cores['texto-suave'] }]}>E mais: hábitos, bolsos, histórico…</Text>
+          <View style={{ transform: [{ rotate: mais ? '180deg' : '0deg' }] }}>
+            <ChevronDown color={cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} />
+          </View>
+        </Pressable>
+        {mais ? (
+          <View style={s.lista}>
+            {PLAN_PLUS.map(x => (
+              <View key={x} style={s.item}>
+                <Check color={cores.ok} size={tam(18)} strokeWidth={traco(tam(18))} />
+                <Text style={[s.itemTexto, { color: cores.texto }]}>{x}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {atual ? (
           <View style={s.ja}>
             <Pilula tom="ok">Você já tem o Plus</Pilula>
@@ -152,11 +178,12 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
         ) : (
           <View style={s.botao}>
             <BotaoSeda
-              titulo={teste ? `Testar ${PLAN_TRIAL} dias grátis` : 'Assinar o Homya Plus'}
+              titulo={teste ? `Experimentar ${PLAN_TRIAL} dias grátis` : 'Assinar o Homya Plus'}
               enviando={enviando === 'plus'}
               disabled={!!enviando}
               onPress={testar}
             />
+            {teste ? <Text style={[s.aviso, { color: cores['texto-suave'] }]}>Avisamos 2 dias antes da cobrança. Cancele quando quiser.</Text> : null}
           </View>
         )}
       </CartaoVidro>
@@ -227,6 +254,15 @@ const s = StyleSheet.create({
   preco: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   pitch: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: tam(2), marginBottom: ESPACO_SEDA[2] },
   lista: { gap: ESPACO_SEDA[2], paddingVertical: ESPACO_SEDA[2] },
+  resultado: { gap: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[3], paddingBottom: ESPACO_SEDA[2] },
+  linhaResultado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
+  faixa: { width: 3, borderRadius: RAIO_SEDA.faixa },
+  flex: { flex: 1, gap: tam(2) },
+  resultadoTitulo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
+  resultadoDetalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
+  maisLinha: { minHeight: ESPACO_SEDA.toque, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  maisTexto: { fontSize: tam(14), fontFamily: FONTE.media },
+  aviso: { fontSize: tam(13), fontFamily: FONTE.regular, textAlign: 'center', marginTop: ESPACO_SEDA[3] },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[3] },
   itemTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(20), fontFamily: FONTE.regular },
   ja: { alignItems: 'center', marginTop: ESPACO_SEDA[3] },

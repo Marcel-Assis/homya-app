@@ -13,6 +13,7 @@ import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
+import { CartaoDoResultado } from '@/components/eu/CartaoDoResultado';
 import { MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
@@ -223,6 +224,9 @@ export default function Casa() {
             })}
           </SecaoSeda>
         ) : null}
+
+        {/* no Grátis, o cartão do resultado da casa (estratégia do Plus, Gus 05/12/2026), só com mais de um morador */}
+        {dados.membros.length > 1 ? <CartaoDoResultado aba="casa" dados={{ mes: '', outro: dados.membros.find(m => m.user_id !== eu)?.display_name ?? null }} /> : null}
 
         {/* 3. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
         {!nova ? (
