@@ -1,30 +1,17 @@
-/* Seu perfil › Homya Plus: a página dos planos, sempre no escuro com a paleta da pessoa (como a janela das travas) */
-import { View } from 'react-native';
+/* Seu perfil › Homya Plus: a página dos planos, na Homya Seda e no tema da pessoa (Gus, 05/12/2026) */
 import { useRouter } from 'expo-router';
 
 import { Tela } from '@/components/ui/Tela';
 import { Planos } from '@/components/eu/Planos';
 import { SoComPlanos } from '@/components/eu/Plus';
-import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 
-function NoEscuro() {
+export default function Pagina() {
   const router = useRouter();
-  const { estilo } = useTema();
   return (
-    <View style={estilo} className="flex-1 bg-background">
+    <SoComPlanos>
       <Tela titulo="Homya Plus" voltar={['Seu perfil', '/voce']}>
         <Planos aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/voce'))} />
       </Tela>
-    </View>
-  );
-}
-
-export default function Pagina() {
-  return (
-    <SoComPlanos>
-      <TemaEscuro>
-        <NoEscuro />
-      </TemaEscuro>
     </SoComPlanos>
   );
 }

@@ -45,7 +45,11 @@ export const fraseDoLimite = (k: string) => {
 };
 /* o que o Plus dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
+/* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
+   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1 */
+export const PLAN_IA = { gratis: 5, plus: 400 } as const;
 export const PLAN_PLUS = [
+  `A IA do Homya com ${PLAN_IA.plus} pedidos por mês`,
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
   'Contas e tarefas que se repetem sozinhas, sem limite',
@@ -55,6 +59,7 @@ export const PLAN_PLUS = [
   'Quem fez o quê na casa',
 ];
 export const PLAN_GRATIS = [
+  `A IA do Homya com ${PLAN_IA.gratis} pedidos por mês`,
   'A lista do mercado e os compromissos sem limite',
   'Até 3 contas e 3 tarefas que se repetem sozinhas',
   'Até 30 tarefas por fazer, 60 gastos por mês, 3 hábitos e uma lista além da do mercado',
@@ -66,6 +71,7 @@ export const PLAN_FAQ: [string, string][] = [
   ['Quem usa o Plus?', 'Só quem assinou, em todas as casas onde mora (até 3). Quem mora com você continua no Grátis; para ver as análises, cada pessoa assina o seu. Trocar ou sair de casa não muda o seu plano.'],
   ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
   ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
+  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por mês; no Homya Plus, ${PLAN_IA.plus}. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
