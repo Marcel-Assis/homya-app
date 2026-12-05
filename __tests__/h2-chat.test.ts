@@ -217,8 +217,8 @@ describe('resposta aos poucos', () => {
 });
 
 describe('cota de pedidos da IA (v195)', () => {
-  it('Grátis 10 e Plus 400 por mês', () => {
-    expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([10, 400]);
+  it('Grátis 5 e Plus 400 por mês', () => {
+    expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([5, 400]);
   });
   it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
     const gratis = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: false, motivo: 'pessoa' });
