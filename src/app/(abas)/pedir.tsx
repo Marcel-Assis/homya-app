@@ -37,6 +37,8 @@ import {
   type PropostaNaConversa,
 } from '@/dados/chatH2';
 import { useDados } from '@/dados/dados';
+import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
+import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
 import { useHomya2Liberado } from '@/dados/homya2';
 import { useSeda } from '@/tema/TemaProvider';
@@ -287,10 +289,19 @@ export default function Pedir() {
       setLida(true);
     });
   }, [eu]);
+  /* o consentimento da IA (regra 5.1.2 da Apple): nada vai ao servidor da IA antes do ok, nem o uso do mês nem o pedido vindo do Hoje */
+  const [aceito, setAceito] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (eu) lerConsentimentoIA(eu).then(setAceito);
+  }, [eu]);
+  const aceitar = async () => {
+    if (eu) await aceitarConsentimentoIA(eu);
+    setAceito(true);
+  };
   /* o uso do mês aparece ao abrir, antes do primeiro pedido */
   useEffect(() => {
-    if (liberado) buscarUso().then(u => u && setUso(u));
-  }, [liberado]);
+    if (liberado && aceito) buscarUso().then(u => u && setUso(u));
+  }, [liberado, aceito]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
@@ -299,6 +310,7 @@ export default function Pedir() {
     });
 
   const responder = async (conversa: MensagemChat[]) => {
+    if (!aceito) return;
     setPensando(true);
     setParcial('');
     const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso);
@@ -308,7 +320,7 @@ export default function Pedir() {
   };
   const enviar = async (t = texto) => {
     const limpo = t.trim();
-    if (!limpo || pensando || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
+    if (!aceito || !limpo || pensando || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
     const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
     mudar(() => conversa);
     setTexto('');
@@ -320,12 +332,12 @@ export default function Pedir() {
   const enviado = useRef<string | null>(null);
   useEffect(() => {
     const chave = `${pedido ?? ''}|${vez ?? ''}`;
-    if (!lida || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
+    if (!lida || !aceito || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
     enviado.current = chave;
     router.setParams({ pedido: undefined, vez: undefined });
     void enviar(pedido);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um toque novo; enviar muda a cada render
-  }, [lida, pedido, vez]);
+  }, [lida, aceito, pedido, vez]);
   /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
   const tentarDeNovo = async () => {
     if (pensando) return;
@@ -628,6 +640,7 @@ export default function Pedir() {
         </View>
       ) : null}
 
+      <ConsentimentoIA aberta={liberado && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => voltar()} />
       <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
         <BotaoSeda titulo="Nova conversa" onPress={novaConversa} />
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Ficam só neste aparelho; as 30 mais recentes.</Text>

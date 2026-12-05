@@ -2551,6 +2551,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/consentimento-ia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/constancia.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4210,6 +4214,12 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/components/seda/ConsentimentoIA.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/tarefas/Agenda.tsx": {
    "modulo": "agenda",
    "funcionalidades": [
@@ -4549,6 +4559,12 @@
    "modulo": "agenda",
    "funcionalidades": [
     "agenda"
+   ]
+  },
+  "src/dados/consentimentoIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/conta.ts": {
@@ -5633,9 +5649,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 580,
-   "ligados": 348,
-   "justificados": 154,
+   "total": 583,
+   "ligados": 350,
+   "justificados": 155,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
