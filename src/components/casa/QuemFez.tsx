@@ -1,11 +1,11 @@
 /* Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): a Casa em dia (quanto da casa está em dia
-   agora, por área), a Harmonia e o Tempo gasto (abrem numa janela), a semana ou o mês de agora de cada um (livre; tocar abre a página
+   agora, por área), o Tempo gasto (abre numa janela), a semana ou o mês de agora de cada um (livre; tocar abre a página
    da pessoa) e, no fim, o acompanhamento do Plus: o período de 1 semana, 15 ou 30 dias com os números, as tarefas por dia (uma cor
    por pessoa), a divisão entre quem mora, as tarefas mais feitas e as semanas da casa. As contas moram em regras/pontos.ts. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native';
+import { ChevronRight, Timer } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
@@ -13,8 +13,8 @@ import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Ic
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
-import { useHarmonia, useJogo, usePode, useSemanas } from '@/dados/pontos';
-import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
+import { useJogo, usePode, useSemanas } from '@/dados/pontos';
+import { casaEmDia, fmtPct, historicoDeSemanas, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
 import { fmtMin, tempoGasto, type PeriodoTempo } from '@/dados/regras/tarefas';
 import { curto, deYmd, DIAS_SEMANA, hojeStr } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -38,30 +38,26 @@ export function useEmDia() {
   }, [ctx, dados.idas, dados.itensIdas, dados.contas, dados.pagamentos, dados.estoque, dep]);
 }
 
-/* a página (Gus, 25/10): a Casa em dia, quem mora com a semana de cada um e o acompanhamento; Harmonia e Tempo gasto abrem numa janela */
+/* a página (Gus, 25/10): a Casa em dia, quem mora com a semana de cada um e o acompanhamento; o Tempo gasto abre numa janela.
+   A Harmonia saiu de vista (Gus, 05/12/2026); o banco segue calculando, sem uso na tela */
 export function PaginaQuemFez() {
-  const [janela, setJanela] = useState<'harmonia' | 'tempo' | null>(null);
-  const fechar = () => setJanela(null);
+  const [tempo, setTempo] = useState(false);
   return (
     <Tela titulo="Quem fez o quê" voltar={['Casa', '/casa']} aba="casa">
-      <Inicio aoHarmonia={() => setJanela('harmonia')} aoTempo={() => setJanela('tempo')} />
-      <Janela aberta={janela === 'harmonia'} titulo="Harmonia" aoFechar={fechar}>
-        {janela === 'harmonia' ? <PaginaHarmonia /> : null}
-      </Janela>
-      <Janela aberta={janela === 'tempo'} titulo="Tempo gasto" aoFechar={fechar}>
-        {janela === 'tempo' ? <PaginaTempo /> : null}
+      <Inicio aoTempo={() => setTempo(true)} />
+      <Janela aberta={tempo} titulo="Tempo gasto" aoFechar={() => setTempo(false)}>
+        {tempo ? <PaginaTempo /> : null}
       </Janela>
     </Tela>
   );
 }
 
-function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () => void }) {
+function Inicio({ aoTempo }: { aoTempo: () => void }) {
   const ctx = useCtxCasa();
   const { dados } = useDados();
   const { jogo } = useJogo();
   const { cores } = useTema();
   const E = useEmDia();
-  const H = useHarmonia();
   const S = useSemanas();
   /* um período só na página (Gus, 26/10): a semana (de segunda) ou o mês de agora valem para Quem fez e para o Acompanhamento,
      para os números baterem (antes eram "Esta semana" em cima e "1 semana" corrida embaixo) */
@@ -141,7 +137,6 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         </Grupo>
       ) : null}
       <Grupo>
-        {jogo && H && varias ? <Linha icone={HeartHandshake} titulo="Harmonia" valor={ESTAGIOS[H.nivel][1]} aoTocar={aoHarmonia} /> : null}
         <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
       </Grupo>
 
@@ -280,67 +275,6 @@ function equilibrio(p: number[]) {
   const igual = 100 / p.length,
     maior = Math.max(...p.map(v => Math.abs(v - igual)));
   return maior <= 15 ? 'Divisão equilibrada: cada um faz a sua parte.' : 'Divisão desigual: dá para revezar mais as tarefas.';
-}
-
-function PaginaHarmonia() {
-  const H = useHarmonia();
-  if (!H) return null;
-  const prox = ESTAGIOS[H.nivel + 1],
-    ini = ESTAGIOS[H.nivel][0];
-  const u = H.ultima;
-  return (
-    <>
-      <Grupo nota={ESTAGIOS[H.nivel][2]}>
-        <View className="gap-3 px-4 py-4">
-          <View className="flex-row items-baseline">
-            <Texto estilo="titulo" className="flex-1">
-              {ESTAGIOS[H.nivel][1]}
-            </Texto>
-            <Texto estilo="detalhe" tom="suave">{`nível ${H.nivel + 1} de ${ESTAGIOS.length}`}</Texto>
-          </View>
-          <Barra pct={prox ? (H.h - ini) / (prox[0] - ini) : 1} rotulo={prox ? `${H.h - ini} de ${prox[0] - ini} para ${prox[1]}` : 'Nível máximo'} cor="grafico-2" />
-          <Texto estilo="detalhe" tom="suave">
-            {prox ? `Faltam ${prox[0] - H.h} para ${prox[1]}` : 'O nível máximo. Agora é manter o brilho.'}
-          </Texto>
-        </View>
-      </Grupo>
-      {u ? (
-        <Grupo rotulo="Semana passada">
-          <Linha
-            titulo={u.pct >= 1 ? 'Desafio cumprido' : u.pct >= 0.6 ? 'Perto do desafio' : 'Abaixo do desafio'}
-            detalhe={`${u.pts} pts${u.contas ? ' · contas da casa em dia' : ''}`}
-            valor={u.d > 0 ? `+${u.d}` : String(u.d)}
-          />
-        </Grupo>
-      ) : null}
-      <Grupo rotulo="Como sobe" nota="O nível conquistado não se perde: a Harmonia nunca cai abaixo do começo do maior nível já alcançado.">
-        <Linha titulo="Desafio da semana cumprido" valor={`+${GANHO.batida}`} />
-        <Linha titulo="60% do desafio ou mais" valor={`+${GANHO.perto}`} />
-        <Linha titulo="Abaixo de 60% do desafio" valor={String(GANHO.abaixo)} />
-        <Linha titulo="Contas da casa pagas em dia" valor={`+${GANHO.contas}`} />
-      </Grupo>
-      <Grupo rotulo="Níveis">
-        {ESTAGIOS.map(([p, n, t], i) => (
-          <View key={n} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${n}${i <= H.nivel ? ', conquistado' : ''}: ${t}`}>
-            <CaixaDoIcone>
-              {i <= H.nivel ? <Icone icone={Check} tamanho={18} cor="success" /> : <Texto estilo="detalhe" tom="suave">{String(i + 1)}</Texto>}
-            </CaixaDoIcone>
-            <View className="flex-1">
-              <Texto className={i === H.nivel ? 'font-semi' : undefined} tom={i > H.nivel ? 'suave' : i === H.nivel ? 'destaque' : 'normal'}>
-                {n}
-              </Texto>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                {t}
-              </Texto>
-            </View>
-            <Texto estilo="detalhe" tom="suave">
-              {String(p)}
-            </Texto>
-          </View>
-        ))}
-      </Grupo>
-    </>
-  );
 }
 
 /* Tempo gasto (viewTime do PWA): hoje, semana ou mês, comparado ao mesmo trecho do período anterior; por pessoa, por dia e por tarefa */

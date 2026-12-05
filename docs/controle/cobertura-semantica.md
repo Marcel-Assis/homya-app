@@ -23,18 +23,18 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | `lido-no-codigo` | `parcial` | `nao-verificado` | `nos-filhos` | Regras com evidência | Regras sem evidência |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 4 | 1 |
-| **compras** | 21 | 21 | 12 | 3 | 2 | 16 | 2 | 2 | 1 | 52 | 2 |
+| **compras** | 22 | 22 | 13 | 4 | 2 | 17 | 2 | 2 | 1 | 53 | 2 |
 | **dinheiro** | 21 | 21 | 10 | 4 | 0 | 14 | 6 | 0 | 1 | 49 | 5 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 10 | 0 |
-| **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 5 | 0 |
+| **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 7 | 0 |
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 12 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | assistente | 4 | 4 | 4 | 0 | 0 | 3 | 0 | 0 | 1 | 28 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
-| casa | 14 | 6 | 2 | 0 | 0 | 1 | 0 | 12 | 1 | 4 | 0 |
+| casa | 14 | 7 | 2 | 0 | 0 | 1 | 0 | 12 | 1 | 4 | 0 |
 | design-system | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 22 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 0 | 0 | 4 | 1 | 0 | 0 |
@@ -56,11 +56,11 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 165 | 106 | 51 | 12 | 11 | 52 | 11 | 89 | 13 | 199 | 13 |
+| **Total** | 166 | 108 | 52 | 13 | 11 | 53 | 11 | 89 | 13 | 202 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
-Nos módulos priorizados: 48 de 63 funcionalidades com regras lidas no código (ou agrupadoras), 11 parciais e
+Nos módulos priorizados: 49 de 64 funcionalidades com regras lidas no código (ou agrupadoras), 11 parciais e
 4 não verificadas: `compras.mercado.escolher`, `compras.historico`, `plus.anuncios`, `plus.video`.
 
 ## Integrações (existentes)

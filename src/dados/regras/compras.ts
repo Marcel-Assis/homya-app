@@ -1050,6 +1050,35 @@ export function direcaoDoPreco(p: Produto) {
   return b ? Math.sign(Math.round((a.v - b.v) * 100)) : 0;
 }
 
+/* quanto o preço mudou desde a última vez (Gus 05/12/2026: o histórico de preços no Plus, à vista na tela de Compras): para cada
+   produto comprado duas vezes ou mais na mesma medida, o último preço contra o anterior. Os que mudaram (1% ou mais), da compra
+   mais recente para a mais antiga e, no mesmo dia, da maior mudança para a menor */
+export type Variacao = { chave: string; titulo: string; agora: number; antes: number; suf: string; pct: number; dia: string; desde: string };
+export function variacoesDePreco(ps: Produto[], n = 5): Variacao[] {
+  const r: Variacao[] = [];
+  for (const p of ps) {
+    if (p.vezes.length < 2) continue;
+    const a = porMedida(p.vezes[0].preco, p.vezes[0].qtd);
+    const iB = p.vezes.findIndex((v, i) => i > 0 && porMedida(v.preco, v.qtd).ck === a.ck);
+    if (iB < 0) continue;
+    const b = porMedida(p.vezes[iB].preco, p.vezes[iB].qtd);
+    if (!b.v) continue;
+    const pct = Math.round(((a.v - b.v) / b.v) * 100);
+    if (!pct) continue;
+    /* comprado no mesmo tamanho (Café 500 g): o preço do pacote, como a pessoa pagou; senão, o preço por medida */
+    const q = p.vezes[0].qtd?.trim();
+    const mesmo = !!q && q === p.vezes[iB].qtd?.trim();
+    r.push({
+      chave: p.chave, titulo: p.titulo, agora: mesmo ? p.vezes[0].preco : a.v, antes: mesmo ? p.vezes[iB].preco : b.v,
+      suf: mesmo ? ` · ${q}` : a.suf, pct, dia: p.vezes[0].dia, desde: p.vezes[iB].dia,
+    });
+  }
+  r.sort((x, y) => y.dia.localeCompare(x.dia) || Math.abs(y.pct) - Math.abs(x.pct));
+  return r.slice(0, n);
+}
+/* "+18%" e "−6%" (com o sinal de menos de verdade) */
+export const textoDaVariacao = (pct: number) => (pct > 0 ? `+${pct}%` : `−${Math.abs(pct)}%`);
+
 /* distância de edição com teto (editDist do PWA): passou do teto, devolve teto + 1 */
 export function distancia(a: string, b: string, max: number) {
   if (Math.abs(a.length - b.length) > max) return max + 1;

@@ -12,7 +12,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
-import { ETAPAS, nomeDoTitulo } from '@/dados/regras/editarCasa';
+import { nomeDoTitulo } from '@/dados/regras/editarCasa';
 import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
 import { nivelDe } from '@/dados/regras/perfil';
 import { curto } from '@/lib/datas';
@@ -166,7 +166,6 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
       </Texto>
     );
   if (!d) return <Vazio icone={Shield} titulo="Esta casa não está mais no ranking" texto="Ela saiu das ligas ou a internet caiu. Volte para a liga e tente de novo." />;
-  const h = Math.min(d.harmony || 0, ETAPAS.length - 1);
   const podio = d.last && d.last.pos <= 3 && d.last.houses >= 3;
   return (
     <>
@@ -176,7 +175,7 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
           {d.name}
         </Texto>
         {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
-        <Texto estilo="detalhe" tom="suave" className="text-center">{`Harmonia: ${ETAPAS[h]} (nível ${h + 1}) · Liga ${nomeDaLiga(d.league)}`}</Texto>
+        <Texto estilo="detalhe" tom="suave" className="text-center">{`Liga ${nomeDaLiga(d.league)}`}</Texto>
         {podio ? (
           <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar no último mês, na Liga ${nomeDaLiga(d.last!.league)}`}</Texto>
         ) : null}

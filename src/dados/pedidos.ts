@@ -6,7 +6,7 @@ import { useCtxCasa } from './casa';
 import { useDados } from './dados';
 import { usePerfil } from './perfil';
 import { useJogo, useRanking, useSequencia } from './pontos';
-import { faltaParaRecuperar } from './regras/pontos';
+import { faltaParaRecuperar, placarNaTela } from './regras/pontos';
 import { pedidos, type Pedido } from './regras/pedidos';
 import { pedidosRev } from './regras/revisao';
 import { useCtxHabitos } from './habitos';
@@ -41,6 +41,7 @@ export function usePedidos(visto: string): Pedido[] {
     return pedidos({
       ctx,
       jogo,
+      placar: placarNaTela(jogo),
       solo: dados.membros.length < 2,
       dinheiro: !(dados.perfil.ocultos || []).includes('bills'),
       missoes: dados.missoes,

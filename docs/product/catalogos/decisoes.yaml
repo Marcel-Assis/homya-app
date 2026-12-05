@@ -1132,3 +1132,35 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o campo embaixo cobrir o fim das listas ou se o chat da IA mudar de lugar.
+- id: DEC-M-034
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "Tirar a Harmonia do app?", opção "Tirar a Harmonia de vista" às 07:44Z
+  texto: 'A Harmonia sai de vista: some de Quem fez o quê (linha e janela), da página da casa na Liga e do texto de Nova casa; na lista de Título da casa, os 9 títulos da harmonia que a casa ainda não ganhou somem (os já ganhos e o em uso ficam). Sem migração: o banco segue calculando households.harmony e as bordas da harmonia continuam valendo para quem já tem.'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o jogo da casa sair de vez, ou se a Harmonia voltar.
+- id: DEC-M-035
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z
+  texto: 'O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" nas listas, e no perfil Sequência e Pontos no total. Ficam a Liga em destaque na Casa, as bordas, os títulos, o nível (o tom do anel) e as medalhas e prêmios do pódio. A chave em O que aparece nas telas passa a se chamar "Liga, bordas e títulos". Sem migração: o banco segue somando os pontos, que fazem a liga. Voltar = PLACAR_NA_TELA true em regras/pontos.ts.'
+  modulos:
+  - gamificacao
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as casas sentirem falta do desafio da semana ou do prêmio combinado.
+- id: DEC-M-036
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: 'thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa"'
+  texto: 'O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis, 5 por pessoa). O Plus se vende pelo resultado: no Grátis, cada aba mostra no fim a prévia de verdade, com os nomes e sem borrar (o mês da casa e o acerto, a semana de cada morador, o mercado, a constância dos hábitos), e a tela do Plus abre com a prévia da própria casa. No Dinheiro do Grátis, o acerto, Para onde foi, Últimos gastos e Limites passam a ser do Plus.'
+  modulos:
+  - plus
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo da IA por casa passar do que o Plus paga, ou se a conversão do Grátis para o Plus ficar abaixo do esperado.

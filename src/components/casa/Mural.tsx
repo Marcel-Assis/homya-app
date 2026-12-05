@@ -3,6 +3,7 @@
    Apagar o seu recado é na hora, com Desfazer. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { List, MessageSquare, Plus, Trash2 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -49,8 +50,17 @@ export function valorDoMural(novos: number, recados: number) {
 
 type Pagina = 'regras' | 'escrever';
 /* a página (Gus, 25/10): as regras numa linha no alto e os comunicados; escrever e mudar as regras abrem numa janela */
+/* abrir=escrever (o "Escrever" do Mural na Casa): já abre a janela de escrever; o pedido sai do endereço */
 export function PaginaMural() {
+  const { abrir } = useLocalSearchParams<{ abrir?: string }>();
+  const router = useRouter();
   const [janela, setJanela] = useState<Pagina | null>(null);
+  useEffect(() => {
+    if (abrir === 'escrever') {
+      setJanela('escrever');
+      router.setParams({ abrir: undefined });
+    }
+  }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
   const fechar = () => setJanela(null);
   return (
     <Tela titulo="Mural" voltar={['Casa', '/casa']} aba="casa">

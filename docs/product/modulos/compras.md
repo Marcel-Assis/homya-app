@@ -10,7 +10,7 @@ Palavras que levam aqui: compras, compra, lista, mercado, supermercado, carrinho
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Funcionalidades (21)
+## Funcionalidades (22)
 
 Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -35,6 +35,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · `compras.outras` | Outras listas | Compras › outra lista (/compras/lista/[k]); Pessoal › Minhas listas (/eu/listas) | implementada | Grátis: 1 lista extra (PLAN_LIMITS); Plus: sem limite |
 | · `compras.precos` | Preços por produto e por mercado | /compras/produto/[k]; /compras/mercado-da-casa | implementada | todos |
 | · · `compras.precos.compartilhar` | Compartilhar preços com outras casas | — | implementada | todos |
+| · · `compras.precos.desde-a-ultima` | Preços desde a última vez | Compras (Preços desde a última vez); Compras › cartão O mercado, no Plus | implementada | Plus; no Grátis, só a prévia no cartão do resultado |
 | · `compras.registrar` | Registrar compra feita | Compras › Registrar compra | implementada | todos |
 | · `compras.seda` | Compras na Homya Seda (Mercado) | aba Compras (/compras) | implementada (__tests__/compras-seda.test.ts; prints v22-compras (layout aprovado pelo Gus em 04/12/202…) | todos |
 
@@ -59,12 +60,13 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Outras listas** (`compras.outras`): Listas fora do mercado (farmácia, presentes…), da casa ou só suas; no Grátis, 1 lista além da do mercado. _Também: lista de farmácia, lista pessoal, minhas listas._
 - **Preços por produto e por mercado** (`compras.precos`): Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados. _Também: comparar preços, store_prices._
 - **Compartilhar preços com outras casas** (`compras.precos.compartilhar`): A pessoa escolhe se manda os preços das notas (anônimos) para a comparação entre casas. Vem como pergunta na confirmação da primeira nota (v182, DEC-M-002) e muda em Ajustes.
+- **Preços desde a última vez** (`compras.precos.desde-a-ultima`): No Plus, a tela de Compras mostra, abaixo da lista, quanto o preço de cada item mudou desde a compra anterior (antes › agora e a pílula +8% ou −5%); o toque abre o gráfico do produto e Ver todos abre Histórico › Preços. No Grátis, o cartão do mercado mostra os 3 primeiros como prévia (Gus 05/12/2026, DEC-M-036). _Também: variação de preço, histórico de preços, subiu, baixou._
 - **Registrar compra feita** (`compras.registrar`): Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
 - **Compras na Homya Seda (Mercado)** (`compras.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula, Ir ao mercado), a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos. _Também: para comprar, compras seda, mais do mercado._
 
 ### Regras
 
-Estado das regras das 21 funcionalidades: 1 nos-filhos, 16 lido-no-codigo, 2 nao-verificado, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao-verificado, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O nome que a casa deu a um código vale para todos da casa (shop_eans, por casa e código). (`compras.codigodebarras`; evidência: `src/dados/compras.ts#useCompras.lembrarEan`)
 - Sem nome na casa, busca o nome que saiu nas notas de outras casas (função ean_nome, só com internet) e guarda na casa. (`compras.codigodebarras`; evidência: `src/dados/compras.ts#useCompras.buscarEan`)
@@ -117,6 +119,7 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 16 lido-no-codigo, 2 nao
 - Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices). (`compras.precos.compartilhar`; evidência: `src/dados/equipe.ts#useCompartilharPrecos`)
 - O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true, que só lê a preferência; vale com o sim ou enquanto ele não chegou pela fila, e um não gravado depois ganha). (`compras.precos.compartilhar`; evidência: `src/components/compras/NotaFiscal.tsx#JanelaNota`)
 - O que get_prefs devolve vira sim, não ou ainda sem resposta. (`compras.precos.compartilhar`; evidência: `src/dados/regras/compras.ts#estadoDosPrecos`)
+- Compara o último preço com o anterior na mesma medida; comprado no mesmo tamanho, compara o pacote como foi pago; mudança menor que 1% não aparece; a compra mais nova vem primeiro, até 5 itens. (`compras.precos.desde-a-ultima`; evidência: `src/dados/regras/compras.ts#variacoesDePreco`)
 - Registrar usa a mesma finish_purchase; o item que veio da lista sai dela, e o Desfazer apaga a compra e devolve os itens à lista. (`compras.registrar`; evidência: `src/dados/compras.ts#useCompras.registrar`)
 - A pílula do cartão diz se a previsão cabe na verba (ok) ou passa (erro); sem verba não há pílula; lista vazia mostra Lista em dia. (`compras.seda`; evidência: `src/dados/regras/comprasSeda.ts#cartaoDoMercado`)
 - Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item. (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
@@ -141,20 +144,20 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 16 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6215 linhas)
+## Código (33 arquivos, 6280 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1211 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
+| `src/dados/regras/compras.ts` | 1240 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 426 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 461 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 358 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
+| `src/app/(abas)/historico.tsx` | 275 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/NotaFiscal.tsx` | 275 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
-| `src/app/(abas)/historico.tsx` | 274 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/Registrar.tsx` | 268 | Registrar compra (Gus 01/11): | JanelaRegistrar |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |

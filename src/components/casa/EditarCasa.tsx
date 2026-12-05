@@ -8,7 +8,7 @@ import { Check, Lock, Tag } from 'lucide-react-native';
 import { Campo, Grupo, Icone, Janela, Linha, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useLiberados, useSalvarCasa } from '@/dados/editarCasa';
-import { EMOJIS_CASA, emojiDaCasa, NOME_CASA_MAX, nomeDoTitulo, TITULOS, tituloLiberado, type Liberados } from '@/dados/regras/editarCasa';
+import { EMOJIS_CASA, emojiDaCasa, NOME_CASA_MAX, nomeDoTitulo, titulosDaLista, type Liberados } from '@/dados/regras/editarCasa';
 import { cn } from '@/lib/cn';
 import { AvatarCasa } from './AvatarCasa';
 
@@ -98,13 +98,11 @@ export function JanelaEditarCasa({ aberta, aoFechar }: { aberta: boolean; aoFech
 
 function Titulos({ L, atual, aoEscolher }: { L: Liberados; atual: string | null; aoEscolher: (k: string | null) => void }) {
   /* o título em uso aparece entre os liberados mesmo antes de o banco responder */
-  const on = (k: string) => k === atual || tituloLiberado(k, L);
-  const seus = TITULOS.filter(t => on(t[0])),
-    faltam = TITULOS.filter(t => !on(t[0]));
+  const { seus, faltam, total } = titulosDaLista(L, atual);
   const marca = (on: boolean) => (on ? <Icone icone={Check} cor="primary" /> : null);
   return (
     <>
-      <Grupo rotulo={`Liberados · ${seus.length} de ${TITULOS.length}`} nota="O título aparece embaixo do nome da casa, na liga.">
+      <Grupo rotulo={`Liberados · ${seus.length} de ${total}`} nota="O título aparece embaixo do nome da casa, na liga.">
         <Linha titulo="Sem título" direita={marca(!atual)} aoTocar={() => aoEscolher(null)} />
         {seus.map(([k, n]) => (
           <Linha key={k} titulo={n} direita={marca(atual === k)} aoTocar={() => aoEscolher(k)} />

@@ -13,7 +13,10 @@ import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
+import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
+import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
+import { MuralNaCasa } from '@/components/casa/MuralNaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
@@ -30,9 +33,10 @@ import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSema
 import { colunaDaConta } from '@/dados/regras/dinheiroSeda';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
+import { placarNaTela } from '@/dados/regras/pontos';
 import { detalheDaTarefa } from '@/dados/regras/tarefas';
 import { useSessao } from '@/dados/sessao';
-import { brl } from '@/lib/datas';
+import { brl, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -41,6 +45,8 @@ import { tam } from '@/tema/escala';
 export default function Casa() {
   const { casa } = useSessao();
   const { dados, eu, doBanco, feita } = useDados();
+  /* a prévia do Plus: a semana de cada morador (estratégia do Plus, Gus 05/12/2026) */
+  const semanaPlus = useMemo(() => semanaDaCasa(dados.conclusoes, dados.membros), [dados.conclusoes, dados.membros]);
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
   const { cores } = useSeda();
   const router = useRouter();
@@ -65,7 +71,7 @@ export default function Casa() {
       router.setParams({ abrir: undefined });
     }
   }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
@@ -226,6 +232,16 @@ export default function Casa() {
           </SecaoSeda>
         ) : null}
 
+        {/* 2b. O Mural e as Anotações da casa à vista (Gus 05/12/2026: "pro usuario usar mais"); saem do "Mais da casa" */}
+        {nova ? null : <MuralNaCasa />}
+        {/* no Grátis, o cartão do resultado da casa (estratégia do Plus, Gus 05/12/2026), só com mais de um morador */}
+        {semanaPlus ? (
+          <CartaoDoResultado aba="casa" mes={mesChave()} moradores={dados.membros.length}>
+            <PreviaNumero rotulo="Nos últimos 7 dias, a casa fez" valor={`${semanaPlus.total} ${semanaPlus.total === 1 ? 'tarefa' : 'tarefas'}`} nota="Quem fez cada parte:" />
+            <PreviaDivisao linhas={semanaPlus.linhas.map((l, i) => ({ nome: l.id === eu ? 'Você' : l.nome, parte: l.parte, cor: CORES_DA_PREVIA[i % CORES_DA_PREVIA.length], detalhe: `${l.feitas} ${l.feitas === 1 ? 'tarefa' : 'tarefas'}` }))} />
+          </CartaoDoResultado>
+        ) : null}
+
         {/* 3. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
         {!nova ? (
           <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
@@ -310,7 +326,7 @@ export default function Casa() {
         ) : null}
 
         {/* 5. As páginas da Casa e quem mora */}
-        <MaisDaCasa seda moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa seda semMuralENotas={!nova} moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}

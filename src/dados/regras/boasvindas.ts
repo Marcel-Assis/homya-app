@@ -80,10 +80,11 @@ export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
      primeira tela útil chega antes do primeiro trabalho */
   ['cinco', '5 itens comuns na lista para começar', ['mercado'], false],
   ['tres', '3 tarefas da casa para começar', ['dividir'], false],
-  ['game', 'Pontos e prêmio da semana', null, false],
+  ['game', 'Liga das casas, bordas e títulos', null, false],
 ];
 /* a frase que explica os pontos, embaixo da chave (quem chega não sabe o que são) */
-export const NOTA_PONTOS = 'Cada tarefa feita dá pontos para a casa; vencer o desafio da semana libera o prêmio.';
+/* o placar saiu de vista (DEC-M-035): os pontos seguem por trás, para a liga e o nível */
+export const NOTA_PONTOS = 'Cada tarefa feita conta para a liga das casas e libera bordas e títulos.';
 export const resumoDe = (metas: Meta[], sozinho: boolean) => {
   const on = metasLigadas(metas, sozinho);
   return RESUMO.filter(r => !r[2] || r[2].some(m => on.includes(m)));

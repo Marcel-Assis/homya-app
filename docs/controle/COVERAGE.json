@@ -2867,6 +2867,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/revenuecat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3645,6 +3649,12 @@
     "casa.mural"
    ]
   },
+  "src/components/casa/MuralNaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
   "src/components/casa/NaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -3951,6 +3961,12 @@
     "habitos.pagina"
    ]
   },
+  "src/components/eu/CartaoDoResultado.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/CartaoNotas.tsx": {
    "modulo": "habitos",
    "soPeloModulo": true
@@ -4110,6 +4126,19 @@
    "modulo": "plus",
    "funcionalidades": [
     "plus.limites"
+   ]
+  },
+  "src/components/eu/PreviaDaCasa.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/components/eu/Previas.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "compras.precos.desde-a-ultima",
+    "plus"
    ]
   },
   "src/components/eu/Registrar.tsx": {
@@ -4972,7 +5001,8 @@
     "compras.mercado.preco",
     "compras.outras",
     "compras.precos",
-    "compras.precos.compartilhar"
+    "compras.precos.compartilhar",
+    "compras.precos.desde-a-ultima"
    ]
   },
   "src/dados/regras/comprasSeda.ts": {
@@ -5402,6 +5432,12 @@
     "remedios"
    ]
   },
+  "src/dados/regras/resultadoPlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5673,9 +5709,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 588,
-   "ligados": 352,
-   "justificados": 158,
+   "total": 594,
+   "ligados": 357,
+   "justificados": 159,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
