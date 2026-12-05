@@ -79,7 +79,7 @@
 |---|---|---|
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:98` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherCorDaCasa` | `src/components/eu/EscolherCorDaCasa.tsx:14` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
@@ -174,13 +174,13 @@
 | `PaginaMercadoDaCasa` | `src/components/compras/MercadoDaCasa.tsx:19` | `compras.precos` |
 | `PaginaMorador` | `src/components/casa/Morador.tsx:23` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
-| `PaginaMural` | `src/components/casa/Mural.tsx:52` | `casa.mural` |
+| `PaginaMural` | `src/components/casa/Mural.tsx:54` | `casa.mural` |
 | `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:23` | `casa.nacasa` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:78` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
-| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:42` | `casa.quemfez` |
+| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:43` | `casa.quemfez` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:256` | `gamificacao.bordas` |

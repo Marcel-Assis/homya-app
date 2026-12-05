@@ -3629,6 +3629,12 @@
     "casa.mural"
    ]
   },
+  "src/components/casa/MuralNaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
   "src/components/casa/NaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5633,8 +5639,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 580,
-   "ligados": 348,
+   "total": 581,
+   "ligados": 349,
    "justificados": 154,
    "soPeloModulo": 78,
    "semClassificacao": 0

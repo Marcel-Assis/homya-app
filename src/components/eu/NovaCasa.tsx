@@ -81,7 +81,7 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
           {/* o que já vem (Gus, 25/10: só mostrar, sem dar nada novo): bordas e títulos são ganhos */}
           <Grupo
             rotulo="Já vem com a casa"
-            nota={`Mais títulos e bordas chegam com a harmonia da casa, as ligas e o uso, em Casa › Editar casa. As suas chegam a cada nível, no seu perfil.`}>
+            nota={`Mais títulos e bordas chegam com as ligas e o uso, em Casa › Editar casa. As suas chegam a cada nível, no seu perfil.`}>
             <Linha icone={Tag} titulo="Título da casa" valor={nomeDoTitulo('h0')} />
             <Linha icone={Sparkles} titulo="Borda da casa" valor={nomeDaMoldura('hm1')} />
             <Linha icone={Sparkles} titulo="Sua próxima borda" valor={`${BORDERS[1]}, no nível 2`} />

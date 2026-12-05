@@ -14,6 +14,7 @@ import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { MaisDaCasa } from '@/components/casa/Mais';
+import { MuralNaCasa } from '@/components/casa/MuralNaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
@@ -224,6 +225,9 @@ export default function Casa() {
           </SecaoSeda>
         ) : null}
 
+        {/* 2b. O Mural e as Anotações da casa à vista (Gus 05/12/2026: "pro usuario usar mais"); saem do "Mais da casa" */}
+        {nova ? null : <MuralNaCasa />}
+
         {/* 3. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
         {!nova ? (
           <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
@@ -308,7 +312,7 @@ export default function Casa() {
         ) : null}
 
         {/* 5. As páginas da Casa e quem mora */}
-        <MaisDaCasa seda moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa seda semMuralENotas={!nova} moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
