@@ -86,8 +86,10 @@ function ComAIa() {
   );
 }
 
-type Cartao = { titulo: string; sub: string; figura: ReactNode };
-const CARTOES: Cartao[] = [
+type Cartao = { titulo: string; sub: string; figura: ReactNode; ia?: boolean };
+/* na 1.0 a IA é só dos testadores (DEC-M-028): o cartão dela fica guardado até ela abrir para todos */
+export const IA_NA_ABERTURA = false;
+const TODOS_OS_CARTOES: Cartao[] = [
   {
     titulo: 'As tarefas da casa, divididas sem briga.',
     sub: 'Cada tarefa tem dia e a vez de alguém. O Homya reveza sozinho e lembra quem é o próximo.',
@@ -141,8 +143,11 @@ const CARTOES: Cartao[] = [
     titulo: 'Peça com uma frase. O Homya monta.',
     sub: 'Escreva do seu jeito. O Homya cria as tarefas, as contas e a lista, e você confere antes de aplicar.',
     figura: <ComAIa />,
+    ia: true,
   },
 ];
+
+const CARTOES = TODOS_OS_CARTOES.filter(c => IA_NA_ABERTURA || !c.ia);
 
 export function Abertura({ aoTerminar }: { aoTerminar: (jaTemConta: boolean) => void }) {
   const { cores } = useSeda();
