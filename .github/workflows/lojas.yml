@@ -1,0 +1,47 @@
+# Build das lojas pelo GitHub (Gus usa um Mac antigo, que não roda o eas-cli): Actions › Build das lojas › Run workflow.
+# Precisa do segredo EXPO_TOKEN (expo.dev › Account settings › Access tokens) em Settings › Secrets and variables › Actions.
+# O build roda nos servidores da Expo com as credenciais guardadas lá; com "enviar", o arquivo vai direto ao TestFlight e ao Play interno.
+name: Build das lojas
+on:
+  workflow_dispatch:
+    inputs:
+      plataforma:
+        description: Qual plataforma
+        type: choice
+        options: [all, ios, android]
+        default: all
+      enviar:
+        description: Enviar para o TestFlight e o Play interno quando terminar
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: lojas
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Confere o segredo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Falta o segredo EXPO_TOKEN (Settings › Secrets and variables › Actions)."; exit 1; fi
+      - run: npm ci --no-audit --no-fund
+      - name: Pede o build à Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATAFORMA: ${{ inputs.plataforma }}
+          ENVIAR: ${{ inputs.enviar }}
+        run: |
+          extra=""
+          if [ "$ENVIAR" = "true" ]; then extra="--auto-submit"; fi
+          npx --yes eas-cli@latest build --platform "$PLATAFORMA" --profile producao --non-interactive --no-wait $extra
+          echo "### Build pedido. Acompanhe em https://expo.dev (Homya › Builds)." >> "$GITHUB_STEP_SUMMARY"

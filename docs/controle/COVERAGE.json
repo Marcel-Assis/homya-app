@@ -2535,6 +2535,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/compartilhar-arquivo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/compras-registrar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4531,6 +4535,12 @@
     "perfil.admin"
    ]
   },
+  "src/dados/compartilharArquivo.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
   "src/dados/compras.ts": {
    "modulo": "compras",
    "funcionalidades": [
@@ -5643,9 +5653,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 582,
-   "ligados": 349,
-   "justificados": 155,
+   "total": 584,
+   "ligados": 350,
+   "justificados": 156,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
