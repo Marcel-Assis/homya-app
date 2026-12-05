@@ -19,12 +19,12 @@ import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, UserRound, 
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho } from '@/components/ui';
+import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
 import { MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
-import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
+import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
 
 /* a altura do menu de vidro mais a folga dele até a borda de baixo */
 export const ALTURA_MENU = MENU_SEDA.altura + 8;
@@ -151,6 +151,14 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
   const novas = useBolinhas(atual);
+  /* o chat da IA recolhe o menu ao descer uma conversa longa (Gus 05/12): ele desce e some; volta ao subir */
+  const recolhido = useMenuRecolhido();
+  const menos = useMenosMovimento();
+  const r = useSharedValue(0);
+  useEffect(() => {
+    r.value = menos ? (recolhido ? 1 : 0) : withTiming(recolhido ? 1 : 0, { duration: MOV.normal, easing: MOV.saida });
+  }, [recolhido, menos, r]);
+  const descer = useAnimatedStyle(() => ({ opacity: 1 - r.value, transform: [{ translateY: r.value * (ALTURA_MENU + MENU_SEDA.subidaDoHoje + 24) }] }));
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
   if (SEM_MENU.has(atual)) return null;
@@ -165,7 +173,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   return (
     <>
       {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16} />}
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }}>
+      <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}
           ativa={ativa}
@@ -178,7 +186,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
             else irAoTopoDaAba();
           }}
         />
-      </View>
+      </Animated.View>
     </>
   );
 }
