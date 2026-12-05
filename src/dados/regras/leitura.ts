@@ -49,6 +49,7 @@ export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())]
    a tela lê. Função fora daqui relê tudo (o seguro, para quem esquecer de pôr a nova). */
 export const RPC_TABELAS: Record<string, string[]> = {
   complete_task: ['tasks', 'completions'],
+  set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
   finish_purchase: ['shopping_items', 'shopping_templates', 'purchases', 'purchase_items', 'completions', 'tasks'],
   undo_complete: ['tasks', 'completions'],
   approve_completion: ['tasks', 'completions'],

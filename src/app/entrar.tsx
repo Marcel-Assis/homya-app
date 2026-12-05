@@ -6,21 +6,24 @@
    Criar cadastro · Já tenho cadastro, abre em Criar para quem nunca entrou neste aparelho (`JA_ENTROU`); o erro que é do
    outro caminho oferece o outro com o mesmo e-mail; criado com confirmação de e-mail, a tela vira "Confira o seu e-mail".
    Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): a primeira tela é a chamada "A casa em ordem. Peça e o Homya monta.",
-   um exemplo do que a IA faz (ExemploDaIa, sem nome de ninguém) e só Apple, Google e "Entrar com e-mail"; o formulário de e-mail
-   abre depois do toque, com o Criar · Já tenho em abas sublinhadas e o fundo com a luz da Seda. */
+   um exemplo do que a IA faz (ExemploDaIa, hoje no último cartão da Abertura) e só Apple, Google e "Entrar com e-mail"; o formulário de e-mail
+   abre depois do toque, com o Criar · Já tenho em abas sublinhadas e o fundo com a luz da Seda.
+   Boas-vindas inspiradas no Bevel (Gus, 05/12/2026): antes, uma vez por aparelho, a Abertura (cinco cartões: tarefas, contas,
+   compras, orçamento e a IA); o exemplo da IA foi para o último cartão, e aqui fica a promessa "Os dados da casa são da casa". */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { EyeOff, House, Lock, ShieldCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
-import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
-import { ExemploDaIa } from '@/components/entrada/ExemploDaIa';
+import { AbasSeda, Botao, Campo, FundoLuz, Grupo, Icone, Linha, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
+import { Abertura, ABERTURA_VISTA } from '@/components/entrada/Abertura';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
-import { ler } from '@/lib/guardado';
+import { gravar, ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
 import { useTema } from '@/tema/TemaProvider';
 
@@ -62,10 +65,22 @@ export default function Entrar() {
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState<'' | 'senha' | 'apple' | 'google' | 'esqueci'>('');
   const senhaRef = useRef<CampoRef>(null);
+  /* a Abertura: só para quem nunca entrou neste aparelho e ainda não a viu (null = ainda lendo) */
+  const [abertura, setAbertura] = useState<boolean | null>(() => (jaEntrouNaWeb() ? false : null));
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    ler(JA_ENTROU, 0).then(v => v && !escolheu.current && setModoBruto('entrar'));
+    Promise.all([ler(JA_ENTROU, 0), ler(ABERTURA_VISTA, false)]).then(([ja, vista]) => {
+      if (ja && Platform.OS !== 'web' && !escolheu.current) setModoBruto('entrar');
+      setAbertura(a => (a === false ? false : !ja && !vista));
+    });
   }, []);
+  const fecharAbertura = (jaTemConta: boolean) => {
+    gravar(ABERTURA_VISTA, true);
+    if (jaTemConta) {
+      escolheu.current = true;
+      setModoBruto('entrar');
+    }
+    setAbertura(false);
+  };
   /* trocar de caminho guarda o e-mail e a senha e limpa os erros */
   const setModo = (m: Modo) => {
     escolheu.current = true;
@@ -131,6 +146,14 @@ export default function Entrar() {
     if (r.erro) setErro({ social: r.erro });
   };
 
+  if (abertura !== false)
+    return (
+      <View className="flex-1 bg-background">
+        <FundoLuz modo={tema} cor={corDaCasa} />
+        {abertura ? <Abertura aoTerminar={fecharAbertura} /> : null}
+      </View>
+    );
+
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <FundoLuz modo={tema} cor={corDaCasa} />
@@ -143,23 +166,25 @@ export default function Entrar() {
           flexGrow: 1,
         }}>
         <View className="mb-8">
-          <Logo tamanho={36} />
+          {!confirmar && !comEmail ? <Icone icone={ShieldCheck} tamanho={32} cor="destaque" /> : <Logo tamanho={36} />}
           <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-            {confirmar ? 'Confira o seu e-mail' : !comEmail ? 'A casa em ordem.\nPeça e o Homya monta.' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
+            {confirmar ? 'Confira o seu e-mail' : !comEmail ? 'Os dados da casa\nsão da casa.' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
           </Texto>
           <Texto estilo="corpo" tom="suave" className="mt-2">
             {confirmar
               ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
               : !comEmail
-                ? 'Contas, compras e tarefas de quem mora junto, com uma IA que tira dúvidas e organiza tudo por você.'
+                ? 'Nunca vendemos nada do que você guarda aqui, e o Homya não tem anúncios. Só quem mora com você vê o que é da casa.'
                 : modo === 'criar'
                   ? 'Grátis, em menos de um minuto.'
                   : 'Que bom ver você de novo.'}
           </Texto>
           {!confirmar && !comEmail ? (
-            <View className="mt-6">
-              <ExemploDaIa />
-            </View>
+            <Grupo className="mt-6" junto>
+              <Linha icone={Lock} titulo="O que é seu fica só com você" detalhe="Hábitos e gastos pessoais não aparecem para a casa" />
+              <Linha icone={EyeOff} titulo="Sem anúncio, sem rastreio" detalhe="Nada vai para anunciantes" />
+              <Linha icone={House} titulo="Saiu da casa, levou o seu" detalhe="Você pode exportar ou apagar tudo" />
+            </Grupo>
           ) : null}
         </View>
         {confirmar ? (
