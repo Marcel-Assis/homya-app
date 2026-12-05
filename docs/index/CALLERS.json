@@ -1061,6 +1061,7 @@
   "src/dados/equipe.ts#sairDaCasa": ["src/components/eu/Casas.tsx#MinhasCasas","src/components/eu/Casas.tsx#MinhasCasas.sair"],
   "src/dados/regras/ajuda.ts#MAX_CASAS": ["src/components/eu/Casas.tsx#MinhasCasas"],
   "src/dados/regras/habitos/constancia.ts#dadosDaConstancia": ["src/components/eu/Constancia.tsx#ConstanciaNaCapa"],
+  "src/dados/compartilharArquivo.ts#compartilharArquivo": ["src/components/eu/Conta.tsx#useBaixarDados"],
   "src/dados/planosPessoais.ts#exportarPlanosPessoais": ["src/components/eu/Conta.tsx#useBaixarDados"],
   "src/dados/conta.ts#excluirCadastro": ["src/components/eu/Conta.tsx#JanelaExcluir","src/components/eu/Conta.tsx#JanelaExcluir.excluir"],
   "src/dados/equipe.ts#alterarSenha": ["src/components/eu/Conta.tsx#JanelaSenha"],
