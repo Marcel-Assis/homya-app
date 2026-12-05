@@ -52,6 +52,14 @@ test('Hoje: "sua vez" com mais gente na casa, o Amanhã e o "Peça ao Homya…" 
   expect(f.urlPedir).toBe('homya:///pedir');
 });
 
+test('Hoje: o valor da conta vai escondido sem "Mostrar valores no widget" e, aberto, na moeda dela', () => {
+  const it = (o: object) => ({ tipo: 'conta', id: 'c', titulo: 'Netflix', detalhe: ['vence hoje'], estado: 'hoje', hora: null, valor: 19.9, moeda: 'USD', simples: true, ...o });
+  const R = { feitas: 0, total: 1, venceu: 0, proxima: null, primeira: null };
+  const de = (mostrar: boolean) => fotoHoje({ itens: [it({}) as never], resumo: R, titulo: '', linha: '', cores, agora: new Date(2026, 9, 21, 9), mostrar }).linhas[0].d;
+  expect(de(false)).toBe(`${ESCONDIDO} · vence hoje`);
+  expect(de(true)).toBe('US$ 19,90 · vence hoje');
+});
+
 test('Hoje: dia livre ensina como no app', () => {
   const f = hojeDe(base({}));
   expect(f.falta).toBe(0);

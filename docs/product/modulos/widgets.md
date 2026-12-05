@@ -47,14 +47,14 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje com a agenda e o Amanhã, fotoCompras com a previsão do mercado, fotoDinheiro com a vista da casa, quem paga, quem pagou e o acerto de quemDeve) vai para … |
 
-## Código (5 arquivos, 943 linhas)
+## Código (5 arquivos, 956 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/widgets/ios.tsx` | 416 | Os widgets no iPhone (SwiftUI pelo Expo UI), na Homya Seda (Gus 05/12/2026, prints em project-files/homya-wid… | Hoje, Habito, Compras, Dinheiro |
-| `src/widgets/fotos.ts` | 224 | Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints… | FORCA_DA_LUZ, misturar, coresDoWidget, paresDeCores, URL, diaCurto, fotoHoje, habitoW, fotoHabito, fotoCompras, itensTexto, ESCONDIDO, fotoDinheiro |
+| `src/widgets/fotos.ts` | 237 | Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints… | FORCA_DA_LUZ, misturar, coresDoWidget, paresDeCores, ESCONDIDO, URL, diaCurto, fotoHoje, habitoW, fotoHabito, fotoCompras, itensTexto, fotoDinheiro |
 | `src/widgets/android.tsx` | 142 | Os widgets no Android (Glance pelo Expo UI, as peças do Jetpack Compose), na Homya Seda (Gus 05/12/2026). | Hoje, Habito, Compras, Dinheiro |
 | `src/widgets/Widgets.tsx` | 130 | Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: | Widgets |
 | `src/widgets/preferencia.ts` | 31 | "Mostrar valores no widget" (Seu perfil › Ajustes › Widgets): | useValoresNoWidget |

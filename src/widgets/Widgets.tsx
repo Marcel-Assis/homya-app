@@ -53,7 +53,7 @@ export function Widgets() {
     const quem = (u: string | null | undefined): QuemW | null => (comCasa && u && dados.membros.some(m => m.user_id === u) ? { nome: nome(u), n: u === eu ? 1 : 2 } : null);
 
     const amanha = montarAmanha(dados, eu, hoje).itens;
-    const hojeF = fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora, eu, comCasa, amanha, comIA });
+    const hojeF = fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora, eu, comCasa, amanha, comIA, mostrar });
     const habs = ctxH && !ocultos.includes('goals') ? ordemDeHoje(meusAtivos(ctxH), ctxH).map(g => habitoW(g, progresso(g, ctxH))) : [];
     const faltaComprar = dados.compras.filter(i => !i.checked);
     const est = previsao(faltaComprar, ultimosPrecos(dados.itensIdas, dados.idas));

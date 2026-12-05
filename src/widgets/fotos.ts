@@ -45,6 +45,9 @@ export function coresDoWidget(modo: ModoSeda, cor?: CorDaCasa): CoresWidget {
 }
 export const paresDeCores = (cor?: CorDaCasa): ParDeCores => ({ claro: coresDoWidget('claro', cor), escuro: coresDoWidget('escuro', cor) });
 
+/* a tela inicial fica à vista de quem pega o celular: sem a chave "Mostrar valores no widget" (Ajustes), os valores vão escondidos */
+export const ESCONDIDO = 'R$ •••';
+
 /* o endereço que o toque abre (o esquema homya:// do app.json, as rotas do expo-router) */
 export const URL = {
   hoje: 'homya:///',
@@ -79,11 +82,19 @@ const LINHAS_HOJE = 6,
   LINHAS_AMANHA = 2;
 
 /* o detalhe da linha: o valor da conta, "sua vez", senão o primeiro detalhe que não seja a hora (ela já está na coluna) */
-function linhaDe(i: ItemHoje, eu: string | null, comCasa: boolean): LinhaW {
+/* o valor da conta: na moeda dela quando não é real (como no Hoje do app) e escondido sem "Mostrar valores no widget" */
+const MOEDA: Record<string, string> = { USD: 'US$', EUR: '€' };
+function valorDaConta(i: Extract<ItemHoje, { tipo: 'conta' }>, mostrar: boolean) {
+  if (i.valor == null) return null;
+  if (!mostrar) return ESCONDIDO;
+  const v = brl(i.valor);
+  return (i.est ? '~' : '') + (i.moeda && MOEDA[i.moeda] ? v.replace('R$', MOEDA[i.moeda]) : v);
+}
+function linhaDe(i: ItemHoje, eu: string | null, comCasa: boolean, mostrar: boolean): LinhaW {
   const venceuEm = i.estado === 'atrasado' && (i.tipo === 'tarefa' || i.tipo === 'bloco') ? i.t.due_date : null;
   const col = colunaDaHora(i.hora, venceuEm);
   const minha = (i.tipo === 'tarefa' || i.tipo === 'bloco') && !!eu && i.t.assigned_to === eu;
-  const valor = i.tipo === 'conta' && i.valor != null ? `${i.est ? '~' : ''}${brl(i.valor)}` : null;
+  const valor = i.tipo === 'conta' ? valorDaConta(i, mostrar) : null;
   const resto = i.detalhe.filter(d => !i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5))));
   const d = [valor, minha && comCasa ? 'sua vez' : null, ...resto].filter(Boolean).slice(0, 2).join(' · ');
   return { semana: col.semana, dia: col.dia, cat: CAT[categoriaDoItem(i)], t: i.titulo, d, venceu: i.estado === 'atrasado' };
@@ -91,16 +102,20 @@ function linhaDe(i: ItemHoje, eu: string | null, comCasa: boolean): LinhaW {
 export type AmanhaW = { titulo: string; tipo: 'tarefa' | 'conta' | 'compromisso'; detalhe: string; hora: string | null };
 const linhaAmanha = (a: AmanhaW): LinhaW => {
   const col = colunaDaHora(a.hora);
-  return { semana: col.semana, dia: col.dia, cat: a.tipo === 'conta' ? 'casa' : a.tipo === 'tarefa' ? 'limpeza' : 'servicos', t: a.titulo, d: a.detalhe, venceu: false };
+  /* a hora já está na coluna: sai do detalhe */
+  const d = a.hora && a.detalhe === hora(a.hora.slice(0, 5)) ? '' : a.detalhe;
+  return { semana: col.semana, dia: col.dia, cat: a.tipo === 'conta' ? 'casa' : a.tipo === 'tarefa' ? 'limpeza' : 'servicos', t: a.titulo, d, venceu: false };
 };
 
 /* o que ainda pede você, na ordem da agenda do Hoje (o que venceu primeiro); os feitos de hoje não entram */
 export function fotoHoje(x: {
   itens: ItemHoje[]; resumo: Resumo; titulo: string; linha: string; cores: ParDeCores; agora: Date;
   eu?: string | null; comCasa?: boolean; amanha?: AmanhaW[]; comIA?: boolean;
+  /* "Mostrar valores no widget": sem ela (o padrão), o valor da conta na agenda vai escondido, como no widget das contas */
+  mostrar?: boolean;
 }): FotoHoje {
   const { itens, resumo: R } = x;
-  const linhas = itens.slice(0, LINHAS_HOJE).map(i => linhaDe(i, x.eu ?? null, !!x.comCasa));
+  const linhas = itens.slice(0, LINHAS_HOJE).map(i => linhaDe(i, x.eu ?? null, !!x.comCasa, !!x.mostrar));
   const total = R.total,
     feitas = Math.min(R.feitas, total);
   return {
@@ -166,8 +181,6 @@ export type FotoDinheiro = {
   cores: ParDeCores; mes: string; valor: string; pilula: { tom: TomSeda; texto: string } | null; contagem: string;
   proxima: ContaW | null; urgente: string; pagou: string; acerto: string; tudoPago: boolean; url: string;
 };
-/* a tela inicial fica à vista de quem pega o celular: sem a chave "Mostrar valores no widget" (Ajustes), os valores vão escondidos */
-export const ESCONDIDO = 'R$ •••';
 const SIGLAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const coluna = (venc: string) => {
   const [a, m, d] = venc.slice(0, 10).split('-').map(Number);
