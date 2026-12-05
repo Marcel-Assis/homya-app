@@ -1156,6 +1156,17 @@ decisoes:
   quem: Gus
   datas:
   - 05/12/2026
+  fonte: 'thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa"'
+  texto: 'O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis, 5 por pessoa). O Plus se vende pelo resultado: no Grátis, cada aba mostra no fim a prévia de verdade, com os nomes e sem borrar (o mês da casa e o acerto, a semana de cada morador, o mercado, a constância dos hábitos), e a tela do Plus abre com a prévia da própria casa. No Dinheiro do Grátis, o acerto, Para onde foi, Últimos gastos e Limites passam a ser do Plus.'
+  modulos:
+  - plus
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo da IA por casa passar do que o Plus paga, ou se a conversão do Grátis para o Plus ficar abaixo do esperado.
+- id: DEC-M-037
+  quem: Gus
+  datas:
+  - 05/12/2026
   fonte: thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu")
   texto: 'As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer, nome!" com o nome da Apple ou do Google (sem perguntar o apelido), a pergunta "Quais tarefas a casa tem toda semana?" (as comuns marcadas; tocar no nome muda dias e horário; revezando ou cada um pega), "O que você quer resolver agora?" sem as opções de tarefas, "Montando a casa" com o que é feito de verdade, os avisos explicados antes do pedido do celular, o convite, "Como você conheceu o Homya?" (opcional, guardado em private.como_conheceu) e "Tudo pronto". Nos exemplos, só nomes de mentira. Migração v197: set_como_conheceu e o revezamento que espera quem entrar (opts.rj; o banco põe a pessoa na vez ao entrar na casa). Sem tela de assinatura, localização ou unidades.'
   modulos:

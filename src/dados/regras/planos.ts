@@ -1,6 +1,6 @@
 /* Planos: Grátis e Homya Plus (Gus, 25/10; antes eram Grátis, Plus e Max, como em js/assinatura.js do PWA), sem tela.
-   O Plus é por pessoa (Gus, 25/10 à noite): vale só para quem assinou (user_plans; sem linha é Grátis), em todas as casas dela
-   (até 3, MAX_CASAS). Quem mora junto e quer as análises assina o seu. As linhas antigas de Max contam como Plus de quem assinou. Regra do Gus (25/10, à noite): o app é livre de usar no Grátis, com o progresso do dia e da
+   O Plus vale para a casa toda (Gus, 05/12/2026; antes, desde 25/10, era só de quem assinou): a linha de user_plans de qualquer
+   pessoa da casa libera o Plus para todos que moram nela. As linhas antigas de Max contam como Plus. Regra do Gus (25/10, à noite): o app é livre de usar no Grátis, com o progresso do dia e da
    semana; análises, gráficos e históricos são do Plus; e um limite pequeno de tarefas e gastos, para o banco não crescer sem o
    Plus. Os limites contam o que está ativo e foi criado por você, e só valem com a chave do admin ligada
    (app_config.flags.planos): desligada, tudo segue liberado. O que a pessoa já criou nunca some; no limite, só não cria mais. */
@@ -10,8 +10,10 @@ import { ehRemedio } from './remedios';
 
 export type Nivel = 'free' | 'plus';
 export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Homya Plus' };
-export const PLAN_MONEY = { plus: { mes: 14.9, ano: 119.9 } };
-export const PLAN_PITCH = 'Só para você, em até 3 casas';
+/* o Plus da casa (Gus, 05/12/2026, cartão: "R$ 19,90, 500 pedidos da casa"); na loja vale o preço da loja (precoDaLoja) */
+export const PLAN_MONEY = { plus: { mes: 19.9, ano: 179.9 } };
+/* o Plus vale para a casa toda (Gus, 05/12/2026: "um plano ativo libera plus pra casa toda") */
+export const PLAN_PITCH = 'Para todos que moram na casa';
 export const PLAN_TRIAL = 7;
 /* o Grátis vê só o mês atual (histórico de compras, meses de Dinheiro); os de antes ficam no Plus, e o dado continua guardado */
 export const PLAN_HIST_MESES = 0;
@@ -45,7 +47,13 @@ export const fraseDoLimite = (k: string) => {
 };
 /* o que o Plus dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
+/* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
+   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 500 são da casa toda
+   (v197: quem divide a casa com quem assinou soma no mesmo pacote); no Grátis, os 5 são de cada pessoa */
+export const PLAN_IA = { gratis: 5, plus: 500 } as const;
 export const PLAN_PLUS = [
+  `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
+  'O histórico de preço de cada item do mercado, e quanto mudou desde a última vez',
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
   'Contas e tarefas que se repetem sozinhas, sem limite',
@@ -55,6 +63,7 @@ export const PLAN_PLUS = [
   'Quem fez o quê na casa',
 ];
 export const PLAN_GRATIS = [
+  `A IA do Homya com ${PLAN_IA.gratis} pedidos por mês`,
   'A lista do mercado e os compromissos sem limite',
   'Até 3 contas e 3 tarefas que se repetem sozinhas',
   'Até 30 tarefas por fazer, 60 gastos por mês, 3 hábitos e uma lista além da do mercado',
@@ -63,9 +72,10 @@ export const PLAN_GRATIS = [
 ];
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
-  ['Quem usa o Plus?', 'Só quem assinou, em todas as casas onde mora (até 3). Quem mora com você continua no Grátis; para ver as análises, cada pessoa assina o seu. Trocar ou sair de casa não muda o seu plano.'],
+  ['Quem usa o Plus?', 'Todos que moram na casa de quem assinou. Uma assinatura libera o Homya Plus para a casa inteira, e os pedidos à IA são da casa. Quem assinou e sair da casa leva o plano junto.'],
   ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
   ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
+  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por pessoa por mês; no Homya Plus, ${PLAN_IA.plus} por mês para a casa toda. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
@@ -73,9 +83,10 @@ export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;
 export const planoAtivo = (p: Plano | null | undefined, agora = new Date()) => !!p && (!!p.lifetime || !p.until || new Date(p.until) > agora);
-/* o plano que vale agora: só o seu (Plus ou o Max antigo); o de quem mora com você não conta */
-export function planoDe(eu: string, planos: Plano[] | null): Nivel {
-  return (planos || []).some(p => p.user_id === eu && planoAtivo(p)) ? 'plus' : 'free';
+/* o plano que vale agora: o Plus de qualquer pessoa da casa vale para todos (Gus, 05/12/2026); a leitura de user_plans já traz só
+   os planos de quem mora na casa aberta (RLS user_plans_read) */
+export function planoDe(_eu: string, planos: Plano[] | null): Nivel {
+  return (planos || []).some(p => planoAtivo(p)) ? 'plus' : 'free';
 }
 export const meuPlano = (eu: string, planos: Plano[] | null) => (planos || []).find(p => p.user_id === eu && planoAtivo(p)) || null;
 export function limite(k: string, ligado: boolean, nivel: Nivel) {

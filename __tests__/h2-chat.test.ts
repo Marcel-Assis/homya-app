@@ -217,15 +217,15 @@ describe('resposta aos poucos', () => {
 });
 
 describe('cota de pedidos da IA (v195)', () => {
-  it('Grátis 5 e Plus 400 por mês', () => {
-    expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([5, 400]);
+  it('Grátis 5 por pessoa e Plus 500 por mês para a casa', () => {
+    expect([PEDIDOS_GRATIS, PEDIDOS_PLUS]).toEqual([5, 500]);
   });
   it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
     const gratis = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: false, motivo: 'pessoa' });
     expect(gratis).toContain('os 10 pedidos de IA deste mês');
     expect(gratis).toContain('O resto do Homya segue normal');
-    expect(gratis).toContain('No Plus são 400');
-    expect(avisoDeLimite({ id: null, usados: 400, limite: 400, plus: true, motivo: 'pessoa' })).not.toContain('No Plus');
+    expect(gratis).toContain('No Plus, a casa toda tem 500');
+    expect(avisoDeLimite({ id: null, usados: 500, limite: 500, plus: true, motivo: 'pessoa' })).not.toContain('No Plus');
   });
   it('o teto geral pausa sem culpar a pessoa', () => {
     const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });

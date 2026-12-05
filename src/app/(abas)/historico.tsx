@@ -12,7 +12,7 @@ import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentad
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import {
@@ -28,7 +28,8 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 
 export default function Historico() {
   const { dados } = useDados();
-  const [aba, setAba] = useState<'compras' | 'precos'>('compras');
+  const { aba: abaPedida } = useLocalSearchParams<{ aba?: string }>();
+  const [aba, setAba] = useState<'compras' | 'precos'>(abaPedida === 'precos' ? 'precos' : 'compras');
   const [busca, setBusca] = useState('');
   const router = useRouter();
   /* no Grátis: as compras do mês; gráficos e comparações no Plus (no lugar, com a linha do Plus) */

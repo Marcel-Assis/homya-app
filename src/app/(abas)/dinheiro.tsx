@@ -30,6 +30,7 @@ import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
+import { CartaoDoResultado, PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { usePerfil } from '@/dados/perfil';
 import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
@@ -39,7 +40,7 @@ import { useHomya2Liberado } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { analiseDoMes } from '@/dados/regras/analises';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor } from '@/dados/regras/dinheiro';
+import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { CORES_DOS_TIPOS, cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
@@ -74,7 +75,7 @@ export default function Dinheiro() {
     agora = mesChave();
   const [k0, setK] = useState(agora);
   /* no Grátis, os meses de antes de histDesde ficam no Homya Plus (o dado continua guardado) */
-  const { histDesde } = useTravas();
+  const { histDesde, gratis } = useTravas();
   const k = histDesde && k0 < histDesde ? histDesde : k0;
   // vindo do Ano das Análises: abre naquele mês
   const q = useLocalSearchParams<{ k?: string }>();
@@ -306,6 +307,13 @@ export default function Dinheiro() {
   const maiorFatia = Math.max(...fatiasDoMes.map(x => x.v), 1);
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
+  /* a prévia do Plus no Grátis: o mês da casa inteira (vista Casa, sem o filtro de bolso), o que ela vai ver no Plus */
+  const vistaPlus: Vista = varios ? 'casa' : 'eu';
+  const previaPlus = useMemo(() => {
+    if (!gratis || k !== agora) return null;
+    const a = analiseDoMes(d0, k, euU, hoje, vistaPlus).partes.slice(0, 4);
+    return { fatias: a, maior: Math.max(...a.map(x => x.v), 1), saiu: totalDoMes(d0, k, euU, hoje, vistaPlus, true).saiu, dividas: varios ? quemDeve(d0, k, hoje) : [] };
+  }, [gratis, k, agora, d0, euU, hoje, vistaPlus, varios]);
 
   return (
     <TelaSeda
@@ -425,7 +433,8 @@ export default function Dinheiro() {
           </CartaoVidro>
 
           {/* 2. O acerto do mês: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
-          {varios && vista !== 'eu' && k <= agora ? (
+          {/* no Grátis, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão do resultado (estratégia do Plus, Gus 05/12/2026) */}
+          {varios && vista !== 'eu' && k <= agora && !gratis ? (
             <CartaoVidro>
               <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>ACERTO DO MÊS</Text>
               <View style={s.acerto}>
@@ -497,7 +506,22 @@ export default function Dinheiro() {
 
           {/* 5. Para onde foi: os tipos que mais levaram no mês, com a barra de cada um (o que saiu de verdade, como as Análises);
               o toque no tipo abre a página dele (o Mercado, o histórico do mercado; o Carro, o carro) e o título, as Análises */}
-          {fatiasDoMes.length ? (
+          {previaPlus && (previaPlus.fatias.length || previaPlus.dividas.length) ? (
+            <CartaoDoResultado aba="dinheiro" mes={k} moradores={dados.membros.length}>
+              <PreviaNumero rotulo={`${Maiuscula(mes)} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(previaPlus.saiu)} nota={previaPlus.fatias.length ? 'Para onde foi cada real:' : undefined} />
+              {previaPlus.fatias.length ? (
+                <PreviaBarras linhas={previaPlus.fatias.map((x, i) => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / previaPlus.maior, cor: CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length] }))} />
+              ) : null}
+              {lims.slice(0, 1).map(x => (
+                <PreviaBarras key={x.c} linhas={[{ nome: `${nomeNoPlano(x.c)} contra o combinado`, valor: `${brl(x.v)} de ${brl(x.L)}`, parte: partDoLimite(x.v, x.L), cor: x.v > x.L ? 'erro' : 'ok' }]} />
+              ))}
+              {previaPlus.dividas.slice(0, 1).map(x => (
+                <PreviaAcerto key={x.de + x.para} de={dados.membros.find(m => m.user_id === x.de)?.display_name ?? '?'} para={dados.membros.find(m => m.user_id === x.para)?.display_name ?? '?'} frase={fraseDoAcerto(x.de, x.para, eu, u => nome(u, true))} valor={brl(x.v)} />
+              ))}
+            </CartaoDoResultado>
+          ) : null}
+
+          {fatiasDoMes.length && !gratis ? (
             <SecaoSeda titulo="Para onde foi" acao={{ titulo: 'Análises', aoTocar: abrirAnalises, rotulo: 'Abrir as Análises' }}>
               <CartaoVidro>
                 {fatiasDoMes.map((x, i) => (
@@ -523,7 +547,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 6. Os últimos gastos do mês; o título abre o Extrato */}
-          {ultimos.length ? (
+          {ultimos.length && !gratis ? (
             <SecaoSeda titulo="Últimos gastos" acao={{ titulo: 'Extrato', aoTocar: () => abrirGastos(), rotulo: 'Abrir o extrato' }}>
               <CartaoVidro>
                 {ultimos.map((g, i) => (
@@ -558,7 +582,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 5. Os limites por tipo do Plano, à vista: quanto já foi e quanto ainda dá */}
-          {lims.length || (!dep && k === agora) ? (
+          {(lims.length || (!dep && k === agora)) && !gratis ? (
             <SecaoSeda titulo="Limites do mês" acao={{ titulo: 'Plano', aoTocar: abrirPlano, rotulo: 'Abrir o Plano' }}>
               {!lims.length ? (
                 <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Diga quanto pode ir para o mercado, o lazer e o resto: o Homya avisa antes de passar.</Text>
