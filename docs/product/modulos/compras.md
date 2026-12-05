@@ -141,7 +141,7 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 16 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6212 linhas)
+## Código (33 arquivos, 6215 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -149,7 +149,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1211 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 423 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 426 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 358 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |

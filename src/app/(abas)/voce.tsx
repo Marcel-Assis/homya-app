@@ -3,9 +3,9 @@
    aparência, avisos, o que aparece em cada tela, pausar, bordas, Plus e a IA), Ajuda e contato, Privacidade e dados (preços das
    notas, valores no widget, baixar, privacidade e termos) e a Conta (senha, sair e excluir o cadastro, no fim, longe do resto).
    As linhas abrem as páginas de app/(abas)/eu; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Bell, Blocks, CircleHelp, Download, Eye, FileText, Gem, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
   Palette, Pause, Receipt, Shield, SlidersHorizontal, Sparkles, Star, Trash2,
@@ -17,6 +17,8 @@ import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
 import { useAdminDoApp } from '@/dados/adminDoApp';
 import { useHomya2Liberado } from '@/dados/homya2';
+import { useDados } from '@/dados/dados';
+import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentimentoIA';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
@@ -58,6 +60,9 @@ export default function SeuPerfil() {
   const { ctx: ctxP, jogo, ligados, plano, pausas } = usePerfil();
   const precos = useCompartilharPrecos();
   const [valores, setValores] = useValoresNoWidget();
+  const { eu } = useDados();
+  const [okIA, setOkIA] = useState<boolean | null>(null);
+  useFocusEffect(useCallback(() => { if (eu) void lerConsentimentoIA(eu).then(setOkIA); }, [eu]));
   const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir'>('');
   if (!casa) return null;
   const pausa = pausaDeAgora(pausas, hojeStr());
@@ -156,6 +161,17 @@ export default function SeuPerfil() {
         {Platform.OS !== 'web' ? (
           <>
             <LinhaSeda icone={Eye} titulo="Mostrar valores no widget" fim={<ChaveSeda ligado={valores} aoMudar={setValores} rotulo="Mostrar valores no widget" />} />
+            <DivisorSeda />
+          </>
+        ) : null}
+        {/* o ok para a IA do Homya (regra 5.1.2 da Apple): desligar retira; ligar abre o Peça ao Homya, que mostra o que vai para a IA antes */}
+        {homya2 && eu ? (
+          <>
+            <LinhaSeda
+              icone={MessageCircle}
+              titulo="IA do Homya"
+              fim={<ChaveSeda ligado={!!okIA} aoMudar={l => (l ? router.push('/pedir') : void retirarConsentimentoIA(eu).then(() => (setOkIA(false), aviso('A IA do Homya vai pedir o seu ok de novo.'))))} rotulo="Usar a IA do Homya" />}
+            />
             <DivisorSeda />
           </>
         ) : null}

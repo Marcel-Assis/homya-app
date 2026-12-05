@@ -19,7 +19,7 @@ import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite, useConvite } from '@/dados/convite';
@@ -119,12 +119,14 @@ export default function Casa() {
   const textoDoQuemMais = cartao.quemMais ? `${primeiro(cartao.quemMais.u)} · ${cartao.quemMais.n}` : null;
 
   return (
-    <TelaSeda contexto={nome} titulo="Esta semana">
+    <TelaSeda
+      contexto={nome}
+      titulo="Esta semana"
+      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}
+      abas={varias ? <AbasSeda rotulo="De quem mostrar" opcoes={abas} valor={quemValido} aoMudar={setQuem} /> : undefined}>
       <PreviaDaSecao secao="casa" controle={comoFunciona} acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
       {/* os moradores em abas sublinhadas (o filtro da Seda, DEC-M-022): o cartão e a agenda mostram só o de cada um */}
-      {varias ? <AbasSeda rotulo="De quem mostrar" opcoes={abas} valor={quemValido} aoMudar={setQuem} /> : null}
 
-      <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa')))} />
 
       <View style={s.blocos}>
         {/* 1. A casa na semana */}

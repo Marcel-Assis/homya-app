@@ -21,7 +21,7 @@ import { ChevronLeft, ChevronRight, Coins, House, Lock, Repeat, ShoppingCart, Wa
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CampoIA, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
@@ -312,6 +312,20 @@ export default function Dinheiro() {
       contexto={dados.casa.nome ? `Dinheiro · ${dados.casa.nome}` : 'Dinheiro'}
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
+      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('dinheiro'))) }}
+      /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
+      abas={
+        filtros.length > 2 ? (
+          <AbasSeda
+            rotulo="O que mostrar"
+            opcoes={filtros}
+            valor={filtro}
+            aoMudar={mudarFiltro}
+            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovoBolso(true)) }}
+            acao={bolsos.length ? { titulo: 'Bolsos', aoTocar: () => router.navigate('/dinheiro/bolsos'), rotulo: 'Cuidar dos bolsos' } : undefined}
+          />
+        ) : undefined
+      }
       aoLadoDoTitulo={
         <View style={s.setas}>
           <Pressable
@@ -332,19 +346,6 @@ export default function Dinheiro() {
         </View>
       }>
       <PreviaDaSecao secao="dinheiro" controle={comoFunciona} acao={() => setMontar(true)} />
-      {/* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */}
-      {filtros.length > 2 ? (
-        <AbasSeda
-          rotulo="O que mostrar"
-          opcoes={filtros}
-          valor={filtro}
-          aoMudar={mudarFiltro}
-          mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovoBolso(true)) }}
-          acao={bolsos.length ? { titulo: 'Bolsos', aoTocar: () => router.navigate('/dinheiro/bolsos'), rotulo: 'Cuidar dos bolsos' } : undefined}
-        />
-      ) : null}
-
-      <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('dinheiro')))} />
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${filtro}`}>

@@ -21,8 +21,12 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
   categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`) e na foto do morador (`morador-1`, `morador-2`). A cor da casa (verde,
   azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
-- **A IA é um campo**: o `CampoIA` fica no topo de toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
-  "reduzir movimento"). Não há botão de IA no menu.
+- **A IA é um campo**: o `CampoIA` fica em toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
+  "reduzir movimento"). Não há botão de IA no menu. Nas 5 abas, a `TelaSeda` o põe parado logo acima do menu, perto do polegar, numa pílula
+  sólida de 44 px (`ia`, `compacto`); o + flutuante sobe `ALTURA_DO_CAMPO_EMBAIXO` para ficar acima dele (Gus, 05/12/2026, DEC-M-033).
+  Os dois somem ao rolar para baixo e voltam ao subir ou quando a rolagem para (`VOLTA_AO_PARAR_MS`, em `ui/rolagem.ts`).
+- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com o sino e a foto, a linha pequena, o título (30) e as abas (`abas` da
+  `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
 - **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Dinheiro, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
