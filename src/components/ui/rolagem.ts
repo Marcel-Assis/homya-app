@@ -43,3 +43,19 @@ export function aoPedirTopo(f: () => void) {
     topo.delete(f);
   };
 }
+
+/* o menu de baixo recolhido (Gus 05/12): o chat da IA, ao descer uma conversa longa, esconde o menu para sobrar leitura;
+   ao subir ou sair do chat, ele volta */
+let menuRecolhido = false;
+const ouvintesDoMenu = new Set<() => void>();
+export function recolherMenu(v: boolean) {
+  if (v === menuRecolhido) return;
+  menuRecolhido = v;
+  ouvintesDoMenu.forEach(f => f());
+}
+export const useMenuRecolhido = () =>
+  useSyncExternalStore(
+    f => (ouvintesDoMenu.add(f), () => ouvintesDoMenu.delete(f)),
+    () => menuRecolhido,
+    () => false,
+  );

@@ -1,4 +1,4 @@
-import { sugestoesDaIA } from '../src/dados/regras/sugestoesIA';
+import { sugestoesDaIA, sugestoesDoChat } from '../src/dados/regras/sugestoesIA';
 import type { Conta, Membro, Tarefa } from '../src/dados/regras/hoje';
 
 const hoje = '2026-12-04';
@@ -42,5 +42,24 @@ describe('sugestões da IA no Hoje', () => {
   it('a tarefa só de outra pessoa não conta como atrasada', () => {
     const tarefas = ['a', 'b', 'c'].map(id => tarefa(id, { due_date: '2026-12-01', private: true, created_by: 'ma' }));
     expect(sugestoesDaIA({ ...vazio, tarefas }, 'eu', hoje, false)).toEqual([]);
+  });
+});
+
+describe('sugestões do chat (sem próximos pedidos na resposta)', () => {
+  it('o que está acontecendo vem primeiro, depois as de costume; até 4 sem repetir', () => {
+    const r = sugestoesDoChat({ ...vazio, contas: [conta('a', 'Luz', 5)] }, 'eu', hoje, false, 9);
+    expect(r[0]).toBe('Já paguei a conta Luz');
+    expect(r).toHaveLength(4);
+    expect(new Set(r).size).toBe(4);
+  });
+  it('mudam com a hora e com o que a casa tem', () => {
+    const manha = sugestoesDoChat({ ...vazio, contas: [] }, 'eu', hoje, false, 9);
+    const noite = sugestoesDoChat({ ...vazio, compras: [{ checked: false }] }, 'eu', hoje, false, 20);
+    expect(manha[0]).toBe('Quero cadastrar as contas fixas da casa');
+    expect(manha).toContain('O que falta hoje?');
+    expect(manha).toContain('Põe leite e café na lista');
+    expect(noite[0]).toBe('O que tenho amanhã?');
+    expect(noite).toContain('O que falta comprar?');
+    expect(noite).toContain('Quanto falta pagar este mês?');
   });
 });
