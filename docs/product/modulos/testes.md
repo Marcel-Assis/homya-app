@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (134 arquivos, 11358 linhas)
+## Código (135 arquivos, 11408 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -23,7 +23,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/homya2-blocos.test.ts` | 504 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
-| `__tests__/ligacoes.test.tsx` | 456 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
+| `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/fila.test.ts` | 309 | Regras da fila de gravação: |  |
 | `__tests__/contexto.test.ts` | 294 | As ferramentas de contexto (scripts/contexto): |  |
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
 | `__tests__/paginas-casa.test.ts` | 95 | As páginas da Casa (Gus, 25/10): |  |
 | `__tests__/habitos-pwa.test.ts` | 92 | Cada hábito pronto mostra o mesmo progresso que o homya.app. |  |
-| … | | +94 arquivos | |
+| … | | +95 arquivos | |
 
 ## Testes
 
