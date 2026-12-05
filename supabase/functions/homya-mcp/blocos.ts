@@ -516,7 +516,8 @@ export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamen
 
 /** Comparar itens da lista sem diferença de maiúscula, acento ou espaço. */
 export function normalizar(s: string): string {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  // \p{M} (marcas de acento) em vez do intervalo com escape: a publicação pelo MCP do Supabase altera o escape
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** A data de hoje no fuso da casa (padrão São Paulo). */
