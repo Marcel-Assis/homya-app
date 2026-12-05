@@ -663,7 +663,8 @@ export default function Pedir() {
             </View>
           </Animated.View>
           <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
-            <View style={s.campo}>
+            {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
+            <View style={s.campo} onTouchStart={() => trocarRodape(false)} onPointerDown={() => trocarRodape(false)}>
               <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
               <TextInput
                 value={texto}
