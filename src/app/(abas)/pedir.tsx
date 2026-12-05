@@ -349,9 +349,15 @@ export default function Pedir() {
   }, [eu]);
   /* o consentimento da IA (regra 5.1.2 da Apple): nada vai ao servidor da IA antes do ok, nem o uso do mês nem o pedido vindo do Hoje */
   const [aceito, setAceito] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (eu) lerConsentimentoIA(eu).then(setAceito);
-  }, [eu]);
+  /* a aba fica montada: relê ao ganhar foco (a chave do perfil pode ter retirado o ok) e só mostra a janela com a tela em foco */
+  const [emFoco, setEmFoco] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setEmFoco(true);
+      if (eu) lerConsentimentoIA(eu).then(setAceito);
+      return () => setEmFoco(false);
+    }, [eu]),
+  );
   const aceitar = async () => {
     if (eu) await aceitarConsentimentoIA(eu);
     setAceito(true);
@@ -721,7 +727,10 @@ export default function Pedir() {
         </Animated.View>
       ) : null}
 
-      <ConsentimentoIA aberta={liberado && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => voltar()} />
+      <ConsentimentoIA aberta={liberado && emFoco && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => {
+          setEmFoco(false);
+          voltar();
+        }} />
       <JanelaSeda aberta={listaAberta} titulo="Conversas" aoFechar={() => setListaAberta(false)}>
         <BotaoSeda titulo="Nova conversa" onPress={novaConversa} />
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Ficam só neste aparelho; as 30 mais recentes.</Text>
