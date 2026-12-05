@@ -10,7 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, CalendarDays, CalendarRange, ListChecks, ListTodo, NotebookPen, Wind } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -105,9 +105,11 @@ export default function Eu() {
   ];
 
   return (
-    <TelaSeda contexto="Pessoal" titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}>
+    <TelaSeda
+      contexto="Pessoal"
+      titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}
+      ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('eu'))) }}>
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
-      <CampoIA sugestoes={sugestoesIA} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('eu')))} />
 
       <View style={s.blocos}>
         {/* 1. Você hoje: os hábitos em dia e as linhas de Mover e Dormir (eram os três anéis) */}
