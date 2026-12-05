@@ -1,0 +1,149 @@
+/* A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: "o Plus vende o resultado"; às 07:49Z: "não precisa borrar nada,
+   mostrar efetivamente como mostrará, com o nome de cada um, algo mais visual"). No Grátis, no fim da aba, um cartão mostra o que o
+   Plus mostra, com os dados de verdade da casa: o mês por categoria, quem deve para quem, a semana de cada morador, o preço de um
+   produto em cada mercado, a constância dos hábitos. Os vieses que o cartão usa, todos verdadeiros:
+   - posse: é o mês DELES, já calculado ("O mês da casa já está pronto");
+   - aversão à perda: no Grátis só o mês atual fica à vista (PLAN_HIST_MESES = 0), então o mês "sai da tela" no dia 1;
+   - risco zero: 7 dias grátis e o aviso 2 dias antes da cobrança;
+   - enquadramento do preço: por pessoa da casa e por dia.
+   Regras puras: a tela passa os dados que já tem e recebe o que desenhar. */
+import { PLAN_IA, PLAN_LIMITS, PLAN_MONEY, PLAN_TRIAL } from './planos';
+import { brl } from '@/lib/datas';
+import { porMedida } from './compras';
+
+export type AbaDoResultado = 'dinheiro' | 'casa' | 'compras' | 'pessoal';
+export type TextoDoCartao = { rotulo: string; titulo: string; perda: string; motivo: string; extras: string[] };
+
+const gratis = (k: string) => PLAN_LIMITS.find(x => x[0] === k)?.[3] ?? 0;
+/* a promessa do Plus, a mesma no cartão do Dinheiro e no alto da tela do Plus */
+export const PROMESSA_DO_PLUS = 'Troque a planilha: o Homya fecha o mês por vocês';
+
+/* o texto de cada cartão; mes = "dezembro", proximo = "janeiro" */
+export function textoDoCartao(aba: AbaDoResultado, mes: string, proximo: string): TextoDoCartao {
+  const ia = `${PLAN_IA.plus} pedidos à IA para a casa`;
+  if (aba === 'dinheiro')
+    return {
+      rotulo: 'O MÊS DA CASA, PRONTO NO PLUS',
+      titulo: PROMESSA_DO_PLUS,
+      perda: `No dia 1º de ${proximo}, ${mes} sai da sua tela. No Plus, todos os meses ficam guardados para comparar.`,
+      motivo: 'O mês fechado, o acerto e os limites ficam no Homya Plus.',
+      extras: ['Todas as contas fixas se repetem', ia, 'Limites que avisam antes'],
+    };
+  if (aba === 'casa')
+    return {
+      rotulo: 'A SEMANA DA CASA, NO PLUS',
+      titulo: 'Quem fez o quê, sem discussão',
+      perda: 'As semanas anteriores ficam só no Plus. Sem ele, cada segunda-feira começa do zero.',
+      motivo: 'Quem fez o quê e as semanas anteriores ficam no Homya Plus.',
+      extras: ['Todas as tarefas que voltam se repetem', ia, 'Semanas anteriores'],
+    };
+  if (aba === 'compras')
+    return {
+      rotulo: 'O MERCADO, NO PLUS',
+      titulo: 'Saiba onde o mercado sai mais barato',
+      perda: `No dia 1º de ${proximo}, as compras de ${mes} saem da sua tela. No Plus, o histórico de preço de cada item fica todo.`,
+      motivo: 'Os preços por mercado e as compras anteriores ficam no Homya Plus.',
+      extras: ['Quanto cada item subiu ou baixou desde a última vez', 'Preço de cada produto em cada mercado', ia],
+    };
+  return {
+    rotulo: 'O SEU MÊS EM HÁBITOS, NO PLUS',
+    titulo: 'Veja o seu progresso de verdade',
+    perda: `Sem o Plus, você vê só a semana. No Plus, cada hábito tem constância, recorde e melhor dia.`,
+    motivo: 'O desempenho dos hábitos e os meses anteriores ficam no Homya Plus.',
+    extras: [`Hábitos sem limite (no Grátis são ${gratis('goals')})`, ia, 'Meses anteriores'],
+  };
+}
+
+/* o preço enquadrado: por pessoa da casa (com mais de um morador) e por dia */
+export function precoEnquadrado(moradores: number, mes = PLAN_MONEY.plus.mes, ano = PLAN_MONEY.plus.ano) {
+  const n = Math.max(1, moradores);
+  const porDia = ano / 365;
+  return n > 1
+    ? `${brl(mes)} por mês para a casa toda: ${brl(mes / n)} por pessoa. No anual, ${brl(porDia)} por dia.`
+    : `${brl(mes)} por mês. No anual, ${brl(porDia)} por dia.`;
+}
+export const RISCO_ZERO = `${PLAN_TRIAL} dias grátis. Avisamos 2 dias antes de cobrar.`;
+
+/* ---------- os dados de cada prévia ---------- */
+
+export type Pessoa = { user_id: string; display_name: string };
+const primeiroNome = (n: string) => n.trim().split(/\s+/)[0] || n;
+
+/* Casa: as tarefas feitas nos últimos 7 dias, por morador (a maior primeiro); vazio sem duas pessoas com tarefas */
+export function semanaDaCasa(conclusoes: { user_id: string; completed_at: string }[], membros: Pessoa[], agora = new Date()) {
+  const desde = agora.getTime() - 7 * 864e5;
+  const n: Record<string, number> = {};
+  for (const c of conclusoes) if (new Date(c.completed_at).getTime() >= desde) n[c.user_id] = (n[c.user_id] || 0) + 1;
+  const total = Object.values(n).reduce((a, b) => a + b, 0);
+  const linhas = membros
+    .filter(m => n[m.user_id])
+    .map(m => ({ id: m.user_id, nome: primeiroNome(m.display_name), feitas: n[m.user_id], parte: n[m.user_id] / total }))
+    .sort((a, b) => b.feitas - a.feitas);
+  return linhas.length > 1 ? { total, linhas } : null;
+}
+
+/* Compras: quanto o mercado custou no mês (as compras registradas) */
+export function mercadoDoMes(idas: { purchased_on: string; total: number | null }[], k: string) {
+  const mes = k.slice(0, 7);
+  const doMes = idas.filter(i => i.purchased_on.startsWith(mes));
+  return { total: doMes.reduce((a, i) => a + (Number(i.total) || 0), 0), compras: doMes.length };
+}
+
+/* Compras: um produto comprado em dois mercados ou mais, com o último preço em cada um (o mais barato primeiro) e quanto economiza */
+export function precoPorMercado(
+  idas: { id: string; store: string | null; purchased_on: string }[],
+  itens: { purchase_id: string; title: string; price: number | null; quantity?: string | null }[],
+) {
+  /* compara só medidas compatíveis (Codex no #373: 2 L por R$ 10 não é mais caro que 1 L por R$ 6): a chave é o produto e a medida;
+     no mesmo tamanho em todos os mercados, compara o pacote como foi pago; senão, o preço por kg, litro ou unidade */
+  const ida = new Map(idas.map(i => [i.id, i]));
+  const por = new Map<string, { produto: string; m: Map<string, { loja: string; preco: number; v: number; suf: string; qtd: string; dia: string }> }>();
+  for (const it of itens) {
+    const c = ida.get(it.purchase_id);
+    const loja = c?.store?.trim();
+    if (!c || !loja || !(Number(it.price) > 0)) continue;
+    const produto = it.title.trim(), qtd = (it.quantity ?? '').trim();
+    const med = porMedida(Number(it.price), qtd || null);
+    const k = `${produto.toLowerCase()}|${med.ck}`;
+    if (!por.has(k)) por.set(k, { produto, m: new Map() });
+    const m = por.get(k)!.m,
+      kl = loja.toLowerCase(),
+      ja = m.get(kl);
+    if (!ja || c.purchased_on > ja.dia) m.set(kl, { loja, preco: Number(it.price), v: med.v, suf: med.suf, qtd, dia: c.purchased_on });
+  }
+  let melhor: { produto: string; lojas: { loja: string; preco: number }[]; economia: number; suf: string } | null = null;
+  for (const { produto, m } of por.values()) {
+    if (m.size < 2) continue;
+    const vs = [...m.values()];
+    const mesmo = vs.every(x => x.qtd === vs[0].qtd);
+    const lojas = vs.map(x => ({ loja: x.loja, preco: mesmo ? x.preco : x.v })).sort((a, b) => a.preco - b.preco);
+    const economia = lojas[lojas.length - 1].preco - lojas[0].preco;
+    if (!melhor || economia > melhor.economia) melhor = { produto, lojas: lojas.slice(0, 3), economia, suf: mesmo ? '' : vs[0].suf };
+  }
+  return melhor && melhor.economia > 0 ? melhor : null;
+}
+
+/* Pessoal: a constância dos últimos 30 dias de cada hábito (dias com registro), até 3 */
+export function constancia(habitos: { id: string; title: string }[], entradas: { goal_id: string; on_day: string; user_id: string }[], eu: string, hoje: string) {
+  const desde = new Date(new Date(hoje + 'T12:00:00').getTime() - 29 * 864e5).toISOString().slice(0, 10);
+  return habitos
+    .slice(0, 3)
+    .map(g => {
+      const dias = new Set(entradas.filter(e => e.goal_id === g.id && e.user_id === eu && e.on_day >= desde && e.on_day <= hoje).map(e => e.on_day)).size;
+      return { id: g.id, nome: g.title, dias, parte: dias / 30 };
+    });
+}
+
+/* "o "Agora não" esconde o cartão daquela aba por 30 dias" */
+export const DIAS_SEM_O_CARTAO = 30;
+export const cartaoEscondido = (ate: string | null | undefined, hoje: string) => !!ate && ate > hoje;
+
+/* as 5 linhas do resultado na tela do Plus, na ordem do cartão do Dinheiro */
+export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
+  { titulo: 'O mês da casa fechado', detalhe: 'Para onde foi cada real, por categoria e por pessoa' },
+  { titulo: 'Quem deve para quem', detalhe: 'O acerto calculado sozinho, pago num toque com Pix' },
+  { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
+  { titulo: 'O preço de cada item, com o histórico', detalhe: 'Quanto subiu ou baixou desde a última vez, e onde sai mais barato' },
+  { titulo: 'Todas as contas fixas se repetem', detalhe: `No Grátis são ${gratis('bills')}; com o Plus, o mês se monta sozinho` },
+  { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `No Grátis são ${PLAN_IA.gratis} por pessoa. “Divide o aluguel meio a meio e me avisa no dia 5”` },
+];

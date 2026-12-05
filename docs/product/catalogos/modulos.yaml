@@ -113,7 +113,7 @@ modulos:
     nome: Homya Plus, planos e anúncios
     doc: docs/product/modulos/plus.md
     termos: [plus, assinatura, assinar, plano, planos, grátis, limite, premium, anúncio, anúncios, admob, vídeo premiado, revenuecat, trial, teste grátis, restaurar compra]
-    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, "src/app/(abas)/eu/plus.tsx"]
+    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/eu/CartaoDoResultado.tsx, src/components/eu/PreviaDaCasa.tsx, src/components/eu/Previas.tsx, src/dados/regras/resultadoPlus.ts, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, "src/app/(abas)/eu/plus.tsx"]
   - id: personalizacao
     nome: Personalizar e aparência
     doc: docs/product/modulos/personalizacao.md

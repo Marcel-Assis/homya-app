@@ -3,6 +3,9 @@
    do dia à direita; e "Também seu" (anotações, tarefas de hoje, listas, semana, mês, respirar, pausados)
    no lugar da fileira de atalhos. Planos pessoais e Ideias de hábitos saíram (Gus 04/12): a IA monta a rotina e sugere o hábito. Hábitos desligado em Ajustes some com a parte dos hábitos. O perfil, os ajustes, a ajuda e a
    conta abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx). */
+import { CartaoDoResultado, CORES_DA_PREVIA, PreviaBarras } from '@/components/eu/CartaoDoResultado';
+import { constancia } from '@/dados/regras/resultadoPlus';
+import { hojeStr, mesChave } from '@/lib/datas';
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -141,6 +144,16 @@ export default function Eu() {
           <SecaoSeda titulo={`Conquistados · ${A.conquistados.length}`}>
             <CartaoVidro>{A.conquistados.map(linhaHabito)}</CartaoVidro>
           </SecaoSeda>
+        ) : null}
+
+        {/* no Grátis, o cartão do resultado dos hábitos (estratégia do Plus, Gus 05/12/2026) */}
+        {A && A.aneis.length && eu ? (
+          <CartaoDoResultado aba="pessoal" mes={mesChave()} moradores={dados.membros.length}>
+            <PreviaBarras
+              rotulo="Constância nos últimos 30 dias"
+              linhas={constancia(A.aneis, dados.entradas, eu, hojeStr()).map((h, i) => ({ nome: h.nome, valor: `${h.dias} de 30 dias`, parte: h.parte, cor: CORES_DA_PREVIA[i % CORES_DA_PREVIA.length] }))}
+            />
+          </CartaoDoResultado>
         ) : null}
 
         {/* 3. Também seu: o que era a fileira de atalhos e os dois cartões de anotações e tarefas (DEC-M-022) */}

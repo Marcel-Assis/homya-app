@@ -1152,3 +1152,14 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se as casas sentirem falta do desafio da semana ou do prêmio combinado.
+- id: DEC-M-036
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: 'thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa"'
+  texto: 'O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis, 5 por pessoa). O Plus se vende pelo resultado: no Grátis, cada aba mostra no fim a prévia de verdade, com os nomes e sem borrar (o mês da casa e o acerto, a semana de cada morador, o mercado, a constância dos hábitos), e a tela do Plus abre com a prévia da própria casa. No Dinheiro do Grátis, o acerto, Para onde foi, Últimos gastos e Limites passam a ser do Plus.'
+  modulos:
+  - plus
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo da IA por casa passar do que o Plus paga, ou se a conversão do Grátis para o Plus ficar abaixo do esperado.

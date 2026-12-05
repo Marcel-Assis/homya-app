@@ -28,6 +28,11 @@ export function deveEnviarErro(vistos: Set<string>, msg: string) {
 /* a porta que levou ao Homya Plus, com as chaves que o painel já conhece do PWA (RET_PLANO do admin.html): o app só tem a frase */
 export function portaDoPlus(motivo?: string) {
   if (!motivo) return 'menu';
+  /* o cartão do resultado de cada aba (regras/resultadoPlus.ts) */
+  if (/fechado, o acerto/i.test(motivo)) return 'cartao-dinheiro';
+  if (/Quem fez o quê e as semanas/i.test(motivo)) return 'cartao-casa';
+  if (/preços por mercado/i.test(motivo)) return 'cartao-compras';
+  if (/desempenho dos hábitos/i.test(motivo)) return 'cartao-pessoal';
   if (/anteriores|de antes/i.test(motivo)) return 'hist';
   if (/tarefas por fazer/i.test(motivo)) return 'tasks';
   if (/gastos por m/i.test(motivo)) return 'gastos';
