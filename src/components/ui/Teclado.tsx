@@ -6,7 +6,7 @@
    do sistema guarda o teclado, como em todo app Android. */
 import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 // eslint-disable-next-line sonarjs/deprecation -- o React Native ainda não tem outra barra acima do teclado do iPhone
-import { InputAccessoryView, Keyboard, Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { InputAccessoryView, Keyboard, KeyboardAvoidingView, Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { aplicarMascara, tamanhoDaMascara, tecladoDaMascara, type Mascara } from '@/lib/mascaras';
 
@@ -101,3 +101,21 @@ export function useMascara(m: Mascara | undefined, value: string | undefined, ao
     },
   };
 }
+
+/* No Android o app é de ponta a ponta (edge-to-edge, padrão do Expo): a janela não encolhe mais com o teclado, e um
+   KeyboardAvoidingView sem "behavior" deixa o campo embaixo do teclado. Por isso todo KeyboardAvoidingView do app usa
+   behavior="padding" nas duas plataformas (docs.expo.dev/guides/keyboard-handling). */
+/* a tela de aba (Tela, TelaSeda): no Android, a rolagem encolhe com o teclado e o campo tocado fica à vista; no iPhone, nada
+   muda (lá o teclado já tem a barra do Concluir e a tela segue como estava) */
+export function SobeComTeclado({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  if (Platform.OS !== 'android') return <View style={style}>{children}</View>;
+  return (
+    <KeyboardAvoidingView behavior="padding" style={style}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
+/* As janelas (Modal) no Android são de ponta a ponta como o app (statusBarTranslucent e navigationBarTranslucent): o topo
+   da folha desce a altura da barra de status, senão o título e o X ficam embaixo dela. No iPhone a folha já começa abaixo. */
+export const topoNoAndroid = (topo: number) => (Platform.OS === 'android' ? topo : 0);

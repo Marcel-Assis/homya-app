@@ -4,7 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
 import type { Database } from './banco.tipos';
-import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
+import { desfecho, ehRpc, enfileirar, esperaDaFila, sessaoSemRede, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean; semArmazenamento: boolean };
@@ -210,6 +210,7 @@ export async function enviar() {
       try {
         const { data, error } = await solto.auth.getSession();
         if (atual !== f) return;
+        if (sessaoSemRede(error)) throw error; // vai para o "sem rede" abaixo e tenta de novo depois
         if (error || data.session?.user.id !== f.uid || !data.session.access_token) {
           f.semLogin = true; avisarDa(f); return;
         }

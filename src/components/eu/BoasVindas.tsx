@@ -3,7 +3,7 @@
    "Oi! Vamos montar a sua casa."; os exemplos nunca usam nome de ninguém (Gus: "a pessoa pode ter outro nome"). As regras moram em dados/regras/boasvindas.ts; criar e gravar, em dados/boasvindas.ts. */
 import { useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CalendarDays,
@@ -351,7 +351,7 @@ export function BoasVindas() {
   const enviandoTitulo = caminho === 'entrar' ? 'Entrando na casa…' : sozinho ? 'Preparando…' : 'Criando a casa…';
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <FundoLuz modo={modo} cor={corDaCasa} />
       <ScrollView
         keyboardShouldPersistTaps="handled"

@@ -101,6 +101,7 @@ const mockGravarFila = jest.fn(async (key: string, value: Op[] | null) => {
   return true;
 });
 let mockUid = 'a';
+let mockErroSessao: { name: string; status: number } | null = null;
 jest.mock('@react-native-community/netinfo', () => ({ addEventListener: jest.fn() }));
 jest.mock('@/lib/guardado', () => ({
   ler: (...args: Parameters<typeof mockLerFila>) => mockLerFila(...args),
@@ -115,7 +116,7 @@ jest.mock('@/dados/supabase', () => {
     return q;
   }
   return { solto: {
-    auth: { getSession: async () => ({ data: { session: { user: { id: mockUid }, access_token: mockUid } }, error: null }) },
+    auth: { getSession: async () => mockErroSessao ? { data: { session: null }, error: mockErroSessao } : ({ data: { session: { user: { id: mockUid }, access_token: mockUid } }, error: null }) },
     rpc: (rpc: string, args: object) => req({ rpc, args }),
     from: (table: string) => ({
       update: (patch: object) => ({ match: (where: object) => req({ table, patch, where }) }),
@@ -143,6 +144,7 @@ describe('R2: fila, sessão e persistência', () => {
     jest.resetModules();
     jest.useFakeTimers();
     mockUid = 'a';
+    mockErroSessao = null;
     mockRecordsFila.clear();
     mockLerFila.mockReset().mockImplementation(async (key, fallback) => structuredClone(mockRecordsFila.get(key) ?? fallback));
     mockGravarFila.mockReset().mockImplementation(async (key, value) => {
@@ -198,6 +200,29 @@ describe('R2: fila, sessão e persistência', () => {
     expect(mockSendFila).not.toHaveBeenCalled();
     expect(pendentes(q)).toMatchObject({pendentes:1,semLogin:true});
     expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(1);
+  });
+
+  test('login vencido sem rede para renovar: "sem internet", não "entre de novo", e envia quando a sessão volta', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', {id:'a'}, {patch:{title:'A'}}, 'a');
+    mockErroSessao = { name: 'AuthRetryableFetchError', status: 0 };
+    await q.enviar();
+    expect(mockSendFila).not.toHaveBeenCalled();
+    expect(pendentes(q)).toMatchObject({pendentes:1,semLogin:false,semRede:true});
+    mockErroSessao = null;
+    await q.enviar();
+    expect(mockSendFila).toHaveBeenCalledTimes(1);
+    expect(pendentes(q).pendentes).toBe(0);
+  });
+
+  test('sessão recusada pelo servidor (não é rede) continua pedindo para entrar de novo', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', {id:'a'}, {patch:{title:'A'}}, 'a');
+    mockErroSessao = { name: 'AuthApiError', status: 400 };
+    await q.enviar();
+    expect(pendentes(q)).toMatchObject({pendentes:1,semLogin:true});
   });
 
   test('leitura tardia de A não substitui B', async () => {

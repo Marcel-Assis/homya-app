@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 
 import { ler, gravar } from '@/lib/guardado';
-import { supabase, configurado, definirCasaDoAparelho, pegarRecuperacaoCedo } from './supabase';
+import { supabase, configurado, definirCasaDoAparelho, pegarRecuperacaoCedo, sessaoGuardada } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
@@ -67,8 +67,26 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     if (!configurado) return;
     let recebeuEvento = false;
     let vivo = true;
+    let eventos = 0;
+    /* abriu sem internet com o login vencido: o Supabase diz "sem sessão", mas o login segue guardado; o app abre com ele
+       (e a cópia do aparelho) e o próximo evento (renovou ou saiu) manda. Devolve 'usou', 'sem' (não há login guardado: Entrar)
+       ou 'passou' (chegou outro evento ou a tela fechou durante a leitura: quem chegou depois manda, nada a fazer aqui). */
+    const semRedeComLogin = async (): Promise<'usou' | 'sem' | 'passou'> => {
+      const n = eventos;
+      const g = atualRec.current ? null : await sessaoGuardada();
+      if (!vivo || n !== eventos || atualRec.current) return 'passou';
+      if (!g) return 'sem';
+      void carregarFila(g.user.id);
+      setSessao(g);
+      return 'usou';
+    };
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
       recebeuEvento = true;
+      eventos++;
+      if (evento === 'INITIAL_SESSION' && !s && !atualRec.current) {
+        void semRedeComLogin().then(r => { if (r === 'sem') { void carregarFila(null); setSessao(null); setCarregando(false); } });
+        return;
+      }
       void carregarFila(s?.user.id ?? null); // fila por conta (#295)
       if (evento === 'PASSWORD_RECOVERY' && s) {
         setRec({ tipo: 'senha', uid: s.user.id });
@@ -83,7 +101,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       if (s) gravar(JA_ENTROU, 1);
       if (!atualRec.current && (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED')) liberarFila();
     });
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!vivo) return;
+      if (!recebeuEvento && !data.session && !atualRec.current && (await semRedeComLogin()) !== 'sem') return;
       if (!vivo) return;
       if (!recebeuEvento) {
         void carregarFila(data.session?.user.id ?? null);
@@ -97,6 +117,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       // Uma URL de recuperação sem evento verificado (link vencido, reutilizado
       // ou PKCE de outro navegador) nunca abre o formulário com a sessão comum.
       if (Platform.OS === 'web' && atualRec.current?.tipo === 'verificando') setRec({ tipo: 'invalida' });
+      /* sem sessão mas com o login guardado (sem internet): quem decide é o semRedeComLogin, sem piscar Entrar */
+      if (!data.session && !atualRec.current && (await sessaoGuardada())) return;
       if (!data.session || atualRec.current) setCarregando(false);
     }, () => { if (vivo) { if (atualRec.current) { setRec({ tipo: 'invalida' }); } setCarregando(false); } });
     return () => { vivo = false; data.subscription.unsubscribe(); };

@@ -127,7 +127,7 @@ function FolhaCurta({ aberta, aoFechar, children }: { aberta: boolean; aoFechar:
   const { estilo } = useTema();
   const { cores, modo } = useSeda();
   return (
-    <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent onRequestClose={aoFechar}>
+    <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
       <View className="flex-1 justify-end" style={estilo}>
         <Pressable
           accessibilityRole="button"

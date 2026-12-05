@@ -1,10 +1,10 @@
 /* O cliente do Supabase: o mesmo banco do PWA (homya.app). A chave pública pode ficar no app porque quem protege os
    dados são as regras RLS por casa. O endereço e a chave vêm do .env (nunca do repositório): veja .env.example. */
 import 'react-native-url-polyfill/auto';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './banco.tipos';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const chave = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -35,6 +35,29 @@ export const supabase = createClient<Database>(url || 'https://configure-o-env.s
   },
   global: { fetch: comCasa },
 });
+
+/* no celular, o login renova só com o app à vista (como o Supabase manda fazer no React Native): ao voltar para o app,
+   renova na hora, em vez de a primeira gravação sair com o login vencido; em segundo plano, não tenta à toa */
+if (configurado && Platform.OS !== 'web') {
+  AppState.addEventListener('change', estado => {
+    if (estado === 'active') supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+}
+
+/* O login guardado neste aparelho, mesmo vencido. Sem internet, o login vencido não renova e o Supabase avisa "sem sessão"
+   na abertura, mas o guarda: só apaga quando o servidor recusa de verdade (senha trocada, saiu em outro lugar). Enquanto ele
+   estiver guardado, o app abre com a cópia do aparelho em vez de cair em Entrar, e renova sozinho quando a internet volta. */
+export async function sessaoGuardada(): Promise<Session | null> {
+  try {
+    const chaveDoLogin = (supabase.auth as unknown as { storageKey?: string }).storageKey;
+    if (!chaveDoLogin) return null;
+    const s = JSON.parse((await AsyncStorage.getItem(chaveDoLogin)) ?? 'null') as Session | null;
+    return s?.access_token && s.refresh_token && s.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
 
 /* A troca do código do link de recuperação começa quando o cliente nasce; numa rede rápida o evento PASSWORD_RECOVERY sai antes de a
    sessão (sessao.tsx) se inscrever e se perderia, e o link válido viraria "inválido". Guardamos aqui o uid desse evento. */

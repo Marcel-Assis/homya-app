@@ -464,7 +464,7 @@ export default function Pedir() {
   const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou;
 
   return (
-    <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior="padding">
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <FundoLuz modo={modo} cor={cor} />
       </View>

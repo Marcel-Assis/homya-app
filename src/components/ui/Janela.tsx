@@ -8,7 +8,7 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
-import { BarraDaJanela, ComBarraDoTeclado } from './Teclado';
+import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
 
 type Props = {
   aberta: boolean;
@@ -59,10 +59,10 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
     if (aberta) irAoTopo();
   }, [aberta, titulo, irAoTopo]);
   return (
-    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
+    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
       <ComBarraDoTeclado>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
-        <View className="min-h-[56px] flex-row items-center border-b border-border px-2">
+      <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background" style={estilo}>
+        <View className="min-h-[56px] flex-row items-center border-b border-border px-2" style={{ paddingTop: topoNoAndroid(insets.top) }}>
           <View className="w-24 items-start">
             {aoVoltar ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={aoVoltar} className="min-h-toque min-w-toque items-center justify-center">

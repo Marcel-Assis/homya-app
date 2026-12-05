@@ -107,6 +107,11 @@ const cancelou = (e: unknown) => {
   return c === 'ERR_REQUEST_CANCELED' || c === 'ERR_CANCELED' || c === 'SIGN_IN_CANCELLED' || c === '-5' || c === '12501';
 };
 
+export const erroDeConfiguracaoDoGoogle = (e: unknown) => {
+  const c = String((e as { code?: string | number })?.code ?? '');
+  return c === '10' || c === 'DEVELOPER_ERROR';
+};
+
 /* Apple: no iPhone, a folha da própria Apple (Face ID, sem senha) e o token vai direto ao Supabase; no Android e na web,
    o navegador. A Apple só manda o nome na primeira vez: ele vai para o cadastro (full_name), como o do Google. */
 export const appleNoAparelho = Platform.OS === 'ios';
@@ -161,6 +166,9 @@ export async function entrarComGoogle(): Promise<Resultado> {
   } catch (e) {
     if (cancelou(e)) return {};
     if (g.isErrorWithCode(e) && e.code === g.statusCodes.PLAY_SERVICES_NOT_AVAILABLE) return entrarPeloNavegador('google');
+    /* DEVELOPER_ERROR (código 10, só no Android): o Google não reconhece a assinatura deste app (o SHA-1 da Play ou do EAS
+       fora do Google Cloud). Em vez de travar a entrada, vai pelo navegador, que não depende da assinatura */
+    if (erroDeConfiguracaoDoGoogle(e)) return entrarPeloNavegador('google');
     return { erro: 'Não deu para entrar com o Google agora. Tente de novo em instantes.' };
   }
 }

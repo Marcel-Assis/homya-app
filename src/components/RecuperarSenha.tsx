@@ -1,6 +1,6 @@
 /* Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. */
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
 import { Botao, Campo, Texto } from '@/components/ui';
@@ -36,7 +36,7 @@ export function RecuperarSenha({ recuperacao, aoSair }: Props) {
     trava.current = false; setOcupado(false);
   };
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 32, paddingHorizontal: 16 }}>
         <Logo tamanho={36} />
         <Texto estilo="chamada" className="mt-8" accessibilityRole="header">{salva ? 'Senha atualizada' : 'Recuperar sua senha'}</Texto>

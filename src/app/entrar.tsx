@@ -132,7 +132,7 @@ export default function Entrar() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <FundoLuz modo={tema} cor={corDaCasa} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
