@@ -67,7 +67,7 @@ Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (45 arquivos, 5477 linhas)
+## Código (45 arquivos, 5487 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -86,10 +86,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Pedido.tsx` | 158 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla), como o… | LinhaPedido |
 | `src/components/casa/Morador.tsx` | 150 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
 | `src/components/casa/AtalhosDaCasa.tsx` | 133 | Os atalhos do alto da Casa (Compras, Tarefas, Faxina; Gus 01/11): | AtalhosDaCasa, EscolherAtalhos |
+| `src/components/casa/MuralNaCasa.tsx` | 123 | O Mural e as Anotações da casa à vista na Casa (Gus, 05/12/2026: | MuralNaCasa |
 | `src/components/casa/EditarCasa.tsx` | 121 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
 | `src/components/casa/CapaDaSemana.tsx` | 119 | A capa da semana, na Casa e em Pontos e prêmios: | CapaDaSemana |
 | `src/components/casa/Mais.tsx` | 114 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
-| `src/components/casa/MuralNaCasa.tsx` | 113 | O Mural e as Anotações da casa à vista na Casa (Gus, 05/12/2026: | MuralNaCasa |
 | `src/components/casa/CartaoDaLiga.tsx` | 112 | A liga das casas em destaque na Casa (Gus 04/12/2026: | CartaoDaLiga |
 | `src/dados/regras/editarCasa.ts` | 110 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, titulosDaLista, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji… |
 | `src/components/casa/Quando.tsx` | 92 | Escolher o dia e a hora sem a roda do iPhone (o app ainda não tem um seletor de data): | lerHora, LinhasDiaHora |

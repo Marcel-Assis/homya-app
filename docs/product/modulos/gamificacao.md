@@ -59,7 +59,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2425 linhas)
+## Código (18 arquivos, 2426 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -67,7 +67,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/casa/Pontos.tsx` | 651 | Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): | PaginaPontos, useValorDosPontos |
 | `src/dados/regras/pontos.ts` | 404 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
-| `src/dados/pontos.ts` | 322 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
+| `src/dados/pontos.ts` | 323 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
 | `src/dados/regras/ligas.ts` | 235 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
 | `src/components/casa/Liga.tsx` | 233 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/components/casa/Escudo.tsx` | 128 | O brasão de uma liga (Gus, 01/11): | fimDaCoroa, Escudo, NaCoroa |
