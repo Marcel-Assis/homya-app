@@ -23,7 +23,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, BarraSeda, BotaoSeda, CampoIA, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -64,18 +64,21 @@ export default function Compras() {
 
   const comoFunciona = useComoFunciona('compras');
   return (
-    <TelaSeda contexto={dados.casa.nome ? `Compras · ${dados.casa.nome}` : 'Compras'} titulo="Mercado">
+    <TelaSeda
+      contexto={dados.casa.nome ? `Compras · ${dados.casa.nome}` : 'Compras'}
+      titulo="Mercado"
+      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
+      /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
+      abas={
+        <AbasSeda
+          rotulo="Listas"
+          opcoes={abas}
+          valor=":mercado"
+          aoMudar={v => (v.startsWith('l:') ? abrir(v.slice(2)) : undefined)}
+          mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
+        />
+      }>
       <PreviaDaSecao secao="compras" controle={comoFunciona} />
-      {/* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */}
-      <AbasSeda
-        rotulo="Listas"
-        opcoes={abas}
-        valor=":mercado"
-        aoMudar={v => (v.startsWith('l:') ? abrir(v.slice(2)) : undefined)}
-        mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
-      />
-      <CampoIA sugestoes={sugestoes} aoTocar={() => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras')))} />
-
       <ListaMercado />
 
       <JanelaNovaLista
