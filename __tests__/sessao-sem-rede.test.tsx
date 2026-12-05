@@ -79,3 +79,20 @@ test('a internet volta e o login renova: segue com a sessão nova', async () => 
   await flush();
   expect((visto[visto.length - 1].sessao as { access_token: string }).access_token).toBe('novo');
 });
+
+test('o login renova enquanto o app lê o login guardado: fica com a sessão nova, não cai em Entrar', async () => {
+  let soltar!: () => void;
+  const segura = new Promise<void>(r => { soltar = r; });
+  const mod = jest.requireMock('@/dados/supabase') as { sessaoGuardada: () => Promise<unknown> };
+  const antes = mod.sessaoGuardada;
+  mod.sessaoGuardada = async () => { await segura; return null; };
+  const visto: { sessao: unknown }[] = [];
+  function Olhar() { visto.push({ sessao: useSessao().sessao }); return null; }
+  const raiz = createRoot();
+  await act(async () => { raiz.render(<SessaoProvider><Olhar /></SessaoProvider>); });
+  await act(async () => { mockAoMudar?.('TOKEN_REFRESHED', { user: { id: 'eu' }, access_token: 'novo', refresh_token: 'r2' }); });
+  soltar();
+  await flush();
+  mod.sessaoGuardada = antes;
+  expect((visto[visto.length - 1].sessao as { access_token: string } | null)?.access_token).toBe('novo');
+});

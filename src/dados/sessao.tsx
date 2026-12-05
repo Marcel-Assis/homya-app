@@ -69,20 +69,22 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     let vivo = true;
     let eventos = 0;
     /* abriu sem internet com o login vencido: o Supabase diz "sem sessão", mas o login segue guardado; o app abre com ele
-       (e a cópia do aparelho) e o próximo evento (renovou ou saiu) manda. Devolve se usou o guardado. */
-    const semRedeComLogin = async () => {
+       (e a cópia do aparelho) e o próximo evento (renovou ou saiu) manda. Devolve 'usou', 'sem' (não há login guardado: Entrar)
+       ou 'passou' (chegou outro evento ou a tela fechou durante a leitura: quem chegou depois manda, nada a fazer aqui). */
+    const semRedeComLogin = async (): Promise<'usou' | 'sem' | 'passou'> => {
       const n = eventos;
       const g = atualRec.current ? null : await sessaoGuardada();
-      if (!g || !vivo || n !== eventos || atualRec.current) return false;
+      if (!vivo || n !== eventos || atualRec.current) return 'passou';
+      if (!g) return 'sem';
       void carregarFila(g.user.id);
       setSessao(g);
-      return true;
+      return 'usou';
     };
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
       recebeuEvento = true;
       eventos++;
       if (evento === 'INITIAL_SESSION' && !s && !atualRec.current) {
-        void semRedeComLogin().then(usou => { if (!usou && vivo) { void carregarFila(null); setSessao(null); setCarregando(false); } });
+        void semRedeComLogin().then(r => { if (r === 'sem') { void carregarFila(null); setSessao(null); setCarregando(false); } });
         return;
       }
       void carregarFila(s?.user.id ?? null); // fila por conta (#295)
@@ -101,7 +103,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     });
     supabase.auth.getSession().then(async ({ data }) => {
       if (!vivo) return;
-      if (!recebeuEvento && !data.session && !atualRec.current && (await semRedeComLogin())) return;
+      if (!recebeuEvento && !data.session && !atualRec.current && (await semRedeComLogin()) !== 'sem') return;
       if (!vivo) return;
       if (!recebeuEvento) {
         void carregarFila(data.session?.user.id ?? null);
