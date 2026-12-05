@@ -38,6 +38,7 @@ import {
 import { Simbolo } from '@/components/Logo';
 import { Barra, Botao, Campo, Fichas, FundoLuz, Grupo, Icone, IconeTile, JanelaSeda, Linha, Texto, vibrar } from '@/components/ui';
 import { useSeda, useTema } from '@/tema/TemaProvider';
+import { tam } from '@/tema/escala';
 import { useAvisos } from '@/dados/avisos';
 import { comecarCasa, gravarComoConheceu } from '@/dados/boasvindas';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
@@ -89,6 +90,12 @@ const DIAS: [number, string][] = [
   [0, 'Dom'],
 ];
 const HORAS: [string, string][] = [['', 'Sem hora'], ...['07:00', '08:00', '12:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map(h => [h, h] as [string, string])];
+
+/* o ✓ sobre as cores da Seda (o Icone só conhece os tokens do Suave): o mesmo traço de 2 px e a mesma escala (tam) do Icone */
+function CheckSeda({ tamanho, cor }: { tamanho: number; cor: string }) {
+  const t = tam(tamanho);
+  return <Check size={t} color={cor} strokeWidth={(2 * 24) / t} />;
+}
 
 /* a opção grande, de uma linha só: ícone, nome, a frase de baixo e o ✓ quando escolhida */
 function Opcao({ icone, titulo, sub, sel, varias, aoTocar }: { icone?: LucideIcon; titulo: string; sub?: string; sel?: boolean; varias?: boolean; aoTocar: () => void }) {
@@ -151,7 +158,7 @@ function LinhaTarefa({ t, cor, aoEditar, aoMarcar }: { t: TarefaPronta; cor: str
             borderWidth: t.marcada ? 0 : 2,
             borderColor: cores['texto-suave'],
           }}>
-          {t.marcada ? <Check size={16} color={cores['acao-texto']} strokeWidth={2.5} /> : null}
+          {t.marcada ? <CheckSeda tamanho={16} cor={cores['acao-texto']} /> : null}
         </View>
       </Pressable>
     </View>
@@ -577,7 +584,7 @@ export function BoasVindas() {
         {fase === 'pronto' ? (
           <View className="mb-6 items-center">
             <View style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: cores['ok-fundo'] }}>
-              <Check size={38} color={cores.ok} strokeWidth={2.5} />
+              <CheckSeda tamanho={38} cor={cores.ok} />
             </View>
           </View>
         ) : null}

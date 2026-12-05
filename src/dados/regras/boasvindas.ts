@@ -146,10 +146,9 @@ export function quandoDaTarefa(t: Pick<TarefaPronta, 'semana' | 'hora'>): string
 export function colunasDaTarefaPronta(t: Pick<TarefaPronta, 'titulo' | 'semana' | 'hora'>, divisao: Divisao, sozinho: boolean, hoje: string, eu: string) {
   const semana = [...new Set(t.semana)];
   const todoDia = semana.length === 7;
-  const f: FormTarefa = { ...formDe(null, hoje), titulo: t.titulo, hora: t.hora, repete: todoDia ? 'd' : 'w', cada: 1, semana: semana.length ? semana : [new Date(`${hoje}T12:00:00`).getDay()] };
-  const c = colunasDe(f);
   const rj = !sozinho && divisao === 'revezar';
-  return { ...c, opts: rj ? { ...(c.opts ?? {}), rj: true } : c.opts, assigned_to: rj ? eu : null };
+  const f: FormTarefa = { ...formDe(null, hoje), titulo: t.titulo, hora: t.hora, repete: todoDia ? 'd' : 'w', cada: 1, semana: semana.length ? semana : [new Date(`${hoje}T12:00:00`).getDay()], quem: rj ? eu : '', revezarAoEntrar: rj };
+  return colunasDe(f);
 }
 
 /* ---------- "Como você conheceu o Homya?" (opcional; private.origem_cadastro, v197) ---------- */

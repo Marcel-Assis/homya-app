@@ -15,6 +15,7 @@ import {
   passosDe,
   resumoDe,
 } from '../src/dados/regras/boasvindas';
+import { colunasDe, formDe } from '../src/dados/regras/tarefas';
 
 test('criar tem 5 passos (com as tarefas da casa); sozinho(a) pula o nome da casa; com o nome da Apple ou do Google, o apelido sai', () => {
   expect(passosDe('criar', false)).toEqual(['apelido', 'quem', 'casa', 'tarefas', 'metas']);
@@ -89,4 +90,14 @@ test('"Chegar a um objetivo grande" vira o primeiro passo de criar um projeto, f
   const c = { sozinho: true, dinheiro: true, compras: true, habitos: true, tem: { tarefas: false, compras: false, contas: false, gastos: false, agenda: false, habito: false, juntar: false } };
   expect(primeirosPassos(['grande'], c)[0]).toMatchObject({ k: 'grande', feito: false });
   expect(primeirosPassos(['grande'], { ...c, tem: { ...c.tem, projeto: true } })[0].feito).toBe(true);
+});
+
+test('editar a tarefa e escolher outro "Quem faz" tira o revezamento com quem entrar (opts.rj)', () => {
+  const eu = '00000000-0000-4000-a000-0000000000b1';
+  const c = colunasDaTarefaPronta({ titulo: 'Tirar o lixo', semana: [2, 5], hora: '' }, 'revezar', false, '2026-12-05', eu);
+  const t = { ...c, id: 't', household_id: 'h', status: 'open', recurrence_days: c.recurrence_days } as unknown as Parameters<typeof formDe>[0];
+  const f = formDe(t, '2026-12-05');
+  expect(f.revezarAoEntrar).toBe(true);
+  expect(colunasDe({ ...f, titulo: 'Lixo' }, c.opts).opts).toMatchObject({ rj: true });
+  expect(colunasDe({ ...f, quem: '', revezar: [], revezarAoEntrar: false }, c.opts).opts).not.toHaveProperty('rj');
 });
