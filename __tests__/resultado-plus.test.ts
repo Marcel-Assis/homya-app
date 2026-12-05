@@ -8,8 +8,8 @@ describe('prévia do Plus', () => {
     expect(t.perda).toContain('No dia 1º de janeiro, dezembro sai da sua tela');
   });
   it('o preço por pessoa com mais de um morador, e por dia no anual', () => {
-    expect(precoEnquadrado(2, 14.9, 119.9)).toBe('R$ 14,90 por mês para a casa toda: R$ 7,45 por pessoa. No anual, R$ 0,33 por dia.');
-    expect(precoEnquadrado(1, 14.9, 119.9)).toBe('R$ 14,90 por mês. No anual, R$ 0,33 por dia.');
+    expect(precoEnquadrado(2, 19.9, 179.9)).toBe('R$ 19,90 por mês para a casa toda: R$ 9,95 por pessoa. No anual, R$ 0,49 por dia.');
+    expect(precoEnquadrado(1, 19.9, 179.9)).toBe('R$ 19,90 por mês. No anual, R$ 0,49 por dia.');
   });
   it('a semana da casa: os últimos 7 dias por morador, a maior parte primeiro; sozinho, nada', () => {
     const agora = new Date('2026-12-05T12:00:00Z');

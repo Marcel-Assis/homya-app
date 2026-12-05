@@ -2859,6 +2859,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/revenuecat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3939,6 +3943,12 @@
     "habitos.pagina"
    ]
   },
+  "src/components/eu/CartaoDoResultado.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/CartaoNotas.tsx": {
    "modulo": "habitos",
    "soPeloModulo": true
@@ -4098,6 +4108,18 @@
    "modulo": "plus",
    "funcionalidades": [
     "plus.limites"
+   ]
+  },
+  "src/components/eu/PreviaDaCasa.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/components/eu/Previas.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/Registrar.tsx": {
@@ -5372,6 +5394,12 @@
     "remedios"
    ]
   },
+  "src/dados/regras/resultadoPlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5643,9 +5671,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 582,
-   "ligados": 349,
-   "justificados": 155,
+   "total": 587,
+   "ligados": 353,
+   "justificados": 156,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

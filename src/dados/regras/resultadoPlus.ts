@@ -19,7 +19,7 @@ export const PROMESSA_DO_PLUS = 'Troque a planilha: o Homya fecha o mês por voc
 
 /* o texto de cada cartão; mes = "dezembro", proximo = "janeiro" */
 export function textoDoCartao(aba: AbaDoResultado, mes: string, proximo: string): TextoDoCartao {
-  const ia = `${PLAN_IA.plus} pedidos à IA`;
+  const ia = `${PLAN_IA.plus} pedidos à IA para a casa`;
   if (aba === 'dinheiro')
     return {
       rotulo: 'O MÊS DA CASA, PRONTO NO PLUS',
@@ -137,5 +137,5 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'Quem deve para quem', detalhe: 'O acerto calculado sozinho, pago num toque com Pix' },
   { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
   { titulo: 'Todas as contas fixas se repetem', detalhe: `No Grátis são ${gratis('bills')}; com o Plus, o mês se monta sozinho` },
-  { titulo: `${PLAN_IA.plus} pedidos à IA por mês`, detalhe: `No Grátis são ${PLAN_IA.gratis}. “Divide o aluguel meio a meio e me avisa no dia 5”` },
+  { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `No Grátis são ${PLAN_IA.gratis} por pessoa. “Divide o aluguel meio a meio e me avisa no dia 5”` },
 ];

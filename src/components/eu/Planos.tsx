@@ -6,10 +6,11 @@
    assinatura, como a Apple e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronDown, Gem } from 'lucide-react-native';
+import { Check, ChevronDown } from 'lucide-react-native';
 
 import { useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
+import { PreviaDaCasa } from '@/components/eu/PreviaDaCasa';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
@@ -115,7 +116,6 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   return (
     <View style={s.tudo}>
       <View style={s.alto}>
-        <Gem color={cores.texto} size={tam(28)} strokeWidth={traco(tam(28))} />
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
           {PROMESSA_DO_PLUS}
         </Text>
@@ -123,6 +123,9 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Uma assinatura libera o Plus para a casa toda.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Text>
       </View>
+
+      {/* a prévia do mês de vocês, como o Plus mostra (Gus 05/12/2026: no lugar do diamante) */}
+      <PreviaDaCasa />
 
       <AbasSeda
         rotulo="Período"
@@ -248,9 +251,9 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
 
 const s = StyleSheet.create({
   tudo: { gap: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6] },
-  alto: { alignItems: 'center', gap: ESPACO_SEDA[2], paddingTop: ESPACO_SEDA[2] },
-  chamada: { fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(0.8), fontFamily: FONTE.leve, textAlign: 'center' },
-  sub: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, textAlign: 'center' },
+  alto: { gap: ESPACO_SEDA[2], paddingTop: ESPACO_SEDA[2] },
+  chamada: { fontSize: tam(32), lineHeight: tam(38), letterSpacing: -tam(0.9), fontFamily: FONTE.leve, textAlign: 'left' },
+  sub: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   linhaPreco: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   nome: { fontSize: tam(20), fontFamily: FONTE.media },
   preco: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },

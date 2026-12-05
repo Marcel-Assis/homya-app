@@ -10,7 +10,8 @@ import { ehRemedio } from './remedios';
 
 export type Nivel = 'free' | 'plus';
 export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Homya Plus' };
-export const PLAN_MONEY = { plus: { mes: 14.9, ano: 119.9 } };
+/* o Plus da casa (Gus, 05/12/2026, cartão: "R$ 19,90, 500 pedidos da casa"); na loja vale o preço da loja (precoDaLoja) */
+export const PLAN_MONEY = { plus: { mes: 19.9, ano: 179.9 } };
 /* o Plus vale para a casa toda (Gus, 05/12/2026: "um plano ativo libera plus pra casa toda") */
 export const PLAN_PITCH = 'Para todos que moram na casa';
 export const PLAN_TRIAL = 7;
@@ -47,10 +48,11 @@ export const fraseDoLimite = (k: string) => {
 /* o que o Plus dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 /* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
-   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1 */
-export const PLAN_IA = { gratis: 5, plus: 400 } as const;
+   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 500 são da casa toda
+   (v197: quem divide a casa com quem assinou soma no mesmo pacote); no Grátis, os 5 são de cada pessoa */
+export const PLAN_IA = { gratis: 5, plus: 500 } as const;
 export const PLAN_PLUS = [
-  `A IA do Homya com ${PLAN_IA.plus} pedidos por mês`,
+  `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
   'Contas e tarefas que se repetem sozinhas, sem limite',
@@ -72,7 +74,7 @@ export const PLAN_FAQ: [string, string][] = [
   ['Quem usa o Plus?', 'Todos que moram na casa de quem assinou. Uma assinatura libera o Homya Plus para a casa inteira, e os pedidos à IA são da casa. Quem assinou e sair da casa leva o plano junto.'],
   ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
   ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
-  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por mês; no Homya Plus, ${PLAN_IA.plus}. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
+  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por pessoa por mês; no Homya Plus, ${PLAN_IA.plus} por mês para a casa toda. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
