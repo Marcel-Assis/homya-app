@@ -175,7 +175,7 @@ export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
     <>
-      <Grupo junto rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
+      <Grupo junto semIcone rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
         {MODOS.map(([id, nome]) => (
           <Pressable
             key={id}

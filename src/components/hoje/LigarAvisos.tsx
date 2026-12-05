@@ -61,7 +61,7 @@ export function AvisoLigarNotificacoes({ lugar, p }: { lugar: 'hoje' | 'perfil';
   return (
     <>
       {pedido ? (
-        <View className="mb-6 flex-row items-center overflow-hidden rounded-[20px] bg-card">
+        <View className={`${lugar === 'hoje' ? '' : 'mb-6 '}flex-row items-center overflow-hidden rounded-[20px] bg-card`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${t.titulo}. ${t.detalhe}`}

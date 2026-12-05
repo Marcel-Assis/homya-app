@@ -9,7 +9,9 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Capa, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Anel, Barras, Bloco, Blocos, CartaoVidro, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
+import { tam } from '@/tema/escala';
+import { recorde } from '@/dados/regras/habitos/parar';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
@@ -88,6 +90,19 @@ function PaginaHabito() {
   );
   /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
+  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
+  /* o jejum em andamento: o anel é o desse jejum (as horas), não os dias da semana (Codex, #364) */
+  const pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
+  const detalheCapa = [
+    /* sem o primeiro número, "— de 75 kg" não se lê: o alvo vai para o detalhe */
+    capa.de && P.val === '—' ? `meta ${capa.de}` : '',
+    capa.resto && capa.resto.toLowerCase() !== rotuloCapa.toLowerCase() ? capa.resto : '',
+    g.kind === 'quit' ? P.falta.replace(/ para [\d.]+ dias/, '') : P.falta,
+    g.kind === 'quit' ? `recorde ${recorde(g, ctx)} dias` : '',
+    seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
       {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
@@ -103,19 +118,26 @@ function PaginaHabito() {
           aoMudar={setSec}
         />
       </View>
-      <Capa className="mb-5">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {(P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
-        </Texto>
-        <Texto estilo="numero" className="mt-2 text-capa-texto">
-          {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
-        </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          {[capa.resto, P.falta, seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '']
-            .filter(Boolean)
-            .join(' · ')}
-        </Texto>
-      </Capa>
+      {/* a capa na Seda (varredura, Gus 04/12: "espaço desnecessário"): o número à esquerda e o anel do quanto falta à direita,
+          sem repetir o que o número já diz ("de 365" e "faltam 345 para 365 dias"; "Hoje" e "hoje"); o recorde do parar entra aqui */}
+      <CartaoVidro estilo={{ marginBottom: tam(16) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: tam(16) }}>
+          <View style={{ flex: 1 }}>
+            <Texto estilo="rotulo" tom="suave">
+              {rotuloCapa}
+            </Texto>
+            <Texto estilo="numero" className="mt-1">
+              {capa.de && P.val !== '—' ? `${P.val} de ${capa.de}` : String(P.val)}
+            </Texto>
+            {detalheCapa ? (
+              <Texto estilo="detalhe" tom="suave" className="mt-1">
+                {detalheCapa}
+              </Texto>
+            ) : null}
+          </View>
+          {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={pctCapa} meio={`${Math.min(100, Math.round(pctCapa * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(pctCapa * 100)}%`} tamanho={tam(64)} /> : null}
+        </View>
+      </CartaoVidro>
 
       {sec === 'hoje' ? (
         <View>
@@ -173,7 +195,7 @@ function NumerosDaSemana({ g, c }: { g: Habito; c: Ctx }) {
   const per = String(g.period || 'week'),
     seq = sequencia(g, c).n;
   return (
-    <View className="mb-6">
+    <View>
       <Blocos>
         <Bloco className="w-[48.25%]" rotulo="Dias na semana" valor={String(dias)} detalhe="com registro" />
         <Bloco className="w-[48.25%]" rotulo="Sequência" valor={String(seq)} detalhe={seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} quente />
@@ -188,7 +210,7 @@ function NumerosDoTreino({ g, c }: { g: Habito; c: Ctx }) {
   const semana = T.filter(x => x.dia >= inicio('week', c.hoje));
   const ult = T.map(x => x.dia).sort().at(-1);
   return (
-    <View className="mb-6">
+    <View>
       <Blocos>
         <Bloco className="w-[48.25%]" rotulo="Volume na semana" valor={semana.length ? peso(semana.reduce((t, x) => t + x.vol, 0)) : '—'} detalhe={semana.length ? `${semana.reduce((t, x) => t + x.s.length, 0)} séries` : 'nenhum treino ainda'} />
         <Bloco className="w-[48.25%]" rotulo="Último treino" valor={ult ? curto(ult) : '—'} detalhe={ult ? `${new Set(T.map(x => x.dia)).size} treinos no total` : 'nenhum ainda'} quente />
@@ -228,7 +250,7 @@ function EvolucaoTreino({ g, c, aoEx }: { g: Habito; c: Ctx; aoEx: (ex: string) 
   return (
     <PreviaPlus titulo="Os treinos do mês e os recordes" motivo="As análises do treino (o mês, o volume e os recordes) são do Homya Plus.">
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Treinos no mês" valor={String(new Set(T.map(x => x.dia)).size)} detalhe={`${T.reduce((t, x) => t + x.s.length, 0)} séries`} />
           <Bloco className="w-[48.25%]" rotulo="Volume no mês" valor={peso(T.reduce((t, x) => t + x.vol, 0))} detalhe="peso × repetições" quente />
@@ -260,7 +282,7 @@ function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
     saldo = comMeta.length ? Math.round(comMeta.reduce((t, x) => t + (x.resta || 0), 0) / comMeta.length) : null;
   return (
     <View>
-      <View className="mb-6">
+      <View>
         <Blocos>
           <Bloco className="w-[48.25%]" rotulo="Comeu hoje" valor={`${nf(hoje.comeu)} kcal`} detalhe="das refeições e de fora" />
           <Bloco className="w-[48.25%]" rotulo="Gastou hoje" valor={`${nf(hoje.gasto.total)} kcal`} detalhe={hoje.gasto.escrito ? 'do que você anotou' : hoje.gasto.total ? 'estimado pelo peso' : 'treino, corrida e luta'} quente />
@@ -278,7 +300,7 @@ function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
         />
       </View>
       <PreviaPlus titulo="As médias e o gráfico das calorias" motivo="As médias de comer e gastar e o gráfico dos dias são do Homya Plus.">
-        <View className="mb-6">
+        <View>
           <Blocos>
             <Bloco className="w-[48.25%]" rotulo="Comeu por dia" valor={`${nf(M.comeu)} kcal`} detalhe={`média de ${M.dias} ${M.dias === 1 ? 'dia anotado' : 'dias anotados'}`} />
             <Bloco className="w-[48.25%]" rotulo="Gastou por treino" valor={`${nf(M.gastou)} kcal`} detalhe={`média de ${M.treinos} ${M.treinos === 1 ? 'dia de treino' : 'dias de treino'}`} quente />

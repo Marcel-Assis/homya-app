@@ -72,7 +72,7 @@ import { alvoMacros, balancoDoDia, corpoDe, KCAL_GASTA_MAX, kcalEscrita, macrosD
 import { daBase, nutrientes, type ItemBase } from '@/dados/regras/habitos/alimentos';
 import { macrosTexto, SugestoesAlimento } from './Alimentos';
 import { cfgDe } from '@/dados/regras/habitos';
-import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
+import { cfgParar, economia } from '@/dados/regras/habitos/parar';
 import { cfgJejum, emJejum, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, horasTexto, jejumEncerrado } from '@/dados/regras/habitos/jejum';
 import { useDinheiro } from '@/dados/dinheiro';
 import { brl, hora } from '@/lib/datas';
@@ -184,7 +184,6 @@ function Parar({ g, c }: Props) {
   };
   return (
     <View className="mb-6">
-      <Nota>{`Seu recorde: ${recorde(g, c)} dias sem.`}</Nota>
       {E ? (
         <>
           <Grupo nota={E.livre > 0 ? undefined : 'Tudo o que deixou de gastar já está guardado.'}>
@@ -1164,7 +1163,7 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
     pw = PERIODOS_DIETA[per][2],
     pesa = S0.bud && S0.tot > S0.bud && S0.L[0]?.cost ? S0.L[0] : null;
   return (
-    <View className="mb-6">
+    <View className={parte === 'hoje' ? undefined : 'mb-6'}>
       {/* a Dieta que nasceu de uma meta, ainda sem alimentos: o convite para montar o plano, no lugar das kcal */}
       {planoVazio(g) ? (
         <Nota>Seu plano ainda está vazio. Toque em Editar, no alto, e escreva o que come em cada refeição: o Homya calcula as kcal, o preço e o que comprar.</Nota>
