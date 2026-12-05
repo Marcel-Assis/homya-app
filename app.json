@@ -254,7 +254,7 @@
             {
               "name": "Hoje",
               "displayName": "Hoje",
-              "description": "O que você faz hoje: o que venceu, o que tem hora e o resto do dia.",
+              "description": "O seu dia na casa: quanto já foi feito, o que venceu, o que tem hora e o amanhã.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
@@ -296,8 +296,8 @@
             },
             {
               "name": "Compras",
-              "displayName": "Compras",
-              "description": "A lista do mercado que a casa vê.",
+              "displayName": "Mercado",
+              "description": "A lista do mercado que a casa vê e quanto deve dar.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
@@ -317,8 +317,8 @@
             },
             {
               "name": "Dinheiro",
-              "displayName": "Dinheiro",
-              "description": "Quanto falta pagar no mês e a conta que vence primeiro.",
+              "displayName": "Contas da casa",
+              "description": "Quanto falta pagar no mês, quem paga cada conta, quem já pagou e o acerto.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",

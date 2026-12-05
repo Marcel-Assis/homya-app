@@ -2,36 +2,54 @@
    o widget roda separado do app, então o teste pega o texto da função ('widget') e roda com peças de mentira, em todos os tamanhos,
    com a foto cheia, vazia e antes da primeira foto. Também confere que só usa peças que o widget de cada sistema tem. */
 import { montarHoje, resumoDoDia, textoDoResumo, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { coresDoWidget, diaCurto, ESCONDIDO, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, type ParDeCores } from '../src/widgets/fotos';
-import { coresDe } from '../src/tema/tokens';
+import { coresDoWidget, diaCurto, ESCONDIDO, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, paresDeCores, type ParDeCores } from '../src/widgets/fotos';
+import { CORES_DA_CASA, coresSeda } from '../src/tema/seda';
 
 jest.mock('expo-widgets', () => ({ createWidget: (nome: string, layout: unknown) => ({ nome, layout }) }));
 
 const EU = 'eu', H = '2026-10-21';
-const cores: ParDeCores = { claro: coresDoWidget(coresDe('claro', 'indigo')), escuro: coresDoWidget(coresDe('escuro', 'indigo')) };
+const cores: ParDeCores = paresDeCores('verde');
 const t = (o: Partial<Tarefa>): Tarefa =>
   ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o }) as Tarefa;
 const base = (o: Partial<Dados>): Dados => ({ tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [{ user_id: EU, display_name: 'Gus', avatar: null }] as Dados['membros'], ...o });
 
-function hojeDe(d: Dados) {
+function hojeDe(d: Dados, o: Partial<Parameters<typeof fotoHoje>[0]> = {}) {
   const h = montarHoje(d, EU, H, 540),
     R = resumoDoDia(h, 0, 540),
     TR = textoDoResumo(R);
-  return fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, mercado: '7 itens', cores, agora: new Date(2026, 9, 21, 9) });
+  return fotoHoje({ itens: h.itens, resumo: R, titulo: TR.titulo, linha: TR.linha, cores, agora: new Date(2026, 9, 21, 9), eu: EU, comCasa: d.membros.length > 1, ...o });
 }
 
-test('Hoje: o mesmo Para hoje do app, com o que venceu primeiro e a hora no detalhe', () => {
+test('Hoje: a agenda do Hoje, com o que venceu primeiro, a hora na coluna e a faixa da categoria', () => {
   const f = hojeDe(base({ tarefas: [t({ title: 'Lixo', due_time: '20:00:00' }), t({ title: 'Louça' }), t({ title: 'Luz', due_date: '2026-10-20' })] }));
-  expect(f.dia).toBe('qua, 21/out');
+  expect(f.dia).toBe('qua, 21 out');
+  expect(f.sigla).toBe('qua 21');
   expect(f.falta).toBe(3);
+  expect(f.rotulo).toBe('0 de 3 feitas');
+  expect(f.segs).toEqual([false, false, false]);
   expect(f.venceu).toBe('1 venceu');
   expect(f.proximo).toBe('Lixo, 20h');
   expect(f.linhas).toEqual([
-    { t: 'Luz', d: 'venceu ontem', e: 'atrasado' },
-    { t: 'Lixo', d: '20h', e: 'normal' },
-    { t: 'Louça', d: '', e: 'normal' },
+    { semana: 'TER', dia: '20', cat: 'limpeza', t: 'Luz', d: 'venceu ontem', venceu: true },
+    { semana: '', dia: '20h', cat: 'limpeza', t: 'Lixo', d: '', venceu: false },
+    { semana: 'TODO\nDIA', dia: '', cat: 'limpeza', t: 'Louça', d: '', venceu: false },
   ]);
   expect(f.url).toBe('homya:///');
+  expect(f.urlPedir).toBe('');
+});
+
+test('Hoje: "sua vez" com mais gente na casa, o Amanhã e o "Peça ao Homya…" só com a IA liberada', () => {
+  const membros = [{ user_id: EU, display_name: 'Gus', avatar: null }, { user_id: 'ana', display_name: 'Ana', avatar: null }] as Dados['membros'];
+  const f = hojeDe(base({ membros, tarefas: [t({ title: 'Lixo', assigned_to: EU })] }), {
+    comIA: true,
+    amanha: [{ titulo: 'Luz', tipo: 'conta', detalhe: 'R$ 212,40', hora: null }, { titulo: 'Dentista', tipo: 'compromisso', detalhe: '', hora: '09:00' }, { titulo: 'X', tipo: 'tarefa', detalhe: '', hora: null }],
+  });
+  expect(f.linhas[0].d).toBe('sua vez');
+  expect(f.amanha).toEqual([
+    { semana: 'TODO\nDIA', dia: '', cat: 'casa', t: 'Luz', d: 'R$ 212,40', venceu: false },
+    { semana: '', dia: '09h', cat: 'servicos', t: 'Dentista', d: '', venceu: false },
+  ]);
+  expect(f.urlPedir).toBe('homya:///pedir');
 });
 
 test('Hoje: dia livre ensina como no app', () => {
@@ -62,21 +80,61 @@ test('Compras: só o que falta, até 6 nomes', () => {
   expect(f.n).toBe(7);
   expect(f.itens).toEqual(['Leite', 'Café', 'Ovos', 'Arroz', 'Feijão', 'Sal']);
   expect(f.mais).toBe(1);
+  expect(f.estimativa).toBe('');
+  expect(fotoCompras(lista, cores, { total: 144.6, conhecidos: 4 }).estimativa).toBe('uns R$ 145');
+  expect(fotoCompras([], cores, { total: 10, conhecidos: 1 }).estimativa).toBe('');
 });
 
-test('Dinheiro: o valor vai escondido até a pessoa ligar; a conta que venceu vem antes da próxima', () => {
-  const x = { falta: 1240, n: 3, velhas: [{ titulo: 'Luz', venc: '2026-10-20' }], abertas: [{ titulo: 'Net', venc: '2026-10-25' }], mostrar: false, hoje: H };
-  const f = fotoDinheiro(x, cores);
-  expect(f).toMatchObject({ valor: ESCONDIDO, contas: '3 contas no mês', urgente: 'Luz venceu 20/10', atrasada: true, tudoPago: false, url: 'homya:///dinheiro' });
-  expect(fotoDinheiro({ ...x, mostrar: true }, cores).valor).toBe('R$ 1.240');
-  expect(fotoDinheiro({ ...x, velhas: [], abertas: [{ titulo: 'Net', venc: H }] }, cores).urgente).toBe('Net vence hoje');
-  expect(fotoDinheiro({ ...x, n: 0, velhas: [], abertas: [] }, cores)).toMatchObject({ contas: 'Tudo pago no mês', urgente: '', tudoPago: true });
+test('Contas da casa: os valores vão escondidos até a pessoa ligar; a conta que venceu vem antes da próxima, com quem paga', () => {
+  const ana = { nome: 'Ana', n: 2 as const };
+  const x = { falta: 1240, n: 3, mes: 'outubro', pagas: 5, velhas: [{ titulo: 'Luz', venc: '2026-10-20', quem: ana }], abertas: [{ titulo: 'Net', venc: '2026-10-25' }], mostrar: false, hoje: H };
+  const f = fotoDinheiro({ ...x, acerto: { frase: 'Marcel te deve', v: 82 } }, cores);
+  expect(f).toMatchObject({ valor: ESCONDIDO, contagem: '5 de 8 contas pagas', urgente: 'Luz venceu ontem', tudoPago: false, url: 'homya:///dinheiro', mes: 'outubro' });
+  expect(f.pilula).toEqual({ tom: 'erro', texto: '1 atrasada' });
+  expect(f.proxima).toEqual({ semana: 'TER', dia: '20', t: 'Luz', d: 'venceu ontem', venceu: true, quem: ana });
+  expect(f.acerto).toBe(`Marcel te deve ${ESCONDIDO}`);
+  const aberto = fotoDinheiro({ ...x, mostrar: true, acerto: { frase: 'Você deve a Ana', v: 82.5 } }, cores);
+  expect(aberto.valor).toBe('R$ 1.240');
+  expect(aberto.acerto).toBe('Você deve a Ana R$ 82,50');
+  const hoje = fotoDinheiro({ ...x, velhas: [], abertas: [{ titulo: 'Net', venc: H, quem: { nome: 'você', n: 1 } }] }, cores);
+  expect(hoje).toMatchObject({ urgente: 'Net vence hoje', pilula: { tom: 'ok', texto: 'em dia' } });
+  expect(hoje.proxima).toMatchObject({ d: 'vence hoje', venceu: false, quem: { nome: 'você', n: 1 } });
+  expect(fotoDinheiro({ ...x, velhas: [] }, cores).urgente).toBe('Net vence dia 25');
+  expect(fotoDinheiro({ ...x, n: 0, velhas: [], abertas: [] }, cores)).toMatchObject({ pilula: { tom: 'ok', texto: 'tudo pago' }, urgente: '', tudoPago: true, proxima: null });
+  expect(fotoDinheiro({ ...x, n: 0, pagas: 0, velhas: [], abertas: [] }, cores)).toMatchObject({ pilula: null, contagem: 'Nenhuma conta no mês' });
+  expect(fotoDinheiro({ ...x, pagou: { nome: 'Ana', titulo: 'Água', dia: '2026-10-20' } }, cores).pagou).toBe('Água: paga por Ana · ontem');
 });
 
-test('as cores do widget vêm dos tokens, nos dois modos', () => {
-  expect(cores.claro.destaque).toBe(coresDe('claro', 'indigo').primary);
-  expect(cores.escuro.fundo).toBe(coresDe('escuro', 'indigo').card);
-  expect(diaCurto(new Date(2026, 9, 31))).toBe('sáb, 31/out');
+/* a luz da cor da casa vaza de um canto do widget do iPhone: o texto continua AA (4,5:1) em cima de cada parada do degradê */
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contraste = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+test.each(CORES_DA_CASA.flatMap(c => (['escuro', 'claro'] as const).map(m => [m, c.id] as const)))('as cores do widget no tema %s, cor da casa %s: vêm da Seda e o texto é AA sobre a luz', (modo, cor) => {
+  const w = coresDoWidget(modo, cor),
+    s = coresSeda(modo, cor);
+  expect(w.texto).toBe(s.texto);
+  expect(w.marca).toBe(s.marca);
+  expect(w.superficie).toBe(s.superficie);
+  for (const fundo of [w.fundo, w.luz, w.brilho, w.superficie]) {
+    expect(contraste(w.texto, fundo)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(w.suave, fundo)).toBeGreaterThanOrEqual(4.5);
+  }
+  /* a linha venceu, em vermelho, também é texto */
+  for (const fundo of [w.fundo, w.luz, w.brilho, w.superficie]) expect(contraste(w.erro, fundo)).toBeGreaterThanOrEqual(4.5);
+  for (const k of ['casa', 'limpeza', 'compras', 'servicos', 'marca'] as const) expect(contraste(w[k], w.fundo)).toBeGreaterThanOrEqual(3);
+  expect(contraste(w.erro, w.erroFundo)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(w.ok, w.okFundo)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(w.m1Texto, w.m1)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(w.m2Texto, w.m2)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('o dia curto', () => {
+  expect(diaCurto(new Date(2026, 9, 31))).toBe('sáb, 31 out');
 });
 
 /* ---------- os desenhos, rodando como no widget ---------- */
@@ -100,15 +158,18 @@ function rodar(layout: string, props: unknown, env: Record<string, unknown>, usa
 }
 
 const fotosCheias = () => {
-  const hoje = hojeDe(base({ tarefas: [t({ title: 'Lixo', due_time: '20:00:00' }), t({ title: 'Luz', due_date: '2026-10-20' })] }));
+  const hoje = hojeDe(base({ tarefas: [t({ title: 'Lixo', due_time: '20:00:00' }), t({ title: 'Luz', due_date: '2026-10-20' })] }), {
+    comIA: true,
+    amanha: [{ titulo: 'Luz', tipo: 'conta', detalhe: 'R$ 212,40', hora: '09:00' }],
+  });
   const hs = [habitoW({ id: 'a', title: 'Água' }, { pct: 0.5, val: '1 L', de: '2 L hoje', falta: '' }), habitoW({ id: 't', title: 'Treino' }, { pct: 1, val: '3', de: '3', falta: '' })];
   return {
     Hoje: [hoje, hojeDe(base({}))],
     Habito: [fotoHabito(hs, cores), fotoHabito([], cores)],
-    Compras: [fotoCompras([{ title: 'Leite', checked: false }], cores), fotoCompras([], cores)],
+    Compras: [fotoCompras([{ title: 'Leite', checked: false }, { title: 'Pão', checked: false }, { title: 'Café', checked: false }], cores, { total: 30, conhecidos: 2 }), fotoCompras([], cores)],
     Dinheiro: [
-      fotoDinheiro({ falta: 80, n: 1, velhas: [], abertas: [{ titulo: 'Net', venc: H }], mostrar: false, hoje: H }, cores),
-      fotoDinheiro({ falta: 0, n: 0, velhas: [], abertas: [], mostrar: true, hoje: H }, cores),
+      fotoDinheiro({ falta: 80, n: 1, mes: 'outubro', pagas: 2, velhas: [], abertas: [{ titulo: 'Net', venc: H, quem: { nome: 'Ana', n: 2 } }], pagou: { nome: 'Ana', titulo: 'Água', dia: H }, acerto: { frase: 'Ana te deve', v: 80 }, mostrar: false, hoje: H }, cores),
+      fotoDinheiro({ falta: 0, n: 0, mes: 'outubro', pagas: 0, velhas: [], abertas: [], mostrar: true, hoje: H }, cores),
     ],
   } as Record<string, unknown[]>;
 };

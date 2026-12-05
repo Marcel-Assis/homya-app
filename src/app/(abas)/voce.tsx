@@ -152,7 +152,7 @@ export default function SeuPerfil() {
             <DivisorSeda />
           </>
         ) : null}
-        {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então o valor de Dinheiro vem escondido */}
+        {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então os valores das Contas da casa vêm escondidos */}
         {Platform.OS !== 'web' ? (
           <>
             <LinhaSeda icone={Eye} titulo="Mostrar valores no widget" fim={<ChaveSeda ligado={valores} aoMudar={setValores} rotulo="Mostrar valores no widget" />} />
