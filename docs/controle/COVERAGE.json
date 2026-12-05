@@ -2867,6 +2867,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/rodape-do-chat.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/rolagem.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5378,6 +5382,12 @@
     "dinheiro.revisao"
    ]
   },
+  "src/dados/regras/rodapeDoChat.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/rotina.ts": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -5637,9 +5647,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 581,
-   "ligados": 348,
-   "justificados": 155,
+   "total": 583,
+   "ligados": 349,
+   "justificados": 156,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
