@@ -235,11 +235,13 @@ Quando as contas existirem, nesta ordem:
 ## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
 No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
-`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (**em 24/11 essa função não existe no Supabase de produção do app novo**: ver [GAPS](docs/controle/GAPS.md)) (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
-pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
-em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
-Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
-RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
+`revenuecat` (`supabase/functions/revenuecat`, **ainda não publicada no Supabase de produção**: ver [GAPS](docs/controle/GAPS.md)) grava
+o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). O Homya Plus é **da casa** (Gus, 05/12/2026): R$ 19,90 por mês
+ou R$ 179,90 por ano, 7 dias grátis, até 6 moradores e 500 pedidos de IA por mês somados pela casa. Quem assina libera o Plus para
+todos que moram com ele (`private.plus_de`, v197). O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu
+(Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam Restaurar compras, Gerenciar assinatura,
+a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do RevenueCat (web, Expo Go), o botão continua
+só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
 - Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes padrão `$rc_monthly` e `$rc_annual` (ou `plus_mes` e `plus_ano`, que vencem quando há os dois). O vitalício dos amigos é o Fundador do painel, de graça: não há produto vitalício na loja.

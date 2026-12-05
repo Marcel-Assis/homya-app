@@ -8,7 +8,7 @@ Textos para a App Store Connect e o Google Play Console, prontos para colar (pt-
 - **Nome** (30): Homya: a casa em dia
 - **Categoria**: Produtividade (principal) · Finanças (secundária, só na Apple)
 - **Classificação**: Livre / 4+ (sem violência, sem conteúdo gerado para desconhecidos: o mural e as anotações só a casa vê).
-  Compras dentro do app: **não** na 1.0 (o Plus fica desligado, `flags.planos`); ao ligar o Plus, marcar "sim" nas duas lojas.
+  Compras dentro do app: **sim** nas duas lojas (o Homya Plus da casa entra na 1.0, DEC-M-028 mudada em 05/12/2026).
 - **Site**: https://homya.app · **Suporte**: https://homya.app (Ajuda › Fale com a gente; uma página de suporte com e-mail ainda falta)
 - **Política de privacidade**: https://homya.app/privacidade · **Termos**: https://homya.app/termos
 - **Excluir o cadastro (Google pede o link)**: https://homya.app/excluir-conta
@@ -62,11 +62,14 @@ Tema claro e escuro e quatro cores para a casa.
 Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos nada para propaganda.
 ```
 
-- **Parágrafo da IA** (só quando a IA abrir para todos; entra depois de "HOJE"):
+- **Parágrafo da IA** (a IA abre para todos na 1.0; entra depois de "HOJE"):
 
 ```
 PEÇA EM UMA FRASE
-Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a IA do Homya monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar.
+Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a IA do Homya monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. Todo mundo tem 5 pedidos por mês; no Plus, a casa tem 500.
+
+HOMYA PLUS
+Uma assinatura vale para a casa toda, até 6 moradores: o mês do Dinheiro completo, as análises, quem fez cada parte na Casa e 500 pedidos de IA por mês. R$ 19,90 por mês ou R$ 179,90 por ano, com 7 dias grátis para experimentar.
 ```
 
 ## Privacidade (o questionário de cada loja)
@@ -83,7 +86,7 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 | Uso do app (abas e recursos, por nome) | sim | análise e melhoria | sim | não |
 | Diagnóstico (erros, pelo Sentry) | sim | correção de problemas | não | não |
 | Código do aparelho para avisos | sim, se ligar | avisos | sim | não |
-| Compras (só com o Plus ligado) | sim | funcionamento do app | sim | não |
+| Compras (a assinatura do Plus) | sim | funcionamento do app | sim | não |
 
 - Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda (o AdMob saiu do app).
 - Google (Segurança dos dados): dados criptografados em trânsito: **sim**; a pessoa pode pedir para apagar: **sim**, no app
@@ -99,12 +102,12 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
   numa casa de exemplo com dois moradores (contas divididas, uma paga com aviso, tarefas que se revezam, lista de compras e o mês no Dinheiro).
   Criar no banco de produção só com o ok do Gus ou do Marcel; o e-mail e a senha ficam só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Pessoal › Seu perfil › Sua conta › Excluir cadastro. O app não tem compras dentro dele.`
+  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Pessoal › Seu perfil › Sua conta › Excluir cadastro. O Homya Plus é uma assinatura da casa (R$ 19,90 por mês ou R$ 179,90 por ano, 7 dias grátis): quem assina libera o Plus para todos da mesma casa, até 6 moradores. Fica em Pessoal › Seu perfil › Homya Plus e no fim das abas Dinheiro, Casa, Compras e Pessoal. A IA do Homya envia o pedido à Anthropic só depois do ok da pessoa na janela Antes de começar.`
   Conferir o caminho do excluir cadastro no build final (as telas estão passando para a Homya Seda).
-- **Homya Plus**: enquanto `flags.planos` estiver desligado, não aparecem. A venda no app é pela compra dentro do app
-  (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"; a função `revenuecat` ainda não
-  existe no Supabase do app novo). Ao ligar, a nota para a revisão troca a última frase pela descrição do plano aprovado (preço,
-  teste grátis, quem da casa ele cobre e onde fica no app), e na Apple as assinaturas sobem com um print da tela dos planos.
+- **Homya Plus** (na 1.0): a venda no app é pela compra dentro do app (RevenueCat sobre o StoreKit e o Play Billing; passos no
+  `LEIA-ME.md`, "Assinatura pelas lojas"). Produtos: mensal R$ 19,90 e anual R$ 179,90, os dois com 7 dias grátis, num grupo de
+  assinatura só. Na Apple as assinaturas sobem junto com o primeiro build, cada uma com um print da tela do Plus. Antes do envio:
+  publicar a função `revenuecat` no Supabase e ligar `flags.planos`.
 
 ## Imagens
 

@@ -1071,14 +1071,15 @@ decisoes:
   quem: Gus
   datas:
   - 04/12/2026
-  fonte: thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização"
-  texto: 'A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depois.'
+  - 05/12/2026
+  fonte: thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização"; mudança pedida pelo Gus na mesma thread em 05/12/2026
+  texto: 'A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depois. MUDOU em 05/12/2026 (Gus, mesma thread): o Plus da casa e a cota da IA já entram na 1.0, com compras no app nas duas lojas; a IA abre para todos depois da janela de consentimento (regra 5.1.2(i) da Apple, aprovada pelo Gus em 05/12); o Grátis tem 5 pedidos por mês e o teto geral de custo segue em US$4 por mês, sem crédito novo na Anthropic.'
   modulos:
   - plus
   - plataforma
   - assistente
   estado: aprovada pelo proprietário
-  revisar_quando: Quando o preço do Plus e a cota da IA forem aprovados.
+  revisar_quando: Quando a 1.0 for aprovada nas duas lojas.
 - id: DEC-M-029
   quem: Gus
   datas:
