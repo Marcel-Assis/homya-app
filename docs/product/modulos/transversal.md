@@ -24,7 +24,7 @@ _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das r
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
-| `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje, fotoCompras, fotoDinheiro) vai para o widget; valores de dinheiro escondidos por padrão. |
+| `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje com a agenda e o Amanhã, fotoCompras com a previsão do mercado, fotoDinheiro com a vista da casa, quem paga, quem pagou e o acerto de quemDeve) vai para … |
 
 ## Oportunidades de evolução (16)
 

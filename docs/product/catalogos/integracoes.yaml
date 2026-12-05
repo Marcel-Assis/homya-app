@@ -374,11 +374,11 @@ integracoes:
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/rotinaLigas.ts#conteudoDaLiga, src/dados/regras/rotinaLigas.ts#planoDoBloco]
   - id: I38
-    nome: Widgets leem Hoje, hábito, Compras e Dinheiro
+    nome: Widgets leem Hoje, hábito, Mercado e Contas da casa
     origem: widgets
     destino: transversal
     estado: existente
-    como: Uma foto pelas mesmas regras da aba (fotoHoje, fotoCompras, fotoDinheiro) vai para o widget; valores de dinheiro escondidos por padrão.
+    como: Uma foto pelas mesmas regras da aba (fotoHoje com a agenda e o Amanhã, fotoCompras com a previsão do mercado, fotoDinheiro com a vista da casa, quem paga, quem pagou e o acerto de quemDeve) vai para o widget, com as cores da Seda na cor da casa; valores de dinheiro escondidos por padrão.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/widgets/fotos.ts#fotoHoje, src/widgets/fotos.ts#fotoCompras, src/widgets/fotos.ts#fotoDinheiro, src/widgets/preferencia.ts#useValoresNoWidget]
     validacao: precisa de build novo das lojas para testar no aparelho

@@ -1110,3 +1110,13 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Quando a cobrança do pacote existir, ou se o custo médio por pedido passar de US$ 0,01.
+- id: DEC-M-032
+  quem: Gus
+  datas:
+  - 05/12/2026
+  fonte: thread "Repensar os widgets no visual novo" (projeto Homya), prints em project-files/homya-widgets-seda/v1 e escolha "Aprovar, mantendo hábitos" às 00:39Z
+  texto: 'Os widgets da tela inicial passam à Homya Seda e ao foco na casa: Hoje (o Seu dia com a barra em segmentos e a agenda com a hora à esquerda e a faixa da categoria; o grande com o Amanhã e o "Peça ao Homya…", só com a IA liberada), Contas da casa no lugar de Dinheiro (falta pagar, pílula de atrasada, a próxima conta com quem paga, a última paga por outra pessoa da casa na semana e o acerto; valores escondidos até a pessoa ligar), Mercado (itens e quanto deve dar) e Hábitos, que fica, só no visual novo. Fundo quase preto com a luz da cor da casa vazando de um canto no iPhone; cartão sólido no Android. Sem círculo de marcar: o toque abre o app no lugar, onde a gravação passa pela fila.'
+  modulos:
+  - widgets
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando o widget puder marcar sem o app (gravação fora da fila) ou atualizar com o que outra pessoa da casa fez sem o app abrir.
