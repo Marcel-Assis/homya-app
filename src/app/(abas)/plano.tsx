@@ -1,4 +1,4 @@
-/* Plano do mês (Dinheiro › Plano, js/plano.js do PWA): a renda dividida em Essencial, Desejos e Guardar (50/30/20, ou a divisão
+/* Plano do mês (Finanças › Plano, js/plano.js do PWA): a renda dividida em Essencial, Desejos e Guardar (50/30/20, ou a divisão
    da casa). Na capa, a renda e as três partes, cada uma com quanto vai de quanto cabe, e uma frase do que fazer. Logo abaixo, o
    que fazer agora ("Guardar R$ X por mês" vira um objetivo de juntar dinheiro, com a conta Guardar), os limites por tipo e os
    tipos de cada parte (tocar muda a parte do tipo; a conta com parte própria abre a conta). No fim, a configuração: a divisão,
@@ -68,7 +68,7 @@ export default function Plano() {
   const { usarComoVerba } = useDinheiro();
   const aviso = useAviso();
   const q = useLocalSearchParams<{ k?: string; vista?: Vista; bolso?: string }>();
-  /* aberto num bolso criado (Dinheiro › Bolsos › Plano do bolso): o plano, a renda e os números são os do bolso (pockets, v174) */
+  /* aberto num bolso criado (Finanças › Bolsos › Plano do bolso): o plano, a renda e os números são os do bolso (pockets, v174) */
   const B = useBolsos();
   const bolso = q.bolso && q.bolso !== 'casa' ? q.bolso : null;
   const cfgBolso = B.cfg(bolso);
@@ -178,8 +178,8 @@ export default function Plano() {
     <PlanoDoBolso valor={ctxBolso}>
     <Tela
       titulo={bolso ? `Plano de ${bolso}` : 'Plano do mês'}
-      voltar={bolso ? ['Bolsos', '/dinheiro/bolsos'] : ['Dinheiro', '/dinheiro']}
-      aba="dinheiro"
+      voltar={bolso ? ['Bolsos', '/financas/bolsos'] : ['Finanças', '/financas']}
+      aba="financas"
       direita={
         pode ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Editar o plano do mês" onPress={() => setDivisao(true)} className="min-h-toque justify-center px-2">
@@ -231,7 +231,7 @@ export default function Plano() {
             <Vazio
               icone={ChartPie}
               titulo="Sem plano do mês"
-              texto="O Dinheiro mostra o que entra e o que sai, sem dividir a renda em partes."
+              texto="Finanças mostra o que entra e o que sai, sem dividir a renda em partes."
               botao={
                 dep
                   ? undefined

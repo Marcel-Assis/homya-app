@@ -53,7 +53,7 @@ export type TudoDaCasa = Dados & {
   eans: Record<string, string>;
   /* o preço visto num mercado sem ter comprado ali (store_prices, v168) */
   precosVistos: PrecoVisto[];
-  /* Dinheiro: gastos do dia a dia, a renda de cada um, as entradas extras e quanto quem tem renda "só eu" põe na casa */
+  /* Finanças: gastos do dia a dia, a renda de cada um, as entradas extras e quanto quem tem renda "só eu" põe na casa */
   gastos: Gasto[];
   rendas: Renda[];
   extras: Extra[];
@@ -71,7 +71,7 @@ export type TudoDaCasa = Dados & {
   cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
   planoDinheiro: PlanoDinheiro | null;
   /* Guardar e quitar: os objetivos de juntar dinheiro e de quitar dívida, os lançamentos deles e todos os pagamentos das contas
-     ligadas (os de antes dos 4 meses que Dinheiro lê também contam no que já foi guardado) */
+     ligadas (os de antes dos 4 meses que Finanças lê também contam no que já foi guardado) */
   objetivos: Objetivo[];
   lancamentos: Lancamento[];
   pagamentosGuardar: Pagamento[];

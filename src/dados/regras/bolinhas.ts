@@ -4,9 +4,9 @@
    (para não acender tudo na primeira vez). */
 import type { Evento } from './casa';
 
-export type Aba = 'index' | 'eu' | 'casa' | 'dinheiro';
-/* em que aba cada evento mora: Compras fica dentro da Casa; o pagamento, em Dinheiro */
-export const ABA_DO_EVENTO: Record<Evento['tipo'], Aba> = { feita: 'casa', compras: 'casa', recado: 'casa', voto: 'casa', pagou: 'dinheiro' };
+export type Aba = 'index' | 'eu' | 'casa' | 'financas';
+/* em que aba cada evento mora: Compras fica dentro da Casa; o pagamento, em Finanças */
+export const ABA_DO_EVENTO: Record<Evento['tipo'], Aba> = { feita: 'casa', compras: 'casa', recado: 'casa', voto: 'casa', pagou: 'financas' };
 
 export function abasComNovidade(o: {
   eventos: Evento[];

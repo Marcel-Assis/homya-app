@@ -1,4 +1,4 @@
-/* Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com o Dinheiro e para as próximas telas:
+/* Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas:
    - SecaoSeda: o título da seção (18 px) com uma ação de texto à direita ("Ordenar", "Ver tudo") e o conteúdo abaixo;
    - LinhaSeda: a linha de valor dentro de um CartaoVidro (ícone de traço, nome, detalhe, valor à direita, › quando abre);
    - DivisorSeda: o fio entre as linhas de um cartão;

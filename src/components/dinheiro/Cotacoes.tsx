@@ -1,5 +1,5 @@
 /* O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: recolhido numa linha com o dólar; um toque abre o dólar, o
-   euro, o bitcoin, o ethereum e o ouro, com a variação do dia. Só para consulta: os totais de Dinheiro são sempre em reais. */
+   euro, o bitcoin, o ethereum e o ouro, com a variação do dia. Só para consulta: os totais de Finanças são sempre em reais. */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ChartLine } from 'lucide-react-native';
@@ -20,7 +20,7 @@ export function PainelCotacoes() {
       nota={
         aberto
           ? painel
-            ? `Atualizado às ${hora}. Só para consulta: os totais de Dinheiro são sempre em reais.`
+            ? `Atualizado às ${hora}. Só para consulta: os totais de Finanças são sempre em reais.`
             : falhou
               ? 'Sem internet para buscar as cotações. Tente de novo depois.'
               : 'Buscando as cotações…'

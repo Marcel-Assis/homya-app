@@ -157,7 +157,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
                 aoTocar={id => setTirar(t => (t.includes(id) ? t.filter(x => x !== id) : [...t, id]))}
               />
               <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-                Sem o preço de cada item, a compra entra no Histórico e no Dinheiro pelo total.
+                Sem o preço de cada item, a compra entra no Histórico e em Finanças pelo total.
               </Texto>
             </View>
           ) : null}

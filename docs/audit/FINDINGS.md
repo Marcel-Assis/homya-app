@@ -152,7 +152,7 @@ foram tratadas como hipóteses: onde a evidência pede, a recomendação contrar
 
 ### F-006 · P1 · REDESENHAR · Comprovado
 - **Localização**: Dinheiro (capa), Dinheiro › Gastos, Plano e Análises.
-- **Arquivo**: `src/app/(abas)/dinheiro/gastos.tsx:39` (`vista` cai em `'tudo'` sem parâmetro); a página não tem o filtro à vista; "Conferir com o banco" soma a casa inteira.
+- **Arquivo**: `src/app/(abas)/financas/gastos.tsx:39` (`vista` cai em `'tudo'` sem parâmetro); a página não tem o filtro à vista; "Conferir com o banco" soma a casa inteira.
 - **Situação atual**: na capa de Dinheiro (filtro Pessoal) aparece "Saiu até hoje R$ 601,80"; ao abrir Gastos, "Saiu em novembro R$ 1.430,25, sobrou R$ 10.869,75". Sem renda, "Contas do mês R$ 119" ao lado de "Falta pagar R$ 1.807,40".
 - **Problema**: o mesmo mês tem números diferentes conforme a página, e a página não diz que mudou o filtro.
 - **Evidência**: E05-013 e E05-019 (cheio); E05-028 e E05-029 (sem renda); E05-032 (Grátis, Gastos R$ 4.055,35: números do roteiro Grátis diferem do cheio; INVESTIGAR se é só a fixture).
@@ -533,7 +533,7 @@ foram tratadas como hipóteses: onde a evidência pede, a recomendação contrar
 - **Referência competitiva**: Saúde da Apple, "Editar Resumo". **Solução**: uma lista com chave e alça. **Justificativa**: menos rolagem. **Impacto**: baixo. **Esforço**: médio. **Confiança**: alta. **Riscos**: layout, ok do Gus. **Prioridade**: P3. **Critério de aceitação**: cada item aparece uma vez.
 
 ### F-032 · P3 · ACRESCENTAR · Comprovado
-- **Localização**: Dinheiro › Bolsos. **Arquivo**: `src/app/(abas)/dinheiro/bolsos.tsx`.
+- **Localização**: Dinheiro › Bolsos. **Arquivo**: `src/app/(abas)/financas/bolsos.tsx`.
 - **Situação atual**: a página lista e renomeia, mas criar bolso fica em outro caminho (`JanelaNovoBolso`). **Evidência**: E05-015.
 - **Problema**: a pessoa procura "criar" onde estão os bolsos. **Fundamento**: Nielsen 6; reconhecimento.
 - **Solução**: linha "Novo bolso" (Plus) no fim da lista. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: criar bolso a partir da página. **Consequência**: bolso extra é venda do Plus; escondido vende menos. **Referência competitiva**: Organizze cria conta na lista de contas. **Justificativa**: venda e clareza.

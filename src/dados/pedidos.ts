@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { useCtxCasa } from './casa';
 import { useDados } from './dados';
-import { usePerfil } from './perfil';
+import { useFinancas, usePerfil } from './perfil';
 import { useJogo, useRanking, useSequencia } from './pontos';
 import { faltaParaRecuperar, placarNaTela } from './regras/pontos';
 import { pedidos, type Pedido } from './regras/pedidos';
@@ -36,6 +36,7 @@ export function usePedidos(visto: string): Pedido[] {
   const hj = new Date(),
     fimDoMes = new Date(hj.getFullYear(), hj.getMonth() + 1, 0).getDate() - hj.getDate() <= 2;
   const { D: ranking } = useRanking(liga && fimDoMes);
+  const fin = useFinancas();
   return useMemo(() => {
     if (!ctx) return [];
     return pedidos({
@@ -43,7 +44,7 @@ export function usePedidos(visto: string): Pedido[] {
       jogo,
       placar: placarNaTela(jogo),
       solo: dados.membros.length < 2,
-      dinheiro: !(dados.perfil.ocultos || []).includes('bills'),
+      dinheiro: fin,
       missoes: dados.missoes,
       seq: seq ? { n: seq.n, falta: faltaParaRecuperar(ctx, ctx.eu, seq) } : null,
       notas: dados.notas,
@@ -59,5 +60,5 @@ export function usePedidos(visto: string): Pedido[] {
       ranking: liga && fimDoMes ? ranking : null,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, ch, jogo, seq, dados, visto, liga, fimDoMes, ranking]);
+  }, [ctx, ch, jogo, seq, dados, visto, liga, fimDoMes, ranking, fin]);
 }

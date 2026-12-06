@@ -5,7 +5,7 @@ const CASA = '0f8fad5b-d9cb-469f-a165-70867728950e';
 describe('destino do aviso', () => {
   it('leva cada aba do PWA para a do app novo', () => {
     expect(destinoDoAviso('./?aba=compras').rota).toBe('/compras');
-    expect(destinoDoAviso('./?aba=contas').rota).toBe('/dinheiro');
+    expect(destinoDoAviso('./?aba=contas').rota).toBe('/financas');
     expect(destinoDoAviso('./?aba=objetivos').rota).toBe('/eu');
     expect(destinoDoAviso('./?aba=placar&mural=1').rota).toBe('/casa');
     expect(destinoDoAviso('./?aba=tarefas').rota).toBe('/');

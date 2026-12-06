@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 
 import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
+import { useFinancas } from './perfil';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
@@ -267,9 +268,10 @@ export function useCompras() {
     },
     [eu, casaId, dados.outros, dados.casa, mudar],
   );
-  /* comprado com preço: vira um gasto do dia a dia em Dinheiro (quem tem Dinheiro); desmarcar tira o gasto. Devolve o desfazer e o valor */
+  /* comprado com preço: vira um gasto do dia a dia em Finanças (quem tem Finanças); desmarcar tira o gasto. Devolve o desfazer e o valor */
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
-  const usaDinheiro = !dep && !(dados.perfil.ocultos || []).includes('bills');
+  const fin = useFinancas();
+  const usaDinheiro = !dep && fin;
   const comprarOutro = useCallback(
     (o: OutroItem): { desfazer: () => void; gasto?: number; saiu?: number } => {
       if (!casaId || !eu) return { desfazer: () => {} };

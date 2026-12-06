@@ -2,7 +2,7 @@
 import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS } from '@/dados/regras/resultadoPlus';
 
 describe('prévia do Plus', () => {
-  it('o texto do Dinheiro: a promessa e o mês que sai da tela no dia 1', () => {
+  it('o texto de Finanças: a promessa e o mês que sai da tela no dia 1', () => {
     const t = textoDoCartao('dinheiro', 'dezembro', 'janeiro');
     expect(t.titulo).toBe(PROMESSA_DO_PLUS);
     expect(t.perda).toContain('No dia 1º de janeiro, dezembro sai da sua tela');
@@ -72,5 +72,87 @@ describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
     expect(r.map((v: { chave: string; pct: number }) => [v.chave, v.pct])).toEqual([['arroz', -6], ['cafe', 25]]);
     expect(textoDaVariacao(25)).toBe('+25%');
     expect(textoDaVariacao(-6)).toBe('−6%');
+  });
+});
+
+describe('Finanças no Plus (Gus, 06/12/2026)', () => {
+  const { financasLiberadas, linhaDoTeste } = require('@/dados/regras/planos');
+  const { diasParaFecharOMes } = require('@/dados/regras/resultadoPlus');
+  it('Finanças só no Plus ou com os planos desligados, e nunca com Finanças desligado', () => {
+    expect(financasLiberadas([], true, 'free')).toBe(false);
+    expect(financasLiberadas([], true, 'plus')).toBe(true);
+    expect(financasLiberadas([], false, 'free')).toBe(true);
+    expect(financasLiberadas(['bills'], false, 'plus')).toBe(false);
+  });
+  it('os dias para o mês fechar contam hoje', () => {
+    expect(diasParaFecharOMes('2026-12-06')).toBe(26);
+    expect(diasParaFecharOMes('2026-02-28')).toBe(1);
+  });
+  it('a linha do tempo do teste com as datas', () => {
+    const nomes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const somar = (s: string, n: number) => {
+      const d = new Date(s + 'T12:00:00');
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+    const l = linhaDoTeste('2026-12-30', (k: string) => nomes[Number(k.slice(5, 7)) - 1], somar);
+    expect(l.map(([q]: [string]) => q)).toEqual(['Hoje', '4 de janeiro', '6 de janeiro']);
+  });
+});
+
+describe('Levar para a planilha', () => {
+  const { csvDoMes } = require('@/dados/regras/planilha');
+  it('CSV com ponto e vírgula, centavos com vírgula, data brasileira e aspas quando precisa', () => {
+    const csv: string = csvDoMes({ saiu: [{ d: '2026-12-05', t: 'Luz; casa', v: 186.4, c: 'Moradia', sub: 'Conta paga' }], entrou: [{ d: '', t: 'Sua renda', v: 6500, sub: 'Todo mês', entrou: true }] });
+    const l = csv.replace('﻿', '').trim().split('\n');
+    expect(l[0]).toBe('Data;Descrição;Tipo;Detalhe;Entrou ou saiu;Valor (R$)');
+    expect(l[1]).toBe(';Sua renda;Entrada;Todo mês;Entrou;6500,00');
+    expect(l[2]).toBe('05/12/2026;"Luz; casa";Moradia;Conta paga;Saiu;-186,40');
+  });
+});
+
+describe('Colar o extrato do banco', () => {
+  const { lerExtrato } = require('@/dados/regras/extrato');
+  it('acha data, descrição, valor, entrada e o tipo', () => {
+    const r = lerExtrato('05/12 PIX ENVIADO Fulano -150,00\n06/12/2026 Supermercado Dia R$ 1.234,56 D\nSaldo do dia 900,00\nUber 18,90\n03/12 Salário 6.500,00 C\nlinha sem valor', '2026-12-06');
+    expect(r).toEqual([
+      { dia: '2026-12-05', titulo: 'PIX ENVIADO Fulano', valor: 150, entrada: false, tipo: 'Outros' },
+      { dia: '2026-12-06', titulo: 'Supermercado Dia', valor: 1234.56, entrada: false, tipo: 'Mercado' },
+      { dia: '2026-12-06', titulo: 'Uber', valor: 18.9, entrada: false, tipo: 'Transporte' },
+      { dia: '2026-12-03', titulo: 'Salário', valor: 6500, entrada: true, tipo: 'Entrada' },
+    ]);
+  });
+});
+
+describe('Dividir pela renda', () => {
+  const { pctPelaRenda } = require('@/dados/regras/dividirGasto');
+  it('a parte de cada um na soma das rendas, fechando 100', () => {
+    expect(pctPelaRenda(['a', 'b'], (u: string) => (u === 'a' ? 6000 : 4000))).toEqual({ a: '60', b: '40' });
+    expect(pctPelaRenda(['a', 'b', 'c'], () => 1000)).toEqual({ a: '33,4', b: '33,3', c: '33,3' });
+    expect(pctPelaRenda(['a', 'b'], (u: string) => (u === 'a' ? 5000 : null))).toBeNull();
+  });
+});
+
+describe('O mês fechou', () => {
+  const { mesQueFechou } = require('@/dados/regras/dinheiroSeda');
+  it('só do dia 1 ao 3, com sobra, comparação e limites', () => {
+    const r = mesQueFechou({ hoje: '2027-01-02', saiu: 4000, renda: 6500, saiuAntes: 5000, passaram: ['Mercado'], nomeMes: 'dezembro' });
+    expect(r.titulo).toBe('Dezembro fechou: saiu R$ 4.000,00');
+    expect(r.linhas).toEqual(['Sobraram R$ 2.500,00 da renda.', 'Saiu 20% menos que no mês anterior.', 'Passou do limite em Mercado.']);
+    expect(mesQueFechou({ hoje: '2027-01-04', saiu: 4000, renda: 6500, saiuAntes: 0, passaram: [], nomeMes: 'dezembro' })).toBeNull();
+  });
+});
+
+describe('o mês numa tela (Finanças)', () => {
+  const { mesNumaTela } = require('@/dados/regras/dinheiroSeda');
+  it('o limite menor que a conta aberta não diminui o previsto nem aumenta a sobra', () => {
+    const m = mesNumaTela({}, { Moradia: 2400 }, [{ c: 'Moradia', L: 1000 }], 3000);
+    expect(m.linhas[0]).toMatchObject({ tipo: 'Moradia', previsto: 2400, tom: 'erro' });
+    expect(m.sobra).toBe(600);
+  });
+  it('com o limite maior, o previsto é o limite e o tom avisa perto dele', () => {
+    const m = mesNumaTela({ Mercado: 700 }, { Mercado: 700 }, [{ c: 'Mercado', L: 800 }], 3000);
+    expect(m.linhas[0]).toMatchObject({ previsto: 800, tom: 'alerta' });
+    expect(m.sobra).toBe(2200);
   });
 });

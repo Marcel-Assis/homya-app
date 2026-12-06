@@ -3,9 +3,9 @@
    - o cartão "Hoje na casa": quantas de hoje já foram feitas, a conta de hoje com a pílula e a sua vez;
    - o resumo do dia numa frase (o que venceu, o que vem a seguir, o mercado);
    - a agenda de hoje (a hora à esquerda, a faixa da categoria, o check à direita; o que você fez fica riscado) e a de amanhã.
-   O mês e o acerto ficam no Dinheiro, a semana na agenda da Casa (Gus, 04/12: "cada aba mostra o que é dela").
+   O mês e o acerto ficam em Finanças, a semana na agenda da Casa (Gus, 04/12: "cada aba mostra o que é dela").
    As regras sem tela moram em src/dados/regras/hojeSeda.ts. O check conclui a tarefa ou paga a conta, sempre com Desfazer no aviso;
-   a conta que varia, dividida ou em outra moeda abre a janela de pagar de Dinheiro. Só o que é seu. */
+   a conta que varia, dividida ou em outra moeda abre a janela de pagar de Finanças. Só o que é seu. */
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -148,7 +148,7 @@ export default function Hoje() {
       case 'filme':
         return () => router.navigate({ pathname: '/casa/filme/[id]', params: { id: i.ref } });
       case 'atrasadas':
-        return () => router.navigate('/dinheiro');
+        return () => router.navigate('/financas');
       case 'feito':
         return i.g ? habito(i.g.id) : undefined;
     }

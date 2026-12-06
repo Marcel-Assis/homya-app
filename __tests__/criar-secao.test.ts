@@ -12,7 +12,7 @@ describe('gruposDaSecao', () => {
     expect(ids(gs).sort()).toEqual(todos);
     expect(gs.every(g => g.opcoes.length > 0)).toBe(true);
   });
-  it('A Rotina começa pela tarefa; Dinheiro pelo gasto; o Hoje pelo rápido (tarefa, anotação, gasto)', () => {
+  it('A Rotina começa pela tarefa; Finanças pelo gasto; o Hoje pelo rápido (tarefa, anotação, gasto)', () => {
     expect(gruposDaSecao('rotina')[0].opcoes[0].id).toBe('tarefa');
     expect(gruposDaSecao('dinheiro')[0].opcoes[0].id).toBe('gasto');
     expect(gruposDaSecao().slice(0, 1).flatMap(g => g.opcoes.map(o => o.id))).toEqual(expect.arrayContaining(['tarefa', 'compra', 'gasto']));

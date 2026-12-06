@@ -8,7 +8,7 @@ export const PERMISSOES: [string, string, boolean][] = [
   ['own_tasks', 'Criar tarefas para si', true],
   ['mural', 'Escrever no mural', true],
   ['edit_tasks', 'Passar tarefas para outras pessoas', false],
-  ['bills', 'Ver a aba Dinheiro', false],
+  ['bills', 'Ver a aba Finanças', false],
   ['house', 'Mudar as configurações da casa', false],
   ['global_rank', 'Aparecer nas ligas entre casas', false],
   ['task_ok', 'Ganhar pontos sem o ok de um responsável', true],

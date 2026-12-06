@@ -1,5 +1,5 @@
 /* Análises só com o que já saiu (Ester e Gus, 22/11: "com esse previsto não tenho certeza do quanto gastei"). No mês aberto, a conta
-   a pagar e o mercado previsto ficam fora das Análises; na Sobra de Dinheiro a previsão continua. Hoje é quarta, 21/10/2026. */
+   a pagar e o mercado previsto ficam fora das Análises; na Sobra de Finanças a previsão continua. Hoje é quarta, 21/10/2026. */
 import { analiseDoMes, anoDinheiro, fatias } from '../src/dados/regras/analises';
 import { porBolso, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import type { Conta } from '../src/dados/regras/hoje';
@@ -34,7 +34,7 @@ test('no mês aberto, as Análises mostram só o que saiu: sem a conta a pagar e
   expect(A.seis[5].saiu).toBe(530);
 });
 
-test('a Sobra de Dinheiro continua com a previsão (a conta a pagar e o mercado do mês passado)', () => {
+test('a Sobra de Finanças continua com a previsão (a conta a pagar e o mercado do mês passado)', () => {
   const T = totalDoMes(d, OUT, EU, H);
   expect(T.mercadoPrevisto).toBe(true);
   expect(T.saiu).toBe(2000 + 150 + 900 + 80);

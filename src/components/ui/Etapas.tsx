@@ -1,6 +1,6 @@
 /* A configuração em etapas (Gus, 31/10), como as boas-vindas: uma pergunta por página, a barra de quanto falta, o voltar e
    "Pular esta etapa" quando a resposta é opcional. Só para o que tem 4 ou mais decisões feitas uma vez (montar o mês em
-   Dinheiro); o que se cria todo dia continua numa janela de um passo. O botão fica no fim dos campos, rolando junto. */
+   Finanças); o que se cria todo dia continua numa janela de um passo. O botão fica no fim dos campos, rolando junto. */
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

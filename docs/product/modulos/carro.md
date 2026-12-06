@@ -50,8 +50,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Carro.tsx` | 635 | As janelas do carro (js/carro.js do PWA): | JanelaCadastro, JanelaAbastecer, Abastecer, JanelaVerba, JanelaKm, JanelaItem |
-| `src/dados/regras/carro.ts` | 312 | O carro em Dinheiro, sem tela (js/carro.js do PWA): | carroDe, logs, historico, itensDo, valorDoItem, kmAgora, proximaVez, carroVence, carroNoMes, COMBUSTIVEIS, unidade, palavraUnidade, nomeCombustivel, PERIODOS, … |
-| `src/app/(abas)/carro.tsx` | 275 | O carro (ou a moto), aberto pelo atalho Carro do Dinheiro (a janela do carro em js/carro.js do PWA). | CarroTela |
+| `src/dados/regras/carro.ts` | 312 | O carro em Finanças, sem tela (js/carro.js do PWA): | carroDe, logs, historico, itensDo, valorDoItem, kmAgora, proximaVez, carroVence, carroNoMes, COMBUSTIVEIS, unidade, palavraUnidade, nomeCombustivel, PERIODOS, … |
+| `src/app/(abas)/carro.tsx` | 275 | O carro (ou a moto), aberto pelo atalho Carro de Finanças (a janela do carro em js/carro.js do PWA). | CarroTela |
 | `src/components/dinheiro/CadastrarCarro.tsx` | 234 | "Cadastrar o carro" (Gus, 31/10): | CadastrarCarro |
 | `src/dados/carro.ts` | 160 | As gravações do carro (js/carro.js do PWA): | useCarro |
 | `src/dados/regras/cadastrarCarro.ts` | 51 | "Cadastrar o carro" (Gus, 31/10): | ETAPAS_DO_CARRO, SUGESTOES_VERBA, gastosSugeridos, GASTOS_MARCADOS, nomeDoCarro, kmDoPainel, verbaDigitada, itemDoGasto, outraEtapaDoCarro |

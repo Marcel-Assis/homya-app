@@ -28,7 +28,7 @@ A complexidade (`cx`) é a contagem de pontos de decisão do TypeScript (if, ?:,
 `ui/Tela.tsx` 59 · `regras/dinheiro.ts` 51 · `tema/TemaProvider.tsx` 49 · `regras/compras.ts` 48. Os três primeiros são esperados (peças, datas, dados);
 `dados.tsx` é o ponto de atenção: mudar o tipo `TudoDaCasa` recompila e pode afetar 129 arquivos.
 
-**Mais dependentes (acoplamento de saída):** `app/(abas)/index.tsx` (Hoje) 46 · `eu/Registrar.tsx` 30 · `dados.tsx` 29 · `app/(abas)/dinheiro.tsx` 29 ·
+**Mais dependentes (acoplamento de saída):** `app/(abas)/index.tsx` (Hoje) 46 · `eu/Registrar.tsx` 30 · `dados.tsx` 29 · `app/(abas)/financas.tsx` 29 ·
 `ui/index.ts` 27 · `hoje/Blocos.tsx` 26 · `app/(abas)/eu.tsx` 26 · `tarefas/JanelaTarefa.tsx` 25. O Hoje junta todas as seções por definição (aceitável).
 
 **Símbolos mais complexos:**
@@ -37,7 +37,7 @@ A complexidade (`cx`) é a contagem de pontos de decisão do TypeScript (if, ?:,
 |---|---|---|
 | 228 | 811 | `src/dados/dinheiro.ts:97` `useDinheiro` (28 membros) |
 | 220 | 451 | `src/components/dinheiro/Janelas.tsx:129` `FormDaConta` |
-| 213 | 640 | `src/app/(abas)/dinheiro.tsx:55` `Dinheiro` |
+| 213 | 640 | `src/app/(abas)/financas.tsx:55` `Dinheiro` |
 | 204 | 208 | `src/dados/regras/habitos/form.ts:112` `montarHabito` |
 | 165 | 573 | `src/components/tarefas/JanelaTarefa.tsx:128` `Form` |
 | 155 | 735 | `src/components/eu/FormHabito.tsx:59` `FormComum` |

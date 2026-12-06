@@ -13,7 +13,7 @@ export const HUMORES: [number, string, string][] = [
   [4, '🙂', 'Bem'],
   [5, '😄', 'Muito bem'],
 ];
-export const PESOU = ['Sono', 'Trabalho', 'Estudos', 'Saúde', 'Família', 'Dinheiro', 'Casa', 'Amigos'];
+export const PESOU = ['Sono', 'Trabalho', 'Estudos', 'Saúde', 'Família', 'Finanças', 'Casa', 'Amigos'];
 export const humorDoDia = (g: Habito, c: Ctx, dia = c.hoje) => doDia(g, c, dia);
 export const pesouNoDia = (g: Habito, c: Ctx, dia = c.hoje) =>
   String(humorDoDia(g, c, dia)?.note || '')

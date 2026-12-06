@@ -341,7 +341,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const total = moedas.length === 1 ? totais[moedas[0]] : null;
       return dados(
         renda === null && !extras.length
-          ? `Nenhuma renda anotada para ${mes.slice(5, 7)}/${mes.slice(0, 4)} (Dinheiro › Sua renda).`
+          ? `Nenhuma renda anotada para ${mes.slice(5, 7)}/${mes.slice(0, 4)} (Finanças › Sua renda).`
           : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`,
         { mes: mes.slice(0, 7), renda, moeda: cur, extras, total, totais_por_moeda: totais },
       );
@@ -500,7 +500,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const { data: conta } = await c.db.from("bills").select("id,title").eq("id", id).eq("household_id", c.casa).maybeSingle();
       if (!conta) return texto("Conta não encontrada.", true);
       const { count } = await c.db.from("bill_payments").select("id", { count: "exact", head: true }).eq("bill_id", id);
-      if (count) return texto(`"${conta.title}" já tem pagamento: para não perder o histórico, encerre no app (Dinheiro › a conta › Encerrar).`, true);
+      if (count) return texto(`"${conta.title}" já tem pagamento: para não perder o histórico, encerre no app (Finanças › a conta › Encerrar).`, true);
       const { data, error } = await c.db.from("bills").delete().eq("id", id).select("id");
       if (error || !data?.length) return texto("O Homya recusou apagar a conta.", true);
       await registrar(c, nome, `Apagou a conta "${conta.title}"`, "bills", id);

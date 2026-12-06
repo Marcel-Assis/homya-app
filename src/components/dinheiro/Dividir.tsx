@@ -12,7 +12,7 @@ import { CONTA_MAX, useDadosDinheiro, useDinheiro, type Divisao } from '@/dados/
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoPouco, dividasDaConta, MOEDAS, pagamentoDe, partesDaConta } from '@/dados/regras/dinheiro';
-import { calcDivGasto, FORA_MAX, idCurto, type FormDivGasto } from '@/dados/regras/dividirGasto';
+import { calcDivGasto, FORA_MAX, idCurto, pctPelaRenda, type FormDivGasto } from '@/dados/regras/dividirGasto';
 import type { Conta } from '@/dados/regras/hoje';
 import { centavos } from '@/dados/regras/partes';
 import { brl, nomeMes } from '@/lib/datas';
@@ -115,6 +115,7 @@ export function divisaoParaGravar(f: FormDivisao, valor: number | null, membros:
 export function PaginaDividir({ f, aoMudar, valor, erro }: { f: FormDivisao; aoMudar: (f: FormDivisao) => void; valor: number | null; erro?: string | null }) {
   const { dados, eu } = useDados();
   const { cores } = useTema();
+  const aviso = useAviso();
   const T = totalDe(f.modo, valor);
   const soma = f.quem.reduce((s, u) => s + (lerParte(f.valores[u], f.modo) || 0), 0);
   const fmt = (v: number) => (f.modo === 'pct' ? `${String(centavos(v)).replace('.', ',')}%` : brl(centavos(v)));
@@ -174,6 +175,23 @@ export function PaginaDividir({ f, aoMudar, valor, erro }: { f: FormDivisao; aoM
               );
             })}
           </Grupo>
+          {f.modo === 'pct' || f.modo === 'val' ? (
+            <View className="mt-3 items-start px-4">
+              <Botao
+                titulo="Dividir pela renda de cada um"
+                tipo="contorno"
+                pequeno
+                onPress={() => {
+                  const r = pctPelaRenda(f.quem, u => {
+                    const x = dados.rendas.find(y => y.user_id === u);
+                    return x && (!x.currency || x.currency === 'BRL') ? Number(x.amount) : null;
+                  });
+                  if (!r) return aviso('Para dividir pela renda, pelo menos duas pessoas precisam ter a renda anotada em Finanças.');
+                  aoMudar({ ...f, modo: 'pct', valores: r, mexeu: [...f.quem] });
+                }}
+              />
+            </View>
+          ) : null}
           <Texto estilo="detalhe" tom={erro ? 'atrasado' : 'suave'} className="mt-2 px-4">
             {erro ??
               (f.modo === 'eq'
@@ -567,7 +585,7 @@ export function PaginaDividirGasto({
             {erro ?? soma}
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-1 px-4">
-            {`${soEu || dados.membros.length < 2 ? '' : 'A parte de quem mora na casa entra nos Acertos, em Dinheiro › Análises › Por pessoa. '}Enviar, ao lado do amigo, manda a parte dele${pix ? ' com a sua chave Pix' : ''}.`}
+            {`${soEu || dados.membros.length < 2 ? '' : 'A parte de quem mora na casa entra nos Acertos, em Finanças › Análises › Por pessoa. '}Enviar, ao lado do amigo, manda a parte dele${pix ? ' com a sua chave Pix' : ''}.`}
           </Texto>
         </>
       ) : (

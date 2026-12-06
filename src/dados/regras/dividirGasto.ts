@@ -70,3 +70,15 @@ export function divGastoParaGravar(f: FormDivGasto, valor: number | null, eu: st
   };
 }
 
+/* dividir pela renda (Finanças à altura do nome, Gus 06/12/2026: o jeito mais comum dos casais na planilha): a porcentagem de cada um
+   é a parte dele na soma das rendas anotadas (em reais); quem não anotou a renda fica sem parte. Fica gravado como %, com a renda de
+   hoje: a renda mudou, toque de novo. null quando ninguém, ou só uma pessoa, tem renda */
+export function pctPelaRenda(quem: string[], renda: (u: string) => number | null): Record<string, string> | null {
+  const r = quem.map(u => ({ u, v: Math.max(0, renda(u) || 0) }));
+  const soma = r.reduce((s, x) => s + x.v, 0);
+  if (!(soma > 0) || r.filter(x => x.v > 0).length < 2) return null;
+  const pcts = r.map(x => ({ u: x.u, p: Math.floor((x.v / soma) * 1000) / 10 }));
+  const falta = Math.round((100 - pcts.reduce((s, x) => s + x.p, 0)) * 10) / 10;
+  pcts[0].p = Math.round((pcts[0].p + falta) * 10) / 10;
+  return Object.fromEntries(pcts.map(x => [x.u, String(x.p).replace('.', ',')]));
+}

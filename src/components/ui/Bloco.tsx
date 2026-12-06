@@ -1,4 +1,4 @@
-/* Bloco de um número nas páginas (Casa, Dinheiro, hábitos): desde 31/10 é o cartão de número padrão (`Cartao`), para toda seção
+/* Bloco de um número nas páginas (Casa, Finanças, hábitos): desde 31/10 é o cartão de número padrão (`Cartao`), para toda seção
    ter o mesmo cartão: o nome no alto, o número grande na cor do cartão e a linha de detalhe no pé. `quente` (pontos, prêmio,
    o que pede atenção) usa a segunda cor do gráfico (magenta → laranja). Toque abre a área. */
 import { Cartao, Cartoes } from './Cartao';

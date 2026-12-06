@@ -10,9 +10,9 @@ import { abasComNovidade, type Aba } from './regras/bolinhas';
 import { naCasa } from './regras/casa';
 import { placarNaTela } from './regras/pontos';
 
-const ABAS: Aba[] = ['index', 'eu', 'casa', 'dinheiro'];
+const ABAS: Aba[] = ['index', 'eu', 'casa', 'financas'];
 /* Compras e as outras telas de dentro marcam a aba da seção */
-const DENTRO: Record<string, Aba> = { compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'dinheiro', carro: 'dinheiro' };
+const DENTRO: Record<string, Aba> = { compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'financas', carro: 'financas' };
 
 export function useBolinhas(atual: string | undefined) {
   const { dados, eu, casaId } = useDados();

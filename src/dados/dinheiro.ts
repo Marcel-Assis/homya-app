@@ -1,4 +1,4 @@
-/* As gravações de Dinheiro: pagar o mês de uma conta (bill_payments), criar e mudar a conta (bills), encerrar ou excluir,
+/* As gravações de Finanças: pagar o mês de uma conta (bill_payments), criar e mudar a conta (bills), encerrar ou excluir,
    anotar, mudar e excluir um gasto (expenses) e a renda (incomes, house_contribs). As mesmas linhas que o PWA grava
    (payBill, billSave, endBill, gastoSave e saveIncome em js/bills.js e js/gastos.js), a parte da conta dividida (bill_shares,
    payShare), o acerto entre moradores (settlements), a chave Pix (members.pix), o mercado no acerto (households.money_plan)
@@ -28,7 +28,7 @@ import {
 import type { Conta, Pagamento } from './regras/hoje';
 import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
 
-/* os dados da casa com a cotação do dia, do jeito que as regras de Dinheiro leem */
+/* os dados da casa com a cotação do dia, do jeito que as regras de Finanças leem */
 export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk, previsaoMercado: !d.planoDinheiro?.sp });
 export function useDadosDinheiro() {
   const { dados, cotacao } = useDados();

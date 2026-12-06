@@ -86,7 +86,7 @@ Autor: Claude (auditoria de lançamento, PR #227). Branches que têm o arquivo: 
 | 517 | bloco | ### F-029 · P3 · MELHORAR · Comprovado - **Localização**: hábito Dieta. **Arquivo**: `src/components/eu/Registrar.tsx` e `FormDieta.tsx`. -… | EVO-F-029 |
 | 523 | bloco | ### F-030 · P3 · MELHORAR · Comprovado - **Localização**: Compras › Mercado. **Arquivo**: `src/app/(abas)/mercado.tsx`. - **Situação… | EVO-F-030 |
 | 529 | bloco | ### F-031 · P3 · SIMPLIFICAR · Comprovado - **Localização**: Seu perfil › Ajustes › Personalizar › seção. **Arquivo**:… | EVO-F-031 |
-| 535 | bloco | ### F-032 · P3 · ACRESCENTAR · Comprovado - **Localização**: Dinheiro › Bolsos. **Arquivo**: `src/app/(abas)/dinheiro/bolsos.tsx`. -… | EVO-F-032 |
+| 535 | bloco | ### F-032 · P3 · ACRESCENTAR · Comprovado - **Localização**: Dinheiro › Bolsos. **Arquivo**: `src/app/(abas)/financas/bolsos.tsx`. -… | EVO-F-032 |
 | 541 | bloco | ### F-033 · P3 · MELHORAR · Comprovado - **Localização**: Personalizar › O que você usa › "O Homya mostra primeiro". **Arquivo**:… | EVO-F-033 |
 | 546 | bloco | ### F-034 · P3 · REMOVER · Comprovado - **Localização**: `src/app/(abas)/_layout.tsx`. **Situação atual**: `Tabs.Screen` de `rotina` e… | EVO-F-034 |
 | 549 | bloco | ### F-035 · P3 · INVESTIGAR · Hipótese - **Localização**: primeira visita a cada seção (`Previa`). **Situação atual**: no roteiro "novo"… | EVO-F-035 |

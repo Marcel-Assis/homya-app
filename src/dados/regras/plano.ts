@@ -3,7 +3,7 @@
    parte de cada tipo; uma conta pode ter a parte dela (bills.plan_group). households.money_plan (v115) =
    { p: [essencial, desejos, guardar] em %, g: { tipo: "n" | "w" | "s" }, l: { tipo: valor por mês }, mk }: vale para a casa toda;
    sem nada gravado, 50/30/20 com as partes de PLANO_PAD. Os números são os do Mês (totalDoMes), como no PWA.
-   sem: true = a casa escolheu ficar sem plano (Gus, 01/11): o Dinheiro não divide a renda em partes; a divisão e as partes
+   sem: true = a casa escolheu ficar sem plano (Gus, 01/11): Finanças não divide a renda em partes; a divisão e as partes
    escolhidas ficam guardadas para quando voltar, e os limites por tipo continuam valendo (não dependem da divisão).
    sp: true = sem a previsão do mercado (Gus, 10/11): o mês atual conta só o mercado que já foi comprado. */
 import { centavos, mesDinheiro, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';

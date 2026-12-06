@@ -44,7 +44,7 @@ export type Entrada = {
   /* o placar na tela (DEC-M-035): votação do desafio, pontos para aprovar, missão em dupla e sequência; sem ele, vale o jogo */
   placar?: boolean;
   solo: boolean;
-  /* sem a parte Dinheiro (Ajustes › O que você usa), o carro não pede nada */
+  /* sem a parte Finanças (Ajustes › O que você usa), o carro não pede nada */
   dinheiro: boolean;
   missoes: Missao[];
   seq?: { n: number; falta: number } | null;
@@ -54,7 +54,7 @@ export type Entrada = {
   itensCarro: ItemCarro[];
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
-  /* Dinheiro: os pedidos para ver um gasto ou uma conta */
+  /* Finanças: os pedidos para ver um gasto ou uma conta */
   revs?: PedidoRev[];
   /* "Como foi sua semana?" no dia de marcar e no seguinte, até marcar (pedidoDaSemana em habitos/mes.ts) */
   semana?: { w: string; desde?: string; texto: string; sub: string } | null;
@@ -146,7 +146,7 @@ export function pedidos(e: Entrada): Pedido[] {
       });
     });
 
-  /* o carro: o que vence dentro do aviso do item (o que já venceu é uma linha de "Para hoje" em Dinheiro) */
+  /* o carro: o que vence dentro do aviso do item (o que já venceu é uma linha de "Para hoje" em Finanças) */
   const car = carroDe(e.carros);
   if (car && e.dinheiro && (!car.private || car.created_by === c.eu))
     for (const it of itensDo(car, e.itensCarro)) {

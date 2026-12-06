@@ -61,9 +61,9 @@ export const ONDE_FICA: Record<Meta, [string, string]> = {
   lembrar: ['Suas tarefas', 'no Hoje'],
   dividir: ['Tarefas da casa', 'na Casa'],
   mercado: ['Lista de compras', 'na Casa'],
-  contas: ['Contas do mês', 'em Dinheiro'],
-  gastos: ['Gastos do dia a dia', 'em Dinheiro'],
-  juntar: ['Juntar dinheiro', 'em Dinheiro'],
+  contas: ['Contas do mês', 'em Finanças'],
+  gastos: ['Gastos do dia a dia', 'em Finanças'],
+  juntar: ['Juntar dinheiro', 'em Finanças'],
   cuidar: ['Hábitos', 'em Pessoal'],
   agenda: ['Compromissos', 'no Hoje'],
   grande: ['Projetos', 'em Tarefas'],
@@ -212,7 +212,7 @@ export function aplicarDe(r: Respostas) {
 
 /* Primeiros passos do Hoje (welcomeSteps do PWA): saem do que a pessoa respondeu no começo, na ordem das respostas, até 3; sem
    respostas (quem entrou por convite), tarefas, compras e contas. Cada um abre a janela de criar o que pede (CRIAR_DO_PASSO, Blocos.tsx).
-   O que cada um precisa para valer: contas e gastos, quem vê Dinheiro; compras, quem usa a lista; hábitos, a aba ligada; dividir, casa com mais gente */
+   O que cada um precisa para valer: contas e gastos, quem vê Finanças; compras, quem usa a lista; hábitos, a aba ligada; dividir, casa com mais gente */
 export type PrimeiroPasso = { k: Meta; titulo: string; ex: string; feito: boolean };
 export type CtxPassos = {
   sozinho: boolean;

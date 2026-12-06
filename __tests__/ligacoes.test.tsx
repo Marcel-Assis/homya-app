@@ -51,7 +51,7 @@ describe('1. Anotar: cada parte vai para a área dela', () => {
     const d = casa.d;
     // Compras: o leite está na lista
     expect(d.compras.map(i => i.title)).toEqual(['Leite']);
-    // Dinheiro: a luz está nas contas do mês, com o valor
+    // Finanças: a luz está nas contas do mês, com o valor
     const M = mesDinheiro(paraDinheiro(d, null), '2026-10-01', EU, H);
     expect(M.lista.map(c => c.title)).toEqual(['Luz']);
     expect(M.contas).toBe(150);
@@ -65,7 +65,7 @@ describe('1. Anotar: cada parte vai para a área dela', () => {
     await casa.fechar();
   });
 
-  test('o que já está na lista ou em Dinheiro não entra de novo, e o Desfazer apaga tudo antes de chegar ao banco', async () => {
+  test('o que já está na lista ou em Finanças não entra de novo, e o Desfazer apaga tudo antes de chegar ao banco', async () => {
     const b = base();
     b.shopping_items = [{ id: 's1', title: 'Leite', quantity: null, checked: false, added_by: EU, created_at: '2026-10-20T10:00:00Z' }];
     const casa = await abrirCasa(b);
@@ -80,7 +80,7 @@ describe('1. Anotar: cada parte vai para a área dela', () => {
     await casa.fechar();
   });
 
-  test('"almoço 35 ontem" vira gasto do dia a dia em Dinheiro, e "gasolina 200" vira abastecimento do carro', async () => {
+  test('"almoço 35 ontem" vira gasto do dia a dia em Finanças, e "gasolina 200" vira abastecimento do carro', async () => {
     const b = base();
     b.cars = [{ id: 'car1', name: 'Gol', active: true, private: false, kind: 'car', created_by: EU }];
     b.fuel_logs = [{ id: 'f0', car_id: 'car1', on_day: '2026-10-01', amount: 250, km: null, paid_by: EU, created_by: EU, fuel: 'g', price: 6.25, full_tank: true }];
@@ -124,7 +124,7 @@ describe('2. Agora: o que vence hoje, de todas as áreas', () => {
     await casa.fechar();
   });
 
-  test('pagar a conta no Hoje tira a conta do Hoje e marca paga em Dinheiro', async () => {
+  test('pagar a conta no Hoje tira a conta do Hoje e marca paga em Finanças', async () => {
     const b = base();
     b.bills = [{ id: 'b1', title: 'Internet', amount: 120, due_day: 21, recurring: true, month: null, active: true, variable: false, private: false, installments: null, start_month: '2026-01-01', assigned_to: null, currency: null, split: null, yearly: false, created_at: '2026-01-01T10:00:00Z' }];
     const casa = await abrirCasa(b);
@@ -205,7 +205,7 @@ describe('3. Modo mercado: a compra vira gasto, Preços e a verba da Dieta', () 
     return b;
   };
 
-  test('finalizar grava pela função do banco e a compra aparece em Dinheiro, Preços, verba e Dieta', async () => {
+  test('finalizar grava pela função do banco e a compra aparece em Finanças, Preços, verba e Dieta', async () => {
     const casa = await abrirCasa(comCarrinho(), useCompras, { finish_purchase: finishPurchase });
     const ida = await casa.fazer(() => casa.c.finalizar('Mercado do bairro'));
     expect(ida).toMatchObject({ total: 40.7, item_count: 2, priced_count: 2 });
@@ -216,7 +216,7 @@ describe('3. Modo mercado: a compra vira gasto, Preços e a verba da Dieta', () 
       const d = casa.d;
       // Compras: o carrinho saiu da lista; o que ficou de fora continua
       expect(d.compras.map(i => i.title)).toEqual(['Café']);
-      // Dinheiro: o mercado do mês e o tipo Mercado
+      // Finanças: o mercado do mês e o tipo Mercado
       const M = mesDinheiro(paraDinheiro(d, null), '2026-10-01', EU, H);
       expect(M.mercado).toBe(40.7);
       expect(M.tipos.Mercado).toBe(40.7);

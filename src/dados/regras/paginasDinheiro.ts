@@ -1,4 +1,4 @@
-/* As páginas dedicadas de Dinheiro (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.test.ts):
+/* As páginas dedicadas de Finanças (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.test.ts):
    o histórico de uma conta (cada mês: quanto, quem pagou, em dia ou atrasada), os gastos por categoria, a evolução do que saiu
    mês a mês (com a comparação, onde mais subiu e a média por dia) e o saldo de um objetivo mês a mês, com a previsão de quando
    chega. O livre é o que aconteceu (os últimos 3 meses); o resto é o acompanhamento do Homya Plus. */

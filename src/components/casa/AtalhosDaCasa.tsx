@@ -59,7 +59,7 @@ const ROTAS: Partial<Record<ChaveDoAtalho, Href>> = {
   moradores: '/casa/moradores',
   mercado: '/compras/mercado-da-casa',
   historico: '/historico',
-  gastos: '/dinheiro/gastos',
+  gastos: '/financas/gastos',
 };
 const NOMES = Object.fromEntries(ATALHOS_DA_CASA.map(([k, n]) => [k, n])) as Record<ChaveDoAtalho, string>;
 

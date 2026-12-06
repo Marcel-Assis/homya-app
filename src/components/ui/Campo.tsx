@@ -39,8 +39,11 @@ export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, masc
           {...teclado}
           {...p}
           {...m}
+          textAlignVertical={p.multiline ? 'top' : p.textAlignVertical}
           className={cn(
-            'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-campo text-foreground',
+            'min-h-[52px] border bg-card outline-none px-5 py-3 font-regular text-campo text-foreground',
+            /* o de várias linhas é uma caixa (a pílula cortava o texto) */
+            p.multiline ? 'min-h-[120px] rounded-xl' : 'rounded-full',
             erro ? 'border-destructive' : 'border-input focus:border-ring',
             direita ? 'pr-28' : null,
             className,

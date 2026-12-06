@@ -3,11 +3,11 @@ verificado_em: 35ebd24
 modulo: dinheiro
 funcionalidades:
   - id: dinheiro
-    nome: Dinheiro
-    aliases: [finanças, financas, contas da casa]
-    descricao: Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo).
-    onde: aba Dinheiro (/dinheiro)
-    simbolos: ["src/app/(abas)/dinheiro.tsx#Dinheiro", src/dados/dinheiro.ts#useDinheiro, src/dados/dinheiro.ts#useDadosDinheiro, src/dados/regras/dinheiro.ts#mesDinheiro]
+    nome: Finanças
+    aliases: [dinheiro, financas, contas da casa]
+    descricao: Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043).
+    onde: aba Finanças (/financas)
+    simbolos: ["src/app/(abas)/financas.tsx#Financas", "src/app/(abas)/dinheiro.tsx#DinheiroAntigo", "src/app/(abas)/dinheiro/[...resto].tsx#PaginaDeDinheiroAntiga", src/dados/dinheiro.ts#useDinheiro, src/dados/dinheiro.ts#useDadosDinheiro, src/dados/regras/dinheiro.ts#mesDinheiro]
     regras_estado: nos-filhos
     estado: implementada
   - id: dinheiro.resumo
@@ -30,14 +30,14 @@ funcionalidades:
     aliases: [cartão do mês, acerto do mês, dinheiro seda]
     descricao: 'A aba na identidade Seda (DEC-M-020, Gus 04/12/2026: "o mês e o acerto ficam no Dinheiro"): o mês no título com setas, o campo da IA, os bolsos em fichas, o cartão do mês (falta pagar, pílula, contas pagas, saiu e sobra), o acerto do mês morando junto e A pagar na lista da agenda com o check à direita.'
     onde: aba Dinheiro (/dinheiro)
-    simbolos: ["src/app/(abas)/dinheiro.tsx#Dinheiro", src/dados/regras/dinheiroSeda.ts#quandoFoi, src/dados/regras/dinheiroSeda.ts#cartaoDoMes, src/dados/regras/dinheiroSeda.ts#colunaDaConta, src/dados/regras/dinheiroSeda.ts#fraseDoAcerto, src/dados/regras/dinheiroSeda.ts#sugestoesDoDinheiro]
+    simbolos: ["src/app/(abas)/financas.tsx#Financas", src/dados/regras/dinheiroSeda.ts#quandoFoi, src/dados/regras/dinheiroSeda.ts#cartaoDoMes, src/dados/regras/dinheiroSeda.ts#colunaDaConta, src/dados/regras/dinheiroSeda.ts#fraseDoAcerto, src/dados/regras/dinheiroSeda.ts#sugestoesDoDinheiro]
     regras:
     - regra: A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada.
       evidencia: src/dados/regras/dinheiroSeda.ts#cartaoDoMes
     - regra: Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022).
-      evidencia: "src/app/(abas)/dinheiro.tsx#Dinheiro"
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar.
-      evidencia: "src/app/(abas)/dinheiro.tsx#Dinheiro"
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: __tests__/dinheiro-seda.test.ts; prints v18 (design aprovado pelo Gus em 04/12/2026, DEC-M-022)
@@ -46,7 +46,7 @@ funcionalidades:
     aliases: [bolso, carteira, pessoal e casa]
     descricao: Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item.
     onde: Dinheiro › filtro de bolsos; Dinheiro › Bolsos (/dinheiro/bolsos)
-    simbolos: ["src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos", src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/components/dinheiro/Bolso.tsx#EscolhaBolso, src/components/dinheiro/Bolso.tsx#JanelaNovoBolso, src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso, src/dados/bolsos.ts#useBolsos, src/dados/dinheiro.ts#useDinheiro.mudarBolso, src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso]
+    simbolos: ["src/app/(abas)/financas/bolsos.tsx#PaginaBolsos", src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/components/dinheiro/Bolso.tsx#EscolhaBolso, src/components/dinheiro/Bolso.tsx#JanelaNovoBolso, src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso, src/dados/bolsos.ts#useBolsos, src/dados/dinheiro.ts#useDinheiro.mudarBolso, src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso]
     plano: "Grátis: Pessoal e Casa; Plus: bolsos criados"
     integracoes: [I35]
     regras:
@@ -146,6 +146,8 @@ funcionalidades:
     - regra: Gasto dividido sem partes escritas divide igual entre os responsáveis (dependente não entra).
       evidencia: src/dados/regras/dinheiro.ts#quemDeve
     - O centavo que sobra na divisão igual de um gasto fica com quem pagou (comentário de PaginaDividirGasto; o cálculo de calcDivGasto não foi lido).
+    - regra: Em % ou R$, "Dividir pela renda de cada um" preenche a parte pela renda anotada (só em real); precisa de pelo menos duas rendas (DEC-M-043).
+      evidencia: src/dados/regras/dividirGasto.ts#pctPelaRenda
     regras_estado: parcial
     estado: implementada
 
@@ -154,8 +156,8 @@ funcionalidades:
     aliases: [despesa, gasto, novo gasto, extrato]
     descricao: Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês.
     onde: + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k]
-    arquivos: ["src/app/(abas)/dinheiro/categoria/[k].tsx"]
-    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/dinheiro/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes]
+    arquivos: ["src/app/(abas)/financas/categoria/[k].tsx"]
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/financas/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes]
     plano: "Grátis: 60 gastos por mês"
     regras:
     - regra: O tipo do gasto vem do nome quando a pessoa não escolhe.
@@ -208,7 +210,7 @@ funcionalidades:
     aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
     descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso.
     onde: Dinheiro › Plano › Guardar e quitar; /dinheiro/objetivo/[id]
-    arquivos: ["src/app/(abas)/dinheiro/objetivo/[id].tsx"]
+    arquivos: ["src/app/(abas)/financas/objetivo/[id].tsx"]
     simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo]
     integracoes: [I22]
     regras:
@@ -281,5 +283,42 @@ funcionalidades:
     regras:
     - regra: É assinatura o seu gasto com o mesmo nome uma vez por mês, em 2 dos últimos 4 meses ou mais (um deles este ou o passado), com valor até 20% da mediana, que ainda não é conta; mostra até 3, do maior valor.
       evidencia: src/dados/regras/assinaturas.ts#assinaturasNosGastos
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.plus
+    nome: Finanças no Plus (prévia do módulo no Grátis)
+    aliases: [finanças no plus, prévia de finanças, trava de finanças]
+    descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043).
+    onde: aba Dinheiro no Grátis
+    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas]
+    regras:
+    - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
+      evidencia: src/dados/regras/planos.ts#financasLiberadas
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.mes
+    nome: O mês numa tela e o mês que fechou
+    aliases: [o mês, previsto e real, orçamento do mês, mês fechou]
+    descricao: Cada tipo com o que saiu e o previsto (ou o limite), a barra, o previsto para sair e a sobra prevista; nos dias 1 a 3, o cartão do mês que fechou (DEC-M-043).
+    onde: aba Dinheiro › O mês; alto da aba nos dias 1 a 3
+    simbolos: [src/dados/regras/dinheiroSeda.ts#mesNumaTela, src/dados/regras/dinheiroSeda.ts#mesQueFechou]
+    regras:
+    - regra: O previsto de cada tipo é o maior entre o que já saiu, o previsto do mês e o limite do Plano; a sobra é a renda menos o previsto.
+      evidencia: src/dados/regras/dinheiroSeda.ts#mesNumaTela
+    - regra: O cartão do mês que fechou só aparece nos dias 1 a 3 e quando o mês anterior teve gasto; o X o esconde de vez para aquele mês.
+      evidencia: src/dados/regras/dinheiroSeda.ts#mesQueFechou
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.planilha
+    nome: Levar para a planilha e colar o extrato
+    aliases: [exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato]
+    descricao: Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043).
+    onde: aba Dinheiro › Mais de Finanças
+    simbolos: [src/components/dinheiro/Planilha.tsx#useLevarParaPlanilha, src/components/dinheiro/Planilha.tsx#JanelaColarExtrato, src/dados/regras/planilha.ts#csvDoMes, src/dados/regras/extrato.ts#lerExtrato]
+    regras:
+    - regra: O CSV usa ponto e vírgula, vírgula nos centavos e data dd/mm/aaaa, com BOM para o Excel abrir os acentos.
+      evidencia: src/dados/regras/planilha.ts#csvDoMes
+    - regra: Do extrato, as entradas ficam de fora por padrão; cada gasto passa pela fila e um só Desfazer tira todos.
+      evidencia: src/dados/regras/extrato.ts#lerExtrato
     regras_estado: lido-no-codigo
     estado: implementada

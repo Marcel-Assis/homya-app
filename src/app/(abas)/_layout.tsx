@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Hoje (a página inicial), Pessoal, Casa, Compras e Dinheiro (Gus 16/11), o seu perfil na foto do alto, e o + flutuante à direita. A Rotina abre pelo Hoje.
+/* O menu de baixo (MenuBrilho): Hoje (a página inicial), Pessoal, Casa, Compras e Finanças (Gus 16/11), o seu perfil na foto do alto, e o + flutuante à direita. A Rotina abre pelo Hoje.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Criar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
@@ -38,7 +38,10 @@ export default function Abas() {
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
-            <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
+            <Tabs.Screen name="financas" options={{ title: 'Finanças' }} />
+            {/* os endereços antigos de quando a aba se chamava Dinheiro (06/12/2026) */}
+            <Tabs.Screen name="dinheiro" options={{ title: 'Finanças' }} />
+            <Tabs.Screen name="dinheiro/[...resto]" options={{ title: 'Finanças' }} />
             <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
             <Tabs.Screen name="tarefas" options={{ title: 'Tarefas' }} />
             <Tabs.Screen name="mercado" options={{ title: 'Mercado' }} />
@@ -50,12 +53,12 @@ export default function Abas() {
             <Tabs.Screen name="pedir" options={{ title: 'Peça ao Homya' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} />
-            {/* as páginas de Dinheiro (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}
+            {/* as páginas de Finanças (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}
             <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} />
-            <Tabs.Screen name="dinheiro/gastos" options={{ title: 'Gastos' }} />
-            <Tabs.Screen name="dinheiro/bolsos" options={{ title: 'Bolsos' }} />
-            <Tabs.Screen name="dinheiro/categoria/[k]" options={{ title: 'Categoria' }} />
-            <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} />
+            <Tabs.Screen name="financas/gastos" options={{ title: 'Gastos' }} />
+            <Tabs.Screen name="financas/bolsos" options={{ title: 'Bolsos' }} />
+            <Tabs.Screen name="financas/categoria/[k]" options={{ title: 'Categoria' }} />
+            <Tabs.Screen name="financas/objetivo/[id]" options={{ title: 'Objetivo' }} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
             <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/notas" options={{ title: 'Anotações' }} />

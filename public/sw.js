@@ -89,7 +89,7 @@ self.addEventListener('fetch', e => {
 });
 
 /* avisos (Web Push): as abas do PWA e onde elas moram no app novo (o mesmo que destinoDoAviso, em src/dados/regras/avisos.ts) */
-const ABAS = { hoje: '/', tarefas: '/', compras: '/compras', contas: '/dinheiro', bills: '/dinheiro', objetivos: '/eu', goals: '/eu', placar: '/casa', anotacoes: '/casa' };
+const ABAS = { hoje: '/', tarefas: '/', compras: '/compras', contas: '/financas', bills: '/financas', objetivos: '/eu', goals: '/eu', placar: '/casa', anotacoes: '/casa' };
 const destino = u => {
   try {
     const p = new URL(u || '/', self.registration.scope).searchParams;

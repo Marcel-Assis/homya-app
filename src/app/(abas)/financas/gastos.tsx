@@ -64,7 +64,7 @@ export default function PaginaGastos() {
   };
 
   return (
-    <Tela titulo="Gastos" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+    <Tela titulo="Gastos" voltar={['Finanças', '/financas']} aba="financas">
       {/* as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */}
       <View className="mb-5">
         <AbasSeda<Secao>
@@ -122,7 +122,7 @@ export default function PaginaGastos() {
                     estado={L ? limiteEstado(L) : 'normal'}
                     direita={brl(c.v)}
                     seta
-                    aoTocar={() => router.push({ pathname: '/dinheiro/categoria/[k]', params: { k: c.c, mes: k, vista } })}
+                    aoTocar={() => router.push({ pathname: '/financas/categoria/[k]', params: { k: c.c, mes: k, vista } })}
                     rotuloTocar={`Abrir ${semEmoji(c.c)}`}
                   />
                 );

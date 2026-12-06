@@ -1,4 +1,4 @@
-/* Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Dinheiro, Plano e Hoje): a capa com quanto é este mês, quando vence e se está paga;
+/* Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finanças, Plano e Hoje): a capa com quanto é este mês, quando vence e se está paga;
    Este mês (pagar, as partes da dividida, o Pix ou o código, o que dá para mudar) e Histórico (cada pagamento dos últimos 3 meses,
    com quem pagou e se foi em dia; ★ Homya Plus: quanto variou no ano, a média e o total). Mudar a conta abre a janela (Editar). */
 import { useMemo, useState } from 'react';
@@ -27,11 +27,11 @@ const REPETE = (c: { recurring: boolean; yearly?: boolean | null; installments: 
   !c.recurring ? 'Só uma vez' : c.installments ? `${c.installments} parcelas` : c.yearly ? 'Todo ano' : 'Todo mês';
 
 function PaginaConta() {
-  /* mes: o mês que a página abre (a atrasada do mês passado, vinda do Hoje ou de Dinheiro); sem ele, o de agora */
+  /* mes: o mês que a página abre (a atrasada do mês passado, vinda do Hoje ou de Finanças); sem ele, o de agora */
   const { id, mes, de } = useLocalSearchParams<{ id: string; mes?: string; de?: string }>();
   /* aberta pelo Hoje: o voltar diz Hoje e a aba Hoje fica acesa, como na página do hábito */
   const deHoje = de === 'hoje';
-  const voltar: [string, '/' | '/dinheiro'] = deHoje ? ['Hoje', '/'] : ['Dinheiro', '/dinheiro'];
+  const voltar: [string, '/' | '/financas'] = deHoje ? ['Hoje', '/'] : ['Finanças', '/financas'];
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
   const { pagarMes, despagar, tirarConta } = useDinheiro();
@@ -52,8 +52,8 @@ function PaginaConta() {
 
   if (!c)
     return (
-      <Tela titulo="Conta" voltar={voltar} aba={deHoje ? 'index' : 'dinheiro'}>
-        <Vazio icone={FileText} titulo="Esta conta não existe mais" texto="Ela foi excluída. Volte para Dinheiro para ver as outras." />
+      <Tela titulo="Conta" voltar={voltar} aba={deHoje ? 'index' : 'financas'}>
+        <Vazio icone={FileText} titulo="Esta conta não existe mais" texto="Ela foi excluída. Volte para Finanças para ver as outras." />
       </Tela>
     );
 
@@ -96,7 +96,7 @@ function PaginaConta() {
     <Tela
       titulo={c.title}
       voltar={voltar}
-      aba={deHoje ? 'index' : 'dinheiro'}
+      aba={deHoje ? 'index' : 'financas'}
       direita={
         dep ? undefined : (
           <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${c.title}`} onPress={() => setEditar(true)} className="min-h-toque justify-center px-2">
