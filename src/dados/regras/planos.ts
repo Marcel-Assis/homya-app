@@ -49,8 +49,9 @@ export const fraseDoLimite = (k: string) => {
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 /* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
    (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 500 são da casa toda
-   (v197: quem divide a casa com quem assinou soma no mesmo pacote); no Grátis, os 5 são de cada pessoa */
-export const PLAN_IA = { gratis: 5, plus: 500 } as const;
+   (v197: quem divide a casa com quem assinou soma no mesmo pacote). A IA é só do Plus (Gus 06/12/2026, v200): no Grátis, 0;
+   nos 7 dias grátis, 20 no total, para o teste não pesar no custo */
+export const PLAN_IA = { gratis: 0, teste: 20, plus: 500 } as const;
 export const PLAN_PLUS = [
   'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
@@ -64,7 +65,6 @@ export const PLAN_PLUS = [
   'Quem fez o quê na casa',
 ];
 export const PLAN_GRATIS = [
-  `A IA do Homya com ${PLAN_IA.gratis} pedidos por mês`,
   'A lista do mercado e os compromissos sem limite',
   'Até 3 tarefas que se repetem sozinhas',
   'Até 30 tarefas por fazer, 3 hábitos e uma lista além da do mercado',
@@ -76,7 +76,7 @@ export const PLAN_FAQ: [string, string][] = [
   ['Quem usa o Plus?', 'Todos que moram na casa de quem assinou. Uma assinatura libera o Homya Plus para a casa inteira, e os pedidos à IA são da casa. Quem assinou e sair da casa leva o plano junto.'],
   ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua.'],
   ['Por que Finanças é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro, quem deve para quem e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
-  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por pessoa por mês; no Homya Plus, ${PLAN_IA.plus} por mês para a casa toda. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
+  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. A IA do Homya é do Plus: ${PLAN_IA.plus} pedidos por mês para a casa toda, e ${PLAN_IA.teste} nos ${PLAN_TRIAL} dias grátis. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];

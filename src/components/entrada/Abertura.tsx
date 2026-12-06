@@ -141,7 +141,7 @@ const TODOS_OS_CARTOES: Cartao[] = [
   },
   {
     titulo: 'Peça com uma frase. O Homya monta.',
-    sub: 'Escreva do seu jeito. O Homya cria as tarefas, as contas e a lista, e você confere antes de aplicar. Todo mundo tem alguns pedidos por mês; no Plus, muitos mais.',
+    sub: 'Escreva do seu jeito. O Homya cria as tarefas, as contas e a lista, e você confere antes de aplicar. A IA é do Plus, e você pode testar 7 dias grátis.',
     figura: <ComAIa />,
     ia: true,
   },
