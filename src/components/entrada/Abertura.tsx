@@ -38,7 +38,7 @@ function Orcamento() {
   ];
   return (
     <Linhas leitura="Exemplo: sobra do mês de 1.240 reais, com o que foi para casa, mercado e serviços; o acerto do mês entre duas pessoas; mercado de 860 reais; 7 de 9 contas pagas.">
-      <CartaoVidro>
+      <CartaoVidro solido>
         <View style={{ padding: ESPACO_SEDA[4] }}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Sobra do mês</Text>
           <Text style={[s.grande, { color: cores.texto }]}>R$ 1.240</Text>
@@ -66,7 +66,14 @@ function Orcamento() {
 }
 
 /* o exemplo que troca sozinho e, embaixo, mais pedidos do dia a dia da casa */
-const PEDIDOS = ['Lixo terça e sexta, revezando entre a gente', 'Dividir o aluguel meio a meio', 'Faça a lista do mercado da semana', 'Quanto falta pagar este mês?', 'Monte uma faxina de sábado'];
+/* pedidos que dariam trabalho à mão (Gus 06/12/2026: marcar conta paga com a IA é desnecessário) */
+const PEDIDOS = [
+  'Lixo terça e sexta, revezando entre a gente',
+  'Divida o aluguel e o condomínio meio a meio',
+  'Monte o orçamento do mês com a nossa renda',
+  'Faça a lista do mercado da semana',
+  'Monte uma faxina de sábado',
+];
 function ComAIa() {
   const { cores } = useSeda();
   return (
@@ -141,7 +148,8 @@ const TODOS_OS_CARTOES: Cartao[] = [
   },
   {
     titulo: 'Peça com uma frase. O Homya monta.',
-    sub: 'Escreva do seu jeito. O Homya cria as tarefas, as contas e a lista, e você confere antes de aplicar. A IA é do Plus, e você pode testar 7 dias grátis.',
+    /* a IA é só do Plus (Gus 06/12/2026): o exemplo de cima mostra o que ela faz, e o texto diz como testar */
+    sub: 'Escreva do seu jeito e o Homya monta as tarefas, as contas e a lista. Você confere tudo antes de aplicar. A IA vem no Plus, com 7 dias grátis para testar.',
     figura: <ComAIa />,
     ia: true,
   },
