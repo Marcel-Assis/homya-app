@@ -9,6 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -45,8 +46,34 @@ export function CartaoVidro({ children, estilo, solido }: { children: ReactNode;
    mora sem pesar na tela. Só enfeite: não muda o toque nem o que o leitor de tela lê. raio = o mesmo do campo (a pílula usa a meia
    altura); forte = o campo em foco (o fio acende por inteiro). */
 const SEM_LEITOR = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-export function ContornoNeon({ children, raio, forte }: { children: ReactNode; raio: number; forte?: boolean }) {
+/* vivo (Gus 06/12/2026, o chat da IA): um brilho curto corre devagar pela borda, sem parar. Roda na linha da interface (Reanimated),
+   uma volta a cada NEON_VOLTA_MS; quem pediu menos movimento vê a borda parada, como antes */
+const NEON_VOLTA_MS = 7000;
+const RectAnimado = Animated.createAnimatedComponent(Rect);
+
+function BrilhoNaBorda({ w, h, r, m, cor }: { w: number; h: number; r: number; m: number; cor: string }) {
+  const W = w - 2 * m, H = h - 2 * m;
+  const volta = 2 * (W + H) - 8 * r + 2 * Math.PI * r; // o perímetro do retângulo arredondado
+  const brilho = Math.max(24, volta * 0.16);
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = 0;
+    p.value = withRepeat(withTiming(1, { duration: NEON_VOLTA_MS, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(p);
+  }, [p]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: -p.value * volta }));
+  const base = { x: m, y: m, width: W, height: H, rx: r, ry: r, fill: 'none', stroke: cor, strokeDasharray: [brilho, volta] } as const;
+  return (
+    <>
+      <RectAnimado {...base} strokeWidth={NEON.traco * 4} strokeOpacity={0.18} strokeLinecap="round" animatedProps={props} />
+      <RectAnimado {...base} strokeWidth={NEON.traco * 1.5} strokeOpacity={0.95} strokeLinecap="round" animatedProps={props} />
+    </>
+  );
+}
+
+export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactNode; raio: number; forte?: boolean; vivo?: boolean }) {
   const { cores, modo } = useSeda();
+  const menos = useMenosMovimento();
   const id = `neon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [t, setT] = useState({ w: 0, h: 0 });
   const m = NEON.traco / 2;
@@ -76,6 +103,7 @@ export function ContornoNeon({ children, raio, forte }: { children: ReactNode; r
               strokeWidth={NEON.traco}
               strokeOpacity={forte ? 1 : NEON.opacidade[modo]}
             />
+            {vivo && !menos ? <BrilhoNaBorda w={t.w} h={t.h} r={r} m={m} cor={cores['neon-2']} /> : null}
           </Svg>
         </View>
       ) : null}
