@@ -96,3 +96,11 @@ export function useLimiteIda() {
   }, []);
   return atual && atual.dia === hojeStr() ? atual.valor : null;
 }
+
+/* o mercado da previsão que a pessoa escolheu na capa de Compras: o carrinho do botão flutuante abre nele, como o botão
+   "Ir ao mercado" fazia (null: o mercado da casa) */
+let lojaDaCapa: string | null = null;
+export const escolherLojaDaCapa = (nome: string | null) => {
+  lojaDaCapa = nome;
+};
+export const lojaEscolhidaNaCapa = () => lojaDaCapa;

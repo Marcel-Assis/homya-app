@@ -16,6 +16,7 @@ import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
+import { JanelaPreco } from '@/components/compras/Preco';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
@@ -29,14 +30,14 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useHomya2Liberado } from '@/dados/homya2';
-import { useLimiteIda } from '@/dados/mercado';
+import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
 import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
-import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
+import { cartaoDoMercado, numerosDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -67,7 +68,7 @@ export default function Compras() {
     <TelaSeda
       contexto={dados.casa.nome ? `Compras · ${dados.casa.nome}` : 'Compras'}
       titulo="Mercado"
-      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
+      ia={{ sugestoes, botaoAoLado: true, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AbasSeda
@@ -107,10 +108,12 @@ function ListaMercado() {
   );
   const abrirProduto = (k: string) => router.navigate({ pathname: '/compras/produto/[k]', params: { k } });
   const { cores } = useSeda();
-  const { anotarItem, anotarColada, alternar, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
+  const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
+  /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
+  const [pondo, setPondo] = useState<ItemLista | null>(null);
   const [codigo, setCodigo] = useState(false);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
@@ -145,6 +148,12 @@ function ListaMercado() {
   const lojaSel = comparar ? (lojasCmp.find(l => l.k === (lojaEscolhida ?? chaveLoja(dados.mercado.loja))) ?? lojasCmp[0]) : null;
   /* a previsão em cada mercado (Gus 01/11: no lugar das pílulas, uma linha que abre todos, para caber 2, 3 ou 4 mercados) */
   const prevs = useMemo(() => (comparar ? lojasCmp.map(l => ({ ...l, p: previsaoNaLoja(lista, l.k, porLoja, precos, lojasCmp) })) : []), [comparar, lojasCmp, lista, porLoja, precos]);
+  /* o carrinho do botão flutuante abre no mercado da previsão (só com dois mercados ou mais para comparar) */
+  const nomeLojaSel = lojaSel?.nome ?? null;
+  useEffect(() => {
+    escolherLojaDaCapa(nomeLojaSel);
+    return () => escolherLojaDaCapa(null);
+  }, [nomeLojaSel]);
   const prevLoja = lojaSel ? prevs.find(x => x.k === lojaSel.k)!.p : null;
   const maisBarata = prevs.length ? [...prevs].sort((a, b) => a.p.total - b.p.total)[0] : null;
   const [escolherLoja, setEscolherLoja] = useState(false);
@@ -209,7 +218,7 @@ function ListaMercado() {
         nome={i.title}
         detalhe={[i.quantity ?? '', preco].filter(Boolean).join(' · ') || undefined}
         feito={false}
-        aoMarcar={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
+        aoMarcar={() => setPondo(i)}
         aoTocar={() => setAberto(i)}
         rotuloTocar={`Abrir ${i.title}`}
       />
@@ -223,6 +232,10 @@ function ListaMercado() {
     sobra: verba ? verba.sobra : null,
     abrindo: carregando && !dados.compras.length,
   });
+  const numeros = useMemo(
+    () => numerosDoMercado({ carrinho: { itens: noCarrinho, total: carrinho }, idas: dados.idas, mes: mesChave(), hoje: hojeStr() }),
+    [noCarrinho, carrinho, dados.idas],
+  );
   const frase = [
     verba && lista.length && prev.conhecidos
       ? verba.sobra - prev.total >= 0
@@ -276,12 +289,22 @@ function ListaMercado() {
           </View>
         ) : null}
         {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={2}>{frase}</Text> : null}
-        {lista.length || noCarrinho ? (
-          <View style={s.botoes}>
-            <BotaoSeda
-              titulo={noCarrinho ? `Continuar · ${noCarrinho} no carrinho` : lojaSel ? `Ir ao ${lojaSel.nome}` : 'Ir ao mercado'}
-              onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
-            />
+        {/* embaixo, sem botão (Gus 06/12/2026): o carrinho, a última compra e o mês; o carrinho abre pelo botão flutuante */}
+        {numeros.length ? (
+          <View style={[s.numeros, { borderTopColor: cores.borda }]}>
+            {numeros.map(x => (
+              <View key={x.rotulo} style={s.numeroCol} accessible accessibilityLabel={`${x.rotulo.toLowerCase()}: ${x.valor}, ${x.nota}`}>
+                <Text style={[s.numeroRotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
+                  {x.rotulo}
+                </Text>
+                <Text style={[s.numeroValor, { color: cores.texto }]} numberOfLines={1}>
+                  {x.valor}
+                </Text>
+                <Text style={[s.numeroNota, { color: cores['texto-suave'] }]} numberOfLines={2}>
+                  {x.nota}
+                </Text>
+              </View>
+            ))}
           </View>
         ) : null}
       </CartaoVidro>
@@ -408,6 +431,7 @@ function ListaMercado() {
       <PersonalizarTela secao="compras" />
 
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
+      <JanelaPreco rapido item={pondo} aoFechar={() => setPondo(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
@@ -448,6 +472,11 @@ const s = StyleSheet.create({
   abaixo: { marginTop: ESPACO_SEDA[2] },
   barra: { marginTop: ESPACO_SEDA[3] },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[4] },
+  numeros: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[4], borderTopWidth: StyleSheet.hairlineWidth },
+  numeroCol: { flex: 1, minWidth: 0 },
+  numeroRotulo: { fontSize: tam(11), letterSpacing: tam(1.2), fontFamily: FONTE.regular },
+  numeroValor: { fontSize: tam(18), lineHeight: tam(24), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
+  numeroNota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
   codigo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   lista: { marginTop: ESPACO_SEDA[3] },
   grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: tam(2) },

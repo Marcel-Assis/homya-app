@@ -17,10 +17,18 @@ funcionalidades:
   - id: compras.seda
     nome: Compras na Homya Seda (Mercado)
     aliases: [para comprar, compras seda, mais do mercado]
-    descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula, Ir ao mercado), a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos.'
+    descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022): as listas em abas sublinhadas, o campo da IA, o cartão Para comprar (previsão, mercado, verba com barra e pílula e, embaixo, o carrinho, a última compra e o mês, sem botão), o carrinho no botão flutuante, a lista com o campo Anotar item no alto e o check à direita por seção do corredor, Pode estar acabando numa linha só e Mais do mercado no lugar da fileira de atalhos.'
     onde: aba Compras (/compras)
-    simbolos: ["src/app/(abas)/compras.tsx#Compras", src/dados/regras/comprasSeda.ts#cartaoDoMercado, src/dados/regras/comprasSeda.ts#sugestoesDasCompras, src/components/compras/CampoAnotar.tsx#CampoAnotar]
+    simbolos: ["src/app/(abas)/compras.tsx#Compras", src/dados/regras/comprasSeda.ts#cartaoDoMercado, src/dados/regras/comprasSeda.ts#sugestoesDasCompras, src/dados/regras/comprasSeda.ts#numerosDoMercado, src/components/compras/CampoAnotar.tsx#CampoAnotar, src/components/MenuBrilho.tsx#MenuBrilho]
     regras:
+    - regra: 'O cartão Para comprar não tem botão (Gus 06/12/2026); embaixo, três números: o carrinho (itens e o total com preço), a última compra (quanto, há quanto tempo e onde) e o mercado do mês (só com compra no mês).'
+      evidencia: src/dados/regras/comprasSeda.ts#numerosDoMercado
+    - regra: Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, na linha do campo da IA; abre o No mercado.
+      evidencia: src/components/MenuBrilho.tsx#MenuBrilho
+    - regra: O check do item abre Pôr no carrinho com o preço, a quantidade, a marca e as embalagens iguais à vista; Pular põe no carrinho como está, com Desfazer.
+      evidencia: src/components/compras/Preco.tsx#JanelaPreco
+    - regra: Com o foco no Anotar item, o botão flutuante e o campo da IA somem até o campo perder o foco, para não cobrirem o campo nem as sugestões.
+      evidencia: src/components/ui/rolagem.ts#aoDigitar
     - regra: A pílula do cartão diz se a previsão cabe na verba (ok) ou passa (erro); sem verba não há pílula; lista vazia mostra Lista em dia.
       evidencia: src/dados/regras/comprasSeda.ts#cartaoDoMercado
     - regra: Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item.
@@ -174,7 +182,7 @@ funcionalidades:
   - id: compras.mercado
     nome: No mercado (carrinho)
     descricao: Página de quem está no mercado; o círculo põe no carrinho, tocar no nome abre o preço; total, verba e Finalizar sempre à vista.
-    onde: Compras › Ir ao mercado (/mercado)
+    onde: Compras › carrinho (botão flutuante, /mercado)
     simbolos: ["src/app/(abas)/mercado.tsx#Mercado", src/dados/compras.ts#useCompras.alternar, src/dados/regras/compras.ts#totalCarrinho, src/dados/mercado.ts#useLimiteIda]
     regras:
     - regra: O círculo põe no carrinho (sem quantidade, vale 1 un); de novo, volta para a lista; os dois com Desfazer.

@@ -10,19 +10,23 @@
    O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10); desde 30/10 flutua à direita, acima do
    menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras tem a aba dela desde 16/11 (antes morava dentro da Casa). */
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
+import { lojaEscolhidaNaCapa } from '@/dados/mercado';
 import { useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
 
@@ -106,7 +110,9 @@ const SEM_MAIS = new Set([
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.
    Na Grafite, sem degradê, fica em preto (branco no escuro) */
-function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; baixo: number; rotulo?: string }) {
+/* em Compras, o mesmo círculo vira o carrinho (Gus, 06/12/2026): sempre lá, com o número de itens no balão, na linha do campo
+   da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
+function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number }) {
   const { cores } = useTema();
   const { de, tinta } = useBrilho();
   const escondido = useMaisEscondido();
@@ -135,9 +141,16 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; 
         }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
-          <Icone icone={Plus} cor={tinta} tamanho={26} />
+          <Icone icone={icone} cor={tinta} tamanho={26} />
         </View>
       </Apertavel>
+      {numero ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: -tam(4), right: -tam(4), minWidth: tam(24), height: tam(24), borderRadius: tam(12), paddingHorizontal: tam(6), borderWidth: 2, borderColor: cores.primary, backgroundColor: cores.background, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: cores.foreground, fontSize: tam(13), fontFamily: FONTE.semi, fontVariant: ['tabular-nums'] }}>{numero > 99 ? '99+' : numero}</Text>
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -146,7 +159,10 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const insets = useSafeAreaInsets();
   const criar = useAbrirCriar();
   /* Dinheiro desligado em Ajustes: a aba some */
-  const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
+  const { dados } = useDados();
+  const semDinheiro = (dados.perfil.ocultos || []).includes('bills');
+  const router = useRouter();
+  const noCarrinho = dados.compras.filter(i => i.checked).length;
   const atual = state.routes[state.index]?.name;
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
@@ -160,7 +176,13 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   }, [recolhido, menos, r]);
   const descer = useAnimatedStyle(() => ({ opacity: 1 - r.value, transform: [{ translateY: r.value * (ALTURA_MENU + MENU_SEDA.subidaDoHoje + 24) }] }));
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
-  const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
+  const mais =
+    atual === 'compras'
+      ? { rotulo: noCarrinho ? `Abrir o carrinho, ${noCarrinho} ${noCarrinho === 1 ? 'item' : 'itens'}` : 'Abrir o carrinho, vazio', fn: () => (n => router.navigate(n ? { pathname: '/mercado', params: { loja: n } } : '/mercado'))(lojaEscolhidaNaCapa()), icone: ShoppingCart, numero: noCarrinho }
+      : { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))), icone: Plus, numero: 0 };
+  /* o carrinho fica na linha do campo da IA, alinhado pelo meio da pílula de 44 px; o + das outras abas sobe acima do campo */
+  const baixoDoMais =
+    atual === 'compras' ? insets.bottom + BAIXO_DO_CAMPO_IA + 22 - BOTAO_AO_LADO_DO_CAMPO / 2 : ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'dinheiro' && semDinheiro) return [];
@@ -172,7 +194,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0)} />}
+      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}

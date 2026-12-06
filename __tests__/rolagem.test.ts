@@ -1,5 +1,5 @@
 /* O + e o campo da IA de baixo somem ao rolar para baixo e voltam ao subir ou quando a rolagem para (Gus, 05/12/2026, DEC-M-033) */
-import { aoRolar, maisEscondido, mostrarMais, VOLTA_AO_PARAR_MS } from '@/components/ui/rolagem';
+import { aoDigitar, aoRolar, maisEscondido, mostrarMais, VOLTA_AO_PARAR_MS } from '@/components/ui/rolagem';
 
 describe('o + e o campo de baixo na rolagem', () => {
   beforeEach(() => {
@@ -29,6 +29,16 @@ describe('o + e o campo de baixo na rolagem', () => {
     aoRolar(500);
     expect(maisEscondido()).toBe(true);
     aoRolar(10);
+    expect(maisEscondido()).toBe(false);
+  });
+
+  test('somem enquanto um campo tem o foco, mesmo com a rolagem parada, e voltam ao sair do campo', () => {
+    aoDigitar(true);
+    expect(maisEscondido()).toBe(true);
+    aoRolar(10);
+    jest.advanceTimersByTime(VOLTA_AO_PARAR_MS * 2);
+    expect(maisEscondido()).toBe(true);
+    aoDigitar(false);
     expect(maisEscondido()).toBe(false);
   });
 });
