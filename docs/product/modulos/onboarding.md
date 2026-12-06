@@ -9,7 +9,7 @@ Palavras que levam aqui: boas-vindas, começo, primeiros passos, como funciona, 
 <!-- manual -->
 - Entrada na Seda (lote 8, Gus 04/12/2026): a tela inicial já mostra que a IA tira dúvidas e monta estratégias (`ExemploDaIa`); os exemplos nunca usam nome de pessoa.
 - Boas-vindas inspiradas no Bevel (Gus 05/12/2026, DEC-M-037): Abertura (5 cartões, uma vez por aparelho, `homya-abertura-vista`) → entrar com a promessa de privacidade → "Prazer, nome!" (nome da Apple/Google; sem ele, o apelido) → perguntas → "Montando a casa" (a casa nasce aqui) → avisos (pula se já ligados ou sem push) → convite (só quem mora junto) → "Como conheceu" (v197, opcional) → "Tudo pronto". A tela `casas` segura as boas-vindas abertas até o "Começar", mesmo se a lista de casas recarregar.
-- "Revezando entre vocês": quem cria ainda está sozinho(a) e o rodízio pede 2 pessoas; a tarefa nasce com `opts.rj` e o gatilho `members_revezar` (v197) põe quem entra no fim da vez. As 3 tarefas prontas antigas (TRES) saíram: agora são as que a pessoa marca.
+- "Revezando entre vocês": quem cria ainda está sozinho(a) e o rodízio pede 2 pessoas; a tarefa nasce com `opts.rj` e o gatilho `members_revezar` (v197) põe quem entra no fim da vez. Desde a v199 (Gus 06/12), quem já saiu da casa deixa a vez quando alguém entra e não conta no limite de 6. As 3 tarefas prontas antigas (TRES) saíram: agora são as que a pessoa marca.
 - As boas-vindas não têm campo de frase: quem chega ainda não tem a IA liberada (flag `homya_2`). Com ela, a 1ª vez no Hoje abre "Peça ao Homya" (`PecaAoHomya`, guardado no aparelho).
 <!-- /manual -->
 

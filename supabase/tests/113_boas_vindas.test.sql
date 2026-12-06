@@ -3,12 +3,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000b1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'bia@teste.invalid'),
   ('00000000-0000-4000-a000-0000000000b2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'leo@teste.invalid'),
-  ('00000000-0000-4000-a000-0000000000b3', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rui@teste.invalid');
+  ('00000000-0000-4000-a000-0000000000b3', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rui@teste.invalid'),
+  ('00000000-0000-4000-a000-0000000000b4', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ana@teste.invalid');
 
 create function pg_temp.entrar(u uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true),
@@ -53,6 +54,15 @@ select public.join_household((select codigo from ids where nome = 'casa'), 'Rui'
 select pg_temp.sair();
 select is(jsonb_array_length((select opts -> 'r' from tasks where id = (select id from ids where nome = 'lixo'))), 3, 'o terceiro também entra na vez');
 select is((select assigned_to from tasks where id = (select id from ids where nome = 'lixo')), '00000000-0000-4000-a000-0000000000b1'::uuid, 'a vez atual não muda');
+
+-- 5. v199: Léo sai da casa e Ana entra: quem saiu deixa a vez, e não ocupa lugar no limite de 6
+delete from members where user_id = '00000000-0000-4000-a000-0000000000b2';
+select pg_temp.entrar('00000000-0000-4000-a000-0000000000b4');
+select public.join_household((select codigo from ids where nome = 'casa'), 'Ana');
+select pg_temp.sair();
+select is((select opts -> 'r' from tasks where id = (select id from ids where nome = 'lixo')),
+  '["00000000-0000-4000-a000-0000000000b1", "00000000-0000-4000-a000-0000000000b3", "00000000-0000-4000-a000-0000000000b4"]'::jsonb,
+  'quem saiu sai da vez quando alguém entra');
 
 select * from finish();
 rollback;
