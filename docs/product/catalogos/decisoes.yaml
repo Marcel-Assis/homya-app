@@ -1203,7 +1203,7 @@ decisoes:
   datas:
   - 06/12/2026
   fonte: 'thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagens do Gus às 13:52Z ("quando abro o Dia aparece apenas opções limitadas de data, deveria aparecer qualquer data", "na hora também", "o comportamento do repetir está estranho ... deixar simplificado")'
-  texto: 'Dia e Hora aceitam qualquer valor: o Dia abre o calendário do mês (‹ › troca o mês) e a Hora abre a grade das 24 horas e dos minutos de 5 em 5 (peças CalendarioDia e GradeHora), no lugar dos próximos 7 dias e dos 4 horários. Vale para tarefa, compromisso, lembrete da anotação e filme. O Repete da tarefa fica simples: Não, Todo dia, Toda semana, Todo mês e A cada alguns dias; o "Todo mês" usa o dia escolhido no Dia, e o "a próxima conta da" vira a chave "Contar a partir de quando fizer".'
+  texto: 'Dia e Hora aceitam qualquer valor: o Dia abre o calendário do mês (‹ › troca o mês) e a Hora abre um campo 00:00 (a grade de horas foi recusada nos prints), no lugar dos próximos 7 dias e dos 4 horários; peça CalendarioDia. Vale para tarefa, compromisso, lembrete da anotação e filme. O Repete da tarefa fica simples: Não, Todo dia, Toda semana, Todo mês e A cada alguns dias; o "Todo mês" usa o dia escolhido no Dia, e o "a próxima conta da" vira a chave "Contar a partir de quando fizer".'
   modulos:
   - tarefas
   - agenda

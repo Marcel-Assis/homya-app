@@ -1,10 +1,10 @@
-/* Escolher o dia e a hora sem a roda do iPhone: o Dia abre o calendário do mês e a Hora abre a grade das 24 horas e dos minutos
-   (Gus, 06/12/2026: qualquer data e qualquer hora; antes eram só os próximos 7 dias e 4 horários). Usado na tarefa, no compromisso, no lembrete da anotação e na sessão do filme. */
+/* Escolher o dia e a hora sem a roda do iPhone: o Dia abre o calendário do mês e a Hora abre um campo 00:00
+   (Gus, 06/12/2026: qualquer data e qualquer hora; a grade de horas não ficou boa, ficou o campo). Usado na tarefa, no compromisso, no lembrete da anotação e na sessão do filme. */
 import { View } from 'react-native';
 
 import { CalendarDays, Clock } from 'lucide-react-native';
 
-import { CalendarioDia, Escolha, GradeHora, Texto } from '@/components/ui';
+import { CalendarioDia, Campo, Escolha, Texto } from '@/components/ui';
 import { curto, DIAS_SEMANA, hojeStr, somarDias, deYmd } from '@/lib/datas';
 
 export const lerHora = (t: string) => {
@@ -66,8 +66,7 @@ export function LinhasDiaHora({
         aoEscolher={h => (aoHora(h), aoAbrir(null))}
         aberta={aberta === 'hora'}
         aoAbrir={() => aoAbrir(aberta === 'hora' ? null : 'hora')}
-        extraLargo
-        extra={<GradeHora valor={lerHora(hora) ?? ''} aoEscolher={aoHora} />}
+        extra={<Campo rotulo="Hora" value={hora} onChangeText={aoHora} placeholder="00:00" mascara="hora" erro={erro} />}
       />
       {erro && aberta !== 'hora' ? (
         <Texto estilo="detalhe" tom="atrasado" className="mb-3 ml-16">

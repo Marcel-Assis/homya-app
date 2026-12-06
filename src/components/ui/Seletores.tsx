@@ -1,7 +1,6 @@
-/* Escolher qualquer dia e qualquer hora (Gus, 06/12/2026: "deveria aparecer qualquer data pro usuário escolher", "na hora também").
-   CalendarioDia: o mês em grade, ‹ › troca o mês, hoje em negrito e o dia escolhido cheio. GradeHora: as 24 horas e os minutos
-   de 5 em 5 em pílulas; tocar numa hora já guarda (com o minuto escolhido), e o minuto troca só o minuto. Sem roda do iPhone,
-   que não existe na web. Cada toque tem pelo menos 44 px. */
+/* Escolher qualquer dia (Gus, 06/12/2026: "deveria aparecer qualquer data pro usuário escolher"). CalendarioDia: o mês em grade,
+   ‹ › troca o mês, hoje em negrito e o dia escolhido cheio. Sem roda do iPhone, que não existe na web. Cada toque tem 44 px.
+   A hora é um campo 00:00 (a grade de horas não ficou boa, Gus 06/12). */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
@@ -63,45 +62,6 @@ export function CalendarioDia({ valor, hoje, aoEscolher }: { valor: string; hoje
           )}
         </View>
       ))}
-    </View>
-  );
-}
-
-const HORAS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-const MINUTOS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
-
-function Pilula({ texto, rotulo, ligada, aoTocar }: { texto: string; rotulo: string; ligada: boolean; aoTocar: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: ligada }} accessibilityLabel={rotulo} onPress={aoTocar} className="min-h-toque w-1/6 items-center justify-center">
-      <View className={cn('h-10 w-11 items-center justify-center rounded-full', ligada ? 'bg-primary' : 'bg-muted')}>
-        <Texto className={cn(ligada && 'font-forte text-primary-foreground')}>{texto}</Texto>
-      </View>
-    </Pressable>
-  );
-}
-
-/** valor: 'HH:MM' ou '' (sem hora). */
-export function GradeHora({ valor, aoEscolher }: { valor: string; aoEscolher: (h: string) => void }) {
-  const [h, m] = valor ? valor.split(':') : ['', ''];
-  const minuto = m || '00';
-  return (
-    <View>
-      <Texto estilo="rotulo" tom="suave" className="mb-1 px-2">
-        Hora
-      </Texto>
-      <View className="flex-row flex-wrap">
-        {HORAS.map(x => (
-          <Pilula key={x} texto={x} rotulo={`${Number(x)} horas`} ligada={x === h} aoTocar={() => aoEscolher(`${x}:${minuto}`)} />
-        ))}
-      </View>
-      <Texto estilo="rotulo" tom="suave" className="mb-1 mt-3 px-2">
-        Minutos
-      </Texto>
-      <View className="flex-row flex-wrap">
-        {MINUTOS.map(x => (
-          <Pilula key={x} texto={`:${x}`} rotulo={`${Number(x)} minutos`} ligada={!!h && x === m} aoTocar={() => aoEscolher(`${h || '08'}:${x}`)} />
-        ))}
-      </View>
     </View>
   );
 }
