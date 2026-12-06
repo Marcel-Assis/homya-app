@@ -2,6 +2,8 @@
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
+import { guardarUso } from '@/dados/usoIA';
+import { PLAN_IA } from '@/dados/regras/planos';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -272,7 +274,9 @@ export default function Pedir() {
   const travaDesfazer = useRef(new Set<string>());
 
   const [lida, setLida] = useState(false);
-  const [uso, setUso] = useState<UsoIA | null>(null);
+  const [uso, setUsoNaTela] = useState<UsoIA | null>(null);
+  /* o uso também fica guardado no aparelho, para o contador do campo das abas (regras/usoIA.ts) */
+  const setUso = useCallback((u: UsoIA) => (setUsoNaTela(u), guardarUso(u)), []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   const linhaUso = uso ? textoDoUso(uso) : null;
@@ -365,7 +369,7 @@ export default function Pedir() {
   /* o uso do mês aparece ao abrir, antes do primeiro pedido */
   useEffect(() => {
     if (liberado && aceito) buscarUso().then(u => u && setUso(u));
-  }, [liberado, aceito]);
+  }, [liberado, aceito, setUso]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
@@ -691,7 +695,7 @@ export default function Pedir() {
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}
-                  placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                  placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : `No Plus são ${PLAN_IA.plus} por mês`) : 'Escreva um pedido'}
                   editable={!linhaUso?.acabou}
                   placeholderTextColor={cores['texto-suave']}
                   accessibilityLabel="Pedido para o Homya"
