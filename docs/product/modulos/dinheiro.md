@@ -146,7 +146,7 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (34 arquivos, 8930 linhas)
+## Código (34 arquivos, 8931 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -154,7 +154,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1650 | As janelas de Dinheiro: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/dados/dinheiro.ts` | 908 | As gravações de Dinheiro: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/dinheiro.tsx` | 798 | Dinheiro, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Dinheiro |
+| `src/app/(abas)/dinheiro.tsx` | 799 | Dinheiro, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Dinheiro |
 | `src/dados/regras/dinheiro.ts` | 633 | Dinheiro, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/components/dinheiro/Dividir.tsx` | 581 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Dinheiro (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
@@ -178,7 +178,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Banco.tsx` | 100 | Conferir com o banco (Gus 10/11): | JanelaBanco |
 | `src/dados/bolsos.ts` | 98 | Os bolsos que a pessoa criou (pockets, v174, Gus 02/11): | useBolsos |
 | `src/dados/regras/montarMes.ts` | 85 | "Montar o seu mês" (Gus, 31/10): | CONTAS_FIXAS, ETAPAS_DO_MES, contaDaFicha, lerReais, erroDaConta, formDaConta, verbaNoMes, sobraDoMes, outraEtapa |
-| `src/dados/regras/dinheiroSeda.ts` | 77 | As regras sem tela do Dinheiro na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, CORES_DOS_TIPOS, quandoFoi |
+| `src/dados/regras/dinheiroSeda.ts` | 77 | As regras sem tela do Dinheiro na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi |
 | `src/dados/regras/dividirGasto.ts` | 73 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar |
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |
 | `src/components/dinheiro/iconesDosTipos.ts` | 60 | O ícone de cada tipo de gasto e de conta (Gus 25/10: | iconeDoTipo, iconeDaLinha |

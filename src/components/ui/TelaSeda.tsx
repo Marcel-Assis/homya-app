@@ -19,6 +19,7 @@ import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, ESP
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
+import { BotaoGuia } from './GuiaSeda';
 import { MOV } from './Movimento';
 import { CampoIA } from './Seda';
 import { SobeComTeclado } from './Teclado';
@@ -39,10 +40,12 @@ type Props = {
   ia?: { sugestoes: string[]; aoTocar: () => void; botaoAoLado?: boolean };
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
+  /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
+  ajuda?: () => void;
 };
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -86,6 +89,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             homya<Text style={{ color: cores.marca }}>.</Text>
           </Text>
           <View style={s.botoes}>
+            {ajuda ? <BotaoGuia onPress={ajuda} /> : null}
             <SinoSeda />
             <VoceTopo />
           </View>

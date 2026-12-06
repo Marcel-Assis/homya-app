@@ -3,7 +3,7 @@
    - a coluna da esquerda da conta na lista (o dia da semana e o dia do vencimento);
    - a frase de quem deve a quem no acerto;
    - as sugestões do campo da IA, do que dá para pedir sobre o dinheiro da casa. */
-import type { CategoriaSeda, TomSeda } from './hojeSeda';
+import type { TomSeda } from './hojeSeda';
 
 const SIGLAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -61,8 +61,8 @@ export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean
 /* a parte da barra (0 a 1) de um limite: o que já foi do limite, sem passar do fim */
 export const partDoLimite = (v: number, L: number) => (L > 0 ? Math.max(0, Math.min(1, v / L)) : 0);
 
-/* as cores das barras de "Para onde foi", na ordem do que mais levou (cor só por categoria) */
-export const CORES_DOS_TIPOS: CategoriaSeda[] = ['cat-casa', 'cat-compras', 'cat-servicos', 'cat-limpeza'];
+/* a cor das barras de "Para onde foi" é a do tipo (corDoTipo, em hojeSeda.ts), a mesma da faixa da conta na lista */
+export { corDoTipo } from './hojeSeda';
 
 /* quando foi o gasto: "hoje", "ontem", o dia da semana nesta semana, senão "dia 3" */
 export function quandoFoi(dia: string, hoje: string): string {

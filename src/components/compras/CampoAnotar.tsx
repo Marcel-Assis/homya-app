@@ -40,6 +40,7 @@ export function CampoAnotar({
   const { cores: cs } = useSeda();
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
+  const [foco, setFoco] = useState(false);
   /* saiu da tela com o foco no campo: o + e o campo da IA voltam */
   useEffect(() => () => aoDigitar(false), []);
   const enviar = () => {
@@ -72,14 +73,16 @@ export function CampoAnotar({
   if (seda)
     return (
       <View>
-        <View style={[e.campo, { borderColor: cs.borda, backgroundColor: cs.superficie }]}>
+        {/* o foco aparece na borda do campo inteiro, no tom do texto suave (3:1), nunca no azul do navegador */}
+        <View style={[e.campo, { borderColor: foco ? cs['texto-suave'] : cs.borda, backgroundColor: cs.superficie }]}>
           <EntradaDeTexto
             ref={campo}
+            semContorno
             value={texto}
             onChangeText={setTexto}
             onSubmitEditing={enviar}
-            onFocus={() => aoDigitar(true)}
-            onBlur={() => aoDigitar(false)}
+            onFocus={() => (setFoco(true), aoDigitar(true))}
+            onBlur={() => (setFoco(false), aoDigitar(false))}
             submitBehavior="submit"
             multiline={NATIVO && colar}
             scrollEnabled={false}

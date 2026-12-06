@@ -11,7 +11,7 @@ import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { analiseDoMes } from '@/dados/regras/analises';
 import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
-import { CORES_DOS_TIPOS, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
+import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -53,9 +53,9 @@ export function PreviaDaCasa() {
             <PreviaNumero rotulo={`${mes} custou para a casa`} valor={brl(3713.35)} />
             <PreviaBarras
               linhas={[
-                { nome: 'Moradia', valor: brl(2400), parte: 1, cor: CORES_DOS_TIPOS[0] },
-                { nome: 'Mercado', valor: brl(699.55), parte: 0.29, cor: CORES_DOS_TIPOS[1] },
-                { nome: 'Lazer', valor: brl(310), parte: 0.13, cor: CORES_DOS_TIPOS[2] },
+                { nome: 'Moradia', valor: brl(2400), parte: 1, cor: corDoTipo('Moradia') },
+                { nome: 'Mercado', valor: brl(699.55), parte: 0.29, cor: corDoTipo('Mercado') },
+                { nome: 'Lazer', valor: brl(310), parte: 0.13, cor: corDoTipo('Lazer') },
               ]}
             />
             {/* o exemplo nunca usa nome de pessoa (Gus 05/12: a casa de cada um tem outros nomes) */}
@@ -65,7 +65,7 @@ export function PreviaDaCasa() {
           <>
             <PreviaNumero rotulo={`${mes} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(p.saiu)} />
             {p.fatias.length ? (
-              <PreviaBarras linhas={p.fatias.map((x, i) => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / p.maior, cor: CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length] }))} />
+              <PreviaBarras linhas={p.fatias.map(x => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / p.maior, cor: corDoTipo(x.tipo) }))} />
             ) : null}
             {p.divida ? <PreviaAcerto de={nomeDe(p.divida.de)} para={nomeDe(p.divida.para)} frase={fraseDoAcerto(p.divida.de, p.divida.para, eu, curto)} valor={brl(p.divida.v)} /> : null}
           </>

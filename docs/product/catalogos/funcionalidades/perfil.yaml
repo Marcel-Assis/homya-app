@@ -81,7 +81,7 @@ funcionalidades:
   - id: plus.limites
     modulo: plus
     nome: Limites do Grátis e travas do Plus
-    descricao: 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão dos 7 dias grátis (DEC-M-039).
+    descricao: 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão dos 7 dias grátis (DEC-M-041).
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#fraseDoLimite, src/components/eu/Plus.tsx#useTravas, src/components/eu/Plus.tsx#PreviaPlus, src/components/eu/Plus.tsx#LinhaPlus, src/dados/perfil.ts#usePerfil.cheio]
     regras:
     - regra: Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite.
@@ -120,7 +120,7 @@ funcionalidades:
     modulo: personalizacao
     nome: Aparência (tema, cor da casa, ícone do app)
     arquivos: ["src/app/(abas)/eu/aparencia.tsx", src/components/eu/EscolherCorDaCasa.tsx]
-    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone]
+    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone, src/dados/regras/icone.ts#ICONES_A_ESCOLHER]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos
@@ -161,6 +161,12 @@ funcionalidades:
     modulo: onboarding
     nome: Como funciona (prévia de cada seção)
     simbolos: [src/components/previas/Previas.tsx#PREVIAS, src/components/previas/Previas.tsx#useComoFunciona, src/components/previas/Previas.tsx#PreviaDaSecao]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: onboarding.guias-seda
+    modulo: onboarding
+    nome: Guia de uso das abas da Seda e a novidade para quem já usava
+    simbolos: [src/components/previas/GuiasSeda.tsx#GUIAS, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
     regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.dicas

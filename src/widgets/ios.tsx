@@ -28,7 +28,8 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
   const f = env.widgetFamily ?? 'systemMedium';
   const fundo = containerBackground({ type: 'radialGradient', colors: [c.brilho, c.luz, c.fundo], center: { x: 1.05, y: 1.15 }, startRadius: 0, endRadius: 190 }, 'widget');
-  const cat = (k: string) => (k === 'casa' ? c.casa : k === 'compras' ? c.compras : k === 'servicos' ? c.servicos : c.limpeza);
+  const cat = (k: string) =>
+    k === 'casa' ? c.casa : k === 'compras' ? c.compras : k === 'servicos' ? c.servicos : k === 'transporte' ? c.transporte : k === 'saude' ? c.saude : k === 'lazer' ? c.lazer : k === 'outros' ? c.outros : c.limpeza;
   const espera = p.venceu || (p.proximo ? `Próximo: ${p.proximo}` : p.linha);
 
   if (f === 'accessoryInline') return <Text modifiers={[widgetURL(p.url)]}>{p.falta ? `${p.falta} para hoje` : 'Dia livre'}</Text>;

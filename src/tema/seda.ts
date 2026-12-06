@@ -19,6 +19,8 @@ export const CORES_SEDA = [
   'texto', 'texto-suave', 'acao', 'acao-texto', 'marca',
   'ok', 'ok-fundo', 'alerta', 'alerta-fundo', 'erro', 'erro-fundo', 'barra',
   'cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos',
+  /* as famílias de gasto que não cabiam nas quatro (Gus 06/12/2026: cada categoria com a cor dela, igual em "Para onde foi" e na faixa) */
+  'cat-transporte', 'cat-saude', 'cat-lazer', 'cat-outros',
   'morador-1', 'morador-1-texto', 'morador-2', 'morador-2-texto',
   /* os tons do anel de luz do avatar, pelo nível (DEC-M-027); o quarto tom é a marca (a cor da casa) */
   'anel-cobre', 'anel-prata', 'anel-ouro',
@@ -38,6 +40,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     texto: '#ECECEC', 'texto-suave': '#A8A8A8', acao: '#ECECEC', 'acao-texto': '#0D0D0D', marca: '#4CC38A',
     ok: '#4CC38A', 'ok-fundo': '#1D3529', alerta: '#F2B154', 'alerta-fundo': '#3A2D1C', erro: '#FF7A7A', 'erro-fundo': '#432424', barra: '#2E2E2E',
     'cat-casa': '#4CC38A', 'cat-limpeza': '#B79CFF', 'cat-compras': '#7AAEFF', 'cat-servicos': '#F0A35E',
+    'cat-transporte': '#5ED3E0', 'cat-saude': '#FF8FB8', 'cat-lazer': '#B8E05E', 'cat-outros': '#8E8E8E',
     'morador-1': '#24364F', 'morador-1-texto': '#A9CBFF', 'morador-2': '#3A2847', 'morador-2-texto': '#E0B8FF',
     'anel-cobre': '#B07A4E', 'anel-prata': '#9AA3AD', 'anel-ouro': '#C9A44A',
     'anel-verde': '#4CC38A', 'anel-azul': '#7AAEFF', 'anel-ametista': '#B79CFF', 'anel-ambar': '#F0A35E', 'anel-rosa': '#FF8FB8',
@@ -50,6 +53,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     texto: '#0D0D0D', 'texto-suave': '#5D5D5D', acao: '#0D0D0D', 'acao-texto': '#FFFFFF', marca: '#087450',
     ok: '#087450', 'ok-fundo': '#E3F4EC', alerta: '#9A5B00', 'alerta-fundo': '#FDF0DC', erro: '#C62828', 'erro-fundo': '#FCE6E6', barra: '#E6E6E9',
     'cat-casa': '#0A7F5A', 'cat-limpeza': '#7A4FD1', 'cat-compras': '#2F6FDB', 'cat-servicos': '#B4570B',
+    'cat-transporte': '#0F7A86', 'cat-saude': '#B8306A', 'cat-lazer': '#557A0F', 'cat-outros': '#6E6E73',
     'morador-1': '#DCEBFF', 'morador-1-texto': '#1D4F9E', 'morador-2': '#F6E3FF', 'morador-2-texto': '#6B2D8F',
     'anel-cobre': '#9A5E32', 'anel-prata': '#6B7580', 'anel-ouro': '#8E6F12',
     'anel-verde': '#087450', 'anel-azul': '#2A62C9', 'anel-ametista': '#7A4FD1', 'anel-ambar': '#A64F0A', 'anel-rosa': '#B8306A',
