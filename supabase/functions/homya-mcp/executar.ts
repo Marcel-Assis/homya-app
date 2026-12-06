@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -261,7 +261,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       );
     }
     case "ver_habitos": {
-      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,period").eq("household_id", c.casa).eq("status", "active").limit(100);
+      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,period,status,cfg").eq("household_id", c.casa).in("status", ["active", "paused"]).limit(100);
       if (error) return texto("Não deu para ler os hábitos agora.", true);
       const hs = gs.filter(ehHabitoDoApp);
       const desde = somarDias(c.hoje, -6);
@@ -275,17 +275,18 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
           id: h.id as string, titulo: h.title as string, tipo: tipoDoObjetivo(h.kind), alvo: h.target === null ? null : Number(h.target), unidade: (h.unit as string | null) ?? null,
           periodo: ({ day: "por dia", week: "por semana", month: "por mês" } as Record<string, string>)[h.period as string] ?? null,
           registros_7_dias: meus.length, soma_7_dias: meus.reduce((s, x) => s + Number(x.amount ?? 0), 0), ultimo_registro: ultimo,
+          pausado: h.status === "paused", pausado_ate: h.status === "paused" ? pausaAteDe(h.cfg as Json | null) : null,
         };
       });
       return dados(
         lista.length
-          ? `Hábitos ativos (${lista.length}), últimos 7 dias:\n${lista.map(h => `- ${h.titulo} (${h.tipo})${h.alvo !== null ? `: alvo ${h.alvo}${h.unidade ? " " + h.unidade : ""}${h.periodo ? " " + h.periodo : ""}` : ""}; ${h.registros_7_dias} registro${h.registros_7_dias === 1 ? "" : "s"}${h.ultimo_registro ? `, último em ${dm(h.ultimo_registro)}` : ""}`).join("\n")}`
+          ? `Hábitos (${lista.length}), últimos 7 dias:\n${lista.map(h => `- ${h.titulo} (${h.tipo})${h.pausado ? ` (pausado${h.pausado_ate ? ` até ${dm(h.pausado_ate)}` : ""})` : ""}${h.alvo !== null ? `: alvo ${h.alvo}${h.unidade ? " " + h.unidade : ""}${h.periodo ? " " + h.periodo : ""}` : ""}; ${h.registros_7_dias} registro${h.registros_7_dias === 1 ? "" : "s"}${h.ultimo_registro ? `, último em ${dm(h.ultimo_registro)}` : ""} · id ${h.id}`).join("\n")}`
           : "Nenhum hábito ativo.",
         { habitos: lista },
       );
     }
     case "ver_metas": {
-      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps,bill_id").eq("household_id", c.casa).eq("status", "active").limit(100);
+      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps,bill_id,status").eq("household_id", c.casa).in("status", ["active", "paused"]).limit(100);
       if (error) return texto("Não deu para ler as metas agora.", true);
       const ms = gs.filter(ehMeta);
       const contas = ms.map(m => m.bill_id as string | null).filter((x): x is string => !!x);
@@ -302,13 +303,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         prazo: (m.due as string | null)?.slice(0, 10) ?? null,
         feito: feitoDaMeta(m as { id: string; kind: string; start_value: number | null; bill_id: string | null }, es ?? [], ps ?? []),
         etapas: m.kind === "steps" && Array.isArray(m.steps) ? m.steps.length : null,
+        pausada: m.status === "paused",
       }));
       const fmt = (m: (typeof lista)[number]) =>
         m.tipo === "guardar dinheiro" || m.tipo === "quitar dívida" ? (v: number) => moeda(v, null) : (v: number) => `${v}${m.unidade ? " " + m.unidade : ""}`;
       return dados(
         lista.length
-          ? `Metas ativas (${lista.length}):\n${lista.map(m => `- ${m.titulo} (${m.tipo})${m.etapas !== null ? `: ${m.etapas} etapa${m.etapas === 1 ? "" : "s"}` : m.alvo !== null ? `: ${fmt(m)(m.feito ?? 0)} de ${fmt(m)(m.alvo)}` : ""}${m.prazo ? `, até ${dm(m.prazo)}` : ""}`).join("\n")}`
-          : "Nenhuma meta ativa.",
+          ? `Metas (${lista.length}):\n${lista.map(m => `- ${m.titulo} (${m.tipo})${m.pausada ? " (pausada)" : ""}${m.etapas !== null ? `: ${m.etapas} etapa${m.etapas === 1 ? "" : "s"}` : m.alvo !== null ? `: ${fmt(m)(m.feito ?? 0)} de ${fmt(m)(m.alvo)}` : ""}${m.prazo ? `, até ${dm(m.prazo)}` : ""} · id ${m.id}`).join("\n")}`
+          : "Nenhuma meta.",
         { metas: lista },
       );
     }
@@ -524,6 +526,81 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("O Homya recusou apagar o gasto.", true);
       await registrar(c, nome, `Apagou o gasto "${g.title}"`, "expenses", id);
       return texto(`Gasto "${g.title}" apagado.`);
+    }
+    case "editar_habito":
+    case "pausar_habito":
+    case "apagar_habito":
+    case "registrar_progresso": {
+      const id = lerId(a.habito_id);
+      if (!id) return texto("habito_id inválido: pegue o id em ver_habitos ou ver_metas.", true);
+      const { data: g } = await c.db.from("goals").select("id,title,kind,created_by,status,cfg,target,period,due,private").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!g) return texto("Hábito ou meta não encontrado: pegue o id em ver_habitos ou ver_metas.", true);
+      const antes = g as unknown as { kind: string; created_by: string; status: string; cfg: Json | null; target: number | null; period: string | null; due: string | null; title: string; private: boolean };
+      if (nome === "editar_habito") {
+        const ed = lerEdicaoHabito(a, antes, c.eu);
+        if ("erro" in ed) return texto(ed.erro, true);
+        const { data, error } = await c.db.from("goals").update({ ...ed.mudar, updated_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou a mudança.", true);
+        await registrar(c, nome, `Mudou "${antes.title}": ${ed.resumo.join(", ")}`, "goals", id);
+        return texto(`"${antes.title}" mudado: ${ed.resumo.join(", ")}.`);
+      }
+      if (nome === "pausar_habito") {
+        const p = lerPausa(a, antes, c.eu);
+        if ("erro" in p) return texto(p.erro, true);
+        const nova = pausaDoHabito(antes, p.dias, c.hoje);
+        const { data, error } = await c.db.from("goals").update({ ...nova, updated_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou a pausa.", true);
+        const ate = p.dias ? somarDias(c.hoje, p.dias - 1) : null;
+        const r = p.dias === null ? `"${antes.title}" retomado.` : ate ? `"${antes.title}" pausado até ${dm(ate)}.` : `"${antes.title}" pausado sem data.`;
+        await registrar(c, nome, r, "goals", id);
+        return texto(r);
+      }
+      if (nome === "apagar_habito") {
+        const ok = lerApagar(a, "habito_id");
+        if (typeof ok !== "string") return texto(ok.erro, true);
+        if (antes.created_by !== c.eu) return texto("Só quem criou apaga este hábito ou meta.", true);
+        const { count } = await c.db.from("goal_entries").select("id", { count: "exact", head: true }).eq("goal_id", id);
+        if (count) return texto(`"${antes.title}" já tem registros: para não perder o histórico, pause (pausar_habito) ou apague no app.`, true);
+        const { data, error } = await c.db.from("goals").delete().eq("id", id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou apagar.", true);
+        await registrar(c, nome, `Apagou "${antes.title}"`, "goals", id);
+        return texto(`"${antes.title}" apagado.`);
+      }
+      const r = lerRegistro(a, antes, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      if (antes.private && antes.created_by !== c.eu) return texto(`"${antes.title}" é só de outra pessoa da casa.`, true);
+      const { data, error } = await c.db.from("goal_entries")
+        .insert({ goal_id: id, household_id: c.casa, user_id: c.eu, amount: r.quantidade, on_day: r.dia, note: r.nota }).select("id").single();
+      if (error) return texto("O Homya recusou o registro.", true);
+      const qtd = antes.kind === "save" || antes.kind === "debt" ? moeda(r.quantidade, null) : String(r.quantidade);
+      await registrar(c, nome, `Registrou ${qtd} em "${antes.title}"`, "goal_entries", data.id);
+      return texto(`Registrado em "${antes.title}": ${qtd} em ${dm(r.dia)}${r.nota ? ` (${r.nota})` : ""}. id ${data.id}`);
+    }
+    case "apagar_registro": {
+      const id = lerApagar(a, "registro_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: e } = await c.db.from("goal_entries").select("id,user_id,amount,goal_id,info,goals(title,kind)").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!e) return texto("Registro não encontrado.", true);
+      if (e.user_id !== c.eu) return texto("Esse registro é de outra pessoa da casa: só ela apaga.", true);
+      const meta = e.goals as unknown as { title?: string; kind?: string } | null;
+      const titulo = meta?.title ?? "o hábito";
+      // só o registro que registrar_progresso refaz igual (o desfazer): água, treino e os especiais guardam mais coisa e se apagam no app
+      if (!REGISTRAVEIS.includes(meta?.kind ?? "") || (e.info !== null && e.info !== undefined)) return texto(`Esse registro de "${titulo}" se apaga no app, na tela dele.`, true);
+      const { data, error } = await c.db.from("goal_entries").delete().eq("id", id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou apagar o registro.", true);
+      await registrar(c, nome, `Apagou um registro de "${titulo}"`, "goal_entries", id);
+      return texto(`Registro de "${titulo}" apagado.`);
+    }
+    case "criar_meta": {
+      const m = lerNovaMeta(a, c.hoje);
+      if ("erro" in m) return texto(m.erro, true);
+      const { data, error } = await c.db.from("goals").insert({
+        household_id: c.casa, created_by: c.eu, title: m.titulo, kind: m.kind, target: m.target, unit: m.unit, start_value: m.start_value, due: m.due,
+        private: m.private, contrib: "me", contributors: [], status: "active", emoji: m.kind === "save" ? "🐷" : null,
+      }).select("id").single();
+      if (error) return texto("O Homya recusou a meta.", true);
+      await registrar(c, nome, `Criou a meta "${m.titulo}"`, "goals", data.id);
+      return texto(`Meta criada: "${m.titulo}", alvo ${m.kind === "save" ? moeda(m.target, null) : `${m.target}${m.unit ? " " + m.unit : ""}`}${m.due ? `, até ${dm(m.due)}` : ""}${m.private ? " (só sua)" : " (da casa)"}. id ${data.id}`);
     }
     case "ver_plano": {
       const mes = lerMes(a.mes, c.hoje);
