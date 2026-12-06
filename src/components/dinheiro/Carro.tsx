@@ -324,7 +324,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
 /* ---------- a verba do combustível ---------- */
 export function JanelaVerba({ aberta, carro, aoFechar }: { aberta: boolean; carro: Carro; aoFechar: () => void }) {
   return (
-    <Janela aberta={aberta} titulo="Verba do combustível" aoFechar={aoFechar}>
+    <Janela aberta={aberta} titulo="Limite do combustível" aoFechar={aoFechar}>
       {aberta ? <Verba c={carro} aoFechar={aoFechar} /> : null}
     </Janela>
   );
@@ -350,7 +350,7 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
       return setErro(litros ? `Escolha ${f === 'k' ? 'os kWh, como 80' : 'os litros, como 40'}.` : 'Escolha um valor, como 300,00.');
     const budget = litros ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100;
     aoFechar();
-    aviso(`Verba: ${litros ? qtd(budget, f) : brl(budget)} ${porPer}`, { desfazer: mudarCarro(c, { budget, budget_unit: un, budget_period: per }) });
+    aviso(`Limite: ${litros ? qtd(budget, f) : brl(budget)} ${porPer}`, { desfazer: mudarCarro(c, { budget, budget_unit: un, budget_period: per }) });
   };
   return (
     <View>
@@ -379,7 +379,7 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
       </View>
       <Nota>
         {litros
-          ? `Quantos ${f === 'k' ? 'kWh' : 'litros'} ${porPer}? A verba em reais acompanha o preço do ${palavraUnidade(f)}.`
+          ? `Quantos ${f === 'k' ? 'kWh' : 'litros'} ${porPer}? O valor em reais acompanha o preço do ${palavraUnidade(f)}.`
           : `Quanto gastar ${porPer} com ${f === 'k' ? 'recarga' : 'combustível'}?`}
       </Nota>
       <Fichas
@@ -397,17 +397,17 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
         aviso={erro || litros ? undefined : avisoPouco(v)}
       />
       {litros && n && !Number.isNaN(n) && p ? (
-        <Nota>{`${qtd(n, f)} a ${brl(p)} dá cerca de ${brl(n * p)} ${porPer}. Se o ${palavraUnidade(f)} subir, a verba sobe junto.`}</Nota>
+        <Nota>{`${qtd(n, f)} a ${brl(p)} dá cerca de ${brl(n * p)} ${porPer}. Se o ${palavraUnidade(f)} subir, o limite sobe junto.`}</Nota>
       ) : null}
-      <Botao titulo="Salvar verba" onPress={salvar} />
+      <Botao titulo="Salvar limite" onPress={salvar} />
       {c.budget ? (
         <Botao
-          titulo="Tirar a verba"
+          titulo="Tirar o limite"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
             aoFechar();
-            aviso('Verba tirada', { desfazer: mudarCarro(c, { budget: null }) });
+            aviso('Limite tirado', { desfazer: mudarCarro(c, { budget: null }) });
           }}
         />
       ) : null}
@@ -447,7 +447,7 @@ function Km({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
         erro={erro}
         aviso={avisoDoKm(c, dados.abastecimentos, dados.itensCarro, K, hoje) ?? undefined}
       />
-      <Nota>Anotar o km de vez em quando deixa a estimativa certa: é por ela que o Homya avisa a revisão a cada tantos km.</Nota>
+      <Nota>Anotar o km de vez em quando deixa a conta certa: é por ela que o Homya avisa a revisão a cada tantos km.</Nota>
       <Botao titulo="Salvar" onPress={salvar} />
     </View>
   );

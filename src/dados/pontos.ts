@@ -29,7 +29,7 @@ import {
 import { solto, supabase, type Funcao } from './supabase';
 
 const erroDe = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '');
-const SEM_REDE = 'Sem internet: tente de novo quando a conexão voltar.';
+const SEM_REDE = 'Sem internet: tente de novo quando a internet voltar.';
 
 /* o que um dependente pode (permOf do PWA): o padrão de cada chave (regras/acesso.ts) vale até um responsável mudar */
 export function usePode() {

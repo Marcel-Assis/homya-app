@@ -29,7 +29,7 @@ export function PaginaMercadoDaCasa() {
     <Tela titulo="Mercado da casa" voltar={['Compras', '/compras']} aba="compras">
       <Grupo junto>
         <Linha icone={CalendarDays} titulo="Dia do mercado" valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : (p => (p ? quandoMercado(p, dados.mercado.hora, hojeStr()) : 'Escolher'))(proximaIda(dados.mercado, hojeStr()))} aoTocar={() => setMercado('dia')} />
-        <Linha icone={Wallet} titulo="Verba do mercado" valor={limite ? `${brl(limite).replace(/,00$/, '')} nesta ida` : nomeVerba(dados.mercado)} aoTocar={() => setMercado('verba')} />
+        <Linha icone={Wallet} titulo="Limite do mercado" valor={limite ? `${brl(limite).replace(/,00$/, '')} nesta ida` : nomeVerba(dados.mercado)} aoTocar={() => setMercado('verba')} />
         <Linha icone={House} titulo="Em casa" valor={acabando ? `${acabando} acabando` : undefined} aoTocar={() => setEstoque(true)} />
         <Linha icone={ListOrdered} titulo="Ordem das seções" valor={nomeDaOrdem(dados.mercado.ordens, k)} aoTocar={() => setMercado('ordem')} />
       </Grupo>

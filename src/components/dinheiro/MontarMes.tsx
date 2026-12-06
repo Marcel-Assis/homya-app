@@ -195,11 +195,11 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
     ));
   } else if (etapa === 'verba') {
     pergunta = 'Quanto vai para o mercado?';
-    sub = 'A verba aparece na lista de compras e no mercado, com quanto ainda dá para gastar.';
+    sub = 'O limite aparece na lista de compras e no mercado, com quanto ainda dá para gastar.';
     corpo = (
       <>
         <Campo
-          rotulo="Verba do mercado (R$)"
+          rotulo="Limite do mercado (R$)"
           value={verba}
           onChangeText={v => (setVerba(v), setErros({}))}
           keyboardType="decimal-pad"
@@ -208,7 +208,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
           erro={erros.verba}
         />
         <View className="mb-6">
-          <Segmentado rotulo="A verba vale" opcoes={PERIODOS_VERBA.map(p => [p[0], p[1]] as [string, string])} valor={periodo} aoMudar={setPeriodo} />
+          <Segmentado rotulo="O limite vale" opcoes={PERIODOS_VERBA.map(p => [p[0], p[1]] as [string, string])} valor={periodo} aoMudar={setPeriodo} />
         </View>
       </>
     );
@@ -233,7 +233,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
           {contas.map(c => (
             <Linha key={c.titulo} icone={Receipt} titulo={c.titulo} valor={`${lerReais(c.valor) ? reais(lerReais(c.valor)!) : 'varia'} · dia ${c.dia}`} />
           ))}
-          {vVerba ? <Linha icone={ShoppingCart} titulo="Verba do mercado" valor={`${reais(vVerba)} ${PERIODOS_VERBA.find(p => p[0] === periodo)?.[2] ?? ''}`} /> : null}
+          {vVerba ? <Linha icone={ShoppingCart} titulo="Limite do mercado" valor={`${reais(vVerba)} ${PERIODOS_VERBA.find(p => p[0] === periodo)?.[2] ?? ''}`} /> : null}
           {!vRenda && !contas.length && !vVerba ? <Linha icone={Check} titulo="Nada por enquanto" valor="dá para voltar" /> : null}
         </Grupo>
       </>

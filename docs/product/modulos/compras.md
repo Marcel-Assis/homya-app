@@ -237,7 +237,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (5)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -246,3 +246,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-077` Gus, 01/11/2026: O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus (main:LEIA-ME.md#L558)
 - `DEC-M-002` Gus, 24/11/2026: Compartilhar preços das notas (F-022): o app pergunta uma vez, na primeira nota fiscal, se a pessoa quer compartilhar os preços (anônimos, só aparecem com 2 casas ou mais), em vez de vir ligado sem perguntar. Tela nova: prints antes, aplic… (PR)
 - `DEC-M-038` Gus, 06/12/2026: Em Compras, o botão flutuante é o carrinho, no lugar do +: sempre lá, com o número de itens num balão, na mesma linha do campo da IA, e abre o No mercado. O cartão Para comprar não tem botão de ir ao mercado; embaixo mostra o carrinho, a ú… (thread "Melhorar o carrinho de Compras" (projeto Homya), retornos de teste do Gus de 06/12 e "ok" às 12:52Z aos prints em project-files/compras-carrinho (PR)
+- `DEC-M-042` Gus, 06/12/2026: O app todo, guias inclusive, se escreve para quem é leigo: frases curtas, dizendo onde tocar e o que acontece, sem termo técnico. Vocabulário: "limite" no lugar de "verba" (mercado, combustível, dieta), "anotar" no lugar de "lançar", "inte… (thread "Simplificar a linguagem do app todo" (projeto Homya), cartão de decisão respondido às 13:21Z ("Aprovar e mesclar") ao antes e depois do PR)

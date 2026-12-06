@@ -52,7 +52,7 @@ export default function Consentimento() {
   return (
     <Tela titulo="Conectar ao Homya" direita={<></>}>
       {pedido === 'erro' ? (
-        <Vazio icone={Blocks} titulo="Pedido vencido ou inválido" texto="Volte para a sua IA e comece a conexão de novo." botao={{ titulo: 'Abrir o Homya', aoTocar: () => router.replace('/') }} />
+        <Vazio icone={Blocks} titulo="Este pedido venceu" texto="Volte para a sua IA e comece a conexão de novo." botao={{ titulo: 'Abrir o Homya', aoTocar: () => router.replace('/') }} />
       ) : !pedido ? null : !liberado ? (
         <>
           <Vazio icone={Blocks} titulo="Ainda não liberado" texto="O Homya 2 está em testes com poucas contas, e esta ainda não é uma delas." />

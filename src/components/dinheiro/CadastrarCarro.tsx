@@ -129,7 +129,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
     );
   } else if (etapa === 'verba') {
     pergunta = 'Quanto vai para o combustível?';
-    sub = 'A verba mostra quanto ainda dá até o fim do período. Em litros, ela acompanha o preço da bomba.';
+    sub = 'O limite mostra quanto ainda dá para gastar até o fim do período. Em litros, ele acompanha o preço da bomba.';
     const sug = SUGESTOES_VERBA[un][per];
     corpo = (
       <>
@@ -207,7 +207,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
         </Capa>
         <Grupo rotulo="O que vai entrar">
           <Linha icone={Gauge} titulo="Km do painel" valor={K ? kmTexto(K) : 'depois'} />
-          <Linha icone={Fuel} titulo="Verba" valor={B ? `${un === 'l' ? `${B} L` : reais(B)} ${porPer}` : 'sem verba'} />
+          <Linha icone={Fuel} titulo="Limite" valor={B ? `${un === 'l' ? `${B} L` : reais(B)} ${porPer}` : 'sem limite'} />
           <Linha icone={Wrench} titulo="Lembretes" valor={gastos.length ? String(gastos.length) : 'nenhum'} />
         </Grupo>
       </>

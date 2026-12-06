@@ -17,7 +17,7 @@ import { brl, curto, deYmd, DIAS_SEMANA, hojeStr, somarDias } from '@/lib/datas'
 import { CampoDinheiro, Erro, Rotulo, valorEscrito } from './pecas';
 
 export type PagMercado = 'dia' | 'verba' | 'ida' | 'ordem';
-const NOMES: Record<PagMercado, string> = { dia: 'Dia do mercado', verba: 'Verba do mercado', ida: 'Só nesta ida', ordem: 'Ordem das seções' };
+const NOMES: Record<PagMercado, string> = { dia: 'Dia do mercado', verba: 'Limite do mercado', ida: 'Só nesta ida', ordem: 'Ordem das seções' };
 
 /* abre numa página (a linha que a pessoa tocou); do Dia do mercado, a verba e a ordem abrem por cima e voltam para ele */
 export function JanelaMercado({ inicio, aoFechar }: { inicio: PagMercado | null; aoFechar: () => void }) {
@@ -114,9 +114,9 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
           <Fichas rotulo="Mercado" opcoes={lojas.map(l => [l.nome, l.nome] as [string, string])} valor={lojas.find(l => l.k === chaveLoja(loja))?.nome ?? null} aoTocar={v => setLoja(chaveLoja(v) === chaveLoja(loja) ? '' : v)} className="mb-5" />
         </>
       ) : null}
-      <Grupo nota="A mesma verba e a mesma ordem da tela de Compras.">
+      <Grupo nota="O mesmo limite e a mesma ordem da tela de Compras.">
         <Linha icone={ListOrdered} titulo="Ordem das seções" valor={nomeDaOrdem(M.ordens, k)} aoTocar={() => abrir('ordem')} />
-        <Linha icone={Wallet} titulo="Verba do mercado" valor={nomeVerba(M)} aoTocar={() => abrir('verba')} />
+        <Linha icone={Wallet} titulo="Limite do mercado" valor={nomeVerba(M)} aoTocar={() => abrir('verba')} />
       </Grupo>
       <Botao titulo="Salvar" onPress={salvar} />
       {M.dia || M.repete ? (
@@ -151,7 +151,7 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
     if (v < 5) return setErro('Abaixo de R$ 5: confira se faltou um zero.');
     const desfazer = mudarVerba(v, per);
     pronto();
-    aviso(`Verba do mercado: ${nomeVerba({ valor: v, periodo: per })}`, { desfazer });
+    aviso(`Limite do mercado: ${nomeVerba({ valor: v, periodo: per })}`, { desfazer });
   };
   const frase: Record<string, string> = {
     trip: 'Quanto gastar em cada ida ao mercado? No carrinho, o total mostra quanto ainda sobra.',
@@ -182,20 +182,20 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
           {`Pelos últimos preços, a lista de agora sai por uns ${brl(Math.round(est.total)).replace(/,00$/, '')}${est.conhecidos < est.de ? ` (${est.conhecidos} de ${est.de} itens com preço)` : ''}.`}
         </Texto>
       ) : null}
-      <Botao titulo="Salvar verba" onPress={salvar} />
+      <Botao titulo="Salvar limite" onPress={salvar} />
       {M.valor ? (
         <Botao
-          titulo="Tirar verba"
+          titulo="Tirar o limite"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
             const desfazer = mudarVerba(null, 'trip');
             pronto();
-            aviso('Verba removida', { desfazer });
+            aviso('Limite tirado', { desfazer });
           }}
         />
       ) : null}
-      <Botao titulo="Só para uma ida, sem mudar esta verba" tipo="texto" icone={Wallet} className="mt-2" onPress={() => abrir('ida')} />
+      <Botao titulo="Só para esta ida, sem mudar o limite" tipo="texto" icone={Wallet} className="mt-2" onPress={() => abrir('ida')} />
     </>
   );
 }
@@ -217,7 +217,7 @@ function Ida({ pronto }: { pronto: () => void }) {
   return (
     <>
       <Texto tom="suave" className="mb-4 px-2">
-        {`Quanto pode gastar nesta ida?${dados.mercado.valor ? ` A verba da casa (${nomeVerba(dados.mercado)}) não muda.` : ''} Vale neste celular até finalizar a compra ou o dia acabar.`}
+        {`Quanto pode gastar nesta ida?${dados.mercado.valor ? ` O limite da casa (${nomeVerba(dados.mercado)}) não muda.` : ''} Vale neste celular até finalizar a compra ou o dia acabar.`}
       </Texto>
       <Fichas rotulo="Valores comuns" opcoes={[50, 100, 150, 200, 300, 500].map(x => [x, brl(x).replace(/,00$/, '')] as [number, string])} valor={v ?? null} aoTocar={x => (setValor(valorEscrito(x)), setErro(null))} className="mb-4" />
       <CampoDinheiro rotulo="Outro valor" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={salvar} />
