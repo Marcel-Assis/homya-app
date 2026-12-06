@@ -144,7 +144,7 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6285 linhas)
+## Código (33 arquivos, 6286 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -162,7 +162,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 194 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
-| `src/components/compras/CampoAnotar.tsx` | 182 | O campo "Anotar item" de Compras: | CampoAnotar |
+| `src/components/compras/CampoAnotar.tsx` | 183 | O campo "Anotar item" de Compras: | CampoAnotar |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
 | `src/components/compras/EmCasa.tsx` | 154 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
 | `src/components/compras/CameraLeitora.web.tsx` | 137 | A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone). | CameraLeitora |

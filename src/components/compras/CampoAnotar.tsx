@@ -74,6 +74,7 @@ export function CampoAnotar({
         <View style={[e.campo, { borderColor: foco ? cs['texto-suave'] : cs.borda, backgroundColor: cs.superficie }]}>
           <EntradaDeTexto
             ref={campo}
+            semContorno
             onFocus={() => setFoco(true)}
             onBlur={() => setFoco(false)}
             value={texto}

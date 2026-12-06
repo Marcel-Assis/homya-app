@@ -77,11 +77,12 @@ export function BarraDaJanela() {
 }
 
 /* o TextInput solto (fora do Campo: o campo do valor, o de anotar item, a busca) com o Concluir */
-export function EntradaDeTexto({ ref, mascara, ...p }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>>; mascara?: Mascara }) {
+export function EntradaDeTexto({ ref, mascara, semContorno, ...p }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>>; mascara?: Mascara; semContorno?: boolean }) {
   const teclado = useTecladoProps(p.multiline);
   const m = useMascara(mascara, p.value, p.onChangeText);
-  /* na web, o navegador desenha um contorno azul próprio no campo em foco: quem mostra o foco é a borda de quem envolve o campo */
-  return <TextInput ref={ref} {...teclado} {...p} {...m} style={[SEM_CONTORNO, p.style]} />;
+  /* semContorno: na web, tira o contorno azul do navegador; só para quem mostra o foco de outro jeito (a borda de quem envolve o
+     campo, como o Anotar das Compras). Sem isso, o contorno fica: quem navega pelo teclado precisa ver o campo ativo */
+  return <TextInput ref={ref} {...teclado} {...p} {...m} style={semContorno ? [SEM_CONTORNO, p.style] : p.style} />;
 }
 
 const SEM_CONTORNO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
