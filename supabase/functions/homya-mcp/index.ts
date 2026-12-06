@@ -98,7 +98,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "editar_tarefa": case "apagar_tarefa": {
       const id = lerId(a.tarefa_id);
-      const { data: t } = id ? await c.db.from("tasks").select("title,due_date,due_time,recurrence_days,private").eq("id", id).maybeSingle() : { data: null };
+      const { data: t } = id ? await c.db.from("tasks").select("title,due_date,due_time,recurrence_days,private,assigned_to,opts").eq("id", id).maybeSingle() : { data: null };
       if (!t) return null;
       if (nome === "apagar_tarefa") {
         return { bloco: "criar_tarefa", args: { titulo: t.title, dia: t.due_date, ...(t.due_time ? { hora: s(t.due_time) } : {}), ...(t.recurrence_days ? { repetir_a_cada_dias: t.recurrence_days } : {}), so_minha: !!t.private } };
@@ -109,6 +109,13 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if ("hora" in a) volta.hora = s(t.due_time);
       if ("repetir_a_cada_dias" in a) volta.repetir_a_cada_dias = t.recurrence_days ?? 0;
       if ("so_minha" in a) volta.so_minha = !!t.private;
+      // quem faz e revezar voltam pelo id exato (lerQuem aceita o id de quem mora) e podem ter tirado o "só minha"
+      if ("quem_faz" in a || "revezar" in a) {
+        const r = t.opts && typeof t.opts === "object" && Array.isArray((t.opts as Json).r) ? ((t.opts as Json).r as string[]) : [];
+        volta.revezar = r.length >= 2 ? r : [];
+        volta.quem_faz = t.assigned_to ?? "";
+        volta.so_minha = !!t.private;
+      }
       return { bloco: "editar_tarefa", args: volta };
     }
     case "editar_compromisso": case "apagar_compromisso": {

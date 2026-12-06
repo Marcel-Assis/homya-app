@@ -9,7 +9,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, ContornoNeon, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
@@ -548,19 +548,8 @@ export default function Pedir() {
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <FundoLuz modo={modo} cor={cor} />
       </View>
-      <ScrollView
-        ref={rolagem}
-        style={s.tela}
-        keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={aoRolarConversa}
-        onLayout={segurar}
-        onContentSizeChange={() => {
-          if (!ms.length) return;
-          segurar();
-          rolagem.current?.scrollToEnd({ animated: true });
-        }}
-        contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
+      {/* o alto fica parado (retorno de teste 06/12: a conversa abre no fim e o menu das conversas sumia lá em cima) */}
+      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] }}>
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
             <ChevronLeft color={cores.texto} size={tam(22)} strokeWidth={2.2} />
@@ -580,6 +569,20 @@ export default function Pedir() {
             ) : null}
           </View>
         </View>
+      </View>
+      <ScrollView
+        ref={rolagem}
+        style={s.tela}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={aoRolarConversa}
+        onLayout={segurar}
+        onContentSizeChange={() => {
+          if (!ms.length) return;
+          segurar();
+          rolagem.current?.scrollToEnd({ animated: true });
+        }}
+        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
         <View>
           <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
@@ -680,39 +683,41 @@ export default function Pedir() {
               </ScrollView>
             </View>
           </Animated.View>
-          <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
-            {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
-            <View style={s.campo} onTouchStart={() => trocarRodape(false)} onPointerDown={() => trocarRodape(false)}>
-              <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
-              <TextInput
-                value={texto}
-                onChangeText={setTexto}
-                placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
-                editable={!linhaUso?.acabou}
-                placeholderTextColor={cores['texto-suave']}
-                accessibilityLabel="Pedido para o Homya"
-                multiline={!linhaUso?.acabou}
-                numberOfLines={1}
-                onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
-                onFocus={() => {
-                  setFocado(true);
-                  trocarRodape(false);
-                }}
-                onBlur={() => setFocado(false)}
-                maxLength={MAX_LETRAS + 50}
-                onSubmitEditing={() => enviar()}
-                style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Enviar"
-                accessibilityState={{ disabled: !pode }}
-                onPress={() => enviar()}
-                style={[s.enviar, { backgroundColor: pode ? cores.acao : cores.barra }]}>
-                <ArrowUp color={pode ? cores['acao-texto'] : cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
-              </Pressable>
-            </View>
-          </CartaoVidro>
+          <ContornoNeon raio={RAIO_SEDA.campo} forte={focado}>
+            <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
+              {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
+              <View style={s.campo} onTouchStart={() => trocarRodape(false)} onPointerDown={() => trocarRodape(false)}>
+                <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
+                <TextInput
+                  value={texto}
+                  onChangeText={setTexto}
+                  placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                  editable={!linhaUso?.acabou}
+                  placeholderTextColor={cores['texto-suave']}
+                  accessibilityLabel="Pedido para o Homya"
+                  multiline={!linhaUso?.acabou}
+                  numberOfLines={1}
+                  onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
+                  onFocus={() => {
+                    setFocado(true);
+                    trocarRodape(false);
+                  }}
+                  onBlur={() => setFocado(false)}
+                  maxLength={MAX_LETRAS + 50}
+                  onSubmitEditing={() => enviar()}
+                  style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null]}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Enviar"
+                  accessibilityState={{ disabled: !pode }}
+                  onPress={() => enviar()}
+                  style={[s.enviar, { backgroundColor: pode ? cores.acao : cores.barra }]}>
+                  <ArrowUp color={pode ? cores['acao-texto'] : cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
+                </Pressable>
+              </View>
+            </CartaoVidro>
+          </ContornoNeon>
           {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
           {/* quanto já usou dos pedidos do mês (Gus 04/12): discreto; em alerta perto do fim; quando acaba, o envio para */}
           {linhaUso && !longo ? (

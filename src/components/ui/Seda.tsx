@@ -5,13 +5,14 @@
    - LinhaAgenda: data à esquerda, faixa da categoria, o que é e o check à direita (onde o polegar alcança).
    - MenuVidro: Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão que sobe; sem botão de IA.
    Cores só de useSeda() (src/tema/seda.ts); letras da Hanken Grotesk (FONTE). As telas passam a usar estas peças uma a uma, com prints antes. */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
+import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -34,6 +35,49 @@ export function CartaoVidro({ children, estilo, solido }: { children: ReactNode;
       ]}>
       {vidro ? <BlurView intensity={DESFOQUE.vidro * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
       <View style={s.dentro}>{children}</View>
+    </View>
+  );
+}
+
+/* ---------- ContornoNeon ---------- */
+/* o fio fino em degradê (azul, violeta, rosa) por cima da borda de um campo da IA, como o do Gemini (Gus 06/12/2026): marca onde a IA
+   mora sem pesar na tela. Só enfeite: não muda o toque nem o que o leitor de tela lê. raio = o mesmo do campo (a pílula usa a meia
+   altura); forte = o campo em foco (o fio acende por inteiro). */
+const SEM_LEITOR = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
+export function ContornoNeon({ children, raio, forte }: { children: ReactNode; raio: number; forte?: boolean }) {
+  const { cores, modo } = useSeda();
+  const id = `neon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const [t, setT] = useState({ w: 0, h: 0 });
+  const m = NEON.traco / 2;
+  const r = Math.max(0, Math.min(raio, t.h / 2) - m);
+  return (
+    <View onLayout={e => setT({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {children}
+      {t.w > 0 ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} {...SEM_LEITOR}>
+          <Svg width={t.w} height={t.h}>
+            <Defs>
+              <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0.4">
+                <Stop offset="0" stopColor={cores['neon-1']} />
+                <Stop offset="0.55" stopColor={cores['neon-2']} />
+                <Stop offset="1" stopColor={cores['neon-3']} />
+              </LinearGradient>
+            </Defs>
+            <Rect
+              x={m}
+              y={m}
+              width={t.w - NEON.traco}
+              height={t.h - NEON.traco}
+              rx={r}
+              ry={r}
+              fill="none"
+              stroke={`url(#${id})`}
+              strokeWidth={NEON.traco}
+              strokeOpacity={forte ? 1 : NEON.opacidade[modo]}
+            />
+          </Svg>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -65,21 +109,23 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido }: { sugestoes: s
   const atual = sugestoes[i % Math.max(n, 1)] ?? '';
   return (
     <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`} style={compacto ? s.campoCompactoToque : undefined}>
-      <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
-        <View style={compacto ? s.campoCompactoDentro : s.campo}>
-          <Sparkles color={cores['texto-suave']} size={tam(compacto ? 18 : 20)} strokeWidth={traco(tam(compacto ? 18 : 20))} />
-          <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
-            “{atual}”
-          </Text>
-          {n > 1 && !compacto ? (
-            <View style={s.pontos}>
-              {sugestoes.map((x, k) => (
-                <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
-              ))}
-            </View>
-          ) : null}
-        </View>
-      </CartaoVidro>
+      <ContornoNeon raio={compacto ? RAIO_SEDA.pilula : RAIO_SEDA.campo}>
+        <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
+          <View style={compacto ? s.campoCompactoDentro : s.campo}>
+            <Sparkles color={cores['texto-suave']} size={tam(compacto ? 18 : 20)} strokeWidth={traco(tam(compacto ? 18 : 20))} />
+            <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
+              “{atual}”
+            </Text>
+            {n > 1 && !compacto ? (
+              <View style={s.pontos}>
+                {sugestoes.map((x, k) => (
+                  <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </CartaoVidro>
+      </ContornoNeon>
     </Pressable>
   );
 }

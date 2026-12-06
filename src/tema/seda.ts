@@ -24,6 +24,8 @@ export const CORES_SEDA = [
   'anel-cobre', 'anel-prata', 'anel-ouro',
   /* as cores do anel que a pessoa escolhe desde o começo (Gus 04/12/2026, prints v42); a Aurora mistura verde, azul e ametista */
   'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco',
+  /* o contorno fino do campo da IA (Gus 06/12/2026, "neon bem sutil, como o do Gemini"): azul, violeta e rosa em degradê */
+  'neon-1', 'neon-2', 'neon-3',
 ] as const;
 export type CorSeda = (typeof CORES_SEDA)[number];
 export type CoresSeda = Record<CorSeda, string>;
@@ -40,6 +42,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-cobre': '#B07A4E', 'anel-prata': '#9AA3AD', 'anel-ouro': '#C9A44A',
     'anel-verde': '#4CC38A', 'anel-azul': '#7AAEFF', 'anel-ametista': '#B79CFF', 'anel-ambar': '#F0A35E', 'anel-rosa': '#FF8FB8',
     'anel-vermelho': '#FF7A7A', 'anel-ciano': '#5ED3E0', 'anel-lima': '#B8E05E', 'anel-branco': '#ECECEC',
+    'neon-1': '#5B8CFF', 'neon-2': '#A77BFF', 'neon-3': '#FF7EB3',
   },
   claro: {
     fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
@@ -51,6 +54,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-cobre': '#9A5E32', 'anel-prata': '#6B7580', 'anel-ouro': '#8E6F12',
     'anel-verde': '#087450', 'anel-azul': '#2A62C9', 'anel-ametista': '#7A4FD1', 'anel-ambar': '#A64F0A', 'anel-rosa': '#B8306A',
     'anel-vermelho': '#C62828', 'anel-ciano': '#0F7A86', 'anel-lima': '#557A0F', 'anel-branco': '#3A3A40',
+    'neon-1': '#3D6FE0', 'neon-2': '#8A5CE0', 'neon-3': '#D6578F',
   },
 };
 
@@ -129,3 +133,5 @@ export const ALTURA_DO_CAMPO_EMBAIXO = 56;
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
 /* as sugestões do campo da IA trocam a cada 1,5 s (Gus, 04/12: "a cada 1 ou 2 segundos") */
 export const TROCA_DA_SUGESTAO_MS = 1500;
+/* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */
+export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as const;
