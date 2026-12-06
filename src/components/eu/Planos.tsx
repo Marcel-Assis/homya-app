@@ -10,6 +10,7 @@ import { Check, ChevronDown } from 'lucide-react-native';
 
 import { useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
+import { CaixaDaPerda } from './CaixaDaPerda';
 import { PreviaDaCasa } from '@/components/eu/PreviaDaCasa';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -123,6 +124,9 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Uma assinatura libera o Plus para a casa toda.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Text>
       </View>
+
+      {/* o que fica de fora no Grátis, com os números da casa (Gus 06/12/2026: todo convite mostra a perda) */}
+      <CaixaDaPerda />
 
       {/* a prévia do mês de vocês, como o Plus mostra (Gus 05/12/2026: no lugar do diamante) */}
       <PreviaDaCasa />

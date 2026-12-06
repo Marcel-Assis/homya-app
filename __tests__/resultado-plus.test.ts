@@ -1,5 +1,5 @@
 /* a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): os dados de verdade que cada cartão desenha e o texto em volta */
-import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS } from '@/dados/regras/resultadoPlus';
+import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS, perdasDoGratis } from '@/dados/regras/resultadoPlus';
 
 describe('prévia do Plus', () => {
   it('o texto de Finanças: a promessa e o mês que sai da tela no dia 1', () => {
@@ -154,5 +154,28 @@ describe('o mês numa tela (Finanças)', () => {
     const m = mesNumaTela({ Mercado: 700 }, { Mercado: 700 }, [{ c: 'Mercado', L: 800 }], 3000);
     expect(m.linhas[0]).toMatchObject({ previsto: 800, tom: 'alerta' });
     expect(m.sobra).toBe(2200);
+  });
+});
+
+describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)', () => {
+  const base = { saiu: 0, gastos: 0, divida: null, mesesAntes: 0, idasComPreco: 0, mes: 'dezembro', faltam: 25 };
+  it('sem dado nenhum: o mês que fecha e a IA', () => {
+    expect(perdasDoGratis(base)).toEqual([
+      'Em 25 dias, dezembro sai da tela, e o Grátis não guarda para comparar.',
+      'A IA do Homya, que monta tudo por uma frase: 500 pedidos por mês no Plus, nenhum no Grátis.',
+    ]);
+  });
+  it('com os números da casa: no máximo 3, o que mais pesa primeiro', () => {
+    const l = perdasDoGratis({ ...base, saiu: 1234.5, gastos: 12, divida: { quem: 'Ana', valor: 293 }, mesesAntes: 4, idasComPreco: 3 });
+    expect(l).toEqual([
+      'R$ 1.234,50 já saíram em dezembro, em 12 gastos. No Grátis, você não vê para onde foi.',
+      'Ana deve R$ 293,00 na casa. No Grátis, o acerto não aparece.',
+      '4 meses anotados ficam fechados. Nada é apagado: volta tudo no Plus.',
+    ]);
+  });
+  it('o mês que fecha amanhã e a pessoa que deve', () => {
+    const l = perdasDoGratis({ ...base, divida: { quem: 'Você', valor: 10 }, faltam: 1 });
+    expect(l[0]).toBe('Você deve R$ 10,00 na casa. No Grátis, o acerto não aparece.');
+    expect(l[1]).toBe('Dezembro sai da tela amanhã, e o Grátis não guarda para comparar.');
   });
 });
