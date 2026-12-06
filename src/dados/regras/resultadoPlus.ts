@@ -150,3 +150,26 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'As contas da casa num lugar só', detalhe: 'Quem paga cada uma, e todos avisados quando alguém pagou' },
   { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `Só no Plus, com ${PLAN_IA.teste} no teste grátis. “Divide o aluguel meio a meio e me avisa no dia 5”` },
 ];
+
+/* O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: "sempre que for sugerir no app o plus, mostre o que o usuário
+   pode estar perdendo"). Só com número de verdade da casa, sem culpa nem exagero: cada linha diz o que já existe e fica fechado no
+   Grátis. Até 3 linhas, na ordem do que mais pesa; sem dado nenhum, as duas que valem para todos (a IA e o mês que fecha). */
+export type DadosDaPerda = {
+  saiu: number; // o que já saiu no mês (contas pagas e gastos)
+  itens: number; // quantas coisas somam o que saiu (contas pagas, gastos, compras e carro: itensQueSairam)
+  divida: { quem: string; valor: number } | null; // o maior acerto da casa, com o nome de quem deve ("Você" para a pessoa)
+  mesesAntes: number; // meses anteriores com algo anotado (o Grátis vê só o atual)
+  idasComPreco: number; // idas ao mercado com preço por item (o histórico de preço é do Plus)
+  mes: string; // "dezembro"
+  faltam: number; // dias até o mês fechar
+};
+export function perdasDoGratis(p: DadosDaPerda): string[] {
+  const l: string[] = [];
+  if (p.saiu > 0) l.push(`${brl(p.saiu)} já saíram em ${p.mes}${p.itens ? `, somando ${p.itens} ${p.itens === 1 ? 'item' : 'itens'}` : ''}. No Grátis, você não vê para onde foi.`);
+  if (p.divida && p.divida.valor > 0) l.push(`${p.divida.quem === 'Você' ? 'Você deve' : `${p.divida.quem} deve`} ${brl(p.divida.valor)} na casa. No Grátis, o acerto não aparece.`);
+  if (p.mesesAntes > 0) l.push(`${p.mesesAntes === 1 ? '1 mês anotado fica fechado' : `${p.mesesAntes} meses anotados ficam fechados`}. Nada é apagado: volta tudo no Plus.`);
+  if (p.idasComPreco > 0) l.push(`${p.idasComPreco === 1 ? '1 ida ao mercado' : `${p.idasComPreco} idas ao mercado`} com preço, sem o histórico de cada item.`);
+  l.push(`${p.faltam <= 1 ? `${p.mes[0].toUpperCase()}${p.mes.slice(1)} sai da tela amanhã` : `Em ${p.faltam} dias, ${p.mes} sai da tela`}, e o Grátis não guarda para comparar.`);
+  l.push(`A IA do Homya, que monta tudo por uma frase: ${PLAN_IA.plus} pedidos por mês no Plus.`);
+  return l.slice(0, 3);
+}
