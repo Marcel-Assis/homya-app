@@ -22,7 +22,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`, `cat-transporte`, `cat-saude`, `cat-lazer`, `cat-outros`) e na foto do
   morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
   No escuro, a pessoa pode trocar a Luz por um papel de parede "dobras" bem escuro (Curva ou Dobra, `EscolherFundo`, imagens em
-  `src/tema/papeis.ts`, DEC-M-041): luz só na borda das folhas, sem traço solto; papel novo sai do gerador e entra nas quatro cores.
+  `src/tema/papeis.ts`, DEC-M-044): luz só na borda das folhas, sem traço solto; papel novo sai do gerador e entra nas quatro cores.
   Conta e gasto levam a cor do tipo (`corDoTipo` em `regras/hojeSeda.ts`, por família: moradia verde, consumo âmbar, mercado azul,
   transporte ciano, saúde rosa, lazer e educação lima, o resto cinza), a mesma na faixa da lista e na barra de "Para onde foi"; tarefa é
   ametista (`cat-limpeza`), que nenhum gasto usa (Gus 06/12/2026).

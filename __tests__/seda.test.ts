@@ -75,7 +75,7 @@ test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verd
   expect(corDaPaleta('violeta')).toBe('ametista');
 });
 
-/* os papéis de parede "dobras" (DEC-M-041): Curva e Dobra existem nas quatro cores, só no escuro; a Luz e o claro ficam no FundoLuz */
+/* os papéis de parede "dobras" (DEC-M-044): Curva e Dobra existem nas quatro cores, só no escuro; a Luz e o claro ficam no FundoLuz */
 describe('papéis de parede do fundo', () => {
   it('Curva e Dobra têm imagem em cada cor da casa no escuro', () => {
     for (const d of ['curva', 'dobra'] as const) for (const c of CORES_DA_CASA) expect(papelDoFundo(d, 'escuro', c.id)).toBeTruthy();

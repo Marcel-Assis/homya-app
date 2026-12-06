@@ -1207,7 +1207,7 @@ decisoes:
   - onboarding
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas pularem o guia sem ler, ou se o ? do alto não for achado.
-- id: DEC-M-041
+- id: DEC-M-044
   quem: Gus
   datas:
   - 06/12/2026

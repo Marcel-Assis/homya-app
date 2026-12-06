@@ -28,7 +28,7 @@ funcionalidades:
         evidencia: src/components/ui/Seda.tsx#MenuVidro
       - regra: 'A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z).'
         evidencia: src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa
-      - regra: 'O fundo se escolhe em Aparência, logo abaixo da cor da casa (DEC-M-041, Gus 06/12/2026): Luz (padrão), Curva ou Dobra. Curva e Dobra são papéis de parede "dobras" bem escuros, imagens prontas na cor da casa (src/tema/papeis.ts), só no tema escuro; no claro fica a Luz. Fica só no aparelho.'
+      - regra: 'O fundo se escolhe em Aparência, logo abaixo da cor da casa (DEC-M-044, Gus 06/12/2026): Luz (padrão), Curva ou Dobra. Curva e Dobra são papéis de parede "dobras" bem escuros, imagens prontas na cor da casa (src/tema/papeis.ts), só no tema escuro; no claro fica a Luz. Fica só no aparelho.'
         evidencia: src/components/eu/EscolherFundo.tsx#EscolherFundo
       - regra: 'Ponte para a Seda (lote 1, Gus aprovou em 04/12/2026 às 16:06Z): as telas que ainda usam as classes do Suave ganham o fundo, os cartões, o botão invertido e as cores de estado da Seda; a cor de destaque segue a cor da casa.'
         evidencia: src/tema/tokens.ts#coresDe
