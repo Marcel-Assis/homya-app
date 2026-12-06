@@ -1,7 +1,9 @@
 /* O preço no mercado (SHEETS.price do PWA): o nome, a quantidade com − e +, o preço como na etiqueta (de cada, do kg, do litro
    ou o total, com "Tenho só o total" para trocar), o total à vista, "Mesmo preço da última" num toque e a comparação com a
    última vez. A marca e as embalagens iguais ficam em Mais opções. Pôr no carrinho (ou "Sem valor") no fim; aberto do
-   carrinho, salva ao fechar ("Salvar" no alto) e tem "Devolver para a lista". */
+   carrinho, salva ao fechar ("Salvar" no alto) e tem "Devolver para a lista".
+   Rápido (o check da lista de Compras, Gus 06/12/2026: "já perguntar o preço, marca, quantidade, vezes, pra já ir pro carrinho
+   preenchido"): a marca e as embalagens iguais ficam à vista, sem Mais opções, e "Pular" põe no carrinho como está. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bookmark, Copy, Repeat } from 'lucide-react-native';
@@ -15,11 +17,11 @@ import {
   type ItemLista, type Medida,
 } from '@/dados/regras/compras';
 import { brl, curto } from '@/lib/datas';
-import { CampoDinheiro, Quantidade, Rotulo, valorEscrito } from './pecas';
+import { CampoDinheiro, Pacotes, Quantidade, Rotulo, valorEscrito } from './pecas';
 
 type Pag = 'inicio' | 'marca' | 'embalagens';
 
-export function JanelaPreco({ item, aoFechar }: { item: ItemLista | null; aoFechar: () => void }) {
+export function JanelaPreco({ item, aoFechar, rapido }: { item: ItemLista | null; aoFechar: () => void; rapido?: boolean }) {
   const [pg, setPg] = useState<Pag>('inicio');
   const salvar = useRef<() => boolean>(() => true);
   const fechar = () => {
@@ -31,12 +33,12 @@ export function JanelaPreco({ item, aoFechar }: { item: ItemLista | null; aoFech
   const titulo = pg === 'marca' ? 'Marca' : pg === 'embalagens' ? 'Embalagens iguais' : item?.checked ? 'Item no carrinho' : 'Pôr no carrinho';
   return (
     <Janela aberta={!!item} titulo={titulo} aoFechar={fechar} aoSalvar={item?.checked && pg === 'inicio' ? fechar : undefined} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
-      {item ? <Preco key={item.id} item={item} pg={pg} setPg={setPg} salvar={salvar} aoFechar={() => (setPg('inicio'), aoFechar())} /> : null}
+      {item ? <Preco key={item.id} item={item} rapido={rapido} pg={pg} setPg={setPg} salvar={salvar} aoFechar={() => (setPg('inicio'), aoFechar())} /> : null}
     </Janela>
   );
 }
 
-function Preco({ item, pg, setPg, salvar, aoFechar }: { item: ItemLista; pg: Pag; setPg: (p: Pag) => void; salvar: React.RefObject<() => boolean>; aoFechar: () => void }) {
+function Preco({ item, rapido, pg, setPg, salvar, aoFechar }: { item: ItemLista; rapido?: boolean; pg: Pag; setPg: (p: Pag) => void; salvar: React.RefObject<() => boolean>; aoFechar: () => void }) {
   const { dados } = useDados();
   const { precificar, alternar } = useCompras();
   const aviso = useAviso();
@@ -164,10 +166,18 @@ function Preco({ item, pg, setPg, salvar, aoFechar }: { item: ItemLista; pg: Pag
           ) : null}
         </View>
       ) : null}
-      <Grupo rotulo="Mais opções">
-        <Linha icone={Bookmark} titulo="Marca" valor={marca.trim() || 'Nenhuma'} aoTocar={() => setPg('marca')} />
-        {emb ? <Linha icone={Copy} titulo="Embalagens iguais" valor={`× ${m.embalagens}`} aoTocar={() => setPg('embalagens')} /> : null}
-      </Grupo>
+      {rapido ? (
+        <>
+          <Campo rotulo="Marca (se quiser)" value={marca} onChangeText={setMarca} placeholder={marcas[0] ?? 'Tio João'} autoCapitalize="words" maxLength={40} returnKeyType="done" />
+          {marcas.length ? <Fichas rotulo="Marcas que a casa já comprou" opcoes={marcas.map(b => [b, b] as [string, string])} valor={marcas.find(b => b.toLowerCase() === marca.trim().toLowerCase()) ?? null} aoTocar={b => setMarca(marca === b ? '' : b)} className="-mt-2 mb-4" /> : null}
+          {emb ? <Pacotes rotulo="Embalagens iguais" n={m.embalagens} aoMudar={k => setM({ ...m, embalagens: k })} /> : null}
+        </>
+      ) : (
+        <Grupo rotulo="Mais opções">
+          <Linha icone={Bookmark} titulo="Marca" valor={marca.trim() || 'Nenhuma'} aoTocar={() => setPg('marca')} />
+          {emb ? <Linha icone={Copy} titulo="Embalagens iguais" valor={`× ${m.embalagens}`} aoTocar={() => setPg('embalagens')} /> : null}
+        </Grupo>
+      )}
       {item.checked ? (
         <Botao
           titulo="Devolver para a lista"
@@ -181,7 +191,19 @@ function Preco({ item, pg, setPg, salvar, aoFechar }: { item: ItemLista; pg: Pag
       ) : (
         <View className="flex-row gap-3">
           <View className="flex-1">
-            <Botao titulo="Sem valor" tipo="contorno" onPress={() => gravar(false) && aoFechar()} />
+            {rapido ? (
+              /* sem atrito: vai para o carrinho como está, sem preço nem marca */
+              <Botao
+                titulo="Pular"
+                tipo="contorno"
+                onPress={() => {
+                  aoFechar();
+                  aviso(`No carrinho: ${item.title}`, { desfazer: alternar(item) });
+                }}
+              />
+            ) : (
+              <Botao titulo="Sem valor" tipo="contorno" onPress={() => gravar(false) && aoFechar()} />
+            )}
           </View>
           <View className="flex-1">
             <Botao titulo="Pôr no carrinho" onPress={() => gravar(true) && aoFechar()} />

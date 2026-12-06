@@ -3498,6 +3498,7 @@
   "src/components/MenuBrilho.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "compras.seda",
     "design-system.seda",
     "shell"
    ]
