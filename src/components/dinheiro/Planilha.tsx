@@ -6,15 +6,15 @@ import { useCallback, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 
-import { Campo, useAviso } from '@/components/ui';
+import { Campo, LinhaChave, useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda } from '@/components/ui/Seda';
 import { DivisorSeda } from '@/components/ui/SedaLista';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { compartilharArquivo } from '@/dados/compartilharArquivo';
 import { useDados } from '@/dados/dados';
-import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
-import { extratoDoMes, mesDinheiro, type Vista } from '@/dados/regras/dinheiro';
+import { useDinheiro } from '@/dados/dinheiro';
+import { BOLSO_CASA, BOLSO_PESSOAL, bolsoParaGravar, extratoDoMes, mesDinheiro, type DadosDinheiro, type Vista } from '@/dados/regras/dinheiro';
 import { csvDoMes } from '@/dados/regras/planilha';
 import { lerExtrato } from '@/dados/regras/extrato';
 import { brl, hojeStr, nomeMes } from '@/lib/datas';
@@ -23,9 +23,9 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-/* baixa (web) ou compartilha (celular) o CSV do mês, na vista aberta */
-export function useLevarParaPlanilha(mes: string, vista: Vista) {
-  const d = useDadosDinheiro();
+/* baixa (web) ou compartilha (celular) o CSV do mês, na vista aberta: d são os dados já recortados pelo bolso da aba
+   (useFiltroDeBolso), para a planilha ter só o que a tela mostra (Codex no #385) */
+export function useLevarParaPlanilha(d: DadosDinheiro, mes: string, vista: Vista) {
   const { eu } = useDados();
   const aviso = useAviso();
   return useCallback(async () => {
@@ -44,20 +44,24 @@ export function useLevarParaPlanilha(mes: string, vista: Vista) {
   }, [d, eu, mes, vista, aviso]);
 }
 
-export function JanelaColarExtrato({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+/* bolso: o da aba aberta (Empresa…), vista: Pessoal, Casa ou Tudo. O extrato do banco é da pessoa: nasce "Só eu", a não ser que a aba
+   aberta seja a Casa; a pessoa troca antes de anotar (Codex no #385: gasto pessoal não pode ir para a casa ver sem escolha) */
+export function JanelaColarExtrato({ aberta, aoFechar, bolso, vista }: { aberta: boolean; aoFechar: () => void; bolso: string | null; vista: Vista }) {
   return (
     <JanelaSeda aberta={aberta} titulo="Colar o extrato do banco" aoFechar={aoFechar}>
-      {aberta ? <ColarExtrato aoFechar={aoFechar} /> : null}
+      {aberta ? <ColarExtrato aoFechar={aoFechar} bolsoInicial={bolso ?? (vista === 'casa' ? BOLSO_CASA : BOLSO_PESSOAL)} /> : null}
     </JanelaSeda>
   );
 }
 
-function ColarExtrato({ aoFechar }: { aoFechar: () => void }) {
+function ColarExtrato({ aoFechar, bolsoInicial }: { aoFechar: () => void; bolsoInicial: string }) {
   const { cores } = useSeda();
   const aviso = useAviso();
   const { anotarGasto } = useDinheiro();
   const [texto, setTexto] = useState('');
   const [fora, setFora] = useState<Set<number>>(new Set());
+  const [bolso, setBolso] = useState(bolsoInicial);
+  const daCasa = bolso === BOLSO_CASA;
   const linhas = useMemo(() => lerExtrato(texto, hojeStr()), [texto]);
   const escolhidas = linhas.map((l, i) => ({ l, i })).filter(({ l, i }) => !l.entrada && !fora.has(i));
   const total = escolhidas.reduce((s, x) => s + x.l.valor, 0);
@@ -69,7 +73,7 @@ function ColarExtrato({ aoFechar }: { aoFechar: () => void }) {
       return n;
     });
   const anotar = () => {
-    const desfazer = escolhidas.map(({ l }) => anotarGasto({ title: l.titulo, amount: l.valor, category: l.tipo, day: l.dia, private: false }));
+    const desfazer = escolhidas.map(({ l }) => anotarGasto({ title: l.titulo, amount: l.valor, category: l.tipo, day: l.dia, ...bolsoParaGravar(bolso) }));
     aoFechar();
     aviso(`${escolhidas.length} ${escolhidas.length === 1 ? 'gasto anotado' : 'gastos anotados'}: ${brl(total)}`, { desfazer: () => desfazer.forEach(f => f()) });
   };
@@ -78,6 +82,12 @@ function ColarExtrato({ aoFechar }: { aoFechar: () => void }) {
       <Text style={[s.texto, { color: cores['texto-suave'] }]}>
         No app do banco, copie as linhas do extrato e cole aqui. O Homya acha a data, o nome e o valor. Você confere antes de anotar.
       </Text>
+      <View>
+        <LinhaChave titulo="A casa vê estes gastos" ligado={daCasa} aoMudar={v => setBolso(v ? BOLSO_CASA : bolsoInicial === BOLSO_CASA ? BOLSO_PESSOAL : bolsoInicial)} />
+        <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
+          {daCasa ? 'Entram na Casa: quem mora com você vê.' : bolso === BOLSO_PESSOAL ? 'Só você vê.' : `Entram em ${bolso}: só você vê.`}
+        </Text>
+      </View>
       <Campo rotulo="Extrato do banco" value={texto} onChangeText={setTexto} multiline placeholder={'05/12 PIX ENVIADO Ana -150,00\n06/12 Supermercado 123,45'} />
       {linhas.length ? (
         <View>

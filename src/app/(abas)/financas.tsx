@@ -140,7 +140,7 @@ export default function Financas() {
   const { cfg: cfgBolso } = useBolsos();
   const planoAt = doBolso ? (cfgBolso(bolso)?.plan ?? null) : dados.planoDinheiro;
   const lims = useMemo(() => (k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo').lims : []), [d, planoAt, k, agora, euU, hoje]);
-  const levarParaPlanilha = useLevarParaPlanilha(k, vista);
+  const levarParaPlanilha = useLevarParaPlanilha(d, k, vista);
   /* o mês que fechou (dia 1 a 3): o que saiu, a renda, o mês antes dele e os limites que passaram */
   const antes = somarMeses(agora, -1);
   const [fechouVisto, setFechouVisto] = useState<boolean | null>(null);
@@ -736,7 +736,7 @@ export default function Financas() {
         </View>
       </Troca>
       <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
-      <JanelaColarExtrato aberta={colar} aoFechar={() => setColar(false)} />
+      <JanelaColarExtrato aberta={colar} bolso={bolso} vista={vista} aoFechar={() => setColar(false)} />
 
       <JanelaConta
         aberta={!!conta}

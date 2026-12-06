@@ -98,7 +98,7 @@
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1563` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
-| `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:47` | `dinheiro.planilha` |
+| `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:18` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:97` | `dinheiro.contas` |
