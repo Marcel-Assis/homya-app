@@ -13,6 +13,7 @@ begin
      where household_id = new.household_id and status = 'open'
        and opts ? 'rj' and not private and recurrence_days is not null
        and coalesce(assigned_to, created_by) is not null
+     for update  -- trava a tarefa: duas entradas ao mesmo tempo não se apagam
   loop
     -- a vez atual, sem quem já saiu da casa (a ordem fica)
     select coalesce(jsonb_agg(x.v order by x.i), '[]'::jsonb) into r
