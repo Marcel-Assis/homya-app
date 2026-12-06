@@ -1,7 +1,9 @@
 /* A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): exemplos do que a IA faz, sem nome de ninguém
    (Gus: "a pessoa pode ter outro nome"). Um pedido em balão à direita e o cartão de vidro com o que fica pronto; os exemplos trocam
    sozinhos (contas, tarefas, compras e uma dúvida, Gus 04/12: "mais exemplos, não só o do dinheiro"), com os pontos embaixo.
-   Quem pediu menos movimento vê só o primeiro. */
+   Quem pediu menos movimento vê só o primeiro.
+   O cartão é sólido, sem o desfoque: no iPhone, o vidro dentro da abertura que desliza borrava o próprio texto do exemplo
+   (Gus 06/12/2026, print: "Está borrado"). */
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
@@ -15,13 +17,13 @@ type Exemplo = { pedido: string; rotulo: string; valor: string; pilula: string; 
 
 export const EXEMPLOS_DA_ENTRADA: Exemplo[] = [
   {
-    pedido: 'Dividir o aluguel meio a meio',
+    pedido: 'Coloque as contas fixas da casa',
     rotulo: 'PRONTO PARA APLICAR',
-    valor: 'R$ 1.200',
-    pilula: 'cada um',
+    valor: '5 contas',
+    pilula: 'todo mês',
     tom: 'ok',
-    detalhe: 'Aluguel de R$ 2.400 todo dia 5, e todos avisados quando alguém pagar.',
-    leitura: 'você pede para dividir o aluguel meio a meio e o Homya prepara a conta de 1.200 reais para cada um, com aviso quando alguém pagar.',
+    detalhe: 'Aluguel, condomínio, luz, água e internet, cada uma com o dia e quem paga.',
+    leitura: 'você pede as contas fixas da casa e o Homya monta 5 contas, cada uma com o dia e quem paga.',
   },
   {
     pedido: 'Monte uma faxina de sábado',
@@ -77,7 +79,7 @@ export function ExemploDaIa() {
       <View style={[s.balao, { backgroundColor: cores['superficie-2'] }]}>
         <Text style={[s.balaoTexto, { color: cores.texto }]}>{e.pedido}</Text>
       </View>
-      <CartaoVidro estilo={s.cartao}>
+      <CartaoVidro solido estilo={s.cartao}>
         <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{e.rotulo}</Text>
         <View style={s.linha}>
           <Text style={[s.valor, { color: cores.texto }]}>{e.valor}</Text>
