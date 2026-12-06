@@ -22,6 +22,7 @@ const EXEMPLOS = {
   '/compras/lista/[k]': '/compras/lista/Farmácia',
   '/compras/produto/[k]': '/compras/produto/leite',
   '/conta/[id]': '/conta/bi',
+  '/dinheiro/[...resto]': '/dinheiro/gastos', // o endereço antigo leva para /financas/gastos
   '/financas/categoria/[k]': '/financas/categoria/Transporte',
   '/financas/objetivo/[id]': '/financas/objetivo/o1',
   '/eu/personalizar/[secao]': ['/eu/personalizar/hoje', '/eu/personalizar/casa', '/eu/personalizar/compras'],
