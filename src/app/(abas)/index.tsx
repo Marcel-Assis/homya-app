@@ -85,6 +85,7 @@ export default function Hoje() {
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [verMais, setVerMais] = useState(false);
+  const [verHabitos, setVerHabitos] = useState(false);
   const { definirDia, registrar } = useHabitos();
   const { h, R, ctxH, habitosFeitos } = useHojeDoDia();
   const nome = casa?.display_name ?? 'você';
@@ -162,7 +163,10 @@ export default function Hoje() {
 
   const itens = useMemo(() => h?.itens ?? [], [h?.itens]);
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
-  const agenda = ordemDaAgenda([...itens, ...feitos], agora);
+  /* os hábitos sem hora ficam juntos numa linha só, que abre no toque (varredura de UX, Gus 06/12/2026): a agenda mostra primeiro
+     o que tem dia e vez (tarefas, contas, compromissos), e os hábitos não empurram o resto para o "Ver mais" */
+  const habitosDoDia: ItemHoje[] = itens.filter(i => i.tipo === 'habito' && !i.hora);
+  const agenda = ordemDaAgenda([...itens.filter(i => !habitosDoDia.includes(i)), ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   /* o que a IA pode resolver agora (só com a IA liberada; sem chamar a IA) */
@@ -254,8 +258,26 @@ export default function Hoje() {
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>Ver agenda</Text>
           </Pressable>
         </View>
-        {agenda.length ? (
-          visiveis.map(linha)
+        {agenda.length || habitosDoDia.length ? (
+          <>
+            {visiveis.map(linha)}
+            {habitosDoDia.length ? (
+              <>
+                <LinhaAgenda
+                  key="habitos"
+                  semana={colunaDaHora(null).semana}
+                  dia={colunaDaHora(null).dia}
+                  categoria={categoriaDoItem(habitosDoDia[0])}
+                  nome="Hábitos de hoje"
+                  detalhe={`${habitosDoDia.length === 1 ? '1 para fazer' : `${habitosDoDia.length} para fazer`} · ${verHabitos ? 'toque para fechar' : 'toque para ver'}`}
+                  aoTocar={() => setVerHabitos(v => !v)}
+                  rotuloTocar={`Hábitos de hoje: ${habitosDoDia.length} para fazer. ${verHabitos ? 'Fechar' : 'Abrir'}`}
+                  feito={false}
+                />
+                {verHabitos ? habitosDoDia.map(linha) : null}
+              </>
+            ) : null}
+          </>
         ) : (
           <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{carregando ? 'Abrindo o seu dia…' : 'Nada marcado para hoje.'}</Text>
         )}
