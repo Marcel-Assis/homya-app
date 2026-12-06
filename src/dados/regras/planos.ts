@@ -48,10 +48,10 @@ export const fraseDoLimite = (k: string) => {
 /* o que o Plus dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 /* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
-   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 500 são da casa toda
+   (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 300 são da casa toda
    (v197: quem divide a casa com quem assinou soma no mesmo pacote). A IA é só do Plus (Gus 06/12/2026, v200): no Grátis, 0;
-   nos 7 dias grátis, 20 no total, para o teste não pesar no custo */
-export const PLAN_IA = { gratis: 0, teste: 20, plus: 500 } as const;
+   nos 7 dias grátis, 10 no total (Gus 06/12 20:32Z: Plus 300, teste 10), para o teste não pesar no custo */
+export const PLAN_IA = { gratis: 0, teste: 10, plus: 300 } as const;
 export const PLAN_PLUS = [
   'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
