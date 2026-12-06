@@ -47,7 +47,7 @@ export function EscolherCompras() {
   const tela = useTela('compras');
   const mostra = (k: string) => tela.ligado(k, true);
   return (
-    <Grupo rotulo="No Mercado" nota="Só muda para você, em todos os seus aparelhos. A verba continua valendo no carrinho.">
+    <Grupo rotulo="No Mercado" nota="Só muda para você, em todos os seus aparelhos. O limite continua valendo no carrinho.">
       {BLOCOS_COMPRAS.filter(([k]) => k !== 'verba' || mostra('mercado')).map(([k, nome, padrao]) => (
         <LinhaChave key={k} titulo={nome} ligado={tela.ligado(k, padrao)} aoMudar={v => tela.trocar(k, v, padrao)} />
       ))}

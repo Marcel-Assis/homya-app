@@ -136,7 +136,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
           <Linha icone={Users} titulo="Missão em dupla" valor="Combinar" aoTocar={() => ir('dupla')} />
         </Grupo>
       ) : null}
-      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para o desafio da semana. O nível é o que você juntou desde o começo e nunca cai; trocar o saldo por um combinado não mexe nele.">
+      <Grupo rotulo="O que dá pontos" nota="Os pontos da semana contam para o desafio da semana. O nível soma todos os pontos que você já ganhou e nunca cai, nem quando você troca pontos por um combinado.">
         <Linha icone={CalendarCheck} titulo="Tarefa feita" valor="10 pts" />
         <Linha icone={Flame} titulo="Feita no prazo" valor="+5 pts" />
         {!solo ? <Linha icone={Users} titulo="Missão em dupla cumprida" valor={`+${DUO_BONUS} pts cada`} /> : null}

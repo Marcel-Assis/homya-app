@@ -32,7 +32,7 @@ export function EscolherCorDaCasa() {
                 style={{ backgroundColor: luzDoFundo(modo, c.id).fundo, borderColor: cores.borda }}>
                 {/* a luz inteira na metade do tamanho, deslocada para o trecho que brilha cair no meio do quadrado */}
                 <View style={PREVIA}>
-                  <FundoLuz modo={modo} cor={c.id} />
+                  <FundoLuz modo={modo} cor={c.id} desenho="luz" />
                 </View>
                 <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.acento[modo] }} />
               </View>

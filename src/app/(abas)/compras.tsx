@@ -242,7 +242,7 @@ function ListaMercado() {
     verba && lista.length && prev.conhecidos
       ? verba.sobra - prev.total >= 0
         ? `Sobram ${brl(verba.sobra - prev.total)} ${verba.ate}`
-        : `Passa ${brl(prev.total - verba.sobra)} da verba`
+        : `Passa ${brl(prev.total - verba.sobra)} do limite`
       : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
@@ -258,8 +258,8 @@ function ListaMercado() {
             {cm.rotulo}
           </Text>
           {verba ? (
-            <Pressable accessibilityRole="link" accessibilityLabel={`Verba de ${brl(verba.verba)}. Abrir a verba do mercado`} onPress={() => setMercado('verba')} hitSlop={12}>
-              <Text style={[s.link, { color: cores['texto-suave'] }]}>{`Verba ${brl(verba.verba).replace(/,00$/, '')} ›`}</Text>
+            <Pressable accessibilityRole="link" accessibilityLabel={`Limite de ${brl(verba.verba)}. Abrir o limite do mercado`} onPress={() => setMercado('verba')} hitSlop={12}>
+              <Text style={[s.link, { color: cores['texto-suave'] }]}>{`Limite ${brl(verba.verba).replace(/,00$/, '')} ›`}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -287,7 +287,7 @@ function ListaMercado() {
         ) : null}
         {verba && cm.previsto ? (
           <View style={s.barra}>
-            <BarraSeda parte={(verba.usado + prev.total) / verba.verba} tom={verba.sobra - prev.total < 0 ? 'erro' : 'ok'} rotulo="Previsto e já gasto, perto da verba" />
+            <BarraSeda parte={(verba.usado + prev.total) / verba.verba} tom={verba.sobra - prev.total < 0 ? 'erro' : 'ok'} rotulo="Previsto e já gasto, perto do limite" />
           </View>
         ) : null}
         {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={2}>{frase}</Text> : null}
@@ -454,7 +454,7 @@ function ListaMercado() {
             </View>
           ))}
         </CartaoVidro>
-        <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Pelo último preço de cada item naquele mercado; o que nunca foi comprado lá entra pelo da última vez em qualquer lugar.</Text>
+        <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Conta o último preço de cada item nesse mercado. Se o item nunca foi comprado lá, usa o último preço de qualquer mercado.</Text>
       </JanelaSeda>
       <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </View>

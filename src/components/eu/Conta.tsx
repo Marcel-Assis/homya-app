@@ -27,7 +27,7 @@ export function useBaixarDados() {
   return useCallback(async () => {
     if (!eu) return;
     let planos;
-    try { planos = await exportarPlanosPessoais(eu); } catch { return aviso('Não foi possível exportar os planos pessoais. Conecte à internet e tente novamente.'); }
+    try { planos = await exportarPlanosPessoais(eu); } catch { return aviso('Não deu para baixar os seus planos. Ligue a internet e tente de novo.'); }
     const atual = await supabase.auth.getSession();
     if(atual.data.session?.user.id!==eu) return;
     const texto = JSON.stringify({ ...meusDados({ ...dados, versao: versaoDoApp(), email: sessao?.user.email ?? null, eu, casas, casaId }), planos_pessoais: planos }, null, 2),
@@ -61,12 +61,12 @@ export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar:
     if (!r.ok) setErro(r.erro); // deu certo: a sessão acaba e o app volta para Entrar
   };
   const itens = [
-    `Seu login (${sessao?.user.email ?? 'este cadastro'}) é apagado e você sai de todas as casas.`,
+    `Seu cadastro (${sessao?.user.email ?? 'este cadastro'}) é apagado e você sai de todas as casas.`,
     ...(sos.length ? [`${sos.length === 1 ? 'A casa' : 'As casas'} ${sos.join(', ')}, onde só tem você, ${sos.length === 1 ? 'é apagada' : 'são apagadas'} com tudo dentro.`] : []),
     'Nas casas com outras pessoas, as tarefas e as compras continuam para elas, sem o seu nome.',
     'Seu perfil, votos, posts no mural e os avisos no celular são apagados.',
-    'Seus planos pessoais e seus registros são apagados junto com a conta.',
-    'As cópias de segurança com os seus dados somem em até 6 semanas.',
+    'Seus planos e tudo o que você anotou são apagados junto.',
+    'As cópias de segurança somem em até 6 semanas.',
   ];
   return (
     <Janela aberta={aberta} titulo="Excluir cadastro" aoFechar={fechar}>

@@ -172,7 +172,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
       ) : null}
 
       {P.log.length ? (
-        <Lancamentos g={g} log={P.log.slice(0, 8)} rotulo="Últimos lançamentos" />
+        <Lancamentos g={g} log={P.log.slice(0, 8)} rotulo="Últimos valores" />
       ) : (
         <SemLancamentos g={g} />
       )}
@@ -208,8 +208,8 @@ export function Lancamentos({ g, log, rotulo, nota }: { g: Objetivo; log: Vez[];
           {desfaz ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Apagar este lançamento de ${brl(Math.abs(x.v))}`}
-              onPress={() => aviso('Lançamento apagado', { desfazer: apagarLancamento(e!) })}
+              accessibilityLabel={`Apagar este valor de ${brl(Math.abs(x.v))}`}
+              onPress={() => aviso('Valor apagado', { desfazer: apagarLancamento(e!) })}
               className="min-h-toque min-w-toque items-center justify-center">
               <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
             </Pressable>
@@ -228,11 +228,11 @@ export function SemLancamentos({ g }: { g: Objetivo }) {
   return (
     <Vazio
           icone={divida ? CreditCard : PiggyBank}
-          titulo="Nenhum lançamento ainda"
+          titulo="Nenhum valor anotado ainda"
           texto={
             pode
               ? `Toque em ${divida ? 'Paguei' : 'Guardei'} quando ${divida ? 'pagar uma parte' : 'separar um dinheiro'}: o Homya soma e mostra quanto falta.`
-              : 'Quando alguém lançar, aparece aqui.'
+              : 'Quando alguém anotar, aparece aqui.'
           }
         />
   );
@@ -459,13 +459,13 @@ export function FormObjetivo({
               />
             </>
           ) : (
-            <Nota>Sem conta: você lança no objetivo com “Guardei” e “Tirei”.</Nota>
+            <Nota>Sem conta: você anota no objetivo com “Guardei” e “Tirei”.</Nota>
           )}
         </>
       ) : null}
 
       {tipo === 'debt' && contas.length ? (
-        <Grupo rotulo="Ligar a uma conta de Dinheiro" nota={conta ? 'Cada pagamento dessa conta abate a dívida.' : 'Sem conta: você lança no objetivo com “Paguei”.'}>
+        <Grupo rotulo="Ligar a uma conta de Dinheiro" nota={conta ? 'Cada pagamento dessa conta abate a dívida.' : 'Sem conta: você anota no objetivo com “Paguei”.'}>
           {[{ id: '', title: 'Nenhuma', installments: null }, ...contas].map(c => (
             <Pressable
               key={c.id || 'nenhuma'}
@@ -483,7 +483,7 @@ export function FormObjetivo({
       ) : null}
 
       {casa && (!g || g.created_by === eu) ? (
-        <Grupo nota={soEu ? 'Ninguém mais da casa vê este objetivo.' : 'Todos da casa veem e podem lançar o que puseram.'}>
+        <Grupo nota={soEu ? 'Ninguém mais da casa vê este objetivo.' : 'Todos da casa veem e podem anotar o que puseram.'}>
           <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
         </Grupo>
       ) : null}

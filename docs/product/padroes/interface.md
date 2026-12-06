@@ -21,6 +21,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
   categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`, `cat-transporte`, `cat-saude`, `cat-lazer`, `cat-outros`) e na foto do
   morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
+  No escuro, a pessoa pode trocar a Luz por um papel de parede "dobras" bem escuro (Curva ou Dobra, `EscolherFundo`, imagens em
+  `src/tema/papeis.ts`, DEC-M-044): luz só na borda das folhas, sem traço solto; papel novo sai do gerador e entra nas quatro cores.
   Conta e gasto levam a cor do tipo (`corDoTipo` em `regras/hojeSeda.ts`, por família: moradia verde, consumo âmbar, mercado azul,
   transporte ciano, saúde rosa, lazer e educação lima, o resto cinza), a mesma na faixa da lista e na barra de "Para onde foi"; tarefa é
   ametista (`cat-limpeza`), que nenhum gasto usa (Gus 06/12/2026).
@@ -152,6 +154,10 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 
 ## Textos, datas e campos
 
+- **Linguagem simples** (Gus 06/12/2026, sempre): todo texto do app, guias inclusive, se escreve para quem é leigo. Frases curtas, uma ideia por frase,
+  dizendo onde tocar e o que acontece. Sem termo técnico nem de banco: "internet" (não "conexão" nem "rede"), "sair" (não "encerrar a sessão"),
+  "anotar" (não "lançar"), "limite" (não "verba"), "aproximado" (não "estimativa"), "site da nota fiscal" (não "Sefaz"), "aparelho" ou "celular"
+  (não "dispositivo"), "tente de novo" (não "tente novamente a operação"). Palavra que a pessoa pode não conhecer (pomodoro, 16:8) vem explicada na primeira vez.
 - **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
   "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
 - **Campos de número** (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra. `Campo` e `EntradaDeTexto` levam `mascara` (`src/lib/mascaras.ts`), que abre o teclado de números:
