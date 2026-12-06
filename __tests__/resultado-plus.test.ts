@@ -99,3 +99,46 @@ describe('Finanças no Plus (Gus, 06/12/2026)', () => {
     expect(l.map(([q]: [string]) => q)).toEqual(['Hoje', '4 de janeiro', '6 de janeiro']);
   });
 });
+
+describe('Levar para a planilha', () => {
+  const { csvDoMes } = require('@/dados/regras/planilha');
+  it('CSV com ponto e vírgula, centavos com vírgula, data brasileira e aspas quando precisa', () => {
+    const csv: string = csvDoMes({ saiu: [{ d: '2026-12-05', t: 'Luz; casa', v: 186.4, c: 'Moradia', sub: 'Conta paga' }], entrou: [{ d: '', t: 'Sua renda', v: 6500, sub: 'Todo mês', entrou: true }] });
+    const l = csv.replace('﻿', '').trim().split('\n');
+    expect(l[0]).toBe('Data;Descrição;Tipo;Detalhe;Entrou ou saiu;Valor (R$)');
+    expect(l[1]).toBe(';Sua renda;Entrada;Todo mês;Entrou;6500,00');
+    expect(l[2]).toBe('05/12/2026;"Luz; casa";Moradia;Conta paga;Saiu;-186,40');
+  });
+});
+
+describe('Colar o extrato do banco', () => {
+  const { lerExtrato } = require('@/dados/regras/extrato');
+  it('acha data, descrição, valor, entrada e o tipo', () => {
+    const r = lerExtrato('05/12 PIX ENVIADO Fulano -150,00\n06/12/2026 Supermercado Dia R$ 1.234,56 D\nSaldo do dia 900,00\nUber 18,90\n03/12 Salário 6.500,00 C\nlinha sem valor', '2026-12-06');
+    expect(r).toEqual([
+      { dia: '2026-12-05', titulo: 'PIX ENVIADO Fulano', valor: 150, entrada: false, tipo: 'Outros' },
+      { dia: '2026-12-06', titulo: 'Supermercado Dia', valor: 1234.56, entrada: false, tipo: 'Mercado' },
+      { dia: '2026-12-06', titulo: 'Uber', valor: 18.9, entrada: false, tipo: 'Transporte' },
+      { dia: '2026-12-03', titulo: 'Salário', valor: 6500, entrada: true, tipo: 'Entrada' },
+    ]);
+  });
+});
+
+describe('Dividir pela renda', () => {
+  const { pctPelaRenda } = require('@/dados/regras/dividirGasto');
+  it('a parte de cada um na soma das rendas, fechando 100', () => {
+    expect(pctPelaRenda(['a', 'b'], (u: string) => (u === 'a' ? 6000 : 4000))).toEqual({ a: '60', b: '40' });
+    expect(pctPelaRenda(['a', 'b', 'c'], () => 1000)).toEqual({ a: '33,4', b: '33,3', c: '33,3' });
+    expect(pctPelaRenda(['a', 'b'], (u: string) => (u === 'a' ? 5000 : null))).toBeNull();
+  });
+});
+
+describe('O mês fechou', () => {
+  const { mesQueFechou } = require('@/dados/regras/dinheiroSeda');
+  it('só do dia 1 ao 3, com sobra, comparação e limites', () => {
+    const r = mesQueFechou({ hoje: '2027-01-02', saiu: 4000, renda: 6500, saiuAntes: 5000, passaram: ['Mercado'], nomeMes: 'dezembro' });
+    expect(r.titulo).toBe('Dezembro fechou: saiu R$ 4.000,00');
+    expect(r.linhas).toEqual(['Sobraram R$ 2.500,00 da renda.', 'Saiu 20% menos que no mês anterior.', 'Passou do limite em Mercado.']);
+    expect(mesQueFechou({ hoje: '2027-01-04', saiu: 4000, renda: 6500, saiuAntes: 0, passaram: [], nomeMes: 'dezembro' })).toBeNull();
+  });
+});

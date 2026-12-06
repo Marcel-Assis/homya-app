@@ -74,3 +74,42 @@ export function quandoFoi(dia: string, hoje: string): string {
   if (dias > 1 && dias < 7) return SIGLAS[new Date(a, m - 1, d).getDay()].toLowerCase();
   return `dia ${d}`;
 }
+
+/* O mês numa tela (Finanças à altura do nome, Gus 06/12/2026: o que a planilha do orçamento faz): cada tipo com o que já saiu e o previsto
+   (o limite do Plano, quando há; senão, o que já saiu mais o que ainda vem nas contas do mês), a parte que já foi e o tom da barra;
+   embaixo, o total previsto e a sobra prevista (a renda menos o previsto). real e prev: os tipos de totalDoMes com e sem soReal */
+export type LinhaDoMes = { tipo: string; saiu: number; previsto: number; limite: boolean; parte: number; tom: 'ok' | 'alerta' | 'erro' };
+export function mesNumaTela(real: Record<string, number>, prev: Record<string, number>, lims: { c: string; L: number }[], renda: number) {
+  const L = new Map(lims.map(x => [x.c, x.L]));
+  const tipos = [...new Set([...Object.keys(prev), ...Object.keys(real), ...L.keys()])];
+  const linhas: LinhaDoMes[] = tipos
+    .map(t => {
+      const saiu = Math.round((real[t] || 0) * 100) / 100;
+      const limite = L.has(t);
+      const previsto = Math.round((limite ? L.get(t)! : Math.max(prev[t] || 0, saiu)) * 100) / 100;
+      const parte = previsto > 0 ? Math.min(1, saiu / previsto) : saiu > 0 ? 1 : 0;
+      const tom: LinhaDoMes['tom'] = saiu > previsto + 0.004 ? 'erro' : limite && parte >= 0.8 ? 'alerta' : 'ok';
+      return { tipo: t, saiu, previsto, limite, parte, tom };
+    })
+    .filter(x => x.saiu > 0 || x.previsto > 0)
+    .sort((a, b) => b.previsto - a.previsto || b.saiu - a.saiu);
+  const previsto = Math.round(linhas.reduce((s, x) => s + Math.max(x.previsto, x.saiu), 0) * 100) / 100;
+  const saiu = Math.round(linhas.reduce((s, x) => s + x.saiu, 0) * 100) / 100;
+  return { linhas, previsto, saiu, sobra: Math.round((renda - previsto) * 100) / 100 };
+}
+
+/* O mês fechou (Finanças à altura do nome, Gus 06/12/2026): do dia 1 ao 3, no alto de Finanças, o resumo do mês que passou, como a
+   aba da planilha que se fecha: quanto saiu, quanto sobrou da renda, onde passou do limite e a comparação com o mês de antes.
+   null sem nada anotado no mês que passou, ou depois do dia 3 */
+export function mesQueFechou(o: { hoje: string; saiu: number; renda: number; saiuAntes: number; passaram: string[]; nomeMes: string }) {
+  if (+o.hoje.slice(8, 10) > 3 || !(o.saiu > 0)) return null;
+  const sobra = Math.round((o.renda - o.saiu) * 100) / 100;
+  const dif = o.saiuAntes > 0 ? Math.round(((o.saiu - o.saiuAntes) / o.saiuAntes) * 100) : null;
+  const linhas: string[] = [];
+  if (o.renda > 0) linhas.push(sobra >= 0 ? `Sobraram ${brlCurto(sobra)} da renda.` : `Saiu ${brlCurto(-sobra)} a mais do que entrou.`);
+  if (dif != null && dif !== 0) linhas.push(dif < 0 ? `Saiu ${-dif}% menos que no mês anterior.` : `Saiu ${dif}% mais que no mês anterior.`);
+  if (o.passaram.length) linhas.push(`Passou do limite em ${o.passaram.join(', ')}.`);
+  else if (o.renda > 0) linhas.push('Nenhum limite estourado.');
+  return { titulo: `${o.nomeMes.slice(0, 1).toUpperCase()}${o.nomeMes.slice(1)} fechou: saiu ${brlCurto(o.saiu)}`, linhas };
+}
+const brlCurto = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

@@ -14,7 +14,7 @@ import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { analiseDoMes } from '@/dados/regras/analises';
 import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
-import { CORES_DOS_TIPOS, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
+import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
 import { linhaDoTeste, PLAN_TRIAL } from '@/dados/regras/planos';
 import { diasParaFecharOMes, precoEnquadrado, PROMESSA_DO_PLUS } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
@@ -92,9 +92,9 @@ export function FinancasNoPlus() {
                 <PreviaNumero rotulo={`${Maiuscula(mes)} custou para a casa`} valor={brl(3713.35)} />
                 <PreviaBarras
                   linhas={[
-                    { nome: 'Moradia', valor: brl(2400), parte: 1, cor: CORES_DOS_TIPOS[0] },
-                    { nome: 'Mercado', valor: brl(699.55), parte: 0.29, cor: CORES_DOS_TIPOS[1] },
-                    { nome: 'Lazer', valor: brl(310), parte: 0.13, cor: CORES_DOS_TIPOS[2] },
+                    { nome: 'Moradia', valor: brl(2400), parte: 1, cor: corDoTipo('Moradia') },
+                    { nome: 'Mercado', valor: brl(699.55), parte: 0.29, cor: corDoTipo('Mercado') },
+                    { nome: 'Lazer', valor: brl(310), parte: 0.13, cor: corDoTipo('Lazer') },
                   ]}
                 />
               </>
@@ -102,7 +102,7 @@ export function FinancasNoPlus() {
               <>
                 <PreviaNumero rotulo={`${Maiuscula(mes)} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(p.saiu)} />
                 {p.fatias.length ? (
-                  <PreviaBarras linhas={p.fatias.map((x, i) => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / p.maior, cor: CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length] }))} />
+                  <PreviaBarras linhas={p.fatias.map(x => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / p.maior, cor: corDoTipo(x.tipo) }))} />
                 ) : null}
               </>
             )}

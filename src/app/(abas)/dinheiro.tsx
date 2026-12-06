@@ -16,7 +16,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ChevronLeft, ChevronRight, Coins, House, Lock, Plus as Mais, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
@@ -24,14 +24,14 @@ import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { FinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
-import { nomeDoTipo } from '@/components/dinheiro/tipos';
+import { JanelaBanco } from '@/components/dinheiro/Banco';
+import { JanelaColarExtrato, useLevarParaPlanilha } from '@/components/dinheiro/Planilha';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { gravar, ler } from '@/lib/guardado';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
-import { CartaoDoResultado, PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { usePerfil } from '@/dados/perfil';
 import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
@@ -39,12 +39,11 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useHomya2Liberado } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
-import { analiseDoMes } from '@/dados/regras/analises';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
-import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
+import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor } from '@/dados/regras/dinheiro';
+import { planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
-import { corDoTipo, cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
+import { corDoTipo, mesNumaTela, mesQueFechou, cartaoDoMes, colunaDaConta, fraseDoAcerto, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -96,6 +95,8 @@ export default function Dinheiro() {
   const [novoBolso, setNovoBolso] = useState(false);
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
+  const [banco, setBanco] = useState(false);
+  const [colar, setColar] = useState(false);
   const [renda, setRenda] = useState(false);
   const guia = useGuiaDaAba('dinheiro'); // o ? do alto abre o guia da aba de novo
   const [montar, setMontar] = useState(false);
@@ -139,6 +140,24 @@ export default function Dinheiro() {
   const { cfg: cfgBolso } = useBolsos();
   const planoAt = doBolso ? (cfgBolso(bolso)?.plan ?? null) : dados.planoDinheiro;
   const lims = useMemo(() => (k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo').lims : []), [d, planoAt, k, agora, euU, hoje]);
+  const levarParaPlanilha = useLevarParaPlanilha(k, vista);
+  /* o mês que fechou (dia 1 a 3): o que saiu, a renda, o mês antes dele e os limites que passaram */
+  const antes = somarMeses(agora, -1);
+  const [fechouVisto, setFechouVisto] = useState<boolean | null>(null);
+  useEffect(() => {
+    ler<boolean>(`homya-mes-fechou-${antes}`, false).then(setFechouVisto);
+  }, [antes]);
+  const esconderFechou = () => {
+    setFechouVisto(true);
+    gravar(`homya-mes-fechou-${antes}`, true);
+  };
+  const fechou = useMemo(() => {
+    if (fechouVisto !== false || histDesde) return null;
+    const A = totalDoMes(d, antes, euU, hoje, vista, true);
+    const passaram = planoDoMes(d, planoAt, antes, euU, hoje, 'tudo').lims.filter(x => x.v > x.L).map(x => nomeNoPlano(x.c));
+    return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
+  }, [fechouVisto, histDesde, d, antes, euU, hoje, vista, planoAt]);
+  const mesTela = useMemo(() => mesNumaTela(totalDoMes(d, k, euU, hoje, vista, true).tipos, T.tipos, lims, M.renda), [d, k, euU, hoje, vista, T, lims, M.renda]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
   const comecar = !dep && k === agora && !dados.contas.length && !M.renda;
@@ -304,17 +323,8 @@ export default function Dinheiro() {
     else if (t === 'Outros') abrirAnalises();
     else router.push({ pathname: '/dinheiro/categoria/[k]', params: { k: t, mes: k, vista } });
   };
-  const fatiasDoMes = useMemo(() => analiseDoMes(d, k, euU, hoje, vista).partes.slice(0, 4), [d, k, euU, hoje, vista]);
-  const maiorFatia = Math.max(...fatiasDoMes.map(x => x.v), 1);
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
-  /* a prévia do Plus no Grátis: o mês da casa inteira (vista Casa, sem o filtro de bolso), o que ela vai ver no Plus */
-  const vistaPlus: Vista = varios ? 'casa' : 'eu';
-  const previaPlus = useMemo(() => {
-    if (!gratis || k !== agora) return null;
-    const a = analiseDoMes(d0, k, euU, hoje, vistaPlus).partes.slice(0, 4);
-    return { fatias: a, maior: Math.max(...a.map(x => x.v), 1), saiu: totalDoMes(d0, k, euU, hoje, vistaPlus, true).saiu, dividas: varios ? quemDeve(d0, k, hoje) : [] };
-  }, [gratis, k, agora, d0, euU, hoje, vistaPlus, varios]);
 
   /* no Grátis, Finanças inteira fica no Plus (Gus, 06/12/2026): a aba mostra a prévia do módulo todo e o teste de 7 dias */
   if (gratis)
@@ -374,6 +384,28 @@ export default function Dinheiro() {
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${filtro}`}>
         <View style={s.blocos}>
+          {/* 0. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
+          {fechou && k === agora ? (
+            <CartaoVidro>
+              <View style={s.valorLinha}>
+                <Text style={[s.limiteNome, s.flex, { color: cores.texto }]} accessibilityRole="header">
+                  {fechou.titulo}
+                </Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Esconder o resumo" onPress={esconderFechou} style={s.fechar}>
+                  <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+                </Pressable>
+              </View>
+              {fechou.linhas.map(l => (
+                <Text key={l} style={[s.detalhe, { color: cores['texto-suave'] }]}>
+                  {l}
+                </Text>
+              ))}
+              <View style={s.botoes}>
+                <BotaoSeda titulo={`Ver ${nomeMes(somarMeses(agora, -1))}`} contorno onPress={() => setK(somarMeses(agora, -1))} />
+              </View>
+            </CartaoVidro>
+          ) : null}
+
           {/* 1. O cartão do mês */}
           <CartaoVidro>
             <View style={s.linhaTopo}>
@@ -520,106 +552,48 @@ export default function Dinheiro() {
             </SecaoSeda>
           ) : null}
 
-          {/* 5. Para onde foi: os tipos que mais levaram no mês, com a barra de cada um (o que saiu de verdade, como as Análises);
-              o toque no tipo abre a página dele (o Mercado, o histórico do mercado; o Carro, o carro) e o título, as Análises */}
-          {previaPlus && (previaPlus.fatias.length || previaPlus.dividas.length) ? (
-            <CartaoDoResultado aba="dinheiro" mes={k} moradores={dados.membros.length}>
-              <PreviaNumero rotulo={`${Maiuscula(mes)} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(previaPlus.saiu)} nota={previaPlus.fatias.length ? 'Para onde foi cada real:' : undefined} />
-              {previaPlus.fatias.length ? (
-                <PreviaBarras linhas={previaPlus.fatias.map(x => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / previaPlus.maior, cor: corDoTipo(x.tipo) }))} />
-              ) : null}
-              {lims.slice(0, 1).map(x => (
-                <PreviaBarras key={x.c} linhas={[{ nome: `${nomeNoPlano(x.c)} contra o combinado`, valor: `${brl(x.v)} de ${brl(x.L)}`, parte: partDoLimite(x.v, x.L), cor: x.v > x.L ? 'erro' : 'ok' }]} />
-              ))}
-              {previaPlus.dividas.slice(0, 1).map(x => (
-                <PreviaAcerto key={x.de + x.para} de={dados.membros.find(m => m.user_id === x.de)?.display_name ?? '?'} para={dados.membros.find(m => m.user_id === x.para)?.display_name ?? '?'} frase={fraseDoAcerto(x.de, x.para, eu, u => nome(u, true))} valor={brl(x.v)} />
-              ))}
-            </CartaoDoResultado>
-          ) : null}
-
-          {fatiasDoMes.length && !gratis ? (
-            <SecaoSeda titulo="Para onde foi" acao={{ titulo: 'Análises', aoTocar: abrirAnalises, rotulo: 'Abrir as Análises' }}>
-              <CartaoVidro>
-                {fatiasDoMes.map((x, i) => (
-                  <Pressable
-                    key={x.tipo}
-                    style={i ? s.limiteMais : undefined}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${nomeDoTipo(x.tipo)}: ${brl(x.v)}`}
-                    onPress={() => abrirTipo(x.tipo)}>
-                    <View style={s.valorLinha}>
-                      <Text style={[s.limiteNome, { color: cores.texto }]}>{nomeDoTipo(x.tipo)}</Text>
-                      <Text style={[s.valorLista, { color: cores.texto }]}>{brl(x.v)}</Text>
-                    </View>
-                    <View style={s.limiteBarra}>
-                      <View style={[s.barraFundo, { backgroundColor: cores.barra }]}>
-                        <View style={[s.barraCheia, { width: `${(x.v / maiorFatia) * 100}%`, backgroundColor: cores[corDoTipo(x.tipo)] }]} />
-                      </View>
-                    </View>
-                  </Pressable>
-                ))}
-              </CartaoVidro>
-            </SecaoSeda>
-          ) : null}
-
-          {/* 6. Os últimos gastos do mês; o título abre o Extrato */}
-          {ultimos.length && !gratis ? (
-            <SecaoSeda titulo="Últimos gastos" acao={{ titulo: 'Extrato', aoTocar: () => abrirGastos(), rotulo: 'Abrir o extrato' }}>
-              <CartaoVidro>
-                {ultimos.map((g, i) => (
-                  <View key={g.id}>
-                    {i ? <DivisorSeda /> : null}
-                    <LinhaSeda
-                      titulo={g.title}
-                      detalhe={[quandoFoi(g.day, hoje), g.user_id !== eu && varios ? nome(g.user_id, true) : g.category ? nomeDoTipo(g.category) : ''].filter(Boolean).join(' · ')}
-                      valor={brl(Number(g.amount))}
-                      aoTocar={() => abrirGastos()}
-                      rotulo={`${g.title}, ${brl(Number(g.amount))}. Abrir o extrato`}
-                    />
-                  </View>
-                ))}
-              </CartaoVidro>
-            </SecaoSeda>
-          ) : null}
-
-          {/* em "Seu", a sua parte da casa entra como um gasto seu; o toque mostra as contas da casa (Tudo).
-              Se ela já está em "Para onde foi", não se repete (varredura, Gus 04/12) */}
-          {M.parteCasa && M.parteCasa.v > 0 && !fatiasDoMes.some(x => x.tipo === 'Sua parte da casa') ? (
-            <CartaoVidro>
-              <LinhaSeda
-                icone={House}
-                titulo="Sua parte da casa"
-                detalhe={M.parteCasa.poe ? 'o que você põe na casa' : 'o que você pagou'}
-                valor={brl(M.parteCasa.v)}
-                aoTocar={() => mudarBolsoAberto('tudo')}
-                rotulo={`Sua parte da casa: ${brl(M.parteCasa.v)}, ver as contas da casa`}
-              />
-            </CartaoVidro>
-          ) : null}
-
-          {/* 5. Os limites por tipo do Plano, à vista: quanto já foi e quanto ainda dá */}
-          {(lims.length || (!dep && k === agora)) && !gratis ? (
-            <SecaoSeda titulo="Limites do mês" acao={{ titulo: 'Plano', aoTocar: abrirPlano, rotulo: 'Abrir o Plano' }}>
-              {!lims.length ? (
-                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Diga quanto pode ir para o mercado, o lazer e o resto: o Homya avisa antes de passar.</Text>
+          {/* 5. O mês numa tela (Finanças à altura do nome, Gus 06/12/2026; no lugar de Para onde foi, Últimos gastos e Limites): cada
+              tipo com o que saiu e o previsto, como a planilha do orçamento, e embaixo a sobra prevista. O tipo abre a página dele */}
+          {mesTela.linhas.length || !dep ? (
+            <SecaoSeda titulo="O mês" acao={{ titulo: 'Plano', aoTocar: abrirPlano, rotulo: 'Abrir o Plano do mês' }}>
+              {!mesTela.linhas.length ? (
+                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Anote as contas e os gastos: aqui aparece o mês inteiro, o que saiu e o que ainda vem.</Text>
               ) : (
-              <CartaoVidro>
-                {lims.map((x, i) => {
-                  const e = limiteEstado(x);
-                  const tom = e === 'atrasado' ? 'erro' : e === 'hoje' ? 'alerta' : 'ok';
-                  return (
-                    <View key={x.c} style={i ? s.limiteMais : undefined}>
+                <CartaoVidro>
+                  <View style={s.valorLinha}>
+                    <Text style={[s.mini, { color: cores['texto-suave'] }]}>Tipo</Text>
+                    <Text style={[s.mini, { color: cores['texto-suave'] }]}>Saiu de previsto</Text>
+                  </View>
+                  {mesTela.linhas.map(x => (
+                    <Pressable
+                      key={x.tipo}
+                      style={s.limiteMais}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${nomeNoPlano(x.tipo)}: saiu ${brl(x.saiu)} de ${brl(x.previsto)} previstos${x.limite ? ', com limite' : ''}`}
+                      onPress={() => abrirTipo(x.tipo)}>
                       <View style={s.valorLinha}>
-                        <Text style={[s.limiteNome, { color: cores.texto }]}>{nomeNoPlano(x.c)}</Text>
-                        <Text style={[s.mini, { color: e === 'normal' ? cores['texto-suave'] : cores[tom] }]}>{limiteTxt(x, brl)}</Text>
+                        <Text style={[s.limiteNome, { color: cores.texto }]}>{nomeNoPlano(x.tipo)}</Text>
+                        <Text style={[s.mini, { color: x.tom === 'ok' ? cores.texto : cores[x.tom] }]}>{`${brl(x.saiu)} de ${brl(x.previsto)}${x.limite ? ' · limite' : ''}`}</Text>
                       </View>
                       <View style={s.limiteBarra}>
-                        <BarraSeda parte={partDoLimite(x.v, x.L)} tom={tom} rotulo={`${nomeNoPlano(x.c)}: ${brl(x.v)} de ${brl(x.L)}`} />
+                        <BarraSeda parte={x.parte} tom={x.tom} />
                       </View>
+                    </Pressable>
+                  ))}
+                  <View style={s.limiteMais}>
+                    <DivisorSeda />
+                  </View>
+                  <View style={[s.valorLinha, s.limiteMais]}>
+                    <Text style={[s.limiteNome, { color: cores.texto }]}>Previsto para sair</Text>
+                    <Text style={[s.valor, { color: cores.texto }]}>{brl(mesTela.previsto)}</Text>
+                  </View>
+                  {M.renda ? (
+                    <View style={[s.valorLinha, s.limiteMais]}>
+                      <Text style={[s.limiteNome, { color: cores.texto }]}>{mesTela.sobra >= 0 ? 'Sobra prevista' : 'Falta no mês'}</Text>
+                      <Text style={[s.valor, { color: mesTela.sobra >= 0 ? cores.ok : cores.erro }]}>{brl(Math.abs(mesTela.sobra))}</Text>
                     </View>
-                  );
-                })}
-              </CartaoVidro>
+                  ) : null}
+                </CartaoVidro>
               )}
             </SecaoSeda>
           ) : null}
@@ -738,8 +712,33 @@ export default function Dinheiro() {
               )}
             </SecaoSeda>
           ) : null}
+
+          {/* 10. Mais de Finanças: o que abre com um toque (aba mais curta, Gus 06/12/2026) e o que a planilha fazia */}
+          <SecaoSeda titulo="Mais de Finanças">
+            <CartaoVidro>
+              <LinhaSeda icone={ReceiptText} titulo="Extrato do mês" detalhe={ultimos[0] ? `último: ${ultimos[0].title}, ${quandoFoi(ultimos[0].day, hoje)}` : 'tudo o que entrou e saiu'} aoTocar={() => abrirGastos()} />
+              <DivisorSeda />
+              <LinhaSeda icone={ChartPie} titulo="Análises" detalhe="os meses e o ano, comparados" aoTocar={abrirAnalises} />
+              {k === agora ? (
+                <>
+                  <DivisorSeda />
+                  <LinhaSeda icone={Landmark} titulo="Conferir com o banco" detalhe="o que o Homya espera contra o saldo do banco" aoTocar={() => setBanco(true)} />
+                </>
+              ) : null}
+              {!dep ? (
+                <>
+                  <DivisorSeda />
+                  <LinhaSeda icone={ClipboardPaste} titulo="Colar o extrato do banco" detalhe="as linhas copiadas viram gastos de uma vez" aoTocar={() => setColar(true)} />
+                </>
+              ) : null}
+              <DivisorSeda />
+              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} aoTocar={levarParaPlanilha} />
+            </CartaoVidro>
+          </SecaoSeda>
         </View>
       </Troca>
+      <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
+      <JanelaColarExtrato aberta={colar} aoFechar={() => setColar(false)} />
 
       <JanelaConta
         aberta={!!conta}
@@ -787,6 +786,8 @@ const s = StyleSheet.create({
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   renda: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
+  flex: { flex: 1 },
+  fechar: { minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'flex-end', justifyContent: 'center' },
   acerto: { marginTop: ESPACO_SEDA[3] },
   divida: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
   dividaTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
