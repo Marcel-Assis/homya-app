@@ -22,7 +22,6 @@ import {
   Janela,
   Linha,
   LinhaChave,
-  MaisOpcoes,
   QuemVe,
   Segmentado,
   SetaQueGira,
@@ -91,14 +90,6 @@ export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: (
 }
 
 const HORAS = ['08:00', '12:00', '18:00', '20:00'];
-const CADA: [number, string][] = [
-  [1, 'Todo dia'],
-  [2, 'A cada 2 dias'],
-  [3, 'A cada 3 dias'],
-  [7, 'Toda semana'],
-  [15, 'A cada 15 dias'],
-  [30, 'A cada 30 dias'],
-];
 const nomeCurto = (nome: string) => nome.split(' ')[0];
 /* os atalhos de duração (T_DURS do PWA) e de "Até quando" (em dias a partir do dia da tarefa) */
 const DURACOES: [number, string][] = [
@@ -113,13 +104,7 @@ const ATE: [number, string][] = [
   [30, '1 mês'],
   [90, '3 meses'],
 ];
-const SEMANA_ATALHOS: [string, string][] = [
-  ['12345', 'Dias úteis'],
-  ['06', 'Fim de semana'],
-  ['0123456', 'Todo dia'],
-];
 const minDaHora = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
-const ordenado = (ds: number[]) => [...new Set(ds)].sort().join('');
 
 /* rascunho: a tarefa de uma meta (curadoria 31/10), sem a janela em volta; "Pronto" confere e devolve o formulário, e a meta cria
    junto ao tocar em "Criar meta" */
@@ -337,17 +322,28 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             ) : null}
           </>
         ) : null}
-        <Escolha<TipoRepetir>
+        {/* Repete simples (Gus, 06/12/2026: "deixar simplificado pro usuário entender"): os ritmos comuns direto na lista;
+            "A cada alguns dias" abre os números embaixo */}
+        <Escolha<string>
           titulo="Repete"
           icone={Repeat}
           opcoes={[
             ['', 'Não'],
-            ['d', 'A cada alguns dias'],
+            ['d1', 'Todo dia'],
             ['w', 'Toda semana'],
             ['m', 'Todo mês'],
+            ['d', 'A cada alguns dias'],
           ]}
-          valor={f.repete}
-          aoEscolher={v => (v && travaRepete ? planos.abrir(fraseDoLimite('rotinas')) : mudar({ repete: v, ...(v ? {} : { ate: '', freq: false }) }), setAberta(null))}
+          valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
+          mostra={f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : f.repete === 'w' && (f.semanas || 1) > 1 ? 'A cada 2 semanas' : undefined}
+          aoEscolher={v => {
+            setAberta(null);
+            if (v && travaRepete) return planos.abrir(fraseDoLimite('rotinas'));
+            if (!v) return mudar({ repete: '', ate: '', freq: false });
+            if (v === 'd1') return mudar({ repete: 'd', cada: 1 });
+            if (v === 'd') return mudar({ repete: 'd', cada: f.cada > 1 ? f.cada : 2 });
+            mudar({ repete: v as TipoRepetir, ...(v === 'w' && !f.semana.length ? { semana: [new Date(`${f.dia}T12:00:00`).getDay()] } : {}) });
+          }}
           aberta={aberta === 'repete'}
           aoAbrir={() => abrir('repete')}
         />
@@ -355,28 +351,25 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       {planos.janela}
       {f.repete === 'd' ? (
         <>
-          <Fichas
-            rotulo="A cada quantos dias"
-            opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]}
-            valor={f.cada}
-            aoTocar={v => mudar({ cada: v })}
-          />
-          <View className="h-3" />
-          <Rotulo>A próxima conta da</Rotulo>
-          <Segmentado<string>
-            rotulo="A próxima conta da"
-            opcoes={[
-              ['0', 'Data marcada'],
-              ['1', 'Depois de feita'],
-            ]}
-            valor={f.depoisDeFeita ? '1' : '0'}
-            aoMudar={v => mudar({ depoisDeFeita: v === '1' })}
-          />
-          <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-            {f.depoisDeFeita
-              ? `A próxima vem ${f.cada === 1 ? '1 dia' : `${f.cada} dias`} depois do dia em que você fizer, mesmo adiantada.`
-              : 'Mantém o ritmo do calendário: a próxima continua no dia combinado.'}
-          </Texto>
+          {f.cada > 1 ? (
+            <>
+              <Fichas
+                rotulo="A cada quantos dias"
+                opcoes={[...new Set([2, 3, 7, 15, 30, f.cada])].sort((a, b) => a - b).map(n => [n, `A cada ${n} dias`] as [number, string])}
+                valor={f.cada}
+                aoTocar={v => mudar({ cada: v })}
+              />
+              <View className="h-3" />
+            </>
+          ) : null}
+          <Grupo
+            nota={
+              f.depoisDeFeita
+                ? `A próxima vem ${f.cada === 1 ? '1 dia' : `${f.cada} dias`} depois do dia em que você fizer.`
+                : 'A próxima fica no dia marcado, mesmo se você fizer antes ou depois.'
+            }>
+            <LinhaChave titulo="Contar a partir de quando fizer" ligado={f.depoisDeFeita} aoMudar={v => mudar({ depoisDeFeita: v })} />
+          </Grupo>
           {/* todo dia com hora, na nova: mais horários no mesmo dia (o remédio de 12 em 12 h) */}
           {!t && f.cada === 1 && lerHora(f.hora) ? (
             <>
@@ -436,13 +429,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
               if (novo.length) mudar({ semana: novo });
             }}
           />
-          <View className="h-2" />
-          <Fichas<string>
-            rotulo="Atalhos"
-            opcoes={SEMANA_ATALHOS}
-            valor={SEMANA_ATALHOS.find(([k]) => k === ordenado(f.semana))?.[0] ?? null}
-            aoTocar={k => mudar({ semana: [...k].map(Number) })}
-          />
           <View className="h-3" />
           {/* de quanto em quanto tempo volta, em palavras do dia a dia (Gus 02/11: "A cada 1 semana | 2 semanas" confundia) */}
           <Segmentado<string>
@@ -461,18 +447,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             rotulo="Dia do mês"
             opcoes={[
               [Number(f.dia.slice(8, 10)), `Dia ${Number(f.dia.slice(8, 10))}`],
+              ...(f.diaMes > 0 && f.diaMes !== Number(f.dia.slice(8, 10)) ? [[f.diaMes, `Dia ${f.diaMes}`] as [number, string]] : []),
               [-1, 'Último dia'],
             ]}
             valor={f.diaMes}
             aoTocar={v => mudar({ diaMes: v })}
-          />
-          <View className="h-3" />
-          <Campo
-            rotulo="Ou outro dia"
-            value={f.diaMes > 0 ? String(f.diaMes) : ''}
-            onChangeText={v => mudar({ diaMes: Number(v.replace(/\D/g, '').slice(0, 2)) || 0 })}
-            keyboardType="number-pad"
-            placeholder="5"
           />
           <Erro frase={erros.diaMes} />
         </>
@@ -510,23 +489,9 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       ) : null}
 
       {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026: "tive que achar o menu de quem vê em mais opções") */}
-      {junto ? (
-        <Grupo nota={f.soEu ? 'Só você vê. Não conta pontos para a casa.' : undefined}>
-          <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
-        </Grupo>
-      ) : null}
-
-      <MaisOpcoes
-        resumo={junto && !f.soEu ? 'Quem faz, cômodo e passos' : f.soEu ? 'Passos' : 'Cômodo e passos'}
-        valor={f.passos.length ? `${f.passos.length} passos` : undefined}
-        aberta={!!t}>
-        <>
-      <Grupo
-        nota={
-          f.comodos.length > 1
-              ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.'
-              : undefined
-        }>
+      {/* Quem vê à vista (Gus, 06/12/2026); Quem faz e Cômodo logo embaixo, só quando a casa vê */}
+      <Grupo nota={f.soEu ? 'Só você vê. Não conta pontos para a casa.' : f.comodos.length > 1 ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.' : undefined}>
+        {junto ? <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} /> : null}
         {junto && !f.soEu ? (
           <Escolha
             titulo="Quem faz"
@@ -605,8 +570,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
       <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} quemOk={junto && !f.soEu} />
-        </>
-      </MaisOpcoes>
       {t ? <Dentro t={t} /> : null}
 
       <View className="h-6" />

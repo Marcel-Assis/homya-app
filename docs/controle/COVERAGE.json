@@ -3696,7 +3696,9 @@
   },
   "src/components/casa/Quando.tsx": {
    "modulo": "casa",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/casa/QuemFez.tsx": {
    "modulo": "casa",
@@ -4463,6 +4465,12 @@
   "src/components/ui/Segmentado.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/Seletores.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/ui/Sol.tsx": {
    "modulo": "design-system",
@@ -5738,10 +5746,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 598,
-   "ligados": 360,
+   "total": 599,
+   "ligados": 362,
    "justificados": 160,
-   "soPeloModulo": 78,
+   "soPeloModulo": 77,
    "semClassificacao": 0
   }
  }

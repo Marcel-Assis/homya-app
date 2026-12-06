@@ -3,6 +3,7 @@ export * from './Texto';
 export * from './Icone';
 export * from './Botao';
 export * from './Lista';
+export * from './Seletores';
 export * from './Segmentado';
 export * from './Campo';
 export * from './Janela';

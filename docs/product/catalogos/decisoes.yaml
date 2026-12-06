@@ -1191,10 +1191,22 @@ decisoes:
   datas:
   - 06/12/2026
   fonte: 'thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagem do Gus às 13:38Z ("quero que a parte pessoal seja totalmente pessoal ... tive que achar o menu de quem vê, em mais opcoes, precisamos melhorar isso geral")'
-  texto: 'O que se cria a partir do Pessoal (a aba e as páginas dela: Rotina, hábitos, Minhas listas) nasce "Só eu": tarefa, compromisso, hábito, projeto, e o gasto e a conta do + vão para o bolso Pessoal. O chat da IA aberto pelo Pessoal propõe tudo só da pessoa, a não ser que ela peça para a casa. Nas outras abas, o padrão de cada formulário continua. O "Quem vê" fica à vista nos formulários de tarefa, compromisso e remédio, fora do Mais opções (layout aguardando o ok dos prints).'
+  texto: 'O que se cria a partir do Pessoal (a aba e as páginas dela: Rotina, hábitos, Minhas listas) nasce "Só eu": tarefa, compromisso, hábito, projeto, e o gasto e a conta do + vão para o bolso Pessoal. O chat da IA aberto pelo Pessoal propõe tudo só da pessoa, a não ser que ela peça para a casa. Nas outras abas, o padrão de cada formulário continua. O "Quem vê" fica à vista nos formulários de tarefa, compromisso e remédio, fora do Mais opções; na tarefa, Quem faz e Cômodo aparecem logo abaixo, só quando a casa vê, e os passos ficam à vista (sem Mais opções).'
   modulos:
   - tarefas
   - privacidade
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas criarem no Pessoal coisas que esperavam ver com a casa.
+- id: DEC-M-040
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Deixar o Pessoal realmente privado" (projeto Homya), mensagens do Gus às 13:52Z ("quando abro o Dia aparece apenas opções limitadas de data, deveria aparecer qualquer data", "na hora também", "o comportamento do repetir está estranho ... deixar simplificado")'
+  texto: 'Dia e Hora aceitam qualquer valor: o Dia abre o calendário do mês (‹ › troca o mês) e a Hora abre a grade das 24 horas e dos minutos de 5 em 5 (peças CalendarioDia e GradeHora), no lugar dos próximos 7 dias e dos 4 horários. Vale para tarefa, compromisso, lembrete da anotação e filme. O Repete da tarefa fica simples: Não, Todo dia, Toda semana, Todo mês e A cada alguns dias; o "Todo mês" usa o dia escolhido no Dia, e o "a próxima conta da" vira a chave "Contar a partir de quando fizer".'
+  modulos:
+  - tarefas
+  - agenda
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas sentirem falta dos atalhos de dia e hora, ou de dias da semana prontos (dias úteis).
