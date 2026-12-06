@@ -16,7 +16,7 @@ import { ChaveSeda, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui/Se
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
 import { useAdminDoApp } from '@/dados/adminDoApp';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useHomya2Liberado, useIALiberada } from '@/dados/homya2';
 import { useDados } from '@/dados/dados';
 import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentimentoIA';
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
@@ -57,6 +57,7 @@ export default function SeuPerfil() {
   const adminDoApp = useAdminDoApp();
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
+  const comIA = useIALiberada();
   const { ctx: ctxP, jogo, ligados, plano, pausas } = usePerfil();
   const precos = useCompartilharPrecos();
   const [valores, setValores] = useValoresNoWidget();
@@ -165,7 +166,7 @@ export default function SeuPerfil() {
           </>
         ) : null}
         {/* o ok para a IA do Homya (regra 5.1.2 da Apple): desligar retira; ligar abre o Peça ao Homya, que mostra o que vai para a IA antes */}
-        {homya2 && eu ? (
+        {comIA && eu ? (
           <>
             <LinhaSeda
               icone={MessageCircle}

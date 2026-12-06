@@ -22,7 +22,7 @@ import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
 import { aba } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
@@ -47,7 +47,7 @@ export default function Eu() {
   const { ctx } = useHabitos();
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const { plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'respirar'>('');
   const [planos, setPlanos] = useState<string | null>(null);

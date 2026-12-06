@@ -140,12 +140,15 @@ describe('editar o cartão antes de aplicar', () => {
 describe('uso dos pedidos da IA no mês', () => {
   const dez = new Date(2026, 11, 4);
   it('lê só o que veio certo do servidor', () => {
-    expect(lerUso({ usados: 3, limite: 400, plus: true })).toEqual({ usados: 3, limite: 400, plus: true });
+    expect(lerUso({ usados: 3, limite: 400, plus: true })).toEqual({ usados: 3, limite: 400, plus: true, teste: false });
     expect(lerUso({ usados: '3', limite: 10 })).toBeNull();
-    expect(lerUso({ usados: 3, limite: 0 })).toBeNull();
+    expect(lerUso({ usados: 3, limite: -1 })).toBeNull();
+    expect(lerUso({ usados: 0, limite: 0, plus: false })).toEqual({ usados: 0, limite: 0, plus: false, teste: false }); // Grátis (v200): o convite do Plus
     expect(lerUso(null)).toBeNull();
   });
   it('discreto no uso normal, em alerta perto do fim, e acabou no limite', () => {
+    expect(textoDoUso({ usados: 3, limite: 20, plus: true, teste: true }, dez)).toEqual({ texto: '3 de 20 pedidos do teste grátis usados', tom: 'suave', acabou: false });
+    expect(textoDoUso({ usados: 20, limite: 20, plus: true, teste: true }, dez)).toMatchObject({ texto: 'Os 20 pedidos do teste grátis acabaram.', acabou: true });
     expect(textoDoUso({ usados: 3, limite: 400, plus: true }, dez)).toEqual({ texto: '3 de 400 pedidos de IA usados em dezembro', tom: 'suave', acabou: false });
     expect(textoDoUso({ usados: 8, limite: 10, plus: false }, dez)).toEqual({ texto: '8 de 10 pedidos usados em dezembro. Restam 2.', tom: 'alerta', acabou: false });
     expect(textoDoUso({ usados: 9, limite: 10, plus: false }, dez).texto).toContain('Resta 1.');

@@ -11,7 +11,7 @@ import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, V
 import { JanelaSuporte } from '@/components/eu/Suporte';
 import { PREVIAS, type SecaoDaPrevia } from '@/components/previas/Previas';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { acha, COMO_FACO, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 import { cn } from '@/lib/cn';
@@ -49,7 +49,7 @@ export function Ajuda() {
   const [todas, setTodas] = useState<string[]>([]);
   const [janela, setJanela] = useState<'' | 'fale' | 'suporte'>('');
   const [previa, setPrevia] = useState<SecaoDaPrevia | null>(null);
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const busca = q.trim();
   const fechar = () => (setQ(''), setAberto(null));
   const tocar = (k: string) => setAberto(a => (a === k ? null : k));

@@ -1,7 +1,7 @@
 /* Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): o pedido por frase, na Homya Seda. Abre pelo campo da IA
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
-   neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
+   neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -45,7 +45,9 @@ import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
 import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { PLAN_IA, PLAN_TRIAL } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -109,6 +111,57 @@ function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; ao
         <BotaoSeda titulo="Cancelar" contorno onPress={aoCancelar} />
         <BotaoSeda titulo="Pronto" onPress={pronto} rotulo="Pronto, guardar a mudança no cartão" />
       </View>
+    </View>
+  );
+}
+
+/* o exemplo do Grátis: uma conversa de verdade do jeito que a IA responde, sem nomes de pessoas, apagada, sem toque e fora do
+   leitor de tela (quem lê ouve só o convite) */
+const EXEMPLO: { pedido: string; resposta: string; itens: string[]; botao: string }[] = [
+  {
+    pedido: 'Monta uma rotina de limpeza para a casa, dividindo entre os moradores',
+    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar tudo.',
+    itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
+    botao: 'Aplicar tudo',
+  },
+  {
+    pedido: 'Monta o cardápio da semana e põe na lista o que falta',
+    resposta: 'Montei 5 jantares simples, sem repetir, e separei o que falta comprar. Vai tudo para a lista da casa.',
+    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8:00'],
+    botao: 'Aplicar tudo',
+  },
+];
+function ExemploDaConversa() {
+  const { cores } = useSeda();
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ opacity: 0.55, gap: ESPACO_SEDA[5] }}>
+      {EXEMPLO.map(e => (
+        <View key={e.pedido} style={{ gap: ESPACO_SEDA[5] }}>
+          <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
+            <Text style={[s.p, { color: cores.texto }]}>{e.pedido}</Text>
+          </View>
+          <View style={s.resposta}>
+            <View style={s.quem}>
+              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+              <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
+            </View>
+            <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
+            <CartaoVidro>
+              <View style={{ gap: ESPACO_SEDA[3] }}>
+                {e.itens.map(i => (
+                  <View key={i} style={s.itemExemplo}>
+                    <Check color={cores.marca} size={tam(18)} strokeWidth={2.4} />
+                    <Text style={[s.itemExemploTexto, { color: cores.texto }]}>{i}</Text>
+                  </View>
+                ))}
+                <View style={[s.botaoExemplo, { backgroundColor: cores.acao }]}>
+                  <Text style={{ color: cores['acao-texto'], fontSize: tam(15), fontFamily: FONTE.media }}>{e.botao}</Text>
+                </View>
+              </View>
+            </CartaoVidro>
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -257,7 +310,8 @@ export default function Pedir() {
   const insets = useSafeAreaInsets();
   const { cores, modo, cor } = useSeda();
   const aviso = useAviso();
-  const liberado = useHomya2Liberado();
+  const liberado = useIALiberada();
+  const [planos, setPlanos] = useState(false);
   const { dados, eu, casaId, recarregar, carregando } = useDados();
   const { criar } = useHabitos();
   const [ms, setMs] = useState<MensagemChat[]>([]);
@@ -281,7 +335,9 @@ export default function Pedir() {
   }, []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
-  const linhaUso = uso ? textoDoUso(uso) : null;
+  // limite 0 = Grátis (v200): a IA é do Plus; o convite fica no lugar da conversa e do campo
+  const semIA = !liberado || (!!uso && uso.limite === 0 && !uso.plus);
+  const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
   /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;
      ao subir, perto do alto ou ao tocar no campo, tudo volta (regra em regras/rodapeDoChat.ts) */
@@ -563,7 +619,6 @@ export default function Pedir() {
             <Text style={[s.voltarTexto, { color: cores.texto }]}>Hoje</Text>
           </Pressable>
           <View style={s.botoesTopo}>
-            <Text style={[s.mini, { color: cores['texto-suave'] }]}>em testes</Text>
             {liberado && conversas.length ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Conversas salvas" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => setListaAberta(true)} style={s.icone}>
                 <MessagesSquare color={cores.texto} size={tam(20)} strokeWidth={2.2} />
@@ -597,10 +652,25 @@ export default function Pedir() {
           </Text>
         </View>
 
-        {!liberado ? (
+        {semIA ? (
+          /* a IA é do Plus (Gus 06/12/2026): no Grátis, um exemplo de conversa apagado (o que a pessoa está perdendo, Gus 20:02Z)
+             e o convite embaixo; na web não há compra, então só o texto */
+          <>
+            <ExemploDaConversa />
           <CartaoVidro>
-            <Text style={[s.p, { color: cores.texto }]}>A IA do Homya ainda está em testes e não foi liberada para a sua conta.</Text>
+            <View style={{ gap: ESPACO_SEDA[3] }}>
+              <Text style={[s.quemTexto, { color: cores.marca }]}>NO HOMYA PLUS</Text>
+              <Text style={[s.p, { color: cores.texto }]}>
+                {`É isso que a IA faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um num pedido só. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
+              </Text>
+              {Platform.OS === 'web' ? (
+                <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
+              ) : (
+                <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setPlanos(true)} />
+              )}
+            </View>
           </CartaoVidro>
+          </>
         ) : !ms.length ? (
           <Text style={[s.p, { color: cores['texto-suave'] }]}>
             Escreva como falaria com alguém da casa. Eu preparo as mudanças e nada muda sem você tocar em Aplicar.
@@ -676,7 +746,7 @@ export default function Pedir() {
         ) : null}
       </ScrollView>
 
-      {liberado ? (
+      {liberado && !semIA ? (
         <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[6] }, rodapeAnim]}>
           {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
           <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
@@ -698,7 +768,7 @@ export default function Pedir() {
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}
-                  placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                  placeholder={linhaUso?.acabou ? (uso?.teste ? 'Os pedidos do teste acabaram' : 'Os pedidos do mês acabaram') : 'Escreva um pedido'}
                   editable={!linhaUso?.acabou}
                   placeholderTextColor={cores['texto-suave']}
                   accessibilityLabel="Pedido para o Homya"
@@ -739,6 +809,7 @@ export default function Pedir() {
         </Animated.View>
       ) : null}
 
+      <JanelaPlanos aberta={planos} motivo="A IA do Homya é do Plus." aoFechar={() => setPlanos(false)} />
       <ConsentimentoIA aberta={liberado && emFoco && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => {
           setEmFoco(false);
           voltar();
@@ -781,7 +852,6 @@ const s = StyleSheet.create({
   voltarTexto: { fontSize: tam(17), fontFamily: FONTE.media },
   botoesTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   icone: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
-  mini: { fontSize: tam(14), fontFamily: FONTE.regular },
   conversa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   conversaAbrir: { flex: 1, minHeight: ESPACO_SEDA.toque + ESPACO_SEDA[3], justifyContent: 'center', gap: tam(2) },
   conversaTitulo: { fontSize: tam(16), lineHeight: tam(22) },
@@ -794,6 +864,9 @@ const s = StyleSheet.create({
   quem: { flexDirection: 'row', alignItems: 'center', gap: tam(6) },
   quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   proposta: { marginTop: 0 },
+  itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
+  itemExemploTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  botaoExemplo: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: RAIO_SEDA.campo, marginTop: ESPACO_SEDA[1] },
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
