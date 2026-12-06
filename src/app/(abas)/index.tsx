@@ -166,7 +166,9 @@ export default function Hoje() {
   /* os hábitos sem hora ficam juntos numa linha só, que abre no toque (varredura de UX, Gus 06/12/2026): a agenda mostra primeiro
      o que tem dia e vez (tarefas, contas, compromissos), e os hábitos não empurram o resto para o "Ver mais" */
   const habitosDoDia: ItemHoje[] = itens.filter(i => i.tipo === 'habito' && !i.hora);
-  const agenda = ordemDaAgenda([...itens.filter(i => !habitosDoDia.includes(i)), ...feitos], agora);
+  const habitosFeitosHoje: ItemHoje[] = feitos.filter(i => i.tipo === 'feito' && !!i.g);
+  const agenda = ordemDaAgenda([...itens.filter(i => !habitosDoDia.includes(i)), ...feitos.filter(i => !habitosFeitosHoje.includes(i))], agora);
+  const totalHabitos = habitosDoDia.length + habitosFeitosHoje.length;
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   /* o que a IA pode resolver agora (só com a IA liberada; sem chamar a IA) */
@@ -258,23 +260,23 @@ export default function Hoje() {
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>Ver agenda</Text>
           </Pressable>
         </View>
-        {agenda.length || habitosDoDia.length ? (
+        {agenda.length || totalHabitos ? (
           <>
             {visiveis.map(linha)}
-            {habitosDoDia.length ? (
+            {totalHabitos ? (
               <>
                 <LinhaAgenda
                   key="habitos"
                   semana={colunaDaHora(null).semana}
                   dia={colunaDaHora(null).dia}
-                  categoria={categoriaDoItem(habitosDoDia[0])}
+                  categoria={categoriaDoItem({ tipo: 'habito' })}
                   nome="Hábitos de hoje"
-                  detalhe={`${habitosDoDia.length === 1 ? '1 para fazer' : `${habitosDoDia.length} para fazer`} · ${verHabitos ? 'toque para fechar' : 'toque para ver'}`}
+                  detalhe={`${habitosFeitosHoje.length} de ${totalHabitos} feitos · ${verHabitos ? 'toque para fechar' : 'toque para ver'}`}
+                  feito={!habitosDoDia.length}
                   aoTocar={() => setVerHabitos(v => !v)}
-                  rotuloTocar={`Hábitos de hoje: ${habitosDoDia.length} para fazer. ${verHabitos ? 'Fechar' : 'Abrir'}`}
-                  feito={false}
+                  rotuloTocar={`Hábitos de hoje: ${habitosFeitosHoje.length} de ${totalHabitos} feitos. ${verHabitos ? 'Fechar' : 'Abrir'}`}
                 />
-                {verHabitos ? habitosDoDia.map(linha) : null}
+                {verHabitos ? [...habitosDoDia, ...habitosFeitosHoje].map(linha) : null}
               </>
             ) : null}
           </>
