@@ -1186,3 +1186,15 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas sentirem falta do + em Compras, ou se a janela do check atrasar quem está no mercado.
+- id: DEC-M-041
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: thread "Simplificar a linguagem do app todo" (projeto Homya), cartão de decisão respondido às 13:21Z ("Aprovar e mesclar") ao antes e depois do PR #381
+  texto: 'O app todo, guias inclusive, se escreve para quem é leigo: frases curtas, dizendo onde tocar e o que acontece, sem termo técnico. Vocabulário: "limite" no lugar de "verba" (mercado, combustível, dieta), "anotar" no lugar de "lançar", "internet" no lugar de "conexão" ou "rede", "sair" no lugar de "encerrar a sessão", "aproximado" no lugar de "estimativa", "site da nota fiscal" no lugar de "Sefaz", "tente de novo" no lugar de "tente novamente". Regra em padroes/interface.md (Textos › Linguagem simples).'
+  modulos:
+  - compras
+  - dinheiro
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém do teste não entender um texto, ou se uma tela nova trouxer um termo técnico.
