@@ -148,7 +148,7 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6360 linhas)
+## Código (33 arquivos, 6374 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -156,7 +156,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1240 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 484 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 490 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 358 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
@@ -174,8 +174,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/CodigoDeBarras.tsx` | 125 | Adicionar pelo código de barras (como no PWA, shop-mercado.js): | JanelaCodigo |
 | `src/dados/regras/medidas.ts` | 113 | Medidas das compras (js/precos.js e js/shop.js do PWA), sem tela: | DIM_NOME, lerMedida, paraComparar, fmtQ, comEmbalagens, juntarQtd |
 | `src/components/compras/Produto.tsx` | 108 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
+| `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
-| `src/dados/mercado.ts` | 99 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda |
 | `src/dados/regras/comprasSeda.ts` | 66 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, numerosDoMercado, sugestoesDasCompras |
 | `src/components/compras/NotaNaPagina.tsx` | 65 | A página da nota aberta no app, escondida, como no Safari (Gus 12/11: | NotaNaPagina |
 | `src/components/compras/MercadoDaCasa.tsx` | 57 | Compras › Mercado da casa (curadoria de espaço, Gus 01/11: | PaginaMercadoDaCasa |

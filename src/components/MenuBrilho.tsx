@@ -26,6 +26,7 @@ import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } 
 import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
+import { lojaEscolhidaNaCapa } from '@/dados/mercado';
 import { useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
 
@@ -177,7 +178,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   const mais =
     atual === 'compras'
-      ? { rotulo: noCarrinho ? `Abrir o carrinho, ${noCarrinho} ${noCarrinho === 1 ? 'item' : 'itens'}` : 'Abrir o carrinho, vazio', fn: () => router.navigate('/mercado'), icone: ShoppingCart, numero: noCarrinho }
+      ? { rotulo: noCarrinho ? `Abrir o carrinho, ${noCarrinho} ${noCarrinho === 1 ? 'item' : 'itens'}` : 'Abrir o carrinho, vazio', fn: () => (n => router.navigate(n ? { pathname: '/mercado', params: { loja: n } } : '/mercado'))(lojaEscolhidaNaCapa()), icone: ShoppingCart, numero: noCarrinho }
       : { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))), icone: Plus, numero: 0 };
   /* o carrinho fica na linha do campo da IA, alinhado pelo meio da pílula de 44 px; o + das outras abas sobe acima do campo */
   const baixoDoMais =

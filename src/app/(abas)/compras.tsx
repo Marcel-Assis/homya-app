@@ -30,7 +30,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useHomya2Liberado } from '@/dados/homya2';
-import { useLimiteIda } from '@/dados/mercado';
+import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
 import {
@@ -148,6 +148,12 @@ function ListaMercado() {
   const lojaSel = comparar ? (lojasCmp.find(l => l.k === (lojaEscolhida ?? chaveLoja(dados.mercado.loja))) ?? lojasCmp[0]) : null;
   /* a previsão em cada mercado (Gus 01/11: no lugar das pílulas, uma linha que abre todos, para caber 2, 3 ou 4 mercados) */
   const prevs = useMemo(() => (comparar ? lojasCmp.map(l => ({ ...l, p: previsaoNaLoja(lista, l.k, porLoja, precos, lojasCmp) })) : []), [comparar, lojasCmp, lista, porLoja, precos]);
+  /* o carrinho do botão flutuante abre no mercado da previsão (só com dois mercados ou mais para comparar) */
+  const nomeLojaSel = lojaSel?.nome ?? null;
+  useEffect(() => {
+    escolherLojaDaCapa(nomeLojaSel);
+    return () => escolherLojaDaCapa(null);
+  }, [nomeLojaSel]);
   const prevLoja = lojaSel ? prevs.find(x => x.k === lojaSel.k)!.p : null;
   const maisBarata = prevs.length ? [...prevs].sort((a, b) => a.p.total - b.p.total)[0] : null;
   const [escolherLoja, setEscolherLoja] = useState(false);
