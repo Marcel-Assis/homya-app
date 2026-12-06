@@ -400,7 +400,7 @@ export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], 
   const vez = lerVez(a, moradores, eu, !!repetir);
   if (ehErro(vez)) return vez;
   /* quem faz ou revezar já dizem que é da casa; "só minha" com alguém fazendo seria uma contradição */
-  if (vez && a.so_minha === true && (vez.rot || vez.quem !== eu)) return { erro: 'Tarefa só sua não tem quem faz nem revezamento: mande so_minha=false.' };
+  if (vez && a.so_minha === true && (vez.rot || vez.quem)) return { erro: 'Tarefa só sua não tem quem faz nem revezamento: mande so_minha=false.' };
   const soMinha = vez ? false : a.so_minha !== false;
   return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null };
 }
@@ -689,8 +689,9 @@ export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador
       if (!quem || (rotAntes && !rotAntes.includes(quem))) tirarRot();
     } else quem = antes.assigned_to ?? null; // só tirou o revezamento: fica com quem estava
     if (pedeRot && !vez?.rot) tirarRot(); // revezar: [] tira o revezamento
+    if (a._rj === true && !opts.r) opts.rj = true; // só o desfazer manda: volta o "revezar com quem entrar" das boas-vindas (v197)
     const soMinha = 'private' in mudar ? !!mudar.private : !!antes.private;
-    if (soMinha && (quem && quem !== eu || opts.r)) {
+    if (soMinha && (quem || opts.r)) {
       if (a.so_minha === true) return { erro: 'Tarefa só sua não tem quem faz nem revezamento.' };
       mudar.private = false;
       if (!resumo.includes('a casa vê')) resumo.push('a casa vê');

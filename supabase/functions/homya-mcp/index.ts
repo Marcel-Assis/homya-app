@@ -115,6 +115,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         volta.revezar = r.length >= 2 ? r : [];
         volta.quem_faz = t.assigned_to ?? "";
         volta.so_minha = !!t.private;
+        if ((t.opts as Json | null)?.rj === true) volta._rj = true;
       }
       return { bloco: "editar_tarefa", args: volta };
     }

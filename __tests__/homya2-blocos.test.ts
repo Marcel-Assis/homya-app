@@ -551,6 +551,12 @@ describe('quem faz e revezar nas tarefas', () => {
     const ninguem = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: '', confirmado: true }, antes, MORAM, EU);
     expect(ninguem).toMatchObject({ mudar: { assigned_to: null, opts: null }, resumo: ['sem responsável'] });
   });
+  test('quem faz "eu" numa só minha também deixa a casa ver; o desfazer volta o revezar com quem entrar (rj)', () => {
+    const ed = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: 'eu', confirmado: true }, { private: true, recurrence_days: null, assigned_to: null, opts: null }, MORAM, EU);
+    expect(ed).toMatchObject({ mudar: { private: false, assigned_to: EU } });
+    const volta = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: EU, revezar: [], so_minha: false, _rj: true, confirmado: true }, { private: false, recurrence_days: 7, assigned_to: ANA, opts: { r: [ANA, EU] } }, MORAM, EU);
+    expect(volta).toMatchObject({ mudar: { assigned_to: EU, opts: { rj: true } } });
+  });
   test('o desfazer volta uma tarefa só minha (so_minha, sem ninguém, sem revezar)', () => {
     const antes = { private: false, recurrence_days: 7, assigned_to: LUI, opts: { r: [LUI, EU] } };
     const ed = lerEdicaoTarefa({ tarefa_id: ID, so_minha: true, quem_faz: '', revezar: [], confirmado: true }, antes, MORAM, EU);
