@@ -193,15 +193,15 @@ FERRAMENTAS.push(
     title: 'Ver hábitos',
     description: 'Os hábitos ativos (treino, água, sono, estudo, leitura...) com o alvo e o que a pessoa registrou nos últimos 7 dias. Só leitura.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    outputSchema: obj({ habitos: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, periodo: SN, registros_7_dias: N, soma_7_dias: N, ultimo_registro: SN })) }, ['habitos']),
+    outputSchema: obj({ habitos: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, periodo: SN, registros_7_dias: N, soma_7_dias: N, ultimo_registro: SN, pausado: B, pausado_ate: SN })) }, ['habitos']),
     annotations: LEITURA,
   },
   {
     name: 'ver_metas',
     title: 'Ver metas',
-    description: 'As metas, os objetivos de dinheiro (guardar, quitar dívida) e os projetos ativos, com o alvo, o prazo e quanto já foi. Só leitura.',
+    description: 'As metas, os objetivos de dinheiro (guardar, quitar dívida) e os projetos ativos ou pausados, com o alvo, o prazo e quanto já foi. Só leitura.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    outputSchema: obj({ metas: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, prazo: SN, feito: NN, etapas: NN })) }, ['metas']),
+    outputSchema: obj({ metas: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, prazo: SN, feito: NN, etapas: NN, pausada: B })) }, ['metas']),
     annotations: LEITURA,
   },
   {
@@ -1499,3 +1499,210 @@ export function lerLembrar(a: Json): Memoria | Erro {
 
 export const textoDaMemoria = (ms: { id: string; categoria: string; chave: string; valor: string }[]) =>
   ms.length ? ms.map(m => `- [${m.id}] ${m.chave}: ${m.valor}`).join('\n') : 'Nada guardado ainda.';
+
+/* ---------- rodada 4 (Gus, 06/12/2026, bloco 3 da DEC-M-026): hábitos e metas completos ----------
+   Mudar, pausar e retomar, registrar progresso, apagar o que ainda não tem registro, e criar meta (guardar dinheiro, número ou contar vezes).
+   As mesmas regras do app (src/dados/regras/habitos/base.ts e src/dados/habitos.ts): só quem criou muda, pausa ou apaga; a pausa vive em
+   cfg.pauses ([de, até | null]); registrar é uma linha em goal_entries no dia (nunca no futuro). Tarefa ligada ao hábito não é concluída aqui. */
+/** Os tipos em que registrar é somar um número numa linha do dia (água, luta e os especiais têm registro próprio no app). */
+export const REGISTRAVEIS = ['habit', 'count', 'number', 'save', 'debt'];
+const TIPOS_NOVA_META: Record<string, string> = { guardar: 'save', numero: 'number', contar: 'count' };
+const QUANTO = { type: 'number', minimum: -99999999, maximum: 99999999 };
+FERRAMENTAS.push(
+  {
+    name: 'editar_habito',
+    title: 'Mudar hábito ou meta',
+    description:
+      'Muda o nome, o alvo (vezes no período no hábito; o valor final na meta), o período do hábito (day ou week) ou o prazo da meta ("" tira o prazo). ' +
+      'Pegue o id em ver_habitos ou ver_metas. Só quem criou muda. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        habito_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 60 },
+        alvo: { type: 'number', exclusiveMinimum: 0, maximum: 99999999 },
+        periodo: { type: 'string', enum: ['day', 'week'] },
+        prazo: { type: 'string', description: 'AAAA-MM-DD, ou "" para tirar' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['habito_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'pausar_habito',
+    title: 'Pausar ou retomar hábito',
+    description:
+      'Pausa um hábito por uns dias (viagem, doença): a sequência fica guardada e o período pausado não conta. dias=0 pausa sem data; retomar=true volta agora. ' +
+      'Só quem criou pausa. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { habito_id: { type: 'string' }, dias: { type: 'integer', minimum: 0, maximum: 90 }, retomar: { type: 'boolean' }, confirmado: CONFIRMADO },
+      required: ['habito_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'registrar_progresso',
+    title: 'Registrar progresso',
+    description:
+      'Anota que a pessoa fez o hábito (quantidade 1 = uma vez) ou soma na meta (em reais na de dinheiro; o valor medido na de número, ex.: o peso). ' +
+      'Num hábito de contar ou de número, quantidade é o que fez ou mediu. Dia vazio = hoje; nunca no futuro. Pegue o id em ver_habitos ou ver_metas.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        habito_id: { type: 'string' },
+        quantidade: { ...QUANTO, default: 1 },
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        nota: { type: 'string', maxLength: 60 },
+      },
+      required: ['habito_id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_registro',
+    title: 'Apagar registro',
+    description: 'Apaga um registro de hábito ou meta que a própria pessoa fez (o id vem quando ela registrou). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { registro_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['registro_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_habito',
+    title: 'Apagar hábito ou meta',
+    description:
+      'Apaga um hábito ou uma meta que ainda não tem nenhum registro (o que já tem histórico se pausa, para não perder a sequência). Só quem criou apaga. ' +
+      'Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { habito_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['habito_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'criar_meta',
+    title: 'Criar meta',
+    description:
+      'Cria uma meta: guardar (juntar dinheiro, alvo em reais), numero (chegar num valor medido, ex.: peso 70 kg, com o valor de hoje em inicio) ou contar ' +
+      '(fazer algo N vezes no total, ex.: ler 12 livros). Prazo opcional. Por padrão é só da pessoa.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', maxLength: 60 },
+        tipo: { type: 'string', enum: Object.keys(TIPOS_NOVA_META) },
+        alvo: { type: 'number', exclusiveMinimum: 0, maximum: 99999999 },
+        unidade: { type: 'string', maxLength: 20, description: 'ex.: kg, livros, km; vazio no guardar' },
+        inicio: { type: 'number', minimum: -9999999, maximum: 99999999, description: 'só no numero: o valor de hoje' },
+        prazo: { type: 'string', description: 'AAAA-MM-DD' },
+        so_minha: { type: 'boolean', default: true },
+      },
+      required: ['titulo', 'tipo', 'alvo'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+type GoalAntes = { kind: string; created_by: string; status: string; cfg: Json | null; target: number | null; period: string | null; due: string | null; title: string };
+const SO_QUEM_CRIOU: Erro = { erro: 'Só quem criou muda este hábito ou meta.' };
+
+/** editar_habito: o que muda (no formato de goals) e o resumo. */
+export function lerEdicaoHabito(a: Json, g: GoalAntes, eu: string): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.habito_id);
+  if (!id) return { erro: 'habito_id inválido: pegue o id em ver_habitos ou ver_metas.' };
+  if (g.created_by !== eu) return SO_QUEM_CRIOU;
+  const mudar: Json = {}, resumo: string[] = [];
+  if (a.titulo !== undefined) {
+    const t = texto(a.titulo, 60);
+    if (!t) return { erro: 'O nome tem de 1 a 60 letras.' };
+    mudar.title = t; resumo.push(`nome "${t}"`);
+  }
+  if (a.alvo !== undefined) {
+    const n = Number(a.alvo);
+    if (!(n > 0) || n >= 1e8) return { erro: 'O alvo é um número maior que zero.' };
+    mudar.target = Math.round(n * 100) / 100; resumo.push(`alvo ${mudar.target}`);
+  }
+  if (a.periodo !== undefined) {
+    if (g.kind !== 'habit') return { erro: 'Só o hábito tem período (por dia ou por semana).' };
+    if (a.periodo !== 'day' && a.periodo !== 'week') return { erro: 'O período é day ou week.' };
+    mudar.period = a.periodo; resumo.push(a.periodo === 'day' ? 'por dia' : 'por semana');
+  }
+  if (a.prazo !== undefined) {
+    if (a.prazo === '') { mudar.due = null; resumo.push('sem prazo'); }
+    else if (ehDia(a.prazo)) { mudar.due = a.prazo; resumo.push(`prazo ${String(a.prazo).slice(8, 10)}/${String(a.prazo).slice(5, 7)}/${String(a.prazo).slice(0, 4)}`); }
+    else return { erro: 'O prazo é AAAA-MM-DD, ou "" para tirar.' };
+  }
+  if (!resumo.length) return { erro: 'Diga o que muda: titulo, alvo, periodo ou prazo.' };
+  return { id, mudar, resumo };
+}
+
+/** A pausa do app (pausar em src/dados/regras/habitos/base.ts): n dias (0 = sem data) ou retomar (null). O teste confere que é a mesma. */
+export function pausaDoHabito(g: { cfg: Json | null }, n: number | null, hoje: string): { status: string; cfg: Json } {
+  const todas = Array.isArray(g.cfg?.pauses) ? (g.cfg!.pauses as [string, string | null][]) : [];
+  const ps = todas.slice(-7);
+  if (n == null) {
+    const ult = ps.at(-1);
+    const novas = ult && (!ult[1] || ult[1] >= hoje) ? (ult[0] >= hoje ? ps.slice(0, -1) : [...ps.slice(0, -1), [ult[0], somarDias(hoje, -1)]]) : ps;
+    return { status: 'active', cfg: { ...(g.cfg || {}), pauses: novas } };
+  }
+  return { status: 'paused', cfg: { ...(g.cfg || {}), pauses: [...ps, [hoje, n > 0 ? somarDias(hoje, n - 1) : null]] } };
+}
+/** pausar_habito: o id e quantos dias (null = retomar). */
+export function lerPausa(a: Json, g: GoalAntes, eu: string): { id: string; dias: number | null } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.habito_id);
+  if (!id) return { erro: 'habito_id inválido: pegue o id em ver_habitos.' };
+  if (g.created_by !== eu) return SO_QUEM_CRIOU;
+  if (a.retomar === true) {
+    if (g.status !== 'paused') return { erro: `"${g.title}" não está pausado.` };
+    return { id, dias: null };
+  }
+  const n = a.dias === undefined ? 0 : Number(a.dias);
+  if (!Number.isInteger(n) || n < 0 || n > 90) return { erro: 'dias vai de 0 (sem data) a 90.' };
+  if (g.status === 'done') return { erro: `"${g.title}" já foi concluído.` };
+  // mudar a duração de uma pausa é retomar e pausar de novo (dois cartões): assim o desfazer de cada um volta exatamente
+  if (g.status === 'paused') return { erro: `"${g.title}" já está pausado: para mudar os dias, retome (retomar=true) e pause de novo.` };
+  return { id, dias: n };
+}
+/** registrar_progresso: o que vai em goal_entries. */
+export function lerRegistro(a: Json, g: { kind: string; title: string }, hoje: string): { id: string; quantidade: number; dia: string; nota: string | null } | Erro {
+  const id = lerId(a.habito_id);
+  if (!id) return { erro: 'habito_id inválido: pegue o id em ver_habitos ou ver_metas.' };
+  if (!REGISTRAVEIS.includes(g.kind)) return { erro: `"${g.title}" (${tipoDoObjetivo(g.kind)}) se registra no app, na tela dele.` };
+  const q = a.quantidade === undefined ? 1 : Number(a.quantidade);
+  if (!Number.isFinite(q) || Math.abs(q) >= 1e8 || (g.kind !== 'number' && q <= 0)) return { erro: 'A quantidade é um número maior que zero.' };
+  const dia = a.dia === undefined || a.dia === '' ? hoje : a.dia;
+  if (!ehDia(dia)) return { erro: 'O dia é AAAA-MM-DD.' };
+  if (dia > hoje) return { erro: 'Não dá para registrar no futuro.' };
+  const nota = a.nota === undefined || a.nota === '' ? null : texto(a.nota, 60);
+  if (a.nota !== undefined && a.nota !== '' && !nota) return { erro: 'A nota tem até 60 letras.' };
+  return { id, quantidade: Math.round(q * 100) / 100, dia, nota };
+}
+/** criar_meta: a linha nova de goals. */
+export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: string; target: number; unit: string | null; start_value: number | null; due: string | null; private: boolean } | Erro {
+  const titulo = texto(a.titulo, 60);
+  if (!titulo) return { erro: 'O nome tem de 1 a 60 letras.' };
+  const kind = TIPOS_NOVA_META[String(a.tipo)];
+  if (!kind) return { erro: 'O tipo é guardar, numero ou contar.' };
+  const alvo = Number(a.alvo);
+  if (!(alvo > 0) || alvo >= 1e8) return { erro: 'O alvo é um número maior que zero.' };
+  const unit = kind === 'save' ? null : a.unidade === undefined || a.unidade === '' ? null : texto(a.unidade, 20);
+  if (kind !== 'save' && a.unidade !== undefined && a.unidade !== '' && !unit) return { erro: 'A unidade tem até 20 letras.' };
+  let start_value: number | null = null;
+  if (kind === 'number' && a.inicio !== undefined) {
+    start_value = Number(a.inicio);
+    if (!Number.isFinite(start_value) || start_value <= -1e7 || start_value >= 1e8) return { erro: 'O início é um número.' };
+  }
+  let due: string | null = null;
+  if (a.prazo !== undefined && a.prazo !== '') {
+    if (!ehDia(a.prazo)) return { erro: 'O prazo é AAAA-MM-DD.' };
+    if (a.prazo < hoje) return { erro: 'O prazo já passou.' };
+    due = a.prazo;
+  }
+  return { titulo, kind, target: Math.round(alvo * 100) / 100, unit, start_value, due, private: a.so_minha !== false };
+}
+/** O fim da última pausa (null = sem data ou sem pausa). */
+export const pausaAteDe = (cfg: Json | null) => (Array.isArray(cfg?.pauses) ? ((cfg!.pauses as [string, string | null][]).at(-1)?.[1] ?? null) : null);
