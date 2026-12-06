@@ -3893,8 +3893,8 @@ export type Database = {
           p_modelo: string
           p_owner: string
           p_plus: number
-          p_teto_global: number
           p_teste?: number
+          p_teto_global: number
         }
         Returns: Json
       }
