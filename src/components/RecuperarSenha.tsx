@@ -22,7 +22,7 @@ export function RecuperarSenha({ recuperacao, aoSair }: Props) {
   const sair = async () => {
     if (trava.current) return;
     trava.current = true; setOcupado(true);
-    if (!await aoSair()) setErro('Não foi possível encerrar a sessão. Tente novamente.');
+    if (!await aoSair()) setErro('Não deu para sair agora. Tente de novo.');
     trava.current = false; setOcupado(false);
   };
   const salvar = async () => {

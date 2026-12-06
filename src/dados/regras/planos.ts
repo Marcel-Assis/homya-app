@@ -79,6 +79,19 @@ export const PLAN_FAQ: [string, string][] = [
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
+/* a linha do tempo do teste, com as datas de verdade (varredura de UX, 06/12/2026: saber o que vem e quando tira o medo de
+   esquecer e ser cobrado): hoje libera, 2 dias antes da cobrança avisamos, no 8º dia cobra. hoje = "AAAA-MM-DD" */
+export function linhaDoTeste(hoje: string, nomeMes: (k: string) => string, somarDias: (s: string, n: number) => string): [string, string][] {
+  const dia = (n: number) => {
+    const d = somarDias(hoje, n);
+    return `${Number(d.slice(8, 10))} de ${nomeMes(d)}`;
+  };
+  return [
+    ['Hoje', 'Tudo do Plus liberado para a casa toda'],
+    [dia(PLAN_TRIAL - 2), 'Avisamos que a cobrança está chegando'],
+    [dia(PLAN_TRIAL), 'Começa a cobrança. Cancelando antes, você não paga nada'],
+  ];
+}
 export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN_MONEY.plus.mes * 12)) * 100);
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;

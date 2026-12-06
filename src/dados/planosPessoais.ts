@@ -23,7 +23,7 @@ export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: Seri
 export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
 export type OperacaoComparar = Omit<Database['public']['Functions']['personal_plan_compare_record']['Args'],'p_undo_of'> & {p_undo_of:string|null};
 export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
-const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
+const mensagem = () => new Error('Não deu para abrir os planos. Confira a internet.');
 async function verificarConta(owner: string) {
   const s = await supabase.auth.getSession();
   if (s.data.session?.user.id !== owner) throw mensagem();

@@ -127,7 +127,7 @@ function PaginaObjetivo() {
         ) : (
           <>
             {(graficos ? recentes : P.log).length ? (
-              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Em ${nomeMes(desde)}` : 'Todos os lançamentos'} />
+              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Em ${nomeMes(desde)}` : 'Todos os valores'} />
             ) : P.log.length ? (
               <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada em ${nomeMes(desde)}`} texto={divida ? 'Nenhum pagamento neste mês ainda.' : 'Nada guardado neste mês ainda.'} />
             ) : (
@@ -153,7 +153,7 @@ function PaginaObjetivo() {
                         className="w-[48.25%]"
                         rotulo="Chega em"
                         valor={chega ? Maiuscula(mesEAno(chega.k, hoje)) : '—'}
-                        detalhe={chega ? `${brl(chega.porMes)} por mês` : 'sem lançamentos nos últimos 3 meses'}
+                        detalhe={chega ? `${brl(chega.porMes)} por mês` : 'nada anotado nos últimos 3 meses'}
                       />
                       <Bloco className="w-[48.25%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
                     </Blocos>

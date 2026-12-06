@@ -216,7 +216,7 @@ function Desconto({ ida, pronto }: { ida: Compra; pronto: () => void }) {
     <>
       <CampoDinheiro rotulo="Quanto foi o desconto" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={() => salvar(lerValor(valor))} />
       <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
-        {`Itens: ${brl(soma)}. Cupom, cashback ou desconto no caixa: o total da compra (e a verba) passa a ser o que você pagou; o preço de cada item continua o mesmo.`}
+        {`Itens: ${brl(soma)}. Teve cupom ou desconto no caixa? A compra fica com o que você pagou de verdade. O preço de cada item não muda.`}
       </Texto>
       <Botao titulo="Salvar" onPress={() => salvar(lerValor(valor))} />
       {Number(ida.discount) > 0 ? <Botao titulo="Tirar desconto" tipo="perigo" className="mt-2" onPress={() => salvar(0)} /> : null}

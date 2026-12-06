@@ -154,6 +154,10 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 
 ## Textos, datas e campos
 
+- **Linguagem simples** (Gus 06/12/2026, sempre): todo texto do app, guias inclusive, se escreve para quem é leigo. Frases curtas, uma ideia por frase,
+  dizendo onde tocar e o que acontece. Sem termo técnico nem de banco: "internet" (não "conexão" nem "rede"), "sair" (não "encerrar a sessão"),
+  "anotar" (não "lançar"), "limite" (não "verba"), "aproximado" (não "estimativa"), "site da nota fiscal" (não "Sefaz"), "aparelho" ou "celular"
+  (não "dispositivo"), "tente de novo" (não "tente novamente a operação"). Palavra que a pessoa pode não conhecer (pomodoro, 16:8) vem explicada na primeira vez.
 - **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
   "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
 - **Campos de número** (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra. `Campo` e `EntradaDeTexto` levam `mascara` (`src/lib/mascaras.ts`), que abre o teclado de números:

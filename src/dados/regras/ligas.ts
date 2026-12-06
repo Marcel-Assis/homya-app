@@ -185,7 +185,7 @@ export type ResultadoDoMes = { month: string; league: number; pos: number | null
 export function textoDoMes(r: ResultadoDoMes, nomeDoMes: string): [string, string] {
   const nome = r.league >= LIGA_TOPO ? 'Lenda' : `Liga ${nomeDaLiga(r.league)}`;
   const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
-  return [`Em ${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} A temporada recomeçou e todas as casas voltaram para o Bronze: dá para chegar à Lenda de novo até o fim do mês.`];
+  return [`Em ${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} Começou um mês novo e todas as casas voltaram para o Bronze: dá para chegar à Lenda de novo até o fim do mês.`];
 }
 
 /* (Gus, 01/11) a linha do cartão da casa, no alto da Casa, como o nível no cartão do perfil: a liga e os pts por morador no mês, com

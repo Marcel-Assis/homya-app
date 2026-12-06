@@ -16,7 +16,7 @@ export function SeloRede() {
   if (!e.semRede && !e.semLogin && !e.semArmazenamento) return null;
   const n = e.pendentes;
   const guardadas = n ? `${n} ${n === 1 ? 'mudança guardada' : 'mudanças guardadas'}` : '';
-  const texto = e.semArmazenamento ? 'Não foi possível guardar as mudanças neste aparelho. Mantenha o app aberto.' : e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet${guardadas ? ` · ${guardadas}` : ''}`;
+  const texto = e.semArmazenamento ? 'Não deu para guardar o que você mudou neste celular. Deixe o app aberto.' : e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet${guardadas ? ` · ${guardadas}` : ''}`;
   return (
     <View className="mb-4 flex-row items-center gap-2 self-start rounded-full bg-muted px-3 py-2" accessibilityLiveRegion="polite">
       <Icone icone={e.semLogin ? LogIn : CloudOff} cor="muted-foreground" tamanho={16} />

@@ -167,7 +167,7 @@ export default function Plano() {
       {como ? (
         <Abre>
           <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
-            {`A renda do mês se divide em três partes: ${cfg.p[0]}% para o essencial (o que não dá para deixar de pagar), ${cfg.p[1]}% para desejos (o que dá para cortar) e ${cfg.p[2]}% para guardar. Cada tipo de conta entra numa parte; o mercado é essencial. Toque num tipo para mudar a parte dele. “Guardar R$ X por mês” cria um objetivo de juntar dinheiro e a conta Guardar, todo mês; “Usar como verba” põe em Compras quanto cabe de mercado para o essencial não passar.`}
+            {`A renda do mês se divide em três partes: ${cfg.p[0]}% para o essencial (o que não dá para deixar de pagar), ${cfg.p[1]}% para desejos (o que dá para cortar) e ${cfg.p[2]}% para guardar. Cada tipo de conta entra numa parte; o mercado é essencial. Toque num tipo para mudar a parte dele. “Guardar R$ X por mês” cria um objetivo de juntar dinheiro e a conta Guardar, todo mês; “Usar como limite” põe em Compras quanto dá para gastar no mercado sem passar do essencial.`}
           </Texto>
         </Abre>
       ) : null}
@@ -312,11 +312,11 @@ export default function Plano() {
                   {/* para o essencial caber: quanto sobra para o mercado vira a verba do mês em Compras */}
                   {x.g === 'n' && mostraVerba ? (
                     <Linha
-                      titulo={`Usar ${brl(X.verba)} como verba do mercado`}
+                      titulo={`Usar ${brl(X.verba)} como limite do mercado`}
                       icone={ShoppingCart}
                       detalhe="por mês, em Compras"
                       aoTocar={() =>
-                        aviso(`Verba do mercado: ${brl(X.verba)} por mês`, {
+                        aviso(`Limite do mercado: ${brl(X.verba)} por mês`, {
                           desfazer: usarComoVerba(X.verba),
                         })
                       }
