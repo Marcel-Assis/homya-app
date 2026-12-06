@@ -45,16 +45,17 @@ export function useMostrar() {
 /* abre o destino depois que o Anotar fecha (no celular, uma janela não abre enquanto a outra ainda está saindo) */
 export function useIrPara(fecharAnotar: () => void) {
   const router = useRouter();
+  const soMeu = useNasceSoMeu(); // o que abre em outra aba (o Projeto, em Tarefas) leva junto que veio do Pessoal
   const [janela, setJanela] = useState<Janela | null>(null);
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (t.current && clearTimeout(t.current)), []);
   const ir = useCallback(
     (d: Destino) => {
       fecharAnotar();
-      if ('rota' in d) return router.navigate(d.rota as never);
+      if ('rota' in d) return router.navigate((soMeu && d.rota.startsWith('/tarefas?abrir=projetos') ? `${d.rota}&pessoal=1` : d.rota) as never);
       t.current = setTimeout(() => setJanela(d.janela), Platform.OS === 'web' ? 0 : 400);
     },
-    [fecharAnotar, router],
+    [fecharAnotar, router, soMeu],
   );
   return { ir, janela, fechar: () => setJanela(null) };
 }

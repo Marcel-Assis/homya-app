@@ -17,14 +17,15 @@ import { useTema } from '@/tema/TemaProvider';
 type Pagina = { k: 'lista' } | { k: 'novo' };
 
 /* a lista e o Novo projeto ficam na janela; o projeto abre na página dele (/projeto/[id], Gus 25/10) */
-export function JanelaProjetos({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+/* doPessoal: o + do Pessoal leva para Tarefas (?pessoal=1), então a rota de agora não diz de onde veio */
+export function JanelaProjetos({ aberta, aoFechar, doPessoal }: { aberta: boolean; aoFechar: () => void; doPessoal?: boolean }) {
   const router = useRouter();
   const [pag, setPag] = useState<Pagina>({ k: 'lista' });
   const fechar = () => (setPag({ k: 'lista' }), aoFechar());
   const ir = (id: string) => (fechar(), router.navigate({ pathname: '/projeto/[id]', params: { id } }));
   return (
     <Janela aberta={aberta} titulo={pag.k === 'novo' ? 'Novo projeto' : 'Projetos'} aoFechar={fechar} aoVoltar={pag.k !== 'lista' ? () => setPag({ k: 'lista' }) : undefined}>
-      {!aberta ? null : pag.k === 'novo' ? <Novo aoCriar={ir} /> : <Lista aoAbrir={ir} aoNovo={() => setPag({ k: 'novo' })} />}
+      {!aberta ? null : pag.k === 'novo' ? <Novo aoCriar={ir} doPessoal={doPessoal} /> : <Lista aoAbrir={ir} aoNovo={() => setPag({ k: 'novo' })} />}
     </Janela>
   );
 }
@@ -112,14 +113,14 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
   );
 }
 
-function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
+function Novo({ aoCriar, doPessoal }: { aoCriar: (id: string) => void; doPessoal?: boolean }) {
   const lin = useAberta();
   const { dados } = useDados();
   const { criar } = useHabitos();
   const aviso = useAviso();
   const [nome, setNome] = useState('');
   const [etapas, setEtapas] = useState<string[]>([]);
-  const soMeu = useNasceSoMeu(); // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
+  const soMeu = useNasceSoMeu() || !!doPessoal; // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
   const [quem, setQuem] = useState<'casa' | 'eu'>(soMeu ? 'eu' : 'casa');
   const [erro, setErro] = useState<{ k: string; t: string } | null>(null);
   const junto = dados.membros.length > 1;
