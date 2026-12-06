@@ -62,7 +62,7 @@ function BrilhoNaBorda({ w, h, r, m, cor }: { w: number; h: number; r: number; m
     return () => cancelAnimation(p);
   }, [p]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: -p.value * volta }));
-  const base = { x: m, y: m, width: W, height: H, rx: r, ry: r, fill: 'none', stroke: cor, strokeDasharray: [brilho, volta] } as const;
+  const base = { x: m, y: m, width: W, height: H, rx: r, ry: r, fill: 'none', stroke: cor, strokeDasharray: [brilho, volta - brilho] } as const;
   return (
     <>
       <RectAnimado {...base} strokeWidth={NEON.traco * 4} strokeOpacity={0.18} strokeLinecap="round" animatedProps={props} />
