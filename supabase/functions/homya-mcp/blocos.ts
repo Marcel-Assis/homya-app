@@ -1722,6 +1722,20 @@ const idCurto = () => crypto.randomUUID().replace(/-/g, '').slice(0, 6);
 /* o banco aceita até 2000 bytes no cfg do hábito (goals_cfg_check); o texto do JSON ocupa uns 2/3 disso no jsonb */
 export const MAX_CFG_TEXTO = 1300;
 const cabe = (cfg: Json) => JSON.stringify(cfg).length <= MAX_CFG_TEXTO;
+/* o desfazer de uma troca manda os ids e o que o alimento guardava (_id, _x), para voltar exatamente: a refeição feita no dia
+   (goal_entries.info.m) e a evolução do treino seguem pelo id. A IA não vê esses campos (não estão no esquema) */
+const ID_CURTO = /^[A-Za-z0-9_-]{1,16}$/;
+const idDaVolta = (v: unknown) => (typeof v === 'string' && ID_CURTO.test(v) ? v : null);
+const EXTRAS_DO_ALIMENTO = ['p', 'pp', 'pk', 'kc', 'prod', 'm', 'mq', 'cz'];
+const extrasDaVolta = (x: unknown): Json => {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
+  const o: Json = {};
+  for (const k of EXTRAS_DO_ALIMENTO) {
+    const v = (x as Json)[k];
+    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 60)) o[k] = v;
+  }
+  return o;
+};
 const diasDaSemanaDe = (L: unknown) => [...new Set((Array.isArray(L) ? L : []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
 
 FERRAMENTAS.push(
@@ -1857,7 +1871,8 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
     if (!ex.length) return { erro: `Diga os exercícios de "${n}".` };
     const wd = diasDaSemanaDe(t.dias);
     const antes = planoAntes.find(p => p.n.toLowerCase() === n.toLowerCase() && !plan.some(q => q.id === p.id));
-    plan.push({ id: antes?.id || novoId(), n, wd, ...(typeof t.hora === 'string' && HORA.test(t.hora) && wd.length ? { at: t.hora } : {}), ex: ex.map(idDe) });
+    const volta = idDaVolta(t._id);
+    plan.push({ id: (volta && !plan.some(q => q.id === volta) ? volta : null) || antes?.id || novoId(), n, wd, ...(typeof t.hora === 'string' && HORA.test(t.hora) && wd.length ? { at: t.hora } : {}), ex: ex.map(idDe) });
   }
   if (new Set(plan.map(p => p.n.toLowerCase())).size < plan.length) return { erro: 'Dois treinos com o mesmo nome: dê nomes diferentes.' };
   const d = new Set(plan.flatMap(p => p.wd)).size, target = d || Number(a.vezes_por_semana);
@@ -1878,7 +1893,7 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
 export function treinosDoCfg(cfg: Json | null): Json[] {
   const ex = Array.isArray(cfg?.ex) ? (cfg!.ex as ExercicioTreino[]) : [];
   return (Array.isArray(cfg?.plan) ? (cfg!.plan as PlanoTreino[]) : []).map(p => ({
-    nome: p.n, dias: p.wd ?? [], ...(p.at ? { hora: p.at } : {}),
+    nome: p.n, dias: p.wd ?? [], ...(p.at ? { hora: p.at } : {}), _id: p.id,
     exercicios: (p.ex ?? []).map(id => ex.find(x => x.id === id)?.n).filter((x): x is string => !!x),
   }));
 }
@@ -1940,11 +1955,14 @@ export function lerDieta(a: Json, cfg0: Json | null, novoId: () => string = idCu
       // o alimento que já estava (mesmo nome) guarda o preço, o pacote e o produto que a pessoa ligou
       const velho = ((m0?.foods ?? []) as Json[]).find(x => String(x.n).toLowerCase() === fn.toLowerCase());
       const { m: _m, mq: _mq, ...resto } = velho ?? {};
-      foods.push({ ...(velho && velho.u === u ? resto : {}), id: (velho?.id as string) || novoId(), n: fn, q: Math.round(q * 10) / 10, u });
+      const x = fd._x && typeof fd._x === 'object' ? (fd._x as Json) : null;
+      const id = idDaVolta(x?.id) ?? (velho?.id as string | undefined) ?? novoId();
+      foods.push({ ...(x ? extrasDaVolta(x) : velho && velho.u === u ? resto : {}), id, n: fn, q: Math.round(q * 10) / 10, u });
       if (foods.length >= 15) break;
     }
     if (!foods.length) return { erro: `Diga os alimentos de "${n}".` };
-    meals.push({ id: m0?.id || novoId(), n, at: typeof r.hora === 'string' && HORA.test(r.hora) ? r.hora : '', foods });
+    const volta = idDaVolta(r._id);
+    meals.push({ id: (volta && !meals.some(q => q.id === volta) ? volta : null) || m0?.id || novoId(), n, at: typeof r.hora === 'string' && HORA.test(r.hora) ? r.hora : '', foods });
   }
   const wd = a.dias === undefined ? [0, 1, 2, 3, 4, 5, 6] : diasDaSemanaDe(a.dias);
   if (!wd.length) return { erro: 'Escolha pelo menos um dia da dieta.' };
@@ -1956,11 +1974,13 @@ export function lerDieta(a: Json, cfg0: Json | null, novoId: () => string = idCu
   return { title, target: meals.length * wd.length, cfg };
 }
 
-/** A volta de montar_dieta: as refeições de antes (só o que a IA manda; o preço dos alimentos que ficaram segue guardado). */
+/** A volta de montar_dieta: as refeições de antes, com os ids e o que cada alimento guardava (preço, pacote, produto, medida). */
 export function refeicoesDoCfg(cfg: Json | null): Json[] {
   return (Array.isArray(cfg?.meals) ? (cfg!.meals as RefeicaoDieta[]) : []).map(m => ({
-    nome: m.n, ...(m.at ? { hora: m.at } : {}),
-    alimentos: (m.foods ?? []).map(f => ({ nome: String(f.n), quantidade: Number(f.q) || 1, unidade: ['g', 'ml', 'un'].includes(f.u as string) ? f.u : 'g' })),
+    nome: m.n, ...(m.at ? { hora: m.at } : {}), _id: m.id,
+    alimentos: (m.foods ?? []).map(f => ({
+      nome: String(f.n), quantidade: Number(f.q) || 1, unidade: ['g', 'ml', 'un'].includes(f.u as string) ? f.u : 'g', _x: { id: f.id, ...extrasDaVolta(f) },
+    })),
   }));
 }
 

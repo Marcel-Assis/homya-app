@@ -680,7 +680,10 @@ describe('treino e dieta pela IA', () => {
     expect(r2.cfg.plan[0].id).toBe(pernas.id);
     expect(r2.cfg.plan[0].ex[0]).toBe(r1.cfg.ex.find((x: { n: string }) => x.n === 'Agachamento').id);
     expect(r2.target).toBe(1);
-    expect(treinosDoCfg(r2.cfg)).toEqual([{ nome: 'pernas', dias: [3], exercicios: ['Agachamento', 'Stiff'] }]);
+    expect(treinosDoCfg(r2.cfg)).toEqual([{ nome: 'pernas', dias: [3], _id: pernas.id, exercicios: ['Agachamento', 'Stiff'] }]);
+    // o desfazer volta o plano de antes com os mesmos ids (a evolução e os dias marcados seguem pelo id)
+    const volta = lerTreino({ treinos: treinosDoCfg(r1.cfg) }, r2.cfg, ids) as { cfg: Record<string, any> };
+    expect(volta.cfg.plan).toEqual(r1.cfg.plan);
   });
 
   test('montar_treino recusa o que o app recusa', () => {
@@ -726,7 +729,11 @@ describe('treino e dieta pela IA', () => {
     const r2 = lerDieta({ refeicoes: [{ nome: 'almoço', alimentos: [{ nome: 'arroz', quantidade: 120, unidade: 'g' }] }] }, comPreco, ids) as { cfg: Record<string, any> };
     expect(r2.cfg.meals[0]).toMatchObject({ id: r.cfg.meals[0].id, foods: [{ id: r.cfg.meals[0].foods[0].id, n: 'arroz', q: 120, u: 'g', p: 6.5, pk: '1 kg' }] });
     expect(r2.cfg).toMatchObject({ kt: 2000, ppl: 2, wd: [0, 1, 2, 3, 4, 5, 6] });
-    expect(refeicoesDoCfg(r.cfg)).toEqual([{ nome: 'Almoço', hora: '12:30', alimentos: [{ nome: 'Arroz', quantidade: 150, unidade: 'g' }, { nome: 'Ovo', quantidade: 2, unidade: 'un' }] }]);
+    expect(refeicoesDoCfg(r.cfg)).toMatchObject([{ nome: 'Almoço', hora: '12:30', _id: r.cfg.meals[0].id, alimentos: [{ nome: 'Arroz', quantidade: 150, unidade: 'g' }, { nome: 'Ovo', quantidade: 2, unidade: 'un' }] }]);
+    // trocar tirando a refeição e desfazer: volta com os mesmos ids, o preço e o pacote
+    const outra = lerDieta({ refeicoes: [{ nome: 'Jantar', alimentos: [{ nome: 'Sopa', quantidade: 300, unidade: 'ml' }] }] }, comPreco, ids) as { cfg: Record<string, any> };
+    const desfeita = lerDieta({ refeicoes: refeicoesDoCfg(comPreco), dias: [1, 2, 3, 4, 5], pessoas: 2 }, outra.cfg, ids) as { cfg: Record<string, any> };
+    expect(desfeita.cfg.meals).toEqual(comPreco.meals);
     expect(lerDieta({ refeicoes: [{ nome: 'X', alimentos: [{ nome: 'Arroz', quantidade: 0, unidade: 'g' }] }] }, null)).toHaveProperty('erro');
     expect(lerDieta({ refeicoes: [{ nome: 'X', alimentos: [{ nome: 'Arroz', quantidade: 1, unidade: 'kg' }] }] }, null)).toHaveProperty('erro');
     expect(lerDieta({ refeicoes: a.refeicoes, dias: [] }, null)).toHaveProperty('erro');

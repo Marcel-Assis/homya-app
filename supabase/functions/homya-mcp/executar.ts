@@ -653,22 +653,31 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         id = data.id;
       }
       // a agenda do treino em Tarefas: entra, sai e muda como no app (só as tarefas semanais da própria pessoa)
-      let nTarefas = 0;
+      // cada gravação é conferida: o que o banco recusar (ex.: quem é dependente sem poder criar tarefa) aparece na resposta
+      let nTarefas = 0, falhou = false;
       if (kind === "gym") {
         const novos = r.tarefas ? agendaDoTreino(r.cfg) : [];
         const velhos = antes ? agendaDoTreino(antes.cfg) : [];
         if (novos.length || velhos.length) {
-          const { data: ts } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
-          const P = planoDaAgendaTreino(novos, velhos, (ts ?? []) as TarefaDaAgenda[], c.eu, c.hoje);
-          if (P.entra.length) await c.db.from("tasks").insert(P.entra.map(t => ({ ...t, household_id: c.casa, created_by: c.eu, points: 10, opts: null })));
-          if (P.sai.length) await c.db.from("tasks").delete().in("id", P.sai).eq("created_by", c.eu);
-          for (const [tid, patch] of P.muda) await c.db.from("tasks").update(patch).eq("id", tid).eq("created_by", c.eu);
-          nTarefas = P.entra.length;
+          const { data: ts, error: el } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
+          if (el) falhou = true;
+          else {
+            const P = planoDaAgendaTreino(novos, velhos, (ts ?? []) as TarefaDaAgenda[], c.eu, c.hoje);
+            if (P.entra.length) {
+              const { data, error } = await c.db.from("tasks").insert(P.entra.map(t => ({ ...t, household_id: c.casa, created_by: c.eu, points: 10, opts: null }))).select("id");
+              if (error) falhou = true; else nTarefas = data?.length ?? 0;
+            }
+            if (P.sai.length) { const { error } = await c.db.from("tasks").delete().in("id", P.sai).eq("created_by", c.eu); if (error) falhou = true; }
+            for (const [tid, patch] of P.muda) { const { error } = await c.db.from("tasks").update(patch).eq("id", tid).eq("created_by", c.eu); if (error) falhou = true; }
+          }
         }
       }
       const oQue = kind === "gym" ? "treino" : "dieta";
       await registrar(c, nome, `${antes ? "Mudou" : "Montou"} ${kind === "gym" ? "o" : "a"} ${oQue} "${r.title}"`, "goals", id);
-      return texto(`${kind === "gym" ? "Treino" : "Dieta"} "${r.title}" ${antes ? "mudad" : "criad"}${kind === "gym" ? "o" : "a"}${nTarefas ? `, com ${nTarefas} tarefa${nTarefas === 1 ? "" : "s"} em Tarefas` : ""}. id ${id}`);
+      return texto(
+        `${kind === "gym" ? "Treino" : "Dieta"} "${r.title}" ${antes ? "mudad" : "criad"}${kind === "gym" ? "o" : "a"}${nTarefas ? `, com ${nTarefas} tarefa${nTarefas === 1 ? "" : "s"} em Tarefas` : ""}` +
+          `${falhou ? ". O Homya não conseguiu acertar os dias do treino em Tarefas: a pessoa pode pôr pelo app, em Editar do treino" : ""}. id ${id}`,
+      );
     }
     case "ver_divisao": {
       const dias = [7, 15, 30].includes(Number(a.dias)) ? Number(a.dias) : 30;
