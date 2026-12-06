@@ -357,10 +357,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
       const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-      const r = await conversar({ ia, executar, mensagens, contexto, buscar, aoTexto }).catch(e => {
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", aoTexto }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
-          return conversar({ ia, executar, mensagens, contexto, buscar: false, aoTexto });
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", aoTexto });
         }
         throw e;
       });

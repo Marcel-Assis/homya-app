@@ -189,7 +189,7 @@ modulos:
     nome: Privacidade, segurança e conta
     doc: docs/product/modulos/privacidade.md
     termos: [privacidade, lgpd, dados pessoais, excluir conta, exportar dados, segurança, rls, permissão, quem vê]
-    padroes: []
+    padroes: [src/dados/origem.ts, src/dados/regras/visibilidade.ts]
   - id: plataforma
     nome: Plataformas (iOS, Android, web)
     doc: docs/product/modulos/plataforma.md

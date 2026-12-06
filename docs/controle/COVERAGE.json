@@ -2958,6 +2958,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/visibilidade.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/voltar-e-versao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3702,7 +3706,9 @@
   },
   "src/components/casa/Quando.tsx": {
    "modulo": "casa",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/casa/QuemFez.tsx": {
    "modulo": "casa",
@@ -4490,6 +4496,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/Seletores.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/components/ui/Sol.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4855,6 +4867,12 @@
    "funcionalidades": [
     "P-ORDEM",
     "personalizacao.ordem"
+   ]
+  },
+  "src/dados/origem.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
    ]
   },
   "src/dados/parado.ts": {
@@ -5548,6 +5566,12 @@
     "personalizacao.blocos"
    ]
   },
+  "src/dados/regras/visibilidade.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/dados/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -5766,10 +5790,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 601,
-   "ligados": 363,
-   "justificados": 160,
-   "soPeloModulo": 78,
+   "total": 605,
+   "ligados": 367,
+   "justificados": 161,
+   "soPeloModulo": 77,
    "semClassificacao": 0
   }
  }

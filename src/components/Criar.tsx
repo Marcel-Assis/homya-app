@@ -12,6 +12,8 @@ import { JanelaCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
 import { JanelaTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useDados } from '@/dados/dados';
+import { useNasceSoMeu } from '@/dados/origem';
+import { BOLSO_PESSOAL } from '@/dados/regras/dinheiro';
 import { carroDe } from '@/dados/regras/carro';
 import { planoNoAparelho, planosLigados } from '@/dados/regras/planos';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
@@ -43,16 +45,17 @@ export function useMostrar() {
 /* abre o destino depois que o Anotar fecha (no celular, uma janela não abre enquanto a outra ainda está saindo) */
 export function useIrPara(fecharAnotar: () => void) {
   const router = useRouter();
+  const soMeu = useNasceSoMeu(); // o que abre em outra aba (o Projeto, em Tarefas) leva junto que veio do Pessoal
   const [janela, setJanela] = useState<Janela | null>(null);
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (t.current && clearTimeout(t.current)), []);
   const ir = useCallback(
     (d: Destino) => {
       fecharAnotar();
-      if ('rota' in d) return router.navigate(d.rota as never);
+      if ('rota' in d) return router.navigate((soMeu && d.rota.startsWith('/tarefas?abrir=projetos') ? `${d.rota}&pessoal=1` : d.rota) as never);
       t.current = setTimeout(() => setJanela(d.janela), Platform.OS === 'web' ? 0 : 400);
     },
-    [fecharAnotar, router],
+    [fecharAnotar, router, soMeu],
   );
   return { ir, janela, fechar: () => setJanela(null) };
 }
@@ -61,13 +64,15 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
   const { dados } = useDados();
   const carro = carroDe(dados.carros);
   const mes = hojeStr().slice(0, 8) + '01';
+  /* no Pessoal, o gasto e a conta do + nascem no bolso Pessoal (Gus, 06/12/2026); tarefa, compromisso e hábito leem a rota sozinhos */
+  const soMeu = useNasceSoMeu();
   return (
     <>
       <JanelaTarefa alvo={janela === 'tarefa' ? { t: null } : null} aoFechar={aoFechar} />
       <JanelaRemedio alvo={janela === 'remedio' ? { hs: [] } : null} aoFechar={aoFechar} />
       <JanelaCompromisso alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
-      <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
-      <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
+      <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} bolso={soMeu ? BOLSO_PESSOAL : undefined} />
+      <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} inicial={soMeu ? { titulo: '', valor: null, soEu: true, bolso: BOLSO_PESSOAL } : undefined} />
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
