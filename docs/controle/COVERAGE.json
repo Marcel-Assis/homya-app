@@ -380,6 +380,12 @@
     "personalizacao.aparencia"
    ]
   },
+  "src/components/eu/EscolherFundo.tsx#EscolherFundo": {
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
+   ]
+  },
   "src/components/rotina/PersonalizarRotina.tsx#EscolherRotina": {
    "funcionalidades": [
     "P-ROTINA",
@@ -4065,6 +4071,13 @@
     "personalizacao.aparencia"
    ]
   },
+  "src/components/eu/EscolherFundo.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
+   ]
+  },
   "src/components/eu/FormDieta.tsx": {
    "modulo": "habitos.dieta",
    "funcionalidades": [
@@ -4441,6 +4454,7 @@
   "src/components/ui/FundoLuz.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "P-APARENCIA-FUNDO",
     "design-system.seda"
    ]
   },
@@ -5712,6 +5726,13 @@
     "design-system.seda"
    ]
   },
+  "src/tema/papeis.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
+   ]
+  },
   "src/tema/seda.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5778,8 +5799,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 108,
-   "ligados": 91,
+   "total": 109,
+   "ligados": 92,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5799,8 +5820,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 605,
-   "ligados": 367,
+   "total": 607,
+   "ligados": 369,
    "justificados": 160,
    "soPeloModulo": 78,
    "semClassificacao": 0
