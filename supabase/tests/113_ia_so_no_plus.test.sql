@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000f1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'gratis2@teste.invalid'),
@@ -28,7 +28,12 @@ select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'motivo', 'p
 update private.ai_usage set em = now() - interval '8 days' where owner_id = '00000000-0000-4000-a000-0000000000f2';
 select ok(pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'id' is not null, 'teste conta só os últimos 7 dias');
 
--- 4. Pagou: deixa de ser teste e vale o Plus
+-- 4. O Plus dado pelo admin nunca é teste, mesmo com a marca antiga (v201)
+update public.user_plans set source = 'admin', lifetime = true where user_id = '00000000-0000-4000-a000-0000000000f2';
+select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'limite')::int, 500, 'admin com marca antiga: limite do Plus');
+update public.user_plans set source = 'apple', lifetime = false where user_id = '00000000-0000-4000-a000-0000000000f2';
+
+-- 5. Pagou: deixa de ser teste e vale o Plus
 update public.user_plans set teste = false where user_id = '00000000-0000-4000-a000-0000000000f2';
 select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'limite')::int, 500, 'pago: limite do Plus');
 
