@@ -64,14 +64,14 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lid
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (37 arquivos, 7036 linhas)
+## Código (37 arquivos, 7038 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1525 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio |
-| `src/components/eu/FormHabito.tsx` | 860 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
+| `src/components/eu/FormHabito.tsx` | 862 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
 | `src/components/eu/JanelaHabito.tsx` | 372 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
 | `src/dados/habitos.ts` | 360 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |

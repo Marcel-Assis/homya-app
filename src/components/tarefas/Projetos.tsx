@@ -8,6 +8,7 @@ import { ClipboardList, Plus, X } from 'lucide-react-native';
 
 import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, QuemVe, Texto, useAberta, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { useNasceSoMeu } from '@/dados/origem';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
 import { lerProjeto, progressoDoProjeto, projetosDe } from '@/dados/regras/projetos';
@@ -118,7 +119,8 @@ function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
   const aviso = useAviso();
   const [nome, setNome] = useState('');
   const [etapas, setEtapas] = useState<string[]>([]);
-  const [quem, setQuem] = useState<'casa' | 'eu'>('casa');
+  const soMeu = useNasceSoMeu(); // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
+  const [quem, setQuem] = useState<'casa' | 'eu'>(soMeu ? 'eu' : 'casa');
   const [erro, setErro] = useState<{ k: string; t: string } | null>(null);
   const junto = dados.membros.length > 1;
   const salvar = () => {

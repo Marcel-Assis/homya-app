@@ -2948,6 +2948,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/visibilidade.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/voltar-e-versao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4827,6 +4831,12 @@
     "personalizacao.ordem"
    ]
   },
+  "src/dados/origem.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/dados/parado.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5511,6 +5521,12 @@
     "personalizacao.blocos"
    ]
   },
+  "src/dados/regras/visibilidade.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/dados/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -5722,9 +5738,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 595,
-   "ligados": 358,
-   "justificados": 159,
+   "total": 598,
+   "ligados": 360,
+   "justificados": 160,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

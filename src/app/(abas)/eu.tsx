@@ -111,7 +111,7 @@ export default function Eu() {
     <TelaSeda
       contexto="Pessoal"
       titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}
-      ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('eu'))) }}>
+      ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
 
       <View style={s.blocos}>

@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
@@ -23,6 +23,7 @@ import {
   Linha,
   LinhaChave,
   MaisOpcoes,
+  QuemVe,
   Segmentado,
   SetaQueGira,
   Texto,
@@ -34,6 +35,7 @@ import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa,
 import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
+import { useNasceSoMeu } from '@/dados/origem';
 import { novoId } from '@/dados/fila';
 import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
@@ -131,11 +133,14 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
+  const soMeu = useNasceSoMeu();
   const [f, setF] = useState<FormTarefa>(
     () =>
       rascunho?.f ?? {
         ...formDe(t, hoje),
         ...(dia && !t ? { dia } : {}),
+        /* criada a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026) */
+        ...(!t && soMeu ? { soEu: true } : {}),
         ...rascunho?.inicial,
       },
   );
@@ -504,33 +509,24 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
+      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026: "tive que achar o menu de quem vê em mais opções") */}
+      {junto ? (
+        <Grupo nota={f.soEu ? 'Só você vê. Não conta pontos para a casa.' : undefined}>
+          <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
+        </Grupo>
+      ) : null}
+
       <MaisOpcoes
-        resumo={junto && !f.soEu ? 'Quem vê, quem faz, cômodo e passos' : junto ? 'Quem vê e passos' : f.soEu ? 'Passos' : 'Cômodo e passos'}
-        valor={[f.soEu && junto ? 'Só eu' : '', f.passos.length ? `${f.passos.length} passos` : ''].filter(Boolean).join(' · ') || undefined}
+        resumo={junto && !f.soEu ? 'Quem faz, cômodo e passos' : f.soEu ? 'Passos' : 'Cômodo e passos'}
+        valor={f.passos.length ? `${f.passos.length} passos` : undefined}
         aberta={!!t}>
         <>
       <Grupo
         nota={
-          f.soEu
-            ? 'Só você vê e não conta pontos para a casa.'
-            : f.comodos.length > 1
+          f.comodos.length > 1
               ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.'
               : undefined
         }>
-        {junto ? (
-          <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={f.soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
-            aberta={aberta === 've'}
-            aoAbrir={() => abrir('ve')}
-          />
-        ) : null}
         {junto && !f.soEu ? (
           <Escolha
             titulo="Quem faz"

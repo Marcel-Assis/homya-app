@@ -12,7 +12,7 @@ import {
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, DO_PESSOAL, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -298,6 +298,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       const contexto = blocoDeContexto(c.hoje, agora || "?", [
         ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
         ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
+        ...(corpo.de === "eu" ? [["De onde a pessoa escreveu", DO_PESSOAL] as [string, string]] : []),
       ]);
       const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
       const ia: ChamarIa = async (p, aoPedaco) => {
