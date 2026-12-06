@@ -28,6 +28,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { SugestoesIA } from '@/components/hoje/SugestoesIA';
 import { sugestoesDaIA } from '@/dados/regras/sugestoesIA';
+import { GuiaDaAba, OQueMudou, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { PecaAoHomya } from '@/components/entrada/PecaAoHomya';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
@@ -68,6 +69,7 @@ export default function Hoje() {
   const { dados, eu, carregando, concluir, desconcluir, pagar, feita } = useDados();
   const { cores } = useSeda();
   const aviso = useAviso();
+  const guia = useGuiaDaAba('hoje'); // o ? do alto abre o guia de novo
   const comemorar = useComemorar();
   const abrirCriar = useAbrirCriar();
   const router = useRouter();
@@ -201,11 +203,15 @@ export default function Hoje() {
   const dia = diaPorExtenso();
   return (
     <TelaSeda
+      ajuda={guia.abrir}
       rolagem={rolagem}
       contexto={dia}
       titulo={`${saudacao()}, ${nome}.`}
       ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index'))) }}>
-      <PecaAoHomya comIA={comIA} />
+      <GuiaDaAba aba="hoje" controle={guia} />
+      <OQueMudou />
+      {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
+      {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
       {/* Seu dia (Gus 04/12): simples, só o progresso e o resumo numa frase; as coisas para marcar ficam na agenda logo abaixo */}

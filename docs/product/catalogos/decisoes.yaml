@@ -1187,3 +1187,13 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado.
+- id: DEC-M-040
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Ajustar visual, ícone e guia de uso" (projeto Homya), mensagens do Gus às 13:06Z ("o guia de uso está legal mas precisa explicar bem pra quem é leigo"; "o app todo precisa ter linguagem simples pros usuarios menos inteligentes conseguirem entender tudo") e 12:51Z ("o que mudou só continua pra quem tinha conta já")'
+  texto: 'Cada aba da Seda tem um guia de uso curto, em linguagem simples (frases curtas, sem termo técnico, dizendo onde tocar e o que acontece), que abre sozinho uma vez na primeira visita de quem chegou depois da Seda; o ? no alto da aba abre de novo. Quem já tinha conta vê uma vez, no Hoje, a novidade "O Homya mudou de cara". Linguagem simples vale para o app todo.'
+  modulos:
+  - onboarding
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pularem o guia sem ler, ou se o ? do alto não for achado.

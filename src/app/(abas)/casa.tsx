@@ -4,7 +4,7 @@
    cômodos com a barra de cada um (Faxina no título); o "Na casa" (a votação com a resposta na linha, depois o que os outros fizeram)
    e as páginas da Casa. Sem fileira de atalhos: cada página abre pelo bloco dela. As regras puras moram em regras/casaSeda.ts. */
 import { MontarCasa } from '@/components/casa/MontarCasa';
-import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
+import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -25,7 +25,7 @@ import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
-import { abrirConvite, useConvite } from '@/dados/convite';
+import { abrirConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useHomya2Liberado } from '@/dados/homya2';
 import { comodosDe, ehDependente, haQuanto, metaParaGuardar, naCasa, tarefasDoComodo, type Evento, type Voto } from '@/dados/regras/casa';
@@ -79,8 +79,7 @@ export default function Casa() {
     if (guardar) guardarMetaDaSemana(guardar.goal);
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { codigo: convite, mandar: convidar } = useConvite();
-  const comoFunciona = useComoFunciona('casa');
+  const guia = useGuiaDaAba('casa'); // o ? do alto abre o guia da aba de novo
 
   /* quem saiu da casa enquanto a aba dele estava aberta: volta para Todos */
   const quemValido = quem === 'todos' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
@@ -126,11 +125,12 @@ export default function Casa() {
 
   return (
     <TelaSeda
+      ajuda={guia.abrir}
       contexto={nome}
       titulo="Esta semana"
       ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}
       abas={varias ? <AbasSeda rotulo="De quem mostrar" opcoes={abas} valor={quemValido} aoMudar={setQuem} /> : undefined}>
-      <PreviaDaSecao secao="casa" controle={comoFunciona} acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
+      <GuiaDaAba aba="casa" controle={guia} />
       {/* os moradores em abas sublinhadas (o filtro da Seda, DEC-M-022): o cartão e a agenda mostram só o de cada um */}
 
 

@@ -3,7 +3,7 @@
    preço pago, a verba e o botão que leva ao mercado); a lista com o campo "Anotar item" (com o código de barras), na ordem do
    corredor, com o check à direita; o que pode estar acabando, num toque; e "Mais do mercado" (Registrar compra, Histórico, Nota
    fiscal, Enviar a lista, Mercado da casa) no lugar da fileira de atalhos. */
-import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
+import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -62,9 +62,10 @@ export default function Compras() {
   const acabandoAgora = dados.frequentes.find(f => f.stock === 1)?.title ?? null;
   const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia });
 
-  const comoFunciona = useComoFunciona('compras');
+  const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
+      ajuda={guia.abrir}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
@@ -79,7 +80,7 @@ export default function Compras() {
           mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
         />
       }>
-      <PreviaDaSecao secao="compras" controle={comoFunciona} />
+      <GuiaDaAba aba="compras" controle={guia} />
       <ListaMercado />
 
       <JanelaNovaLista

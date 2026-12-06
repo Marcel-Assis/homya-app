@@ -163,6 +163,12 @@ funcionalidades:
     simbolos: [src/components/previas/Previas.tsx#PREVIAS, src/components/previas/Previas.tsx#useComoFunciona, src/components/previas/Previas.tsx#PreviaDaSecao]
     regras_estado: nao-verificado
     estado: implementada
+  - id: onboarding.guias-seda
+    modulo: onboarding
+    nome: Guia de uso das abas da Seda e a novidade para quem já usava
+    simbolos: [src/components/previas/GuiasSeda.tsx#GUIAS, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
+    regras_estado: nao-verificado
+    estado: implementada
   - id: onboarding.dicas
     modulo: onboarding
     nome: Dicas de uma vez

@@ -10,7 +10,7 @@
    - a sua parte da casa, os limites do Plano, o que se repete nos seus gastos, as pagas recolhidas, o que entrou e Guardar e quitar.
    Excluir e "Deixar no mês" saíram do deslizar: moram dentro da conta e na janela de pagar. As regras sem tela em regras/dinheiroSeda.ts;
    as contas são as mesmas do homya.app (js/bills.js). */
-import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
+import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -96,7 +96,7 @@ export default function Dinheiro() {
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
-  const comoFunciona = useComoFunciona('dinheiro'); // o ? do alto reabre o Como funciona
+  const guia = useGuiaDaAba('dinheiro'); // o ? do alto abre o guia da aba de novo
   const [montar, setMontar] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
@@ -317,6 +317,7 @@ export default function Dinheiro() {
 
   return (
     <TelaSeda
+      ajuda={guia.abrir}
       contexto={dados.casa.nome ? `Dinheiro · ${dados.casa.nome}` : 'Dinheiro'}
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
@@ -353,7 +354,7 @@ export default function Dinheiro() {
           </Pressable>
         </View>
       }>
-      <PreviaDaSecao secao="dinheiro" controle={comoFunciona} acao={() => setMontar(true)} />
+      <GuiaDaAba aba="dinheiro" controle={guia} />
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${filtro}`}>
