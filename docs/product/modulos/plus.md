@@ -14,7 +14,7 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
 - **Surpresa do dia** (Gus 01/11): enche com o uso no Plus. No Grátis, sem o vídeo, ela não enche mais; o que fica no lugar sai na troca
   do perfil para a Seda (thread do design, item 4 da limpeza).
 - **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre. Gráfico, média,
-  evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`). O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.
+  evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, sem borrar e sem diamante: o começo à vista, apagado, e a faixa "No Homya Plus" com "Experimentar 7 dias grátis" (DEC-M-041, 06/12/2026; antes, borrada, Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`). O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.
 - **Plus na web**: escondido e liberado (`planoNoAparelho`). As páginas do Plus ficam dentro de `SoComPlanos` (sem os planos, voltam para o
   Seu perfil); na busca, `parte: 'plus'`; na Ajuda, o que fala das moedas sai (`doPlus`).
 - **Vender o resultado** (Gus 05/12/2026, estratégia em https://claude.ai/artifact/UYF2vrMD8Pep1iCudUwTUX): a tela do Plus abre com a
@@ -43,7 +43,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Homya Plus (assinatura)** (`plus`): Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos. _Também: assinatura, premium, plano pago, revenuecat._
 - **Anúncios do Grátis** (`plus.anuncios`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). Sem anúncios no app; o SDK do AdMob saiu.
-- **Limites do Grátis e travas do Plus** (`plus.limites`): 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos borrados com convite.
+- **Limites do Grátis e travas do Plus** (`plus.limites`): 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão dos 7 dias grátis (DEC-M-041).
 - **Vídeo premiado (surpresa)** (`plus.video`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). A surpresa do perfil ainda mostra a barra antiga; a troca é da thread do design.
 
 ### Regras
@@ -65,19 +65,19 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1224 linhas)
+## Código (12 arquivos, 1295 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 287 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
-| `src/dados/regras/resultadoPlus.ts` | 150 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
+| `src/components/eu/Planos.tsx` | 308 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
+| `src/dados/regras/resultadoPlus.ts` | 148 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, cartaoEscondido, RESU… |
+| `src/dados/regras/planos.ts` | 146 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, linhaDo… |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
-| `src/dados/regras/planos.ts` | 133 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, economi… |
-| `src/components/eu/Plus.tsx` | 118 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, PreviaPlus |
+| `src/components/eu/Plus.tsx` | 132 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
+| `src/components/eu/CartaoDoResultado.tsx` | 113 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
-| `src/components/eu/CartaoDoResultado.tsx` | 88 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/dados/regras/loja.ts` | 33 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_RC, pacoteDe, temTeste, precoDaLoja, nivelDaLoja |
@@ -126,7 +126,7 @@ Estados: em análise 16, rejeitada 4, planejada 1. Nada aqui está aprovado só 
 - `EVO-IA-007` [rejeitada; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (5)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -135,3 +135,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-055` Gus, 25/10/2026: Acompanhamento e Plus (Gus 25/10): tudo o que se faz é livre. (main:CLAUDE.md#L170)
 - `DEC-M-028` Gus, 04/12/2026, 05/12/2026: A versão 1.0 das lojas sai grátis, sem compras dentro do app (flags.planos desligado) e com a IA só para quem tem a flag de testes. O Plus, a cota de pedidos da IA, o RevenueCat e a função que confirma a compra entram numa atualização depo… (thread "Preparar o Homya para as lojas" (projeto Homya), cartão "Como o Homya entra nas lojas na primeira versão?", opção "Grátis agora, Plus numa atualização"; mudança pedida pelo Gus na mesma thread em 05/12/2026)
 - `DEC-M-036` Gus, 05/12/2026: O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis… (thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa")
+- `DEC-M-041` Gus, 06/12/2026: Lote 1 da varredura de UX e do Plus: as travas do Plus (PreviaPlus) não borram nem mostram o diamante; mostram o começo da análise de verdade, apagado, com a faixa "No Homya Plus" e o botão "Experimentar 7 dias grátis", o mesmo dos cartões… (thread "Melhorar a experiência e vender o Plus" (projeto Homya), prints em project-files/ux-plus/v1 e "ok pode seguir com o lote 1" às 13:33Z)
