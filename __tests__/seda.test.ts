@@ -1,6 +1,7 @@
 /* Homya Seda (DEC-M-020): todas as cores nos dois temas e nas quatro cores da casa, e o contraste AA de cada par que a tela usa:
    texto 4,5:1 sobre o fundo, o cartão sólido e o vidro (misturado sobre o fundo, que é o pior caso); pílula sobre o fundo dela;
    o que se toca ou desenha informação (check, faixa, barra cheia) 3:1. */
+import { papelDoFundo } from '../src/tema/papeis';
 import { CORES_DA_CASA, CORES_SEDA, coresSeda, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
 
 const rgb = (hex: string) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
@@ -72,4 +73,15 @@ test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verd
   expect(corDaPaleta('azul')).toBe('azul');
   expect(corDaPaleta('rosa')).toBe('ambar');
   expect(corDaPaleta('violeta')).toBe('ametista');
+});
+
+/* os papéis de parede "dobras" (DEC-M-041): Curva e Dobra existem nas quatro cores, só no escuro; a Luz e o claro ficam no FundoLuz */
+describe('papéis de parede do fundo', () => {
+  it('Curva e Dobra têm imagem em cada cor da casa no escuro', () => {
+    for (const d of ['curva', 'dobra'] as const) for (const c of CORES_DA_CASA) expect(papelDoFundo(d, 'escuro', c.id)).toBeTruthy();
+  });
+  it('a Luz e o tema claro não usam imagem', () => {
+    expect(papelDoFundo('luz', 'escuro', 'verde')).toBeNull();
+    expect(papelDoFundo('curva', 'claro', 'azul')).toBeNull();
+  });
 });

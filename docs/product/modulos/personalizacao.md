@@ -31,12 +31,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (11)
+## Personalizações (12)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-APARENCIA-TEMA` | Tema (Automático, Claro, Escuro) | auto (segue o sistema) | aparelho, chave homya-aparencia | aparelho | não |
 | `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
+| `P-APARENCIA-FUNDO` | Fundo (Luz, Curva ou Dobra; Homya Seda) | Luz | aparelho, chave homya-aparencia (campo fundo) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
 | `P-APARENCIA-ICONE` | Ícone do app | Preto | sistema do celular (ícone alternativo) | aparelho | não |
 | `P-FOCO-EU` | O Homya mostra primeiro (O que é meu) | desligado | banco, set_tela (tela "hoje", chave foco) | pessoa | sim |
@@ -108,7 +109,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-OPERACAOCI-024` [em análise] Antes de certificar backend
 - `EVO-P-08` [em análise] P-08 Personalização
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -124,3 +125,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-051` Gus, 16/11/2026: Atalhos: até 4 à vista (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar" (main:CLAUDE.md#L160)
 - `DEC-069` Gus, 01/11/2026: A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta), (main:LEIA-ME.md#L297)
 - `DEC-M-039` Gus, 06/12/2026: O ícone do app passa a ser o "homya." escrito, branco no preto com o ponto verde (o H sai do padrão). Em Aparência dá para escolher o ponto nas outras cores da casa (azul, âmbar, ametista; Plus), o "homya." no fundo branco e o H no preto e… (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), retornos de teste e mensagem do Gus às 12:56Z ("gostei das versoes menos das do fundo verde, pode tirar elas e prosseguir"), prints em project-files/ajustes-visual-icone/6-icone-candidatos-v2-liso.png)
+- `DEC-M-041` Gus, 06/12/2026: Além da Luz, o fundo da Seda pode ser um de dois papéis de parede "dobras" bem escuros, Curva e Dobra: quase tudo preto, a luz só na borda das folhas, sem traço solto, na cor da casa (o fio de luz é laranja no verde, azul e ametista, e azu… (thread "Criar papéis de parede no estilo das dobras" (projeto Homya), mensagens do Gus às 13:51Z ("siga o padrão que eu enviei da apple, com aquele gradiente e uma escuridão profunda pra só aparecer detalhes no wallpaper, sem traços avulsos") e 14:01Z ("gostei da versão bem escuro, das duas, pode pôr essas duas como opção no app? dá pra ter variações de cores delas?"); prints em project-files/papeis-de-parede-dobras/v2)

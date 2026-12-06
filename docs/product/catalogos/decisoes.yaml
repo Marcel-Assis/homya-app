@@ -1207,3 +1207,14 @@ decisoes:
   - onboarding
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas pularem o guia sem ler, ou se o ? do alto não for achado.
+- id: DEC-M-041
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Criar papéis de parede no estilo das dobras" (projeto Homya), mensagens do Gus às 13:51Z ("siga o padrão que eu enviei da apple, com aquele gradiente e uma escuridão profunda pra só aparecer detalhes no wallpaper, sem traços avulsos") e 14:01Z ("gostei da versão bem escuro, das duas, pode pôr essas duas como opção no app? dá pra ter variações de cores delas?"); prints em project-files/papeis-de-parede-dobras/v2'
+  texto: 'Além da Luz, o fundo da Seda pode ser um de dois papéis de parede "dobras" bem escuros, Curva e Dobra: quase tudo preto, a luz só na borda das folhas, sem traço solto, na cor da casa (o fio de luz é laranja no verde, azul e ametista, e azul no âmbar). A pessoa escolhe em Aparência, abaixo da cor da casa; vale no tema escuro, e no claro fica a Luz. A Luz continua o padrão.'
+  modulos:
+  - personalizacao
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus quiser os papéis também no tema claro, ou se algum texto ficar difícil de ler sobre a borda acesa.

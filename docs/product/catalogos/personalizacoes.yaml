@@ -35,6 +35,21 @@ personalizacoes:
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
     simbolos: [src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
+  - id: P-APARENCIA-FUNDO
+    modulo: personalizacao
+    nome: Fundo (Luz, Curva ou Dobra; Homya Seda)
+    onde: Seu perfil › Ajustes › Aparência
+    opcoes: [Luz, Curva, Dobra]
+    padrao: Luz
+    guardado: aparelho, chave homya-aparencia (campo fundo)
+    escopo: aparelho
+    efeito: 'Troca a luz do fundo por um papel de parede "dobras" bem escuro, na cor da casa (DEC-M-041). Só no tema escuro; no claro fica a Luz. Os textos ficam nos mesmos cartões e linhas de sempre.'
+    plano: todos
+    plataforma: todas
+    voltar: escolher Luz
+    entre_aparelhos: não
+    funcionalidades: [personalizacao.aparencia]
+    simbolos: [src/components/eu/EscolherFundo.tsx#EscolherFundo, src/tema/papeis.ts#papelDoFundo, src/components/ui/FundoLuz.tsx#FundoLuz]
   - id: P-APARENCIA-DALTONISMO
     modulo: personalizacao
     nome: Cores para daltonismo

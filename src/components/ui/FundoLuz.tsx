@@ -1,12 +1,16 @@
-/* O fundo da identidade Homya Seda: duas dobras grandes quase pretas e um trecho curto de brilho que vaza pela borda de um cartão,
+/* O fundo da identidade Homya Seda. No escuro, a pessoa pode trocar a Luz por um papel de parede "dobras" (Curva ou Dobra, Gus 06/12/2026,
+   imagens em src/tema/papeis.ts), escolhido em Aparência; desenho="luz" força a Luz (as prévias da cor da casa).
+   A Luz: duas dobras grandes quase pretas e um trecho curto de brilho que vaza pela borda de um cartão,
    como uma luz que escapou sem querer (Gus, 04/12/2026). Fica atrás do conteúdo da aba, alinhado ao topo, e some antes da lista.
    Sem filtro de desfoque (o Android e o iOS não desenham igual): o brilho e a sombra são traços empilhados, cada vez mais largos e mais
    fracos, o que dá a mesma luz macia em todo aparelho e esconde as imperfeições do traço. As cores vêm de luzDoFundo (src/tema/seda.ts). */
 import { useId, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { DOBRA_DE_CIMA, DOBRA_PRINCIPAL, MASCARA_DO_FUNDO, luzDoFundo, type CorDaCasa, type ModoSeda } from '@/tema/seda';
+import { papelDoFundo } from '@/tema/papeis';
+import { useTemaOpcional } from '@/tema/TemaProvider';
+import { COR_DA_CASA_PADRAO, DOBRA_DE_CIMA, DOBRA_PRINCIPAL, MASCARA_DO_FUNDO, luzDoFundo, type CorDaCasa, type FundoSeda, type ModoSeda } from '@/tema/seda';
 
 const REGIAO_PRINCIPAL = `${DOBRA_PRINCIPAL} L 470 -60 L -60 -60 Z`;
 const FORA_DA_PRINCIPAL = `${DOBRA_PRINCIPAL} L 470 900 L -60 900 Z`;
@@ -14,9 +18,18 @@ const REGIAO_DE_CIMA = `${DOBRA_DE_CIMA} L 470 -60 Z`;
 /* quantos traços fazem a luz e a sombra: mais que isso não muda nada à vista e pesa no celular */
 const CAMADAS = 12;
 
-export function FundoLuz({ modo, cor }: { modo: ModoSeda; cor?: CorDaCasa }) {
+export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCasa; desenho?: FundoSeda }) {
   const id = useId().replace(/:/g, '');
   const l = useMemo(() => luzDoFundo(modo, cor), [modo, cor]);
+  const fundo = useTemaOpcional()?.fundo ?? 'luz';
+  const papel = papelDoFundo(desenho ?? fundo, modo, cor ?? COR_DA_CASA_PADRAO);
+  if (papel)
+    return (
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: l.fundo }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {/* largura e altura explícitas: na web, sem elas a Image toma o tamanho da própria foto (1170 × 2532) */}
+        <Image source={papel} style={s.papel} resizeMode="cover" accessibilityIgnoresInvertColors />
+      </View>
+    );
   const b = l.brilho;
   const camadas = Array.from({ length: CAMADAS }, (_, i) => CAMADAS - i);
   return (
@@ -68,3 +81,5 @@ export function FundoLuz({ modo, cor }: { modo: ModoSeda; cor?: CorDaCasa }) {
     </View>
   );
 }
+
+const s = StyleSheet.create({ papel: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } });
