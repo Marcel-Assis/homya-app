@@ -65,7 +65,7 @@ export function FiltroFichas<T extends string>({
   valor: T;
   aoMudar: (v: T) => void;
   rotulo: string;
-  /* um + redondo no fim da fileira, para criar mais uma opção (o bolso novo em Dinheiro); o nome vai no leitor de tela */
+  /* um + redondo no fim da fileira, para criar mais uma opção (o bolso novo em Finanças); o nome vai no leitor de tela */
   mais?: { rotulo: string; aoTocar: () => void };
 }) {
   const fichas = opcoes.map(([v, l]) => {
@@ -96,7 +96,7 @@ export function FiltroFichas<T extends string>({
         <Icone icone={Plus} tamanho={16} cor="destaque" />
       </Pressable>,
     );
-  /* sempre numa linha só, rolando para o lado (os bolsos de Dinheiro: Pessoal · Casa · Empresa… · Tudo; Gus 02/11) */
+  /* sempre numa linha só, rolando para o lado (os bolsos de Finanças: Pessoal · Casa · Empresa… · Tudo; Gus 02/11) */
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="-mx-4 grow-0" contentContainerClassName="gap-2 px-4 py-1.5">
       {fichas}
@@ -104,7 +104,7 @@ export function FiltroFichas<T extends string>({
   );
 }
 
-/* Atalhos de uma linha (Gus 01/11: Análises ficava no fim do Dinheiro e a seção tinha linha demais): o que se abre de vez em
+/* Atalhos de uma linha (Gus 01/11: Análises ficava no fim de Finanças e a seção tinha linha demais): o que se abre de vez em
    quando vira uma ficha com ícone logo abaixo do resumo, em vez de uma linha de menu no fim. Rola para o lado se não couber.
    editar: a última ficha, "Editar", em cinza, abre a escolha de quais atalhos aparecem e em que ordem (Casa, Gus 01/11) */
 export function Atalhos({ itens, rotulo, editar, aVista }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string; aVista?: number; editar?: { aoTocar: () => void; rotulo: string } }) {

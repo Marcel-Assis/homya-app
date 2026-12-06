@@ -16,13 +16,13 @@ Palavras que levam aqui: dinheiro, conta, contas, pagar, pagamento, boleto, gast
   (`__tests__/bolsos.test.ts`). Lugar novo que soma dinheiro: respeite o bolso (`dadosDoBolso`, `idasDaVista`).
 <!-- /manual -->
 
-## Funcionalidades (21)
+## Funcionalidades (24)
 
 Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado = o que existe no código; validação = o que comprova.
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
-| `dinheiro` | Dinheiro | aba Dinheiro (/dinheiro) | implementada | todos |
+| `dinheiro` | Finanças | aba Finanças (/financas) | implementada | todos |
 | · `dinheiro.analises` | Análises | Dinheiro › Análises (/analises) | implementada | Gráficos e meses anteriores no Plus (useTravas().graficos, PreviaPlus) |
 | · `dinheiro.assinaturas` | Assinaturas nos gastos | — | implementada | todos |
 | · `dinheiro.bolsos` | Bolsos | Dinheiro › filtro de bolsos; Dinheiro › Bolsos (/dinheiro/bolsos) | implementada | Grátis: Pessoal e Casa; Plus: bolsos criados |
@@ -37,8 +37,11 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 | · `dinheiro.gastos` | Gastos do dia a dia | + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k] | implementada | Grátis: 60 gastos por mês |
 | · `dinheiro.guardar` | Guardar e quitar (objetivos de dinheiro) | Dinheiro › Plano › Guardar e quitar; /dinheiro/objetivo/[id] | implementada | todos |
 | · `dinheiro.mercado` | Mercado no mês (verba e previsão) | — | implementada | todos |
+| · `dinheiro.mes` | O mês numa tela e o mês que fechou | aba Dinheiro › O mês; alto da aba nos dias 1 a 3 | implementada | todos |
 | · `dinheiro.montarmes` | Montar o seu mês | — | implementada | todos |
+| · `dinheiro.planilha` | Levar para a planilha e colar o extrato | aba Dinheiro › Mais de Finanças | implementada | todos |
 | · `dinheiro.plano` | Plano do mês | Dinheiro › Plano (/plano) | implementada | todos |
+| · `dinheiro.plus` | Finanças no Plus (prévia do módulo no Grátis) | aba Dinheiro no Grátis | implementada | todos |
 | · `dinheiro.renda` | Renda e entradas extras | — | implementada | todos |
 | · `dinheiro.resumo` | Falta pagar e sobra do mês | — | implementada | todos |
 | · `dinheiro.revisao` | Revisão do mês | — | implementada | todos |
@@ -46,7 +49,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 
 ### O que cada uma faz
 
-- **Dinheiro** (`dinheiro`): Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). _Também: finanças, financas, contas da casa._
+- **Finanças** (`dinheiro`): Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043). _Também: dinheiro, financas, contas da casa._
 - **Análises** (`dinheiro.analises`): Mês e ano por categoria, por pessoa e a evolução, só com o que já saiu (sem previsão, Gus 22/11).
 - **Assinaturas nos gastos** (`dinheiro.assinaturas`): Reconhece gastos que são assinaturas (streaming, apps) para mostrar o total.
 - **Bolsos** (`dinheiro.bolsos`): Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item. _Também: bolso, carteira, pessoal e casa._
@@ -61,8 +64,11 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 - **Gastos do dia a dia** (`dinheiro.gastos`): Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês. _Também: despesa, gasto, novo gasto, extrato._
 - **Guardar e quitar (objetivos de dinheiro)** (`dinheiro.guardar`): Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso. _Também: caixinha, juntar dinheiro, quitar dívida, objetivo._
 - **Mercado no mês (verba e previsão)** (`dinheiro.mercado`): A verba do mercado vira linha do mês e a previsão do mercado entra no que falta pagar.
+- **O mês numa tela e o mês que fechou** (`dinheiro.mes`): Cada tipo com o que saiu e o previsto (ou o limite), a barra, o previsto para sair e a sobra prevista; nos dias 1 a 3, o cartão do mês que fechou (DEC-M-043). _Também: o mês, previsto e real, orçamento do mês, mês fechou._
 - **Montar o seu mês** (`dinheiro.montarmes`): Configuração em etapas (renda, contas fixas, verba do mercado) feita uma vez, gravada no fim com um Desfazer só.
+- **Levar para a planilha e colar o extrato** (`dinheiro.planilha`): Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-043). _Também: exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato._
 - **Plano do mês** (`dinheiro.plano`): Divide a renda em partes (necessidades, desejos, guardar…) ou sem divisão, com limites por tipo de conta. _Também: orçamento, 50-30-20, limite por categoria._
+- **Finanças no Plus (prévia do módulo no Grátis)** (`dinheiro.plus`): No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043). _Também: finanças no plus, prévia de finanças, trava de finanças._
 - **Renda e entradas extras** (`dinheiro.renda`): A renda do mês (por pessoa ou bolso) e as entradas extras; a renda guarda o valor antigo nos meses passados.
 - **Falta pagar e sobra do mês** (`dinheiro.resumo`): A capa com o que falta pagar, o que já saiu e o que sobra da renda; segue o bolso escolhido.
 - **Revisão do mês** (`dinheiro.revisao`): Lembrete para revisar contas e gastos do mês que passou.
@@ -70,7 +76,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 
 ### Regras
 
-Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - As Análises mostram só o que já saiu até o dia, sem previsão e sem o Guardar (Gus 22/11). (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
 - Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra. (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
@@ -93,6 +99,7 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 - Os acertos olham os últimos 12 meses: contas divididas cobertas, gastos divididos e, se a casa ligou, o mercado dividido entre os responsáveis, menos o que já foi acertado. (`dinheiro.contas.dividir`; evidência: `src/dados/regras/dinheiro.ts#quemDeve`)
 - Gasto dividido sem partes escritas divide igual entre os responsáveis (dependente não entra). (`dinheiro.contas.dividir`; evidência: `src/dados/regras/dinheiro.ts#quemDeve`)
 - O centavo que sobra na divisão igual de um gasto fica com quem pagou (comentário de PaginaDividirGasto; o cálculo de calcDivGasto não foi lido). (`dinheiro.contas.dividir`; sem evidência)
+- Em % ou R$, "Dividir pela renda de cada um" preenche a parte pela renda anotada (só em real); precisa de pelo menos duas rendas (DEC-M-043). (`dinheiro.contas.dividir`; evidência: `src/dados/regras/dividirGasto.ts#pctPelaRenda`)
 - Pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar. (`dinheiro.contas.pagar`; evidência: `src/dados/regras/dinheiro.ts#pagaNumToque`)
 - Pagar grava quem pagou e o dia (sem escolher, você e hoje); o Desfazer volta o lançamento de antes ou apaga o novo. (`dinheiro.contas.pagar`; evidência: `src/dados/dinheiro.ts#useDinheiro.pagarMes`)
 - Atrasada segue até pagar; "Deixar no mês" para de seguir (v176). (`dinheiro.contas.pagar`; evidência: `src/dados/dinheiro.ts#useDinheiro.deixarMes`)
@@ -109,13 +116,18 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 - Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#ritmo`)
 - O mercado previsto usa só as compras da casa (a de outro bolso não se repete todo mês) e a casa pode desligar a previsão. (`dinheiro.mercado`; evidência: `src/dados/regras/dinheiro.ts#totalDoMes`)
 - Dividir o mercado entre os responsáveis entra nos acertos de quem deve a quem. (`dinheiro.mercado`; evidência: `src/dados/regras/dinheiro.ts#quemDeve`)
+- O previsto de cada tipo é o maior entre o que já saiu, o previsto do mês e o limite do Plano; a sobra é a renda menos o previsto. (`dinheiro.mes`; evidência: `src/dados/regras/dinheiroSeda.ts#mesNumaTela`)
+- O cartão do mês que fechou só aparece nos dias 1 a 3 e quando o mês anterior teve gasto; o X o esconde de vez para aquele mês. (`dinheiro.mes`; evidência: `src/dados/regras/dinheiroSeda.ts#mesQueFechou`)
 - As etapas são renda, contas que chegam todo mês, quanto e quando vence cada uma, verba do mercado e pronto. (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#ETAPAS_DO_MES`)
 - As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam). (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#CONTAS_FIXAS`)
 - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida). (`dinheiro.montarmes`; sem evidência)
+- O CSV usa ponto e vírgula, vírgula nos centavos e data dd/mm/aaaa, com BOM para o Excel abrir os acentos. (`dinheiro.planilha`; evidência: `src/dados/regras/planilha.ts#csvDoMes`)
+- Do extrato, as entradas ficam de fora por padrão; cada gasto passa pela fila e um só Desfazer tira todos. (`dinheiro.planilha`; evidência: `src/dados/regras/extrato.ts#lerExtrato`)
 - O alvo de cada parte é a renda vezes a porcentagem dela; o que já vai nela são as contas do mês (com a estimativa das que variam), o mercado previsto e o Guardar. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - A conta com parte própria sai do tipo e entra na parte escolhida, com o nome dela. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - Tipo sem parte escolhida usa a do padrão; tipo criado pela pessoa vai para Desejos. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#parteDoTipo`)
+- Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado). (`dinheiro.plus`; evidência: `src/dados/regras/planos.ts#financasLiberadas`)
 - A renda do mês usa o valor daquele mês quando foi mudado só nele; senão, o valor de sempre, convertido pela cotação quando é em outra moeda. (`dinheiro.renda`; evidência: `src/dados/regras/dinheiro.ts#rendaDoMes`)
 - Falta pagar soma as contas do mês sem pagamento (na dividida, o que falta dela), as atrasadas de meses anteriores e o gasto do carro que vence. (`dinheiro.resumo`; evidência: `src/dados/regras/dinheiro.ts#faltaPagar`)
 - Em "Seu", entram também as contas da casa que são suas de pagar (sem ninguém escolhido, para você, ou a sua parte da dividida). (`dinheiro.resumo`; evidência: `src/dados/regras/dinheiro.ts#aPagarDoMes`)
@@ -124,8 +136,8 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 - Pedir para outra pessoa ver vale para gasto e conta da casa; o que é "Só eu" não entra no sino nem no Hoje. (`dinheiro.revisao`; evidência: `src/dados/regras/revisao.ts#pedidosRev`)
 - Quem recebe responde "Está certo" ou comenta (até 200 caracteres); quem pediu vê a resposta e dá Ok, e o pedido some. (`dinheiro.revisao`; evidência: `src/dados/regras/revisao.ts#revisaoDepois`)
 - A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada. (`dinheiro.seda`; evidência: `src/dados/regras/dinheiroSeda.ts#cartaoDoMes`)
-- Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022). (`dinheiro.seda`; evidência: `src/app/(abas)/dinheiro.tsx#Dinheiro`)
-- Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar. (`dinheiro.seda`; evidência: `src/app/(abas)/dinheiro.tsx#Dinheiro`)
+- Os bolsos são abas sublinhadas e não há fileira de atalhos; Para onde foi abre as Análises (o tipo tocado abre a página dele), Últimos gastos abre o Extrato e Limites do mês abre o Plano (DEC-M-022). (`dinheiro.seda`; evidência: `src/app/(abas)/financas.tsx#Financas`)
+- Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar. (`dinheiro.seda`; evidência: `src/app/(abas)/financas.tsx#Financas`)
 
 ## Personalizações (1)
 
@@ -146,46 +158,52 @@ Estado das regras das 21 funcionalidades: 1 nos-filhos, 14 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (34 arquivos, 8931 linhas)
+## Código (40 arquivos, 9449 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Janelas.tsx` | 1650 | As janelas de Dinheiro: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/dados/dinheiro.ts` | 908 | As gravações de Dinheiro: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/dinheiro.tsx` | 799 | Dinheiro, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Dinheiro |
-| `src/dados/regras/dinheiro.ts` | 633 | Dinheiro, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
-| `src/components/dinheiro/Dividir.tsx` | 581 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
-| `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Dinheiro (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
-| `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Dinheiro › Plano, js/plano.js do PWA): | Plano |
-| `src/app/(abas)/analises.tsx` | 313 | Análises (Dinheiro › Análises): | Analises |
+| `src/components/dinheiro/Janelas.tsx` | 1650 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/dados/dinheiro.ts` | 908 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
+| `src/app/(abas)/financas.tsx` | 807 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/dados/regras/dinheiro.ts` | 633 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
+| `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
+| `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
+| `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
+| `src/app/(abas)/analises.tsx` | 313 | Análises (Finanças › Análises): | Analises |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
-| `src/app/(abas)/conta/[id].tsx` | 229 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Dinheir… |  |
+| `src/app/(abas)/conta/[id].tsx` | 229 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 218 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
-| `src/app/(abas)/dinheiro/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
+| `src/components/dinheiro/FinancasNoPlus.tsx` | 207 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
+| `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
-| `src/app/(abas)/dinheiro/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
+| `src/app/(abas)/financas/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
 | `src/dados/regras/plano.ts` | 146 | O Plano do mês (js/plano.js do PWA), sem tela e sem rede (testado em __tests__/plano-pwa.test.ts): | semPlano, PARTES, DIVISOES, PADRAO, TIPOS_CONTA, tipoDaConta, divisaoOk, divisaoTxt, configDoPlano, parteDoTipo, limitesDoPlano, planoDoMes, fraseDoPlano, limi… |
-| `src/app/(abas)/dinheiro/bolsos.tsx` | 145 | Bolsos (Dinheiro › Bolsos, Gus 02/11): | PaginaBolsos |
-| `src/dados/regras/analises.ts` | 139 | Análises de Dinheiro, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
+| `src/app/(abas)/financas/bolsos.tsx` | 145 | Bolsos (Finanças › Bolsos, Gus 02/11): | PaginaBolsos |
+| `src/components/dinheiro/Planilha.tsx` | 143 | O que a planilha fazia, dentro de Finanças (Gus, 06/12/2026, "Finanças à altura do nome"): | useLevarParaPlanilha, JanelaColarExtrato |
+| `src/dados/regras/analises.ts` | 139 | Análises de Finanças, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
 | `src/dados/regras/guardar.ts` | 130 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam |
-| `src/app/(abas)/dinheiro/categoria/[k].tsx` | 122 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
-| `src/components/dinheiro/Paginas.tsx` | 118 | Peças das páginas dedicadas de Dinheiro (Gus, 25/10): | Maiuscula, mesCurto, MESES_DOS_GASTOS, CapaNumero, MesDaPagina, useDesdeDosGastos, EvolucaoDosGastos, CampoBusca |
-| `src/dados/regras/paginasDinheiro.ts` | 110 | As páginas dedicadas de Dinheiro (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.tes… | MESES_LIVRES, historicoDaConta, anoDaConta, saiuDoMes, linhasDaCategoria, diasContados, evolucaoDosGastos, saldoPorMes, quandoChega |
+| `src/app/(abas)/financas/categoria/[k].tsx` | 122 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
+| `src/dados/regras/dinheiroSeda.ts` | 119 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou |
+| `src/components/dinheiro/Paginas.tsx` | 118 | Peças das páginas dedicadas de Finanças (Gus, 25/10): | Maiuscula, mesCurto, MESES_DOS_GASTOS, CapaNumero, MesDaPagina, useDesdeDosGastos, EvolucaoDosGastos, CampoBusca |
+| `src/dados/regras/paginasDinheiro.ts` | 110 | As páginas dedicadas de Finanças (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.tes… | MESES_LIVRES, historicoDaConta, anoDaConta, saiuDoMes, linhasDaCategoria, diasContados, evolucaoDosGastos, saldoPorMes, quandoChega |
 | `src/dados/cotacao.ts` | 107 | Dólar e euro em real (js/moedas.js do PWA): | juntarCotacao, useCotacao, PAINEL, lerPainel, usePainelCotacoes |
 | `src/components/dinheiro/Banco.tsx` | 100 | Conferir com o banco (Gus 10/11): | JanelaBanco |
 | `src/dados/bolsos.ts` | 98 | Os bolsos que a pessoa criou (pockets, v174, Gus 02/11): | useBolsos |
+| `src/dados/regras/dividirGasto.ts` | 85 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar, pctPelaRenda |
 | `src/dados/regras/montarMes.ts` | 85 | "Montar o seu mês" (Gus, 31/10): | CONTAS_FIXAS, ETAPAS_DO_MES, contaDaFicha, lerReais, erroDaConta, formDaConta, verbaNoMes, sobraDoMes, outraEtapa |
-| `src/dados/regras/dinheiroSeda.ts` | 77 | As regras sem tela do Dinheiro na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi |
-| `src/dados/regras/dividirGasto.ts` | 73 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar |
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |
 | `src/components/dinheiro/iconesDosTipos.ts` | 60 | O ícone de cada tipo de gasto e de conta (Gus 25/10: | iconeDoTipo, iconeDaLinha |
 | `src/components/dinheiro/Revisao.tsx` | 54 | A linha "Pedir para … ver" na janela do gasto e da conta, ou o estado do pedido (revRowHtml do PWA). | LinhaRevisao |
+| `src/dados/regras/extrato.ts` | 48 | Colar o extrato do banco (Finanças à altura do nome, Gus 06/12/2026): | lerExtrato |
 | `src/dados/regras/revisao.ts` | 46 | Pedir para outra pessoa ver um gasto ou uma conta (curadoria 18/10 do PWA, ideia 7, como o Monarch; money_rev… | revisaoDepois, tituloRev, estadoRev, pedidosRev |
 | `src/dados/revisao.ts` | 24 | Pedir para outra pessoa ver um gasto ou uma conta: | useRevisao |
+| `src/dados/regras/planilha.ts` | 17 | Levar para a planilha (Finanças à altura do nome, Gus 06/12/2026): | csvDoMes |
+| `src/app/(abas)/dinheiro/[...resto].tsx` | 14 | as páginas antigas de Finanças (/dinheiro/gastos, /dinheiro/bolsos…) levam para as mesmas em /financas (Gus, … |  |
 | `src/components/dinheiro/tipos.ts` | 13 | O ícone de cada tipo de conta ou gasto (o PWA usa emoji; o app novo, o traço do Lucide) e o nome sem o emoji … | iconeDoTipo, nomeDoTipo |
+| `src/app/(abas)/dinheiro.tsx` | 9 | o endereço antigo de Finanças (a aba se chamava Dinheiro até 06/12/2026, Gus): | DinheiroAntigo |
 
 ## Banco (o que o código deste módulo lê e grava)
 

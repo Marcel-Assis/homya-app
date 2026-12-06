@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (141 arquivos, 11910 linhas)
+## Código (141 arquivos, 11993 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -35,8 +35,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/chat-pedido.test.ts` | 180 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
+| `__tests__/resultado-plus.test.ts` | 159 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
-| `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
+| `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
@@ -44,7 +45,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
-| `testes-web/telas.js` | 121 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
+| `testes-web/telas.js` | 122 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
 | `__tests__/liga-mensal.test.ts` | 116 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
@@ -53,13 +54,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/tokens.test.ts` | 110 | Tokens: |  |
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
-| `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Dinheiro (Gus, 25/10): |  |
+| `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Finanças (Gus, 25/10): |  |
 | `__tests__/boasvindas.test.ts` | 104 | Boas-vindas: |  |
 | `testes-web/rolagem.js` | 103 | A rolagem vem antes do arrastar das linhas (Gus 02/11: |  |
 | `__tests__/sessao-sem-rede.test.tsx` | 99 | Abrir o app sem internet com o login vencido: |  |
 | `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
 | `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
-| `__tests__/paginas-casa.test.ts` | 95 | As páginas da Casa (Gus, 25/10): |  |
 | … | | +101 arquivos | |
 
 ## Testes

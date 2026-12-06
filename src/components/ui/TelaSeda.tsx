@@ -32,9 +32,9 @@ type Props = {
   titulo: string;
   children: ReactNode;
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
-  /* ao lado do título, à direita (as setas do mês no Dinheiro) */
+  /* ao lado do título, à direita (as setas do mês em Finanças) */
   aoLadoDoTitulo?: ReactNode;
-  /* o toque no título (no Dinheiro, volta ao mês de hoje) */
+  /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
   /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
   ia?: { sugestoes: string[]; aoTocar: () => void; botaoAoLado?: boolean };
@@ -42,10 +42,15 @@ type Props = {
   abas?: ReactNode;
   /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
   ajuda?: () => void;
+  /* no lugar do campo da IA de baixo, quando a tela não tem campo: um botão fixo (no Grátis, o teste do Plus em Finanças,
+     Gus 06/12/2026). Some e volta com o +, como o campo */
+  fixo?: ReactNode;
+  /* a cada passo da rolagem (para a tela saber o que está à vista) */
+  aoRolarTela?: () => void;
 };
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda, fixo, aoRolarTela }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -54,6 +59,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
     scheduleOnRN(aoRolar, e.contentOffset.y);
+    if (aoRolarTela) scheduleOnRN(aoRolarTela);
   });
   useEffect(() => {
     const aoEntrar = () => mostrarMais();
@@ -81,7 +87,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia && !ia.botaoAoLado ? ALTURA_DO_CAMPO_EMBAIXO : 0),
+          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + ((ia && !ia.botaoAoLado) || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0),
           paddingHorizontal: ESPACO_SEDA[6],
         }}>
         <View style={s.topo}>
@@ -117,13 +123,21 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
       </SobeComTeclado>
       {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele.
           Em Compras, o carrinho fica ao lado do campo, na mesma linha, para os dois não cobrirem o "Anotar item" (Gus 06/12/2026) */}
-      {ia ? <CampoEmbaixo ia={ia} baixo={insets.bottom + BAIXO_DO_CAMPO_IA} /> : null}
+      {ia ? (
+        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA} direita={ia.botaoAoLado}>
+          <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} />
+        </Embaixo>
+      ) : fixo ? (
+        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
+          <View style={s.fixo}>{fixo}</View>
+        </Embaixo>
+      ) : null}
     </View>
   );
 }
 
-/* o campo da IA de baixo some junto com o + ao rolar para baixo e volta com ele (ao subir ou quando a rolagem para) */
-function CampoEmbaixo({ ia, baixo }: { ia: NonNullable<Props['ia']>; baixo: number }) {
+/* o campo da IA de baixo (ou o botão fixo) some junto com o + ao rolar para baixo e volta com ele (ao subir ou quando a rolagem para) */
+function Embaixo({ baixo, direita, children }: { baixo: number; direita?: boolean; children: ReactNode }) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
@@ -131,8 +145,8 @@ function CampoEmbaixo({ ia, baixo }: { ia: NonNullable<Props['ia']>; baixo: numb
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }] }));
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, ia.botaoAoLado && { right: ESPACO_SEDA[4] + BOTAO_AO_LADO_DO_CAMPO + ESPACO_SEDA[2] }, anim]}>
-      <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} />
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, direita && { right: ESPACO_SEDA[4] + BOTAO_AO_LADO_DO_CAMPO + ESPACO_SEDA[2] }, anim]}>
+      {children}
     </Animated.View>
   );
 }
@@ -164,6 +178,7 @@ const s = StyleSheet.create({
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
   campoBaixo: { position: 'absolute', left: ESPACO_SEDA[4], right: ESPACO_SEDA[4], flexDirection: 'row', alignItems: 'center' },
+  fixo: { flex: 1 },
   abas: { marginTop: ESPACO_SEDA[3] },
   marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },

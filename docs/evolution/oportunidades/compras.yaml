@@ -634,7 +634,7 @@ oportunidades:
   arquivos:
   - CLAUDE.md
   - src/app/(abas)/compras.tsx
-  - src/app/(abas)/dinheiro.tsx
+  - src/app/(abas)/financas.tsx
   - src/components/eu/Registrar.tsx
   - src/components/rotina/FazerBloco.tsx
   - src/components/ui/Graficos.tsx

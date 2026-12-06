@@ -1,9 +1,9 @@
 /* O menu de baixo. Desde 04/12/2026 (Gus, DEC-M-020, Homya Seda) é o MenuVidro: flutuante, de vidro, na ordem
-   Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
-   (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Dinheiro desligado some).
-   O + flutuante continua nas abas que ainda estão no Suave; no Hoje e no Dinheiro (já na Seda) quem cria é o campo da IA no alto.
-   Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
-   como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
+   Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio num botão redondo que sobe. O resto daqui segue valendo
+   (a aba dona da página, as bolinhas de novidade, o toque na aba aberta volta ao alto, Finanças desligado some).
+   O + flutuante continua nas abas que ainda estão no Suave; no Hoje e em Finanças (já na Seda) quem cria é o campo da IA no alto.
+   Histórico, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Finanças,
+   como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Finanças, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesColumnIncreasing, ChartNoAxesGantt, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
@@ -25,6 +25,7 @@ import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
 import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
+import { useFinancas } from '@/dados/perfil';
 import { useDados } from '@/dados/dados';
 import { lojaEscolhidaNaCapa } from '@/dados/mercado';
 import { useTema } from '@/tema/TemaProvider';
@@ -34,18 +35,18 @@ import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/
 export const ALTURA_MENU = MENU_SEDA.altura + 8;
 
 /* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado);
-   16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
+   16/11 (Gus): Hoje · Pessoal · Casa · Compras · Finanças, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
    o Seu perfil abre pela foto do alto */
-/* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio */
-const ORDEM = ['eu', 'casa', 'index', 'compras', 'dinheiro'];
+/* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio */
+const ORDEM = ['eu', 'casa', 'index', 'compras', 'financas'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
-   (que gira devagar, ver MenuVidro), a cesta e a pizza */
+   (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
 const ICONE: Record<string, LucideIcon> = {
   index: ChartNoAxesGantt,
   eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
-  dinheiro: ChartPie,
+  financas: ChartNoAxesColumnIncreasing,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
@@ -53,9 +54,9 @@ const DENTRO: Record<string, string> = {
   pedir: 'index',
   tarefas: 'index',
   historico: 'compras',
-  analises: 'dinheiro',
-  plano: 'dinheiro',
-  carro: 'dinheiro',
+  analises: 'financas',
+  plano: 'financas',
+  carro: 'financas',
 };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
 const SEM_MENU = new Set(['mercado']);
@@ -63,11 +64,11 @@ const SEM_MENU = new Set(['mercado']);
    Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
-  /* o + voltou ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro (Gus, 04/12 22:49Z, opção B): sem ele, quem tem a IA ligada
+  /* o + voltou ao Hoje, à Casa, ao Pessoal, às Compras e a Finanças (Gus, 04/12 22:49Z, opção B): sem ele, quem tem a IA ligada
      não tinha como criar à mão, porque o campo do alto vai à IA */
   'pedir',
   'voce',
-  'dinheiro/bolsos',
+  'financas/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
   /* varredura (Gus, 04/12): nada a criar na Conectar a sua IA; Anotações e Minhas listas já têm a linha de criar */
@@ -102,7 +103,7 @@ const SEM_MAIS = new Set([
   'compras/mercado-da-casa',
   'casa/atividade',
   'casa/morador/[id]',
-  'dinheiro/gastos',
+  'financas/gastos',
   'historico',
   'analises',
   'eu/semana',
@@ -158,9 +159,11 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero }: {
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const criar = useAbrirCriar();
-  /* Dinheiro desligado em Ajustes: a aba some */
+  /* Finanças desligado em Ajustes: a aba some */
   const { dados } = useDados();
   const semDinheiro = (dados.perfil.ocultos || []).includes('bills');
+  /* Finanças no Grátis mostra só a prévia do Plus: lá não há o que criar, então o + some (Gus, 06/12/2026) */
+  const financas = useFinancas();
   const router = useRouter();
   const noCarrinho = dados.compras.filter(i => i.checked).length;
   const atual = state.routes[state.index]?.name;
@@ -185,7 +188,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     atual === 'compras' ? insets.bottom + BAIXO_DO_CAMPO_IA + 22 - BOTAO_AO_LADO_DO_CAMPO / 2 : ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
-    if (nomeRota === 'dinheiro' && semDinheiro) return [];
+    if (nomeRota === 'financas' && semDinheiro) return [];
     const rota = state.routes.find(r => r.name === nomeRota);
     if (!rota) return [];
     return [{ id: nomeRota, nome: String(descriptors[rota.key].options.title ?? rota.name), icone: ICONE[nomeRota] }];
@@ -194,7 +197,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
+      {SEM_MAIS.has(atual) || (atual === 'financas' && !financas) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}

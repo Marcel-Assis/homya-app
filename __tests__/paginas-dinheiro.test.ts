@@ -1,4 +1,4 @@
-/* As páginas dedicadas de Dinheiro (Gus, 25/10): o histórico da conta (em dia ou atrasada, quem pagou), as categorias do mês,
+/* As páginas dedicadas de Finanças (Gus, 25/10): o histórico da conta (em dia ou atrasada, quem pagou), as categorias do mês,
    a evolução dos gastos e o saldo do objetivo com a previsão de quando chega. */
 import type { DadosDinheiro, Vista } from '../src/dados/regras/dinheiro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';

@@ -1,4 +1,4 @@
-/* As regras do Dinheiro na Homya Seda (src/dados/regras/dinheiroSeda.ts): o cartão do mês, a coluna da conta, a frase do acerto e
+/* As regras de Finanças na Homya Seda (src/dados/regras/dinheiroSeda.ts): o cartão do mês, a coluna da conta, a frase do acerto e
    as sugestões do campo da IA. */
 import { cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '../src/dados/regras/dinheiroSeda';
 

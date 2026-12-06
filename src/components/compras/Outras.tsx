@@ -41,9 +41,9 @@ export function ListaOutra({ lista }: { lista: string }) {
 
   const comprar = (o: OutroItem) => {
     const { desfazer, gasto, saiu } = comprarOutro(o);
-    if (o.done) return aviso(`${o.title} voltou para a lista${saiu ? ` · ${brl(saiu)} saiu de Dinheiro` : ''}`, { desfazer });
+    if (o.done) return aviso(`${o.title} voltou para a lista${saiu ? ` · ${brl(saiu)} saiu de Finanças` : ''}`, { desfazer });
     const volta = voltaEm({ ...o, done: true, done_at: new Date().toISOString() });
-    aviso(`${o.title}: comprado${gasto ? ` · ${brl(gasto)} em Dinheiro` : ''}${volta ? ` · volta ${curto(volta)}` : ''}`, { desfazer });
+    aviso(`${o.title}: comprado${gasto ? ` · ${brl(gasto)} em Finanças` : ''}${volta ? ` · volta ${curto(volta)}` : ''}`, { desfazer });
   };
 
   return (

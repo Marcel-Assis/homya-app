@@ -93,7 +93,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
   let corpo: React.ReactNode = null;
   if (etapa === 'qual') {
     pergunta = 'Qual é o seu veículo?';
-    sub = 'O nome aparece em Dinheiro e no Hoje, quando vence a troca de óleo ou a revisão.';
+    sub = 'O nome aparece em Finanças e no Hoje, quando vence a troca de óleo ou a revisão.';
     corpo = (
       <>
         <View className="mb-5">
@@ -202,7 +202,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
             {nomeDoCarro(nome, V.ex)[0] ?? V.nome}
           </Texto>
           <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-            {casa ? (soEu ? 'Só você vê.' : 'A casa vê e anota os abastecimentos.') : 'Seu, em Dinheiro.'}
+            {casa ? (soEu ? 'Só você vê.' : 'A casa vê e anota os abastecimentos.') : 'Seu, em Finanças.'}
           </Texto>
         </Capa>
         <Grupo rotulo="O que vai entrar">

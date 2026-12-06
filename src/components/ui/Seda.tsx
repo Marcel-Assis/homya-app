@@ -3,7 +3,7 @@
    - CampoIA: a única porta da IA, no topo de toda aba, com sugestões da seção trocando a cada 1,5 s.
    - Pilula: o status em uma ou duas palavras (ok, alerta, erro), na mesma linha do valor.
    - LinhaAgenda: data à esquerda, faixa da categoria, o que é e o check à direita (onde o polegar alcança).
-   - MenuVidro: Pessoal · Casa · Hoje · Compras · Dinheiro, com o Hoje no meio num botão que sobe; sem botão de IA.
+   - MenuVidro: Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio num botão que sobe; sem botão de IA.
    Cores só de useSeda() (src/tema/seda.ts); letras da Hanken Grotesk (FONTE). As telas passam a usar estas peças uma a uma, com prints antes. */
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';

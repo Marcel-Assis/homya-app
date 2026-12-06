@@ -121,28 +121,12 @@
   },
   "/dinheiro": {
    "funcionalidades": [
-    "dinheiro",
-    "dinheiro.seda"
+    "dinheiro"
    ]
   },
-  "/dinheiro/bolsos": {
+  "/dinheiro/[...resto]": {
    "funcionalidades": [
-    "dinheiro.bolsos"
-   ]
-  },
-  "/dinheiro/categoria/[k]": {
-   "funcionalidades": [
-    "dinheiro.gastos"
-   ]
-  },
-  "/dinheiro/gastos": {
-   "funcionalidades": [
-    "dinheiro.gastos"
-   ]
-  },
-  "/dinheiro/objetivo/[id]": {
-   "funcionalidades": [
-    "dinheiro.guardar"
+    "dinheiro"
    ]
   },
   "/entrar": {
@@ -245,6 +229,32 @@
   "/eu/semana": {
    "funcionalidades": [
     "habitos.semana"
+   ]
+  },
+  "/financas": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.seda"
+   ]
+  },
+  "/financas/bolsos": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "/financas/categoria/[k]": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "/financas/gastos": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "/financas/objetivo/[id]": {
+   "funcionalidades": [
+    "dinheiro.guardar"
    ]
   },
   "/habito/[id]": {
@@ -435,6 +445,11 @@
   "src/components/compras/CodigoDeBarras.tsx#JanelaCodigo": {
    "funcionalidades": [
     "compras.codigodebarras"
+   ]
+  },
+  "src/components/dinheiro/Planilha.tsx#JanelaColarExtrato": {
+   "funcionalidades": [
+    "dinheiro.planilha"
    ]
   },
   "src/components/casa/Janelas.tsx#JanelaComodo": {
@@ -777,7 +792,7 @@
     "plus"
    ]
   },
-  "src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos": {
+  "src/app/(abas)/financas/bolsos.tsx#PaginaBolsos": {
    "funcionalidades": [
     "dinheiro.bolsos"
    ]
@@ -822,7 +837,7 @@
     "filmes"
    ]
   },
-  "src/app/(abas)/dinheiro/gastos.tsx#PaginaGastos": {
+  "src/app/(abas)/financas/gastos.tsx#PaginaGastos": {
    "funcionalidades": [
     "dinheiro.gastos"
    ]
@@ -3196,32 +3211,13 @@
   "src/app/(abas)/dinheiro.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro",
-    "dinheiro.seda"
+    "dinheiro"
    ]
   },
-  "src/app/(abas)/dinheiro/bolsos.tsx": {
+  "src/app/(abas)/dinheiro/[...resto].tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro.bolsos"
-   ]
-  },
-  "src/app/(abas)/dinheiro/categoria/[k].tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.gastos"
-   ]
-  },
-  "src/app/(abas)/dinheiro/gastos.tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.gastos"
-   ]
-  },
-  "src/app/(abas)/dinheiro/objetivo/[id].tsx": {
-   "modulo": "dinheiro",
-   "funcionalidades": [
-    "dinheiro.guardar"
+    "dinheiro"
    ]
   },
   "src/app/(abas)/eu.tsx": {
@@ -3338,6 +3334,37 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.semana"
+   ]
+  },
+  "src/app/(abas)/financas.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.seda"
+   ]
+  },
+  "src/app/(abas)/financas/bolsos.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/app/(abas)/financas/categoria/[k].tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/financas/gastos.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/financas/objetivo/[id].tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.guardar"
    ]
   },
   "src/app/(abas)/habito/[id]/[ex].tsx": {
@@ -3885,6 +3912,12 @@
     "dinheiro.contas.dividir"
    ]
   },
+  "src/components/dinheiro/FinancasNoPlus.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plus"
+   ]
+  },
   "src/components/dinheiro/Guardar.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3911,6 +3944,12 @@
   "src/components/dinheiro/Paginas.tsx": {
    "modulo": "dinheiro",
    "soPeloModulo": true
+  },
+  "src/components/dinheiro/Planilha.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
+   ]
   },
   "src/components/dinheiro/Plano.tsx": {
    "modulo": "dinheiro",
@@ -4897,6 +4936,7 @@
     "P-PARTES",
     "P-PAUSA",
     "P-PERFIL-VISUAL",
+    "dinheiro.plus",
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
@@ -5098,6 +5138,7 @@
   "src/dados/regras/dinheiroSeda.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
+    "dinheiro.mes",
     "dinheiro.seda"
    ]
   },
@@ -5123,6 +5164,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil.conta"
+   ]
+  },
+  "src/dados/regras/extrato.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
    ]
   },
   "src/dados/regras/filmes.ts": {
@@ -5456,6 +5503,12 @@
     "habitos.seda"
    ]
   },
+  "src/dados/regras/planilha.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
+   ]
+  },
   "src/dados/regras/plano.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5465,6 +5518,7 @@
   "src/dados/regras/planos.ts": {
    "modulo": "plus",
    "funcionalidades": [
+    "dinheiro.plus",
     "plus",
     "plus.limites"
    ]
@@ -5762,15 +5816,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 66,
-   "ligados": 66,
+   "total": 68,
+   "ligados": 68,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 108,
-   "ligados": 91,
+   "total": 109,
+   "ligados": 92,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5790,8 +5844,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 605,
-   "ligados": 367,
+   "total": 611,
+   "ligados": 373,
    "justificados": 161,
    "soPeloModulo": 77,
    "semClassificacao": 0

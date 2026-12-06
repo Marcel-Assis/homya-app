@@ -1,4 +1,4 @@
-/* As janelas de Dinheiro: a conta (nova ou aberta para mudar), pagar o mês (ou a sua parte da dividida), os gastos do dia a dia,
+/* As janelas de Finanças: a conta (nova ou aberta para mudar), pagar o mês (ou a sua parte da dividida), os gastos do dia a dia,
    a renda, a chave Pix e o gasto do carro feito.
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer.
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
@@ -90,7 +90,7 @@ const REPETE: [Repete, string][] = [
 ];
 
 /* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
-/* bolso: aberta com um bolso à vista em Dinheiro, a conta nova já vem nele */
+/* bolso: aberta com um bolso à vista em Finanças, a conta nova já vem nele */
 type Inicial = { titulo: string; valor: number | null; dia?: number; soEu?: boolean; bolso?: string };
 /* a conta aberta para mudar segue o item de compra (Gus, 15/10): "Salvar" no alto no lugar do X, salva ao fechar (com erro, fica
    aberta) e, quando ela está a pagar, o círculo de pagar ao lado do nome (aoPagar). A nova tem o botão no fim. */
@@ -759,9 +759,9 @@ function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' |
   );
 }
 
-/* so: os gastos que a linha de Dinheiro somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
+/* so: os gastos que a linha de Finanças somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
-/* bolso: o Novo gasto aberto com um bolso à vista em Dinheiro (Empresa…) já vem nele */
+/* bolso: o Novo gasto aberto com um bolso à vista em Finanças (Empresa…) já vem nele */
 type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null };
 export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
   return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
@@ -771,7 +771,7 @@ export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: bo
 function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const { cheio } = usePerfil();
-  /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Dinheiro, o + e a Busca).
+  /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Finanças, o + e a Busca).
      Conta ao abrir, para o gasto que acabou de entrar não trocar a janela por baixo da pessoa */
   const [limite, setLimite] = useState(() => novo && cheio('gastos'));
   const [pg, setPg] = useState<Pagina>({ tipo: novo ? 'novo' : 'lista' });
@@ -1002,7 +1002,7 @@ function FormGasto({
   aoFim: () => void;
   inicial?: Rascunho;
   aoTrocar?: (r: Rascunho) => void;
-  /* o mês aberto em Dinheiro: num mês que já passou, o gasto novo começa no último dia dele (para preencher meses de antes) */
+  /* o mês aberto em Finanças: num mês que já passou, o gasto novo começa no último dia dele (para preencher meses de antes) */
   mes?: string;
   carro?: Carro | null;
   aoAbastecer?: (x: { valor: number | null; dia: string; titulo: string }) => void;
@@ -1035,7 +1035,7 @@ function FormGasto({
   // o bolso (Casa, Pessoal, Empresa…): sem escolha, morando sozinho(a) vem do tipo (Mercado e Casa na Casa, o resto Pessoal)
   const sozinho = dados.membros.length < 2;
   const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : (inicial?.bolso ?? (inicial?.soEu ? BOLSO_PESSOAL : null)));
-  // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
+  // o limite do tipo (Finanças › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
   const tipoVale = tipo ?? tipoDoGasto(titulo),
     kDia = `${dia.slice(0, 8)}01`;

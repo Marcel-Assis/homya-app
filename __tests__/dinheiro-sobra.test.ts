@@ -1,4 +1,4 @@
-/* Ajustes do Dinheiro pedidos pelo Gus em 10/11: a previsão do mercado que a casa desliga e a conta nova que repetiria outra.
+/* Ajustes de Finanças pedidos pelo Gus em 10/11: a previsão do mercado que a casa desliga e a conta nova que repetiria outra.
    Hoje é quarta, 21/10/2026. */
 import { conferirBanco, contaRepetida, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';

@@ -5,12 +5,12 @@ import { Share } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
-export async function compartilharArquivo(nome: string, texto: string, tipo = 'application/json'): Promise<void> {
+export async function compartilharArquivo(nome: string, texto: string, tipo = 'application/json', uti = 'public.json'): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) {
     await Share.share({ title: nome, message: texto });
     return;
   }
   const arquivo = new File(Paths.cache, nome);
   await arquivo.write(texto); // reescreve o do mesmo dia; não apaga depois, porque o app que recebe pode ler o arquivo mais tarde
-  await Sharing.shareAsync(arquivo.uri, { mimeType: tipo, dialogTitle: nome, UTI: 'public.json' });
+  await Sharing.shareAsync(arquivo.uri, { mimeType: tipo, dialogTitle: nome, UTI: uti });
 }

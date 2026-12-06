@@ -1,4 +1,4 @@
-/* A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levado ao Dinheiro e ao
+/* A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levado a Finanças e ao
    Pessoal em 02/11): a pessoa escolhe quais aparecem, acrescenta outros e muda a ordem. Só muda para ela, em todos os aparelhos
    (a tela "hoje" de set_tela, com o prefixo da seção; as regras em regras/atalhos.ts). Desde o projeto de UX (Gus 12/11), o "Editar"
    abre a página Personalizar da seção (uma porta só), e a escolha mora em EscolherAtalhosDaSecao. */
@@ -15,7 +15,7 @@ type Props<K extends string> = {
   icones: Record<K, LucideIcon>;
   valores?: Partial<Record<K, string | undefined>>;
   aoTocar: (k: K) => void;
-  /* "Atalhos do Dinheiro": o nome da fileira (leitor de tela) */
+  /* "Atalhos de Finanças": o nome da fileira (leitor de tela) */
   titulo: string;
   /* a página Personalizar da seção ('/eu/personalizar/dinheiro') */
   personalizar: Href;

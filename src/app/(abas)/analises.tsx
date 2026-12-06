@@ -1,5 +1,5 @@
-/* Análises (Dinheiro › Análises): para onde foi o dinheiro, só com o que já saiu (Gus 22/11: sem previsão, que confundia; ela
-   mora na Sobra de Dinheiro). Mês: a rosca por tipo (os 5 maiores e Outros), o que saiu até hoje contra o mesmo dia do mês passado, os últimos 6 meses e, morando junto, quem pagou quanto. Ano: o que saiu,
+/* Análises (Finanças › Análises): para onde foi o dinheiro, só com o que já saiu (Gus 22/11: sem previsão, que confundia; ela
+   mora na Sobra de Finanças). Mês: a rosca por tipo (os 5 maiores e Outros), o que saiu até hoje contra o mesmo dia do mês passado, os últimos 6 meses e, morando junto, quem pagou quanto. Ano: o que saiu,
    a média, o que sobrou, o mês a mês e para onde foi no ano. Os números são os mesmos do homya.app (src/dados/regras/analises.ts). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -41,7 +41,7 @@ export default function Analises() {
   const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
   const [Y, setY] = useState(+agora.slice(0, 4));
   const varios = dados.membros.length > 1;
-  // o mesmo filtro de Dinheiro: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
+  // o mesmo filtro de Finanças: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
   const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'eu' : 'tudo'), q.bolso ?? null);
   // em Tudo, quanto saiu em cada bolso (cada um e todos; o toque abre o bolso)
   const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje, true) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
@@ -85,9 +85,9 @@ export default function Analises() {
   /* no Grátis (Gus, 25/10), as análises inteiras são do Homya Plus: aparecem de verdade, borradas, com o convite por cima;
      o dólar e o euro do dia continuam livres */
   return (
-    <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+    <Tela titulo="Análises" voltar={['Finanças', '/financas']} aba="financas">
       <PreviaPlus titulo="Análises no Homya Plus" motivo="As análises e os gráficos são do Homya Plus." altura={680}>
-      {/* Homya Seda (DEC-M-022): os bolsos nas abas sublinhadas, como no Dinheiro, e Mês ou Ano no texto à direita; sozinho, Mês · Ano nas abas */}
+      {/* Homya Seda (DEC-M-022): os bolsos nas abas sublinhadas, como em Finanças, e Mês ou Ano no texto à direita; sozinho, Mês · Ano nas abas */}
       <View className="mb-3">
         {filtros.length > 2 ? (
           <AbasSeda
@@ -134,7 +134,7 @@ export default function Analises() {
                 brilho
                 rotulo="Para onde foi o dinheiro"
                 nota={[
-                  k === agora ? 'Só o que já saiu: contas pagas, gastos, compras e carro. O que falta pagar fica no Dinheiro.' : '',
+                  k === agora ? 'Só o que já saiu: contas pagas, gastos, compras e carro. O que falta pagar fica em Finanças.' : '',
                   A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : '',
                 ]
                   .filter(Boolean)
@@ -292,7 +292,7 @@ export default function Analises() {
                       titulo={Maiuscula(nomeMes(r.k))}
                       detalhe={`saiu ${brl(r.T.saiu)}`}
                       valor={ANO.comRenda && r.sobra != null ? `${r.sobra < 0 ? '−' : '+'}${brl(Math.abs(r.sobra))}` : undefined}
-                      aoTocar={() => router.navigate({ pathname: '/dinheiro', params: { k: r.k } })}
+                      aoTocar={() => router.navigate({ pathname: '/financas', params: { k: r.k } })}
                       rotuloAcessivel={`Ver ${nomeMes(r.k)}`}
                     />
                   ))}

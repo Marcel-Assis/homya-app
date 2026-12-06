@@ -1105,7 +1105,7 @@ FERRAMENTAS.push(
 );
 
 /* ---------- rodada 3b (Gus, 04/12/2026, DEC-M-019): o plano do mês da casa ----------
-   O mesmo households.money_plan do Dinheiro › Plano (src/dados/regras/plano.ts): a divisão da renda em Essencial, Desejos e Guardar,
+   O mesmo households.money_plan de Finanças › Plano (src/dados/regras/plano.ts): a divisão da renda em Essencial, Desejos e Guardar,
    a parte de cada tipo e o limite por tipo; e a verba do mercado de Compras (households.market_budget). Vale para a casa toda. */
 /** TIPOS_CONTA e PADRAO do app (src/dados/regras/plano.ts). O teste confere que são os mesmos. */
 export const TIPOS_CONTA = ['Moradia', 'Energia', 'Água', 'Internet', 'Celular', 'Cartão', 'Streaming', 'Transporte', 'Saúde', 'Educação', 'Impostos', 'Guardar', 'Outros'];
@@ -1126,7 +1126,7 @@ FERRAMENTAS.push(
     name: 'ver_plano',
     title: 'Ver o plano do mês',
     description:
-      'O plano do mês da casa (Dinheiro › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e a verba do mercado. Só leitura.',
+      'O plano do mês da casa (Finanças › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e a verba do mercado. Só leitura.',
     inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
     outputSchema: obj(
       {

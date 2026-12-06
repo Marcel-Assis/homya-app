@@ -1,4 +1,4 @@
-/* Montar o seu mês (Dinheiro em etapas, 31/10): o que cada conta precisa, como grava e quanto deve sobrar. */
+/* Montar o seu mês (Finanças em etapas, 31/10): o que cada conta precisa, como grava e quanto deve sobrar. */
 import { ETAPAS_DO_MES, outraEtapa, contaDaFicha, erroDaConta, formDaConta, lerReais, sobraDoMes, verbaNoMes } from '../src/dados/regras/montarMes';
 
 test('a conta da ficha vem com o dia de costume; luz e água variam e podem ficar sem valor', () => {

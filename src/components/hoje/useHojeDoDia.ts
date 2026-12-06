@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useDados } from '@/dados/dados';
+import { useFinancas } from '@/dados/perfil';
 import { useCtxHabitos } from '@/dados/habitos';
 import { permDe } from '@/dados/regras/acesso';
 import { ehMinha, montarHoje, resumoDoDia, textoDoResumo } from '@/dados/regras/hoje';
@@ -29,8 +30,9 @@ export function useHojeDoDia() {
   const ctxH = useCtxHabitos();
   const diaDeHoje = useDia();
   /* o Editar Hoje saiu (limpeza, Gus 04/12): os hábitos de hoje e as contas que vencem sempre entram */
+  /* as contas só com Finanças liberada (no Grátis, Finanças fica no Plus; Gus 06/12/2026) */
   const comHabitos = true,
-    comContas = true;
+    comContas = useFinancas();
   const h = useMemo(() => {
     if (!eu) return null;
     const hoje = hojeStr();

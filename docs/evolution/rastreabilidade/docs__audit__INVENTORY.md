@@ -29,11 +29,11 @@ Autor: Claude (auditoria de lançamento, PR #227). Branches que têm o arquivo: 
 | 68 | tabela | ¦ R021 ¦ `/compras/mercado-da-casa` ¦ Mercado da casa ¦ `src/app/(abas)/compras/mercado-da-casa.tsx` ¦ 4 ¦ Compras ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
 | 69 | tabela | ¦ R022 ¦ `/compras/produto/[k]` ¦ Produto ¦ `src/app/(abas)/compras/produto/[k].tsx` ¦ 30 ¦ Compras ¦ 3 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
 | 70 | tabela | ¦ R023 ¦ `/conta/[id]` ¦ Conta ¦ `src/app/(abas)/conta/[id].tsx` ¦ 228 ¦ Dinheiro ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
-| 71 | tabela | ¦ R024 ¦ `/dinheiro` ¦ Dinheiro ¦ `src/app/(abas)/dinheiro.tsx` ¦ 694 ¦ Dinheiro ¦ 0 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
-| 72 | tabela | ¦ R025 ¦ `/dinheiro/bolsos` ¦ Bolsos ¦ `src/app/(abas)/dinheiro/bolsos.tsx` ¦ 146 ¦ Dinheiro ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
-| 73 | tabela | ¦ R026 ¦ `/dinheiro/categoria/[k]` ¦ Categoria ¦ `src/app/(abas)/dinheiro/categoria/[k].tsx` ¦ 121 ¦ Dinheiro ¦ 3 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
-| 74 | tabela | ¦ R027 ¦ `/dinheiro/gastos` ¦ Gastos ¦ `src/app/(abas)/dinheiro/gastos.tsx` ¦ 145 ¦ Dinheiro ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
-| 75 | tabela | ¦ R028 ¦ `/dinheiro/objetivo/[id]` ¦ Objetivo ¦ `src/app/(abas)/dinheiro/objetivo/[id].tsx` ¦ 181 ¦ Dinheiro ¦ 3 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
+| 71 | tabela | ¦ R024 ¦ `/dinheiro` ¦ Dinheiro ¦ `src/app/(abas)/financas.tsx` ¦ 694 ¦ Dinheiro ¦ 0 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
+| 72 | tabela | ¦ R025 ¦ `/dinheiro/bolsos` ¦ Bolsos ¦ `src/app/(abas)/financas/bolsos.tsx` ¦ 146 ¦ Dinheiro ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
+| 73 | tabela | ¦ R026 ¦ `/dinheiro/categoria/[k]` ¦ Categoria ¦ `src/app/(abas)/financas/categoria/[k].tsx` ¦ 121 ¦ Dinheiro ¦ 3 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
+| 74 | tabela | ¦ R027 ¦ `/dinheiro/gastos` ¦ Gastos ¦ `src/app/(abas)/financas/gastos.tsx` ¦ 145 ¦ Dinheiro ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
+| 75 | tabela | ¦ R028 ¦ `/dinheiro/objetivo/[id]` ¦ Objetivo ¦ `src/app/(abas)/financas/objetivo/[id].tsx` ¦ 181 ¦ Dinheiro ¦ 3 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
 | 76 | tabela | ¦ R029 ¦ `/entrar` ¦ — ¦ `src/app/entrar.tsx` ¦ 294 ¦ Entrada ¦ 0 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
 | 77 | tabela | ¦ R030 ¦ `/eu` ¦ Pessoal ¦ `src/app/(abas)/eu.tsx` ¦ 183 ¦ Seu perfil ¦ 0 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |
 | 78 | tabela | ¦ R031 ¦ `/eu/ajuda` ¦ Ajuda ¦ `src/app/(abas)/eu/ajuda.tsx` ¦ 11 ¦ Seu perfil ¦ 2 ¦ ¦ | sem proposta: contexto, evidência ou método (sem ação proposta) |

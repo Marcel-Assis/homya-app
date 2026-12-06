@@ -92,7 +92,7 @@ export function notaDoBolso(b: string, sozinho: boolean, o: 'gasto' | 'conta' | 
   return `${o === 'entrada' ? `Soma no bolso ${n}` : `Fica no bolso ${n}`}, fora das contas da casa. Só você vê.`;
 }
 
-/* o filtro dos bolsos em Dinheiro e nas Análises: Pessoal · Casa · os criados (Empresa…) · Tudo. Devolve os dados já recortados
+/* o filtro dos bolsos em Finanças e nas Análises: Pessoal · Casa · os criados (Empresa…) · Tudo. Devolve os dados já recortados
    e a vista para as contas de sempre. Morando junto, Pessoal é a vista "eu" (o seu e a sua parte da casa) sem os bolsos criados;
    sozinho(a), é só o pessoal, com a renda que sobra depois da Casa (k: o mês dessa conta; sem ele, sem renda). */
 export function useFiltroDeBolso(d0: DadosDinheiro, eu: string, varios: boolean, k: string | null, hoje: string, inicio: Vista, bolsoInicial?: string | null) {
@@ -129,7 +129,7 @@ export function GrupoBolso({ valor, aoMudar, className }: { valor: string; aoMud
   const nota = !aberta
     ? undefined
     : valor === BOLSO_CASA
-      ? sozinho ? 'Entra no mercado da casa, em Dinheiro.' : 'Entra no mercado da casa. Todos da casa veem.'
+      ? sozinho ? 'Entra no mercado da casa, em Finanças.' : 'Entra no mercado da casa. Todos da casa veem.'
       : `Entra no bolso ${nomeDoBolso(valor)}, fora do mercado da casa.${sozinho ? '' : ' Só você vê a compra no Histórico.'}`;
   return (
     <Grupo nota={nota} className={className}>
@@ -138,7 +138,7 @@ export function GrupoBolso({ valor, aoMudar, className }: { valor: string; aoMud
   );
 }
 
-/* o + das fichas dos bolsos em Dinheiro (Gus 02/11: o + cria um bolso, não um gasto): só o nome. O bolso entra nas fichas na
+/* o + das fichas dos bolsos em Finanças (Gus 02/11: o + cria um bolso, não um gasto): só o nome. O bolso entra nas fichas na
    hora, já aberto, e fica guardado em pockets (v174), mesmo vazio */
 export function JanelaNovoBolso({ aberta, bolsos, aoFechar, aoCriar }: { aberta: boolean; bolsos: string[]; aoFechar: () => void; aoCriar: (b: string) => void }) {
   const { criar } = useBolsos();

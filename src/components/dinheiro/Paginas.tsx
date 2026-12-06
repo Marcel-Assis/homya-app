@@ -1,4 +1,4 @@
-/* Peças das páginas dedicadas de Dinheiro (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
+/* Peças das páginas dedicadas de Finanças (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
    gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (SetaMesAnterior, PreviaPlus). */
 import { Pressable, View } from 'react-native';
 import { ChevronRight, Search } from 'lucide-react-native';

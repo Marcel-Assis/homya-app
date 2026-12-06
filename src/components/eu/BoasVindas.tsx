@@ -443,7 +443,7 @@ export function BoasVindas() {
     corpo = (
       <Grupo rotulo="Onde fica cada coisa">
         <Linha icone={Repeat2} titulo={sozinho ? 'Tarefas da casa' : 'Tarefas e a vez de cada um'} valor="na Casa" />
-        <Linha icone={Wallet} titulo="Contas do mês" valor="em Dinheiro" />
+        <Linha icone={Wallet} titulo="Contas do mês" valor="em Finanças" />
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor="em Compras" />
         <Linha icone={Sparkles} titulo="Pedir ao Homya" valor="no campo do alto" />
       </Grupo>

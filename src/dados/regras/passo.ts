@@ -17,7 +17,7 @@ export type EntradaTrilha = {
   compras: number;
   membros: number;
   sozinho: boolean;
-  /* responsável (não dependente) com Dinheiro ligado */
+  /* responsável (não dependente) com Finanças ligado */
   contasDaCasa: boolean | null;
   /* Hábitos ligado: quantos hábitos a pessoa criou */
   habitos: number | null;
@@ -51,7 +51,7 @@ export const ROTA_DO_PASSO: Partial<Record<AcaoPasso, string>> = {
   tarefas: '/tarefas',
   compras: '/compras',
   convidar: '/casa?abrir=convite',
-  dinheiro: '/dinheiro',
+  dinheiro: '/financas',
   habito: '/eu',
 };
 

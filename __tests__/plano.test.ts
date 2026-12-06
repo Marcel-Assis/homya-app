@@ -1,4 +1,4 @@
-/* As regras novas de Dinheiro: mudar a repetição de uma conta já paga (billNewRule do PWA), a ordem do jeito da pessoa
+/* As regras novas de Finanças: mudar a repetição de uma conta já paga (billNewRule do PWA), a ordem do jeito da pessoa
    (sortByOrder e saveOrder), o tipo da conta pelo nome (guessCat) e as gravações do Plano (a parte do tipo e o limite). */
 import { novaRegra, type ContaDin } from '../src/dados/regras/dinheiro';
 import type { Pagamento } from '../src/dados/regras/hoje';

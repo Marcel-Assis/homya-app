@@ -87,7 +87,7 @@ test('a conta dividida mostra a sua parte e sai do Hoje quando a sua parte foi p
   expect(paga.itens).toHaveLength(0);
 });
 
-test('as contas atrasadas de meses anteriores viram uma linha só, que abre Dinheiro', () => {
+test('as contas atrasadas de meses anteriores viram uma linha só, que abre Finanças', () => {
   const pg = (id: string) => ({ id, bill_id: 'Outra', month: '2026-09-01', amount: 1, paid: true, paid_by: EU, paid_on: '2026-09-01' });
   const h = montarHoje(
     base({ contas: [c({ title: 'Geladeira', amount: 320, due_day: 12 }), c({ title: 'Celular', amount: 59.9, due_day: 20 }), c({ title: 'Outra', due_day: 1 })], pagamentos: [pg('p1')] }),

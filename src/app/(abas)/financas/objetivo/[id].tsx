@@ -40,8 +40,8 @@ function PaginaObjetivo() {
 
   if (!g || !P)
     return (
-      <Tela titulo="Objetivo" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
-        <Vazio icone={PiggyBank} titulo="Este objetivo não existe mais" texto="Ele foi excluído. Volte para Dinheiro para ver os outros." />
+      <Tela titulo="Objetivo" voltar={['Finanças', '/financas']} aba="financas">
+        <Vazio icone={PiggyBank} titulo="Este objetivo não existe mais" texto="Ele foi excluído. Volte para Finanças para ver os outros." />
       </Tela>
     );
 
@@ -71,8 +71,8 @@ function PaginaObjetivo() {
   return (
     <Tela
       titulo={g.title}
-      voltar={['Dinheiro', '/dinheiro']}
-      aba="dinheiro"
+      voltar={['Finanças', '/financas']}
+      aba="financas"
       direita={
         dono ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${g.title}`} onPress={() => setEditar(true)} className="min-h-toque justify-center px-2">
@@ -106,7 +106,7 @@ function PaginaObjetivo() {
           <>
             <Grupo
               rotulo="Para chegar lá"
-              nota={P.conta ? `Sobe sozinho quando a conta “${P.conta.title}” é paga em Dinheiro.` : r ? r.frase : P.pct >= 1 ? (divida ? 'Dívida quitada!' : 'Objetivo batido!') : undefined}>
+              nota={P.conta ? `Sobe sozinho quando a conta “${P.conta.title}” é paga em Finanças.` : r ? r.frase : P.pct >= 1 ? (divida ? 'Dívida quitada!' : 'Objetivo batido!') : undefined}>
               <Linha titulo="Falta" icone={Target} valor={P.resta > 0 ? brl(P.resta) : divida ? 'quitada' : 'batido'} />
               <Linha
                 titulo="Data"

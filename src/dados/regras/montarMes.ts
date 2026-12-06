@@ -1,4 +1,4 @@
-/* "Montar o seu mês" (Gus, 31/10): a configuração do Dinheiro em etapas, na primeira vez. Renda → contas que chegam todo mês →
+/* "Montar o seu mês" (Gus, 31/10): a configuração de Finanças em etapas, na primeira vez. Renda → contas que chegam todo mês →
    quanto e quando vence cada uma → verba do mercado → pronto, com quanto deve sobrar. Sem tela e sem rede
    (testado em __tests__/montar-mes.test.ts); quem grava é a tela, pelas funções de sempre (salvarRenda, salvarConta, mudarVerba). */
 import type { FormConta } from '../dinheiro';

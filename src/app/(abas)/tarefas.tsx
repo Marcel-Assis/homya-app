@@ -1,5 +1,5 @@
 /* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, as abas Hoje · Todas · Semana · Mês e, morando
-   junto, Seu › Da casa › Tudo à direita delas (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
+   junto, Seu › Da casa › Tudo à direita delas (abre no Seu, como Finanças). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
    nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';

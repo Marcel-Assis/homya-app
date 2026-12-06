@@ -2,7 +2,7 @@
    Sem nada do conteúdo da pessoa: só navegação, a versão e o aparelho, como no PWA (js/metrics.js). */
 
 /* a aba do app com o nome que o painel já conhece do PWA (NAMES do admin.html); o que só existe aqui vai com o nome da rota */
-const ABAS: Record<string, string> = { index: 'home', dinheiro: 'bills', compras: 'shop', casa: 'placar', eu: 'eu' };
+const ABAS: Record<string, string> = { index: 'home', dinheiro: 'bills', financas: 'bills', compras: 'shop', casa: 'placar', eu: 'eu' };
 export const abaDoPainel = (rota: string) => {
   const r = rota.replace(/^\/+/, '').split('/')[0] || 'index';
   return ABAS[r] ?? r;

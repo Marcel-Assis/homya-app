@@ -1,4 +1,4 @@
-/* Análises de Dinheiro, sem tela (js/bills.js do PWA: as Análises do mês e o período Ano). Mês: para onde foi o dinheiro
+/* Análises de Finanças, sem tela (js/bills.js do PWA: as Análises do mês e o período Ano). Mês: para onde foi o dinheiro
    (por tipo, os 5 maiores e Outros), o que já saiu até hoje contra o mesmo dia do mês passado, os últimos 6 meses e quem
    pagou quanto. Ano: o que saiu em cada mês, a média, o que sobrou e para onde foi no ano. Os números são os do Mês
    (totalDoMes) só com o que já saiu (soReal: sem a conta a pagar nem o mercado previsto, Gus 22/11), e o Guardar fica fora. */
@@ -71,7 +71,7 @@ export function saiuAte(d: DadosDinheiro, k: string, ate: string, eu: string, vi
 }
 
 /* o mês nas Análises: o que já saiu por tipo (com o mês anterior, nos meses que passaram), a comparação e os últimos 6 meses.
-   Nada de previsão aqui (Gus 22/11): a previsão mora na Sobra de Dinheiro */
+   Nada de previsão aqui (Gus 22/11): a previsão mora na Sobra de Finanças */
 export function analiseDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista) {
   const T = totalDoMes(d, k, eu, hoje, vista, true), agora = mesChave(deYmd(hoje)), atual = k === agora;
   const A = totalDoMes(d, somarMeses(k, -1), eu, hoje, vista, true);

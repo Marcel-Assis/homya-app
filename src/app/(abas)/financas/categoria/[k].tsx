@@ -51,7 +51,7 @@ function PaginaCategoria() {
   const nomeDia = (dia: string) => (!dia ? 'No mês' : dia === hoje ? 'Hoje' : dia === somarDias(hoje, -1) ? 'Ontem' : curto(dia));
 
   return (
-    <Tela titulo={nome} voltar={['Gastos', '/dinheiro/gastos']} aba="dinheiro">
+    <Tela titulo={nome} voltar={['Gastos', '/financas/gastos']} aba="financas">
       <MesDaPagina k={k} aoMudar={setK} desde={desde} />
       <CapaNumero
         rotulo={`${nome} em ${mes}`}

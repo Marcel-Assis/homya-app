@@ -1,5 +1,5 @@
 /* Hábitos, sem tela e sem rede (js/goals.js do PWA): a aba fica com o que se repete ou se acompanha (Gus, 20/10). Juntar dinheiro
-   e quitar dívida moram em Dinheiro (guardar.ts) e o projeto com etapas em Tarefas. A tabela continua goals; os registros são
+   e quitar dívida moram em Finanças (guardar.ts) e o projeto com etapas em Tarefas. A tabela continua goals; os registros são
    goal_entries. O progresso é do período (dia, semana ou mês); a primeira semana conta só os dias que restam; a sequência
    conta os períodos seguidos em que bateu, com 2 protetores (um período perdido não zera) e as pausas (não contam nem quebram). */
 import { deYmd, diaLocal, diasEntre, hojeStr, somarDias, ymd } from '@/lib/datas';
@@ -55,7 +55,7 @@ export type Progresso = {
 
 export const FORA = ['save', 'debt', 'steps', 'meta', 'rotina'];
 export const ehHabito = (g: { kind: string }) => !FORA.includes(g.kind);
-/* o que a leitura do banco põe em `dados.habitos`: tudo de `goals` menos os objetivos de Dinheiro (que vão para `objetivos`); os
+/* o que a leitura do banco põe em `dados.habitos`: tudo de `goals` menos os objetivos de Finanças (que vão para `objetivos`); os
    projetos (steps) e as metas vêm junto, e cada tela tira o que não é dela. Sem a meta aqui, ela sumia na primeira releitura. */
 export const vaiEmHabitos = (g: { kind: string }) => g.kind !== 'save' && g.kind !== 'debt';
 export const GPER: Record<string, [string, string, string]> = {

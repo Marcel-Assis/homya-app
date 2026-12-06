@@ -101,7 +101,7 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
   if (soVer && !dividir)
     return (
       <View>
-        <Nota>A casa está sem plano do mês: o Dinheiro mostra o que entra e o que sai, sem dividir a renda. Quem muda é um responsável pela casa.</Nota>
+        <Nota>A casa está sem plano do mês: Finanças mostra o que entra e o que sai, sem dividir a renda. Quem muda é um responsável pela casa.</Nota>
       </View>
     );
   return (
@@ -114,7 +114,7 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
           <Nota>
             {dividir
               ? 'A renda do mês se divide em essencial, desejos e guardar, e o Homya mostra quanto ainda cabe em cada parte.'
-              : 'Sem plano: o Dinheiro mostra o que entra e o que sai, sem dividir a renda. Os limites por tipo continuam valendo.'}
+              : 'Sem plano: Finanças mostra o que entra e o que sai, sem dividir a renda. Os limites por tipo continuam valendo.'}
           </Nota>
         </>
       )}

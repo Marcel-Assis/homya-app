@@ -13,14 +13,14 @@ test('voltar de Supino para Treino guarda a rolagem; abrir Treino de novo começ
   expect(chegouVoltando(['eu'], ['eu', 'treino'])).toBe(false);
   /* Treino já estava no caminho e a pessoa abriu de novo pelo Hoje: vai para o fim, chegou */
   expect(chegouVoltando(['treino', 'index'], ['index', 'treino'])).toBe(false);
-  /* trocar de aba sem voltar (Hoje → Dinheiro): não é volta */
+  /* trocar de aba sem voltar (Hoje → Finanças): não é volta */
   expect(chegouVoltando(['index', 'carro'], ['index', 'dinheiro'])).toBe(false);
 });
 
 test('o voltar diz o nome de onde a pessoa veio; aberta direto (link, aviso), o do endereço', () => {
   const nomes = new Map([['index', 'Hoje'], ['eu', 'Pessoal'], ['treino', 'Treino']]);
-  expect(nomeDoVoltar(['index', 'carro'], nomes, 'Dinheiro')).toBe('Hoje');
+  expect(nomeDoVoltar(['index', 'carro'], nomes, 'Finanças')).toBe('Hoje');
   expect(nomeDoVoltar(['eu', 'treino', 'supino'], nomes, 'Pessoal')).toBe('Treino');
-  expect(nomeDoVoltar(['carro'], nomes, 'Dinheiro')).toBe('Dinheiro');
-  expect(nomeDoVoltar(['x', 'carro'], nomes, 'Dinheiro')).toBe('Dinheiro');
+  expect(nomeDoVoltar(['carro'], nomes, 'Finanças')).toBe('Finanças');
+  expect(nomeDoVoltar(['x', 'carro'], nomes, 'Finanças')).toBe('Finanças');
 });

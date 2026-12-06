@@ -164,7 +164,7 @@ export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte, trein
 }
 
 /* ---------- parar de… ---------- */
-/* a recaída zera a contagem sem culpa (com Desfazer); o que deixou de gastar vai para um objetivo de juntar dinheiro, em Dinheiro */
+/* a recaída zera a contagem sem culpa (com Desfazer); o que deixou de gastar vai para um objetivo de juntar dinheiro, em Finanças */
 function Parar({ g, c }: Props) {
   const { registrar, mudarCfg } = useHabitos();
   const { dados } = useDados();
@@ -188,7 +188,7 @@ function Parar({ g, c }: Props) {
         <>
           <Grupo nota={E.livre > 0 ? undefined : 'Tudo o que deixou de gastar já está guardado.'}>
             <Linha titulo="Deixou de gastar" icone={PiggyBank} valor={brl(E.total)} />
-            {!caixas.length ? <Linha titulo="Criar um objetivo de juntar dinheiro" icone={Plus} aoTocar={() => router.navigate('/dinheiro')} /> : null}
+            {!caixas.length ? <Linha titulo="Criar um objetivo de juntar dinheiro" icone={Plus} aoTocar={() => router.navigate('/financas')} /> : null}
           </Grupo>
           {alvo && E.livre > 0 ? (
             <>

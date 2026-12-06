@@ -81,7 +81,7 @@ test('primeiros passos: na ordem das respostas, até 3, completados pelo padrão
   expect(primeirosPassos([], ctxP()).map(p => [p.k, p.ex])).toEqual([['lembrar', 'dentista quinta 15h'], ['mercado', 'leite, pão, café'], ['contas', 'luz dia 10']]);
 });
 
-test('primeiros passos: o que não vale fica fora (dependente sem Dinheiro, dividir morando sozinho) e o feito vem marcado', () => {
+test('primeiros passos: o que não vale fica fora (dependente sem Finanças, dividir morando sozinho) e o feito vem marcado', () => {
   expect(primeirosPassos(['dividir', 'contas', 'gastos'], ctxP({ sozinho: true, dinheiro: false })).map(p => p.k)).toEqual(['lembrar', 'mercado']);
   expect(primeirosPassos([], ctxP({ tem: { ...nada, compras: true } })).map(p => p.feito)).toEqual([false, true, false]);
 });

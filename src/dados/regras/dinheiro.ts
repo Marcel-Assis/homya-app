@@ -1,4 +1,4 @@
-/* Dinheiro, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). As mesmas contas do PWA (js/bills.js, js/gastos.js,
+/* Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). As mesmas contas do PWA (js/bills.js, js/gastos.js,
    js/carro.js e js/moedas.js): o valor de cada conta no mês (billAmt, com a fatura do cartão e a cotação do dólar e do euro),
    as contas que valem no mês (billApplies), as atrasadas (billsAtrasadas), as partes da conta dividida (splitRows), o que entrou
    e o que saiu nas visões Seu · Da casa · Tudo (monthMoney), a sobra do mês (monthTot) e quem deve a quem (moneyDebts).
@@ -215,7 +215,7 @@ const daCasaMinha = (c: Conta, eu: string, membros: Membro[]) => !c.private && (
 /* as atrasadas de meses anteriores ao mês aberto (billsAtrasadas): acompanham a pessoa em todo mês, do atual em diante, até
    serem pagas ou deixadas no mês delas (Gus 04/11, como Mobills e Monarch). Até 12 meses para trás, só nos meses em que a casa
    já marcava contas no Homya (o mês atual sempre), e só o que já venceu, depois de a conta ser cadastrada.
-   aberto: o mês aberto em Dinheiro (sem ele, o atual). falta: o que falta, já sem as partes pagas da dividida */
+   aberto: o mês aberto em Finanças (sem ele, o atual). falta: o que falta, já sem as partes pagas da dividida */
 export type Atrasada = { c: ContaDin; k: string; a: Valor; venc: string; falta: number };
 export function atrasadas(d: DadosDinheiro, hoje: string, eu = '', vista: Vista = 'tudo', aberto?: string): Atrasada[] {
   const agora = mesChave(deYmd(hoje)), out: Atrasada[] = [];

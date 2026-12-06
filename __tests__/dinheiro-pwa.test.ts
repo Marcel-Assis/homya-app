@@ -1,5 +1,5 @@
 /* O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. dados/dinheiro-pwa.json foi tirado do modo
-   demonstração do PWA (casa-em-dia, http://localhost:8099): os dados de Dinheiro e, para cada visão (Seu · Da casa · Tudo) e
+   demonstração do PWA (casa-em-dia, http://localhost:8099): os dados de Finanças e, para cada visão (Seu · Da casa · Tudo) e
    cada mês de julho a novembro, a renda, a sobra, o que saiu, o mercado, as contas, o pago, o falta pagar, as atrasadas, os
    acertos, o que saiu por tipo, o que saiu até hoje e quem pagou quanto, calculados pelo próprio PWA (monthTot, monthMoney,
    billsAtrasadas, moneyDebts e spentUpTo, em js/bills.js); e o Ano (billYearHtml).
