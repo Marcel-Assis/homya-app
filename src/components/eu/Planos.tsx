@@ -20,8 +20,8 @@ import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/da
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
-import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
-import { brl } from '@/lib/datas';
+import { economiaDoAnual, linhaDoTeste, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
+import { brl, hojeStr, nomeMes, somarDias } from '@/lib/datas';
 import { PROMESSA_DO_PLUS, RESULTADO_DO_PLUS } from '@/dados/regras/resultadoPlus';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -188,7 +188,22 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
               disabled={!!enviando}
               onPress={testar}
             />
-            {teste ? <Text style={[s.aviso, { color: cores['texto-suave'] }]}>Avisamos 2 dias antes da cobrança. Cancele quando quiser.</Text> : null}
+            {teste ? (
+              <View style={s.teste} accessibilityLabel="Como funciona o teste grátis">
+                {linhaDoTeste(hojeStr(), nomeMes, somarDias).map(([quando, oque], i, l) => (
+                  <View key={quando} style={s.passo}>
+                    <View style={s.marcaCol}>
+                      <View style={[s.ponto, { backgroundColor: i ? cores['texto-suave'] : cores.ok }]} />
+                      {i < l.length - 1 ? <View style={[s.fio, { backgroundColor: cores.borda }]} /> : null}
+                    </View>
+                    <View style={s.flex}>
+                      <Text style={[s.quando, { color: cores.texto }]}>{quando}</Text>
+                      <Text style={[s.oque, { color: cores['texto-suave'] }]}>{oque}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
         )}
       </CartaoVidro>
@@ -268,7 +283,13 @@ const s = StyleSheet.create({
   resultadoDetalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   maisLinha: { minHeight: ESPACO_SEDA.toque, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   maisTexto: { fontSize: tam(14), fontFamily: FONTE.media },
-  aviso: { fontSize: tam(13), fontFamily: FONTE.regular, textAlign: 'center', marginTop: ESPACO_SEDA[3] },
+  teste: { marginTop: ESPACO_SEDA[5] },
+  passo: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
+  marcaCol: { alignItems: 'center', width: tam(10) },
+  ponto: { width: tam(10), height: tam(10), borderRadius: tam(5), marginTop: tam(5) },
+  fio: { width: 2, flex: 1, marginVertical: tam(2) },
+  quando: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.media },
+  oque: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, paddingBottom: ESPACO_SEDA[3] },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[3] },
   itemTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(20), fontFamily: FONTE.regular },
   ja: { alignItems: 'center', marginTop: ESPACO_SEDA[3] },

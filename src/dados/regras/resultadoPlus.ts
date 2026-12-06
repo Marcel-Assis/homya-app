@@ -54,13 +54,11 @@ export function textoDoCartao(aba: AbaDoResultado, mes: string, proximo: string)
   };
 }
 
-/* o preço enquadrado: por pessoa da casa (com mais de um morador) e por dia */
-export function precoEnquadrado(moradores: number, mes = PLAN_MONEY.plus.mes, ano = PLAN_MONEY.plus.ano) {
+/* o preço enquadrado, um jeito só no app todo (varredura de UX, 06/12/2026: eram três, por pessoa, por dia e por mês no anual):
+   o preço da casa por mês e, com mais de um morador, quanto dá por pessoa */
+export function precoEnquadrado(moradores: number, mes = PLAN_MONEY.plus.mes) {
   const n = Math.max(1, moradores);
-  const porDia = ano / 365;
-  return n > 1
-    ? `${brl(mes)} por mês para a casa toda: ${brl(mes / n)} por pessoa. No anual, ${brl(porDia)} por dia.`
-    : `${brl(mes)} por mês. No anual, ${brl(porDia)} por dia.`;
+  return n > 1 ? `${brl(mes)} por mês para a casa toda, ${brl(mes / n)} por pessoa.` : `${brl(mes)} por mês.`;
 }
 export const RISCO_ZERO = `${PLAN_TRIAL} dias grátis. Avisamos 2 dias antes de cobrar.`;
 
