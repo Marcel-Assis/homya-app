@@ -62,10 +62,10 @@ describe('catálogo de blocos', () => {
 describe('criar tarefa', () => {
   test('padrão: hoje e só minha, sem responsável', () => {
     const t = lerNovaTarefa({ titulo: '  Regar as plantas ' }, HOJE);
-    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true });
+    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true, quem: null, revezar: null });
     if ('erro' in t) throw new Error();
     expect(linhaTarefa(t, CASA, EU)).toEqual({
-      household_id: CASA, title: 'Regar as plantas', due_date: HOJE, due_time: null, recurrence_days: null, private: true, assigned_to: null, points: 10, created_by: EU,
+      household_id: CASA, title: 'Regar as plantas', due_date: HOJE, due_time: null, recurrence_days: null, private: true, assigned_to: null, opts: null, points: 10, created_by: EU,
     });
   });
   test('para a casa, com hora e repetição', () => {
@@ -499,5 +499,72 @@ describe('memória de preferências', () => {
   test('o texto da memória leva o id para esquecer', () => {
     expect(textoDaMemoria([{ id: 'a1', categoria: 'recurso', chave: 'pet', valor: 'tem um gato' }])).toBe('- [a1] pet: tem um gato');
     expect(textoDaMemoria([])).toBe('Nada guardado ainda.');
+  });
+});
+
+/* retorno de teste 06/12/2026: "divide as tarefas da casa sem dono entre a gente" e a IA dizia que não dava para atribuir */
+describe('quem faz e revezar nas tarefas', () => {
+  const ANA = '55555555-5555-4555-8555-555555555555', LUI = '33333333-3333-4333-8333-333333333333';
+  const MORAM = [{ user_id: EU, nome: 'Gus' }, { user_id: ANA, nome: 'Ana Souza' }, { user_id: LUI, nome: 'Luiners' }];
+  test('criar com quem faz vira tarefa da casa com responsável', () => {
+    const t = lerNovaTarefa({ titulo: 'Varrer', quem_faz: 'ana' }, HOJE, MORAM, EU);
+    if ('erro' in t) throw new Error(t.erro);
+    expect(t).toMatchObject({ soMinha: false, quem: ANA, revezar: null });
+    expect(linhaTarefa(t, CASA, EU)).toMatchObject({ private: false, assigned_to: ANA, opts: null });
+  });
+  test('criar revezando: a ordem vai em opts.r e a vez começa pela primeira (ou por quem faz, se está na ordem)', () => {
+    const t = lerNovaTarefa({ titulo: 'Lixo', repetir_a_cada_dias: 2, revezar: ['Luiners', 'eu'] }, HOJE, MORAM, EU);
+    if ('erro' in t) throw new Error(t.erro);
+    expect(linhaTarefa(t, CASA, EU)).toMatchObject({ private: false, assigned_to: LUI, opts: { r: [LUI, EU] } });
+    const u = lerNovaTarefa({ titulo: 'Lixo', repetir_a_cada_dias: 2, revezar: ['Luiners', 'eu'], quem_faz: 'eu' }, HOJE, MORAM, EU);
+    expect(u).toMatchObject({ quem: EU });
+  });
+  test('recusa revezar sem repetir, nome que não mora, uma pessoa só e só minha com alguém', () => {
+    expect(lerNovaTarefa({ titulo: 'a', revezar: ['Ana', 'Gus'] }, HOJE, MORAM, EU)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', quem_faz: 'Zé' }, HOJE, MORAM, EU)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', repetir_a_cada_dias: 7, revezar: ['Ana', 'ana souza'] }, HOJE, MORAM, EU)).toHaveProperty('erro');
+    expect(lerNovaTarefa({ titulo: 'a', quem_faz: 'Ana', so_minha: true }, HOJE, MORAM, EU)).toHaveProperty('erro');
+  });
+  const ID = '44444444-4444-4444-8444-444444444444';
+  test('editar quem faz numa só minha deixa a casa ver', () => {
+    const ed = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: 'Luiners', confirmado: true }, { private: true, recurrence_days: null, assigned_to: null, opts: null }, MORAM, EU);
+    if ('erro' in ed) throw new Error(ed.erro);
+    expect(ed.mudar).toEqual({ private: false, assigned_to: LUI, opts: null });
+    expect(ed.resumo).toEqual(['a casa vê', 'quem faz: Luiners']);
+  });
+  test('editar revezar guarda a ordem e mantém o resto de opts; [] tira e fica com quem estava', () => {
+    const antes = { private: false, recurrence_days: 7, assigned_to: EU, opts: { w: [1], rj: true } };
+    const ed = lerEdicaoTarefa({ tarefa_id: ID, revezar: ['Gus', 'Ana'], confirmado: true }, antes, MORAM, EU);
+    if ('erro' in ed) throw new Error(ed.erro);
+    expect(ed.mudar).toEqual({ assigned_to: EU, opts: { w: [1], r: [EU, ANA] } });
+    expect(ed.resumo).toEqual(['revezando: você, Ana Souza']);
+    const tira = lerEdicaoTarefa({ tarefa_id: ID, revezar: [], confirmado: true }, { ...antes, assigned_to: ANA, opts: { w: [1], r: [EU, ANA] } }, MORAM, EU);
+    if ('erro' in tira) throw new Error(tira.erro);
+    expect(tira.mudar).toEqual({ assigned_to: ANA, opts: { w: [1] } });
+  });
+  test('quem faz de fora da ordem tira o revezamento; "" deixa sem responsável; o id de quem mora vale (desfazer)', () => {
+    const antes = { private: false, recurrence_days: 7, assigned_to: EU, opts: { r: [EU, ANA] } };
+    const fora = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: 'Luiners', confirmado: true }, antes, MORAM, EU);
+    expect(fora).toMatchObject({ mudar: { assigned_to: LUI, opts: null } });
+    const dentro = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: ANA, confirmado: true }, antes, MORAM, EU);
+    expect(dentro).toMatchObject({ mudar: { assigned_to: ANA, opts: { r: [EU, ANA] } } });
+    const ninguem = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: '', confirmado: true }, antes, MORAM, EU);
+    expect(ninguem).toMatchObject({ mudar: { assigned_to: null, opts: null }, resumo: ['sem responsável'] });
+  });
+  test('quem faz "eu" numa só minha também deixa a casa ver; o desfazer volta o revezar com quem entrar (rj)', () => {
+    const ed = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: 'eu', confirmado: true }, { private: true, recurrence_days: null, assigned_to: null, opts: null }, MORAM, EU);
+    expect(ed).toMatchObject({ mudar: { private: false, assigned_to: EU } });
+    const volta = lerEdicaoTarefa({ tarefa_id: ID, quem_faz: EU, revezar: [], so_minha: false, _rj: true, confirmado: true }, { private: false, recurrence_days: 7, assigned_to: ANA, opts: { r: [ANA, EU] } }, MORAM, EU);
+    expect(volta).toMatchObject({ mudar: { assigned_to: EU, opts: { rj: true } } });
+  });
+  test('o desfazer volta uma tarefa só minha (so_minha, sem ninguém, sem revezar)', () => {
+    const antes = { private: false, recurrence_days: 7, assigned_to: LUI, opts: { r: [LUI, EU] } };
+    const ed = lerEdicaoTarefa({ tarefa_id: ID, so_minha: true, quem_faz: '', revezar: [], confirmado: true }, antes, MORAM, EU);
+    expect(ed).toMatchObject({ mudar: { private: true, assigned_to: null, opts: null } });
+  });
+  test('o dia mostra de quem é a tarefa da casa e o revezamento', () => {
+    const q = { eu: EU, nomes: new Map([[EU, 'você'], [ANA, 'Ana Souza'], [LUI, 'Luiners']]) };
+    const t = { id: ID, title: 'Lixo', due_date: HOJE, due_time: null, private: false, recurrence_days: 2, assigned_to: LUI, opts: { r: [LUI, EU] } };
+    expect(textoDoDia(HOJE, [t], [], [], q)).toContain('- Lixo (repete a cada 2 d) · Luiners (revezando: Luiners, você) · id');
   });
 });
