@@ -648,7 +648,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 8. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
-          <SecaoSeda titulo="Entrou" acao={dep ? undefined : { titulo: 'Adicionar', aoTocar: () => setEntrada({ x: null }), rotulo: 'Adicionar entrada' }}>
+          <SecaoSeda titulo="Entrou" acao={dep ? undefined : { titulo: 'Nova entrada', aoTocar: () => setEntrada({ x: null }), rotulo: 'Adicionar entrada' }}>
             <CartaoVidro>
               <LinhaSeda
                 icone={Wallet}
@@ -693,7 +693,7 @@ export default function Dinheiro() {
 
           {/* 9. Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
           {guardar.lista.length || !dep ? (
-            <SecaoSeda titulo="Guardar e quitar" acao={dep ? undefined : { titulo: 'Novo', aoTocar: () => setObjetivo({ novo: true }), rotulo: 'Juntar dinheiro' }}>
+            <SecaoSeda titulo="Guardar e quitar" acao={dep ? undefined : { titulo: 'Novo objetivo', aoTocar: () => setObjetivo({ novo: true }), rotulo: 'Juntar dinheiro' }}>
               {guardar.lista.length ? (
                 <CartaoVidro>
                   {guardar.lista.map((g, i) => {
@@ -718,7 +718,7 @@ export default function Dinheiro() {
                   })}
                 </CartaoVidro>
               ) : (
-                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Viagem, reserva, quitar o cartão: toque em Novo para começar.</Text>
+                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Viagem, reserva, quitar o cartão: toque em Novo objetivo para começar.</Text>
               )}
             </SecaoSeda>
           ) : null}
