@@ -12,8 +12,8 @@ describe('o cartão Para comprar', () => {
     expect(cartaoDoMercado({ itens: 1, total: null, sobra: 300 })).toMatchObject({ rotulo: 'PARA COMPRAR · 1 ITEM', numero: '1 item', previsto: false, pilula: null });
   });
   test('com preço e verba: cabe ou passa', () => {
-    expect(cartaoDoMercado({ itens: 12, total: 182.4, sobra: 300 })).toEqual({ rotulo: 'PARA COMPRAR · 12 ITENS', numero: '~R$ 182', previsto: true, pilula: { tom: 'ok', texto: 'cabe na verba' } });
-    expect(cartaoDoMercado({ itens: 12, total: 1340, sobra: 300 })).toMatchObject({ numero: '~R$ 1.340', pilula: { tom: 'erro', texto: 'passa da verba' } });
+    expect(cartaoDoMercado({ itens: 12, total: 182.4, sobra: 300 })).toEqual({ rotulo: 'PARA COMPRAR · 12 ITENS', numero: '~R$ 182', previsto: true, pilula: { tom: 'ok', texto: 'cabe no limite' } });
+    expect(cartaoDoMercado({ itens: 12, total: 1340, sobra: 300 })).toMatchObject({ numero: '~R$ 1.340', pilula: { tom: 'erro', texto: 'passa do limite' } });
   });
   test('com preço e sem verba: sem pílula', () => {
     expect(cartaoDoMercado({ itens: 3, total: 50, sobra: null }).pilula).toBeNull();

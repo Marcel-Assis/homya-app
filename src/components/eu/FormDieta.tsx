@@ -480,9 +480,9 @@ export function FormDieta({
               aoMudar={(v: PeriodoDieta) => mudar("per", v)}
             />
           </View>
-          <Rotulo>{`Verba ${P[3]} (opcional)`}</Rotulo>
+          <Rotulo>{`Limite ${P[3]} (opcional)`}</Rotulo>
           <Fichas
-            rotulo="Verba"
+            rotulo="Limite"
             className="mb-3"
             opcoes={VERBAS_DIETA[f.per].map(
               (v) => [String(v), `R$ ${v}`] as [string, string],
@@ -511,9 +511,9 @@ export function FormDieta({
             valor={f.show || "ref"}
             aoTocar={(v) => mudar("show", v)}
           />
-          <Grupo nota="Avisa quando o que falta comprar passa da verba.">
+          <Grupo nota="Avisa quando o que falta comprar passa do limite.">
             <LinhaChave
-              titulo="Avisar da verba"
+              titulo="Avisar do limite"
               ligado={f.warn}
               aoMudar={(v) => mudar("warn", v)}
             />

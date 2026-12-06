@@ -286,12 +286,12 @@ export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPri
       if (s.data.session?.user.id !== args.p_owner) return { estado: 'recusada', mensagem: 'Conta mudou. Abra o plano novamente.' };
       const r = 'p_before' in args ? await supabase.rpc('personal_plan_compare_record',args as Database['public']['Functions']['personal_plan_compare_record']['Args']) : 'p_skipped' in args ? await supabase.rpc('personal_plan_set_skipped',args) : 'p_checkin' in args ? await supabase.rpc('personal_plan_set_reminders',args as Database['public']['Functions']['personal_plan_set_reminders']['Args']) : 'p_activity' in args ? await supabase.rpc('personal_plan_day_override',args as Database['public']['Functions']['personal_plan_day_override']['Args']) : 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : 'p_series' in args ? await supabase.rpc('personal_plan_habit_link', args as Database['public']['Functions']['personal_plan_habit_link']['Args']) : await supabase.rpc('personal_plan_mutate', args);
       const atual = await supabase.auth.getSession();
-      if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'A sessão mudou. Confira o plano na conta original.' };
+      if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'Você trocou de conta. Confira o plano na conta de antes.' };
       if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.' };
-      if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) return { estado: 'incerta', mensagem: 'Sem confirmação do servidor. Tente novamente a mesma operação.' };
-      return { estado: 'recusada', mensagem: r.error.code === '40001' ? 'O plano mudou em outro dispositivo. Atualize e tente novamente.' : 'Não foi possível salvar. Confira os dados e a conexão.' };
+      if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) return { estado: 'incerta', mensagem: 'O Homya não confirmou a mudança. Tente de novo.' };
+      return { estado: 'recusada', mensagem: r.error.code === '40001' ? 'O plano mudou em outro aparelho. Atualize e tente de novo.' : 'Não deu para salvar. Confira o que escreveu e a internet.' };
     } catch {
-      return { estado: 'incerta', mensagem: 'Sem confirmação do servidor. Tente novamente a mesma operação.' };
+      return { estado: 'incerta', mensagem: 'O Homya não confirmou a mudança. Tente de novo.' };
     }
   };
   const tarefa = faixaPrivada.then(executar, executar);

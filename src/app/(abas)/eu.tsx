@@ -122,7 +122,7 @@ export default function Eu() {
           <CartaoVidro>
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SEUS HÁBITOS</Text>
             <Text style={[s.numeroMenor, { color: cores.texto }]}>Nenhum hábito ainda</Text>
-            <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Água, leitura, sono, treino: o Homya registra e mostra o seu desempenho.</Text>
+            <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Água, leitura, sono, treino: o Homya anota e mostra como você está indo.</Text>
             <View style={s.botoes}>
               <BotaoSeda titulo="Criar um hábito" onPress={() => novo()} />
             </View>

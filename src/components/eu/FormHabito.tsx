@@ -670,7 +670,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             />
           </Grupo>
           {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
-          <Nota>Só você vê. A previsão é uma estimativa e não é método para evitar gravidez.</Nota>
+          <Nota>Só você vê. A previsão é aproximada e não serve para evitar gravidez.</Nota>
         </>
       ) : null}
 

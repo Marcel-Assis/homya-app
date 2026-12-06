@@ -154,7 +154,7 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
           <Nota>
             {soVer
               ? 'Quem muda a divisão é um responsável pela casa.'
-              : '50/30/20 é o ponto de partida mais comum. Com o aluguel alto, 60/30/10 ou 70/20/10 ficam mais perto da realidade; o importante é guardar todo mês.'}
+              : 'Muita gente começa com 50/30/20. Se o aluguel pesa, 60/30/10 ou 70/20/10 funcionam melhor. O que importa é guardar todo mês.'}
           </Nota>
           {soVer ? null : <Botao titulo="Salvar" onPress={salvar} />}
         </>

@@ -1199,9 +1199,9 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
             <Texto estilo="numero" className="mb-2">
               {brl(S0.tot)}
             </Texto>
-            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
+            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Limite: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
             <Texto estilo="detalhe" tom="suave" className="mt-2">
-              {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Editar'}
+              {S0.bud ? `Limite ${brl(S0.bud)} · ` : 'Sem limite: ponha um em Editar'}
               {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}
               {S0.none ? ` · ${S0.none} sem preço` : ''}
             </Texto>
@@ -1490,7 +1490,7 @@ function Jejum({ g, c }: Props) {
 function EtapasDoJejum({ h, on, agora }: { h: number; on: string; agora: Date }) {
   const E = etapaDoJejum(h);
   return (
-    <Grupo rotulo="Etapas do jejum" nota="Estimativas comuns, que mudam de pessoa para pessoa. Se sentir tontura ou mal-estar, coma e encerre o jejum.">
+    <Grupo rotulo="Etapas do jejum" nota="Valores aproximados, que mudam de pessoa para pessoa. Se sentir tontura ou mal-estar, coma e encerre o jejum.">
       {ETAPAS_JEJUM.map(([a, n, frase], i) => {
         const passou = i < E.i,
           agoraE = i === E.i;

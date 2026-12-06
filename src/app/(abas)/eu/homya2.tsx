@@ -20,7 +20,7 @@ const nomeDoBloco = (b: string) => FERRAMENTAS.find(f => f.name === b)?.title ??
 const PASSOS: [string, string][] = [
   ['Claude', 'Configurações › Conectores › Adicionar conector personalizado. Cole o endereço e entre com a sua conta do Homya.'],
   ['ChatGPT', 'Configurações › Apps e conectores › Avançado: ligue o modo desenvolvedor. Depois, Criar, cole o endereço e entre com a sua conta do Homya.'],
-  ['Outras IAs', 'Qualquer IA que aceite conector MCP remoto com login (OAuth) funciona com o mesmo endereço.'],
+  ['Outras IAs', 'Outras IAs que aceitam conectar apps também funcionam com o mesmo endereço.'],
 ];
 
 export default function PaginaHomya2() {
@@ -51,18 +51,18 @@ export default function PaginaHomya2() {
   };
   const tirar = async (a: Acesso) => {
     setAcessos(l => (Array.isArray(l) ? l.filter(x => x.clienteId !== a.clienteId) : l));
-    if (!(await desconectar(a.clienteId))) { aviso('Não deu para desconectar. Confira a conexão.'); void reler(); return; }
+    if (!(await desconectar(a.clienteId))) { aviso('Não deu para desconectar. Confira a internet.'); void reler(); return; }
     aviso(`${a.nome} desconectado`);
   };
   const limpar = async () => {
-    if (!(await apagarRegistro())) { aviso('Não deu para apagar. Confira a conexão.'); return; }
+    if (!(await apagarRegistro())) { aviso('Não deu para apagar. Confira a internet.'); return; }
     setRegistro([]);
     aviso('Registro apagado');
   };
   /* tocar esquece na hora, com Desfazer (desfazer em vez de confirmar) */
   const esquecer = async (m: Lembranca) => {
     setMemoria(l => (Array.isArray(l) ? l.filter(x => x.id !== m.id) : l));
-    if (!(await esquecerMemoria(m.id))) { aviso('Não deu para esquecer. Confira a conexão.'); void reler(); return; }
+    if (!(await esquecerMemoria(m.id))) { aviso('Não deu para esquecer. Confira a internet.'); void reler(); return; }
     aviso('Esquecido', { desfazer: () => void voltarMemoria(m).then(() => reler()) });
   };
   const lembrancas = Array.isArray(memoria) ? memoria : [];

@@ -209,7 +209,7 @@ export function JanelaRendaDoBolso({ bolso, aberta, aoFechar }: { bolso: string 
         erro={erro ?? undefined}
       />
       <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
-        O que entra todo mês nesse bolso, como o pró-labore da Empresa. A sobra do bolso sai dela, mais as entradas do mês. Só você vê.
+        O que entra todo mês nesse bolso, como o que você tira da Empresa. A sobra do bolso é essa renda, mais o que entrar no mês, menos o que sair. Só você vê.
       </Texto>
       <Botao titulo="Salvar" onPress={salvar} />
     </Janela>

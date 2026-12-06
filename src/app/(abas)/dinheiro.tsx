@@ -417,7 +417,7 @@ export default function Dinheiro() {
               <View style={s.renda}>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
                   {comecar
-                    ? 'Em 5 passos: renda, contas do mês e verba do mercado. No fim, o Homya mostra quanto deve sobrar.'
+                    ? 'Em 5 passos: renda, contas do mês e quanto gastar no mercado. No fim, o Homya mostra quanto deve sobrar.'
                     : passou
                       ? `Preencha ${mes}: o que entrou, os gastos e as contas ficam nesse mês, para comparar nas Análises.`
                       : 'Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.'}
@@ -448,7 +448,7 @@ export default function Dinheiro() {
                 )}
               </View>
               <Text style={[s.mini, s.notaAcerto, { color: cores['texto-suave'] }]}>
-                {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que já foi acertado.`}
+                {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que vocês já acertaram.`}
               </Text>
               {dep ? null : (
                 <>
@@ -456,7 +456,7 @@ export default function Dinheiro() {
                   <LinhaSeda
                     icone={ShoppingCart}
                     titulo="Dividir o mercado"
-                    detalhe="em partes iguais, pago por quem registrou"
+                    detalhe="em partes iguais, pago por quem anotou"
                     fim={
                       <ChaveSeda
                         ligado={d.dividirMercado}

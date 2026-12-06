@@ -187,9 +187,9 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
     paginas: [
       {
         titulo: 'A lista da casa',
-        texto: 'Todo mundo anota na mesma lista. No alto, quanto deve dar pelo último preço e quanto sobra da verba.',
+        texto: 'Todo mundo anota na mesma lista. No alto, quanto deve dar pelo último preço e quanto ainda dá para gastar.',
         exemplo: (
-          <CapaExemplo rotulo="Na lista" numero="12 itens" frase="Deve dar R$ 287 · sobram R$ 513 da verba do mês" />
+          <CapaExemplo rotulo="Na lista" numero="12 itens" frase="Deve dar R$ 287 · sobram R$ 513 do limite do mês" />
         ),
       },
       {
@@ -212,7 +212,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
               R$ 112,79
             </Texto>
             <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-              8 de 12 itens · R$ 687 da verba ainda livres
+              8 de 12 itens · R$ 687 do limite ainda livres
             </Texto>
             <View className="mt-4">
               <Barra pct={0.66} rotulo="8 de 12 itens" sobreCapa />
