@@ -17,7 +17,7 @@ import { brl, hora } from '@/lib/datas';
 export type CoresWidget = {
   fundo: string; texto: string; suave: string; linha: string; barra: string; marca: string; superficie: string;
   ok: string; okFundo: string; alerta: string; alertaFundo: string; erro: string; erroFundo: string;
-  casa: string; limpeza: string; compras: string; servicos: string;
+  casa: string; limpeza: string; compras: string; servicos: string; transporte: string; saude: string; lazer: string; outros: string;
   m1: string; m1Texto: string; m2: string; m2Texto: string; luz: string; brilho: string;
 };
 export type ParDeCores = { claro: CoresWidget; escuro: CoresWidget };
@@ -39,6 +39,7 @@ export function coresDoWidget(modo: ModoSeda, cor?: CorDaCasa): CoresWidget {
     fundo: c.fundo, texto: c.texto, suave: c['texto-suave'], linha: c.linha, barra: c.barra, marca: c.marca, superficie: c.superficie,
     ok: c.ok, okFundo: c['ok-fundo'], alerta: c.alerta, alertaFundo: c['alerta-fundo'], erro: c.erro, erroFundo: c['erro-fundo'],
     casa: c['cat-casa'], limpeza: c['cat-limpeza'], compras: c['cat-compras'], servicos: c['cat-servicos'],
+    transporte: c['cat-transporte'], saude: c['cat-saude'], lazer: c['cat-lazer'], outros: c['cat-outros'],
     m1: c['morador-1'], m1Texto: c['morador-1-texto'], m2: c['morador-2'], m2Texto: c['morador-2-texto'],
     luz: dobra, brilho: misturar(l.viva, dobra, F.viva),
   };
@@ -59,8 +60,11 @@ export const URL = {
 };
 
 /* a cor de cada categoria (a faixa da linha), pelo nome da cor do widget */
-export type CatW = 'casa' | 'limpeza' | 'compras' | 'servicos';
-const CAT: Record<CategoriaSeda, CatW> = { 'cat-casa': 'casa', 'cat-limpeza': 'limpeza', 'cat-compras': 'compras', 'cat-servicos': 'servicos' };
+export type CatW = 'casa' | 'limpeza' | 'compras' | 'servicos' | 'transporte' | 'saude' | 'lazer' | 'outros';
+const CAT: Record<CategoriaSeda, CatW> = {
+  'cat-casa': 'casa', 'cat-limpeza': 'limpeza', 'cat-compras': 'compras', 'cat-servicos': 'servicos',
+  'cat-transporte': 'transporte', 'cat-saude': 'saude', 'cat-lazer': 'lazer', 'cat-outros': 'outros',
+};
 /* a linha da agenda no widget: a coluna da esquerda (a hora, ou a sigla e o dia), a faixa da categoria, o nome e um detalhe só;
    o detalhe vai em vermelho quando venceu */
 export type LinhaW = { semana: string; dia: string; cat: CatW; t: string; d: string; venceu: boolean };

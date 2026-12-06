@@ -148,7 +148,7 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6374 linhas)
+## Código (33 arquivos, 6379 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -156,7 +156,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1240 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 490 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/app/(abas)/compras.tsx` | 492 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 358 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
@@ -166,7 +166,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
-| `src/components/compras/CampoAnotar.tsx` | 183 | O campo "Anotar item" de Compras: | CampoAnotar |
+| `src/components/compras/CampoAnotar.tsx` | 186 | O campo "Anotar item" de Compras: | CampoAnotar |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
 | `src/components/compras/EmCasa.tsx` | 154 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
 | `src/components/compras/CameraLeitora.web.tsx` | 137 | A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone). | CameraLeitora |

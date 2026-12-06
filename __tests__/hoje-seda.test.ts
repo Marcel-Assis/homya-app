@@ -1,5 +1,6 @@
 /* O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): só o dia. Regras sem tela de src/dados/regras/hojeSeda.ts. */
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '../src/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem,
+  corDoTipo, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '../src/dados/regras/hojeSeda';
 import type { ItemHoje } from '../src/dados/regras/hoje';
 
 const tarefa = (titulo: string, hora: string | null, estado: 'atrasado' | 'hoje' | 'normal' = 'hoje', due = '2026-12-03') =>
@@ -45,7 +46,17 @@ test('a frase do dia: o que venceu, o próximo, o mercado, e uma frase calma sem
 });
 
 test('a faixa da categoria e as sugestões do campo da IA', () => {
-  expect(categoriaDoItem({ tipo: 'conta' })).toBe('cat-casa');
+  /* a conta na cor do tipo dela, a mesma de "Para onde foi" (Gus 06/12/2026); sem tipo ou tipo criado pela pessoa, o cinza */
+  expect(categoriaDoItem({ tipo: 'conta', c: { category: 'Moradia' } })).toBe('cat-casa');
+  expect(categoriaDoItem({ tipo: 'conta', c: { category: 'Energia' } })).toBe('cat-servicos');
+  expect(categoriaDoItem({ tipo: 'conta', c: { category: 'Saúde' } })).toBe('cat-saude');
+  expect(categoriaDoItem({ tipo: 'conta' })).toBe('cat-outros');
+  expect(corDoTipo('🏠 Casa')).toBe('cat-casa');
+  expect(corDoTipo('🍔 Comer fora')).toBe('cat-lazer');
+  expect(corDoTipo('Mercado')).toBe('cat-compras');
+  expect(corDoTipo('Carro')).toBe('cat-transporte');
+  expect(corDoTipo('Viagem dos sonhos')).toBe('cat-outros');
+  expect(categoriaDoItem({ tipo: 'carro' })).toBe('cat-transporte');
   expect(categoriaDoItem({ tipo: 'tarefa' })).toBe('cat-limpeza');
   expect(categoriaDoItem({ tipo: 'compromisso' })).toBe('cat-servicos');
   const s = sugestoesDoHoje({ conta: 'Luz', mercado: true });

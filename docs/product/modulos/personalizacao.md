@@ -53,25 +53,25 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (15 arquivos, 711 linhas)
+## Código (15 arquivos, 724 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 90 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
+| `src/components/eu/IconeDoApp.tsx` | 95 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/components/comum/Personalizar.tsx` | 57 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 40 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
+| `src/dados/regras/icone.ts` | 38 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Dinheiro): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Seu perfil › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
-| `src/dados/regras/icone.ts` | 30 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
 | `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência: | Pagina |
 
@@ -108,7 +108,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-OPERACAOCI-024` [em análise] Antes de certificar backend
 - `EVO-P-08` [em análise] P-08 Personalização
 
-## Decisões do proprietário (11)
+## Decisões do proprietário (12)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -123,3 +123,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-049` Gus, 02/11/2026: (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem (main:CLAUDE.md#L154)
 - `DEC-051` Gus, 16/11/2026: Atalhos: até 4 à vista (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar" (main:CLAUDE.md#L160)
 - `DEC-069` Gus, 01/11/2026: A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta), (main:LEIA-ME.md#L297)
+- `DEC-M-039` Gus, 06/12/2026: O ícone do app passa a ser o "homya." escrito, branco no preto com o ponto verde (o H sai do padrão). Em Aparência dá para escolher o ponto nas outras cores da casa (azul, âmbar, ametista; Plus), o "homya." no fundo branco e o H no preto e… (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), retornos de teste e mensagem do Gus às 12:56Z ("gostei das versoes menos das do fundo verde, pode tirar elas e prosseguir"), prints em project-files/ajustes-visual-icone/6-icone-candidatos-v2-liso.png)

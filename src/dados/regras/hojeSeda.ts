@@ -7,7 +7,22 @@
 import { hora, minutosDe } from '@/lib/datas';
 import type { ItemHoje } from './hoje';
 
-export type CategoriaSeda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
+export type CategoriaSeda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos' | 'cat-transporte' | 'cat-saude' | 'cat-lazer' | 'cat-outros';
+
+/* a cor de cada tipo de conta ou gasto, a mesma na faixa da lista e na barra de "Para onde foi" (Gus 06/12/2026): por família,
+   para que a cor diga o que é e as cores continuem fáceis de separar. A tarefa fica na ametista (cat-limpeza), que nenhum gasto usa */
+const FAMILIAS: [CategoriaSeda, string[]][] = [
+  ['cat-casa', ['Moradia', 'Casa', 'Sua parte da casa', 'Pet', 'Condomínio', 'Aluguel']],
+  ['cat-servicos', ['Energia', 'Água', 'Internet', 'Celular', 'Streaming', 'Gás']],
+  ['cat-compras', ['Mercado', 'Compras', 'Farmácia']],
+  ['cat-transporte', ['Transporte', 'Carro']],
+  ['cat-saude', ['Saúde']],
+  ['cat-lazer', ['Lazer', 'Comer fora', 'Educação', 'Viagem']],
+];
+const COR_DO_TIPO = new Map(FAMILIAS.flatMap(([cor, tipos]) => tipos.map(t => [t, cor] as const)));
+/* o tipo pode vir com emoji na frente ("🏠 Casa"); Cartão, Impostos, Guardar, Outros e o tipo que a pessoa criou ficam no cinza */
+export const corDoTipo = (tipo: string | null | undefined): CategoriaSeda =>
+  COR_DO_TIPO.get((tipo ?? '').replace(/^[^\p{L}]+/u, '').trim()) ?? 'cat-outros';
 export type TomSeda = 'ok' | 'alerta' | 'erro';
 
 /* a coluna da esquerda: a hora ("08h", "19h30"); sem hora, "TODO DIA" pequeno, em duas linhas e sem o número grande (a varredura de
@@ -23,13 +38,16 @@ export function colunaDaHora(hm: string | null, venceuEm?: string | null): { sem
   return { semana: '', dia: m ? `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}` : `${String(h).padStart(2, '0')}h` };
 }
 
-/* a faixa da categoria (a cor só diz o que é): conta e gasto do carro na casa (verde), tarefa na limpeza, mercado e compras nas
-   compras, compromisso, filme, hábito, etapa e refeição nos serviços */
-export function categoriaDoItem(i: Pick<ItemHoje, 'tipo'>): CategoriaSeda {
+/* a faixa da categoria (a cor só diz o que é): a conta na cor do tipo dela (corDoTipo, a mesma de "Para onde foi"), o gasto do
+   carro no transporte, as atrasadas juntas na casa, tarefa na ametista (cat-limpeza), compromisso, filme, hábito, etapa e refeição
+   nos serviços */
+export function categoriaDoItem(i: { tipo: ItemHoje['tipo']; c?: object }): CategoriaSeda {
   switch (i.tipo) {
     case 'conta':
-    case 'atrasadas':
+      return corDoTipo((i.c as { category?: string | null } | undefined)?.category);
     case 'carro':
+      return 'cat-transporte';
+    case 'atrasadas':
       return 'cat-casa';
     case 'tarefa':
     case 'bloco':
