@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -270,7 +270,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v196): só lê, não gasta pedido; o app mostra embaixo do campo
   if (corpo.uso === true) {
     const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS });
+    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_teste: PEDIDOS_TESTE });
     return error || !data ? resp({ error: "sem uso agora" }, 503) : resp({ uso: data });
   }
 
@@ -312,7 +312,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
     const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
-      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
     });
     if (eS || !cotaS) return resp({ error: "A IA está fora do ar agora." }, 503);
     const cs = cotaS as Cota;
@@ -346,13 +346,13 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  // a cota de pedidos do mês (v195): Grátis 5, Plus 400, mais o pacote extra; e o teto geral em custo
+  // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
   const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
-    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
   const reserva = (cota as Cota).id;
-  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus };
+  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus, teste: (cota as Cota).teste === true };
   if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite", ...((cota as Cota).motivo === "pessoa" ? { uso } : {}) });
 
   const inicio = Date.now();
@@ -467,8 +467,10 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser(token);
   const user = u?.user;
   if (!user) return semLogin("login vencido", base);
-  if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
+  // o chat do app é de todos (Gus 06/12/2026): quem pode pedir e quanto decide a cota do banco (v200: só o Plus tem pedidos)
   if (caminho === "/chat") return await rotaChat(req, db, auth, user.id);
+  // o conector da IA da própria pessoa segue em testes, só com a flag
+  if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
 
   let msg: Json;
   try { msg = await req.json(); } catch { return falha(null, -32700, "JSON inválido"); }

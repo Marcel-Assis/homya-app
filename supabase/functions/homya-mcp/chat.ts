@@ -21,13 +21,19 @@ export const PRECO_BUSCA_MICRO = 10_000;
 export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses: MAX_BUSCAS, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } };
 /* Cota de pedidos (Gus 04/12, DEC-M-031, v195; Grátis 5 desde 05/12): Grátis 5 por mês, Plus 400, pacote extra de +100 somado pelo banco.
    O teto geral (em custo) pausa a IA para todos antes de passar do orçamento. Ao bater, o chat avisa e o resto do app segue. */
-export const PEDIDOS_GRATIS = 5;
-/* o Plus da casa (Gus 05/12/2026): 500 pedidos por mês para a casa toda, somados no banco (v197) */
-export const PEDIDOS_PLUS = 500;
-export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; motivo: 'pessoa' | 'geral' | null };
+/* IA só no Plus (Gus 06/12/2026, v200): o Grátis não tem pedidos (o chat mostra o convite do Plus) e o teste grátis de 7 dias tem
+   PEDIDOS_TESTE, contados nos últimos 7 dias, para o teste não estourar o orçamento */
+export const PEDIDOS_GRATIS = 0;
+export const PEDIDOS_TESTE = 10;
+/* o Plus da casa (Gus 06/12/2026 20:32Z, cartão dos preços novos: 300 pedidos da casa; o teste fica com 10, como o presente de 14 dias):
+   somados no banco (v197) */
+export const PEDIDOS_PLUS = 300;
+export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'geral' | null };
 export function avisoDeLimite(c: Cota): string {
   if (c.motivo === 'geral') return 'A IA do Homya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  if (c.teste) return `Os ${c.limite} pedidos de IA do teste grátis acabaram. O resto do Homya segue normal. Quando a assinatura começar, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
   if (c.plus) return `A casa usou os ${c.limite} pedidos de IA deste mês. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
+  if (!c.limite) return `A IA do Homya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
   return `Você usou os ${c.limite} pedidos de IA deste mês. O resto do Homya segue normal, e os pedidos voltam no dia 1. No Plus, a casa toda tem ${PEDIDOS_PLUS} por mês.`;
 }
 export type Fonte = { url: string; titulo: string };

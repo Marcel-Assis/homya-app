@@ -8,7 +8,7 @@ import { useFinancas } from '@/dados/perfil';
 import { useCtxHabitos } from '@/dados/habitos';
 import { permDe } from '@/dados/regras/acesso';
 import { ehMinha, montarHoje, resumoDoDia, textoDoResumo } from '@/dados/regras/hoje';
-import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import { hojeStr } from '@/lib/datas';
 
 export const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
@@ -36,10 +36,11 @@ export function useHojeDoDia() {
   const h = useMemo(() => {
     if (!eu) return null;
     const hoje = hojeStr();
-    const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
     return montarHoje(comContas ? dados : { ...dados, contas: [] }, eu, hoje, minAgora(), {
       carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
-      habitos: ctxH && comHabitos ? habitosNoHoje(ctxH, tarefas) : [],
+      /* os hábitos moram no Pessoal; no Hoje ficam só as tarefas deles, para marcar ou iniciar (o treino, o estudo, a refeição da
+         dieta), e não o hábito em si (Gus 06/12/2026: "os hábitos ficam no pessoal e as tarefas dos hábitos ficam no hoje") */
+      habitos: [],
       filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
       refeicoes: ctxH && comHabitos ? refeicoesNoHoje(ctxH) : [],
       etapas: etapasNoHoje(dados.habitos, eu, hoje, dados.entradas, dados.conclusoes),
@@ -47,7 +48,7 @@ export function useHojeDoDia() {
   }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* os hábitos que você marcou hoje e saíram da lista: contam na capa e ficam riscados no Hoje */
-  const habitosFeitos = useMemo(() => (h && ctxH && comHabitos ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : []), [h, ctxH, comHabitos]);
+  const habitosFeitos = useMemo<ReturnType<typeof habitosFeitosHoje>>(() => [], []);
   /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
   const R = h
     ? resumoDoDia(

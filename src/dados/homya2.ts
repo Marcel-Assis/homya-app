@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { useDados } from './dados';
+import { planoDe } from './regras/planos';
 import { useSessao } from './sessao';
 import { solto, supabase } from './supabase';
 
@@ -20,6 +22,14 @@ export type Registro = { id: string; cliente: string; bloco: string; resumo: str
 export function useHomya2Liberado() {
   const { sessao } = useSessao();
   return sessao?.user.app_metadata?.homya_2 === true;
+}
+
+/** A IA do Homya no app (o chat e o campo das abas que leva a ele): só no Plus (Gus 06/12/2026, v200), o da pessoa ou o de alguém
+ *  da casa, ou com a flag de testes. Na web vale o plano de verdade (o "Plus para todos" da web não paga a IA). O servidor confere a cota. */
+export function useIALiberada() {
+  const flag = useHomya2Liberado();
+  const { dados } = useDados();
+  return flag || planoDe('', dados.perfil.planos) === 'plus';
 }
 
 /** As IAs que a pessoa autorizou (o Supabase Auth guarda; aqui só lemos). null = não deu para ler. */

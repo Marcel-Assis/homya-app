@@ -34,7 +34,7 @@ import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
 import { feitas as refeicoesFeitas } from '@/dados/regras/habitos/dieta';
 import { type Conta, type ItemHoje } from '@/dados/regras/hoje';
@@ -74,7 +74,7 @@ export default function Hoje() {
   const abrirCriar = useAbrirCriar();
   const router = useRouter();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar */
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const sino = useSino();
   const P = pedidosDoHoje(sino.pedidos);
   const passos = usePrimeirosPassos();

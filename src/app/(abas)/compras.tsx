@@ -29,7 +29,7 @@ import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
@@ -51,7 +51,7 @@ export default function Compras() {
   const [nova, setNova] = useState(false);
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();

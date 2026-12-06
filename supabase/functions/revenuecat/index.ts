@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
   if (d.acao === "gravar") {
     const { error } = await db.from("user_plans").upsert({
-      user_id: d.user_id, tier: "plus", until: d.until, lifetime: false, source: d.source,
+      user_id: d.user_id, tier: "plus", until: d.until, lifetime: false, source: d.source, teste: d.teste,
       note: `revenuecat ${ev.type}`.slice(0, 200), updated_at: new Date().toISOString(),
     });
     // 500 faz o RevenueCat tentar de novo mais tarde
