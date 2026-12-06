@@ -310,7 +310,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  // a cota de pedidos (v200): Grátis 0, teste grátis 20 em 7 dias, Plus 500 no mês da casa, mais o pacote extra; e o teto geral em custo
+  // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
   const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
     p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
   });

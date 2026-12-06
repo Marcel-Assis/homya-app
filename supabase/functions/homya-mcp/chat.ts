@@ -24,9 +24,10 @@ export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses
 /* IA só no Plus (Gus 06/12/2026, v200): o Grátis não tem pedidos (o chat mostra o convite do Plus) e o teste grátis de 7 dias tem
    PEDIDOS_TESTE, contados nos últimos 7 dias, para o teste não estourar o orçamento */
 export const PEDIDOS_GRATIS = 0;
-export const PEDIDOS_TESTE = 20;
-/* o Plus da casa (Gus 05/12/2026): 500 pedidos por mês para a casa toda, somados no banco (v197) */
-export const PEDIDOS_PLUS = 500;
+export const PEDIDOS_TESTE = 10;
+/* o Plus da casa (Gus 06/12/2026 20:32Z, cartão dos preços novos: 300 pedidos da casa; o teste fica com 10, como o presente de 14 dias):
+   somados no banco (v197) */
+export const PEDIDOS_PLUS = 300;
 export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'geral' | null };
 export function avisoDeLimite(c: Cota): string {
   if (c.motivo === 'geral') return 'A IA do Homya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
