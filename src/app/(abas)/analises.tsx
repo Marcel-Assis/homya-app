@@ -9,7 +9,7 @@
    Ano: o total, a média, o que sobrou e quanto da renda; as sugestões da IA; o mês a mês; para onde foi (com o que entrou em cada
    tipo, o mesmo nome junto); o que mais subiu; fixas e dia a dia; onde mais foi dinheiro; o mercado; cada mês.
    Regras em src/dados/regras/analises.ts e analisesMais.ts. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sparkles } from 'lucide-react-native';
@@ -46,7 +46,7 @@ const corDaFatia = (t: string): CorSeda => (t === 'Outros' ? 'cat-outros' : t ==
 const PESSOAS: CorSeda[] = ['morador-1-texto', 'morador-2-texto', 'cat-compras', 'cat-servicos'];
 
 export default function Analises() {
-  const { dados, eu } = useDados();
+  const { dados, eu, casaId } = useDados();
   const d0 = useDadosDinheiro();
   const { cores } = useSeda();
   const { plano, ligados } = usePerfil();
@@ -90,7 +90,11 @@ export default function Analises() {
   const atual = k === agora;
 
   /* as sugestões da IA: as guardadas deste mês (ou ano) e desta vista aparecem na hora; pedir de novo gasta 1 pedido */
-  const chaveIA = periodo === 'mes' ? k : String(Y);
+  // a casa entra na chave (quem mora em duas casas não vê as sugestões de uma na outra, Codex no #391)
+  const chaveIA = `${casaId ?? ''}:${periodo === 'mes' ? k : String(Y)}`;
+  // o recorte aberto agora: a resposta que chega depois de trocar o mês, o período, o bolso ou a casa é descartada
+  const recorte = useRef('');
+  recorte.current = `${chaveIA}|${filtro}`;
   const [aval, setAval] = useState<Avaliacao | null>(null);
   const [avaliando, setAvaliando] = useState(false);
   const [erroIA, setErroIA] = useState('');
@@ -120,8 +124,10 @@ export default function Analises() {
     if (!resumo) return;
     setAvaliando(true);
     setErroIA('');
+    const pedido = recorte.current;
     const r = await avaliarMes(euU, chaveIA, filtro, resumo);
     setAvaliando(false);
+    if (recorte.current !== pedido) return; // trocou o recorte no meio: a resposta fica guardada para quando voltar a ele
     if (r.ok) setAval(r.a);
     else setErroIA(r.erro);
   };

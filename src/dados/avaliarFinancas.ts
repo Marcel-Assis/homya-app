@@ -23,7 +23,7 @@ export function lerAvaliacao(v: unknown, em = new Date().toISOString()): Avaliac
   return a.ideias.length ? a : null;
 }
 
-/* k: o mês (2026-12-01) ou o ano (2026) */
+/* k: a casa e o mês (casa:2026-12-01) ou o ano (casa:2026) */
 const chave = (eu: string, k: string, vista: string) => `homya:sugestoes:${eu}:${k}:${vista}`;
 export const avaliacaoGuardada = (eu: string, k: string, vista: string) => ler<Avaliacao | null>(chave(eu, k, vista), null);
 
