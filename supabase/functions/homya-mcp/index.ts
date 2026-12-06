@@ -209,6 +209,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         : { data: null };
       if (!g) return null;
       if (nome === "pausar_habito") {
+        // pausar só parte do ativo (a pausa nasce hoje e retomar a tira inteira); retomar volta com os dias que faltavam
         if (g.status !== "paused") return { bloco: "pausar_habito", args: { habito_id: id, retomar: true, confirmado: true } };
         const ate = pausaAteDe(g.cfg as Json | null);
         const dias = ate ? Math.max(1, Math.round((Date.parse(ate) - Date.parse(c.hoje)) / 864e5) + 1) : 0;

@@ -616,6 +616,8 @@ describe('hábitos e metas pela IA', () => {
     expect(lerPausa({ habito_id: ID, retomar: true, confirmado: true }, hab, EU)).toHaveProperty('erro'); // não está pausado
     expect(lerPausa({ habito_id: ID, retomar: true, confirmado: true }, { ...hab, status: 'paused' }, EU)).toEqual({ id: ID, dias: null });
     expect(lerPausa({ habito_id: ID, dias: 91, confirmado: true }, hab, EU)).toHaveProperty('erro');
+    // já pausado: mudar os dias é retomar e pausar de novo (o desfazer volta exatamente)
+    expect(lerPausa({ habito_id: ID, dias: 3, confirmado: true }, { ...hab, status: 'paused' }, EU)).toHaveProperty('erro');
     expect(lerPausa({ habito_id: ID, dias: 3, confirmado: true }, hab, OUTRA)).toHaveProperty('erro');
   });
 

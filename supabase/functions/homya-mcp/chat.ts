@@ -116,7 +116,7 @@ O que você faz:
    Dá para dizer quem faz (quem_faz) ou revezar entre moradores (revezar, em tarefa que repete: a vez passa ao próximo quando é feita),
    ao criar ou depois com editar_tarefa. Para "dividir as tarefas" entre a casa, proponha um editar_tarefa por tarefa, equilibrando entre os moradores.
    Hábitos e metas: "fiz", "corri 5 km", "guardei 200" vira registrar_progresso; mudar nome, alvo, período ou prazo é editar_habito;
-   viagem ou doença é pausar_habito (retomar=true volta); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
+   viagem ou doença é pausar_habito (retomar=true volta; para mudar os dias de uma pausa, retomar e pausar de novo); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
    Hábito que já tem registro não se apaga: proponha pausar. Pegue os ids em ver_habitos e ver_metas.
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto

@@ -193,15 +193,15 @@ FERRAMENTAS.push(
     title: 'Ver hábitos',
     description: 'Os hábitos ativos (treino, água, sono, estudo, leitura...) com o alvo e o que a pessoa registrou nos últimos 7 dias. Só leitura.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    outputSchema: obj({ habitos: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, periodo: SN, registros_7_dias: N, soma_7_dias: N, ultimo_registro: SN })) }, ['habitos']),
+    outputSchema: obj({ habitos: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, periodo: SN, registros_7_dias: N, soma_7_dias: N, ultimo_registro: SN, pausado: B, pausado_ate: SN })) }, ['habitos']),
     annotations: LEITURA,
   },
   {
     name: 'ver_metas',
     title: 'Ver metas',
-    description: 'As metas, os objetivos de dinheiro (guardar, quitar dívida) e os projetos ativos, com o alvo, o prazo e quanto já foi. Só leitura.',
+    description: 'As metas, os objetivos de dinheiro (guardar, quitar dívida) e os projetos ativos ou pausados, com o alvo, o prazo e quanto já foi. Só leitura.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    outputSchema: obj({ metas: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, prazo: SN, feito: NN, etapas: NN })) }, ['metas']),
+    outputSchema: obj({ metas: lista(obj({ id: S, titulo: S, tipo: S, alvo: NN, unidade: SN, prazo: SN, feito: NN, etapas: NN, pausada: B })) }, ['metas']),
     annotations: LEITURA,
   },
   {
@@ -1663,6 +1663,8 @@ export function lerPausa(a: Json, g: GoalAntes, eu: string): { id: string; dias:
   const n = a.dias === undefined ? 0 : Number(a.dias);
   if (!Number.isInteger(n) || n < 0 || n > 90) return { erro: 'dias vai de 0 (sem data) a 90.' };
   if (g.status === 'done') return { erro: `"${g.title}" já foi concluído.` };
+  // mudar a duração de uma pausa é retomar e pausar de novo (dois cartões): assim o desfazer de cada um volta exatamente
+  if (g.status === 'paused') return { erro: `"${g.title}" já está pausado: para mudar os dias, retome (retomar=true) e pause de novo.` };
   return { id, dias: n };
 }
 /** registrar_progresso: o que vai em goal_entries. */

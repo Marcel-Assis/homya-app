@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -286,7 +286,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       );
     }
     case "ver_metas": {
-      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps,bill_id").eq("household_id", c.casa).eq("status", "active").limit(100);
+      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,target,unit,due,start_value,steps,bill_id,status").eq("household_id", c.casa).in("status", ["active", "paused"]).limit(100);
       if (error) return texto("Não deu para ler as metas agora.", true);
       const ms = gs.filter(ehMeta);
       const contas = ms.map(m => m.bill_id as string | null).filter((x): x is string => !!x);
@@ -303,13 +303,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         prazo: (m.due as string | null)?.slice(0, 10) ?? null,
         feito: feitoDaMeta(m as { id: string; kind: string; start_value: number | null; bill_id: string | null }, es ?? [], ps ?? []),
         etapas: m.kind === "steps" && Array.isArray(m.steps) ? m.steps.length : null,
+        pausada: m.status === "paused",
       }));
       const fmt = (m: (typeof lista)[number]) =>
         m.tipo === "guardar dinheiro" || m.tipo === "quitar dívida" ? (v: number) => moeda(v, null) : (v: number) => `${v}${m.unidade ? " " + m.unidade : ""}`;
       return dados(
         lista.length
-          ? `Metas ativas (${lista.length}):\n${lista.map(m => `- ${m.titulo} (${m.tipo})${m.etapas !== null ? `: ${m.etapas} etapa${m.etapas === 1 ? "" : "s"}` : m.alvo !== null ? `: ${fmt(m)(m.feito ?? 0)} de ${fmt(m)(m.alvo)}` : ""}${m.prazo ? `, até ${dm(m.prazo)}` : ""} · id ${m.id}`).join("\n")}`
-          : "Nenhuma meta ativa.",
+          ? `Metas (${lista.length}):\n${lista.map(m => `- ${m.titulo} (${m.tipo})${m.pausada ? " (pausada)" : ""}${m.etapas !== null ? `: ${m.etapas} etapa${m.etapas === 1 ? "" : "s"}` : m.alvo !== null ? `: ${fmt(m)(m.feito ?? 0)} de ${fmt(m)(m.alvo)}` : ""}${m.prazo ? `, até ${dm(m.prazo)}` : ""} · id ${m.id}`).join("\n")}`
+          : "Nenhuma meta.",
         { metas: lista },
       );
     }
@@ -578,10 +579,13 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "apagar_registro": {
       const id = lerApagar(a, "registro_id");
       if (typeof id !== "string") return texto(id.erro, true);
-      const { data: e } = await c.db.from("goal_entries").select("id,user_id,amount,goal_id,goals(title)").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      const { data: e } = await c.db.from("goal_entries").select("id,user_id,amount,goal_id,info,goals(title,kind)").eq("id", id).eq("household_id", c.casa).maybeSingle();
       if (!e) return texto("Registro não encontrado.", true);
       if (e.user_id !== c.eu) return texto("Esse registro é de outra pessoa da casa: só ela apaga.", true);
-      const titulo = (e.goals as unknown as { title?: string } | null)?.title ?? "o hábito";
+      const meta = e.goals as unknown as { title?: string; kind?: string } | null;
+      const titulo = meta?.title ?? "o hábito";
+      // só o registro que registrar_progresso refaz igual (o desfazer): água, treino e os especiais guardam mais coisa e se apagam no app
+      if (!REGISTRAVEIS.includes(meta?.kind ?? "") || (e.info !== null && e.info !== undefined)) return texto(`Esse registro de "${titulo}" se apaga no app, na tela dele.`, true);
       const { data, error } = await c.db.from("goal_entries").delete().eq("id", id).select("id");
       if (error || !data?.length) return texto("O Homya recusou apagar o registro.", true);
       await registrar(c, nome, `Apagou um registro de "${titulo}"`, "goal_entries", id);
