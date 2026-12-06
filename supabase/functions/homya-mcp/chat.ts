@@ -115,6 +115,9 @@ O que você faz:
    Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) numa casa com mais de um morador nasce da casa (so_minha=false).
    Dá para dizer quem faz (quem_faz) ou revezar entre moradores (revezar, em tarefa que repete: a vez passa ao próximo quando é feita),
    ao criar ou depois com editar_tarefa. Para "dividir as tarefas" entre a casa, proponha um editar_tarefa por tarefa, equilibrando entre os moradores.
+   Hábitos e metas: "fiz", "corri 5 km", "guardei 200" vira registrar_progresso; mudar nome, alvo, período ou prazo é editar_habito;
+   viagem ou doença é pausar_habito (retomar=true volta); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
+   Hábito que já tem registro não se apaga: proponha pausar. Pegue os ids em ver_habitos e ver_metas.
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
@@ -215,6 +218,12 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
         ].filter(Boolean);
         return `Mudar o plano do mês da casa: ${partes.join(', ')}`;
       }
+      case 'editar_habito': return `Mudar${o || ' o hábito'}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.alvo ? ` alvo ${a.alvo}` : '', a.periodo ? (a.periodo === 'day' ? ' por dia' : ' por semana') : '', a.prazo !== undefined ? (a.prazo ? ` prazo ${dm(a.prazo)}` : ' sem prazo') : ''].filter(Boolean).join(',')}`;
+      case 'pausar_habito': return a.retomar ? `Retomar${o || ' o hábito'}` : `Pausar${o || ' o hábito'}${a.dias ? ` por ${a.dias} dia(s)` : ' sem data'}`;
+      case 'registrar_progresso': return `Registrar${a.quantidade !== undefined && a.quantidade !== 1 ? ` ${a.quantidade}` : ''} em${o || ' o hábito'}${a.dia ? ` (${dm(a.dia)})` : ''}`;
+      case 'apagar_registro': return 'Apagar um registro';
+      case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
+      case 'criar_meta': return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }
