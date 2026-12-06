@@ -37,7 +37,7 @@ import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor } from '@/dados/regras/dinheiro';
@@ -181,7 +181,7 @@ export default function Financas() {
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const guardar = useGuardar(vista);
   const comCasa = varios;
   const moradorDe = (u: string | null | undefined) =>

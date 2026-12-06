@@ -5,7 +5,11 @@ const compra = { type: 'INITIAL_PURCHASE', app_user_id: UID, entitlement_ids: ['
 
 describe('webhook do RevenueCat (supabase/functions/revenuecat)', () => {
   it('compra na Apple grava o Plus até o vencimento', () => {
-    expect(decidir(compra, null)).toEqual({ acao: 'gravar', user_id: UID, until: '2027-01-01T00:00:00.000Z', source: 'apple' });
+    expect(decidir(compra, null)).toEqual({ acao: 'gravar', user_id: UID, until: '2027-01-01T00:00:00.000Z', source: 'apple', teste: false });
+  });
+  it('o período grátis da loja marca teste (a IA tem a cota do teste); a renovação paga desmarca', () => {
+    expect(decidir({ ...compra, period_type: 'TRIAL' }, null)).toMatchObject({ acao: 'gravar', teste: true });
+    expect(decidir({ ...compra, type: 'RENEWAL', period_type: 'NORMAL' }, { source: 'apple', lifetime: false })).toMatchObject({ acao: 'gravar', teste: false });
   });
   it('renovação na Play grava com a loja certa', () => {
     expect(decidir({ ...compra, type: 'RENEWAL', store: 'PLAY_STORE' }, { source: 'play', lifetime: false })).toMatchObject({ acao: 'gravar', source: 'play' });

@@ -1,7 +1,7 @@
 /* Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): o pedido por frase, na Homya Seda. Abre pelo campo da IA
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
-   neste aparelho (chatH2.ts). Só para as contas com a flag homya_2 enquanto a IA está em testes; o servidor confere de novo. */
+   neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -44,7 +44,9 @@ import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
 import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { PLAN_IA, PLAN_TRIAL } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -256,7 +258,8 @@ export default function Pedir() {
   const insets = useSafeAreaInsets();
   const { cores, modo, cor } = useSeda();
   const aviso = useAviso();
-  const liberado = useHomya2Liberado();
+  const liberado = useIALiberada();
+  const [planos, setPlanos] = useState(false);
   const { dados, eu, casaId, recarregar, carregando } = useDados();
   const { criar } = useHabitos();
   const [ms, setMs] = useState<MensagemChat[]>([]);
@@ -275,7 +278,9 @@ export default function Pedir() {
   const [uso, setUso] = useState<UsoIA | null>(null);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
-  const linhaUso = uso ? textoDoUso(uso) : null;
+  // limite 0 = Grátis (v200): a IA é do Plus; o convite fica no lugar da conversa e do campo
+  const semIA = !liberado || (!!uso && uso.limite === 0 && !uso.plus);
+  const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
   /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;
      ao subir, perto do alto ou ao tocar no campo, tudo volta (regra em regras/rodapeDoChat.ts) */
@@ -557,7 +562,6 @@ export default function Pedir() {
             <Text style={[s.voltarTexto, { color: cores.texto }]}>Hoje</Text>
           </Pressable>
           <View style={s.botoesTopo}>
-            <Text style={[s.mini, { color: cores['texto-suave'] }]}>em testes</Text>
             {liberado && conversas.length ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Conversas salvas" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => setListaAberta(true)} style={s.icone}>
                 <MessagesSquare color={cores.texto} size={tam(20)} strokeWidth={2.2} />
@@ -591,9 +595,19 @@ export default function Pedir() {
           </Text>
         </View>
 
-        {!liberado ? (
+        {semIA ? (
+          /* a IA é do Plus (Gus 06/12/2026): no Grátis, o convite no lugar da conversa; na web não há compra, então só o texto */
           <CartaoVidro>
-            <Text style={[s.p, { color: cores.texto }]}>A IA do Homya ainda está em testes e não foi liberada para a sua conta.</Text>
+            <View style={{ gap: ESPACO_SEDA[3] }}>
+              <Text style={[s.p, { color: cores.texto }]}>
+                {`A IA do Homya é do Plus. Você pede como falaria com alguém da casa, e ela cria tarefas, contas, compras e rotinas para você aprovar. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
+              </Text>
+              {Platform.OS === 'web' ? (
+                <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
+              ) : (
+                <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setPlanos(true)} />
+              )}
+            </View>
           </CartaoVidro>
         ) : !ms.length ? (
           <Text style={[s.p, { color: cores['texto-suave'] }]}>
@@ -670,7 +684,7 @@ export default function Pedir() {
         ) : null}
       </ScrollView>
 
-      {liberado ? (
+      {liberado && !semIA ? (
         <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[6] }, rodapeAnim]}>
           {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
           <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
@@ -692,7 +706,7 @@ export default function Pedir() {
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}
-                  placeholder={linhaUso?.acabou ? (uso?.plus ? 'Os pedidos do mês acabaram' : 'No Plus são 400 por mês') : 'Escreva um pedido'}
+                  placeholder={linhaUso?.acabou ? (uso?.teste ? 'Os pedidos do teste acabaram' : 'Os pedidos do mês acabaram') : 'Escreva um pedido'}
                   editable={!linhaUso?.acabou}
                   placeholderTextColor={cores['texto-suave']}
                   accessibilityLabel="Pedido para o Homya"
@@ -733,6 +747,7 @@ export default function Pedir() {
         </Animated.View>
       ) : null}
 
+      <JanelaPlanos aberta={planos} motivo="A IA do Homya é do Plus." aoFechar={() => setPlanos(false)} />
       <ConsentimentoIA aberta={liberado && emFoco && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => {
           setEmFoco(false);
           voltar();
@@ -775,7 +790,6 @@ const s = StyleSheet.create({
   voltarTexto: { fontSize: tam(17), fontFamily: FONTE.media },
   botoesTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   icone: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
-  mini: { fontSize: tam(14), fontFamily: FONTE.regular },
   conversa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   conversaAbrir: { flex: 1, minHeight: ESPACO_SEDA.toque + ESPACO_SEDA[3], justifyContent: 'center', gap: tam(2) },
   conversaTitulo: { fontSize: tam(16), lineHeight: tam(22) },
