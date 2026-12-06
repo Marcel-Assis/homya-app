@@ -94,3 +94,14 @@ test('o ano: o mesmo nome junta numa linha, e o detalhe soma igual aos meses', (
 test('a conta que mais subiu no ano: do primeiro ao último mês pago', () => {
   expect(contasQueSubiramNoAno(d, 2026, 'tudo')).toEqual([{ t: 'luz', v: 210, media: 160, dif: 50, meses: 3 }]);
 });
+
+test('o servidor: o resumo tem de ser um objeto pequeno, e a resposta vira até 4 sugestões curtas', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { lerResumo, lerSugestoes, MAX_RESUMO } = require('../supabase/functions/homya-mcp/sugestoes.ts');
+  expect(lerResumo({ mes: 'x' })).toEqual({ mes: 'x' });
+  expect(lerResumo([1])).toBeNull();
+  expect(lerResumo({ x: 'a'.repeat(MAX_RESUMO) })).toBeNull();
+  expect(lerSugestoes('Aqui vai: {"ideias": ["  Um  limite ", "b", "c", "d", "e"]} fim')).toEqual({ ideias: ['Um limite', 'b', 'c', 'd'] });
+  expect(lerSugestoes('sem json')).toBeNull();
+  expect(lerSugestoes('{"ideias": []}')).toBeNull();
+});
