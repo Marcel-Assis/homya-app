@@ -57,7 +57,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
 - **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
 - **Ícones do menu** (Gus 04/12): pessoa (Pessoal), poltrona (Casa), linha do tempo parada (Hoje; Gus 04/12 15:41Z, no lugar da órbita que girava), cesta (Compras)
-  e pizza (Dinheiro).
+  e barras subindo sem eixos (Finanças; Gus 06/12/2026, DEC-M-043, no lugar da pizza).
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 

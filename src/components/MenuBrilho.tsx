@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesGantt, ChartPie, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesColumnIncreasing, ChartNoAxesGantt, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
@@ -39,13 +39,13 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
 /* Homya Seda (Gus, 04/12): Pessoal · Casa · Hoje · Compras · Finanças, com o Hoje no meio */
 const ORDEM = ['eu', 'casa', 'index', 'compras', 'financas'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
-   (que gira devagar, ver MenuVidro), a cesta e a pizza */
+   (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
 const ICONE: Record<string, LucideIcon> = {
   index: ChartNoAxesGantt,
   eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
-  financas: ChartPie,
+  financas: ChartNoAxesColumnIncreasing,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
