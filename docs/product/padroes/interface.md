@@ -19,8 +19,15 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Vidro, não caixa**: todo bloco de informação é um `CartaoVidro` (vidro desfocado, contorno `borda`, fio de `brilho` no topo, raio 22).
   No Android, ou com `solido`, vira `superficie`.
 - **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
-  categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`) e na foto do morador (`morador-1`, `morador-2`). A cor da casa (verde,
-  azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
+  categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`, `cat-transporte`, `cat-saude`, `cat-lazer`, `cat-outros`) e na foto do
+  morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
+  Conta e gasto levam a cor do tipo (`corDoTipo` em `regras/hojeSeda.ts`, por família: moradia verde, consumo âmbar, mercado azul,
+  transporte ciano, saúde rosa, lazer e educação lima, o resto cinza), a mesma na faixa da lista e na barra de "Para onde foi"; tarefa é
+  ametista (`cat-limpeza`), que nenhum gasto usa (Gus 06/12/2026).
+- **Foco do campo**: na web, o contorno azul do navegador sai (`EntradaDeTexto`, `Campo`); o foco aparece na borda do campo inteiro, no
+  `texto-suave` (3:1).
+- **Fundo no escuro**: o `FundoLuz` desenha um reflexo claro e fraco ao longo das duas dobras (`fio` em `luzDoFundo`), para as ondas
+  aparecerem no escuro como no claro (Gus 06/12/2026); o texto suave segue AA por cima (seda.test.ts).
 - **A IA é um campo**: o `CampoIA` fica em toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
   "reduzir movimento"). Não há botão de IA no menu. Nas 5 abas, a `TelaSeda` o põe parado logo acima do menu, perto do polegar, numa pílula
   sólida de 44 px (`ia`, `compacto`); o + flutuante sobe `ALTURA_DO_CAMPO_EMBAIXO` para ficar acima dele (Gus, 05/12/2026, DEC-M-033).

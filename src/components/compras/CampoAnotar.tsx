@@ -39,6 +39,7 @@ export function CampoAnotar({
   const { cores: cs } = useSeda();
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
+  const [foco, setFoco] = useState(false);
   const enviar = () => {
     if (!texto.trim()) return;
     aoAnotar(texto);
@@ -69,9 +70,12 @@ export function CampoAnotar({
   if (seda)
     return (
       <View>
-        <View style={[e.campo, { borderColor: cs.borda, backgroundColor: cs.superficie }]}>
+        {/* o foco aparece na borda do campo inteiro, no tom do texto suave (3:1), nunca no azul do navegador */}
+        <View style={[e.campo, { borderColor: foco ? cs['texto-suave'] : cs.borda, backgroundColor: cs.superficie }]}>
           <EntradaDeTexto
             ref={campo}
+            onFocus={() => setFoco(true)}
+            onBlur={() => setFoco(false)}
             value={texto}
             onChangeText={setTexto}
             onSubmitEditing={enviar}

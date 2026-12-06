@@ -43,7 +43,7 @@ import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
-import { CORES_DOS_TIPOS, cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
+import { corDoTipo, cartaoDoMes, colunaDaConta, fraseDoAcerto, partDoLimite, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -195,7 +195,7 @@ export default function Dinheiro() {
         key={`${x.c.id}${x.k}`}
         semana={col.semana}
         dia={col.dia}
-        categoria="cat-casa"
+        categoria={corDoTipo(x.c.category)}
         nome={x.c.title}
         detalhe={[valor, ...(semCotacao ? [l.detalhe[0], 'fora do total: sem internet'] : l.detalhe)].join(' · ')}
         morador={moradorDe(quem)}
@@ -217,7 +217,7 @@ export default function Dinheiro() {
         key={it.id}
         semana={col.semana}
         dia={col.dia}
-        categoria="cat-servicos"
+        categoria="cat-transporte"
         nome={it.title}
         detalhe={[v ? `~${brl(v)}` : '', quando, carro?.name ?? 'Carro'].filter(Boolean).join(' · ')}
         feito={false}
@@ -510,7 +510,7 @@ export default function Dinheiro() {
             <CartaoDoResultado aba="dinheiro" mes={k} moradores={dados.membros.length}>
               <PreviaNumero rotulo={`${Maiuscula(mes)} custou ${varios ? 'para a casa' : 'para você'}`} valor={brl(previaPlus.saiu)} nota={previaPlus.fatias.length ? 'Para onde foi cada real:' : undefined} />
               {previaPlus.fatias.length ? (
-                <PreviaBarras linhas={previaPlus.fatias.map((x, i) => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / previaPlus.maior, cor: CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length] }))} />
+                <PreviaBarras linhas={previaPlus.fatias.map(x => ({ nome: nomeDoTipo(x.tipo), valor: brl(x.v), parte: x.v / previaPlus.maior, cor: corDoTipo(x.tipo) }))} />
               ) : null}
               {lims.slice(0, 1).map(x => (
                 <PreviaBarras key={x.c} linhas={[{ nome: `${nomeNoPlano(x.c)} contra o combinado`, valor: `${brl(x.v)} de ${brl(x.L)}`, parte: partDoLimite(x.v, x.L), cor: x.v > x.L ? 'erro' : 'ok' }]} />
@@ -537,7 +537,7 @@ export default function Dinheiro() {
                     </View>
                     <View style={s.limiteBarra}>
                       <View style={[s.barraFundo, { backgroundColor: cores.barra }]}>
-                        <View style={[s.barraCheia, { width: `${(x.v / maiorFatia) * 100}%`, backgroundColor: cores[CORES_DOS_TIPOS[i % CORES_DOS_TIPOS.length]] }]} />
+                        <View style={[s.barraCheia, { width: `${(x.v / maiorFatia) * 100}%`, backgroundColor: cores[corDoTipo(x.tipo)] }]} />
                       </View>
                     </View>
                   </Pressable>

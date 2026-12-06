@@ -6,7 +6,7 @@
    do sistema guarda o teclado, como em todo app Android. */
 import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 // eslint-disable-next-line sonarjs/deprecation -- o React Native ainda não tem outra barra acima do teclado do iPhone
-import { InputAccessoryView, Keyboard, KeyboardAvoidingView, Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { InputAccessoryView, Keyboard, KeyboardAvoidingView, Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 
 import { aplicarMascara, tamanhoDaMascara, tecladoDaMascara, type Mascara } from '@/lib/mascaras';
 
@@ -80,8 +80,11 @@ export function BarraDaJanela() {
 export function EntradaDeTexto({ ref, mascara, ...p }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>>; mascara?: Mascara }) {
   const teclado = useTecladoProps(p.multiline);
   const m = useMascara(mascara, p.value, p.onChangeText);
-  return <TextInput ref={ref} {...teclado} {...p} {...m} />;
+  /* na web, o navegador desenha um contorno azul próprio no campo em foco: quem mostra o foco é a borda de quem envolve o campo */
+  return <TextInput ref={ref} {...teclado} {...p} {...m} style={[SEM_CONTORNO, p.style]} />;
 }
+
+const SEM_CONTORNO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
 
 /* a máscara de um campo de número (src/lib/mascaras.ts): o teclado de números, o texto já com vírgula, dois-pontos ou barras.
    Vai depois das props do campo e manda nelas (value, onChangeText, keyboardType, maxLength) */

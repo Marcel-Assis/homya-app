@@ -41,7 +41,7 @@ import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, ordemDaAgenda, resumoDaFrase, segmentos, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
@@ -279,7 +279,7 @@ export default function Hoje() {
                 key={a.id}
                 semana={col.semana}
                 dia={col.dia}
-                categoria={a.tipo === 'conta' ? 'cat-casa' : a.tipo === 'tarefa' ? 'cat-limpeza' : 'cat-servicos'}
+                categoria={a.tipo === 'conta' ? corDoTipo(c?.category) : a.tipo === 'tarefa' ? 'cat-limpeza' : 'cat-servicos'}
                 nome={a.titulo}
                 detalhe={[minha && comCasa ? 'sua vez' : null, a.tipo === 'conta' ? a.detalhe : a.repete ? 'repete' : null].filter(Boolean).join(' · ') || undefined}
                 morador={minha && comCasa ? eu1 : undefined}
