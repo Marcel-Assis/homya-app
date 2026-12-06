@@ -12,6 +12,7 @@ import {
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -302,6 +303,41 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!propostaValida(corpo.aplicar)) return resp({ error: "proposta inválida" }, 400);
     const { bloco, args } = corpo.aplicar as { bloco: string; args: Json };
     return resp(await aplicarUma(c, bloco, args));
+  }
+
+  // as sugestões das Análises (Gus 06/12/2026, sugestoes.ts): o mês ou o ano já somado pelo app; 1 pedido da cota, sem ferramentas
+  if (corpo.avaliar !== undefined) {
+    const resumo = lerResumo(corpo.avaliar);
+    if (!resumo) return resp({ error: "resumo inválido" }, 400);
+    if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
+    const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
+    });
+    if (eS || !cotaS) return resp({ error: "A IA está fora do ar agora." }, 503);
+    const cs = cotaS as Cota;
+    const usoS = { usados: cs.usados, limite: cs.limite, plus: cs.plus };
+    if (cs.id === null) return resp({ limite: true, texto: avisoDeLimite(cs), ...(cs.motivo === "pessoa" ? { uso: usoS } : {}) });
+    const inicioS = Date.now();
+    let tinS = 0, toutS = 0, resultadoS = "falha";
+    try {
+      const r = await new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 }).messages.create({
+        model: MODELO_CHAT, max_tokens: MAX_SAIDA, system: SISTEMA_SUGESTOES, messages: [{ role: "user", content: JSON.stringify(resumo) }],
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      tinS = r.usage.input_tokens; toutS = r.usage.output_tokens;
+      const txt = r.content.map(b => (b.type === "text" ? b.text : "")).join("");
+      const sug = lerSugestoes(txt);
+      resultadoS = sug ? "ok" : "invalida";
+      return sug ? resp({ avaliacao: sug, uso: usoS }) : resp({ error: "resposta inválida" }, 502);
+    } catch (e) {
+      console.error("homya-sugestoes: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
+      return resp({ error: "A IA não respondeu agora." }, 503);
+    } finally {
+      await adminS.rpc("assistente_ia_reconciliar", {
+        p_id: cs.id, p_tokens_in: tinS, p_tokens_out: toutS, p_custo: tinS || toutS ? custoMicro(MODELO_CHAT, tinS, toutS, 0) : resultadoS === "falha" ? RESERVA_CHAT : 0,
+        p_latencia: Date.now() - inicioS, p_resultado: resultadoS,
+      });
+    }
   }
 
   const mensagens = lerConversa(corpo.mensagens);
