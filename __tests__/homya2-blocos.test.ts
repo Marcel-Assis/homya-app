@@ -16,7 +16,7 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
 const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
-const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_tarefa', 'esquecer', 'mudar_plano', 'pagar_conta', 'tirar_da_lista'];
+const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_habito', 'editar_tarefa', 'esquecer', 'mudar_plano', 'pagar_conta', 'pausar_habito', 'tirar_da_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -566,5 +566,77 @@ describe('quem faz e revezar nas tarefas', () => {
     const q = { eu: EU, nomes: new Map([[EU, 'você'], [ANA, 'Ana Souza'], [LUI, 'Luiners']]) };
     const t = { id: ID, title: 'Lixo', due_date: HOJE, due_time: null, private: false, recurrence_days: 2, assigned_to: LUI, opts: { r: [LUI, EU] } };
     expect(textoDoDia(HOJE, [t], [], [], q)).toContain('- Lixo (repete a cada 2 d) · Luiners (revezando: Luiners, você) · id');
+  });
+});
+
+/* Rodada 4 (DEC-M-026, bloco 3): hábitos e metas completos pela IA */
+import {
+  lerEdicaoHabito, lerNovaMeta, lerPausa, lerRegistro, pausaAteDe, pausaDoHabito,
+} from '../supabase/functions/homya-mcp/blocos';
+import { pausar } from '../src/dados/regras/habitos/base';
+
+describe('hábitos e metas pela IA', () => {
+  const EU = '11111111-1111-4111-8111-111111111111', OUTRA = '22222222-2222-4222-8222-222222222222';
+  const ID = '33333333-3333-4333-8333-333333333333';
+  const HOJE = '2026-12-06';
+  const hab = { kind: 'habit', created_by: EU, status: 'active', cfg: null, target: 3, period: 'week', due: null, title: 'Correr' };
+
+  test('os seis blocos existem e os que mudam pedem confirmação', () => {
+    for (const n of ['editar_habito', 'pausar_habito', 'registrar_progresso', 'apagar_registro', 'apagar_habito', 'criar_meta']) expect(NOMES.has(n)).toBe(true);
+    for (const n of ['editar_habito', 'pausar_habito', 'apagar_registro', 'apagar_habito']) {
+      expect(FERRAMENTAS.find(f => f.name === n)!.inputSchema.required).toContain('confirmado');
+    }
+  });
+
+  test('a pausa é a mesma do app', () => {
+    const casos: [unknown, number | null][] = [
+      [null, 7], [null, 0], [{ pauses: [['2026-12-01', null]] }, null], [{ pauses: [['2026-12-06', '2026-12-10']] }, null],
+      [{ pauses: [['2026-11-01', '2026-11-05']] }, null], [{ pauses: Array.from({ length: 9 }, (_, i) => [`2026-0${1 + (i % 9)}-01`, `2026-0${1 + (i % 9)}-02`]) }, 3],
+      [{ outro: 1, pauses: [['2026-12-02', '2026-12-20']] }, null],
+    ];
+    for (const [cfg, n] of casos) {
+      expect(pausaDoHabito({ cfg: cfg as never }, n, HOJE)).toEqual(pausar({ cfg } as never, n, HOJE));
+    }
+    expect(pausaAteDe(pausaDoHabito({ cfg: null }, 7, HOJE).cfg)).toBe('2026-12-12');
+    expect(pausaAteDe(pausaDoHabito({ cfg: null }, 0, HOJE).cfg)).toBeNull();
+  });
+
+  test('editar: só quem criou, período só no hábito, prazo some com ""', () => {
+    expect(lerEdicaoHabito({ habito_id: ID, titulo: 'Correr 5 km' }, hab, EU)).toHaveProperty('erro'); // sem confirmar
+    expect(lerEdicaoHabito({ habito_id: ID, titulo: 'X', confirmado: true }, hab, OUTRA)).toEqual({ erro: 'Só quem criou muda este hábito ou meta.' });
+    expect(lerEdicaoHabito({ habito_id: ID, alvo: 4, periodo: 'day', confirmado: true }, hab, EU)).toEqual({ id: ID, mudar: { target: 4, period: 'day' }, resumo: ['alvo 4', 'por dia'] });
+    expect(lerEdicaoHabito({ habito_id: ID, periodo: 'day', confirmado: true }, { ...hab, kind: 'save' }, EU)).toHaveProperty('erro');
+    expect(lerEdicaoHabito({ habito_id: ID, prazo: '', confirmado: true }, hab, EU)).toMatchObject({ mudar: { due: null } });
+    expect(lerEdicaoHabito({ habito_id: ID, confirmado: true }, hab, EU)).toHaveProperty('erro');
+  });
+
+  test('pausar e retomar', () => {
+    expect(lerPausa({ habito_id: ID, dias: 5, confirmado: true }, hab, EU)).toEqual({ id: ID, dias: 5 });
+    expect(lerPausa({ habito_id: ID, confirmado: true }, hab, EU)).toEqual({ id: ID, dias: 0 });
+    expect(lerPausa({ habito_id: ID, retomar: true, confirmado: true }, hab, EU)).toHaveProperty('erro'); // não está pausado
+    expect(lerPausa({ habito_id: ID, retomar: true, confirmado: true }, { ...hab, status: 'paused' }, EU)).toEqual({ id: ID, dias: null });
+    expect(lerPausa({ habito_id: ID, dias: 91, confirmado: true }, hab, EU)).toHaveProperty('erro');
+    // já pausado: mudar os dias é retomar e pausar de novo (o desfazer volta exatamente)
+    expect(lerPausa({ habito_id: ID, dias: 3, confirmado: true }, { ...hab, status: 'paused' }, EU)).toHaveProperty('erro');
+    expect(lerPausa({ habito_id: ID, dias: 3, confirmado: true }, hab, OUTRA)).toHaveProperty('erro');
+  });
+
+  test('registrar: hoje por padrão, nunca no futuro, negativo só no número', () => {
+    expect(lerRegistro({ habito_id: ID }, hab, HOJE)).toEqual({ id: ID, quantidade: 1, dia: HOJE, nota: null });
+    expect(lerRegistro({ habito_id: ID, dia: '2026-12-07' }, hab, HOJE)).toEqual({ erro: 'Não dá para registrar no futuro.' });
+    expect(lerRegistro({ habito_id: ID, quantidade: -1 }, hab, HOJE)).toHaveProperty('erro');
+    expect(lerRegistro({ habito_id: ID, quantidade: -0.5 }, { kind: 'number', title: 'Peso' }, HOJE)).toMatchObject({ quantidade: -0.5 });
+    expect(lerRegistro({ habito_id: ID }, { kind: 'water', title: 'Água' }, HOJE)).toHaveProperty('erro');
+  });
+
+  test('criar meta: tipos, prazo e só minha por padrão', () => {
+    expect(lerNovaMeta({ titulo: 'Viagem', tipo: 'guardar', alvo: 3000, unidade: 'x' }, HOJE)).toEqual({
+      titulo: 'Viagem', kind: 'save', target: 3000, unit: null, start_value: null, due: null, private: true,
+    });
+    expect(lerNovaMeta({ titulo: 'Peso', tipo: 'numero', alvo: 70, unidade: 'kg', inicio: 78, prazo: '2027-06-01', so_minha: false }, HOJE)).toMatchObject({
+      kind: 'number', unit: 'kg', start_value: 78, due: '2027-06-01', private: false,
+    });
+    expect(lerNovaMeta({ titulo: 'Ler', tipo: 'contar', alvo: 12, prazo: '2026-01-01' }, HOJE)).toEqual({ erro: 'O prazo já passou.' });
+    expect(lerNovaMeta({ titulo: 'Ler', tipo: 'outro', alvo: 12 }, HOJE)).toHaveProperty('erro');
   });
 });

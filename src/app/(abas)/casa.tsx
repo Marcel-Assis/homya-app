@@ -27,7 +27,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { comodosDe, ehDependente, haQuanto, metaParaGuardar, naCasa, tarefasDoComodo, type Evento, type Voto } from '@/dados/regras/casa';
 import { cartaoDaSemana, iniciais, linhaDoComodo, sugestoesDaCasa, tarefasDaSemana, type QuemNaCasa } from '@/dados/regras/casaSeda';
 import { colunaDaConta } from '@/dados/regras/dinheiroSeda';
@@ -53,7 +53,7 @@ export default function Casa() {
   const aviso = useAviso();
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);

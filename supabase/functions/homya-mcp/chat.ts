@@ -21,13 +21,19 @@ export const PRECO_BUSCA_MICRO = 10_000;
 export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses: MAX_BUSCAS, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } };
 /* Cota de pedidos (Gus 04/12, DEC-M-031, v195; Grátis 5 desde 05/12): Grátis 5 por mês, Plus 400, pacote extra de +100 somado pelo banco.
    O teto geral (em custo) pausa a IA para todos antes de passar do orçamento. Ao bater, o chat avisa e o resto do app segue. */
-export const PEDIDOS_GRATIS = 5;
-/* o Plus da casa (Gus 05/12/2026): 500 pedidos por mês para a casa toda, somados no banco (v197) */
-export const PEDIDOS_PLUS = 500;
-export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; motivo: 'pessoa' | 'geral' | null };
+/* IA só no Plus (Gus 06/12/2026, v200): o Grátis não tem pedidos (o chat mostra o convite do Plus) e o teste grátis de 7 dias tem
+   PEDIDOS_TESTE, contados nos últimos 7 dias, para o teste não estourar o orçamento */
+export const PEDIDOS_GRATIS = 0;
+export const PEDIDOS_TESTE = 10;
+/* o Plus da casa (Gus 06/12/2026 20:32Z, cartão dos preços novos: 300 pedidos da casa; o teste fica com 10, como o presente de 14 dias):
+   somados no banco (v197) */
+export const PEDIDOS_PLUS = 300;
+export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'geral' | null };
 export function avisoDeLimite(c: Cota): string {
   if (c.motivo === 'geral') return 'A IA do Homya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  if (c.teste) return `Os ${c.limite} pedidos de IA do teste grátis acabaram. O resto do Homya segue normal. Quando a assinatura começar, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
   if (c.plus) return `A casa usou os ${c.limite} pedidos de IA deste mês. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
+  if (!c.limite) return `A IA do Homya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
   return `Você usou os ${c.limite} pedidos de IA deste mês. O resto do Homya segue normal, e os pedidos voltam no dia 1. No Plus, a casa toda tem ${PEDIDOS_PLUS} por mês.`;
 }
 export type Fonte = { url: string; titulo: string };
@@ -116,6 +122,9 @@ O que você faz:
    a não ser que a regra "Aberto pelo Pessoal" esteja no fim destas instruções.
    Dá para dizer quem faz (quem_faz) ou revezar entre moradores (revezar, em tarefa que repete: a vez passa ao próximo quando é feita),
    ao criar ou depois com editar_tarefa. Para "dividir as tarefas" entre a casa, proponha um editar_tarefa por tarefa, equilibrando entre os moradores.
+   Hábitos e metas: "fiz", "corri 5 km", "guardei 200" vira registrar_progresso; mudar nome, alvo, período ou prazo é editar_habito;
+   viagem ou doença é pausar_habito (retomar=true volta; para mudar os dias de uma pausa, retomar e pausar de novo); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
+   Hábito que já tem registro não se apaga: proponha pausar. Pegue os ids em ver_habitos e ver_metas.
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
@@ -220,6 +229,12 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
         ].filter(Boolean);
         return `Mudar o plano do mês da casa: ${partes.join(', ')}`;
       }
+      case 'editar_habito': return `Mudar${o || ' o hábito'}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.alvo ? ` alvo ${a.alvo}` : '', a.periodo ? (a.periodo === 'day' ? ' por dia' : ' por semana') : '', a.prazo !== undefined ? (a.prazo ? ` prazo ${dm(a.prazo)}` : ' sem prazo') : ''].filter(Boolean).join(',')}`;
+      case 'pausar_habito': return a.retomar ? `Retomar${o || ' o hábito'}` : `Pausar${o || ' o hábito'}${a.dias ? ` por ${a.dias} dia(s)` : ' sem data'}`;
+      case 'registrar_progresso': return `Registrar${a.quantidade !== undefined && a.quantidade !== 1 ? ` ${a.quantidade}` : ''} em${o || ' o hábito'}${a.dia ? ` (${dm(a.dia)})` : ''}`;
+      case 'apagar_registro': return 'Apagar um registro';
+      case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
+      case 'criar_meta': return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }

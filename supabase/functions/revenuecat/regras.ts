@@ -9,12 +9,14 @@ export type EventoRC = {
   expiration_at_ms?: number | null;
   store?: string;
   environment?: string;
+  /** TRIAL no período grátis da loja; NORMAL depois da primeira cobrança */
+  period_type?: string | null;
 };
 
 export type PlanoAtual = { source: string; lifetime: boolean; until?: string | null } | null;
 
 export type Decisao =
-  | { acao: 'gravar'; user_id: string; until: string | null; source: 'apple' | 'play' }
+  | { acao: 'gravar'; user_id: string; until: string | null; source: 'apple' | 'play'; teste: boolean }
   | { acao: 'tirar'; user_id: string }
   | { acao: 'nada'; motivo: string };
 
@@ -38,7 +40,8 @@ export function decidir(ev: EventoRC, atual: PlanoAtual, aceitaSandbox = false):
     const until = ev.expiration_at_ms ? new Date(ev.expiration_at_ms).toISOString() : null;
     // Reentrega atrasada de um evento antigo não encurta um plano que já vai mais longe
     if (until && atual?.until && Date.parse(atual.until) > ev.expiration_at_ms!) return { acao: 'nada', motivo: 'evento antigo' };
-    return { acao: 'gravar', user_id: uid, until, source };
+    // no período grátis a IA tem a cota do teste (v200, Gus 06/12/2026); a renovação paga chega como NORMAL e desmarca
+    return { acao: 'gravar', user_id: uid, until, source, teste: ev.period_type === 'TRIAL' };
   }
   // Cancelar só desliga a renovação: o plano vale até vencer, e o EXPIRATION chega nessa hora.
   // EXPIRATION antigo (reentregue depois de uma renovação) não apaga o plano novo: só tira se o vencimento gravado

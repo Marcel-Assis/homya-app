@@ -8,11 +8,11 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -200,6 +200,46 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       const volta = voltaDoPlano(a, h.money_plan as PlanoDinheiro | null, h as Verba);
       return volta ? { bloco: "mudar_plano", args: volta } : null;
     }
+    case "registrar_progresso": return criado("apagar_registro", "registro_id");
+    case "criar_meta": return criado("apagar_habito", "habito_id");
+    case "editar_habito": case "pausar_habito": case "apagar_habito": {
+      const id = lerId(a.habito_id);
+      const { data: g } = id
+        ? await c.db.from("goals").select("title,kind,target,unit,start_value,period,due,status,cfg,private").eq("id", id).eq("household_id", c.casa).maybeSingle()
+        : { data: null };
+      if (!g) return null;
+      if (nome === "pausar_habito") {
+        // pausar só parte do ativo (a pausa nasce hoje e retomar a tira inteira); retomar volta com os dias que faltavam
+        if (g.status !== "paused") return { bloco: "pausar_habito", args: { habito_id: id, retomar: true, confirmado: true } };
+        const ate = pausaAteDe(g.cfg as Json | null);
+        const dias = ate ? Math.max(1, Math.round((Date.parse(ate) - Date.parse(c.hoje)) / 864e5) + 1) : 0;
+        return { bloco: "pausar_habito", args: { habito_id: id, dias, confirmado: true } };
+      }
+      if (nome === "apagar_habito") {
+        const tipo = ({ save: "guardar", number: "numero", count: "contar" } as Record<string, string>)[g.kind as string];
+        if (!tipo || !(Number(g.target) > 0)) return null; // o hábito se recria no app (tem lembrete, dias e tarefa ligada)
+        return {
+          bloco: "criar_meta",
+          args: {
+            titulo: g.title, tipo, alvo: Number(g.target), ...(g.unit && tipo !== "guardar" ? { unidade: g.unit } : {}),
+            ...(tipo === "numero" && g.start_value !== null ? { inicio: Number(g.start_value) } : {}), ...(g.due && String(g.due) >= c.hoje ? { prazo: String(g.due).slice(0, 10) } : {}),
+            so_minha: !!g.private,
+          },
+        };
+      }
+      const volta: Json = { habito_id: id, confirmado: true };
+      if ("titulo" in a) volta.titulo = g.title;
+      if ("alvo" in a && Number(g.target) > 0) volta.alvo = Number(g.target);
+      if ("periodo" in a && (g.period === "day" || g.period === "week")) volta.periodo = g.period;
+      if ("prazo" in a) volta.prazo = g.due ? String(g.due).slice(0, 10) : "";
+      return Object.keys(volta).length > 2 ? { bloco: "editar_habito", args: volta } : null;
+    }
+    case "apagar_registro": {
+      const id = lerId(a.registro_id);
+      const { data: e } = id ? await c.db.from("goal_entries").select("goal_id,amount,on_day,note").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!e) return null;
+      return { bloco: "registrar_progresso", args: { habito_id: e.goal_id, quantidade: Number(e.amount), dia: String(e.on_day).slice(0, 10), ...(e.note ? { nota: e.note } : {}) } };
+    }
     default: return null; // concluir_tarefa: sem volta pelo chat (a tarefa que repete já criou a próxima)
   }
 }
@@ -229,7 +269,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v196): só lê, não gasta pedido; o app mostra embaixo do campo
   if (corpo.uso === true) {
     const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS });
+    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_teste: PEDIDOS_TESTE });
     return error || !data ? resp({ error: "sem uso agora" }, 503) : resp({ uso: data });
   }
 
@@ -270,13 +310,13 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-  // a cota de pedidos do mês (v195): Grátis 5, Plus 400, mais o pacote extra; e o teto geral em custo
+  // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
   const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
-    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT,
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
   const reserva = (cota as Cota).id;
-  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus };
+  const uso = { usados: (cota as Cota).usados, limite: (cota as Cota).limite, plus: (cota as Cota).plus, teste: (cota as Cota).teste === true };
   if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite", ...((cota as Cota).motivo === "pessoa" ? { uso } : {}) });
 
   const inicio = Date.now();
@@ -329,7 +369,8 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       const propostas = await Promise.all(r.propostas.map(async p => {
         const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
           : "anotacao_id" in p.args ? ["notes", "body", "anotacao_id"] : "conta_id" in p.args ? ["bills", "title", "conta_id"]
-          : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"] : [];
+          : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"]
+          : "habito_id" in p.args ? ["goals", "title", "habito_id"] : [];
         const id = campo ? lerId(p.args[campo]) : null;
         if (!tabela || !id) return p;
         const { data } = await c.db.from(tabela).select(coluna).eq("id", id).maybeSingle();
@@ -390,8 +431,10 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser(token);
   const user = u?.user;
   if (!user) return semLogin("login vencido", base);
-  if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
+  // o chat do app é de todos (Gus 06/12/2026): quem pode pedir e quanto decide a cota do banco (v200: só o Plus tem pedidos)
   if (caminho === "/chat") return await rotaChat(req, db, auth, user.id);
+  // o conector da IA da própria pessoa segue em testes, só com a flag
+  if (user.app_metadata?.homya_2 !== true) return resp({ error: "O Homya 2 ainda não está liberado para esta conta." }, 403); // nunca user_metadata
 
   let msg: Json;
   try { msg = await req.json(); } catch { return falha(null, -32700, "JSON inválido"); }
