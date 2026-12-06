@@ -2,10 +2,13 @@ import { contadorDoCampo } from '@/dados/regras/usoIA';
 
 const mes = '2026-12-01';
 describe('contador de pedidos da IA no campo', () => {
-  it('no Grátis mostra sempre quantos restam, em alerta no último', () => {
-    expect(contadorDoCampo({ mes, usados: 2, limite: 5, plus: false }, mes)).toMatchObject({ texto: 'restam 3', tom: 'suave' });
-    expect(contadorDoCampo({ mes, usados: 4, limite: 5, plus: false }, mes)).toMatchObject({ texto: 'resta 1', tom: 'alerta', rotulo: 'Resta 1 pedido de 5 neste mês.' });
-    expect(contadorDoCampo({ mes, usados: 5, limite: 5, plus: false }, mes)).toMatchObject({ texto: 'acabaram', tom: 'erro' });
+  it('no teste de 7 dias mostra sempre quantos restam, em alerta no fim', () => {
+    expect(contadorDoCampo({ mes, usados: 2, limite: 20, plus: true, teste: true }, mes)).toMatchObject({ texto: 'restam 18', tom: 'suave' });
+    expect(contadorDoCampo({ mes, usados: 19, limite: 20, plus: true, teste: true }, mes)).toMatchObject({ texto: 'resta 1', tom: 'alerta', rotulo: 'Resta 1 pedido de 20 neste mês.' });
+    expect(contadorDoCampo({ mes, usados: 20, limite: 20, plus: true, teste: true }, mes)).toMatchObject({ texto: 'acabaram', tom: 'erro' });
+  });
+  it('no Grátis (IA só no Plus, limite 0) não mostra nada', () => {
+    expect(contadorDoCampo({ mes, usados: 0, limite: 0, plus: false }, mes)).toBeNull();
   });
   it('no Plus só aparece com 20% ou menos', () => {
     expect(contadorDoCampo({ mes, usados: 100, limite: 500, plus: true }, mes)).toBeNull();

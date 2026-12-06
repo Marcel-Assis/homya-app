@@ -12,8 +12,8 @@ let lido = false;
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach(f => f());
 
-export function guardarUso(u: UsoIA) {
-  atual = { mes: mesChave(), usados: u.usados, limite: u.limite, plus: u.plus };
+export function guardarUso(u: UsoIA & { teste?: boolean }) {
+  atual = { mes: mesChave(), usados: u.usados, limite: u.limite, plus: u.plus, teste: !!u.teste };
   gravar(CHAVE, atual);
   avisar();
 }
