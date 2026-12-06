@@ -20,7 +20,7 @@ import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/da
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
-import { linhaDoTeste, mesesGratisNoAnual, NOME_DO_TIPO, PLAN_FAQ, PLAN_IA, PLAN_MONEY, PLAN_NAME, PLAN_TRIAL, TABELA_PLUS, type Nivel, type TipoPlus } from '@/dados/regras/planos';
+import { linhaDoTeste, mesesGratisNoAnual, NOME_DO_TIPO, PLAN_FAQ, PLAN_IA, PLAN_MONEY, PLAN_NAME, PLAN_TRIAL, tabelaPlus, TIPOS_A_VENDA, type Nivel, type TipoPlus } from '@/dados/regras/planos';
 import { brl, hojeStr, nomeMes, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -74,7 +74,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   const [faq, setFaq] = useState<number | null>(null);
   const { recarregar, dados } = useDados();
   /* o plano já escolhido: o Casa para quem mora com alguém, o Só Eu para quem mora sozinho (prints v1, ok do Gus 06/12/2026) */
-  const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 ? 'plus' : 'eu');
+  const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 || !TIPOS_A_VENDA.includes('eu') ? 'plus' : 'eu');
   const loja = lojaDisponivel();
   const [pacotes, setPacotes] = useState<Pacote[] | null>(null);
   const [enviando, setEnviando] = useState<string | null>(null);
@@ -154,7 +154,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
 
       {/* os dois planos lado a lado; o da situação da pessoa vem marcado (Casa com mais de um morador) */}
       <View style={s.planos} accessibilityRole="radiogroup">
-        {(['eu', 'plus'] as TipoPlus[]).map(t => {
+        {TIPOS_A_VENDA.map(t => {
           const v = PLAN_MONEY[t][per],
             sel = tipo === t,
             pac = pacoteDe(pacotes, per, t),
@@ -225,7 +225,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           <Text style={[s.th, s.tdCol, { color: cores['texto-suave'] }]}>GRÁTIS</Text>
           <Text style={[s.th, s.tdCol, { color: cores['texto-suave'] }]}>PLUS</Text>
         </View>
-        {TABELA_PLUS.map(([oque, g, pl]) => (
+        {tabelaPlus(tipo).map(([oque, g, pl]) => (
           <View key={oque} style={[s.linhaTabela, { borderTopColor: cores.linha }]} accessibilityLabel={`${oque}: no Grátis, ${g === '✓' ? 'tem' : g || 'não tem'}; no Plus, ${pl === '✓' ? 'tem' : pl}`}>
             <Text style={[s.td, s.tdNome, { color: cores.texto }]}>{oque}</Text>
             <View style={s.tdCol}>{celula(g, false)}</View>

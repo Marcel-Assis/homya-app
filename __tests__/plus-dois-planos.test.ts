@@ -66,3 +66,16 @@ describe('textoGuardados concorda em gênero e número', () => {
     [0, 5, 'Seus 5 gastos de dezembro estão guardados'],
   ])('%i contas, %i gastos', (c, g, esperado) => expect(textoGuardados(c, g, 'dezembro')).toBe(esperado));
 });
+
+describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
+  it('a linha dos pedidos acompanha o plano escolhido', () => {
+    const { tabelaPlus } = jest.requireActual('@/dados/regras/planos');
+    expect(tabelaPlus('plus')[1][2]).toBe('300');
+    expect(tabelaPlus('eu')[1][2]).toBe('100');
+  });
+  it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
+    const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
+    expect(TIPOS_A_VENDA.includes('eu')).toBe(SO_EU_A_VENDA);
+    expect(TIPOS_A_VENDA).toContain('plus');
+  });
+});

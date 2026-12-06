@@ -105,9 +105,10 @@ export const economiaDoAnual = (t: TipoPlus = 'plus') => Math.round((1 - PLAN_MO
 /* quantos meses de graça o anual dá, inteiros (plano do Plus, 06/12/2026: "mais de 3 meses grátis" se entende melhor que "−26%") */
 export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MONEY[t].mes * 12 - PLAN_MONEY[t].ano) / PLAN_MONEY[t].mes);
 /* a tabela Grátis × Plus da tela do Plus (prints v1, ok do Gus 06/12/2026): [o que, no Grátis, no Plus]; '' = não tem, '✓' = tem */
-export const TABELA_PLUS: [string, string, string][] = [
+/* a linha dos pedidos acompanha o plano escolhido (Casa 300, Só Eu 100) */
+export const tabelaPlus = (tipo: TipoPlus = 'plus'): [string, string, string][] => [
   ['Finanças da casa: contas, quem paga, o mês fechado', '', '✓'],
-  ['Pedidos à IA por mês', PLAN_IA.gratis ? `${PLAN_IA.gratis}` : '', `${PLAN_IA.plus}`],
+  ['Pedidos à IA por mês', PLAN_IA.gratis ? `${PLAN_IA.gratis}` : '', `${PLAN_IA[tipo]}`],
   ['Tarefas que se repetem sozinhas', '3', 'todas'],
   ['Hábitos', '3', 'todos'],
   ['Preço de cada item, por mercado', '', '✓'],
@@ -115,6 +116,10 @@ export const TABELA_PLUS: [string, string, string][] = [
   ['Bolsos além de Pessoal e Casa', '', '✓'],
   ['Lista do mercado, agenda e tarefas', '✓', '✓'],
 ];
+/* o Plus Só Eu só aparece à venda quando o servidor souber separar os planos (entitlement plus_casa no webhook do RevenueCat, cota de
+   100 e nada liberado para os outros moradores): até lá, comprar o Só Eu liberaria o mesmo que o Casa. Liga no PR do servidor */
+export const SO_EU_A_VENDA = false;
+export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;
 export const planoAtivo = (p: Plano | null | undefined, agora = new Date()) => !!p && (!!p.lifetime || !p.until || new Date(p.until) > agora);

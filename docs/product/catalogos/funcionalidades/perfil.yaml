@@ -76,6 +76,8 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#PLAN_MONEY
     - regra: 'O Só Eu compra os pacotes eu_mes e eu_ano; o Casa, os pacotes padrão da oferta.'
       evidencia: src/dados/regras/loja.ts#pacoteDe
+    - regra: 'O Só Eu só aparece à venda quando o servidor separar os planos (SO_EU_A_VENDA); até lá a tela mostra só o Casa. A linha dos pedidos da tabela acompanha o plano escolhido.'
+      evidencia: src/dados/regras/planos.ts#TIPOS_A_VENDA
     - regra: 'O cartão "Seu plano" no alto de Seu perfil mostra o plano, os pedidos à IA do mês e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052).'
       evidencia: src/dados/regras/planos.ts#resumoDoPlano
     - regra: 'No Grátis, cada aba (Dinheiro, Casa, Compras, Pessoal) tem um cartão do resultado com os números escondidos; "Agora não" esconde por 30 dias. No Dinheiro, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão.'
