@@ -92,7 +92,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **perfil** | 45 | 7 | 15 | 6 | 1 | · | 3 | 3 | 2 | 9 |  | 4 |
 | **compras** | 60 |  | 26 | 4 | 5 | 1 | · | 1 | 10 | 1 |  |  |
 | **hoje** | 20 | 7 | 9 | 4 | 3 |  | 2 | · |  | 2 | 2 |  |
-| **plus** | 31 |  | 4 |  | 6 | 3 | 1 | 1 | · |  |  |  |
+| **plus** | 36 |  | 4 |  | 6 | 3 | 1 | 1 | · |  |  |  |
 | **gamificacao** | 16 |  | 9 | 12 |  | 6 |  | 1 | 2 | · |  |  |
 | **tarefas** | 14 | 4 | 6 | 4 |  | 2 | 2 | 7 | 4 |  | · |  |
 | **habitos.saude** | 11 | 18 |  |  |  |  |  |  | 1 |  |  | · |

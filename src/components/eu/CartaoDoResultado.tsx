@@ -28,8 +28,13 @@ const traco = (t: number) => (2 * 24) / t;
 /* a aba que mostra o cartão hoje: "AAAA-MM-DD|aba", guardada no aparelho; a variável segura as abas abertas juntas */
 const CHAVE_DO_DIA = 'homya-plus-cartao-dia';
 let donoDoDia: string | null = null;
+/* uma leitura só, dividida por todas as abas (Codex no #382: duas abas pedindo juntas liam em paralelo e as duas ganhavam) */
+let lendo: Promise<void> | null = null;
 async function cartaoDeHoje(aba: AbaDoResultado, hoje: string) {
-  if (donoDoDia == null) donoDoDia = await ler<string | null>(CHAVE_DO_DIA, null);
+  lendo ??= ler<string | null>(CHAVE_DO_DIA, null).then(v => {
+    donoDoDia ??= v;
+  });
+  await lendo;
   const [dia, dona] = (donoDoDia || '').split('|');
   if (dia === hoje) return dona === aba;
   donoDoDia = `${hoje}|${aba}`;

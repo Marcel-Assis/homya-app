@@ -5,13 +5,18 @@
    cima da borda de baixo uma faixa com o que o Plus mostra e o mesmo botão dos cartões do Plus (varredura de UX, 06/12/2026). */
 import { useState, type ReactNode } from 'react';
 import { Redirect } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChartColumn, ChevronLeft, Lock } from 'lucide-react-native';
 
-import { Botao, Grupo, Icone, Linha, Texto, Vazio } from '@/components/ui';
+import { Grupo, Icone, Linha, Vazio } from '@/components/ui';
 import { usePerfil } from '@/dados/perfil';
 import { FRASE_HISTORICO, PLAN_HIST_MESES, PLAN_TRIAL } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
+import { BotaoSeda } from '@/components/ui/Seda';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 import { JanelaPlanos } from './Planos';
 
 /* criar além do limite de hábitos (que conta também os projetos e o juntar dinheiro), em qualquer porta: o Eu, o + e a Busca */
@@ -96,25 +101,31 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
 export const ALTURA_DA_PREVIA = 220;
 export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
   const { graficos } = useTravas();
+  const { cores } = useSeda();
   const [aberta, setAberta] = useState(false);
   if (!graficos) return <>{children}</>;
   return (
-    <View className="overflow-hidden rounded-lg border border-border" style={{ maxHeight: altura }}>
+    <View style={[st.caixa, { maxHeight: altura, borderColor: cores.borda }]}>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ opacity: 0.55 }}>
         {children}
       </View>
-      <View className="absolute bottom-0 left-0 right-0 gap-3 border-t border-border bg-card px-4 py-4">
-        <View className="gap-1">
-          <Texto estilo="rotulo" tom="destaque">
-            No Homya Plus
-          </Texto>
-          <Texto estilo="corpo" className="font-media">
-            {titulo}
-          </Texto>
+      {/* a faixa nas peças da Seda, com o mesmo botão dos cartões do Plus (Codex no #382) */}
+      <View style={[st.faixa, { backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
+        <View style={st.textos}>
+          <Text style={[st.rotulo, { color: cores.marca }]}>NO HOMYA PLUS</Text>
+          <Text style={[st.titulo, { color: cores.texto }]}>{titulo}</Text>
         </View>
-        <Botao titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} pequeno onPress={() => setAberta(true)} />
+        <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />
       </View>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </View>
   );
 }
+
+const st = StyleSheet.create({
+  caixa: { overflow: 'hidden', borderRadius: RAIO_SEDA.cartao, borderWidth: 1 },
+  faixa: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: ESPACO_SEDA[3], padding: ESPACO_SEDA[4], borderTopWidth: 1 },
+  textos: { gap: ESPACO_SEDA[1] },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.4), fontFamily: FONTE.semi },
+  titulo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
+});
