@@ -346,12 +346,14 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     let tinS = 0, toutS = 0, resultadoS = "falha";
     try {
       const r = await new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 }).messages.create({
-        model: MODELO_CHAT, max_tokens: MAX_SAIDA, system: SISTEMA_SUGESTOES, messages: [{ role: "user", content: JSON.stringify(resumo) }],
+        // effort baixo como no chat: sem ele o modelo pensa antes e o limite de saída acabava sem texto (06/12: 502 no iPhone do Gus)
+        model: MODELO_CHAT, max_tokens: MAX_SAIDA, output_config: { effort: "low" }, system: SISTEMA_SUGESTOES, messages: [{ role: "user", content: JSON.stringify(resumo) }],
       } as Anthropic.MessageCreateParamsNonStreaming);
       tinS = r.usage.input_tokens; toutS = r.usage.output_tokens;
       const txt = r.content.map(b => (b.type === "text" ? b.text : "")).join("");
       const sug = lerSugestoes(txt);
       resultadoS = sug ? "ok" : "invalida";
+      if (!sug) console.error("homya-sugestoes: resposta sem sugestões", r.stop_reason, r.content.map(b => b.type).join(","), txt.length);
       return sug ? resp({ avaliacao: sug, uso: usoS }) : resp({ error: "resposta inválida" }, 502);
     } catch (e) {
       console.error("homya-sugestoes: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
