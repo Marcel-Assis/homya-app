@@ -50,7 +50,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (44 arquivos, 5300 linhas)
+## Código (44 arquivos, 5303 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -82,8 +82,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/FundoLuz.tsx` | 71 | O fundo da identidade Homya Seda: | FundoLuz |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
+| `src/components/ui/Campo.tsx` | 66 | Campo de texto: | Campo |
 | `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
-| `src/components/ui/Campo.tsx` | 63 | Campo de texto: | Campo |
 | `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |

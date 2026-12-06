@@ -146,6 +146,8 @@ funcionalidades:
     - regra: Gasto dividido sem partes escritas divide igual entre os responsáveis (dependente não entra).
       evidencia: src/dados/regras/dinheiro.ts#quemDeve
     - O centavo que sobra na divisão igual de um gasto fica com quem pagou (comentário de PaginaDividirGasto; o cálculo de calcDivGasto não foi lido).
+    - regra: Em % ou R$, "Dividir pela renda de cada um" preenche a parte pela renda anotada (só em real); precisa de pelo menos duas rendas (DEC-M-042).
+      evidencia: src/dados/regras/dividirGasto.ts#pctPelaRenda
     regras_estado: parcial
     estado: implementada
 
@@ -281,5 +283,42 @@ funcionalidades:
     regras:
     - regra: É assinatura o seu gasto com o mesmo nome uma vez por mês, em 2 dos últimos 4 meses ou mais (um deles este ou o passado), com valor até 20% da mediana, que ainda não é conta; mostra até 3, do maior valor.
       evidencia: src/dados/regras/assinaturas.ts#assinaturasNosGastos
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.plus
+    nome: Finanças no Plus (prévia do módulo no Grátis)
+    aliases: [finanças no plus, prévia de finanças, trava de finanças]
+    descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-042).
+    onde: aba Dinheiro no Grátis
+    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas]
+    regras:
+    - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
+      evidencia: src/dados/regras/planos.ts#financasLiberadas
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.mes
+    nome: O mês numa tela e o mês que fechou
+    aliases: [o mês, previsto e real, orçamento do mês, mês fechou]
+    descricao: Cada tipo com o que saiu e o previsto (ou o limite), a barra, o previsto para sair e a sobra prevista; nos dias 1 a 3, o cartão do mês que fechou (DEC-M-042).
+    onde: aba Dinheiro › O mês; alto da aba nos dias 1 a 3
+    simbolos: [src/dados/regras/dinheiroSeda.ts#mesNumaTela, src/dados/regras/dinheiroSeda.ts#mesQueFechou]
+    regras:
+    - regra: O previsto de cada tipo é o maior entre o que já saiu, o previsto do mês e o limite do Plano; a sobra é a renda menos o previsto.
+      evidencia: src/dados/regras/dinheiroSeda.ts#mesNumaTela
+    - regra: O cartão do mês que fechou só aparece nos dias 1 a 3 e quando o mês anterior teve gasto; o X o esconde de vez para aquele mês.
+      evidencia: src/dados/regras/dinheiroSeda.ts#mesQueFechou
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.planilha
+    nome: Levar para a planilha e colar o extrato
+    aliases: [exportar csv, planilha, excel, google planilhas, colar extrato, importar extrato]
+    descricao: Leva o mês num CSV para Excel ou Google Planilhas e transforma as linhas coladas do extrato do banco em gastos, conferidos antes de anotar (DEC-M-042).
+    onde: aba Dinheiro › Mais de Finanças
+    simbolos: [src/components/dinheiro/Planilha.tsx#useLevarParaPlanilha, src/components/dinheiro/Planilha.tsx#JanelaColarExtrato, src/dados/regras/planilha.ts#csvDoMes, src/dados/regras/extrato.ts#lerExtrato]
+    regras:
+    - regra: O CSV usa ponto e vírgula, vírgula nos centavos e data dd/mm/aaaa, com BOM para o Excel abrir os acentos.
+      evidencia: src/dados/regras/planilha.ts#csvDoMes
+    - regra: Do extrato, as entradas ficam de fora por padrão; cada gasto passa pela fila e um só Desfazer tira todos.
+      evidencia: src/dados/regras/extrato.ts#lerExtrato
     regras_estado: lido-no-codigo
     estado: implementada

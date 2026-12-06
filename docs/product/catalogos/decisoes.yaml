@@ -1218,3 +1218,14 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas do Grátis pararem de ver o convite, ou se o teste grátis tiver poucos começos.
+- id: DEC-M-042
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens das 13:43Z ("ainda prefiro que o dinheiro seja todo bloqueado"), 13:56Z ("é isso mesmo") e cartão das 13:58Z ("Todas, de A a F"); prints em project-files/ux-plus/v2
+  texto: 'Finanças inteira é do Homya Plus: no Grátis a aba mostra a prévia do módulo todo (o que falta pagar, para onde foi, quem deve para quem, o mercado contra o combinado, o que sobra), com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos no Grátis. Nada é apagado: volta inteiro com o Plus. A aba fica à altura do nome, pelos motivos de quem usa planilha: (A) o mês numa tela, previsto contra o que saiu por tipo e a sobra prevista, no lugar de Para onde foi, Últimos gastos e Limites; (B) dividir uma conta pela renda de cada um; (C) nos dias 1 a 3, o cartão "o mês fechou" com a sobra, a comparação e os limites estourados; (D) levar o mês para a planilha (CSV para Excel ou Google Planilhas); (E) colar o extrato do banco e anotar os gastos de uma vez, conferindo antes; (F) a aba mais curta, com "Mais de Finanças" no fim. O botão de recusar diz "Agora não, sigo no Grátis" (sem envergonhar quem recusa). O nome Dinheiro passa a Finanças em seguida, sem mudar chaves guardadas nem o banco.'
+  modulos:
+  - plus
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem está no Grátis deixar de anotar contas por causa da trava, ou se o teste do Plus começar pouco a partir de Finanças.

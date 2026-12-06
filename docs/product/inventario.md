@@ -73,7 +73,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (107)
+## Janelas, páginas montadas e formulários (108)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -95,6 +95,7 @@
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1563` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
+| `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:47` | `dinheiro.planilha` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:18` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:97` | `dinheiro.contas` |
@@ -136,7 +137,7 @@
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:41` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1272` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
-| `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
+| `JanelasDoCriar` | `src/components/Criar.tsx:62` | `busca` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:16` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
@@ -166,7 +167,7 @@
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:30` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
-| `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:414` | `dinheiro.contas.dividir` |
+| `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
 | `PaginaGastos` | `src/app/(abas)/dinheiro/gastos.tsx:26` | `dinheiro.gastos` |

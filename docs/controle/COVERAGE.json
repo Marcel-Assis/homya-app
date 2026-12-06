@@ -431,6 +431,11 @@
     "compras.codigodebarras"
    ]
   },
+  "src/components/dinheiro/Planilha.tsx#JanelaColarExtrato": {
+   "funcionalidades": [
+    "dinheiro.planilha"
+   ]
+  },
   "src/components/casa/Janelas.tsx#JanelaComodo": {
    "funcionalidades": [
     "casa.comodos"
@@ -3873,6 +3878,12 @@
     "dinheiro.contas.dividir"
    ]
   },
+  "src/components/dinheiro/FinancasNoPlus.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plus"
+   ]
+  },
   "src/components/dinheiro/Guardar.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3899,6 +3910,12 @@
   "src/components/dinheiro/Paginas.tsx": {
    "modulo": "dinheiro",
    "soPeloModulo": true
+  },
+  "src/components/dinheiro/Planilha.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
+   ]
   },
   "src/components/dinheiro/Plano.tsx": {
    "modulo": "dinheiro",
@@ -4865,6 +4882,7 @@
     "P-PARTES",
     "P-PAUSA",
     "P-PERFIL-VISUAL",
+    "dinheiro.plus",
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
@@ -5066,6 +5084,7 @@
   "src/dados/regras/dinheiroSeda.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
+    "dinheiro.mes",
     "dinheiro.seda"
    ]
   },
@@ -5091,6 +5110,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil.conta"
+   ]
+  },
+  "src/dados/regras/extrato.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
    ]
   },
   "src/dados/regras/filmes.ts": {
@@ -5424,6 +5449,12 @@
     "habitos.seda"
    ]
   },
+  "src/dados/regras/planilha.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.planilha"
+   ]
+  },
   "src/dados/regras/plano.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -5433,6 +5464,7 @@
   "src/dados/regras/planos.ts": {
    "modulo": "plus",
    "funcionalidades": [
+    "dinheiro.plus",
     "plus",
     "plus.limites"
    ]
@@ -5724,8 +5756,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 107,
-   "ligados": 90,
+   "total": 108,
+   "ligados": 91,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5745,8 +5777,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 599,
-   "ligados": 361,
+   "total": 603,
+   "ligados": 365,
    "justificados": 160,
    "soPeloModulo": 78,
    "semClassificacao": 0
