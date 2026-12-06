@@ -1,7 +1,9 @@
 /* A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): no Grátis, o que o Plus mostra, com os dados de verdade da
    casa e os nomes de cada um (Gus 07:49Z: "não precisa borrar nada, algo mais visual"). A aba monta o desenho com as peças daqui
    (PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto); o cartão põe em volta o título, o que se perde sem o Plus, o preço por
-   pessoa e o botão. "Agora não" esconde o cartão daquela aba por 30 dias, neste aparelho. Fora do Grátis, nada. */
+   pessoa e o botão. "Agora não" esconde o cartão daquela aba por 30 dias, neste aparelho. Fora do Grátis, nada.
+   Um cartão por dia (varredura de UX, 06/12/2026): a primeira aba que o mostra no dia fica com ele, e as outras não mostram até o dia
+   seguinte. O mesmo convite em quatro abas vira paisagem (cegueira de banner) e pesa no uso de todo dia; um por dia, trocando, segue novo. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check, Clock } from 'lucide-react-native';
@@ -23,6 +25,18 @@ export { CORES_DA_PREVIA, PreviaAcerto, PreviaBarras, PreviaDivisao, PreviaNumer
 
 const traco = (t: number) => (2 * 24) / t;
 
+/* a aba que mostra o cartão hoje: "AAAA-MM-DD|aba", guardada no aparelho; a variável segura as abas abertas juntas */
+const CHAVE_DO_DIA = 'homya-plus-cartao-dia';
+let donoDoDia: string | null = null;
+async function cartaoDeHoje(aba: AbaDoResultado, hoje: string) {
+  if (donoDoDia == null) donoDoDia = await ler<string | null>(CHAVE_DO_DIA, null);
+  const [dia, dona] = (donoDoDia || '').split('|');
+  if (dia === hoje) return dona === aba;
+  donoDoDia = `${hoje}|${aba}`;
+  gravar(CHAVE_DO_DIA, donoDoDia);
+  return true;
+}
+
 export function CartaoDoResultado({ aba, mes, moradores, children }: { aba: AbaDoResultado; mes: string; moradores: number; children: ReactNode }) {
   const { gratis } = useTravas();
   const { cores } = useSeda();
@@ -30,10 +44,16 @@ export function CartaoDoResultado({ aba, mes, moradores, children }: { aba: AbaD
   const chave = `homya-plus-cartao-${aba}`;
   const hoje = hojeStr();
   const [ate, setAte] = useState<string | null | undefined>(undefined);
+  const [vez, setVez] = useState<boolean | undefined>(undefined);
   useEffect(() => {
     ler<string | null>(chave, null).then(setAte);
   }, [chave]);
-  if (!gratis || ate === undefined || cartaoEscondido(ate, hoje)) return null;
+  /* só pede a vez quando o cartão poderia aparecer, para a aba escondida por "Agora não" não ficar com o dia */
+  const pode = gratis && ate !== undefined && !cartaoEscondido(ate, hoje);
+  useEffect(() => {
+    if (pode) cartaoDeHoje(aba, hoje).then(setVez);
+  }, [pode, aba, hoje]);
+  if (!pode || !vez) return null;
   const t = textoDoCartao(aba, nomeMes(mes), nomeMes(somarMeses(mes, 1)));
   const agoraNao = () => {
     const v = somarDias(hoje, DIAS_SEM_O_CARTAO);
@@ -47,8 +67,8 @@ export function CartaoDoResultado({ aba, mes, moradores, children }: { aba: AbaD
         {t.titulo}
       </Text>
       <View style={s.previa}>{children}</View>
-      <View style={[s.perda, { backgroundColor: cores['alerta-fundo'] }]}>
-        <Clock color={cores.alerta} size={tam(16)} strokeWidth={traco(tam(16))} />
+      <View style={[s.perda, { backgroundColor: cores['superficie-2'] }]}>
+        <Clock color={cores['texto-suave']} size={tam(16)} strokeWidth={traco(tam(16))} />
         <Text style={[s.perdaTexto, { color: cores.texto }]}>{t.perda}</Text>
       </View>
       <View style={s.extras}>

@@ -16,7 +16,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ChevronLeft, ChevronRight, Coins, House, Lock, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Coins, House, Lock, Plus as Mais, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
@@ -341,7 +341,13 @@ export default function Dinheiro() {
             accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : 'Mês anterior'}
             onPress={() => (trancado ? planos.abrir('Os meses anteriores ficam no Homya Plus.') : setK(somarMeses(k, -1)))}
             style={[s.seta, { borderColor: cores.borda }]}>
-            {trancado ? <Lock color={cores['texto-suave']} size={tam(18)} strokeWidth={2} /> : <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />}
+            {/* a seta de sempre, com um cadeado pequeno no Grátis (varredura de UX, 06/12/2026: o cadeado sozinho não dizia "mês anterior") */}
+            <ChevronLeft color={trancado ? cores['texto-suave'] : cores.texto} size={tam(20)} strokeWidth={2} />
+            {trancado ? (
+              <View style={[s.cadeado, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+                <Lock color={cores['texto-suave']} size={tam(10)} strokeWidth={2.4} />
+              </View>
+            ) : null}
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -499,7 +505,7 @@ export default function Dinheiro() {
                 {M.lista.length || pagas.length ? `Tudo pago em ${mes}. As pagas estão no fim da tela.` : 'Nenhuma conta no mês. Toque numa para cadastrar: ela se repete todo mês e o Homya avisa antes de vencer.'}
               </Text>
               {!M.lista.length && !dep ? (
-                <FichasSeda rotulo="Contas mais comuns" opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])} valor={null} aoMudar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })} />
+                <FichasSeda rotulo="Contas mais comuns" opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])} icones={Object.fromEntries(CONTAS_COMECO.map(t => [t, Mais]))} valor={null} aoMudar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })} />
               ) : null}
             </SecaoSeda>
           ) : null}
@@ -753,6 +759,7 @@ const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   setas: { flexDirection: 'row', gap: ESPACO_SEDA[2] },
   seta: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  cadeado: { position: 'absolute', right: -tam(2), top: -tam(2), width: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },

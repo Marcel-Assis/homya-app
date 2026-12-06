@@ -1,17 +1,16 @@
 /* As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): no Grátis, com os planos ligados no admin, o gráfico vira
    uma linha que leva aos planos, o histórico mostra só o mês atual e criar além do limite abre os planos com a frase do
-   limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece borrada (PreviaPlus, Gus 25/10),
-   para a pessoa ver o que ganha. */
+   limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece de verdade, sem borrar e sem
+   o diamante (Gus 05/12/2026: "não precisa borrar nada, mostrar efetivamente como mostrará"): o começo dela, mais apagado, e por
+   cima da borda de baixo uma faixa com o que o Plus mostra e o mesmo botão dos cartões do Plus (varredura de UX, 06/12/2026). */
 import { useState, type ReactNode } from 'react';
 import { Redirect } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { ChartColumn, ChevronLeft, Gem, Lock } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { ChartColumn, ChevronLeft, Lock } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, Texto, Vazio } from '@/components/ui';
-import { useTema } from '@/tema/TemaProvider';
 import { usePerfil } from '@/dados/perfil';
-import { FRASE_HISTORICO, PLAN_HIST_MESES } from '@/dados/regras/planos';
+import { FRASE_HISTORICO, PLAN_HIST_MESES, PLAN_TRIAL } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
 import { JanelaPlanos } from './Planos';
 
@@ -72,7 +71,7 @@ export function LinhaPlus({ titulo, motivo }: { titulo: string; motivo: string }
   return (
     <>
       <Grupo>
-        <Linha icone={Gem} titulo={titulo} aoTocar={() => setAberta(true)} />
+        <Linha icone={ChartColumn} titulo={titulo} aoTocar={() => setAberta(true)} />
       </Grupo>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </>
@@ -90,26 +89,30 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
   );
 }
 
-/* a análise de verdade, borrada, com o convite por cima (Gus, 25/10): no Grátis, ponha o gráfico ou a seção dentro dela em vez
-   de trocá-la por uma linha. Fora do Grátis (ou com os planos desligados), mostra o conteúdo como está. O conteúdo não recebe
-   toque nem é lido pelo leitor de tela; quem lê ouve só o convite. */
-export function PreviaPlus({ titulo, motivo, children, altura }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
+/* a análise de verdade, à vista (Gus 05/12/2026): no Grátis, ponha o gráfico ou a seção dentro dela em vez de trocá-la por uma linha.
+   Mostra o começo (altura, 220 por padrão), mais apagado, e embaixo a faixa do Plus com o botão dos 7 dias grátis. Fora do Grátis
+   (ou com os planos desligados), mostra o conteúdo como está. O conteúdo não recebe toque nem é lido pelo leitor de tela; quem lê
+   ouve só a faixa. */
+export const ALTURA_DA_PREVIA = 220;
+export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
   const { graficos } = useTravas();
-  const { modo } = useTema();
   const [aberta, setAberta] = useState(false);
   if (!graficos) return <>{children}</>;
   return (
-    <View className="overflow-hidden rounded-lg" style={altura ? { maxHeight: altura } : undefined}>
-      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+    <View className="overflow-hidden rounded-lg border border-border" style={{ maxHeight: altura }}>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ opacity: 0.55 }}>
         {children}
       </View>
-      <BlurView intensity={28} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-      <View className="absolute inset-0 items-center justify-center gap-3 px-6">
-        <Icone icone={Gem} tamanho={28} cor="primary" />
-        <Texto estilo="corpo" className="text-center font-forte">
-          {titulo}
-        </Texto>
-        <Botao titulo="Ver com o Homya Plus" pequeno onPress={() => setAberta(true)} />
+      <View className="absolute bottom-0 left-0 right-0 gap-3 border-t border-border bg-card px-4 py-4">
+        <View className="gap-1">
+          <Texto estilo="rotulo" tom="destaque">
+            No Homya Plus
+          </Texto>
+          <Texto estilo="corpo" className="font-media">
+            {titulo}
+          </Texto>
+        </View>
+        <Botao titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} pequeno onPress={() => setAberta(true)} />
       </View>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </View>
