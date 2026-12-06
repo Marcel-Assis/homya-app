@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -12,7 +12,7 @@ const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }]
 /** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
 export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string };
 
-const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by";
+const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
 
 /** Os nomes de quem mora na casa (para "quem faz"), nunca o e-mail; o id só fica aqui dentro. */
@@ -26,11 +26,12 @@ async function quemDaCasa(c: Ctx): Promise<Quem & { moradores: { nome: string; p
 }
 
 /** Só quem criou muda ou apaga a tarefa (a regra do app; a casa vota para tirar a de outra pessoa). */
-async function minhaTarefa(c: Ctx, id: string): Promise<{ title: string } | { erro: string }> {
-  const { data } = await c.db.from("tasks").select("id,title,created_by").eq("id", id).maybeSingle();
+type MinhaTarefa = { title: string; private: boolean | null; recurrence_days: number | null; assigned_to: string | null; opts: Record<string, unknown> | null };
+async function minhaTarefa(c: Ctx, id: string): Promise<MinhaTarefa | { erro: string }> {
+  const { data } = await c.db.from("tasks").select("id,title,created_by,private,recurrence_days,assigned_to,opts").eq("id", id).maybeSingle();
   if (!data) return { erro: "Tarefa não encontrada: pegue o id em ver_dia ou ver_tarefas." };
   if (data.created_by !== c.eu) return { erro: `"${data.title}" foi criada por outra pessoa da casa: só ela muda ou apaga (no app, a casa pode votar para tirar).` };
-  return { title: data.title as string };
+  return data as unknown as MinhaTarefa;
 }
 
 /* o banco (v191) só aceita estas tabelas em alvo: as outras (contas, gastos, plano, memória) entram sem alvo, com o id e o resumo */
@@ -60,15 +61,20 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       ]);
       if (t.error || e.error || s.error) return texto("Não deu para ler o dia agora. Tente de novo.", true);
       const cs = e.data.filter(x => compromissoNoDia(x, dia));
-      return dados(textoDoDia(dia, t.data, cs, s.data), estruturaDoDia(dia, t.data, cs, s.data, await quemDaCasa(c)));
+      const q = await quemDaCasa(c);
+      return dados(textoDoDia(dia, t.data, cs, s.data, q), estruturaDoDia(dia, t.data, cs, s.data, q));
     }
     case "criar_tarefa": {
-      const n = lerNovaTarefa(a, c.hoje);
+      // quem faz e revezar pedem os nomes de quem mora na casa (só lê quando vieram)
+      const q = a.quem_faz || (Array.isArray(a.revezar) && a.revezar.length) ? await quemDaCasa(c) : null;
+      const n = lerNovaTarefa(a, c.hoje, q?.moradores ?? [], c.eu);
       if ("erro" in n) return texto(n.erro, true);
       const { data, error } = await c.db.from("tasks").insert(linhaTarefa(n, c.casa, c.eu)).select("id").single();
       if (error) return texto("O Homya recusou a tarefa.", true);
       await registrar(c, nome, `Criou a tarefa "${n.titulo}" para ${dm(n.dia)}`, "tasks", data.id);
-      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : ""}. id ${data.id}`);
+      const nomeDe = (u: string) => (u === c.eu ? "você" : q?.nomes.get(u) ?? "outra pessoa");
+      const vez = n.revezar ? ` (revezando: ${n.revezar.map(nomeDe).join(", ")})` : n.quem ? ` (quem faz: ${nomeDe(n.quem)})` : "";
+      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : vez}. id ${data.id}`);
     }
     case "concluir_tarefa": {
       const id = lerId(a.tarefa_id);
@@ -208,7 +214,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const lista = data.map(t => ({ ...tarefaSaida(t, q), feita_em: null, feita_no_dia: null, por: null }));
       return dados(
         lista.length
-          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel} · id ${t.id}`).join("\n")}`
+          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel}${revezandoTexto(data.find(x => x.id === t.id)?.opts, q)} · id ${t.id}`).join("\n")}`
           : "Nenhuma tarefa aberta.",
         { situacao: "abertas", tarefas: lista },
       );
@@ -341,10 +347,12 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       );
     }
     case "editar_tarefa": {
-      const ed = lerEdicaoTarefa(a);
-      if ("erro" in ed) return texto(ed.erro, true);
-      const t = await minhaTarefa(c, ed.id);
+      const id = lerId(a.tarefa_id);
+      const t = id ? await minhaTarefa(c, id) : { erro: "tarefa_id inválido: pegue o id em ver_dia ou ver_tarefas." };
       if ("erro" in t) return texto(t.erro, true);
+      const q = a.quem_faz !== undefined || a.revezar !== undefined ? await quemDaCasa(c) : null;
+      const ed = lerEdicaoTarefa(a, t, q?.moradores ?? [], c.eu);
+      if ("erro" in ed) return texto(ed.erro, true);
       const { data, error } = await c.db.from("tasks").update({ ...ed.mudar, updated_at: new Date().toISOString() }).eq("id", ed.id).select("id");
       if (error || !data?.length) return texto("O Homya recusou a mudança.", true);
       await registrar(c, nome, `Mudou "${t.title}": ${ed.resumo.join(", ")}`, "tasks", ed.id);

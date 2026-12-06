@@ -18,6 +18,13 @@ const ehDia = (x: unknown): x is string => typeof x === 'string' && DIA.test(x) 
 const ehHora = (x: unknown): x is string => typeof x === 'string' && HORA.test(x);
 const ehErro = (x: unknown): x is Erro => typeof x === 'object' && x !== null && 'erro' in x;
 
+/* quem faz a tarefa da casa e o revezamento (o mesmo do app: opts.r com a ordem, assigned_to = de quem é a vez; o banco passa a vez ao concluir) */
+const QUEM_FAZ = { type: 'string', maxLength: 60, description: 'nome de quem mora na casa, ou "eu"; deixa a tarefa da casa (so_minha=false)' };
+const REVEZAR = {
+  type: 'array', items: { type: 'string', maxLength: 60 }, minItems: 2, maxItems: 6,
+  description: 'nomes de quem reveza, na ordem (o primeiro começa, ou quem_faz se estiver na lista); só em tarefa que repete',
+};
+
 export const FERRAMENTAS: Ferramenta[] = [
   {
     name: 'ver_dia',
@@ -30,7 +37,9 @@ export const FERRAMENTAS: Ferramenta[] = [
   {
     name: 'criar_tarefa',
     title: 'Criar tarefa',
-    description: 'Cria uma tarefa no Homya. Por padrão só a pessoa vê (só minha); com so_minha=false a casa toda vê.',
+    description:
+      'Cria uma tarefa no Homya. Por padrão só a pessoa vê (só minha); com so_minha=false a casa toda vê. Tarefa da casa pode ter quem faz ' +
+      '(quem_faz, o nome de quem mora na casa) ou revezar entre moradores (revezar, só se repete: a vez passa ao próximo a cada vez que é feita).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -39,6 +48,8 @@ export const FERRAMENTAS: Ferramenta[] = [
         hora: { type: 'string', description: 'HH:MM, opcional' },
         repetir_a_cada_dias: { type: 'integer', minimum: 1, maximum: 90 },
         so_minha: { type: 'boolean', default: true },
+        quem_faz: QUEM_FAZ,
+        revezar: REVEZAR,
       },
       required: ['titulo'],
       additionalProperties: false,
@@ -212,7 +223,9 @@ FERRAMENTAS.push(
   {
     name: 'editar_tarefa',
     title: 'Editar tarefa',
-    description: 'Muda título, data, hora, repetição ou quem vê de uma tarefa que a pessoa criou. Confirme com a pessoa antes e mande confirmado=true.',
+    description:
+      'Muda título, data, hora, repetição, quem vê, quem faz ou o revezamento de uma tarefa que a pessoa criou. Para dividir as tarefas da casa, ' +
+      'mande uma edição por tarefa com quem_faz (ou revezar, nas que repetem). Confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -222,6 +235,8 @@ FERRAMENTAS.push(
         hora: { type: 'string', description: 'HH:MM; "" tira a hora' },
         repetir_a_cada_dias: { type: 'integer', minimum: 0, maximum: 90, description: '0 = não repete mais' },
         so_minha: { type: 'boolean' },
+        quem_faz: { ...QUEM_FAZ, description: QUEM_FAZ.description + '; "" = sem responsável' },
+        revezar: { ...REVEZAR, minItems: 0, description: REVEZAR.description + '; [] tira o revezamento' },
         confirmado: CONFIRMADO,
       },
       required: ['tarefa_id', 'confirmado'],
@@ -371,8 +386,9 @@ export function contaValeNoMes(c: ContaVigencia, mes: string, pagamentos: { bill
 
 /* ---------- entradas ---------- */
 
-export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean };
-export function lerNovaTarefa(a: Json, hoje: string): NovaTarefa | Erro {
+export type Morador = { user_id: string; nome: string };
+export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean; quem?: string | null; revezar?: string[] | null };
+export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], eu = ''): NovaTarefa | Erro {
   const titulo = texto(a.titulo, 80);
   if (!titulo) return { erro: 'Dê um título de até 80 letras.' };
   const dia = opcional(a.dia, ehDia), hora = opcional(a.hora, ehHora);
@@ -380,7 +396,39 @@ export function lerNovaTarefa(a: Json, hoje: string): NovaTarefa | Erro {
   if (ehErro(hora)) return { erro: 'Hora no formato HH:MM.' };
   const r = a.repetir_a_cada_dias;
   if (r !== undefined && r !== null && !(Number.isInteger(r) && (r as number) >= 1 && (r as number) <= 90)) return { erro: 'Repetir: de 1 a 90 dias.' };
-  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir: (r as number | undefined) ?? null, soMinha: a.so_minha !== false };
+  const repetir = (r as number | undefined) ?? null;
+  const vez = lerVez(a, moradores, eu, !!repetir);
+  if (ehErro(vez)) return vez;
+  /* quem faz ou revezar já dizem que é da casa; "só minha" com alguém fazendo seria uma contradição */
+  if (vez && a.so_minha === true && (vez.rot || vez.quem)) return { erro: 'Tarefa só sua não tem quem faz nem revezamento: mande so_minha=false.' };
+  const soMinha = vez ? false : a.so_minha !== false;
+  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null };
+}
+
+/** quem_faz e revezar (os dois opcionais): de quem é a vez e a ordem do revezamento, em user_id. null = nada pedido. */
+function lerVez(a: Json, moradores: Morador[], eu: string, repete: boolean): { quem: string | null; rot: string[] | null } | null | Erro {
+  const temQuem = a.quem_faz !== undefined && a.quem_faz !== null && a.quem_faz !== '';
+  const temRot = Array.isArray(a.revezar) && a.revezar.length > 0;
+  if (a.revezar !== undefined && a.revezar !== null && !Array.isArray(a.revezar)) return { erro: 'revezar: a lista de nomes, na ordem.' };
+  if (!temQuem && !temRot) return null;
+  let quem: string | null = null;
+  if (temQuem) {
+    const q = lerQuem(a.quem_faz, moradores, eu, 'quem_faz');
+    if (ehErro(q)) return q;
+    quem = q;
+  }
+  if (!temRot) return { quem, rot: null };
+  if (!repete) return { erro: 'Revezar só vale em tarefa que repete (repetir_a_cada_dias).' };
+  const rot: string[] = [];
+  for (const n of a.revezar as unknown[]) {
+    const q = lerQuem(n, moradores, eu, 'revezar');
+    if (ehErro(q)) return q;
+    if (!q) return { erro: 'revezar: só nomes de quem mora na casa.' };
+    if (!rot.includes(q)) rot.push(q);
+  }
+  if (rot.length < 2) return { erro: 'Revezar pede pelo menos duas pessoas diferentes.' };
+  if (rot.length > 6) return { erro: 'Revezar: no máximo 6 pessoas.' };
+  return { quem: quem && rot.includes(quem) ? quem : rot[0], rot }; // o revezamento começa pela primeira da ordem, como no app
 }
 
 export type NovoCompromisso = { titulo: string; dia: string; hora: string | null; fim: string | null; local: string | null; soMinha: boolean };
@@ -430,7 +478,8 @@ export const linhaTarefa = (t: NovaTarefa, casa: string, eu: string) => ({
   due_time: t.hora,
   recurrence_days: t.repetir,
   private: t.soMinha,
-  assigned_to: null, // "só minha" fica sem responsável, como no app (colunasDe)
+  assigned_to: t.soMinha ? null : t.quem ?? null, // "só minha" fica sem responsável, como no app (colunasDe)
+  opts: !t.soMinha && t.revezar ? { r: t.revezar } : null,
   points: 10,
   created_by: eu,
 });
@@ -468,12 +517,18 @@ const hm = (t: string | null) => (t ? t.slice(0, 5) : null);
 /** AAAA-MM-DD → DD/MM, para as respostas e o registro. */
 export const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
-export function textoDoDia(dia: string, tarefas: TarefaLida[], compromissos: CompromissoLido[], compras: CompraLida[]): string {
+/** " (revezando: Ana, você)" quando a tarefa tem revezamento (opts.r), para a IA saber como está dividida. */
+export function revezandoTexto(opts: unknown, q?: Quem): string {
+  const r = opts && typeof opts === 'object' && Array.isArray((opts as { r?: unknown }).r) ? ((opts as { r: unknown[] }).r.filter(x => typeof x === 'string') as string[]) : [];
+  return r.length >= 2 ? ` (revezando: ${r.map(u => (u === q?.eu ? 'você' : q?.nomes.get(u) ?? 'quem saiu')).join(', ')})` : '';
+}
+
+export function textoDoDia(dia: string, tarefas: (TarefaLida & { assigned_to?: string | null; opts?: unknown })[], compromissos: CompromissoLido[], compras: CompraLida[], q?: Quem): string {
   const ord = (a: TarefaLida, b: TarefaLida) => (a.due_date + (a.due_time ?? '99')).localeCompare(b.due_date + (b.due_time ?? '99'));
   const atrasadas = tarefas.filter(t => t.due_date < dia).sort(ord);
   const doDia = tarefas.filter(t => t.due_date === dia).sort(ord);
-  const linhaT = (t: TarefaLida) =>
-    `- ${hm(t.due_time) ? hm(t.due_time) + ' ' : ''}${t.title}${t.due_date < dia ? ` (desde ${dm(t.due_date)})` : ''}${t.recurrence_days ? ` (repete a cada ${t.recurrence_days} d)` : ''}${t.private ? ' [só minha]' : ''} · id ${t.id}`;
+  const linhaT = (t: TarefaLida & { assigned_to?: string | null; opts?: unknown }) =>
+    `- ${hm(t.due_time) ? hm(t.due_time) + ' ' : ''}${t.title}${t.due_date < dia ? ` (desde ${dm(t.due_date)})` : ''}${t.recurrence_days ? ` (repete a cada ${t.recurrence_days} d)` : ''}${t.private ? ' [só minha]' : q ? ` · ${responsavelDe(t, q)}${revezandoTexto(t.opts, q)}` : ''} · id ${t.id}`;
   const partes = [`Dia ${dm(dia)}`];
   partes.push(doDia.length ? `Tarefas do dia:\n${doDia.map(linhaT).join('\n')}` : 'Tarefas do dia: nenhuma.');
   if (atrasadas.length) partes.push(`Atrasadas:\n${atrasadas.slice(0, 20).map(linhaT).join('\n')}${atrasadas.length > 20 ? `\n(+${atrasadas.length - 20})` : ''}`);
@@ -580,8 +635,11 @@ const SEM_CONFIRMAR: Erro = { erro: 'Confirme com a pessoa antes e mande confirm
 const vazio = (v: unknown) => v === '';
 const tem = (a: Json, k: string) => a[k] !== undefined && a[k] !== null;
 
-/** O que mudar numa tarefa (só os campos que vieram). */
-export function lerEdicaoTarefa(a: Json): { id: string; mudar: Json; resumo: string[] } | Erro {
+type TarefaAntes = { private: boolean | null; recurrence_days: number | null; assigned_to?: string | null; opts?: Record<string, unknown> | null };
+const nomeDe = (id: string, moradores: Morador[], eu: string) => (id === eu ? 'você' : moradores.find(m => m.user_id === id)?.nome ?? 'outra pessoa');
+
+/** O que mudar numa tarefa (só os campos que vieram). Quem faz e revezar precisam de antes (a tarefa como está) e dos moradores. */
+export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador[] = [], eu = ''): { id: string; mudar: Json; resumo: string[] } | Erro {
   if (!confirmou(a)) return SEM_CONFIRMAR;
   const id = lerId(a.tarefa_id);
   if (!id) return { erro: 'tarefa_id inválido: pegue o id em ver_dia ou ver_tarefas.' };
@@ -612,7 +670,39 @@ export function lerEdicaoTarefa(a: Json): { id: string; mudar: Json; resumo: str
     mudar.private = a.so_minha;
     resumo.push(a.so_minha ? 'só sua' : 'a casa vê');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias ou so_minha).' };
+  const pedeQuem = a.quem_faz !== undefined && a.quem_faz !== null, pedeRot = a.revezar !== undefined && a.revezar !== null;
+  if (pedeQuem || pedeRot) {
+    if (!antes) return { erro: 'Tarefa não encontrada.' };
+    const repete = 'recurrence_days' in mudar ? !!mudar.recurrence_days : !!antes.recurrence_days;
+    const vez = lerVez(a, moradores, eu, repete);
+    if (ehErro(vez)) return vez;
+    const opts = { ...(antes.opts ?? {}) };
+    const rotAntes = Array.isArray(opts.r) ? (opts.r as string[]) : null;
+    const tirarRot = () => { delete opts.r; delete opts.rj; };
+    let quem: string | null;
+    if (vez?.rot) {
+      opts.r = vez.rot; delete opts.rj; // a ordem escolhida aqui vale no lugar do "revezar ao entrar"
+      quem = vez.quem;
+    } else if (pedeQuem) {
+      quem = vez?.quem ?? null; // "" = sem responsável
+      // sem ninguém, ou alguém de fora da ordem, fica sem revezamento (como no app); alguém da ordem só passa a vez para essa pessoa
+      if (!quem || (rotAntes && !rotAntes.includes(quem))) tirarRot();
+    } else quem = antes.assigned_to ?? null; // só tirou o revezamento: fica com quem estava
+    if (pedeRot && !vez?.rot) tirarRot(); // revezar: [] tira o revezamento
+    if (a._rj === true && !opts.r) opts.rj = true; // só o desfazer manda: volta o "revezar com quem entrar" das boas-vindas (v197)
+    const soMinha = 'private' in mudar ? !!mudar.private : !!antes.private;
+    if (soMinha && (quem || opts.r)) {
+      if (a.so_minha === true) return { erro: 'Tarefa só sua não tem quem faz nem revezamento.' };
+      mudar.private = false;
+      if (!resumo.includes('a casa vê')) resumo.push('a casa vê');
+    }
+    mudar.assigned_to = ('private' in mudar ? mudar.private : antes.private) ? null : quem; // a só sua fica sem responsável, como no app
+    mudar.opts = Object.keys(opts).length ? opts : null;
+    if (vez?.rot) resumo.push(`revezando: ${vez.rot.map(u => nomeDe(u, moradores, eu)).join(', ')}`);
+    else if (pedeRot) resumo.push('sem revezamento');
+    if (pedeQuem && !vez?.rot) resumo.push(quem ? `quem faz: ${nomeDe(quem, moradores, eu)}` : 'sem responsável');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias, so_minha, quem_faz ou revezar).' };
   return { id, mudar, resumo };
 }
 
@@ -1127,11 +1217,14 @@ FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
 const ehValor = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1_000_000;
 const centavos = (v: number) => Math.round(v * 100) / 100;
 
-/** Quem paga: o nome de quem mora na casa (sem acento e maiúscula), "eu"/"você" = a pessoa; "" = ninguém. */
-export function lerQuem(v: unknown, moradores: { user_id: string; nome: string }[], eu: string): string | null | Erro {
+/** Quem paga (ou quem faz): o nome de quem mora na casa (sem acento e maiúscula), "eu"/"você" = a pessoa; "" = ninguém.
+ *  O id de quem mora também vale (o desfazer do chat volta para a pessoa exata, mesmo com dois nomes parecidos). */
+export function lerQuem(v: unknown, moradores: { user_id: string; nome: string }[], eu: string, campo = 'quem_paga'): string | null | Erro {
   if (v === '' || v === null) return null;
+  const id = lerId(v);
+  if (id && (id === eu || moradores.some(m => m.user_id === id))) return id;
   const nome = texto(v, 60);
-  if (!nome) return { erro: 'quem_paga: o nome de quem mora na casa.' };
+  if (!nome) return { erro: `${campo}: o nome de quem mora na casa.` };
   const k = normalizar(nome);
   if (['eu', 'voce', 'mim', 'eu mesmo', 'eu mesma'].includes(k)) return eu;
   const achados = moradores.filter(m => normalizar(m.nome) === k || normalizar(m.nome).split(' ')[0] === k);
