@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
-import { useHomya2Liberado } from '@/dados/homya2';
+import { useIALiberada } from '@/dados/homya2';
 import { montarAmanha } from '@/dados/regras/amanha';
 import { previsao, ultimosPrecos } from '@/dados/regras/compras';
 import { aPagarDoMes, atrasadas, faltaPagar, pagasDoMes, quemDeve, totalDoMes, type Vista } from '@/dados/regras/dinheiro';
@@ -37,7 +37,7 @@ export function Widgets() {
   const d = useDadosDinheiro();
   const { corDaCasa } = useTema();
   const [mostrar] = useValoresNoWidget();
-  const comIA = useHomya2Liberado();
+  const comIA = useIALiberada();
   const ocultos = dados.perfil.ocultos || [];
 
   /* as cores da Seda na cor da casa que a pessoa escolheu em Aparência, nos dois modos (o celular escolhe) */
