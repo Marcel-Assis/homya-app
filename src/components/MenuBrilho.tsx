@@ -25,6 +25,7 @@ import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
 import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
+import { useFinancas } from '@/dados/perfil';
 import { useDados } from '@/dados/dados';
 import { lojaEscolhidaNaCapa } from '@/dados/mercado';
 import { useTema } from '@/tema/TemaProvider';
@@ -161,6 +162,8 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* Finanças desligado em Ajustes: a aba some */
   const { dados } = useDados();
   const semDinheiro = (dados.perfil.ocultos || []).includes('bills');
+  /* Finanças no Grátis mostra só a prévia do Plus: lá não há o que criar, então o + some (Gus, 06/12/2026) */
+  const financas = useFinancas();
   const router = useRouter();
   const noCarrinho = dados.compras.filter(i => i.checked).length;
   const atual = state.routes[state.index]?.name;
@@ -194,7 +197,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
+      {SEM_MAIS.has(atual) || (atual === 'financas' && !financas) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}
