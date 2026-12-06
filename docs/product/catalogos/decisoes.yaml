@@ -1276,3 +1276,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas sentirem falta dos atalhos de dia e hora, ou de dias da semana prontos (dias úteis).
+- id: DEC-M-047
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), mensagens do Gus às 15:15Z ("pode abrir a IA pra todos os usuarios, mas só no plus, coloque essa trava pra nao extrapolar meu orçamento com os usos de 7 dias gratis"), cartão das 15:19Z ("20 pedidos no teste"), 20:01Z ("quero que mostre nessa tela como seria a conversa com a ia"), 20:02Z ("sempre que for sugerir no app o plus, mostre o que o usuario pode estar perdendo") e 20:11Z (pagar a luz pela IA é desnecessário); prints em project-files/ia-so-no-plus'
+  texto: 'A IA do Homya é só do Plus: o Grátis não tem pedidos e vê, no chat, um exemplo de conversa e o convite do Plus. O teste grátis de 7 dias tem 20 pedidos no total; o Plus pago, 500 por mês para a casa. Todo convite ao Plus no app mostra o que a pessoa está perdendo, com o exemplo à vista, e o exemplo é algo que daria trabalho fazer à mão.'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo do teste passar do previsto, ou se a conversão do teste para o Plus pago ficar baixa.

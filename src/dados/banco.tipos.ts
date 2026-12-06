@@ -3562,6 +3562,7 @@ export type Database = {
           lifetime: boolean
           note: string | null
           source: string
+          teste: boolean
           tier: string
           until: string | null
           updated_at: string
@@ -3572,6 +3573,7 @@ export type Database = {
           lifetime?: boolean
           note?: string | null
           source?: string
+          teste?: boolean
           tier: string
           until?: string | null
           updated_at?: string
@@ -3582,6 +3584,7 @@ export type Database = {
           lifetime?: boolean
           note?: string | null
           source?: string
+          teste?: boolean
           tier?: string
           until?: string | null
           updated_at?: string
@@ -3891,11 +3894,17 @@ export type Database = {
           p_owner: string
           p_plus: number
           p_teto_global: number
+          p_teste?: number
         }
         Returns: Json
       }
       assistente_ia_uso: {
-        Args: { p_gratis: number; p_owner: string; p_plus: number }
+        Args: {
+          p_gratis: number
+          p_owner: string
+          p_plus: number
+          p_teste?: number
+        }
         Returns: Json
       }
       assistente_memoria_apagar: { Args: { p_id: string }; Returns: boolean }
