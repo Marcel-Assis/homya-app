@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -231,5 +231,36 @@ describe('cota de pedidos da IA (v195)', () => {
     const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });
     expect(t).toContain('pausada');
     expect(t).not.toContain('pedidos de IA deste mês');
+  });
+});
+
+/* retorno de teste 06/12/2026: a IA disse "é só tocar em Aplicar no cartão" e o cartão não veio */
+describe('cartão prometido', () => {
+  const executar = jest.fn(async (b: string) => ({ text: `lido ${b}`, isError: false }));
+  const ID = '44444444-4444-4444-8444-444444444444';
+  it('cobra os blocos uma vez quando a IA fala em Aplicar sem propor, e o cartão vem', async () => {
+    const { ia, pedidos } = roteiro(
+      fala('Proponho deixar as cinco tarefas visíveis para a casa. Para aplicar, é só tocar em "Aplicar" no cartão.'),
+      usa(['editar_tarefa', { tarefa_id: ID, so_minha: false, quem_faz: 'Luiners' }]),
+      fala('Pronto: é só tocar em "Aplicar".\n» Ver tarefas da semana'),
+    );
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'Deixar limpeza visível para a casa' }], contexto: '' });
+    expect(pedidos[1].messages.at(-1)).toEqual({ role: 'user', content: COBRAR_BLOCOS });
+    expect(r.propostas).toEqual([{ bloco: 'editar_tarefa', args: { tarefa_id: ID, so_minha: false, quem_faz: 'Luiners' }, resumo: 'Mudar a tarefa, quem faz: Luiners' }]);
+    expect(r.acoes).toEqual(['Ver tarefas da semana']);
+  });
+  it('se ainda assim não propuser, não deixa a pessoa procurando o cartão', async () => {
+    const { ia } = roteiro(fala('Toque em "Aplicar" no cartão.\n» Ver contas'), fala('É só tocar em Aplicar.\n» Ver contas'));
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
+    expect(r.propostas).toEqual([]);
+    expect(r.texto).toBe(SEM_CARTAO);
+    expect(r.acoes).toEqual(['Ver contas']);
+  });
+  it('tira o eco "(Propostas: …)" do histórico e mostra revezar no cartão', async () => {
+    const { ia } = roteiro(fala('Feito o resumo.\n(Propostas: Criar a tarefa "x" [aplicada])'));
+    const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
+    expect(r.texto).toBe('Feito o resumo.');
+    expect(resumoDaProposta('criar_tarefa', { titulo: 'Lixo', repetir_a_cada_dias: 2, revezar: ['Ana', 'Gus'] })).toBe('Criar a tarefa "Lixo", a cada 2 dia(s), revezando: Ana, Gus');
+    expect(resumoDaProposta('editar_tarefa', { tarefa_id: ID, quem_faz: '' }, 'Lixo')).toBe('Mudar a tarefa "Lixo", sem responsável');
   });
 });
