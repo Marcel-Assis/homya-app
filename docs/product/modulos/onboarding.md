@@ -13,7 +13,7 @@ Palavras que levam aqui: boas-vindas, começo, primeiros passos, como funciona, 
 - As boas-vindas não têm campo de frase: quem chega ainda não tem a IA liberada (flag `homya_2`). Com ela, a 1ª vez no Hoje abre "Peça ao Homya" (`PecaAoHomya`, guardado no aparelho).
 <!-- /manual -->
 
-## Funcionalidades (5)
+## Funcionalidades (6)
 
 Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -23,6 +23,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 | · `hoje.primeirospassos` | Primeiros passos e Próximo passo | — | implementada | todos |
 | `onboarding` | Boas-vindas e nova casa | — | implementada | todos |
 | · `onboarding.dicas` | Dicas de uma vez | — | implementada | todos |
+| · `onboarding.guias-seda` | Guia de uso das abas da Seda e a novidade para quem já usava | — | implementada | todos |
 | · `onboarding.previas` | Como funciona (prévia de cada seção) | — | implementada | todos |
 
 ### O que cada uma faz
@@ -32,9 +33,9 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 ### Regras
 
-Estado das regras das 5 funcionalidades: 4 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (11 arquivos, 1928 linhas)
+## Código (13 arquivos, 2144 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -44,6 +45,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/dados/regras/boasvindas.ts` | 255 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
 | `src/components/entrada/Abertura.tsx` | 209 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, IA_NA_ABERTURA, Abertura |
+| `src/components/previas/GuiasSeda.tsx` | 207 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | GUIAS, useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
 | `src/components/entrada/ExemploDaIa.tsx` | 109 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | EXEMPLOS_DA_ENTRADA, ExemploDaIa |
 | `src/dados/boasvindas.ts` | 94 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu |
@@ -51,6 +53,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/entrada/PecaAoHomya.tsx` | 58 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
 | `src/dados/regras/dicas.ts` | 33 | As dicas de uma vez (DicaUmaVez) e o "O que mudou" de quem vem do site (homya.app), sem tela e sem rede (test… | NOVATO, O_QUE_MUDOU, CHAVE_DICA, ehVeterano, mostraDica, juntarVistas, MUDOU_DE_LUGAR |
+| `src/dados/regras/guias.ts` | 9 | As regras do guia de uso das abas da Seda (components/previas/GuiasSeda.tsx), sem tela: | INICIO_DA_SEDA, jaUsava, CHAVES_DOS_GUIAS |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -62,7 +65,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/boasvindas.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx`.
+`__tests__/boasvindas.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/guias-seda.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/guias-seda.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 
@@ -79,8 +82,9 @@ Estados: em análise 2. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-FINALREPOR-008` [em análise] P-07 onboarding
 - `EVO-IA-103` [em análise; P2] Resolver IA-103: regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando…
 
-## Decisões do proprietário (1)
+## Decisões do proprietário (2)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-037` Gus, 05/12/2026: As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer… (thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu"))
+- `DEC-M-040` Gus, 06/12/2026: Cada aba da Seda tem um guia de uso curto, em linguagem simples (frases curtas, sem termo técnico, dizendo onde tocar e o que acontece), que abre sozinho uma vez na primeira visita de quem chegou depois da Seda; o ? no alto da aba abre de … (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), mensagens do Gus às 13:06Z ("o guia de uso está legal mas precisa explicar bem pra quem é leigo"; "o app todo precisa ter linguagem simples pros usuarios menos inteligentes conseguirem entender tudo") e 12:51Z ("o que mudou só continua pra quem tinha conta já"))

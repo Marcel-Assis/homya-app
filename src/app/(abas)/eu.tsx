@@ -6,7 +6,7 @@
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaBarras } from '@/components/eu/CartaoDoResultado';
 import { constancia } from '@/dados/regras/resultadoPlus';
 import { hojeStr, mesChave } from '@/lib/datas';
-import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
+import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -65,7 +65,7 @@ export default function Eu() {
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
-  const comoFunciona = useComoFunciona('eu'); // o ? do alto reabre o Como funciona
+  const guia = useGuiaDaAba('eu'); // o ? do alto abre o guia da aba de novo
   if (!casa) return null;
 
   const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
@@ -109,10 +109,11 @@ export default function Eu() {
 
   return (
     <TelaSeda
+      ajuda={guia.abrir}
       contexto="Pessoal"
       titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}
       ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
-      <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
+      <GuiaDaAba aba="eu" controle={guia} />
 
       <View style={s.blocos}>
         {/* 1. Você hoje: os hábitos em dia e as linhas de Mover e Dormir (eram os três anéis) */}

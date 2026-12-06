@@ -64,7 +64,7 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lid
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (37 arquivos, 7038 linhas)
+## Código (37 arquivos, 7039 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -81,7 +81,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
-| `src/app/(abas)/eu.tsx` | 187 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 188 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |

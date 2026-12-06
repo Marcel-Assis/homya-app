@@ -123,7 +123,7 @@ modulos:
     nome: Boas-vindas, prévias e dicas
     doc: docs/product/modulos/onboarding.md
     termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
-    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
   - id: notificacoes
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md

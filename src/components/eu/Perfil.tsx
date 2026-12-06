@@ -80,6 +80,7 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
   const router = useRouter();
   const { casa } = useSessao();
   const { ctx, jogo } = usePerfil();
+  const { modo } = useSeda();
   if (!casa || !ctx) return null;
   const L = nivel(ctx, ctx.eu),
     st = ctx.stats?.members?.find(m => m.user_id === ctx.eu),
@@ -121,7 +122,7 @@ export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
           </Grupo>
           <Grupo nota={proximasNota(ctx)}>
             <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
-            <Linha titulo="Bordas" icone={Sparkles} valor={nomeDoAnel(bordaDe(ctx, ctx.eu))} aoTocar={() => router.push('/eu/perfil/bordas')} />
+            <Linha titulo="Bordas" icone={Sparkles} valor={nomeDoAnelEscolhido(ctx, modo)} aoTocar={() => router.push('/eu/perfil/bordas')} />
           </Grupo>
         </>
       ) : null}
@@ -348,6 +349,14 @@ const s = StyleSheet.create({
   nome: { fontSize: tam(12), textAlign: 'center' },
   sub: { fontSize: tam(11), marginTop: -tam(8) },
 });
+
+/* o nome do anel que aparece: o da cor escolhida (members.border) e, sem escolha, o tom do nível. Antes mostrava sempre o
+   tom do nível, e quem trocava a borda continuava vendo o nome da anterior (Gus 06/12/2026) */
+const nomeDoAnelEscolhido = (c: CtxPerfil, modo: 'claro' | 'escuro') => {
+  const escolha = escolhaDoAnelDe(c, c.eu);
+  if (escolha === 209 && modo === 'claro') return 'Grafite';
+  return anelDe(escolha, nivel(c, c.eu).n)?.nome ?? nomeDoAnel(bordaDe(c, c.eu));
+};
 
 const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
 const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;

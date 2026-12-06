@@ -16,7 +16,8 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   /* antes da primeira foto (o app ainda não abriu depois de pôr o widget) */
   if (!p || !p.cores || !p.segs) return <Text style={{ fontSize: 14 }}>Abra o Homya para ver aqui.</Text>;
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
-  const cat = (k: string) => (k === 'casa' ? c.casa : k === 'compras' ? c.compras : k === 'servicos' ? c.servicos : c.limpeza);
+  const cat = (k: string) =>
+    k === 'casa' ? c.casa : k === 'compras' ? c.compras : k === 'servicos' ? c.servicos : k === 'transporte' ? c.transporte : k === 'saude' ? c.saude : k === 'lazer' ? c.lazer : k === 'outros' ? c.outros : c.limpeza;
   /* o target leva o endereço; o resto do botão é só o fundo e o canto do widget */
   const alvo = { target: p.url } as object;
   const linhas = p.linhas.slice(0, 3);
