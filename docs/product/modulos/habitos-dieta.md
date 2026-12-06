@@ -71,7 +71,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dieta-passos.test.ts`, `__tests__/energia.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/r1-privacidade.test.ts`. Rodar: `npx jest __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dieta-passos.test.ts __tests__/energia.test.ts __tests__/ligacoes.test.tsx __tests__/metricas-do-assunto.test.ts __tests__/r1-privacidade.test.ts`.
+`__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dieta-passos.test.ts`, `__tests__/energia.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/r1-privacidade.test.ts`. Rodar: `npx jest __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dieta-passos.test.ts __tests__/energia.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/metricas-do-assunto.test.ts __tests__/r1-privacidade.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 
