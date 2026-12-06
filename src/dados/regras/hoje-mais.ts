@@ -95,7 +95,7 @@ export function linhaDoMercado(m: DiaMercado, lista: ItemLista[], precos: Return
   const p = previsao(falta, precos),
     redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
   const acima = p.conhecidos && sobra != null ? Math.ceil(p.total - sobra) : 0;
-  const alertas = [era ? `era ${era.slice(8, 10)}/${era.slice(5, 7)}` : '', acima > 0 ? `${redondo(acima)} acima da verba` : ''].filter(Boolean);
+  const alertas = [era ? `era ${era.slice(8, 10)}/${era.slice(5, 7)}` : '', acima > 0 ? `${redondo(acima)} acima do limite` : ''].filter(Boolean);
   /* no máximo 2 informações na linha (Gus, 26/10): com alerta, o alerta e quantos itens; sem, quantos itens e quanto deve dar */
   const n = `${falta.length} ${falta.length === 1 ? 'item' : 'itens'}`;
   const detalhe = alertas.length ? [...alertas, n].slice(0, 2) : [p.conhecidos ? `${n} · uns ${redondo(p.total)}` : n];

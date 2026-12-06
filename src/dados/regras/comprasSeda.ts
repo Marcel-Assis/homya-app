@@ -21,7 +21,7 @@ export function cartaoDoMercado(o: { itens: number; total: number | null; sobra:
   if (o.total == null) return { rotulo, numero: n(o.itens, 'item', 'itens'), previsto: false, pilula: null };
   const numero = `~${brl(Math.round(o.total)).replace(/,00$/, '')}`;
   if (o.sobra == null) return { rotulo, numero, previsto: true, pilula: null };
-  return { rotulo, numero, previsto: true, pilula: o.sobra - o.total >= 0 ? { tom: 'ok', texto: 'cabe na verba' } : { tom: 'erro', texto: 'passa da verba' } };
+  return { rotulo, numero, previsto: true, pilula: o.sobra - o.total >= 0 ? { tom: 'ok', texto: 'cabe no limite' } : { tom: 'erro', texto: 'passa do limite' } };
 }
 
 /* os três números de baixo do cartão "Para comprar" (Gus, 06/12/2026: no lugar do botão "Ir ao mercado", o cartão com mais

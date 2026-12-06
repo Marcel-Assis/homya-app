@@ -424,7 +424,7 @@ export default function Dinheiro() {
               <View style={s.renda}>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
                   {comecar
-                    ? 'Em 5 passos: renda, contas do mês e verba do mercado. No fim, o Homya mostra quanto deve sobrar.'
+                    ? 'Em 5 passos: renda, contas do mês e quanto gastar no mercado. No fim, o Homya mostra quanto deve sobrar.'
                     : passou
                       ? `Preencha ${mes}: o que entrou, os gastos e as contas ficam nesse mês, para comparar nas Análises.`
                       : 'Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.'}
@@ -455,7 +455,7 @@ export default function Dinheiro() {
                 )}
               </View>
               <Text style={[s.mini, s.notaAcerto, { color: cores['texto-suave'] }]}>
-                {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que já foi acertado.`}
+                {`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado' : ''}, menos o que vocês já acertaram.`}
               </Text>
               {dep ? null : (
                 <>
@@ -463,7 +463,7 @@ export default function Dinheiro() {
                   <LinhaSeda
                     icone={ShoppingCart}
                     titulo="Dividir o mercado"
-                    detalhe="em partes iguais, pago por quem registrou"
+                    detalhe="em partes iguais, pago por quem anotou"
                     fim={
                       <ChaveSeda
                         ligado={d.dividirMercado}
@@ -655,7 +655,7 @@ export default function Dinheiro() {
           ) : null}
 
           {/* 8. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
-          <SecaoSeda titulo="Entrou" acao={dep ? undefined : { titulo: 'Adicionar', aoTocar: () => setEntrada({ x: null }), rotulo: 'Adicionar entrada' }}>
+          <SecaoSeda titulo="Entrou" acao={dep ? undefined : { titulo: 'Nova entrada', aoTocar: () => setEntrada({ x: null }), rotulo: 'Adicionar entrada' }}>
             <CartaoVidro>
               <LinhaSeda
                 icone={Wallet}
@@ -700,7 +700,7 @@ export default function Dinheiro() {
 
           {/* 9. Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
           {guardar.lista.length || !dep ? (
-            <SecaoSeda titulo="Guardar e quitar" acao={dep ? undefined : { titulo: 'Novo', aoTocar: () => setObjetivo({ novo: true }), rotulo: 'Juntar dinheiro' }}>
+            <SecaoSeda titulo="Guardar e quitar" acao={dep ? undefined : { titulo: 'Novo objetivo', aoTocar: () => setObjetivo({ novo: true }), rotulo: 'Juntar dinheiro' }}>
               {guardar.lista.length ? (
                 <CartaoVidro>
                   {guardar.lista.map((g, i) => {
@@ -725,7 +725,7 @@ export default function Dinheiro() {
                   })}
                 </CartaoVidro>
               ) : (
-                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Viagem, reserva, quitar o cartão: toque em Novo para começar.</Text>
+                <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Viagem, reserva, quitar o cartão: toque em Novo objetivo para começar.</Text>
               )}
             </SecaoSeda>
           ) : null}

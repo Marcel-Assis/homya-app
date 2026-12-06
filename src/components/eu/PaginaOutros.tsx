@@ -123,7 +123,7 @@ export function Ciclos({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
   if (!H.length) return <Vazio icone={CalendarDays} titulo="Nenhum ciclo ainda" texto="Em Hoje, marque o primeiro dia da menstruação: cada ciclo entra aqui, com a duração." />;
   return (
     <View>
-      <Grupo rotulo={desde ? 'Este mês' : 'Ciclos'} nota="A previsão é uma estimativa e não é método para evitar gravidez.">
+      <Grupo rotulo={desde ? 'Este mês' : 'Ciclos'} nota="A previsão é aproximada e não serve para evitar gravidez.">
         {L.map(x => (
           <Linha
             key={x.s}

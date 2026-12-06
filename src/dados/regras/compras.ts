@@ -148,7 +148,7 @@ export function sobraDaVerba(v: Verba, carrinho: number, compras: Compra[], hoje
 /* "Sobram R$ 120,00 da verba até domingo" ou "Passou R$ 30,00 da verba" (na capa de Compras e no mercado) */
 export function fraseVerba(v: ReturnType<typeof sobraDaVerba>) {
   if (!v) return null;
-  return v.sobra >= 0 ? `Sobram ${brl(v.sobra)} da verba ${v.ate}` : `Passou ${brl(-v.sobra)} da verba ${v.ate}`;
+  return v.sobra >= 0 ? `Sobram ${brl(v.sobra)} do limite ${v.ate}` : `Passou ${brl(-v.sobra)} do limite ${v.ate}`;
 }
 
 /* o item que já está na lista (sem diferença de acento e plural: "feijao" acha "Feijão", "Ovos" acha "Ovo") */
@@ -437,7 +437,7 @@ export function quandoMercado(dia: string, hora: string | null, hoje: string) {
 /* ---------- Verba (BUD_PER e o "só nesta ida" do PWA) ---------- */
 export const PERIODOS_VERBA: [string, string, string][] = [['trip', 'Cada ida', 'por ida'], ['week', 'Semana', 'por semana'], ['fortnight', 'Quinzena', 'por quinzena'], ['month', 'Mês', 'por mês']];
 export const SUGESTOES_VERBA: Record<string, number[]> = { trip: [150, 250, 400, 600, 800, 1000], week: [150, 250, 400, 600], fortnight: [300, 500, 800, 1200], month: [600, 1000, 1500, 2000, 3000] };
-export const nomeVerba = (v: Verba) => (v.valor ? `${brl(Number(v.valor)).replace(/,00$/, '')} ${PERIODOS_VERBA.find(p => p[0] === (v.periodo || 'trip'))![2]}` : 'Sem verba');
+export const nomeVerba = (v: Verba) => (v.valor ? `${brl(Number(v.valor)).replace(/,00$/, '')} ${PERIODOS_VERBA.find(p => p[0] === (v.periodo || 'trip'))![2]}` : 'Sem limite');
 /* o limite só desta ida (fica no aparelho, vale até finalizar ou o dia acabar): no lugar da verba da casa */
 export const sobraDaIda = (limite: number, carrinho: number) => ({ verba: limite, usado: carrinho, sobra: Math.round((limite - carrinho) * 100) / 100, ate: 'nesta ida' });
 
@@ -738,15 +738,15 @@ export const pagoNaNota = (n: Nota) => (Number(n.paid) > 0 ? Number(n.paid) : Ma
    "formato" e "fora" também avisam a equipe pelo painel (a função alerta); "rede" é sem internet no celular; sem motivo, a função
    nem respondeu. O texto colado (lerTextoDaNota) resolve quase todos. */
 const MOTIVO_DA_NOTA: Record<string, string> = {
-  barrado: 'O site da Sefaz não deixou o Homya ler os itens agora.',
-  formato: 'O site da Sefaz mudou e o Homya ainda não lê esta nota. A equipe já foi avisada.',
-  fora: 'O site da Sefaz não respondeu agora.',
+  barrado: 'O site da nota fiscal não deixou o Homya ler os itens agora.',
+  formato: 'O site da nota fiscal mudou e o Homya ainda não lê esta nota. A equipe já foi avisada.',
+  fora: 'O site da nota fiscal não respondeu agora.',
 };
 export function avisoDaNota(motivo: string | null) {
   if (motivo === 'rede') return 'Sem internet: leia a nota de novo quando a internet voltar.';
-  if (motivo === 'bloqueado') return 'A Sefaz bloqueou a conexão desta rede. Tente de novo em outra rede (4G ou outro Wi-Fi), ou digite o total para registrar a compra.';
-  if (motivo && !MOTIVO_DA_NOTA[motivo]) return `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
-  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Digite o total para registrar a compra, ou tente de novo daqui a pouco.`;
+  if (motivo === 'bloqueado') return 'O site da nota fiscal não aceitou esta internet. Tente com outra (4G ou outro Wi-Fi), ou escreva o total para anotar a compra.';
+  if (motivo && !MOTIVO_DA_NOTA[motivo]) return `O site da nota fiscal respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
+  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Escreva o total para anotar a compra, ou tente de novo daqui a pouco.`;
 }
 /* plano B (nfceTexto do PWA): a pessoa abre a nota no navegador, copia o texto da página e cola. Leiaute comum (SP):
    "BANANA PRATA KG (Código: 2051 ) Qtde.:1,035 UN: KG Vl. Unit.: 5,99 Vl. Total 6,20"; Minas:

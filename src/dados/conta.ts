@@ -14,14 +14,14 @@ export async function excluirCadastro(): Promise<{ ok: true } | { ok: false; err
     });
     if (error || !data?.ok) {
       const msg = String(data?.error || error?.message || '');
-      return { ok: false, erro: /fetch|network|internet/i.test(msg) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para confirmar a exclusão agora. Tente de novo ou fale com o suporte.' };
+      return { ok: false, erro: /fetch|network|internet/i.test(msg) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para confirmar a exclusão agora. Tente de novo ou fale com a gente.' };
     }
     await apagarCopias(alvo.user.id);
     const atual = await supabase.auth.getSession();
     if (atual.data.session?.user.id === alvo.user.id) {
       const saida = await supabase.auth.signOut({ scope: 'local' });
-      if (saida.error) return { ok: false, erro: 'Cadastro excluído, mas não foi possível encerrar a sessão neste aparelho. Saia e entre novamente.' };
+      if (saida.error) return { ok: false, erro: 'Cadastro excluído. Este celular ainda está conectado: toque em Sair.' };
     }
     return { ok: true };
-  } catch { return { ok: false, erro: 'Não foi possível confirmar a exclusão. Confira a conexão ou fale com o suporte.' }; }
+  } catch { return { ok: false, erro: 'Não deu para confirmar a exclusão. Confira a internet ou fale com a gente.' }; }
 }

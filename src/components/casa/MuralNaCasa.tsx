@@ -40,7 +40,7 @@ export function MuralNaCasa() {
     <LinhaSeda
       icone={NotebookPen}
       titulo="Anotações da casa"
-      valor={notas || 'Anotar'}
+      valor={notas || 'Nova anotação'}
       tomValor="texto-suave"
       aoTocar={() => router.push({ pathname: '/notas', params: { de: 'casa' } })}
     />
@@ -55,7 +55,7 @@ export function MuralNaCasa() {
     );
 
   return (
-    <SecaoSeda titulo="Mural" acao={{ titulo: 'Escrever', aoTocar: escrever, rotulo: 'Escrever um recado no mural' }}>
+    <SecaoSeda titulo="Mural" acao={{ titulo: 'Novo recado', aoTocar: escrever, rotulo: 'Escrever um recado no mural' }}>
       <CartaoVidro>
         {ultimos.length ? (
           ultimos.map((p, i) => {

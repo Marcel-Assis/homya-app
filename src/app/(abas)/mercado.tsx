@@ -159,7 +159,7 @@ export default function Mercado() {
       <View className="absolute bottom-0 left-0 right-0 border-t border-vidro-borda bg-vidro px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
         <View className="flex-row items-center gap-3">
           {/* tocar no total abre a verba (e o "só nesta ida") */}
-          <Pressable accessibilityRole="button" accessibilityHint="Abre a verba do mercado" onPress={() => setPag('verba')} className="flex-1">
+          <Pressable accessibilityRole="button" accessibilityHint="Abre o limite do mercado" onPress={() => setPag('verba')} className="flex-1">
             <Texto estilo="titulo" accessibilityLiveRegion="polite">
               {estimado ? `~${brl(total + estimado)}` : brl(total)}
             </Texto>

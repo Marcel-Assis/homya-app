@@ -56,8 +56,8 @@ test('lê o valor escrito', () => {
 
 test('a frase da verba', () => {
   expect(fraseVerba(null)).toBeNull();
-  expect(fraseVerba({ verba: 500, usado: 380, sobra: 120, ate: 'até domingo' })).toBe('Sobram R$ 120,00 da verba até domingo');
-  expect(fraseVerba({ verba: 500, usado: 530, sobra: -30, ate: 'nesta ida' })).toBe('Passou R$ 30,00 da verba nesta ida');
+  expect(fraseVerba({ verba: 500, usado: 380, sobra: 120, ate: 'até domingo' })).toBe('Sobram R$ 120,00 do limite até domingo');
+  expect(fraseVerba({ verba: 500, usado: 530, sobra: -30, ate: 'nesta ida' })).toBe('Passou R$ 30,00 do limite nesta ida');
 });
 
 test('o desenho do item: o do produto, senão o do corredor', () => {
@@ -175,7 +175,7 @@ test('dia do mercado: a próxima ida fixa', () => {
 
 test('a verba: o nome e o limite só desta ida', () => {
   expect(nomeVerba({ valor: 400, periodo: 'week' })).toBe('R$ 400 por semana');
-  expect(nomeVerba({ valor: null, periodo: null })).toBe('Sem verba');
+  expect(nomeVerba({ valor: null, periodo: null })).toBe('Sem limite');
   expect(sobraDaIda(150, 120)).toMatchObject({ sobra: 30, ate: 'nesta ida' });
 });
 
@@ -419,11 +419,11 @@ test('a lista colada do WhatsApp vira um item por linha', () => {
 
 /* nota fiscal, 29/10: quando a função não lê a Sefaz, o aviso diz o que houve e o texto copiado da página vira os itens */
 test('nota fiscal: aviso por motivo e plano B pelo texto colado', () => {
-  expect(avisoDaNota('formato')).toMatch(/^O site da Sefaz mudou.*A equipe já foi avisada\. Digite o total/);
-  expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Digite o total/);
+  expect(avisoDaNota('formato')).toMatch(/^O site da nota fiscal mudou.*A equipe já foi avisada\. Escreva o total/);
+  expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Escreva o total/);
   expect(avisoDaNota('rede')).toMatch(/^Sem internet/);
-  expect(avisoDaNota('bloqueado')).toMatch(/^A Sefaz bloqueou a conexão desta rede\. Tente de novo em outra rede/);
-  expect(avisoDaNota('NFC-e não encontrada')).toBe('A Sefaz respondeu: NFC-e não encontrada.');
+  expect(avisoDaNota('bloqueado')).toMatch(/^O site da nota fiscal não aceitou esta internet\. Tente com outra/);
+  expect(avisoDaNota('NFC-e não encontrada')).toBe('O site da nota fiscal respondeu: NFC-e não encontrada.');
   const sp = lerTextoDaNota(`SENDAS DISTRIBUIDORA S/A
 CNPJ: 06.057.223/0001-71
 BANANA PRATA KG (Código: 2051 )

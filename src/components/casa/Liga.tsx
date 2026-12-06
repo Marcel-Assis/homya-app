@@ -67,7 +67,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
   if (!ctx) return null;
   if (!D)
     return (
-      <Vazio icone={Shield} titulo="A liga não abriu" texto="A liga entre casas precisa de internet. Confira a conexão e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
+      <Vazio icone={Shield} titulo="A liga não abriu" texto="A liga entre casas precisa de internet. Confira a internet e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
     );
   const F = fraseDaLiga(D, ctx.info.liga ?? 0);
   const curta = listaCurta(D) && !todas;
@@ -109,7 +109,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="A temporada é o mês: no dia 1, todas as casas voltam para o Bronze. Conta a média de pontos de quem pontuou na casa, então casa grande e casa pequena disputam igual.">
+      <Grupo nota="Cada disputa dura um mês. No dia 1, todas as casas voltam para o Bronze. Conta a média de pontos por pessoa, então casa grande e casa pequena disputam igual.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
@@ -212,7 +212,7 @@ function PaginaLigas() {
   const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
   return (
     <>
-      <Grupo nota="Passou da marca de pontos por morador no mês, a casa sobe na hora, e ninguém cai durante o mês. No dia 1, todas voltam para o Bronze; a moldura de cada liga conquistada fica.">
+      <Grupo nota="Quando a casa passa da marca de pontos por pessoa, ela sobe na hora. Ninguém cai durante o mês. No dia 1, todas voltam para o Bronze, mas a moldura de cada liga que vocês ganharam fica.">
         {trilha(base, curto).map(l => (
           <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
             <Escudo liga={l.i} estado={l.estado} tamanho={30} />

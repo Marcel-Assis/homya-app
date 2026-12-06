@@ -58,7 +58,7 @@ export async function esqueciSenha(email: string, captchaToken?: string) {
   try {
     const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo, captchaToken });
     return r.error ? { erro: traduzirErro(r.error.message) } : {};
-  } catch { return { erro: 'Não deu para enviar o link. Confira a conexão e tente de novo.' }; }
+  } catch { return { erro: 'Não deu para enviar o link. Confira a internet e tente de novo.' }; }
 }
 
 export function erroDaNovaSenha(senha: string, confirmacao: string) {
@@ -73,12 +73,12 @@ export async function salvarSenhaRecuperada(uid: string, senha: string, confirma
   if (erro) return { ok: false as const, erro };
   try {
     const { data, error } = await supabase.auth.getSession();
-    if (error || data.session?.user.id !== uid) return { ok: false as const, erro: 'A sessão de recuperação não está mais válida. Peça um novo link.' };
+    if (error || data.session?.user.id !== uid) return { ok: false as const, erro: 'Este link venceu. Peça um novo.' };
     const r = await supabase.auth.updateUser({ password: senha });
     if (r.error) return { ok: false as const, erro: traduzirErro(r.error.message) };
-    if (r.data.user?.id !== uid) return { ok: false as const, erro: 'A sessão mudou. Entre de novo para conferir sua senha.' };
+    if (r.data.user?.id !== uid) return { ok: false as const, erro: 'Você saiu da conta. Entre de novo para conferir a senha.' };
     return { ok: true as const };
-  } catch { return { ok: false as const, erro: 'Não foi possível salvar a senha. Confira a conexão e tente novamente.' }; }
+  } catch { return { ok: false as const, erro: 'Não deu para salvar a senha. Confira a internet e tente de novo.' }; }
 }
 
 type Resultado = { erro?: string };

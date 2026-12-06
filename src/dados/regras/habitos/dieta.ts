@@ -699,10 +699,10 @@ export function montarDieta(
   const wd = [...new Set((f.wd || []).map(Number))].filter(d => d >= 0 && d <= 6).sort();
   if (!wd.length) return { erro: { campo: 'wd', frase: 'Escolha pelo menos um dia da dieta.' } };
   const bud = lerNumero(f.bud);
-  if (bud != null && bud < 0) return { erro: { campo: 'bud', frase: 'Escreva a verba em reais, como 400,00.' } };
+  if (bud != null && bud < 0) return { erro: { campo: 'bud', frase: 'Escreva o limite em reais, como 400,00.' } };
   if (bud != null && bud > 0 && bud <= 5)
     return {
-      erro: { campo: 'bud', frase: `Verba de ${brl(bud)}? O campo enche pela direita, como no app do banco: para ${brl(bud * 100)}, escreva ${String(Math.round(bud * 100))}00.` },
+      erro: { campo: 'bud', frase: `Limite de ${brl(bud)}? O campo enche pela direita, como no app do banco: para ${brl(bud * 100)}, escreva ${String(Math.round(bud * 100))}00.` },
     };
   const kt = lerNumero(f.kt);
   if (kt != null && kt > 0 && (kt < 800 || kt > 6000)) return { erro: { campo: 'kt', frase: 'Escreva o alvo em kcal por dia, de 800 a 6.000, como 2000.' } };
@@ -838,7 +838,7 @@ export const PASSOS_DIETA: [string, string][] = [
   ['Quais refeições você faz?', 'O nome, a hora e o que entra em cada uma. Dá para mudar depois.'],
   ['Em que dias?', 'E quantas pessoas comem: a compra da dieta multiplica por elas.'],
   ['Quer um alvo de calorias?', 'Com o peso, a altura e a idade, o Homya calcula. Se não quiser agora, pule.'],
-  ['Quanto vai para a compra?', 'O período da compra e a verba, se quiser um limite.'],
+  ['Quanto vai para a compra?', 'De quanto em quanto tempo você compra e, se quiser, um limite de gasto.'],
   ['O que o anel mostra?', 'O número que você vê em Pessoal e no Hoje. Depois é só começar.'],
 ];
 

@@ -52,7 +52,7 @@ function Banco({ mes, vista, aoFechar }: { mes: string; vista: Vista; aoFechar: 
       R.tipo === 'gasto'
         ? anotarGasto({ title: 'Diferença com o banco', amount: R.v, category: 'Outros', day: hoje, ...bolso })
         : salvarExtra({ title: 'Diferença com o banco', amount: R.v, currency: null, recurring: false, ...bolso }, mes);
-    aviso(R.tipo === 'gasto' ? `Gasto de ${brl(R.v)} lançado: o Homya agora bate com o banco` : `Entrada de ${brl(R.v)} lançada: o Homya agora bate com o banco`, { desfazer });
+    aviso(R.tipo === 'gasto' ? `Gasto de ${brl(R.v)} anotado: o Homya agora bate com o banco` : `Entrada de ${brl(R.v)} anotada: o Homya agora bate com o banco`, { desfazer });
     aoFechar();
   };
   return (
@@ -85,12 +85,12 @@ function Banco({ mes, vista, aoFechar }: { mes: string; vista: Vista; aoFechar: 
             <Grupo
               nota={
                 R.tipo === 'gasto'
-                  ? `O banco tem ${brl(R.v)} a menos: saiu algo que não está no Homya (Pix, cartão de débito, saque). Procure no extrato do banco e anote, ou lance a diferença de uma vez.`
-                  : `O banco tem ${brl(R.v)} a mais: entrou algo que não está no Homya, ou um gasto anotado ainda não saiu (o cartão de crédito). Anote, ou lance a diferença de uma vez.`
+                  ? `O banco tem ${brl(R.v)} a menos: saiu algo que não está no Homya (Pix, cartão de débito, saque). Procure no extrato do banco e anote aqui, ou anote a diferença de uma vez.`
+                  : `O banco tem ${brl(R.v)} a mais: entrou algo que não está no Homya, ou um gasto no cartão de crédito ainda não foi cobrado. Anote aqui, ou anote a diferença de uma vez.`
               }>
               <Linha titulo={R.tipo === 'gasto' ? 'Falta anotar de saída' : 'Falta anotar de entrada'} valor={brl(R.v)} forte tom={R.tipo === 'gasto' ? 'atrasado' : undefined} />
             </Grupo>
-            <Botao titulo={R.tipo === 'gasto' ? `Lançar ${brl(R.v)} como gasto` : `Lançar ${brl(R.v)} como entrada`} icone={Check} onPress={lancar} />
+            <Botao titulo={R.tipo === 'gasto' ? `Anotar ${brl(R.v)} como gasto` : `Anotar ${brl(R.v)} como entrada`} icone={Check} onPress={lancar} />
           </>
         )
       ) : null}

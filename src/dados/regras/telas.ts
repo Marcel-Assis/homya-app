@@ -8,7 +8,7 @@ export type Tela = { on: string[]; off: string[]; order: string[]; at: number };
 /* Editar Compras (SHEET listaedit do PWA, as mesmas chaves): o que a pessoa esconde no Mercado. Tudo começa ligado */
 export const BLOCOS_COMPRAS: [string, string, boolean][] = [
   ['mercado', 'Dia do mercado', true],
-  ['verba', 'Verba na linha do mercado', true],
+  ['verba', 'Limite na linha do mercado', true],
   ['previsao', 'Previsão de gasto', true],
   ['sugestao', 'Sugestões de repetir', true],
 ];

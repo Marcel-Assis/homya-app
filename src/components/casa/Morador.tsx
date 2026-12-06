@@ -86,7 +86,7 @@ export function PaginaMorador() {
               <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-4">
                 {dep
                   ? `Escolha o que ${m.display_name} pode fazer. Ver e concluir tarefas, cronômetro, pontos e títulos ficam sempre liberados.`
-                  : 'Pode tudo: tarefas, compras, contas e configurações da casa. Para filhos ou quem não deve mexer em tudo, use Dependente.'}
+                  : 'Pode tudo: tarefas, compras, contas e ajustes da casa. Para filhos ou quem não deve mexer em tudo, use Dependente.'}
               </Texto>
               {dep ? (
                 <Grupo>
