@@ -38,12 +38,20 @@ export function lerSugestoes(texto: string): { ideias: string[] } | null {
   if (a >= 0 && b > a) {
     try {
       const o = JSON.parse(texto.slice(a, b + 1)) as Json;
-      if (Array.isArray(o.ideias)) return limpar(o.ideias);
-    } catch { /* cai na leitura por linhas */ }
+      return Array.isArray(o.ideias) ? limpar(o.ideias) : null;
+    } catch { /* JSON cortado: abaixo */ }
   }
-  // sem JSON (ou JSON cortado): aceita uma lista simples, uma sugestão por linha ("1. ...", "- ...")
+  if (a >= 0) {
+    // JSON cortado no meio: só as frases com as aspas fechadas (a última, sem fim, fica de fora)
+    const completas: string[] = [];
+    for (const m of texto.slice(a).matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+      try { completas.push(JSON.parse(`"${m[1]}"`) as string); } catch { /* ignora */ }
+    }
+    return limpar(completas.filter(x => x !== "ideias"));
+  }
+  // sem JSON: uma lista simples, uma sugestão por linha ("1. ...", "- ...")
   const linhas = texto.split("\n")
-    .map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/^"|",?$/g, "").trim())
-    .filter(l => l.length >= 20 && !/[{}\[\]]/.test(l) && !/^"?ideias"?\s*:/.test(l));
+    .map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim())
+    .filter(l => l.length >= 20);
   return limpar(linhas);
 }

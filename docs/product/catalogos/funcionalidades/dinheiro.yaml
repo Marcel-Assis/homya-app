@@ -235,6 +235,8 @@ funcionalidades:
       evidencia: src/dados/regras/analisesMais.ts#itensQueSairam
     - regra: A IA recebe o mês ou o ano já somado, sem nomes de pessoas, e devolve só sugestões (até 4); gasta 1 pedido da cota pela rota /chat com { avaliar } e não lê o banco.
       evidencia: supabase/functions/homya-mcp/sugestoes.ts#lerSugestoes
+    - regra: Se a resposta da IA vier sem JSON, lê uma sugestão por linha; se o JSON vier cortado, aproveita só as frases completas. Erro do servidor aparece como "A IA não respondeu direito desta vez", não como falta de internet (PR #394).
+      evidencia: src/dados/avaliarFinancas.ts#avaliarMes
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mercado

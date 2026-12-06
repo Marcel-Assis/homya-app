@@ -111,4 +111,8 @@ test('o servidor: o resumo tem de ser um objeto pequeno, e a resposta vira até 
   expect(lerSugestoes('{"ideias": [\n"Guarde R$ 200 logo que a renda cair.",\n"Reveja a conta de luz, que subiu R$ 40.",\n"Junt')).toEqual({
     ideias: ['Guarde R$ 200 logo que a renda cair.', 'Reveja a conta de luz, que subiu R$ 40.'],
   });
+  // cortado no meio de uma frase longa: a frase sem fim fica de fora
+  expect(lerSugestoes('{"ideias": [\n"Guarde R$ 200 logo que a renda cair.",\n"Reduza o limite do mercado de R$ 800 para R$')).toEqual({
+    ideias: ['Guarde R$ 200 logo que a renda cair.'],
+  });
 });
