@@ -1186,3 +1186,14 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas sentirem falta do + em Compras, ou se a janela do check atrasar quem está no mercado.
+- id: DEC-M-039
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: thread "Melhorar a experiência e vender o Plus" (projeto Homya), prints em project-files/ux-plus/v1 e "ok pode seguir com o lote 1" às 13:33Z
+  texto: 'Lote 1 da varredura de UX e do Plus: as travas do Plus (PreviaPlus) não borram nem mostram o diamante; mostram o começo da análise de verdade, apagado, com a faixa "No Homya Plus" e o botão "Experimentar 7 dias grátis", o mesmo dos cartões. No Grátis, o cartão do resultado do Plus aparece em uma aba por dia (a primeira que o mostra fica com o dia). O preço se diz de um jeito só: o da casa por mês e quanto dá por pessoa, sem "por dia". A tela do Plus mostra a linha do tempo do teste com as datas (hoje, o aviso 2 dias antes e o dia da cobrança). O aviso de perda do cartão fica em tom neutro. No Dinheiro, a seta do mês anterior fica com um cadeado pequeno no Grátis e as fichas das contas comuns ganham o +. Vieses só verdadeiros: sem contagem falsa, sem preço riscado inventado, "Agora não" e cancelar sempre fáceis.'
+  modulos:
+  - plus
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas do Grátis pararem de ver o convite, ou se o teste grátis tiver poucos começos.
