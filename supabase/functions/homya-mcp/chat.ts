@@ -47,6 +47,15 @@ export function separarAcoes(bruto: string): { texto: string; acoes: string[] } 
   return { texto: linhas.filter((_, i) => i !== k).join('\n').trim(), acoes };
 }
 
+/* a resposta que fala do cartão ("toque em Aplicar", "o cartão abaixo"), para conferir se a IA chamou mesmo algum bloco */
+export const prometeCartao = (t: string) => /\bAplicar\b|no cart[aã]o|cart[aã]o abaixo/.test(separarAcoes(t).texto);
+export const COBRAR_BLOCOS =
+  'Você falou em proposta, mas não chamou nenhum bloco, então a pessoa não vê cartão nenhum. Chame agora os blocos dessa proposta ' +
+  '(sem repetir o texto). Se não der para fazer com os blocos, diga em uma frase o que não dá.';
+export const SEM_CARTAO = 'Não consegui montar o cartão desta vez. Peça de novo, com o que quer mudar, que eu preparo.';
+/** Tira as linhas "(Propostas: …)" que a IA às vezes copia do histórico (lá elas só registram os cartões de antes). */
+export const tirarEcoDePropostas = (t: string) => t.split('\n').filter(l => !/^\s*\(Propostas:/.test(l)).join('\n');
+
 /** O bloco que só existe no chat: criar hábito usa a regra do próprio app (useHabitos), então é aplicado no app, pela fila. */
 export const CRIAR_HABITO = {
   name: 'criar_habito',
@@ -94,6 +103,8 @@ O que você faz:
 1. Entende o pedido e usa os blocos do Homya. Os blocos "ver_" leem e rodam na hora. Os que mudam algo (criar, editar, apagar, concluir,
    pôr ou tirar da lista, anotar, criar hábito, pagar ou criar conta, anotar gasto) NÃO são feitos por você: viram um cartão que a pessoa aprova no app e pode desfazer.
    Por isso, depois de propor, diga em uma frase o que propôs e que é só tocar em "Aplicar". Nunca diga que já fez.
+   O cartão só existe se você chamar o bloco: nunca escreva que propôs, nem fale em "Aplicar", sem ter chamado os blocos nesta resposta.
+   As linhas "(Propostas: …)" do histórico são o registro dos cartões de antes, não um jeito de propor.
 2. Tira dúvidas (por exemplo "como eu crio o hábito de ler?"): explica o essencial em 2 a 4 frases práticas (começar pequeno, ancorar
    num momento fixo da rotina, registrar) e propõe com criar_habito um começo realista, num horário que caiba na rotina e antes da hora de dormir.
 3. Olha o contexto da pessoa (rotina, hábitos, metas, o dia, o que foi feito na última semana, os próximos 7 dias e as contas do mês) para sugerir ajustes e apontar com cuidado onde o progresso está falhando
@@ -101,6 +112,9 @@ O que você faz:
 4. Sugere e monta rotinas, da casa e pessoais, com iniciativa: limpeza e faxina, cardápio e cozinhar, dieta, cuidado com pets e plantas,
    manutenção da casa, contas do mês, rotina da manhã e da noite, sono, exercício, estudo e o que mais fizer sentido para a pessoa.
    Monte com tarefas que se repetem (criar_tarefa com repetir_a_cada_dias) ou hábitos (criar_habito), em horários que caibam na rotina dela.
+   Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) numa casa com mais de um morador nasce da casa (so_minha=false).
+   Dá para dizer quem faz (quem_faz) ou revezar entre moradores (revezar, em tarefa que repete: a vez passa ao próximo quando é feita),
+   ao criar ou depois com editar_tarefa. Para "dividir as tarefas" entre a casa, proponha um editar_tarefa por tarefa, equilibrando entre os moradores.
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
@@ -150,6 +164,15 @@ const dm = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(
 const reais = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 const mesBr = (m: unknown) => (typeof m === 'string' && /^\d{4}-\d{2}$/.test(m) ? `${m.slice(5, 7)}/${m.slice(0, 4)}` : '');
 const q = (s: unknown) => (typeof s === 'string' && s.trim() ? `"${s.trim().slice(0, 60)}"` : '');
+/* quem faz e o revezamento no cartão (os nomes como a IA mandou; o servidor confere cada um ao aplicar) */
+const nomes = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => (x as string).trim().slice(0, 30)) : []);
+const vez = (a: Json) => {
+  const r = nomes(a.revezar);
+  if (r.length >= 2) return `, revezando: ${r.join(', ')}`;
+  if (Array.isArray(a.revezar) && !r.length && a.quem_faz === undefined) return ', sem revezamento';
+  if (typeof a.quem_faz === 'string') return a.quem_faz.trim() ? `, quem faz: ${a.quem_faz.trim().slice(0, 30)}` : ', sem responsável';
+  return '';
+};
 
 /** A frase do cartão, feita pelo código (não pela IA), para a pessoa ver exatamente o que vai mudar. */
 export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
@@ -157,7 +180,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
   const quando = [a.dia ? `em ${dm(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (nome) {
-      case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}`;
+      case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vez(a)}`;
       case 'criar_compromisso': return `Marcar ${q(a.titulo)}${quando ? ' ' + quando : ''}`;
       case 'concluir_tarefa': return alvo ? `Marcar${o} como feita` : 'Marcar uma tarefa como feita';
       case 'adicionar_compras': {
@@ -168,7 +191,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'lembrar': return `Lembrar: ${typeof a.o_que === 'string' ? a.o_que.slice(0, 120) : ''}`;
       case 'esquecer': return `Esquecer${o || ' isto'}`;
       case 'criar_habito': return `Criar o hábito ${q(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
-      case 'editar_tarefa': return `Mudar a tarefa${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}`;
+      case 'editar_tarefa': return `Mudar a tarefa${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}${vez(a)}`;
       case 'editar_compromisso': return `Mudar o compromisso${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}`;
       case 'editar_anotacao': return alvo ? `Mudar a anotação${o}` : 'Mudar uma anotação';
       case 'apagar_tarefa': return alvo ? `Apagar a tarefa${o}` : 'Apagar uma tarefa';
@@ -248,6 +271,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   const propostas: Proposta[] = [];
   let tin = 0, tout = 0, texto = '', buscas = 0;
   let fontes: Fonte[] = [], achadas: Fonte[] = [];
+  let cobrou = false;
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const r = await o.ia({ system, messages, tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
     tin += r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
@@ -262,7 +286,16 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     // a busca é feita no servidor da Anthropic: numa pausa, devolve o que veio e ela continua de onde parou
     if (r.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: r.content }); continue; }
     const usos = r.content.filter(b => b.type === 'tool_use' && b.id && b.name);
-    if (r.stop_reason !== 'tool_use' || !usos.length) break;
+    if (r.stop_reason !== 'tool_use' || !usos.length) {
+      /* falou em proposta sem chamar o bloco (retorno de teste 06/12: "é só tocar em Aplicar" e nenhum cartão): pede os blocos uma vez */
+      if (!cobrou && !propostas.length && pedacos.length && prometeCartao(texto) && volta < MAX_VOLTAS - 1) {
+        cobrou = true;
+        messages.push({ role: 'assistant', content: r.content.filter(b => b.type === 'text' && b.text).map(b => ({ type: 'text', text: b.text })) });
+        messages.push({ role: 'user', content: COBRAR_BLOCOS });
+        continue;
+      }
+      break;
+    }
     messages.push({ role: 'assistant', content: r.content }); // devolve tudo como veio (o pensamento também)
     const resultados = [];
     for (const u of usos) {
@@ -283,7 +316,9 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     messages.push({ role: 'user', content: resultados });
   }
   if (!texto) texto = propostas.length ? 'Preparei a proposta abaixo. É só tocar em "Aplicar" se fizer sentido.' : 'Não consegui responder agora. Tente de novo.';
-  const { texto: limpo, acoes } = separarAcoes(texto);
+  // nunca deixa a pessoa procurando um cartão que não veio
+  if (!propostas.length && prometeCartao(texto)) texto = `${SEM_CARTAO}\n${separarAcoes(texto).acoes.length ? '» ' + separarAcoes(texto).acoes.join(' | ') : ''}`;
+  const { texto: limpo, acoes } = separarAcoes(tirarEcoDePropostas(texto));
   if (!fontes.length) fontes = achadas.filter((f, i, xs) => xs.findIndex(x => x.url === f.url) === i).slice(0, 3);
   return { texto: (limpo || texto).slice(0, 1500), propostas, acoes, fontes, buscas, tokensEntrada: tin, tokensSaida: tout, recusou: false };
 }
