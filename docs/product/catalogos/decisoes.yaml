@@ -1176,3 +1176,14 @@ decisoes:
   - tarefas
   estado: aprovada pelo proprietário
   revisar_quando: Se poucas pessoas passarem da abertura, ou quando a tela de consentimento da IA entrar no fluxo.
+- id: DEC-M-039
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Ajustar visual, ícone e guia de uso" (projeto Homya), retornos de teste e mensagem do Gus às 12:56Z ("gostei das versoes menos das do fundo verde, pode tirar elas e prosseguir"), prints em project-files/ajustes-visual-icone/6-icone-candidatos-v2-liso.png'
+  texto: 'O ícone do app passa a ser o "homya." escrito, branco no preto com o ponto verde (o H sai do padrão). Em Aparência dá para escolher o ponto nas outras cores da casa (azul, âmbar, ametista; Plus), o "homya." no fundo branco e o H no preto e no branco (de todo mundo). Fundo liso, sem as ondas da Seda e sem os de fundo verde. Os desenhos saem de lojas/icones_homya.js. Também na Seda: a faixa da conta e a barra de "Para onde foi" usam a cor do tipo (corDoTipo), e o título das Compras é "Compras". O reflexo nas dobras do fundo escuro foi tentado e recusado.'
+  modulos:
+  - personalizacao
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado.

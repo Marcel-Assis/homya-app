@@ -5277,7 +5277,8 @@
   "src/dados/regras/icone.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
-    "P-APARENCIA-ICONE"
+    "P-APARENCIA-ICONE",
+    "personalizacao.aparencia"
    ]
   },
   "src/dados/regras/instalar.ts": {
