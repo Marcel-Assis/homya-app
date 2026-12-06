@@ -15,7 +15,7 @@ import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
@@ -37,7 +37,7 @@ type Props = {
   /* o toque no título (no Dinheiro, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
   /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
-  ia?: { sugestoes: string[]; aoTocar: () => void };
+  ia?: { sugestoes: string[]; aoTocar: () => void; botaoAoLado?: boolean };
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
   /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
@@ -81,7 +81,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia ? ALTURA_DO_CAMPO_EMBAIXO : 0),
+          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia && !ia.botaoAoLado ? ALTURA_DO_CAMPO_EMBAIXO : 0),
           paddingHorizontal: ESPACO_SEDA[6],
         }}>
         <View style={s.topo}>
@@ -115,8 +115,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         <View style={s.conteudo}>{children}</View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele */}
-      {ia ? <CampoEmbaixo ia={ia} baixo={insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[2] + ESPACO_SEDA[3]} /> : null}
+      {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele.
+          Em Compras, o carrinho fica ao lado do campo, na mesma linha, para os dois não cobrirem o "Anotar item" (Gus 06/12/2026) */}
+      {ia ? <CampoEmbaixo ia={ia} baixo={insets.bottom + BAIXO_DO_CAMPO_IA} /> : null}
     </View>
   );
 }
@@ -130,7 +131,7 @@ function CampoEmbaixo({ ia, baixo }: { ia: NonNullable<Props['ia']>; baixo: numb
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }] }));
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, anim]}>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, ia.botaoAoLado && { right: ESPACO_SEDA[4] + BOTAO_AO_LADO_DO_CAMPO + ESPACO_SEDA[2] }, anim]}>
       <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} />
     </Animated.View>
   );

@@ -5,6 +5,9 @@ import { useSyncExternalStore } from 'react';
 
 let escondido = false;
 let ultimo = 0;
+/* um campo de texto com o foco (o "Anotar item" de Compras): o + e o campo da IA ficam escondidos até ele perder o foco,
+   para não cobrirem o campo nem as sugestões dele (Gus, 06/12/2026, print do "Anotar item" coberto) */
+let digitando = false;
 let parou: ReturnType<typeof setTimeout> | undefined;
 /* sem evento de rolagem por este tempo (o embalo do dedo também conta), a rolagem parou e o + volta */
 export const VOLTA_AO_PARAR_MS = 700;
@@ -17,6 +20,7 @@ const trocar = (v: boolean) => {
 
 /* y: a rolagem de agora; perto do alto, sempre à vista; 8 px de folga para o tremor do dedo não piscar o botão */
 export function aoRolar(y: number) {
+  if (digitando) return void (ultimo = y);
   clearTimeout(parou);
   parou = setTimeout(() => trocar(false), VOLTA_AO_PARAR_MS);
   if (y < 40) trocar(false);
@@ -27,9 +31,16 @@ export function aoRolar(y: number) {
 }
 /* trocou de aba ou de página: o + volta */
 export function mostrarMais() {
+  digitando = false;
   clearTimeout(parou);
   ultimo = 0;
   trocar(false);
+}
+/* o campo ganhou (true) ou perdeu (false) o foco */
+export function aoDigitar(v: boolean) {
+  digitando = v;
+  clearTimeout(parou);
+  trocar(v);
 }
 export const maisEscondido = () => escondido;
 export const useMaisEscondido = () =>

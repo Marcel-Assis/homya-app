@@ -10,6 +10,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Plus } from 'lucide-react-native';
 
 import { Icone, Texto, type CampoRef, EntradaDeTexto } from '@/components/ui';
+import { aoDigitar } from '@/components/ui/rolagem';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -40,6 +41,8 @@ export function CampoAnotar({
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
   const [foco, setFoco] = useState(false);
+  /* saiu da tela com o foco no campo: o + e o campo da IA voltam */
+  useEffect(() => () => aoDigitar(false), []);
   const enviar = () => {
     if (!texto.trim()) return;
     aoAnotar(texto);
@@ -75,11 +78,11 @@ export function CampoAnotar({
           <EntradaDeTexto
             ref={campo}
             semContorno
-            onFocus={() => setFoco(true)}
-            onBlur={() => setFoco(false)}
             value={texto}
             onChangeText={setTexto}
             onSubmitEditing={enviar}
+            onFocus={() => (setFoco(true), aoDigitar(true))}
+            onBlur={() => (setFoco(false), aoDigitar(false))}
             submitBehavior="submit"
             multiline={NATIVO && colar}
             scrollEnabled={false}

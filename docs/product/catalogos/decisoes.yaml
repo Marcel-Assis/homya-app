@@ -1176,6 +1176,16 @@ decisoes:
   - tarefas
   estado: aprovada pelo proprietário
   revisar_quando: Se poucas pessoas passarem da abertura, ou quando a tela de consentimento da IA entrar no fluxo.
+- id: DEC-M-038
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: thread "Melhorar o carrinho de Compras" (projeto Homya), retornos de teste do Gus de 06/12 e "ok" às 12:52Z aos prints em project-files/compras-carrinho (PR #379)
+  texto: 'Em Compras, o botão flutuante é o carrinho, no lugar do +: sempre lá, com o número de itens num balão, na mesma linha do campo da IA, e abre o No mercado. O cartão Para comprar não tem botão de ir ao mercado; embaixo mostra o carrinho, a última compra e o mercado do mês. O check do item já pergunta preço, quantidade, marca e embalagens iguais, com Pular para pôr como está. Com o foco no Anotar item, o botão e o campo da IA somem.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas sentirem falta do + em Compras, ou se a janela do check atrasar quem está no mercado.
 - id: DEC-M-039
   quem: Gus
   datas:
