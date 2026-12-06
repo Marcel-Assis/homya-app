@@ -1,31 +1,32 @@
 /* Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: "muito simples pra podermos esconder; mais
    detalhada e exata pro usuário entender sua vida financeira, com uma IA pra avaliar e sugerir melhorias"). Só com o que já
-   saiu, sem previsão (Gus 22/11: a previsão mora na Sobra de Finanças). Mês, de cima para baixo:
-   1. o mês em números: o que saiu, contra o mesmo dia do mês passado, o que entrou, o que foi guardado, o que sobrou e por dia;
-   2. a avaliação da IA (1 pedido; fica guardada no aparelho);
+   saiu, sem previsão (Gus 22/11: a previsão mora na Sobra de Finanças). Nada repete o cartão do mês de Finanças (o que saiu,
+   a renda, a sobra e os limites ficam lá; Gus 06/12). Mês, de cima para baixo:
+   1. a comparação com o mês passado, quanto da renda e por dia; 2. as sugestões da IA (1 pedido; ficam guardadas no aparelho);
    3. para onde foi: a barra por tipo e cada tipo abre os itens dele (os itens somam o tipo, os tipos somam o total);
-   4. de todo mês e do dia a dia; 5. as maiores saídas; 6. as contas que vieram diferentes da média; 7. os limites;
-   8. o mercado; 9. os últimos 6 meses; 10. por bolso e por pessoa.
-   Ano: o que saiu, a média, o que sobrou, o mês a mês e para onde foi no ano. Regras em src/dados/regras/analises.ts e analisesMais.ts. */
+   4. fixas e dia a dia; 5. as maiores saídas; 6. as contas que vieram diferentes da média; 7. o mercado; 8. os últimos 6 meses;
+   9. por bolso e por pessoa.
+   Ano: o total, a média, o que sobrou e quanto da renda; as sugestões da IA; o mês a mês; para onde foi (com o que entrou em cada
+   tipo, o mesmo nome junto); o que mais subiu; fixas e dia a dia; onde mais foi dinheiro; o mercado; cada mês.
+   Regras em src/dados/regras/analises.ts e analisesMais.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sparkles } from 'lucide-react-native';
 
-import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda, Troca, Vazio } from '@/components/ui';
+import { AbasSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
 import { PreviaPlus } from '@/components/eu/Plus';
 import { PreviaDivisao } from '@/components/eu/Previas';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
-import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useBolsos } from '@/dados/bolsos';
 import { usePerfil } from '@/dados/perfil';
 import { avaliacaoGuardada, avaliarMes, type Avaliacao } from '@/dados/avaliarFinancas';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
-import { contasQueMudaram, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoParaIA, ritmo } from '@/dados/regras/analisesMais';
+import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoDoAnoParaIA, resumoParaIA, ritmo, type ItemSaiu } from '@/dados/regras/analisesMais';
 import { porBolso, totalDoMes, type Vista } from '@/dados/regras/dinheiro';
 import { planoDoMes } from '@/dados/regras/plano';
 import { corDoTipo } from '@/dados/regras/dinheiroSeda';
@@ -80,10 +81,16 @@ export default function Analises() {
     const lims = k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo').lims : [];
     return { itens, fd: fixasEDiaADia(itens), r: ritmo(A.total, k, hoje), mudaram: contasQueMudaram(d, k, vista), mk: mercadoDoMes(A.T.M, antes), lims };
   }, [A, d, k, euU, hoje, vista, agora, planoAt]);
+  // o ano em detalhe: os itens agrupados pelo nome, fixas × dia a dia, o mercado, o que mais subiu e as contas que subiram
+  const Z = useMemo(() => {
+    if (!ANO) return null;
+    const meses = ANO.feitos.map(r => ({ k: r.k, M: r.T.M, tipos: r.T.tipos, renda: r.T.M.renda, sobra: r.sobra }));
+    return { det: anoEmDetalhe(meses), subiram: contasQueSubiramNoAno(d, Y, vista), itens: meses.flatMap(x => itensQueSairam(x.M)) };
+  }, [ANO, d, Y, vista]);
   const atual = k === agora;
-  const sobrou = A ? A.T.M.renda - A.total - A.T.M.guardado : 0;
 
-  /* a avaliação da IA: a guardada deste mês e desta vista aparece na hora; pedir de novo gasta 1 pedido */
+  /* as sugestões da IA: as guardadas deste mês (ou ano) e desta vista aparecem na hora; pedir de novo gasta 1 pedido */
+  const chaveIA = periodo === 'mes' ? k : String(Y);
   const [aval, setAval] = useState<Avaliacao | null>(null);
   const [avaliando, setAvaliando] = useState(false);
   const [erroIA, setErroIA] = useState('');
@@ -91,26 +98,66 @@ export default function Analises() {
     let vivo = true;
     setAval(null);
     setErroIA('');
-    avaliacaoGuardada(euU, k, filtro).then(a => vivo && setAval(a));
+    avaliacaoGuardada(euU, chaveIA, filtro).then(a => vivo && setAval(a));
     return () => {
       vivo = false;
     };
-  }, [euU, k, filtro]);
+  }, [euU, chaveIA, filtro]);
   const avaliar = async () => {
-    if (!A || !X) return;
+    const resumo =
+      A && X
+        ? resumoParaIA({
+            mes: `${nomeMes(k)} de ${k.slice(0, 4)}`, atual, dia: deYmd(hoje).getDate(), renda: A.T.M.renda, saiu: A.total, guardado: A.T.M.guardado,
+            antes: A.ate ? A.ate.antes : A.antes, fatias: A.partes, fixas: X.fd.fixas, dia_a_dia: X.fd.dia, maiores: X.itens, mudaram: X.mudaram, mercado: X.mk,
+            limites: X.lims, seis: A.seis,
+          })
+        : ANO && Z
+          ? resumoDoAnoParaIA({
+              ano: Y, meses: ANO.feitos.map(r => ({ k: r.k, saiu: r.T.saiu, sobra: r.sobra })), total: ANO.total, media: ANO.media, guardou: ANO.guardou,
+              fatias: ANO.partes, det: Z.det, subiram: Z.subiram,
+            })
+          : null;
+    if (!resumo) return;
     setAvaliando(true);
     setErroIA('');
-    const resumo = resumoParaIA({
-      mes: `${nomeMes(k)} de ${k.slice(0, 4)}`, atual, dia: deYmd(hoje).getDate(), renda: A.T.M.renda, saiu: A.total, guardado: A.T.M.guardado,
-      antes: A.ate ? A.ate.antes : A.antes, fatias: A.partes, fixas: X.fd.fixas, dia_a_dia: X.fd.dia, maiores: X.itens, mudaram: X.mudaram, mercado: X.mk,
-      limites: X.lims, seis: A.seis,
-    });
-    const r = await avaliarMes(euU, k, filtro, resumo);
+    const r = await avaliarMes(euU, chaveIA, filtro, resumo);
     setAvaliando(false);
     if (r.ok) setAval(r.a);
     else setErroIA(r.erro);
   };
   const temIA = !ligados || plano !== 'free';
+
+  /* o cartão das sugestões da IA (no mês e no ano): antes, o que ela faz; depois, as sugestões numeradas */
+  const blocoIA = (oQue: 'mês' | 'ano') =>
+    temIA ? (
+      <SecaoSeda titulo={`Sugestões da IA para o seu ${oQue}`}>
+        <CartaoVidro>
+          {aval ? (
+            <View style={s.aval}>
+              {aval.ideias.map((l, i) => (
+                <View key={l} style={s.iaLinha}>
+                  <Text style={[s.iaNumero, { color: cores.marca }]}>{i + 1}</Text>
+                  <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>{l}</Text>
+                </View>
+              ))}
+              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`Feitas em ${curto(aval.em.slice(0, 10))} com os números desta tela. A IA pode errar: confira antes de mudar algo.`}</Text>
+              <BotaoSeda titulo="Sugerir de novo (1 pedido)" contorno enviando={avaliando} onPress={avaliar} />
+            </View>
+          ) : (
+            <View style={s.aval}>
+              <View style={s.iaLinha}>
+                <Sparkles color={cores.marca} size={tam(20)} strokeWidth={2} />
+                <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>
+                  {`A IA lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
+                </Text>
+              </View>
+              <BotaoSeda titulo={`Pedir sugestões (1 pedido)`} enviando={avaliando} onPress={avaliar} />
+            </View>
+          )}
+          {erroIA ? <Text style={[s.pequeno, { color: cores.erro }]}>{erroIA}</Text> : null}
+        </CartaoVidro>
+      </SecaoSeda>
+    ) : null;
 
   const nav = (rotulo: string, antes: () => void, depois: () => void, podeAntes: boolean, podeDepois: boolean) => (
     <View style={s.nav}>
@@ -125,9 +172,11 @@ export default function Analises() {
   );
 
   /* uma linha por tipo, com a cor dele; o toque abre os itens que somam o tipo */
-  const fatiasComItens = (l: Fatia[], mesAntes?: string) =>
+  const fatiasComItens = (l: Fatia[], todos: ItemSaiu[], mesAntes?: string, noAno?: boolean) =>
     l.map(f => {
-      const ab = aberta === f.tipo, its = X ? itensDaFatia(X.itens, f.tipo, l) : [];
+      const ab = aberta === f.tipo, soltos = itensDaFatia(todos, f.tipo, l);
+      // no ano, o mesmo nome junta numa linha ("iFood · 12 vezes")
+      const its = noAno ? agrupar(soltos).map(g => ({ t: g.t, v: g.v, d: '', sub: g.n > 1 ? `${g.n} vezes` : '1 vez', tipo: g.tipo })) : soltos;
       const dif = f.antes != null && mesAntes ? f.v - f.antes : 0;
       return (
         <View key={f.tipo}>
@@ -229,73 +278,44 @@ export default function Analises() {
           {A && X ? (
             A.total > 0 ? (
               <View style={s.blocos}>
-                {/* 1. o mês em números */}
-                <CartaoVidro>
-                  <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{atual ? 'SAIU ATÉ HOJE' : `SAIU EM ${nomeMes(k).toUpperCase()}`}</Text>
-                  <Text style={[s.numero, { color: cores.texto }]} accessibilityLiveRegion="polite">
-                    {brl(A.total)}
-                  </Text>
-                  {A.ate && A.ate.antes > 0 && !A.T.M.parteCasa ? (
-                    <Text style={[s.detalhe, { color: A.total > A.ate.antes ? cores.alerta : cores.ok }]}>
-                      {Math.abs(A.total - A.ate.antes) < 1 ? `Igual a ${curto(A.ate.dia)}` : `${brl(Math.abs(A.total - A.ate.antes))} ${A.total > A.ate.antes ? 'a mais' : 'a menos'} que até ${curto(A.ate.dia)}`}
-                    </Text>
-                  ) : A.antes ? (
-                    <Text style={[s.detalhe, { color: A.total > A.antes ? cores.alerta : cores.ok }]}>
-                      {`${brl(Math.abs(A.total - A.antes))} ${A.total > A.antes ? 'a mais' : 'a menos'} que ${nomeMes(somarMeses(k, -1))}`}
-                    </Text>
-                  ) : null}
-                  {A.T.M.renda > 0 ? (
-                    <View style={s.rendaBarra}>
-                      <BarraSeda parte={A.total / A.T.M.renda} tom={A.total > A.T.M.renda ? 'erro' : A.total > A.T.M.renda * 0.8 ? 'alerta' : 'ok'} rotulo={`Saiu ${pct((A.total / A.T.M.renda) * 100)} da renda`} />
-                      <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`${pct((A.total / A.T.M.renda) * 100)} do que entrou`}</Text>
-                    </View>
-                  ) : null}
-                  <View style={s.minis}>
-                    {A.T.M.renda > 0 ? numeroPequeno('Entrou', brl(A.T.M.renda)) : null}
-                    {A.T.M.guardado > 0 ? numeroPequeno('Guardou', brl(A.T.M.guardado), 'ok') : null}
-                    {A.T.M.renda > 0 ? numeroPequeno(atual ? 'Sobra até agora' : 'Sobrou', `${sobrou < 0 ? '−' : ''}${brl(Math.abs(sobrou))}`, sobrou < 0 ? 'erro' : undefined) : null}
-                    {numeroPequeno('Por dia', brl(X.r.porDia))}
-                  </View>
-                  {atual ? <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Só o que já saiu. O que falta pagar fica em Finanças.</Text> : null}
-                </CartaoVidro>
-
-                {/* 2. a avaliação da IA */}
-                {temIA ? (
-                  <SecaoSeda titulo="O que a IA acha do seu mês">
+                {/* 1. a comparação (o que saiu, a renda e a sobra já estão no cartão do mês de Finanças, Gus 06/12: aqui, só o que compara) */}
+                {(() => {
+                  const ref = A.ate && A.ate.antes > 0 && !A.T.M.parteCasa ? { v: A.ate.antes, txt: `que até ${curto(A.ate.dia)}` } : A.antes ? { v: A.antes, txt: `que em ${nomeMes(somarMeses(k, -1))}` } : null;
+                  const dif = ref ? A.total - ref.v : 0;
+                  return (
                     <CartaoVidro>
-                      {aval ? (
-                        <View style={s.aval}>
-                          {aval.bem.length ? <Grupinho titulo="Está indo bem" linhas={aval.bem} cor="ok" /> : null}
-                          {aval.atencao.length ? <Grupinho titulo="Pede atenção" linhas={aval.atencao} cor="alerta" /> : null}
-                          {aval.ideias.length ? <Grupinho titulo="Ideias para sobrar mais" linhas={aval.ideias} cor="marca" numerada /> : null}
-                          <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`Feita em ${curto(aval.em.slice(0, 10))} com os números desta tela. A IA pode errar: confira antes de mudar algo.`}</Text>
-                          <BotaoSeda titulo="Avaliar de novo (1 pedido)" contorno enviando={avaliando} onPress={avaliar} />
-                        </View>
+                      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{ref ? `COMPARADO A ${nomeMes(somarMeses(k, -1)).toUpperCase()}` : 'O RITMO DO MÊS'}</Text>
+                      {ref ? (
+                        <>
+                          <Text style={[s.numero, { color: Math.abs(dif) < 1 ? cores.texto : dif > 0 ? cores.alerta : cores.ok }]} accessibilityLiveRegion="polite">
+                            {Math.abs(dif) < 1 ? 'Igual' : `${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'}`}
+                          </Text>
+                          <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`${atual ? 'Saiu até hoje' : 'Saiu'} ${brl(A.total)}, ${ref.txt} saiu ${brl(ref.v)}.`}</Text>
+                        </>
                       ) : (
-                        <View style={s.aval}>
-                          <View style={s.iaLinha}>
-                            <Sparkles color={cores.marca} size={tam(20)} strokeWidth={2} />
-                            <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>
-                              A IA lê os números desta tela e diz o que está indo bem, o que pede atenção e até 3 ideias para sobrar mais no mês.
-                            </Text>
-                          </View>
-                          <BotaoSeda titulo="Avaliar meu mês (1 pedido)" enviando={avaliando} onPress={avaliar} />
-                        </View>
+                        <Text style={[s.numero, { color: cores.texto }]}>{`${brl(X.r.porDia)} por dia`}</Text>
                       )}
-                      {erroIA ? <Text style={[s.pequeno, { color: cores.erro }]}>{erroIA}</Text> : null}
+                      <View style={s.minis}>
+                        {A.T.M.renda > 0 ? numeroPequeno('Da renda', pct((A.total / A.T.M.renda) * 100), A.total > A.T.M.renda ? 'erro' : undefined) : null}
+                        {ref ? numeroPequeno('Por dia', brl(X.r.porDia)) : null}
+                        {A.T.M.guardado > 0 ? numeroPequeno('Guardou', brl(A.T.M.guardado), 'ok') : null}
+                      </View>
                     </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
+                  );
+                })()}
+
+                {/* 2. as sugestões da IA */}
+                {blocoIA('mês')}
 
                 {/* 3. para onde foi, com os itens de cada tipo */}
-                <SecaoSeda titulo="Para onde foi" nota="Toque num tipo para ver cada coisa que entrou nele.">
+                <SecaoSeda titulo={`Para onde foram ${brl(A.total)}`} nota="Toque num tipo para ver cada coisa que entrou nele.">
                   <CartaoVidro>
                     <View style={[s.barraTipos, { backgroundColor: cores.barra }]} accessibilityLabel={`Por tipo: ${A.partes.map(f => `${nomeDoTipo(f.tipo)} ${pct(f.pct)}`).join(', ')}`}>
                       {A.partes.map(f => (
                         <View key={f.tipo} style={{ flex: Math.max(0.01, f.v), backgroundColor: cores[corDaFatia(f.tipo)] }} />
                       ))}
                     </View>
-                    {fatiasComItens(A.partes, atual ? undefined : nomeMes(somarMeses(k, -1)))}
+                    {fatiasComItens(A.partes, X.itens, atual ? undefined : nomeMes(somarMeses(k, -1)))}
                   </CartaoVidro>
                 </SecaoSeda>
 
@@ -338,25 +358,6 @@ export default function Analises() {
                             valor={sinal(x.dif)}
                             tomValor={x.dif > 0 ? 'alerta' : 'ok'}
                           />
-                        </View>
-                      ))}
-                    </CartaoVidro>
-                  </SecaoSeda>
-                ) : null}
-
-                {/* 7. os limites do mês */}
-                {X.lims.length ? (
-                  <SecaoSeda titulo="Limites do mês">
-                    <CartaoVidro>
-                      {X.lims.map(x => (
-                        <View key={x.c} style={s.limite}>
-                          <View style={s.limiteLinha}>
-                            <Text style={[s.fatiaNome, s.flex, { color: cores.texto }]}>{nomeNoPlano(x.c)}</Text>
-                            <Text style={[s.pequeno, { color: x.sobra < 0 ? cores.erro : cores['texto-suave'] }]}>
-                              {x.sobra < 0 ? `passou ${brl(-x.sobra)}` : `${brl(x.v)} de ${brl(x.L)}`}
-                            </Text>
-                          </View>
-                          <BarraSeda parte={x.v / x.L} tom={x.sobra < 0 ? 'erro' : x.sobra < x.L * 0.2 ? 'alerta' : 'ok'} rotulo={`${nomeNoPlano(x.c)}: ${brl(x.v)} de ${brl(x.L)}`} />
                         </View>
                       ))}
                     </CartaoVidro>
@@ -422,9 +423,10 @@ export default function Analises() {
             ) : (
               <Vazio icone={ChartPie} titulo="Nada para analisar" texto="Use a seta para ver outro mês, ou volte ao mês e anote as contas." />
             )
-          ) : ANO ? (
+          ) : ANO && Z ? (
             ANO.feitos.length ? (
               <View style={s.blocos}>
+                {/* 1. o ano em números */}
                 <CartaoVidro>
                   <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{`SAIU EM ${Y}`}</Text>
                   <Text style={[s.numero, { color: cores.texto }]}>{brl(ANO.total)}</Text>
@@ -432,6 +434,7 @@ export default function Analises() {
                     {numeroPequeno('Por mês', brl(ANO.media))}
                     {ANO.guardou ? numeroPequeno('Guardou', brl(ANO.guardou), 'ok') : null}
                     {ANO.comRenda ? numeroPequeno(ANO.sobrou < 0 ? 'Faltou' : 'Sobrou', brl(Math.abs(ANO.sobrou)), ANO.sobrou < 0 ? 'erro' : undefined) : null}
+                    {Z.det.taxa != null ? numeroPequeno('Da renda sobrou', pct(Z.det.taxa), Z.det.taxa < 0 ? 'erro' : undefined) : null}
                   </View>
                   {ANO.caro && ANO.feitos.length > 1 ? (
                     <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
@@ -439,20 +442,90 @@ export default function Analises() {
                     </Text>
                   ) : null}
                 </CartaoVidro>
+
+                {/* 2. as sugestões da IA para o ano */}
+                {blocoIA('ano')}
+
+                {/* 3. mês a mês */}
                 <SecaoSeda titulo="Mês a mês" nota={ANO.semDados ? `${ANO.semDados} ${ANO.semDados === 1 ? 'mês' : 'meses'} sem dados: nada foi anotado.` : undefined}>
                   <CartaoVidro>{colunas(ANO.linhas.map(r => ({ k: r.k, v: r.T?.saiu ?? 0 })), ANO.caro?.k ?? '', ANO.media)}</CartaoVidro>
                 </SecaoSeda>
-                <SecaoSeda titulo="Para onde foi no ano">
+
+                {/* 4. para onde foi no ano, com o que entrou em cada tipo (o mesmo nome numa linha) */}
+                <SecaoSeda titulo={`Para onde foram ${brl(ANO.total)}`} nota="Toque num tipo para ver o que entrou nele no ano.">
                   <CartaoVidro>
-                    {ANO.partes.map((f, i) => (
-                      <View key={f.tipo}>
+                    <View style={[s.barraTipos, { backgroundColor: cores.barra }]} accessibilityLabel={`Por tipo: ${ANO.partes.map(f => `${nomeDoTipo(f.tipo)} ${pct(f.pct)}`).join(', ')}`}>
+                      {ANO.partes.map(f => (
+                        <View key={f.tipo} style={{ flex: Math.max(0.01, f.v), backgroundColor: cores[corDaFatia(f.tipo)] }} />
+                      ))}
+                    </View>
+                    {fatiasComItens(ANO.partes, Z.itens, undefined, true)}
+                  </CartaoVidro>
+                </SecaoSeda>
+
+                {/* 5. o que mais subiu: o tipo nos últimos 3 meses e as contas do primeiro ao último mês pago */}
+                {Z.det.subiu || Z.subiram.length ? (
+                  <SecaoSeda titulo="O que mais subiu">
+                    <CartaoVidro>
+                      {Z.det.subiu ? (
+                        <LinhaSeda
+                          titulo={nomeDoTipo(Z.det.subiu.tipo)}
+                          detalhe={`média de ${brl(Z.det.subiu.agora)} nos últimos 3 meses, contra ${brl(Z.det.subiu.antes)} antes`}
+                          valor={sinal(Z.det.subiu.agora - Z.det.subiu.antes)}
+                          tomValor="alerta"
+                        />
+                      ) : null}
+                      {Z.subiram.map((x, i) => (
+                        <View key={x.t}>
+                          {i || Z.det.subiu ? <DivisorSeda /> : null}
+                          <LinhaSeda titulo={x.t} detalhe={`de ${brl(x.media)} para ${brl(x.v)} no ano`} valor={sinal(x.dif)} tomValor="alerta" />
+                        </View>
+                      ))}
+                    </CartaoVidro>
+                  </SecaoSeda>
+                ) : null}
+
+                {/* 6. fixas × dia a dia no ano */}
+                {Z.det.fd.fixas > 0 && Z.det.fd.dia > 0 ? (
+                  <SecaoSeda titulo="Contas fixas e dia a dia">
+                    <CartaoVidro>
+                      <PreviaDivisao
+                        linhas={[
+                          { nome: 'Contas fixas', parte: Z.det.fd.fixas / Z.det.fd.total, cor: 'cat-casa', detalhe: `${brl(Z.det.fd.fixas)} · ${brl(Z.det.fd.fixas / ANO.feitos.length)}/mês` },
+                          { nome: 'Dia a dia', parte: Z.det.fd.dia / Z.det.fd.total, cor: 'cat-servicos', detalhe: `${brl(Z.det.fd.dia)} · ${brl(Z.det.fd.dia / ANO.feitos.length)}/mês` },
+                        ]}
+                      />
+                    </CartaoVidro>
+                  </SecaoSeda>
+                ) : null}
+
+                {/* 7. onde mais foi dinheiro no ano (o mesmo nome junto) */}
+                <SecaoSeda titulo="Onde mais foi dinheiro" nota="O mesmo nome somado no ano.">
+                  <CartaoVidro>
+                    {Z.det.grupos.slice(0, 6).map((g, i) => (
+                      <View key={`${g.tipo}-${g.t}`}>
                         {i ? <DivisorSeda /> : null}
-                        <LinhaSeda titulo={nomeDoTipo(f.tipo)} detalhe={pct(f.pct)} valor={brl(f.v)} />
+                        <LinhaSeda titulo={g.t} detalhe={[nomeDoTipo(g.tipo), g.n > 1 ? `${g.n} vezes` : ''].filter(Boolean).join(' · ')} valor={brl(g.v)} />
                       </View>
                     ))}
                   </CartaoVidro>
                 </SecaoSeda>
-                <SecaoSeda titulo={ANO.comRenda ? 'Sobrou em cada mês' : 'Cada mês'}>
+
+                {/* 8. o mercado no ano */}
+                {Z.det.mercado.idas ? (
+                  <SecaoSeda titulo="Mercado no ano">
+                    <CartaoVidro>
+                      <View style={s.minis}>
+                        {numeroPequeno('Idas', String(Z.det.mercado.idas))}
+                        {numeroPequeno('Por ida', brl(Z.det.mercado.porIda))}
+                        {numeroPequeno('Por mês', brl(Z.det.mercado.total / ANO.feitos.length))}
+                      </View>
+                    </CartaoVidro>
+                  </SecaoSeda>
+                ) : null}
+
+                {/* 9. cada mês (o toque abre a análise dele) */}
+                <SecaoSeda titulo={ANO.comRenda ? 'Sobrou em cada mês' : 'Cada mês'} nota="Toque num mês para ver a análise dele.">
                   <CartaoVidro>
                     {ANO.feitos
                       .slice()
@@ -489,22 +562,6 @@ export default function Analises() {
   );
 }
 
-/* um grupo da avaliação: o título na cor dele e as linhas */
-function Grupinho({ titulo, linhas, cor, numerada }: { titulo: string; linhas: string[]; cor: CorSeda; numerada?: boolean }) {
-  const { cores } = useSeda();
-  return (
-    <View style={s.grupinho}>
-      <Text style={[s.rotulo, { color: cores[cor] }]}>{titulo.toUpperCase()}</Text>
-      {linhas.map((l, i) => (
-        <View key={l} style={s.iaLinha}>
-          <Text style={[s.detalhe, { color: cores[cor], minWidth: tam(14) }]}>{numerada ? `${i + 1}.` : '•'}</Text>
-          <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>{l}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
   flex: { flex: 1 },
   topo: { gap: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[3] },
@@ -522,7 +579,7 @@ const s = StyleSheet.create({
   miniValor: { fontSize: tam(16), fontFamily: FONTE.semi },
   aval: { gap: ESPACO_SEDA[3] },
   iaLinha: { flexDirection: 'row', gap: ESPACO_SEDA[2], alignItems: 'flex-start' },
-  grupinho: { gap: ESPACO_SEDA[1] },
+  iaNumero: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.semi, minWidth: tam(14) },
   barraTipos: { flexDirection: 'row', height: tam(12), borderRadius: RAIO_SEDA.pilula, overflow: 'hidden', gap: 2, marginBottom: ESPACO_SEDA[2] },
   fatia: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 52, paddingVertical: ESPACO_SEDA[2] },
   ponto: { width: tam(10), height: tam(10), borderRadius: tam(5) },

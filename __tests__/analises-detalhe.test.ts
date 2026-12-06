@@ -1,9 +1,9 @@
 /* As Análises detalhadas (Gus 06/12/2026: "mais detalhada e exata"): os itens de cada tipo somam o tipo e o total, fixas × dia a dia,
    o ritmo, a conta que mudou contra a média, o mercado e o resumo que vai para a IA. Hoje é quarta, 21/10/2026. */
-import { analiseDoMes } from '../src/dados/regras/analises';
-import { contasQueMudaram, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoParaIA, ritmo } from '../src/dados/regras/analisesMais';
+import { analiseDoMes, anoDinheiro } from '../src/dados/regras/analises';
+import { agrupar, anoEmDetalhe, contasQueMudaram, contasQueSubiramNoAno, fixasEDiaADia, itensDaFatia, itensQueSairam, mercadoDoMes, resumoParaIA, ritmo } from '../src/dados/regras/analisesMais';
 import { lerAvaliacao } from '../src/dados/avaliarFinancas';
-import type { DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { centavos, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import type { Conta } from '../src/dados/regras/hoje';
 
 jest.mock('../src/dados/supabase', () => ({ supabase: { functions: { invoke: jest.fn() } } }));
@@ -71,8 +71,26 @@ test('o resumo para a IA vai em números redondos e sem os gastos pequenos além
   expect(JSON.stringify(r).length).toBeLessThan(2500);
 });
 
-test('a resposta da IA: só listas de texto, curtas e com limite de linhas', () => {
-  expect(lerAvaliacao({ bem: ['a', 'b', 'c'], atencao: ['x'], ideias: ['1', '2', '3', '4'] }, 'agora')).toEqual({ bem: ['a', 'b'], atencao: ['x'], ideias: ['1', '2', '3'], em: 'agora' });
-  expect(lerAvaliacao({ bem: [3, null], ideias: '' })).toBeNull();
+test('a resposta da IA: só sugestões, curtas e no máximo 4', () => {
+  expect(lerAvaliacao({ ideias: ['1', '2', '3', '4', '5'], bem: ['x'] }, 'agora')).toEqual({ ideias: ['1', '2', '3', '4'], em: 'agora' });
+  expect(lerAvaliacao({ ideias: [3, null, ''] })).toBeNull();
   expect(lerAvaliacao('texto solto')).toBeNull();
+});
+
+test('o ano: o mesmo nome junta numa linha, e o detalhe soma igual aos meses', () => {
+  const g = agrupar([
+    { t: 'iFood', v: 40, d: '', tipo: 'Comer fora', sub: '', fixa: false },
+    { t: 'ifood ', v: 60, d: '', tipo: 'Comer fora', sub: '', fixa: false },
+    { t: 'Luz', v: 150, d: '', tipo: 'Energia', sub: '', fixa: true },
+  ]);
+  expect(g).toEqual([{ t: 'Luz', tipo: 'Energia', v: 150, n: 1 }, { t: 'iFood', tipo: 'Comer fora', v: 100, n: 2 }]);
+  const Y = anoDinheiro(d, 2026, EU, H, 'tudo', true);
+  const det = anoEmDetalhe(Y.feitos.map(r => ({ k: r.k, M: r.T.M, tipos: r.T.tipos, renda: r.T.M.renda, sobra: r.sobra })));
+  expect(det.fd.total).toBeCloseTo(Y.total, 2);
+  expect(det.mercado).toEqual({ idas: 3, total: 1400, porIda: centavos(1400 / 3) });
+  expect(det.subiu).toBeNull(); // só com 5 meses ou mais
+});
+
+test('a conta que mais subiu no ano: do primeiro ao último mês pago', () => {
+  expect(contasQueSubiramNoAno(d, 2026, 'tudo')).toEqual([{ t: 'luz', v: 210, media: 160, dif: 50, meses: 3 }]);
 });
