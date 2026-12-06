@@ -85,7 +85,6 @@ export default function Hoje() {
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [verMais, setVerMais] = useState(false);
-  const [verHabitos, setVerHabitos] = useState(false);
   const { definirDia, registrar } = useHabitos();
   const { h, R, ctxH, habitosFeitos } = useHojeDoDia();
   const nome = casa?.display_name ?? 'você';
@@ -163,12 +162,7 @@ export default function Hoje() {
 
   const itens = useMemo(() => h?.itens ?? [], [h?.itens]);
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
-  /* os hábitos sem hora ficam juntos numa linha só, que abre no toque (varredura de UX, Gus 06/12/2026): a agenda mostra primeiro
-     o que tem dia e vez (tarefas, contas, compromissos), e os hábitos não empurram o resto para o "Ver mais" */
-  const habitosDoDia: ItemHoje[] = itens.filter(i => i.tipo === 'habito' && !i.hora);
-  const habitosFeitosHoje: ItemHoje[] = feitos.filter(i => i.tipo === 'feito' && !!i.g);
-  const agenda = ordemDaAgenda([...itens.filter(i => !habitosDoDia.includes(i)), ...feitos.filter(i => !habitosFeitosHoje.includes(i))], agora);
-  const totalHabitos = habitosDoDia.length + habitosFeitosHoje.length;
+  const agenda = ordemDaAgenda([...itens, ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   /* o que a IA pode resolver agora (só com a IA liberada; sem chamar a IA) */
@@ -260,26 +254,8 @@ export default function Hoje() {
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>Ver agenda</Text>
           </Pressable>
         </View>
-        {agenda.length || totalHabitos ? (
-          <>
-            {visiveis.map(linha)}
-            {totalHabitos ? (
-              <>
-                <LinhaAgenda
-                  key="habitos"
-                  semana={colunaDaHora(null).semana}
-                  dia={colunaDaHora(null).dia}
-                  categoria={categoriaDoItem({ tipo: 'habito' })}
-                  nome="Hábitos de hoje"
-                  detalhe={`${habitosFeitosHoje.length} de ${totalHabitos} feitos · ${verHabitos ? 'toque para fechar' : 'toque para ver'}`}
-                  feito={!habitosDoDia.length}
-                  aoTocar={() => setVerHabitos(v => !v)}
-                  rotuloTocar={`Hábitos de hoje: ${habitosFeitosHoje.length} de ${totalHabitos} feitos. ${verHabitos ? 'Fechar' : 'Abrir'}`}
-                />
-                {verHabitos ? [...habitosDoDia, ...habitosFeitosHoje].map(linha) : null}
-              </>
-            ) : null}
-          </>
+        {agenda.length ? (
+          visiveis.map(linha)
         ) : (
           <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{carregando ? 'Abrindo o seu dia…' : 'Nada marcado para hoje.'}</Text>
         )}

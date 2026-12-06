@@ -2963,6 +2963,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/uso-ia-campo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/uso.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5588,6 +5592,12 @@
     "personalizacao.blocos"
    ]
   },
+  "src/dados/regras/usoIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -5648,6 +5658,12 @@
    "modulo": "observabilidade",
    "funcionalidades": [
     "observabilidade"
+   ]
+  },
+  "src/dados/usoIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/versaoNova.ts": {
@@ -5799,9 +5815,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 605,
-   "ligados": 367,
-   "justificados": 160,
+   "total": 608,
+   "ligados": 369,
+   "justificados": 161,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }
