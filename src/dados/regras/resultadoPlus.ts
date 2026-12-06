@@ -148,5 +148,5 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
   { titulo: 'O preço de cada item, com o histórico', detalhe: 'Quanto subiu ou baixou desde a última vez, e onde sai mais barato' },
   { titulo: 'As contas da casa num lugar só', detalhe: 'Quem paga cada uma, e todos avisados quando alguém pagou' },
-  { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `No Grátis são ${PLAN_IA.gratis} por pessoa. “Divide o aluguel meio a meio e me avisa no dia 5”` },
+  { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `Só no Plus, com ${PLAN_IA.teste} no teste grátis. “Divide o aluguel meio a meio e me avisa no dia 5”` },
 ];

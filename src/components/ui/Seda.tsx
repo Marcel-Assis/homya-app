@@ -97,7 +97,8 @@ function useMenosMovimento() {
 }
 
 /* compacto: a pílula de 44 px do alto da TelaSeda (Gus 05/12/2026, topo mais enxuto): sem os pontinhos, letra menor */
-export function CampoIA({ sugestoes, aoTocar, compacto, solido }: { sugestoes: string[]; aoTocar: () => void; compacto?: boolean; solido?: boolean }) {
+/* contador: quantos pedidos da IA restam no mês (regras/usoIA.ts), na ponta direita do campo, em tom de status */
+export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador }: { sugestoes: string[]; aoTocar: () => void; compacto?: boolean; solido?: boolean; contador?: { texto: string; rotulo: string; tom: 'suave' | 'alerta' | 'erro' } | null }) {
   const { cores } = useSeda();
   const menos = useMenosMovimento();
   const [i, setI] = useState(0);
@@ -109,7 +110,7 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido }: { sugestoes: s
   }, [menos, n]);
   const atual = sugestoes[i % Math.max(n, 1)] ?? '';
   return (
-    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}`} style={compacto ? s.campoCompactoToque : undefined}>
+    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}${contador ? `. ${contador.rotulo}` : ''}`} style={compacto ? s.campoCompactoToque : undefined}>
       <ContornoNeon raio={compacto ? RAIO_SEDA.pilula : RAIO_SEDA.campo}>
         <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
           <View style={compacto ? s.campoCompactoDentro : s.campo}>
@@ -117,6 +118,9 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido }: { sugestoes: s
             <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
               “{atual}”
             </Text>
+            {contador ? (
+              <Text style={[s.contador, { color: contador.tom === 'suave' ? cores['texto-suave'] : cores[contador.tom] }]}>{contador.texto}</Text>
+            ) : null}
             {n > 1 && !compacto ? (
               <View style={s.pontos}>
                 {sugestoes.map((x, k) => (
@@ -331,6 +335,7 @@ const s = StyleSheet.create({
   campoCompacto: { borderRadius: RAIO_SEDA.pilula },
   campoCompactoDentro: { flexDirection: 'row', alignItems: 'center', gap: tam(8), minHeight: ESPACO_SEDA.toque - 2, margin: -ESPACO_SEDA[5], paddingHorizontal: ESPACO_SEDA[4] },
   campoCompactoTexto: { fontSize: tam(15) },
+  contador: { fontSize: tam(13), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   pontos: { flexDirection: 'row', gap: tam(3) },
   ponto: { width: tam(4), height: tam(4), borderRadius: tam(2) },
   botao: { flex: 1, minHeight: ESPACO_SEDA.toque + 4, borderRadius: RAIO_SEDA.botao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[4] },

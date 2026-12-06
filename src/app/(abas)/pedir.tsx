@@ -40,6 +40,7 @@ import {
   type MensagemChat,
   type PropostaNaConversa,
 } from '@/dados/chatH2';
+import { guardarUso } from '@/dados/usoIA';
 import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
 import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
@@ -326,7 +327,12 @@ export default function Pedir() {
   const travaDesfazer = useRef(new Set<string>());
 
   const [lida, setLida] = useState(false);
-  const [uso, setUso] = useState<UsoIA | null>(null);
+  const [uso, setUsoLocal] = useState<UsoIA | null>(null);
+  /* o uso que o servidor mandou também fica no aparelho, para o contador do campo das abas (usoIA.ts) */
+  const setUso = useCallback((u: UsoIA | null) => {
+    setUsoLocal(u);
+    if (u) guardarUso(u);
+  }, []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
   // limite 0 = Grátis (v200): a IA é do Plus; o convite fica no lugar da conversa e do campo
@@ -421,7 +427,7 @@ export default function Pedir() {
   /* o uso do mês aparece ao abrir, antes do primeiro pedido */
   useEffect(() => {
     if (liberado && aceito) buscarUso().then(u => u && setUso(u));
-  }, [liberado, aceito]);
+  }, [liberado, aceito, setUso]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);
