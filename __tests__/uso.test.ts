@@ -5,7 +5,7 @@ import { FRASE_HISTORICO, fraseDoLimite } from '../src/dados/regras/planos';
 describe('medição de uso', () => {
   test('as abas do app usam os nomes que o painel já conhece do PWA', () => {
     expect(abaDoPainel('/')).toBe('home');
-    expect(abaDoPainel('/dinheiro')).toBe('bills');
+    expect(abaDoPainel('/financas')).toBe('bills');
     expect(abaDoPainel('/compras')).toBe('shop');
     expect(abaDoPainel('/casa')).toBe('placar');
     expect(abaDoPainel('/eu')).toBe('eu');

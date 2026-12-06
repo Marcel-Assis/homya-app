@@ -1,4 +1,4 @@
-/* As regras sem tela do Dinheiro na Homya Seda (Gus, 04/12/2026, DEC-M-020: "o mês e o acerto ficam no Dinheiro").
+/* As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: "o mês e o acerto ficam em Finanças").
    - o cartão do mês: quanto falta pagar, a pílula (em dia, atrasadas, tudo pago) e quantas contas do mês já foram pagas;
    - a coluna da esquerda da conta na lista (o dia da semana e o dia do vencimento);
    - a frase de quem deve a quem no acerto;
@@ -48,7 +48,7 @@ export function fraseDoAcerto(de: string, para: string, eu: string | null, nome:
   return `${nome(de)} deve a ${nome(para)}`;
 }
 
-/* as sugestões do campo da IA no Dinheiro: o que dá para pedir sobre as contas, os gastos e o acerto */
+/* as sugestões do campo da IA em Finanças: o que dá para pedir sobre as contas, os gastos e o acerto */
 export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean }): string[] {
   const L = ['Luz dia 10, metade cada'];
   if (o.conta) L.push(`Paguei a ${o.conta.toLowerCase()}`);

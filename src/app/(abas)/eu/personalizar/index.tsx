@@ -20,7 +20,7 @@ export default function Pagina() {
         ))}
       </Grupo>
       <Grupo junto rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
-        <LinhaChave titulo="Dinheiro" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
+        <LinhaChave titulo="Finanças" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
         <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
         <LinhaChave titulo="Liga, bordas e títulos" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
       </Grupo>

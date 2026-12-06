@@ -1,4 +1,4 @@
-/* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
+/* Gráficos de Finanças, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';

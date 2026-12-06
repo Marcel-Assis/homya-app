@@ -1,6 +1,6 @@
 /* O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). As mesmas regras do PWA (hojeRows em js/home.js):
    só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
-   e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
+   e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Finanças, não no seu Hoje. */
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses, ymd } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
@@ -68,7 +68,7 @@ export type Conta = {
   created_by?: string | null;
   /* o pedido para outra pessoa ver (money_review) */
   review?: Revisao | null;
-  /* o tipo (Energia, Cartão, Guardar…) e os valores antigos do valor fixo: usados em Dinheiro */
+  /* o tipo (Energia, Cartão, Guardar…) e os valores antigos do valor fixo: usados em Finanças */
   category?: string | null;
   /* a parte do Plano só desta conta (Essencial, Desejos, Guardar); sem ela, a do tipo */
   plan_group?: string | null;
@@ -125,7 +125,7 @@ export type ItemHoje =
      linha do tempo (a tarefa e o remédio com hora) ou no fim de "A qualquer hora" (sem hora, o hábito marcado); montado em
      feitosDoHoje (linhaDoTempo.ts). c = a conclusão (desmarcar); g = o hábito (abre a página dele) */
   | { tipo: 'feito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; c?: Conclusao; g?: Habito }
-  /* as contas atrasadas de meses anteriores numa linha só (hojeOldBillsRow do PWA): abre Dinheiro, onde cada uma tem o círculo */
+  /* as contas atrasadas de meses anteriores numa linha só (hojeOldBillsRow do PWA): abre Finanças, onde cada uma tem o círculo */
   | { tipo: 'atrasadas'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; valor: number; est: boolean; n: number };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
 
@@ -142,7 +142,7 @@ export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: 
   !t.assigned_to || t.assigned_to === eu || !membros.some(m => m.user_id === t.assigned_to);
 
 const paga = (p?: Pagamento) => !!p && p.paid !== false;
-/* o mês que a pessoa deixou sem pagar: não segue como atrasada (Dinheiro, Hoje, widgets) */
+/* o mês que a pessoa deixou sem pagar: não segue como atrasada (Finanças, Hoje, widgets) */
 export const deixada = (p?: Pagamento) => !!p && p.paid === false && !!p.left_unpaid;
 /* até quantos meses para trás a atrasada acompanha (Gus 04/11: até ser paga ou deixada no mês dela) */
 export const MESES_ATRASADA = 12;
@@ -166,7 +166,7 @@ export function contaNoMes(c: Conta, k: string, ps: Pagamento[]) {
   if (c.yearly && k.slice(5, 7) !== ini.slice(5, 7)) return false;
   return k >= ini && (c.active || temPg);
 }
-/* pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar (fase do Dinheiro) */
+/* pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar (fase de Finanças) */
 const ehSimples = (c: Conta) => !c.variable && c.amount != null && !c.currency && !(c.split && Array.isArray(c.split.parts) && c.split.parts.length > 1);
 
 /* as contas que vencem até hoje e não foram pagas: as deste mês e as dos 12 meses antes (só nos meses em que a casa já marcava contas),
@@ -185,7 +185,7 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
-      /* a que varia (luz, água): o valor de costume, senão o do mês anterior, como estimativa, como em Dinheiro (o "~" na frente) */
+      /* a que varia (luz, água): o valor de costume, senão o do mês anterior, como estimativa, como em Finanças (o "~" na frente) */
       const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
       const total = pg ? Number(pg.amount) : c.amount != null ? Number(c.amount) : ant ? Number(ant.amount) : null;
       /* a dividida mostra a sua parte (o que falta dela); a sua parte já paga sai do seu Hoje (hojeBills do PWA) */

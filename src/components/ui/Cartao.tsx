@@ -1,5 +1,5 @@
 /* O cartão de número: o padrão único de toda seção (Gus, 31/10: "o card do mesmo tamanho, cor, informações").
-   Hábitos do Eu, cômodos da Casa, os números de Dinheiro, as metas e os blocos das páginas usam este, sempre na mesma ordem:
+   Hábitos do Eu, cômodos da Casa, os números de Finanças, as metas e os blocos das páginas usam este, sempre na mesma ordem:
      1. no alto, o ícone e o nome (uma linha), na cor do cartão;
      2. o número grande na cor do cartão, com a unidade ao lado em cinza; o toque do dia (+, ✓, ▶) no canto direito;
      3. embaixo, encostado no pé do cartão, uma linha de detalhe (cinza, ou a cor do estado) e/ou a barra (ou o desenho do hábito).

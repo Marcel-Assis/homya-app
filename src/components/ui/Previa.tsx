@@ -29,7 +29,7 @@ export type PaginaDaPrevia = {
 
 type Props = {
   aberta: boolean;
-  /* o nome da seção, no alto: "Pessoal", "Dinheiro" */
+  /* o nome da seção, no alto: "Pessoal", "Finanças" */
   secao: string;
   paginas: PaginaDaPrevia[];
   /* o primeiro passo da seção, na última página */

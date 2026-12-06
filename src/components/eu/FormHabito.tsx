@@ -638,7 +638,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           </Grupo>
           <Erro frase={e('qsince')} />
           {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: '12,00', mascara: 'decimal' })}
-          <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Dinheiro.</Nota>
+          <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Finanças.</Nota>
         </>
       ) : null}
 

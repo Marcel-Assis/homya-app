@@ -1,4 +1,4 @@
-/* As contas pequenas que Dinheiro e Hoje usam juntos (num arquivo à parte para os dois não se importarem em ciclo):
+/* As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em ciclo):
    centavos, o dólar e o euro em real (toBRL) e as partes da conta dividida entre moradores (splitRows). */
 import type { Conta } from './hoje';
 import type { Cotacao, DadosDinheiro, ParteConta } from './dinheiro';

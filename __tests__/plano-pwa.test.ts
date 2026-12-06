@@ -1,5 +1,5 @@
 /* O Plano do mês confere, valor a valor, com o que o homya.app mostra. dados/plano-pwa-a.json e plano-pwa-b.json foram tirados do
-   modo demonstração do PWA (casa-em-dia, http://localhost:8099): os dados de Dinheiro e, para cada visão (Seu · Da casa · Tudo) e
+   modo demonstração do PWA (casa-em-dia, http://localhost:8099): os dados de Finanças e, para cada visão (Seu · Da casa · Tudo) e
    cada mês de agosto a novembro, o que planoMes (js/plano.js) calcula: a renda, o alvo e o que já vai em cada parte (Essencial,
    Desejos, Guardar), os tipos de cada parte, o que sobra, o "Guardar R$ X por mês", a verba que faz o essencial caber e os
    limites por tipo. A casa A usa o plano padrão (50/30/20); a B tem 60/30/10, tipos em outras partes, duas contas com parte

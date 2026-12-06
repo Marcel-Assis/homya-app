@@ -2,7 +2,7 @@
 import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS } from '@/dados/regras/resultadoPlus';
 
 describe('prévia do Plus', () => {
-  it('o texto do Dinheiro: a promessa e o mês que sai da tela no dia 1', () => {
+  it('o texto de Finanças: a promessa e o mês que sai da tela no dia 1', () => {
     const t = textoDoCartao('dinheiro', 'dezembro', 'janeiro');
     expect(t.titulo).toBe(PROMESSA_DO_PLUS);
     expect(t.perda).toContain('No dia 1º de janeiro, dezembro sai da sua tela');
@@ -78,7 +78,7 @@ describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
 describe('Finanças no Plus (Gus, 06/12/2026)', () => {
   const { financasLiberadas, linhaDoTeste } = require('@/dados/regras/planos');
   const { diasParaFecharOMes } = require('@/dados/regras/resultadoPlus');
-  it('Finanças só no Plus ou com os planos desligados, e nunca com Dinheiro desligado', () => {
+  it('Finanças só no Plus ou com os planos desligados, e nunca com Finanças desligado', () => {
     expect(financasLiberadas([], true, 'free')).toBe(false);
     expect(financasLiberadas([], true, 'plus')).toBe(true);
     expect(financasLiberadas([], false, 'free')).toBe(true);

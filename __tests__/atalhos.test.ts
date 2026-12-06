@@ -1,4 +1,4 @@
-/* Atalhos editáveis do Dinheiro e do Pessoal (Gus 02/11): guardados na tela "hoje" com o prefixo da seção, sem tocar nos blocos do Hoje */
+/* Atalhos editáveis de Finanças e do Pessoal (Gus 02/11): guardados na tela "hoje" com o prefixo da seção, sem tocar nos blocos do Hoje */
 import { CARTOES_DO_HOJE, ATALHOS_DO_DINHEIRO, ATALHOS_DO_PESSOAL, aVistaNaSecao, atalhosDoDinheiro, atalhosDoPessoal, chaveDoAtalho, comOrdemNaSecao, ligadoNaSecao } from '../src/dados/regras/atalhos';
 import { mudarNa } from '../src/dados/regras/telas';
 
@@ -6,7 +6,7 @@ const VAZIA = { on: [], off: [], order: [], at: 0 };
 const D = ATALHOS_DO_DINHEIRO;
 const P = ATALHOS_DO_PESSOAL;
 
-test('quem nunca mexeu vê Gastos, Análises, Plano, Extrato e Carro no Dinheiro; o Mercado não (Compras é aba, Gus 16/11)', () => {
+test('quem nunca mexeu vê Gastos, Análises, Plano, Extrato e Carro em Finanças; o Mercado não (Compras é aba, Gus 16/11)', () => {
   const ex = atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false });
   expect(aVistaNaSecao(VAZIA, D, ex)).toEqual(['gastos', 'analises', 'plano', 'extrato', 'carro']);
   expect(aVistaNaSecao(VAZIA, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false, bolsos: true })).slice(0, 4)).toEqual(['gastos', 'analises', 'plano', 'bolsos']);

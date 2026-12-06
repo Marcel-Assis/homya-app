@@ -17,14 +17,14 @@ export const FUNCOES: Funcao[] = [
   { id: 'comodolista', titulo: 'Item de outra lista por cômodo', onde: 'Compras › outra lista › item', palavras: 'comodo banheiro quarto sala cozinha decoracao separar por comodo', ir: { rota: '/compras' } },
   { id: 'juntar', titulo: 'Juntar nomes parecidos', onde: 'Compras › Histórico › Preços', palavras: 'juntar mesmo produto nome errado escrito diferente duplicado unir', ir: { rota: '/historico' } },
   { id: 'precotempo', titulo: 'Preço de um produto ao longo do tempo', onde: 'Compras › Histórico › Preços', palavras: 'grafico preco subiu caiu variacao menor maior media por kg litro', ir: { rota: '/historico' } },
-  { id: 'gastos', titulo: 'Novo gasto', onde: 'Dinheiro', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
-  { id: 'conta', titulo: 'Nova conta', onde: 'Dinheiro', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
-  { id: 'renda', titulo: 'Renda', onde: 'Dinheiro', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
-  { id: 'pix', titulo: 'Sua chave Pix', onde: 'Dinheiro', palavras: 'pix chave receber acerto', ir: { janela: 'pix' }, parte: 'bills' },
-  { id: 'bolsos', titulo: 'Bolsos', onde: 'Dinheiro', palavras: 'bolso separar casa pessoal empresa trabalho viagem categoria centro de custo renomear', ir: { rota: '/dinheiro/bolsos' }, parte: 'bills' },
-  { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Dinheiro', palavras: 'analises graficos categorias categoria quanto gastei gasto por tipo para onde foi ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
-  { id: 'carro', titulo: 'Carro', onde: 'Dinheiro', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
-  { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
+  { id: 'gastos', titulo: 'Novo gasto', onde: 'Finanças', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
+  { id: 'conta', titulo: 'Nova conta', onde: 'Finanças', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
+  { id: 'renda', titulo: 'Renda', onde: 'Finanças', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
+  { id: 'pix', titulo: 'Sua chave Pix', onde: 'Finanças', palavras: 'pix chave receber acerto', ir: { janela: 'pix' }, parte: 'bills' },
+  { id: 'bolsos', titulo: 'Bolsos', onde: 'Finanças', palavras: 'bolso separar casa pessoal empresa trabalho viagem categoria centro de custo renomear', ir: { rota: '/financas/bolsos' }, parte: 'bills' },
+  { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Finanças', palavras: 'analises graficos categorias categoria quanto gastei gasto por tipo para onde foi ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
+  { id: 'carro', titulo: 'Carro', onde: 'Finanças', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
+  { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Finanças › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
   { id: 'habito', titulo: 'Novo hábito', onde: 'Pessoal', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'treino', titulo: 'Treino', onde: 'Pessoal', palavras: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Pessoal', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
@@ -55,13 +55,13 @@ export const FUNCOES: Funcao[] = [
   { id: 'nfce', titulo: 'Ler a nota fiscal', onde: 'Compras', palavras: 'nota fiscal nfce qr cupom ler qr', ir: { rota: '/compras?abrir=nota' } },
   { id: 'codigo', titulo: 'Código de barras', onde: 'Compras', palavras: 'codigo de barras ean escanear camera ler produto', ir: { rota: '/compras' } },
   { id: 'outras', titulo: 'Outras listas', onde: 'Compras', palavras: 'outras listas farmacia presentes viagem lista nova', ir: { rota: '/compras' } },
-  { id: 'dividir', titulo: 'Dividir a conta do bar ou do restaurante', onde: 'Dinheiro › Novo gasto', palavras: 'dividir rachar conta bar restaurante amigos parte cada um', ir: { janela: 'gasto' }, parte: 'bills' },
-  { id: 'acerto', titulo: 'Acertar com quem mora junto', onde: 'Dinheiro', palavras: 'acerto acertar quem deve devo dividir casa pagar de volta', ir: { rota: '/dinheiro' }, parte: 'bills' },
-  { id: 'guardar', titulo: 'Guardar e quitar', onde: 'Dinheiro › Plano', palavras: 'guardar juntar dinheiro economizar reserva divida quitar caixinha objetivo', ir: { rota: '/plano' }, parte: 'bills' },
-  { id: 'plano', titulo: 'Plano 50/30/20', onde: 'Dinheiro', palavras: 'plano divisao renda essencial desejos limite tipo', ir: { rota: '/plano' }, parte: 'bills' },
-  { id: 'ano', titulo: 'O que saiu no ano', onde: 'Dinheiro › Análises', palavras: 'ano anual total meses comparar', ir: { rota: '/analises?periodo=ano' }, parte: 'bills' },
-  { id: 'banco', titulo: 'Conferir com o banco', onde: 'Dinheiro › Gastos', palavras: 'banco saldo conta corrente extrato bater igualar diferenca conferir pix', ir: { rota: '/dinheiro/gastos' }, parte: 'bills' },
-  { id: 'cotacoes', titulo: 'Dólar e euro', onde: 'Dinheiro › Análises', palavras: 'dolar euro cotacao moeda cambio', ir: { rota: '/analises' }, parte: 'bills' },
+  { id: 'dividir', titulo: 'Dividir a conta do bar ou do restaurante', onde: 'Finanças › Novo gasto', palavras: 'dividir rachar conta bar restaurante amigos parte cada um', ir: { janela: 'gasto' }, parte: 'bills' },
+  { id: 'acerto', titulo: 'Acertar com quem mora junto', onde: 'Finanças', palavras: 'acerto acertar quem deve devo dividir casa pagar de volta', ir: { rota: '/financas' }, parte: 'bills' },
+  { id: 'guardar', titulo: 'Guardar e quitar', onde: 'Finanças › Plano', palavras: 'guardar juntar dinheiro economizar reserva divida quitar caixinha objetivo', ir: { rota: '/plano' }, parte: 'bills' },
+  { id: 'plano', titulo: 'Plano 50/30/20', onde: 'Finanças', palavras: 'plano divisao renda essencial desejos limite tipo', ir: { rota: '/plano' }, parte: 'bills' },
+  { id: 'ano', titulo: 'O que saiu no ano', onde: 'Finanças › Análises', palavras: 'ano anual total meses comparar', ir: { rota: '/analises?periodo=ano' }, parte: 'bills' },
+  { id: 'banco', titulo: 'Conferir com o banco', onde: 'Finanças › Gastos', palavras: 'banco saldo conta corrente extrato bater igualar diferenca conferir pix', ir: { rota: '/financas/gastos' }, parte: 'bills' },
+  { id: 'cotacoes', titulo: 'Dólar e euro', onde: 'Finanças › Análises', palavras: 'dolar euro cotacao moeda cambio', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'tudocasa', titulo: 'Tarefas de todos da casa', onde: 'Tarefas', palavras: 'tarefas todos casa outras pessoas tudo filtro', ir: { rota: '/tarefas' } },
   { id: 'agenda', titulo: 'Agenda do dia e mês das tarefas', onde: 'Tarefas', palavras: 'agenda dia semana mes calendario horario grade', ir: { rota: '/tarefas' } },
   { id: 'remedio', titulo: 'Remédio na hora', onde: 'Criar › Remédio', palavras: 'remedio remedios medicamento medicacao comprimido antibiotico tomar horario vezes por dia prazo dose', ir: { janela: 'remedio' } },
@@ -141,7 +141,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
     ],
   },
   {
-    titulo: 'Dinheiro',
+    titulo: 'Finanças',
     opcoes: [
       { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
       { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
@@ -160,14 +160,14 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
 
 /* as 4 à vista no Criar, pela seção onde a pessoa está (Gus 16/11: menos decisão; as que mais servem na criação rápida). O resto
    fica em Mais opções, na ordem dos grupos. No Hoje, o do dia a dia (tarefa, compra, gasto, anotação); em Pessoal, hábito, tarefa e remédio;
-   na Rotina, o que entra no dia; na Casa, tarefas e compras; em Dinheiro, gastos e contas */
+   na Rotina, o que entra no dia; na Casa, tarefas e compras; em Finanças, gastos e contas */
 export type SecaoCriar = 'hoje' | 'eu' | 'rotina' | 'casa' | 'dinheiro';
 export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
   hoje: { titulo: 'Rápido', ids: ['tarefa', 'compra', 'gasto', 'notas'] },
   eu: { titulo: 'Em Pessoal', ids: ['habito', 'tarefa', 'remedio', 'notas'] },
   rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'habito', 'notas'] },
   casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
-  dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
+  dinheiro: { titulo: 'Finanças', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
 };
 export function gruposDaSecao(secao: SecaoCriar = 'hoje') {
   const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes);
@@ -189,7 +189,7 @@ export function sugeridas(secao: SecaoCriar = 'hoje', usos: Record<string, numbe
   return [...todas].sort((a, b) => (usos[b.id] ?? 0) - (usos[a.id] ?? 0) || pos(a.id) - pos(b.id)).slice(0, n);
 }
 /* a aba do menu (a rota) → a seção do Criar */
-export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'rotina' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
+export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'financas' ? 'dinheiro' : aba === 'eu' || aba === 'rotina' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
 
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [

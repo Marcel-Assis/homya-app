@@ -140,7 +140,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
 
   dinheiro: {
     chave: 'pvdin',
-    nome: 'Dinheiro',
+    nome: 'Finanças',
     acao: 'Montar o seu mês',
     paginas: [
       {

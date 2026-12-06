@@ -1,4 +1,4 @@
-/* O carro (ou a moto), aberto pelo atalho Carro do Dinheiro (a janela do carro em js/carro.js do PWA). No alto, a capa com
+/* O carro (ou a moto), aberto pelo atalho Carro de Finanças (a janela do carro em js/carro.js do PWA). No alto, a capa com
    a verba do combustível (quanto ainda dá no período) ou, sem verba, quanto saiu no mês; logo abaixo, Abastecer. Depois, o que
    precisa de ação: os gastos que se repetem (troca de óleo, revisão), pela data ou pelo km. Depois o acompanhamento: os
    abastecimentos, o km por litro, o preço do litro e o gasto por semana. No fim, os ajustes: verba, km de hoje e o carro.
@@ -87,7 +87,7 @@ export default function CarroTela() {
 
   if (!c || !info)
     return (
-      <Tela titulo="Carro" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+      <Tela titulo="Carro" voltar={['Finanças', '/financas']} aba="financas">
         <Vazio
           icone={Car}
           titulo="Nenhum carro ou moto"
@@ -130,7 +130,7 @@ export default function CarroTela() {
   const porMes = c.budget_period === 'month';
 
   return (
-    <Tela titulo={c.name || V.nome} voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+    <Tela titulo={c.name || V.nome} voltar={['Finanças', '/financas']} aba="financas">
       {/* 1. O número que decide */}
       <Capa className="mb-4">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">

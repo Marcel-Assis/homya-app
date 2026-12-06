@@ -299,8 +299,8 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
   if (tipo === 'conta') {
     const c = lerConta(bruto, hoje);
     const venc = `${c.inicio.slice(0, 8)}${String(Math.min(c.diaVence, diasNoMes(c.inicio))).padStart(2, '0')}`;
-    const ja = (ctx.contas ?? []).some(x => chaveProduto(x) === chaveProduto(c.titulo)); // a "Luz" que já está em Dinheiro não vira outra
-    if (ja) return { tipo, bruto, ...c, ja, detalhe: 'já está em Dinheiro' };
+    const ja = (ctx.contas ?? []).some(x => chaveProduto(x) === chaveProduto(c.titulo)); // a "Luz" que já está em Finanças não vira outra
+    if (ja) return { tipo, bruto, ...c, ja, detalhe: 'já está em Finanças' };
     return { tipo, bruto, ...c, ja, detalhe: [c.valor != null ? brl(c.valor) : 'valor a anotar', `vence ${venc === hoje ? 'hoje' : curto(venc)}`].join(' · ') };
   }
   if (tipo === 'gasto') {

@@ -56,13 +56,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
+| `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/Seda.tsx` | 381 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Lista.tsx` | 327 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 297 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
-| `src/components/ui/SedaLista.tsx` | 250 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com o Dinheiro e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
+| `src/components/ui/SedaLista.tsx` | 250 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/components/ui/TelaSeda.tsx` | 180 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
@@ -94,7 +94,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Marcas.tsx` | 29 | As marcas dos botões de entrar: | MarcaApple, MarcaGoogle |
 | `src/components/ui/Texto.tsx` | 29 | Texto nos 8 estilos do design system, em Hanken Grotesk (o peso vem da família: | Texto |
 | `src/components/ui/Vazio.tsx` | 29 | Lista vazia que ensina: | Vazio |
-| `src/components/ui/Bloco.tsx` | 26 | Bloco de um número nas páginas (Casa, Dinheiro, hábitos): | Bloco, Blocos |
+| `src/components/ui/Bloco.tsx` | 26 | Bloco de um número nas páginas (Casa, Finanças, hábitos): | Bloco, Blocos |
 | `src/components/ui/Capa.tsx` | 24 | A capa, como a do brand book: | Capa |
 | … | | +4 arquivos | |
 

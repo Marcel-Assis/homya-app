@@ -21,7 +21,7 @@ export function useTela(t: 'hoje' | 'casa' | 'compras') {
   return { cfg: c, ligado, trocar, gravar };
 }
 
-/* "O que é meu" (focoEu do PWA, Editar Hoje › O Homya mostra primeiro): só com mais gente na casa. Mora aqui para Casa e Dinheiro
+/* "O que é meu" (focoEu do PWA, Editar Hoje › O Homya mostra primeiro): só com mais gente na casa. Mora aqui para Casa e Finanças
    perguntarem sem importar do Hoje */
 export function useFocoEu() {
   const { dados } = useDados();

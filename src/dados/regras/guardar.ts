@@ -1,5 +1,5 @@
 /* Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): os objetivos de juntar dinheiro e de quitar
-   dívida, que moram em Dinheiro. O que já tem é o que foi lançado à mão ("Guardei", "Tirei", "Paguei", em goal_entries) mais os
+   dívida, que moram em Finanças. O que já tem é o que foi lançado à mão ("Guardei", "Tirei", "Paguei", em goal_entries) mais os
    pagamentos da conta ligada (a conta "Guardar: …" que o app cria, ou a dívida ligada a uma conta). Na casa, cada lançamento
    conta para quem pôs. Seu: os seus e os da casa em que você põe; Da casa: os da casa; Tudo: todos os que você vê. */
 import { brl, diasEntre, deYmd, nomeMes, ymd } from '@/lib/datas';
@@ -28,7 +28,7 @@ export type Vez = { id: string; uid: string | null; v: number; dia: string; em: 
 export const ehGuardar = (g: Objetivo) => (g.kind === 'save' || g.kind === 'debt') && g.status === 'active';
 const dono = (g: Objetivo, eu: string) => g.created_by === eu;
 
-/* os objetivos que aparecem em Dinheiro, na visão aberta (guardarGoals) */
+/* os objetivos que aparecem em Finanças, na visão aberta (guardarGoals) */
 export const guardarDaVista = (gs: Objetivo[], eu: string, vista: Vista) =>
   gs.filter(g => ehGuardar(g) && (!g.private || dono(g, eu)) && (vista === 'eu' ? dono(g, eu) || (!g.private && g.contrib !== 'me') : vista === 'casa' ? !g.private : true));
 
@@ -122,7 +122,7 @@ export function guardarPorMes(alvo: number, porMes: number | null, due: string |
   return { v, parcelas: n && n >= 2 ? n : null };
 }
 
-/* os pagamentos que contam: os do mês que Dinheiro lê (já com o que a pessoa acabou de pagar) e os mais velhos das contas ligadas */
+/* os pagamentos que contam: os do mês que Finanças lê (já com o que a pessoa acabou de pagar) e os mais velhos das contas ligadas */
 export const pagamentosQueContam = (recentes: Pagamento[], velhos: Pagamento[]) => {
   const ids = new Set(recentes.map(p => p.id));
   return [...recentes, ...velhos.filter(p => !ids.has(p.id))];

@@ -32,9 +32,9 @@ type Props = {
   titulo: string;
   children: ReactNode;
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
-  /* ao lado do título, à direita (as setas do mês no Dinheiro) */
+  /* ao lado do título, à direita (as setas do mês em Finanças) */
   aoLadoDoTitulo?: ReactNode;
-  /* o toque no título (no Dinheiro, volta ao mês de hoje) */
+  /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
   /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
   ia?: { sugestoes: string[]; aoTocar: () => void; botaoAoLado?: boolean };

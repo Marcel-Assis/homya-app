@@ -268,7 +268,7 @@ export function useCompras() {
     },
     [eu, casaId, dados.outros, dados.casa, mudar],
   );
-  /* comprado com preço: vira um gasto do dia a dia em Dinheiro (quem tem Dinheiro); desmarcar tira o gasto. Devolve o desfazer e o valor */
+  /* comprado com preço: vira um gasto do dia a dia em Finanças (quem tem Finanças); desmarcar tira o gasto. Devolve o desfazer e o valor */
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const fin = useFinancas();
   const usaDinheiro = !dep && fin;

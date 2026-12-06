@@ -1,4 +1,4 @@
-/* "Montar o seu mês" (Gus, 31/10): o Dinheiro configurado em etapas na primeira vez, como as boas-vindas. Renda → contas que
+/* "Montar o seu mês" (Gus, 31/10): Finanças configurado em etapas na primeira vez, como as boas-vindas. Renda → contas que
    chegam todo mês (fichas) → quanto e quando vence cada uma → verba do mercado → pronto, com quanto deve sobrar.
    Nada é gravado até o fim: voltar e fechar não deixam meio mês salvo. No fim, tudo entra pela fila (as mesmas funções da
    Nova conta, da renda e da verba) e o aviso tem Desfazer. As regras moram em dados/regras/montarMes.ts. */
@@ -214,7 +214,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
     );
   } else {
     pergunta = 'Seu mês está pronto';
-    sub = 'Confira e salve. Tudo continua em Dinheiro, e cada coisa se muda tocando nela.';
+    sub = 'Confira e salve. Tudo continua em Finanças, e cada coisa se muda tocando nela.';
     const mercado = verbaNoMes(vVerba || null, periodo);
     corpo = (
       <>

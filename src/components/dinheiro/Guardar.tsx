@@ -1,4 +1,4 @@
-/* Guardar e quitar, em Dinheiro (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): o grupo com os
+/* Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): o grupo com os
    objetivos de juntar dinheiro e de quitar dívida, quanto já tem e quanto falta; a janela do objetivo (quanto tem, o ritmo até
    o prazo, Guardei · Tirei ou Paguei, quem pôs quanto e os últimos lançamentos, com Desfazer); e o formulário (novo ou Editar).
    Na janela, as páginas (lançar, editar) abrem dentro dela, com o voltar à esquerda. */
@@ -37,7 +37,7 @@ export function useGuardar(vista: Vista) {
   return { lista, prog };
 }
 
-/* o grupo em Dinheiro: cada objetivo com o que falta e quanto já tem (só o "só eu" ganha marca); "Juntar dinheiro" no fim */
+/* o grupo em Finanças: cada objetivo com o que falta e quanto já tem (só o "só eu" ganha marca); "Juntar dinheiro" no fim */
 export function GrupoGuardar({ vista, aoAbrir, aoNovo }: { vista: Vista; aoAbrir: (id: string) => void; aoNovo: () => void }) {
   const { dados, eu } = useDados();
   const { lista, prog } = useGuardar(vista);
@@ -151,7 +151,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
         </Texto>
         {P.conta ? (
           <Texto estilo="detalhe" tom="suave" className="mt-2">
-            {`Sobe quando a conta “${P.conta.title}” é paga em Dinheiro.`}
+            {`Sobe quando a conta “${P.conta.title}” é paga em Finanças.`}
           </Texto>
         ) : null}
       </View>
@@ -194,7 +194,7 @@ export function Lancamentos({ g, log, rotulo, nota }: { g: Objetivo; log: Vez[];
     <Grupo rotulo={rotulo} nota={nota}>
     {log.map(x => {
       const e = !x.conta ? dados.lancamentos.find(l => l.id === x.id) : null;
-      const o = x.conta ? (divida ? 'Parcela paga em Dinheiro' : 'Conta paga em Dinheiro') : divida ? 'Pagou' : x.v < 0 ? 'Tirou' : 'Guardou';
+      const o = x.conta ? (divida ? 'Parcela paga em Finanças' : 'Conta paga em Finanças') : divida ? 'Pagou' : x.v < 0 ? 'Tirou' : 'Guardou';
       const desfaz = e && (e.user_id === eu || dono);
       return (
         <View key={x.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
@@ -390,7 +390,7 @@ export function FormObjetivo({
     }
     if (rascunho) return rascunho.aoPronto(f);
     const r = salvarObjetivo(f);
-    aviso(r.conta ? 'Criado. A conta para guardar já está em Dinheiro.' : 'Objetivo criado', { desfazer: r.desfazer });
+    aviso(r.conta ? 'Criado. A conta para guardar já está em Finanças.' : 'Objetivo criado', { desfazer: r.desfazer });
     aoFim(r.id);
   };
 
@@ -448,7 +448,7 @@ export function FormObjetivo({
           </View>
           {criarConta ? (
             <>
-              <Nota>{`O Homya cria a conta “Guardar: ${titulo.trim() || 'objetivo'}” em Dinheiro. Cada vez que ela é paga, o objetivo sobe.`}</Nota>
+              <Nota>{`O Homya cria a conta “Guardar: ${titulo.trim() || 'objetivo'}” em Finanças. Cada vez que ela é paga, o objetivo sobe.`}</Nota>
               <Campo
                 rotulo="Quanto por mês (R$)"
                 value={porMes}
@@ -465,7 +465,7 @@ export function FormObjetivo({
       ) : null}
 
       {tipo === 'debt' && contas.length ? (
-        <Grupo rotulo="Ligar a uma conta de Dinheiro" nota={conta ? 'Cada pagamento dessa conta abate a dívida.' : 'Sem conta: você anota no objetivo com “Paguei”.'}>
+        <Grupo rotulo="Ligar a uma conta de Finanças" nota={conta ? 'Cada pagamento dessa conta abate a dívida.' : 'Sem conta: você anota no objetivo com “Paguei”.'}>
           {[{ id: '', title: 'Nenhuma', installments: null }, ...contas].map(c => (
             <Pressable
               key={c.id || 'nenhuma'}
@@ -497,7 +497,7 @@ export function FormObjetivo({
           onPress={() => {
             aoFim(null);
             const r = excluirObjetivo(g);
-            aviso(r.encerrou ? 'Objetivo excluído. A conta de guardar foi encerrada em Dinheiro.' : 'Objetivo excluído', { desfazer: r.desfazer });
+            aviso(r.encerrou ? 'Objetivo excluído. A conta de guardar foi encerrada em Finanças.' : 'Objetivo excluído', { desfazer: r.desfazer });
           }}
         />
       ) : null}

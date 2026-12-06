@@ -1,7 +1,7 @@
-/* Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado ao Dinheiro e ao
+/* Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado a Finanças e ao
    Pessoal): cada pessoa escolhe quais aparecem e em que ordem, na ficha "Editar" do fim da fileira, e as linhas que viraram ficha saem
    da seção. Sem migração: set_tela (v110) só aceita as telas hoje, casa e compras, então a escolha mora na tela "hoje", com um prefixo
-   por seção ("d_" Dinheiro, "p_" Pessoal) para não se misturar com os blocos do Hoje. O banco aceita até 30 chaves de [a-z0-9_]
+   por seção ("d_" Finanças, "p_" Pessoal) para não se misturar com os blocos do Hoje. O banco aceita até 30 chaves de [a-z0-9_]
    por lista. A Casa usa a mesma ideia em regras/atalhosDaCasa.ts (prefixo "a_", na tela "casa"). Testado em __tests__/atalhos.test.ts. */
 import { ordemNa } from './linhasDaCasa';
 import type { Tela } from './telas';
@@ -33,7 +33,7 @@ export function comOrdemNaSecao<K extends string>(c: Tela, s: Secao<K>, ks: K[],
   return { ...c, order: [...outras, ...ks.map(k => chaveDoAtalho(s, k))].slice(0, 30), at: agora };
 }
 
-/* Dinheiro: Análises, Extrato e Plano (os de antes) e o Dia a dia (Mercado, Gastos, Carro), que deixou de ser um grupo de linhas */
+/* Finanças: Análises, Extrato e Plano (os de antes) e o Dia a dia (Mercado, Gastos, Carro), que deixou de ser um grupo de linhas */
 export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'bolsos' | 'mercado' | 'gastos' | 'carro' | 'renda' | 'novogasto' | 'novaconta' | 'compras';
 export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
   prefixo: 'd_',
@@ -100,7 +100,7 @@ export const CARTOES_DO_HOJE: Secao<CartaoDoHoje> = {
     ['habitos', 'Hábitos', true],
     ['planos', 'Planos pessoais', true],
     ['compras', 'Compras', true],
-    ['dinheiro', 'Dinheiro', true],
+    ['dinheiro', 'Finanças', true],
     ['casa', 'Casa', true],
     ['responder', 'Responder', true],
   ],

@@ -47,7 +47,7 @@ import { Texto } from "./Texto";
 import { SobeComTeclado } from "./Teclado";
 
 /* as abas do menu de baixo (os nomes das rotas) */
-export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "dinheiro";
+export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "financas";
 
 type Props = {
   titulo: string;

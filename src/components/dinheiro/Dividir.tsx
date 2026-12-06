@@ -585,7 +585,7 @@ export function PaginaDividirGasto({
             {erro ?? soma}
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-1 px-4">
-            {`${soEu || dados.membros.length < 2 ? '' : 'A parte de quem mora na casa entra nos Acertos, em Dinheiro › Análises › Por pessoa. '}Enviar, ao lado do amigo, manda a parte dele${pix ? ' com a sua chave Pix' : ''}.`}
+            {`${soEu || dados.membros.length < 2 ? '' : 'A parte de quem mora na casa entra nos Acertos, em Finanças › Análises › Por pessoa. '}Enviar, ao lado do amigo, manda a parte dele${pix ? ' com a sua chave Pix' : ''}.`}
           </Texto>
         </>
       ) : (

@@ -68,11 +68,11 @@ Portão (src/app/_layout.tsx)
 | R021 | `/compras/mercado-da-casa` | Mercado da casa | `src/app/(abas)/compras/mercado-da-casa.tsx` | 4 | Compras | 2 |  |
 | R022 | `/compras/produto/[k]` | Produto | `src/app/(abas)/compras/produto/[k].tsx` | 30 | Compras | 3 |  |
 | R023 | `/conta/[id]` | Conta | `src/app/(abas)/conta/[id].tsx` | 228 | Dinheiro | 2 |  |
-| R024 | `/dinheiro` | Dinheiro | `src/app/(abas)/dinheiro.tsx` | 694 | Dinheiro | 0 |  |
-| R025 | `/dinheiro/bolsos` | Bolsos | `src/app/(abas)/dinheiro/bolsos.tsx` | 146 | Dinheiro | 2 |  |
-| R026 | `/dinheiro/categoria/[k]` | Categoria | `src/app/(abas)/dinheiro/categoria/[k].tsx` | 121 | Dinheiro | 3 |  |
-| R027 | `/dinheiro/gastos` | Gastos | `src/app/(abas)/dinheiro/gastos.tsx` | 145 | Dinheiro | 2 |  |
-| R028 | `/dinheiro/objetivo/[id]` | Objetivo | `src/app/(abas)/dinheiro/objetivo/[id].tsx` | 181 | Dinheiro | 3 |  |
+| R024 | `/dinheiro` | Dinheiro | `src/app/(abas)/financas.tsx` | 694 | Dinheiro | 0 |  |
+| R025 | `/dinheiro/bolsos` | Bolsos | `src/app/(abas)/financas/bolsos.tsx` | 146 | Dinheiro | 2 |  |
+| R026 | `/dinheiro/categoria/[k]` | Categoria | `src/app/(abas)/financas/categoria/[k].tsx` | 121 | Dinheiro | 3 |  |
+| R027 | `/dinheiro/gastos` | Gastos | `src/app/(abas)/financas/gastos.tsx` | 145 | Dinheiro | 2 |  |
+| R028 | `/dinheiro/objetivo/[id]` | Objetivo | `src/app/(abas)/financas/objetivo/[id].tsx` | 181 | Dinheiro | 3 |  |
 | R029 | `/entrar` | — | `src/app/entrar.tsx` | 294 | Entrada | 0 |  |
 | R030 | `/eu` | Pessoal | `src/app/(abas)/eu.tsx` | 183 | Seu perfil | 0 |  |
 | R031 | `/eu/ajuda` | Ajuda | `src/app/(abas)/eu/ajuda.tsx` | 11 | Seu perfil | 2 |  |

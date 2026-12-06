@@ -1,6 +1,6 @@
-/* Bolsos (Dinheiro › Bolsos, Gus 02/11): Pessoal e Casa ficam fixos; os que a pessoa criou (Empresa…) mudam de nome ou saem.
+/* Bolsos (Finanças › Bolsos, Gus 02/11): Pessoal e Casa ficam fixos; os que a pessoa criou (Empresa…) mudam de nome ou saem.
    Excluir não apaga nada: o que estava no bolso volta para o Pessoal, com Desfazer. Cada bolso criado tem a renda do mês e o
-   plano dele (pockets, v174), na janela do bolso. O bolso nasce no + das fichas de Dinheiro
+   plano dele (pockets, v174), na janela do bolso. O bolso nasce no + das fichas de Finanças
    (vazio, guardado no aparelho) ou ao anotar um gasto, uma conta ou uma entrada (a linha Bolso › Novo bolso…), e mora no próprio item (pocket, v172). */
 import { useMemo, useState } from 'react';
 import { House, PieChart, User, Wallet } from 'lucide-react-native';
@@ -88,7 +88,7 @@ export default function PaginaBolsos() {
   };
 
   return (
-    <Tela titulo="Bolsos" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+    <Tela titulo="Bolsos" voltar={['Finanças', '/financas']} aba="financas">
       <Grupo rotulo="Sempre" nota={sozinho ? 'Casa: as contas da casa. Pessoal: o que é só seu.' : 'Casa: a casa vê. Pessoal: só você vê.'}>
         <Linha titulo="Pessoal" icone={User} valor={n(conta[''] || 0, 'item', 'itens')} />
         <Linha titulo="Casa" icone={House} valor={n(conta[BOLSO_CASA] || 0, 'item', 'itens')} />
@@ -102,7 +102,7 @@ export default function PaginaBolsos() {
         </Grupo>
       ) : (
         <Texto estilo="detalhe" tom="suave" className="px-4">
-          Para criar um bolso, como Empresa, toque no + ao lado das abas, no alto de Dinheiro.
+          Para criar um bolso, como Empresa, toque no + ao lado das abas, no alto de Finanças.
         </Texto>
       )}
 

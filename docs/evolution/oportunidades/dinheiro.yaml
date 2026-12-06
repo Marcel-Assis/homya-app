@@ -569,7 +569,7 @@ oportunidades:
   estado: em análise
   arquivos:
   - CLAUDE.md
-  - src/app/(abas)/dinheiro/gastos.tsx
+  - src/app/(abas)/financas/gastos.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -679,7 +679,7 @@ oportunidades:
   frente: T05
   estado: em análise
   arquivos:
-  - src/app/(abas)/dinheiro/bolsos.tsx
+  - src/app/(abas)/financas/bolsos.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -769,8 +769,8 @@ oportunidades:
   frente: T05
   estado: em análise
   arquivos:
-  - src/app/(abas)/dinheiro/categoria/[k].tsx
-  - src/app/(abas)/dinheiro/gastos.tsx
+  - src/app/(abas)/financas/categoria/[k].tsx
+  - src/app/(abas)/financas/gastos.tsx
   - src/components/dinheiro/Banco.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

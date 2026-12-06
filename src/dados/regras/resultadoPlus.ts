@@ -15,7 +15,7 @@ export type AbaDoResultado = 'dinheiro' | 'casa' | 'compras' | 'pessoal';
 export type TextoDoCartao = { rotulo: string; titulo: string; perda: string; motivo: string; extras: string[] };
 
 const gratis = (k: string) => PLAN_LIMITS.find(x => x[0] === k)?.[3] ?? 0;
-/* a promessa do Plus, a mesma no cartão do Dinheiro e no alto da tela do Plus */
+/* a promessa do Plus, a mesma no cartão de Finanças e no alto da tela do Plus */
 export const PROMESSA_DO_PLUS = 'Troque a planilha: o Homya fecha o mês por vocês';
 
 /* o texto de cada cartão; mes = "dezembro", proximo = "janeiro" */
@@ -141,7 +141,7 @@ export function constancia(habitos: { id: string; title: string }[], entradas: {
 export const DIAS_SEM_O_CARTAO = 30;
 export const cartaoEscondido = (ate: string | null | undefined, hoje: string) => !!ate && ate > hoje;
 
-/* as 5 linhas do resultado na tela do Plus, na ordem do cartão do Dinheiro */
+/* as 5 linhas do resultado na tela do Plus, na ordem do cartão de Finanças */
 export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'O mês da casa fechado', detalhe: 'Para onde foi cada real, por categoria e por pessoa' },
   { titulo: 'Quem deve para quem', detalhe: 'O acerto calculado sozinho, pago num toque com Pix' },

@@ -92,7 +92,7 @@ problemas:
   arquivos:
   - CLAUDE.md
   - src/app/(abas)/compras.tsx
-  - src/app/(abas)/dinheiro.tsx
+  - src/app/(abas)/financas.tsx
   - src/components/eu/Registrar.tsx
   - src/components/rotina/FazerBloco.tsx
   - src/components/ui/Graficos.tsx
@@ -117,7 +117,7 @@ problemas:
   frente: T05
   arquivos:
   - CLAUDE.md
-  - src/app/(abas)/dinheiro/gastos.tsx
+  - src/app/(abas)/financas/gastos.tsx
   modulos:
   - dinheiro
   validacao_codex: Pendente
@@ -587,7 +587,7 @@ problemas:
   resumo: Página Bolsos não cria bolso
   frente: T05
   arquivos:
-  - src/app/(abas)/dinheiro/bolsos.tsx
+  - src/app/(abas)/financas/bolsos.tsx
   modulos:
   - dinheiro
   validacao_codex: Pendente
@@ -1041,8 +1041,8 @@ problemas:
     bolso customizado. Dinheiro.tsx 84 manda mes/vista sem bolso. Análises já possui useFiltroDeBolso; Plano trata…'
   frente: T05
   arquivos:
-  - src/app/(abas)/dinheiro/categoria/[k].tsx
-  - src/app/(abas)/dinheiro/gastos.tsx
+  - src/app/(abas)/financas/categoria/[k].tsx
+  - src/app/(abas)/financas/gastos.tsx
   - src/components/dinheiro/Banco.tsx
   modulos:
   - dinheiro

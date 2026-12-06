@@ -1,5 +1,5 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
-   O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
+   O filtro é o mesmo de Finanças: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
 import { dobrar, lerQuando } from './anotar';
 import { diaLocal as diaLocalDe, diasEntre, hora, somarDias } from '@/lib/datas';
 import { compromissoHoje, ehFreq, ehMinha, passosNoHoje, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';

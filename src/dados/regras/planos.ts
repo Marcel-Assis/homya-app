@@ -15,7 +15,7 @@ export const PLAN_MONEY = { plus: { mes: 19.9, ano: 179.9 } };
 /* o Plus vale para a casa toda (Gus, 05/12/2026: "um plano ativo libera plus pra casa toda") */
 export const PLAN_PITCH = 'Para todos que moram na casa';
 export const PLAN_TRIAL = 7;
-/* o Grátis vê só o mês atual (histórico de compras, meses de Dinheiro); os de antes ficam no Plus, e o dado continua guardado */
+/* o Grátis vê só o mês atual (histórico de compras, meses de Finanças); os de antes ficam no Plus, e o dado continua guardado */
 export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
 export const FRASE_HISTORICO = 'Os meses anteriores ficam no Homya Plus. Nada é apagado.';
@@ -93,7 +93,7 @@ export function linhaDoTeste(hoje: string, nomeMes: (k: string) => string, somar
     [dia(PLAN_TRIAL), 'Começa a cobrança. Cancelando antes, você não paga nada'],
   ];
 }
-/* Finanças inteira fica no Plus (Gus, 06/12/2026): no Grátis com os planos ligados, ou com Dinheiro desligado em Personalizar, as contas e
+/* Finanças inteira fica no Plus (Gus, 06/12/2026): no Grátis com os planos ligados, ou com Finanças desligado em Personalizar, as contas e
    os gastos saem do Hoje, do + e dos primeiros passos, e a compra não vira gasto. A aba continua, com a prévia (FinancasNoPlus) */
 export const financasLiberadas = (ocultos: string[] | null | undefined, ligados: boolean, plano: Nivel) => !(ocultos || []).includes('bills') && !(ligados && plano === 'free');
 export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN_MONEY.plus.mes * 12)) * 100);

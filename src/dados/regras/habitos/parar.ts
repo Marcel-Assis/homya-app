@@ -1,7 +1,7 @@
 /* Parar de… (como o QuitNow e os hábitos ao contrário do Streaks): fumar, refrigerante, delivery. target = os dias sem que a
    pessoa quer alcançar; cfg.since = o dia em que parou; cfg.cost = quanto gastava por dia com isso (opcional). Cada registro
    (goal_entries, amount 1) é uma recaída: a contagem volta a zero naquele dia, sem sumir com o histórico. O que deixou de
-   gastar pode ir para um objetivo de juntar dinheiro, em Dinheiro (a ligação entre Hábitos e Dinheiro). Sempre só seu. */
+   gastar pode ir para um objetivo de juntar dinheiro, em Finanças (a ligação entre Hábitos e Finanças). Sempre só seu. */
 import { brl, diasEntre, somarDias } from '@/lib/datas';
 import { cfgDe, entradasDe, fmt, nasceu, num, type Ctx, type Habito } from './base';
 import { KIT } from './progresso';
