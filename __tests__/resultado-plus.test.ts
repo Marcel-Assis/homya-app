@@ -159,7 +159,7 @@ describe('o mês numa tela (Finanças)', () => {
 });
 
 describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)', () => {
-  const base = { saiu: 0, gastos: 0, divida: null, mesesAntes: 0, idasComPreco: 0, mes: 'dezembro', faltam: 25 };
+  const base = { saiu: 0, itens: 0, divida: null, mesesAntes: 0, idasComPreco: 0, mes: 'dezembro', faltam: 25 };
   it('sem dado nenhum: o mês que fecha e a IA', () => {
     expect(perdasDoGratis(base)).toEqual([
       'Em 25 dias, dezembro sai da tela, e o Grátis não guarda para comparar.',
@@ -167,9 +167,9 @@ describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)
     ]);
   });
   it('com os números da casa: no máximo 3, o que mais pesa primeiro', () => {
-    const l = perdasDoGratis({ ...base, saiu: 1234.5, gastos: 12, divida: { quem: 'Ana', valor: 293 }, mesesAntes: 4, idasComPreco: 3 });
+    const l = perdasDoGratis({ ...base, saiu: 1234.5, itens: 12, divida: { quem: 'Ana', valor: 293 }, mesesAntes: 4, idasComPreco: 3 });
     expect(l).toEqual([
-      'R$ 1.234,50 já saíram em dezembro, em 12 gastos. No Grátis, você não vê para onde foi.',
+      'R$ 1.234,50 já saíram em dezembro, somando 12 itens. No Grátis, você não vê para onde foi.',
       'Ana deve R$ 293,00 na casa. No Grátis, o acerto não aparece.',
       '4 meses anotados ficam fechados. Nada é apagado: volta tudo no Plus.',
     ]);

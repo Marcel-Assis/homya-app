@@ -156,7 +156,7 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
    Grátis. Até 3 linhas, na ordem do que mais pesa; sem dado nenhum, as duas que valem para todos (a IA e o mês que fecha). */
 export type DadosDaPerda = {
   saiu: number; // o que já saiu no mês (contas pagas e gastos)
-  gastos: number; // quantos gastos anotados no mês
+  itens: number; // quantas coisas somam o que saiu (contas pagas, gastos, compras e carro: itensQueSairam)
   divida: { quem: string; valor: number } | null; // o maior acerto da casa, com o nome de quem deve ("Você" para a pessoa)
   mesesAntes: number; // meses anteriores com algo anotado (o Grátis vê só o atual)
   idasComPreco: number; // idas ao mercado com preço por item (o histórico de preço é do Plus)
@@ -165,7 +165,7 @@ export type DadosDaPerda = {
 };
 export function perdasDoGratis(p: DadosDaPerda): string[] {
   const l: string[] = [];
-  if (p.saiu > 0) l.push(`${brl(p.saiu)} já saíram em ${p.mes}${p.gastos ? `, em ${p.gastos} gasto${p.gastos === 1 ? '' : 's'}` : ''}. No Grátis, você não vê para onde foi.`);
+  if (p.saiu > 0) l.push(`${brl(p.saiu)} já saíram em ${p.mes}${p.itens ? `, somando ${p.itens} ${p.itens === 1 ? 'item' : 'itens'}` : ''}. No Grátis, você não vê para onde foi.`);
   if (p.divida && p.divida.valor > 0) l.push(`${p.divida.quem === 'Você' ? 'Você deve' : `${p.divida.quem} deve`} ${brl(p.divida.valor)} na casa. No Grátis, o acerto não aparece.`);
   if (p.mesesAntes > 0) l.push(`${p.mesesAntes === 1 ? '1 mês anotado fica fechado' : `${p.mesesAntes} meses anotados ficam fechados`}. Nada é apagado: volta tudo no Plus.`);
   if (p.idasComPreco > 0) l.push(`${p.idasComPreco === 1 ? '1 ida ao mercado' : `${p.idasComPreco} idas ao mercado`} com preço, sem o histórico de cada item.`);

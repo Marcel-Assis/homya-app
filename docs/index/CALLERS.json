@@ -89,7 +89,7 @@
   "src/dados/regras/analisesMais.ts#contasQueSubiramNoAno": ["src/app/(abas)/analises.tsx#Analises"],
   "src/dados/regras/analisesMais.ts#fixasEDiaADia": ["src/app/(abas)/analises.tsx#Analises"],
   "src/dados/regras/analisesMais.ts#itensDaFatia": ["src/app/(abas)/analises.tsx#Analises","src/app/(abas)/analises.tsx#Analises.fatiasComItens"],
-  "src/dados/regras/analisesMais.ts#itensQueSairam": ["src/app/(abas)/analises.tsx#Analises"],
+  "src/dados/regras/analisesMais.ts#itensQueSairam": ["src/app/(abas)/analises.tsx#Analises","src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda"],
   "src/dados/regras/analisesMais.ts#mercadoDoMes": ["src/app/(abas)/analises.tsx#Analises"],
   "src/dados/regras/analisesMais.ts#resumoDoAnoParaIA": ["src/app/(abas)/analises.tsx#Analises","src/app/(abas)/analises.tsx#Analises.avaliar"],
   "src/dados/regras/analisesMais.ts#resumoParaIA": ["src/app/(abas)/analises.tsx#Analises","src/app/(abas)/analises.tsx#Analises.avaliar"],

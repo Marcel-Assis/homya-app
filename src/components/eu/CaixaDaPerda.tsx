@@ -11,6 +11,7 @@ import { useDadosDinheiro } from '@/dados/dinheiro';
 import { usePerfil } from '@/dados/perfil';
 import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
 import { diasParaFecharOMes, perdasDoGratis } from '@/dados/regras/resultadoPlus';
+import { itensQueSairam } from '@/dados/regras/analisesMais';
 import { hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -34,9 +35,11 @@ export function CaixaDaPerda() {
     const antes = new Set<string>();
     for (const g of d0.gastos) if (g.day.slice(0, 7) + '-01' < k) antes.add(g.day.slice(0, 7));
     for (const p of d0.pagamentos) if (p.paid !== false && String(p.month).slice(0, 10) < k) antes.add(String(p.month).slice(0, 7));
+    // o valor e a contagem do mesmo conjunto: o que saiu no mês na mesma vista (contas pagas, gastos, mercado e carro; Codex no #393)
+    const T = totalDoMes(d0, k, euU, hoje, varios ? 'casa' : 'eu', true);
     return perdasDoGratis({
-      saiu: totalDoMes(d0, k, euU, hoje, varios ? 'casa' : 'eu', true).saiu,
-      gastos: d0.gastos.filter(g => g.day.slice(0, 7) === k.slice(0, 7)).length,
+      saiu: T.saiu,
+      itens: itensQueSairam(T.M).length,
       divida: div ? { quem: nome(div.de), valor: div.v } : null,
       mesesAntes: antes.size,
       idasComPreco: d0.idas.filter(i => i.priced_count > 0).length,
