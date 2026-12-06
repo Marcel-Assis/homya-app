@@ -1,11 +1,10 @@
-/* Escolher o dia e a hora sem a roda do iPhone (o app ainda não tem um seletor de data): os próximos dias e os horários mais
-   comuns numa lista que abre na linha, e a hora livre num campo (HH:MM). Usado na tarefa, no compromisso, no lembrete da anotação e na sessão do filme. */
-import { useState } from 'react';
+/* Escolher o dia e a hora sem a roda do iPhone: o Dia abre o calendário do mês e a Hora abre um campo 00:00
+   (Gus, 06/12/2026: qualquer data e qualquer hora; a grade de horas não ficou boa, ficou o campo). Usado na tarefa, no compromisso, no lembrete da anotação e na sessão do filme. */
 import { View } from 'react-native';
 
 import { CalendarDays, Clock } from 'lucide-react-native';
 
-import { Campo, Escolha, Texto } from '@/components/ui';
+import { CalendarioDia, Campo, Escolha, Texto } from '@/components/ui';
 import { curto, DIAS_SEMANA, hojeStr, somarDias, deYmd } from '@/lib/datas';
 
 export const lerHora = (t: string) => {
@@ -41,45 +40,33 @@ export function LinhasDiaHora({
   aoAbrir: (k: string | null) => void;
 }) {
   const hoje = hojeStr();
-  const lista = Array.from({ length: dias }, (_, i) => somarDias(hoje, i));
-  if (dia && !lista.includes(dia)) lista.push(dia);
-  const [outra, setOutra] = useState(!!hora && !horas.includes(hora));
-  const opHora: [string, string][] = [...(semHora ? [['', 'Sem hora'] as [string, string]] : []), ...horas.map(h => [h, h] as [string, string]), ['outra', 'Outra hora']];
-  const selHora = outra ? 'outra' : horas.includes(hora) || (semHora && !hora) ? hora : null;
+  void horas; // os atalhos de antes; agora a grade tem todas as horas
+  void dias;
   return (
     <>
       <Escolha
         titulo="Dia"
         icone={CalendarDays}
-        opcoes={lista.map(d => [d, nomeDoDia(d, hoje)] as [string, string])}
+        opcoes={[]}
         valor={dia}
-        aoEscolher={d => (aoDia(d), aoAbrir(null))}
+        mostra={dia ? nomeDoDia(dia, hoje) : 'Escolher'}
+        aoEscolher={() => {}}
         aberta={aberta === 'dia'}
         aoAbrir={() => aoAbrir(aberta === 'dia' ? null : 'dia')}
+        extraLargo
+        extra={<CalendarioDia valor={dia} hoje={hoje} aoEscolher={d => (aoDia(d), aoAbrir(null))} />}
       />
       <View className="ml-16 h-px bg-border" />
       <Escolha
         titulo="Hora"
         icone={Clock}
-        opcoes={opHora}
-        valor={selHora}
-        mostra={outra ? hora || 'Outra hora' : undefined}
-        aoEscolher={h => (h === 'outra' ? setOutra(true) : (setOutra(false), aoHora(h), aoAbrir(null)))}
+        opcoes={semHora ? [['', 'Sem hora']] : []}
+        valor={hora}
+        mostra={hora || (semHora ? 'Sem hora' : 'Escolher')}
+        aoEscolher={h => (aoHora(h), aoAbrir(null))}
         aberta={aberta === 'hora'}
         aoAbrir={() => aoAbrir(aberta === 'hora' ? null : 'hora')}
-        extra={
-          outra ? (
-            <Campo
-              rotulo="Outra hora"
-              value={horas.includes(hora) ? '' : hora}
-              onChangeText={aoHora}
-              placeholder="Como 20:30"
-              mascara="hora"
-              erro={erro}
-              autoFocus
-            />
-          ) : null
-        }
+        extra={<Campo rotulo="Hora" value={hora} onChangeText={aoHora} placeholder="00:00" mascara="hora" erro={erro} />}
       />
       {erro && aberta !== 'hora' ? (
         <Texto estilo="detalhe" tom="atrasado" className="mb-3 ml-16">

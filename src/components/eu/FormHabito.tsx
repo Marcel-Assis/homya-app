@@ -7,6 +7,7 @@ import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moo
 
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { useNasceSoMeu } from '@/dados/origem';
 import { useTema } from '@/tema/TemaProvider';
 import { CORES_DO_HABITO, NOMES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
@@ -63,7 +64,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
   const { cores, paleta } = useTema();
-  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: soEuPadrao(kind), why: '', ...PADRAO_FORM[kind], ...inicial }));
+  const soMeu = useNasceSoMeu(); // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
+  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: soMeu || soEuPadrao(kind), why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));

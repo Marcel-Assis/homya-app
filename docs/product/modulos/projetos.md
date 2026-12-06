@@ -33,14 +33,14 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 | `I07` | tarefas → projetos | existente | A etapa do projeto vive em goals (kind projeto) e a tarefa liga pelo título; projetoDaTarefa e etapasDeHoje levam ao Hoje. |
 | `I08` | projetos → dinheiro | proposta | orçamento e gasto vinculados, sem contar duas vezes |
 
-## Código (4 arquivos, 769 linhas)
+## Código (4 arquivos, 772 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/(abas)/projeto/[id].tsx` | 348 | A página do projeto (Gus 25/10, "Páginas dedicadas": |  |
-| `src/components/tarefas/Projetos.tsx` | 180 | Projetos (Tarefas › Projetos, SHEETS.projetos do PWA): | JanelaProjetos, NovaEtapa |
+| `src/components/tarefas/Projetos.tsx` | 183 | Projetos (Tarefas › Projetos, SHEETS.projetos do PWA): | JanelaProjetos, NovaEtapa |
 | `src/dados/regras/projetos.ts` | 138 | Projetos (Tarefas › Mais › Projetos do PWA, js/agenda.js e o kind "steps" de js/goals.js): | projetosDe, estadoDaEtapa, progressoDoProjeto, lerProjeto, quadroDoProjeto, trocarEtapa, textoDoPrazo, PRAZOS, diaDoPrazo, atividadeDoProjeto, ritmoDoProjeto, … |
 | `src/components/tarefas/Etapa.tsx` | 103 | A janela de uma etapa do projeto (a página do projeto, Gus 25/10): | JanelaEtapa, AbrirOProjeto |
 
