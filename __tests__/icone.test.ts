@@ -23,9 +23,9 @@ test('o Preto é o padrão, e um nome que saiu da lista volta para ele', () => {
   expect(iconeDe('Antigo').nome).toBe('Preto');
 });
 
-test('no Grátis, só o Preto e o Branco; no Plus, todos', () => {
+test('no Grátis, o Preto, o Branco e o H; no Plus, todos', () => {
   const livres = ICONES_APP.filter(i => podeUsarIcone(i, true)).map(i => i.nome);
-  expect(livres).toEqual(['Preto', 'Branco']);
+  expect(livres).toEqual(['Preto', 'Branco', 'H preto', 'H branco']);
   expect(ICONES_APP.every(i => podeUsarIcone(i, false))).toBe(true);
   expect(FRASE_ICONE).toMatch(/Plus/);
 });
@@ -34,7 +34,7 @@ test('a busca acha o ícone do app', () => {
   expect(buscar('icone').map(f => f.id)).toContain('icone');
 });
 
-test('na grade, só o Preto e o Branco até chegarem os ícones nas cores da casa (Seda)', () => {
+test('na grade, o "homya." escrito e o H (Gus 06/12/2026), sem os do Suave', () => {
   const { ICONES_A_ESCOLHER } = require('../src/dados/regras/icone');
-  expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['Preto', 'Branco']);
+  expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['Preto', 'Ponto azul', 'Ponto âmbar', 'Ponto ametista', 'Branco', 'H preto', 'H branco']);
 });

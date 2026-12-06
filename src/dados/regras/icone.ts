@@ -6,9 +6,16 @@ export type IconeApp = { id: string | null; nome: string; plus: boolean };
 /* Identidade Suave (Gus 01/11): o Preto continua o padrão; os coloridos seguem as cores de destaque (PALETAS), lisos, no branco
    quente com o brilho do alto (Suave) e no azul-escuro (Noite). Os ids antigos (Sol, Magenta, Ameixa, Laranja) saíram e contam como o Preto */
 const DESTAQUES: [string, string][] = [['Indigo', 'Índigo'], ['Verde', 'Verde'], ['Rosa', 'Rosa'], ['Azul', 'Azul'], ['Violeta', 'Violeta'], ['Grafite', 'Grafite']];
+/* O "homya." escrito (Gus 06/12/2026, desenhos em lojas/icones_homya.js): o padrão é o branco no preto com o ponto verde; o ponto nas
+   outras cores da casa é do Plus; o fundo branco e o H (o ícone de antes) no preto e no branco são de todo mundo */
 export const ICONES_APP: IconeApp[] = [
   { id: null, nome: 'Preto', plus: false },
-  { id: 'Branco', nome: 'Branco', plus: false },
+  { id: 'HomyaAzul', nome: 'Ponto azul', plus: true },
+  { id: 'HomyaAmbar', nome: 'Ponto âmbar', plus: true },
+  { id: 'HomyaAmetista', nome: 'Ponto ametista', plus: true },
+  { id: 'HomyaBranco', nome: 'Branco', plus: false },
+  { id: 'HPreto', nome: 'H preto', plus: false },
+  { id: 'Branco', nome: 'H branco', plus: false },
   ...DESTAQUES.map(([id, nome]) => ({ id: `Suave${id}`, nome: `${nome} claro`, plus: true })),
   ...DESTAQUES.map(([id, nome]) => ({ id, nome, plus: true })),
   { id: 'Noite', nome: 'Noite', plus: true },
@@ -16,11 +23,12 @@ export const ICONES_APP: IconeApp[] = [
   { id: 'NoiteVioleta', nome: 'Noite violeta', plus: true },
 ];
 
-/* na grade, só o Preto e o Branco (Gus, 04/12/2026, limpeza da Homya Seda): os coloridos do Suave saem da escolha e voltam como os
-   ícones nas 4 cores da casa, desenhados para a Seda. Seguem no app.json até o build que trouxer os novos, para quem já usa um não perder */
-export const ICONES_A_ESCOLHER = ICONES_APP.filter(i => !i.plus);
+/* na grade, só os da Seda (o "homya." e o H); os coloridos do Suave saíram da escolha (Gus, 04/12/2026) e seguem no app.json só para
+   quem já usa um não perder o ícone */
+const DA_SEDA = [null, 'HomyaAzul', 'HomyaAmbar', 'HomyaAmetista', 'HomyaBranco', 'HPreto', 'Branco'];
+export const ICONES_A_ESCOLHER = ICONES_APP.filter(i => DA_SEDA.includes(i.id));
 
-export const FRASE_ICONE = 'Os ícones coloridos ficam no Homya Plus. O Preto e o Branco são de todo mundo.';
+export const FRASE_ICONE = 'O ponto nas cores da casa fica no Homya Plus. O Preto, o Branco e o H são de todo mundo.';
 
 /* o ícone que está no celular: o nativo devolve o nome (ou null no padrão); um nome que não é mais da lista conta como o Preto */
 export const iconeDe = (nome: string | null | undefined): IconeApp => ICONES_APP.find(i => i.id === (nome ?? null)) ?? ICONES_APP[0];

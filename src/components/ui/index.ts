@@ -31,3 +31,4 @@ export * from './FundoLuz';
 export * from './Seda';
 export * from './SedaLista';
 export * from './JanelaSeda';
+export * from './GuiaSeda';

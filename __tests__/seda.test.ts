@@ -51,7 +51,7 @@ describe.each(PARES)('Seda no tema %s, cor da casa %s', (modo, cor) => {
   });
   test('o que se toca ou desenha informação: 3:1 sobre o fundo e o vidro', () => {
     for (const f of [c.fundo, vidro]) {
-      for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'texto-suave', 'alerta', 'anel-cobre', 'anel-prata', 'anel-ouro', 'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco'] as const)
+      for (const k of ['cat-casa', 'cat-limpeza', 'cat-compras', 'cat-servicos', 'cat-transporte', 'cat-saude', 'cat-lazer', 'cat-outros', 'texto-suave', 'alerta', 'anel-cobre', 'anel-prata', 'anel-ouro', 'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco'] as const)
         expect(contraste(c[k], f)).toBeGreaterThanOrEqual(3);
     }
   });

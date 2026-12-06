@@ -2680,6 +2680,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/guias-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/h2-chat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4215,6 +4219,12 @@
     "hoje"
    ]
   },
+  "src/components/previas/GuiasSeda.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/components/previas/Previas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4398,6 +4408,12 @@
   "src/components/ui/Graficos.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/GuiaSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
   },
   "src/components/ui/Icone.tsx": {
    "modulo": "design-system",
@@ -5089,6 +5105,12 @@
     "dinheiro.guardar"
    ]
   },
+  "src/dados/regras/guias.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/dados/regras/habitos/agenda.ts": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5278,7 +5300,8 @@
   "src/dados/regras/icone.ts": {
    "modulo": "personalizacao",
    "funcionalidades": [
-    "P-APARENCIA-ICONE"
+    "P-APARENCIA-ICONE",
+    "personalizacao.aparencia"
    ]
   },
   "src/dados/regras/instalar.ts": {
@@ -5722,9 +5745,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 595,
-   "ligados": 358,
-   "justificados": 159,
+   "total": 599,
+   "ligados": 361,
+   "justificados": 160,
    "soPeloModulo": 78,
    "semClassificacao": 0
   }

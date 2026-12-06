@@ -15,6 +15,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+import type { CategoriaSeda } from '@/dados/regras/hojeSeda';
 
 /* o traço fica com 2 px em qualquer tamanho, como no Icone */
 const traco = (t: number) => (2 * 24) / t;
@@ -184,7 +185,8 @@ export function Pilula({ tom, children }: { tom: TomDaPilula; children: string }
 }
 
 /* ---------- LinhaAgenda ---------- */
-export type CategoriaDaAgenda = 'cat-casa' | 'cat-limpeza' | 'cat-compras' | 'cat-servicos';
+export type CategoriaDaAgenda = CategoriaSeda;
+
 
 type LinhaAgendaProps = {
   /* a coluna da esquerda: na agenda da semana, o dia ('QUA' e '10'); no Hoje, a hora ('' e '19h') ou 'TODO\nDIA' pequeno sem hora (dia vazio) */

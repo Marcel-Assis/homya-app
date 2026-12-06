@@ -52,7 +52,8 @@ def com_h(img, letra, escala=1.0):
     return img
 
 
-for nome, f, letra in ICONES + [('Preto', PRETO, BRANCO)]:
+# o Preto (o padrão) e a prévia dele saem de lojas/icones_homya.js desde o "homya." escrito (Gus 06/12/2026)
+for nome, f, letra in ICONES:
     base = com_h(fundo(f), letra)
     if nome != 'Preto':
         base.save(f'{PASTA}{nome.lower()}.png', optimize=True)
