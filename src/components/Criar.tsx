@@ -12,6 +12,7 @@ import { JanelaCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
 import { JanelaTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useDados } from '@/dados/dados';
+import { useFinancas } from '@/dados/perfil';
 import { carroDe } from '@/dados/regras/carro';
 import { planoNoAparelho, planosLigados } from '@/dados/regras/planos';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
@@ -23,20 +24,21 @@ export function useMostrar() {
   const { dados, eu } = useDados();
   const ocultos = useMemo(() => dados.perfil.ocultos || [], [dados.perfil.ocultos]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const fin = useFinancas();
   const carro = carroDe(dados.carros);
   const { ligados } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), 'free');
   return useCallback(
     (f: { parte?: Funcao['parte'] }) =>
       f.parte === 'bills'
-        ? !ocultos.includes('bills') && !dep
+        ? fin && !dep
         : f.parte === 'goals'
           ? !ocultos.includes('goals')
           : f.parte === 'carro'
-            ? !ocultos.includes('bills') && !!carro
+            ? fin && !!carro
             : f.parte === 'plus'
               ? ligados
               : true,
-    [ocultos, dep, carro, ligados],
+    [ocultos, dep, carro, ligados, fin],
   );
 }
 

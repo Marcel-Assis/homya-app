@@ -74,3 +74,28 @@ describe('variacoesDePreco (o preço desde a última vez, no Plus)', () => {
     expect(textoDaVariacao(-6)).toBe('−6%');
   });
 });
+
+describe('Finanças no Plus (Gus, 06/12/2026)', () => {
+  const { financasLiberadas, linhaDoTeste } = require('@/dados/regras/planos');
+  const { diasParaFecharOMes } = require('@/dados/regras/resultadoPlus');
+  it('Finanças só no Plus ou com os planos desligados, e nunca com Dinheiro desligado', () => {
+    expect(financasLiberadas([], true, 'free')).toBe(false);
+    expect(financasLiberadas([], true, 'plus')).toBe(true);
+    expect(financasLiberadas([], false, 'free')).toBe(true);
+    expect(financasLiberadas(['bills'], false, 'plus')).toBe(false);
+  });
+  it('os dias para o mês fechar contam hoje', () => {
+    expect(diasParaFecharOMes('2026-12-06')).toBe(26);
+    expect(diasParaFecharOMes('2026-02-28')).toBe(1);
+  });
+  it('a linha do tempo do teste com as datas', () => {
+    const nomes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const somar = (s: string, n: number) => {
+      const d = new Date(s + 'T12:00:00');
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+    const l = linhaDoTeste('2026-12-30', (k: string) => nomes[Number(k.slice(5, 7)) - 1], somar);
+    expect(l.map(([q]: [string]) => q)).toEqual(['Hoje', '4 de janeiro', '6 de janeiro']);
+  });
+});

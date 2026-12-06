@@ -23,6 +23,7 @@ import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
+import { FinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
@@ -314,6 +315,14 @@ export default function Dinheiro() {
     const a = analiseDoMes(d0, k, euU, hoje, vistaPlus).partes.slice(0, 4);
     return { fatias: a, maior: Math.max(...a.map(x => x.v), 1), saiu: totalDoMes(d0, k, euU, hoje, vistaPlus, true).saiu, dividas: varios ? quemDeve(d0, k, hoje) : [] };
   }, [gratis, k, agora, d0, euU, hoje, vistaPlus, varios]);
+
+  /* no Grátis, Finanças inteira fica no Plus (Gus, 06/12/2026): a aba mostra a prévia do módulo todo e o teste de 7 dias */
+  if (gratis)
+    return (
+      <TelaSeda contexto={dados.casa.nome ? `Finanças · ${dados.casa.nome}` : 'Finanças'} titulo="Finanças">
+        <FinancasNoPlus />
+      </TelaSeda>
+    );
 
   return (
     <TelaSeda

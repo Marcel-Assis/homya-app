@@ -60,6 +60,11 @@ export function precoEnquadrado(moradores: number, mes = PLAN_MONEY.plus.mes) {
   const n = Math.max(1, moradores);
   return n > 1 ? `${brl(mes)} por mês para a casa toda, ${brl(mes / n)} por pessoa.` : `${brl(mes)} por mês.`;
 }
+/* quantos dias faltam para o mês fechar, contando hoje (a urgência verdadeira da aba Finanças no Grátis); hoje = "AAAA-MM-DD" */
+export function diasParaFecharOMes(hoje: string) {
+  const [a, m, d] = hoje.split('-').map(Number);
+  return new Date(a, m, 0).getDate() - d + 1;
+}
 export const RISCO_ZERO = `${PLAN_TRIAL} dias grátis. Avisamos 2 dias antes de cobrar.`;
 
 /* ---------- os dados de cada prévia ---------- */
@@ -142,6 +147,6 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'Quem deve para quem', detalhe: 'O acerto calculado sozinho, pago num toque com Pix' },
   { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
   { titulo: 'O preço de cada item, com o histórico', detalhe: 'Quanto subiu ou baixou desde a última vez, e onde sai mais barato' },
-  { titulo: 'Todas as contas fixas se repetem', detalhe: `No Grátis são ${gratis('bills')}; com o Plus, o mês se monta sozinho` },
+  { titulo: 'As contas da casa num lugar só', detalhe: 'Quem paga cada uma, e todos avisados quando alguém pagou' },
   { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `No Grátis são ${PLAN_IA.gratis} por pessoa. “Divide o aluguel meio a meio e me avisa no dia 5”` },
 ];

@@ -10,7 +10,7 @@ import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
 import { novaPausa } from './regras/pontos';
 import { barraDaSurpresa, GIFT_GOAL, nivel, nivelDe, usosDe, type CtxPerfil } from './regras/perfil';
-import { limite, planoDe, planoNoAparelho, planosLigados, usado } from './regras/planos';
+import { financasLiberadas, limite, planoDe, planoNoAparelho, planosLigados, usado } from './regras/planos';
 import { supabase } from './supabase';
 
 /* o nível de um morador, para o anel de luz do avatar (Homya Seda, Gus 04/12/2026: o tom segue o nível). null com Pontos
@@ -30,6 +30,13 @@ export function useEscolhaDoAnel(uid: string | null | undefined): number | null 
   const { dados } = useDados();
   if (!uid) return null;
   return (dados.membros.find(m => m.user_id === uid) as { border?: number | null } | undefined)?.border ?? null;
+}
+
+/* Finanças liberada para esta pessoa (no Plus, ou com os planos desligados) e ligada em Personalizar; leve, para o Hoje, o + e as compras */
+export function useFinancas() {
+  const { dados, eu } = useDados();
+  const { ligados, plano } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), eu ? planoDe(eu, dados.perfil.planos) : 'free');
+  return financasLiberadas(dados.perfil.ocultos, ligados, plano);
 }
 
 export function usePerfil() {

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useCriarDireto } from '@/components/CriarJanela';
 import { AcaoNoPe, Divisoria, Grupo, LinhaItem } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { useFinancas } from '@/dados/perfil';
 import { useDicas } from '@/dados/dicas';
 import { permDe } from '@/dados/regras/acesso';
 import { PASSOS_FORA, primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
@@ -31,13 +32,14 @@ export function usePrimeirosPassos() {
     ler<Meta[] | null>(kM, null).then(setMetas);
     ler<boolean>(kV, false).then(setVisto);
   }, [casaId, kM, kV]);
+  const fin = useFinancas();
   const xs = useMemo<PrimeiroPasso[]>(() => {
     if (!metas || !eu) return [];
     const m = dados.membros.find(x => x.user_id === eu);
     const ocultos = dados.perfil.ocultos || [];
     return primeirosPassos(metas, {
       sozinho: dados.casa.sozinho || dados.membros.length < 2,
-      dinheiro: permDe(m, 'bills') && !ocultos.includes('bills'),
+      dinheiro: permDe(m, 'bills') && fin,
       compras: permDe(m, 'shop'),
       habitos: !ocultos.includes('goals'),
       tem: {
@@ -51,7 +53,7 @@ export function usePrimeirosPassos() {
         projeto: dados.habitos.some(g => g.created_by === eu && g.kind === 'steps'),
       },
     });
-  }, [metas, eu, dados]);
+  }, [metas, eu, dados, fin]);
   const todos = xs.length > 0 && xs.every(x => x.feito);
   /* feito uma vez, não volta: apagar a tarefa depois não reabre os passos */
   const naConta = !dicas.mostra(PASSOS_FORA);

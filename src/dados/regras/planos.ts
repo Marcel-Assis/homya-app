@@ -52,12 +52,13 @@ export const fraseDoLimite = (k: string) => {
    (v197: quem divide a casa com quem assinou soma no mesmo pacote); no Grátis, os 5 são de cada pessoa */
 export const PLAN_IA = { gratis: 5, plus: 500 } as const;
 export const PLAN_PLUS = [
+  'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
   'O histórico de preço de cada item do mercado, e quanto mudou desde a última vez',
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
-  'Contas e tarefas que se repetem sozinhas, sem limite',
-  'Tarefas, gastos, hábitos e listas sem limite',
+  'Tarefas que se repetem sozinhas, sem limite',
+  'Tarefas, hábitos e listas sem limite',
   'Bolsos além de Pessoal e Casa, com renda e plano próprios',
   'O desempenho de cada hábito',
   'Quem fez o quê na casa',
@@ -65,16 +66,16 @@ export const PLAN_PLUS = [
 export const PLAN_GRATIS = [
   `A IA do Homya com ${PLAN_IA.gratis} pedidos por mês`,
   'A lista do mercado e os compromissos sem limite',
-  'Até 3 contas e 3 tarefas que se repetem sozinhas',
-  'Até 30 tarefas por fazer, 60 gastos por mês, 3 hábitos e uma lista além da do mercado',
+  'Até 3 tarefas que se repetem sozinhas',
+  'Até 30 tarefas por fazer, 3 hábitos e uma lista além da do mercado',
   'O progresso do dia e da semana',
   'Ranking, pontos e ligas da casa',
 ];
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
   ['Quem usa o Plus?', 'Todos que moram na casa de quem assinou. Uma assinatura libera o Homya Plus para a casa inteira, e os pedidos à IA são da casa. Quem assinou e sair da casa leva o plano junto.'],
-  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
-  ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
+  ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua.'],
+  ['Por que Finanças é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro, quem deve para quem e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
   ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. No Grátis são ${PLAN_IA.gratis} por pessoa por mês; no Homya Plus, ${PLAN_IA.plus} por mês para a casa toda. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
@@ -92,6 +93,9 @@ export function linhaDoTeste(hoje: string, nomeMes: (k: string) => string, somar
     [dia(PLAN_TRIAL), 'Começa a cobrança. Cancelando antes, você não paga nada'],
   ];
 }
+/* Finanças inteira fica no Plus (Gus, 06/12/2026): no Grátis com os planos ligados, ou com Dinheiro desligado em Personalizar, as contas e
+   os gastos saem do Hoje, do + e dos primeiros passos, e a compra não vira gasto. A aba continua, com a prévia (FinancasNoPlus) */
+export const financasLiberadas = (ocultos: string[] | null | undefined, ligados: boolean, plano: Nivel) => !(ocultos || []).includes('bills') && !(ligados && plano === 'free');
 export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN_MONEY.plus.mes * 12)) * 100);
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;
