@@ -2,7 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -563,6 +563,13 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         if (count) return texto(`"${antes.title}" já tem registros: para não perder o histórico, pause (pausar_habito) ou apague no app.`, true);
         const { data, error } = await c.db.from("goals").delete().eq("id", id).select("id");
         if (error || !data?.length) return texto("O Homya recusou apagar.", true);
+        // o treino leva junto as tarefas que pôs em Tarefas, como no app (excluir)
+        const velhos = antes.kind === "gym" ? agendaDoTreino(antes.cfg) : [];
+        if (velhos.length) {
+          const { data: ts } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
+          const P = planoDaAgendaTreino([], velhos, (ts ?? []) as TarefaDaAgenda[], c.eu, c.hoje);
+          if (P.sai.length) await c.db.from("tasks").delete().in("id", P.sai).eq("created_by", c.eu);
+        }
         await registrar(c, nome, `Apagou "${antes.title}"`, "goals", id);
         return texto(`"${antes.title}" apagado.`);
       }
@@ -601,6 +608,79 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error) return texto("O Homya recusou a meta.", true);
       await registrar(c, nome, `Criou a meta "${m.titulo}"`, "goals", data.id);
       return texto(`Meta criada: "${m.titulo}", alvo ${m.kind === "save" ? moeda(m.target, null) : `${m.target}${m.unit ? " " + m.unit : ""}`}${m.due ? `, até ${dm(m.due)}` : ""}${m.private ? " (só sua)" : " (da casa)"}. id ${data.id}`);
+    }
+    case "ver_treino_e_dieta": {
+      const { data: gs, error } = await c.db.from("goals").select("id,title,kind,status,cfg").eq("household_id", c.casa).eq("created_by", c.eu).in("kind", ["gym", "diet"]).in("status", ["active", "paused"]).limit(20);
+      if (error) return texto("Não deu para ler o treino e a dieta agora.", true);
+      const s = estruturaDoTreinoEDieta((gs ?? []) as { id: string; title: string; kind: string; status: string; cfg: Json | null }[]);
+      return dados(textoDoTreinoEDieta(s), s);
+    }
+    case "montar_treino":
+    case "montar_dieta": {
+      const kind = nome === "montar_treino" ? "gym" : "diet";
+      const troca = a.habito_id !== undefined && a.habito_id !== null && a.habito_id !== "";
+      type Antes = { id: string; title: string; cfg: Json | null; created_by: string; private: boolean };
+      let antes: Antes | null = null;
+      if (troca) {
+        const id = lerId(a.habito_id);
+        if (!id) return texto("habito_id inválido: pegue o id em ver_treino_e_dieta.", true);
+        if (a.confirmado !== true) return texto("Confirme com a pessoa antes e mande confirmado=true.", true);
+        const { data: g } = await c.db.from("goals").select("id,title,kind,cfg,created_by,private").eq("id", id).eq("household_id", c.casa).maybeSingle();
+        if (!g || g.kind !== kind) return texto(`${kind === "gym" ? "Treino" : "Dieta"} não encontrado: pegue o id em ver_treino_e_dieta.`, true);
+        if (g.created_by !== c.eu) return texto("Só quem criou muda este hábito.", true);
+        antes = g as unknown as Antes;
+      } else {
+        // o mesmo teto do app (MAX_ATIVOS): 10 hábitos ativos por pessoa
+        const { count } = await c.db.from("goals").select("id", { count: "exact", head: true }).eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "active")
+          .not("kind", "in", "(meta,save,debt,steps)");
+        if ((count ?? 0) >= 10) return texto("A pessoa já tem 10 hábitos ativos: pause ou conclua um para começar outro.", true);
+      }
+      const r: { title: string; target: number; cfg: Json; tarefas?: boolean; private?: boolean } | { erro: string } =
+        kind === "gym" ? lerTreino(a, antes?.cfg ?? null) : lerDieta(a, antes?.cfg ?? null);
+      if ("erro" in r) return texto(r.erro, true);
+      const priv = kind === "diet" ? true : antes ? (a.so_minha === undefined ? antes.private : a.so_minha !== false) : r.private !== false;
+      const row = { title: r.title, target: r.target, cfg: r.cfg, private: priv, unit: kind === "gym" ? "treinos" : "refeições", period: "week" };
+      let id: string;
+      if (antes) {
+        const { data, error } = await c.db.from("goals").update({ ...row, updated_at: new Date().toISOString() }).eq("id", antes.id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou a mudança.", true);
+        id = antes.id;
+      } else {
+        const { data, error } = await c.db.from("goals").insert({
+          household_id: c.casa, created_by: c.eu, kind, ...row, contrib: "me", contributors: [], status: "active", due: null, start_value: null, emoji: null,
+        }).select("id").single();
+        if (error) return texto("O Homya recusou o hábito.", true);
+        id = data.id;
+      }
+      // a agenda do treino em Tarefas: entra, sai e muda como no app (só as tarefas semanais da própria pessoa)
+      let nTarefas = 0;
+      if (kind === "gym") {
+        const novos = r.tarefas ? agendaDoTreino(r.cfg) : [];
+        const velhos = antes ? agendaDoTreino(antes.cfg) : [];
+        if (novos.length || velhos.length) {
+          const { data: ts } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
+          const P = planoDaAgendaTreino(novos, velhos, (ts ?? []) as TarefaDaAgenda[], c.eu, c.hoje);
+          if (P.entra.length) await c.db.from("tasks").insert(P.entra.map(t => ({ ...t, household_id: c.casa, created_by: c.eu, points: 10, opts: null })));
+          if (P.sai.length) await c.db.from("tasks").delete().in("id", P.sai).eq("created_by", c.eu);
+          for (const [tid, patch] of P.muda) await c.db.from("tasks").update(patch).eq("id", tid).eq("created_by", c.eu);
+          nTarefas = P.entra.length;
+        }
+      }
+      const oQue = kind === "gym" ? "treino" : "dieta";
+      await registrar(c, nome, `${antes ? "Mudou" : "Montou"} ${kind === "gym" ? "o" : "a"} ${oQue} "${r.title}"`, "goals", id);
+      return texto(`${kind === "gym" ? "Treino" : "Dieta"} "${r.title}" ${antes ? "mudad" : "criad"}${kind === "gym" ? "o" : "a"}${nTarefas ? `, com ${nTarefas} tarefa${nTarefas === 1 ? "" : "s"} em Tarefas` : ""}. id ${id}`);
+    }
+    case "ver_divisao": {
+      const dias = [7, 15, 30].includes(Number(a.dias)) ? Number(a.dias) : 30;
+      const desde = somarDias(c.hoje, -(dias - 1));
+      const [q, f, t] = await Promise.all([
+        quemDaCasa(c),
+        c.db.from("completions").select("user_id,points,completed_at,private").eq("household_id", c.casa).gte("completed_at", desde).limit(3000),
+        c.db.from("tasks").select("id,title,assigned_to,opts,private").eq("household_id", c.casa).eq("status", "open").limit(500),
+      ]);
+      if (f.error || t.error) return texto("Não deu para ler a divisão agora.", true);
+      const s = estruturaDaDivisao(dias, q.moradores, (f.data ?? []) as ConclusaoLida[], (t.data ?? []) as TarefaDaCasa[], c.eu);
+      return dados(textoDaDivisao(s), s);
     }
     case "ver_plano": {
       const mes = lerMes(a.mes, c.hoje);

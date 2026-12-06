@@ -15,7 +15,7 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
 const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_habito', 'editar_tarefa', 'esquecer', 'mudar_plano', 'pagar_conta', 'pausar_habito', 'tirar_da_lista'];
 
 describe('catálogo de blocos', () => {
@@ -638,5 +638,146 @@ describe('hábitos e metas pela IA', () => {
     });
     expect(lerNovaMeta({ titulo: 'Ler', tipo: 'contar', alvo: 12, prazo: '2026-01-01' }, HOJE)).toEqual({ erro: 'O prazo já passou.' });
     expect(lerNovaMeta({ titulo: 'Ler', tipo: 'outro', alvo: 12 }, HOJE)).toHaveProperty('erro');
+  });
+});
+
+/* Rodada 5 (DEC-M-026, blocos 4 e 5): treino, dieta e a divisão da casa pela IA, com a mesma configuração do app */
+import {
+  agendaDoTreino, agendaJaEmTarefas, estruturaDaDivisao, estruturaDoTreinoEDieta, lerDieta, lerTreino, planoDaAgendaTreino, refeicoesDoCfg, textoDaDivisao, textoDoTreinoEDieta, treinosDoCfg,
+} from '../supabase/functions/homya-mcp/blocos';
+import { montarHabito } from '../src/dados/regras/habitos/form';
+import { itensDaAgenda, planoDaAgenda, agendaEmTarefas } from '../src/dados/regras/habitos/agenda';
+import { montarDieta } from '../src/dados/regras/habitos/dieta';
+
+describe('treino e dieta pela IA', () => {
+  const EU = '11111111-1111-4111-8111-111111111111';
+  const HOJE = '2026-12-06'; // domingo
+  let n = 0;
+  const ids = () => `x${++n}`;
+  const treinos = [
+    { nome: 'Superiores', dias: [1, 4], hora: '07:00', exercicios: ['Supino', 'Remada', 'Supino'] },
+    { nome: 'Pernas', dias: [2, 5], exercicios: ['Agachamento', 'Leg press'] },
+  ];
+
+  test('montar_treino grava o mesmo cfg e alvo que o formulário do app', () => {
+    n = 0;
+    const r0 = lerTreino({ treinos }, null, ids);
+    if ('erro' in r0) throw new Error(r0.erro);
+    const r = r0 as typeof r0 & { cfg: Record<string, any> };
+    const app = montarHabito({ kind: 'gym', title: 'Treino', plan: r.cfg.plan.map((p: { id: string; n: string; wd: number[]; at?: string }, i: number) => ({ id: p.id, n: p.n, wd: p.wd, at: p.at, ex: treinos[i].exercicios })) } as never, null, false, HOJE);
+    if ('erro' in app) throw new Error(app.erro.frase);
+    expect(r.target).toBe(app.row.target);
+    expect(r.cfg.plan.map((p: { n: string; wd: number[]; at?: string; ex: string[] }) => [p.n, p.wd, p.at, p.ex.length])).toEqual([['Superiores', [1, 4], '07:00', 2], ['Pernas', [2, 5], undefined, 2]]);
+    expect(r.cfg.ex.map((x: { n: string }) => x.n)).toEqual(['Supino', 'Remada', 'Agachamento', 'Leg press']);
+    expect(r).toMatchObject({ title: 'Treino', target: 4, tarefas: true, private: true });
+  });
+
+  test('trocar o plano guarda os ids dos exercícios e dos treinos (a evolução segue)', () => {
+    n = 0;
+    const r1 = lerTreino({ treinos }, null, ids) as { cfg: Record<string, any> };
+    const r2 = lerTreino({ treinos: [{ nome: 'pernas', dias: [3], exercicios: ['agachamento', 'Stiff'] }] }, r1.cfg, ids) as { cfg: Record<string, any>; target: number };
+    const pernas = r1.cfg.plan.find((p: { n: string }) => p.n === 'Pernas');
+    expect(r2.cfg.plan[0].id).toBe(pernas.id);
+    expect(r2.cfg.plan[0].ex[0]).toBe(r1.cfg.ex.find((x: { n: string }) => x.n === 'Agachamento').id);
+    expect(r2.target).toBe(1);
+    expect(treinosDoCfg(r2.cfg)).toEqual([{ nome: 'pernas', dias: [3], exercicios: ['Agachamento', 'Stiff'] }]);
+  });
+
+  test('montar_treino recusa o que o app recusa', () => {
+    expect(lerTreino({ treinos: [] }, null)).toHaveProperty('erro');
+    expect(lerTreino({ treinos: [{ nome: 'A', exercicios: [] }] }, null)).toHaveProperty('erro');
+    expect(lerTreino({ treinos: [{ nome: 'A', exercicios: ['x'] }] }, null)).toHaveProperty('erro'); // sem dias nem vezes
+    expect(lerTreino({ treinos: [{ nome: 'A', exercicios: ['x'] }], vezes_por_semana: 3 }, null)).toMatchObject({ target: 3 });
+    expect(lerTreino({ treinos: [{ nome: 'A', dias: [1], hora: '25:00', exercicios: ['x'] }] }, null)).toHaveProperty('erro');
+    expect(lerTreino({ treinos: [{ nome: 'A', dias: [1], exercicios: ['x'] }, { nome: 'a', dias: [2], exercicios: ['y'] }] }, null)).toHaveProperty('erro');
+  });
+
+  test('a agenda em Tarefas é a mesma conta do app', () => {
+    n = 0;
+    const r = lerTreino({ treinos }, null, ids) as { cfg: Record<string, any> };
+    const g = { kind: 'gym', title: 'Treino', cfg: r.cfg };
+    expect(agendaDoTreino(r.cfg)).toEqual(itensDaAgenda(g as never));
+    const tarefa = (id: string, title: string, due_date: string, due_time: string | null = null) => ({ id, title, status: 'open', created_by: EU, recurrence_days: 7, due_date, due_time, private: true });
+    const ts = [tarefa('t1', 'Treino de superiores', '2026-12-07', '07:00'), tarefa('t2', 'Treino de pernas', '2026-12-08'), tarefa('t3', 'Treino de pernas', '2026-12-11')];
+    const novo = lerTreino({ treinos: [{ nome: 'Superiores', dias: [1], hora: '18:00', exercicios: ['Supino'] }, { nome: 'Pernas', dias: [2, 6], exercicios: ['Agachamento'] }] }, r.cfg, ids) as { cfg: Record<string, any> };
+    const servidor = planoDaAgendaTreino(agendaDoTreino(novo.cfg), agendaDoTreino(r.cfg), ts, EU, HOJE);
+    const app = planoDaAgenda(itensDaAgenda({ ...g, cfg: novo.cfg } as never), itensDaAgenda(g as never), ts as never, EU, HOJE);
+    expect(servidor).toEqual(app);
+    expect(servidor.sai).toEqual(['t3']);
+    expect(agendaJaEmTarefas(agendaDoTreino(r.cfg), ts, EU)).toBe(agendaEmTarefas(itensDaAgenda(g as never), ts as never, EU));
+    // criar do zero: uma tarefa por dia, a partir de hoje
+    expect(planoDaAgendaTreino(agendaDoTreino(r.cfg), [], [], EU, HOJE).entra.map(t => [t.title, t.due_date, t.due_time])).toEqual([
+      ['Treino de superiores', '2026-12-07', '07:00'], ['Treino de superiores', '2026-12-10', '07:00'], ['Treino de pernas', '2026-12-08', null], ['Treino de pernas', '2026-12-11', null],
+    ]);
+  });
+
+  test('montar_dieta grava as refeições como o formulário do app e guarda o preço do alimento que ficou', () => {
+    n = 0;
+    const a = { refeicoes: [{ nome: 'Almoço', hora: '12:30', alimentos: [{ nome: 'Arroz', quantidade: 150, unidade: 'g' }, { nome: 'Ovo', quantidade: 2, unidade: 'un' }] }], dias: [1, 2, 3, 4, 5], pessoas: 2 };
+    const r0 = lerDieta(a, null, ids);
+    if ('erro' in r0) throw new Error(r0.erro);
+    const r = r0 as typeof r0 & { cfg: Record<string, any> };
+    const app = montarDieta({ meals: r.cfg.meals, per: 'w', bud: '', wd: [1, 2, 3, 4, 5], ppl: '2', warn: true, show: null } as never, null);
+    if ('erro' in app) throw new Error(app.erro.frase);
+    expect(r.target).toBe(app.row.target);
+    expect(r.cfg.meals).toEqual(app.row.cfg.meals);
+    expect(r.cfg).toMatchObject({ per: 'w', wd: [1, 2, 3, 4, 5], ppl: 2, warn: true, bud: null, show: null });
+    const comPreco = { ...r.cfg, meals: [{ ...r.cfg.meals[0], foods: [{ ...r.cfg.meals[0].foods[0], p: 6.5, pk: '1 kg' }, r.cfg.meals[0].foods[1]] }], kt: 2000 };
+    const r2 = lerDieta({ refeicoes: [{ nome: 'almoço', alimentos: [{ nome: 'arroz', quantidade: 120, unidade: 'g' }] }] }, comPreco, ids) as { cfg: Record<string, any> };
+    expect(r2.cfg.meals[0]).toMatchObject({ id: r.cfg.meals[0].id, foods: [{ id: r.cfg.meals[0].foods[0].id, n: 'arroz', q: 120, u: 'g', p: 6.5, pk: '1 kg' }] });
+    expect(r2.cfg).toMatchObject({ kt: 2000, ppl: 2, wd: [0, 1, 2, 3, 4, 5, 6] });
+    expect(refeicoesDoCfg(r.cfg)).toEqual([{ nome: 'Almoço', hora: '12:30', alimentos: [{ nome: 'Arroz', quantidade: 150, unidade: 'g' }, { nome: 'Ovo', quantidade: 2, unidade: 'un' }] }]);
+    expect(lerDieta({ refeicoes: [{ nome: 'X', alimentos: [{ nome: 'Arroz', quantidade: 0, unidade: 'g' }] }] }, null)).toHaveProperty('erro');
+    expect(lerDieta({ refeicoes: [{ nome: 'X', alimentos: [{ nome: 'Arroz', quantidade: 1, unidade: 'kg' }] }] }, null)).toHaveProperty('erro');
+    expect(lerDieta({ refeicoes: a.refeicoes, dias: [] }, null)).toHaveProperty('erro');
+  });
+
+  test('ver_treino_e_dieta mostra os dias por nome e os alimentos com a quantidade', () => {
+    n = 0;
+    const t = lerTreino({ treinos }, null, ids) as { cfg: Record<string, any> };
+    const d = lerDieta({ refeicoes: [{ nome: 'Jantar', alimentos: [{ nome: 'Frango', quantidade: 120, unidade: 'g' }] }] }, null, ids) as { cfg: Record<string, any> };
+    const s = estruturaDoTreinoEDieta([
+      { id: 'g1', title: 'Treino', kind: 'gym', status: 'active', cfg: t.cfg },
+      { id: 'g2', title: 'Dieta', kind: 'diet', status: 'paused', cfg: d.cfg },
+    ]);
+    expect(s.treinos[0].treinos[0]).toEqual({ nome: 'Superiores', dias: ['segunda', 'quinta'], hora: '07:00', exercicios: ['Supino', 'Remada'] });
+    expect(s.dietas[0]).toMatchObject({ pausado: true, pessoas: 1, refeicoes: [{ nome: 'Jantar', hora: null, alimentos: ['Frango 120 g'] }] });
+    expect(textoDoTreinoEDieta(s)).toContain('Superiores (segunda, quinta às 07:00): Supino, Remada');
+    expect(textoDoTreinoEDieta({ treinos: [], dietas: [] })).toContain('ainda não tem');
+  });
+
+  test('ver_divisao: quem fez quanto, a régua de 15 pontos do app, as sem ninguém e quem reveza', () => {
+    const ANA = '22222222-2222-4222-8222-222222222222', LIA = '33333333-3333-4333-8333-333333333333';
+    const ms = [{ user_id: EU, nome: 'Gus', papel: 'dono' }, { user_id: ANA, nome: 'Ana', papel: 'morador' }, { user_id: LIA, nome: 'Lia', papel: 'dependente' }];
+    const f = (u: string, private_ = false) => ({ user_id: u, points: 10, completed_at: '2026-12-05T10:00:00Z', private: private_ });
+    const ab = [
+      { id: 't1', title: 'Lixo', assigned_to: ANA, opts: { r: [ANA, EU] }, private: false },
+      { id: 't2', title: 'Louça', assigned_to: null, opts: null, private: false },
+      { id: 't3', title: 'Remédio', assigned_to: null, opts: null, private: true },
+    ];
+    const s = estruturaDaDivisao(30, ms, [f(EU), f(EU), f(EU), f(ANA), f(ANA, true)], ab, EU);
+    expect(s.moradores).toEqual([
+      { nome: 'você', feitas: 3, pontos: 30, parte: 75, abertas_com_ela: 0 },
+      { nome: 'Ana', feitas: 1, pontos: 10, parte: 25, abertas_com_ela: 1 },
+    ]);
+    expect(s.equilibrada).toBe(false); // 75% contra 50%: mais de 15 pontos
+    expect(s.sem_ninguem).toEqual([{ id: 't2', titulo: 'Louça' }]);
+    expect(s.revezando).toEqual([{ id: 't1', titulo: 'Lixo', ordem: ['Ana', 'você'], vez_de: 'Ana' }]);
+    expect(estruturaDaDivisao(30, ms, [f(EU), f(EU), f(ANA)], [], EU).equilibrada).toBe(false); // 66,7 contra 50
+    expect(estruturaDaDivisao(30, ms, [f(EU), f(ANA)], [], EU).equilibrada).toBe(true);
+    expect(textoDaDivisao(s)).toContain('Divisão desigual');
+  });
+});
+
+describe('treino e dieta cabem no banco (goals_cfg_check, 2000 bytes)', () => {
+  test('grande demais vira erro claro, e o treino tira primeiro os exercícios antigos que ninguém usa', () => {
+    const al = (n: string) => ({ nome: n, quantidade: 150, unidade: 'g' });
+    const grande = { refeicoes: ['Café', 'Lanche 1', 'Almoço', 'Lanche 2', 'Jantar'].map(n => ({ nome: n, alimentos: ['Arroz integral', 'Feijão carioca', 'Peito de frango', 'Brócolis', 'Salada de folhas'].map(al) })) };
+    expect(lerDieta(grande, null)).toEqual({ erro: expect.stringContaining('grande demais') });
+    const velhos = { ex: Array.from({ length: 40 }, (_, i) => ({ id: `v${i}`, n: `Exercício antigo ${i}` })), plan: [] };
+    const r = lerTreino({ treinos: [{ nome: 'A', dias: [1], exercicios: ['Supino', 'Remada'] }] }, velhos) as { cfg: Record<string, any> };
+    expect(JSON.stringify(r.cfg).length).toBeLessThanOrEqual(1300);
+    expect(r.cfg.ex.map((x: { n: string }) => x.n)).toEqual(expect.arrayContaining(['Supino', 'Remada', 'Exercício antigo 39']));
+    expect(r.cfg.ex.some((x: { n: string }) => x.n === 'Exercício antigo 0')).toBe(false);
   });
 });

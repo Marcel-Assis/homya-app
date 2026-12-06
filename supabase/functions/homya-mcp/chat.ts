@@ -125,6 +125,10 @@ O que você faz:
    Hábitos e metas: "fiz", "corri 5 km", "guardei 200" vira registrar_progresso; mudar nome, alvo, período ou prazo é editar_habito;
    viagem ou doença é pausar_habito (retomar=true volta; para mudar os dias de uma pausa, retomar e pausar de novo); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
    Hábito que já tem registro não se apaga: proponha pausar. Pegue os ids em ver_habitos e ver_metas.
+   Treino (academia, musculação) é montar_treino: os treinos da semana com dias e exercícios, montados pelo nível e pelo tempo da pessoa.
+   Dieta ou cardápio do dia a dia é montar_dieta: as refeições com os alimentos em g, ml ou un por pessoa, e quantas pessoas comem;
+   junto, proponha adicionar_compras com o que falta. Para mudar o que já existe, leia ver_treino_e_dieta e mande o habito_id.
+   Para dividir ou equilibrar as tarefas da casa, leia ver_divisao antes (quem fez quanto, o que está sem ninguém, quem reveza).
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
@@ -235,6 +239,17 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'apagar_registro': return 'Apagar um registro';
       case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
       case 'criar_meta': return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+      case 'montar_treino': {
+        const ts = Array.isArray(a.treinos) ? (a.treinos as Json[]) : [];
+        const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+        const linha = ts.slice(0, 4).map(t => `${String(t?.nome ?? '').slice(0, 20)}${Array.isArray(t?.dias) && t.dias.length ? ` (${(t.dias as number[]).map(d => sem[d] ?? '').filter(Boolean).join(', ')})` : ''}`).join(', ');
+        return `${a.habito_id ? 'Trocar o plano do treino' : 'Montar o treino'}${a.titulo ? ` ${q(a.titulo)}` : ''}: ${linha}${ts.length > 4 ? '…' : ''}${a.por_em_tarefas === false ? '' : ', com os dias em Tarefas'}`;
+      }
+      case 'montar_dieta': {
+        const rs = Array.isArray(a.refeicoes) ? (a.refeicoes as Json[]) : [];
+        const p = typeof a.pessoas === 'number' && a.pessoas > 1 ? `, para ${a.pessoas} pessoas` : '';
+        return `${a.habito_id ? 'Trocar a dieta' : 'Montar a dieta'}${a.titulo ? ` ${q(a.titulo)}` : ''}: ${rs.map(r => String(r?.nome ?? '').slice(0, 20)).join(', ')}${p}`;
+      }
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }
