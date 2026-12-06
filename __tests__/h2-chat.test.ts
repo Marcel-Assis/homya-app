@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, conversar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -79,6 +79,17 @@ describe('conversar', () => {
     expect(sys[0].cache_control).toEqual({ type: 'ephemeral' });
     expect(sys[0].text).not.toContain('<contexto>x');
     expect(sys[1].text).toBe('<contexto>x</contexto>');
+  });
+
+  it('aberto pelo Pessoal: a regra do "só minha" vai nas instruções, fora do contexto (Gus, 06/12/2026)', async () => {
+    const { ia, pedidos } = roteiro(fala('Ok'));
+    await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'limpar a cozinha amanhã' }], contexto: '<contexto>x</contexto>', doPessoal: true });
+    const sys = pedidos[0].system as { text: string }[];
+    expect(sys[1].text).toBe(DO_PESSOAL);
+    expect(sys[2].text).toBe('<contexto>x</contexto>');
+    const { ia: ia2, pedidos: p2 } = roteiro(fala('Ok'));
+    await conversar({ ia: ia2, executar, mensagens: [{ papel: 'pessoa', texto: 'oi' }], contexto: 'c' });
+    expect((p2[0].system as { text: string }[]).map(x => x.text)).not.toContain(DO_PESSOAL);
   });
 
   it('lê na hora e transforma a mudança em proposta, sem executar', async () => {

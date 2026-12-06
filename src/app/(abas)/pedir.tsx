@@ -373,11 +373,13 @@ export default function Pedir() {
       return nova;
     });
 
+  /* de=eu: a pessoa abriu pelo Pessoal, e o que a IA propõe criar nasce só dela (Gus, 06/12/2026) */
+  const { pedido, vez, de } = useLocalSearchParams<{ pedido?: string; vez?: string; de?: string }>();
   const responder = async (conversa: MensagemChat[]) => {
     if (!aceito) return;
     setPensando(true);
     setParcial('');
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso);
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined);
     setPensando(false);
     setParcial('');
     mudar(x => [...x, resposta]);
@@ -392,7 +394,6 @@ export default function Pedir() {
   };
   /* a sugestão tocada no Hoje chega como ?pedido= e vai sozinha, uma vez, depois que a conversa guardada foi lida */
   /* vez: cada toque no Hoje é uma navegação nova (a tela fica montada entre as visitas), então o mesmo pedido pode ir de novo */
-  const { pedido, vez } = useLocalSearchParams<{ pedido?: string; vez?: string }>();
   const enviado = useRef<string | null>(null);
   useEffect(() => {
     const chave = `${pedido ?? ''}|${vez ?? ''}`;

@@ -220,6 +220,7 @@ export function Escolha<T extends string | number>({
   aoAbrir,
   mostra,
   extra,
+  extraLargo,
   valores,
   icones,
 }: {
@@ -235,6 +236,8 @@ export function Escolha<T extends string | number>({
   /* o que a linha mostra, quando não é o nome da opção (a hora livre, a lista da vez) */
   mostra?: string;
   extra?: ReactNode;
+  /* o extra na largura toda da linha (o calendário e a grade de horas precisam de 44 px por toque) */
+  extraLargo?: boolean;
   valores?: T[];
 }) {
   const on = (v: T) => (valores ? valores.includes(v) : v === valor);
@@ -278,7 +281,7 @@ export function Escolha<T extends string | number>({
             </View>
             );
           })}
-          {extra ? <View className="pb-3 pl-16 pr-4">{extra}</View> : null}
+          {extra ? <View className={extraLargo ? 'px-2 pb-3' : 'pb-3 pl-16 pr-4'}>{extra}</View> : null}
         </Animated.View>
       ) : null}
     </View>

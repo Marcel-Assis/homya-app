@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { CalendarRange, Eye } from 'lucide-react-native';
+import { CalendarRange } from 'lucide-react-native';
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, QuemVe, Texto, useAviso } from '@/components/ui';
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
+import { useNasceSoMeu } from '@/dados/origem';
 import type { Compromisso } from '@/dados/regras/hoje';
 import { curto, diaFalado, hojeStr, hora, somarDias } from '@/lib/datas';
 
@@ -24,7 +25,9 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
   const { dados, eu } = useDados();
   const { criar, salvar, excluir } = useCompromissos();
   const aviso = useAviso();
-  const [f, setF] = useState<FormCompromisso>(() => formDoCompromisso(e, dia));
+  const soMeu = useNasceSoMeu();
+  /* criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026) */
+  const [f, setF] = useState<FormCompromisso>(() => ({ ...formDoCompromisso(e, dia), ...(!e && soMeu ? { soEu: true } : {}) }));
   const [erro, setErro] = useState<{ titulo?: string; hora?: string }>({});
   /* a linha aberta (Dia, Hora, Até quando, Quem vê): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
@@ -80,10 +83,16 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
           aoAbrir={setAberta}
         />
       </Grupo>
+      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026) */}
+      {junto ? (
+        <Grupo>
+          <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
+        </Grupo>
+      ) : null}
       {/* projeto de UX (Gus 12/11): o que nem todo compromisso usa fica em Mais opções */}
       <MaisOpcoes
-        resumo={junto ? 'Vários dias, todo ano e quem vê' : 'Vários dias e todo ano'}
-        valor={[f.ate ? `Até ${curto(f.ate)}` : '', f.todoAno ? 'Todo ano' : '', junto && f.soEu ? 'Só eu' : ''].filter(Boolean).join(' · ') || undefined}
+        resumo="Vários dias e todo ano"
+        valor={[f.ate ? `Até ${curto(f.ate)}` : '', f.todoAno ? 'Todo ano' : ''].filter(Boolean).join(' · ') || undefined}
         aberta={!!e}>
       <Grupo>
         {!f.todoAno ? (
@@ -102,20 +111,6 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
           />
         ) : null}
         <LinhaChave titulo="Todo ano, neste dia" ligado={f.todoAno} aoMudar={v => mudar({ todoAno: v, ate: v ? '' : f.ate })} />
-        {junto ? (
-          <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={f.soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
-            aberta={aberta === 've'}
-            aoAbrir={() => abrir('ve')}
-          />
-        ) : null}
       </Grupo>
       </MaisOpcoes>
       <View className="h-6" />

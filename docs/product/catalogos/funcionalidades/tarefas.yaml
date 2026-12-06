@@ -14,9 +14,9 @@ funcionalidades:
     estado: implementada
   - id: tarefas.criar
     nome: Nova tarefa
-    descricao: O quê, dia e hora, quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
+    descricao: O quê, dia (calendário) e hora (campo 00:00), quem vê (à vista; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
     onde: + › Tarefa
-    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa]
+    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/origem.ts#useNasceSoMeu, src/dados/regras/visibilidade.ts#ehDoPessoal, src/components/ui/Seletores.tsx#CalendarioDia, src/components/casa/Quando.tsx#LinhasDiaHora, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.concluir
