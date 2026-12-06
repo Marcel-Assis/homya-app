@@ -65,8 +65,9 @@ export default function Compras() {
   const comoFunciona = useComoFunciona('compras');
   return (
     <TelaSeda
-      contexto={dados.casa.nome ? `Compras · ${dados.casa.nome}` : 'Compras'}
-      titulo="Mercado"
+      /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
+      contexto={dados.casa.nome ?? ''}
+      titulo="Compras"
       ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={

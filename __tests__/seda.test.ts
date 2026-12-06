@@ -63,12 +63,6 @@ test('a luz do fundo: quase preta no escuro, quase branca no claro, e some antes
     expect(lum(luzDoFundo('claro', cor.id).profunda)).toBeGreaterThan(0.8);
   }
   expect(MASCARA_DO_FUNDO[MASCARA_DO_FUNDO.length - 1].opacidade).toBe(0);
-  /* o fio de seda do escuro (o reflexo das dobras): no ponto mais forte, o texto suave segue AA por cima */
-  const fio = luzDoFundo('escuro').fio!;
-  const alfa = Math.round(fio.opacidade * 255).toString(16).padStart(2, '0');
-  const pior = sobre(fio.cor + alfa, luzDoFundo('escuro', 'ametista').media);
-  expect(contraste(coresSeda('escuro')['texto-suave'], pior)).toBeGreaterThanOrEqual(4.5);
-  expect(luzDoFundo('claro').fio).toBeNull();
 });
 
 test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verde; as paletas escolhidas viram a cor mais perto', () => {

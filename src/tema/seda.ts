@@ -112,10 +112,6 @@ export function luzDoFundo(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO) 
     sombra: e ? 0.8 : 0.12,
     corDaSombra: e ? '#000000' : '#2B5D48',
     opacidadeDeCima: e ? 1 : 0.9,
-    /* o fio de seda: um reflexo claro e largo ao longo das duas dobras. No claro ele já aparece sozinho (a dobra clareia contra o
-       cinza); no escuro as dobras quase pretas sumiam e só o brilho de baixo aparecia (Gus 06/12/2026: "no escuro não aparece,
-       consegue fazer igual?"). Fraco de propósito, para o texto suave seguir AA por cima */
-    fio: e ? { cor: '#FFFFFF', opacidade: 0.12, largura: 46 } : null,
   };
 }
 /* a luz vai até perto do menu e some devagar, sem parecer que o papel de parede acaba no meio (Gus, 04/12/2026): máscara de 100%

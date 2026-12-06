@@ -1464,7 +1464,7 @@
   "src/components/ui/Lista.tsx#Linha": ["src/components/ui/Excluir.tsx#EscolhaExcluir","src/components/ui/MaisOpcoes.tsx#MaisOpcoes"],
   "src/components/ui/Janela.tsx#Janela": ["src/components/ui/Excluir.tsx#JanelaExcluir"],
   "src/tema/seda.ts#DOBRA_PRINCIPAL": ["src/components/ui/FundoLuz.tsx#FORA_DA_PRINCIPAL","src/components/ui/FundoLuz.tsx#FundoLuz","src/components/ui/FundoLuz.tsx#REGIAO_PRINCIPAL"],
-  "src/tema/seda.ts#DOBRA_DE_CIMA": ["src/components/ui/FundoLuz.tsx#FundoLuz","src/components/ui/FundoLuz.tsx#REGIAO_DE_CIMA"],
+  "src/tema/seda.ts#DOBRA_DE_CIMA": ["src/components/ui/FundoLuz.tsx#REGIAO_DE_CIMA"],
   "src/tema/seda.ts#MASCARA_DO_FUNDO": ["src/components/ui/FundoLuz.tsx#FundoLuz"],
   "src/components/ui/Movimento.tsx#useAte": ["src/components/ui/Graficos.tsx#ArcoQueEnche","src/components/ui/Graficos.tsx#Barra"],
   "src/tema/TemaProvider.tsx#TemaEscuro": ["src/components/ui/Janela.tsx#Janela"],

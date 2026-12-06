@@ -63,16 +63,6 @@ export function FundoLuz({ modo, cor }: { modo: ModoSeda; cor?: CorDaCasa }) {
           ))}
         </G>
         <Path d={REGIAO_DE_CIMA} fill={`url(#${id}d2)`} opacity={l.opacidadeDeCima} />
-        {/* o fio de seda no escuro: o reflexo que desenha as dobras, como no claro (traços empilhados, sem desfoque) */}
-        {l.fio
-          ? [DOBRA_PRINCIPAL, DOBRA_DE_CIMA].map((d, k) => (
-              <G key={`f${k}`}>
-                {camadas.map(i => (
-                  <Path key={`f${k}${i}`} d={d} fill="none" stroke={l.fio!.cor} strokeWidth={(l.fio!.largura * i) / CAMADAS} strokeOpacity={l.fio!.opacidade / CAMADAS} />
-                ))}
-              </G>
-            ))
-          : null}
         <Rect x="0" y="0" width="390" height="844" fill={`url(#${id}vela)`} />
       </Svg>
     </View>
