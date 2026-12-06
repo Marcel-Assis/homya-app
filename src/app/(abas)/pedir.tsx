@@ -114,6 +114,52 @@ function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; ao
   );
 }
 
+/* o exemplo do Grátis: uma conversa de verdade do jeito que a IA responde, sem nomes de pessoas, apagada, sem toque e fora do
+   leitor de tela (quem lê ouve só o convite) */
+const EXEMPLO: { pedido: string; resposta: string; itens: string[]; botao: string }[] = [
+  {
+    pedido: 'Monta uma rotina de limpeza para a casa, dividindo entre os moradores',
+    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar tudo.',
+    itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
+    botao: 'Aplicar tudo',
+  },
+  { pedido: 'Paguei a luz, 187,40', resposta: 'Pronto para marcar. A casa recebe o aviso de que a luz foi paga.', itens: ['Marcar a conta Luz como paga (R$ 187,40) e avisar a casa'], botao: 'Aplicar' },
+];
+function ExemploDaConversa() {
+  const { cores } = useSeda();
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ opacity: 0.55, gap: ESPACO_SEDA[5] }}>
+      {EXEMPLO.map(e => (
+        <View key={e.pedido} style={{ gap: ESPACO_SEDA[5] }}>
+          <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
+            <Text style={[s.p, { color: cores.texto }]}>{e.pedido}</Text>
+          </View>
+          <View style={s.resposta}>
+            <View style={s.quem}>
+              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+              <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
+            </View>
+            <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
+            <CartaoVidro>
+              <View style={{ gap: ESPACO_SEDA[3] }}>
+                {e.itens.map(i => (
+                  <View key={i} style={s.itemExemplo}>
+                    <Check color={cores.marca} size={tam(18)} strokeWidth={2.4} />
+                    <Text style={[s.itemExemploTexto, { color: cores.texto }]}>{i}</Text>
+                  </View>
+                ))}
+                <View style={[s.botaoExemplo, { backgroundColor: cores.acao }]}>
+                  <Text style={{ color: cores['acao-texto'], fontSize: tam(15), fontFamily: FONTE.media }}>{e.botao}</Text>
+                </View>
+              </View>
+            </CartaoVidro>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoEditar }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void; aoEditar: Editar }) {
   const { cores } = useSeda();
   const [editando, setEditando] = useState(false);
@@ -596,11 +642,15 @@ export default function Pedir() {
         </View>
 
         {semIA ? (
-          /* a IA é do Plus (Gus 06/12/2026): no Grátis, o convite no lugar da conversa; na web não há compra, então só o texto */
+          /* a IA é do Plus (Gus 06/12/2026): no Grátis, um exemplo de conversa apagado (o que a pessoa está perdendo, Gus 20:02Z)
+             e o convite embaixo; na web não há compra, então só o texto */
+          <>
+            <ExemploDaConversa />
           <CartaoVidro>
             <View style={{ gap: ESPACO_SEDA[3] }}>
+              <Text style={[s.quemTexto, { color: cores.marca }]}>NO HOMYA PLUS</Text>
               <Text style={[s.p, { color: cores.texto }]}>
-                {`A IA do Homya é do Plus. Você pede como falaria com alguém da casa, e ela cria tarefas, contas, compras e rotinas para você aprovar. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
+                {`É isso que a IA faria pela sua casa agora: a rotina montada e dividida, a conta paga e todo mundo avisado, cada um num pedido só. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
               </Text>
               {Platform.OS === 'web' ? (
                 <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
@@ -609,6 +659,7 @@ export default function Pedir() {
               )}
             </View>
           </CartaoVidro>
+          </>
         ) : !ms.length ? (
           <Text style={[s.p, { color: cores['texto-suave'] }]}>
             Escreva como falaria com alguém da casa. Eu preparo as mudanças e nada muda sem você tocar em Aplicar.
@@ -802,6 +853,9 @@ const s = StyleSheet.create({
   quem: { flexDirection: 'row', alignItems: 'center', gap: tam(6) },
   quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   proposta: { marginTop: 0 },
+  itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
+  itemExemploTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  botaoExemplo: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: RAIO_SEDA.campo, marginTop: ESPACO_SEDA[1] },
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
