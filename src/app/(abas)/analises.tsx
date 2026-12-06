@@ -40,7 +40,6 @@ const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 const curtoMes = (k: string) => Maiuscula(nomeMes(k).slice(0, 3));
 const curtinho = (v: number) => (!v ? '—' : v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} mil` : String(Math.round(v)));
-const curtinho = (v: number) => (!v ? '—' : v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} mil` : String(Math.round(v)));
 const sinal = (d: number) => `${d > 0 ? '+' : '−'}${brl(Math.abs(d))}`;
 const corDaFatia = (t: string): CorSeda => (t === 'Outros' ? 'cat-outros' : t === 'Sua parte da casa' ? 'cat-casa' : corDoTipo(t));
 const PESSOAS: CorSeda[] = ['morador-1-texto', 'morador-2-texto', 'cat-compras', 'cat-servicos'];
