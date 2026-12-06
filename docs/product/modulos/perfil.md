@@ -55,7 +55,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (28 arquivos, 2942 linhas)
+## Código (29 arquivos, 2993 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -66,7 +66,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/perfil.ts` | 301 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
 | `src/components/eu/Ajuda.tsx` | 274 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/app/(abas)/voce.tsx` | 225 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
-| `src/components/eu/Ajustes.tsx` | 199 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias, Notificacoes, OQueAvisar, Aparencia |
+| `src/components/eu/Ajustes.tsx` | 204 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias, Notificacoes, OQueAvisar, Aparencia |
 | `src/components/eu/HabitosSeda.tsx` | 181 | Os hábitos no Pessoal da Homya Seda (Gus, 04/12/2026): | CartaoVoceHoje, LinhaHabitoSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/dados/perfil.ts` | 142 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, usePerfil |
@@ -77,6 +77,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
 | `src/components/eu/EscolherCorDaCasa.tsx` | 49 | A cor da casa (Homya Seda, Gus 04/12/2026): | EscolherCorDaCasa |
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
+| `src/components/eu/EscolherFundo.tsx` | 46 | O desenho do fundo (Homya Seda, Gus 06/12/2026): | EscolherFundo |
 | `src/components/Avatar.tsx` | 39 | A pessoa: | Avatar |
 | `src/dados/chavesDoAdmin.ts` | 39 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | ADMINS_DE_TESTE, ehAdminDeTeste, useLiberarTudo |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |

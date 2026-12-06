@@ -8,7 +8,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, paletaDaCor, type CorDaCasa } from './seda';
+import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, paletaDaCor, type CorDaCasa, type FundoSeda } from './seda';
 import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
@@ -24,6 +24,9 @@ type Tema = {
   /* a cor da casa (Seda), escolhida em Aparência */
   corDaCasa: CorDaCasa;
   setCorDaCasa: (c: CorDaCasa) => void;
+  /* o desenho do fundo (Luz, Curva ou Dobra, Gus 06/12/2026), escolhido em Aparência */
+  fundo: FundoSeda;
+  setFundo: (f: FundoSeda) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
   estilo: ReturnType<typeof vars>;
 };
@@ -36,21 +39,23 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const [prefModo, setPrefModo] = useState<PrefModo>('auto');
   const [corDaCasa, setCorDaCasa] = useState<CorDaCasa>(COR_DA_CASA_PADRAO);
   const paleta: Paleta = paletaDaCor(corDaCasa);
+  const [fundo, setFundo] = useState<FundoSeda>(FUNDO_SEDA_PADRAO);
   const [cvd, setCvd] = useState<Daltonismo>('off');
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, cvd: 'off' as Daltonismo }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, fundo: FUNDO_SEDA_PADRAO as FundoSeda, cvd: 'off' as Daltonismo }).then(p => {
       setPrefModo(p.modo);
       setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
       /* quem já tinha escolhido uma cor de destaque no Suave começa na cor da casa mais perto dela */
       setCorDaCasa(CORES_DA_CASA.some(x => x.id === p.cor) ? (p.cor as CorDaCasa) : corDaPaleta(p.paleta));
+      setFundo(FUNDOS_SEDA.some(x => x.id === p.fundo) ? p.fundo : FUNDO_SEDA_PADRAO);
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, cvd });
-  }, [pronto, prefModo, paleta, corDaCasa, cvd]);
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, fundo, cvd });
+  }, [pronto, prefModo, paleta, corDaCasa, fundo, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
   /* um tema só (Gus 01/11): a cor de destaque segue a cor da casa; o daltonismo segue desligado */
@@ -64,9 +69,9 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const valor = useMemo(
     () => ({
       cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo,
-      setPaleta: (p: Paleta) => setCorDaCasa(corDaPaleta(p)), corDaCasa, setCorDaCasa, estilo,
+      setPaleta: (p: Paleta) => setCorDaCasa(corDaPaleta(p)), corDaCasa, setCorDaCasa, fundo, setFundo, estilo,
     }),
-    [cores, modo, prefModo, paleta, corDaCasa, estilo],
+    [cores, modo, prefModo, paleta, corDaCasa, fundo, estilo],
   );
 
   return (
@@ -102,6 +107,11 @@ export function TemaEscuro({ children }: { children: ReactNode }) {
   const cores = useMemo(() => coresDe('escuro', t.paleta, t.cvd), [t.paleta, t.cvd]);
   const valor = useMemo(() => ({ ...t, cores, modo: 'escuro' as Modo, estilo: estiloDe(cores) }), [t, cores]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}
+
+/* o tema, ou null fora do TemaProvider (o FundoLuz também aparece em testes e prévias sem ele) */
+export function useTemaOpcional() {
+  return useContext(Ctx);
 }
 
 export function useTema() {

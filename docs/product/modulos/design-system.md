@@ -20,7 +20,7 @@ Catálogo: [design-system.yaml](../catalogos/funcionalidades/design-system.yaml)
 
 ### O que cada uma faz
 
-- **Identidade Homya Seda (cores, luz do fundo e peças)** (`design-system.seda`): A identidade visual nova (DEC-M-020): escuro por padrão, cartões de vidro sobre uma luz difusa que vaza sem querer, cor só em status, categoria e morador, e quatro cores da casa. As telas passam para elas uma a uma, com prints e ok: o Hoje e o menu de vidro (Pessoal · Casa · Hoje · Compras · Dinheiro) foram os primeiros (04/12); depois o Dinheiro e a janela Avisos do sino. _Também: seda, homya seda, identidade nova, vidro, cartão de vidro, luz do fundo, campo da ia, menu de vidro, cor da casa._
+- **Identidade Homya Seda (cores, luz do fundo e peças)** (`design-system.seda`): A identidade visual nova (DEC-M-020): escuro por padrão, cartões de vidro sobre uma luz difusa que vaza sem querer, cor só em status, categoria e morador, e quatro cores da casa. As telas passam para elas uma a uma, com prints e ok: o Hoje e o menu de vidro (Pessoal · Casa · Hoje · Compras · Dinheiro) foram os primeiros (04/12); depois o Dinheiro e a janela Avisos do sino. _Também: seda, homya seda, identidade nova, vidro, cartão de vidro, luz do fundo, papel de parede, fundo curva, fundo dobra, campo da ia, menu de vidro, cor da casa._
 
 ### Regras
 
@@ -35,6 +35,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema. (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#ChaveSeda`)
 - Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), linha do tempo (Hoje, ChartNoAxesGantt, parada; Gus escolheu às 15:41Z no lugar da órbita que girava), cesta (Compras) e pizza (Dinheiro). (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#MenuVidro`)
 - A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z). (`design-system.seda`; evidência: `src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa`)
+- O fundo se escolhe em Aparência, logo abaixo da cor da casa (DEC-M-044, Gus 06/12/2026): Luz (padrão), Curva ou Dobra. Curva e Dobra são papéis de parede "dobras" bem escuros, imagens prontas na cor da casa (src/tema/papeis.ts), só no tema escuro; no claro fica a Luz. Fica só no aparelho. (`design-system.seda`; evidência: `src/components/eu/EscolherFundo.tsx#EscolherFundo`)
 - Ponte para a Seda (lote 1, Gus aprovou em 04/12/2026 às 16:06Z): as telas que ainda usam as classes do Suave ganham o fundo, os cartões, o botão invertido e as cores de estado da Seda; a cor de destaque segue a cor da casa. (`design-system.seda`; evidência: `src/tema/tokens.ts#coresDe`)
 - As subpáginas (Tela) também têm a luz da Seda parada atrás; a luz desce até perto do menu e some devagar, sem parecer que acaba no meio (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/Tela.tsx#Tela`)
 - Tamanho do app em 85% (Gus escolheu em 04/12/2026 às 18:24Z: "parece que está com zoom"): letras, espaços, caixas, ícones e menu passam por tam(); a área de toque fica em 44 px e a letra dos campos de texto em 16 px (o iPhone aproxima a tela abaixo disso). (`design-system.seda`; evidência: `src/tema/escala.ts#tam`)
@@ -50,7 +51,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (44 arquivos, 5300 linhas)
+## Código (45 arquivos, 5363 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -68,19 +69,19 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/TelaSeda.tsx` | 180 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
-| `src/tema/seda.ts` | 146 | Homya Seda: | COR_DA_CASA_PADRAO, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE_CIMA, luzDoFundo, MASCARA_DO_FU… |
+| `src/tema/seda.ts` | 156 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE… |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
+| `src/tema/TemaProvider.tsx` | 130 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Teclado.tsx` | 126 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara, SobeComTeclado, topoNoAndroid |
 | `src/components/ui/Ordenar.tsx` | 123 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
-| `src/tema/TemaProvider.tsx` | 120 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTema, useSeda |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
+| `src/components/ui/FundoLuz.tsx` | 86 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/rolagem.ts` | 81 | O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o val… | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, irAoTopoDaAba, aoPedirTopo, recolherMenu, useMenuRecolhido |
 | `src/components/ui/Botao.tsx` | 72 | Botão em pílula, como na Ticto: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
-| `src/components/ui/FundoLuz.tsx` | 71 | O fundo da identidade Homya Seda: | FundoLuz |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
 | `src/components/ui/Campo.tsx` | 63 | Campo de texto: | Campo |
@@ -94,9 +95,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Marcas.tsx` | 29 | As marcas dos botões de entrar: | MarcaApple, MarcaGoogle |
 | `src/components/ui/Texto.tsx` | 29 | Texto nos 8 estilos do design system, em Hanken Grotesk (o peso vem da família: | Texto |
 | `src/components/ui/Vazio.tsx` | 29 | Lista vazia que ensina: | Vazio |
+| `src/tema/papeis.ts` | 28 | Os papéis de parede "dobras" da Homya Seda (Gus, 06/12/2026): | PAPEIS, papelDoFundo |
 | `src/components/ui/Bloco.tsx` | 26 | Bloco de um número nas páginas (Casa, Dinheiro, hábitos): | Bloco, Blocos |
-| `src/components/ui/Capa.tsx` | 24 | A capa, como a do brand book: | Capa |
-| … | | +4 arquivos | |
+| … | | +5 arquivos | |
 
 ## Testes
 
