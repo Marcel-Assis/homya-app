@@ -1,5 +1,5 @@
 /* Compras na Homya Seda (Gus, 04/12/2026): o cartão "Para comprar" e as sugestões do campo da IA. */
-import { cartaoDoMercado, sugestoesDasCompras } from '../src/dados/regras/comprasSeda';
+import { cartaoDoMercado, numerosDoMercado, sugestoesDasCompras } from '../src/dados/regras/comprasSeda';
 
 describe('o cartão Para comprar', () => {
   test('lista vazia: em dia', () => {
@@ -29,4 +29,27 @@ test('sugestões do campo da IA', () => {
     'Quanto gastamos no mercado este mês?',
   ]);
   expect(sugestoesDasCompras({})).toHaveLength(3);
+});
+
+describe('números do cartão Para comprar (Gus 06/12/2026, no lugar do botão do mercado)', () => {
+  const idas = [
+    { purchased_on: '2026-11-28', store: 'Atacadão', total: 412.15 },
+    { purchased_on: '2026-12-01', store: 'Pão de Açúcar', total: 287.4 },
+  ];
+  test('carrinho, última compra (quanto, quando e onde) e o mês', () => {
+    expect(numerosDoMercado({ carrinho: { itens: 3, total: 59.89 }, idas, mes: '2026-12-01', hoje: '2026-12-06' })).toEqual([
+      { rotulo: 'NO CARRINHO', valor: '3 itens', nota: 'R$ 59,89' },
+      { rotulo: 'ÚLTIMA COMPRA', valor: 'R$ 287', nota: 'há 5 dias · Pão de Açúcar' },
+      { rotulo: 'EM DEZEMBRO', valor: 'R$ 287', nota: '1 compra' },
+    ]);
+  });
+  test('carrinho vazio ou sem preço, e sem compras: só o carrinho', () => {
+    expect(numerosDoMercado({ carrinho: { itens: 0, total: 0 }, idas: [], mes: '2026-12-01', hoje: '2026-12-06' })).toEqual([{ rotulo: 'NO CARRINHO', valor: 'vazio', nota: 'marque na lista' }]);
+    expect(numerosDoMercado({ carrinho: { itens: 1, total: 0 }, idas: [], mes: '2026-12-01', hoje: '2026-12-06' })[0]).toEqual({ rotulo: 'NO CARRINHO', valor: '1 item', nota: 'sem preço ainda' });
+  });
+  test('última compra ontem, sem mercado, e nenhuma no mês', () => {
+    const r = numerosDoMercado({ carrinho: { itens: 0, total: 0 }, idas: [{ purchased_on: '2026-11-30', store: null, total: 50 }], mes: '2026-12-01', hoje: '2026-12-01' });
+    expect(r).toHaveLength(2);
+    expect(r[1]).toEqual({ rotulo: 'ÚLTIMA COMPRA', valor: 'R$ 50', nota: 'ontem' });
+  });
 });
