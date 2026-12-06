@@ -10,7 +10,7 @@ export function contadorDoCampo(u: UsoGuardado | null, mes: string): { texto: st
   if (u.plus && restam > Math.ceil(u.limite * 0.2)) return null;
   if (!restam) return { texto: 'acabaram', rotulo: 'Os pedidos deste mês acabaram. Voltam no dia 1.', tom: 'erro' };
   return {
-    texto: `${restam} de ${u.limite}`,
+    texto: restam === 1 ? 'resta 1' : `restam ${restam}`,
     rotulo: `${restam === 1 ? 'Resta 1 pedido' : `Restam ${restam} pedidos`} de ${u.limite} neste mês.`,
     tom: restam <= Math.ceil(u.limite * 0.2) ? 'alerta' : 'suave',
   };
