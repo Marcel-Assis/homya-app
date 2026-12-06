@@ -170,6 +170,6 @@ export function perdasDoGratis(p: DadosDaPerda): string[] {
   if (p.mesesAntes > 0) l.push(`${p.mesesAntes === 1 ? '1 mês anotado fica fechado' : `${p.mesesAntes} meses anotados ficam fechados`}. Nada é apagado: volta tudo no Plus.`);
   if (p.idasComPreco > 0) l.push(`${p.idasComPreco === 1 ? '1 ida ao mercado' : `${p.idasComPreco} idas ao mercado`} com preço, sem o histórico de cada item.`);
   l.push(`${p.faltam <= 1 ? `${p.mes[0].toUpperCase()}${p.mes.slice(1)} sai da tela amanhã` : `Em ${p.faltam} dias, ${p.mes} sai da tela`}, e o Grátis não guarda para comparar.`);
-  l.push(`A IA do Homya, que monta tudo por uma frase: ${PLAN_IA.plus} pedidos por mês no Plus, nenhum no Grátis.`);
+  l.push(`A IA do Homya, que monta tudo por uma frase: ${PLAN_IA.plus} pedidos por mês no Plus.`);
   return l.slice(0, 3);
 }

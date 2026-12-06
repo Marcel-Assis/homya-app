@@ -4027,6 +4027,12 @@
     "onboarding"
    ]
   },
+  "src/components/eu/CaixaDaPerda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/Calendario.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5860,8 +5866,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 614,
-   "ligados": 375,
+   "total": 615,
+   "ligados": 376,
    "justificados": 162,
    "soPeloModulo": 77,
    "semClassificacao": 0

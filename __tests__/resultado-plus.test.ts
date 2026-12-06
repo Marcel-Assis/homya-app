@@ -1,3 +1,4 @@
+import { PLAN_IA } from '../src/dados/regras/planos';
 /* a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): os dados de verdade que cada cartão desenha e o texto em volta */
 import { constancia, mercadoDoMes, precoEnquadrado, precoPorMercado, semanaDaCasa, textoDoCartao, cartaoEscondido, PROMESSA_DO_PLUS, perdasDoGratis } from '@/dados/regras/resultadoPlus';
 
@@ -162,7 +163,7 @@ describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)
   it('sem dado nenhum: o mês que fecha e a IA', () => {
     expect(perdasDoGratis(base)).toEqual([
       'Em 25 dias, dezembro sai da tela, e o Grátis não guarda para comparar.',
-      'A IA do Homya, que monta tudo por uma frase: 500 pedidos por mês no Plus, nenhum no Grátis.',
+      `A IA do Homya, que monta tudo por uma frase: ${PLAN_IA.plus} pedidos por mês no Plus.`,
     ]);
   });
   it('com os números da casa: no máximo 3, o que mais pesa primeiro', () => {

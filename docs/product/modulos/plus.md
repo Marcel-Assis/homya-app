@@ -54,6 +54,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - "Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja. (`plus`; evidência: `src/dados/loja.ts#lojaRestaurar`)
 - A tela vende o resultado (Gus 05/12/2026): a promessa "Troque a planilha", as 5 linhas do resultado, o Anual já escolhido e a IA com 400 pedidos (5 no Grátis). (`plus`; evidência: `src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS`)
 - No Grátis, cada aba (Dinheiro, Casa, Compras, Pessoal) tem um cartão do resultado com os números escondidos; "Agora não" esconde por 30 dias. No Dinheiro, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão. (`plus`; evidência: `src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado`)
+- Todo convite ao Plus mostra o que a pessoa perde no Grátis, com os dados dela (DEC-M-051): a caixa "O que fica de fora no Grátis" no alto da tela do Plus e no fim de Finanças no Grátis (o que já saiu no mês, quem deve, os meses fechados, as idas com preço, o mês que sai da tela e a IA), sem culpa. (`plus`; evidência: `src/dados/regras/resultadoPlus.ts#perdasDoGratis`)
 - Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite. (`plus.limites`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
 - O que passa do limite não se perde - a conta e a tarefa entram só no mês ou uma vez; a frase da janela diz isso. (`plus.limites`; evidência: `src/dados/regras/planos.ts#fraseDoLimite`)
 - Gráficos e análises ficam trancados no Grátis com os planos ligados, e o histórico começa alguns meses atrás. (`plus.limites`; evidência: `src/components/eu/Plus.tsx#useTravas`)
@@ -65,17 +66,17 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1304 linhas)
+## Código (12 arquivos, 1334 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 308 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
-| `src/dados/regras/resultadoPlus.ts` | 153 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, c… |
+| `src/components/eu/Planos.tsx` | 312 | Homya Plus na Homya Seda (Gus, 05/12/2026: | JanelaPlanos, Planos |
+| `src/dados/regras/resultadoPlus.ts` | 176 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS_SEM_O_CARTAO, c… |
 | `src/dados/regras/planos.ts` | 150 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, PLAN_PLUS, PLAN_GRATIS, PLAN_FAQ, linhaDo… |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
-| `src/components/eu/Plus.tsx` | 132 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
+| `src/components/eu/Plus.tsx` | 135 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/CartaoDoResultado.tsx` | 113 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
@@ -126,7 +127,7 @@ Estados: em análise 16, rejeitada 4, planejada 1. Nada aqui está aprovado só 
 - `EVO-IA-007` [rejeitada; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -137,3 +138,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-036` Gus, 05/12/2026: O Plus é da casa: uma assinatura libera o Plus para todos que dividem a casa com quem assinou (private.plus_de, v197). Preço R$ 19,90 por mês ou R$ 179,90 por ano, até 6 moradores, com 500 pedidos de IA por mês somados pela casa (no Grátis… (thread "Levar a tela do Plus para a Seda" (projeto Homya), mensagens do Gus das 07:36Z, 07:49Z ("um plano ativo libera plus pra casa toda", "não precisa borrar nada") e 08:02Z, e o cartão "R$ 19,90, 500 pedidos da casa")
 - `DEC-M-041` Gus, 06/12/2026: Lote 1 da varredura de UX e do Plus: as travas do Plus (PreviaPlus) não borram nem mostram o diamante; mostram o começo da análise de verdade, apagado, com a faixa "No Homya Plus" e o botão "Experimentar 7 dias grátis", o mesmo dos cartões… (thread "Melhorar a experiência e vender o Plus" (projeto Homya), prints em project-files/ux-plus/v1 e "ok pode seguir com o lote 1" às 13:33Z)
 - `DEC-M-043` Gus, 06/12/2026: Finanças inteira é do Homya Plus: no Grátis a aba mostra a prévia do módulo todo (o que falta pagar, para onde foi, quem deve para quem, o mercado contra o combinado, o que sobra), com os dados da casa quando há e exemplo quando não há, e … (thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens das 13:43Z ("ainda prefiro que o dinheiro seja todo bloqueado"), 13:56Z ("é isso mesmo") e cartão das 13:58Z ("Todas, de A a F"); prints em project-files/ux-plus/v2)
+- `DEC-M-051` Gus, 06/12/2026: A tela do Plus e o fim de Finanças no Grátis mostram a caixa "O que fica de fora no Grátis", com até 3 perdas tiradas dos dados da pessoa (o que já saiu no mês sem ver para onde foi, quem deve na casa, os meses anotados que ficam fechados,… (thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), mensagem do Gus às 20:02Z ("sempre que for sugerir no app o plus, mostre o que o usuario pode estar perdendo"), repassada a esta thread; prints em project-files/ux-plus/v4; ok em "Melhorar a experiência e vender o Plus" às 20:56Z ("aprovado, pode seguir com o restante tambem"))

@@ -1287,3 +1287,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se o custo do teste passar do previsto, ou se a conversão do teste para o Plus pago ficar baixa.
+- id: DEC-M-051
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), mensagem do Gus às 20:02Z ("sempre que for sugerir no app o plus, mostre o que o usuario pode estar perdendo"), repassada a esta thread; prints em project-files/ux-plus/v4; ok em "Melhorar a experiência e vender o Plus" às 20:56Z ("aprovado, pode seguir com o restante tambem")'
+  texto: 'A tela do Plus e o fim de Finanças no Grátis mostram a caixa "O que fica de fora no Grátis", com até 3 perdas tiradas dos dados da pessoa (o que já saiu no mês sem ver para onde foi, quem deve na casa, os meses anotados que ficam fechados, as idas ao mercado com preço) e sempre o mês que sai da tela e a IA. A faixa da prévia do Plus diz "Já está calculado com os seus dados. No Grátis, fica fechado." Sem culpa e sem número inventado.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a caixa parecer pressão demais, ou se a conversão não mudar.
