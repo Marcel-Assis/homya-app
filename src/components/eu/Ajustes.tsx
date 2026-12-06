@@ -15,6 +15,7 @@ import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 import { EscolherCorDaCasa } from './EscolherCorDaCasa';
+import { EscolherFundo } from './EscolherFundo';
 import { IconeDoApp } from './IconeDoApp';
 
 const MODOS: [PrefModo, string][] = [
@@ -170,7 +171,7 @@ export function OQueAvisar() {
 
 /* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
    (IconeDoApp, Gus 26/10), com a cor da casa no meio (EscolherCorDaCasa: Verde, Azul, Âmbar ou Ametista, Homya Seda, Gus 04/12/2026, no lugar
-   da cor de destaque). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
+   da cor de destaque) e o fundo embaixo dela (EscolherFundo: Luz, Curva ou Dobra, Gus 06/12/2026). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
@@ -191,6 +192,10 @@ export function Aparencia() {
       </Grupo>
       <Grupo rotulo="Cor da casa" nota="Muda a luz do fundo e o ponto do homya. Feito, atenção e atrasado continuam nas cores de sempre. Fica só neste aparelho.">
         <EscolherCorDaCasa />
+      </Grupo>
+      {/* o desenho do fundo (Gus 06/12/2026): a Luz ou os papéis de parede "dobras", Curva e Dobra, na cor da casa */}
+      <Grupo rotulo="Fundo" nota="Curva e Dobra aparecem no tema escuro. No claro, fica a Luz. Fica só neste aparelho.">
+        <EscolherFundo />
       </Grupo>
       <IconeDoApp />
     </>

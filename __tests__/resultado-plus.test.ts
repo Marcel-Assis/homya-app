@@ -142,3 +142,17 @@ describe('O mês fechou', () => {
     expect(mesQueFechou({ hoje: '2027-01-04', saiu: 4000, renda: 6500, saiuAntes: 0, passaram: [], nomeMes: 'dezembro' })).toBeNull();
   });
 });
+
+describe('o mês numa tela (Finanças)', () => {
+  const { mesNumaTela } = require('@/dados/regras/dinheiroSeda');
+  it('o limite menor que a conta aberta não diminui o previsto nem aumenta a sobra', () => {
+    const m = mesNumaTela({}, { Moradia: 2400 }, [{ c: 'Moradia', L: 1000 }], 3000);
+    expect(m.linhas[0]).toMatchObject({ tipo: 'Moradia', previsto: 2400, tom: 'erro' });
+    expect(m.sobra).toBe(600);
+  });
+  it('com o limite maior, o previsto é o limite e o tom avisa perto dele', () => {
+    const m = mesNumaTela({ Mercado: 700 }, { Mercado: 700 }, [{ c: 'Mercado', L: 800 }], 3000);
+    expect(m.linhas[0]).toMatchObject({ previsto: 800, tom: 'alerta' });
+    expect(m.sobra).toBe(2200);
+  });
+});

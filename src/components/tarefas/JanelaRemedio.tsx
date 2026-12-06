@@ -4,10 +4,10 @@
    horário (regras/remedios.ts). Aberta para mudar, salva ao fechar ("Salvar" no lugar do X); Excluir tira todos os horários. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, CalendarClock, CalendarRange, Eye, Plus, Utensils, X } from 'lucide-react-native';
+import { Bell, CalendarClock, CalendarRange, Plus, Utensils, X } from 'lucide-react-native';
 
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, QuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import type { Tarefa } from '@/dados/regras/hoje';
 import {
@@ -220,12 +220,21 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
         <Erro frase={erros.ate} />
       )}
 
+      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026) */}
+      {junto ? (
+        <>
+          <View className="h-3" />
+          <Grupo>
+            <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
+          </Grupo>
+        </>
+      ) : null}
       {/* o que nem todo remédio usa (projeto de UX, Gus 12/11) */}
       <View className="h-3" />
       <MaisOpcoes
-        resumo={junto ? 'Como tomar, começo, aviso e quem vê' : 'Como tomar, começo e aviso'}
+        resumo="Como tomar, começo e aviso"
         valor={
-          [comoTexto, f.inicio !== hoje ? `Começa ${diaFalado(f.inicio, hoje)}` : '', f.aviso !== 0 ? `Aviso: ${textoDoAviso(f.aviso).toLowerCase()}` : '', junto && !f.soEu ? 'A casa vê' : '']
+          [comoTexto, f.inicio !== hoje ? `Começa ${diaFalado(f.inicio, hoje)}` : '', f.aviso !== 0 ? `Aviso: ${textoDoAviso(f.aviso).toLowerCase()}` : '']
             .filter(Boolean)
             .join(' · ') || undefined
         }
@@ -259,20 +268,6 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
             aberta={aberta === 'aviso'}
             aoAbrir={() => abrir('aviso')}
           />
-          {junto ? (
-            <Escolha
-              titulo="Quem vê"
-              icone={Eye}
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={f.soEu ? 'eu' : 'casa'}
-              aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
-              aberta={aberta === 've'}
-              aoAbrir={() => abrir('ve')}
-            />
-          ) : null}
         </Grupo>
       </MaisOpcoes>
       <View className="h-6" />

@@ -38,7 +38,7 @@ const DE_QUEM: Record<Filtro, string> = { seu: 'Só as suas', casa: 'As da casa'
 const PROXIMO_DE_QUEM: Record<Filtro, Filtro> = { seu: 'casa', casa: 'tudo', tudo: 'seu' };
 
 export default function Tarefas() {
-  const { de, abrir: abrirPagina, ver, como, t: toque } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string }>();
+  const { de, abrir: abrirPagina, ver, como, t: toque, pessoal } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string; pessoal?: string }>();
   const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
@@ -276,7 +276,7 @@ export default function Tarefas() {
         ) : null}
       </Troca>
 
-      <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
+      <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} doPessoal={pessoal === '1'} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>

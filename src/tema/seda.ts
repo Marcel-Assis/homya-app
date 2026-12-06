@@ -11,6 +11,16 @@ import type { Paleta } from './tokens';
 export type ModoSeda = 'escuro' | 'claro';
 export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
 export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
+/* o desenho do fundo (Gus, 06/12/2026): a Luz de sempre, ou um dos papéis de parede "dobras" bem escuros (Curva e Dobra), na cor da casa.
+   Os papéis são imagens prontas (assets/images/fundos, gerador em project-files/papeis-de-parede-dobras/gerador) e valem só no escuro;
+   no claro fica a Luz */
+export type FundoSeda = 'luz' | 'curva' | 'dobra';
+export const FUNDO_SEDA_PADRAO: FundoSeda = 'luz';
+export const FUNDOS_SEDA: { id: FundoSeda; nome: string }[] = [
+  { id: 'luz', nome: 'Luz' },
+  { id: 'curva', nome: 'Curva' },
+  { id: 'dobra', nome: 'Dobra' },
+];
 /* o tema escuro é o padrão da Seda (Gus, 04/12) */
 export const MODO_SEDA_PADRAO: ModoSeda = 'escuro';
 

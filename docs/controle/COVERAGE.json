@@ -380,6 +380,12 @@
     "personalizacao.aparencia"
    ]
   },
+  "src/components/eu/EscolherFundo.tsx#EscolherFundo": {
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
+   ]
+  },
   "src/components/rotina/PersonalizarRotina.tsx#EscolherRotina": {
    "funcionalidades": [
     "P-ROTINA",
@@ -2971,6 +2977,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/visibilidade.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/voltar-e-versao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3727,7 +3737,9 @@
   },
   "src/components/casa/Quando.tsx": {
    "modulo": "casa",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/casa/QuemFez.tsx": {
    "modulo": "casa",
@@ -4067,6 +4079,13 @@
    "funcionalidades": [
     "P-APARENCIA-COR",
     "personalizacao.aparencia"
+   ]
+  },
+  "src/components/eu/EscolherFundo.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
    ]
   },
   "src/components/eu/FormDieta.tsx": {
@@ -4445,6 +4464,7 @@
   "src/components/ui/FundoLuz.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "P-APARENCIA-FUNDO",
     "design-system.seda"
    ]
   },
@@ -4518,6 +4538,12 @@
   "src/components/ui/Segmentado.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/Seletores.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
   },
   "src/components/ui/Sol.tsx": {
    "modulo": "design-system",
@@ -4884,6 +4910,12 @@
    "funcionalidades": [
     "P-ORDEM",
     "personalizacao.ordem"
+   ]
+  },
+  "src/dados/origem.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
    ]
   },
   "src/dados/parado.ts": {
@@ -5598,6 +5630,12 @@
     "assistente.chat-h2"
    ]
   },
+  "src/dados/regras/visibilidade.ts": {
+   "modulo": "privacidade",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/dados/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -5728,6 +5766,13 @@
     "design-system.seda"
    ]
   },
+  "src/tema/papeis.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-FUNDO",
+    "design-system.seda"
+   ]
+  },
   "src/tema/seda.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5794,8 +5839,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 108,
-   "ligados": 91,
+   "total": 109,
+   "ligados": 92,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5815,10 +5860,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 608,
-   "ligados": 369,
-   "justificados": 161,
-   "soPeloModulo": 78,
+   "total": 614,
+   "ligados": 375,
+   "justificados": 162,
+   "soPeloModulo": 77,
    "semClassificacao": 0
   }
  }

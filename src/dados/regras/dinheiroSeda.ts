@@ -86,9 +86,12 @@ export function mesNumaTela(real: Record<string, number>, prev: Record<string, n
     .map(t => {
       const saiu = Math.round((real[t] || 0) * 100) / 100;
       const limite = L.has(t);
-      const previsto = Math.round((limite ? L.get(t)! : Math.max(prev[t] || 0, saiu)) * 100) / 100;
+      /* o limite nunca diminui o que já se sabe que vem (a conta aberta maior que o limite entra inteira na sobra; Codex no #385) */
+      const teto = limite ? L.get(t)! : 0;
+      const previsto = Math.round(Math.max(teto, prev[t] || 0, saiu) * 100) / 100;
       const parte = previsto > 0 ? Math.min(1, saiu / previsto) : saiu > 0 ? 1 : 0;
-      const tom: LinhaDoMes['tom'] = saiu > previsto + 0.004 ? 'erro' : limite && parte >= 0.8 ? 'alerta' : 'ok';
+      const passou = limite ? saiu > teto + 0.004 || (prev[t] || 0) > teto + 0.004 : saiu > previsto + 0.004;
+      const tom: LinhaDoMes['tom'] = passou ? 'erro' : limite && saiu / (teto || 1) >= 0.8 ? 'alerta' : 'ok';
       return { tipo: t, saiu, previsto, limite, parte, tom };
     })
     .filter(x => x.saiu > 0 || x.previsto > 0)
