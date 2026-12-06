@@ -82,6 +82,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra. (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
 - Os itens de cada tipo somam o tipo e os tipos somam o total (os mesmos valores do mês); a conta que mudou é a de todo mês paga com diferença de 10% e R$ 5 contra a média dos até 3 meses antes. (`dinheiro.analises`; evidência: `src/dados/regras/analisesMais.ts#itensQueSairam`)
 - A IA recebe o mês ou o ano já somado, sem nomes de pessoas, e devolve só sugestões (até 4); gasta 1 pedido da cota pela rota /chat com { avaliar } e não lê o banco. (`dinheiro.analises`; evidência: `supabase/functions/homya-mcp/sugestoes.ts#lerSugestoes`)
+- Se a resposta da IA vier sem JSON, lê uma sugestão por linha; se o JSON vier cortado, aproveita só as frases completas. Erro do servidor aparece como "A IA não respondeu direito desta vez", não como falta de internet (PR (`dinheiro.analises`; evidência: `src/dados/avaliarFinancas.ts#avaliarMes`)
 - É assinatura o seu gasto com o mesmo nome uma vez por mês, em 2 dos últimos 4 meses ou mais (um deles este ou o passado), com valor até 20% da mediana, que ainda não é conta; mostra até 3, do maior valor. (`dinheiro.assinaturas`; evidência: `src/dados/regras/assinaturas.ts#assinaturasNosGastos`)
 - O bolso fica no item; o que não é "só eu" é da Casa, e o "só eu" sem nome de bolso é Pessoal. (`dinheiro.bolsos`; evidência: `src/dados/regras/dinheiro.ts#bolsoDe`)
 - Nome de bolso criado tem até 30 caracteres. (`dinheiro.bolsos`; evidência: `src/dados/regras/dinheiro.ts#bolsoParaGravar`)
@@ -160,7 +161,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (42 arquivos, 9989 linhas)
+## Código (42 arquivos, 9990 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -200,8 +201,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |
 | `src/components/dinheiro/iconesDosTipos.ts` | 60 | O ícone de cada tipo de gasto e de conta (Gus 25/10: | iconeDoTipo, iconeDaLinha |
 | `src/components/dinheiro/Revisao.tsx` | 54 | A linha "Pedir para … ver" na janela do gasto e da conta, ou o estado do pedido (revRowHtml do PWA). | LinhaRevisao |
+| `src/dados/avaliarFinancas.ts` | 48 | A avaliação do mês pela IA, nas Análises (Gus 06/12/2026: | lerAvaliacao, avaliacaoGuardada, avaliarMes |
 | `src/dados/regras/extrato.ts` | 48 | Colar o extrato do banco (Finanças à altura do nome, Gus 06/12/2026): | lerExtrato |
-| `src/dados/avaliarFinancas.ts` | 47 | A avaliação do mês pela IA, nas Análises (Gus 06/12/2026: | lerAvaliacao, avaliacaoGuardada, avaliarMes |
 | `src/dados/regras/revisao.ts` | 46 | Pedir para outra pessoa ver um gasto ou uma conta (curadoria 18/10 do PWA, ideia 7, como o Monarch; money_rev… | revisaoDepois, tituloRev, estadoRev, pedidosRev |
 | `src/dados/revisao.ts` | 24 | Pedir para outra pessoa ver um gasto ou uma conta: | useRevisao |
 | `src/dados/regras/planilha.ts` | 17 | Levar para a planilha (Finanças à altura do nome, Gus 06/12/2026): | csvDoMes |

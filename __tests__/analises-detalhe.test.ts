@@ -104,4 +104,15 @@ test('o servidor: o resumo tem de ser um objeto pequeno, e a resposta vira até 
   expect(lerSugestoes('Aqui vai: {"ideias": ["  Um  limite ", "b", "c", "d", "e"]} fim')).toEqual({ ideias: ['Um limite', 'b', 'c', 'd'] });
   expect(lerSugestoes('sem json')).toBeNull();
   expect(lerSugestoes('{"ideias": []}')).toBeNull();
+  // sem JSON ou JSON cortado no meio: lê uma sugestão por linha
+  expect(lerSugestoes('1. Ponha um limite de R$ 600 para o carro.\n2. Junte as idas ao mercado em uma por semana.')).toEqual({
+    ideias: ['Ponha um limite de R$ 600 para o carro.', 'Junte as idas ao mercado em uma por semana.'],
+  });
+  expect(lerSugestoes('{"ideias": [\n"Guarde R$ 200 logo que a renda cair.",\n"Reveja a conta de luz, que subiu R$ 40.",\n"Junt')).toEqual({
+    ideias: ['Guarde R$ 200 logo que a renda cair.', 'Reveja a conta de luz, que subiu R$ 40.'],
+  });
+  // cortado no meio de uma frase longa: a frase sem fim fica de fora
+  expect(lerSugestoes('{"ideias": [\n"Guarde R$ 200 logo que a renda cair.",\n"Reduza o limite do mercado de R$ 800 para R$')).toEqual({
+    ideias: ['Guarde R$ 200 logo que a renda cair.'],
+  });
 });
