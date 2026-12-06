@@ -1,5 +1,5 @@
 /* Os papéis de parede "dobras" da Homya Seda (Gus, 06/12/2026): Curva e Dobra, bem escuros, um por cor da casa. Imagens prontas, feitas
-   por um gerador (project-files/papeis-de-parede-dobras/gerador/gerar2.js, DIM=0.07, 1170 × 2532): a luz mora dentro de cada folha,
+   por um gerador (project-files/papeis-de-parede-dobras/gerador/gerar2.js, DIM=0.11, 1170 × 2532): a luz mora dentro de cada folha,
    então a borda fica nítida em qualquer tela. Só no tema escuro (no claro, o FundoLuz desenha a Luz). */
 import type { ImageSourcePropType } from 'react-native';
 
