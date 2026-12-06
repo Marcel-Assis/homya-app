@@ -290,10 +290,12 @@ funcionalidades:
     aliases: [finanças no plus, prévia de finanças, trava de finanças]
     descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043).
     onde: aba Dinheiro no Grátis
-    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas]
+    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas, src/dados/regras/resultadoPlus.ts#textoGuardados]
     regras:
     - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
       evidencia: src/dados/regras/planos.ts#financasLiberadas
+    - regra: 'No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053).'
+      evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mes

@@ -2861,6 +2861,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/plus-dois-planos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pomodoro.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4235,6 +4239,12 @@
     "habitos.saude.respirar"
    ]
   },
+  "src/components/eu/SeuPlano.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/SuaSemana.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5561,6 +5571,7 @@
   "src/dados/regras/resultadoPlus.ts": {
    "modulo": "plus",
    "funcionalidades": [
+    "dinheiro.plus",
     "plus"
    ]
   },
@@ -5860,9 +5871,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 614,
-   "ligados": 375,
-   "justificados": 162,
+   "total": 616,
+   "ligados": 376,
+   "justificados": 163,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

@@ -20,9 +20,8 @@ import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/da
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
-import { economiaDoAnual, linhaDoTeste, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
+import { linhaDoTeste, mesesGratisNoAnual, NOME_DO_TIPO, PLAN_FAQ, PLAN_IA, PLAN_MONEY, PLAN_NAME, PLAN_TRIAL, TABELA_PLUS, type Nivel, type TipoPlus } from '@/dados/regras/planos';
 import { brl, hojeStr, nomeMes, somarDias } from '@/lib/datas';
-import { PROMESSA_DO_PLUS, RESULTADO_DO_PLUS } from '@/dados/regras/resultadoPlus';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -54,6 +53,17 @@ function LinkSeda({ titulo, onPress, enviando, disabled }: { titulo: string; onP
   );
 }
 
+/* uma célula da tabela: ✓ verde (no Plus) ou neutro (no Grátis), um traço para o que não tem, ou o número */
+function celula(v: string, plus: boolean) {
+  return <Celula v={v} plus={plus} />;
+}
+function Celula({ v, plus }: { v: string; plus: boolean }) {
+  const { cores } = useSeda();
+  const cor = plus ? cores.ok : cores['texto-suave'];
+  if (v === '✓') return <Check color={cor} size={tam(18)} strokeWidth={traco(tam(18))} />;
+  return <Text style={[s.td, { color: v ? cor : cores['texto-suave'], textAlign: 'center' }]}>{v || '–'}</Text>;
+}
+
 /* o conteúdo, na janela e na página Seu perfil › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
 export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }) {
   const aoFechar = aoFim;
@@ -61,9 +71,10 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   const aviso = useAviso();
   /* o Anual já escolhido: o valor por mês dele (R$ 9,99) faz do Mensal a âncora (estratégia do Plus, Gus 05/12/2026) */
   const [per, setPer] = useState<Periodo>('ano');
-  const [mais, setMais] = useState(false);
   const [faq, setFaq] = useState<number | null>(null);
   const { recarregar, dados } = useDados();
+  /* o plano já escolhido: o Casa para quem mora com alguém, o Só Eu para quem mora sozinho (prints v1, ok do Gus 06/12/2026) */
+  const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 ? 'plus' : 'eu');
   const loja = lojaDisponivel();
   const [pacotes, setPacotes] = useState<Pacote[] | null>(null);
   const [enviando, setEnviando] = useState<string | null>(null);
@@ -85,8 +96,8 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   };
   const testar = async () => {
     const t = 'plus';
-    medir('plan_want', { v: t, per });
-    const p = pacoteDe(pacotes, per);
+    medir('plan_want', { v: tipo === 'eu' ? 'eu' : t, per });
+    const p = pacoteDe(pacotes, per, tipo);
     if (!loja || !p) {
       aoFechar();
       aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : `Anotamos que você quer o ${PLAN_NAME[t]}. Avisamos quando a assinatura abrir no app.`);
@@ -108,19 +119,23 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   };
   const { cores } = useSeda();
   const moradores = dados.membros.length;
-  const v = PLAN_MONEY.plus[per],
-    atual = plano === 'plus',
-    p = pacoteDe(pacotes, per),
+  const nomes = dados.membros.map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
+  const atual = plano === 'plus',
+    p = pacoteDe(pacotes, per, tipo),
     /* sem a loja, o teste da tabela; com ela, só se o produto tem os dias grátis */
-    teste = !loja || !p || temTeste(p);
+    teste = !loja || !p || temTeste(p),
+    gratis = mesesGratisNoAnual(tipo);
+  /* o título com a casa da pessoa (plano do Plus, 06/12/2026): o resultado é dela, não de um app qualquer */
+  const titulo =
+    nomes.length === 2 ? `A casa de ${nomes[0]} e ${nomes[1]} no automático` : nomes.length > 2 ? 'A casa de vocês no automático' : 'A sua vida no automático';
   return (
     <View style={s.tudo}>
       <View style={s.alto}>
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
-          {PROMESSA_DO_PLUS}
+          {titulo}
         </Text>
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
-          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Uma assinatura libera o Plus para a casa toda.` : `Você está no ${PLAN_NAME[plano]}.`)}
+          {motivo || (atual ? `Você está no ${PLAN_NAME.plus}.` : 'Contas, tarefas e rotina se organizando sozinhas. Você só confere.')}
         </Text>
       </View>
 
@@ -131,88 +146,100 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
         rotulo="Período"
         opcoes={[
           ['mes', 'Mensal'],
-          ['ano', `Anual · −${economiaDoAnual()}%`],
+          ['ano', gratis >= 1 ? `Anual · mais de ${gratis} ${gratis === 1 ? 'mês' : 'meses'} grátis` : 'Anual'],
         ]}
         valor={per}
         aoMudar={setPer}
       />
 
-      <CartaoVidro>
-        <View style={s.linhaPreco}>
-          <Text style={[s.nome, { color: cores.texto }]}>{PLAN_NAME.plus}</Text>
-          <Text style={[s.preco, { color: cores.texto }]}>{`${precoDaLoja(p, brl(v))}/${per === 'ano' ? 'ano' : 'mês'}`}</Text>
+      {/* os dois planos lado a lado; o da situação da pessoa vem marcado (Casa com mais de um morador) */}
+      <View style={s.planos} accessibilityRole="radiogroup">
+        {(['eu', 'plus'] as TipoPlus[]).map(t => {
+          const v = PLAN_MONEY[t][per],
+            sel = tipo === t,
+            pac = pacoteDe(pacotes, per, t),
+            porMes = per === 'ano' ? v / 12 : v,
+            detalhe =
+              t === 'plus'
+                ? `${moradores > 1 ? `${brl(porMes / moradores)} por pessoa por mês, com ${moradores}.` : `${brl(porMes)} por mês.`} Até 6 pessoas, ${PLAN_IA.plus} pedidos à IA.`
+                : `${brl(porMes)} por mês. Só para você, ${PLAN_IA.eu} pedidos à IA.`;
+          return (
+            <Pressable
+              key={t}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: sel }}
+              accessibilityLabel={`Plus ${NOME_DO_TIPO[t]}, ${precoDaLoja(pac, brl(v))} por ${per === 'ano' ? 'ano' : 'mês'}. ${detalhe}`}
+              onPress={() => setTipo(t)}
+              style={({ pressed }) => [
+                s.plano,
+                { borderColor: sel ? cores.texto : cores.borda, borderWidth: sel ? 2 : 1, backgroundColor: sel ? cores.brilho : 'transparent' },
+                pressed && { opacity: 0.7 },
+              ]}>
+              {t === 'plus' && moradores > 1 ? <Pilula tom="ok">O da casa</Pilula> : null}
+              <Text style={[s.nome, { color: cores.texto }]}>{NOME_DO_TIPO[t]}</Text>
+              <Text style={[s.preco, { color: cores.texto }]}>
+                {precoDaLoja(pac, brl(v))}
+                <Text style={[s.per, { color: cores['texto-suave'] }]}>{per === 'ano' ? '/ano' : '/mês'}</Text>
+              </Text>
+              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {atual ? (
+        <View style={s.ja}>
+          <Pilula tom="ok">Você já tem o Plus</Pilula>
         </View>
-        <Text style={[s.pitch, { color: cores['texto-suave'] }]}>{per === 'ano' ? `${PLAN_PITCH} · só ${brl(v / 12)} por mês` : PLAN_PITCH}</Text>
-        {moradores > 1 ? <Text style={[s.porPessoa, { color: cores.ok }]}>{`${brl((per === 'ano' ? v / 12 : v) / moradores)} por pessoa por mês, com ${moradores} na casa`}</Text> : null}
-        <DivisorSeda />
-        <View style={s.resultado}>
-          {RESULTADO_DO_PLUS.map(x => (
-            <View key={x.titulo} style={s.linhaResultado}>
-              <View style={[s.faixa, { backgroundColor: cores.ok }]} />
-              <View style={s.flex}>
-                <Text style={[s.resultadoTitulo, { color: cores.texto }]}>{x.titulo}</Text>
-                <Text style={[s.resultadoDetalhe, { color: cores['texto-suave'] }]}>{x.detalhe}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: mais }}
-          onPress={() => setMais(!mais)}
-          style={({ pressed }) => [s.maisLinha, pressed && { opacity: 0.6 }]}>
-          <Text style={[s.maisTexto, { color: cores['texto-suave'] }]}>E mais: hábitos, bolsos, histórico…</Text>
-          <View style={{ transform: [{ rotate: mais ? '180deg' : '0deg' }] }}>
-            <ChevronDown color={cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} />
-          </View>
-        </Pressable>
-        {mais ? (
-          <View style={s.lista}>
-            {PLAN_PLUS.map(x => (
-              <View key={x} style={s.item}>
-                <Check color={cores.ok} size={tam(18)} strokeWidth={traco(tam(18))} />
-                <Text style={[s.itemTexto, { color: cores.texto }]}>{x}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-        {atual ? (
-          <View style={s.ja}>
-            <Pilula tom="ok">Você já tem o Plus</Pilula>
-          </View>
-        ) : (
-          <View style={s.botao}>
-            <BotaoSeda
-              titulo={teste ? `Experimentar ${PLAN_TRIAL} dias grátis` : 'Assinar o Homya Plus'}
-              enviando={enviando === 'plus'}
-              disabled={!!enviando}
-              onPress={testar}
-            />
-            {teste ? (
-              <View style={s.teste} accessibilityLabel="Como funciona o teste grátis">
-                {linhaDoTeste(hojeStr(), nomeMes, somarDias).map(([quando, oque], i, l) => (
-                  <View key={quando} style={s.passo}>
-                    <View style={s.marcaCol}>
-                      <View style={[s.ponto, { backgroundColor: i ? cores['texto-suave'] : cores.ok }]} />
-                      {i < l.length - 1 ? <View style={[s.fio, { backgroundColor: cores.borda }]} /> : null}
-                    </View>
-                    <View style={s.flex}>
-                      <Text style={[s.quando, { color: cores.texto }]}>{quando}</Text>
-                      <Text style={[s.oque, { color: cores['texto-suave'] }]}>{oque}</Text>
-                    </View>
+      ) : (
+        <View>
+          <BotaoSeda
+            titulo={teste ? `Experimentar ${PLAN_TRIAL} dias grátis` : `Assinar o Plus ${NOME_DO_TIPO[tipo]}`}
+            enviando={enviando === 'plus'}
+            disabled={!!enviando}
+            onPress={testar}
+          />
+          {teste ? (
+            <View style={s.teste} accessibilityLabel="Como funciona o teste grátis">
+              {linhaDoTeste(hojeStr(), nomeMes, somarDias).map(([quando, oque], i, l) => (
+                <View key={quando} style={s.passo}>
+                  <View style={s.marcaCol}>
+                    <View style={[s.ponto, { backgroundColor: i ? cores['texto-suave'] : cores.ok }]} />
+                    {i < l.length - 1 ? <View style={[s.fio, { backgroundColor: cores.borda }]} /> : null}
                   </View>
-                ))}
-              </View>
-            ) : null}
+                  <View style={s.flex}>
+                    <Text style={[s.quando, { color: cores.texto }]}>{quando}</Text>
+                    <Text style={[s.oque, { color: cores['texto-suave'] }]}>{oque}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      )}
+
+      {/* Grátis e Plus lado a lado, no lugar das duas listas (prints v1) */}
+      <CartaoVidro>
+        <View style={s.linhaTabela} accessibilityRole="header">
+          <Text style={[s.th, s.tdNome, { color: cores['texto-suave'] }]}>O QUE MUDA</Text>
+          <Text style={[s.th, s.tdCol, { color: cores['texto-suave'] }]}>GRÁTIS</Text>
+          <Text style={[s.th, s.tdCol, { color: cores['texto-suave'] }]}>PLUS</Text>
+        </View>
+        {TABELA_PLUS.map(([oque, g, pl]) => (
+          <View key={oque} style={[s.linhaTabela, { borderTopColor: cores.linha }]} accessibilityLabel={`${oque}: no Grátis, ${g === '✓' ? 'tem' : g || 'não tem'}; no Plus, ${pl === '✓' ? 'tem' : pl}`}>
+            <Text style={[s.td, s.tdNome, { color: cores.texto }]}>{oque}</Text>
+            <View style={s.tdCol}>{celula(g, false)}</View>
+            <View style={s.tdCol}>{celula(pl, true)}</View>
           </View>
-        )}
+        ))}
       </CartaoVidro>
 
       <View style={s.rodape}>
+        {!atual ? <LinkSeda titulo="Agora não, sigo no Grátis" onPress={aoFechar} /> : null}
         {loja ? (
           <>
             <Text style={[s.renova, { color: cores['texto-suave'] }]}>
-              {`A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'} depois dos ${PLAN_TRIAL} dias grátis. Cancele na loja até 24 horas antes da renovação.`}
+              {`A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'}${teste ? ` depois dos ${PLAN_TRIAL} dias grátis` : ''}. Cancele na loja até 24 horas antes da renovação.`}
             </Text>
             <View style={s.links}>
               <LinkSeda titulo="Restaurar compras" enviando={enviando === 'restaurar'} disabled={!!enviando} onPress={restaurar} />
@@ -225,18 +252,6 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           <LinkSeda titulo="Privacidade" onPress={abrirPrivacidade} />
         </View>
       </View>
-
-      <SecaoSeda titulo="No Grátis" nota="Nada some: no limite, você só não cria mais.">
-        <CartaoVidro>
-          <View style={s.lista}>
-            {PLAN_GRATIS.map(x => (
-              <Text key={x} style={[s.gratis, { color: cores['texto-suave'] }]}>
-                {x}
-              </Text>
-            ))}
-          </View>
-        </CartaoVidro>
-      </SecaoSeda>
 
       <SecaoSeda titulo="Perguntas">
         <CartaoVidro>
@@ -270,8 +285,17 @@ const s = StyleSheet.create({
   chamada: { fontSize: tam(32), lineHeight: tam(38), letterSpacing: -tam(0.9), fontFamily: FONTE.leve, textAlign: 'left' },
   sub: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   linhaPreco: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  nome: { fontSize: tam(20), fontFamily: FONTE.media },
+  planos: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
+  plano: { flex: 1, borderRadius: tam(18), padding: ESPACO_SEDA[4], gap: tam(4), minHeight: ESPACO_SEDA.toque, alignItems: 'flex-start' },
+  nome: { fontSize: tam(16), fontFamily: FONTE.semi },
   preco: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  per: { fontSize: tam(13), fontFamily: FONTE.regular },
+  detalhe: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
+  linhaTabela: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: tam(9), borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'transparent' },
+  th: { fontSize: tam(11), letterSpacing: tam(1.2), fontFamily: FONTE.semi },
+  td: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
+  tdNome: { flex: 1, paddingRight: ESPACO_SEDA[2] },
+  tdCol: { width: tam(64), alignItems: 'center' },
   porPessoa: { fontSize: tam(14), fontFamily: FONTE.semi, marginBottom: ESPACO_SEDA[2] },
   pitch: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: tam(2), marginBottom: ESPACO_SEDA[2] },
   lista: { gap: ESPACO_SEDA[2], paddingVertical: ESPACO_SEDA[2] },
