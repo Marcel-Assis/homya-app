@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -203,6 +203,30 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "registrar_progresso": return criado("apagar_registro", "registro_id");
     case "criar_meta": return criado("apagar_habito", "habito_id");
+    case "montar_treino": case "montar_dieta": {
+      // criou: volta apagando (o treino leva as tarefas dele); trocou: volta com o plano de antes
+      const id = a.habito_id ? lerId(a.habito_id) : null;
+      if (!a.habito_id) return criado("apagar_habito", "habito_id");
+      const { data: g } = id ? await c.db.from("goals").select("title,kind,cfg,private,target").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!g) return null;
+      const cfg = g.cfg as Json | null;
+      if (nome === "montar_dieta") {
+        const refeicoes = refeicoesDoCfg(cfg);
+        if (!refeicoes.length) return null;
+        return { bloco: nome, args: { habito_id: id, titulo: g.title, refeicoes, dias: Array.isArray(cfg?.wd) ? cfg!.wd : [0, 1, 2, 3, 4, 5, 6], pessoas: Number(cfg?.ppl) || 1, confirmado: true } };
+      }
+      const treinos = treinosDoCfg(cfg).filter(t => (t.exercicios as string[]).length);
+      if (!treinos.length) return null;
+      const { data: ts } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
+      const semDias = treinos.every(t => !(t.dias as number[]).length);
+      return {
+        bloco: nome,
+        args: {
+          habito_id: id, titulo: g.title, treinos, ...(semDias && Number(g.target) >= 1 && Number(g.target) <= 7 ? { vezes_por_semana: Number(g.target) } : {}),
+          por_em_tarefas: agendaJaEmTarefas(agendaDoTreino(cfg), (ts ?? []) as TarefaDaAgenda[], c.eu), so_minha: !!g.private, confirmado: true,
+        },
+      };
+    }
     case "editar_habito": case "pausar_habito": case "apagar_habito": {
       const id = lerId(a.habito_id);
       const { data: g } = id

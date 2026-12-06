@@ -1706,3 +1706,339 @@ export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: stri
 }
 /** O fim da última pausa (null = sem data ou sem pausa). */
 export const pausaAteDe = (cfg: Json | null) => (Array.isArray(cfg?.pauses) ? ((cfg!.pauses as [string, string | null][]).at(-1)?.[1] ?? null) : null);
+
+/* ---------- rodada 5 (Gus, 06/12/2026, blocos 4 e 5 da DEC-M-026): treino, cardápio (a dieta) e a divisão da casa ----------
+   O treino e a dieta são os hábitos prontos do app (kind gym e diet), com a MESMA configuração que o formulário grava
+   (src/dados/regras/habitos/form.ts e dieta.ts): o treino tem os exercícios (cfg.ex, cada um com id, para a evolução seguir) e
+   os treinos da semana (cfg.plan); a dieta tem as refeições do dia com os alimentos por pessoa (cfg.meals), os dias e quantas
+   pessoas comem. O treino põe uma tarefa só sua em cada dia de cada treino ("Treino de pernas" na terça), como a agenda do app
+   (src/dados/regras/habitos/agenda.ts). A divisão lê quem fez as tarefas da casa e quem está com cada uma, para equilibrar. */
+export const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const DIAS_SCHEMA = { type: 'array', items: { type: 'integer', minimum: 0, maximum: 6 }, maxItems: 7, description: '0 = domingo, 1 = segunda … 6 = sábado' };
+export type PlanoTreino = { id: string; n: string; wd: number[]; at?: string; ex: string[] };
+export type ExercicioTreino = { id: string; n: string };
+export type RefeicaoDieta = { id: string; n: string; at: string; foods: Json[] };
+const idCurto = () => crypto.randomUUID().replace(/-/g, '').slice(0, 6);
+/* o banco aceita até 2000 bytes no cfg do hábito (goals_cfg_check); o texto do JSON ocupa uns 2/3 disso no jsonb */
+export const MAX_CFG_TEXTO = 1300;
+const cabe = (cfg: Json) => JSON.stringify(cfg).length <= MAX_CFG_TEXTO;
+/* o desfazer de uma troca manda os ids e o que o alimento guardava (_id, _x), para voltar exatamente: a refeição feita no dia
+   (goal_entries.info.m) e a evolução do treino seguem pelo id. A IA não vê esses campos (não estão no esquema) */
+const ID_CURTO = /^[A-Za-z0-9_-]{1,16}$/;
+const idDaVolta = (v: unknown) => (typeof v === 'string' && ID_CURTO.test(v) ? v : null);
+const EXTRAS_DO_ALIMENTO = ['p', 'pp', 'pk', 'kc', 'prod', 'm', 'mq', 'cz'];
+const extrasDaVolta = (x: unknown): Json => {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
+  const o: Json = {};
+  for (const k of EXTRAS_DO_ALIMENTO) {
+    const v = (x as Json)[k];
+    if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 60)) o[k] = v;
+  }
+  return o;
+};
+const diasDaSemanaDe = (L: unknown) => [...new Set((Array.isArray(L) ? L : []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_treino_e_dieta',
+    title: 'Ver treino e dieta',
+    description: 'O plano de treino (os treinos da semana com os dias, a hora e os exercícios) e a dieta ou cardápio (as refeições do dia com os alimentos, os dias e quantas pessoas comem) da pessoa. Só leitura.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: obj({
+      treinos: lista(obj({ id: S, titulo: S, pausado: B, treinos: lista(obj({ nome: S, dias: lista(S), hora: SN, exercicios: lista(S) })) })),
+      dietas: lista(obj({ id: S, titulo: S, pausado: B, dias: lista(S), pessoas: N, refeicoes: lista(obj({ nome: S, hora: SN, alimentos: lista(S) })) })),
+    }, ['treinos', 'dietas']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'montar_treino',
+    title: 'Montar treino',
+    description:
+      'Cria o plano de treino da pessoa (academia, musculação, funcional) ou troca o plano de um treino que já existe (mande habito_id, de ver_treino_e_dieta). ' +
+      'Cada treino tem nome (ex.: "Superiores", "Pernas"), os dias da semana, a hora (opcional) e os exercícios na ordem (uns 20 exercícios no total, nomes curtos). Por padrão cada dia vira uma tarefa ' +
+      'só da pessoa ("Treino de pernas" na terça), e concluir a tarefa marca o treino. Monte pelo nível e pelos dias que a pessoa tem; sem dias, diga vezes_por_semana. ' +
+      'Trocar um plano existente: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        habito_id: { type: 'string', description: 'só para trocar o plano de um treino que já existe' },
+        titulo: { type: 'string', maxLength: 60, description: 'o nome do hábito; padrão "Treino"' },
+        treinos: {
+          type: 'array', minItems: 1, maxItems: 7,
+          items: {
+            type: 'object',
+            properties: {
+              nome: { type: 'string', maxLength: 30 },
+              dias: DIAS_SCHEMA,
+              hora: { type: 'string', description: 'HH:MM, opcional' },
+              exercicios: { type: 'array', items: { type: 'string', maxLength: 40 }, maxItems: 15 },
+            },
+            required: ['nome', 'exercicios'],
+            additionalProperties: false,
+          },
+        },
+        vezes_por_semana: { type: 'integer', minimum: 1, maximum: 7, description: 'só quando os treinos não têm dias' },
+        por_em_tarefas: { type: 'boolean', default: true },
+        so_minha: { type: 'boolean', default: true },
+        confirmado: CONFIRMADO,
+      },
+      required: ['treinos'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'montar_dieta',
+    title: 'Montar dieta ou cardápio',
+    description:
+      'Cria a dieta ou o cardápio do dia a dia da pessoa (as refeições com os alimentos e a quantidade POR PESSOA POR DIA, os dias da semana e quantas pessoas comem) ' +
+      'ou troca o de uma dieta que já existe (habito_id, de ver_treino_e_dieta). Com isso o app mostra as refeições no Hoje, calcula a compra do período e o gasto. ' +
+      'Quantidade em g, ml ou un (ex.: arroz 150 g, ovo 2 un, leite 200 ml); cabem uns 16 alimentos no total. A dieta é sempre só da pessoa. Para pôr os ingredientes na lista de compras, ' +
+      'proponha também adicionar_compras. Não é dieta médica: sem doença, dose ou remédio. Trocar uma dieta existente: confirme antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        habito_id: { type: 'string', description: 'só para trocar uma dieta que já existe' },
+        titulo: { type: 'string', maxLength: 60, description: 'padrão "Dieta"' },
+        refeicoes: {
+          type: 'array', minItems: 1, maxItems: 8,
+          items: {
+            type: 'object',
+            properties: {
+              nome: { type: 'string', maxLength: 30, description: 'ex.: Café da manhã, Almoço, Jantar' },
+              hora: { type: 'string', description: 'HH:MM, opcional' },
+              alimentos: {
+                type: 'array', minItems: 1, maxItems: 15,
+                items: {
+                  type: 'object',
+                  properties: { nome: { type: 'string', maxLength: 40 }, quantidade: { type: 'number', exclusiveMinimum: 0, maximum: 5000 }, unidade: { type: 'string', enum: ['g', 'ml', 'un'] } },
+                  required: ['nome', 'quantidade', 'unidade'],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ['nome', 'alimentos'],
+            additionalProperties: false,
+          },
+        },
+        dias: { ...DIAS_SCHEMA, description: 'os dias da dieta; padrão todos (0 = domingo … 6 = sábado)' },
+        pessoas: { type: 'integer', minimum: 1, maximum: 20, description: 'quantas pessoas comem; padrão 1' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['refeicoes'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'ver_divisao',
+    title: 'Ver a divisão das tarefas',
+    description:
+      'Como as tarefas da casa estão divididas: quantas cada morador fez nos últimos dias (e os pontos), quantas abertas estão com cada um, as sem ninguém ' +
+      'e as que revezam (com a ordem e de quem é a vez). Use antes de propor dividir ou equilibrar as tarefas. Só leitura.',
+    inputSchema: { type: 'object', properties: { dias: { type: 'integer', enum: [7, 15, 30], default: 30 } }, additionalProperties: false },
+    outputSchema: obj({
+      dias: N, equilibrada: B,
+      moradores: lista(obj({ nome: S, feitas: N, pontos: N, parte: N, abertas_com_ela: N })),
+      sem_ninguem: lista(obj({ id: S, titulo: S })),
+      revezando: lista(obj({ id: S, titulo: S, ordem: lista(S), vez_de: SN })),
+    }, ['dias', 'equilibrada', 'moradores', 'sem_ninguem', 'revezando']),
+    annotations: LEITURA,
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/** montar_treino: a linha de goals (title, target, cfg), na mesma forma que o formulário do app grava. cfg0 = a de antes (na troca). */
+export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idCurto): { title: string; target: number; cfg: Json; tarefas: boolean; private: boolean } | Erro {
+  const title = a.titulo === undefined || a.titulo === '' ? 'Treino' : texto(a.titulo, 60);
+  if (!title) return { erro: 'O nome tem de 1 a 60 letras.' };
+  if (!Array.isArray(a.treinos) || !a.treinos.length) return { erro: 'Mande pelo menos um treino, com nome e exercícios.' };
+  if (a.treinos.length > 7) return { erro: 'No máximo 7 treinos.' };
+  const exAll: ExercicioTreino[] = (Array.isArray(cfg0?.ex) ? (cfg0!.ex as ExercicioTreino[]) : []).slice();
+  const planoAntes: PlanoTreino[] = Array.isArray(cfg0?.plan) ? (cfg0!.plan as PlanoTreino[]) : [];
+  const idDe = (n: string) => {
+    let x = exAll.find(o => o.n.toLowerCase() === n.toLowerCase());
+    if (!x) exAll.push((x = { id: novoId(), n }));
+    return x.id;
+  };
+  const plan: PlanoTreino[] = [];
+  for (const t of a.treinos as Json[]) {
+    const n = typeof t?.nome === 'string' ? t.nome.trim().slice(0, 30) : '';
+    if (!n) return { erro: 'Todo treino tem um nome, como "Pernas".' };
+    if (t.hora !== undefined && t.hora !== '' && !(typeof t.hora === 'string' && HORA.test(t.hora))) return { erro: `A hora de "${n}" é HH:MM.` };
+    const ex = [...new Set((Array.isArray(t.exercicios) ? t.exercicios : []).map(x => String(x ?? '').trim().slice(0, 40)).filter(Boolean))].slice(0, 15);
+    if (!ex.length) return { erro: `Diga os exercícios de "${n}".` };
+    const wd = diasDaSemanaDe(t.dias);
+    const antes = planoAntes.find(p => p.n.toLowerCase() === n.toLowerCase() && !plan.some(q => q.id === p.id));
+    const volta = idDaVolta(t._id);
+    plan.push({ id: (volta && !plan.some(q => q.id === volta) ? volta : null) || antes?.id || novoId(), n, wd, ...(typeof t.hora === 'string' && HORA.test(t.hora) && wd.length ? { at: t.hora } : {}), ex: ex.map(idDe) });
+  }
+  if (new Set(plan.map(p => p.n.toLowerCase())).size < plan.length) return { erro: 'Dois treinos com o mesmo nome: dê nomes diferentes.' };
+  const d = new Set(plan.flatMap(p => p.wd)).size, target = d || Number(a.vezes_por_semana);
+  if (!(Number.isInteger(target) && target >= 1 && target <= 7)) return { erro: 'Diga os dias de cada treino, ou vezes_por_semana (de 1 a 7).' };
+  // os exercícios que saíram do plano ficam guardados (a evolução mostra o nome); se não couber, saem os mais antigos que ninguém usa
+  const usados = new Set(plan.flatMap(p => p.ex));
+  let ex = exAll.slice(-80);
+  const cfg = () => ({ ...(cfg0 ?? {}), ex, plan });
+  while (!cabe(cfg()) && ex.some(x => !usados.has(x.id))) {
+    const i = ex.findIndex(x => !usados.has(x.id));
+    ex = [...ex.slice(0, i), ...ex.slice(i + 1)];
+  }
+  if (!cabe(cfg())) return { erro: 'O plano ficou grande demais para o Homya: use até uns 20 exercícios no total, com nomes curtos.' };
+  return { title, target, cfg: cfg(), tarefas: a.por_em_tarefas !== false, private: a.so_minha !== false };
+}
+
+/** A volta de montar_treino: os treinos de antes, com os nomes dos exercícios. */
+export function treinosDoCfg(cfg: Json | null): Json[] {
+  const ex = Array.isArray(cfg?.ex) ? (cfg!.ex as ExercicioTreino[]) : [];
+  return (Array.isArray(cfg?.plan) ? (cfg!.plan as PlanoTreino[]) : []).map(p => ({
+    nome: p.n, dias: p.wd ?? [], ...(p.at ? { hora: p.at } : {}), _id: p.id,
+    exercicios: (p.ex ?? []).map(id => ex.find(x => x.id === id)?.n).filter((x): x is string => !!x),
+  }));
+}
+
+/* A agenda do treino em Tarefas: a mesma conta de src/dados/regras/habitos/agenda.ts (itensDaAgenda e planoDaAgenda), só para o treino */
+export type ItemAgendaTreino = { k: string; t: string; wd: number[]; at?: string | null };
+export type TarefaDaAgenda = { id: string; title: string; status: string; created_by: string; recurrence_days: number | null; due_date: string; due_time: string | null };
+export const tarefaDoTreinoNome = (n: string) => (/^treino/i.test(n) ? n : `Treino de ${n.charAt(0).toLowerCase()}${n.slice(1)}`);
+export const agendaDoTreino = (cfg: Json | null): ItemAgendaTreino[] =>
+  (Array.isArray(cfg?.plan) ? (cfg!.plan as PlanoTreino[]) : []).filter(p => (p.wd ?? []).length).map(p => ({ k: p.id, t: tarefaDoTreinoNome(p.n), wd: p.wd, at: p.at || null }));
+const diaDaSemana = (d: string) => new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay();
+const minhaDaAgenda = (t: TarefaDaAgenda, eu: string) => t.status === 'open' && t.created_by === eu && t.recurrence_days === 7;
+export const agendaJaEmTarefas = (itens: ItemAgendaTreino[], tarefas: TarefaDaAgenda[], eu: string) =>
+  tarefas.some(t => minhaDaAgenda(t, eu) && itens.some(x => normalizar(t.title) === normalizar(x.t) && x.wd.includes(diaDaSemana(t.due_date))));
+export function planoDaAgendaTreino(novos: ItemAgendaTreino[], antigos: ItemAgendaTreino[], tarefas: TarefaDaAgenda[], eu: string, hoje: string) {
+  const wd0 = diaDaSemana(hoje), sai: string[] = [], muda: [string, Json][] = [];
+  const entra: { title: string; due_date: string; due_time: string | null; recurrence_days: number; private: boolean; assigned_to: null }[] = [];
+  antigos.forEach(o => {
+    const n = novos.find(x => x.k === o.k);
+    tarefas
+      .filter(t => minhaDaAgenda(t, eu) && normalizar(t.title) === normalizar(o.t) && o.wd.includes(diaDaSemana(t.due_date)))
+      .forEach(t => {
+        if (!n || !n.wd.includes(diaDaSemana(t.due_date))) return void sai.push(t.id);
+        const p: Json = {};
+        if (normalizar(n.t) !== normalizar(t.title)) p.title = n.t;
+        if ((t.due_time || '').slice(0, 5) !== (n.at || '')) p.due_time = n.at || null;
+        if (Object.keys(p).length) muda.push([t.id, p]);
+      });
+  });
+  novos.forEach(x =>
+    x.wd.forEach(d => {
+      const nome = (t: TarefaDaAgenda) => (muda.find(([id]) => id === t.id)?.[1].title as string | undefined) ?? t.title;
+      if (tarefas.some(t => minhaDaAgenda(t, eu) && !sai.includes(t.id) && normalizar(nome(t)) === normalizar(x.t) && diaDaSemana(t.due_date) === d)) return;
+      entra.push({ title: x.t.slice(0, 80), due_date: somarDias(hoje, (d - wd0 + 7) % 7), due_time: x.at || null, recurrence_days: 7, private: true, assigned_to: null });
+    }),
+  );
+  return { entra, sai, muda };
+}
+
+/** montar_dieta: a linha de goals da dieta (src/dados/regras/habitos/dieta.ts, montarDieta), sem medidas caseiras (a IA manda g, ml ou un). */
+export function lerDieta(a: Json, cfg0: Json | null, novoId: () => string = idCurto): { title: string; target: number; cfg: Json } | Erro {
+  const title = a.titulo === undefined || a.titulo === '' ? 'Dieta' : texto(a.titulo, 60);
+  if (!title) return { erro: 'O nome tem de 1 a 60 letras.' };
+  if (!Array.isArray(a.refeicoes) || !a.refeicoes.length) return { erro: 'Mande pelo menos uma refeição com alimentos.' };
+  if (a.refeicoes.length > 8) return { erro: 'No máximo 8 refeições por dia.' };
+  const antes: RefeicaoDieta[] = Array.isArray(cfg0?.meals) ? (cfg0!.meals as RefeicaoDieta[]) : [];
+  const meals: RefeicaoDieta[] = [];
+  for (const r of a.refeicoes as Json[]) {
+    const n = typeof r?.nome === 'string' && r.nome.trim() ? r.nome.trim().slice(0, 30) : 'Refeição';
+    if (r.hora !== undefined && r.hora !== '' && !(typeof r.hora === 'string' && HORA.test(r.hora))) return { erro: `A hora de "${n}" é HH:MM.` };
+    const m0 = antes.find(m => m.n.toLowerCase() === n.toLowerCase() && !meals.some(q => q.id === m.id));
+    const foods: Json[] = [];
+    for (const fd of (Array.isArray(r.alimentos) ? r.alimentos : []) as Json[]) {
+      const fn = typeof fd?.nome === 'string' ? fd.nome.trim().slice(0, 40) : '';
+      if (!fn) continue;
+      const q = Number(fd.quantidade), u = fd.unidade;
+      if (u !== 'g' && u !== 'ml' && u !== 'un') return { erro: `A unidade de ${fn} é g, ml ou un.` };
+      if (!(q > 0 && q <= 5000)) return { erro: `Diga quanto de ${fn.toLowerCase()} por pessoa por dia, como ${u === 'un' ? '2' : '150'}.` };
+      // o alimento que já estava (mesmo nome) guarda o preço, o pacote e o produto que a pessoa ligou
+      const velho = ((m0?.foods ?? []) as Json[]).find(x => String(x.n).toLowerCase() === fn.toLowerCase());
+      const { m: _m, mq: _mq, ...resto } = velho ?? {};
+      const x = fd._x && typeof fd._x === 'object' ? (fd._x as Json) : null;
+      const id = idDaVolta(x?.id) ?? (velho?.id as string | undefined) ?? novoId();
+      foods.push({ ...(x ? extrasDaVolta(x) : velho && velho.u === u ? resto : {}), id, n: fn, q: Math.round(q * 10) / 10, u });
+      if (foods.length >= 15) break;
+    }
+    if (!foods.length) return { erro: `Diga os alimentos de "${n}".` };
+    const volta = idDaVolta(r._id);
+    meals.push({ id: (volta && !meals.some(q => q.id === volta) ? volta : null) || m0?.id || novoId(), n, at: typeof r.hora === 'string' && HORA.test(r.hora) ? r.hora : '', foods });
+  }
+  const wd = a.dias === undefined ? [0, 1, 2, 3, 4, 5, 6] : diasDaSemanaDe(a.dias);
+  if (!wd.length) return { erro: 'Escolha pelo menos um dia da dieta.' };
+  const ppl = a.pessoas === undefined ? Number(cfg0?.ppl) || 1 : Math.round(Number(a.pessoas));
+  if (!(ppl >= 1 && ppl <= 20)) return { erro: 'Pessoas: de 1 a 20.' };
+  const c0 = cfg0 ?? {};
+  const cfg = { ...c0, per: ['w', 'f', 'm'].includes(c0.per as string) ? c0.per : 'w', bud: c0.bud ?? null, wd, ppl, warn: c0.warn ?? true, show: c0.show ?? null, meals };
+  if (!cabe(cfg)) return { erro: 'A dieta ficou grande demais para o Homya: use até uns 16 alimentos no total, com nomes curtos.' };
+  return { title, target: meals.length * wd.length, cfg };
+}
+
+/** A volta de montar_dieta: as refeições de antes, com os ids e o que cada alimento guardava (preço, pacote, produto, medida). */
+export function refeicoesDoCfg(cfg: Json | null): Json[] {
+  return (Array.isArray(cfg?.meals) ? (cfg!.meals as RefeicaoDieta[]) : []).map(m => ({
+    nome: m.n, ...(m.at ? { hora: m.at } : {}), _id: m.id,
+    alimentos: (m.foods ?? []).map(f => ({
+      nome: String(f.n), quantidade: Number(f.q) || 1, unidade: ['g', 'ml', 'un'].includes(f.u as string) ? f.u : 'g', _x: { id: f.id, ...extrasDaVolta(f) },
+    })),
+  }));
+}
+
+export function estruturaDoTreinoEDieta(gs: { id: string; title: string; kind: string; status: string; cfg: Json | null }[]) {
+  const nomesDias = (L: unknown) => diasDaSemanaDe(L).map(d => DIAS_DA_SEMANA[d]);
+  return {
+    treinos: gs.filter(g => g.kind === 'gym').map(g => ({
+      id: g.id, titulo: g.title, pausado: g.status === 'paused',
+      treinos: treinosDoCfg(g.cfg).map(t => ({ nome: String(t.nome), dias: nomesDias(t.dias), hora: (t.hora as string | undefined) ?? null, exercicios: t.exercicios as string[] })),
+    })),
+    dietas: gs.filter(g => g.kind === 'diet').map(g => ({
+      id: g.id, titulo: g.title, pausado: g.status === 'paused', dias: nomesDias(g.cfg?.wd ?? [0, 1, 2, 3, 4, 5, 6]), pessoas: Number(g.cfg?.ppl) || 1,
+      refeicoes: (Array.isArray(g.cfg?.meals) ? (g.cfg!.meals as RefeicaoDieta[]) : []).map(m => ({
+        nome: m.n, hora: m.at || null, alimentos: (m.foods ?? []).map(f => `${f.n} ${Number(f.q)} ${String(f.u || 'g')}`),
+      })),
+    })),
+  };
+}
+export function textoDoTreinoEDieta(s: ReturnType<typeof estruturaDoTreinoEDieta>): string {
+  const L: string[] = [];
+  for (const t of s.treinos)
+    L.push(`Treino "${t.titulo}"${t.pausado ? ' (pausado)' : ''} · id ${t.id}\n` + t.treinos.map(p => `- ${p.nome}${p.dias.length ? ` (${p.dias.join(', ')}${p.hora ? ` às ${p.hora}` : ''})` : ''}: ${p.exercicios.join(', ')}`).join('\n'));
+  for (const d of s.dietas)
+    L.push(`Dieta "${d.titulo}"${d.pausado ? ' (pausada)' : ''}, ${d.pessoas} pessoa${d.pessoas === 1 ? '' : 's'}, ${d.dias.length === 7 ? 'todo dia' : d.dias.join(', ')} · id ${d.id}\n` +
+      d.refeicoes.map(m => `- ${m.nome}${m.hora ? ` (${m.hora})` : ''}: ${m.alimentos.join(', ')}`).join('\n'));
+  return L.length ? L.join('\n') : 'A pessoa ainda não tem treino nem dieta no Homya.';
+}
+
+/* ver_divisao: a mesma régua do app (Casa › Quem fez o quê): até 15 pontos de diferença da divisão igual é equilibrado */
+export type ConclusaoLida = { user_id: string | null; points: number | null; completed_at: string; private: boolean };
+export type TarefaDaCasa = { id: string; title: string; assigned_to: string | null; opts: Json | null; private: boolean | null };
+export function estruturaDaDivisao(dias: number, moradores: { user_id: string; nome: string; papel: string }[], feitas: ConclusaoLida[], abertas: TarefaDaCasa[], eu: string) {
+  const nome = (u: string | null) => (u === eu ? 'você' : moradores.find(m => m.user_id === u)?.nome ?? 'quem saiu');
+  const daCasa = feitas.filter(x => !x.private), tot = daCasa.length;
+  const ms = moradores.filter(m => m.papel !== 'dependente');
+  const linhas = ms.map(m => {
+    const meu = daCasa.filter(x => x.user_id === m.user_id);
+    return {
+      nome: nome(m.user_id), feitas: meu.length, pontos: meu.reduce((s, x) => s + (x.points || 0), 0),
+      parte: tot ? Math.round((meu.length / tot) * 1000) / 10 : 0,
+      abertas_com_ela: abertas.filter(t => !t.private && t.assigned_to === m.user_id).length,
+    };
+  });
+  const igual = 100 / Math.max(1, ms.length);
+  const equilibrada = ms.length < 2 || !tot || Math.max(...linhas.map(l => Math.abs(l.parte - igual))) <= 15;
+  const rev = abertas.filter(t => !t.private && Array.isArray(t.opts?.r) && (t.opts!.r as unknown[]).length >= 2);
+  return {
+    dias, equilibrada, moradores: linhas,
+    sem_ninguem: abertas.filter(t => !t.private && !t.assigned_to).slice(0, 30).map(t => ({ id: t.id, titulo: t.title })),
+    revezando: rev.slice(0, 30).map(t => ({ id: t.id, titulo: t.title, ordem: (t.opts!.r as string[]).map(nome), vez_de: t.assigned_to ? nome(t.assigned_to) : null })),
+  };
+}
+export function textoDaDivisao(s: ReturnType<typeof estruturaDaDivisao>): string {
+  const tot = s.moradores.reduce((n, m) => n + m.feitas, 0);
+  return [
+    `Tarefas da casa feitas nos últimos ${s.dias} dias: ${tot}. ${tot ? (s.equilibrada ? 'Divisão equilibrada.' : 'Divisão desigual: dá para revezar mais.') : ''}`.trim(),
+    ...s.moradores.map(m => `- ${m.nome}: ${m.feitas} feita${m.feitas === 1 ? '' : 's'} (${m.parte}%), ${m.abertas_com_ela} aberta${m.abertas_com_ela === 1 ? '' : 's'} com ela`),
+    s.sem_ninguem.length ? `Sem ninguém (${s.sem_ninguem.length}): ${s.sem_ninguem.map(t => `${t.titulo} · id ${t.id}`).join('; ')}` : 'Toda tarefa aberta da casa tem alguém.',
+    s.revezando.length ? `Revezando: ${s.revezando.map(t => `${t.titulo} (${t.ordem.join(' → ')}; vez de ${t.vez_de ?? 'ninguém'}) · id ${t.id}`).join('; ')}` : 'Nenhuma tarefa revezando.',
+  ].join('\n');
+}
