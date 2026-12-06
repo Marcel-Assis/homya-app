@@ -23,7 +23,7 @@ import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { TelaSeda } from '@/components/ui/TelaSeda';
-import { FinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
+import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
 import { JanelaColarExtrato, useLevarParaPlanilha } from '@/components/dinheiro/Planilha';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
@@ -329,9 +329,7 @@ export default function Financas() {
   /* no Grátis, Finanças inteira fica no Plus (Gus, 06/12/2026): a aba mostra a prévia do módulo todo e o teste de 7 dias */
   if (gratis)
     return (
-      <TelaSeda contexto={dados.casa.nome ? `Finanças · ${dados.casa.nome}` : 'Finanças'} titulo="Finanças">
-        <FinancasNoPlus />
-      </TelaSeda>
+      <TelaFinancasNoPlus contexto={dados.casa.nome ? `Finanças · ${dados.casa.nome}` : 'Finanças'} />
     );
 
   return (

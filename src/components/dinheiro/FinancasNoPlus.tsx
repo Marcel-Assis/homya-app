@@ -2,13 +2,14 @@
    aba, a prévia do módulo inteiro, na ordem da aba de verdade (o que falta pagar, para onde foi, quem deve para quem, o mercado contra o
    combinado e a sobra), e embaixo o teste de 7 dias com as datas. Com dados da casa, a prévia usa os dados dela e os nomes de cada um;
    sem dados, um exemplo marcado como exemplo, sem nome de pessoa. Urgência só verdadeira: quantos dias faltam para o mês fechar. */
-import { useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/Previas';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { BotaoSeda, CartaoVidro, LinhaAgenda } from '@/components/ui/Seda';
+import { TelaSeda } from '@/components/ui/TelaSeda';
 import { DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
@@ -37,11 +38,34 @@ function Bloco({ rotulo, exemplo, children }: { rotulo: string; exemplo?: boolea
   );
 }
 
-export function FinancasNoPlus() {
+/* a aba no Grátis: o botão do teste fica fixo embaixo enquanto a pessoa desce a prévia e sai quando o cartão do fim (com o mesmo
+   botão) aparece, para nunca ficarem dois (Gus, 06/12/2026, cartão das 14:5xZ) */
+export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
+  const [aberta, setAberta] = useState(false);
+  const [fimAVista, setFimAVista] = useState(false);
+  const fim = useRef<ComponentRef<typeof View>>(null);
+  const { height } = useWindowDimensions();
+  const conferir = useCallback(() => fim.current?.measureInWindow((_x: number, y: number) => setFimAVista(y < height - 140)), [height]);
+  useEffect(() => {
+    const t = setTimeout(conferir, 600); // a tela já cabe toda (aparelho alto): o fim pode estar à vista sem rolar
+    return () => clearTimeout(t);
+  }, [conferir]);
+  return (
+    <TelaSeda
+      contexto={contexto}
+      titulo="Finanças"
+      aoRolarTela={conferir}
+      fixo={fimAVista ? undefined : <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />}>
+      <FinancasNoPlus fim={fim} aoExperimentar={() => setAberta(true)} />
+      <JanelaPlanos aberta={aberta} motivo="As finanças da casa ficam no Homya Plus." aoFechar={() => setAberta(false)} />
+    </TelaSeda>
+  );
+}
+
+function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<typeof View> | null>; aoExperimentar: () => void }) {
   const { dados, eu } = useDados();
   const d0 = useDadosDinheiro();
   const { cores } = useSeda();
-  const [aberta, setAberta] = useState(false);
   const k = mesChave(),
     hoje = hojeStr(),
     euU = eu ?? '',
@@ -128,13 +152,14 @@ export function FinancasNoPlus() {
         </View>
       </CartaoVidro>
 
+      <View ref={fim} collapsable={false}>
       <CartaoVidro>
         {/* urgência verdadeira: o mês fecha mesmo; no Grátis, o mês que passou não fica para comparar */}
         <Text style={[s.urgencia, { color: cores.texto }]}>
           {faltam <= 1 ? `${Maiuscula(mes)} fecha amanhã.` : `${Maiuscula(mes)} fecha em ${faltam} dias.`} Comece agora e o mês já fecha com tudo no lugar.
         </Text>
         <View style={s.botao}>
-          <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />
+          <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={aoExperimentar} />
         </View>
         <View style={s.teste}>
           {linhaDoTeste(hoje, nomeMes, somarDias).map(([quando, oque], i, l) => (
@@ -152,7 +177,7 @@ export function FinancasNoPlus() {
         </View>
         <Text style={[s.preco, { color: cores['texto-suave'] }]}>{`Depois, ${precoEnquadrado(dados.membros.length)} Cancele quando quiser.`}</Text>
       </CartaoVidro>
-      <JanelaPlanos aberta={aberta} motivo="As finanças da casa ficam no Homya Plus." aoFechar={() => setAberta(false)} />
+      </View>
     </View>
   );
 }
