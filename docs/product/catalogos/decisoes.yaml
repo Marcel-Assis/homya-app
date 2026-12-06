@@ -1287,3 +1287,14 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se o custo do teste passar do previsto, ou se a conversão do teste para o Plus pago ficar baixa.
+- id: DEC-M-050
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens do Gus às 20:30Z ("eu acho a pagina de analises muito simples pra podermos esconder ... mais detalhada e exata ... pode incluir uma IA pra avaliar e sugerir melhorias nas financas"), 20:43Z ("algumas informaçoes nao ja tem no proprio card do mes ... a IA consegue sugerir inves de pontuar ... a IA tambem funciona pra analise do ano? o ano esta com pouca informacao") e 20:56Z ("aprovado, pode seguir com o restante tambem"); prints em project-files/analises-v3'
+  texto: 'As Análises passam para a Seda e ficam detalhadas, sem repetir o cartão do mês de Finanças (o que saiu, a renda, a sobra e os limites ficam lá). Mês: a comparação com o mês passado, quanto da renda e por dia; as sugestões da IA; para onde foi, e cada tipo abre os itens dele; fixas e dia a dia; as maiores saídas; as contas que mudaram contra a média; o mercado; os 6 meses; por bolso e por pessoa. Ano: o total, a média, o que sobrou e quanto da renda; as sugestões da IA; o mês a mês; para onde foi com o que entrou em cada tipo (o mesmo nome junto); o que mais subiu; fixas e dia a dia; onde mais foi dinheiro; o mercado; cada mês abre a análise dele. A IA só sugere o que fazer (até 4, com quanto rende), lendo os números já somados pelo app; gasta 1 pedido e fica guardada no aparelho.'
+  modulos:
+  - dinheiro
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas acharem as sugestões genéricas, ou se o custo dos pedidos das Análises pesar na cota.

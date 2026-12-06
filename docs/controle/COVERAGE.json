@@ -2449,6 +2449,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analises-detalhe.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-real.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4615,6 +4619,12 @@
     "tarefas.concluir"
    ]
   },
+  "src/dados/avaliarFinancas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
   "src/dados/avisos.ts": {
    "modulo": "notificacoes",
    "funcionalidades": [
@@ -4992,6 +5002,12 @@
    ]
   },
   "src/dados/regras/analises.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "src/dados/regras/analisesMais.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.analises"
@@ -5860,9 +5876,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 614,
-   "ligados": 375,
-   "justificados": 162,
+   "total": 617,
+   "ligados": 377,
+   "justificados": 163,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }
