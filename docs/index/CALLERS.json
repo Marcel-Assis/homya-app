@@ -1524,7 +1524,7 @@
   "src/components/ui/Movimento.tsx#SetaQueGira": ["src/components/ui/Lista.tsx#Escolha"],
   "src/dados/regras/ordem.ts#mover": ["src/components/ui/Ordenar.tsx#ListaOrdenar"],
   "src/tema/seda.ts#DESFOQUE": ["src/components/ui/Seda.tsx#CartaoVidro","src/components/ui/Seda.tsx#MenuVidro"],
-  "src/tema/seda.ts#NEON": ["src/components/ui/Seda.tsx#ContornoNeon"],
+  "src/tema/seda.ts#NEON": ["src/components/ui/Seda.tsx#BrilhoNaBorda","src/components/ui/Seda.tsx#ContornoNeon"],
   "src/tema/seda.ts#TROCA_DA_SUGESTAO_MS": ["src/components/ui/Seda.tsx#CampoIA"],
   "src/lib/mascaras.ts#tamanhoDaMascara": ["src/components/ui/Teclado.tsx#useMascara"],
   "src/lib/mascaras.ts#tecladoDaMascara": ["src/components/ui/Teclado.tsx#useMascara"],
