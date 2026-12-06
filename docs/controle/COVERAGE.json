@@ -4615,9 +4615,6 @@
     "tarefas.concluir"
    ]
   },
-  "src/dados/avaliarFinancas.ts": {
-   "semClassificacao": true
-  },
   "src/dados/avisos.ts": {
    "modulo": "notificacoes",
    "funcionalidades": [
@@ -4999,9 +4996,6 @@
    "funcionalidades": [
     "dinheiro.analises"
    ]
-  },
-  "src/dados/regras/analisesMais.ts": {
-   "semClassificacao": true
   },
   "src/dados/regras/anotar.ts": {
    "modulo": "busca",
@@ -5866,11 +5860,11 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 616,
+   "total": 614,
    "ligados": 375,
    "justificados": 162,
    "soPeloModulo": 77,
-   "semClassificacao": 2
+   "semClassificacao": 0
   }
  }
 }
