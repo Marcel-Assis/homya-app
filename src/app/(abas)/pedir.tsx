@@ -123,7 +123,12 @@ const EXEMPLO: { pedido: string; resposta: string; itens: string[]; botao: strin
     itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
     botao: 'Aplicar tudo',
   },
-  { pedido: 'Paguei a luz, 187,40', resposta: 'Pronto para marcar. A casa recebe o aviso de que a luz foi paga.', itens: ['Marcar a conta Luz como paga (R$ 187,40) e avisar a casa'], botao: 'Aplicar' },
+  {
+    pedido: 'Monta o cardápio da semana e põe na lista o que falta',
+    resposta: 'Montei 5 jantares simples, sem repetir, e separei o que falta comprar. Vai tudo para a lista da casa.',
+    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8:00'],
+    botao: 'Aplicar tudo',
+  },
 ];
 function ExemploDaConversa() {
   const { cores } = useSeda();
@@ -650,7 +655,7 @@ export default function Pedir() {
             <View style={{ gap: ESPACO_SEDA[3] }}>
               <Text style={[s.quemTexto, { color: cores.marca }]}>NO HOMYA PLUS</Text>
               <Text style={[s.p, { color: cores.texto }]}>
-                {`É isso que a IA faria pela sua casa agora: a rotina montada e dividida, a conta paga e todo mundo avisado, cada um num pedido só. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
+                {`É isso que a IA faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um num pedido só. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
               </Text>
               {Platform.OS === 'web' ? (
                 <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
