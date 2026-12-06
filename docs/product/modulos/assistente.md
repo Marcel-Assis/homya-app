@@ -73,20 +73,22 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (9 arquivos, 1846 linhas)
+## Código (11 arquivos, 1909 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 895 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 901 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/chatH2.ts` | 417 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, lerConversaLoca… |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 130 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 67 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat |
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
+| `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
 | `src/dados/consentimentoIA.ts` | 24 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
+| `src/dados/regras/usoIA.ts` | 20 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | contadorDoCampo |
 | `src/dados/regras/rodapeDoChat.ts` | 19 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | PERTO_DO_ALTO, FOLGA_DO_DEDO, rodapeAoRolar |
 
 ## Banco (o que o código deste módulo lê e grava)
@@ -99,7 +101,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`. Rodar: `npx jest __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts`.
+`__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
 ## Decisões do proprietário (3)
 

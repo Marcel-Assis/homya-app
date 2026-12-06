@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (141 arquivos, 12153 linhas)
+## Código (143 arquivos, 12283 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -52,6 +52,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
 | `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
 | `__tests__/tokens.test.ts` | 110 | Tokens: |  |
+| `__tests__/analises-detalhe.test.ts` | 108 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Finanças (Gus, 25/10): |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `testes-web/rolagem.js` | 103 | A rolagem vem antes do arrastar das linhas (Gus 02/11: |  |
 | `__tests__/sessao-sem-rede.test.tsx` | 99 | Abrir o app sem internet com o login vencido: |  |
 | `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
-| `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
-| … | | +101 arquivos | |
+| … | | +103 arquivos | |
 
 ## Testes
 

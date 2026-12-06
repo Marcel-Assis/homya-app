@@ -25,6 +25,9 @@ import { CampoIA } from './Seda';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
+import { useUsoGuardado } from '@/dados/usoIA';
+import { contadorDoCampo } from '@/dados/regras/usoIA';
+import { mesChave } from '@/lib/datas';
 
 type Props = {
   /* a linha pequena de cima ("QUINTA, 3 DE DEZEMBRO") e o título grande ("Boa noite, Gus.") */
@@ -125,7 +128,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           Em Compras, o carrinho fica ao lado do campo, na mesma linha, para os dois não cobrirem o "Anotar item" (Gus 06/12/2026) */}
       {ia ? (
         <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA} direita={ia.botaoAoLado}>
-          <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} />
+          <CampoIAComContador ia={ia} />
         </Embaixo>
       ) : fixo ? (
         <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
@@ -149,6 +152,12 @@ function Embaixo({ baixo, direita, children }: { baixo: number; direita?: boolea
       {children}
     </Animated.View>
   );
+}
+
+/* o campo de baixo com quantos pedidos da IA restam no mês (o último número que o servidor mandou, guardado no aparelho) */
+function CampoIAComContador({ ia }: { ia: NonNullable<Props['ia']> }) {
+  const uso = useUsoGuardado();
+  return <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} contador={contadorDoCampo(uso, mesChave())} />;
 }
 
 /* o sino num botão redondo de contorno fino; o número do que espera resposta no canto, invertido */

@@ -2449,6 +2449,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analises-detalhe.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-real.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2966,6 +2970,10 @@
    "justificativa": "Teste"
   },
   "__tests__/treino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/uso-ia-campo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4611,6 +4619,12 @@
     "tarefas.concluir"
    ]
   },
+  "src/dados/avaliarFinancas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
   "src/dados/avisos.ts": {
    "modulo": "notificacoes",
    "funcionalidades": [
@@ -4988,6 +5002,12 @@
    ]
   },
   "src/dados/regras/analises.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "src/dados/regras/analisesMais.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.analises"
@@ -5620,6 +5640,12 @@
     "personalizacao.blocos"
    ]
   },
+  "src/dados/regras/usoIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/visibilidade.ts": {
    "modulo": "privacidade",
    "funcionalidades": [
@@ -5686,6 +5712,12 @@
    "modulo": "observabilidade",
    "funcionalidades": [
     "observabilidade"
+   ]
+  },
+  "src/dados/usoIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/versaoNova.ts": {
@@ -5844,9 +5876,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 611,
-   "ligados": 373,
-   "justificados": 161,
+   "total": 617,
+   "ligados": 377,
+   "justificados": 163,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

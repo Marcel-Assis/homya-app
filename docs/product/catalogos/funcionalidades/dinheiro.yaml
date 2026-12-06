@@ -222,15 +222,19 @@ funcionalidades:
     estado: implementada
   - id: dinheiro.analises
     nome: Análises
-    descricao: Mês e ano por categoria, por pessoa e a evolução, só com o que já saiu (sem previsão, Gus 22/11).
-    onde: Dinheiro › Análises (/analises)
-    simbolos: ["src/app/(abas)/analises.tsx#Analises", src/dados/regras/analises.ts#analiseDoMes, src/dados/regras/analises.ts#anoDinheiro, src/dados/regras/analises.ts#saiuAte, src/dados/regras/analises.ts#porPessoa]
+    descricao: 'Mês e ano em detalhe, só com o que já saiu (sem previsão, Gus 22/11), na Seda e sem repetir o cartão do mês de Finanças (DEC-M-050): a comparação com o mês passado, para onde foi com cada item de cada tipo, fixas e dia a dia, as maiores saídas, as contas que mudaram, o mercado, os 6 meses, por bolso e por pessoa; no ano, o que mais subiu, onde mais foi dinheiro (o mesmo nome junto) e o mercado. As sugestões da IA (mês e ano) gastam 1 pedido e ficam guardadas no aparelho.'
+    onde: Finanças › Análises (/analises)
+    simbolos: ["src/app/(abas)/analises.tsx#Analises", src/dados/regras/analises.ts#analiseDoMes, src/dados/regras/analises.ts#anoDinheiro, src/dados/regras/analises.ts#saiuAte, src/dados/regras/analises.ts#porPessoa, src/dados/regras/analisesMais.ts#itensQueSairam, src/dados/regras/analisesMais.ts#contasQueMudaram, src/dados/regras/analisesMais.ts#anoEmDetalhe, src/dados/regras/analisesMais.ts#contasQueSubiramNoAno, src/dados/regras/analisesMais.ts#resumoParaIA, src/dados/regras/analisesMais.ts#resumoDoAnoParaIA, src/dados/avaliarFinancas.ts#avaliarMes, supabase/functions/homya-mcp/sugestoes.ts#lerSugestoes]
     plano: "Gráficos e meses anteriores no Plus (useTravas().graficos, PreviaPlus)"
     regras:
     - regra: As Análises mostram só o que já saiu até o dia, sem previsão e sem o Guardar (Gus 22/11).
       evidencia: src/dados/regras/analises.ts#saiuAte
     - regra: Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra.
       evidencia: src/dados/regras/analises.ts#saiuAte
+    - regra: Os itens de cada tipo somam o tipo e os tipos somam o total (os mesmos valores do mês); a conta que mudou é a de todo mês paga com diferença de 10% e R$ 5 contra a média dos até 3 meses antes.
+      evidencia: src/dados/regras/analisesMais.ts#itensQueSairam
+    - regra: A IA recebe o mês ou o ano já somado, sem nomes de pessoas, e devolve só sugestões (até 4); gasta 1 pedido da cota pela rota /chat com { avaliar } e não lê o banco.
+      evidencia: supabase/functions/homya-mcp/sugestoes.ts#lerSugestoes
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.mercado
