@@ -3558,6 +3558,7 @@ export type Database = {
       }
       user_plans: {
         Row: {
+          casa: boolean
           granted_by: string | null
           lifetime: boolean
           note: string | null
@@ -3569,6 +3570,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          casa?: boolean
           granted_by?: string | null
           lifetime?: boolean
           note?: string | null
@@ -3580,6 +3582,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          casa?: boolean
           granted_by?: string | null
           lifetime?: boolean
           note?: string | null
@@ -3752,6 +3755,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      abrir_presente: { Args: never; Returns: Json }
       add_repeat_items: { Args: never; Returns: undefined }
       add_repeat_others: { Args: never; Returns: undefined }
       admin_canal: {
@@ -3870,6 +3874,7 @@ export type Database = {
           p_custo: number
           p_id: number
           p_latencia: number
+          p_pedidos?: number
           p_resultado: string
           p_tokens_in: number
           p_tokens_out: number
@@ -3888,6 +3893,7 @@ export type Database = {
       }
       assistente_ia_reservar_pedido: {
         Args: {
+          p_eu?: number
           p_gratis: number
           p_maximo: number
           p_modelo: string
@@ -3900,6 +3906,7 @@ export type Database = {
       }
       assistente_ia_uso: {
         Args: {
+          p_eu?: number
           p_gratis: number
           p_owner: string
           p_plus: number
@@ -4341,6 +4348,10 @@ export type Database = {
       }
       house_video: { Args: { p_op?: string }; Returns: Json }
       house_video_state: { Args: never; Returns: Json }
+      ia_somar_pacote: {
+        Args: { p_evento: string; p_owner: string; p_quantidade?: number }
+        Returns: boolean
+      }
       is_app_admin: { Args: never; Returns: boolean }
       is_house_admin: { Args: never; Returns: boolean }
       join_household: {

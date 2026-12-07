@@ -24,9 +24,9 @@ select ok((pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'teste')::b
 select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'limite')::int, 2, 'teste usa a cota do teste');
 select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'motivo', 'pessoa', 'teste: o terceiro bate o limite');
 
--- 3. Pedido de mais de 7 dias não conta no teste
-update private.ai_usage set em = now() - interval '8 days' where owner_id = '00000000-0000-4000-a000-0000000000f2';
-select ok(pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'id' is not null, 'teste conta só os últimos 7 dias');
+-- 3. Pedido de mais de 14 dias não conta no teste (v202: o presente dura 14 dias)
+update private.ai_usage set em = now() - interval '15 days' where owner_id = '00000000-0000-4000-a000-0000000000f2';
+select ok(pg_temp.pedir('00000000-0000-4000-a000-0000000000f2') ->> 'id' is not null, 'teste conta só os últimos 14 dias');
 
 -- 4. O Plus dado pelo admin nunca é teste, mesmo com a marca antiga (v201)
 update public.user_plans set source = 'admin', lifetime = true where user_id = '00000000-0000-4000-a000-0000000000f2';
