@@ -1,0 +1,47 @@
+# Publica uma função do Supabase pelo GitHub (o merge NÃO publica as funções; a ferramenta do MCP não aguenta o homya-mcp inteiro).
+# Uso: Actions › Publicar função › Run workflow, só depois do ok do Gus ou do Marcel (publicar = produção).
+# Precisa do segredo SUPABASE_ACCESS_TOKEN (supabase.com › Account › Access tokens) em Settings › Secrets and variables › Actions.
+# Roda sempre a partir da main. Depois de publicar o homya-mcp, confere a descoberta (200) e o /chat sem login (401).
+name: Publicar função
+on:
+  workflow_dispatch:
+    inputs:
+      funcao:
+        description: Qual função
+        type: choice
+        options: [homya-mcp, semana-ia]
+        default: homya-mcp
+permissions:
+  contents: read
+concurrency:
+  group: funcoes
+  cancel-in-progress: false
+env:
+  PROJETO: btxhdniugpyfmhtspiqj
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Só da main
+        if: github.ref != 'refs/heads/main'
+        run: echo "Publique só a partir da main" && exit 1
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Publicar
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta o segredo SUPABASE_ACCESS_TOKEN"; exit 1; }
+          # as duas respondem sem o JWT do Supabase (a descoberta do OAuth e o chamado do cron com segredo próprio)
+          supabase functions deploy "${{ inputs.funcao }}" --project-ref "$PROJETO" --no-verify-jwt --use-api
+      - name: Conferir o homya-mcp
+        if: inputs.funcao == 'homya-mcp'
+        run: |
+          base="https://$PROJETO.supabase.co/functions/v1/homya-mcp"
+          a=$(curl -s -o /dev/null -w '%{http_code}' "$base/.well-known/oauth-protected-resource/mcp")
+          b=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' "$base/chat")
+          echo "descoberta=$a chat sem login=$b"
+          test "$a" = 200 && test "$b" = 401
