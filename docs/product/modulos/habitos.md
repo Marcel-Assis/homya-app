@@ -48,8 +48,8 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 9 nao-verificado, 2 lido
 
 - O toque do dia de cada hábito fica à direita da linha (+ copo, ✓ fiz hoje, ▶ respirar, lutar, estudar, jejum; + registrar nos outros); tocar na linha abre o hábito. (`habitos.seda`; evidência: `src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda`)
 - Sem fileira de atalhos nem + flutuante; Anotações, Tarefas de hoje, Minhas listas, Sua semana, Seu mês, Ideias, Respirar, Pausados e Planos pessoais ficam em Também seu. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
-- A semana com a IA (Gus 06/12/2026, DEC-M-054, v203): no domingo às 19h (Brasília) a função semana-ia manda os números da semana de quem ligou (tarefas, contas, gastos, hábitos e os objetivos das boas-vindas) ao Haiku e grava o texto, que só a pessoa lê. Não gasta os pedidos do plano; tem teto do mês próprio (US$ 3, HOMYA_SEMANA_TETO_MICRO). (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#lerSemana`)
-- No Grátis, o resumo e 1 sugestão, com o convite do Plus; no Plus, cada área com a sugestão. (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#paraOPlano`)
+- A semana com a IA (Gus 06/12/2026, DEC-M-054, v203): no domingo às 19h (Brasília) a função semana-ia manda os números da semana de quem ligou (tarefas, contas, gastos, hábitos e os objetivos das boas-vindas) ao Haiku e grava o texto, que só a pessoa lê. Não gasta os pedidos do plano; tem teto do mês próprio (US$ 1 desde 07/12, HOMYA_SEMANA_TETO_MICRO). (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#lerSemana`)
+- Só no Plus (Gus 07/12/2026), com teto de US$ 1 por mês: cada área com a sugestão. No Grátis, o cartão mostra o que fica sem a leitura e leva ao Plus. (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#paraOPlano`)
 - Só vai para a IA quem toca em "Receber a semana", que diz o que vai (regra 5.1.2 da Apple). O pedido "Como foi sua semana?" e a nota Produtiva/Mais ou menos/Procrastinei saíram. (`habitos.semana`; evidência: `src/components/eu/SemanaComIA.tsx#SemanaComIA`)
 
 ## Personalizações (2)
