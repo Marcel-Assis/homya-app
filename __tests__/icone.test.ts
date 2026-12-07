@@ -16,16 +16,16 @@ test('cada ícone alternativo está no app.json com o mesmo nome, e o Android te
   }
 });
 
-test('o Preto é o padrão, e um nome que saiu da lista volta para ele', () => {
-  expect(iconeDe(null).nome).toBe('Preto');
+test('o H preto é o padrão (Gus 07/12/2026), e um nome que saiu da lista volta para ele', () => {
+  expect(iconeDe(null).nome).toBe('H preto');
   expect(iconeDe('SuaveIndigo').nome).toBe('Índigo claro');
-  expect(iconeDe('Sol').nome).toBe('Preto');
-  expect(iconeDe('Antigo').nome).toBe('Preto');
+  expect(iconeDe('Sol').nome).toBe('H preto');
+  expect(iconeDe('Antigo').nome).toBe('H preto');
 });
 
-test('no Grátis, o Preto, o Branco e o H; no Plus, todos', () => {
+test('no Grátis, o H e o "homya." verde e no branco; no Plus, todos', () => {
   const livres = ICONES_APP.filter(i => podeUsarIcone(i, true)).map(i => i.nome);
-  expect(livres).toEqual(['Preto', 'Branco', 'H preto', 'H branco']);
+  expect(livres).toEqual(['H preto', 'Ponto verde', 'Fundo branco', 'H preto', 'H branco']);
   expect(ICONES_APP.every(i => podeUsarIcone(i, false))).toBe(true);
   expect(FRASE_ICONE).toMatch(/Plus/);
 });
@@ -34,7 +34,7 @@ test('a busca acha o ícone do app', () => {
   expect(buscar('icone').map(f => f.id)).toContain('icone');
 });
 
-test('na grade, o "homya." escrito e o H (Gus 06/12/2026), sem os do Suave', () => {
+test('na grade, o H primeiro (o padrão) e depois o "homya." escrito, sem os do Suave nem o HPreto repetido', () => {
   const { ICONES_A_ESCOLHER } = require('../src/dados/regras/icone');
-  expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['Preto', 'Ponto azul', 'Ponto âmbar', 'Ponto ametista', 'Branco', 'H preto', 'H branco']);
+  expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['H preto', 'H branco', 'Ponto verde', 'Ponto azul', 'Ponto âmbar', 'Ponto ametista', 'Fundo branco']);
 });
