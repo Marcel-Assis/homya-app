@@ -1668,6 +1668,12 @@
   "admin_canal": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "admin_dar_pedidos": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_dar_plus": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "admin_edit_announcement": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -1711,6 +1717,12 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_people": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_pessoa_plano": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_planos": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_retention": {
@@ -5924,9 +5936,9 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 181,
+   "total": 185,
    "ligados": 44,
-   "justificados": 113,
+   "justificados": 117,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
