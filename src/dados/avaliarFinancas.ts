@@ -32,7 +32,8 @@ export type ResultadoDaAvaliacao = { ok: true; a: Avaliacao; uso: UsoIA | null }
 export async function avaliarMes(eu: string, k: string, vista: string, resumo: unknown): Promise<ResultadoDaAvaliacao> {
   try {
     const r = await supabase.functions.invoke('homya-mcp/chat', { body: { avaliar: resumo } });
-    if (r.error) return { ok: false, erro: 'Não consegui falar com o Homya agora. Confira a internet e tente de novo.' };
+    // o servidor respondeu com erro (FunctionsHttpError): a internet está boa, quem falhou foi a IA
+    if (r.error) return { ok: false, erro: r.error.name === 'FunctionsHttpError' ? 'A IA não respondeu direito desta vez. Tente de novo.' : 'Não consegui falar com o Homya agora. Confira a internet e tente de novo.' };
     const data = (r.data ?? {}) as Record<string, unknown>;
     const uso = lerUso(data.uso);
     if (data.limite) return { ok: false, erro: 'Os pedidos da IA deste mês acabaram. Voltam no dia 1.', acabou: true };

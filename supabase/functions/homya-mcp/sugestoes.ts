@@ -5,7 +5,7 @@
 type Json = Record<string, unknown>;
 
 export const MAX_RESUMO = 6000; // caracteres do resumo em JSON (o do mês cabe em ~2.500)
-export const MAX_SAIDA = 700; // tokens da resposta: 4 frases curtas
+export const MAX_SAIDA = 2000; // tokens da resposta: 4 frases curtas cabem em ~400; folga para o modelo não cortar no meio
 
 export const SISTEMA_SUGESTOES = `Você é o Homya, o app da casa. Recebe em JSON as finanças de um mês ou de um ano de uma pessoa ou casa no Brasil, já somadas
 pelo app (valores em reais). Devolva SÓ um JSON {"ideias": ["...", "..."]} com 3 ou 4 sugestões práticas para sobrar mais dinheiro.
@@ -27,16 +27,31 @@ export function lerResumo(v: unknown): Json | null {
 
 /** as sugestões da resposta da IA: o primeiro objeto JSON do texto, só com frases curtas; sem nada útil = null */
 export function lerSugestoes(texto: string): { ideias: string[] } | null {
-  const a = texto.indexOf("{"), b = texto.lastIndexOf("}");
-  if (a < 0 || b <= a) return null;
-  try {
-    const o = JSON.parse(texto.slice(a, b + 1)) as Json;
-    const ideias = (Array.isArray(o.ideias) ? o.ideias : [])
+  const limpar = (xs: unknown[]) => {
+    const ideias = xs
       .filter((x): x is string => typeof x === "string" && !!x.trim())
       .map(x => x.replace(/\s+/g, " ").trim().slice(0, 220))
       .slice(0, 4);
     return ideias.length ? { ideias } : null;
-  } catch {
-    return null;
+  };
+  const a = texto.indexOf("{"), b = texto.lastIndexOf("}");
+  if (a >= 0 && b > a) {
+    try {
+      const o = JSON.parse(texto.slice(a, b + 1)) as Json;
+      return Array.isArray(o.ideias) ? limpar(o.ideias) : null;
+    } catch { /* JSON cortado: abaixo */ }
   }
+  if (a >= 0) {
+    // JSON cortado no meio: só as frases com as aspas fechadas (a última, sem fim, fica de fora)
+    const completas: string[] = [];
+    for (const m of texto.slice(a).matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+      try { completas.push(JSON.parse(`"${m[1]}"`) as string); } catch { /* ignora */ }
+    }
+    return limpar(completas.filter(x => x !== "ideias"));
+  }
+  // sem JSON: uma lista simples, uma sugestão por linha ("1. ...", "- ...")
+  const linhas = texto.split("\n")
+    .map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim())
+    .filter(l => l.length >= 20);
+  return limpar(linhas);
 }
