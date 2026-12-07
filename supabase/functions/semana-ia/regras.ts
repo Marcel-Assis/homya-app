@@ -4,9 +4,9 @@
 export const MODELO = 'claude-haiku-5-5';
 export const MAX_SAIDA = 900;
 /* teto do mês só da semana com a IA (separado da cota dos pedidos): US$ 3 em microdólares; muda pelo segredo HOMYA_SEMANA_TETO_MICRO */
-export const TETO_PADRAO_MICRO = 3_000_000;
+export const TETO_PADRAO_MICRO = 1_000_000; // US$ 1 por mês (Gus 07/12/2026)
 /* true: só quem tem o Plus recebe (o Grátis vê o convite) */
-export const SO_PLUS_PADRAO = false;
+export const SO_PLUS_PADRAO = true; // só o Plus (Gus 07/12/2026, cartão das 10:47Z)
 const PRECO: [number, number] = [0.1, 0.5]; // Haiku 5.5, US$ por milhão de tokens (entrada, saída) = microdólares por token
 export const custoMicro = (entrada: number, saida: number) => Math.ceil(entrada * PRECO[0] + saida * PRECO[1]);
 

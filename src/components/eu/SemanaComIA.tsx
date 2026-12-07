@@ -67,6 +67,21 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
     );
   }
   if (w !== atual || texto === undefined || ligada === null) return null;
+  // só no Plus (Gus 07/12/2026, cartão das 10:47Z): o Grátis vê o que deixa de receber e o caminho para o Plus
+  if (!plusAqui) {
+    return (
+      <CartaoVidro>
+        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A IA</Text>
+        <Text style={[s.detalhe, { color: cores.texto }]}>
+          No Plus, todo domingo a IA do Homya lê a sua semana (tarefas, contas, gastos e hábitos) e escreve aqui como foi e o que dá para melhorar em cada área.
+        </Text>
+        <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Grátis, esta semana fica sem essa leitura.</Text>
+        <View style={s.botao}>
+          <BotaoSeda titulo="Ver o Homya Plus" contorno onPress={() => router.push('/eu/plus')} />
+        </View>
+      </CartaoVidro>
+    );
+  }
   return (
     <CartaoVidro>
       <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A IA</Text>
