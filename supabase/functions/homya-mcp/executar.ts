@@ -2,6 +2,9 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
+  lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
+  lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
+  lerRecado, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
   blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
@@ -322,9 +325,12 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (!r) return dados("A pessoa ainda não montou a rotina no Homya (Pessoal › Rotina).", { dia, tem_rotina: false, tipo_do_dia: null, blocos: [] });
       const tipo = tipoDoDiaDaRotina((r.cfg ?? {}) as CfgDaRotina, dia);
       const blocos = blocosDaRotina(tipo);
+      const prox = proximosDiasDaRotina((r.cfg ?? {}) as CfgDaRotina, dia);
+      const temEscala = prox.some(x => x.tipo);
       return dados(
-        tipo ? `${dm(dia)}: ${tipo.nome}.${blocos.length ? `\n${blocos.map(b => `- ${b.inicio} ${b.titulo}${b.itens.length ? ` (${b.itens.join(", ")})` : ""}`).join("\n")}` : ""}` : `${dm(dia)}: a escala não diz o tipo deste dia.`,
-        { dia, tem_rotina: true, tipo_do_dia: tipo?.nome ?? null, blocos },
+        (tipo ? `${dm(dia)}: ${tipo.nome}.${blocos.length ? `\n${blocos.map(b => `- ${b.inicio} ${b.titulo}${b.itens.length ? ` (${b.itens.join(", ")})` : ""}`).join("\n")}` : ""}` : `${dm(dia)}: a escala não diz o tipo deste dia.`) +
+          (temEscala ? `\nPróximos 14 dias: ${prox.map(x => `${dm(x.dia)} ${x.tipo ?? "?"}${x.mudou ? " (trocado)" : ""}`).join(", ")}.` : ""),
+        { dia, tem_rotina: true, tipo_do_dia: tipo?.nome ?? null, blocos, proximos_dias: prox },
       );
     }
     case "ver_renda": {
@@ -332,11 +338,11 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [r, x] = await Promise.all([
         c.db.from("incomes").select("amount,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle(),
-        c.db.from("income_extras").select("title,amount,currency,recurring,month").eq("household_id", c.casa).eq("user_id", c.eu).lte("month", mes).limit(200),
+        c.db.from("income_extras").select("id,title,amount,currency,recurring,month,private").eq("household_id", c.casa).eq("user_id", c.eu).lte("month", mes).limit(200),
       ]);
       if (r.error || x.error) return texto("Não deu para ler a renda agora.", true);
       const renda = rendaNoMes(r.data as { amount: number | null; months: Record<string, unknown> | null } | null, mes);
-      const extras = (x.data ?? []).filter(e => extraNoMes(e, mes)).map(e => ({ titulo: e.title as string, valor: Number(e.amount), moeda: (e.currency as string | null) ?? null, repete: !!e.recurring }));
+      const extras = (x.data ?? []).filter(e => extraNoMes(e, mes)).map(e => ({ id: e.id as string, titulo: e.title as string, valor: Number(e.amount), moeda: (e.currency as string | null) ?? null, repete: !!e.recurring, so_minha: !!e.private }));
       const cur = (r.data?.currency as string | null) ?? null;
       const totais = totaisPorMoeda(renda, cur, extras);
       const moedas = Object.keys(totais);
@@ -344,7 +350,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       return dados(
         renda === null && !extras.length
           ? `Nenhuma renda anotada para ${mes.slice(5, 7)}/${mes.slice(0, 4)} (Finanças › Sua renda).`
-          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`,
+          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""} · id ${e.id}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`,
         { mes: mes.slice(0, 7), renda, moeda: cur, extras, total, totais_por_moeda: totais },
       );
     }
@@ -721,6 +727,298 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("O Homya recusou mudar o plano.", true);
       await registrar(c, nome, `Mudou o plano do mês: ${r.resumo.join(", ")}`, "households", c.casa);
       return texto(`Plano do mês mudado: ${r.resumo.join(", ")}. Vale para a casa toda.`);
+    }
+
+    case "montar_escala": case "mudar_dia_da_rotina": {
+      const { data: g } = await c.db.from("goals").select("id,cfg").eq("household_id", c.casa).eq("kind", "rotina").eq("created_by", c.eu).eq("status", "active")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const antes = g?.cfg && typeof g.cfg === "object" && Array.isArray((g.cfg as Json).tipos) ? (g.cfg as unknown as CfgRotinaCheia) : null;
+      let cfg: CfgRotinaCheia, resumo: string;
+      if (nome === "montar_escala") {
+        const p = lerEscala(a);
+        if ("erro" in p) return texto(p.erro, true);
+        cfg = cfgComEscala(antes, p);
+        resumo = `Escala ${p.nome} a partir de ${dm(p.desde)}${p.entrada ? `, entrada ${p.entrada}` : ""}${p.horas ? `, ${p.horas} h` : ""}`;
+      } else {
+        if (!antes) return texto("A pessoa ainda não tem rotina: monte a escala com montar_escala.", true);
+        const r = lerMudarDiaDaRotina(a, antes, c.hoje);
+        if ("erro" in r) return texto(r.erro, true);
+        cfg = r.cfg; resumo = r.resumo;
+      }
+      if (tamanhoDaRotina(cfg) > 14000) return texto("A rotina ficou grande demais: tire trocas antigas no app (Pessoal › Rotina).", true);
+      const { data, error } = g
+        ? await c.db.from("goals").update({ cfg }).eq("id", g.id).select("id")
+        : await c.db.from("goals").insert({ household_id: c.casa, created_by: c.eu, kind: "rotina", title: "Rotina", private: true, contrib: "me", contributors: [], status: "active", cfg }).select("id");
+      if (error || !data?.length) return texto("O Homya recusou mudar a rotina.", true);
+      await registrar(c, nome, resumo, "goals", data[0].id);
+      return texto(`${resumo}. Está em Pessoal › Rotina.`);
+    }
+    /* ---------- rodada 6 (Gus, 07/12/2026): o resto do app ---------- */
+    case "reabrir_tarefa": {
+      const id = lerApagar(a, "tarefa_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: t } = await c.db.from("tasks").select("id,title,status").eq("id", id).maybeSingle();
+      if (!t) return texto("Tarefa não encontrada: pegue o id em ver_tarefas (situacao feitas).", true);
+      if (t.status === "open") return texto(`"${t.title}" já está aberta.`);
+      const { error } = await c.db.rpc("undo_complete", { p_task_id: id });
+      if (error) return texto(`Só quem marcou "${t.title}" como feita pode desmarcar.`, true);
+      await registrar(c, nome, `Desmarcou "${t.title}"`, "tasks", id);
+      return texto(`"${t.title}" voltou para aberta.`);
+    }
+    case "mudar_item_compra": {
+      const { data: lista, error: eL } = await c.db.from("shopping_items").select("id,title,quantity").eq("household_id", c.casa).eq("checked", false).limit(500);
+      if (eL) return texto("Não deu para ler a lista agora.", true);
+      const r = lerMudarItem(a, lista ?? []);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data, error } = await c.db.from("shopping_items").update(r.mudar).eq("id", r.id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou mudar o item.", true);
+      await registrar(c, nome, `Mudou "${r.antes.title}" na lista: ${r.resumo.join(", ")}`, "shopping_items", r.id);
+      return texto(`Item mudado: "${r.antes.title}" (${r.resumo.join(", ")}).`);
+    }
+    case "repetir_na_lista": {
+      const r = lerRepetir(a, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data: fs, error: eF } = await c.db.from("shopping_templates").select("id,title").eq("household_id", c.casa).limit(1000);
+      if (eF) return texto("Não deu para ler os produtos agora.", true);
+      const [f] = acharPorNome(r.nome, fs ?? []);
+      const patch = { repeat_days: r.dias, repeat_next: r.proxima, ...(r.dias === null ? {} : { repeat_ask: true }) };
+      const { data, error } = f
+        ? await c.db.from("shopping_templates").update(patch).eq("id", f.id).select("id")
+        : await c.db.from("shopping_templates").insert({ household_id: c.casa, title: r.nome, created_by: c.eu, ...patch }).select("id");
+      if (error || !data?.length) return texto("O Homya recusou.", true);
+      await registrar(c, nome, r.dias ? `"${r.nome}" volta à lista a cada ${r.dias} dias` : `"${r.nome}" não volta mais sozinho`, "shopping_templates", data[0].id);
+      return texto(r.dias ? `"${f?.title ?? r.nome}" volta para a lista a cada ${r.dias} dias (a próxima em ${dm(r.proxima!)}).` : `"${f?.title ?? r.nome}" não volta mais sozinho.`);
+    }
+    case "ver_outras_listas": case "adicionar_outra_lista": case "tirar_da_outra_lista": {
+      const { data: os, error: eO } = await c.db.from("shop_others").select("id,list,title,done,private,created_by").eq("household_id", c.casa).limit(1000);
+      if (eO) return texto("Não deu para ler as listas agora.", true);
+      const outros = (os ?? []) as OutroLido[];
+      if (nome === "ver_outras_listas") {
+        const so = a.lista ? nomeDaOutraLista(a.lista, outros) : null;
+        const abertos = outros.filter(o => !o.done && (!so || o.list === so));
+        return dados(textoDasOutrasListas(outros, so), { listas: [...new Set(abertos.map(o => o.list))].map(l => ({ lista: l, itens: abertos.filter(o => o.list === l).map(o => o.title) })) });
+      }
+      if (nome === "adicionar_outra_lista") {
+        const r = lerOutraLista(a, outros);
+        if ("erro" in r) return texto(r.erro, true);
+        if (r.novos.length) {
+          const { error } = await c.db.from("shop_others").insert(r.novos.map(t => linhaOutro(t, r.lista, r.soMinha, c.casa, c.eu)));
+          if (error) return texto("O Homya recusou os itens.", true);
+          await registrar(c, nome, `Pôs em "${r.lista}": ${r.novos.join(", ")}`);
+        }
+        return texto((r.novos.length ? `Em "${r.lista}": ${r.novos.join(", ")}.` : "Nada novo para pôr.") + (r.repetidos.length ? ` Já estavam: ${r.repetidos.join(", ")}.` : ""));
+      }
+      if (a.confirmado !== true) return texto("Confirme com a pessoa antes e mande confirmado=true.", true);
+      const lista = nomeDaOutraLista(a.lista, outros);
+      if (!lista || !outros.some(o => o.list === lista)) return texto("Essa lista não existe: veja em ver_outras_listas.", true);
+      const abertos = outros.filter(o => o.list === lista && !o.done);
+      const nomes = Array.isArray(a.itens) ? a.itens.filter((x): x is string => typeof x === "string").slice(0, 20) : [];
+      const sai = nomes.flatMap(n => acharPorNome(n, abertos));
+      if (!sai.length) return texto(`Nenhum desses está em "${lista}".`, true);
+      const { data, error } = await c.db.from("shop_others").delete().in("id", sai.map(o => o.id)).select("id");
+      if (error || !data?.length) return texto("O Homya recusou tirar.", true);
+      await registrar(c, nome, `Tirou de "${lista}": ${sai.map(o => o.title).join(", ")}`);
+      return texto(`Tirado de "${lista}": ${sai.map(o => o.title).join(", ")}.`);
+    }
+    case "editar_gasto": {
+      const r = lerEdicaoGasto(a);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data: g } = await c.db.from("expenses").select("id,title,user_id").eq("id", r.id).eq("household_id", c.casa).maybeSingle();
+      if (!g) return texto("Gasto não encontrado: pegue o id em ver_gastos.", true);
+      if (g.user_id !== c.eu) return texto(`Só quem anotou "${g.title}" muda.`, true);
+      const { data, error } = await c.db.from("expenses").update(r.mudar).eq("id", r.id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou mudar o gasto.", true);
+      await registrar(c, nome, `Mudou o gasto "${g.title}": ${r.resumo.join(", ")}`, "expenses", r.id);
+      return texto(`Gasto mudado: ${r.resumo.join(", ")}.`);
+    }
+    case "mudar_renda": {
+      const r = lerRenda(a);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data: antes } = await c.db.from("incomes").select("shared,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString() };
+      const { error } = await c.db.from("incomes").upsert(linha, { onConflict: "household_id,user_id" });
+      if (error) return texto("O Homya recusou mudar a renda.", true);
+      await registrar(c, nome, `Mudou a renda para ${moeda(r.valor, null)}`, "incomes");
+      return texto(`Renda de todo mês: ${moeda(r.valor, null)}${linha.shared ? " (a casa vê)" : " (só você vê)"}.`);
+    }
+    case "anotar_entrada": {
+      const e = lerNovaEntrada(a, c.hoje);
+      if ("erro" in e) return texto(e.erro, true);
+      const { data, error } = await c.db.from("income_extras").insert(linhaEntrada(e, c.casa, c.eu)).select("id").single();
+      if (error) return texto("O Homya recusou a entrada.", true);
+      await registrar(c, nome, `Anotou a entrada "${e.titulo}", ${moeda(e.valor, null)}`, "income_extras", data.id);
+      return texto(`Entrada anotada: "${e.titulo}", ${moeda(e.valor, null)}${e.todoMes ? ", todo mês" : ` em ${e.mes.slice(5, 7)}/${e.mes.slice(0, 4)}`}. id ${data.id}`);
+    }
+    case "editar_entrada": {
+      const r = lerEdicaoEntrada(a);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data, error } = await c.db.from("income_extras").update(r.mudar).eq("id", r.id).eq("user_id", c.eu).select("title");
+      if (error || !data?.length) return texto("Entrada não encontrada (só quem anotou muda): pegue o id em ver_renda.", true);
+      await registrar(c, nome, `Mudou a entrada "${data[0].title}": ${r.resumo.join(", ")}`, "income_extras", r.id);
+      return texto(`Entrada mudada: ${r.resumo.join(", ")}.`);
+    }
+    case "apagar_entrada": {
+      const id = lerApagar(a, "entrada_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("income_extras").delete().eq("id", id).eq("user_id", c.eu).select("title");
+      if (error || !data?.length) return texto("Entrada não encontrada (só quem anotou apaga): pegue o id em ver_renda.", true);
+      await registrar(c, nome, `Apagou a entrada "${data[0].title}"`, "income_extras", id);
+      return texto(`Entrada apagada: "${data[0].title}".`);
+    }
+    case "acertar": {
+      const q = await quemDaCasa(c);
+      const r = lerAcerto(a, q.moradores, c.eu);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data, error } = await c.db.from("settlements").insert({ household_id: c.casa, user_id: c.eu, other_id: r.outro, inbound: r.recebi, amount: r.valor, day: c.hoje }).select("id").single();
+      if (error) return texto("O Homya recusou o acerto.", true);
+      const outro = q.nomes.get(r.outro) ?? "outra pessoa";
+      await registrar(c, nome, `Acerto: ${r.recebi ? `recebeu de ${outro}` : `pagou a ${outro}`} ${moeda(r.valor, null)}`, "settlements", data.id);
+      return texto(`Acerto anotado: você ${r.recebi ? `recebeu de ${outro}` : `pagou a ${outro}`} ${moeda(r.valor, null)}. id ${data.id}`);
+    }
+    case "apagar_acerto": {
+      const id = lerApagar(a, "acerto_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("settlements").delete().eq("id", id).eq("user_id", c.eu).select("amount");
+      if (error || !data?.length) return texto("Acerto não encontrado (só quem anotou apaga).", true);
+      await registrar(c, nome, `Apagou um acerto de ${moeda(Number(data[0].amount), null)}`, "settlements", id);
+      return texto(`Acerto de ${moeda(Number(data[0].amount), null)} apagado.`);
+    }
+    case "ver_mural": {
+      const { data, error } = await c.db.from("house_posts").select("id,user_id,body,created_at").eq("household_id", c.casa).order("created_at", { ascending: false }).limit(20);
+      if (error) return texto("Não deu para ler o mural agora.", true);
+      const q = await quemDaCasa(c);
+      const rs = (data ?? []).map(p => ({ id: p.id as string, de: q.nomes.get(p.user_id as string) ?? "quem saiu", texto: p.body as string, dia: diaNoFuso(String(p.created_at), c.tz), seu: p.user_id === c.eu }));
+      return dados(rs.length ? rs.map(r => `- ${dm(r.dia)} ${r.de}: ${r.texto.slice(0, 200)} · id ${r.id}`).join("\n") : "O mural está vazio.", { recados: rs });
+    }
+    case "escrever_no_mural": {
+      const t = lerRecado(a);
+      if (typeof t !== "string") return texto(t.erro, true);
+      const { data, error } = await c.db.from("house_posts").insert({ household_id: c.casa, user_id: c.eu, body: t }).select("id").single();
+      if (error) return texto("O Homya recusou o recado.", true);
+      await registrar(c, nome, `Escreveu no mural: ${t.slice(0, 80)}`, "house_posts", data.id);
+      return texto("Recado no mural.");
+    }
+    case "apagar_do_mural": {
+      const id = lerApagar(a, "recado_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("house_posts").delete().eq("id", id).eq("user_id", c.eu).select("id");
+      if (error || !data?.length) return texto("Recado não encontrado (só quem escreveu apaga): veja em ver_mural.", true);
+      await registrar(c, nome, "Apagou um recado do mural", "house_posts", id);
+      return texto("Recado apagado.");
+    }
+    case "ver_filmes": {
+      const { data, error } = await c.db.from("movies").select("id,title,year,watched_on,created_by").eq("household_id", c.casa).order("created_at", { ascending: false }).limit(300);
+      if (error) return texto("Não deu para ler os filmes agora.", true);
+      const fs = (data ?? []).map(m => ({ id: m.id as string, titulo: m.title as string, ano: (m.year as number | null) ?? null, visto_em: m.watched_on ? String(m.watched_on).slice(0, 10) : null }));
+      const querem = fs.filter(f => !f.visto_em), vistos = fs.filter(f => f.visto_em).slice(0, 10);
+      return dados(
+        `Para ver (${querem.length}): ${querem.map(f => `${f.titulo}${f.ano ? ` (${f.ano})` : ""} · id ${f.id}`).join("; ") || "nada"}.\nVistos por último: ${vistos.map(f => `${f.titulo} · id ${f.id}`).join("; ") || "nenhum"}.`,
+        { para_ver: querem, vistos },
+      );
+    }
+    case "adicionar_filme": {
+      const f = lerNovoFilme(a, Number(c.hoje.slice(0, 4)));
+      if ("erro" in f) return texto(f.erro, true);
+      const { data: ms } = await c.db.from("movies").select("id,title,year,watched_on").eq("household_id", c.casa).limit(1000);
+      const ja = acharPorNome(f.titulo, (ms ?? []) as { id: string; title: string; year: number | null; watched_on: string | null }[]).find(m => !f.ano || !m.year || m.year === f.ano);
+      if (ja) return texto(`"${ja.title}" já está ${ja.watched_on ? "entre os vistos" : "em Para ver"}. id ${ja.id}`);
+      const { data, error } = await c.db.from("movies").insert(linhaFilme(f, c.casa, c.eu, c.hoje)).select("id").single();
+      if (error) return texto("O Homya recusou o filme.", true);
+      await registrar(c, nome, `Pôs "${f.titulo}" em ${f.jaVi ? "vistos" : "Para ver"}`, "movies", data.id);
+      return texto(`"${f.titulo}"${f.ano ? ` (${f.ano})` : ""} ${f.jaVi ? "entrou nos vistos" : "está em Para ver"}.`);
+    }
+    case "marcar_filme_visto": {
+      const id = lerId(a.filme_id);
+      if (!id) return texto("filme_id inválido: pegue o id em ver_filmes.", true);
+      const { data: m } = await c.db.from("movies").select("title,watched_by").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!m) return texto("Filme não encontrado: veja em ver_filmes.", true);
+      const visto = a.visto !== false;
+      const { data, error } = await c.db.from("movies").update(vistoDoFilme(visto, m.watched_by as string[] | null, c.eu, c.hoje)).eq("id", id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou.", true);
+      await registrar(c, nome, `${visto ? "Viu" : "Voltou para Para ver"} "${m.title}"`, "movies", id);
+      return texto(visto ? `"${m.title}" marcado como visto.` : `"${m.title}" voltou para Para ver.`);
+    }
+    case "apagar_filme": {
+      const id = lerApagar(a, "filme_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("movies").delete().eq("id", id).eq("created_by", c.eu).select("title");
+      if (error || !data?.length) return texto("Filme não encontrado (só quem pôs tira): veja em ver_filmes.", true);
+      await registrar(c, nome, `Tirou "${data[0].title}"`, "movies", id);
+      return texto(`"${data[0].title}" saiu da lista.`);
+    }
+    case "ver_remedios": {
+      const { data, error } = await c.db.from("tasks").select("id,title,due_date,due_time,recurrence_days,repeat_until,private,opts,created_by,status")
+        .eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").not("opts->rem", "is", null).limit(200);
+      if (error) return texto("Não deu para ler os remédios agora.", true);
+      const rs = remediosDe((data ?? []) as HorarioLido[]);
+      return dados(textoDosRemedios(rs), { remedios: rs.filter(r => r.ativo).map(({ seu: _s, ativo: _a, ...r }) => r) });
+    }
+    case "criar_remedio": {
+      const r = lerNovoRemedio(a, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      const g = crypto.randomUUID();
+      const { error } = await c.db.from("tasks").insert(linhasDoNovoRemedio(r, g, c.casa, c.eu));
+      if (error) return texto("O Homya recusou o remédio.", true);
+      await registrar(c, nome, `Cadastrou o remédio "${r.nome}" (${r.horarios.join(", ")})`, "tasks", g);
+      return texto(`Remédio cadastrado: "${r.nome}"${r.dose ? `, ${r.dose}` : ""}, às ${r.horarios.join(", ")}${r.ate ? `, até ${dm(r.ate)}` : ""}. id ${g}`);
+    }
+    case "parar_remedio": case "apagar_remedio": {
+      const g = lerApagar(a, "remedio_id");
+      if (typeof g !== "string") return texto(g.erro, true);
+      const { data: ts } = await c.db.from("tasks").select("id,title,created_by,status,opts").eq("household_id", c.casa).eq("opts->rem->>g", g).limit(20);
+      const hs = (ts ?? []).filter(t => grupoDoRemedio(t as { opts: Json | null }) === g);
+      if (!hs.length) return texto("Remédio não encontrado: veja em ver_remedios.", true);
+      if (hs.some(t => t.created_by !== c.eu)) return texto("Só quem cadastrou mexe neste remédio.", true);
+      if (nome === "apagar_remedio") {
+        const { data, error } = await c.db.from("tasks").delete().in("id", hs.map(t => t.id)).select("id");
+        if (error || !data?.length) return texto("O Homya recusou apagar o remédio.", true);
+      } else {
+        const abertos = hs.filter(t => t.status === "open");
+        if (!abertos.length) return texto(`"${hs[0].title}" já estava parado.`);
+        const { data, error } = await c.db.from("tasks").update({ status: "done", completed_at: new Date().toISOString(), repeat_until: c.hoje }).in("id", abertos.map(t => t.id)).select("id");
+        if (error || !data?.length) return texto("O Homya recusou parar o remédio.", true);
+      }
+      await registrar(c, nome, `${nome === "apagar_remedio" ? "Apagou" : "Parou"} o remédio "${hs[0].title}"`, "tasks", g);
+      return texto(nome === "apagar_remedio" ? `Remédio "${hs[0].title}" apagado.` : `Tratamento de "${hs[0].title}" encerrado hoje.`);
+    }
+    case "ver_carro": {
+      const { data: cs, error } = await c.db.from("cars").select("id,name,kind").eq("household_id", c.casa).eq("active", true).limit(10);
+      if (error) return texto("Não deu para ler o carro agora.", true);
+      if (!cs?.length) return dados("A casa não tem carro cadastrado (Casa › Carro).", { carros: [] });
+      const { data: ls } = await c.db.from("fuel_logs").select("id,car_id,amount,price,fuel,km,on_day,full_tank").eq("household_id", c.casa).order("on_day", { ascending: false }).limit(30);
+      const carros = cs.map(x => ({
+        id: x.id as string, nome: x.name as string,
+        abastecimentos: (ls ?? []).filter(l => l.car_id === x.id).slice(0, 5).map(l => ({ id: l.id as string, dia: String(l.on_day).slice(0, 10), valor: Number(l.amount), preco_litro: Number(l.price), combustivel: NOME_COMBUSTIVEL[l.fuel as string] ?? "gasolina", km: (l.km as number | null) ?? null })),
+      }));
+      return dados(carros.map(x => `${x.nome}: ${x.abastecimentos.map(l => `${dm(l.dia)} ${moeda(l.valor, null)} (${l.combustivel} a ${moeda(l.preco_litro, null)}${l.km ? `, ${l.km} km` : ""}) · id ${l.id}`).join("; ") || "sem abastecimento"}`).join("\n"), { carros });
+    }
+    case "abastecer": {
+      const { data: cs } = await c.db.from("cars").select("id,name").eq("household_id", c.casa).eq("active", true).limit(10);
+      const { data: ls } = await c.db.from("fuel_logs").select("car_id,fuel,price").eq("household_id", c.casa).order("on_day", { ascending: false }).limit(50);
+      const r = lerAbastecer(a, c.hoje, (cs ?? []) as { id: string; name: string }[], (ls ?? []) as { car_id: string; fuel: string; price: number }[]);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data, error } = await c.db.from("fuel_logs").insert({
+        household_id: c.casa, car_id: r.carro.id, fuel: r.fuel, amount: r.valor, price: r.preco, full_tank: r.cheio, km: r.km, on_day: r.dia, paid_by: c.eu, created_by: c.eu,
+      }).select("id").single();
+      if (error) return texto("O Homya recusou o abastecimento.", true);
+      await registrar(c, nome, `Abasteceu ${r.carro.name}: ${moeda(r.valor, null)}`, "fuel_logs", data.id);
+      return texto(`Abastecimento anotado em ${r.carro.name}: ${moeda(r.valor, null)} de ${NOME_COMBUSTIVEL[r.fuel]} a ${moeda(r.preco, null)} o litro${r.km ? `, ${r.km} km` : ""}.`);
+    }
+    case "apagar_abastecimento": {
+      const id = lerApagar(a, "abastecimento_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("fuel_logs").delete().eq("id", id).eq("household_id", c.casa).select("amount");
+      if (error || !data?.length) return texto("Abastecimento não encontrado: veja em ver_carro.", true);
+      await registrar(c, nome, `Apagou um abastecimento de ${moeda(Number(data[0].amount), null)}`, "fuel_logs", id);
+      return texto(`Abastecimento de ${moeda(Number(data[0].amount), null)} apagado.`);
+    }
+    case "pausar_dias": {
+      const r = lerPausaDias(a, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      const { error } = await c.db.rpc("set_away", { p_until: r.ate });
+      if (error) return texto("O Homya recusou a pausa.", true);
+      await registrar(c, nome, r.ate ? `Pausou até ${dm(r.ate)}` : "Encerrou a pausa");
+      return texto(r.ate ? `Pausa até ${dm(r.ate)}: sem cobrança de tarefa e sem perder a sequência.` : "Pausa encerrada: tudo volta ao normal hoje.");
     }
   }
   return texto("Bloco desconhecido.", true);

@@ -53,7 +53,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/filmes.test.ts`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/filmes.test.ts __tests__/paginas-casa.test.ts`.
+`__tests__/filmes.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/filmes.test.ts __tests__/homya2-blocos.test.ts __tests__/paginas-casa.test.ts`.
 
 ## Problemas conhecidos (4, das auditorias de 24/11)
 
