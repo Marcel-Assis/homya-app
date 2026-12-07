@@ -4737,7 +4737,12 @@ export type Database = {
       }
       seen_announcements: { Args: { p_ids: string[] }; Returns: undefined }
       semana_ia_alvos: {
-        Args: { p_de: string; p_limite?: number; p_teto_micro: number }
+        Args: {
+          p_de: string
+          p_limite?: number
+          p_so_plus?: boolean
+          p_teto_micro: number
+        }
         Returns: {
           objetivos: string[]
           plus: boolean
@@ -4745,6 +4750,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      semana_ia_gasto_mes: { Args: never; Returns: number }
       semana_ia_gravar: {
         Args: {
           p_completo: boolean

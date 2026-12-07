@@ -1,7 +1,7 @@
 /* A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): no alto da Sua semana, no lugar do
    "Como foi a semana?". O texto é escrito no domingo às 19h pela função semana-ia (v203) e só a própria pessoa lê (public.semanas_ia).
    Só vai para a IA quem liga aqui (o ok, regra 5.1.2 da Apple): a linha de baixo diz o que vai. Grátis: o resumo e 1 sugestão;
-   Plus: cada área com a sugestão. A leitura é direta (online), como a memória da IA; sem internet, o cartão não aparece. */
+   Plus: cada área com a sugestão. O texto vem com a leitura da casa (a parte semanasIA): fica guardado e aparece sem internet. */
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -10,7 +10,6 @@ import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
-import { supabase } from '@/dados/supabase';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -23,25 +22,21 @@ type TextoDaSemana = { resumo: string; areas: Area[] };
 export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   const router = useRouter();
   const { cores } = useSeda();
-  const { eu, casaId } = useDados();
+  const { eu, casaId, dados, carregando, recarregar } = useDados();
   const { ligados, plano } = usePerfil();
-  const [texto, setTexto] = useState<TextoDaSemana | null | undefined>(undefined);
   const [ligada, setLigada] = useState<boolean | null>(null);
   const chave = eu ? `homya-semana-ia-${eu}` : '';
   useEffect(() => {
     if (chave) void ler<boolean>(chave, false).then(setLigada);
   }, [chave]);
+  // ao abrir (e ao trocar de semana): relê, porque o texto de domingo pode ter chegado com o app aberto
   useEffect(() => {
-    if (!eu) return;
-    setTexto(undefined);
-    void supabase
-      .from('semanas_ia')
-      .select('texto')
-      .eq('user_id', eu)
-      .eq('semana', w)
-      .maybeSingle()
-      .then(({ data, error }) => setTexto(error ? undefined : ((data?.texto as TextoDaSemana | undefined) ?? null)));
-  }, [eu, w]);
+    if (eu) void recarregar(['semanasIA']);
+  }, [eu, w, recarregar]);
+  const daSemana = dados.semanasIA.find(x => x.semana === w);
+  const lido = daSemana?.texto as TextoDaSemana | null | undefined;
+  // texto sem resumo ou sem áreas (um formato que mudou): não mostra nada quebrado
+  const texto: TextoDaSemana | null | undefined = lido && typeof lido.resumo === 'string' && Array.isArray(lido.areas) ? lido : carregando ? undefined : null;
   if (!eu) return null;
   const ligar = (v: boolean) => {
     chamarFuncao('set_semana_ia', { p_ligada: v }, casaId);

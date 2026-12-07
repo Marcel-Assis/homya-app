@@ -1445,9 +1445,10 @@
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "semanas_ia": {
-   "funcionalidades": [
-    "habitos.semana"
-   ]
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
   },
   "settlements": {
    "funcionalidades": [
@@ -2266,6 +2267,9 @@
    "soPeloModulo": true
   },
   "semana_ia_alvos": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "semana_ia_gasto_mes": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "semana_ia_gravar": {
@@ -5914,15 +5918,15 @@
   },
   "tabelas": {
    "total": 85,
-   "ligados": 43,
+   "ligados": 42,
    "justificados": 31,
-   "soPeloModulo": 11,
+   "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 180,
+   "total": 181,
    "ligados": 44,
-   "justificados": 112,
+   "justificados": 113,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },

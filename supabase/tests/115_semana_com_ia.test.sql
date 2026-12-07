@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(9);
+select plan(15);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'semana1@teste.invalid'),
@@ -42,5 +42,25 @@ select pg_temp.sair();
 
 -- 4. o teto do mês para tudo
 select is((select count(*)::int from public.semana_ia_alvos('2026-12-07', 400)), 0, 'passou do teto, ninguém recebe');
+select is(public.semana_ia_gasto_mes(), 500::bigint, 'o gasto do mês soma o que já foi gravado');
+
+-- 5. (v204) contas pagas: só as que a pessoa vê no app (a privada de outro morador não conta)
+insert into public.households (id, name) values ('00000000-0000-4000-a000-0000000000c5', 'Casa da semana');
+insert into public.members (user_id, household_id, display_name) values
+  ('00000000-0000-4000-a000-0000000000a1', '00000000-0000-4000-a000-0000000000c5', 'Um'),
+  ('00000000-0000-4000-a000-0000000000a2', '00000000-0000-4000-a000-0000000000c5', 'Dois');
+insert into public.bills (id, household_id, title, due_day, private, created_by) values
+  ('00000000-0000-4000-a000-0000000000b1', '00000000-0000-4000-a000-0000000000c5', 'Luz', 10, false, '00000000-0000-4000-a000-0000000000a2'),
+  ('00000000-0000-4000-a000-0000000000b2', '00000000-0000-4000-a000-0000000000c5', 'Só minha', 10, true, '00000000-0000-4000-a000-0000000000a2');
+insert into public.bill_payments (household_id, bill_id, month, amount, paid, paid_on) values
+  ('00000000-0000-4000-a000-0000000000c5', '00000000-0000-4000-a000-0000000000b1', '2026-12-01', 100, true, '2026-12-08'),
+  ('00000000-0000-4000-a000-0000000000c5', '00000000-0000-4000-a000-0000000000b2', '2026-12-01', 50, true, '2026-12-08');
+select is((private.resumo_da_semana('00000000-0000-4000-a000-0000000000a1', '2026-12-07') ->> 'contas_pagas')::int, 1, 'a conta privada de outro não entra');
+select is((private.resumo_da_semana('00000000-0000-4000-a000-0000000000a2', '2026-12-07') ->> 'contas_pagas')::int, 2, 'a sua conta privada entra');
+
+-- 6. (v204) resposta cobrada sem texto: grava null e o custo conta; só Plus filtra
+select lives_ok($$ select public.semana_ia_gravar('00000000-0000-4000-a000-0000000000a1', '2026-12-07', null, false, 300) $$, 'grava a semana sem texto');
+select is(public.semana_ia_gasto_mes(), 800::bigint, 'o custo da resposta sem texto conta no teto');
+select is((select count(*)::int from public.semana_ia_alvos('2026-12-14', 1000000, 500, true)), 0, 'só Plus: o Grátis não entra');
 
 select * from finish();
