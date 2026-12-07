@@ -12,12 +12,13 @@ tem 5 pedidos por mês, e o teto geral de custo da IA segue em US$ 4 por mês.
 - Sem SDK de propaganda.
 - Janela de consentimento da IA (Antes de começar) antes do primeiro pedido, com a chave IA do Homya em Seu perfil (regra 5.1.2(i) da Apple).
 - Política (https://homya.app/privacidade), termos e excluir cadastro (https://homya.app/excluir-conta) no ar; a política já fala da IA.
-- O link de convite abre o app no iPhone (`/.well-known/apple-app-site-association`).
+- O link de convite abre o app no iPhone (`/.well-known/apple-app-site-association`) e no Android (`/.well-known/assetlinks.json`, build novo).
 
 ## Depende do Gus ou do Marcel
 
-1. **SHA-256 da chave de assinatura do app** (Play Console › Integridade do app › Assinatura do app). Com ele, a thread publica
-   `/.well-known/assetlinks.json` e liga o `intentFilters` do Android, para o convite abrir o app no Android. Hoje esse endereço devolve o site.
+1. **Login com Google no Android**: o cliente OAuth Android no Google Cloud precisa da SHA-1 da chave de assinatura da Play
+   (8C:18:BD:5F:AF:B0:9C:C5:B6:5D:FF:79:E2:2A:58:42:C1:4F:BA:09, Gus 07/12/2026). A SHA-256 já está em `/.well-known/assetlinks.json`
+   e o `intentFilters` do Android está ligado: o convite abre o app no Android a partir do build seguinte.
 2. **Login com Google no app instalado**: `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (e o cliente Android com o mesmo SHA-1) no ambiente `production`
    do EAS. Sem eles, o Google entra pelo navegador, o que funciona mas é pior.
 3. **Conta de teste para a revisão** no banco de produção (só com ok): e-mail e senha, sem verificação em duas etapas, numa casa de exemplo com dois
