@@ -12,6 +12,7 @@ Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprov
 | `schema/extrair.sql` | a consulta só de metadados que tira a foto do esquema |
 | `historico/` | o SQL das 8 versões que faltam no registro de produção (v166, 169, 172, 174, 176, 177, 179, 180), só para consulta: já estão dentro da linha de base |
 | `config.toml` | o Supabase local (`supabase init`); Realtime desligado no local; `verify_jwt` das funções que se protegem sozinhas |
+| `../.github/workflows/funcoes.yml` | **publicar uma função** (o merge não publica): Actions › Publicar função › Run workflow, da main, só com o ok do Gus ou do Marcel. Precisa do segredo `SUPABASE_ACCESS_TOKEN`. O homya-mcp passou do tamanho que a ferramenta do MCP aceita (07/12/2026) |
 
 ## Usar (precisa de Docker)
 
