@@ -265,6 +265,17 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if (!e) return null;
       return { bloco: "registrar_progresso", args: { habito_id: e.goal_id, quantidade: Number(e.amount), dia: String(e.on_day).slice(0, 10), ...(e.note ? { nota: e.note } : {}) } };
     }
+    case "parar_remedio": {
+      const g = lerId(a.remedio_id);
+      const { data: t } = g ? await c.db.from("tasks").select("repeat_until").eq("household_id", c.casa).eq("status", "open").eq("opts->rem->>g", g).limit(1).maybeSingle() : { data: null };
+      return t ? { bloco: "retomar_remedio", args: { remedio_id: g, ...(t.repeat_until ? { ate: String(t.repeat_until).slice(0, 10) } : {}) } } : null;
+    }
+    case "retomar_remedio": { const g = lerId(a.remedio_id); return g ? { bloco: "parar_remedio", args: { remedio_id: g, confirmado: true } } : null; }
+    case "montar_escala": {
+      // a rotina que existia volta inteira (o cfg de antes); a que nasce agora volta apagada
+      const { data: g } = await c.db.from("goals").select("cfg").eq("household_id", c.casa).eq("kind", "rotina").eq("created_by", c.eu).eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle();
+      return g ? (g.cfg && typeof g.cfg === "object" ? { bloco: "restaurar_rotina", args: { cfg: g.cfg } } : null) : { bloco: "restaurar_rotina", args: { apagar: true } };
+    }
     case "mudar_dia_da_rotina": {
       // troca_com volta trocando de novo; vira volta ao que o dia era (a troca de antes, ou o da escala)
       if (typeof a.troca_com === "string") return { bloco: nome, args: { dia: a.dia, troca_com: a.troca_com, confirmado: true } };
@@ -357,7 +368,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "criar_remedio": return criado("apagar_remedio", "remedio_id");
     case "apagar_remedio": {
       const g = lerId(a.remedio_id);
-      const { data: ts } = g ? await c.db.from("tasks").select("id,title,due_date,due_time,recurrence_days,repeat_until,private,opts,created_by,status").eq("household_id", c.casa).eq("opts->rem->>g", g).limit(20) : { data: null };
+      const { data: ts } = g ? await c.db.from("tasks").select("id,title,due_date,due_time,recurrence_days,repeat_until,private,opts,created_by,status").eq("household_id", c.casa).eq("status", "open").eq("opts->rem->>g", g).limit(20) : { data: null };
       const hs = ((ts ?? []) as HorarioLido[]).filter(t => grupoDoRemedio(t) === g && t.status === "open");
       if (!hs.length || hs.some(t => t.recurrence_days !== 1 && t.recurrence_days !== 7)) return null; // a cada N dias se refaz no app
       const [r] = remediosDe(hs);

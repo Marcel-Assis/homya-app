@@ -919,6 +919,14 @@ describe('escala de plantão pela IA', () => {
     for (const d of ['2026-12-05', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-13']) expect(idDoTipo(c1 as unknown as CfgRotina, d)).toBe(idDoTipo(app, d));
     expect(dias(c1, '2026-12-08', 6)).toEqual(['Folga', 'Trabalho', 'Trabalho', 'Folga', 'Folga', 'Trabalho']);
   });
+  test('turno novo numa escala futura não muda os dias de antes', () => {
+    const c0 = cfgComEscala(null, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-01', entrada: '07:00', confirmado: true }) as never);
+    const c1 = cfgComEscala(c0, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-09', entrada: '19:00', confirmado: true }) as never);
+    const turno = (d: string) => blocosDaRotina(tipoDoDiaDaRotina(c1 as never, d)).find(b => b.papel === 'turno')?.inicio;
+    expect(turno('2026-12-01')).toBe('07:00');
+    expect(turno('2026-12-09')).toBe('19:00');
+    expect(c1.tipos.filter(t => !t.arq).map(t => t.nome).sort()).toEqual(['Folga', 'Trabalho']);
+  });
   test('trocar uma folga e trocar dois dias: as mesmas trocas do app, e o desfazer volta', () => {
     const c = cfgComEscala(null, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-08', confirmado: true }) as never);
     const r = lerMudarDiaDaRotina({ dia: '2026-12-09', vira: 'plantão', confirmado: true }, c, HOJE) as { cfg: CfgRotinaCheia; resumo: string };

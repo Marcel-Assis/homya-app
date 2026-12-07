@@ -835,6 +835,8 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const r = lerRenda(a);
       if ("erro" in r) return texto(r.erro, true);
       const { data: antes } = await c.db.from("incomes").select("shared,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      // a renda em dólar ou euro fica no app: a IA fala em reais e não grava reais numa renda de outra moeda
+      if (antes?.currency && antes.currency !== "BRL") return texto(`A sua renda está em ${antes.currency}: mude em Dinheiro › Sua renda, no app.`, true);
       const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString() };
       const { error } = await c.db.from("incomes").upsert(linha, { onConflict: "household_id,user_id" });
       if (error) return texto("O Homya recusou mudar a renda.", true);
@@ -965,21 +967,50 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "parar_remedio": case "apagar_remedio": {
       const g = lerApagar(a, "remedio_id");
       if (typeof g !== "string") return texto(g.erro, true);
-      const { data: ts } = await c.db.from("tasks").select("id,title,created_by,status,opts").eq("household_id", c.casa).eq("opts->rem->>g", g).limit(20);
+      // só os horários abertos (horariosDoRemedio do app): cada dose tomada fica como uma tarefa feita com o mesmo g
+      const { data: ts } = await c.db.from("tasks").select("id,title,created_by,status,opts").eq("household_id", c.casa).eq("status", "open").eq("opts->rem->>g", g).limit(20);
       const hs = (ts ?? []).filter(t => grupoDoRemedio(t as { opts: Json | null }) === g);
-      if (!hs.length) return texto("Remédio não encontrado: veja em ver_remedios.", true);
+      if (!hs.length) return texto("Remédio não encontrado ou já parado: veja em ver_remedios.", true);
       if (hs.some(t => t.created_by !== c.eu)) return texto("Só quem cadastrou mexe neste remédio.", true);
       if (nome === "apagar_remedio") {
         const { data, error } = await c.db.from("tasks").delete().in("id", hs.map(t => t.id)).select("id");
         if (error || !data?.length) return texto("O Homya recusou apagar o remédio.", true);
       } else {
-        const abertos = hs.filter(t => t.status === "open");
-        if (!abertos.length) return texto(`"${hs[0].title}" já estava parado.`);
-        const { data, error } = await c.db.from("tasks").update({ status: "done", completed_at: new Date().toISOString(), repeat_until: c.hoje }).in("id", abertos.map(t => t.id)).select("id");
+        const { data, error } = await c.db.from("tasks").update({ status: "done", completed_at: new Date().toISOString(), repeat_until: c.hoje }).in("id", hs.map(t => t.id)).select("id");
         if (error || !data?.length) return texto("O Homya recusou parar o remédio.", true);
       }
       await registrar(c, nome, `${nome === "apagar_remedio" ? "Apagou" : "Parou"} o remédio "${hs[0].title}"`, "tasks", g);
       return texto(nome === "apagar_remedio" ? `Remédio "${hs[0].title}" apagado.` : `Tratamento de "${hs[0].title}" encerrado hoje.`);
+    }
+    case "retomar_remedio": {
+      // volta o que parar_remedio encerrou hoje (os horários fechados hoje, com o fim de hoje), com o fim que veio
+      const g = lerId(a.remedio_id);
+      if (!g) return texto("remedio_id inválido.", true);
+      if (a.ate !== undefined && a.ate !== "" && !(typeof a.ate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.ate))) return texto("ate: AAAA-MM-DD.", true);
+      const { data, error } = await c.db.from("tasks").update({ status: "open", completed_at: null, repeat_until: a.ate || null })
+        .eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "done").eq("repeat_until", c.hoje).eq("opts->rem->>g", g).select("title");
+      if (error || !data?.length) return texto("Não achei um remédio parado hoje para retomar.", true);
+      await registrar(c, nome, `Retomou o remédio "${data[0].title}"`, "tasks", g);
+      return texto(`Remédio "${data[0].title}" de volta.`);
+    }
+    case "restaurar_rotina": {
+      // só o desfazer de montar_escala usa (a IA não vê este bloco): volta o cfg de antes, ou apaga a rotina que acabou de nascer
+      const { data: g } = await c.db.from("goals").select("id").eq("household_id", c.casa).eq("kind", "rotina").eq("created_by", c.eu).eq("status", "active")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!g) return texto("Rotina não encontrada.", true);
+      if (a.apagar === true) {
+        const { count } = await c.db.from("goal_entries").select("id", { count: "exact", head: true }).eq("goal_id", g.id);
+        if (count) return texto("A rotina já tem coisas marcadas: apague em Pessoal › Rotina.", true);
+        const { data, error } = await c.db.from("goals").delete().eq("id", g.id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou.", true);
+      } else {
+        const cfg = a.cfg as Json | null;
+        if (!cfg || typeof cfg !== "object" || !Array.isArray(cfg.tipos) || !Array.isArray(cfg.escalas) || tamanhoDaRotina(cfg as unknown as CfgRotinaCheia) > 14000) return texto("Rotina inválida.", true);
+        const { data, error } = await c.db.from("goals").update({ cfg }).eq("id", g.id).select("id");
+        if (error || !data?.length) return texto("O Homya recusou.", true);
+      }
+      await registrar(c, nome, "Voltou a rotina como era", "goals", g.id);
+      return texto("Rotina de volta como era.");
     }
     case "ver_carro": {
       const { data: cs, error } = await c.db.from("cars").select("id,name,kind").eq("household_id", c.casa).eq("active", true).limit(10);

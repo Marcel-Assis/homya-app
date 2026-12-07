@@ -44,6 +44,9 @@ describe('blocos do chat', () => {
     expect(aplicavelNoServidor('ver_dia')).toBe(false);
     expect(aplicavelNoServidor('criar_habito')).toBe(false);
     expect(aplicavelNoServidor('nao_existe')).toBe(false);
+    // o desfazer de montar_escala: aplicável, mas a IA não vê
+    expect(aplicavelNoServidor('restaurar_rotina')).toBe(true);
+    expect(ferramentasDaIa().some(f => f.name === 'restaurar_rotina')).toBe(false);
   });
   it('a IA não vê o "confirmado": quem confirma é o cartão', () => {
     const apagar = ferramentasDaIa().find(f => f.name === 'apagar_tarefa')!;

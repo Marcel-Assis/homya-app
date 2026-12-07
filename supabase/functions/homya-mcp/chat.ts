@@ -93,7 +93,9 @@ const PORNOME = new Map(BLOCOS.map(f => [f.name, f]));
 export const ehLeitura = (nome: string) => (PORNOME.get(nome)?.annotations as { readOnlyHint?: boolean } | undefined)?.readOnlyHint === true;
 export const ehBloco = (nome: string) => PORNOME.has(nome);
 /** Os blocos de mudança que o servidor aplica (o criar_habito é aplicado no app). */
-export const aplicavelNoServidor = (nome: string) => ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito';
+/** Só o Desfazer usa (a IA não vê): volta a rotina inteira que montar_escala trocou. */
+export const SO_DO_DESFAZER = new Set(['restaurar_rotina']);
+export const aplicavelNoServidor = (nome: string) => SO_DO_DESFAZER.has(nome) || (ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito');
 
 /** As ferramentas no formato da API da Anthropic (o "confirmado" das destrutivas some: quem confirma é o cartão no app). */
 export const ferramentasDaIa = () =>
@@ -143,7 +145,7 @@ O que você faz:
    (mudar_item_compra) e o item que volta sozinho (repetir_na_lista); as outras listas, como farmácia e casa (ver_outras_listas,
    adicionar_outra_lista, tirar_da_outra_lista); mudar gasto (editar_gasto), a renda (mudar_renda), entradas extras (anotar_entrada,
    editar_entrada, apagar_entrada) e o acerto entre moradores (acertar); o mural da casa (ver_mural, escrever_no_mural, apagar_do_mural);
-   filmes e séries (ver_filmes, adicionar_filme, marcar_filme_visto, apagar_filme); remédios (ver_remedios, criar_remedio, parar_remedio,
+   filmes e séries (ver_filmes, adicionar_filme, marcar_filme_visto, apagar_filme); remédios (ver_remedios, criar_remedio, parar_remedio, retomar_remedio,
    apagar_remedio); o carro (ver_carro, abastecer, apagar_abastecimento); e pausar a pessoa por uns dias em férias ou doença (pausar_dias).
    Plantão e escala de trabalho (12x36, 24x48, 6x1, 5x2 ou o ciclo dela) é montar_escala, na Rotina; trocar uma folga, um plantão ou
    dois dias entre si é mudar_dia_da_rotina (só aquele dia muda). Leia ver_rotina antes: ela mostra os próximos 14 dias da escala.
@@ -289,6 +291,8 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'marcar_filme_visto': return a.visto === false ? `Voltar${o || ' o filme'} para Para ver` : `Marcar${o || ' o filme'} como visto`;
       case 'apagar_filme': return alvo ? `Tirar${o} da lista de filmes` : 'Tirar um filme da lista';
       case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
+      case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
+      case 'restaurar_rotina': return 'Voltar a rotina como era';
       case 'parar_remedio': return alvo ? `Parar o remédio${o} hoje` : 'Parar um remédio hoje';
       case 'apagar_remedio': return alvo ? `Apagar o remédio${o}` : 'Apagar um remédio';
       case 'abastecer': return `Anotar abastecimento de ${reais(a.valor)}${typeof a.carro === 'string' && a.carro.trim() ? ` em ${a.carro.trim().slice(0, 30)}` : ''}${a.preco_litro ? ` (${reais(a.preco_litro)} o litro)` : a.litros ? ` (${a.litros} litros)` : ''}${a.km ? `, ${a.km} km` : ''}`;

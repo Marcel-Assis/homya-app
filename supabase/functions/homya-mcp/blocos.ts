@@ -2279,6 +2279,13 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
   {
+    name: 'retomar_remedio',
+    title: 'Voltar a tomar remédio',
+    description: 'Volta um remédio que foi parado hoje (os mesmos horários). ate = o novo último dia, se a pessoa disse.',
+    inputSchema: { type: 'object', properties: { remedio_id: { type: 'string' }, ate: { type: 'string', description: 'AAAA-MM-DD' } }, required: ['remedio_id'], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
     name: 'apagar_remedio',
     title: 'Apagar remédio',
     description: 'Apaga o remédio com todos os horários (cadastrado por engano). Para quem terminou o tratamento, prefira parar_remedio. Confirme com a pessoa antes e mande confirmado=true.',
@@ -2764,12 +2771,14 @@ export function cfgComEscala(antes: CfgRotinaCheia | null, p: PedidoEscala): Cfg
   let t = tipos.find(x => ehDoTipo(x, 't')), f = tipos.find(x => ehDoTipo(x, 'f'));
   if (!t) { t = tipoProntoDaIa('t', p.entrada, p.horas); tipos.push(t); }
   else if (p.entrada || p.horas) {
+    // o turno novo vale só da escala nova em diante: o tipo usado pelas escalas de antes fica como era (e vai para as antigas)
     const tt = t;
     const turno = tt.blocos.find(b => b.papel === 'turno');
     const ini = p.entrada ?? turno?.h ?? '07:00', dur = p.horas ? p.horas * 60 : turno?.dur ?? 720;
     const blocos = turno ? tt.blocos.map(b => (b === turno ? { ...b, h: ini, dur } : b)) : [...tt.blocos, { id: idLocal(), t: 'Trabalho', papel: 'turno', h: ini, dur } as BlocoCheio];
-    t = { ...tt, blocos };
-    tipos = tipos.map(x => (x.id === tt.id ? t! : x));
+    const usadoAntes = (antes.escalas ?? []).some(v => v.desde < p.desde && [...(v.ciclo ?? []), ...(v.semana ?? [])].includes(tt.id));
+    if (usadoAntes) { t = { ...tt, id: idLocal(), blocos }; tipos.push(t); }
+    else { t = { ...tt, blocos }; tipos = tipos.map(x => (x.id === tt.id ? t! : x)); }
   }
   if (!f) { f = tipoProntoDaIa('f'); tipos.push(f); }
   const id = (k: 't' | 'f') => (k === 't' ? t!.id : f!.id);
