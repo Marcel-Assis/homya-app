@@ -97,7 +97,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
     if (vRenda) volta.push(salvarRenda(vRenda, !varias || casaVe === 'casa', null));
     /* no Grátis, até 3 contas se repetem (Gus, 02/11): as que passam entram só neste mês, e o aviso diz isso */
     const folga = eu ? limite('bills', ligados, plano) - usado('bills', eu, dados, hojeStr()) : Infinity;
-    const forms = contas.map(c => formDaConta(c, mes, new Date().getDate())).map((f, k) => (k < folga ? f : { ...f, repete: '0' as const }));
+    const forms = contas.map(c => formDaConta(c, mes)).map((f, k) => (k < folga ? f : { ...f, repete: '0' as const }));
     const soNoMes = Math.max(0, forms.length - Math.max(0, folga));
     for (const f of forms) volta.push(salvarConta(f).desfazer);
     if (vVerba) volta.push(mudarVerba(vVerba, periodo));

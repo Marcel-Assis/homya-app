@@ -2,7 +2,6 @@
    quanto e quando vence cada uma → verba do mercado → pronto, com quanto deve sobrar. Sem tela e sem rede
    (testado em __tests__/montar-mes.test.ts); quem grava é a tela, pelas funções de sempre (salvarRenda, salvarConta, mudarVerba). */
 import type { FormConta } from '../dinheiro';
-import { somarMeses } from '../../lib/datas';
 
 /* as contas mais comuns: [nome, varia todo mês, dia de costume] */
 export const CONTAS_FIXAS: [string, boolean, number][] = [
@@ -47,9 +46,10 @@ export function erroDaConta(c: ContaDoMes): ['valor' | 'dia', string] | null {
   return null;
 }
 
-/* a conta como a janela de Nova conta grava: todo mês e da casa. Começa neste mês se o dia ainda não passou; senão, no próximo
-   (quem monta o mês no dia 31 não ganha o aluguel do dia 5 já atrasado: esse ela já pagou) */
-export function formDaConta(c: ContaDoMes, mes: string, diaDeHoje: number): FormConta {
+/* a conta como a janela de Nova conta grava: todo mês e da casa, a partir do mês que a pessoa está montando. Antes, o dia que já
+   tinha passado empurrava a conta para o mês seguinte: quem montava dezembro no dia 7 via o aluguel do dia 5 só em janeiro, e o
+   Dinheiro pulava para janeiro (Marcel 07/12). Agora ela fica no mês montado; se já venceu, um toque em "Já paguei" resolve */
+export function formDaConta(c: ContaDoMes, mes: string): FormConta {
   const v = lerReais(c.valor);
   return {
     titulo: c.titulo.trim(),
@@ -58,7 +58,7 @@ export function formDaConta(c: ContaDoMes, mes: string, diaDeHoje: number): Form
     dia: Number(c.dia),
     repete: '1',
     parcelas: null,
-    mes: Number(c.dia) < diaDeHoje ? somarMeses(mes, 1) : mes,
+    mes,
     soEu: false,
     quemPaga: null,
   };

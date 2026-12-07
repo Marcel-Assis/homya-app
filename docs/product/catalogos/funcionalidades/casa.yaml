@@ -14,13 +14,13 @@ funcionalidades:
   - id: casa.seda
     nome: Casa na Homya Seda (a semana da casa)
     aliases: [esta semana, casa na semana, casa seda, agenda da semana]
-    descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (em dia, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa.'
+    descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (quanto já foi feito, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa.'
     onde: aba Casa (/casa)
     simbolos: ["src/app/(abas)/casa.tsx#Casa", src/dados/regras/casaSeda.ts#cartaoDaSemana, src/dados/regras/casaSeda.ts#tarefasDaSemana, src/dados/regras/casaSeda.ts#linhaDoComodo, src/dados/regras/casaSeda.ts#sugestoesDaCasa, src/components/casa/Pedido.tsx#LinhaPedido]
     regras:
     - regra: A agenda da semana mostra as tarefas abertas da casa (sem as "só eu") que vencem até domingo, as atrasadas primeiro, sem as de dentro de um bloco aberto; a aba de um morador mostra só as dele.
       evidencia: src/dados/regras/casaSeda.ts#tarefasDaSemana
-    - regra: O cartão conta as feitas de segunda a domingo mais o que falta até domingo; em dia é a parte que não está atrasada; quem mais fez só aparece na casa toda.
+    - regra: O cartão conta as feitas de segunda a domingo mais o que falta até domingo; o número do alto é a parte já feita ("40% feito"; antes era "em dia" e a semana sem nada feito aparecia 100%, Marcel 07/12); quem mais fez só aparece na casa toda.
       evidencia: src/dados/regras/casaSeda.ts#cartaoDaSemana
     - regra: Na linha do cômodo a cor fica só no que pede ação (atrasada em vermelho, hoje em âmbar); em dia e sem tarefas ficam cinza.
       evidencia: src/dados/regras/casaSeda.ts#linhaDoComodo

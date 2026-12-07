@@ -202,6 +202,8 @@ funcionalidades:
       evidencia: src/dados/regras/montarMes.ts#ETAPAS_DO_MES
     - regra: As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam).
       evidencia: src/dados/regras/montarMes.ts#CONTAS_FIXAS
+    - regra: 'As contas começam no mês que está sendo montado, mesmo com o dia já passado (antes iam para o mês seguinte e o Dinheiro pulava para ele; Marcel 07/12/2026). A que já venceu se resolve com "Já paguei".'
+      evidencia: src/dados/regras/montarMes.ts#formDaConta
     - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida).
     regras_estado: parcial
     estado: implementada
