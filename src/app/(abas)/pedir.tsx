@@ -335,8 +335,8 @@ export default function Pedir() {
   }, []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
-  // limite 0 = Grátis (v200): a IA é do Plus; o convite fica no lugar da conversa e do campo
-  const semIA = !liberado || (!!uso && uso.limite === 0 && !uso.plus);
+  // Grátis sem pedidos (os 3 de boas-vindas acabaram, v202): o convite do Plus fica no lugar da conversa e do campo
+  const semIA = !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite);
   const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
   /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;

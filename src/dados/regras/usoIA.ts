@@ -10,10 +10,11 @@ export function contadorDoCampo(u: UsoGuardado | null, mes: string): { texto: st
   if (!u || u.mes !== mes || u.limite < 1) return null;
   const restam = Math.max(0, u.limite - u.usados);
   if (u.plus && !u.teste && restam > Math.ceil(u.limite * 0.2)) return null;
-  if (!restam) return { texto: 'acabaram', rotulo: 'Os pedidos deste mês acabaram. Voltam no dia 1.', tom: 'erro' };
+  /* no Grátis, os pedidos são de boas-vindas (v202): uma vez só, não voltam no dia 1 */
+  if (!restam) return { texto: 'acabaram', rotulo: u.plus ? 'Os pedidos deste mês acabaram. Voltam no dia 1.' : 'Os pedidos de boas-vindas acabaram. No Plus, a IA tem pedidos todo mês.', tom: 'erro' };
   return {
     texto: restam === 1 ? 'resta 1' : `restam ${restam}`,
-    rotulo: `${restam === 1 ? 'Resta 1 pedido' : `Restam ${restam} pedidos`} de ${u.limite} neste mês.`,
+    rotulo: `${restam === 1 ? 'Resta 1 pedido' : `Restam ${restam} pedidos`} de ${u.limite}${u.plus ? ' neste mês' : ' de boas-vindas'}.`,
     tom: restam <= Math.ceil(u.limite * 0.2) ? 'alerta' : 'suave',
   };
 }

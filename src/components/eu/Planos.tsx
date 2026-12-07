@@ -299,7 +299,7 @@ const s = StyleSheet.create({
   th: { fontSize: tam(11), letterSpacing: tam(1.2), fontFamily: FONTE.semi },
   td: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   tdNome: { flex: 1, paddingRight: ESPACO_SEDA[2] },
-  tdCol: { width: tam(64), alignItems: 'center' },
+  tdCol: { width: tam(80), alignItems: 'center' },
   porPessoa: { fontSize: tam(14), fontFamily: FONTE.semi, marginBottom: ESPACO_SEDA[2] },
   pitch: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: tam(2), marginBottom: ESPACO_SEDA[2] },
   lista: { gap: ESPACO_SEDA[2], paddingVertical: ESPACO_SEDA[2] },

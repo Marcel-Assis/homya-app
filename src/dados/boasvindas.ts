@@ -91,3 +91,19 @@ async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; d
 export function gravarComoConheceu(o: Origem, casa: string) {
   chamarFuncao('set_como_conheceu', { p_resposta: o }, casa);
 }
+
+/* o presente de 14 dias do Plus (Gus 06/12/2026, DEC-M-052, v202): no fim das boas-vindas de quem cria a casa, no app da loja e com os
+   planos ligados. Espera o servidor (como create_household): o banco só dá uma vez por pessoa e por casa, e diz até quando vale.
+   Na web não abre: lá não há compra, e o presente seria gasto sem a pessoa ver a tela do Plus. */
+export async function abrirPresente(web: boolean): Promise<{ ate: string } | null> {
+  if (web) return null;
+  try {
+    const { data: fl } = await supabase.from('app_config').select('value').eq('key', 'flags').maybeSingle();
+    if ((fl?.value as Record<string, unknown> | null)?.planos !== true) return null;
+    const { data, error } = await supabase.rpc('abrir_presente');
+    const r = data as { ok?: boolean; ate?: string } | null;
+    return !error && r?.ok && r.ate ? { ate: r.ate } : null;
+  } catch {
+    return null;
+  }
+}

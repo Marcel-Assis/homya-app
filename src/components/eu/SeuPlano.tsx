@@ -8,9 +8,9 @@ import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { BarraSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
-import { resumoDoPlano, usado } from '@/dados/regras/planos';
+import { meuPlano, resumoDoPlano, usado } from '@/dados/regras/planos';
 import { useUsoGuardado } from '@/dados/usoIA';
-import { hojeStr, mesChave } from '@/lib/datas';
+import { curto, hojeStr, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { tam } from '@/tema/escala';
@@ -24,7 +24,9 @@ export function CartaoSeuPlano() {
   const uso = useUsoGuardado();
   if (!ligados || !eu) return null;
   const hoje = hojeStr();
+  const meu = meuPlano(eu, dados.perfil.planos);
   const r = resumoDoPlano({
+    presenteAte: meu?.source === 'presente' && meu.until ? curto(meu.until.slice(0, 10)) : undefined,
     plano,
     uso,
     mes: mesChave(),

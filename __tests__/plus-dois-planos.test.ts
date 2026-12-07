@@ -7,7 +7,7 @@ describe('preços e cotas aprovados (Gus 06/12 20:32Z)', () => {
   it('Casa R$24,90/R$219,90 com 300 pedidos; Só Eu R$14,90/R$129,90 com 100', () => {
     expect(PLAN_MONEY.plus).toEqual({ mes: 24.9, ano: 219.9 });
     expect(PLAN_MONEY.eu).toEqual({ mes: 14.9, ano: 129.9 });
-    expect(PLAN_IA).toMatchObject({ gratis: 0, teste: 10, plus: 300, eu: 100 });
+    expect(PLAN_IA).toMatchObject({ gratis: 3, teste: 10, plus: 300, eu: 100 });
   });
   it('o anual sai mais barato: meses grátis e economia', () => {
     expect(mesesGratisNoAnual('plus')).toBe(3);
@@ -70,12 +70,50 @@ describe('textoGuardados concorda em gênero e número', () => {
 describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
   it('a linha dos pedidos acompanha o plano escolhido', () => {
     const { tabelaPlus } = jest.requireActual('@/dados/regras/planos');
-    expect(tabelaPlus('plus')[1][2]).toBe('300');
-    expect(tabelaPlus('eu')[1][2]).toBe('100');
+    expect(tabelaPlus('plus')[1][2]).toBe('300 por mês');
+    expect(tabelaPlus('eu')[1][2]).toBe('100 por mês');
   });
   it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
     const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
     expect(TIPOS_A_VENDA.includes('eu')).toBe(SO_EU_A_VENDA);
     expect(TIPOS_A_VENDA).toContain('plus');
+  });
+});
+
+describe('planoDe com o Plus Só Eu (v202)', () => {
+  const { planoDe } = jest.requireActual('@/dados/regras/planos');
+  const base = { tier: 'plus', until: null, lifetime: true };
+  it('o Só Eu de outra pessoa da casa não libera; o Casa libera', () => {
+    expect(planoDe('eu', [{ ...base, user_id: 'outra', casa: false }])).toBe('free');
+    expect(planoDe('eu', [{ ...base, user_id: 'eu', casa: false }])).toBe('plus');
+    expect(planoDe('eu', [{ ...base, user_id: 'outra', casa: true }])).toBe('plus');
+    expect(planoDe('eu', [{ ...base, user_id: 'outra' }])).toBe('plus');
+  });
+});
+
+describe('fim do presente de 14 dias', () => {
+  const { presenteQueAcabou, feitoNoPresente } = jest.requireActual('@/dados/regras/planos');
+  const agora = new Date('2026-12-22T12:00:00Z');
+  const presente = { user_id: 'eu', tier: 'plus', until: '2026-12-20T10:00:00Z', lifetime: false, source: 'presente', teste: true };
+  it('aparece para quem ficou no Grátis, até 30 dias depois', () => {
+    expect(presenteQueAcabou('eu', [presente], agora)).toEqual({ de: '2026-12-06', ate: '2026-12-20' });
+    expect(presenteQueAcabou('eu', [presente], new Date('2027-02-01T00:00:00Z'))).toBeNull();
+    expect(presenteQueAcabou('eu', [{ ...presente, until: '2026-12-30T00:00:00Z' }], agora)).toBeNull();
+    expect(presenteQueAcabou('eu', [presente, { user_id: 'eu', tier: 'plus', until: null, lifetime: true, source: 'apple' }], agora)).toBeNull();
+  });
+  it('conta só o que aconteceu no período e esconde o que é zero', () => {
+    const r = feitoNoPresente(
+      { pagamentos: [{ paid: true, paid_on: '2026-12-10' }, { paid: true, paid_on: '2026-11-01' }], conclusoes: [], gastos: [{ day: '2026-12-07' }, { day: '2026-12-20' }] },
+      '2026-12-06', '2026-12-20',
+    );
+    expect(r).toEqual([['Contas pagas', 1], ['Gastos anotados', 2]]);
+  });
+});
+
+describe('Seu plano no presente', () => {
+  it('diz até quando vale e que volta ao Grátis sem cobrar', () => {
+    const r = resumoDoPlano({ plano: 'plus', uso: null, mes: '2026-12-01', usos: {}, presenteAte: '20/12' });
+    expect(r.titulo).toBe('Presente de Homya Plus');
+    expect(r.detalhe).toMatch(/até 20\/12.*sem cobrar/);
   });
 });
