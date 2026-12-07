@@ -205,6 +205,7 @@ export default function Hoje() {
   return (
     <TelaSeda
       ajuda={guia.abrir}
+      calendario={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
       rolagem={rolagem}
       contexto={dia}
       titulo={`${saudacao()}, ${nome}.`}
@@ -248,12 +249,6 @@ export default function Hoje() {
           <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
             Hoje
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } })}
-            style={s.link}>
-            <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>Ver agenda</Text>
-          </Pressable>
         </View>
         {agenda.length ? (
           visiveis.map(linha)

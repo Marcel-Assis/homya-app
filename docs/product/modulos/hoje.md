@@ -53,7 +53,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 ### O que cada uma faz
 
-- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). Só o que é seu. _Também: início, tela inicial, home, meu dia._
+- **Hoje** (`hoje`): A tela inicial na Homya Seda (Gus, 04/12/2026, DEC-M-020): só o dia. O campo da IA no alto (com a IA liberada abre o Peça ao Homya; sem ela, o Criar), o cartão Seu dia (Gus 04/12: simples, a barra de quantas de hoje foram feitas e a frase do dia; as coisas para marcar ficam só na agenda) e a agenda de Hoje e de Amanhã, com a hora à esquerda, a faixa da categoria e o check à direita (conclui ou paga, com Desfazer). No alto, entre o ? e o sino, o botão redondo do calendário abre a Semana e o Mês de Tarefas (DEC-M-056). Só o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Linha do tempo do dia** (`hoje.linhadotempo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). O Hoje usa a agenda da Seda; feitosDoHoje segue em uso.
 - **Ver outro dia** (`hoje.outrodia`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
@@ -73,14 +73,14 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (11 arquivos, 1669 linhas)
+## Código (11 arquivos, 1664 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
-| `src/app/(abas)/index.tsx` | 326 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 321 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/hojeSeda.ts` | 137 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
@@ -123,7 +123,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -135,3 +135,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-061` Gus, 16/11/2026: O que você já fez hoje fica riscado (Gus 16/11, `feitosDoHoje`): com hora, no horário dele na linha do tempo; sem hora (e o hábito marcado), no fim de (main:LEIA-ME.md#L46)
 - `DEC-062` Gus, 17/11/2026: O Hoje abre sempre no alto, sem rolar sozinho (Gus 17/11); tocar na aba Hoje aberta sobe até a capa. (main:LEIA-ME.md#L47)
 - `DEC-M-004` Gus, 30/11/2026: O Homya 2.0 mora dentro do app atual, liberado por flag por conta (deny by default, verificada no servidor), sem shell, abas ou tema próprios; reaproveita do Homya Lab só o portão, a privacidade da telemetria e o orçamento de IA. O restant… (docs/product/decisoes/0005-homya-2-hospedeiro.md)
+- `DEC-M-056` Gus, 07/12/2026: O Hoje ganha um botão redondo de calendário no alto, entre o ? e o sino, no mesmo estilo deles. Ele abre Tarefas no Mês (com a Semana ao lado). O link "Ver agenda" do título Hoje sai. Nada de faixa de dias nem texto de plantão no Hoje: o r… (thread "Fazer a IA mexer em tudo do app" (projeto Homya), mensagens do Gus às 10:42Z ("nao quero a faixa"), 10:44Z ("deixa o botao num lugar que harmonize com o resto do Hoje") e cartão das 10:52Z ("Ícone redondo no alto"))

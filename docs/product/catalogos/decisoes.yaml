@@ -1353,3 +1353,13 @@ decisoes:
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: Se o Gus ou o Marcel quiserem o "homya." escrito de volta como padrão.
+- id: DEC-M-056
+  quem: Gus
+  datas:
+  - 07/12/2026
+  fonte: 'thread "Fazer a IA mexer em tudo do app" (projeto Homya), mensagens do Gus às 10:42Z ("nao quero a faixa"), 10:44Z ("deixa o botao num lugar que harmonize com o resto do Hoje") e cartão das 10:52Z ("Ícone redondo no alto")'
+  texto: 'O Hoje ganha um botão redondo de calendário no alto, entre o ? e o sino, no mesmo estilo deles. Ele abre Tarefas no Mês (com a Semana ao lado). O link "Ver agenda" do título Hoje sai. Nada de faixa de dias nem texto de plantão no Hoje: o resto da tela fica como está.'
+  modulos:
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus ou o Marcel quiserem a semana à vista no próprio Hoje.

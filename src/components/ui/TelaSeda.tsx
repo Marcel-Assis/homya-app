@@ -5,7 +5,7 @@
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
 import { useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
-import { Bell } from 'lucide-react-native';
+import { Bell, CalendarDays } from 'lucide-react-native';
 import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useNavigation } from 'expo-router';
@@ -45,6 +45,8 @@ type Props = {
   abas?: ReactNode;
   /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
   ajuda?: () => void;
+  /* o calendário do alto (só no Hoje, Gus 07/12/2026): um botão redondo entre o ? e o sino que abre a Semana e o Mês */
+  calendario?: () => void;
   /* no lugar do campo da IA de baixo, quando a tela não tem campo: um botão fixo (no Grátis, o teste do Plus em Finanças,
      Gus 06/12/2026). Some e volta com o +, como o campo */
   fixo?: ReactNode;
@@ -53,7 +55,7 @@ type Props = {
 };
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda, fixo, aoRolarTela }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda, calendario, fixo, aoRolarTela }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -99,6 +101,11 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </Text>
           <View style={s.botoes}>
             {ajuda ? <BotaoGuia onPress={ajuda} /> : null}
+            {calendario ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Calendário: a semana e o mês" onPress={calendario} style={[s.redondo, { borderColor: cores.borda }]}>
+                <CalendarDays color={cores.texto} size={tam(20)} strokeWidth={2} />
+              </Pressable>
+            ) : null}
             <SinoSeda />
             <VoceTopo />
           </View>
