@@ -2042,3 +2042,808 @@ export function textoDaDivisao(s: ReturnType<typeof estruturaDaDivisao>): string
     s.revezando.length ? `Revezando: ${s.revezando.map(t => `${t.titulo} (${t.ordem.join(' → ')}; vez de ${t.vez_de ?? 'ninguém'}) · id ${t.id}`).join('; ')}` : 'Nenhuma tarefa revezando.',
   ].join('\n');
 }
+
+/* ---------- rodada 6 (Gus, 07/12/2026: "o usuário consegue pedir pra criar, excluir, editar qualquer coisa?") ----------
+   O que o app faz e a IA ainda não fazia: desmarcar tarefa feita; mudar item da lista, as outras listas e o item que volta sozinho;
+   mudar gasto, renda, entradas extras e o acerto entre moradores; mural, filmes, remédios e o carro; pausar por uns dias.
+   As mesmas gravações do app (src/dados/compras.ts, dinheiro.ts, pontos.ts, filmes.ts, remedios.ts, carro.ts e perfil.ts), com o RLS
+   da pessoa: só quem anotou muda o gasto, a entrada, o acerto e o recado; só quem criou mexe no remédio. */
+const SIM_NAO = { type: 'boolean' };
+const NOME_ITEM = { type: 'string', maxLength: 60, description: 'o nome do item como está na lista' };
+export const COMBUSTIVEIS: Record<string, string> = { gasolina: 'g', etanol: 'e', diesel: 'd', eletrico: 'k' };
+export const NOME_COMBUSTIVEL: Record<string, string> = { g: 'gasolina', e: 'etanol', d: 'diesel', k: 'recarga' };
+FERRAMENTAS.push(
+  {
+    name: 'reabrir_tarefa',
+    title: 'Desmarcar tarefa feita',
+    description: 'Volta uma tarefa marcada como feita para aberta (tira os pontos; na que repete, some a próxima que nasceu). Pegue o id em ver_tarefas com situacao="feitas". Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { tarefa_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['tarefa_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'mudar_item_compra',
+    title: 'Mudar item da lista',
+    description: 'Muda o nome ou a quantidade de um item da lista do mercado ("" na quantidade tira). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { item: NOME_ITEM, titulo: { type: 'string', maxLength: 60 }, quantidade: { type: 'string', maxLength: 20 }, confirmado: CONFIRMADO },
+      required: ['item', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'repetir_na_lista',
+    title: 'Item que volta sozinho',
+    description: 'Faz um item voltar sozinho para a lista do mercado a cada tantos dias (ex.: café a cada 15 dias). a_cada_dias=0 para de voltar.',
+    inputSchema: {
+      type: 'object',
+      properties: { item: { type: 'string', maxLength: 60 }, a_cada_dias: { type: 'integer', minimum: 0, maximum: 180 } },
+      required: ['item', 'a_cada_dias'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'ver_outras_listas',
+    title: 'Ver as outras listas',
+    description: 'Mostra as outras listas de compras (farmácia, casa, presentes, o que a pessoa criou) com o que falta comprar em cada uma.',
+    inputSchema: { type: 'object', properties: { lista: { type: 'string', maxLength: 40, description: 'só esta lista; vazio = todas' } }, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'adicionar_outra_lista',
+    title: 'Pôr numa outra lista',
+    description:
+      'Põe itens numa outra lista de compras que não é a do mercado (farmácia, casa, presentes); a lista nasce se não existir. ' +
+      'Lista que já existe segue o "quem vê" dela; lista nova é só da pessoa, a não ser so_minha=false. Até 20 itens; não repete o que já está.',
+    inputSchema: {
+      type: 'object',
+      properties: { lista: { type: 'string', maxLength: 40 }, itens: { type: 'array', items: { type: 'string', maxLength: 80 }, minItems: 1, maxItems: 20 }, so_minha: SIM_NAO },
+      required: ['lista', 'itens'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'tirar_da_outra_lista',
+    title: 'Tirar de uma outra lista',
+    description: 'Tira itens de uma outra lista de compras (pelo nome). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { lista: { type: 'string', maxLength: 40 }, itens: { type: 'array', items: { type: 'string', maxLength: 80 }, minItems: 1, maxItems: 20 }, confirmado: CONFIRMADO },
+      required: ['lista', 'itens', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'editar_gasto',
+    title: 'Mudar gasto',
+    description: 'Muda o nome, o valor, o dia, o tipo ou se o gasto é da casa. Só quem anotou muda. Pegue o id em ver_gastos. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        gasto_id: { type: 'string' }, titulo: { type: 'string', maxLength: 40 }, valor: VALOR, dia: { type: 'string', description: 'AAAA-MM-DD' },
+        tipo: { type: 'string', enum: TIPOS_DE_GASTO }, da_casa: SIM_NAO, confirmado: CONFIRMADO,
+      },
+      required: ['gasto_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'mudar_renda',
+    title: 'Mudar a renda',
+    description: 'Muda a renda de todo mês da pessoa (o salário), em reais. casa_ve=true deixa a casa ver o valor. Só a renda da própria pessoa. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { valor: VALOR, casa_ve: SIM_NAO, confirmado: CONFIRMADO }, required: ['valor', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'anotar_entrada',
+    title: 'Anotar entrada extra',
+    description: 'Anota um dinheiro que entrou além da renda (freela, venda, presente, aluguel recebido). Só neste mês, ou todo_mes=true. Por padrão só a pessoa vê.',
+    inputSchema: {
+      type: 'object',
+      properties: { titulo: { type: 'string', maxLength: 40 }, valor: VALOR, mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' }, todo_mes: SIM_NAO, so_minha: SIM_NAO },
+      required: ['titulo', 'valor'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'editar_entrada',
+    title: 'Mudar entrada extra',
+    description: 'Muda o nome, o valor ou se a entrada extra repete todo mês. Pegue o id em ver_renda. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { entrada_id: { type: 'string' }, titulo: { type: 'string', maxLength: 40 }, valor: VALOR, todo_mes: SIM_NAO, confirmado: CONFIRMADO },
+      required: ['entrada_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_entrada',
+    title: 'Apagar entrada extra',
+    description: 'Apaga uma entrada extra. Pegue o id em ver_renda. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { entrada_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['entrada_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'acertar',
+    title: 'Anotar acerto',
+    description:
+      'Anota um acerto de dinheiro entre quem mora na casa (o "Acertar" de Finanças): com = o nome da outra pessoa; recebi=true quando a pessoa recebeu, ' +
+      'false quando ela pagou. Só anota no Homya, não transfere dinheiro. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: { com: { type: 'string', maxLength: 60 }, valor: VALOR, recebi: SIM_NAO, confirmado: CONFIRMADO },
+      required: ['com', 'valor', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'apagar_acerto',
+    title: 'Apagar acerto',
+    description: 'Apaga um acerto que a pessoa anotou (pelo id que acertar devolveu). Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { acerto_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['acerto_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'ver_mural',
+    title: 'Ver o mural da casa',
+    description: 'Mostra os últimos recados do mural da casa, com quem escreveu.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'escrever_no_mural',
+    title: 'Escrever no mural',
+    description: 'Deixa um recado no mural da casa (a casa toda vê). Escreva como a pessoa falaria, curto.',
+    inputSchema: { type: 'object', properties: { texto: { type: 'string', maxLength: 500 } }, required: ['texto'], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_do_mural',
+    title: 'Apagar recado',
+    description: 'Apaga um recado do mural. Só quem escreveu apaga. Pegue o id em ver_mural. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { recado_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['recado_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'ver_filmes',
+    title: 'Ver filmes e séries',
+    description: 'Mostra os filmes e séries que a casa quer ver e os últimos que viu.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'adicionar_filme',
+    title: 'Pôr filme ou série',
+    description: 'Põe um filme ou série em "Para ver" da casa (ja_vi=true vai direto para o que já viu hoje). Não repete o que já está.',
+    inputSchema: {
+      type: 'object',
+      properties: { titulo: { type: 'string', maxLength: 120 }, ano: { type: 'integer', minimum: 1888, maximum: 2100 }, ja_vi: SIM_NAO },
+      required: ['titulo'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'marcar_filme_visto',
+    title: 'Marcar filme como visto',
+    description: 'Marca um filme ou série como visto hoje (visto=false volta para "Para ver"). Pegue o id em ver_filmes.',
+    inputSchema: { type: 'object', properties: { filme_id: { type: 'string' }, visto: { type: 'boolean', default: true } }, required: ['filme_id'], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_filme',
+    title: 'Tirar filme',
+    description: 'Tira um filme ou série da lista. Só quem pôs tira. Pegue o id em ver_filmes. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { filme_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['filme_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'ver_remedios',
+    title: 'Ver remédios',
+    description: 'Mostra os remédios que a pessoa cadastrou: horários, dose e até quando.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'criar_remedio',
+    title: 'Cadastrar remédio',
+    description:
+      'Cadastra um remédio que a pessoa JÁ toma, com o nome, a dose e os horários que ELA disse (nunca sugira remédio ou dose). ' +
+      'Cada horário vira um lembrete no Hoje. Todo dia, ou só nos dias_da_semana (0 = domingo). ate = o último dia (vazio = uso contínuo). Por padrão só a pessoa vê.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        nome: { type: 'string', maxLength: 80 }, dose: { type: 'string', maxLength: 40, description: 'ex.: 1 comprimido' },
+        horarios: { type: 'array', items: { type: 'string', description: 'HH:MM' }, minItems: 1, maxItems: 8 },
+        dias_da_semana: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 6 }, maxItems: 7 },
+        comeca: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' }, ate: { type: 'string', description: 'AAAA-MM-DD' }, so_minha: SIM_NAO,
+      },
+      required: ['nome', 'horarios'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'parar_remedio',
+    title: 'Parar remédio',
+    description: 'Encerra o tratamento hoje: os horários saem do Hoje e o histórico das doses fica. Pegue o id em ver_remedios. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { remedio_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['remedio_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'retomar_remedio',
+    title: 'Voltar a tomar remédio',
+    description: 'Volta um remédio que foi parado hoje (os mesmos horários). ate = o novo último dia, se a pessoa disse.',
+    inputSchema: { type: 'object', properties: { remedio_id: { type: 'string' }, ate: { type: 'string', description: 'AAAA-MM-DD' } }, required: ['remedio_id'], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_remedio',
+    title: 'Apagar remédio',
+    description: 'Apaga o remédio com todos os horários (cadastrado por engano). Para quem terminou o tratamento, prefira parar_remedio. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { remedio_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['remedio_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'ver_carro',
+    title: 'Ver o carro',
+    description: 'Mostra o carro ou a moto da casa e os últimos abastecimentos (valor, preço do litro, km).',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'abastecer',
+    title: 'Anotar abastecimento',
+    description:
+      'Anota um abastecimento: o valor pago e, se a pessoa disse, o preço do litro ou os litros (sem nenhum dos dois, usa o último preço desse combustível). ' +
+      'carro = o nome, se a casa tiver mais de um.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        carro: { type: 'string', maxLength: 60 }, valor: VALOR, preco_litro: { type: 'number', exclusiveMinimum: 0, maximum: 100 }, litros: { type: 'number', exclusiveMinimum: 0, maximum: 1000 },
+        combustivel: { type: 'string', enum: Object.keys(COMBUSTIVEIS), default: 'gasolina' }, km: { type: 'integer', minimum: 0, maximum: 9999999 },
+        tanque_cheio: SIM_NAO, dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+      },
+      required: ['valor'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_abastecimento',
+    title: 'Apagar abastecimento',
+    description: 'Apaga um abastecimento anotado. Pegue o id em ver_carro. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { abastecimento_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['abastecimento_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'pausar_dias',
+    title: 'Pausar por uns dias',
+    description:
+      'Pausa a pessoa por uns dias (férias, viagem, doente), até 30 dias: até o dia "ate", sem cobrança de tarefa nem perda de sequência. ate="" encerra a pausa agora. ' +
+      'Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { ate: { type: 'string', description: 'AAAA-MM-DD, o último dia; "" encerra' }, confirmado: CONFIRMADO }, required: ['ate', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+const saida6: Record<string, Json> = {
+  ver_outras_listas: obj({ listas: lista(obj({ lista: S, itens: lista(S) }, ['lista', 'itens'])) }, ['listas']),
+  ver_mural: obj({ recados: lista(obj({ id: S, de: S, texto: S, dia: S, seu: B }, ['id', 'texto'])) }, ['recados']),
+  ver_filmes: obj({ para_ver: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])), vistos: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])) }, ['para_ver', 'vistos']),
+  ver_remedios: obj({ remedios: lista(obj({ id: S, nome: S, dose: S, horarios: lista(S), dias_da_semana: { type: ['array', 'null'], items: N }, ate: SN, so_minha: B }, ['id', 'nome', 'horarios'])) }, ['remedios']),
+  ver_carro: obj({ carros: lista(obj({ id: S, nome: S, abastecimentos: lista(obj({ id: S, dia: S, valor: N, preco_litro: N, combustivel: S, km: NN }, ['id', 'dia', 'valor'])) }, ['id', 'nome'])) }, ['carros']),
+};
+for (const [n, o] of Object.entries(saida6)) FERRAMENTAS.find(f => f.name === n)!.outputSchema = o;
+FERRAMENTAS.find(f => f.name === 'ver_renda')!.outputSchema = obj(
+  { mes: S, renda: NN, moeda: SN, extras: lista(obj({ id: S, titulo: S, valor: N, moeda: SN, repete: B, so_minha: B })), total: NN, totais_por_moeda: { type: 'object', additionalProperties: N } },
+  ['mes', 'extras', 'totais_por_moeda'],
+);
+
+/** Acha itens pelo nome (sem acento e maiúscula), como tirar_da_lista. */
+export function acharPorNome<T extends { title: string }>(nome: string, itens: T[]): T[] {
+  const k = normalizar(nome);
+  return itens.filter(i => normalizar(i.title) === k);
+}
+const lerNomes = (v: unknown, max: number): string[] | Erro => {
+  if (!Array.isArray(v) || !v.length || v.length > 20) return { erro: 'Mande de 1 a 20 itens.' };
+  const r: string[] = [];
+  for (const x of v) {
+    const t = texto(x, max);
+    if (!t) return { erro: `Cada item é um nome de até ${max} letras.` };
+    if (!r.some(y => normalizar(y) === normalizar(t))) r.push(t);
+  }
+  return r;
+};
+
+/** mudar_item_compra: o item (pelo nome) e o que muda. */
+export function lerMudarItem(a: Json, naLista: { id: string; title: string; quantity: string | null }[]): { id: string; mudar: Json; antes: { title: string; quantity: string | null }; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const nome = texto(a.item, 60);
+  if (!nome) return { erro: 'item: o nome como está na lista.' };
+  const [i] = acharPorNome(nome, naLista);
+  if (!i) return { erro: `"${nome}" não está na lista do mercado.` };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 60);
+    if (!t) return { erro: 'Nome de até 60 letras.' };
+    if (t !== i.title) { mudar.title = t; resumo.push(`nome "${t}"`); }
+  }
+  if (a.quantidade !== undefined) {
+    if (a.quantidade === '' || a.quantidade === null) { mudar.quantity = null; resumo.push('sem quantidade'); }
+    else {
+      const q = texto(a.quantidade, 20);
+      if (!q) return { erro: 'Quantidade de até 20 letras (ex.: 2 un, 1 kg).' };
+      mudar.quantity = q; resumo.push(`quantidade ${q}`);
+    }
+  }
+  if (!resumo.length) return { erro: 'Diga o que muda: titulo ou quantidade.' };
+  return { id: i.id, mudar, antes: { title: i.title, quantity: i.quantity }, resumo };
+}
+
+/** repetir_na_lista: o prazo mora no frequente do produto (shopping_templates), como o repetirNaLista do app. */
+export function lerRepetir(a: Json, hoje: string): { nome: string; dias: number | null; proxima: string | null } | Erro {
+  const nome = texto(a.item, 60);
+  if (!nome) return { erro: 'item: o nome do produto.' };
+  const d = a.a_cada_dias;
+  if (!(Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 180)) return { erro: 'a_cada_dias: de 1 a 180, ou 0 para parar.' };
+  return d === 0 ? { nome, dias: null, proxima: null } : { nome, dias: d as number, proxima: somarDias(hoje, d as number) };
+}
+
+export type OutroLido = { id: string; list: string; title: string; done: boolean; private: boolean; created_by: string };
+/** O nome da lista como já existe (sem acento e maiúscula), senão o que veio. */
+export function nomeDaOutraLista(v: unknown, outros: { list: string }[]): string | null {
+  const n = texto(v, 40);
+  if (!n) return null;
+  return outros.find(o => normalizar(o.list) === normalizar(n))?.list ?? n;
+}
+/** adicionar_outra_lista: os novos (sem os que já estão abertos na lista) e o "quem vê". */
+export function lerOutraLista(a: Json, outros: OutroLido[]): { lista: string; novos: string[]; repetidos: string[]; soMinha: boolean } | Erro {
+  const lista = nomeDaOutraLista(a.lista, outros);
+  if (!lista) return { erro: 'lista: o nome da lista (até 40 letras).' };
+  if (normalizar(lista) === 'mercado') return { erro: 'A lista do mercado é adicionar_compras.' };
+  const nomes = lerNomes(a.itens, 80);
+  if (ehErro(nomes)) return nomes;
+  const abertos = outros.filter(o => o.list === lista && !o.done);
+  const novos = nomes.filter(n => !acharPorNome(n, abertos).length), repetidos = nomes.filter(n => acharPorNome(n, abertos).length);
+  const existe = outros.some(o => o.list === lista);
+  const soMinha = typeof a.so_minha === 'boolean' ? a.so_minha : existe ? outros.some(o => o.list === lista && o.private) : true;
+  return { lista, novos, repetidos, soMinha };
+}
+export const linhaOutro = (titulo: string, lista: string, soMinha: boolean, casa: string, eu: string) => ({
+  household_id: casa, list: lista, title: titulo, private: soMinha, price: null, link: null, done: false, done_at: null, created_by: eu, repeat_days: null, repeat_until: null, room: null,
+});
+export function textoDasOutrasListas(outros: OutroLido[], so: string | null): string {
+  const abertos = outros.filter(o => !o.done && (!so || normalizar(o.list) === normalizar(so)));
+  if (!abertos.length) return so ? `Nada a comprar em "${so}".` : 'Nenhuma outra lista com itens a comprar.';
+  const por = new Map<string, OutroLido[]>();
+  for (const o of abertos) por.set(o.list, [...(por.get(o.list) ?? []), o]);
+  return [...por].map(([l, xs]) => `${l}${xs.some(x => x.private) ? ' (só sua)' : ''}: ${xs.map(x => x.title).join(', ')}`).join('\n');
+}
+
+/** editar_gasto: o que muda (no formato de expenses). */
+export function lerEdicaoGasto(a: Json): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.gasto_id);
+  if (!id) return { erro: 'gasto_id inválido: pegue o id em ver_gastos.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 40);
+    if (!t) return { erro: 'Nome de até 40 letras.' };
+    mudar.title = t; resumo.push(`nome "${t}"`);
+  }
+  if (tem(a, 'valor')) {
+    if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+    mudar.amount = centavos(a.valor); resumo.push(reais(mudar.amount as number, null));
+  }
+  if (tem(a, 'dia')) {
+    if (!ehDia(a.dia)) return { erro: 'Dia no formato AAAA-MM-DD.' };
+    mudar.day = a.dia; resumo.push(`dia ${dm(a.dia as string)}`);
+  }
+  if (tem(a, 'tipo')) {
+    if (!TIPOS_DE_GASTO.includes(a.tipo as string)) return { erro: `tipo: um de ${TIPOS_DE_GASTO.join(', ')}.` };
+    mudar.category = a.tipo; resumo.push(`tipo ${a.tipo}`);
+  }
+  if (tem(a, 'da_casa')) {
+    if (typeof a.da_casa !== 'boolean') return { erro: 'da_casa: true ou false.' };
+    mudar.private = !a.da_casa; resumo.push(a.da_casa ? 'da casa' : 'só seu');
+  }
+  if (!resumo.length) return { erro: 'Diga o que muda: titulo, valor, dia, tipo ou da_casa.' };
+  return { id, mudar, resumo };
+}
+
+export function lerRenda(a: Json): { valor: number; casaVe: boolean | undefined } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  if (a.casa_ve !== undefined && typeof a.casa_ve !== 'boolean') return { erro: 'casa_ve: true ou false.' };
+  return { valor: centavos(a.valor), casaVe: a.casa_ve as boolean | undefined };
+}
+
+export type NovaEntrada = { titulo: string; valor: number; mes: string; todoMes: boolean; soMinha: boolean };
+export function lerNovaEntrada(a: Json, hoje: string): NovaEntrada | Erro {
+  const titulo = texto(a.titulo, 40);
+  if (!titulo) return { erro: 'Dê um nome de até 40 letras.' };
+  if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  const mes = lerMes(a.mes, hoje);
+  if (!mes) return { erro: 'Mês no formato AAAA-MM.' };
+  return { titulo, valor: centavos(a.valor), mes, todoMes: a.todo_mes === true, soMinha: a.so_minha !== false };
+}
+/** A linha de income_extras como o salvarExtra do app grava (o mês é o primeiro dia). */
+export const linhaEntrada = (e: NovaEntrada, casa: string, eu: string) => ({
+  household_id: casa, user_id: eu, month: e.mes, title: e.titulo, amount: e.valor, currency: null, recurring: e.todoMes, private: e.soMinha,
+});
+export function lerEdicaoEntrada(a: Json): { id: string; mudar: Json; resumo: string[] } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  const id = lerId(a.entrada_id);
+  if (!id) return { erro: 'entrada_id inválido: pegue o id em ver_renda.' };
+  const mudar: Json = {}, resumo: string[] = [];
+  if (tem(a, 'titulo')) {
+    const t = texto(a.titulo, 40);
+    if (!t) return { erro: 'Nome de até 40 letras.' };
+    mudar.title = t; resumo.push(`nome "${t}"`);
+  }
+  if (tem(a, 'valor')) {
+    if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+    mudar.amount = centavos(a.valor); resumo.push(reais(mudar.amount as number, null));
+  }
+  if (tem(a, 'todo_mes')) {
+    if (typeof a.todo_mes !== 'boolean') return { erro: 'todo_mes: true ou false.' };
+    mudar.recurring = a.todo_mes; resumo.push(a.todo_mes ? 'todo mês' : 'só um mês');
+  }
+  if (!resumo.length) return { erro: 'Diga o que muda: titulo, valor ou todo_mes.' };
+  return { id, mudar, resumo };
+}
+
+/** acertar: com quem (outra pessoa da casa), o valor e o lado. */
+export function lerAcerto(a: Json, moradores: Morador[], eu: string): { outro: string; valor: number; recebi: boolean } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  const outro = lerQuem(a.com, moradores, eu, 'com');
+  if (outro === null) return { erro: 'com: o nome de quem mora na casa.' };
+  if (ehErro(outro)) return outro;
+  if (outro === eu) return { erro: 'O acerto é com outra pessoa da casa.' };
+  return { outro, valor: centavos(a.valor), recebi: a.recebi === true };
+}
+
+/** O recado do mural (o app corta em 500). */
+export const lerRecado = (a: Json): string | Erro => {
+  const t = typeof a.texto === 'string' ? a.texto.trim().slice(0, 500) : '';
+  return t ? t : { erro: 'Escreva o recado (até 500 letras).' };
+};
+
+/** adicionar_filme: o nome ("Duna 2021" também vale, como lerFilme do app) e o ano. */
+export function lerNovoFilme(a: Json, anoAgora: number): { titulo: string; ano: number | null; jaVi: boolean } | Erro {
+  const s = typeof a.titulo === 'string' ? a.titulo.replace(/\s+/g, ' ').trim() : '';
+  if (!s) return { erro: 'Dê o nome do filme ou série.' };
+  const m = s.match(/^(.+?)\s*\(?((?:18|19|20)\d\d)\)?$/), y = m ? Number(m[2]) : null;
+  const doNome = y && y >= 1888 && y <= anoAgora + 3 ? { titulo: m![1].trim().slice(0, 120), ano: y } : { titulo: s.slice(0, 120), ano: null };
+  const ano = Number.isInteger(a.ano) && (a.ano as number) >= 1888 && (a.ano as number) <= anoAgora + 3 ? (a.ano as number) : doNome.ano;
+  return { titulo: doNome.titulo, ano, jaVi: a.ja_vi === true };
+}
+export const linhaFilme = (f: { titulo: string; ano: number | null; jaVi: boolean }, casa: string, eu: string, hoje: string) => ({
+  household_id: casa, tmdb_id: null, title: f.titulo, year: f.ano, poster: null, genres: [], overview: null, runtime: null, session_at: null,
+  watched_on: f.jaVi ? hoje : null, watched_by: f.jaVi ? [eu] : [], created_by: eu,
+});
+/** Marcar visto (hoje, com a pessoa entre quem viu) ou voltar para "Para ver" (o naoVisto do app). */
+export const vistoDoFilme = (visto: boolean, watchedBy: string[] | null, eu: string, hoje: string) =>
+  visto ? { watched_on: hoje, watched_by: [...new Set([...(watchedBy ?? []), eu])].slice(0, 12) } : { watched_on: null, watched_by: [], session_at: null };
+
+/* ---------- remédio: as mesmas linhas do app (src/dados/regras/remedios.ts, linhasDoRemedio), uma tarefa por horário ---------- */
+export type NovoRemedio = { nome: string; dose: string; horarios: string[]; semana: number[] | null; inicio: string; ate: string | null; soMinha: boolean };
+export function lerNovoRemedio(a: Json, hoje: string): NovoRemedio | Erro {
+  const nome = typeof a.nome === 'string' ? a.nome.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  if (!nome) return { erro: 'Escreva o nome do remédio.' };
+  const dose = typeof a.dose === 'string' ? a.dose.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  if (!Array.isArray(a.horarios) || !a.horarios.length || a.horarios.length > 8) return { erro: 'horarios: de 1 a 8, no formato HH:MM.' };
+  const hs: string[] = [];
+  for (const h of a.horarios) {
+    const x = typeof h === 'string' ? h.trim().replace(/^(\d):/, '0$1:') : '';
+    if (!ehHora(x)) return { erro: 'Cada horário assim: 08:00.' };
+    if (!hs.includes(x)) hs.push(x);
+  }
+  hs.sort();
+  let semana: number[] | null = null;
+  if (a.dias_da_semana !== undefined && a.dias_da_semana !== null) {
+    if (!Array.isArray(a.dias_da_semana) || !a.dias_da_semana.every(d => Number.isInteger(d) && d >= 0 && d <= 6)) return { erro: 'dias_da_semana: números de 0 (domingo) a 6.' };
+    semana = [...new Set(a.dias_da_semana as number[])].sort();
+    if (!semana.length || semana.length === 7) semana = null;
+  }
+  const inicio = lerDia(a.comeca, hoje);
+  if (!inicio) return { erro: 'comeca: AAAA-MM-DD.' };
+  let ate: string | null = null;
+  if (a.ate !== undefined && a.ate !== null && a.ate !== '') {
+    if (!ehDia(a.ate)) return { erro: 'ate: AAAA-MM-DD.' };
+    if ((a.ate as string) < inicio) return { erro: 'O fim vem antes do começo.' };
+    ate = a.ate as string;
+  }
+  return { nome, dose, horarios: hs, semana, inicio, ate, soMinha: a.so_minha !== false };
+}
+export function linhasDoNovoRemedio(r: NovoRemedio, g: string, casa: string, eu: string) {
+  let dia = r.inicio;
+  if (r.semana) for (let i = 0, d = r.inicio; i < 7; i++, d = somarDias(d, 1)) if (r.semana.includes(diaDaSemana(d))) { dia = d; break; }
+  const rem: Json = { g, ...(r.dose ? { s: r.dose } : {}) };
+  return r.horarios.map(h => ({
+    household_id: casa, title: r.nome, due_date: r.ate && dia > r.ate ? r.ate : dia, due_time: h,
+    recurrence_days: r.semana ? 7 : 1, opts: { ...(r.semana ? { w: r.semana } : {}), rem, a: 0 }, private: r.soMinha,
+    assigned_to: null, subtasks: null, repeat_until: r.ate, points: 10, created_by: eu,
+  }));
+}
+export type HorarioLido = { id: string; title: string; due_date: string; due_time: string | null; recurrence_days: number | null; repeat_until: string | null; private: boolean | null; opts: Json | null; created_by: string; status: string };
+export const grupoDoRemedio = (t: { opts?: Json | null }): string | null => {
+  const r = t.opts && typeof t.opts === 'object' ? (t.opts as Json).rem : null;
+  return r && typeof r === 'object' && typeof (r as Json).g === 'string' ? ((r as Json).g as string) : null;
+};
+/** Os remédios (as tarefas com opts.rem juntas pelo g), cada um com os horários. */
+export function remediosDe(ts: HorarioLido[]) {
+  const por = new Map<string, HorarioLido[]>();
+  for (const t of ts) {
+    const g = grupoDoRemedio(t);
+    if (g) por.set(g, [...(por.get(g) ?? []), t]);
+  }
+  return [...por].map(([g, hs]) => {
+    const t = hs[0], rem = (t.opts as Json).rem as Json, w = Array.isArray((t.opts as Json).w) ? ((t.opts as Json).w as number[]) : null;
+    return {
+      id: g, nome: t.title, dose: typeof rem.s === 'string' ? rem.s : '', horarios: hs.map(x => String(x.due_time ?? '').slice(0, 5)).filter(Boolean).sort(),
+      dias_da_semana: w, ate: t.repeat_until ? String(t.repeat_until).slice(0, 10) : null, ativo: hs.some(x => x.status === 'open'), so_minha: !!t.private, seu: t.created_by,
+    };
+  });
+}
+export function textoDosRemedios(rs: ReturnType<typeof remediosDe>): string {
+  const ativos = rs.filter(r => r.ativo);
+  if (!ativos.length) return 'Nenhum remédio cadastrado (Pessoal › Remédio).';
+  const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  return ativos.map(r => `- ${r.nome}${r.dose ? ` (${r.dose})` : ''}: ${r.horarios.join(', ')}${r.dias_da_semana ? ` (${r.dias_da_semana.map(d => sem[d]).join(', ')})` : ' todo dia'}${r.ate ? `, até ${dm(r.ate)}` : ', uso contínuo'} · id ${r.id}`).join('\n');
+}
+
+/** abastecer: o carro (pelo nome, ou o único), o valor e o preço do litro (o dito, valor ÷ litros, ou o último deste combustível). */
+export function lerAbastecer(
+  a: Json, hoje: string, carros: { id: string; name: string }[], ultimos: { car_id: string; fuel: string; price: number }[],
+): { carro: { id: string; name: string }; valor: number; preco: number; fuel: string; km: number | null; cheio: boolean; dia: string } | Erro {
+  if (!carros.length) return { erro: 'A casa não tem carro cadastrado: cadastre em Casa › Carro primeiro.' };
+  let carro = carros.length === 1 ? carros[0] : null;
+  if (tem(a, 'carro')) {
+    const n = texto(a.carro, 60);
+    const achados = n ? carros.filter(c => normalizar(c.name) === normalizar(n) || normalizar(c.name).includes(normalizar(n))) : [];
+    if (achados.length !== 1) return { erro: `Qual carro? A casa tem: ${carros.map(c => c.name).join(', ')}.` };
+    carro = achados[0];
+  }
+  if (!carro) return { erro: `Qual carro? A casa tem: ${carros.map(c => c.name).join(', ')}.` };
+  if (!ehValor(a.valor)) return { erro: 'Valor em reais, maior que zero.' };
+  const valor = centavos(a.valor);
+  const fuel = COMBUSTIVEIS[(a.combustivel as string) ?? 'gasolina'];
+  if (!fuel) return { erro: `combustivel: ${Object.keys(COMBUSTIVEIS).join(', ')}.` };
+  let preco: number | null = null;
+  if (tem(a, 'preco_litro')) {
+    const p = Number(a.preco_litro);
+    if (!(p > 0 && p < 100)) return { erro: 'preco_litro: o preço do litro em reais.' };
+    preco = Math.round(p * 1000) / 1000;
+  } else if (tem(a, 'litros')) {
+    const l = Number(a.litros);
+    if (!(l > 0 && l < 1000)) return { erro: 'litros: quantos litros.' };
+    preco = Math.round((valor / l) * 1000) / 1000;
+  } else {
+    const ult = ultimos.find(u => u.car_id === carro!.id && u.fuel === fuel);
+    if (ult && Number(ult.price) > 0) preco = Number(ult.price);
+  }
+  if (!preco) return { erro: 'Quanto custou o litro (ou quantos litros)? Ainda não há preço anotado deste combustível.' };
+  const km = tem(a, 'km') ? Number(a.km) : null;
+  if (km !== null && !(Number.isInteger(km) && km >= 0 && km < 1e7)) return { erro: 'km: o número do painel.' };
+  const dia = lerDia(a.dia, hoje);
+  if (!dia) return { erro: 'Dia no formato AAAA-MM-DD.' };
+  return { carro, valor, preco, fuel, km, cheio: a.tanque_cheio === true, dia };
+}
+
+export function lerPausaDias(a: Json, hoje: string): { ate: string | null } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (a.ate === '' || a.ate === null) return { ate: null };
+  if (!ehDia(a.ate)) return { erro: 'ate: AAAA-MM-DD (o último dia da pausa), ou "" para encerrar.' };
+  if ((a.ate as string) < hoje) return { erro: 'O último dia da pausa não pode ter passado.' };
+  if ((a.ate as string) > somarDias(hoje, 30)) return { erro: 'A pausa vai de hoje até no máximo 30 dias.' };
+  return { ate: a.ate as string };
+}
+
+/* ---------- a escala de plantão pela IA (Gus 07/12/2026: "montar os dias do meu plantão... trocar uma folga") ----------
+   As mesmas regras de src/dados/regras/rotina.ts: a escala mora no goals kind 'rotina' (só da pessoa); a escala nova vale a partir
+   de um dia e nunca reescreve o passado (novaEscala); trocar um dia só ou dois dias entre si vai em cfg.trocas (mudarODia, trocarDias). */
+export const ESCALAS_DA_IA: Record<string, { ciclo?: ('t' | 'f')[]; semana?: ('t' | 'f')[] }> = {
+  '12x36': { ciclo: ['t', 'f'] },
+  '24x48': { ciclo: ['t', 'f', 'f'] },
+  '24x72': { ciclo: ['t', 'f', 'f', 'f'] },
+  '6x1': { ciclo: ['t', 't', 't', 't', 't', 't', 'f'] },
+  '5x2': { semana: ['f', 't', 't', 't', 't', 't', 'f'] },
+};
+FERRAMENTAS.push(
+  {
+    name: 'montar_escala',
+    title: 'Montar a escala',
+    description:
+      'Monta a escala de trabalho ou plantão da pessoa na Rotina (Pessoal › Rotina): 12x36, 24x48, 24x72, 6x1, 5x2, ou o ciclo dela ' +
+      '(ex.: ["trabalho","trabalho","folga","folga"]). primeiro_dia = um dia de trabalho de onde o ciclo começa. entrada e horas = o turno. ' +
+      'Vale a partir do primeiro_dia, sem mudar o que passou. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        escala: { type: 'string', enum: Object.keys(ESCALAS_DA_IA) },
+        ciclo: { type: 'array', items: { type: 'string', enum: ['trabalho', 'folga'] }, minItems: 2, maxItems: 14 },
+        primeiro_dia: { type: 'string', description: 'AAAA-MM-DD, um dia de trabalho' },
+        entrada: { type: 'string', description: 'HH:MM do começo do turno' },
+        horas: { type: 'integer', minimum: 1, maximum: 24, description: 'duração do turno' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['primeiro_dia', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'mudar_dia_da_rotina',
+    title: 'Mudar um dia da escala',
+    description:
+      'Muda só um dia da escala: vira = "trabalho", "folga", "livre" (dia livre) ou "escala" (volta ao da escala); ou troca_com = outro dia ' +
+      '(troca de plantão: os dois trocam de tipo). Pegue os dias em ver_rotina. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dia: { type: 'string', description: 'AAAA-MM-DD' }, vira: { type: 'string', maxLength: 40 }, troca_com: { type: 'string', description: 'AAAA-MM-DD' }, confirmado: CONFIRMADO,
+      },
+      required: ['dia', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+{
+  const vr = FERRAMENTAS.find(f => f.name === 'ver_rotina')!;
+  vr.description = 'A rotina da pessoa num dia (o tipo pela escala: trabalho, folga, dia livre... e os blocos com hora) e os próximos 14 dias da escala (plantões e folgas). Só leitura.';
+  vr.outputSchema = obj(
+    { dia: S, tem_rotina: B, tipo_do_dia: SN, blocos: lista(obj({ inicio: S, fim: S, titulo: S, papel: SN, itens: lista(S) })), proximos_dias: lista(obj({ dia: S, tipo: SN, mudou: B }, ['dia'])) },
+    ['dia', 'tem_rotina', 'blocos'],
+  );
+}
+
+type BlocoCheio = BlocoRotina & { id?: string; h?: string; dur?: number; antes?: number };
+type TipoCheio = { id: string; nome: string; icone?: string; blocos: BlocoCheio[]; arq?: boolean };
+type EscalaCheia = EscalaRotina & { nome?: string };
+export type CfgRotinaCheia = { v?: number; tipos: TipoCheio[]; escalas: EscalaCheia[]; trocas?: Record<string, string>; atrasos?: Record<string, unknown>; aviso?: number; [k: string]: unknown };
+const idLocal = () => Math.random().toString(36).slice(2, 10);
+
+export type PedidoEscala = { nome: string; ciclo?: ('t' | 'f')[]; semana?: ('t' | 'f')[]; desde: string; entrada: string | null; horas: number | null };
+export function lerEscala(a: Json): PedidoEscala | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (!ehDia(a.primeiro_dia)) return { erro: 'primeiro_dia: AAAA-MM-DD, um dia de trabalho.' };
+  let p: { ciclo?: ('t' | 'f')[]; semana?: ('t' | 'f')[] }, nome: string;
+  if (Array.isArray(a.ciclo) && a.ciclo.length) {
+    if (a.ciclo.length < 2 || a.ciclo.length > 14 || !a.ciclo.every(x => x === 'trabalho' || x === 'folga')) return { erro: 'ciclo: de 2 a 14 dias, cada um "trabalho" ou "folga".' };
+    if (a.ciclo[0] !== 'trabalho') return { erro: 'O ciclo começa num dia de trabalho (o primeiro_dia).' };
+    p = { ciclo: (a.ciclo as string[]).map(x => (x === 'trabalho' ? 't' : 'f')) };
+    nome = 'Minha escala';
+  } else {
+    const e = ESCALAS_DA_IA[a.escala as string];
+    if (!e) return { erro: `escala: ${Object.keys(ESCALAS_DA_IA).join(', ')}; ou mande o ciclo.` };
+    p = e; nome = a.escala as string;
+  }
+  let entrada: string | null = null, horas: number | null = null;
+  if (tem(a, 'entrada')) {
+    const h = typeof a.entrada === 'string' ? a.entrada.trim().replace(/^(\d):/, '0$1:') : '';
+    if (!ehHora(h)) return { erro: 'entrada: HH:MM.' };
+    entrada = h;
+  }
+  if (tem(a, 'horas')) {
+    if (!(Number.isInteger(a.horas) && (a.horas as number) >= 1 && (a.horas as number) <= 24)) return { erro: 'horas: de 1 a 24.' };
+    horas = a.horas as number;
+  }
+  return { nome, ...p, desde: a.primeiro_dia as string, entrada, horas };
+}
+/** tipoPronto do app, com o turno que a pessoa disse. */
+export function tipoProntoDaIa(k: 't' | 'f', entrada: string | null = null, horas: number | null = null): TipoCheio {
+  const b = (t: string, o: Partial<BlocoCheio>): BlocoCheio => ({ id: idLocal(), t, ...o } as BlocoCheio);
+  if (k === 't') {
+    const ini = entrada ?? '07:00', dur = (horas ?? 12) * 60;
+    const acordar = hmDe((minDe(ini) ?? 420) - 60);
+    return {
+      id: idLocal(), nome: 'Trabalho', icone: 'trabalho',
+      blocos: [b('Acordar', { papel: 'acordar', h: acordar }), b('Trabalho', { papel: 'turno', h: ini, dur }), b('Antes de dormir', { papel: 'antes', antes: 45, itens: [] }), b('Dormir', { papel: 'dormir', h: '22:30' })],
+    };
+  }
+  return { id: idLocal(), nome: 'Folga', icone: 'folga', blocos: [b('Acordar', { papel: 'acordar', h: '08:00' }), b('Antes de dormir', { papel: 'antes', antes: 45, itens: [] }), b('Dormir', { papel: 'dormir', h: '00:00' })] };
+}
+const ehDoTipo = (t: TipoCheio, k: 't' | 'f') => !t.arq && (t.icone === (k === 't' ? 'trabalho' : 'folga') || normalizar(t.nome) === (k === 't' ? 'trabalho' : 'folga'));
+/** A rotina com a escala nova (rotinaPronta na primeira vez; novaEscala do app depois). */
+export function cfgComEscala(antes: CfgRotinaCheia | null, p: PedidoEscala): CfgRotinaCheia {
+  if (!antes || !(antes.tipos ?? []).length) {
+    const t = tipoProntoDaIa('t', p.entrada, p.horas), f = tipoProntoDaIa('f');
+    const id = (k: 't' | 'f') => (k === 't' ? t.id : f.id);
+    const e: EscalaCheia = { desde: p.desde, nome: p.nome, ...(p.semana ? { semana: p.semana.map(id) } : { ciclo: (p.ciclo ?? []).map(id) }) };
+    return { v: 1, tipos: [t, f], escalas: [e], trocas: {}, atrasos: {}, aviso: 45 };
+  }
+  let tipos = [...antes.tipos];
+  let t = tipos.find(x => ehDoTipo(x, 't')), f = tipos.find(x => ehDoTipo(x, 'f'));
+  if (!t) { t = tipoProntoDaIa('t', p.entrada, p.horas); tipos.push(t); }
+  else if (p.entrada || p.horas) {
+    // o turno novo vale só da escala nova em diante: o tipo usado pelas escalas de antes fica como era (e vai para as antigas)
+    const tt = t;
+    const turno = tt.blocos.find(b => b.papel === 'turno');
+    const ini = p.entrada ?? turno?.h ?? '07:00', dur = p.horas ? p.horas * 60 : turno?.dur ?? 720;
+    const blocos = turno ? tt.blocos.map(b => (b === turno ? { ...b, h: ini, dur } : b)) : [...tt.blocos, { id: idLocal(), t: 'Trabalho', papel: 'turno', h: ini, dur } as BlocoCheio];
+    const usadoAntes = (antes.escalas ?? []).some(v => v.desde < p.desde && [...(v.ciclo ?? []), ...(v.semana ?? [])].includes(tt.id));
+    if (usadoAntes) { t = { ...tt, id: idLocal(), blocos }; tipos.push(t); }
+    else { t = { ...tt, blocos }; tipos = tipos.map(x => (x.id === tt.id ? t! : x)); }
+  }
+  if (!f) { f = tipoProntoDaIa('f'); tipos.push(f); }
+  const id = (k: 't' | 'f') => (k === 't' ? t!.id : f!.id);
+  const e: EscalaCheia = { desde: p.desde, nome: p.nome, ...(p.semana ? { semana: p.semana.map(id) } : { ciclo: (p.ciclo ?? []).map(id) }) };
+  const usados = new Set([...(e.ciclo ?? []), ...(e.semana ?? [])]);
+  const velhas = (antes.escalas ?? []).filter(x => x.desde < e.desde);
+  return {
+    ...antes,
+    escalas: [...velhas, e],
+    trocas: Object.fromEntries(Object.entries(antes.trocas ?? {}).filter(([d]) => d < e.desde)),
+    tipos: tipos.map(x => (usados.has(x.id) ? { ...x, arq: false } : velhas.some(v => [...(v.ciclo ?? []), ...(v.semana ?? [])].includes(x.id)) || x.arq ? { ...x, arq: true } : x)),
+  };
+}
+export const tamanhoDaRotina = (c: CfgRotinaCheia) => new TextEncoder().encode(JSON.stringify(c)).length;
+
+/** O id do tipo pelo que a pessoa disse ("folga", "plantão", "livre", "escala" = volta ao da escala). */
+export function tipoPeloNome(c: CfgRotinaCheia, v: string): string | null | Erro {
+  const k = normalizar(v);
+  if (k === 'escala' || k === 'normal') return null;
+  if (k === 'livre' || k === 'dia livre') return 'livre';
+  if (k === 'dificil' || k === 'dia dificil') return 'dificil';
+  const ativos = (c.tipos ?? []).filter(t => !t.arq);
+  const t = ativos.find(x => normalizar(x.nome) === k) ?? ativos.find(x => x.icone === k)
+    ?? (['plantao', 'turno', 'servico', 'trabalhar'].includes(k) ? ativos.find(x => x.icone === 'trabalho') : undefined);
+  return t ? t.id : { erro: `Não achei o tipo "${v}". Os tipos são: ${ativos.map(x => x.nome).join(', ')}, livre ou escala.` };
+}
+const tipoNaEscala = (c: CfgRotinaCheia, dia: string) => tipoDaEscala(c as CfgDaRotina, dia);
+const idNoDia = (c: CfgRotinaCheia, dia: string) => c.trocas?.[dia] ?? tipoNaEscala(c, dia);
+function mudarUmDia(c: CfgRotinaCheia, dia: string, tipo: string | null): CfgRotinaCheia {
+  const trocas = { ...(c.trocas ?? {}) };
+  if (!tipo || tipo === tipoNaEscala(c, dia)) delete trocas[dia];
+  else trocas[dia] = tipo;
+  return { ...c, trocas };
+}
+const nomeDoTipo = (c: CfgRotinaCheia, id: string | null) => (id === 'livre' ? 'Dia livre' : id === 'dificil' ? 'Dia difícil' : (c.tipos ?? []).find(t => t.id === id)?.nome ?? 'sem tipo');
+/** mudar_dia_da_rotina: o cfg novo (as trocas de mais de 60 dias atrás saem, como limparPassado) e o resumo. */
+export function lerMudarDiaDaRotina(a: Json, c: CfgRotinaCheia, hoje: string): { cfg: CfgRotinaCheia; resumo: string } | Erro {
+  if (!confirmou(a)) return SEM_CONFIRMAR;
+  if (!ehDia(a.dia)) return { erro: 'dia: AAAA-MM-DD.' };
+  const dia = a.dia as string;
+  if (!(c.escalas ?? []).length) return { erro: 'A pessoa ainda não tem escala: use montar_escala.' };
+  let novo: CfgRotinaCheia, resumo: string;
+  if (tem(a, 'troca_com')) {
+    if (!ehDia(a.troca_com) || a.troca_com === dia) return { erro: 'troca_com: outro dia, AAAA-MM-DD.' };
+    const b = a.troca_com as string, ta = idNoDia(c, dia), tb = idNoDia(c, b);
+    novo = mudarUmDia(mudarUmDia(c, dia, tb), b, ta);
+    resumo = `${dm(dia)} vira ${nomeDoTipo(c, tb)} e ${dm(b)} vira ${nomeDoTipo(c, ta)}`;
+  } else if (typeof a.vira === 'string' && a.vira.trim()) {
+    const t = tipoPeloNome(c, a.vira);
+    if (ehErro(t)) return t;
+    novo = mudarUmDia(c, dia, t);
+    resumo = t === null ? `${dm(dia)} volta ao da escala (${nomeDoTipo(c, tipoNaEscala(c, dia))})` : `${dm(dia)} vira ${nomeDoTipo(c, t)}`;
+  } else return { erro: 'Diga vira (trabalho, folga, livre, escala) ou troca_com (outro dia).' };
+  const corte = somarDias(hoje, -60);
+  return { cfg: { ...novo, trocas: Object.fromEntries(Object.entries(novo.trocas ?? {}).filter(([d]) => d >= corte)) }, resumo };
+}
+/** O "vira" que volta o dia como estava (o desfazer). */
+export const viraDeAntes = (c: CfgRotinaCheia, dia: string) => {
+  const id = c.trocas?.[dia];
+  return id === undefined ? 'escala' : id === 'livre' ? 'livre' : id === 'dificil' ? 'dificil' : nomeDoTipo(c, id);
+};
+/** Os próximos dias da escala, para a IA ver os plantões. */
+export function proximosDiasDaRotina(c: CfgDaRotina, de: string, n = 14) {
+  return Array.from({ length: n }, (_, i) => {
+    const dia = somarDias(de, i);
+    return { dia, tipo: tipoDoDiaDaRotina(c, dia)?.nome ?? null, mudou: dia in (c.trocas ?? {}) && c.trocas![dia] !== tipoDaEscala(c, dia) };
+  });
+}

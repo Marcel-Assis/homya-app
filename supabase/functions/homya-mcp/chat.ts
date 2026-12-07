@@ -93,7 +93,9 @@ const PORNOME = new Map(BLOCOS.map(f => [f.name, f]));
 export const ehLeitura = (nome: string) => (PORNOME.get(nome)?.annotations as { readOnlyHint?: boolean } | undefined)?.readOnlyHint === true;
 export const ehBloco = (nome: string) => PORNOME.has(nome);
 /** Os blocos de mudança que o servidor aplica (o criar_habito é aplicado no app). */
-export const aplicavelNoServidor = (nome: string) => ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito';
+/** Só o Desfazer usa (a IA não vê): volta a rotina inteira que montar_escala trocou. */
+export const SO_DO_DESFAZER = new Set(['restaurar_rotina']);
+export const aplicavelNoServidor = (nome: string) => SO_DO_DESFAZER.has(nome) || (ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito');
 
 /** As ferramentas no formato da API da Anthropic (o "confirmado" das destrutivas some: quem confirma é o cartão no app). */
 export const ferramentasDaIa = () =>
@@ -112,7 +114,7 @@ Ao final, numa linha à parte que começa com », escreva de 1 a 3 próximos ped
 escritos como ela pediria e úteis agora, separados por | (exemplo: » Tarefas da semana | Montar rotina de limpeza). Não repita o que ela já pediu.
 O que você faz:
 1. Entende o pedido e usa os blocos do Homya. Os blocos "ver_" leem e rodam na hora. Os que mudam algo (criar, editar, apagar, concluir,
-   pôr ou tirar da lista, anotar, criar hábito, pagar ou criar conta, anotar gasto) NÃO são feitos por você: viram um cartão que a pessoa aprova no app e pode desfazer.
+   pôr ou tirar da lista, anotar, criar hábito, pagar ou criar conta, anotar gasto e todo o resto) NÃO são feitos por você: viram um cartão que a pessoa aprova no app e pode desfazer.
    Por isso, depois de propor, diga em uma frase o que propôs e que é só tocar em "Aplicar". Nunca diga que já fez.
    O cartão só existe se você chamar o bloco: nunca escreva que propôs, nem fale em "Aplicar", sem ter chamado os blocos nesta resposta.
    As linhas "(Propostas: …)" do histórico são o registro dos cartões de antes, não um jeito de propor.
@@ -139,7 +141,18 @@ O que você faz:
    nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou; nunca invente valor.
    Também cuida do plano do mês da casa (ver_plano e mudar_plano): a divisão da renda (ex.: 50/30/20), o limite por tipo
    ("no máximo 400 de comer fora"), a parte de cada tipo e a verba do mercado. O plano vale para a casa toda: diga isso na proposta.
-Limites: a renda é só leitura; não dá diagnóstico, dose ou remédio (saúde só em termos gerais, e sugere
+6. Mexe no resto do app quando a pessoa pede: desmarcar tarefa feita (reabrir_tarefa); mudar nome ou quantidade de item do mercado
+   (mudar_item_compra) e o item que volta sozinho (repetir_na_lista); as outras listas, como farmácia e casa (ver_outras_listas,
+   adicionar_outra_lista, tirar_da_outra_lista); mudar gasto (editar_gasto), a renda (mudar_renda), entradas extras (anotar_entrada,
+   editar_entrada, apagar_entrada) e o acerto entre moradores (acertar); o mural da casa (ver_mural, escrever_no_mural, apagar_do_mural);
+   filmes e séries (ver_filmes, adicionar_filme, marcar_filme_visto, apagar_filme); remédios (ver_remedios, criar_remedio, parar_remedio, retomar_remedio,
+   apagar_remedio); o carro (ver_carro, abastecer, apagar_abastecimento); e pausar a pessoa por uns dias em férias ou doença (pausar_dias).
+   Plantão e escala de trabalho (12x36, 24x48, 6x1, 5x2 ou o ciclo dela) é montar_escala, na Rotina; trocar uma folga, um plantão ou
+   dois dias entre si é mudar_dia_da_rotina (só aquele dia muda). Leia ver_rotina antes: ela mostra os próximos 14 dias da escala.
+   Só quem criou muda ou apaga: se o bloco recusar, diga isso em uma frase. O que o app tem e os blocos não fazem (convidar ou tirar
+   morador, bolsos, dividir conta, nota fiscal, cômodos, votação, aparência, avisos, senha e conta): diga onde fica no app.
+Limites: a renda só muda quando a pessoa pede; não dá diagnóstico, nem sugere dose ou remédio (criar_remedio só com o nome, a dose e os
+horários que a pessoa disse; saúde só em termos gerais, e sugere
 procurar um profissional quando for o caso); não promete o que os blocos não fazem (pagar no banco, comprar sozinho, mandar mensagem): pagar_conta só marca como paga no Homya.
 Numa rotina ou num plano, proponha tudo de uma vez, até 12 mudanças: o app junta num cartão só, com um Aplicar e um Desfazer para tudo.
 Num pedido simples, proponha só o que foi pedido. Se faltar um dado indispensável, faça uma pergunta curta.
@@ -196,6 +209,8 @@ const vez = (a: Json) => {
   if (typeof a.quem_faz === 'string') return a.quem_faz.trim() ? `, quem faz: ${a.quem_faz.trim().slice(0, 30)}` : ', sem responsável';
   return '';
 };
+
+const listaDeNomes = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 6).join(', ') : '');
 
 /** A frase do cartão, feita pelo código (não pela IA), para a pessoa ver exatamente o que vai mudar. */
 export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
@@ -256,6 +271,33 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
         return `${a.habito_id ? 'Trocar a dieta' : 'Montar a dieta'}${a.titulo ? ` ${q(a.titulo)}` : ''}: ${rs.map(r => String(r?.nome ?? '').slice(0, 20)).join(', ')}${p}`;
       }
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
+      case 'montar_escala': return `Montar a escala ${Array.isArray(a.ciclo) ? `(${a.ciclo.length} dias no ciclo)` : String(a.escala ?? '').slice(0, 10)} a partir de ${dm(a.primeiro_dia)}${a.entrada ? `, entrada ${a.entrada}` : ''}${a.horas ? `, ${a.horas} h` : ''}`;
+      case 'mudar_dia_da_rotina': return a.troca_com ? `Trocar ${dm(a.dia)} com ${dm(a.troca_com)} na escala` : `Na escala, ${dm(a.dia)} vira ${String(a.vira ?? '').slice(0, 20) === 'escala' ? 'o da escala' : String(a.vira ?? '').slice(0, 20)}`;
+      case 'reabrir_tarefa': return alvo ? `Desmarcar${o} (volta para aberta)` : 'Desmarcar uma tarefa feita';
+      case 'mudar_item_compra': return `Mudar ${q(a.item)} na lista:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.quantidade !== undefined ? (a.quantidade ? ` quantidade ${String(a.quantidade).slice(0, 20)}` : ' sem quantidade') : ''].filter(Boolean).join(',')}`;
+      case 'repetir_na_lista': return a.a_cada_dias ? `${q(a.item)} volta para a lista a cada ${a.a_cada_dias} dias` : `${q(a.item)} não volta mais sozinho para a lista`;
+      case 'adicionar_outra_lista': return `Pôr em ${q(a.lista)}: ${listaDeNomes(a.itens)}`;
+      case 'tirar_da_outra_lista': return `Tirar de ${q(a.lista)}: ${listaDeNomes(a.itens)}`;
+      case 'editar_gasto': return `Mudar o gasto${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia ? ` dia ${dm(a.dia)}` : '', a.tipo ? ` tipo ${String(a.tipo).slice(0, 20)}` : '', a.da_casa !== undefined ? (a.da_casa ? ' da casa' : ' só seu') : ''].filter(Boolean).join(',')}`;
+      case 'mudar_renda': return `Mudar a sua renda de todo mês para ${reais(a.valor)}${a.casa_ve === true ? ' (a casa vê)' : a.casa_ve === false ? ' (só você vê)' : ''}`;
+      case 'anotar_entrada': return `Anotar a entrada ${q(a.titulo)}, ${reais(a.valor)}${a.todo_mes ? ', todo mês' : a.mes ? ` em ${mesBr(a.mes)}` : ''}${a.so_minha === false ? ', a casa vê' : ''}`;
+      case 'editar_entrada': return `Mudar a entrada${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.todo_mes !== undefined ? (a.todo_mes ? ' todo mês' : ' só um mês') : ''].filter(Boolean).join(',')}`;
+      case 'apagar_entrada': return alvo ? `Apagar a entrada${o}` : 'Apagar uma entrada extra';
+      case 'acertar': return `Anotar acerto: você ${a.recebi ? 'recebeu de' : 'pagou a'} ${typeof a.com === 'string' ? a.com.trim().slice(0, 30) : ''} ${reais(a.valor)}`;
+      case 'apagar_acerto': return 'Apagar um acerto';
+      case 'escrever_no_mural': return `Escrever no mural: ${q(a.texto)}`;
+      case 'apagar_do_mural': return alvo ? `Apagar o recado${o}` : 'Apagar um recado do mural';
+      case 'adicionar_filme': return `Pôr ${q(a.titulo)}${a.ano ? ` (${a.ano})` : ''} em ${a.ja_vi ? 'já vistos' : 'Para ver'}`;
+      case 'marcar_filme_visto': return a.visto === false ? `Voltar${o || ' o filme'} para Para ver` : `Marcar${o || ' o filme'} como visto`;
+      case 'apagar_filme': return alvo ? `Tirar${o} da lista de filmes` : 'Tirar um filme da lista';
+      case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
+      case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
+      case 'restaurar_rotina': return 'Voltar a rotina como era';
+      case 'parar_remedio': return alvo ? `Parar o remédio${o} hoje` : 'Parar um remédio hoje';
+      case 'apagar_remedio': return alvo ? `Apagar o remédio${o}` : 'Apagar um remédio';
+      case 'abastecer': return `Anotar abastecimento de ${reais(a.valor)}${typeof a.carro === 'string' && a.carro.trim() ? ` em ${a.carro.trim().slice(0, 30)}` : ''}${a.preco_litro ? ` (${reais(a.preco_litro)} o litro)` : a.litros ? ` (${a.litros} litros)` : ''}${a.km ? `, ${a.km} km` : ''}`;
+      case 'apagar_abastecimento': return 'Apagar um abastecimento';
+      case 'pausar_dias': return a.ate ? `Pausar você até ${dm(a.ate)} (sem cobrança de tarefa nem perda de sequência)` : 'Encerrar a sua pausa hoje';
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }
   })();

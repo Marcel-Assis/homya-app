@@ -15,8 +15,8 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
-const DESTRUTIVOS = ['apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_habito', 'editar_tarefa', 'esquecer', 'mudar_plano', 'pagar_conta', 'pausar_habito', 'tirar_da_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
+const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -786,5 +786,159 @@ describe('treino e dieta cabem no banco (goals_cfg_check, 2000 bytes)', () => {
     expect(JSON.stringify(r.cfg).length).toBeLessThanOrEqual(1300);
     expect(r.cfg.ex.map((x: { n: string }) => x.n)).toEqual(expect.arrayContaining(['Supino', 'Remada', 'Exercício antigo 39']));
     expect(r.cfg.ex.some((x: { n: string }) => x.n === 'Exercício antigo 0')).toBe(false);
+  });
+});
+
+/* rodada 6 (Gus, 07/12/2026): o resto do app pela IA */
+import {
+  acharPorNome, lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada,
+  lerEdicaoEntrada, lerAcerto, lerRecado, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios,
+  lerAbastecer, lerPausaDias, type OutroLido, type HorarioLido,
+} from '../supabase/functions/homya-mcp/blocos';
+import { linhasDoRemedio } from '../src/dados/regras/remedios';
+import { lerFilme } from '../src/dados/regras/filmes';
+
+describe('o resto do app pela IA (rodada 6)', () => {
+  const OUTRO = '33333333-3333-4333-8333-333333333333';
+  const ID = '44444444-4444-4444-8444-444444444444';
+  test('mudar item da lista: acha pelo nome sem acento, pede confirmação e o que muda', () => {
+    const lista = [{ id: ID, title: 'Café', quantity: '1 un' }];
+    expect(lerMudarItem({ item: 'cafe', quantidade: '2 un' }, lista)).toEqual({ erro: expect.stringContaining('confirmado') });
+    expect(lerMudarItem({ item: 'cafe', quantidade: '2 un', confirmado: true }, lista)).toEqual({ id: ID, mudar: { quantity: '2 un' }, antes: { title: 'Café', quantity: '1 un' }, resumo: ['quantidade 2 un'] });
+    expect(lerMudarItem({ item: 'Café', quantidade: '', confirmado: true }, lista)).toMatchObject({ mudar: { quantity: null } });
+    expect(lerMudarItem({ item: 'leite', titulo: 'Leite', confirmado: true }, lista)).toEqual({ erro: expect.stringContaining('não está') });
+    expect(lerMudarItem({ item: 'café', confirmado: true }, lista)).toEqual({ erro: expect.stringContaining('Diga o que muda') });
+  });
+  test('item que volta sozinho: a cada N dias, 0 para', () => {
+    expect(lerRepetir({ item: 'Café', a_cada_dias: 15 }, HOJE)).toEqual({ nome: 'Café', dias: 15, proxima: '2026-12-18' });
+    expect(lerRepetir({ item: 'Café', a_cada_dias: 0 }, HOJE)).toEqual({ nome: 'Café', dias: null, proxima: null });
+    expect(lerRepetir({ item: 'Café', a_cada_dias: 500 }, HOJE)).toHaveProperty('erro');
+  });
+  test('outras listas: segue o "quem vê" da lista, lista nova é só minha, não repete e não mexe no mercado', () => {
+    const outros: OutroLido[] = [
+      { id: '1', list: 'Farmácia', title: 'Dipirona', done: false, private: false, created_by: EU },
+      { id: '2', list: 'Presentes', title: 'Livro', done: false, private: true, created_by: EU },
+    ];
+    expect(lerOutraLista({ lista: 'farmacia', itens: ['dipirona', 'Protetor'] }, outros)).toEqual({ lista: 'Farmácia', novos: ['Protetor'], repetidos: ['dipirona'], soMinha: false });
+    expect(lerOutraLista({ lista: 'Presentes', itens: ['Vela'] }, outros)).toMatchObject({ soMinha: true });
+    expect(lerOutraLista({ lista: 'Casa', itens: ['Lâmpada'] }, outros)).toMatchObject({ lista: 'Casa', soMinha: true });
+    expect(lerOutraLista({ lista: 'Casa', itens: ['Lâmpada'], so_minha: false }, outros)).toMatchObject({ soMinha: false });
+    expect(lerOutraLista({ lista: 'Mercado', itens: ['Arroz'] }, outros)).toHaveProperty('erro');
+    expect(linhaOutro('Lâmpada', 'Casa', true, CASA, EU)).toEqual({
+      household_id: CASA, list: 'Casa', title: 'Lâmpada', private: true, price: null, link: null, done: false, done_at: null, created_by: EU, repeat_days: null, repeat_until: null, room: null,
+    });
+    expect(textoDasOutrasListas(outros, null)).toBe('Farmácia: Dipirona\nPresentes (só sua): Livro');
+    expect(acharPorNome('LIVRO', outros).map(o => o.id)).toEqual(['2']);
+  });
+  test('mudar gasto: só os campos que vieram, no formato de expenses', () => {
+    expect(lerEdicaoGasto({ gasto_id: ID, valor: 45.5, da_casa: true, confirmado: true })).toEqual({ id: ID, mudar: { amount: 45.5, private: false }, resumo: ['R$ 45,50', 'da casa'] });
+    expect(lerEdicaoGasto({ gasto_id: ID, tipo: 'Inventado', confirmado: true })).toHaveProperty('erro');
+    expect(lerEdicaoGasto({ gasto_id: ID, valor: 10 })).toHaveProperty('erro');
+  });
+  test('renda e entradas extras', () => {
+    expect(lerRenda({ valor: 5000, confirmado: true })).toEqual({ valor: 5000, casaVe: undefined });
+    expect(lerRenda({ valor: 0, confirmado: true })).toHaveProperty('erro');
+    const e = lerNovaEntrada({ titulo: 'Freela', valor: 800 }, HOJE);
+    expect(e).toEqual({ titulo: 'Freela', valor: 800, mes: '2026-12-01', todoMes: false, soMinha: true });
+    expect(linhaEntrada(e as never, CASA, EU)).toEqual({ household_id: CASA, user_id: EU, month: '2026-12-01', title: 'Freela', amount: 800, currency: null, recurring: false, private: true });
+    expect(lerEdicaoEntrada({ entrada_id: ID, todo_mes: true, confirmado: true })).toEqual({ id: ID, mudar: { recurring: true }, resumo: ['todo mês'] });
+  });
+  test('acerto: com outra pessoa da casa, nunca com a própria', () => {
+    const ms = [{ user_id: EU, nome: 'Gus' }, { user_id: OUTRO, nome: 'Marcel' }];
+    expect(lerAcerto({ com: 'marcel', valor: 50, confirmado: true }, ms, EU)).toEqual({ outro: OUTRO, valor: 50, recebi: false });
+    expect(lerAcerto({ com: 'Marcel', valor: 50, recebi: true, confirmado: true }, ms, EU)).toMatchObject({ recebi: true });
+    expect(lerAcerto({ com: 'eu', valor: 50, confirmado: true }, ms, EU)).toHaveProperty('erro');
+    expect(lerAcerto({ com: 'Ana', valor: 50, confirmado: true }, ms, EU)).toHaveProperty('erro');
+  });
+  test('mural e filmes: as mesmas regras do app', () => {
+    expect(lerRecado({ texto: '  Comprei pão  ' })).toBe('Comprei pão');
+    expect(lerRecado({ texto: 'x'.repeat(600) })).toHaveLength(500);
+    expect(lerRecado({ texto: ' ' })).toHaveProperty('erro');
+    for (const t of ['Duna 2021', 'Duna (2021)', 'Oppenheimer', 'Blade Runner 2049']) {
+      const app = lerFilme(t, 2026), ia = lerNovoFilme({ titulo: t }, 2026) as { titulo: string; ano: number | null };
+      expect([ia.titulo, ia.ano]).toEqual([app.title, app.year]);
+    }
+    expect(linhaFilme({ titulo: 'Duna', ano: 2021, jaVi: true }, CASA, EU, HOJE)).toMatchObject({ watched_on: HOJE, watched_by: [EU], tmdb_id: null, created_by: EU });
+    expect(vistoDoFilme(true, [OUTRO, EU], EU, HOJE)).toEqual({ watched_on: HOJE, watched_by: [OUTRO, EU] });
+    expect(vistoDoFilme(false, [EU], EU, HOJE)).toEqual({ watched_on: null, watched_by: [], session_at: null });
+  });
+  test('remédio: as mesmas linhas do app (linhasDoRemedio), todo dia e dias da semana', () => {
+    const r = lerNovoRemedio({ nome: 'Amoxicilina', dose: '1 comprimido', horarios: ['20:00', '8:00'], ate: '2026-12-10' }, HOJE);
+    expect(r).toMatchObject({ horarios: ['08:00', '20:00'], semana: null, inicio: HOJE, ate: '2026-12-10', soMinha: true });
+    const ia = linhasDoNovoRemedio(r as never, 'g1', CASA, EU);
+    const app = linhasDoRemedio({ nome: 'Amoxicilina', dose: '1 comprimido', modo: 'd', semana: [], cada: 2, horarios: [{ h: '20:00', d: '' }, { h: '08:00', d: '' }], inicio: HOJE, ate: '2026-12-10', como: '', aviso: 0, soEu: true }, 'g1');
+    expect(ia.map(({ household_id: _h, points: _p, created_by: _c, ...x }) => x)).toEqual(app);
+    const s = lerNovoRemedio({ nome: 'Vitamina D', horarios: ['09:00'], dias_da_semana: [1, 4] }, HOJE);
+    const appS = linhasDoRemedio({ nome: 'Vitamina D', dose: '', modo: 'w', semana: [1, 4], cada: 2, horarios: [{ h: '09:00', d: '' }], inicio: HOJE, ate: '', como: '', aviso: 0, soEu: true }, 'g2');
+    expect(linhasDoNovoRemedio(s as never, 'g2', CASA, EU).map(({ household_id: _h, points: _p, created_by: _c, ...x }) => x)).toEqual(appS);
+    expect(lerNovoRemedio({ nome: 'X', horarios: ['25:00'] }, HOJE)).toHaveProperty('erro');
+    expect(lerNovoRemedio({ nome: 'X', horarios: ['08:00'], ate: '2026-12-01' }, HOJE)).toHaveProperty('erro');
+    const hs = ia.map((x, i) => ({ ...x, id: `t${i}`, status: 'open' })) as unknown as HorarioLido[];
+    const rs = remediosDe(hs);
+    expect(rs).toEqual([{ id: 'g1', nome: 'Amoxicilina', dose: '1 comprimido', horarios: ['08:00', '20:00'], dias_da_semana: null, ate: '2026-12-10', ativo: true, so_minha: true, seu: EU }]);
+    expect(textoDosRemedios(rs)).toBe('- Amoxicilina (1 comprimido): 08:00, 20:00 todo dia, até 10/12 · id g1');
+  });
+  test('abastecer: o carro único, o preço dito, pelos litros ou o último', () => {
+    const carros = [{ id: 'c1', name: 'Onix' }];
+    const ult = [{ car_id: 'c1', fuel: 'g', price: 6.19 }];
+    expect(lerAbastecer({ valor: 200 }, HOJE, carros, ult)).toEqual({ carro: carros[0], valor: 200, preco: 6.19, fuel: 'g', km: null, cheio: false, dia: HOJE });
+    expect(lerAbastecer({ valor: 200, litros: 40 }, HOJE, carros, ult)).toMatchObject({ preco: 5 });
+    expect(lerAbastecer({ valor: 200, combustivel: 'etanol' }, HOJE, carros, ult)).toHaveProperty('erro');
+    expect(lerAbastecer({ valor: 200 }, HOJE, [], ult)).toEqual({ erro: expect.stringContaining('não tem carro') });
+    expect(lerAbastecer({ valor: 200, carro: 'Moto' }, HOJE, [...carros, { id: 'c2', name: 'Moto' }], ult)).toHaveProperty('erro'); // sem preço da moto
+    expect(lerAbastecer({ valor: 200 }, HOJE, [...carros, { id: 'c2', name: 'Moto' }], ult)).toEqual({ erro: expect.stringContaining('Qual carro') });
+  });
+  test('pausar por uns dias: até 30 dias, "" encerra', () => {
+    expect(lerPausaDias({ ate: '2026-12-10', confirmado: true }, HOJE)).toEqual({ ate: '2026-12-10' });
+    expect(lerPausaDias({ ate: '', confirmado: true }, HOJE)).toEqual({ ate: null });
+    expect(lerPausaDias({ ate: '2027-02-10', confirmado: true }, HOJE)).toHaveProperty('erro');
+    expect(lerPausaDias({ ate: '2026-12-01', confirmado: true }, HOJE)).toHaveProperty('erro');
+  });
+});
+
+import { lerEscala, cfgComEscala, lerMudarDiaDaRotina, viraDeAntes, proximosDiasDaRotina, tipoPeloNome, type CfgRotinaCheia } from '../supabase/functions/homya-mcp/blocos';
+import { idDoTipo, novaEscala, trocarDias, type CfgRotina } from '../src/dados/regras/rotina';
+
+describe('escala de plantão pela IA', () => {
+  const dias = (c: CfgRotinaCheia, de: string, n: number) => proximosDiasDaRotina(c, de, n).map(x => x.tipo);
+  test('12x36 do zero: trabalho no primeiro dia e folga no seguinte, com o turno dito', () => {
+    const p = lerEscala({ escala: '12x36', primeiro_dia: '2026-12-08', entrada: '19:00', horas: 12, confirmado: true });
+    const c = cfgComEscala(null, p as never);
+    expect(dias(c, '2026-12-07', 5)).toEqual([null, 'Trabalho', 'Folga', 'Trabalho', 'Folga']);
+    const turno = c.tipos[0].blocos.find(b => b.papel === 'turno') as { h: string; dur: number };
+    expect([turno.h, turno.dur]).toEqual(['19:00', 720]);
+    expect(lerEscala({ ciclo: ['folga', 'trabalho'], primeiro_dia: '2026-12-08', confirmado: true })).toHaveProperty('erro');
+    expect(lerEscala({ escala: '12x36', primeiro_dia: '2026-12-08' })).toHaveProperty('erro');
+  });
+  test('escala nova não muda o passado (novaEscala do app) e reaproveita trabalho e folga', () => {
+    const c0 = cfgComEscala(null, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-01', confirmado: true }) as never);
+    const p = lerEscala({ ciclo: ['trabalho', 'folga', 'folga'], primeiro_dia: '2026-12-10', confirmado: true }) as never;
+    const c1 = cfgComEscala(c0, p);
+    expect(c1.tipos).toHaveLength(2);
+    const app = novaEscala(c0 as unknown as CfgRotina, { desde: '2026-12-10', nome: 'Minha escala', ciclo: [c0.tipos[0].id, c0.tipos[1].id, c0.tipos[1].id] });
+    for (const d of ['2026-12-05', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-13']) expect(idDoTipo(c1 as unknown as CfgRotina, d)).toBe(idDoTipo(app, d));
+    expect(dias(c1, '2026-12-08', 6)).toEqual(['Folga', 'Trabalho', 'Trabalho', 'Folga', 'Folga', 'Trabalho']);
+  });
+  test('turno novo numa escala futura não muda os dias de antes', () => {
+    const c0 = cfgComEscala(null, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-01', entrada: '07:00', confirmado: true }) as never);
+    const c1 = cfgComEscala(c0, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-09', entrada: '19:00', confirmado: true }) as never);
+    const turno = (d: string) => blocosDaRotina(tipoDoDiaDaRotina(c1 as never, d)).find(b => b.papel === 'turno')?.inicio;
+    expect(turno('2026-12-01')).toBe('07:00');
+    expect(turno('2026-12-09')).toBe('19:00');
+    expect(c1.tipos.filter(t => !t.arq).map(t => t.nome).sort()).toEqual(['Folga', 'Trabalho']);
+  });
+  test('trocar uma folga e trocar dois dias: as mesmas trocas do app, e o desfazer volta', () => {
+    const c = cfgComEscala(null, lerEscala({ escala: '12x36', primeiro_dia: '2026-12-08', confirmado: true }) as never);
+    const r = lerMudarDiaDaRotina({ dia: '2026-12-09', vira: 'plantão', confirmado: true }, c, HOJE) as { cfg: CfgRotinaCheia; resumo: string };
+    expect(r.resumo).toBe('09/12 vira Trabalho');
+    expect(dias(r.cfg, '2026-12-08', 3)).toEqual(['Trabalho', 'Trabalho', 'Trabalho']);
+    expect(viraDeAntes(c, '2026-12-09')).toBe('escala');
+    const volta = lerMudarDiaDaRotina({ dia: '2026-12-09', vira: viraDeAntes(c, '2026-12-09'), confirmado: true }, r.cfg, HOJE) as { cfg: CfgRotinaCheia };
+    expect(volta.cfg.trocas).toEqual({});
+    const t = lerMudarDiaDaRotina({ dia: '2026-12-08', troca_com: '2026-12-09', confirmado: true }, c, HOJE) as { cfg: CfgRotinaCheia; resumo: string };
+    expect(t.cfg.trocas).toEqual(trocarDias(c as unknown as CfgRotina, '2026-12-08', '2026-12-09').trocas);
+    expect(dias(t.cfg, '2026-12-08', 2)).toEqual(['Folga', 'Trabalho']);
+    expect(tipoPeloNome(c, 'férias')).toHaveProperty('erro');
+    expect(tipoPeloNome(c, 'livre')).toBe('livre');
   });
 });
