@@ -98,7 +98,8 @@ export type TudoDaCasa = Dados & {
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
 };
-export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
+/* source 'presente' = o presente de 14 dias; teste = presente ou período grátis da loja; casa = false é o Plus Só Eu (v202) */
+export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null; source?: string | null; teste?: boolean | null; casa?: boolean | null };
 export type Perfil = {
   stats: Stats | null;
   presente: Presente | null;

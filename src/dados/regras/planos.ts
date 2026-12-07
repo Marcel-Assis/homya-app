@@ -56,7 +56,8 @@ export const fraseDoLimite = (k: string) => {
    (v197: quem divide a casa com quem assinou soma no mesmo pacote). A IA é só do Plus (Gus 06/12/2026, v200): no Grátis, 0;
    nos 7 dias grátis, 10 no total (Gus 06/12 20:32Z: Plus 300, teste 10), para o teste não pesar no custo */
 /* o Plus Só Eu tem 100 por mês, só da pessoa (Gus, 06/12/2026, cartão das 20:32Z) */
-export const PLAN_IA = { gratis: 0, teste: 10, plus: 300, eu: 100 } as const;
+/* Grátis: 3 pedidos de boas-vindas, uma vez só (v202, Gus 06/12/2026): o servidor conta desde sempre, não volta no dia 1 */
+export const PLAN_IA = { gratis: 3, teste: 10, plus: 300, eu: 100 } as const;
 export const PLAN_PLUS = [
   'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
@@ -108,7 +109,7 @@ export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MON
 /* a linha dos pedidos acompanha o plano escolhido (Casa 300, Só Eu 100) */
 export const tabelaPlus = (tipo: TipoPlus = 'plus'): [string, string, string][] => [
   ['Finanças da casa: contas, quem paga, o mês fechado', '', '✓'],
-  ['Pedidos à IA por mês', PLAN_IA.gratis ? `${PLAN_IA.gratis}` : '', `${PLAN_IA[tipo]}`],
+  ['Pedidos à IA (no Grátis, só os primeiros)', `${PLAN_IA.gratis}`, `${PLAN_IA[tipo]} por mês`],
   ['Tarefas que se repetem sozinhas', '3', 'todas'],
   ['Hábitos', '3', 'todos'],
   ['Preço de cada item, por mercado', '', '✓'],
@@ -125,8 +126,9 @@ export const planosLigados = (flags: Record<string, unknown> | null | undefined)
 export const planoAtivo = (p: Plano | null | undefined, agora = new Date()) => !!p && (!!p.lifetime || !p.until || new Date(p.until) > agora);
 /* o plano que vale agora: o Plus de qualquer pessoa da casa vale para todos (Gus, 05/12/2026); a leitura de user_plans já traz só
    os planos de quem mora na casa aberta (RLS user_plans_read) */
-export function planoDe(_eu: string, planos: Plano[] | null): Nivel {
-  return (planos || []).some(p => planoAtivo(p)) ? 'plus' : 'free';
+/* o Plus da pessoa: o plano dela (Casa ou Só Eu) ou o Plus Casa de alguém da casa; o Só Eu de outra pessoa não vale (v202, casa = false) */
+export function planoDe(eu: string, planos: Plano[] | null): Nivel {
+  return (planos || []).some(p => planoAtivo(p) && (p.user_id === eu || p.casa !== false)) ? 'plus' : 'free';
 }
 export const meuPlano = (eu: string, planos: Plano[] | null) => (planos || []).find(p => p.user_id === eu && planoAtivo(p)) || null;
 export function limite(k: string, ligado: boolean, nivel: Nivel) {
@@ -179,11 +181,15 @@ export function resumoDoPlano(a: {
   uso: { mes: string; usados: number; limite: number; teste?: boolean } | null;
   mes: string;
   usos: Partial<Record<'rotinas' | 'goals' | 'bills', number>>;
+  /* o dia em que acaba o presente de 14 dias (dd/mm), quando o Plus da pessoa é ele */
+  presenteAte?: string;
 }): { titulo: string; detalhe: string; linhas: LinhaDoPlano[]; botao: string } {
   const uso = a.uso && a.uso.mes === a.mes && a.uso.limite > 0 ? a.uso : null;
   const ia: LinhaDoPlano[] = uso ? [{ nome: 'Pedidos à IA neste mês', usados: Math.min(uso.usados, uso.limite), limite: uso.limite }] : [];
   if (a.plano === 'plus') {
     const teste = !!uso?.teste;
+    if (a.presenteAte)
+      return { titulo: 'Presente de Homya Plus', detalhe: `Vale até ${a.presenteAte}. Depois, volta ao Grátis sem cobrar nada.`, linhas: ia, botao: 'Ver os planos' };
     return {
       titulo: teste ? 'Homya Plus, no teste grátis' : 'Homya Plus',
       detalhe: teste ? 'Tudo do Plus liberado enquanto durar o teste.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a IA do Homya.',
@@ -202,4 +208,32 @@ export function resumoDoPlano(a: {
     linhas,
     botao: 'Ver o Homya Plus',
   };
+}
+
+/* o fim do presente de 14 dias (print 8, ok do Gus 06/12/2026): a janela aparece uma vez, até 30 dias depois de acabar, para quem
+   ficou no Grátis. Mostra o que a casa fez no período (só o que aconteceu, sem número inventado) e o que muda no Grátis */
+export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = new Date()): { de: string; ate: string } | null {
+  if ((planos || []).some(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false))) return null;
+  const p = (planos || []).find(x => x.user_id === eu && x.source === 'presente' && !!x.until);
+  if (!p?.until) return null;
+  const fim = new Date(p.until);
+  const dias = (agora.getTime() - fim.getTime()) / 86_400_000;
+  if (dias < 0 || dias > 30) return null;
+  const ini = new Date(fim.getTime() - 14 * 86_400_000);
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
+  return { de: ymd(ini), ate: ymd(fim) };
+}
+export function feitoNoPresente(
+  d: { pagamentos: { paid: boolean | null; paid_on: string | null }[]; conclusoes: { completed_at: string }[]; gastos: { day: string }[] },
+  de: string,
+  ate: string,
+): [string, number][] {
+  const no = (s: string | null | undefined) => !!s && s.slice(0, 10) >= de && s.slice(0, 10) <= ate;
+  return (
+    [
+      ['Contas pagas', d.pagamentos.filter(p => p.paid && no(p.paid_on)).length],
+      ['Tarefas feitas', d.conclusoes.filter(c => no(c.completed_at)).length],
+      ['Gastos anotados', d.gastos.filter(g => no(g.day)).length],
+    ] as [string, number][]
+  ).filter(([, n]) => n > 0);
 }

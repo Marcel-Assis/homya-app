@@ -64,7 +64,7 @@ funcionalidades:
     descricao: Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos.
     onde: Seu perfil › Homya Plus (/eu/plus)
     arquivos: ["src/app/(abas)/eu/plus.tsx"]
-    simbolos: [src/components/eu/Planos.tsx#Planos, src/components/eu/Planos.tsx#JanelaPlanos, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
+    simbolos: [src/components/eu/Planos.tsx#Planos, src/components/eu/Planos.tsx#JanelaPlanos, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
     plataforma: "celular com flags.planos; web: Plus para todos"
     integracoes: [I28]
     regras:
@@ -80,6 +80,12 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#TIPOS_A_VENDA
     - regra: 'O cartão "Seu plano" no alto de Seu perfil mostra o plano, os pedidos à IA do mês e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052).'
       evidencia: src/dados/regras/planos.ts#resumoDoPlano
+    - regra: 'Presente de 14 dias (DEC-M-052, v202): quem cria a casa no app da loja, com os planos ligados, ganha 14 dias de Plus Casa com 10 pedidos à IA, uma vez por pessoa e por casa, sem cartão; as boas-vindas mostram até quando vale. Na web não abre.'
+      evidencia: src/dados/boasvindas.ts#abrirPresente
+    - regra: 'Fim do presente: uma vez, no Hoje, até 30 dias depois, para quem ficou no Grátis: o que a casa fez no período (só o que aconteceu), o que muda no Grátis e o caminho para o Plus.'
+      evidencia: src/dados/regras/planos.ts#presenteQueAcabou
+    - regra: 'O Plus Só Eu de outra pessoa da casa não libera o Plus para os outros (user_plans.casa = false).'
+      evidencia: src/dados/regras/planos.ts#planoDe
     - regra: 'No Grátis, cada aba (Dinheiro, Casa, Compras, Pessoal) tem um cartão do resultado com os números escondidos; "Agora não" esconde por 30 dias. No Dinheiro, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão.'
       evidencia: src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado
     - regra: 'Todo convite ao Plus mostra o que a pessoa perde no Grátis, com os dados dela (DEC-M-051): a caixa "O que fica de fora no Grátis" no alto da tela do Plus e no fim de Finanças no Grátis (o que já saiu no mês, quem deve, os meses fechados, as idas com preço, o mês que sai da tela e a IA), sem culpa.'

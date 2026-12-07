@@ -47,7 +47,7 @@ import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
 import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { PLAN_IA, PLAN_TRIAL } from '@/dados/regras/planos';
+import { PLAN_IA, PLAN_TRIAL, planoDe } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -327,6 +327,8 @@ export default function Pedir() {
   const travaDesfazer = useRef(new Set<string>());
 
   const [lida, setLida] = useState(false);
+  /* o plano mudou (assinou pelo convite do chat, o presente começou ou acabou): o uso é lido de novo */
+  const plusAgora = !!eu && planoDe(eu, dados.perfil.planos) === 'plus';
   const [uso, setUsoLocal] = useState<UsoIA | null>(null);
   /* o uso que o servidor mandou também fica no aparelho, para o contador do campo das abas (usoIA.ts) */
   const setUso = useCallback((u: UsoIA | null) => {
@@ -335,8 +337,9 @@ export default function Pedir() {
   }, []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
-  // limite 0 = Grátis (v200): a IA é do Plus; o convite fica no lugar da conversa e do campo
-  const semIA = !liberado || (!!uso && uso.limite === 0 && !uso.plus);
+  // Grátis sem pedidos (os 3 de boas-vindas acabaram, v202): o convite do Plus fica no lugar da conversa e do campo
+  // (só com a conversa vazia: a resposta que gastou o último pedido, com os Aplicar e o Desfazer, continua à vista; o servidor recusa o próximo)
+  const semIA = !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
   const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
   /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;
@@ -427,7 +430,7 @@ export default function Pedir() {
   /* o uso do mês aparece ao abrir, antes do primeiro pedido */
   useEffect(() => {
     if (liberado && aceito) buscarUso().then(u => u && setUso(u));
-  }, [liberado, aceito, setUso]);
+  }, [liberado, aceito, setUso, plusAgora]);
   const mudar = (f: (x: MensagemChat[]) => MensagemChat[]) =>
     setMs(atual => {
       const nova = f(atual);

@@ -8,7 +8,7 @@
    criar e gravar, em dados/boasvindas.ts. */
 import { useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
-import { KeyboardAvoidingView, Pressable, ScrollView, Share, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Bell,
@@ -17,6 +17,7 @@ import {
   ChartPie,
   ChevronLeft,
   Flag,
+  Gift,
   Heart,
   House,
   KeyRound,
@@ -40,7 +41,9 @@ import { Barra, Botao, BotaoSeda, Campo, Fichas, FundoLuz, Grupo, Icone, IconeTi
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { useAvisos } from '@/dados/avisos';
-import { comecarCasa, gravarComoConheceu } from '@/dados/boasvindas';
+import { abrirPresente, comecarCasa, gravarComoConheceu } from '@/dados/boasvindas';
+import { PLAN_IA } from '@/dados/regras/planos';
+import { curto } from '@/lib/datas';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
 import { conviteDoLink } from '@/dados/regras/link';
 import {
@@ -79,7 +82,7 @@ const IC_META: Record<Meta, LucideIcon> = {
   grande: Flag,
 };
 /* depois das perguntas: a casa é criada no "Montando" e as telas seguintes já são da casa nova */
-type Fase = 'perguntas' | 'montando' | 'avisos' | 'convite' | 'conheceu' | 'pronto';
+type Fase = 'perguntas' | 'montando' | 'avisos' | 'convite' | 'conheceu' | 'presente' | 'pronto';
 const DIAS: [number, string][] = [
   [1, 'Seg'],
   [2, 'Ter'],
@@ -260,6 +263,8 @@ export function BoasVindas() {
   const [montou, setMontou] = useState(0); // quantas linhas do "Montando" já estão feitas
   const [conheceu, setConheceu] = useState<Origem | null>(null);
   const [ligando, setLigando] = useState(false);
+  /* o presente de 14 dias (v202): só quem cria a casa, no app da loja; null = não ganhou (ou já usou), pula a tela */
+  const [presente, setPresente] = useState<{ ate: string } | null>(null);
 
   /* chegou por um link de convite: abre em "Recebi um convite", já com o código, no passo do apelido (se a pessoa ainda não escolheu) */
   const doLink = conviteDoLink(Linking.useLinkingURL());
@@ -328,6 +333,7 @@ export function BoasVindas() {
       return setErro({ campo: r.campo, msg: r.erro });
     }
     if (caminho === 'entrar') esquecerConvite();
+    else void abrirPresente(Platform.OS === 'web').then(setPresente);
     setCriada(r);
   };
   const terminar = async () => {
@@ -432,10 +438,22 @@ export function BoasVindas() {
     );
     rodape = (
       <>
-        <Botao titulo="Continuar" onPress={() => (vibrar('sucesso'), setFase('pronto'))} disabled={!conheceu} />
-        <Botao titulo="Pular" tipo="texto" onPress={() => (setConheceu(null), vibrar('sucesso'), setFase('pronto'))} className="mt-1" />
+        <Botao titulo="Continuar" onPress={() => (vibrar('sucesso'), setFase(presente ? 'presente' : 'pronto'))} disabled={!conheceu} />
+        <Botao titulo="Pular" tipo="texto" onPress={() => (setConheceu(null), vibrar('sucesso'), setFase(presente ? 'presente' : 'pronto'))} className="mt-1" />
       </>
     );
+  } else if (fase === 'presente' && presente) {
+    /* print 2 do plano do Plus (ok do Gus 06/12/2026 21:35Z): o que acontece em cada dia, sem cartão e sem cobrança */
+    topo = 'nada';
+    pergunta = sozinho ? 'Você ganhou 14 dias de Homya Plus.' : 'A casa de vocês ganhou 14 dias de Homya Plus.';
+    sub = 'Sem cartão e sem cobrança. Use tudo: as finanças da casa, as tarefas que se repetem sozinhas e a IA.';
+    corpo = (
+      <Grupo rotulo="Presente de boas-vindas">
+        <Linha icone={Gift} titulo="Hoje" detalhe={`Tudo do Plus liberado${sozinho ? '' : ' para a casa toda'}, com ${PLAN_IA.teste} pedidos à IA`} />
+        <Linha icone={CalendarDays} titulo={curto(presente.ate.slice(0, 10))} detalhe="Volta ao Grátis sem cobrar nada. Nada do que você criou é apagado." />
+      </Grupo>
+    );
+    rodape = <Botao titulo="Continuar" onPress={() => setFase('pronto')} />;
   } else if (fase === 'pronto') {
     topo = 'nada';
     pergunta = caminho === 'entrar' ? `Tudo pronto. Bem-vindo(a) à casa ${criada?.nome ?? ''}.` : sozinho ? 'Tudo pronto.' : `Tudo pronto. Bem-vindos à casa ${criada?.nome ?? ''}.`;

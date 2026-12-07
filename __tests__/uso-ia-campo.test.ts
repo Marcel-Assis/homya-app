@@ -19,3 +19,11 @@ describe('contador de pedidos da IA no campo', () => {
     expect(contadorDoCampo(null, mes)).toBeNull();
   });
 });
+
+describe('Grátis com 3 pedidos de boas-vindas (v202)', () => {
+  const mes = '2026-12-01';
+  it('conta os de boas-vindas e não promete que voltam no dia 1', () => {
+    expect(contadorDoCampo({ mes, usados: 1, limite: 3, plus: false }, mes)?.rotulo).toBe('Restam 2 pedidos de 3 de boas-vindas.');
+    expect(contadorDoCampo({ mes, usados: 3, limite: 3, plus: false }, mes)?.rotulo).toMatch(/boas-vindas acabaram/);
+  });
+});

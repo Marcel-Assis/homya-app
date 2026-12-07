@@ -298,7 +298,7 @@ export async function lerPerfil(): Promise<Partial<Perfil>> {
   const [st, gi, pl, fl, pr, od, pa] = await Promise.all([
     supabase.rpc('house_stats'),
     supabase.rpc('gift_state'),
-    supabase.from('user_plans').select('user_id,tier,until,lifetime'),
+    supabase.from('user_plans').select('user_id,tier,until,lifetime,source,teste,casa'),
     supabase.from('app_config').select('key,value').eq('key', 'flags'),
     supabase.rpc('get_prefs'),
     supabase.rpc('get_orders'),

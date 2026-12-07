@@ -934,10 +934,9 @@
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "app_config": {
-   "usadoPor": [
-    "src/dados/partes.ts#lerPerfil"
-   ],
-   "soPeloModulo": true
+   "funcionalidades": [
+    "plus"
+   ]
   },
   "assistant_runs": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1654,7 +1653,9 @@
  },
  "funcoesDoBanco": {
   "abrir_presente": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+   "funcionalidades": [
+    "plus"
+   ]
   },
   "add_repeat_items": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -4108,6 +4109,12 @@
     "design-system.seda"
    ]
   },
+  "src/components/eu/FimDoPresente.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/FormDieta.tsx": {
    "modulo": "habitos.dieta",
    "funcionalidades": [
@@ -4660,7 +4667,8 @@
   "src/dados/boasvindas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
-    "onboarding"
+    "onboarding",
+    "plus"
    ]
   },
   "src/dados/bolinhas.ts": {
@@ -5886,21 +5894,21 @@
   },
   "tabelas": {
    "total": 84,
-   "ligados": 41,
+   "ligados": 42,
    "justificados": 31,
-   "soPeloModulo": 12,
+   "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 177,
-   "ligados": 42,
-   "justificados": 111,
+   "ligados": 43,
+   "justificados": 110,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 620,
-   "ligados": 379,
+   "total": 621,
+   "ligados": 380,
    "justificados": 164,
    "soPeloModulo": 77,
    "semClassificacao": 0

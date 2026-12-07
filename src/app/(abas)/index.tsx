@@ -14,6 +14,7 @@ import { useAbrirCriar } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
+import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
@@ -303,6 +304,8 @@ export default function Hoje() {
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
+      {/* o fim do presente de 14 dias, uma vez (DEC-M-052) */}
+      <FimDoPresente />
     </TelaSeda>
   );
 }
