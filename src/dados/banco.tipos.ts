@@ -2855,6 +2855,33 @@ export type Database = {
           },
         ]
       }
+      semanas_ia: {
+        Row: {
+          completo: boolean
+          criado_em: string
+          custo_micro: number
+          semana: string
+          texto: Json
+          user_id: string
+        }
+        Insert: {
+          completo?: boolean
+          criado_em?: string
+          custo_micro?: number
+          semana: string
+          texto: Json
+          user_id: string
+        }
+        Update: {
+          completo?: boolean
+          criado_em?: string
+          custo_micro?: number
+          semana?: string
+          texto?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       settlements: {
         Row: {
           amount: number
@@ -4709,6 +4736,25 @@ export type Database = {
         Returns: string
       }
       seen_announcements: { Args: { p_ids: string[] }; Returns: undefined }
+      semana_ia_alvos: {
+        Args: { p_de: string; p_limite?: number; p_teto_micro: number }
+        Returns: {
+          objetivos: string[]
+          plus: boolean
+          resumo: Json
+          user_id: string
+        }[]
+      }
+      semana_ia_gravar: {
+        Args: {
+          p_completo: boolean
+          p_custo: number
+          p_semana: string
+          p_texto: Json
+          p_user: string
+        }
+        Returns: undefined
+      }
       set_away: { Args: { p_until: string }; Returns: Json }
       set_como_conheceu: { Args: { p_resposta: string }; Returns: undefined }
       set_completion_minutes: {
@@ -4808,6 +4854,10 @@ export type Database = {
       }
       set_rank_profile: { Args: { p_name: string }; Returns: undefined }
       set_rank_public: { Args: { p_on: boolean }; Returns: undefined }
+      set_semana_ia: {
+        Args: { p_ligada: boolean; p_objetivos?: string[] }
+        Returns: undefined
+      }
       set_share_prices: { Args: { p_on: boolean }; Returns: undefined }
       set_shopping: { Args: { p_on: boolean }; Returns: string }
       set_tela: { Args: { p_cfg: Json; p_key: string }; Returns: undefined }

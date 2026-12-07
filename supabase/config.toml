@@ -377,3 +377,6 @@ verify_jwt = false
 [functions.homya-mcp]
 verify_jwt = false
 
+[functions.semana-ia]
+verify_jwt = false
+
