@@ -3789,6 +3789,21 @@ export type Database = {
         Args: { p_l: string; p_r: string; p_s: string }
         Returns: string
       }
+      admin_dar_pedidos: {
+        Args: { p_note?: string; p_quantidade: number; p_user: string }
+        Returns: undefined
+      }
+      admin_dar_plus: {
+        Args: {
+          p_ate?: string
+          p_casa?: boolean
+          p_days?: number
+          p_lifetime?: boolean
+          p_note?: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       admin_edit_announcement: {
         Args: { p_body: string; p_id: string; p_title: string }
         Returns: undefined
@@ -3822,6 +3837,8 @@ export type Database = {
       }
       admin_overview: { Args: { p_days?: number }; Returns: Json }
       admin_people: { Args: { p_days?: number; p_q?: string }; Returns: Json }
+      admin_pessoa_plano: { Args: { p_user: string }; Returns: Json }
+      admin_planos: { Args: never; Returns: Json }
       admin_retention: { Args: { p_weeks?: number }; Returns: Json }
       admin_set_config: {
         Args: { p_key: string; p_value: Json }
