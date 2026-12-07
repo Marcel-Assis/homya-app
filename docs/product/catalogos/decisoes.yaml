@@ -1336,7 +1336,7 @@ decisoes:
   datas:
   - 06/12/2026
   fonte: 'thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:33Z ("quero que a IA faça sugestoes semanais em cada área pro usuário, sem gastar do plano dele / a notificacao e a funcionalidade de como foi sua semana sairá") e cartão das 20:36Z ("Todos, Haiku, Plus mais completo")'
-  texto: 'Toda semana a IA do Homya escreve, para cada pessoa, como foi a semana em cada área e o que melhorar pelo objetivo dela, sem gastar os pedidos do plano. Vale para todos: no Grátis, um resumo e uma sugestão; no Plus, todas as áreas, cada sugestão com o botão Aplicar. Roda em lote no domingo à noite com o Haiku e um teto de custo próprio. O pedido "Como foi sua semana?" e o aviso dele saem. Substitui o resumo semanal com o Sonnet de 03/12.'
+  texto: 'Toda semana a IA do Homya escreve, para cada pessoa, como foi a semana em cada área e o que melhorar pelo objetivo dela, sem gastar os pedidos do plano. Vale para todos: no Grátis, um resumo e uma sugestão; no Plus, todas as áreas, cada sugestão com o botão Aplicar. Roda em lote no domingo à noite com o Haiku e um teto de custo próprio. O pedido "Como foi sua semana?" e o aviso dele saem. Substitui o resumo semanal com o Sonnet de 03/12. MUDOU em 07/12/2026 (Gus, cartão das 10:47Z, "Só no Plus, teto US$ 1"): só quem tem o Plus recebe; o Grátis vê o convite com o que deixa de receber; teto de US$ 1 por mês.'
   modulos:
   - assistente
   - habitos
