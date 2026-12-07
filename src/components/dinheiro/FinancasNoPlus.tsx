@@ -1,9 +1,13 @@
 /* Finanças no Grátis (Gus, 06/12/2026: "o dinheiro todo bloqueado, mas quando o usuário abrir, mostrar o que lhe aguarda"): no lugar da
    aba, a prévia do módulo inteiro, na ordem da aba de verdade (o que falta pagar, para onde foi, quem deve para quem, o mercado contra o
    combinado e a sobra), e embaixo o teste de 7 dias com as datas. Com dados da casa, a prévia usa os dados dela e os nomes de cada um;
-   sem dados, um exemplo marcado como exemplo, sem nome de pessoa. Urgência só verdadeira: quantos dias faltam para o mês fechar. */
+   sem dados, um exemplo marcado como exemplo, sem nome de pessoa. Urgência só verdadeira: quantos dias faltam para o mês fechar.
+   Finanças explicada (Gus, 06/12/2026, 20:28Z: "não quero que a finanças seja aberta no grátis, mas que fique claro pro usuário como
+   funciona e como pode facilitar o dia a dia dele com as automatizações e organização visual"; prints v1 3 e 3b): no alto, o que o Homya
+   faz sozinho, em quatro passos; quem já anotou contas e gastos vê que estão guardados; embaixo, planilha × Homya. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Bell, CalendarCheck, RefreshCw, Users } from 'lucide-react-native';
 
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/Previas';
@@ -18,7 +22,7 @@ import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
 import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
 import { CaixaDaPerda } from '@/components/eu/CaixaDaPerda';
 import { linhaDoTeste, PLAN_TRIAL } from '@/dados/regras/planos';
-import { diasParaFecharOMes, precoEnquadrado, PROMESSA_DO_PLUS } from '@/dados/regras/resultadoPlus';
+import { diasParaFecharOMes, precoEnquadrado, textoGuardados } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -26,6 +30,13 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const nada = () => {};
+/* o que o Homya faz sozinho em Finanças, em quatro passos (prints v1 3) */
+const SOZINHO: [typeof RefreshCw, string, string][] = [
+  [RefreshCw, 'A conta se repete todo mês', 'Aluguel, luz e internet entram sozinhos, com quem paga cada um.'],
+  [Bell, 'Avisa antes de vencer', 'Ninguém paga juros por esquecimento.'],
+  [Users, 'Avisa a casa quando alguém paga', 'Sem “você pagou a luz?” no grupo.'],
+  [CalendarCheck, 'No dia 1, o mês fecha', 'Para onde foi cada real, a sobra e quem deve para quem.'],
+];
 const Maiuscula = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
 
 /* um bloco da prévia: o rótulo pequeno da seção da aba e o desenho dela */
@@ -85,18 +96,46 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
   const nomeDe = (u: string) => dados.membros.find(m => m.user_id === u)?.display_name ?? '?';
   const curto = (u: string) => (u === eu ? 'Você' : nomeDe(u).split(' ')[0]);
   const exemplo = !p.fatias.length && !p.divida;
+  const guardados = textoGuardados(d0.contas.filter(c => c.active !== false).length, d0.gastos.filter(x => String(x.day).startsWith(k.slice(0, 7))).length, mes);
   const faltam = diasParaFecharOMes(hoje);
   return (
     <View style={s.tudo}>
       <View style={s.alto}>
         <Text style={[s.rotulo, { color: cores.marca }]}>NO HOMYA PLUS</Text>
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
-          {PROMESSA_DO_PLUS}
+          Saia da planilha do mês
         </Text>
-        <Text style={[s.sub, { color: cores['texto-suave'] }]}>
-          {exemplo ? 'Assim fica o mês de uma casa no Plus (exemplo):' : `Assim fica ${mes} de vocês no Plus, com o que a casa já anotou:`}
-        </Text>
+        {guardados ? null : <Text style={[s.sub, { color: cores['texto-suave'] }]}>O Homya faz sozinho o que a planilha pede para você fazer à mão.</Text>}
       </View>
+
+      {/* o que a casa já anotou (no presente de 14 dias ou antes) fica guardado: aversão à perda, verdadeira */}
+      {guardados ? (
+        <CartaoVidro>
+          <Text style={[s.linhaTitulo, { color: cores.texto }]}>{guardados}</Text>
+          <Text style={[s.linhaDetalhe, { color: cores['texto-suave'] }]}>Nada foi apagado. Voltam inteiros quando a casa tiver o Plus.</Text>
+        </CartaoVidro>
+      ) : null}
+
+      <CartaoVidro>
+        <Text style={[s.blocoRotulo, { color: cores['texto-suave'] }]}>O QUE O HOMYA FAZ SOZINHO</Text>
+        <View style={s.passos}>
+          {SOZINHO.map(([Ic, titulo, detalhe]) => (
+            <View key={titulo} style={s.linha}>
+              <View style={[s.icone, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+                <Ic color={cores.texto} size={tam(18)} strokeWidth={(2 * 24) / tam(18)} />
+              </View>
+              <View style={s.flex}>
+                <Text style={[s.linhaTitulo, { color: cores.texto }]}>{titulo}</Text>
+                <Text style={[s.linhaDetalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </CartaoVidro>
+
+      <Text style={[s.sub, { color: cores['texto-suave'] }]}>
+        {exemplo ? 'Assim fica o mês de uma casa no Plus (exemplo):' : `Assim fica ${mes} de vocês no Plus, com o que a casa já anotou:`}
+      </Text>
 
       {/* a prévia não recebe toque: é o desenho da aba, não a aba */}
       <CartaoVidro>
@@ -153,6 +192,18 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
         </View>
       </CartaoVidro>
 
+      <CartaoVidro>
+        <View style={s.lado}>
+          <View style={s.flex}>
+            <Text style={[s.blocoRotulo, { color: cores['texto-suave'] }]}>COM PLANILHA</Text>
+            <Text style={[s.nota, { color: cores['texto-suave'] }]}>Anotar, somar, cobrar e lembrar todo mês.</Text>
+          </View>
+          <View style={s.flex}>
+            <Text style={[s.blocoRotulo, { color: cores.marca }]}>COM O HOMYA</Text>
+            <Text style={[s.nota, { color: cores['texto-suave'] }]}>Falar uma frase. O resto é sozinho.</Text>
+          </View>
+        </View>
+      </CartaoVidro>
       <CaixaDaPerda />
 
       <View ref={fim} collapsable={false}>
@@ -192,6 +243,12 @@ const s = StyleSheet.create({
   chamada: { fontSize: tam(28), lineHeight: tam(34), letterSpacing: -tam(0.7), fontFamily: FONTE.leve },
   sub: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   dentro: { gap: ESPACO_SEDA[5] },
+  passos: { gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[3] },
+  linha: { flexDirection: 'row', gap: ESPACO_SEDA[3], alignItems: 'flex-start' },
+  icone: { width: tam(36), height: tam(36), borderRadius: tam(12), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  linhaTitulo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
+  linhaDetalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
+  lado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   bloco: { gap: ESPACO_SEDA[3] },
   blocoRotulo: { fontSize: tam(11), letterSpacing: tam(1.2), fontFamily: FONTE.semi },
   nota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },

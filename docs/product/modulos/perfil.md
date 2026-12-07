@@ -55,7 +55,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (30 arquivos, 3076 linhas)
+## Código (31 arquivos, 3141 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -65,7 +65,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/ajuda.ts` | 317 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/dados/regras/perfil.ts` | 301 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
 | `src/components/eu/Ajuda.tsx` | 274 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
-| `src/app/(abas)/voce.tsx` | 226 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/app/(abas)/voce.tsx` | 225 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/components/eu/Ajustes.tsx` | 204 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias, Notificacoes, OQueAvisar, Aparencia |
 | `src/components/eu/HabitosSeda.tsx` | 181 | Os hábitos no Pessoal da Homya Seda (Gus, 04/12/2026): | CartaoVoceHoje, LinhaHabitoSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
@@ -73,6 +73,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Conta.tsx` | 136 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
+| `src/components/eu/SeuPlano.tsx` | 66 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |

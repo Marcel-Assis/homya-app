@@ -65,6 +65,17 @@ export function diasParaFecharOMes(hoje: string) {
   const [a, m, d] = hoje.split('-').map(Number);
   return new Date(a, m, 0).getDate() - d + 1;
 }
+/* Finanças no Grátis: o que a casa já anotou e fica guardado (prints v1 3b); null sem nada anotado. mes = "dezembro" */
+export function textoGuardados(contas: number, gastos: number, mes: string) {
+  if (!contas && !gastos) return null;
+  /* o português concorda com a primeira palavra (Suas contas / Seus gastos) e o particípio com o grupo (só contas: guardadas) */
+  const c = contas === 1 ? 'conta' : `${contas} contas`,
+    g = gastos === 1 ? `gasto de ${mes}` : `${gastos} gastos de ${mes}`;
+  const um = contas + gastos === 1;
+  const dono = contas ? (um ? 'Sua' : 'Suas') : um ? 'Seu' : 'Seus';
+  const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
+  return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
+}
 export const RISCO_ZERO = `${PLAN_TRIAL} dias grátis. Avisamos 2 dias antes de cobrar.`;
 
 /* ---------- os dados de cada prévia ---------- */

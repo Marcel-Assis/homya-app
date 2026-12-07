@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -228,19 +228,20 @@ describe('resposta aos poucos', () => {
 });
 
 describe('cota de pedidos da IA (v195)', () => {
-  it('IA só no Plus (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 por mês para a casa', () => {
-    expect([PEDIDOS_GRATIS, PEDIDOS_TESTE, PEDIDOS_PLUS]).toEqual([0, 10, 300]);
+  it('planos novos (v202): Grátis 3 de boas-vindas, presente 10 em 14 dias, Plus Casa 300, Só Eu 100, busca vale 3', () => {
+    expect([PEDIDOS_GRATIS, PEDIDOS_TESTE, PEDIDOS_PLUS, PEDIDOS_EU]).toEqual([3, 10, 300, 100]);
+    expect([pedidosDaResposta(0), pedidosDaResposta(2)]).toEqual([1, 3]);
   });
   it('sem Plus, o aviso convida para o Plus; no teste, diz que os pedidos do teste acabaram', () => {
     expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A IA do Homya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
     const t = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: true, teste: true, motivo: 'pessoa' });
-    expect(t).toContain('Os 10 pedidos de IA do teste grátis acabaram');
+    expect(t).toContain('Os 10 pedidos de IA do presente acabaram');
   });
   it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
-    const gratis = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: false, motivo: 'pessoa' });
-    expect(gratis).toContain('os 10 pedidos de IA deste mês');
+    const gratis = avisoDeLimite({ id: null, usados: 3, limite: 3, plus: false, motivo: 'pessoa' });
+    expect(gratis).toContain('os 3 pedidos de boas-vindas');
     expect(gratis).toContain('O resto do Homya segue normal');
-    expect(gratis).toContain('No Plus, a casa toda tem 300');
+    expect(gratis).toContain('No Plus Casa, a casa toda tem 300');
     expect(avisoDeLimite({ id: null, usados: 300, limite: 300, plus: true, motivo: 'pessoa' })).not.toContain('No Plus');
   });
   it('o teto geral pausa sem culpar a pessoa', () => {

@@ -29,11 +29,15 @@ Deno.serve(async (req) => {
 
   if (d.acao === "gravar") {
     const { error } = await db.from("user_plans").upsert({
-      user_id: d.user_id, tier: "plus", until: d.until, lifetime: false, source: d.source, teste: d.teste,
+      user_id: d.user_id, tier: "plus", until: d.until, lifetime: false, source: d.source, teste: d.teste, casa: d.casa,
       note: `revenuecat ${ev.type}`.slice(0, 200), updated_at: new Date().toISOString(),
     });
     // 500 faz o RevenueCat tentar de novo mais tarde
     if (error) return json({ error: "gravar" }, 500);
+  } else if (d.acao === "pacote") {
+    // +50 pedidos à IA no mês (v202): a função ignora o mesmo evento entregue de novo
+    const { error } = await db.rpc("ia_somar_pacote", { p_owner: d.user_id, p_evento: d.evento, p_quantidade: 50 });
+    if (error) return json({ error: "pacote" }, 500);
   } else if (d.acao === "tirar") {
     const { error } = await db.from("user_plans").delete().eq("user_id", d.user_id).in("source", ["apple", "play"]);
     if (error) return json({ error: "tirar" }, 500);
