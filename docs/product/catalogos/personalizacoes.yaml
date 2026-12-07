@@ -64,11 +64,11 @@ personalizacoes:
     modulo: personalizacao
     nome: Ícone do app
     onde: Seu perfil › Ajustes › Aparência
-    opcoes: [Preto, Branco, "cores claras (Plus)", "cores (Plus)", "Noite (Plus)", "Noite azul (Plus)"]
-    padrao: Preto
+    opcoes: [H preto, H branco, "homya. ponto verde", "homya. ponto azul, âmbar e ametista (Plus)", "homya. fundo branco"]
+    padrao: H preto
     guardado: sistema do celular (ícone alternativo)
     escopo: aparelho
-    plano: "Preto e Branco no Grátis; os outros no Plus (podeUsarIcone)"
+    plano: "O H, o ponto verde e o fundo branco no Grátis; o ponto azul, âmbar e ametista no Plus (podeUsarIcone)"
     plataforma: celular (na web não aparece)
     voltar: escolher Preto
     entre_aparelhos: não

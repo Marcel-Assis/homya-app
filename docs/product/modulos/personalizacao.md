@@ -39,7 +39,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
 | `P-APARENCIA-FUNDO` | Fundo (Luz, Curva ou Dobra; Homya Seda) | Luz | aparelho, chave homya-aparencia (campo fundo) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
-| `P-APARENCIA-ICONE` | Ícone do app | Preto | sistema do celular (ícone alternativo) | aparelho | não |
+| `P-APARENCIA-ICONE` | Ícone do app | H preto | sistema do celular (ícone alternativo) | aparelho | não |
 | `P-FOCO-EU` | O Homya mostra primeiro (O que é meu) | desligado | banco, set_tela (tela "hoje", chave foco) | pessoa | sim |
 | `P-COMPRAS-BLOCOS` | O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir) | todos ligados (BLOCOS_COMPRAS) | banco, set_tela (tela "compras") | pessoa | sim |
 | `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
@@ -54,21 +54,21 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (15 arquivos, 724 linhas)
+## Código (15 arquivos, 727 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 95 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
+| `src/components/eu/IconeDoApp.tsx` | 96 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/components/comum/Personalizar.tsx` | 57 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 40 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
-| `src/dados/regras/icone.ts` | 38 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
+| `src/dados/regras/icone.ts` | 40 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Finanças): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
@@ -109,7 +109,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-OPERACAOCI-024` [em análise] Antes de certificar backend
 - `EVO-P-08` [em análise] P-08 Personalização
 
-## Decisões do proprietário (13)
+## Decisões do proprietário (14)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -126,3 +126,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-069` Gus, 01/11/2026: A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta), (main:LEIA-ME.md#L297)
 - `DEC-M-039` Gus, 06/12/2026: O ícone do app passa a ser o "homya." escrito, branco no preto com o ponto verde (o H sai do padrão). Em Aparência dá para escolher o ponto nas outras cores da casa (azul, âmbar, ametista; Plus), o "homya." no fundo branco e o H no preto e… (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), retornos de teste e mensagem do Gus às 12:56Z ("gostei das versoes menos das do fundo verde, pode tirar elas e prosseguir"), prints em project-files/ajustes-visual-icone/6-icone-candidatos-v2-liso.png)
 - `DEC-M-044` Gus, 06/12/2026: Além da Luz, o fundo da Seda pode ser um de dois papéis de parede "dobras" bem escuros, Curva e Dobra: quase tudo preto, a luz só na borda das folhas, sem traço solto, na cor da casa (o fio de luz é laranja no verde, azul e ametista, e azu… (thread "Criar papéis de parede no estilo das dobras" (projeto Homya), mensagens do Gus às 13:51Z ("siga o padrão que eu enviei da apple, com aquele gradiente e uma escuridão profunda pra só aparecer detalhes no wallpaper, sem traços avulsos") e 14:01Z ("gostei da versão bem escuro, das duas, pode pôr essas duas como opção no app? dá pra ter variações de cores delas?"), 14:13Z ("ok mas pode escurecer mais") e 14:40Z ("nível 1 está bom"); prints em project-files/papeis-de-parede-dobras/v2 e no-app-real/mais-escuro)
+- `DEC-M-055` Gus, 07/12/2026: O ícone padrão do app volta a ser o H branco no preto (o de antes do "homya.", os mesmos arquivos). O "homya." escrito fica para escolher em Aparência: o ponto verde (o que foi padrão por um dia) e o fundo branco para todo mundo, o ponto a… (thread "Voltar o ícone do H como padrão" (projeto Homya), mensagem do Gus às 00:21Z ("vou querer o icone anterior como padrao, somente o H"))
