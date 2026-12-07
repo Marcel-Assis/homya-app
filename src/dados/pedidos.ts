@@ -13,6 +13,8 @@ import { useCtxHabitos } from './habitos';
 import { diaDeMarcar, pedidoDaSemana } from './regras/habitos/mes';
 import { ligadoNa, telaDe } from './regras/telas';
 
+/* o pedido "Como foi sua semana?" saiu (DEC-M-054); a regra fica para o histórico das notas já marcadas */
+const SEMANA_MARCADA = false;
 type DadosDaSemana = ReturnType<typeof useDados>['dados'];
 const semanaDoPedido = (ch: NonNullable<ReturnType<typeof useCtxHabitos>>, dados: DadosDaSemana) =>
   pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]);
@@ -22,7 +24,7 @@ const semanaDoPedido = (ch: NonNullable<ReturnType<typeof useCtxHabitos>>, dados
 export function useSemanaParaMarcar(): string | null {
   const { dados } = useDados();
   const ch = useCtxHabitos();
-  return useMemo(() => (ch ? (semanaDoPedido(ch, dados)?.w ?? null) : null), [ch, dados]);
+  return useMemo(() => (ch && SEMANA_MARCADA ? (semanaDoPedido(ch, dados)?.w ?? null) : null), [ch, dados]);
 }
 
 export function usePedidos(visto: string): Pedido[] {
@@ -30,7 +32,6 @@ export function usePedidos(visto: string): Pedido[] {
   const ctx = useCtxCasa();
   const { jogo } = usePerfil();
   const seq = useSequencia();
-  const ch = useCtxHabitos();
   /* o ranking só nos 3 últimos dias do mês, quando a temporada vai fechar (uma leitura por abertura) */
   const { liga } = useJogo();
   const hj = new Date(),
@@ -54,11 +55,12 @@ export function usePedidos(visto: string): Pedido[] {
       filmes: dados.filmes,
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
-      semana: ch ? semanaDoPedido(ch, dados) : null,
+      /* o pedido "Como foi sua semana?" saiu (Gus 06/12/2026, DEC-M-054): a semana agora vem escrita pela IA, na página Sua semana */
+      semana: null,
       visto,
       parados: dados.perfil.parados ?? [],
       ranking: liga && fimDoMes ? ranking : null,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, ch, jogo, seq, dados, visto, liga, fimDoMes, ranking, fin]);
+  }, [ctx, jogo, seq, dados, visto, liga, fimDoMes, ranking, fin]);
 }

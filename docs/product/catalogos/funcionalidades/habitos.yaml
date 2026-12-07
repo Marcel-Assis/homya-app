@@ -68,11 +68,18 @@ funcionalidades:
     estado: removida
   - id: habitos.semana
     nome: Sua semana e Seu mês
-    descricao: A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
+    descricao: A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês.
     onde: Pessoal › Sua semana (/eu/semana)
-    arquivos: ["src/app/(abas)/eu/semana.tsx"]
-    simbolos: ["src/app/(abas)/eu/semana.tsx#PaginaSemana", src/components/eu/SuaSemana.tsx#Semana, src/components/eu/SuaSemana.tsx#Mes, src/dados/regras/habitos/mes.ts#suaSemana, src/dados/habitos.ts#useHabitos.notaDaSemana]
-    regras_estado: nao-verificado
+    arquivos: ["src/app/(abas)/eu/semana.tsx", supabase/functions/semana-ia/index.ts, supabase/migrations/20261207090000_v203_semana_com_ia.sql]
+    simbolos: ["src/app/(abas)/eu/semana.tsx#PaginaSemana", src/components/eu/SuaSemana.tsx#Semana, src/components/eu/SuaSemana.tsx#Mes, src/dados/regras/habitos/mes.ts#suaSemana, src/components/eu/SemanaComIA.tsx#SemanaComIA, supabase/functions/semana-ia/regras.ts#lerSemana, supabase/functions/semana-ia/regras.ts#paraOPlano]
+    regras:
+    - regra: 'A semana com a IA (Gus 06/12/2026, DEC-M-054, v203): no domingo às 19h (Brasília) a função semana-ia manda os números da semana de quem ligou (tarefas, contas, gastos, hábitos e os objetivos das boas-vindas) ao Haiku e grava o texto, que só a pessoa lê. Não gasta os pedidos do plano; tem teto do mês próprio (US$ 3, HOMYA_SEMANA_TETO_MICRO).'
+      evidencia: supabase/functions/semana-ia/regras.ts#lerSemana
+    - regra: 'No Grátis, o resumo e 1 sugestão, com o convite do Plus; no Plus, cada área com a sugestão.'
+      evidencia: supabase/functions/semana-ia/regras.ts#paraOPlano
+    - regra: 'Só vai para a IA quem toca em "Receber a semana", que diz o que vai (regra 5.1.2 da Apple). O pedido "Como foi sua semana?" e a nota Produtiva/Mais ou menos/Procrastinei saíram.'
+      evidencia: src/components/eu/SemanaComIA.tsx#SemanaComIA
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: habitos.anotar
     nome: Anotar hábitos pelo texto

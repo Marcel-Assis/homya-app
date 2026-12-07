@@ -46,5 +46,11 @@
     "versao": 7,
     "verify_jwt": false,
     "entrypoint": "index.ts"
+  },
+  {
+    "slug": "semana-ia",
+    "versao": 0,
+    "verify_jwt": false,
+    "entrypoint": "index.ts"
   }
 ]
