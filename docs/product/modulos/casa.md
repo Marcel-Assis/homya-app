@@ -37,7 +37,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 - **Cômodos** (`casa.comodos`): Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
 - **Quem mora e acesso do morador** (`casa.moradores`): Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
 - **Mural e regras da casa** (`casa.mural`): Recados da casa (30 dias) e regras. Na Casa, um bloco "Mural" abaixo de "Na semana" mostra os 2 últimos recados e a linha das Anotações da casa; "Escrever" abre o mural já na janela de escrever (/casa/mural?abrir=escrever). Sozinho, o bloco mostra só as Anotações.
-- **Casa na Homya Seda (a semana da casa)** (`casa.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (em dia, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa. _Também: esta semana, casa na semana, casa seda, agenda da semana._
+- **Casa na Homya Seda (a semana da casa)** (`casa.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (quanto já foi feito, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa. _Também: esta semana, casa na semana, casa seda, agenda da semana._
 - **Votação da casa** (`casa.votos`): Decisão que vale para a casa toda (tirar tarefa, mudar a meta) passa por maioria dos responsáveis.
 - **Pedidos para você responder** (`hoje.pedidos`): Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
 
@@ -46,7 +46,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - A agenda da semana mostra as tarefas abertas da casa (sem as "só eu") que vencem até domingo, as atrasadas primeiro, sem as de dentro de um bloco aberto; a aba de um morador mostra só as dele. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#tarefasDaSemana`)
-- O cartão conta as feitas de segunda a domingo mais o que falta até domingo; em dia é a parte que não está atrasada; quem mais fez só aparece na casa toda. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#cartaoDaSemana`)
+- O cartão conta as feitas de segunda a domingo mais o que falta até domingo; o número do alto é a parte já feita ("40% feito"; antes era "em dia" e a semana sem nada feito aparecia 100%, Marcel 07/12); quem mais fez só aparece na casa toda. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#cartaoDaSemana`)
 - Na linha do cômodo a cor fica só no que pede ação (atrasada em vermelho, hoje em âmbar); em dia e sem tarefas ficam cinza. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#linhaDoComodo`)
 - Sem fileira de atalhos nem + flutuante; o resumo antigo e a liga saem do alto (a liga segue em Pontos e prêmios). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 
@@ -67,7 +67,7 @@ Estado das regras das 14 funcionalidades: 1 nos-filhos, 12 nao-verificado, 1 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (45 arquivos, 5490 linhas)
+## Código (45 arquivos, 5491 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -93,7 +93,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/CartaoDaLiga.tsx` | 112 | A liga das casas em destaque na Casa (Gus 04/12/2026: | CartaoDaLiga |
 | `src/dados/regras/editarCasa.ts` | 110 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, titulosDaLista, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji… |
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
-| `src/dados/regras/casaSeda.ts` | 88 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa |
+| `src/dados/regras/casaSeda.ts` | 89 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa |
 | `src/components/casa/CartaoDaCasa.tsx` | 83 | O cartão da casa no alto da Casa (Gus, 01/11: | CartaoDaCasa |
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
 | `src/components/casa/NaCasa.tsx` | 78 | O "Na casa": | useEventosDaCasa, PaginaNaCasa, LinhaEvento |

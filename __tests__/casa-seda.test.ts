@@ -62,7 +62,7 @@ describe('o cartão "A casa na semana"', () => {
   test('feitas da semana, o total, as atrasadas e a pílula', () => {
     const k = cartaoDaSemana(c);
     expect(k).toMatchObject({ feitas: 3, total: 6, atrasadas: 1, pilula: { tom: 'erro', texto: '1 atrasada' } });
-    expect(k.emDia).toBeCloseTo(5 / 6);
+    expect(k.feito).toBeCloseTo(3 / 6); // o que já foi feito, não o que não atrasou
   });
   test('hoje: as feitas de hoje e o que vence até hoje', () => {
     expect(cartaoDaSemana(c).hoje).toEqual({ feitas: 1, total: 3 });
@@ -73,7 +73,11 @@ describe('o cartão "A casa na semana"', () => {
   });
   test('tudo feito ganha a pílula verde; semana vazia não mede nada', () => {
     expect(cartaoDaSemana(ctx([], [feita('a', '2026-12-01', 'eu')])).pilula).toEqual({ tom: 'ok', texto: 'tudo feito' });
-    expect(cartaoDaSemana(ctx([])).emDia).toBeNull();
+    expect(cartaoDaSemana(ctx([])).feito).toBeNull();
+  });
+  test('a semana sem nada feito não aparece 100% (Marcel 07/12)', () => {
+    const k = cartaoDaSemana(ctx([tarefa('hoje', '2026-12-04'), tarefa('sabado', '2026-12-05')]));
+    expect(k).toMatchObject({ feitas: 0, total: 2, atrasadas: 0, feito: 0 });
   });
 });
 

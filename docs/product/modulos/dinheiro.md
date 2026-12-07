@@ -123,6 +123,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - O cartão do mês que fechou só aparece nos dias 1 a 3 e quando o mês anterior teve gasto; o X o esconde de vez para aquele mês. (`dinheiro.mes`; evidência: `src/dados/regras/dinheiroSeda.ts#mesQueFechou`)
 - As etapas são renda, contas que chegam todo mês, quanto e quando vence cada uma, verba do mercado e pronto. (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#ETAPAS_DO_MES`)
 - As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam). (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#CONTAS_FIXAS`)
+- As contas começam no mês que está sendo montado, mesmo com o dia já passado (antes iam para o mês seguinte e o Dinheiro pulava para ele; Marcel 07/12/2026). A que já venceu se resolve com "Já paguei". (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#formDaConta`)
 - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida). (`dinheiro.montarmes`; sem evidência)
 - O CSV usa ponto e vírgula, vírgula nos centavos e data dd/mm/aaaa, com BOM para o Excel abrir os acentos. (`dinheiro.planilha`; evidência: `src/dados/regras/planilha.ts#csvDoMes`)
 - Do extrato, as entradas ficam de fora por padrão; cada gasto passa pela fila e um só Desfazer tira todos. (`dinheiro.planilha`; evidência: `src/dados/regras/extrato.ts#lerExtrato`)

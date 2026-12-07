@@ -23,12 +23,12 @@ test('o valor no jeito brasileiro', () => {
   expect(lerReais('x')).toBeNaN();
 });
 
-test('grava como a Nova conta: todo mês e da casa; o dia que já passou começa no mês que vem (não nasce atrasada)', () => {
-  const f = formDaConta({ titulo: ' Internet ', valor: '119,90', dia: '10', varia: false }, '2026-10-01', 8);
+test('grava como a Nova conta: todo mês e da casa, no mês que está sendo montado, mesmo com o dia já passado (Marcel 07/12)', () => {
+  const f = formDaConta({ titulo: ' Internet ', valor: '119,90', dia: '10', varia: false }, '2026-10-01');
   expect(f).toMatchObject({ titulo: 'Internet', valor: 119.9, dia: 10, repete: '1', mes: '2026-10-01', soEu: false, varia: false });
-  expect(formDaConta({ ...contaDaFicha('Aluguel'), valor: '1800' }, '2026-10-01', 31).mes).toBe('2026-11-01');
-  expect(formDaConta({ ...contaDaFicha('Aluguel'), valor: '1800' }, '2026-12-01', 6).mes).toBe('2027-01-01');
-  expect(formDaConta(contaDaFicha('Luz'), '2026-10-01', 1).valor).toBeNull();
+  // montando dezembro no dia 7, o aluguel do dia 5 fica em dezembro (antes ia para janeiro)
+  expect(formDaConta({ ...contaDaFicha('Aluguel'), valor: '1800' }, '2026-12-01').mes).toBe('2026-12-01');
+  expect(formDaConta(contaDaFicha('Luz'), '2026-10-01').valor).toBeNull();
 });
 
 test('quanto deve sobrar: renda menos contas e o mercado do mês', () => {
