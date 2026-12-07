@@ -194,7 +194,8 @@ const C = createContext<Ctx | null>(null);
 /* os contadores da última leitura (house_revs), guardados com a cópia */
 type Base = { casa: string; revs: Record<string, number>; tudoEm: number };
 /* as tabelas da casa que avisam no tempo real (households vem à parte, pelo id) */
-const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => t !== 'households' && t !== 'perfil');
+/* semanas_ia é por pessoa (sem household_id): relida ao abrir Sua semana e na volta ao app (SEM_CONTADOR), sem tempo real */
+const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => t !== 'households' && t !== 'perfil' && t !== 'semanas_ia');
 
 export function DadosProvider({ children }: { children: ReactNode }) {
   const { casa, sessao } = useSessao();

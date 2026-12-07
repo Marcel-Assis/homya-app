@@ -22,13 +22,17 @@ type TextoDaSemana = { resumo: string; areas: Area[] };
 export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   const router = useRouter();
   const { cores } = useSeda();
-  const { eu, casaId, dados, carregando } = useDados();
+  const { eu, casaId, dados, carregando, recarregar } = useDados();
   const { ligados, plano } = usePerfil();
   const [ligada, setLigada] = useState<boolean | null>(null);
   const chave = eu ? `homya-semana-ia-${eu}` : '';
   useEffect(() => {
     if (chave) void ler<boolean>(chave, false).then(setLigada);
   }, [chave]);
+  // ao abrir (e ao trocar de semana): relê, porque o texto de domingo pode ter chegado com o app aberto
+  useEffect(() => {
+    if (eu) void recarregar(['semanasIA']);
+  }, [eu, w, recarregar]);
   const daSemana = dados.semanasIA.find(x => x.semana === w);
   const lido = daSemana?.texto as TextoDaSemana | null | undefined;
   // texto sem resumo ou sem áreas (um formato que mudou): não mostra nada quebrado
