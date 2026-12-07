@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao } from '@/dados/fila';
-import { usePerfil } from '@/dados/perfil';
+import { planoDe } from '@/dados/regras/planos';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -23,7 +23,6 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   const router = useRouter();
   const { cores } = useSeda();
   const { eu, casaId, dados, carregando, recarregar } = useDados();
-  const { ligados, plano } = usePerfil();
   const [ligada, setLigada] = useState<boolean | null>(null);
   const chave = eu ? `homya-semana-ia-${eu}` : '';
   useEffect(() => {
@@ -43,7 +42,8 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
     setLigada(v);
     void gravar(chave, v);
   };
-  const plusAqui = !ligados || plano === 'plus';
+  // o plano de verdade (o servidor só escreve para o Plus): na web o app libera tudo, mas a leitura não vem para o Grátis
+  const plusAqui = planoDe(eu, dados.perfil.planos) === 'plus';
 
   if (texto) {
     return (
