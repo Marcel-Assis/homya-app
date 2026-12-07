@@ -126,12 +126,21 @@
         "expo-alternate-app-icons",
         [
           {
+            "name": "HomyaVerde",
+            "ios": "./assets/images/icones/homyaverde.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/homyaverde-frente.png",
+              "backgroundColor": "#000000",
+              "monochromeImage": "./assets/images/icones/homya-mono.png"
+            }
+          },
+          {
             "name": "HomyaAzul",
             "ios": "./assets/images/icones/homyaazul.png",
             "android": {
               "foregroundImage": "./assets/images/icones/homyaazul-frente.png",
               "backgroundColor": "#000000",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+              "monochromeImage": "./assets/images/icones/homya-mono.png"
             }
           },
           {
@@ -140,7 +149,7 @@
             "android": {
               "foregroundImage": "./assets/images/icones/homyaambar-frente.png",
               "backgroundColor": "#000000",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+              "monochromeImage": "./assets/images/icones/homya-mono.png"
             }
           },
           {
@@ -149,7 +158,7 @@
             "android": {
               "foregroundImage": "./assets/images/icones/homyaametista-frente.png",
               "backgroundColor": "#000000",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+              "monochromeImage": "./assets/images/icones/homya-mono.png"
             }
           },
           {
@@ -158,7 +167,7 @@
             "android": {
               "foregroundImage": "./assets/images/icones/homyabranco-frente.png",
               "backgroundColor": "#FFFFFF",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+              "monochromeImage": "./assets/images/icones/homya-mono.png"
             }
           },
           {

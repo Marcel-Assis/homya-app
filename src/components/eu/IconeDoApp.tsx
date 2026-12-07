@@ -1,7 +1,7 @@
 /* Seu perfil › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
    é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. Os coloridos, no Grátis com os
-   planos ligados, levam o selo do Plus e abrem o convite. Desde 06/12/2026, a grade mostra o "homya." escrito (o ponto nas cores da casa) e o H
-   (ICONES_A_ESCOLHER). Some onde o celular não troca o ícone (web, Expo Go). */
+   planos ligados, levam o selo do Plus e abrem o convite. A grade mostra o H (o padrão, Gus 07/12/2026) e o "homya." escrito com o ponto nas
+   cores da casa (ICONES_A_ESCOLHER). Some onde o celular não troca o ícone (web, Expo Go). */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
@@ -16,6 +16,7 @@ import { useJanelaPlanos, useTravas } from './Plus';
 /* o require precisa do caminho escrito (o Metro não lê caminho montado) */
 const PREVIA: Record<string, number> = {
   Preto: require('../../../assets/images/icones/preto-previa.png'),
+  HomyaVerde: require('../../../assets/images/icones/homyaverde-previa.png'),
   HomyaAzul: require('../../../assets/images/icones/homyaazul-previa.png'),
   HomyaAmbar: require('../../../assets/images/icones/homyaambar-previa.png'),
   HomyaAmetista: require('../../../assets/images/icones/homyaametista-previa.png'),

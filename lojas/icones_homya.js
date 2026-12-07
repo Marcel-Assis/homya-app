@@ -1,9 +1,12 @@
 /* Os ícones do app com o "homya." escrito (Gus 06/12/2026: "trocar o logo do ícone no app, invés do H ser o homya escrito", e a
    escolha de outras variações do homya e do H; aprovou os de fundo liso, sem os de fundo verde). O padrão é o "homya." branco no preto
    com o ponto verde; as variações trocam a cor do ponto (as cores da casa da Seda), o fundo branco, e o H no preto e no branco.
+   Gus 07/12/2026 (DEC-M-052): o padrão voltou a ser o H no preto (assets/images/icon.png, a frente e o monocromático do Android, os da
+   web: os arquivos de antes do "homya.", feitos por lojas/icones.py e lojas/icones_web.py). Este gerador não mexe mais no padrão; o
+   "homya." verde virou o HomyaVerde, e os "homya." usam o monocromático próprio (icones/homya-mono.png).
    O texto precisa da Hanken Grotesk de verdade (o espaçamento entre as letras), por isso o desenho sai de um navegador.
    Para cada ícone: o do iPhone (1024, sem transparência), a frente do Android (o desenho no transparente, dentro da zona segura do
-   ícone adaptável: 66% do meio) e a prévia da grade (180). Também o ícone padrão do app.json e os da web (manifest, apple-touch).
+   ícone adaptável: 66% do meio) e a prévia da grade (180). Os da web e o padrão do app.json são o H (veja abaixo).
    Rodar da raiz: node lojas/icones_homya.js (só precisa do Playwright). */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -16,9 +19,9 @@ const H = 'M22 22H37V44.75H63V22H78V78H63V65L72.75 55.25H37V78H22Z';
 /* o ponto nas cores da casa (o acento do escuro em src/tema/seda.ts; no branco, o do claro) */
 const PONTO = { verde: '#4CC38A', azul: '#7AAEFF', ambar: '#F0A35E', ametista: '#B79CFF', verdeClaro: '#087450' };
 
-/* id (o nome nativo, igual ao app.json e a regras/icone.ts; null é o padrão), fundo, cor do desenho, cor do ponto (null = o H) */
+/* id (o nome nativo, igual ao app.json e a regras/icone.ts), fundo, cor do desenho, cor do ponto (null = o H) */
 const ICONES = [
-  [null, '#000000', '#FFFFFF', PONTO.verde],
+  ['HomyaVerde', '#000000', '#FFFFFF', PONTO.verde],
   ['HomyaAzul', '#000000', '#FFFFFF', PONTO.azul],
   ['HomyaAmbar', '#000000', '#FFFFFF', PONTO.ambar],
   ['HomyaAmetista', '#000000', '#FFFFFF', PONTO.ametista],
@@ -50,23 +53,18 @@ const desenho = (cor, ponto, tam, fundo) => {
     await p.screenshot({ path: para });
   };
   for (const [id, fundo, cor, ponto] of ICONES) {
-    const nome = (id ?? 'padrao').toLowerCase();
+    const nome = id.toLowerCase();
     /* o iPhone: o desenho em 68% da largura (o H em 56%, como o de antes) */
-    const ios = id ? path.join(PASTA, `${nome}.png`) : path.join(RAIZ, 'assets/images/icon.png');
+    const ios = path.join(PASTA, `${nome}.png`);
     await foto(desenho(cor, ponto, ponto ? 0.68 : 0.56, fundo), ios);
     /* a prévia da grade (Seu perfil › Aparência › Ícone do app) */
-    await reduzir(ios, path.join(PASTA, `${id ? nome : 'preto'}-previa.png`), 180);
+    await reduzir(ios, path.join(PASTA, `${nome}-previa.png`), 180);
     /* a frente do Android: dentro da zona segura (o "homya." em 56%, o H em 37%, como o de antes) */
-    const frente = id ? path.join(PASTA, `${nome}-frente.png`) : path.join(RAIZ, 'assets/images/android-icon-foreground.png');
+    const frente = path.join(PASTA, `${nome}-frente.png`);
     await foto(desenho(cor, ponto, ponto ? 0.56 : 0.37, 'transparent'), frente, true);
-    if (!id) {
-      /* o monocromático (o Android pinta de uma cor só) e os da web: o desenho na zona segura do maskable */
-      await foto(desenho('#FFFFFF', '#FFFFFF', 0.56, 'transparent'), path.join(RAIZ, 'assets/images/android-icon-monochrome.png'), true);
-      const web = path.join(RAIZ, 'public/icons/icon-1024.tmp.png');
-      await foto(desenho(cor, ponto, 0.56, fundo), web);
-      for (const n of [512, 192]) await reduzir(web, path.join(RAIZ, `public/icons/icon-${n}.png`), n);
-      await reduzir(ios, path.join(RAIZ, 'public/icons/icon-180.png'), 180); // o da tela inicial do iPhone (apple-touch), sem corte
-      fs.unlinkSync(web);
+    if (id === 'HomyaVerde') {
+      /* o monocromático dos "homya." (o Android pinta de uma cor só) */
+      await foto(desenho('#FFFFFF', '#FFFFFF', 0.56, 'transparent'), path.join(PASTA, 'homya-mono.png'), true);
     }
   }
   await nav.close();

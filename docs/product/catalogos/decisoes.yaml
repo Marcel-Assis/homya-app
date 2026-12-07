@@ -1196,7 +1196,7 @@ decisoes:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
-  revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado.
+  revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado. O padrão foi revisto em 07/12 pela DEC-M-052, e o H voltou a ser o padrão.
 - id: DEC-M-040
   quem: Gus
   datas:
@@ -1308,3 +1308,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a caixa parecer pressão demais, ou se a conversão não mudar.
+- id: DEC-M-052
+  quem: Gus
+  datas:
+  - 07/12/2026
+  fonte: 'thread "Voltar o ícone do H como padrão" (projeto Homya), mensagem do Gus às 00:21Z ("vou querer o icone anterior como padrao, somente o H")'
+  texto: 'O ícone padrão do app volta a ser o H branco no preto (o de antes do "homya.", os mesmos arquivos). O "homya." escrito fica para escolher em Aparência: o ponto verde (o que foi padrão por um dia) e o fundo branco para todo mundo, o ponto azul, âmbar e ametista no Plus. A grade começa pelo H no preto e no branco. Revê o padrão da DEC-M-039; o resto dela segue.'
+  modulos:
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus ou o Marcel quiserem o "homya." escrito de volta como padrão.
