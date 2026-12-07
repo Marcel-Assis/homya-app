@@ -42,6 +42,8 @@ funcionalidades:
   - id: casa.convidar
     nome: Convidar para a casa
     aliases: [convite, link de convite]
+    descricao: O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026).
+    arquivos: [public/.well-known/apple-app-site-association, public/.well-known/assetlinks.json]
     simbolos: [src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora, src/dados/convite.ts#pedirConvite, src/dados/convite.ts#abrirConvite, src/dados/conviteLink.ts#useConviteDoLink, src/dados/regras/link.ts#conviteDoLink]
     regras_estado: nao-verificado
     estado: implementada
