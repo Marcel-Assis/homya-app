@@ -3,7 +3,7 @@
 
 export const MODELO = 'claude-haiku-5-5';
 export const MAX_SAIDA = 900;
-/* teto do mês só da semana com a IA (separado da cota dos pedidos): US$ 3 em microdólares; muda pelo segredo HOMYA_SEMANA_TETO_MICRO */
+/* teto do mês só da semana com a IA (separado da cota dos pedidos): em microdólares; muda pelo segredo HOMYA_SEMANA_TETO_MICRO */
 export const TETO_PADRAO_MICRO = 1_000_000; // US$ 1 por mês (Gus 07/12/2026)
 /* true: só quem tem o Plus recebe (o Grátis vê o convite) */
 export const SO_PLUS_PADRAO = true; // só o Plus (Gus 07/12/2026, cartão das 10:47Z)
