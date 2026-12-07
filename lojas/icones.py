@@ -52,7 +52,7 @@ def com_h(img, letra, escala=1.0):
     return img
 
 
-# o Preto (o H no preto) é o padrão de novo (Gus 07/12/2026, DEC-M-052): só a prévia dele sai daqui
+# o Preto (o H no preto) é o padrão de novo (Gus 07/12/2026, DEC-M-055): só a prévia dele sai daqui
 for nome, f, letra in ICONES + [('Preto', PRETO, BRANCO)]:
     base = com_h(fundo(f), letra)
     if nome != 'Preto':

@@ -1653,6 +1653,9 @@
   }
  },
  "funcoesDoBanco": {
+  "abrir_presente": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "add_repeat_items": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2028,6 +2031,9 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "house_video_state": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "ia_somar_pacote": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "is_app_admin": {
@@ -2862,6 +2868,10 @@
    "justificativa": "Teste"
   },
   "__tests__/planos-pessoais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/plus-dois-planos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4245,6 +4255,12 @@
     "habitos.saude.respirar"
    ]
   },
+  "src/components/eu/SeuPlano.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/SuaSemana.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5583,6 +5599,7 @@
   "src/dados/regras/resultadoPlus.ts": {
    "modulo": "plus",
    "funcionalidades": [
+    "dinheiro.plus",
     "plus"
    ]
   },
@@ -5875,16 +5892,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 175,
+   "total": 177,
    "ligados": 42,
-   "justificados": 109,
+   "justificados": 111,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 618,
-   "ligados": 378,
-   "justificados": 163,
+   "total": 620,
+   "ligados": 379,
+   "justificados": 164,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

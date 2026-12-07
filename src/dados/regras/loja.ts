@@ -6,6 +6,8 @@ import type { Nivel } from './planos';
 
 export type Periodo = 'mes' | 'ano';
 export const PACOTE = (per: Periodo) => `plus_${per}`;
+/* o Plus Só Eu (Gus, 06/12/2026): pacotes do tipo Custom na oferta padrão (thread "Configurar os planos novos nas lojas") */
+export const PACOTE_EU = (per: Periodo) => `eu_${per}`;
 /* o pacote padrão que o RevenueCat cria para cada período */
 export const PACOTE_RC: Record<Periodo, string> = { mes: '$rc_monthly', ano: '$rc_annual' };
 
@@ -19,8 +21,10 @@ export type PacoteLoja = {
   };
 };
 
-export const pacoteDe = <P extends PacoteLoja>(pacotes: P[] | null | undefined, per: Periodo) =>
-  (pacotes || []).find(p => p.identifier === PACOTE(per)) || (pacotes || []).find(p => p.identifier === PACOTE_RC[per]) || null;
+export const pacoteDe = <P extends PacoteLoja>(pacotes: P[] | null | undefined, per: Periodo, tipo: 'plus' | 'eu' = 'plus') =>
+  tipo === 'eu'
+    ? (pacotes || []).find(p => p.identifier === PACOTE_EU(per)) || null
+    : (pacotes || []).find(p => p.identifier === PACOTE(per)) || (pacotes || []).find(p => p.identifier === PACOTE_RC[per]) || null;
 
 /* o pacote começa com dias grátis? (iPhone: oferta de entrada a R$ 0; Android: fase grátis na opção padrão) */
 export const temTeste = (p: PacoteLoja | null) => !!p && (p.product.introPrice?.price === 0 || !!p.product.defaultOption?.freePhase);

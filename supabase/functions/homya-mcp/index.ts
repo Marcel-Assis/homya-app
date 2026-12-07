@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -294,7 +294,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   // quanto a pessoa já usou dos pedidos do mês (Gus 04/12, v196): só lê, não gasta pedido; o app mostra embaixo do campo
   if (corpo.uso === true) {
     const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_teste: PEDIDOS_TESTE });
+    const { data, error } = await admin.rpc("assistente_ia_uso", { p_owner: eu, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU });
     return error || !data ? resp({ error: "sem uso agora" }, 503) : resp({ uso: data });
   }
 
@@ -336,7 +336,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
     const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
-      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
     });
     if (eS || !cotaS) return resp({ error: "A IA está fora do ar agora." }, 503);
     const cs = cotaS as Cota;
@@ -374,7 +374,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
   const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
-    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
+    p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
   const reserva = (cota as Cota).id;
@@ -447,7 +447,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     } finally {
       await admin.rpc("assistente_ia_reconciliar", {
         p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
-        p_latencia: Date.now() - inicio, p_resultado: resultado,
+        p_latencia: Date.now() - inicio, p_resultado: resultado, p_pedidos: pedidosDaResposta(buscas), // a busca na web vale 3 (v202)
       });
     }
   };

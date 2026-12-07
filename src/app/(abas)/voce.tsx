@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Bell, Blocks, CircleHelp, Download, Eye, FileText, Gem, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
+  Bell, Blocks, CircleHelp, Download, Eye, FileText, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
   Palette, Pause, Receipt, Shield, SlidersHorizontal, Sparkles, Star, Trash2,
 } from 'lucide-react-native';
 
@@ -24,6 +24,7 @@ import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
+import { CartaoSeuPlano } from '@/components/eu/SeuPlano';
 import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
@@ -32,7 +33,6 @@ import { usePerfil } from '@/dados/perfil';
 import { bordaDe } from '@/dados/regras/perfil';
 import { nomeDoAnel } from '@/components/bordas/Borda';
 import { pausaDeAgora } from '@/dados/regras/pontos';
-import { PLAN_NAME } from '@/dados/regras/planos';
 import { useSessao } from '@/dados/sessao';
 import { curto, hojeStr } from '@/lib/datas';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -58,7 +58,7 @@ export default function SeuPerfil() {
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
   const comIA = useIALiberada();
-  const { ctx: ctxP, jogo, ligados, plano, pausas } = usePerfil();
+  const { ctx: ctxP, jogo, pausas } = usePerfil();
   const precos = useCompartilharPrecos();
   const [valores, setValores] = useValoresNoWidget();
   const { eu } = useDados();
@@ -75,6 +75,10 @@ export default function SeuPerfil() {
       <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
       {/* notificações desligadas neste aparelho: ligar num toque, logo abaixo do cartão (Gus, 12/11) */}
       <AvisoLigarNotificacoes lugar="perfil" />
+      {/* o plano em que você está, no alto (Gus, 06/12/2026, plano de vender o Plus): no lugar da linha "Homya Plus" */}
+      <View style={s.plano}>
+        <CartaoSeuPlano />
+      </View>
 
       <View style={s.secoes}>
       <SecaoSeda titulo="Você">
@@ -92,12 +96,6 @@ export default function SeuPerfil() {
           <>
             <DivisorSeda />
             <LinhaSeda icone={Sparkles} titulo="Bordas e títulos" valor={ctxP ? nomeDoAnel(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
-          </>
-        ) : null}
-        {ligados ? (
-          <>
-            <DivisorSeda />
-            <LinhaSeda icone={Gem} titulo="Homya Plus" valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} />
           </>
         ) : null}
         {homya2 ? (
@@ -219,6 +217,7 @@ export default function SeuPerfil() {
 }
 
 const s = StyleSheet.create({
+  plano: { marginTop: ESPACO_SEDA[4] },
   secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },

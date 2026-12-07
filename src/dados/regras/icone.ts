@@ -6,7 +6,7 @@ export type IconeApp = { id: string | null; nome: string; plus: boolean };
 /* Identidade Suave (Gus 01/11): o Preto continua o padrão; os coloridos seguem as cores de destaque (PALETAS), lisos, no branco
    quente com o brilho do alto (Suave) e no azul-escuro (Noite). Os ids antigos (Sol, Magenta, Ameixa, Laranja) saíram e contam como o Preto */
 const DESTAQUES: [string, string][] = [['Indigo', 'Índigo'], ['Verde', 'Verde'], ['Rosa', 'Rosa'], ['Azul', 'Azul'], ['Violeta', 'Violeta'], ['Grafite', 'Grafite']];
-/* O H no preto é o padrão (Gus 07/12/2026, DEC-M-052: voltou depois de um dia com o "homya." escrito). O "homya." escrito (desenhos em
+/* O H no preto é o padrão (Gus 07/12/2026, DEC-M-055: voltou depois de um dia com o "homya." escrito). O "homya." escrito (desenhos em
    lojas/icones_homya.js) fica para escolher: o ponto verde e o fundo branco são de todo mundo; o ponto azul, âmbar e ametista é do Plus.
    O HPreto (o mesmo H no preto, de quando o padrão era o "homya.") sai da grade e segue na lista só para quem já usa um não perder */
 export const ICONES_APP: IconeApp[] = [

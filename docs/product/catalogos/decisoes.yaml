@@ -1196,7 +1196,7 @@ decisoes:
   - personalizacao
   - design-system
   estado: aprovada pelo proprietário
-  revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado. O padrão foi revisto em 07/12 pela DEC-M-052, e o H voltou a ser o padrão.
+  revisar_quando: Se o "homya." ficar ilegível no tamanho pequeno da tela inicial, ou quando o guia de uso da Seda for aprovado. O padrão foi revisto em 07/12 pela DEC-M-055, e o H voltou a ser o padrão.
 - id: DEC-M-040
   quem: Gus
   datas:
@@ -1309,6 +1309,41 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Se a caixa parecer pressão demais, ou se a conversão não mudar.
 - id: DEC-M-052
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:28Z ("os planos novos eu aprovo", "reavalie o valor mensal dos planos pensando no uso da IA"), cartão dos preços às 20:32Z ("Sim, como proposto") e ok dos prints às 21:35Z ("otimo"); plano em https://claude.ai/artifact/CwUsFtH2GMnk1yLjhdgZyw'
+  texto: 'O Homya Plus passa a ter dois planos, pensados no custo da IA: Plus Casa a R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA por mês para a casa, e Plus Só Eu a R$ 14,90 por mês ou R$ 129,90 por ano, com 100 pedidos só da pessoa. A busca na web conta como 3 pedidos e o pacote extra dá +50 pedidos por R$ 4,90. O teste de 7 dias da loja sai e dá lugar a um presente de 14 dias sem cartão, com 10 pedidos à IA. Seu perfil abre com o cartão "Seu plano". O site, depois das lojas, é para usar no computador, e o Plus comprado na loja vale pelo login em todo aparelho.'
+  modulos:
+  - plus
+  - perfil
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo da IA por casa passar do previsto, ou se a venda do Só Eu tirar vendas do Casa.
+- id: DEC-M-053
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:28Z ("nao quero que a finanças seja aberta no gratis, mas que fique claro pro usuario como funciona e como pode facilitar o dia a dia dele com as automatizacoes e organizacao visual") e ok dos prints às 21:35Z'
+  texto: 'Finanças continua só no Plus (DEC-M-043 fica). No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha no dia 1), compara a planilha com o Homya, mostra como fica com os dados da casa e diz quantas contas e gastos já estão guardados, esperando o Plus.'
+  modulos:
+  - dinheiro
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se pouca gente do Grátis tocar no convite da aba Finanças.
+- id: DEC-M-054
+  quem: Gus
+  datas:
+  - 06/12/2026
+  fonte: 'thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:33Z ("quero que a IA faça sugestoes semanais em cada área pro usuário, sem gastar do plano dele / a notificacao e a funcionalidade de como foi sua semana sairá") e cartão das 20:36Z ("Todos, Haiku, Plus mais completo")'
+  texto: 'Toda semana a IA do Homya escreve, para cada pessoa, como foi a semana em cada área e o que melhorar pelo objetivo dela, sem gastar os pedidos do plano. Vale para todos: no Grátis, um resumo e uma sugestão; no Plus, todas as áreas, cada sugestão com o botão Aplicar. Roda em lote no domingo à noite com o Haiku e um teto de custo próprio. O pedido "Como foi sua semana?" e o aviso dele saem. Substitui o resumo semanal com o Sonnet de 03/12.'
+  modulos:
+  - assistente
+  - habitos
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo do lote semanal passar do teto, ou se pouca gente abrir a página Sua semana.
+- id: DEC-M-055
   quem: Gus
   datas:
   - 07/12/2026

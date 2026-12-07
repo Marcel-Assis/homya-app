@@ -1,7 +1,7 @@
 /* Os ícones do app com o "homya." escrito (Gus 06/12/2026: "trocar o logo do ícone no app, invés do H ser o homya escrito", e a
    escolha de outras variações do homya e do H; aprovou os de fundo liso, sem os de fundo verde). O padrão é o "homya." branco no preto
    com o ponto verde; as variações trocam a cor do ponto (as cores da casa da Seda), o fundo branco, e o H no preto e no branco.
-   Gus 07/12/2026 (DEC-M-052): o padrão voltou a ser o H no preto (assets/images/icon.png, a frente e o monocromático do Android, os da
+   Gus 07/12/2026 (DEC-M-055): o padrão voltou a ser o H no preto (assets/images/icon.png, a frente e o monocromático do Android, os da
    web: os arquivos de antes do "homya.", feitos por lojas/icones.py e lojas/icones_web.py). Este gerador não mexe mais no padrão; o
    "homya." verde virou o HomyaVerde, e os "homya." usam o monocromático próprio (icones/homya-mono.png).
    O texto precisa da Hanken Grotesk de verdade (o espaçamento entre as letras), por isso o desenho sai de um navegador.
