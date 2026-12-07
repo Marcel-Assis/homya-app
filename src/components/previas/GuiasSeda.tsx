@@ -40,7 +40,7 @@ export const GUIAS: Record<AbaDoGuia, { chave: string; nome: string; paginas: Pa
     paginas: [
       {
         titulo: 'Aqui fica o seu dia',
-        texto: 'Esta tela mostra o que tem para hoje e amanhã: as tarefas da casa, as contas que vencem e os compromissos. O que tem horário aparece na ordem do relógio.',
+        texto: 'Esta tela mostra o que tem para hoje e amanhã: as tarefas da casa, as contas que vencem e os compromissos. O que tem horário aparece na ordem do relógio. Para ver a semana ou o mês inteiro, toque no calendário lá em cima.',
         exemplo: (
           <>
             <LinhaAgenda semana="" dia="19h" categoria="cat-limpeza" nome="Tirar o lixo" detalhe="sua vez" feito={false} aoMarcar={nada} />
