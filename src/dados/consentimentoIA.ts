@@ -22,18 +22,25 @@ async function versaoDaConta(eu: string): Promise<number> {
   }
 }
 
-async function versaoDoAparelho(eu: string): Promise<number> {
+type Guardado = { versao?: number; retirado?: boolean } | null;
+async function doAparelho(eu: string): Promise<Guardado> {
   try {
-    const v = JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? 'null') as { versao?: number } | null;
-    return v?.versao ?? 0;
+    return JSON.parse((await AsyncStorage.getItem(chave(eu))) ?? 'null') as Guardado;
   } catch {
-    return 0;
+    return null;
   }
 }
 
 export async function lerConsentimentoIA(eu: string): Promise<boolean> {
-  if ((await versaoDoAparelho(eu)) >= VERSAO_CONSENTIMENTO_IA) return true;
-  if ((await versaoDaConta(eu)) < VERSAO_CONSENTIMENTO_IA) return false;
+  const aqui = await doAparelho(eu);
+  if ((aqui?.versao ?? 0) >= VERSAO_CONSENTIMENTO_IA) return true;
+  const naConta = await versaoDaConta(eu);
+  /* retirou neste aparelho (talvez sem internet): a retirada vale mais que o ok antigo da conta, e tenta levar para a conta de novo */
+  if (aqui?.retirado) {
+    if (naConta > 0) void apagarDaConta();
+    return false;
+  }
+  if (naConta < VERSAO_CONSENTIMENTO_IA) return false;
   /* aceitou em outro aparelho ou antes de reinstalar: guarda aqui também */
   await AsyncStorage.setItem(chave(eu), JSON.stringify({ versao: VERSAO_CONSENTIMENTO_IA, em: new Date().toISOString() })).catch(() => {});
   return true;
@@ -45,7 +52,12 @@ export async function aceitarConsentimentoIA(eu: string): Promise<void> {
   supabase.auth.updateUser({ data: { consentimento_ia: VERSAO_CONSENTIMENTO_IA } }).catch(() => {});
 }
 
-export async function retirarConsentimentoIA(eu: string): Promise<void> {
-  await AsyncStorage.removeItem(chave(eu)).catch(() => {});
+async function apagarDaConta(): Promise<void> {
   await supabase.auth.updateUser({ data: { consentimento_ia: 0 } }).catch(() => {});
+}
+
+/* a retirada fica marcada no aparelho (não só apagada): sem internet, a conta ainda tem o ok antigo, e a marca impede que ele volte */
+export async function retirarConsentimentoIA(eu: string): Promise<void> {
+  await AsyncStorage.setItem(chave(eu), JSON.stringify({ versao: 0, retirado: true, em: new Date().toISOString() })).catch(() => {});
+  await apagarDaConta();
 }
