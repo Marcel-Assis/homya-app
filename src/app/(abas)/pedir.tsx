@@ -760,7 +760,7 @@ export default function Pedir() {
               </ScrollView>
             </View>
           </Animated.View>
-          <ContornoNeon raio={RAIO_SEDA.campo} forte={focado}>
+          <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
               <View style={s.campo} onTouchStart={() => trocarRodape(false)} onPointerDown={() => trocarRodape(false)}>

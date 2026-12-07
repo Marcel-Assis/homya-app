@@ -9,6 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
@@ -45,14 +46,61 @@ export function CartaoVidro({ children, estilo, solido }: { children: ReactNode;
    mora sem pesar na tela. Só enfeite: não muda o toque nem o que o leitor de tela lê. raio = o mesmo do campo (a pílula usa a meia
    altura); forte = o campo em foco (o fio acende por inteiro). */
 const SEM_LEITOR = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-export function ContornoNeon({ children, raio, forte }: { children: ReactNode; raio: number; forte?: boolean }) {
+/* vivo (Gus 06/12/2026, o chat da IA): uma luz gira devagar atrás da caixa toda e só escapa um pouco pelas bordas, como um halo
+   (o brilho que corria pela borda pareceu uma cobrinha). É um degradê cuja direção gira em volta do centro, desenhado em traços
+   largos e bem transparentes por trás do campo; roda na linha da interface (Reanimated), uma volta a cada NEON_VOLTA_MS. Quem pediu
+   menos movimento vê só a borda parada, como antes. */
+const NEON_VOLTA_MS = 8000;
+const HALO = 10; // quanto a luz pode escapar para fora da caixa, em px
+const GradienteAnimado = Animated.createAnimatedComponent(LinearGradient);
+
+function LuzGirando({ w, h, r, cores }: { w: number; h: number; r: number; cores: Record<string, string> }) {
+  const gid = `luz${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = 0;
+    p.value = withRepeat(withTiming(1, { duration: NEON_VOLTA_MS, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(p);
+  }, [p]);
+  const cx = w / 2 + HALO, cy = h / 2 + HALO, R = Math.max(w, h) / 2;
+  const props = useAnimatedProps(() => {
+    const a = p.value * 2 * Math.PI;
+    const dx = Math.cos(a) * R, dy = Math.sin(a) * R;
+    return { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy };
+  });
+  const caixa = { x: HALO, y: HALO, width: w, height: h, rx: r, ry: r, fill: 'none', stroke: `url(#${gid})` } as const;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: -HALO, top: -HALO }} {...SEM_LEITOR}>
+      <Svg width={w + 2 * HALO} height={h + 2 * HALO}>
+        <Defs>
+          <GradienteAnimado id={gid} gradientUnits="userSpaceOnUse" animatedProps={props}>
+            <Stop offset="0" stopColor={cores['neon-1']} stopOpacity={0} />
+            <Stop offset="0.45" stopColor={cores['neon-1']} stopOpacity={0} />
+            <Stop offset="0.75" stopColor={cores['neon-1']} stopOpacity={0.7} />
+            <Stop offset="0.9" stopColor={cores['neon-2']} stopOpacity={1} />
+            <Stop offset="1" stopColor={cores['neon-3']} stopOpacity={1} />
+          </GradienteAnimado>
+        </Defs>
+        {/* do mais largo e apagado ao mais fino: imita o desfoque de uma luz sem pesar no aparelho */}
+        {[2, 1.6, 1.2, 0.85, 0.5].map((l, i) => (
+          <Rect key={l} {...caixa} strokeWidth={HALO * l} strokeOpacity={[0.04, 0.05, 0.07, 0.09, 0.13][i]} />
+        ))}
+        <Rect {...caixa} strokeWidth={NEON.traco * 2.5} strokeOpacity={0.5} />
+      </Svg>
+    </View>
+  );
+}
+
+export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactNode; raio: number; forte?: boolean; vivo?: boolean }) {
   const { cores, modo } = useSeda();
+  const menos = useMenosMovimento();
   const id = `neon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [t, setT] = useState({ w: 0, h: 0 });
   const m = NEON.traco / 2;
   const r = Math.max(0, Math.min(raio, t.h / 2) - m);
   return (
     <View onLayout={e => setT({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {vivo && !menos && t.w > 0 ? <LuzGirando w={t.w} h={t.h} r={Math.min(raio, t.h / 2)} cores={cores} /> : null}
       {children}
       {t.w > 0 ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill} {...SEM_LEITOR}>
