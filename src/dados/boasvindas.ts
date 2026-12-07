@@ -4,7 +4,7 @@
    que a pessoa marcou (com dias, hora e o revezamento, v197) e as necessidades escolhidas, guardadas no aparelho para o Hoje
    mostrar os primeiros passos. O convite agora é um passo das boas-vindas (não abre mais a janela "Casa criada!"). */
 import { hojeStr } from '@/lib/datas';
-import { gravar } from '@/lib/guardado';
+import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
@@ -93,17 +93,28 @@ export function gravarComoConheceu(o: Origem, casa: string) {
 }
 
 /* o presente de 14 dias do Plus (Gus 06/12/2026, DEC-M-052, v202): no fim das boas-vindas de quem cria a casa, no app da loja e com os
-   planos ligados. Espera o servidor (como create_household): o banco só dá uma vez por pessoa e por casa, e diz até quando vale.
-   Na web não abre: lá não há compra, e o presente seria gasto sem a pessoa ver a tela do Plus. */
+   planos ligados. Espera o servidor, como create_household, e não vai pela fila: a tela precisa da resposta (até quando vale) e o banco
+   decide se a pessoa ainda pode ganhar (uma vez por pessoa e por casa). Sem internet, fica um pendente no aparelho e o Hoje tenta de
+   novo ao abrir (tentarPresentePendente). Na web não abre: lá não há compra. */
+const PENDENTE = 'homya-presente-pendente';
 export async function abrirPresente(web: boolean): Promise<{ ate: string } | null> {
   if (web) return null;
   try {
-    const { data: fl } = await supabase.from('app_config').select('value').eq('key', 'flags').maybeSingle();
+    const { data: fl, error: e1 } = await supabase.from('app_config').select('value').eq('key', 'flags').maybeSingle();
+    if (e1) throw e1;
     if ((fl?.value as Record<string, unknown> | null)?.planos !== true) return null;
     const { data, error } = await supabase.rpc('abrir_presente');
+    if (error) throw error;
+    await gravar(PENDENTE, false);
     const r = data as { ok?: boolean; ate?: string } | null;
-    return !error && r?.ok && r.ate ? { ate: r.ate } : null;
+    return r?.ok && r.ate ? { ate: r.ate } : null;
   } catch {
+    await gravar(PENDENTE, true);
     return null;
   }
+}
+/** O presente que não abriu por falta de internet: tenta de novo (uma vez por abertura do Hoje). true = abriu agora. */
+export async function tentarPresentePendente(web: boolean): Promise<boolean> {
+  if (web || !(await ler<boolean>(PENDENTE, false))) return false;
+  return !!(await abrirPresente(web));
 }

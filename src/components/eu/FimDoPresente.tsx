@@ -2,11 +2,12 @@
    no Grátis. O que a casa fez no período (só números reais, os zerados somem), o que muda no Grátis sem culpa, e o caminho para o Plus.
    A regra (quando aparece, o que conta) está em regras/planos.ts: presenteQueAcabou e feitoNoPresente */
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
+import { tentarPresentePendente } from '@/dados/boasvindas';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
 import { feitoNoPresente, presenteQueAcabou } from '@/dados/regras/planos';
@@ -19,7 +20,11 @@ import { FONTE } from '@/tema/tokens';
 export function FimDoPresente() {
   const router = useRouter();
   const { cores } = useSeda();
-  const { dados, eu } = useDados();
+  const { dados, eu, recarregar } = useDados();
+  /* o presente que não abriu nas boas-vindas por falta de internet: tenta de novo uma vez ao abrir o Hoje */
+  useEffect(() => {
+    void tentarPresentePendente(Platform.OS === 'web').then(ok => ok && recarregar());
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { ligados } = usePerfil();
   const fim = ligados && eu ? presenteQueAcabou(eu, dados.perfil.planos) : null;
   const chave = fim && eu ? `homya-fim-presente-${eu}-${fim.ate}` : '';
