@@ -32,6 +32,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   goals: ['metas', 'guardarPagos'],
   goal_entries: ['metas'],
   week_checks: ['notasSemana'],
+  semanas_ia: ['semanasIA'],
   house_weeks: ['metasSemana'],
   house_votes: ['votos'],
   house_posts: ['recados'],
@@ -100,7 +101,7 @@ export function partesDe(tabelas: Iterable<string>): string[] {
 }
 
 /* tabelas cujo contador (house_revs, v97) o banco não sobe: a volta ao app relê sempre (são pequenas) */
-export const SEM_CONTADOR = ['week_checks', 'notes', 'movies', 'movie_people'];
+export const SEM_CONTADOR = ['week_checks', 'notes', 'movies', 'movie_people', 'semanas_ia'];
 
 /* volta ao app ou abertura com a cópia: as partes a reler, comparando os contadores de agora com os da última leitura.
    null: sem base para comparar (relê tudo). */

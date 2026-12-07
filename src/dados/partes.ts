@@ -258,6 +258,11 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('week_checks').select('user_id,week,rating,tags,updated_at').gte('week', somarDias(hojeStr(), -400)),
     n => ({ notasSemana: n.map(x => ({ ...x, week: dia(x.week), tags: x.tags || [] })) }),
   ),
+  /* a semana com a IA (v203): só as da própria pessoa (RLS), as últimas 8; guardada com o resto, aparece sem internet */
+  semanasIA: uma<TudoDaCasa['semanasIA']>(
+    () => supabase.from('semanas_ia').select('semana,texto').gte('semana', somarDias(hojeStr(), -60)).order('semana', { ascending: false }).limit(8),
+    n => ({ semanasIA: n.map(x => ({ ...x, semana: dia(x.semana) })) }),
+  ),
   metasSemana: uma<{ ws: string; goal: number }[]>(
     () => supabase.from('house_weeks').select('ws,goal').gte('ws', somarDias(hojeStr(), -120)),
     m => ({ metasSemana: Object.fromEntries(m.map(x => [dia(x.ws), Number(x.goal)])) }),

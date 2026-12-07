@@ -79,6 +79,8 @@ export type TudoDaCasa = Dados & {
   habitos: Habito[];
   entradas: Entrada[];
   notasSemana: NotaSemana[];
+  /* o texto da semana com a IA (public.semanas_ia, v203): texto null = a IA não conseguiu escrever naquela semana */
+  semanasIA: { semana: string; texto: unknown }[];
   /* o perfil: os números da casa (house_stats), a surpresa (gift_state), os planos (user_plans), as chaves do admin
      (app_config.flags) e as escolhas da pessoa (get_prefs: o que ela esconde, o nome no ranking). Sem resposta, fica o anterior */
   perfil: Perfil;
@@ -153,6 +155,7 @@ const VAZIO: TudoDaCasa = {
   habitos: [],
   entradas: [],
   notasSemana: [],
+  semanasIA: [],
   perfil: PERFIL_VAZIO,
   casa: INFO_VAZIA,
   metasSemana: {},
