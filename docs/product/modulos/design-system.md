@@ -31,6 +31,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
 - As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CampoIA`)
 - Contorno neon do campo da IA (Gus pediu em 06/12/2026, "neon bem sutil, como o do Gemini"; prints em project-files/ia-chat-neon): um fio de 1 px em degradê azul, violeta e rosa (neon-1 a neon-3) por cima da borda, translúcido (65% no escuro, 55% no claro), no campo do alto das abas e no do chat, onde acende por inteiro com o foco. É enfeite: não muda o toque nem o leitor de tela. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#ContornoNeon`)
+- Luz girando atrás do campo do chat da IA (Gus pediu em 06/12/2026, "a borda do chat da IA pode ter alguma animação constante?"; o brilho que corria pela borda pareceu "uma cobrinha", então virou "um brilho giratório atrás da caixa toda que sai apenas um pouco"; vídeos em project-files/ia-chat-neon/luz-girando): um degradê azul, violeta e rosa gira devagar atrás da caixa, uma volta a cada 8 s, e escapa até 10 px pelas bordas, em traços largos e transparentes que imitam um desfoque. Roda pela linha da interface (Reanimated). Só no campo do chat (vivo). Quem pediu menos movimento no aparelho vê a borda parada. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#ContornoNeon`)
 - A luz do fundo fica parada atrás da rolagem, como papel de parede (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema. (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#ChaveSeda`)
 - Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), linha do tempo (Hoje, ChartNoAxesGantt, parada; Gus escolheu às 15:41Z no lugar da órbita que girava), cesta (Compras) e pizza (Dinheiro). (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#MenuVidro`)
@@ -51,14 +52,14 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (46 arquivos, 5467 linhas)
+## Código (46 arquivos, 5515 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/ui/Seda.tsx` | 434 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
-| `src/components/ui/Seda.tsx` | 386 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
 | `src/components/ui/Lista.tsx` | 330 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 297 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
