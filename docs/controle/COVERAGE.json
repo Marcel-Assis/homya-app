@@ -1121,7 +1121,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino",
     "sync",
     "sync.copia-por-pessoa",
@@ -1159,7 +1158,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino",
     "rotina.validarplano"
    ]
@@ -1446,6 +1444,11 @@
   "reward_claims": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
+  "semanas_ia": {
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
   "settlements": {
    "funcionalidades": [
     "dinheiro",
@@ -1588,7 +1591,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino",
     "notas",
     "remedios",
@@ -1643,7 +1645,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino"
    ]
   },
@@ -1970,7 +1971,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino"
    ]
   },
@@ -2265,6 +2265,12 @@
    ],
    "soPeloModulo": true
   },
+  "semana_ia_alvos": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "semana_ia_gravar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "set_away": {
    "funcionalidades": [
     "P-PARTES",
@@ -2384,6 +2390,11 @@
   },
   "set_rank_public": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_semana_ia": {
+   "funcionalidades": [
+    "habitos.semana"
+   ]
   },
   "set_share_prices": {
    "funcionalidades": [
@@ -2941,6 +2952,10 @@
    "justificativa": "Teste"
   },
   "__tests__/seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/semana-ia.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4262,6 +4277,12 @@
     "habitos.saude.respirar"
    ]
   },
+  "src/components/eu/SemanaComIA.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
   "src/components/eu/SeuPlano.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4883,7 +4904,6 @@
     "habitos.criar",
     "habitos.pausar",
     "habitos.registrar",
-    "habitos.semana",
     "habitos.treino"
    ]
   },
@@ -5893,23 +5913,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 84,
-   "ligados": 42,
+   "total": 85,
+   "ligados": 43,
    "justificados": 31,
    "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 177,
-   "ligados": 43,
-   "justificados": 110,
+   "total": 180,
+   "ligados": 44,
+   "justificados": 112,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 621,
-   "ligados": 380,
-   "justificados": 164,
+   "total": 623,
+   "ligados": 381,
+   "justificados": 165,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

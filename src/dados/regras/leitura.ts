@@ -50,6 +50,7 @@ export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())]
 export const RPC_TABELAS: Record<string, string[]> = {
   complete_task: ['tasks', 'completions'],
   set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
+  set_semana_ia: [], // o ok e os objetivos da semana com a IA (v203): o app não lê de volta
   finish_purchase: ['shopping_items', 'shopping_templates', 'purchases', 'purchase_items', 'completions', 'tasks'],
   undo_complete: ['tasks', 'completions'],
   approve_completion: ['tasks', 'completions'],

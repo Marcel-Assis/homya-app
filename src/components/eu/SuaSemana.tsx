@@ -1,19 +1,19 @@
 /* Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: as setas para o período anterior.
-   A semana: como foi (Produtiva, Mais ou menos, Procrastinei), o que atrapalhou, uma dica, as tarefas feitas, no prazo e o
+   A semana: o texto da IA (DEC-M-054, no lugar de Produtiva/Mais ou menos/Procrastinei), uma dica, as tarefas feitas, no prazo e o
    tempo, e cada hábito comparado com a semana anterior. O mês: tarefas, dias com registro, o destaque e os hábitos.
    No Grátis (Gus, 25/10), a semana é livre e as semanas dos meses anteriores, o gráfico das semanas, a comparação com a semana
    anterior e o Seu mês são do Plus. */
 import { Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Fichas, Grupo, Icone, Linha, Texto, Divisoria } from '@/components/ui';
+import { Barras, Bloco, Blocos, Grupo, Icone, Linha, Texto, Divisoria } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { useHabitos } from '@/dados/habitos';
 import { anterior, proximo, type Ctx } from '@/dados/regras/habitos';
-import { ATRAPALHOU, faixaDaSemana, minutosTexto, NOTAS_SEMANA, seuMes, suaSemana, type LinhaHabito, variacaoTexto } from '@/dados/regras/habitos/mes';
+import { faixaDaSemana, minutosTexto, seuMes, suaSemana, type LinhaHabito, variacaoTexto } from '@/dados/regras/habitos/mes';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { iconeDo } from './IconeHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from './Plus';
+import { SemanaComIA } from './SemanaComIA';
 
 export type Periodo = 'w' | 'm';
 
@@ -53,7 +53,6 @@ function Habitos({ linhas, aoAbrir }: { linhas: LinhaHabito[]; aoAbrir: (id: str
 
 export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; atual: string; aoTrocar: (k: string) => void; aoAbrir: (id: string) => void }) {
   const { dados } = useDados();
-  const { notaDaSemana, etiquetaDaSemana } = useHabitos();
   const travas = useTravas();
   const S = suaSemana(w, c, dados.notasSemana);
   /* no Grátis, a comparação com a semana anterior vai para a prévia borrada; a semana mostra o que foi feito */
@@ -69,20 +68,10 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
         aoAntes={S.primeira || travada ? null : () => aoTrocar(anterior('week', w))}
         aoDepois={w < atual ? () => aoTrocar(proximo('week', w)) : null}
       />
-      <Divisoria titulo="Como foi?" />
-      <Fichas
-        rotulo="Como foi a semana"
-        className="mb-4"
-        opcoes={([1, 2, 3] as const).map(v => [v, NOTAS_SEMANA[v][1]] as [number, string])}
-        valor={S.nota?.rating ?? null}
-        aoTocar={v => notaDaSemana(w, v)}
-      />
-      {S.nota && S.nota.rating > 1 ? (
-        <>
-          <Divisoria titulo="O que atrapalhou" />
-          <Fichas rotulo="O que atrapalhou" className="mb-4" opcoes={ATRAPALHOU.map(t => [t, t] as [string, string])} valores={S.nota.tags} aoTocar={t => etiquetaDaSemana(w, t)} />
-        </>
-      ) : null}
+      {/* "Como foi a semana?" saiu (Gus 06/12/2026, DEC-M-054): no lugar, a semana escrita pela IA */}
+      <View className="mb-5">
+        <SemanaComIA w={w} atual={atual} />
+      </View>
       {S.dica ? (
         <Texto estilo="detalhe" tom="suave" className="mb-5 ml-2">
           {S.dica}

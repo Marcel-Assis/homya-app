@@ -85,6 +85,8 @@ async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; d
       gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
   void marcarAvisoDoDia2(a.cinco);
   await gravar(chaveMetas(casa), a.metas);
+  /* os objetivos também vão para o banco, para a semana com a IA sugerir pelo objetivo (v203); ligada só com o ok da pessoa em Sua semana */
+  chamarFuncao('set_semana_ia', { p_ligada: false, p_objetivos: a.metas }, casa);
 }
 
 /* "Como você conheceu o Homya?" (opcional): uma resposta por pessoa, pela fila; o app não lê de volta (v197) */

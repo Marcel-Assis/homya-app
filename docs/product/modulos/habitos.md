@@ -40,14 +40,17 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 - **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
 - **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
 - **Pessoal na Homya Seda** (`habitos.seda`): A aba na identidade Seda (DEC-M-020 e DEC-M-022): o nome no título, o campo da IA, o cartão Você hoje (hábitos em dia, Mover e Dormir com barra, no lugar dos três anéis), um hábito por linha com o toque do dia à direita (o humor com as cinco carinhas embaixo) e Também seu no lugar da fileira de atalhos e dos cartões de anotações e tarefas. _Também: você hoje, pessoal seda, também seu._
-- **Sua semana e Seu mês** (`habitos.semana`): A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
+- **Sua semana e Seu mês** (`habitos.semana`): A semana escrita pela IA (DEC-M-054), o resumo das tarefas e dos hábitos da semana e do mês.
 
 ### Regras
 
-Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 12 funcionalidades: 1 nos-filhos, 9 nao-verificado, 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O toque do dia de cada hábito fica à direita da linha (+ copo, ✓ fiz hoje, ▶ respirar, lutar, estudar, jejum; + registrar nos outros); tocar na linha abre o hábito. (`habitos.seda`; evidência: `src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda`)
 - Sem fileira de atalhos nem + flutuante; Anotações, Tarefas de hoje, Minhas listas, Sua semana, Seu mês, Ideias, Respirar, Pausados e Planos pessoais ficam em Também seu. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
+- A semana com a IA (Gus 06/12/2026, DEC-M-054, v203): no domingo às 19h (Brasília) a função semana-ia manda os números da semana de quem ligou (tarefas, contas, gastos, hábitos e os objetivos das boas-vindas) ao Haiku e grava o texto, que só a pessoa lê. Não gasta os pedidos do plano; tem teto do mês próprio (US$ 3, HOMYA_SEMANA_TETO_MICRO). (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#lerSemana`)
+- No Grátis, o resumo e 1 sugestão, com o convite do Plus; no Plus, cada área com a sugestão. (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#paraOPlano`)
+- Só vai para a IA quem toca em "Receber a semana", que diz o que vai (regra 5.1.2 da Apple). O pedido "Como foi sua semana?" e a nota Produtiva/Mais ou menos/Procrastinei saíram. (`habitos.semana`; evidência: `src/components/eu/SemanaComIA.tsx#SemanaComIA`)
 
 ## Personalizações (2)
 
@@ -64,7 +67,7 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 10 nao-verificado, 1 lid
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (37 arquivos, 7039 linhas)
+## Código (37 arquivos, 7028 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -82,8 +85,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
 | `src/app/(abas)/eu.tsx` | 188 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
-| `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
+| `src/components/eu/SuaSemana.tsx` | 159 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
 | `src/components/eu/Calendario.tsx` | 118 | O calendário do hábito, como no Loop e no Streaks: | diasFeitos, CalendarioHabito |
 | `src/components/eu/LinhaHabito.tsx` | 88 | A linha de um hábito (goalRow do PWA): | LinhaHabito |
