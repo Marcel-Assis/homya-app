@@ -29,8 +29,9 @@ export function tarefasDaSemana(c: CtxCasa, quem: QuemNaCasa = 'todos'): TarefaC
 }
 
 export type CartaoDaSemana = {
-  /* "88% em dia" (ou null sem nada a medir) */
-  emDia: number | null;
+  /* "40% feito": a parte da semana já feita (ou null sem nada a medir). Antes era "em dia" (o que não atrasou), e a semana sem nada
+     feito aparecia "100% em dia" (Marcel 07/12: "por que está 100% se eu não concluí as coisas de hoje?") */
+  feito: number | null;
   feitas: number;
   total: number;
   atrasadas: number;
@@ -57,7 +58,7 @@ export function cartaoDaSemana(c: CtxCasa, quem: QuemNaCasa = 'todos'): CartaoDa
     .filter(([u]) => c.membros.some(m => m.user_id === u))
     .sort((a, b) => b[1] - a[1])[0];
   return {
-    emDia: total ? (total - atrasadas) / total : null,
+    feito: total ? feitas / total : null,
     feitas,
     total,
     atrasadas,

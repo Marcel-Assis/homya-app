@@ -1,4 +1,4 @@
-/* Sugestões no Hoje (Gus 04/12): o que a IA pode resolver agora, numa linha cada, com a ação de texto à direita. O toque abre o chat
+/* Sugestões no Hoje (Gus 04/12): o que a IA pode resolver agora, numa linha cada, com a ação de texto à direita, em texto suave com › como os outros links da Seda (Gus 07/12, opção B). O toque abre o chat
    com o pedido já enviado. Na Homya Seda: CartaoVidro, sem botão colorido; só com a IA liberada e quando há o que sugerir.
    As regras ficam em src/dados/regras/sugestoesIA.ts. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -27,7 +27,7 @@ export function SugestoesIA({ itens }: { itens: SugestaoIA[] }) {
           style={[s.linha, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
           <Text style={[s.frase, { color: cores.texto }]} numberOfLines={2}>{x.frase}</Text>
           <View style={s.acao}>
-            <Text style={[s.acaoTexto, { color: cores.texto }]}>{x.acao}</Text>
+            <Text style={[s.acaoTexto, { color: cores['texto-suave'] }]}>{`${x.acao} ›`}</Text>
           </View>
         </Pressable>
       ))}
@@ -40,5 +40,5 @@ const s = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque + ESPACO_SEDA[2], gap: ESPACO_SEDA[3] },
   frase: { flex: 1, fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular },
   acao: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
-  acaoTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  acaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
 });

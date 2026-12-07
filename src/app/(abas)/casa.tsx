@@ -159,7 +159,7 @@ export default function Casa() {
             <>
               <View style={s.valorLinha}>
                 <Text style={[s.numero, { color: cores.texto }]} accessibilityLiveRegion="polite">
-                  {cartao.emDia == null ? 'Nada na semana' : `${Math.round(cartao.emDia * 100)}% em dia`}
+                  {cartao.feito == null ? 'Nada na semana' : `${Math.round(cartao.feito * 100)}% feito`}
                 </Text>
                 {cartao.pilula ? <Pilula tom={cartao.pilula.tom}>{cartao.pilula.texto}</Pilula> : null}
               </View>
