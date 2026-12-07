@@ -8,10 +8,11 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_PROPOSTAS, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -202,6 +203,30 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "registrar_progresso": return criado("apagar_registro", "registro_id");
     case "criar_meta": return criado("apagar_habito", "habito_id");
+    case "montar_treino": case "montar_dieta": {
+      // criou: volta apagando (o treino leva as tarefas dele); trocou: volta com o plano de antes
+      const id = a.habito_id ? lerId(a.habito_id) : null;
+      if (!a.habito_id) return criado("apagar_habito", "habito_id");
+      const { data: g } = id ? await c.db.from("goals").select("title,kind,cfg,private,target").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!g) return null;
+      const cfg = g.cfg as Json | null;
+      if (nome === "montar_dieta") {
+        const refeicoes = refeicoesDoCfg(cfg);
+        if (!refeicoes.length) return null;
+        return { bloco: nome, args: { habito_id: id, titulo: g.title, refeicoes, dias: Array.isArray(cfg?.wd) ? cfg!.wd : [0, 1, 2, 3, 4, 5, 6], pessoas: Number(cfg?.ppl) || 1, confirmado: true } };
+      }
+      const treinos = treinosDoCfg(cfg).filter(t => (t.exercicios as string[]).length);
+      if (!treinos.length) return null;
+      const { data: ts } = await c.db.from("tasks").select("id,title,status,created_by,recurrence_days,due_date,due_time").eq("household_id", c.casa).eq("created_by", c.eu).eq("status", "open").eq("recurrence_days", 7).limit(500);
+      const semDias = treinos.every(t => !(t.dias as number[]).length);
+      return {
+        bloco: nome,
+        args: {
+          habito_id: id, titulo: g.title, treinos, ...(semDias && Number(g.target) >= 1 && Number(g.target) <= 7 ? { vezes_por_semana: Number(g.target) } : {}),
+          por_em_tarefas: agendaJaEmTarefas(agendaDoTreino(cfg), (ts ?? []) as TarefaDaAgenda[], c.eu), so_minha: !!g.private, confirmado: true,
+        },
+      };
+    }
     case "editar_habito": case "pausar_habito": case "apagar_habito": {
       const id = lerId(a.habito_id);
       const { data: g } = id
@@ -302,6 +327,43 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!propostaValida(corpo.aplicar)) return resp({ error: "proposta inválida" }, 400);
     const { bloco, args } = corpo.aplicar as { bloco: string; args: Json };
     return resp(await aplicarUma(c, bloco, args));
+  }
+
+  // as sugestões das Análises (Gus 06/12/2026, sugestoes.ts): o mês ou o ano já somado pelo app; 1 pedido da cota, sem ferramentas
+  if (corpo.avaliar !== undefined) {
+    const resumo = lerResumo(corpo.avaliar);
+    if (!resumo) return resp({ error: "resumo inválido" }, 400);
+    if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
+    const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE,
+    });
+    if (eS || !cotaS) return resp({ error: "A IA está fora do ar agora." }, 503);
+    const cs = cotaS as Cota;
+    const usoS = { usados: cs.usados, limite: cs.limite, plus: cs.plus };
+    if (cs.id === null) return resp({ limite: true, texto: avisoDeLimite(cs), ...(cs.motivo === "pessoa" ? { uso: usoS } : {}) });
+    const inicioS = Date.now();
+    let tinS = 0, toutS = 0, resultadoS = "falha";
+    try {
+      const r = await new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 }).messages.create({
+        // effort baixo como no chat: sem ele o modelo pensa antes e o limite de saída acabava sem texto (06/12: 502 no iPhone do Gus)
+        model: MODELO_CHAT, max_tokens: MAX_SAIDA, output_config: { effort: "low" }, system: SISTEMA_SUGESTOES, messages: [{ role: "user", content: JSON.stringify(resumo) }],
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      tinS = r.usage.input_tokens; toutS = r.usage.output_tokens;
+      const txt = r.content.map(b => (b.type === "text" ? b.text : "")).join("");
+      const sug = lerSugestoes(txt);
+      resultadoS = sug ? "ok" : "invalida";
+      if (!sug) console.error("homya-sugestoes: resposta sem sugestões", r.stop_reason, r.content.map(b => b.type).join(","), txt.length);
+      return sug ? resp({ avaliacao: sug, uso: usoS }) : resp({ error: "resposta inválida" }, 502);
+    } catch (e) {
+      console.error("homya-sugestoes: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
+      return resp({ error: "A IA não respondeu agora." }, 503);
+    } finally {
+      await adminS.rpc("assistente_ia_reconciliar", {
+        p_id: cs.id, p_tokens_in: tinS, p_tokens_out: toutS, p_custo: tinS || toutS ? custoMicro(MODELO_CHAT, tinS, toutS, 0) : resultadoS === "falha" ? RESERVA_CHAT : 0,
+        p_latencia: Date.now() - inicioS, p_resultado: resultadoS,
+      });
+    }
   }
 
   const mensagens = lerConversa(corpo.mensagens);

@@ -23,7 +23,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `dinheiro` | Finanças | aba Finanças (/financas) | implementada | todos |
-| · `dinheiro.analises` | Análises | Dinheiro › Análises (/analises) | implementada | Gráficos e meses anteriores no Plus (useTravas().graficos, PreviaPlus) |
+| · `dinheiro.analises` | Análises | Finanças › Análises (/analises) | implementada | Gráficos e meses anteriores no Plus (useTravas().graficos, PreviaPlus) |
 | · `dinheiro.assinaturas` | Assinaturas nos gastos | — | implementada | todos |
 | · `dinheiro.bolsos` | Bolsos | Dinheiro › filtro de bolsos; Dinheiro › Bolsos (/dinheiro/bolsos) | implementada | Grátis: Pessoal e Casa; Plus: bolsos criados |
 | · `dinheiro.conferir` | Conferir com o banco | — | implementada | todos |
@@ -50,7 +50,7 @@ Catálogo: [dinheiro.yaml](../catalogos/funcionalidades/dinheiro.yaml). Estado =
 ### O que cada uma faz
 
 - **Finanças** (`dinheiro`): Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo). Até 06/12/2026 a aba se chamava Dinheiro; os endereços antigos (/dinheiro…) levam para /financas (DEC-M-043). _Também: dinheiro, financas, contas da casa._
-- **Análises** (`dinheiro.analises`): Mês e ano por categoria, por pessoa e a evolução, só com o que já saiu (sem previsão, Gus 22/11).
+- **Análises** (`dinheiro.analises`): Mês e ano em detalhe, só com o que já saiu (sem previsão, Gus 22/11), na Seda e sem repetir o cartão do mês de Finanças (DEC-M-050): a comparação com o mês passado, para onde foi com cada item de cada tipo, fixas e dia a dia, as maiores saídas, as contas que mudaram, o mercado, os 6 meses, por bolso e por pessoa; no ano, o que mais subiu, onde mais foi dinheiro (o mesmo nome junto) e o mercado. As sugestões da IA (mês e ano) gastam 1 pedido e ficam guardadas no aparelho.
 - **Assinaturas nos gastos** (`dinheiro.assinaturas`): Reconhece gastos que são assinaturas (streaming, apps) para mostrar o total.
 - **Bolsos** (`dinheiro.bolsos`): Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item. _Também: bolso, carteira, pessoal e casa._
 - **Conferir com o banco** (`dinheiro.conferir`): Compara o saldo que a pessoa vê no banco com o que o Homya calcula e mostra a diferença.
@@ -80,6 +80,9 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 
 - As Análises mostram só o que já saiu até o dia, sem previsão e sem o Guardar (Gus 22/11). (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
 - Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra. (`dinheiro.analises`; evidência: `src/dados/regras/analises.ts#saiuAte`)
+- Os itens de cada tipo somam o tipo e os tipos somam o total (os mesmos valores do mês); a conta que mudou é a de todo mês paga com diferença de 10% e R$ 5 contra a média dos até 3 meses antes. (`dinheiro.analises`; evidência: `src/dados/regras/analisesMais.ts#itensQueSairam`)
+- A IA recebe o mês ou o ano já somado, sem nomes de pessoas, e devolve só sugestões (até 4); gasta 1 pedido da cota pela rota /chat com { avaliar } e não lê o banco. (`dinheiro.analises`; evidência: `supabase/functions/homya-mcp/sugestoes.ts#lerSugestoes`)
+- Se a resposta da IA vier sem JSON, lê uma sugestão por linha; se o JSON vier cortado, aproveita só as frases completas. Erro do servidor aparece como "A IA não respondeu direito desta vez", não como falta de internet (PR (`dinheiro.analises`; evidência: `src/dados/avaliarFinancas.ts#avaliarMes`)
 - É assinatura o seu gasto com o mesmo nome uma vez por mês, em 2 dos últimos 4 meses ou mais (um deles este ou o passado), com valor até 20% da mediana, que ainda não é conta; mostra até 3, do maior valor. (`dinheiro.assinaturas`; evidência: `src/dados/regras/assinaturas.ts#assinaturasNosGastos`)
 - O bolso fica no item; o que não é "só eu" é da Casa, e o "só eu" sem nome de bolso é Pessoal. (`dinheiro.bolsos`; evidência: `src/dados/regras/dinheiro.ts#bolsoDe`)
 - Nome de bolso criado tem até 30 caracteres. (`dinheiro.bolsos`; evidência: `src/dados/regras/dinheiro.ts#bolsoParaGravar`)
@@ -159,7 +162,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (40 arquivos, 9507 linhas)
+## Código (42 arquivos, 10047 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -169,15 +172,16 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/dinheiro.ts` | 908 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/app/(abas)/financas.tsx` | 807 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/regras/dinheiro.ts` | 633 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
+| `src/app/(abas)/analises.tsx` | 607 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
 | `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
-| `src/app/(abas)/analises.tsx` | 313 | Análises (Finanças › Análises): | Analises |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
-| `src/components/dinheiro/FinancasNoPlus.tsx` | 265 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
+| `src/components/dinheiro/FinancasNoPlus.tsx` | 267 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
 | `src/app/(abas)/conta/[id].tsx` | 229 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 218 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
+| `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
 | `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
 | `src/app/(abas)/financas/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
@@ -198,13 +202,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |
 | `src/components/dinheiro/iconesDosTipos.ts` | 60 | O ícone de cada tipo de gasto e de conta (Gus 25/10: | iconeDoTipo, iconeDaLinha |
 | `src/components/dinheiro/Revisao.tsx` | 54 | A linha "Pedir para … ver" na janela do gasto e da conta, ou o estado do pedido (revRowHtml do PWA). | LinhaRevisao |
+| `src/dados/avaliarFinancas.ts` | 48 | A avaliação do mês pela IA, nas Análises (Gus 06/12/2026: | lerAvaliacao, avaliacaoGuardada, avaliarMes |
 | `src/dados/regras/extrato.ts` | 48 | Colar o extrato do banco (Finanças à altura do nome, Gus 06/12/2026): | lerExtrato |
 | `src/dados/regras/revisao.ts` | 46 | Pedir para outra pessoa ver um gasto ou uma conta (curadoria 18/10 do PWA, ideia 7, como o Monarch; money_rev… | revisaoDepois, tituloRev, estadoRev, pedidosRev |
 | `src/dados/revisao.ts` | 24 | Pedir para outra pessoa ver um gasto ou uma conta: | useRevisao |
 | `src/dados/regras/planilha.ts` | 17 | Levar para a planilha (Finanças à altura do nome, Gus 06/12/2026): | csvDoMes |
 | `src/app/(abas)/dinheiro/[...resto].tsx` | 14 | as páginas antigas de Finanças (/dinheiro/gastos, /dinheiro/bolsos…) levam para as mesmas em /financas (Gus, … |  |
-| `src/components/dinheiro/tipos.ts` | 13 | O ícone de cada tipo de conta ou gasto (o PWA usa emoji; o app novo, o traço do Lucide) e o nome sem o emoji … | iconeDoTipo, nomeDoTipo |
-| `src/app/(abas)/dinheiro.tsx` | 9 | o endereço antigo de Finanças (a aba se chamava Dinheiro até 06/12/2026, Gus): | DinheiroAntigo |
+| … | | +2 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -216,7 +220,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/revisao.test.ts`.
+`__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/revisao.test.ts`.
 
 ## Problemas conhecidos (8, das auditorias de 24/11)
 
@@ -251,11 +255,12 @@ Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
 - … +24 (veja o arquivo)
 
-## Decisões do proprietário (4)
+## Decisões do proprietário (5)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-015` Gus, 02/11/2026: Bolsos (Gus 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro): (main:CLAUDE.md#L58)
 - `DEC-074` Gus, 01/11/2026: objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta (main:LEIA-ME.md#L495)
 - `DEC-076` Gus, 01/11/2026: Sem plano do mês (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda. (main:LEIA-ME.md#L528)
+- `DEC-M-050` Gus, 06/12/2026: As Análises passam para a Seda e ficam detalhadas, sem repetir o cartão do mês de Finanças (o que saiu, a renda, a sobra e os limites ficam lá). Mês: a comparação com o mês passado, quanto da renda e por dia; as sugestões da IA; para onde … (thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens do Gus às 20:30Z ("eu acho a pagina de analises muito simples pra podermos esconder ... mais detalhada e exata ... pode incluir uma IA pra avaliar e sugerir melhorias nas financas"), 20:43Z ("algumas informaçoes nao ja tem no proprio card do mes ... a IA consegue sugerir inves de pontuar ... a IA tambem funciona pra analise do ano? o ano esta com pouca informacao") e 20:56Z ("aprovado, pode seguir com o restante tambem"); prints em project-files/analises-v3)
 - `DEC-M-053` Gus, 06/12/2026: Finanças continua só no Plus (DEC-M-043 fica). No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha no dia 1), compara a planilha com o Ho… (thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:28Z ("nao quero que a finanças seja aberta no gratis, mas que fique claro pro usuario como funciona e como pode facilitar o dia a dia dele com as automatizacoes e organizacao visual") e ok dos prints às 21:35Z)

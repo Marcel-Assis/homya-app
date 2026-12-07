@@ -2449,6 +2449,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analises-detalhe.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-real.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4031,6 +4035,12 @@
     "onboarding"
    ]
   },
+  "src/components/eu/CaixaDaPerda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/Calendario.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4625,6 +4635,12 @@
     "tarefas.concluir"
    ]
   },
+  "src/dados/avaliarFinancas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
   "src/dados/avisos.ts": {
    "modulo": "notificacoes",
    "funcionalidades": [
@@ -5002,6 +5018,12 @@
    ]
   },
   "src/dados/regras/analises.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "src/dados/regras/analisesMais.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.analises"
@@ -5871,9 +5893,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 616,
-   "ligados": 376,
-   "justificados": 163,
+   "total": 620,
+   "ligados": 379,
+   "justificados": 164,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

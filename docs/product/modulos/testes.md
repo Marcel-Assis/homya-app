@@ -14,13 +14,13 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (143 arquivos, 12109 linhas)
+## Código (144 arquivos, 12400 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `__tests__/homya2-blocos.test.ts` | 643 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/homya2-blocos.test.ts` | 791 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
@@ -33,9 +33,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/chat-pedido.test.ts` | 183 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
+| `__tests__/resultado-plus.test.ts` | 183 |  |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
-| `__tests__/resultado-plus.test.ts` | 159 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
@@ -46,6 +46,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 122 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
+| `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
 | `__tests__/liga-mensal.test.ts` | 116 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `testes-web/rolagem.js` | 103 | A rolagem vem antes do arrastar das linhas (Gus 02/11: |  |
 | `__tests__/sessao-sem-rede.test.tsx` | 99 | Abrir o app sem internet com o login vencido: |  |
 | `__tests__/casa-seda.test.ts` | 95 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
-| `__tests__/guardar.test.ts` | 95 | Guardar e quitar: |  |
-| … | | +103 arquivos | |
+| … | | +104 arquivos | |
 
 ## Testes
 

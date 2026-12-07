@@ -114,6 +114,8 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
         <View style={st.textos}>
           <Text style={[st.rotulo, { color: cores.marca }]}>NO HOMYA PLUS</Text>
           <Text style={[st.titulo, { color: cores.texto }]}>{titulo}</Text>
+          {/* a perda (Gus 06/12/2026): o que está aqui em cima já é dos seus dados, e no Grátis fica fechado */}
+          <Text style={[st.perda, { color: cores['texto-suave'] }]}>Já está calculado com os seus dados. No Grátis, fica fechado.</Text>
         </View>
         <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />
       </View>
@@ -128,4 +130,5 @@ const st = StyleSheet.create({
   textos: { gap: ESPACO_SEDA[1] },
   rotulo: { fontSize: tam(12), letterSpacing: tam(1.4), fontFamily: FONTE.semi },
   titulo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
+  perda: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.media },
 });

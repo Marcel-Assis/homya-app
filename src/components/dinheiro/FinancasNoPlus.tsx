@@ -20,6 +20,7 @@ import { useDadosDinheiro } from '@/dados/dinheiro';
 import { analiseDoMes } from '@/dados/regras/analises';
 import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
 import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
+import { CaixaDaPerda } from '@/components/eu/CaixaDaPerda';
 import { linhaDoTeste, PLAN_TRIAL } from '@/dados/regras/planos';
 import { diasParaFecharOMes, precoEnquadrado, textoGuardados } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
@@ -203,6 +204,7 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
           </View>
         </View>
       </CartaoVidro>
+      <CaixaDaPerda />
 
       <View ref={fim} collapsable={false}>
       <CartaoVidro>
