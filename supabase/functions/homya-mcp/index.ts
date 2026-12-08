@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -99,10 +99,10 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "editar_tarefa": case "apagar_tarefa": {
       const id = lerId(a.tarefa_id);
-      const { data: t } = id ? await c.db.from("tasks").select("title,due_date,due_time,recurrence_days,private,assigned_to,opts").eq("id", id).maybeSingle() : { data: null };
+      const { data: t } = id ? await c.db.from("tasks").select("title,due_date,due_time,recurrence_days,private,assigned_to,opts,subtasks").eq("id", id).maybeSingle() : { data: null };
       if (!t) return null;
       if (nome === "apagar_tarefa") {
-        return { bloco: "criar_tarefa", args: { titulo: t.title, dia: t.due_date, ...(t.due_time ? { hora: s(t.due_time) } : {}), ...(t.recurrence_days ? { repetir_a_cada_dias: t.recurrence_days } : {}), so_minha: !!t.private } };
+        return { bloco: "criar_tarefa", args: { titulo: t.title, dia: t.due_date, ...(t.due_time ? { hora: s(t.due_time) } : {}), ...(t.recurrence_days ? { repetir_a_cada_dias: t.recurrence_days } : {}), so_minha: !!t.private, ...(Array.isArray(t.subtasks) && t.subtasks.length ? { passos: (t.subtasks as { t: string }[]).map(p => String(p.t)) } : {}) } };
       }
       const volta: Json = { tarefa_id: id, confirmado: true };
       if ("titulo" in a) volta.titulo = t.title;
@@ -118,6 +118,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         volta.so_minha = !!t.private;
         if ((t.opts as Json | null)?.rj === true) volta._rj = true;
       }
+      if ("passos" in a) volta.passos = Array.isArray(t.subtasks) ? t.subtasks : []; // os objetos inteiros: o feito e o id voltam
       if ("comodo" in a) volta.comodo = typeof (t.opts as Json | null)?.c === "string" ? (t.opts as Json).c : ""; // volta pelo id do cômodo
       return { bloco: "editar_tarefa", args: volta };
     }
@@ -208,6 +209,35 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if (!h) return null;
       const volta = voltaDoPlano(a, h.money_plan as PlanoDinheiro | null, h as Verba);
       return volta ? { bloco: "mudar_plano", args: volta } : null;
+    }
+    case "registrar_compra": {
+      // o desfazer apaga a compra e devolve à lista o que saiu dela (lido antes de aplicar)
+      if (a.tirar_da_lista === false || !Array.isArray(a.itens)) return criado("apagar_compra", "compra_id");
+      const { data: lista } = await c.db.from("shopping_items").select("id,title,quantity").eq("household_id", c.casa).limit(500);
+      const usados = new Set<string>();
+      const devolver = (a.itens as Json[]).flatMap(i => {
+        const k = chaveDoProduto(String(i?.nome ?? ""));
+        const s = (lista ?? []).find(x => !usados.has(x.id) && chaveDoProduto(x.title) === k);
+        if (!s) return [];
+        usados.add(s.id);
+        return [{ nome: s.title, ...(s.quantity ? { quantidade: s.quantity } : {}) }];
+      });
+      return async () => (c.criado ? { bloco: "apagar_compra", args: { compra_id: c.criado, ...(devolver.length ? { devolver } : {}), confirmado: true } } : null);
+    }
+    case "anotar_treino": {
+      // volta com as séries que o dia tinha em cada exercício (sem nada antes, séries vazias tiram)
+      const id = lerId(a.habito_id);
+      const { data: g } = id ? await c.db.from("goals").select("cfg,kind").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!g || g.kind !== "gym" || !Array.isArray(a.exercicios)) return null;
+      const r = lerAnotarTreino(a, g.cfg as Json | null, c.hoje);
+      if ("erro" in r) return null;
+      const { data: es } = await c.db.from("goal_entries").select("note,info").eq("goal_id", id).eq("user_id", c.eu).eq("on_day", r.dia).limit(100);
+      const exercicios = r.exercicios.map(e => {
+        const ja = e.id ? (es ?? []).find(x => String(x.note ?? "").startsWith(e.id + "|")) : null;
+        const s = Array.isArray((ja?.info as Json | null)?.s) ? ((ja!.info as Json).s as [number, number][]) : [];
+        return { nome: e.nome, series: s.map(y => ({ kg: Number(y[0]) || 0, repeticoes: Math.max(1, Math.round(Number(y[1]) || 1)) })) };
+      });
+      return { bloco: "anotar_treino", args: { habito_id: id, dia: r.dia, exercicios } };
     }
     case "registrar_progresso": return criado("apagar_registro", "registro_id");
     case "criar_meta": return criado("apagar_habito", "habito_id");

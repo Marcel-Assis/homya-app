@@ -21,6 +21,30 @@ const ehErro = (x: unknown): x is Erro => typeof x === 'object' && x !== null &&
 /* quem faz a tarefa da casa e o revezamento (o mesmo do app: opts.r com a ordem, assigned_to = de quem é a vez; o banco passa a vez ao concluir) */
 const QUEM_FAZ = { type: 'string', maxLength: 60, description: 'nome de quem mora na casa, ou "eu"; deixa a tarefa da casa (so_minha=false)' };
 /* o cômodo da tarefa (Gus 08/12/2026: "a IA não consegue atribuir cômodos"): o mesmo opts.c do app; o nome vem de ver_perfil */
+/* os passos dentro da tarefa (tasks.subtasks: [{ id, t, done }], como a janela da tarefa grava; Gus 08/12/2026: subtarefas) */
+const PASSOS = { type: 'array', items: { type: 'string', maxLength: 60 }, maxItems: 20, description: 'os passos dentro da tarefa, na ordem (ex.: ["Separar as caixas", "Desligar a luz"])' };
+export type PassoDaTarefa = { id: string; t: string; done: boolean; [k: string]: unknown };
+/** Os passos pedidos; o passo de mesmo nome que já existia fica como estava (feito, cômodo). [] = sem passos (null). */
+export function lerPassos(v: unknown, antes: PassoDaTarefa[] = []): PassoDaTarefa[] | null | Erro {
+  if (!Array.isArray(v)) return { erro: 'passos: a lista dos passos, cada um com até 60 letras.' };
+  if (v.length > 20) return { erro: 'No máximo 20 passos.' };
+  const out: PassoDaTarefa[] = [];
+  for (const x of v) {
+    // o Desfazer manda os passos inteiros de antes ({ id, t, done… }): voltam exatamente como estavam
+    if (x && typeof x === 'object' && !Array.isArray(x) && typeof (x as Json).id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test((x as Json).id as string)) {
+      const t0 = texto((x as Json).t, 60);
+      if (!t0) return { erro: 'Cada passo tem de 1 a 60 letras.' };
+      out.push({ ...(x as PassoDaTarefa), t: t0, done: (x as Json).done === true });
+      continue;
+    }
+    const t = texto(x, 60);
+    if (!t) return { erro: 'Cada passo tem de 1 a 60 letras.' };
+    if (out.some(p => normalizar(p.t) === normalizar(t))) continue;
+    const ja = antes.find(p => normalizar(String(p.t ?? '')) === normalizar(t) && !out.includes(p));
+    out.push(ja ? { ...ja, t } : { id: crypto.randomUUID().replace(/-/g, '').slice(0, 8), t, done: false });
+  }
+  return out.length ? out : null;
+}
 const COMODO = { type: 'string', maxLength: 40, description: 'o cômodo da casa, pelo nome (ex.: Cozinha, Banheiro; a lista está em ver_perfil)' };
 export const DIVIDIR = {
   type: 'object',
@@ -66,6 +90,7 @@ export const FERRAMENTAS: Ferramenta[] = [
         quem_faz: QUEM_FAZ,
         revezar: REVEZAR,
         comodo: COMODO,
+        passos: PASSOS,
       },
       required: ['titulo'],
       additionalProperties: false,
@@ -101,7 +126,7 @@ export const FERRAMENTAS: Ferramenta[] = [
   {
     name: 'adicionar_compras',
     title: 'Adicionar à lista de compras',
-    description: 'Acrescenta itens à lista de compras da casa (a casa toda vê). Até 20 itens por vez; não repete o que já está na lista.',
+    description: 'Acrescenta itens à lista de compras da casa (a casa toda vê). Até 20 itens por vez; não repete o que já está na lista. Use o nome como a casa já compra (ver_precos): assim o app mostra o preço da última vez.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -254,6 +279,7 @@ FERRAMENTAS.push(
         quem_faz: { ...QUEM_FAZ, description: QUEM_FAZ.description + '; "" = sem responsável' },
         revezar: { ...REVEZAR, minItems: 0, description: REVEZAR.description + '; [] tira o revezamento' },
         comodo: { ...COMODO, description: COMODO.description + '; "" tira o cômodo' },
+        passos: { ...PASSOS, description: PASSOS.description + "; a lista inteira, como fica; [] tira os passos" },
         confirmado: CONFIRMADO,
       },
       required: ['tarefa_id', 'confirmado'],
@@ -423,7 +449,7 @@ export function lerComodo(v: unknown, comodos: Comodo[]): string | null | Erro {
 }
 export const nomeDoComodo = (id: unknown, comodos: Comodo[]) => (typeof id === 'string' ? comodos.find(x => x.id === id)?.n ?? null : null);
 
-export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean; quem?: string | null; revezar?: string[] | null; comodo?: string | null };
+export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean; quem?: string | null; revezar?: string[] | null; comodo?: string | null; passos?: PassoDaTarefa[] | null };
 export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], eu = '', comodos: Comodo[] = COMODOS_PADRAO): NovaTarefa | Erro {
   const titulo = texto(a.titulo, 80);
   if (!titulo) return { erro: 'Dê um título de até 80 letras.' };
@@ -440,7 +466,9 @@ export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], 
   const soMinha = vez ? false : a.so_minha !== false;
   const comodo = a.comodo === undefined || a.comodo === null || a.comodo === '' ? null : lerComodo(a.comodo, comodos);
   if (ehErro(comodo)) return comodo;
-  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null, comodo };
+  const passos = a.passos === undefined || a.passos === null ? null : lerPassos(a.passos);
+  if (ehErro(passos)) return passos;
+  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null, comodo, passos };
 }
 
 /** quem_faz e revezar (os dois opcionais): de quem é a vez e a ordem do revezamento, em user_id. null = nada pedido. */
@@ -518,6 +546,7 @@ export const linhaTarefa = (t: NovaTarefa, casa: string, eu: string) => ({
   private: t.soMinha,
   assigned_to: t.soMinha ? null : t.quem ?? null, // "só minha" fica sem responsável, como no app (colunasDe)
   opts: !t.soMinha && t.revezar ? { r: t.revezar, ...(t.comodo ? { c: t.comodo } : {}) } : t.comodo ? { c: t.comodo } : null,
+  ...(t.passos?.length ? { subtasks: t.passos } : {}),
   points: 10,
   created_by: eu,
 });
@@ -673,7 +702,7 @@ const SEM_CONFIRMAR: Erro = { erro: 'Confirme com a pessoa antes e mande confirm
 const vazio = (v: unknown) => v === '';
 const tem = (a: Json, k: string) => a[k] !== undefined && a[k] !== null;
 
-type TarefaAntes = { private: boolean | null; recurrence_days: number | null; assigned_to?: string | null; opts?: Record<string, unknown> | null };
+type TarefaAntes = { private: boolean | null; recurrence_days: number | null; assigned_to?: string | null; opts?: Record<string, unknown> | null; subtasks?: PassoDaTarefa[] | null };
 const nomeDe = (id: string, moradores: Morador[], eu: string) => (id === eu ? 'você' : moradores.find(m => m.user_id === id)?.nome ?? 'outra pessoa');
 
 /** O que mudar numa tarefa (só os campos que vieram). Quem faz e revezar precisam de antes (a tarefa como está) e dos moradores. */
@@ -750,7 +779,14 @@ export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador
     mudar.opts = Object.keys(opts).length ? opts : null;
     resumo.push(cm ? `cômodo: ${nomeDoComodo(cm, comodos)}` : 'sem cômodo');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias, so_minha, quem_faz, revezar ou comodo).' };
+  if (tem(a, 'passos')) {
+    if (!antes) return { erro: 'Tarefa não encontrada.' };
+    const ps = lerPassos(a.passos, Array.isArray(antes.subtasks) ? antes.subtasks : []);
+    if (ehErro(ps)) return ps;
+    mudar.subtasks = ps;
+    resumo.push(ps ? `passos: ${ps.map(p => p.t).join(', ')}` : 'sem passos');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias, so_minha, quem_faz, revezar, comodo ou passos).' };
   return { id, mudar, resumo };
 }
 
@@ -1878,7 +1914,7 @@ FERRAMENTAS.push(
       'Cria a dieta ou o cardápio do dia a dia da pessoa (as refeições com os alimentos e a quantidade POR PESSOA POR DIA, os dias da semana e quantas pessoas comem) ' +
       'ou troca o de uma dieta que já existe (habito_id, de ver_treino_e_dieta). Com isso o app mostra as refeições no Hoje, calcula a compra do período e o gasto. ' +
       'Quantidade em g, ml ou un (ex.: arroz 150 g, ovo 2 un, leite 200 ml); cabem uns 16 alimentos no total. A dieta é sempre só da pessoa. Para pôr os ingredientes na lista de compras, ' +
-      'proponha também adicionar_compras. Não é dieta médica: sem doença, dose ou remédio. Trocar uma dieta existente: confirme antes e mande confirmado=true.',
+      'proponha também adicionar_compras (leia ver_precos antes e use os nomes que a casa já compra: o app acha o preço). Não é dieta médica: sem doença, dose ou remédio. Trocar uma dieta existente: confirme antes e mande confirmado=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2931,3 +2967,206 @@ export function proximosDiasDaRotina(c: CfgDaRotina, de: string, n = 14) {
     return { dia, tipo: tipoDoDiaDaRotina(c, dia)?.nome ?? null, mudou: dia in (c.trocas ?? {}) && c.trocas![dia] !== tipoDaEscala(c, dia) };
   });
 }
+
+/* ---------- preços das compras e séries do treino (Gus 08/12/2026: "aproveita o registro de itens com valores?" e "subtarefas do treino") ----------
+   ver_precos lê os itens das compras registradas (purchase_items + purchases) e dá o último preço de cada produto, com o nome
+   como a pessoa anota: a IA usa o mesmo nome na lista e na dieta, e o app acha o preço sozinho (chaveProduto em
+   src/dados/regras/anotar.ts, copiada aqui). anotar_treino grava as séries (kg × repetições) de cada exercício no mesmo formato da
+   janela do treino (anotarExercicio em src/dados/habitos.ts): um registro por exercício por dia, amount = o maior peso,
+   note = "id|séries|repetições da série mais pesada", info = { s: [[kg, r]…], p: [repetições previstas…] }. */
+const dobrarAcento = (s: string) => s.split('').map(ch => ch.normalize('NFD')[0] || ch).join('').toLowerCase();
+const singular = (w: string) =>
+  w.length < 4 ? w : /(oes|aes|aos)$/.test(w) ? w.slice(0, -3) + 'ao' : /[aeo]is$/.test(w) && w.length > 4 ? w.slice(0, -2) + 'l' : /[rz]es$/.test(w) ? w.slice(0, -2) : /[aeiou]s$/.test(w) ? w.slice(0, -1) : w;
+/** A chave do produto do app: "Ovos" = "ovo", "Molho de tomate" = "molho tomate". */
+export const chaveDoProduto = (t: string) =>
+  dobrarAcento(String(t).trim()).replace(/\s+/g, ' ').replace(/[-–]/g, ' ').split(' ').filter(w => w && !['de', 'da', 'do', 'das', 'dos', 'e'].includes(w)).map(singular).join(' ');
+
+export type ItemComprado = { title: string; price: number | null; quantity: string | null; brand?: string | null; purchase_id: string };
+export type CompraRegistrada = { id: string; purchased_on: string; store: string | null };
+export type PrecoDoProduto = { nome: string; preco: number; quantidade: string | null; marca: string | null; dia: string; loja: string | null; vezes: number; menor: number; maior: number };
+/** O último preço de cada produto (o nome da vez mais nova), com quantas vezes foi comprado e a faixa de preço. busca filtra pela chave. */
+export function precosDaCasa(itens: ItemComprado[], compras: CompraRegistrada[], busca?: string, max = 60): PrecoDoProduto[] {
+  const por = new Map(compras.map(c => [c.id, c]));
+  const quer = busca ? chaveDoProduto(busca) : '';
+  const out = new Map<string, PrecoDoProduto>();
+  const lidos = itens
+    .filter(i => i.price != null && Number(i.price) > 0 && por.has(i.purchase_id) && chaveDoProduto(i.title) !== chaveDoProduto('Total da compra'))
+    .sort((a, b) => por.get(b.purchase_id)!.purchased_on.localeCompare(por.get(a.purchase_id)!.purchased_on));
+  for (const i of lidos) {
+    const k = chaveDoProduto(i.title);
+    if (!k || (quer && !k.includes(quer) && !quer.split(' ').every(w => k.includes(w)))) continue;
+    const p = Number(i.price), c = por.get(i.purchase_id)!;
+    const x = out.get(k);
+    if (x) { x.vezes++; x.menor = Math.min(x.menor, p); x.maior = Math.max(x.maior, p); continue; }
+    out.set(k, { nome: i.title.trim().slice(0, 60), preco: p, quantidade: i.quantity, marca: i.brand ?? null, dia: String(c.purchased_on).slice(0, 10), loja: c.store, vezes: 1, menor: p, maior: p });
+  }
+  return [...out.values()].sort((a, b) => b.vezes - a.vezes || b.dia.localeCompare(a.dia)).slice(0, max);
+}
+export function textoDosPrecos(ps: PrecoDoProduto[], busca?: string): string {
+  if (!ps.length) return busca ? `Nenhuma compra registrada com "${busca}".` : 'A casa ainda não registrou compras com preço.';
+  return 'Último preço de cada produto (use o MESMO nome na lista e na dieta, assim o app acha o preço):\n' +
+    ps.map(p => `${p.nome}${p.quantidade ? ` (${p.quantidade})` : ''}: ${reais(p.preco, null)} em ${p.dia.slice(8, 10)}/${p.dia.slice(5, 7)}${p.loja ? ` no ${p.loja}` : ''}` +
+      (p.vezes > 1 ? `, ${p.vezes} vezes${p.menor !== p.maior ? ` (de ${reais(p.menor, null)} a ${reais(p.maior, null)})` : ''}` : '')).join('\n');
+}
+
+export type SerieAnotada = [number, number];
+export type ExercicioAnotado = { nome: string; id: string | null; s: SerieAnotada[] };
+/** anotar_treino: os exercícios com as séries; id null = exercício novo (entra em cfg.ex). series [] = tira o que estava no dia. */
+export function lerAnotarTreino(a: Json, cfg: Json | null, hoje: string): { dia: string; exercicios: ExercicioAnotado[] } | Erro {
+  const dia = a.dia === undefined || a.dia === null || a.dia === '' ? hoje : ehDia(a.dia) ? (a.dia as string) : null;
+  if (!dia) return { erro: 'dia em AAAA-MM-DD.' };
+  if (dia > hoje) return { erro: 'Não dá para anotar treino no futuro.' };
+  if (!Array.isArray(a.exercicios) || !a.exercicios.length || a.exercicios.length > 12) return { erro: 'Mande de 1 a 12 exercícios, cada um com as séries (kg e repetições).' };
+  const conhecidos = (Array.isArray(cfg?.ex) ? (cfg!.ex as ExercicioTreino[]) : []).filter(x => x && typeof x.n === 'string');
+  const exercicios: ExercicioAnotado[] = [];
+  for (const e of a.exercicios as Json[]) {
+    const nome = texto(e?.nome, 40);
+    if (!nome) return { erro: 'Cada exercício tem um nome de até 40 letras.' };
+    const k = normalizar(nome);
+    const achado = conhecidos.find(x => normalizar(x.n) === k); // só o nome igual: "Supino" não é "Supino inclinado" (Codex #414)
+    if (!Array.isArray(e.series) || e.series.length > 20) return { erro: `"${nome}": até 20 séries.` };
+    const s: SerieAnotada[] = [];
+    for (const y of e.series as Json[]) {
+      const kg = y?.kg === undefined || y?.kg === null ? 0 : Number(y.kg), r = Number(y?.repeticoes);
+      if (!(Number.isFinite(kg) && kg >= 0 && kg < 1000)) return { erro: `"${nome}": peso em kg, de 0 a 999 (sem peso, 0).` };
+      if (!(Number.isInteger(r) && r >= 1 && r <= 999)) return { erro: `"${nome}": repetições de 1 a 999.` };
+      s.push([Math.round(kg * 100) / 100, r]);
+    }
+    if (!s.length && !achado) return { erro: `"${nome}" não está no treino: nada para tirar.` };
+    const id = achado?.id ?? null;
+    if (exercicios.some(x => (id ? x.id === id : normalizar(x.nome) === k))) continue;
+    exercicios.push({ nome: achado?.n ?? nome, id, s });
+  }
+  return { dia, exercicios };
+}
+/** A linha do registro do exercício (amount, note, info), como a janela do treino grava. p = as repetições previstas. */
+export function registroDoExercicio(id: string, s: SerieAnotada[], p?: number[]) {
+  const top = s.reduce((m, y) => (y[0] > m[0] || (y[0] === m[0] && y[1] > m[1]) ? y : m), s[0]);
+  return { amount: top[0], note: `${id}|${s.length}|${top[1]}`, info: { s, p: p && p.length === s.length ? p : s.map(y => y[1]) } };
+}
+/** Resumo de uma linha: "Agachamento 3×10 · 40 kg" ou "Supino 4 séries · até 42,5 kg". */
+export function resumoDasSeries(nome: string, s: SerieAnotada[]): string {
+  if (!s.length) return `${nome}: tirado`;
+  const kgs = new Set(s.map(y => y[0])), rs = new Set(s.map(y => y[1])), kg = Math.max(...s.map(y => y[0]));
+  const f = (n: number) => String(n).replace('.', ',');
+  if (kgs.size > 1) return `${nome} ${s.length} séries · até ${f(kg)} kg`;
+  return `${nome} ${rs.size > 1 ? s.map(y => y[1]).join(', ') : `${s.length}×${s[0][1]}`}${kg ? ` · ${f(kg)} kg` : ''}`;
+}
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_precos',
+    title: 'Ver os preços das compras',
+    description:
+      'O último preço pago de cada produto nas compras que a casa registrou (com a quantidade, o dia, o mercado, quantas vezes comprou e a faixa de preço). ' +
+      'Use ANTES de pôr itens na lista (adicionar_compras) ou montar a dieta, para usar o MESMO nome que a pessoa já anota (assim o app acha o preço e mostra a previsão), ' +
+      'e para dizer quanto a lista ou a compra da dieta deve custar. busca = um produto ou parte do nome. Só leitura.',
+    inputSchema: { type: 'object', properties: { busca: { type: 'string', maxLength: 40, description: 'um produto; vazio = os mais comprados' } }, additionalProperties: false },
+    outputSchema: obj({ produtos: lista(obj({ nome: S, preco: N, quantidade: SN, dia: S, loja: SN, vezes: N })) }, ['produtos']),
+    annotations: LEITURA,
+  },
+  {
+    name: 'anotar_treino',
+    title: 'Anotar séries do treino',
+    description:
+      'Anota o que a pessoa fez no treino: em cada exercício, as séries com o peso (kg; sem peso, 0) e as repetições, como na tela do treino do app ' +
+      '(ex.: "agachamento 3x10 com 40 kg" = 3 séries de {kg: 40, repeticoes: 10}). Um registro por exercício por dia: anotar de novo o mesmo exercício no mesmo dia troca as séries; ' +
+      'series vazias tiram o exercício do dia. Use o nome do exercício como está no plano (ver_treino_e_dieta); exercício novo entra no treino. Dia vazio = hoje; nunca no futuro.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        habito_id: { type: 'string', description: 'o id do treino, de ver_treino_e_dieta' },
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        exercicios: {
+          type: 'array', minItems: 1, maxItems: 12,
+          items: {
+            type: 'object',
+            properties: {
+              nome: { type: 'string', maxLength: 40 },
+              series: { type: 'array', maxItems: 20, items: { type: 'object', properties: { kg: { type: 'number', minimum: 0, maximum: 999 }, repeticoes: { type: 'integer', minimum: 1, maximum: 999 } }, required: ['repeticoes'], additionalProperties: false } },
+            },
+            required: ['nome', 'series'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['habito_id', 'exercicios'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/* registrar_compra (Gus 08/12/2026: "gastei 350 no Atacadão: arroz 25, feijão 8…"): a compra feita, com os itens e os preços, pela
+   mesma finish_purchase do app (Registrar compra em src/dados/compras.ts): o item que estava na lista (mesmo produto) sai dela,
+   e os preços passam a valer na previsão do mercado e na dieta. apagar_compra é o desfazer: apaga a compra e devolve à lista. */
+export type ItemDaCompraNova = { nome: string; preco: number | null; quantidade: string | null };
+export function lerNovaCompra(a: Json, hoje: string): { dia: string; loja: string | null; itens: ItemDaCompraNova[]; tirar: boolean } | Erro {
+  const dia = a.dia === undefined || a.dia === null || a.dia === '' ? hoje : ehDia(a.dia) ? (a.dia as string) : null;
+  if (!dia) return { erro: 'dia em AAAA-MM-DD.' };
+  if (dia > hoje) return { erro: 'A compra não pode ser no futuro.' };
+  const loja = a.loja === undefined || a.loja === null || a.loja === '' ? null : texto(a.loja, 60);
+  if (a.loja && !loja) return { erro: 'O mercado tem até 60 letras.' };
+  if (!Array.isArray(a.itens) || !a.itens.length || a.itens.length > 60) return { erro: 'Mande de 1 a 60 itens, cada um com o nome e, se souber, o preço.' };
+  const itens: ItemDaCompraNova[] = [];
+  for (const i of a.itens as Json[]) {
+    const nome = texto(i?.nome, 80);
+    if (!nome) return { erro: 'Cada item tem um nome de até 80 letras.' };
+    const p = i.preco;
+    if (p !== undefined && p !== null && !(typeof p === 'number' && Number.isFinite(p) && p >= 0 && p < 100000)) return { erro: `"${nome}": preço em reais, de 0 a 99999.` };
+    const q = i.quantidade === undefined || i.quantidade === null || i.quantidade === '' ? null : texto(i.quantidade, 20);
+    itens.push({ nome, preco: typeof p === 'number' ? Math.round(p * 100) / 100 : null, quantidade: q });
+  }
+  return { dia, loja, itens, tirar: a.tirar_da_lista !== false };
+}
+
+FERRAMENTAS.push(
+  {
+    name: 'registrar_compra',
+    title: 'Registrar compra feita',
+    description:
+      'Anota uma compra de mercado que a pessoa já fez, com os itens e o preço de cada um (ex.: "fui no Atacadão: arroz 25, feijão 8,50, 2 leites 9,80"). ' +
+      'O item que estava na lista de compras sai dela (tirar_da_lista=false deixa). Os preços passam a valer na previsão do mercado, em ver_precos e na dieta. ' +
+      'Use o nome como a casa já compra (ver_precos). Só o total, sem itens, se anota no app. Dia vazio = hoje.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        loja: { type: 'string', maxLength: 60, description: 'o mercado' },
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        itens: {
+          type: 'array', minItems: 1, maxItems: 60,
+          items: {
+            type: 'object',
+            properties: { nome: { type: 'string', maxLength: 80 }, preco: { type: 'number', minimum: 0, maximum: 99999, description: 'o preço pago por esse item (a linha toda)' }, quantidade: { type: 'string', maxLength: 20, description: 'ex.: 2, 1 kg, 5 un' } },
+            required: ['nome'],
+            additionalProperties: false,
+          },
+        },
+        tirar_da_lista: { type: 'boolean', default: true },
+      },
+      required: ['itens'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_compra',
+    title: 'Apagar compra registrada',
+    description: 'Apaga uma compra registrada (só quem registrou) e, se vier devolver, põe esses itens de volta na lista. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        compra_id: { type: 'string' },
+        devolver: { type: 'array', maxItems: 60, items: { type: 'object', properties: { nome: { type: 'string', maxLength: 80 }, quantidade: { type: 'string', maxLength: 20 } }, required: ['nome'], additionalProperties: false } },
+        confirmado: CONFIRMADO,
+      },
+      required: ['compra_id', 'confirmado'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
