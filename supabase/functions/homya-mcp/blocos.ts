@@ -30,6 +30,13 @@ export function lerPassos(v: unknown, antes: PassoDaTarefa[] = []): PassoDaTaref
   if (v.length > 20) return { erro: 'No máximo 20 passos.' };
   const out: PassoDaTarefa[] = [];
   for (const x of v) {
+    // o Desfazer manda os passos inteiros de antes ({ id, t, done… }): voltam exatamente como estavam
+    if (x && typeof x === 'object' && !Array.isArray(x) && typeof (x as Json).id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test((x as Json).id as string)) {
+      const t0 = texto((x as Json).t, 60);
+      if (!t0) return { erro: 'Cada passo tem de 1 a 60 letras.' };
+      out.push({ ...(x as PassoDaTarefa), t: t0, done: (x as Json).done === true });
+      continue;
+    }
     const t = texto(x, 60);
     if (!t) return { erro: 'Cada passo tem de 1 a 60 letras.' };
     if (out.some(p => normalizar(p.t) === normalizar(t))) continue;
@@ -3016,7 +3023,7 @@ export function lerAnotarTreino(a: Json, cfg: Json | null, hoje: string): { dia:
     const nome = texto(e?.nome, 40);
     if (!nome) return { erro: 'Cada exercício tem um nome de até 40 letras.' };
     const k = normalizar(nome);
-    const achado = conhecidos.find(x => normalizar(x.n) === k) ?? conhecidos.find(x => normalizar(x.n).startsWith(k) || k.startsWith(normalizar(x.n)));
+    const achado = conhecidos.find(x => normalizar(x.n) === k); // só o nome igual: "Supino" não é "Supino inclinado" (Codex #414)
     if (!Array.isArray(e.series) || e.series.length > 20) return { erro: `"${nome}": até 20 séries.` };
     const s: SerieAnotada[] = [];
     for (const y of e.series as Json[]) {

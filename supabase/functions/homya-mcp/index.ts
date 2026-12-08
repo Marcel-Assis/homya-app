@@ -118,7 +118,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         volta.so_minha = !!t.private;
         if ((t.opts as Json | null)?.rj === true) volta._rj = true;
       }
-      if ("passos" in a) volta.passos = Array.isArray(t.subtasks) ? (t.subtasks as { t: string }[]).map(p => String(p.t)) : [];
+      if ("passos" in a) volta.passos = Array.isArray(t.subtasks) ? t.subtasks : []; // os objetos inteiros: o feito e o id voltam
       if ("comodo" in a) volta.comodo = typeof (t.opts as Json | null)?.c === "string" ? (t.opts as Json).c : ""; // volta pelo id do cômodo
       return { bloco: "editar_tarefa", args: volta };
     }

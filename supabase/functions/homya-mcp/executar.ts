@@ -628,10 +628,19 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (eC) return texto("Não deu para ler as compras agora.", true);
       const compras = (cs ?? []).filter(x => !x.private || x.created_by === c.eu) as CompraRegistrada[];
       if (!compras.length) return dados(textoDosPrecos([]), { produtos: [] });
-      const { data: its, error: eI } = await c.db.from("purchase_items").select("title,price,quantity,brand,purchase_id").in("purchase_id", compras.map(x => x.id)).not("price", "is", null).limit(4000);
-      if (eI) return texto("Não deu para ler as compras agora.", true);
+      // em páginas (a API devolve no máximo 1000 linhas por vez), das compras mais novas para as mais velhas, para o último preço ser o último
+      const its: ItemComprado[] = [];
+      for (let i = 0; i < compras.length && its.length < 6000; i += 40) {
+        const ids = compras.slice(i, i + 40).map(x => x.id);
+        for (let de = 0; ; de += 1000) {
+          const { data: pg, error: eI } = await c.db.from("purchase_items").select("title,price,quantity,brand,purchase_id").in("purchase_id", ids).not("price", "is", null).order("id").range(de, de + 999);
+          if (eI) return texto("Não deu para ler as compras agora.", true);
+          its.push(...((pg ?? []) as ItemComprado[]));
+          if ((pg ?? []).length < 1000) break;
+        }
+      }
       const busca = typeof a.busca === "string" && a.busca.trim() ? a.busca.trim().slice(0, 40) : undefined;
-      const ps = precosDaCasa((its ?? []) as ItemComprado[], compras, busca);
+      const ps = precosDaCasa(its, compras, busca);
       return dados(textoDosPrecos(ps, busca), { produtos: ps.map(p => ({ nome: p.nome, preco: p.preco, quantidade: p.quantidade, dia: p.dia, loja: p.loja, vezes: p.vezes })) });
     }
     case "registrar_compra": {

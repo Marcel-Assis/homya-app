@@ -1023,6 +1023,8 @@ describe('preços, treino, passos e compra', () => {
     expect(B.lerAnotarTreino({ dia: '2026-12-04', exercicios: [{ nome: 'x', series: [] }] }, cfg, HOJE).erro).toContain('futuro');
     expect(B.lerAnotarTreino({ exercicios: [{ nome: 'Remada', series: [] }] }, cfg, HOJE).erro).toContain('não está');
     expect(B.lerAnotarTreino({ exercicios: [{ nome: 'Leg press', series: [] }] }, cfg, HOJE).exercicios[0]).toMatchObject({ id: 'lp', s: [] });
+    // só o nome igual: "Supino" não cai no "Supino inclinado" (Codex #414)
+    expect(B.lerAnotarTreino({ exercicios: [{ nome: 'Supino', series: [{ kg: 20, repeticoes: 10 }] }] }, { ex: [{ id: 'si', n: 'Supino inclinado' }] }, HOJE).exercicios[0].id).toBeNull();
   });
   it('passos da tarefa: criar com passos e mudar mantendo o feito de quem continua', () => {
     const t = B.lerNovaTarefa({ titulo: 'Mudança', passos: ['Separar as caixas', 'Desligar a luz', 'separar as caixas'] }, HOJE);
@@ -1034,6 +1036,8 @@ describe('preços, treino, passos e compra', () => {
     expect(ed.mudar.subtasks[0]).toEqual({ id: 'p1', t: 'Separar as caixas', done: true });
     expect(ed.mudar.subtasks[1]).toMatchObject({ t: 'Entregar as chaves', done: false });
     expect(B.lerEdicaoTarefa({ tarefa_id: CASA, passos: [], confirmado: true }, antes).mudar.subtasks).toBeNull();
+    // o Desfazer manda os objetos de antes: o passo feito volta feito, com o mesmo id (Codex #414)
+    expect(B.lerEdicaoTarefa({ tarefa_id: CASA, passos: antes.subtasks, confirmado: true }, { ...antes, subtasks: null }).mudar.subtasks).toEqual(antes.subtasks);
     expect(B.lerNovaTarefa({ titulo: 'x', passos: Array(21).fill('a') }, HOJE).erro).toBeTruthy();
   });
   it('compra feita: itens com preço, sem futuro, o total fica com a função do banco', () => {
