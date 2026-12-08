@@ -5,7 +5,7 @@ import {
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
   lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
   lerRecado, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
-  blocosDaRotina, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
+  blocosDaRotina, comodosDaCasa, nomeDoComodo, type Comodo, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
@@ -19,6 +19,12 @@ const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
 
 /** Os nomes de quem mora na casa (para "quem faz"), nunca o e-mail; o id só fica aqui dentro. */
+/** Os cômodos da casa (households.rooms; sem lista, os de fábrica do app). */
+async function comodosDe(c: Ctx): Promise<Comodo[]> {
+  const { data } = await c.db.from("households").select("rooms").eq("id", c.casa).maybeSingle();
+  return comodosDaCasa(data?.rooms);
+}
+
 async function quemDaCasa(c: Ctx): Promise<Quem & { moradores: { nome: string; papel: string; user_id: string }[] }> {
   const { data } = await c.db.from("members").select("user_id,display_name,role").eq("household_id", c.casa).limit(50);
   const ms = (data ?? []).map(m => ({
@@ -70,14 +76,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "criar_tarefa": {
       // quem faz e revezar pedem os nomes de quem mora na casa (só lê quando vieram)
       const q = a.quem_faz || (Array.isArray(a.revezar) && a.revezar.length) ? await quemDaCasa(c) : null;
-      const n = lerNovaTarefa(a, c.hoje, q?.moradores ?? [], c.eu);
+      const n = lerNovaTarefa(a, c.hoje, q?.moradores ?? [], c.eu, a.comodo ? await comodosDe(c) : undefined);
       if ("erro" in n) return texto(n.erro, true);
       const { data, error } = await c.db.from("tasks").insert(linhaTarefa(n, c.casa, c.eu)).select("id").single();
       if (error) return texto("O Homya recusou a tarefa.", true);
       await registrar(c, nome, `Criou a tarefa "${n.titulo}" para ${dm(n.dia)}`, "tasks", data.id);
       const nomeDe = (u: string) => (u === c.eu ? "você" : q?.nomes.get(u) ?? "outra pessoa");
       const vez = n.revezar ? ` (revezando: ${n.revezar.map(nomeDe).join(", ")})` : n.quem ? ` (quem faz: ${nomeDe(n.quem)})` : "";
-      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : vez}. id ${data.id}`);
+      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : vez}${n.comodo ? ` [${n.comodo}]` : ""}. id ${data.id}`);
     }
     case "concluir_tarefa": {
       const id = lerId(a.tarefa_id);
@@ -163,7 +169,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       return dados(textoDasContas(mes, doMes, p.data, q), estruturaDasContas(mes, doMes, p.data, q));
     }
     case "ver_perfil": {
-      const q = await quemDaCasa(c);
+      const [q, comodos] = await Promise.all([quemDaCasa(c), comodosDe(c)]);
       const eu = q.moradores.find(m => m.user_id === c.eu);
       const casa = c.casas.find(x => x.id === c.casa)?.name ?? "";
       const s = {
@@ -172,7 +178,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       };
       return dados(
         `${s.nome || "A pessoa"} na casa "${casa}"${s.moradores.length ? `, com ${s.moradores.map(m => m.nome).join(", ")}` : " (mora só)"}. ` +
-          `Hoje é ${dm(c.hoje)} (${c.tz}).${c.casas.length > 1 ? ` Outras casas: ${c.casas.filter(x => x.id !== c.casa).map(x => `"${x.name}"`).join(", ")}.` : ""}`,
+          `Hoje é ${dm(c.hoje)} (${c.tz}). Cômodos: ${comodos.map(x => x.n).join(", ")}.${c.casas.length > 1 ? ` Outras casas: ${c.casas.filter(x => x.id !== c.casa).map(x => `"${x.name}"`).join(", ")}.` : ""}`,
         s,
       );
     }
@@ -191,7 +197,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "ver_tarefas": {
       const busca = lerBusca(a.busca);
       if (busca && typeof busca === "object") return texto(busca.erro, true);
-      const q = await quemDaCasa(c);
+      const [q, comodos] = await Promise.all([quemDaCasa(c), comodosDe(c)]);
       if (a.situacao === "feitas") {
         const p = lerPeriodo(a, c.hoje, { de: somarDias(c.hoje, -6), dias: 7 });
         if ("erro" in p) return texto(p.erro, true);
@@ -217,7 +223,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const lista = data.map(t => ({ ...tarefaSaida(t, q), feita_em: null, feita_no_dia: null, por: null }));
       return dados(
         lista.length
-          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel}${revezandoTexto(data.find(x => x.id === t.id)?.opts, q)} · id ${t.id}`).join("\n")}`
+          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${(() => { const n = nomeDoComodo((data.find(x => x.id === t.id)?.opts as Json | null)?.c, comodos); return n ? ` [${n}]` : ""; })()}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel}${revezandoTexto(data.find(x => x.id === t.id)?.opts, q)} · id ${t.id}`).join("\n")}`
           : "Nenhuma tarefa aberta.",
         { situacao: "abertas", tarefas: lista },
       );
@@ -359,7 +365,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const t = id ? await minhaTarefa(c, id) : { erro: "tarefa_id inválido: pegue o id em ver_dia ou ver_tarefas." };
       if ("erro" in t) return texto(t.erro, true);
       const q = a.quem_faz !== undefined || a.revezar !== undefined ? await quemDaCasa(c) : null;
-      const ed = lerEdicaoTarefa(a, t, q?.moradores ?? [], c.eu);
+      const ed = lerEdicaoTarefa(a, t, q?.moradores ?? [], c.eu, a.comodo !== undefined ? await comodosDe(c) : undefined);
       if ("erro" in ed) return texto(ed.erro, true);
       const { data, error } = await c.db.from("tasks").update({ ...ed.mudar, updated_at: new Date().toISOString() }).eq("id", ed.id).select("id");
       if (error || !data?.length) return texto("O Homya recusou a mudança.", true);

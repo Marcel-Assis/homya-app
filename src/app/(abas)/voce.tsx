@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Bell, Blocks, CircleHelp, Download, Eye, FileText, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
+  Bell, Blocks, CircleHelp, Download, EyeOff, FileText, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
   Palette, Pause, Receipt, Shield, SlidersHorizontal, Sparkles, Star, Trash2,
 } from 'lucide-react-native';
 
@@ -156,10 +156,10 @@ export default function SeuPerfil() {
             <DivisorSeda />
           </>
         ) : null}
-        {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então os valores das Contas da casa vêm escondidos */}
+        {/* os widgets da tela inicial (só no app da loja): os valores aparecem; quem não quer que se veja na tela inicial esconde aqui (Gus 08/12/2026) */}
         {Platform.OS !== 'web' ? (
           <>
-            <LinhaSeda icone={Eye} titulo="Mostrar valores no widget" fim={<ChaveSeda ligado={valores} aoMudar={setValores} rotulo="Mostrar valores no widget" />} />
+            <LinhaSeda icone={EyeOff} titulo="Esconder valores no widget" fim={<ChaveSeda ligado={!valores} aoMudar={v => setValores(!v)} rotulo="Esconder valores no widget" />} />
             <DivisorSeda />
           </>
         ) : null}

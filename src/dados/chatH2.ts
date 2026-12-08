@@ -17,7 +17,29 @@ export type PropostaNaConversa = Proposta & { id: string; estado: EstadoProposta
 /* acoes: os próximos pedidos que viram botões; falha: a resposta que não veio (não fica guardada nem vai para a IA, e tem "Tentar de novo") */
 /* fontes: os links da pesquisa na web que a resposta usou (só https) */
 export type Fonte = { url: string; titulo: string };
-export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; fontes?: Fonte[]; falha?: boolean };
+/* destaque: o cartão da resposta, como o da tela de boas-vindas (Gus 08/12/2026), montado pelo servidor (chat.ts, separarDestaque) */
+export type Destaque = { rotulo: string; valor: string; pilula: string | null; tom: 'ok' | 'alerta' | 'erro'; detalhe: string | null };
+export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; destaque?: Destaque; fontes?: Fonte[]; falha?: boolean };
+
+/** Confere o cartão que veio do servidor (nada de campo torto na tela). */
+export function lerDestaque(v: unknown): Destaque | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const d = v as Record<string, unknown>;
+  const txt = (x: unknown, max: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : null);
+  const valor = txt(d.valor, 24);
+  if (!valor) return null;
+  return {
+    rotulo: txt(d.rotulo, 32) ?? 'RESPOSTA',
+    valor,
+    pilula: txt(d.pilula, 18),
+    tom: d.tom === 'alerta' || d.tom === 'erro' ? d.tom : 'ok',
+    detalhe: txt(d.detalhe, 140),
+  };
+}
+
+/* os ids que a proposta mexeu, para a IA saber de qual coisa a conversa fala no pedido seguinte ("muda essa para amanhã") */
+const idsDa = (args: Record<string, unknown>) =>
+  Object.entries(args).filter(([k, v]) => k.endsWith('_id') && typeof v === 'string').map(([k, v]) => `${k} ${v}`).join(', ');
 
 export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
 const GUARDAR = 60; // mensagens que ficam no aparelho
@@ -127,7 +149,11 @@ export const mensagemDaPessoa = (texto: string): MensagemChat => ({ id: novoId()
 export function historicoParaEnviar(ms: MensagemChat[]) {
   return ms.filter(m => !m.falha).slice(-12).map(m => ({
     papel: m.papel,
-    texto: m.propostas?.length ? `${m.texto}\n(Propostas: ${m.propostas.map(p => `${p.resumo} [${p.estado}]`).join('; ')})` : m.texto,
+    texto: [
+      m.texto,
+      m.destaque ? `(Cartão: ${m.destaque.rotulo} ${m.destaque.valor}${m.destaque.detalhe ? `, ${m.destaque.detalhe}` : ''})` : '',
+      m.propostas?.length ? `(Propostas: ${m.propostas.map(p => `${p.resumo} [${p.estado}]${idsDa(p.args) ? ` {${p.bloco}: ${idsDa(p.args)}}` : ''}`).join('; ')})` : '',
+    ].filter(Boolean).join('\n'),
   }));
 }
 
@@ -172,7 +198,7 @@ export function leitorDoFluxo() {
 export function textoAoVivo(voltas: string[]): string {
   const t = [...voltas].reverse().find(v => v?.trim()) ?? ''; // a volta só de ferramentas não tem texto: a posição fica vazia
   const linhas = t.split('\n');
-  const k = linhas.findIndex(l => l.trim().startsWith('»'));
+  const k = linhas.findIndex(l => /^[»◆]/.test(l.trim())); // o cartão (◆) e os próximos pedidos (») chegam inteiros no fim
   return (k < 0 ? t : linhas.slice(0, k).join('\n')).trim();
 }
 
@@ -247,10 +273,11 @@ export async function buscarUso(): Promise<UsoIA | null> {
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
  *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
 export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu'): Promise<MensagemChat> {
-  const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = []): MensagemChat => ({
+  const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = [], destaque: Destaque | null = null): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
     ...(acoes.length ? { acoes } : {}),
+    ...(destaque ? { destaque } : {}),
     ...(fontes.length ? { fontes } : {}),
     ...(falha ? { falha } : {}),
   });
@@ -268,7 +295,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
     const uso = lerUso(data.uso);
     if (uso) aoUso?.(uso);
     const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
-    return resposta(data.texto, Array.isArray(data.propostas) ? (data.propostas as Proposta[]) : [], acoes, data.fonte === 'falha', lerFontes(data.fontes));
+    return resposta(data.texto, Array.isArray(data.propostas) ? (data.propostas as Proposta[]) : [], acoes, data.fonte === 'falha', lerFontes(data.fontes), lerDestaque(data.destaque));
   } catch {
     return semRede();
   }

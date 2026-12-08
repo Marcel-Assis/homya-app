@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, COBRAR_BLOCOS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, COBRAR_BLOCOS, MAX_VOLTAS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -124,7 +124,7 @@ describe('conversar', () => {
   it('para nas voltas máximas e trata a recusa', async () => {
     const sempre: ChamarIa = async () => usa(['ver_dia', {}]);
     const r = await conversar({ ia: sempre, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' });
-    expect(executar).toHaveBeenCalledTimes(4);
+    expect(executar).toHaveBeenCalledTimes(MAX_VOLTAS);
     expect(r.texto).toBeTruthy();
     const { ia } = roteiro({ content: [], stop_reason: 'refusal', usage: uso });
     expect((await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' })).recusou).toBe(true);
@@ -153,9 +153,10 @@ describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
     expect(separarAcoes('Sem linha de ações.')).toEqual({ texto: 'Sem linha de ações.', acoes: [] });
     expect(separarAcoes('Ok.\n» a | b | c | d').acoes).toEqual(['a', 'b', 'c']);
   });
-  it('as regras pedem resposta curta, sem pergunta no fim, e rotinas da casa e pessoais', () => {
+  it('as regras pedem resposta no tamanho da pergunta, sem pergunta no fim, e rotinas da casa e pessoais', () => {
     const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
-    expect(INSTRUCOES).toContain('no máximo 3 frases');
+    expect(INSTRUCOES).toContain('Responda no tamanho da\npergunta');
+    expect(INSTRUCOES).toContain('nunca invente id');
     expect(INSTRUCOES).toContain('rotinas, da casa e pessoais');
   });
 });
@@ -282,5 +283,38 @@ describe('cartão prometido', () => {
     expect(r.texto).toBe('Feito o resumo.');
     expect(resumoDaProposta('criar_tarefa', { titulo: 'Lixo', repetir_a_cada_dias: 2, revezar: ['Ana', 'Gus'] })).toBe('Criar a tarefa "Lixo", a cada 2 dia(s), revezando: Ana, Gus');
     expect(resumoDaProposta('editar_tarefa', { tarefa_id: ID, quem_faz: '' }, 'Lixo')).toBe('Mudar a tarefa "Lixo", sem responsável');
+  });
+});
+
+/* o cartão de destaque nas respostas, como o da tela de boas-vindas (Gus 08/12/2026) */
+describe('cartão de destaque', () => {
+  const { separarDestaque } = require('../supabase/functions/homya-mcp/chat');
+  it('tira a linha ◆ do texto e monta o cartão', () => {
+    const r = separarDestaque('Foram duas idas ao mercado.\n◆ gasto no mercado | R$ 860 | +12% | alerta | Mais que no mês passado.');
+    expect(r.texto).toBe('Foram duas idas ao mercado.');
+    expect(r.destaque).toEqual({ rotulo: 'GASTO NO MERCADO', valor: 'R$ 860', pilula: '+12%', tom: 'alerta', detalhe: 'Mais que no mês passado.' });
+  });
+  it('sem pílula e com tom torto vira ok; valor vazio ou longo não vira cartão', () => {
+    expect(separarDestaque('◆ RESPOSTA | 3 de 7 |  | azul | ').destaque).toEqual({ rotulo: 'RESPOSTA', valor: '3 de 7', pilula: null, tom: 'ok', detalhe: null });
+    expect(separarDestaque('Oi\n◆ RESPOSTA |  | x').destaque).toBeNull();
+    expect(separarDestaque('◆ RESPOSTA | um valor comprido demais para caber no cartão').destaque).toBeNull();
+    expect(separarDestaque('Sem cartão').destaque).toBeNull();
+  });
+  it('conversar devolve o destaque e tira o "pronto para aplicar" quando não veio proposta', async () => {
+    const uso = { input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 100 };
+    const ia = (texto: string) => async () => ({ content: [{ type: 'text', text: texto }], stop_reason: 'end_turn', usage: uso });
+    const executar = jest.fn(async () => ({ text: '', isError: false }));
+    const m = [{ papel: 'pessoa' as const, texto: 'quanto sobra?' }];
+    const r = await conversar({ ia: ia('Sobra bem.\n◆ SOBRA DO MÊS | R$ 1.240 | ok | ok | Depois das contas.\n» Ver gastos'), executar, mensagens: m, contexto: '' });
+    expect(r.texto).toBe('Sobra bem.');
+    expect(r.destaque?.valor).toBe('R$ 1.240');
+    expect(r.acoes).toEqual(['Ver gastos']);
+    expect(r.tokensCache).toBe(100);
+    expect(r.tokensEntrada).toBe(10);
+    const sem = await conversar({ ia: ia('Feito.\n◆ PRONTO PARA APLICAR | 4 tarefas | revezando | ok | x'), executar, mensagens: m, contexto: '' });
+    expect(sem.destaque).toBeNull();
+  });
+  it('o lido do cache custa 1/10 no Haiku', () => {
+    expect(custoMicro('claude-haiku-5-5', 1000, 0, 0, 10000)).toBe(200);
   });
 });

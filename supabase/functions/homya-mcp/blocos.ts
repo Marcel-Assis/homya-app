@@ -20,6 +20,21 @@ const ehErro = (x: unknown): x is Erro => typeof x === 'object' && x !== null &&
 
 /* quem faz a tarefa da casa e o revezamento (o mesmo do app: opts.r com a ordem, assigned_to = de quem é a vez; o banco passa a vez ao concluir) */
 const QUEM_FAZ = { type: 'string', maxLength: 60, description: 'nome de quem mora na casa, ou "eu"; deixa a tarefa da casa (so_minha=false)' };
+/* o cômodo da tarefa (Gus 08/12/2026: "a IA não consegue atribuir cômodos"): o mesmo opts.c do app; o nome vem de ver_perfil */
+const COMODO = { type: 'string', maxLength: 40, description: 'o cômodo da casa, pelo nome (ex.: Cozinha, Banheiro; a lista está em ver_perfil)' };
+export const DIVIDIR = {
+  type: 'object',
+  properties: {
+    modo: { type: 'string', enum: ['igual', 'valor', 'porcentagem'] },
+    partes: {
+      type: 'array', maxItems: 6,
+      items: { type: 'object', properties: { quem: { type: 'string', maxLength: 60 }, valor: { type: 'number', minimum: 0, maximum: 999999.99 } }, required: ['quem'], additionalProperties: false },
+      description: 'cada morador que entra na divisão; valor em reais (modo valor) ou em % (modo porcentagem); [] tira a divisão',
+    },
+  },
+  required: ['modo', 'partes'],
+  additionalProperties: false,
+};
 const REVEZAR = {
   type: 'array', items: { type: 'string', maxLength: 60 }, minItems: 2, maxItems: 6,
   description: 'nomes de quem reveza, na ordem (o primeiro começa, ou quem_faz se estiver na lista); só em tarefa que repete',
@@ -50,6 +65,7 @@ export const FERRAMENTAS: Ferramenta[] = [
         so_minha: { type: 'boolean', default: true },
         quem_faz: QUEM_FAZ,
         revezar: REVEZAR,
+        comodo: COMODO,
       },
       required: ['titulo'],
       additionalProperties: false,
@@ -237,6 +253,7 @@ FERRAMENTAS.push(
         so_minha: { type: 'boolean' },
         quem_faz: { ...QUEM_FAZ, description: QUEM_FAZ.description + '; "" = sem responsável' },
         revezar: { ...REVEZAR, minItems: 0, description: REVEZAR.description + '; [] tira o revezamento' },
+        comodo: { ...COMODO, description: COMODO.description + '; "" tira o cômodo' },
         confirmado: CONFIRMADO,
       },
       required: ['tarefa_id', 'confirmado'],
@@ -387,8 +404,27 @@ export function contaValeNoMes(c: ContaVigencia, mes: string, pagamentos: { bill
 /* ---------- entradas ---------- */
 
 export type Morador = { user_id: string; nome: string };
-export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean; quem?: string | null; revezar?: string[] | null };
-export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], eu = ''): NovaTarefa | Erro {
+export type Comodo = { id: string; n: string };
+/* os cômodos de fábrica do app (regras/casa.ts), quando a casa não mexeu na lista */
+export const COMODOS_PADRAO: Comodo[] = [
+  { id: 'cozinha', n: 'Cozinha' }, { id: 'sala', n: 'Sala' }, { id: 'banheiro', n: 'Banheiro' },
+  { id: 'quartos', n: 'Quartos' }, { id: 'servico', n: 'Área de serviço' }, { id: 'varanda', n: 'Varanda' },
+];
+export const comodosDaCasa = (rooms: unknown): Comodo[] =>
+  Array.isArray(rooms)
+    ? rooms.filter(r => r && typeof r === 'object' && typeof (r as Json).id === 'string').map(r => ({ id: String((r as Json).id), n: String((r as Json).n ?? (r as Json).id) }))
+    : COMODOS_PADRAO;
+/** O cômodo pedido, pelo nome (sem acento nem maiúscula) ou pelo id; "" = tirar. */
+export function lerComodo(v: unknown, comodos: Comodo[]): string | null | Erro {
+  if (v === '') return null;
+  const k = typeof v === 'string' ? normalizar(v) : '';
+  const c = k ? comodos.find(x => normalizar(x.n) === k || x.id === v) ?? comodos.find(x => normalizar(x.n).startsWith(k) || k.startsWith(normalizar(x.n))) : undefined;
+  return c ? c.id : { erro: `Cômodo não encontrado. Os da casa: ${comodos.map(x => x.n).join(', ')}.` };
+}
+export const nomeDoComodo = (id: unknown, comodos: Comodo[]) => (typeof id === 'string' ? comodos.find(x => x.id === id)?.n ?? null : null);
+
+export type NovaTarefa = { titulo: string; dia: string; hora: string | null; repetir: number | null; soMinha: boolean; quem?: string | null; revezar?: string[] | null; comodo?: string | null };
+export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], eu = '', comodos: Comodo[] = COMODOS_PADRAO): NovaTarefa | Erro {
   const titulo = texto(a.titulo, 80);
   if (!titulo) return { erro: 'Dê um título de até 80 letras.' };
   const dia = opcional(a.dia, ehDia), hora = opcional(a.hora, ehHora);
@@ -402,7 +438,9 @@ export function lerNovaTarefa(a: Json, hoje: string, moradores: Morador[] = [], 
   /* quem faz ou revezar já dizem que é da casa; "só minha" com alguém fazendo seria uma contradição */
   if (vez && a.so_minha === true && (vez.rot || vez.quem)) return { erro: 'Tarefa só sua não tem quem faz nem revezamento: mande so_minha=false.' };
   const soMinha = vez ? false : a.so_minha !== false;
-  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null };
+  const comodo = a.comodo === undefined || a.comodo === null || a.comodo === '' ? null : lerComodo(a.comodo, comodos);
+  if (ehErro(comodo)) return comodo;
+  return { titulo, dia: dia ?? hoje, hora: hora ?? null, repetir, soMinha, quem: vez?.quem ?? null, revezar: vez?.rot ?? null, comodo };
 }
 
 /** quem_faz e revezar (os dois opcionais): de quem é a vez e a ordem do revezamento, em user_id. null = nada pedido. */
@@ -479,7 +517,7 @@ export const linhaTarefa = (t: NovaTarefa, casa: string, eu: string) => ({
   recurrence_days: t.repetir,
   private: t.soMinha,
   assigned_to: t.soMinha ? null : t.quem ?? null, // "só minha" fica sem responsável, como no app (colunasDe)
-  opts: !t.soMinha && t.revezar ? { r: t.revezar } : null,
+  opts: !t.soMinha && t.revezar ? { r: t.revezar, ...(t.comodo ? { c: t.comodo } : {}) } : t.comodo ? { c: t.comodo } : null,
   points: 10,
   created_by: eu,
 });
@@ -639,7 +677,7 @@ type TarefaAntes = { private: boolean | null; recurrence_days: number | null; as
 const nomeDe = (id: string, moradores: Morador[], eu: string) => (id === eu ? 'você' : moradores.find(m => m.user_id === id)?.nome ?? 'outra pessoa');
 
 /** O que mudar numa tarefa (só os campos que vieram). Quem faz e revezar precisam de antes (a tarefa como está) e dos moradores. */
-export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador[] = [], eu = ''): { id: string; mudar: Json; resumo: string[] } | Erro {
+export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador[] = [], eu = '', comodos: Comodo[] = COMODOS_PADRAO): { id: string; mudar: Json; resumo: string[] } | Erro {
   if (!confirmou(a)) return SEM_CONFIRMAR;
   const id = lerId(a.tarefa_id);
   if (!id) return { erro: 'tarefa_id inválido: pegue o id em ver_dia ou ver_tarefas.' };
@@ -702,7 +740,17 @@ export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador
     else if (pedeRot) resumo.push('sem revezamento');
     if (pedeQuem && !vez?.rot) resumo.push(quem ? `quem faz: ${nomeDe(quem, moradores, eu)}` : 'sem responsável');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias, so_minha, quem_faz ou revezar).' };
+  if (tem(a, 'comodo')) {
+    if (!antes) return { erro: 'Tarefa não encontrada.' };
+    const cm = lerComodo(a.comodo, comodos);
+    if (ehErro(cm)) return cm;
+    const opts = { ...(('opts' in mudar ? (mudar.opts as Record<string, unknown> | null) : antes.opts) ?? {}) }; // opts: null = o bloco de cima tirou tudo; não volta às antigas
+    delete opts.cs; // a tarefa em vários cômodos passa a ficar só no pedido
+    if (cm) opts.c = cm; else delete opts.c;
+    mudar.opts = Object.keys(opts).length ? opts : null;
+    resumo.push(cm ? `cômodo: ${nomeDoComodo(cm, comodos)}` : 'sem cômodo');
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, dia, hora, repetir_a_cada_dias, so_minha, quem_faz, revezar ou comodo).' };
   return { id, mudar, resumo };
 }
 
@@ -1054,7 +1102,9 @@ FERRAMENTAS.push(
   {
     name: 'editar_conta',
     title: 'Mudar conta',
-    description: 'Muda o nome, o valor, o dia do vencimento ou quem paga uma conta ("" em quem_paga tira o responsável). Confirme com a pessoa antes e mande confirmado=true.',
+    description:
+      'Muda o nome, o valor, o dia do vencimento, quem paga ("" tira o responsável) ou como a conta da casa é dividida entre os moradores ' +
+      '(dividir: igual entre os nomes, ou o valor ou a porcentagem de cada um; partes vazias tira a divisão). Confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1063,6 +1113,7 @@ FERRAMENTAS.push(
         valor: VALOR,
         dia_vencimento: { type: 'integer', minimum: 1, maximum: 31 },
         quem_paga: { type: 'string', maxLength: 60 },
+        dividir: DIVIDIR,
         confirmado: CONFIRMADO,
       },
       required: ['conta_id', 'confirmado'],
@@ -1273,6 +1324,31 @@ export const linhaConta = (c: NovaConta, casa: string, eu: string) => ({
 });
 
 /** O que mudar numa conta (só os campos que vieram). */
+/* dividir a conta da casa (Gus 08/12/2026: o que a IA não fazia): o mesmo bills.split do app, { mode: eq | val | pct, parts: [{ u, v }] } */
+export type DivisaoConta = { mode: 'eq' | 'val' | 'pct'; parts: { u: string; v: number | null }[] };
+const MODO_DIVISAO = { igual: 'eq', valor: 'val', porcentagem: 'pct' } as const;
+export const MODO_DIVISAO_DE: Record<string, string> = { eq: 'igual', val: 'valor', pct: 'porcentagem' };
+/** A divisão pedida, em user_id; null = tirar a divisão. */
+export function lerDivisao(v: unknown, moradores: { user_id: string; nome: string }[], eu: string): DivisaoConta | null | Erro {
+  const d = (v && typeof v === 'object' ? v : {}) as Json;
+  const mode = MODO_DIVISAO[d.modo as keyof typeof MODO_DIVISAO];
+  if (!mode || !Array.isArray(d.partes)) return { erro: 'dividir: modo (igual, valor ou porcentagem) e partes.' };
+  if (!d.partes.length) return null;
+  const parts: { u: string; v: number | null }[] = [];
+  for (const p of d.partes as Json[]) {
+    const u = lerQuem(p?.quem, moradores as Morador[], eu, 'dividir');
+    if (ehErro(u)) return u;
+    if (!u) return { erro: 'dividir: só nomes de quem mora na casa.' };
+    if (parts.some(x => x.u === u)) continue;
+    const val = p?.valor;
+    if (mode !== 'eq' && !(typeof val === 'number' && Number.isFinite(val) && val >= 0)) return { erro: `dividir: diga o ${mode === 'pct' ? '% ' : 'valor '}de cada um.` };
+    parts.push({ u, v: mode === 'eq' ? null : mode === 'pct' ? Math.round((val as number) * 100) / 100 : centavos(val as number) });
+  }
+  if (parts.length < 2) return { erro: 'dividir: pelo menos duas pessoas.' };
+  if (mode === 'pct' && Math.abs(parts.reduce((t, p) => t + (p.v ?? 0), 0) - 100) > 0.01) return { erro: 'dividir: as porcentagens somam 100.' }; // mesma folga do Dividir.tsx
+  return { mode, parts };
+}
+
 export function lerEdicaoConta(a: Json, antes: { private: boolean | null }, moradores: { user_id: string; nome: string }[], eu: string): { id: string; mudar: Json; resumo: string[] } | Erro {
   if (!confirmou(a)) return SEM_CONFIRMAR;
   const id = lerId(a.conta_id);
@@ -1298,7 +1374,15 @@ export function lerEdicaoConta(a: Json, antes: { private: boolean | null }, mora
     if (ehErro(q)) return q;
     mudar.assigned_to = q; resumo.push(q ? `paga: ${q === eu ? 'você' : moradores.find(m => m.user_id === q)?.nome ?? 'outra pessoa'}` : 'sem quem paga');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, valor, dia_vencimento ou quem_paga).' };
+  if (a.dividir !== undefined && a.dividir !== null) {
+    if (antes.private) return { erro: 'Só a conta da casa se divide.' };
+    const sp = lerDivisao(a.dividir, moradores, eu);
+    if (ehErro(sp)) return sp;
+    mudar.split = sp;
+    const nome = (u: string) => (u === eu ? 'você' : moradores.find(m => m.user_id === u)?.nome ?? 'outra pessoa');
+    resumo.push(!sp ? 'sem divisão' : sp.mode === 'eq' ? `dividida igual: ${sp.parts.map(p => nome(p.u)).join(', ')}` : `dividida: ${sp.parts.map(p => `${nome(p.u)} ${sp.mode === 'pct' ? `${p.v}%` : reais(p.v ?? 0, null)}`).join(', ')}`);
+  }
+  if (!resumo.length) return { erro: 'Diga o que mudar (titulo, valor, dia_vencimento, quem_paga ou dividir).' };
   return { id, mudar, resumo };
 }
 

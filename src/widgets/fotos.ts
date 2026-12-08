@@ -5,7 +5,7 @@
    os tokens: tudo chega pronto aqui, as cores também (as da Seda, na cor da casa, nos dois modos), e o widget só desenha.
    Cada um responde uma pergunta: Hoje (o que eu faço hoje?), Contas da casa (quanto falta pagar e quem paga?), Mercado (o que
    comprar?), Hábitos (quanto falta?). Nenhum tem o círculo de marcar: o toque abre o app no lugar, onde a gravação passa pela fila. */
-import { coresSeda, luzDoFundo, type CorDaCasa, type ModoSeda } from '@/tema/seda';
+import { COR_DA_CASA_PADRAO, coresSeda, luzDoFundo, type CorDaCasa, type ModoSeda } from '@/tema/seda';
 import type { ItemHoje, Resumo } from '@/dados/regras/hoje';
 import type { Progresso } from '@/dados/regras/habitos/base';
 import { categoriaDoItem, colunaDaHora, segmentos, type CategoriaSeda, type TomSeda } from '@/dados/regras/hojeSeda';
@@ -19,6 +19,9 @@ export type CoresWidget = {
   ok: string; okFundo: string; alerta: string; alertaFundo: string; erro: string; erroFundo: string;
   casa: string; limpeza: string; compras: string; servicos: string; transporte: string; saude: string; lazer: string; outros: string;
   m1: string; m1Texto: string; m2: string; m2Texto: string; luz: string; brilho: string;
+  /* o fundo do widget do Android: a mesma luz, numa imagem pronta (o Android não faz degradê no widget), na cor da casa e no modo
+     (assets/widgets/android, gerador em scripts/widgets-android); o widget junta _largo ou _quadrado */
+  fundoAndroid: string;
 };
 export type ParDeCores = { claro: CoresWidget; escuro: CoresWidget };
 /* a força do brilho no canto: baixa de propósito, a luz aparece "sem querer" (DEC-M-020) */
@@ -42,11 +45,12 @@ export function coresDoWidget(modo: ModoSeda, cor?: CorDaCasa): CoresWidget {
     transporte: c['cat-transporte'], saude: c['cat-saude'], lazer: c['cat-lazer'], outros: c['cat-outros'],
     m1: c['morador-1'], m1Texto: c['morador-1-texto'], m2: c['morador-2'], m2Texto: c['morador-2-texto'],
     luz: dobra, brilho: misturar(l.viva, dobra, F.viva),
+    fundoAndroid: `widget_fundo_${cor ?? COR_DA_CASA_PADRAO}_${modo}`,
   };
 }
 export const paresDeCores = (cor?: CorDaCasa): ParDeCores => ({ claro: coresDoWidget('claro', cor), escuro: coresDoWidget('escuro', cor) });
 
-/* a tela inicial fica à vista de quem pega o celular: sem a chave "Mostrar valores no widget" (Ajustes), os valores vão escondidos */
+/* a tela inicial fica à vista de quem pega o celular: com "Esconder valores no widget" ligada (Ajustes), os valores vão assim */
 export const ESCONDIDO = 'R$ •••';
 
 /* o endereço que o toque abre (o esquema homya:// do app.json, as rotas do expo-router) */
@@ -86,7 +90,7 @@ const LINHAS_HOJE = 6,
   LINHAS_AMANHA = 2;
 
 /* o detalhe da linha: o valor da conta, "sua vez", senão o primeiro detalhe que não seja a hora (ela já está na coluna) */
-/* o valor da conta: na moeda dela quando não é real (como no Hoje do app) e escondido sem "Mostrar valores no widget" */
+/* o valor da conta: na moeda dela quando não é real (como no Hoje do app) e escondido com "Esconder valores no widget" */
 const MOEDA: Record<string, string> = { USD: 'US$', EUR: '€' };
 function valorDaConta(i: Extract<ItemHoje, { tipo: 'conta' }>, mostrar: boolean) {
   if (i.valor == null) return null;
@@ -115,7 +119,7 @@ const linhaAmanha = (a: AmanhaW): LinhaW => {
 export function fotoHoje(x: {
   itens: ItemHoje[]; resumo: Resumo; titulo: string; linha: string; cores: ParDeCores; agora: Date;
   eu?: string | null; comCasa?: boolean; amanha?: AmanhaW[]; comIA?: boolean;
-  /* "Mostrar valores no widget": sem ela (o padrão), o valor da conta na agenda vai escondido, como no widget das contas */
+  /* false com "Esconder valores no widget" ligada: o valor da conta na agenda vai escondido, como no widget das contas */
   mostrar?: boolean;
 }): FotoHoje {
   const { itens, resumo: R } = x;

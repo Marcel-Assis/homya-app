@@ -57,6 +57,11 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - Planos novos (Gus 06/12/2026, DEC-M-052, v202): o Grátis tem 3 pedidos de boas-vindas, uma vez só (o banco conta desde sempre), e o chat abre para todos; quando os 3 acabam, o chat mostra o convite do Plus. O presente de 14 dias tem 10 pedidos, o Plus Casa 300 por mês para a casa, o Plus Só Eu 100 só da pessoa; a resposta que pesquisou na web vale 3 pedidos. (`assistente.chat-h2`; evidência: `supabase/migrations/20261207010000_v202_planos_novos.sql`)
 - Mensagem da pessoa até 600 letras; vão só as 12 mais recentes; a conversa fica só no aparelho (nunca no banco nem em log). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#lerConversa`)
 - Rodapé compacto (Gus 05/12/2026, prints em project-files/chat-rodape-compacto): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo do pedido, para sobrar área de leitura; ao subir (folga de 12 px para o tremor do dedo), perto do alto, ao tocar no campo, ao trocar de conversa ou ao sair do chat, tudo volta. A rolagem que o próprio app faz (ir ao fim quando a resposta cresce) e o quique do iPhone no fim não contam; com "reduzir movimento", troca sem animação. (`assistente.chat-h2`; evidência: `src/dados/regras/rodapeDoChat.ts#rodapeAoRolar`)
+- IA mais esperta (Gus 08/12/2026, "a IA está meio burra, não pensa, não tem contexto"): o Haiku pensa antes de responder (effort médio, era baixo; HOMYA_CHAT_ESFORCO muda sem publicar), até 6 idas e vindas por mensagem (eram 4), o contexto leva também as tarefas abertas, os gastos e o plano do mês, a resposta tem o tamanho da pergunta (até 6 frases ou lista curta), e o histórico volta com os ids do que foi proposto. O contexto fica no cache da API e o lido do cache conta 1/10 no custo. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
+- Cartão de destaque (Gus 08/12/2026, "queria esse card da tela de boas-vindas mais presente nas respostas da IA"): quando a resposta tem um número ou resultado principal, a IA escreve a linha ◆ e o app mostra o mesmo cartão da abertura (rótulo, valor grande, pílula e detalhe; peça CartaoDestaque). "Pronto para aplicar" sem proposta não aparece. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#separarDestaque`)
+- Campo do chat mais fino (Gus 08/12/2026, "o bloco do campo de chat é bem grande", "a grossura quando estou escrevendo", no Android): 52 de altura (era 68); escrevendo, fica só o campo (saem sugestões, uso e a folga do menu, que o teclado já cobre); o rodapé recolhe pela distância do fim da conversa, nos dois sentidos do dedo (antes só ao rolar para o fim, e quem arrastava para ler o que veio antes via o rodapé abrir). (`assistente.chat-h2`; evidência: `src/dados/regras/rodapeDoChat.ts#rodapeAoRolar`)
+- Aviso de espera (Gus 08/12/2026, "fico achando que bugou"): enquanto o texto chega e o cartão ainda não veio, embaixo do texto aparece "Montando o cartão para aplicar…" (ou "Terminando a resposta…") com um indicador girando. (`assistente.chat-h2`; evidência: `src/dados/regras/esperaDoChat.ts#esperaDoCartao`)
+- Cômodo e divisão de conta pela IA (Gus 08/12/2026, "a IA não consegue atribuir cômodos"): criar_tarefa e editar_tarefa aceitam comodo (pelo nome; a lista da casa vai no ver_perfil, opts.c como no app, "" tira); editar_conta aceita dividir (igual, valor ou porcentagem entre moradores, o bills.split do app; partes vazias tira). Os dois têm Desfazer. Seguem fora: convidar ou tirar morador, bolsos, nota fiscal, criar cômodos, votação, aparência, avisos, senha e conta. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerDivisao`)
 - Sugestões acima do campo (Gus 05/12/2026): os próximos pedidos que a última resposta trouxe; sem eles, até 4 que mudam com o dia: primeiro o que está acontecendo (os mesmos pedidos do cartão do Hoje: conta vencendo, tarefas atrasadas, sem dono, casa sem contas, lista cheia), depois os de costume pela hora (à noite, "O que tenho amanhã?" primeiro) e pelo que a casa tem (lista com itens, contas cadastradas). O que já foi pedido na conversa não aparece de novo. (`assistente.chat-h2`; evidência: `src/dados/regras/sugestoesIA.ts#sugestoesDoChat`)
 - Só conta com app_metadata.homya_2 (nunca user_metadata); sem token responde 401 com o endereço da descoberta do OAuth. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
 - Lê e grava com o token da pessoa (RLS de sempre); a service_role só entra na rota /chat, e só para o livro de custo da IA. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/index.ts`)
@@ -76,14 +81,14 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (11 arquivos, 1950 linhas)
+## Código (12 arquivos, 2011 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 904 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
-| `src/dados/chatH2.ts` | 417 | Homya 2 — o chat dentro do app (Gus, 03/12). | MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, lerConversaLoca… |
+| `src/app/(abas)/pedir.tsx` | 930 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/dados/chatH2.ts` | 444 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
@@ -91,8 +96,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
+| `src/dados/regras/rodapeDoChat.ts` | 21 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | LONGE_DO_FIM, PERTO_DO_FIM, rodapeAoRolar |
 | `src/dados/regras/usoIA.ts` | 21 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | contadorDoCampo |
-| `src/dados/regras/rodapeDoChat.ts` | 19 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | PERTO_DO_ALTO, FOLGA_DO_DEDO, rodapeAoRolar |
+| `src/dados/regras/esperaDoChat.ts` | 6 | O aviso embaixo do texto enquanto a IA ainda trabalha (Gus 08/12/2026: | esperaDoCartao |
 
 ## Banco (o que o código deste módulo lê e grava)
 
