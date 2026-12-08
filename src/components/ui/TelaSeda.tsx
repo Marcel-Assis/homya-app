@@ -15,7 +15,7 @@ import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
@@ -40,7 +40,7 @@ type Props = {
   /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
   /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
-  ia?: { sugestoes: string[]; aoTocar: () => void; botaoAoLado?: boolean };
+  ia?: { sugestoes: string[]; aoTocar: () => void };
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
   /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
@@ -92,7 +92,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + ((ia && !ia.botaoAoLado) || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0),
+          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0),
           paddingHorizontal: ESPACO_SEDA[6],
         }}>
         <View style={s.topo}>
@@ -132,9 +132,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
       </Animated.ScrollView>
       </SobeComTeclado>
       {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele.
-          Em Compras, o carrinho fica ao lado do campo, na mesma linha, para os dois não cobrirem o "Anotar item" (Gus 06/12/2026) */}
+          Em Compras, o carrinho fica no mesmo lugar do + (Gus 08/12/2026: estava ao lado do campo, na mesma linha) */}
       {ia ? (
-        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA} direita={ia.botaoAoLado}>
+        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
           <CampoIAComContador ia={ia} />
         </Embaixo>
       ) : fixo ? (
@@ -147,7 +147,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
 }
 
 /* o campo da IA de baixo (ou o botão fixo) some junto com o + ao rolar para baixo e volta com ele (ao subir ou quando a rolagem para) */
-function Embaixo({ baixo, direita, children }: { baixo: number; direita?: boolean; children: ReactNode }) {
+function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
@@ -155,7 +155,7 @@ function Embaixo({ baixo, direita, children }: { baixo: number; direita?: boolea
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }] }));
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, direita && { right: ESPACO_SEDA[4] + BOTAO_AO_LADO_DO_CAMPO + ESPACO_SEDA[2] }, anim]}>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.campoBaixo, { bottom: baixo }, anim]}>
       {children}
     </Animated.View>
   );

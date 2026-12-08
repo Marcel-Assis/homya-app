@@ -1185,7 +1185,7 @@ decisoes:
   modulos:
   - compras
   estado: aprovada pelo proprietário
-  revisar_quando: Se as pessoas sentirem falta do + em Compras, ou se a janela do check atrasar quem está no mercado.
+  revisar_quando: Se as pessoas sentirem falta do + em Compras, ou se a janela do check atrasar quem está no mercado. A posição do carrinho mudou na DEC-M-058.
 - id: DEC-M-039
   quem: Gus
   datas:
@@ -1373,3 +1373,13 @@ decisoes:
   - widgets
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém da casa reclamar de valor à vista na tela inicial.
+- id: DEC-M-058
+  quem: Gus
+  datas:
+  - 08/12/2026
+  fonte: 'thread "Pôr o carrinho no lugar do + em Compras" (projeto Homya), mensagem do Gus às 11:02Z com print do Android ("nao deveria ficar no lugar do +, ja que na sessao compras ele nao aparece?")'
+  texto: 'Em Compras, o carrinho fica exatamente onde o + fica nas outras abas: acima do campo da IA, à direita, e não mais ao lado do campo na mesma linha (muda a posição da DEC-M-038). O campo da IA volta a ocupar a largura toda, como nas outras abas.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o carrinho atrapalhar o Anotar item ou a lista.

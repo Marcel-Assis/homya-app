@@ -23,7 +23,7 @@ import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, BOTAO_AO_LADO_DO_CAMPO, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useFinancas } from '@/dados/perfil';
 import { useDados } from '@/dados/dados';
@@ -183,9 +183,9 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     atual === 'compras'
       ? { rotulo: noCarrinho ? `Abrir o carrinho, ${noCarrinho} ${noCarrinho === 1 ? 'item' : 'itens'}` : 'Abrir o carrinho, vazio', fn: () => (n => router.navigate(n ? { pathname: '/mercado', params: { loja: n } } : '/mercado'))(lojaEscolhidaNaCapa()), icone: ShoppingCart, numero: noCarrinho }
       : { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))), icone: Plus, numero: 0 };
-  /* o carrinho fica na linha do campo da IA, alinhado pelo meio da pílula de 44 px; o + das outras abas sobe acima do campo */
+  /* o + (e o carrinho, em Compras) sobe acima do campo da IA, no mesmo lugar em todas as abas (Gus 08/12/2026) */
   const baixoDoMais =
-    atual === 'compras' ? insets.bottom + BAIXO_DO_CAMPO_IA + 22 - BOTAO_AO_LADO_DO_CAMPO / 2 : ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
+    ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'financas' && semDinheiro) return [];

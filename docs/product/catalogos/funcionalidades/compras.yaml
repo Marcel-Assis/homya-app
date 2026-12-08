@@ -23,7 +23,7 @@ funcionalidades:
     regras:
     - regra: 'O cartão Para comprar não tem botão (Gus 06/12/2026); embaixo, três números: o carrinho (itens e o total com preço), a última compra (quanto, há quanto tempo e onde) e o mercado do mês (só com compra no mês).'
       evidencia: src/dados/regras/comprasSeda.ts#numerosDoMercado
-    - regra: Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, na linha do campo da IA; abre o No mercado.
+    - regra: Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, no mesmo lugar do + das outras abas (acima do campo da IA, DEC-M-058); abre o No mercado.
       evidencia: src/components/MenuBrilho.tsx#MenuBrilho
     - regra: O check do item abre Pôr no carrinho com o preço, a quantidade, a marca e as embalagens iguais à vista; Pular põe no carrinho como está, com Desfazer.
       evidencia: src/components/compras/Preco.tsx#JanelaPreco
