@@ -1363,3 +1363,13 @@ decisoes:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Se o Gus ou o Marcel quiserem a semana à vista no próprio Hoje.
+- id: DEC-M-057
+  quem: Gus
+  datas:
+  - 08/12/2026
+  fonte: 'thread "Consertar os widgets no Android" (projeto Homya), mensagem do Gus às 11:08Z ("fica ... sempre com os valores ocultos"), com prints de um Huawei'
+  texto: 'Os widgets mostram os valores das contas, como o app. Quem não quer que se vejam na tela inicial liga "Esconder valores no widget" em Seu perfil (desligada para todo mundo, inclusive para quem já tinha o widget). Revê o "valores escondidos por padrão" da DEC-058 e da DEC-M-032.'
+  modulos:
+  - widgets
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém da casa reclamar de valor à vista na tela inicial.
