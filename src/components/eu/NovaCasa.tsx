@@ -115,7 +115,7 @@ function GradeDeEmojis({ rotulo, nota, emojis, valor, aoEscolher }: { rotulo: st
             accessibilityState={{ selected: valor === e }}
             accessibilityLabel={`Usar ${e}`}
             onPress={() => aoEscolher(primeiroEmoji(e))}
-            className={cn('h-[48px] w-1/6 items-center justify-center rounded-full active:opacity-70', valor === e ? 'bg-primary/15' : '')}>
+            className={cn('h-[48px] w-1/6 items-center justify-center rounded-full active:opacity-70', valor === e ? 'bg-secondary' : '')}>
             <Texto className="text-[24px] leading-[30px]">{e}</Texto>
           </Pressable>
         ))}

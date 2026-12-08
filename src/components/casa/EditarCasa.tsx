@@ -71,7 +71,7 @@ export function JanelaEditarCasa({ aberta, aoFechar }: { aberta: boolean; aoFech
                 accessibilityState={{ selected: av === e }}
                 accessibilityLabel={`Usar ${e}`}
                 onPress={() => setEmoji(e)}
-                className={cn('h-[48px] w-1/6 items-center justify-center rounded-full active:opacity-70', av === e ? 'bg-primary/15' : '')}>
+                className={cn('h-[48px] w-1/6 items-center justify-center rounded-full active:opacity-70', av === e ? 'bg-secondary' : '')}>
                 <Texto className="text-[24px] leading-[30px]">{e}</Texto>
               </Pressable>
             ))}

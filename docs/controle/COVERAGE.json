@@ -2843,6 +2843,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/nativo-classes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/notas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5963,9 +5967,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 627,
+   "total": 628,
    "ligados": 383,
-   "justificados": 167,
+   "justificados": 168,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

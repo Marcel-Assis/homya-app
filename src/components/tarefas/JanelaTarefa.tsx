@@ -69,6 +69,7 @@ import { irmasNaAgenda } from '@/dados/regras/habitos/agenda';
 import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
+import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
@@ -642,8 +643,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <>
             <Rotulo>Passos</Rotulo>
             <View className="mb-5 overflow-hidden rounded-[20px] bg-card">
-              {t.subtasks.map(p => (
-                <LinhaPasso key={p.id} p={p} aoMarcar={() => marcarPasso(t, p.id)} />
+              {t.subtasks.map((p, i, todos) => (
+                <LinhaPasso key={p.id} p={p} ultima={i === todos.length - 1} aoMarcar={() => marcarPasso(t, p.id)} />
               ))}
             </View>
           </>
@@ -852,11 +853,13 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
 }
 
 /* o passo que foi para a lista de Compras leva a ligação embaixo do nome (.lk do PWA); o carrinho na linha o põe lá */
-function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar, aoQuem }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void; aoQuem?: () => void }) {
+function LinhaPasso({ p, ultima, aoMarcar, aoTirar, aoComprar, aoQuem }: { p: Passo; ultima?: boolean; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void; aoQuem?: () => void }) {
   const { dados, eu } = useDados();
   const quem = p.u ? dados.membros.find(m => m.user_id === p.u) : undefined;
+  /* a última linha sem a linha fina embaixo: por propriedade, não por "last:" (no aparelho o NativeWind não sabe qual é a última
+     e aplicava o "last:" em todas, e todas as linhas finas sumiam) */
   return (
-    <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
+    <View className={cn('min-h-toque flex-row items-center pl-2 pr-1', !ultima && 'border-b border-border')}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: p.done }}

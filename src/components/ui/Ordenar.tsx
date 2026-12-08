@@ -103,15 +103,18 @@ export function ListaOrdenar({ itens, aoMudar }: { itens: Item[]; aoMudar: (ids:
               { name: 'descer', label: 'Descer' },
             ]}
             onAccessibilityAction={e => passo(e.nativeEvent.actionName === 'subir' ? -1 : 1)}
-            style={arrastando === id ? { transform: [{ translateY: dy }], zIndex: 2 } : undefined}
-            className={arrastando === id ? 'bg-accent' : 'bg-card'}>
-            {i > 0 ? <View className="ml-4 h-px bg-border" /> : null}
-            <View style={{ height: ALTURA - (i > 0 ? 1 : 0) }} className="flex-row items-center pl-4">
-              <Texto className="flex-1" numberOfLines={1}>
-                {t}
-              </Texto>
-              <View {...alca(id).panHandlers} className="h-full w-14 items-center justify-center" accessibilityLabel={`Arrastar ${t}`}>
-                <Icone icone={GripVertical} tamanho={20} cor="muted-foreground" />
+            style={arrastando === id ? { transform: [{ translateY: dy }], zIndex: 2 } : undefined}>
+            {/* o fundo numa View de dentro: o Animated.View não passa pelo NativeWind, e no aparelho a classe nele se perdia
+                (a linha arrastada ficava transparente por cima das outras) */}
+            <View className={arrastando === id ? 'bg-accent' : 'bg-card'}>
+              {i > 0 ? <View className="ml-4 h-px bg-border" /> : null}
+              <View style={{ height: ALTURA - (i > 0 ? 1 : 0) }} className="flex-row items-center pl-4">
+                <Texto className="flex-1" numberOfLines={1}>
+                  {t}
+                </Texto>
+                <View {...alca(id).panHandlers} className="h-full w-14 items-center justify-center" accessibilityLabel={`Arrastar ${t}`}>
+                  <Icone icone={GripVertical} tamanho={20} cor="muted-foreground" />
+                </View>
               </View>
             </View>
           </Animated.View>
