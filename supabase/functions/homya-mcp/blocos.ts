@@ -1875,7 +1875,7 @@ FERRAMENTAS.push(
     title: 'Montar treino',
     description:
       'Cria o plano de treino da pessoa (academia, musculação, funcional) ou troca o plano de um treino que já existe (mande habito_id, de ver_treino_e_dieta). ' +
-      'Cada treino tem nome (ex.: "Superiores", "Pernas"), os dias da semana, a hora (opcional) e os exercícios na ordem (uns 20 exercícios no total, nomes curtos). Por padrão cada dia vira uma tarefa ' +
+      'Cada treino tem nome (ex.: "Superiores", "Pernas"), os dias da semana, a hora (opcional) e os exercícios na ordem (uns 20 exercícios no total, nomes curtos; com as séries previstas no fim do nome, ex.: "Agachamento 4x10", que o app mostra no treino). Por padrão cada dia vira uma tarefa ' +
       'só da pessoa ("Treino de pernas" na terça), e concluir a tarefa marca o treino. Monte pelo nível e pelos dias que a pessoa tem; sem dias, diga vezes_por_semana. ' +
       'Trocar um plano existente: confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {
@@ -1891,7 +1891,7 @@ FERRAMENTAS.push(
               nome: { type: 'string', maxLength: 30 },
               dias: DIAS_SCHEMA,
               hora: { type: 'string', description: 'HH:MM, opcional' },
-              exercicios: { type: 'array', items: { type: 'string', maxLength: 40 }, maxItems: 15 },
+              exercicios: { type: 'array', items: { type: 'string', maxLength: 48, description: 'o nome; com as séries previstas no fim, se quiser: "Agachamento 4x10"' }, maxItems: 15 },
             },
             required: ['nome', 'exercicios'],
             additionalProperties: false,
@@ -1969,6 +1969,16 @@ FERRAMENTAS.push(
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 
+/* séries previstas (Gus 08/12/2026, "4x10"): o nome do exercício pode vir com "4x10" (ou 4×10, 4 x 12) no fim; vira cfg.sr[id] = [séries, repetições] */
+const PREVISTO = /\s*[-–(]?\s*(\d{1,2})\s*[x×]\s*(\d{1,3})(?:\s*[-–/a]\s*\d{1,3})?\s*(?:rep\w*)?\)?\s*$/i;
+export function separarPrevisto(nome: string): { n: string; sr: [number, number] | null } {
+  const m = nome.match(PREVISTO);
+  if (!m || m.index === 0) return { n: nome.trim(), sr: null };
+  const se = Number(m[1]), r = Number(m[2]);
+  return { n: nome.slice(0, m.index).trim(), sr: se >= 1 && se <= 12 && r >= 1 && r <= 100 ? [se, r] : null };
+}
+export const comPrevisto = (n: string, sr: unknown) => (Array.isArray(sr) && sr.length === 2 ? `${n} ${sr[0]}x${sr[1]}` : n);
+
 /** montar_treino: a linha de goals (title, target, cfg), na mesma forma que o formulário do app grava. cfg0 = a de antes (na troca). */
 export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idCurto): { title: string; target: number; cfg: Json; tarefas: boolean; private: boolean } | Erro {
   const title = a.titulo === undefined || a.titulo === '' ? 'Treino' : texto(a.titulo, 60);
@@ -1977,9 +1987,17 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
   if (a.treinos.length > 7) return { erro: 'No máximo 7 treinos.' };
   const exAll: ExercicioTreino[] = (Array.isArray(cfg0?.ex) ? (cfg0!.ex as ExercicioTreino[]) : []).slice();
   const planoAntes: PlanoTreino[] = Array.isArray(cfg0?.plan) ? (cfg0!.plan as PlanoTreino[]) : [];
-  const idDe = (n: string) => {
+  const sr: Record<string, [number, number]> = {};
+  let conflito = '';
+  const idDe = (bruto: string) => {
+    const { n, sr: prev } = separarPrevisto(bruto);
     let x = exAll.find(o => o.n.toLowerCase() === n.toLowerCase());
     if (!x) exAll.push((x = { id: novoId(), n }));
+    if (prev) {
+      // o mesmo exercício com números diferentes em dois treinos: o previsto é um só por exercício (Codex #416)
+      if (sr[x.id] && (sr[x.id][0] !== prev[0] || sr[x.id][1] !== prev[1])) conflito = n;
+      sr[x.id] = prev;
+    }
     return x.id;
   };
   const plan: PlanoTreino[] = [];
@@ -1987,7 +2005,7 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
     const n = typeof t?.nome === 'string' ? t.nome.trim().slice(0, 30) : '';
     if (!n) return { erro: 'Todo treino tem um nome, como "Pernas".' };
     if (t.hora !== undefined && t.hora !== '' && !(typeof t.hora === 'string' && HORA.test(t.hora))) return { erro: `A hora de "${n}" é HH:MM.` };
-    const ex = [...new Set((Array.isArray(t.exercicios) ? t.exercicios : []).map(x => String(x ?? '').trim().slice(0, 40)).filter(Boolean))].slice(0, 15);
+    const ex = [...new Set((Array.isArray(t.exercicios) ? t.exercicios : []).map(x => { const { n, sr: v } = separarPrevisto(String(x ?? '').trim().slice(0, 48)); return comPrevisto(n.slice(0, 40), v); }).filter(Boolean))].slice(0, 15);
     if (!ex.length) return { erro: `Diga os exercícios de "${n}".` };
     const wd = diasDaSemanaDe(t.dias);
     const antes = planoAntes.find(p => p.n.toLowerCase() === n.toLowerCase() && !plan.some(q => q.id === p.id));
@@ -1995,12 +2013,18 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
     plan.push({ id: (volta && !plan.some(q => q.id === volta) ? volta : null) || antes?.id || novoId(), n, wd, ...(typeof t.hora === 'string' && HORA.test(t.hora) && wd.length ? { at: t.hora } : {}), ex: ex.map(idDe) });
   }
   if (new Set(plan.map(p => p.n.toLowerCase())).size < plan.length) return { erro: 'Dois treinos com o mesmo nome: dê nomes diferentes.' };
+  if (conflito) return { erro: `"${conflito}" aparece com séries diferentes em dois treinos: o previsto é um só por exercício (use o mesmo número ou outro nome, como "${conflito} pesado").` };
   const d = new Set(plan.flatMap(p => p.wd)).size, target = d || Number(a.vezes_por_semana);
   if (!(Number.isInteger(target) && target >= 1 && target <= 7)) return { erro: 'Diga os dias de cada treino, ou vezes_por_semana (de 1 a 7).' };
   // os exercícios que saíram do plano ficam guardados (a evolução mostra o nome); se não couber, saem os mais antigos que ninguém usa
   const usados = new Set(plan.flatMap(p => p.ex));
   let ex = exAll.slice(-80);
-  const cfg = () => ({ ...(cfg0 ?? {}), ex, plan });
+  // as séries previstas: as que vieram agora; as de antes ficam para o exercício que segue no plano sem número novo
+  const srAntes = (cfg0?.sr && typeof cfg0.sr === 'object' ? cfg0.sr : {}) as Record<string, [number, number]>;
+  const srTudo: Record<string, [number, number]> = {};
+  // o Desfazer (_sr_exato) volta exatamente o que o plano tinha: sem número = sem previsto (Codex #416)
+  for (const id of usados) { const v = sr[id] ?? (a._sr_exato === true ? undefined : srAntes[id]); if (v) srTudo[id] = v; }
+  const cfg = () => { const { sr: _velho, ...resto } = cfg0 ?? {}; return { ...resto, ex, plan, ...(Object.keys(srTudo).length ? { sr: srTudo } : {}) }; };
   while (!cabe(cfg()) && ex.some(x => !usados.has(x.id))) {
     const i = ex.findIndex(x => !usados.has(x.id));
     ex = [...ex.slice(0, i), ...ex.slice(i + 1)];
@@ -2014,7 +2038,7 @@ export function treinosDoCfg(cfg: Json | null): Json[] {
   const ex = Array.isArray(cfg?.ex) ? (cfg!.ex as ExercicioTreino[]) : [];
   return (Array.isArray(cfg?.plan) ? (cfg!.plan as PlanoTreino[]) : []).map(p => ({
     nome: p.n, dias: p.wd ?? [], ...(p.at ? { hora: p.at } : {}), _id: p.id,
-    exercicios: (p.ex ?? []).map(id => ex.find(x => x.id === id)?.n).filter((x): x is string => !!x),
+    exercicios: (p.ex ?? []).map(id => { const n = ex.find(x => x.id === id)?.n; return n ? comPrevisto(n, (cfg?.sr as Json | undefined)?.[id]) : null; }).filter((x): x is string => !!x),
   }));
 }
 

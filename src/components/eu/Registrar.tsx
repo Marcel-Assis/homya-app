@@ -28,6 +28,8 @@ import {
   lerSeries,
   linhasDoExercicio,
   nomeDoExercicio,
+  previstoDe,
+  textoPrevisto,
   planos,
   recordeDe,
   relogio,
@@ -577,7 +579,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
   const setEx = (x: string | null) => (x === null && aoSair ? aoSair() : setEx0(x));
   useNoTopo(ex); // o exercício aberto, e a lista de volta, começam no alto
   const [linhas, setLinhas] = useState<LinhaSerie[]>(() =>
-    exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje)) : [],
+    exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje), previstoDe(g, exFixo)) : [],
   );
   const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
   /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
@@ -587,7 +589,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
   const abrir = (id: string) => {
     if (aoAbrir) return aoAbrir(id);
     setEx(id);
-    setLinhas(linhasDoExercicio(ultimaVez(g, c, id, c.hoje), doDiaDe(id)));
+    setLinhas(linhasDoExercicio(ultimaVez(g, c, id, c.hoje), doDiaDe(id), previstoDe(g, id)));
     setErro(null);
   };
   const muda = (i: number, k: 'kg' | 'r', v: string) => (setLinhas(L => L.map((y, j) => (j === i ? { ...y, [k]: v } : y))), setErro(null));
@@ -615,7 +617,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
     return (
       <View className="mb-6">
         {barra}
-        <Rotulo>{exFixo ? 'Séries de hoje' : nomeDoExercicio(g, ex)}</Rotulo>
+        <Rotulo>{`${exFixo ? 'Séries de hoje' : nomeDoExercicio(g, ex)}${previstoDe(g, ex) ? ` · ${textoPrevisto(previstoDe(g, ex)!)} previsto` : ''}`}</Rotulo>
         {sug ? (
           <View className="mb-3 flex-row items-center gap-2 px-2">
             <Texto estilo="detalhe" tom="suave" className="flex-1">{`Da última vez você fez tudo: ${sug.txt}.`}</Texto>
@@ -728,11 +730,13 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
         {lista.map(x => {
           const hj = doDiaDe(x.id);
           const u = ultimaVez(g, c, x.id);
+          const pv = previstoDe(g, x.id);
+          const feito = hj ? `hoje: ${series(hj)}` : u ? `última: ${series(u)}` : '';
           return (
             <Linha
               key={x.id}
               titulo={x.n}
-              detalhe={hj ? `hoje: ${series(hj)}` : u ? `última: ${series(u)}` : undefined}
+              detalhe={[pv ? `${textoPrevisto(pv)} previsto` : '', feito].filter(Boolean).join(' · ') || undefined}
               direita={hj ? <Icone icone={Check} cor="success" /> : undefined}
               aoTocar={() => abrir(x.id)}
             />

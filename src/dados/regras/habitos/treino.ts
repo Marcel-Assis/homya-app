@@ -139,14 +139,24 @@ KIT.gym.perf = (g, c) => {
 /* ---------- série a série (gymRows do PWA, como no Hevy e no Strong) ---------- */
 /* as linhas da janela: o da última vez já preenchido (a pessoa só muda o que mudou); hoje já anotado, as séries de hoje marcadas */
 export type LinhaSerie = { kg: string; r: string; p: number; feita: boolean };
-export function linhasDoExercicio(ultima?: Anotado | null, hoje?: Anotado | null): LinhaSerie[] {
+/* as séries previstas do exercício (cfg.sr[id] = [séries, repetições], Gus 08/12/2026: "4x10" no plano) */
+export type Previsto = [number, number];
+export function previstoDe(g: Habito, ex: string): Previsto | null {
+  const v = (g.cfg?.sr as Record<string, unknown> | undefined)?.[ex];
+  return Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x > 0) ? [Math.min(12, v[0]), v[1]] : null;
+}
+export const textoPrevisto = (v: Previsto) => `${v[0]}×${v[1]}`;
+/* com previsto: o número de séries e as repetições alvo vêm dele; o peso e as repetições feitas, da última vez */
+export function linhasDoExercicio(ultima?: Anotado | null, hoje?: Anotado | null, previsto?: Previsto | null): LinhaSerie[] {
   const src = hoje || ultima,
-    n = src ? Math.max(src.s.length, src.p?.length || 0) : 3,
-    base = src?.s[src.s.length - 1] || { kg: 0, r: 10 };
+    n = previsto ? Math.max(previsto[0], hoje?.s.length ?? 0) : src ? Math.max(src.s.length, src.p?.length || 0) : 3,
+    base = src?.s[src.s.length - 1] || { kg: 0, r: previsto?.[1] ?? 10 };
   return Array.from({ length: Math.min(12, n || 3) }, (_, i) => {
     const y = src?.s[i] || base,
-      p = src?.p?.[i] || y.r || 10;
-    return { kg: src && y.kg ? fmt(y.kg) : '', r: String(hoje && i >= hoje.s.length ? p : y.r || p), p, feita: !!hoje && i < hoje.s.length };
+      p = previsto?.[1] || src?.p?.[i] || y.r || 10;
+    const feita = !!hoje && i < hoje.s.length;
+    // com previsto, a repetição a fazer é a prevista (o peso segue o da última vez); a série já feita hoje mostra o que fez
+    return { kg: src && y.kg ? fmt(y.kg) : '', r: String(feita ? y.r || p : previsto || (hoje && i >= hoje.s.length) ? p : y.r || p), p, feita };
   });
 }
 /* lê as linhas e confere: as séries [[kg, repetições]] ou o erro com a linha dele */
