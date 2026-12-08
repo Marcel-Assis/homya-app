@@ -1063,5 +1063,9 @@ describe('séries previstas no plano do treino (Gus 08/12/2026)', () => {
     // trocar o plano sem número mantém o previsto de antes; o exercício que sai leva o dele
     const r2 = B.lerTreino({ habito_id: 'x', treinos: [{ nome: 'Pernas', dias: [1], exercicios: ['Agachamento'] }] }, r.cfg, () => `f${k++}`);
     expect(r2.cfg.sr).toEqual({ [ag.id]: [4, 10] });
+    // o Desfazer volta exatamente: sem número no plano de antes = sem previsto
+    expect(B.lerTreino({ habito_id: 'x', _sr_exato: true, treinos: [{ nome: 'Pernas', dias: [1], exercicios: ['Agachamento'] }] }, r.cfg, () => `g${k++}`).cfg.sr).toBeUndefined();
+    // o mesmo exercício com números diferentes em dois treinos é recusado
+    expect(B.lerTreino({ treinos: [{ nome: 'A', dias: [1], exercicios: ['Supino 4x10'] }, { nome: 'B', dias: [3], exercicios: ['Supino 3x8'] }] }, null, () => `h${k++}`).erro).toContain('séries diferentes');
   });
 });

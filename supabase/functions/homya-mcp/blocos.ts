@@ -1988,11 +1988,16 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
   const exAll: ExercicioTreino[] = (Array.isArray(cfg0?.ex) ? (cfg0!.ex as ExercicioTreino[]) : []).slice();
   const planoAntes: PlanoTreino[] = Array.isArray(cfg0?.plan) ? (cfg0!.plan as PlanoTreino[]) : [];
   const sr: Record<string, [number, number]> = {};
+  let conflito = '';
   const idDe = (bruto: string) => {
     const { n, sr: prev } = separarPrevisto(bruto);
     let x = exAll.find(o => o.n.toLowerCase() === n.toLowerCase());
     if (!x) exAll.push((x = { id: novoId(), n }));
-    if (prev) sr[x.id] = prev;
+    if (prev) {
+      // o mesmo exercício com números diferentes em dois treinos: o previsto é um só por exercício (Codex #416)
+      if (sr[x.id] && (sr[x.id][0] !== prev[0] || sr[x.id][1] !== prev[1])) conflito = n;
+      sr[x.id] = prev;
+    }
     return x.id;
   };
   const plan: PlanoTreino[] = [];
@@ -2008,6 +2013,7 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
     plan.push({ id: (volta && !plan.some(q => q.id === volta) ? volta : null) || antes?.id || novoId(), n, wd, ...(typeof t.hora === 'string' && HORA.test(t.hora) && wd.length ? { at: t.hora } : {}), ex: ex.map(idDe) });
   }
   if (new Set(plan.map(p => p.n.toLowerCase())).size < plan.length) return { erro: 'Dois treinos com o mesmo nome: dê nomes diferentes.' };
+  if (conflito) return { erro: `"${conflito}" aparece com séries diferentes em dois treinos: o previsto é um só por exercício (use o mesmo número ou outro nome, como "${conflito} pesado").` };
   const d = new Set(plan.flatMap(p => p.wd)).size, target = d || Number(a.vezes_por_semana);
   if (!(Number.isInteger(target) && target >= 1 && target <= 7)) return { erro: 'Diga os dias de cada treino, ou vezes_por_semana (de 1 a 7).' };
   // os exercícios que saíram do plano ficam guardados (a evolução mostra o nome); se não couber, saem os mais antigos que ninguém usa
@@ -2016,7 +2022,8 @@ export function lerTreino(a: Json, cfg0: Json | null, novoId: () => string = idC
   // as séries previstas: as que vieram agora; as de antes ficam para o exercício que segue no plano sem número novo
   const srAntes = (cfg0?.sr && typeof cfg0.sr === 'object' ? cfg0.sr : {}) as Record<string, [number, number]>;
   const srTudo: Record<string, [number, number]> = {};
-  for (const id of usados) { const v = sr[id] ?? srAntes[id]; if (v) srTudo[id] = v; }
+  // o Desfazer (_sr_exato) volta exatamente o que o plano tinha: sem número = sem previsto (Codex #416)
+  for (const id of usados) { const v = sr[id] ?? (a._sr_exato === true ? undefined : srAntes[id]); if (v) srTudo[id] = v; }
   const cfg = () => { const { sr: _velho, ...resto } = cfg0 ?? {}; return { ...resto, ex, plan, ...(Object.keys(srTudo).length ? { sr: srTudo } : {}) }; };
   while (!cabe(cfg()) && ex.some(x => !usados.has(x.id))) {
     const i = ex.findIndex(x => !usados.has(x.id));

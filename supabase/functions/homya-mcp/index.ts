@@ -261,7 +261,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         bloco: nome,
         args: {
           habito_id: id, titulo: g.title, treinos, ...(semDias && Number(g.target) >= 1 && Number(g.target) <= 7 ? { vezes_por_semana: Number(g.target) } : {}),
-          por_em_tarefas: agendaJaEmTarefas(agendaDoTreino(cfg), (ts ?? []) as TarefaDaAgenda[], c.eu), so_minha: !!g.private, confirmado: true,
+          por_em_tarefas: agendaJaEmTarefas(agendaDoTreino(cfg), (ts ?? []) as TarefaDaAgenda[], c.eu), so_minha: !!g.private, confirmado: true, _sr_exato: true,
         },
       };
     }
