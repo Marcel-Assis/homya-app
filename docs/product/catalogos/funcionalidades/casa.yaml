@@ -114,9 +114,9 @@ funcionalidades:
   - id: gamificacao.liga
     modulo: gamificacao
     nome: Liga da casa
-    descricao: A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
+    descricao: A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze. A página da Liga mostra o ranking igual ao cartão da Casa sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).
     arquivos: ["src/app/(abas)/casa/liga.tsx"]
-    simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga, src/dados/regras/ligas.ts#cartaoDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival]
+    simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga, src/dados/regras/ligas.ts#cartaoDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival, src/dados/regras/ligas.ts#rankingAVista]
     regras_estado: nao-verificado
     estado: implementada
   - id: gamificacao.bordas

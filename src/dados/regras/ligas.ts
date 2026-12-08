@@ -64,6 +64,10 @@ const marcasDe = (D: Pick<Ranking, 'marks'> | null) => (D?.marks?.length === LIG
 /* a média da casa no mês */
 export const ptsDoMes = (D: Ranking | null) => D?.pts ?? minhaCasa(D)?.pts ?? 0;
 
+/* (Gus 08/12) o ranking aparece quando há outra casa e alguém pontuou no mês, mesmo que a sua casa ainda esteja com 0 pts:
+   antes dependia só dos pontos da sua casa, e a página dizia "só a sua casa pontuou" enquanto o cartão da Casa listava as outras */
+export const rankingAVista = (D: Ranking | null) => !!D && (D.rows || []).length >= 2 && (D.rows || []).some(r => r.pts > 0);
+
 /* quanto falta para a próxima liga (null na Lenda) */
 export function paraSubir(D: Ranking): { prox: number; marca: number; falta: number } | null {
   const cur = D.league || 0;
