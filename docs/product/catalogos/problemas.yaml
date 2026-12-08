@@ -2652,3 +2652,16 @@ problemas:
   - design-system
   estado_na_main: corrigido
   nota: 'O NativeWind (react-native-css-interop 0.2.7, a última) embrulha todo Pressable e, no celular, descartava o estilo em função (style={({ pressed }) => [...]}): a linha virava coluna (LinhaSeda, FichasSeda, "Pode estar acabando" e as outras peças com efeito de toque). Na web o caminho é outro e nada mudava. O patch tira a função do caminho do className e a devolve inteira ao desenhar, somada à classe. Teste: __tests__/pressable-estilo-funcao.test.tsx (falha sem o patch).'
+- id: PRB-007
+  origem: Claude (varredura do Android, 08/12/2026)
+  prioridade_original: P2
+  resumo: No app instalado, três classes da web se perdiam (os passos da tarefa sem as linhas finas, o emoji da casa escolhido sem marca, a linha arrastada do Ordenar transparente)
+  arquivos:
+  - src/components/tarefas/JanelaTarefa.tsx
+  - src/components/casa/EditarCasa.tsx
+  - src/components/eu/NovaCasa.tsx
+  - src/components/ui/Ordenar.tsx
+  modulos:
+  - design-system
+  estado_na_main: corrigido
+  nota: 'O NativeWind não sabe quem é o último filho e aplicava "last:border-b-0" em todas as linhas dos passos (agora a última linha vem por propriedade); "bg-primary/15" não gera nada com as cores em variável (agora bg-secondary, a mesma marca das fichas); e o Animated.View não passa pelo NativeWind, então a classe dele sumia (o fundo foi para uma View de dentro). Teste: __tests__/nativo-classes.test.ts barra a volta dos três. O resto da varredura (estilo em função, texto fora de Text, número solto com &&, campo de várias linhas, cascata de texto, propriedades só da web) estava limpo.'

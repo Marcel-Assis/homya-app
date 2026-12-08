@@ -94,7 +94,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **plus** | 36 |  | 4 |  | 6 | 4 | 1 | · | 1 |  |  |  |
 | **hoje** | 20 | 7 | 9 | 4 | 3 | 3 | 2 |  | · | 2 | 2 |  |
 | **gamificacao** | 16 |  | 9 | 12 |  | 6 |  | 2 | 1 | · |  |  |
-| **tarefas** | 14 | 4 | 6 | 4 |  | 2 | 2 | 4 | 7 |  | · |  |
+| **tarefas** | 15 | 4 | 6 | 4 |  | 2 | 2 | 4 | 7 |  | · |  |
 | **habitos.saude** | 11 | 18 |  |  |  |  |  | 1 |  |  |  | · |
 
 ## Ciclos
