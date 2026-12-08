@@ -3127,6 +3127,10 @@
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
   },
+  "scripts/widgets-android/gerar.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
   "src/app/(abas)/_layout.tsx": {
    "modulo": "shell",
    "funcionalidades": [
@@ -5959,9 +5963,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 626,
+   "total": 627,
    "ligados": 383,
-   "justificados": 166,
+   "justificados": 167,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

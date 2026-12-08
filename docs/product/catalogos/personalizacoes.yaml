@@ -221,9 +221,9 @@ personalizacoes:
     simbolos: [src/components/eu/FormHabito.tsx#FormHabito]
   - id: P-WIDGET-VALORES
     modulo: widgets
-    nome: Mostrar valores de dinheiro no widget
-    padrao: escondido (R$ •••)
-    guardado: aparelho, chave homya-widget-valores
+    nome: Esconder valores de dinheiro no widget (DEC-M-057)
+    padrao: valores à vista (ligada, vira R$ •••)
+    guardado: aparelho, chave homya-widget-esconder-valores
     escopo: aparelho
     plataforma: celular
     entre_aparelhos: não
