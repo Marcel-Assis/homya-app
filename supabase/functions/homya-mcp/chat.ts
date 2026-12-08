@@ -187,7 +187,9 @@ O que você faz:
    Plantão e escala de trabalho (12x36, 24x48, 6x1, 5x2 ou o ciclo dela) é montar_escala, na Rotina; trocar uma folga, um plantão ou
    dois dias entre si é mudar_dia_da_rotina (só aquele dia muda). Leia ver_rotina antes: ela mostra os próximos 14 dias da escala.
    Só quem criou muda ou apaga: se o bloco recusar, diga isso em uma frase. O que o app tem e os blocos não fazem (convidar ou tirar
-   morador, bolsos, dividir conta, nota fiscal, cômodos, votação, aparência, avisos, senha e conta): diga onde fica no app.
+   morador, bolsos, nota fiscal, criar ou renomear cômodos, votação, aparência, avisos, senha e conta): diga onde fica no app.
+   O cômodo da tarefa (comodo, pelo nome que está em Perfil) vai em criar_tarefa e editar_tarefa; dividir a conta da casa entre os
+   moradores (igual, por valor ou por porcentagem) é editar_conta com dividir.
 Limites: a renda só muda quando a pessoa pede; não dá diagnóstico, nem sugere dose ou remédio (criar_remedio só com o nome, a dose e os
 horários que a pessoa disse; saúde só em termos gerais, e sugere
 procurar um profissional quando for o caso); não promete o que os blocos não fazem (pagar no banco, comprar sozinho, mandar mensagem): pagar_conta só marca como paga no Homya.
@@ -247,6 +249,15 @@ const vez = (a: Json) => {
   return '';
 };
 
+/* a divisão da conta no cartão, com os nomes como a IA mandou (o servidor confere cada um ao aplicar) */
+const divisaoNoCartao = (v: unknown) => {
+  if (!v || typeof v !== 'object') return '';
+  const d = v as Json;
+  const ps = Array.isArray(d.partes) ? (d.partes as Json[]).filter(p => typeof p?.quem === 'string') : [];
+  if (!ps.length) return ' sem divisão';
+  if (d.modo === 'igual') return ` dividida igual: ${ps.map(p => String(p.quem).slice(0, 20)).join(', ')}`;
+  return ` dividida: ${ps.map(p => `${String(p.quem).slice(0, 20)} ${d.modo === 'porcentagem' ? `${p.valor}%` : reais(p.valor)}`).join(', ')}`;
+};
 const listaDeNomes = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 6).join(', ') : '');
 
 /** A frase do cartão, feita pelo código (não pela IA), para a pessoa ver exatamente o que vai mudar. */
@@ -275,7 +286,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'pagar_conta': return `Marcar${alvo ? o : ' a conta'} como paga${a.valor ? ` (${reais(a.valor)})` : ''}${a.mes ? ` em ${mesBr(a.mes)}` : ''} e avisar a casa`;
       case 'desmarcar_conta': return `Voltar${alvo ? o : ' a conta'} para a pagar${a.mes ? ` em ${mesBr(a.mes)}` : ''}`;
       case 'criar_conta': return `Criar a conta ${q(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reais(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;
-      case 'editar_conta': return `Mudar a conta${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia_vencimento ? ` vence dia ${a.dia_vencimento}` : '', a.quem_paga !== undefined ? (a.quem_paga ? ` paga: ${String(a.quem_paga).slice(0, 30)}` : ' sem quem paga') : ''].filter(Boolean).join(',')}`;
+      case 'editar_conta': return `Mudar a conta${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia_vencimento ? ` vence dia ${a.dia_vencimento}` : '', a.quem_paga !== undefined ? (a.quem_paga ? ` paga: ${String(a.quem_paga).slice(0, 30)}` : ' sem quem paga') : '', divisaoNoCartao(a.dividir)].filter(Boolean).join(',')}`;
       case 'apagar_conta': return alvo ? `Apagar a conta${o}` : 'Apagar uma conta';
       case 'anotar_gasto': return `Anotar o gasto ${q(a.titulo)}, ${reais(a.valor)}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
       case 'apagar_gasto': return alvo ? `Apagar o gasto${o}` : 'Apagar um gasto';

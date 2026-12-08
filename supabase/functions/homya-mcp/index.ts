@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -118,6 +118,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         volta.so_minha = !!t.private;
         if ((t.opts as Json | null)?.rj === true) volta._rj = true;
       }
+      if ("comodo" in a) volta.comodo = typeof (t.opts as Json | null)?.c === "string" ? (t.opts as Json).c : ""; // volta pelo id do cômodo
       return { bloco: "editar_tarefa", args: volta };
     }
     case "editar_compromisso": case "apagar_compromisso": {
@@ -159,7 +160,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "editar_conta": case "apagar_conta": {
       const id = lerId(a.conta_id);
       const { data: b } = id
-        ? await c.db.from("bills").select("title,amount,due_day,variable,recurring,month,start_month,private,assigned_to").eq("id", id).eq("household_id", c.casa).maybeSingle()
+        ? await c.db.from("bills").select("title,amount,due_day,variable,recurring,month,start_month,private,assigned_to,split").eq("id", id).eq("household_id", c.casa).maybeSingle()
         : { data: null };
       if (!b) return null;
       const nomeDe = async (u: string | null) => {
@@ -184,6 +185,13 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if ("valor" in a && b.amount !== null) volta.valor = Number(b.amount);
       if ("dia_vencimento" in a) volta.dia_vencimento = b.due_day;
       if ("quem_paga" in a) volta.quem_paga = await nomeDe(b.assigned_to);
+      // a divisão volta pelo id de cada morador (lerQuem aceita o id); sem divisão antes, partes vazias
+      if ("dividir" in a) {
+        const sp = b.split as { mode?: string; parts?: { u?: string; v?: number | null }[] } | null;
+        volta.dividir = sp?.parts?.length
+          ? { modo: MODO_DIVISAO_DE[sp.mode ?? "eq"] ?? "igual", partes: sp.parts.filter(p => p.u).map(p => ({ quem: p.u!, ...(sp.mode !== "eq" && typeof p.v === "number" ? { valor: p.v } : {}) })) }
+          : { modo: "igual", partes: [] };
+      }
       return Object.keys(volta).length > 2 ? { bloco: "editar_conta", args: volta } : null;
     }
     case "apagar_gasto": {

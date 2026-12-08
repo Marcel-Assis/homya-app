@@ -62,7 +62,7 @@ describe('catálogo de blocos', () => {
 describe('criar tarefa', () => {
   test('padrão: hoje e só minha, sem responsável', () => {
     const t = lerNovaTarefa({ titulo: '  Regar as plantas ' }, HOJE);
-    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true, quem: null, revezar: null });
+    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true, quem: null, revezar: null, comodo: null });
     if ('erro' in t) throw new Error();
     expect(linhaTarefa(t, CASA, EU)).toEqual({
       household_id: CASA, title: 'Regar as plantas', due_date: HOJE, due_time: null, recurrence_days: null, private: true, assigned_to: null, opts: null, points: 10, created_by: EU,
@@ -940,5 +940,43 @@ describe('escala de plantão pela IA', () => {
     expect(dias(t.cfg, '2026-12-08', 2)).toEqual(['Folga', 'Trabalho']);
     expect(tipoPeloNome(c, 'férias')).toHaveProperty('erro');
     expect(tipoPeloNome(c, 'livre')).toBe('livre');
+  });
+});
+
+/* o que a IA não fazia (Gus 08/12/2026): o cômodo da tarefa e dividir a conta da casa */
+describe('cômodo da tarefa e divisão da conta', () => {
+  const B = require('../supabase/functions/homya-mcp/blocos');
+  const U1 = '11111111-1111-4111-8111-111111111111', U2 = '22222222-2222-4222-8222-222222222222';
+  const moradores = [{ user_id: U1, nome: 'Gus' }, { user_id: U2, nome: 'Marcel' }];
+  it('acha o cômodo pelo nome, sem acento nem maiúscula, e grava em opts.c', () => {
+    const t = B.lerNovaTarefa({ titulo: 'Lavar o box', comodo: 'banheiro', so_minha: false }, '2026-12-08');
+    expect(t.comodo).toBe('banheiro');
+    expect(B.linhaTarefa(t, 'casa', U1).opts).toEqual({ c: 'banheiro' });
+    expect(B.lerNovaTarefa({ titulo: 'x', comodo: 'Area de servico' }, '2026-12-08').comodo).toBe('servico');
+    expect(B.lerNovaTarefa({ titulo: 'x', comodo: 'Garagem' }, '2026-12-08').erro).toContain('Cozinha');
+  });
+  it('a casa com cômodos próprios usa a lista dela', () => {
+    const cs = B.comodosDaCasa([{ id: 'esc', e: '💻', n: 'Escritório' }]);
+    expect(B.lerComodo('escritorio', cs)).toBe('esc');
+  });
+  it('mudar o cômodo troca opts.c, tira o cs e mantém o revezamento; "" tira', () => {
+    const antes = { private: false, recurrence_days: 7, assigned_to: U1, opts: { r: [U1, U2], c: 'sala', cs: ['sala', 'cozinha'] } };
+    const ed = B.lerEdicaoTarefa({ tarefa_id: U1, comodo: 'Cozinha', confirmado: true }, antes, moradores, U1);
+    expect(ed.mudar.opts).toEqual({ r: [U1, U2], c: 'cozinha' });
+    expect(ed.resumo).toEqual(['cômodo: Cozinha']);
+    expect(B.lerEdicaoTarefa({ tarefa_id: U1, comodo: '', confirmado: true }, { ...antes, opts: { c: 'sala' } }, moradores, U1).mudar.opts).toBeNull();
+  });
+  it('divide a conta igual, por valor ou por porcentagem', () => {
+    expect(B.lerDivisao({ modo: 'igual', partes: [{ quem: 'eu' }, { quem: 'Marcel' }] }, moradores, U1)).toEqual({ mode: 'eq', parts: [{ u: U1, v: null }, { u: U2, v: null }] });
+    expect(B.lerDivisao({ modo: 'porcentagem', partes: [{ quem: 'Gus', valor: 60 }, { quem: 'Marcel', valor: 40 }] }, moradores, U1)).toEqual({ mode: 'pct', parts: [{ u: U1, v: 60 }, { u: U2, v: 40 }] });
+    expect(B.lerDivisao({ modo: 'porcentagem', partes: [{ quem: 'Gus', valor: 60 }, { quem: 'Marcel', valor: 30 }] }, moradores, U1).erro).toContain('100');
+    expect(B.lerDivisao({ modo: 'valor', partes: [{ quem: 'Gus' }, { quem: 'Marcel', valor: 300 }] }, moradores, U1).erro).toBeTruthy();
+    expect(B.lerDivisao({ modo: 'igual', partes: [] }, moradores, U1)).toBeNull();
+    expect(B.lerDivisao({ modo: 'igual', partes: [{ quem: 'Ana' }, { quem: 'Gus' }] }, moradores, U1).erro).toBeTruthy();
+  });
+  it('a conta só sua não se divide', () => {
+    expect(B.lerEdicaoConta({ conta_id: U1, dividir: { modo: 'igual', partes: [{ quem: 'Gus' }, { quem: 'Marcel' }] }, confirmado: true }, { private: true }, moradores, U1).erro).toContain('casa');
+    const ed = B.lerEdicaoConta({ conta_id: U1, dividir: { modo: 'igual', partes: [{ quem: 'Gus' }, { quem: 'Marcel' }] }, confirmado: true }, { private: false }, moradores, U1);
+    expect(ed.resumo).toEqual(['dividida igual: você, Marcel']);
   });
 });

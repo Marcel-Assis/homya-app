@@ -202,3 +202,11 @@ describe('o que volta para a IA e o cartão de destaque', () => {
     expect(textoAoVivo(['Sobra bem.\n◆ SOBRA | R$ 1.240'])).toBe('Sobra bem.');
   });
 });
+
+describe('aviso de espera do chat (Gus 08/12/2026)', () => {
+  const { esperaDoCartao } = require('../src/dados/regras/esperaDoChat');
+  it('fala do cartão quando a resposta promete um', () => {
+    expect(esperaDoCartao('Montei 4 tarefas. É só tocar em Aplicar.')).toBe('Montando o cartão para aplicar…');
+    expect(esperaDoCartao('Seu dia está livre.')).toBe('Terminando a resposta…');
+  });
+});

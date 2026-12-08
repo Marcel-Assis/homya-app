@@ -5252,6 +5252,12 @@
     "observabilidade"
    ]
   },
+  "src/dados/regras/esperaDoChat.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/exportar.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -5949,8 +5955,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 624,
-   "ligados": 382,
+   "total": 625,
+   "ligados": 383,
    "justificados": 165,
    "soPeloModulo": 77,
    "semClassificacao": 0
