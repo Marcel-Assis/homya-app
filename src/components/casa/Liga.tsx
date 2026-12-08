@@ -13,7 +13,7 @@ import { useCtxCasa } from '@/dados/casa';
 import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
 import { nomeDoTitulo } from '@/dados/regras/editarCasa';
-import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
+import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, rankingAVista, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
 import { nivelDe } from '@/dados/regras/perfil';
 import { curto } from '@/lib/datas';
 import { AvatarCasa } from './AvatarCasa';
@@ -93,7 +93,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
         <Grupo nota="Assim a casa aparece no ranking de todas as casas: o nome, a foto, o título, a liga e os pontos da casa, e o apelido, a foto e os pontos de quem mora nela (menos dependentes).">
           {dep ? <Linha icone={Shield} titulo="Fora do ranking entre casas" /> : <Linha icone={Shield} titulo="Participar do ranking entre casas" aoTocar={() => publicar(true)} />}
         </Grupo>
-      ) : D.rows.length >= 2 && ptsDoMes(D) > 0 ? (
+      ) : rankingAVista(D) ? (
         zonas(D, curta).map(z => (
           <Grupo key={z.k} rotulo={z.texto || undefined}>
             {z.casas.map(r => (
@@ -102,7 +102,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           </Grupo>
         ))
       ) : (
-        <Nota>Por enquanto, só a sua casa pontuou neste mês. As outras aparecem aqui quando concluírem uma tarefa.</Nota>
+        <Nota>Por enquanto, nenhuma outra casa pontuou neste mês. Elas aparecem aqui quando concluírem uma tarefa.</Nota>
       )}
       {curta ? (
         <Grupo>
