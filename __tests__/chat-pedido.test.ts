@@ -180,3 +180,33 @@ describe('várias conversas no aparelho', () => {
     expect(quandoDaConversa(new Date(2026, 10, 28, 9, 0).toISOString(), agora)).toBe('28/11');
   });
 });
+
+/* Gus 08/12/2026: a IA "não tem contexto" e o cartão da boas-vindas nas respostas */
+describe('o que volta para a IA e o cartão de destaque', () => {
+  const { historicoParaEnviar, lerDestaque } = require('../src/dados/chatH2');
+  it('o histórico leva os ids que a proposta mexeu e o cartão mostrado', () => {
+    const m: MensagemChat = {
+      id: 'a', papel: 'homya', texto: 'Mudei.', em: '2026-12-08T00:00:00Z',
+      destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '1 tarefa', pilula: null, tom: 'ok', detalhe: 'Lixo amanhã.' },
+      propostas: [{ id: 'p', bloco: 'editar_tarefa', args: { tarefa_id: 't-1', dia: '2026-12-09' }, resumo: 'Mudar a tarefa "Lixo"', estado: 'aplicada' }],
+    };
+    expect(historicoParaEnviar([m])[0].texto).toBe('Mudei.\n(Cartão: PRONTO PARA APLICAR 1 tarefa, Lixo amanhã.)\n(Propostas: Mudar a tarefa "Lixo" [aplicada] {editar_tarefa: tarefa_id t-1})');
+  });
+  it('lerDestaque aceita só o cartão inteiro', () => {
+    expect(lerDestaque({ rotulo: 'RESPOSTA', valor: 'R$ 860', pilula: '+12%', tom: 'alerta', detalhe: 'x' })).toEqual({ rotulo: 'RESPOSTA', valor: 'R$ 860', pilula: '+12%', tom: 'alerta', detalhe: 'x' });
+    expect(lerDestaque({ valor: '' })).toBeNull();
+    expect(lerDestaque(null)).toBeNull();
+    expect(lerDestaque({ valor: '3', tom: 'roxo' })?.tom).toBe('ok');
+  });
+  it('enquanto escreve, a linha ◆ não aparece', () => {
+    expect(textoAoVivo(['Sobra bem.\n◆ SOBRA | R$ 1.240'])).toBe('Sobra bem.');
+  });
+});
+
+describe('aviso de espera do chat (Gus 08/12/2026)', () => {
+  const { esperaDoCartao } = require('../src/dados/regras/esperaDoChat');
+  it('fala do cartão quando a resposta promete um', () => {
+    expect(esperaDoCartao('Montei 4 tarefas. É só tocar em Aplicar.')).toBe('Montando o cartão para aplicar…');
+    expect(esperaDoCartao('Seu dia está livre.')).toBe('Terminando a resposta…');
+  });
+});

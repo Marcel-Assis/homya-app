@@ -8,7 +8,7 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -56,7 +56,7 @@ const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome própri
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
 // teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
-const RESERVA_CHAT = 40_000; // microdólares reservados por mensagem (pior caso do Haiku: 4 voltas cheias e as 2 buscas na web)
+const RESERVA_CHAT = 60_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando, e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
 type Desfazer = { bloco: string; args: Json } | null;
@@ -118,6 +118,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
         volta.so_minha = !!t.private;
         if ((t.opts as Json | null)?.rj === true) volta._rj = true;
       }
+      if ("comodo" in a) volta.comodo = typeof (t.opts as Json | null)?.c === "string" ? (t.opts as Json).c : ""; // volta pelo id do cômodo
       return { bloco: "editar_tarefa", args: volta };
     }
     case "editar_compromisso": case "apagar_compromisso": {
@@ -159,7 +160,7 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "editar_conta": case "apagar_conta": {
       const id = lerId(a.conta_id);
       const { data: b } = id
-        ? await c.db.from("bills").select("title,amount,due_day,variable,recurring,month,start_month,private,assigned_to").eq("id", id).eq("household_id", c.casa).maybeSingle()
+        ? await c.db.from("bills").select("title,amount,due_day,variable,recurring,month,start_month,private,assigned_to,split").eq("id", id).eq("household_id", c.casa).maybeSingle()
         : { data: null };
       if (!b) return null;
       const nomeDe = async (u: string | null) => {
@@ -184,6 +185,13 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if ("valor" in a && b.amount !== null) volta.valor = Number(b.amount);
       if ("dia_vencimento" in a) volta.dia_vencimento = b.due_day;
       if ("quem_paga" in a) volta.quem_paga = await nomeDe(b.assigned_to);
+      // a divisão volta pelo id de cada morador (lerQuem aceita o id); sem divisão antes, partes vazias
+      if ("dividir" in a) {
+        const sp = b.split as { mode?: string; parts?: { u?: string; v?: number | null }[] } | null;
+        volta.dividir = sp?.parts?.length
+          ? { modo: MODO_DIVISAO_DE[sp.mode ?? "eq"] ?? "igual", partes: sp.parts.filter(p => p.u).map(p => ({ quem: p.u!, ...(sp.mode !== "eq" && typeof p.v === "number" ? { valor: p.v } : {}) })) }
+          : { modo: "igual", partes: [] };
+      }
       return Object.keys(volta).length > 2 ? { bloco: "editar_conta", args: volta } : null;
     }
     case "apagar_gasto": {
@@ -505,7 +513,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   if (reserva === null) return resp({ texto: avisoDeLimite(cota as Cota), propostas: [], fonte: "limite", ...((cota as Cota).motivo === "pessoa" ? { uso } : {}) });
 
   const inicio = Date.now();
-  let tin = 0, tout = 0, buscas = 0, resultado = "falha";
+  let tin = 0, tcache = 0, tout = 0, buscas = 0, resultado = "falha";
   /** A conversa inteira; aoTexto (só com fluxo) recebe os pedaços conforme a IA escreve. Sempre acerta o livro de custo no fim. */
   const responder = async (aoTexto?: (volta: number, pedaco: string) => void): Promise<Json> => {
     try {
@@ -516,18 +524,23 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       // o antes e o depois (Gus 04/12, DEC-M-026): o que foi feito nos últimos 7 dias, os próximos 7 e as contas do mês
       const d = new Date(`${c.hoje}T12:00:00Z`);
       const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
-      const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria] = await Promise.all([
+      /* mais contexto de saída (Gus 08/12/2026: "não tem contexto do usuário"): as tarefas abertas todas (com id, quem faz e se
+         repetem), os gastos e o plano do mês; assim a IA responde e muda sem precisar ler antes, e não chuta id */
+      const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria, abertas, gastos, plano] = await Promise.all([
         ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
         ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"), ler("ver_memoria"),
+        ler("ver_tarefas", { situacao: "abertas" }), ler("ver_gastos"), ler("ver_plano"),
       ]);
       const contexto = blocoDeContexto(c.hoje, agora || "?", [
         ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
-        ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Contas do mês", contas],
+        ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Tarefas abertas", abertas], ["Contas do mês", contas], ["Gastos do mês", gastos], ["Plano do mês da casa", plano],
       ]);
       const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
       const ia: ChamarIa = async (p, aoPedaco) => {
         const params = {
-          model: MODELO_CHAT, max_tokens: 3000, output_config: { effort: "low" },
+          /* pensar antes (Gus 08/12/2026: "ela não pensa"): effort médio, o padrão do Haiku 5.5; com low ela respondia sem pensar.
+             O limite de saída subiu para o pensamento não comer a resposta (era 3000) */
+          model: MODELO_CHAT, max_tokens: 8000, output_config: { effort: (Deno.env.get("HOMYA_CHAT_ESFORCO") ?? "medium") as "low" | "medium" | "high" },
           system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
         } as Anthropic.MessageCreateParamsNonStreaming;
         if (!aoPedaco) return await cliente.messages.create(params) as unknown as Awaited<ReturnType<ChamarIa>>;
@@ -549,7 +562,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         }
         throw e;
       });
-      tin = r.tokensEntrada; tout = r.tokensSaida; buscas = r.buscas; resultado = r.recusou ? "invalida" : "ok";
+      tin = r.tokensEntrada; tcache = r.tokensCache; tout = r.tokensSaida; buscas = r.buscas; resultado = r.recusou ? "invalida" : "ok";
       // o cartão diz QUAL coisa muda: o nome vem do banco (com o RLS da pessoa), nunca da IA
       const propostas = await Promise.all(r.propostas.map(async p => {
         const [tabela, coluna, campo] = "tarefa_id" in p.args ? ["tasks", "title", "tarefa_id"] : "compromisso_id" in p.args ? ["events", "title", "compromisso_id"]
@@ -567,14 +580,14 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         const nome = data && coluna ? String((data as unknown as Record<string, unknown>)[coluna] ?? "").replace(/\s+/g, " ").slice(0, 60) : "";
         return nome ? { ...p, resumo: resumoDaProposta(p.bloco, p.args, nome) } : p;
       }));
-      return { texto: r.texto, propostas, acoes: r.acoes, fontes: r.fontes, fonte: "ia", uso };
+      return { texto: r.texto, propostas, acoes: r.acoes, destaque: r.destaque, fontes: r.fontes, fonte: "ia", uso };
     } catch (e) {
       // o motivo da Anthropic (tipo e mensagem curta, ex.: saldo de créditos acabou), nunca o texto da conversa
       console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
       return { texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" };
     } finally {
       await admin.rpc("assistente_ia_reconciliar", {
-        p_id: reserva, p_tokens_in: tin, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
+        p_id: reserva, p_tokens_in: tin + tcache, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas, tcache) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
         p_latencia: Date.now() - inicio, p_resultado: resultado, p_pedidos: pedidosDaResposta(buscas), // a busca na web vale 3 (v202)
       });
     }
