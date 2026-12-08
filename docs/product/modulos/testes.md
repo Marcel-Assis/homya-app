@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (145 arquivos, 12802 linhas)
+## Código (146 arquivos, 12843 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/boasvindas.test.ts` | 104 | Boas-vindas: |  |
 | `testes-web/rolagem.js` | 103 | A rolagem vem antes do arrastar das linhas (Gus 02/11: |  |
 | `__tests__/casa-seda.test.ts` | 99 | A Casa na Homya Seda (Gus, 04/12/2026, mockup v19): |  |
-| … | | +105 arquivos | |
+| … | | +106 arquivos | |
 
 ## Testes
 

@@ -2919,6 +2919,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pressable-estilo-funcao.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/previas.test.tsx": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5955,9 +5959,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 625,
+   "total": 626,
    "ligados": 383,
-   "justificados": 165,
+   "justificados": 166,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

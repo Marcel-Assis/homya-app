@@ -2641,3 +2641,14 @@ problemas:
   - auth
   estado_na_main: corrigido
   nota: 'A Play assina o app com outra chave (Play App Signing): sem o SHA-1 dela no Google Cloud, a janela do Google dá DEVELOPER_ERROR (10). Agora a entrada cai para o Google pelo navegador, que não depende da assinatura. O certo continua sendo cadastrar os SHA-1 (EAS e Play) no cliente Android do Google Cloud.'
+- id: PRB-006
+  origem: Gus (prints do Android, 08/12/2026)
+  prioridade_original: P0
+  resumo: No app instalado, as linhas das listas da Seda empilhavam ícone, nome, detalhe e › em vez de ficar numa linha só
+  arquivos:
+  - patches/react-native-css-interop+0.2.7.patch
+  - src/components/ui/SedaLista.tsx
+  modulos:
+  - design-system
+  estado_na_main: corrigido
+  nota: 'O NativeWind (react-native-css-interop 0.2.7, a última) embrulha todo Pressable e, no celular, descartava o estilo em função (style={({ pressed }) => [...]}): a linha virava coluna (LinhaSeda, FichasSeda, "Pode estar acabando" e as outras peças com efeito de toque). Na web o caminho é outro e nada mudava. O patch tira a função do caminho do className e a devolve inteira ao desenhar, somada à classe. Teste: __tests__/pressable-estilo-funcao.test.tsx (falha sem o patch).'
