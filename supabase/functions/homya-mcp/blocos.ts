@@ -744,7 +744,7 @@ export function lerEdicaoTarefa(a: Json, antes?: TarefaAntes, moradores: Morador
     if (!antes) return { erro: 'Tarefa não encontrada.' };
     const cm = lerComodo(a.comodo, comodos);
     if (ehErro(cm)) return cm;
-    const opts = { ...((mudar.opts as Record<string, unknown> | null | undefined) ?? antes.opts ?? {}) };
+    const opts = { ...(('opts' in mudar ? (mudar.opts as Record<string, unknown> | null) : antes.opts) ?? {}) }; // opts: null = o bloco de cima tirou tudo; não volta às antigas
     delete opts.cs; // a tarefa em vários cômodos passa a ficar só no pedido
     if (cm) opts.c = cm; else delete opts.c;
     mudar.opts = Object.keys(opts).length ? opts : null;
@@ -1342,10 +1342,10 @@ export function lerDivisao(v: unknown, moradores: { user_id: string; nome: strin
     if (parts.some(x => x.u === u)) continue;
     const val = p?.valor;
     if (mode !== 'eq' && !(typeof val === 'number' && Number.isFinite(val) && val >= 0)) return { erro: `dividir: diga o ${mode === 'pct' ? '% ' : 'valor '}de cada um.` };
-    parts.push({ u, v: mode === 'eq' ? null : mode === 'pct' ? Math.round(val as number) : centavos(val as number) });
+    parts.push({ u, v: mode === 'eq' ? null : mode === 'pct' ? Math.round((val as number) * 100) / 100 : centavos(val as number) });
   }
   if (parts.length < 2) return { erro: 'dividir: pelo menos duas pessoas.' };
-  if (mode === 'pct' && parts.reduce((t, p) => t + (p.v ?? 0), 0) !== 100) return { erro: 'dividir: as porcentagens somam 100.' };
+  if (mode === 'pct' && Math.abs(parts.reduce((t, p) => t + (p.v ?? 0), 0) - 100) > 0.01) return { erro: 'dividir: as porcentagens somam 100.' }; // mesma folga do Dividir.tsx
   return { mode, parts };
 }
 
