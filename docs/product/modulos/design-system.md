@@ -104,13 +104,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
 
-## Problemas conhecidos (13, das auditorias de 24/11)
+## Problemas conhecidos (14, das auditorias de 24/11)
 
 Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `PRB-001` | P0 | corrigido |  | No Android, o teclado cobre o campo tocado (entrar, janelas, boas-vindas, chat e telas das abas) |
+| `PRB-006` | P0 | corrigido |  | No app instalado, as linhas das listas da Seda empilhavam ícone, nome, detalhe e › em vez de ficar numa linha só |
 | `IA-090` | P1 | aberto | Pendente | IA-090 — P1 — Aviso.tsx 28–37 usa estado único, nova mensagem substitui a anterior e timeout 6s com ação/3,5s sem; gesto pausa temporizador, não há no trecho f… |
 | `IA-093` | P1 | aberto | Pendente | IA-093 — P1 — Lista.tsx 153–183 exibe detalhe, mas label padrão do Pressable é título+valor, omite detalhe (pode conter prazo/status); rótulo customizado pode … |
 | `IA-094` | P1 | aberto | Pendente | IA-094 — P1 validar — Janela.tsx 65–84 lados w-24 e título uma linha; Ordenar.tsx 12,109–111 altura 56 e título uma linha; MenuBrilho 164–187 altura 70 e micro… |

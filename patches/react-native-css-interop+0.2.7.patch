@@ -1,0 +1,34 @@
+diff --git a/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js b/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
+index 254b7ba..4b2c207 100644
+--- a/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
++++ b/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
+@@ -14,6 +14,12 @@ function interop(component, configs, originalProps, ref) {
+     const inheritedVariables = (0, react_1.useContext)(styles_1.VariableContext);
+     const inheritedContainers = (0, react_1.useContext)(globals_1.containerContext);
+     const props = { ...originalProps };
++    /* Homya: o estilo em função do Pressable (style={({ pressed }) => ...}) se perdia aqui no nativo (o interop tratava a função
++       como um estilo comum e a descartava): a linha virava coluna no Android e no iPhone. A função sai do caminho do className
++       e volta inteira na hora de desenhar, somada ao estilo que vem do className. */
++    const estiloEmFuncao = typeof originalProps?.style === "function" ? originalProps.style : undefined;
++    if (estiloEmFuncao)
++        delete props.style;
+     const sharedState = (0, react_1.useState)({
+         initialRender: true,
+         originalProps,
+@@ -168,7 +174,15 @@ function interop(component, configs, originalProps, ref) {
+     }, []);
+     sharedState.originalProps = originalProps;
+     sharedState.initialRender = false;
+-    return (0, render_component_1.renderComponent)(component, sharedState, { ref, ...props, ...memoOutput.handlers }, memoOutput.possiblyAnimatedProps, variables, containers);
++    let propsDoEstilo = memoOutput.possiblyAnimatedProps;
++    if (estiloEmFuncao) {
++        const doClassName = propsDoEstilo?.style;
++        propsDoEstilo = {
++            ...propsDoEstilo,
++            style: doClassName ? (estado) => [doClassName, estiloEmFuncao(estado)] : estiloEmFuncao,
++        };
++    }
++    return (0, render_component_1.renderComponent)(component, sharedState, { ref, ...props, ...memoOutput.handlers }, propsDoEstilo, variables, containers);
+ }
+ function initReducer({ dispatch, config, reducer, className, }) {
+     return reducer({
