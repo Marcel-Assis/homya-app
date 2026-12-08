@@ -966,11 +966,17 @@ describe('cômodo da tarefa e divisão da conta', () => {
     expect(ed.resumo).toEqual(['cômodo: Cozinha']);
     expect(B.lerEdicaoTarefa({ tarefa_id: U1, comodo: '', confirmado: true }, { ...antes, opts: { c: 'sala' } }, moradores, U1).mudar.opts).toBeNull();
   });
+  it('tirar o revezamento e pôr o cômodo no mesmo pedido não volta o revezamento (Codex #408)', () => {
+    const ed = B.lerEdicaoTarefa({ tarefa_id: U1, revezar: [], comodo: 'Cozinha', confirmado: true }, { private: false, recurrence_days: 7, assigned_to: U1, opts: { r: [U1, U2] } }, moradores, U1);
+    expect(ed.mudar.opts).toEqual({ c: 'cozinha' });
+  });
   it('divide a conta igual, por valor ou por porcentagem', () => {
     expect(B.lerDivisao({ modo: 'igual', partes: [{ quem: 'eu' }, { quem: 'Marcel' }] }, moradores, U1)).toEqual({ mode: 'eq', parts: [{ u: U1, v: null }, { u: U2, v: null }] });
     expect(B.lerDivisao({ modo: 'porcentagem', partes: [{ quem: 'Gus', valor: 60 }, { quem: 'Marcel', valor: 40 }] }, moradores, U1)).toEqual({ mode: 'pct', parts: [{ u: U1, v: 60 }, { u: U2, v: 40 }] });
     expect(B.lerDivisao({ modo: 'porcentagem', partes: [{ quem: 'Gus', valor: 60 }, { quem: 'Marcel', valor: 30 }] }, moradores, U1).erro).toContain('100');
     expect(B.lerDivisao({ modo: 'valor', partes: [{ quem: 'Gus' }, { quem: 'Marcel', valor: 300 }] }, moradores, U1).erro).toBeTruthy();
+    const tres = [...moradores, { user_id: '33333333-3333-4333-8333-333333333333', nome: 'Bia' }];
+    expect(B.lerDivisao({ modo: 'porcentagem', partes: [{ quem: 'Gus', valor: 33.33 }, { quem: 'Marcel', valor: 33.33 }, { quem: 'Bia', valor: 33.34 }] }, tres, U1).parts.map((p: { v: number }) => p.v)).toEqual([33.33, 33.33, 33.34]);
     expect(B.lerDivisao({ modo: 'igual', partes: [] }, moradores, U1)).toBeNull();
     expect(B.lerDivisao({ modo: 'igual', partes: [{ quem: 'Ana' }, { quem: 'Gus' }] }, moradores, U1).erro).toBeTruthy();
   });
