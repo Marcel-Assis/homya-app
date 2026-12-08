@@ -804,7 +804,7 @@
   "src/dados/regras/ligas.ts#dicaDaLiga": ["src/components/casa/Liga.tsx#SecaoLiga"],
   "src/dados/regras/ligas.ts#fraseDaLiga": ["src/components/casa/Liga.tsx#SecaoLiga"],
   "src/dados/regras/ligas.ts#listaCurta": ["src/components/casa/Liga.tsx#SecaoLiga"],
-  "src/dados/regras/ligas.ts#ptsDoMes": ["src/components/casa/Liga.tsx#SecaoLiga"],
+  "src/dados/regras/ligas.ts#rankingAVista": ["src/components/casa/Liga.tsx#SecaoLiga"],
   "src/dados/regras/ligas.ts#zonas": ["src/components/casa/Liga.tsx#SecaoLiga"],
   "src/components/casa/Escudo.tsx#NaCoroa": ["src/components/casa/Liga.tsx#LinhaDaCasa"],
   "src/dados/regras/ligas.ts#nomeDaLiga": ["src/components/casa/Liga.tsx#LinhaDaCasa","src/components/casa/Liga.tsx#PaginaCasaDaLiga"],

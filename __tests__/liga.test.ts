@@ -49,3 +49,16 @@ describe('o cartão da liga na Casa', () => {
     expect(c.lugar).toBe('A casa entra no ranking ao concluir uma tarefa');
   });
 });
+
+import { rankingAVista } from '@/dados/regras/ligas';
+describe('a página da Liga mostra o ranking igual ao cartão (Gus 08/12)', () => {
+  test('a sua casa com 0 pts e as outras pontuando: mostra o ranking', () => {
+    expect(rankingAVista(ranking([casa(1, 115), casa(2, 60), casa(3, 0, true)]))).toBe(true);
+  });
+  test('ninguém pontuou ainda: sem ranking', () => {
+    expect(rankingAVista(ranking([casa(1, 0), casa(2, 0, true)]))).toBe(false);
+  });
+  test('só a sua casa no ranking: sem ranking', () => {
+    expect(rankingAVista(ranking([casa(1, 80, true)]))).toBe(false);
+  });
+});
