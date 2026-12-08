@@ -308,7 +308,7 @@ funcionalidades:
   - id: widgets
     modulo: widgets
     nome: Widgets da tela inicial
-    descricao: 'Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o grande com o Amanhã e o Peça ao Homya), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores escondidos por padrão), Mercado (itens e quanto deve dar) e Hábitos, no iPhone (tela inicial e bloqueada) e no Android. O toque abre o app no lugar; nada se marca no widget.'
+    descricao: 'Na Homya Seda (DEC-M-032): Hoje (Seu dia e a agenda; o grande com o Amanhã e o Peça ao Homya), Contas da casa (falta pagar, quem paga, quem pagou na semana e o acerto, valores à vista, com Esconder valores no widget em Seu perfil, DEC-M-057), Mercado (itens e quanto deve dar) e Hábitos, no iPhone (tela inicial e bloqueada) e no Android (fundo com a luz da Seda numa imagem pronta e prévia no seletor de widgets). O toque abre o app no lugar; nada se marca no widget.'
     simbolos: [src/widgets/Widgets.tsx#Widgets, src/widgets/ios.tsx#Hoje, src/widgets/android.tsx#Hoje, src/widgets/fotos.ts#fotoHoje, src/widgets/fotos.ts#fotoDinheiro, src/widgets/fotos.ts#coresDoWidget]
     plataforma: celular (build novo das lojas)
     integracoes: [I38]

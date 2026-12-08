@@ -1525,7 +1525,7 @@
   "src/tema/seda.ts#DOBRA_DE_CIMA": ["src/components/ui/FundoLuz.tsx#REGIAO_DE_CIMA"],
   "src/tema/TemaProvider.tsx#useTemaOpcional": ["src/components/ui/FundoLuz.tsx#FundoLuz"],
   "src/tema/papeis.ts#papelDoFundo": ["src/components/ui/FundoLuz.tsx#FundoLuz"],
-  "src/tema/seda.ts#COR_DA_CASA_PADRAO": ["src/components/ui/FundoLuz.tsx#FundoLuz","src/tema/TemaProvider.tsx#TemaProvider"],
+  "src/tema/seda.ts#COR_DA_CASA_PADRAO": ["src/components/ui/FundoLuz.tsx#FundoLuz","src/tema/TemaProvider.tsx#TemaProvider","src/widgets/fotos.ts#coresDoWidget"],
   "src/tema/seda.ts#MASCARA_DO_FUNDO": ["src/components/ui/FundoLuz.tsx#FundoLuz"],
   "src/components/ui/Movimento.tsx#useAte": ["src/components/ui/Graficos.tsx#ArcoQueEnche","src/components/ui/Graficos.tsx#Barra"],
   "src/tema/TemaProvider.tsx#TemaEscuro": ["src/components/ui/Janela.tsx#Janela"],

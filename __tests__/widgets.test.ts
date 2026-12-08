@@ -232,3 +232,23 @@ test('nenhuma palavra quebra no meio: todo texto tem um limite de linhas (e no i
   expect(and.length).toBeGreaterThan(10);
   for (const t of and) expect(t).toContain('maxLines=');
 });
+
+/* o widget do Android (Glance) ignora em silêncio o que não sabe desenhar, e o layout quebra (print do Gus num Huawei, 08/12/2026):
+   espaço entre peças, "esquerda e direita", peso de letra médio e a cor da barra de progresso. O desenho não usa nada disso */
+test('Android: só o que o widget sabe desenhar, e as imagens do fundo e da prévia existem', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('fs') as { readFileSync: (c: string, e: string) => string; existsSync: (c: string) => boolean };
+  const and = fs.readFileSync('src/widgets/android.tsx', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  expect(and).not.toMatch(/spacedBy|spaceBetween|spaceAround|spaceEvenly|LinearProgressIndicator/);
+  expect(and).not.toMatch(/fontWeight: '(500|600)'/);
+  /* o fundo de cada cor da casa, nos dois modos e nos dois formatos, e a prévia de cada widget do app.json */
+  for (const c of CORES_DA_CASA)
+    for (const m of ['escuro', 'claro'] as const) {
+      expect(coresDoWidget(m, c.id).fundoAndroid).toBe(`widget_fundo_${c.id}_${m}`);
+      for (const f of ['largo', 'quadrado']) expect(fs.existsSync(`assets/widgets/android/widget_fundo_${c.id}_${m}_${f}.png`)).toBe(true);
+    }
+  for (const f of and.match(/_(largo|quadrado)`/g) ?? []) expect(['_largo`', '_quadrado`']).toContain(f);
+  const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+  const plugin = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-widgets');
+  for (const w of plugin[1].widgets as { name: string }[]) expect(fs.existsSync(`assets/widgets/android/widget_previa_${w.name.toLowerCase()}.png`)).toBe(true);
+});
