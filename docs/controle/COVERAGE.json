@@ -4515,6 +4515,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/CartaoDestaque.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/Comemorar.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5250,6 +5256,12 @@
     "observabilidade"
    ]
   },
+  "src/dados/regras/esperaDoChat.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/exportar.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -5947,8 +5959,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 624,
-   "ligados": 381,
+   "total": 626,
+   "ligados": 383,
    "justificados": 166,
    "soPeloModulo": 77,
    "semClassificacao": 0
