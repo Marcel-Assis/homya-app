@@ -67,13 +67,13 @@ Estado das regras das 12 funcionalidades: 1 nos-filhos, 9 nao-verificado, 2 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (37 arquivos, 7028 linhas)
+## Código (37 arquivos, 7032 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Registrar.tsx` | 1525 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio |
+| `src/components/eu/Registrar.tsx` | 1529 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio |
 | `src/components/eu/FormHabito.tsx` | 862 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
 | `src/components/eu/JanelaHabito.tsx` | 372 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |

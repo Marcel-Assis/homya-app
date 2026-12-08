@@ -34,13 +34,13 @@ Estado das regras das 2 funcionalidades: 2 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I14` | habitos.treino → habitos.dieta | existente | gastoDoDia soma as kcal gastas nos registros de treino, corrida e luta; balancoDoDia tira das kcal comidas. |
 
-## Código (4 arquivos, 393 linhas)
+## Código (4 arquivos, 403 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/habitos/treino.ts` | 181 | Treino (js/goals-kits.js): | anotado, todosDoTreino, ultimaVez, series, sugestaoCarga, ordemSemana, naOrdemDaSemana, planos, exercicios, nomeDoExercicio, tarefaDoTreino, treinoDoDia, trein… |
+| `src/dados/regras/habitos/treino.ts` | 191 | Treino (js/goals-kits.js): | anotado, todosDoTreino, ultimaVez, series, sugestaoCarga, ordemSemana, naOrdemDaSemana, planos, exercicios, nomeDoExercicio, tarefaDoTreino, treinoDoDia, trein… |
 | `src/components/eu/Luta.tsx` | 92 | O cronômetro da luta (js/luta.js do PWA): | Luta |
 | `src/dados/regras/habitos/luta.ts` | 65 |  | LUTA, PRONTOS_LUTA, PREPARAR, lutaHoje, minSeg, lutaTexto, cfgLuta, fasesDaLuta, textoDaFase, diasDeLuta |
 | `src/app/(abas)/habito/[id]/[ex].tsx` | 55 | A página do exercício (Hevy, Strong): |  |

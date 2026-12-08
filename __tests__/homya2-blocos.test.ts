@@ -1048,3 +1048,20 @@ describe('preços, treino, passos e compra', () => {
     expect(B.lerNovaCompra({ itens: [{ nome: 'x', preco: -1 }] }, HOJE).erro).toBeTruthy();
   });
 });
+
+describe('séries previstas no plano do treino (Gus 08/12/2026)', () => {
+  const B = require('../supabase/functions/homya-mcp/blocos');
+  it('"Agachamento 4x10" separa o nome e as séries; o plano guarda em cfg.sr e volta com o número', () => {
+    expect(B.separarPrevisto('Agachamento 4x10')).toEqual({ n: 'Agachamento', sr: [4, 10] });
+    expect(B.separarPrevisto('Supino reto 3 × 8-12')).toEqual({ n: 'Supino reto', sr: [3, 8] });
+    expect(B.separarPrevisto('Prancha')).toEqual({ n: 'Prancha', sr: null });
+    let k = 0;
+    const r = B.lerTreino({ treinos: [{ nome: 'Pernas', dias: [1], exercicios: ['Agachamento 4x10', 'Leg press'] }] }, null, () => `e${k++}`);
+    const ag = r.cfg.ex.find((x: { n: string }) => x.n === 'Agachamento');
+    expect(r.cfg.sr).toEqual({ [ag.id]: [4, 10] });
+    expect(B.treinosDoCfg(r.cfg)[0].exercicios).toEqual(['Agachamento 4x10', 'Leg press']);
+    // trocar o plano sem número mantém o previsto de antes; o exercício que sai leva o dele
+    const r2 = B.lerTreino({ habito_id: 'x', treinos: [{ nome: 'Pernas', dias: [1], exercicios: ['Agachamento'] }] }, r.cfg, () => `f${k++}`);
+    expect(r2.cfg.sr).toEqual({ [ag.id]: [4, 10] });
+  });
+});

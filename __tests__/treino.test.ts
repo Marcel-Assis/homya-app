@@ -3,7 +3,7 @@
 import '../src/dados/regras/habitos';
 import type { Ctx, Habito } from '../src/dados/regras/habitos';
 import { lerNumero } from '../src/dados/regras/habitos';
-import { evolucao, lerSeries, linhasDoExercicio, recordeDe, relogio, todosDoTreino, ultimaVez } from '../src/dados/regras/habitos/treino';
+import { evolucao, lerSeries, linhasDoExercicio, previstoDe, recordeDe, relogio, textoPrevisto, todosDoTreino, ultimaVez } from '../src/dados/regras/habitos/treino';
 
 const g = { id: 't', title: 'Treino', kind: 'gym', target: 3, created_by: 'eu', created_at: '2026-10-01T10:00:00Z', status: 'active', cfg: { ex: [{ id: 'sup', n: 'Supino' }] } } as unknown as Habito;
 const ent = (id: string, on_day: string, s: [number, number][], p?: number[]) => ({
@@ -23,6 +23,17 @@ test('as linhas vêm preenchidas com a última vez; sem nada, 3 séries de 10', 
   const c = ctx([ent('a', '2026-10-20', [[40, 10], [42.5, 8]])]);
   const L = linhasDoExercicio(ultimaVez(g, c, 'sup', c.hoje), null);
   expect(L.map(y => [y.kg, y.r, y.feita])).toEqual([['40', '10', false], ['42,5', '8', false]]);
+});
+
+test('séries previstas (4x10 no plano): o número de séries e as repetições alvo vêm delas; o peso, da última vez', () => {
+  const gp = { ...g, cfg: { ...g.cfg, sr: { sup: [4, 12] } } } as unknown as Habito;
+  expect(previstoDe(gp, 'sup')).toEqual([4, 12]);
+  expect(previstoDe(g, 'sup')).toBeNull();
+  expect(textoPrevisto([4, 12])).toBe('4×12');
+  expect(linhasDoExercicio(null, null, [4, 12]).map(y => [y.kg, y.r, y.p])).toEqual(Array.from({ length: 4 }, () => ['', '12', 12]));
+  const c = ctx([ent('a', '2026-10-20', [[40, 10], [42.5, 8]])]);
+  const L = linhasDoExercicio(ultimaVez(gp, c, 'sup', c.hoje), null, previstoDe(gp, 'sup'));
+  expect(L.map(y => [y.kg, y.r, y.p])).toEqual([['40', '12', 12], ['42,5', '12', 12], ['42,5', '12', 12], ['42,5', '12', 12]]);
 });
 
 test('o que já foi anotado hoje volta marcado', () => {
