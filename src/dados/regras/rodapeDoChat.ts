@@ -1,18 +1,20 @@
 /* O rodapé compacto do chat da IA (Gus, 05/12/2026: "quando eu desço o chat longo a parte de baixo não fica compacta").
-   Ao descer a conversa, o rodapé encolhe ao campo do pedido (saem as sugestões, a linha "X de Y pedidos" e o menu de baixo),
-   para sobrar área de leitura; ao subir, perto do alto ou ao tocar no campo, tudo volta. Como a barra do Safari. */
+   Ao ler a conversa longe do fim, o rodapé encolhe ao campo do pedido (saem as sugestões, a linha "X de Y pedidos" e o menu de
+   baixo), para sobrar área de leitura; de volta ao fim, ou ao sair do campo, tudo volta.
+   Gus 08/12/2026 (Android): "ele não compactava ao rolar". A regra antiga olhava a direção do dedo: quem arrasta a conversa para
+   baixo para ler o que veio antes sobe na rolagem, e o rodapé abria em vez de encolher. Agora vale a distância do fim. */
 
-/* perto do alto, sempre aberto; a folga evita piscar com o tremor do dedo */
-export const PERTO_DO_ALTO = 40;
-export const FOLGA_DO_DEDO = 12;
+/* a folga entre recolher e abrir evita piscar com o tremor do dedo e com o quique no fim */
+export const LONGE_DO_FIM = 120;
+export const PERTO_DO_FIM = 32;
 
 export type RodapeDoChat = { recolhido: boolean; ultimo: number };
 
-/* y: a rolagem de agora; fim: o máximo que dá para rolar (o quique do iPhone no fim não conta como subir) */
+/* y: a rolagem de agora; fim: o máximo que dá para rolar (conversa curta, sem rolagem, nunca recolhe) */
 export function rodapeAoRolar(atual: RodapeDoChat, y: number, fim: number): RodapeDoChat {
-  const yy = Math.max(0, Math.min(y, Math.max(0, fim)));
-  if (yy < PERTO_DO_ALTO) return atual.recolhido || atual.ultimo !== yy ? { recolhido: false, ultimo: yy } : atual;
-  if (yy - atual.ultimo > FOLGA_DO_DEDO) return { recolhido: true, ultimo: yy };
-  if (atual.ultimo - yy > FOLGA_DO_DEDO) return { recolhido: false, ultimo: yy };
-  return atual;
+  const max = Math.max(0, fim);
+  const yy = Math.max(0, Math.min(y, max));
+  const falta = max - yy;
+  const recolhido = max <= LONGE_DO_FIM ? false : falta > LONGE_DO_FIM ? true : falta < PERTO_DO_FIM ? false : atual.recolhido;
+  return recolhido === atual.recolhido && yy === atual.ultimo ? atual : { recolhido, ultimo: yy };
 }
