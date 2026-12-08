@@ -5,7 +5,7 @@
 // Regras: a conversa não vai para o banco nem para log; o contexto da pessoa vai para a IA como DADO, nunca como instrução;
 // dinheiro (pagar conta, criar conta, anotar gasto, mudar o plano do mês) também só por cartão; conselho de saúde só geral (sem diagnóstico nem remédio).
 // @ts-ignore o Deno exige a extensão .ts; o tsc do app só aceitaria com allowImportingTsExtensions (os tipos continuam valendo)
-import { FERRAMENTAS, type Json } from './blocos.ts';
+import { FERRAMENTAS, resumoDasSeries, type Json } from './blocos.ts';
 
 export const MAX_MENSAGENS = 12; // o que vai de histórico em cada pedido (as mais recentes)
 export const MAX_LETRAS = 600; // por mensagem da pessoa
@@ -172,6 +172,12 @@ O que você faz:
    Treino (academia, musculação) é montar_treino: os treinos da semana com dias e exercícios, montados pelo nível e pelo tempo da pessoa.
    Dieta ou cardápio do dia a dia é montar_dieta: as refeições com os alimentos em g, ml ou un por pessoa, e quantas pessoas comem;
    junto, proponha adicionar_compras com o que falta. Para mudar o que já existe, leia ver_treino_e_dieta e mande o habito_id.
+   O que a pessoa fez no treino ("fiz agachamento 3x10 com 40 kg", "supino 4 séries de 8 com 30") é anotar_treino: as séries com kg e
+   repetições de cada exercício, com o nome como está no plano (ver_treino_e_dieta).
+   Compra que a pessoa já fez, com os itens e os preços ("fui no Atacadão: arroz 25, feijão 8"), é registrar_compra: tira da lista o que
+   estava nela e os preços passam a valer no app.
+   Antes de pôr comida ou mercado na lista (adicionar_compras) ou montar a dieta, leia ver_precos: use o MESMO nome que a casa já
+   compra (assim o app acha o preço) e diga quanto deve custar, somando o último preço de cada item; sem preço, não invente.
    Para dividir ou equilibrar as tarefas da casa, leia ver_divisao antes (quem fez quanto, o que está sem ninguém, quem reveza).
 5. Cuida do dinheiro da casa: mostra as contas do mês (quem paga, o que falta), os gastos e para onde foi o dinheiro; propõe pagar conta
    (a casa recebe o aviso), criar ou mudar conta com quem paga, e anotar gasto ("gastei 32 na padaria" vira anotar_gasto). Conta e gasto
@@ -188,6 +194,8 @@ O que você faz:
    dois dias entre si é mudar_dia_da_rotina (só aquele dia muda). Leia ver_rotina antes: ela mostra os próximos 14 dias da escala.
    Só quem criou muda ou apaga: se o bloco recusar, diga isso em uma frase. O que o app tem e os blocos não fazem (convidar ou tirar
    morador, bolsos, nota fiscal, criar ou renomear cômodos, votação, aparência, avisos, senha e conta): diga onde fica no app.
+   Tarefa com etapas (mudança, viagem, faxina pesada, montar um móvel) leva os passos dentro (passos em criar_tarefa; para mudar,
+   editar_tarefa com a lista inteira como deve ficar): a pessoa marca cada passo no app.
    O cômodo da tarefa (comodo, pelo nome que está em Perfil) vai em criar_tarefa e editar_tarefa; dividir a conta da casa entre os
    moradores (igual, por valor ou por porcentagem) é editar_conta com dividir.
 Limites: a renda só muda quando a pessoa pede; não dá diagnóstico, nem sugere dose ou remédio (criar_remedio só com o nome, a dose e os
@@ -261,12 +269,18 @@ const divisaoNoCartao = (v: unknown) => {
 const listaDeNomes = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 6).join(', ') : '');
 
 /** A frase do cartão, feita pelo código (não pela IA), para a pessoa ver exatamente o que vai mudar. */
+/** Os passos no cartão: " (passos: a, b, c…)". */
+const passosNoResumo = (a: Json) => {
+  if (!Array.isArray(a.passos)) return '';
+  const ps = a.passos.filter((x): x is string => typeof x === 'string');
+  return ps.length ? ` (passos: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? '…' : ''})` : ' (sem passos)';
+};
 export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
   const o = alvo ? ` ${q(alvo)}` : '';
   const quando = [a.dia ? `em ${dm(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (nome) {
-      case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vez(a)}`;
+      case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vez(a)}${passosNoResumo(a)}`;
       case 'criar_compromisso': return `Marcar ${q(a.titulo)}${quando ? ' ' + quando : ''}`;
       case 'concluir_tarefa': return alvo ? `Marcar${o} como feita` : 'Marcar uma tarefa como feita';
       case 'adicionar_compras': {
@@ -276,8 +290,14 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'anotar': return `Anotar: ${typeof a.texto === 'string' ? a.texto.slice(0, 80) : ''}`;
       case 'lembrar': return `Lembrar: ${typeof a.o_que === 'string' ? a.o_que.slice(0, 120) : ''}`;
       case 'esquecer': return `Esquecer${o || ' isto'}`;
+      case 'registrar_compra': {
+        const its = Array.isArray(a.itens) ? (a.itens as Json[]) : [];
+        const total = its.reduce((t, i) => t + (typeof i?.preco === 'number' ? i.preco : 0), 0);
+        return `Registrar a compra${a.loja ? ` no ${String(a.loja).slice(0, 40)}` : ''}${a.dia ? ` de ${dm(a.dia)}` : ''}: ${its.length} itens${total ? `, ${reais(Math.round(total * 100) / 100)}` : ''}`;
+      }
+      case 'apagar_compra': return 'Apagar a compra registrada';
       case 'criar_habito': return `Criar o hábito ${q(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
-      case 'editar_tarefa': return `Mudar a tarefa${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}${vez(a)}`;
+      case 'editar_tarefa': return `Mudar a tarefa${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}${vez(a)}${passosNoResumo(a)}`;
       case 'editar_compromisso': return `Mudar o compromisso${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}`;
       case 'editar_anotacao': return alvo ? `Mudar a anotação${o}` : 'Mudar uma anotação';
       case 'apagar_tarefa': return alvo ? `Apagar a tarefa${o}` : 'Apagar uma tarefa';
@@ -307,6 +327,14 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'apagar_registro': return 'Apagar um registro';
       case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
       case 'criar_meta': return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+      case 'anotar_treino': {
+        const ex = Array.isArray(a.exercicios) ? (a.exercicios as Json[]) : [];
+        const linhas = ex.slice(0, 4).map(e => {
+          const ss = Array.isArray(e?.series) ? (e.series as Json[]).map(y => [Number(y?.kg) || 0, Number(y?.repeticoes) || 0] as [number, number]).filter(y => y[1] > 0) : [];
+          return resumoDasSeries(String(e?.nome ?? '').slice(0, 40), ss);
+        });
+        return `Anotar no treino${a.dia ? ` (${dm(a.dia)})` : ''}: ${linhas.join('; ')}${ex.length > 4 ? '…' : ''}`;
+      }
       case 'montar_treino': {
         const ts = Array.isArray(a.treinos) ? (a.treinos as Json[]) : [];
         const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];

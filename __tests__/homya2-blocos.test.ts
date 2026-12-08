@@ -15,8 +15,8 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
-const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_precos', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
+const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compra', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -62,7 +62,7 @@ describe('catálogo de blocos', () => {
 describe('criar tarefa', () => {
   test('padrão: hoje e só minha, sem responsável', () => {
     const t = lerNovaTarefa({ titulo: '  Regar as plantas ' }, HOJE);
-    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true, quem: null, revezar: null, comodo: null });
+    expect(t).toEqual({ titulo: 'Regar as plantas', dia: HOJE, hora: null, repetir: null, soMinha: true, quem: null, revezar: null, comodo: null, passos: null });
     if ('erro' in t) throw new Error();
     expect(linhaTarefa(t, CASA, EU)).toEqual({
       household_id: CASA, title: 'Regar as plantas', due_date: HOJE, due_time: null, recurrence_days: null, private: true, assigned_to: null, opts: null, points: 10, created_by: EU,
@@ -984,5 +984,63 @@ describe('cômodo da tarefa e divisão da conta', () => {
     expect(B.lerEdicaoConta({ conta_id: U1, dividir: { modo: 'igual', partes: [{ quem: 'Gus' }, { quem: 'Marcel' }] }, confirmado: true }, { private: true }, moradores, U1).erro).toContain('casa');
     const ed = B.lerEdicaoConta({ conta_id: U1, dividir: { modo: 'igual', partes: [{ quem: 'Gus' }, { quem: 'Marcel' }] }, confirmado: true }, { private: false }, moradores, U1);
     expect(ed.resumo).toEqual(['dividida igual: você, Marcel']);
+  });
+});
+
+/* Gus 08/12/2026: preços das compras, séries do treino, passos da tarefa e compra feita pela IA */
+describe('preços, treino, passos e compra', () => {
+  const B = require('../supabase/functions/homya-mcp/blocos');
+  it('a chave do produto é a do app: plural, acento e "de" não contam', () => {
+    expect(B.chaveDoProduto('Ovos')).toBe('ovo');
+    expect(B.chaveDoProduto('Molho de Tomate')).toBe('molho tomate');
+    expect(B.chaveDoProduto('Feijões')).toBe(B.chaveDoProduto('feijão'));
+  });
+  it('o último preço de cada produto, com o nome da vez mais nova, quantas vezes e a faixa; o total da compra fica de fora', () => {
+    const compras = [{ id: 'a', purchased_on: '2026-12-01', store: 'Atacadão' }, { id: 'b', purchased_on: '2026-11-15', store: 'Pão de Açúcar' }];
+    const itens = [
+      { title: 'Arroz 5kg', price: 25.9, quantity: '1', purchase_id: 'a' },
+      { title: 'arroz 5kg', price: 23.5, quantity: '1', purchase_id: 'b' },
+      { title: 'Ovos', price: 18, quantity: '30 un', purchase_id: 'b' },
+      { title: 'Total da compra', price: 300, quantity: null, purchase_id: 'a' },
+      { title: 'Leite', price: null, quantity: null, purchase_id: 'a' },
+    ];
+    const ps = B.precosDaCasa(itens, compras);
+    expect(ps.map((p: { nome: string }) => p.nome)).toEqual(['Arroz 5kg', 'Ovos']);
+    expect(ps[0]).toMatchObject({ preco: 25.9, vezes: 2, menor: 23.5, maior: 25.9, loja: 'Atacadão', dia: '2026-12-01' });
+    expect(B.precosDaCasa(itens, compras, 'ovo').map((p: { nome: string }) => p.nome)).toEqual(['Ovos']);
+    expect(B.textoDosPrecos(ps)).toContain('MESMO nome');
+    expect(B.textoDosPrecos([], 'picanha')).toContain('picanha');
+  });
+  it('anotar treino: acha o exercício do plano pelo nome, grava como a janela do app e não deixa o futuro', () => {
+    const cfg = { ex: [{ id: 'agc', n: 'Agachamento' }, { id: 'lp', n: 'Leg press' }] };
+    const r = B.lerAnotarTreino({ exercicios: [{ nome: 'agachamento', series: [{ kg: 40, repeticoes: 10 }, { kg: 40, repeticoes: 10 }, { kg: 42.5, repeticoes: 8 }] }, { nome: 'Cadeira flexora', series: [{ repeticoes: 12 }] }] }, cfg, HOJE);
+    expect(r.dia).toBe(HOJE);
+    expect(r.exercicios[0]).toMatchObject({ nome: 'Agachamento', id: 'agc' });
+    expect(r.exercicios[1]).toMatchObject({ nome: 'Cadeira flexora', id: null, s: [[0, 12]] });
+    expect(B.registroDoExercicio('agc', r.exercicios[0].s)).toEqual({ amount: 42.5, note: 'agc|3|8', info: { s: [[40, 10], [40, 10], [42.5, 8]], p: [10, 10, 8] } });
+    expect(B.resumoDasSeries('Agachamento', [[40, 10], [40, 10]])).toBe('Agachamento 2×10 · 40 kg');
+    expect(B.resumoDasSeries('Supino', [[30, 8], [32.5, 8]])).toBe('Supino 2 séries · até 32,5 kg');
+    expect(B.lerAnotarTreino({ dia: '2026-12-04', exercicios: [{ nome: 'x', series: [] }] }, cfg, HOJE).erro).toContain('futuro');
+    expect(B.lerAnotarTreino({ exercicios: [{ nome: 'Remada', series: [] }] }, cfg, HOJE).erro).toContain('não está');
+    expect(B.lerAnotarTreino({ exercicios: [{ nome: 'Leg press', series: [] }] }, cfg, HOJE).exercicios[0]).toMatchObject({ id: 'lp', s: [] });
+  });
+  it('passos da tarefa: criar com passos e mudar mantendo o feito de quem continua', () => {
+    const t = B.lerNovaTarefa({ titulo: 'Mudança', passos: ['Separar as caixas', 'Desligar a luz', 'separar as caixas'] }, HOJE);
+    expect(t.passos.map((p: { t: string }) => p.t)).toEqual(['Separar as caixas', 'Desligar a luz']);
+    expect(B.linhaTarefa(t, CASA, EU).subtasks).toHaveLength(2);
+    expect(B.linhaTarefa(B.lerNovaTarefa({ titulo: 'x' }, HOJE), CASA, EU)).not.toHaveProperty('subtasks');
+    const antes = { private: true, recurrence_days: null, subtasks: [{ id: 'p1', t: 'Separar as caixas', done: true }, { id: 'p2', t: 'Desligar a luz', done: false }] };
+    const ed = B.lerEdicaoTarefa({ tarefa_id: CASA, passos: ['Separar as caixas', 'Entregar as chaves'], confirmado: true }, antes);
+    expect(ed.mudar.subtasks[0]).toEqual({ id: 'p1', t: 'Separar as caixas', done: true });
+    expect(ed.mudar.subtasks[1]).toMatchObject({ t: 'Entregar as chaves', done: false });
+    expect(B.lerEdicaoTarefa({ tarefa_id: CASA, passos: [], confirmado: true }, antes).mudar.subtasks).toBeNull();
+    expect(B.lerNovaTarefa({ titulo: 'x', passos: Array(21).fill('a') }, HOJE).erro).toBeTruthy();
+  });
+  it('compra feita: itens com preço, sem futuro, o total fica com a função do banco', () => {
+    const r = B.lerNovaCompra({ loja: 'Atacadão', itens: [{ nome: 'Arroz', preco: 25.9 }, { nome: 'Leite', quantidade: '2' }] }, HOJE);
+    expect(r).toEqual({ dia: HOJE, loja: 'Atacadão', itens: [{ nome: 'Arroz', preco: 25.9, quantidade: null }, { nome: 'Leite', preco: null, quantidade: '2' }], tirar: true });
+    expect(B.lerNovaCompra({ dia: '2026-12-09', itens: [{ nome: 'x' }] }, HOJE).erro).toContain('futuro');
+    expect(B.lerNovaCompra({ itens: [] }, HOJE).erro).toBeTruthy();
+    expect(B.lerNovaCompra({ itens: [{ nome: 'x', preco: -1 }] }, HOJE).erro).toBeTruthy();
   });
 });

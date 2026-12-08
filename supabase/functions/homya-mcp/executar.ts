@@ -2,6 +2,7 @@
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
+  lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
   lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
   lerRecado, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
@@ -15,7 +16,7 @@ const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }]
 /** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
 export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string };
 
-const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts";
+const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts,subtasks";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
 
 /** Os nomes de quem mora na casa (para "quem faz"), nunca o e-mail; o id só fica aqui dentro. */
@@ -35,9 +36,9 @@ async function quemDaCasa(c: Ctx): Promise<Quem & { moradores: { nome: string; p
 }
 
 /** Só quem criou muda ou apaga a tarefa (a regra do app; a casa vota para tirar a de outra pessoa). */
-type MinhaTarefa = { title: string; private: boolean | null; recurrence_days: number | null; assigned_to: string | null; opts: Record<string, unknown> | null };
+type MinhaTarefa = { title: string; private: boolean | null; recurrence_days: number | null; assigned_to: string | null; opts: Record<string, unknown> | null; subtasks: { id: string; t: string; done: boolean }[] | null };
 async function minhaTarefa(c: Ctx, id: string): Promise<MinhaTarefa | { erro: string }> {
-  const { data } = await c.db.from("tasks").select("id,title,created_by,private,recurrence_days,assigned_to,opts").eq("id", id).maybeSingle();
+  const { data } = await c.db.from("tasks").select("id,title,created_by,private,recurrence_days,assigned_to,opts,subtasks").eq("id", id).maybeSingle();
   if (!data) return { erro: "Tarefa não encontrada: pegue o id em ver_dia ou ver_tarefas." };
   if (data.created_by !== c.eu) return { erro: `"${data.title}" foi criada por outra pessoa da casa: só ela muda ou apaga (no app, a casa pode votar para tirar).` };
   return data as unknown as MinhaTarefa;
@@ -83,7 +84,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       await registrar(c, nome, `Criou a tarefa "${n.titulo}" para ${dm(n.dia)}`, "tasks", data.id);
       const nomeDe = (u: string) => (u === c.eu ? "você" : q?.nomes.get(u) ?? "outra pessoa");
       const vez = n.revezar ? ` (revezando: ${n.revezar.map(nomeDe).join(", ")})` : n.quem ? ` (quem faz: ${nomeDe(n.quem)})` : "";
-      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : vez}${n.comodo ? ` [${n.comodo}]` : ""}. id ${data.id}`);
+      return texto(`Tarefa criada: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.soMinha ? " (só sua)" : vez}${n.comodo ? ` [${n.comodo}]` : ""}${n.passos?.length ? `, com ${n.passos.length} passos` : ""}. id ${data.id}`);
     }
     case "concluir_tarefa": {
       const id = lerId(a.tarefa_id);
@@ -223,7 +224,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const lista = data.map(t => ({ ...tarefaSaida(t, q), feita_em: null, feita_no_dia: null, por: null }));
       return dados(
         lista.length
-          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${(() => { const n = nomeDoComodo((data.find(x => x.id === t.id)?.opts as Json | null)?.c, comodos); return n ? ` [${n}]` : ""; })()}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel}${revezandoTexto(data.find(x => x.id === t.id)?.opts, q)} · id ${t.id}`).join("\n")}`
+          ? `Tarefas abertas (${lista.length}):\n${lista.map(t => `- ${dm(t.dia)}${t.hora ? " " + t.hora : ""} ${t.titulo}${(() => { const n = nomeDoComodo((data.find(x => x.id === t.id)?.opts as Json | null)?.c, comodos); return n ? ` [${n}]` : ""; })()}${(() => { const ps = data.find(x => x.id === t.id)?.subtasks as { t: string; done: boolean }[] | null; return Array.isArray(ps) && ps.length ? ` (passos ${ps.filter(p => p.done).length}/${ps.length}: ${ps.map(p => (p.done ? "✓ " : "") + p.t).join(", ")})` : ""; })()}${t.dia < c.hoje ? " (atrasada)" : ""}${t.repete_a_cada_dias ? ` (repete a cada ${t.repete_a_cada_dias} d)` : ""} · ${t.responsavel}${revezandoTexto(data.find(x => x.id === t.id)?.opts, q)} · id ${t.id}`).join("\n")}`
           : "Nenhuma tarefa aberta.",
         { situacao: "abertas", tarefas: lista },
       );
@@ -620,6 +621,88 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error) return texto("O Homya recusou a meta.", true);
       await registrar(c, nome, `Criou a meta "${m.titulo}"`, "goals", data.id);
       return texto(`Meta criada: "${m.titulo}", alvo ${m.kind === "save" ? moeda(m.target, null) : `${m.target}${m.unit ? " " + m.unit : ""}`}${m.due ? `, até ${dm(m.due)}` : ""}${m.private ? " (só sua)" : " (da casa)"}. id ${data.id}`);
+    }
+    case "ver_precos": {
+      // as compras da casa (a só minha de outra pessoa fica de fora) e os itens com preço delas
+      const { data: cs, error: eC } = await c.db.from("purchases").select("id,purchased_on,store,private,created_by").eq("household_id", c.casa).order("purchased_on", { ascending: false }).limit(300);
+      if (eC) return texto("Não deu para ler as compras agora.", true);
+      const compras = (cs ?? []).filter(x => !x.private || x.created_by === c.eu) as CompraRegistrada[];
+      if (!compras.length) return dados(textoDosPrecos([]), { produtos: [] });
+      const { data: its, error: eI } = await c.db.from("purchase_items").select("title,price,quantity,brand,purchase_id").in("purchase_id", compras.map(x => x.id)).not("price", "is", null).limit(4000);
+      if (eI) return texto("Não deu para ler as compras agora.", true);
+      const busca = typeof a.busca === "string" && a.busca.trim() ? a.busca.trim().slice(0, 40) : undefined;
+      const ps = precosDaCasa((its ?? []) as ItemComprado[], compras, busca);
+      return dados(textoDosPrecos(ps, busca), { produtos: ps.map(p => ({ nome: p.nome, preco: p.preco, quantidade: p.quantidade, dia: p.dia, loja: p.loja, vezes: p.vezes })) });
+    }
+    case "registrar_compra": {
+      const r = lerNovaCompra(a, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      const { data: lista } = r.tirar ? await c.db.from("shopping_items").select("id,title").eq("household_id", c.casa).limit(500) : { data: [] };
+      const usados = new Set<string>();
+      const itens = r.itens.map(i => {
+        const k = chaveDoProduto(i.nome);
+        const s = (lista ?? []).find(x => !usados.has(x.id) && chaveDoProduto(x.title) === k);
+        if (s) usados.add(s.id);
+        return { sid: s?.id ?? null, pid: crypto.randomUUID(), title: i.nome, quantity: i.quantidade, price: i.preco, brand: null, added_by: c.eu };
+      });
+      const pid = crypto.randomUUID();
+      const { error } = await c.db.rpc("finish_purchase", { p_date: r.dia, p_store: r.loja ?? undefined, p_id: pid, p_items: itens });
+      if (error) return texto("O Homya recusou a compra.", true);
+      const total = Math.round(r.itens.reduce((t, i) => t + (i.preco ?? 0), 0) * 100) / 100;
+      await registrar(c, nome, `Registrou a compra${r.loja ? ` no ${r.loja}` : ""}: ${r.itens.length} itens, ${moeda(total, null)}`, "purchases", pid);
+      const sairam = (lista ?? []).filter(x => usados.has(x.id)).map(x => x.title);
+      return texto(`Compra registrada${r.loja ? ` no ${r.loja}` : ""} em ${dm(r.dia)}: ${r.itens.length} itens, ${moeda(total, null)}${r.itens.some(i => i.preco === null) ? " (alguns sem preço)" : ""}.${sairam.length ? ` Saíram da lista: ${sairam.join(", ")}.` : ""} id ${pid}`);
+    }
+    case "apagar_compra": {
+      const id = lerApagar(a, "compra_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data: p } = await c.db.from("purchases").select("id,store,created_by").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!p) return texto("Compra não encontrada.", true);
+      if (p.created_by !== c.eu) return texto("Só quem registrou apaga esta compra.", true);
+      const { data, error } = await c.db.from("purchases").delete().eq("id", id).select("id");
+      if (error || !data?.length) return texto("O Homya recusou apagar a compra.", true);
+      const volta = Array.isArray(a.devolver) ? (a.devolver as Json[]).map(x => ({ nome: String(x?.nome ?? "").trim().slice(0, 80), quantidade: typeof x?.quantidade === "string" ? x.quantidade.slice(0, 20) : null })).filter(x => x.nome) : [];
+      if (volta.length) await c.db.from("shopping_items").insert(volta.map(x => linhaCompra({ nome: x.nome, quantidade: x.quantidade }, c.casa, c.eu)));
+      await registrar(c, nome, `Apagou a compra${p.store ? ` do ${p.store}` : ""}`);
+      return texto(`Compra apagada${volta.length ? `; voltaram para a lista: ${volta.map(x => x.nome).join(", ")}` : ""}.`);
+    }
+    case "anotar_treino": {
+      const id = lerId(a.habito_id);
+      if (!id) return texto("habito_id inválido: pegue o id em ver_treino_e_dieta.", true);
+      const { data: g } = await c.db.from("goals").select("id,title,kind,cfg,created_by").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      if (!g || g.kind !== "gym") return texto("Treino não encontrado: pegue o id em ver_treino_e_dieta.", true);
+      if (g.created_by !== c.eu) return texto("Esse treino é de outra pessoa da casa.", true);
+      const r = lerAnotarTreino(a, g.cfg as Json | null, c.hoje);
+      if ("erro" in r) return texto(r.erro, true);
+      // exercício novo entra em cfg.ex (a evolução segue o id), como o app faz ao anotar um que não estava no plano
+      const cfg = { ...((g.cfg as Json | null) ?? {}) };
+      const ex = (Array.isArray(cfg.ex) ? (cfg.ex as ExercicioTreino[]) : []).slice();
+      for (const e of r.exercicios) if (!e.id && e.s.length) { e.id = crypto.randomUUID().replace(/-/g, "").slice(0, 6); ex.push({ id: e.id, n: e.nome }); }
+      if (ex.length !== (Array.isArray(cfg.ex) ? (cfg.ex as unknown[]).length : 0)) {
+        if (JSON.stringify({ ...cfg, ex }).length > 1300) return texto("O treino não tem espaço para exercício novo: use os nomes do plano (ver_treino_e_dieta).", true);
+        const { error } = await c.db.from("goals").update({ cfg: { ...cfg, ex }, updated_at: new Date().toISOString() }).eq("id", id);
+        if (error) return texto("O Homya recusou o exercício novo.", true);
+      }
+      const { data: es } = await c.db.from("goal_entries").select("id,note,info").eq("goal_id", id).eq("user_id", c.eu).eq("on_day", r.dia).limit(100);
+      const doDia = (es ?? []) as { id: string; note: string | null; info: Json | null }[];
+      const feitos: string[] = [];
+      for (const e of r.exercicios) {
+        const ja = doDia.find(x => String(x.note ?? "").startsWith(e.id + "|"));
+        if (!e.s.length) {
+          if (ja) { const { error } = await c.db.from("goal_entries").delete().eq("id", ja.id); if (error) return texto("O Homya recusou tirar o exercício.", true); }
+          feitos.push(resumoDasSeries(e.nome, []));
+          continue;
+        }
+        const p = Array.isArray(ja?.info?.p) ? (ja!.info!.p as number[]) : undefined;
+        const linha = registroDoExercicio(e.id!, e.s, p);
+        const { error } = ja
+          ? await c.db.from("goal_entries").update(linha).eq("id", ja.id)
+          : await c.db.from("goal_entries").insert({ goal_id: id, household_id: c.casa, user_id: c.eu, on_day: r.dia, ...linha });
+        if (error) return texto("O Homya recusou anotar o treino.", true);
+        feitos.push(resumoDasSeries(e.nome, e.s));
+      }
+      await registrar(c, nome, `Anotou no treino: ${feitos.join("; ")}`, "goal_entries");
+      return texto(`Anotado em "${g.title}" (${dm(r.dia)}): ${feitos.join("; ")}.`);
     }
     case "ver_treino_e_dieta": {
       const { data: gs, error } = await c.db.from("goals").select("id,title,kind,status,cfg").eq("household_id", c.casa).eq("created_by", c.eu).in("kind", ["gym", "diet"]).in("status", ["active", "paused"]).limit(20);
