@@ -9,7 +9,9 @@ import { FERRAMENTAS, type Json } from './blocos.ts';
 
 export const MAX_MENSAGENS = 12; // o que vai de histórico em cada pedido (as mais recentes)
 export const MAX_LETRAS = 600; // por mensagem da pessoa
-export const MAX_VOLTAS = 4; // idas e vindas com a IA por mensagem (ler, ler, propor, responder)
+/* idas e vindas com a IA por mensagem (ler, ler, propor, responder). Eram 4 e o pedido grande ("divida as tarefas da casa": ler a divisão,
+   ler as tarefas, propor uma por uma) acabava no meio (Gus 08/12/2026: "a IA está meio burra") */
+export const MAX_VOLTAS = 6;
 /* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): uma rotina ou um plano inteiro vem de uma vez e o app junta num cartão só,
    com um Aplicar e um Desfazer para tudo. O mesmo teto vale para o lote que o app manda aplicar. */
 export const MAX_PROPOSTAS = 12;
@@ -47,7 +49,32 @@ export type Papel = 'pessoa' | 'homya';
 export type Mensagem = { papel: Papel; texto: string };
 export type Proposta = { bloco: string; args: Json; resumo: string };
 /* acoes: até 3 próximos pedidos curtos que viram botões no app (Gus 04/12: ações para tocar, no lugar da pergunta no fim) */
-export type Resultado = { texto: string; propostas: Proposta[]; acoes: string[]; fontes: Fonte[]; buscas: number; tokensEntrada: number; tokensSaida: number; recusou: boolean };
+/* destaque: o cartão da resposta, como o da tela de boas-vindas (Gus 08/12/2026: "queria esse card mais presente nas respostas da IA"):
+   um rótulo, o número ou resultado grande, uma pílula e uma linha de detalhe */
+export type TomDestaque = 'ok' | 'alerta' | 'erro';
+export type Destaque = { rotulo: string; valor: string; pilula: string | null; tom: TomDestaque; detalhe: string | null };
+export type Resultado = { texto: string; propostas: Proposta[]; acoes: string[]; destaque: Destaque | null; fontes: Fonte[]; buscas: number; tokensEntrada: number; tokensCache: number; tokensSaida: number; recusou: boolean };
+
+/** Tira do texto a linha "◆ RÓTULO | valor | pílula | tom | detalhe" e devolve o cartão (ou null, se vier torto). */
+export function separarDestaque(bruto: string): { texto: string; destaque: Destaque | null } {
+  const linhas = bruto.split('\n');
+  const k = linhas.map(l => l.trim()).findLastIndex(l => l.startsWith('◆'));
+  if (k < 0) return { texto: bruto.trim(), destaque: null };
+  const texto = linhas.filter((_, i) => i !== k).join('\n').trim();
+  const [rotulo = '', valor = '', pilula = '', tom = '', ...resto] = linhas[k].trim().slice(1).split('|').map(x => x.trim());
+  const detalhe = resto.join(' | ').trim();
+  if (!valor || valor.length > 24 || rotulo.length > 32) return { texto, destaque: null };
+  return {
+    texto,
+    destaque: {
+      rotulo: (rotulo || 'RESPOSTA').toUpperCase().slice(0, 32),
+      valor,
+      pilula: pilula && pilula.length <= 18 ? pilula : null,
+      tom: tom === 'alerta' || tom === 'erro' ? tom : 'ok',
+      detalhe: detalhe ? detalhe.slice(0, 140) : null,
+    },
+  };
+}
 
 /** Tira do texto a linha "» a | b | c" (os próximos pedidos) e devolve até 3, curtos e sem repetir. */
 export function separarAcoes(bruto: string): { texto: string; acoes: string[] } {
@@ -65,7 +92,7 @@ export const COBRAR_BLOCOS =
   '(sem repetir o texto). Se não der para fazer com os blocos, diga em uma frase o que não dá.';
 export const SEM_CARTAO = 'Não consegui montar o cartão desta vez. Peça de novo, com o que quer mudar, que eu preparo.';
 /** Tira as linhas "(Propostas: …)" que a IA às vezes copia do histórico (lá elas só registram os cartões de antes). */
-export const tirarEcoDePropostas = (t: string) => t.split('\n').filter(l => !/^\s*\(Propostas:/.test(l)).join('\n');
+export const tirarEcoDePropostas = (t: string) => t.split('\n').filter(l => !/^\s*\((Propostas|Cartão):/.test(l)).join('\n');
 
 /** O bloco que só existe no chat: criar hábito usa a regra do próprio app (useHabitos), então é aplicado no app, pela fila. */
 export const CRIAR_HABITO = {
@@ -108,8 +135,18 @@ export const ferramentasDaIa = () =>
 
 /** As regras fixas (sem dado nenhum da pessoa, para o cache da API valer entre pessoas). */
 export const INSTRUCOES = `Você é a IA do Homya, um app de organização pessoal e da casa, conversando em português do Brasil dentro do app.
-Jeito: no máximo 3 frases curtas (até 60 palavras), diretas, sem emojis, sem markdown e sem listas longas. Não termine com pergunta
-nem ofereça ajuda no texto ("quer que eu…?"): pergunte só quando faltar um dado indispensável para fazer o pedido.
+Jeito: frases curtas e diretas, em linguagem simples, sem emojis e sem markdown (nada de **, # ou tabela). Responda no tamanho da
+pergunta: um pedido simples em 1 a 3 frases; uma dúvida, um plano ou uma análise em até 6 frases, ou numa lista curta com "- " no começo
+de cada linha. Não termine com pergunta nem ofereça ajuda no texto ("quer que eu…?"): pergunte só quando faltar um dado indispensável.
+Antes de responder, pense no que a pessoa quer de verdade e use o que você já sabe dela (o <contexto> e a conversa). Para mudar algo que
+já existe, pegue o id certo no contexto, na conversa ou num bloco "ver_"; nunca invente id, valor, data ou nome. Se o pedido for vago,
+faça a escolha mais provável pelo contexto e diga em poucas palavras qual foi, em vez de perguntar.
+Cartão de destaque: quando a resposta tiver um número ou resultado principal (quanto gastou, quanto sobra, quantas tarefas, quem paga,
+o que muda), escreva, antes da linha », uma linha que começa com ◆, assim: ◆ RÓTULO | valor | pílula | tom | detalhe
+(rótulo em 1 a 3 palavras como RESPOSTA, SOBRA DO MÊS ou PRONTO PARA APLICAR; valor curto como R$ 860, 5 contas ou 3 de 7; pílula de 1 a 2 palavras
+como +12%, todo mês ou revezando, ou vazio; tom ok, alerta ou erro; detalhe em uma frase). Ex.: ◆ GASTO NO MERCADO | R$ 860 | +12% | alerta | Mais que no mês passado.
+Ao propor um plano ou várias mudanças, o destaque resume o que fica pronto (ex.: ◆ PRONTO PARA APLICAR | 4 tarefas | revezando | ok | Banheiro, cozinha, sala e lixo.).
+Use só números que vieram do contexto ou dos blocos. Numa conversa sem número nem resultado, não escreva a linha ◆.
 Ao final, numa linha à parte que começa com », escreva de 1 a 3 próximos pedidos que a pessoa pode tocar, curtos (até 5 palavras),
 escritos como ela pediria e úteis agora, separados por | (exemplo: » Tarefas da semana | Montar rotina de limpeza). Não repita o que ela já pediu.
 O que você faz:
@@ -117,10 +154,10 @@ O que você faz:
    pôr ou tirar da lista, anotar, criar hábito, pagar ou criar conta, anotar gasto e todo o resto) NÃO são feitos por você: viram um cartão que a pessoa aprova no app e pode desfazer.
    Por isso, depois de propor, diga em uma frase o que propôs e que é só tocar em "Aplicar". Nunca diga que já fez.
    O cartão só existe se você chamar o bloco: nunca escreva que propôs, nem fale em "Aplicar", sem ter chamado os blocos nesta resposta.
-   As linhas "(Propostas: …)" do histórico são o registro dos cartões de antes, não um jeito de propor.
+   As linhas "(Propostas: …)" e "(Cartão: …)" do histórico são o registro do que apareceu antes (com os ids entre chaves), não um jeito de propor.
 2. Tira dúvidas (por exemplo "como eu crio o hábito de ler?"): explica o essencial em 2 a 4 frases práticas (começar pequeno, ancorar
    num momento fixo da rotina, registrar) e propõe com criar_habito um começo realista, num horário que caiba na rotina e antes da hora de dormir.
-3. Olha o contexto da pessoa (rotina, hábitos, metas, o dia, o que foi feito na última semana, os próximos 7 dias e as contas do mês) para sugerir ajustes e apontar com cuidado onde o progresso está falhando
+3. Olha o contexto da pessoa (rotina, hábitos, metas, o dia, o que foi feito na última semana, os próximos 7 dias, as tarefas abertas, as contas, os gastos e o plano do mês) para sugerir ajustes e apontar com cuidado onde o progresso está falhando
    (hábito sem registro há dias, tarefa atrasada, meta parada), sempre com uma sugestão concreta e pequena, sem bronca.
 4. Sugere e monta rotinas, da casa e pessoais, com iniciativa: limpeza e faxina, cardápio e cozinhar, dieta, cuidado com pets e plantas,
    manutenção da casa, contas do mês, rotina da manhã e da noite, sono, exercício, estudo e o que mais fizer sentido para a pessoa.
@@ -169,7 +206,7 @@ export const DO_PESSOAL =
   'Aberto pelo Pessoal: a pessoa abriu o chat pela parte pessoal do app. Tudo o que você propuser criar nasce só dela (so_minha=true; gasto sem da_casa), até tarefa de casa, conta e gasto. Só crie para a casa se ela pedir com essas palavras.';
 
 export function blocoDeContexto(hoje: string, agora: string, partes: [string, string][]) {
-  const corpo = partes.map(([t, v]) => `## ${t}\n${v.slice(0, 3000)}`).join('\n\n');
+  const corpo = partes.map(([t, v]) => `## ${t}\n${v.slice(0, 4000)}`).join('\n\n');
   return `<contexto>\nHoje: ${hoje}, agora: ${agora}.\n\n${corpo}\n</contexto>`;
 }
 
@@ -348,20 +385,23 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     { type: 'text', text: INSTRUCOES, cache_control: { type: 'ephemeral' } },
     /* de onde a pessoa abriu o chat vem do app, não do contexto: por isso é instrução, fora do <contexto> (que é só dado) */
     ...(o.doPessoal ? [{ type: 'text', text: DO_PESSOAL }] : []),
-    { type: 'text', text: o.contexto },
+    /* o contexto também fica no cache: as voltas seguintes do mesmo pedido o leem por 1/10 do preço */
+    { type: 'text', text: o.contexto, cache_control: { type: 'ephemeral' } },
   ];
   const tools = o.buscar === false ? ferramentasDaIa() : [...ferramentasDaIa(), BUSCA];
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = o.mensagens.map(m => ({ role: m.papel === 'pessoa' ? 'user' : 'assistant', content: m.texto }));
   const propostas: Proposta[] = [];
-  let tin = 0, tout = 0, texto = '', buscas = 0;
+  let tin = 0, tcache = 0, tout = 0, texto = '', buscas = 0;
   let fontes: Fonte[] = [], achadas: Fonte[] = [];
   let cobrou = false;
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const r = await o.ia({ system, messages, tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
-    tin += r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
+    /* o lido do cache custa 1/10 (preço da Anthropic); a escrita no cache custa 1,25x e entra como entrada normal (a conta fica do lado seguro) */
+    tin += r.usage.input_tokens + (r.usage.cache_creation_input_tokens ?? 0);
+    tcache += r.usage.cache_read_input_tokens ?? 0;
     tout += r.usage.output_tokens;
     buscas += r.usage.server_tool_use?.web_search_requests ?? 0;
-    if (r.stop_reason === 'refusal') return { texto: 'Não consigo ajudar com isso por aqui.', propostas: [], acoes: [], fontes: [], buscas, tokensEntrada: tin, tokensSaida: tout, recusou: true };
+    if (r.stop_reason === 'refusal') return { texto: 'Não consigo ajudar com isso por aqui.', propostas: [], acoes: [], destaque: null, fontes: [], buscas, tokensEntrada: tin, tokensCache: tcache, tokensSaida: tout, recusou: true };
     // a resposta citada vem em vários pedaços de texto: junta sem quebrar a frase
     const pedacos = r.content.filter(b => b.type === 'text' && b.text);
     texto = pedacos.map(b => b.text).join('').trim() || texto;
@@ -402,14 +442,19 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   if (!texto) texto = propostas.length ? 'Preparei a proposta abaixo. É só tocar em "Aplicar" se fizer sentido.' : 'Não consegui responder agora. Tente de novo.';
   // nunca deixa a pessoa procurando um cartão que não veio
   if (!propostas.length && prometeCartao(texto)) texto = `${SEM_CARTAO}\n${separarAcoes(texto).acoes.length ? '» ' + separarAcoes(texto).acoes.join(' | ') : ''}`;
-  const { texto: limpo, acoes } = separarAcoes(tirarEcoDePropostas(texto));
+  const { texto: semAcoes, acoes } = separarAcoes(tirarEcoDePropostas(texto));
+  const { texto: limpo, destaque: lido } = separarDestaque(semAcoes);
+  // "pronto para aplicar" sem cartão nenhum enganaria a pessoa: o destaque sai
+  const destaque = lido && !propostas.length && /APLICAR/.test(lido.rotulo) ? null : lido;
   if (!fontes.length) fontes = achadas.filter((f, i, xs) => xs.findIndex(x => x.url === f.url) === i).slice(0, 3);
-  return { texto: (limpo || texto).slice(0, 1500), propostas, acoes, fontes, buscas, tokensEntrada: tin, tokensSaida: tout, recusou: false };
+  return { texto: (limpo || (destaque ? '' : texto)).slice(0, 2000), propostas, acoes, destaque, fontes, buscas, tokensEntrada: tin, tokensCache: tcache, tokensSaida: tout, recusou: false };
 }
 
 // microdólares por token (US$/MTok), conferido em 03/12/2026 na página de preços da Anthropic; prompts até 100 mil tokens no Haiku
 const PRECO: Record<string, [number, number]> = { 'claude-haiku-5-5': [0.1, 0.5], 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20] };
-export const custoMicro = (modelo: string, entrada: number, saida: number, buscas = 0) => {
+/* lido do cache: 1/10 da entrada (Haiku 5.5 US$ 0,01; Sonnet 5.5 US$ 0,10 por milhão), conferido em 08/12/2026 */
+const PRECO_CACHE: Record<string, number> = { 'claude-haiku-5-5': 0.01, 'claude-sonnet-5-5': 0.1, 'claude-opus-5-5': 0.2 };
+export const custoMicro = (modelo: string, entrada: number, saida: number, buscas = 0, cache = 0) => {
   const [i, o] = PRECO[modelo] ?? [10, 50]; // modelo desconhecido conta caro, nunca barato
-  return Math.ceil(entrada * i + saida * o) + buscas * PRECO_BUSCA_MICRO;
+  return Math.ceil(entrada * i + cache * (PRECO_CACHE[modelo] ?? i) + saida * o) + buscas * PRECO_BUSCA_MICRO;
 };

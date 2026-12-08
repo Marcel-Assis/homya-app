@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
-import { CartaoVidro, Pilula } from '@/components/ui';
+import { CartaoDestaque } from '@/components/ui';
 import { RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
@@ -79,14 +79,7 @@ export function ExemploDaIa() {
       <View style={[s.balao, { backgroundColor: cores['superficie-2'] }]}>
         <Text style={[s.balaoTexto, { color: cores.texto }]}>{e.pedido}</Text>
       </View>
-      <CartaoVidro solido estilo={s.cartao}>
-        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{e.rotulo}</Text>
-        <View style={s.linha}>
-          <Text style={[s.valor, { color: cores.texto }]}>{e.valor}</Text>
-          <Pilula tom={e.tom}>{e.pilula}</Pilula>
-        </View>
-        <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{e.detalhe}</Text>
-      </CartaoVidro>
+      <CartaoDestaque d={e} estilo={s.cartao} />
       <View style={s.pontos}>
         {EXEMPLOS_DA_ENTRADA.map((x, k) => (
           <View key={x.pedido} style={[s.ponto, { backgroundColor: k === i ? cores['texto-suave'] : cores.barra }]} />
@@ -100,11 +93,7 @@ const s = StyleSheet.create({
   balao: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: RAIO_SEDA.cartao, borderBottomRightRadius: tam(6), paddingHorizontal: tam(14), paddingVertical: tam(10), marginBottom: tam(10) },
   balaoTexto: { fontFamily: FONTE.regular, fontSize: tam(16), lineHeight: tam(22) },
   /* altura fixa para a tela não pular quando o exemplo troca */
-  cartao: { padding: tam(16), minHeight: tam(124) },
-  rotulo: { fontFamily: FONTE.media, fontSize: tam(11), letterSpacing: 1.4, marginBottom: tam(6) },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: tam(8) },
-  valor: { fontFamily: FONTE.leve, fontSize: tam(30), lineHeight: tam(36) },
-  detalhe: { fontFamily: FONTE.regular, fontSize: tam(14), lineHeight: tam(20), marginTop: tam(4) },
+  cartao: { minHeight: tam(124) },
   pontos: { flexDirection: 'row', justifyContent: 'center', gap: tam(6), marginTop: tam(12) },
   ponto: { width: tam(6), height: tam(6), borderRadius: 999 },
 });

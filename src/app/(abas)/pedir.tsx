@@ -9,7 +9,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, ContornoNeon, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
@@ -117,16 +117,18 @@ function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; ao
 
 /* o exemplo do Grátis: uma conversa de verdade do jeito que a IA responde, sem nomes de pessoas, apagada, sem toque e fora do
    leitor de tela (quem lê ouve só o convite) */
-const EXEMPLO: { pedido: string; resposta: string; itens: string[]; botao: string }[] = [
+const EXEMPLO: { pedido: string; resposta: string; destaque: DadosDoDestaque; itens: string[]; botao: string }[] = [
   {
     pedido: 'Monta uma rotina de limpeza para a casa, dividindo entre os moradores',
     resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar tudo.',
+    destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '4 tarefas', pilula: 'revezando', tom: 'ok', detalhe: 'Banheiro, lixo, aspirar e roupa de cama.' },
     itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
     botao: 'Aplicar tudo',
   },
   {
     pedido: 'Monta o cardápio da semana e põe na lista o que falta',
     resposta: 'Montei 5 jantares simples, sem repetir, e separei o que falta comprar. Vai tudo para a lista da casa.',
+    destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '5 jantares', pilula: '6 na lista', tom: 'ok', detalhe: 'De segunda a sexta, sem repetir.' },
     itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8:00'],
     botao: 'Aplicar tudo',
   },
@@ -146,6 +148,7 @@ function ExemploDaConversa() {
               <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
             </View>
             <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
+            <CartaoDestaque d={e.destaque} estilo={s.destaque} />
             <CartaoVidro>
               <View style={{ gap: ESPACO_SEDA[3] }}>
                 {e.itens.map(i => (
@@ -392,7 +395,7 @@ export default function Pedir() {
   const altSugestoes = useSharedValue(0);
   const altUso = useSharedValue(0);
   const baixoAberto = insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5];
-  const baixoCompacto = insets.bottom + ESPACO_SEDA[3];
+  const baixoCompacto = insets.bottom + ESPACO_SEDA[2];
   const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
   const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
   const usoAnim = useAnimatedStyle(() => (altUso.value ? { height: altUso.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
@@ -690,7 +693,9 @@ export default function Pedir() {
                   <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
                   <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
                 </View>
-                <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
+                {m.texto ? <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text> : null}
+                {/* o cartão de destaque, como o da tela de boas-vindas (Gus 08/12/2026) */}
+                {m.destaque ? <CartaoDestaque d={m.destaque} estilo={s.destaque} /> : null}
                 {/* as fontes da pesquisa na web: links que abrem fora do app */}
                 {m.fontes?.length ? (
                   <View style={s.fontes}>
@@ -874,6 +879,7 @@ const s = StyleSheet.create({
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
   recolhe: { overflow: 'hidden' },
+  destaque: { marginTop: tam(2) },
   abaixoDasSugestoes: { paddingBottom: ESPACO_SEDA[3] },
   acimaDoUso: { paddingTop: ESPACO_SEDA[3] },
   uso: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
@@ -897,7 +903,8 @@ const s = StyleSheet.create({
   campoCartao: { minHeight: ESPACO_SEDA.toque + tam(4), borderRadius: tam(12), borderWidth: 1, paddingHorizontal: ESPACO_SEDA[3], fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
   chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
   chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
-  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(6) },
+  /* o campo fino (Gus 08/12: "o bloco do campo é bem grande"): o vidro tem 18 de folga; aqui sobra 4 em cima e embaixo, 52 no total */
+  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(14), marginLeft: -tam(4), marginRight: -tam(10) },
   entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8), textAlignVertical: 'center' },
   enviar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, borderRadius: ESPACO_SEDA.toque / 2, alignItems: 'center', justifyContent: 'center' },
 });
