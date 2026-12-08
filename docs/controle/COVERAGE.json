@@ -4511,6 +4511,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/CartaoDestaque.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/Comemorar.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5943,8 +5949,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 623,
-   "ligados": 381,
+   "total": 624,
+   "ligados": 382,
    "justificados": 165,
    "soPeloModulo": 77,
    "semClassificacao": 0
