@@ -381,9 +381,9 @@ resolve o simples sem a pessoa precisar saber que existe IA. A pessoa aprende a 
 
 | Etapa | Hoje | Ideal | Proposta |
 |---|---|---|---|
-| Primeira impressão (loja) | Prints com frases de resultado (V, ficha) | Igual, com a casa de exemplo como chamada | EST-21 + EST-34 |
-| Proposta de valor | "Adeus brigas & planilhas" (forte) | Igual, e o produto cumpre no Grátis | EST-41 |
-| Antes do cadastro | 5 cartões estáticos; texto de 7 dias | Casa de exemplo tocável | EST-34, grupo A |
+| Primeira impressão (loja) | Prints com frases de resultado (V, ficha) | Igual | EST-21 |
+| Proposta de valor | "Adeus brigas & planilhas" (forte) | Igual; o Grátis organiza e o Plus cumpre a promessa (presente de 14 dias) | EST-41 |
+| Antes do cadastro | 5 cartões estáticos; texto de 7 dias | Texto certo do presente de 14 dias (casa de exemplo descartada) | grupo A |
 | Primeiro acesso | 5 passos claros | Igual, com o convite como passo principal para casal | EST-43 |
 | Primeiro resultado útil | depende de achar onde | Em 2 minutos: uma conta com quem paga ou a lista da semana, guiado | EST-06 + EST-38 |
 | Descoberta das ligações | sugestões do fim da tela (#419) | Igual, mais o resumo do mês | EST-47 |
@@ -475,13 +475,13 @@ Prints em `project-files/estrategia/segunda-analise/plus-comparacao-1..4.png`.
 EST-35 (Precisa de você), EST-36 (Finanças em perguntas), EST-39 (conversa vazia e peças Comparar e Explicar), EST-44 (Seu plano), EST-47 (resumo do mês), EST-33 (campo leve).
 
 **C. Hipóteses para testar com os testadores atuais**
-EST-34 (casa de exemplo), EST-37 (acerto pela regra da casa), EST-38 (campo único), EST-30 (modo mercado), EST-12 (divisão pelo tempo), EST-43 (convite com prévia).
+EST-38 (campo único), EST-30 (modo mercado), EST-12 (divisão pelo tempo), EST-43 (convite com prévia).
 
 **D. Dependem de dados reais de uso**
 EST-10 (podar portas do Plus), EST-46 (avisos), quais sugestões da IA ficam (#419 mede os toques), cotas da IA (seção 6.6 da parte 1).
 
 **E. Comerciais: experimentar depois do lançamento**
-EST-41 (Grátis com o mês corrente), EST-42 (presente pela casa completa), preço e cota, EST-25 (indicação).
+EST-42 (presente pela casa completa), preço e cota, EST-25 (indicação).
 
 **F. Alto custo ou risco: adiar**
 Open Finance (2027, decisão do Gus), voz própria (o ditado do sistema basta), marketplace, EST-26 (modelos compartilháveis), EST-18 (só o que a EST-38 não cobrir).
@@ -511,12 +511,12 @@ Open Finance (2027, decisão do Gus), voz própria (o ditado do sistema basta), 
 
 ### 9.1 Cenário ideal (sem limite de desenvolvimento)
 
-Quem baixa entra numa casa de exemplo e, em um minuto, paga uma conta e vê o outro morador ser avisado. Cria a casa, convida pelo WhatsApp com uma prévia,
+Quem baixa cria a casa e, em um minuto, paga uma conta e vê o outro morador ser avisado. Depois, convida pelo WhatsApp com uma prévia,
 e o presente só começa quando os dois estão dentro. O Hoje abre com o que precisa de cada um, e resolver é um toque. Um campo só entende "paguei a luz 182"
 na hora e passa para a IA o que é plano ("monta nossa faxina"). A IA responde com a peça certa (comparar, explicar, escolher, uma semana), sempre com
-escolhas editáveis e Desfazer. Finanças responde três perguntas, e o acerto é uma frase com o porquê. No mercado, a lista vira modo de compra e o gasto
-cai em Finanças com quem pagou. Todo dia 1, o resumo do mês diz o que a casa ganhou. O Grátis cumpre a promessa da loja no mês corrente; o Plus tira o
-trabalho (tudo que se repete, o passado, a IA que planeja). Quem pensa em sair é ouvido, pode pausar ou mudar de plano, e quem parou recebe um aviso só
+escolhas editáveis e Desfazer. Finanças responde três perguntas, com números que batem. No mercado, a lista vira modo de compra e o gasto
+cai em Finanças com quem pagou. Todo dia 1, o resumo do mês diz o que a casa ganhou. O Grátis organiza (tarefas, lista, contas); o Plus faz o trabalho por vocês
+(IA, sugestões, Finanças, tudo que se repete e todas as análises), como decidido pelo Gus em 10/12. Quem pensa em sair é ouvido, pode pausar ou mudar de plano, e quem parou recebe um aviso só
 quando algo mudou de verdade.
 
 ### 9.2 Cenário viável (passo a passo, com o que já existe)
@@ -524,18 +524,18 @@ quando algo mudou de verdade.
 | Passo | Quando | O quê | Usa o que já existe |
 |---|---|---|---|
 | 1 | Agora | Grupo A + EST-01 + EST-02 em dois cofres + EST-03/49 (medir necessidade resolvida) | regras, textos, função do painel |
-| 2 | Antes do dia L, com testadores | Protótipos de EST-34, 35, 36, 37, 38 testados com o roteiro da EST-48 (5 tarefas, 5 casais) | dados de exemplo, Anotar, acertos |
+| 2 | Antes do dia L, com testadores | Protótipos de EST-35, 36, 38 testados com o roteiro da EST-48 (5 tarefas, 5 casais) | dados de exemplo, Anotar, acertos |
 | 3 | Antes do dia L | Aplicar o que passou no teste: EST-35, EST-36, conversa vazia (EST-39) | peças Seda |
-| 4 | L a L+30 | EST-37 se o teste confirmar; EST-44 e EST-47 | presente, fim do presente |
-| 5 | L+30 a L+60 | EST-34 e EST-38 (as maiores); EST-30 modo mercado; EST-43 convite | Anotar, carrinho |
-| 6 | L+60 a L+90 | Experimento EST-41 (B) e EST-42; peças Comparar, Explicar, Escolher | presente, kit da IA |
+| 4 | L a L+30 | EST-44 e EST-47 | presente, fim do presente |
+| 5 | L+30 a L+60 | EST-38 (a maior); EST-30 modo mercado; EST-43 convite | Anotar, carrinho |
+| 6 | L+60 a L+90 | EST-41 como decidida (IA, Finanças e análises só no Plus; tela do Plus da seção 6.4) e experimento EST-42; peças Comparar, Explicar, Escolher | presente, kit da IA |
 
 ### 9.3 Estratégia consolidada
 
 Do que vale da parte 1: público inicial (casal que divide contas), mensagem pelo resultado, preços e planos (DEC-M-052), teto da IA (agora em dois cofres),
 medir antes de gastar com anúncio, custo máximo por instalação. Do que esta parte acrescenta, em ordem: **1** corrigir o que confunde (grupo A),
-**2** deixar o acerto e Finanças óbvios (EST-36, 37), **3** o Hoje que pede a ação certa (EST-35), **4** testar com os testadores antes do dia L,
-**5** a casa de exemplo e o campo único (EST-34, 38), **6** fechar o ciclo da assinatura (EST-44, 47, 42), **7** decidir o Grátis com um experimento (EST-41).
+**2** deixar Finanças óbvia (EST-36; o acerto foi adiado pelo Gus), **3** o Hoje que pede a ação certa (EST-35), **4** testar com os testadores antes do dia L,
+**5** o campo único (EST-38), **6** fechar o ciclo da assinatura (EST-44, 47, 42), **7** vender o Plus pela tela nova (EST-41, seção 6.4).
 
 ---
 

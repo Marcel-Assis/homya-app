@@ -47,7 +47,7 @@ jornada até a assinatura e traz as EST-34 a EST-50 com protótipos. Esta parte 
 | Foco | A casa de quem mora junto: contas, orçamento do mês, tarefas e compras. A IA é o motor que cria por frase. | DEC-M-019, [ADR 0009](decisoes/0009-foco-na-casa.md) |
 | Visual | Homya Seda nas telas novas; contraste AA testado no código. | DEC-M-020, [interface.md](padroes/interface.md) |
 | Planos | Plus Casa R$ 24,90/mês ou R$ 219,90/ano, 300 pedidos à IA por mês para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, 100 pedidos; pacote +50 por R$ 4,90; busca na web vale 3 pedidos. | DEC-M-052; `PLAN_MONEY`, `PLAN_IA` em `src/dados/regras/planos.ts`; `PEDIDOS_*` em `supabase/functions/homya-mcp/chat.ts` |
-| Grátis | Lista do mercado, agenda e tarefas livres; 3 contas e 3 tarefas que se repetem, 3 hábitos, 30 tarefas por fazer, 60 gastos/mês; **Finanças inteira é do Plus**; IA com 3 pedidos de boas-vindas, uma vez. | `PLAN_LIMITS`; DEC-M-043, DEC-M-047, v202 |
+| Grátis | Lista do mercado, agenda e tarefas livres; 3 contas e 3 tarefas que se repetem, 3 hábitos, 30 tarefas por fazer, 60 gastos/mês; **Finanças inteira é do Plus**; IA só no Plus, sem pedidos no Grátis (DEC-M-062; o presente de 14 dias tem 10). | `PLAN_LIMITS`; DEC-M-043, DEC-M-047, v202 |
 | Experimentar | Presente de 14 dias de Plus Casa, sem cartão, com 10 pedidos à IA, só no app das lojas, uma vez por pessoa e por casa. O teste de 7 dias da loja saiu. | DEC-M-052, `abrirPresente`, `presenteQueAcabou` |
 | Venda dentro do app | Prévia real com os dados da casa no fim de cada aba (`CartaoDoResultado`), a caixa "O que fica de fora no Grátis" (`perdasDoGratis`), o cartão "Seu plano" no perfil e o fim do presente no Hoje. | DEC-M-036, DEC-M-051, DEC-M-052 |
 | IA | 82 blocos no `homya-mcp` (ler e mudar quase todo o app), propostas em cartão com Aplicar e Desfazer, campos editáveis na proposta, busca na web, memória de preferências, 600 letras por mensagem, Haiku 5.5. | `supabase/functions/homya-mcp/blocos.ts`, `MAX_LETRAS` |
@@ -564,10 +564,10 @@ Datas relativas ao dia em que as duas lojas aceitarem a venda (o "dia L"). A Pla
 
 | Fase | Produto e UX | Crescimento | Medição | Sai da fase quando |
 |---|---|---|---|---|
-| **Agora (até o dia L)** | EST-01, EST-45 (correções), EST-27/28/31/32 (#419); prints e teste de EST-35, 36, 37, 38 com os testadores (EST-48); EST-35, 36, 39 (conversa vazia), 40 se passarem | Os 29 testadores da Play usando desde já; recrutar mais casais | EST-02 (dois cofres), EST-03, EST-49, EST-04 | Ficha certa, teto em dois cofres, funil com o presente, roteiro rodado com 5 casais |
-| **L a L+30** | Entrevistas (EST-05); corrigir o que travar as jornadas E1 e E2; EST-37 se o teste confirmar; EST-44, EST-46, EST-47 | Os 10 primeiros assinantes reais, vindos de gente conhecida | Primeira leitura do funil, sem mudar nada por 2 semanas | Sabemos onde as pessoas param |
-| **L+30 a L+60** | EST-06, EST-07, EST-09, EST-11 (com prints); EST-34, EST-38 (+33), EST-30, EST-43 | Página de venda (EST-22) e 2 ou 3 vídeos por semana | Segunda leitura; conversão do presente | A ativação subiu ou sabemos por que não |
-| **L+60 a L+90** | EST-10 (podar portas); experimento EST-41 e EST-42 (D-07, D-12, D-15); peças Comparar, Explicar, Escolher (EST-39) | Calculadora (EST-23); se o custo por instalação couber na seção 6.5, um teste pequeno de anúncio | Custo de IA por casa paga, saída mensal | Decidir o próximo trimestre com dado |
+| **Agora (até o dia L)** | EST-01, EST-45 (correções), EST-27/28/31/32 (#419); prints e teste de EST-35, 36, 38 com os testadores (EST-48); EST-35, 36, 39 (conversa vazia), 40 se passarem | Os 29 testadores da Play usando desde já; recrutar mais casais | EST-02 (dois cofres), EST-03, EST-49, EST-04 | Ficha certa, teto em dois cofres, funil com o presente, roteiro rodado com 5 casais |
+| **L a L+30** | Entrevistas (EST-05); corrigir o que travar as jornadas E1 e E2; EST-44, EST-46, EST-47 | Os 10 primeiros assinantes reais, vindos de gente conhecida | Primeira leitura do funil, sem mudar nada por 2 semanas | Sabemos onde as pessoas param |
+| **L+30 a L+60** | EST-06, EST-07, EST-09, EST-11 (com prints); EST-38 (+33), EST-30, EST-43 | Página de venda (EST-22) e 2 ou 3 vídeos por semana | Segunda leitura; conversão do presente | A ativação subiu ou sabemos por que não |
+| **L+60 a L+90** | EST-10 (podar portas); EST-41 como decidida (IA, Finanças e análises só no Plus, Gus 10/12) e experimento EST-42 (D-15); peças Comparar, Explicar, Escolher (EST-39) | Calculadora (EST-23); se o custo por instalação couber na seção 6.5, um teste pequeno de anúncio | Custo de IA por casa paga, saída mensal | Decidir o próximo trimestre com dado |
 
 ---
 
