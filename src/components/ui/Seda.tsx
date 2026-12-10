@@ -52,7 +52,7 @@ const SEM_LEITOR = { accessibilityElementsHidden: true, importantForAccessibilit
    (o brilho que corria pela borda pareceu uma cobrinha). É um degradê cuja direção gira em volta do centro, desenhado em traços
    largos e bem transparentes por trás do campo; roda na linha da interface (Reanimated), uma volta a cada NEON_VOLTA_MS. Quem pediu
    menos movimento vê só a borda parada, como antes. */
-/* a Mya (Gus 10/12/2026, DEC-M-065): os três tons da cor da casa (mya-1..3), uma volta a cada 5 s (MYA.giroS) */
+/* a Mya (Gus 10/12/2026, DEC-M-066): os três tons da cor da casa (mya-1..3), uma volta a cada 5 s (MYA.giroS) */
 const NEON_VOLTA_MS = MYA.giroS * 1000;
 const HALO = 10; // quanto a luz pode escapar para fora da caixa, em px
 const GradienteAnimado = Animated.createAnimatedComponent(LinearGradient);
