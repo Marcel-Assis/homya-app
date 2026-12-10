@@ -30,6 +30,10 @@
   e no lugar da rodinha enquanto o chat espera o cartão. A abertura do app (splash) segue com o "homya.", que é a marca.
 - Com "reduzir movimento" ligado no aparelho, ela fica parada (só troca de cara entre os momentos). Em listas longas, use `parada`.
 
+## Nos textos: "Mya", não "IA" (DEC-M-071)
+
+Todo texto que a pessoa lê sobre a IA do Homya diz "Mya" ("Organize com a Mya", "pedidos à Mya", "Peça à Mya"). "IA" fica só para outra IA (Conectar a sua IA, ChatGPT, Claude), para a IA da Anthropic que a Mya usa (consentimento, privacidade) e para os nomes internos do código. Texto novo já nasce assim.
+
 ## Cores
 
 A Mya usa **três tons da cor da casa** (Gus 10/12/2026, 04:21Z, opção A: o coral, o rosa e o roxo do primeiro desenho "destoavam do tema").

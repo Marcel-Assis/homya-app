@@ -51,7 +51,7 @@ export function FimDoPresente() {
       <CartaoVidro>
         <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>NO GRÁTIS, A PARTIR DE AGORA</Text>
         <Text style={[s.texto, { color: cores.texto }]}>
-          Finanças fica guardada, sem nada apagado. As tarefas seguem, e só 3 continuam se repetindo sozinhas. A IA volta quando você assinar.
+          Finanças fica guardada, sem nada apagado. As tarefas seguem, e só 3 continuam se repetindo sozinhas. A Mya volta quando você assinar.
         </Text>
       </CartaoVidro>
       <View style={s.botoes}>

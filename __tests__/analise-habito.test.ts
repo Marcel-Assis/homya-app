@@ -78,7 +78,7 @@ test('dormir 7h ou mais anda junto com o humor melhor', () => {
 
 test('a faixa do Grátis diz quantas descobertas já estão prontas', () => {
   const c = ctx([agua], dias(42).map(d => ['a', d, fds(d) ? 1200 : 2000] as E));
-  expect(fraseDaPerda(agua, c, true)).toBe('Com os seus 42 dias de beber água, a gente já achou 1 coisa sobre o seu jeito, e a IA tem 1 sugestão para você.');
+  expect(fraseDaPerda(agua, c, true)).toBe('Com os seus 42 dias de beber água, a gente já achou 1 coisa sobre o seu jeito, e a Mya tem 1 sugestão para você.');
 });
 
 test('semana em dia junta tarefas no prazo e hábitos no ritmo', () => {
