@@ -26,6 +26,7 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useTravas } from '@/components/eu/Plus';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -57,6 +58,7 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
+  const travas = useTravas();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -139,7 +141,8 @@ export default function Casa() {
      a ideia da IA depois dele, a divisão da semana, as próximas (com o filtro de pessoa em fichas), os cômodos e o que cada um fez */
   const atrasadasDaCasa = tarefasDaSemana(ctx, 'todos');
   const estado = fraseDoEstado(atrasadasDaCasa, ctx.hoje, cartao.feito);
-  const divisao = divisaoDaSemana(ctx);
+  /* quanto cada um fez é análise: no Grátis a divisão da semana não aparece (DEC-M-063 e DEC-M-064) */
+  const divisao = travas.gratis ? null : divisaoDaSemana(ctx);
   const proximas = semana.slice(0, PROXIMAS);
   const fichas: [string, string][] = varias ? [...abas, ...(semanaTodos.some(t => !t.assigned_to) ? [['sem', 'Sem dono'] as [string, string]] : [])] : [];
   return (

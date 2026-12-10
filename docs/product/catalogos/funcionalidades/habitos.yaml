@@ -16,7 +16,7 @@ funcionalidades:
   - id: habitos.seda
     nome: Seu espaço (Pessoal na Homya Seda)
     aliases: [seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu]
-    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-064, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
+    descricao: 'A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados).'
     onde: aba Pessoal (/eu)
     simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/EspacoSeda.tsx#CartaoHabitosHoje, src/components/eu/EspacoSeda.tsx#LinhaDoEspaco, src/components/eu/EspacoSeda.tsx#JanelaComida, src/components/eu/EspacoSeda.tsx#JanelaLeitura, src/components/eu/EspacoSeda.tsx#JanelaHumor, src/dados/regras/pessoalSeda.ts#toqueDoEspaco, src/dados/regras/pessoalSeda.ts#voceHoje, src/dados/regras/pessoalSeda.ts#sugestoesDoPessoal]
     regras:

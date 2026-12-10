@@ -42,7 +42,6 @@ import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { useAvisos } from '@/dados/avisos';
 import { abrirPresente, comecarCasa, gravarComoConheceu } from '@/dados/boasvindas';
-import { PLAN_IA } from '@/dados/regras/planos';
 import { curto } from '@/lib/datas';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
 import { conviteDoLink } from '@/dados/regras/link';
@@ -461,7 +460,7 @@ export function BoasVindas() {
     sub = 'Sem cartão e sem cobrança. Use tudo: as finanças da casa, as tarefas que se repetem sozinhas e a IA.';
     corpo = (
       <Grupo rotulo="Presente de boas-vindas">
-        <Linha icone={Gift} titulo="Hoje" detalhe={`Tudo do Plus liberado${sozinho ? '' : ' para a casa toda'}, com ${PLAN_IA.teste} pedidos à IA`} />
+        <Linha icone={Gift} titulo="Hoje" detalhe={`Tudo do Plus liberado${sozinho ? '' : ' para a casa toda'}, com a IA do Homya`} />
         <Linha icone={CalendarDays} titulo={curto(presente.ate.slice(0, 10))} detalhe="Volta ao Grátis sem cobrar nada. Nada do que você criou é apagado." />
       </Grupo>
     );

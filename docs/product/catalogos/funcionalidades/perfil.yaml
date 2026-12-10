@@ -73,7 +73,7 @@ funcionalidades:
     descricao: Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos.
     onde: Seu perfil › Homya Plus (/eu/plus)
     arquivos: ["src/app/(abas)/eu/plus.tsx"]
-    simbolos: [src/components/eu/Planos.tsx#Planos, src/components/eu/Planos.tsx#JanelaPlanos, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
+    simbolos: [src/components/eu/Planos.tsx#usePlanos, src/components/eu/Planos.tsx#JanelaPlanos, src/components/eu/Planos.tsx#FaixaFixa, src/dados/regras/planos.ts#TABELA_PLANOS, src/dados/regras/planos.ts#presenteLivre, src/dados/boasvindas.ts#pedirPresente, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
     plataforma: "celular com flags.planos; web: Plus para todos"
     integracoes: [I28]
     regras:
@@ -81,13 +81,19 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#planoNoAparelho
     - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
       evidencia: src/dados/loja.ts#lojaRestaurar
-    - regra: 'Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. A tela mostra os dois lado a lado, a tabela Grátis × Plus e "Agora não, sigo no Grátis"; com mais de uma pessoa na casa, o Casa vem escolhido.'
+    - regra: 'Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido.'
       evidencia: src/dados/regras/planos.ts#PLAN_MONEY
+    - regra: 'A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos.'
+      evidencia: src/components/eu/Planos.tsx#usePlanos
+    - regra: 'A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa. A página não tem o menu de baixo.'
+      evidencia: src/dados/regras/planos.ts#presenteLivre
+    - regra: 'Todo botão de convite do Plus diz "Começar 14 dias de presente" (ou "Ver o Homya Plus" depois do presente); sai o "Experimentar 7 dias grátis" (DEC-M-064).'
+      evidencia: src/dados/regras/planos.ts#textoDoConvite
     - regra: 'O Só Eu compra os pacotes eu_mes e eu_ano; o Casa, os pacotes padrão da oferta.'
       evidencia: src/dados/regras/loja.ts#pacoteDe
-    - regra: 'O Só Eu só aparece à venda quando o servidor separar os planos (SO_EU_A_VENDA); até lá a tela mostra só o Casa. A linha dos pedidos da tabela acompanha o plano escolhido.'
+    - regra: 'O Só Eu está à venda (SO_EU_A_VENDA, Gus 10/12/2026): a tela mostra Só Eu e Casa lado a lado, e a pergunta sobre os dois aparece. Compra de verdade depende dos pacotes eu_mes/eu_ano e do direito plus_casa só no Casa na RevenueCat.'
       evidencia: src/dados/regras/planos.ts#TIPOS_A_VENDA
-    - regra: 'O cartão "Seu plano" no alto de Seu perfil mostra o plano, os pedidos à IA do mês e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052).'
+    - regra: 'O cartão "Seu plano" no alto de Seu perfil mostra o plano, o uso da IA no mês em % (DEC-M-064) e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052).'
       evidencia: src/dados/regras/planos.ts#resumoDoPlano
     - regra: 'Presente de 14 dias (DEC-M-052, v202): quem cria a casa no app da loja, com os planos ligados, ganha 14 dias de Plus Casa com 10 pedidos à IA, uma vez por pessoa e por casa, sem cartão; as boas-vindas mostram até quando vale. Na web não abre.'
       evidencia: src/dados/boasvindas.ts#abrirPresente
@@ -97,16 +103,18 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#planoDe
     - regra: 'No Grátis, cada aba (Dinheiro, Casa, Compras, Pessoal) tem um cartão do resultado com os números escondidos; "Agora não" esconde por 30 dias. No Dinheiro, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão.'
       evidencia: src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado
-    - regra: 'Todo convite ao Plus mostra o que a pessoa perde no Grátis, com os dados dela (DEC-M-051): a caixa "O que fica de fora no Grátis" no alto da tela do Plus e no fim de Finanças no Grátis (o que já saiu no mês, quem deve, os meses fechados, as idas com preço, o mês que sai da tela e a IA), sem culpa.'
+    - regra: 'Todo convite ao Plus mostra o que a pessoa perde no Grátis, com os dados dela (DEC-M-051): a caixa "O que fica de fora no Grátis" no fim de Finanças no Grátis (o que já saiu no mês, quem deve, os meses fechados, as idas com preço, o mês que sai da tela e a IA), sem culpa.'
       evidencia: src/dados/regras/resultadoPlus.ts#perdasDoGratis
     regras_estado: lido-no-codigo
     estado: escondida
   - id: plus.limites
     modulo: plus
     nome: Limites do Grátis e travas do Plus
-    descricao: 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão dos 7 dias grátis (DEC-M-041).
+    descricao: '30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos com o começo à vista, apagado, e a faixa "No Homya Plus" com o botão do convite (DEC-M-064). Toda análise é do Plus: no Grátis fica só o que a pessoa fez.'
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#fraseDoLimite, src/components/eu/Plus.tsx#useTravas, src/components/eu/Plus.tsx#PreviaPlus, src/components/eu/Plus.tsx#LinhaPlus, src/dados/perfil.ts#usePerfil.cheio]
     regras:
+    - regra: 'Análises fechadas no Grátis (DEC-M-064): na Casa, "Quem mais fez" sai do cartão da semana (fica "Até domingo"); em Compras, saem o total do mês, "Mais barato no …" e a troca do mercado da previsão. Finanças inteira já é do Plus.'
+      evidencia: src/dados/regras/comprasSeda.ts#numerosDoMercado
     - regra: Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite.
       evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
     - regra: O que passa do limite não se perde - a conta e a tarefa entram só no mês ou uma vez; a frase da janela diz isso.
