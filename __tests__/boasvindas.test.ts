@@ -18,11 +18,11 @@ import {
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
 
 test('criar tem 5 passos (com as tarefas da casa); sozinho(a) pula o nome da casa; com o nome da Apple ou do Google, o apelido sai', () => {
-  expect(passosDe('criar', false)).toEqual(['apelido', 'quem', 'casa', 'tarefas', 'metas']);
-  expect(passosDe('criar', true)).toEqual(['apelido', 'quem', 'tarefas', 'metas']);
-  expect(passosDe('criar', false, true)).toEqual(['quem', 'casa', 'tarefas', 'metas']);
-  expect(passosDe('entrar', false)).toEqual(['codigo', 'apelido']);
-  expect(passosDe('entrar', false, true)).toEqual(['codigo']);
+  expect(passosDe('criar', false)).toEqual(['apelido', 'quem', 'casa', 'cor', 'tarefas', 'metas']);
+  expect(passosDe('criar', true)).toEqual(['apelido', 'quem', 'cor', 'tarefas', 'metas']);
+  expect(passosDe('criar', false, true)).toEqual(['quem', 'casa', 'cor', 'tarefas', 'metas']);
+  expect(passosDe('entrar', false)).toEqual(['codigo', 'apelido', 'cor']);
+  expect(passosDe('entrar', false, true)).toEqual(['codigo', 'cor']);
 });
 
 test('o nome do cadastro: o primeiro nome, nunca o e-mail', () => {

@@ -33,9 +33,13 @@ export default function MinhasListas() {
         <Grupo>
           <Vazio
             icone={ShoppingBag}
-            titulo="Nenhuma lista só sua"
-            texto="Crie uma lista que só você vê, como o seu mercado, presentes ou roupas."
+            titulo="Nenhuma lista ainda"
+            texto="Listas só suas, que ninguém da casa vê: presentes, viagem, filmes para ver."
+            exemplos={['Presentes', 'Viagem', 'Farmácia', 'Filmes']}
+            aoExemplo={abrir}
             botao={{ titulo: 'Criar lista', aoTocar: () => setNova(true) }}
+            pedido="lista para a viagem"
+            pedidoDe="eu"
           />
         </Grupo>
       )}

@@ -60,7 +60,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (37 arquivos, 3762 linhas)
+## Código (39 arquivos, 3858 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -78,8 +78,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Conta.tsx` | 136 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/components/eu/AnaliseHabito.tsx` | 123 | A análise da página do hábito (Gus, 10/12/2026, DEC-M-063; prints em project-files/metricas-paginas/v1): | useSugestaoDaIA, AnaliseHabito, LinhaDescoberta |
 | `src/components/eu/SemanaComIA.tsx` | 115 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
-| `src/components/eu/AparenciaSeda.tsx` | 89 | Seu perfil › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | AparenciaSeda |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
+| `src/components/eu/AparenciaSeda.tsx` | 88 | Seu perfil › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
+| `src/components/eu/CaraDaCasa.tsx` | 82 | Boas-vindas › "Deixe com a cara da casa" (Gus 10/12/2026, redesenho etapa 2, print 22: | CaraDaCasa |
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
 | `src/components/eu/FimDoPresente.tsx` | 73 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
 | `src/components/eu/SeuPlano.tsx` | 68 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
@@ -100,6 +101,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
 | `src/dados/compartilharArquivo.ts` | 17 | Compartilhar um texto grande como arquivo no celular (Baixar meus dados). | compartilharArquivo |
 | `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
+| `src/components/eu/LinhaMais.tsx` | 15 | "Mais: | LinhaMais |
 | `src/app/(abas)/eu/ajuda.tsx` | 12 | Seu perfil › Ajuda: | Pagina |
 | `src/app/(abas)/eu/casas.tsx` | 12 | Seu perfil › Minhas casas | Pagina |
 | `src/app/(abas)/eu/ajustes/index.tsx` | 7 | Seu perfil › Ajustes saiu (Homya Seda, lote 2, Gus 04/12/2026): | Pagina |

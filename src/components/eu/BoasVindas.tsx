@@ -70,6 +70,7 @@ import {
 import { useSessao } from '@/dados/sessao';
 import { medir } from '@/dados/uso';
 import { lerHora } from '@/components/casa/Quando';
+import { CaraDaCasa } from './CaraDaCasa';
 
 const IC_QUEM: Record<ComQuem, LucideIcon> = { alone: User, couple: Heart, family: House, shared: Users };
 const IC_META: Record<Meta, LucideIcon> = {
@@ -557,6 +558,10 @@ export function BoasVindas() {
         <Fichas rotulo="Ideias de nome" opcoes={NOMES_CASA.map(n => [n, n] as [string, string])} valor={nome} aoTocar={n => (setNome(n), setErro(null))} className="mb-6" />
       </>
     );
+  } else if (passo === 'cor') {
+    pergunta = 'Deixe com a cara da casa';
+    sub = 'A Mya, o campo e a luz do fundo seguem a cor. Dá para trocar depois em Aparência.';
+    corpo = <CaraDaCasa />;
   } else if (passo === 'tarefas') {
     pergunta = 'Quais tarefas a casa tem toda semana?';
     sub = 'As mais comuns já vêm marcadas. Toque no nome para mudar os dias e o horário.';

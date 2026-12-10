@@ -2919,6 +2919,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pilulas-rapidas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/plano-pwa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4139,6 +4143,12 @@
     "habitos.pagina"
    ]
   },
+  "src/components/eu/CaraDaCasa.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
   "src/components/eu/CartaoDoResultado.tsx": {
    "modulo": "plus",
    "funcionalidades": [
@@ -4239,6 +4249,12 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.registrar"
+   ]
+  },
+  "src/components/eu/LinhaMais.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "tarefas.criar"
    ]
   },
   "src/components/eu/Luta.tsx": {
@@ -4566,6 +4582,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/CarregandoSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Cartao.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4657,6 +4679,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/PilulasEscolha.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
   "src/components/ui/Previa.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4710,7 +4738,9 @@
   },
   "src/components/ui/Vazio.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/index.ts": {
    "modulo": "design-system",
@@ -5702,6 +5732,12 @@
     "habitos.seda"
    ]
   },
+  "src/dados/regras/pilulasRapidas.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
   "src/dados/regras/planilha.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -6059,10 +6095,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 643,
-   "ligados": 393,
-   "justificados": 173,
-   "soPeloModulo": 77,
+   "total": 649,
+   "ligados": 399,
+   "justificados": 174,
+   "soPeloModulo": 76,
    "semClassificacao": 0
   }
  }

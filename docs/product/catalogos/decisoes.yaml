@@ -1465,3 +1465,17 @@ decisoes:
   - notificacoes
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não passar da abertura, ou se não achar onde chamar alguém para a casa.
+- id: DEC-M-066
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya), mensagens do Gus às 04:22Z ("o tema deve ser sugerido no começo do uso"), 04:26Z ("ficou perfeito") e 04:27Z ("bem melhor, pode aplicar"), prints em project-files/redesenho/etapa2 (20-criar-e-pagar, 21-vazio-erro-carregando, 22-escolher-cor-no-comeco)'
+  texto: 'O Criar abre com o campo da Mya ("Ex.: luz dia 10, metade cada") e 6 quadradinhos de mesma altura (Tarefa, Conta, Gasto, Compra, Anotação, Agenda), o resto em pílulas. Nova tarefa e Nova conta escolhem dia, hora, repete, vence e quem faz ou quem paga em pílulas dentro da janela, com o rosto de cada um (Revezar, Metade cada); o resto fica em "Mais". Pagar mostra o valor de costume grande, quem pagou e quando em pílulas e quem recebe o aviso, com a frase que chega. A tela vazia ensina (para que serve, exemplos em pílulas, botão e a frase para pedir à Mya); sem internet, uma faixa diz que tudo fica guardado; carregando mostra blocos com a forma da tela; o erro "não existe mais" tem botão de voltar. Depois de entrar, o passo "Deixe com a cara da casa" sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular), com a prévia da Mya na cor. Nenhuma função sai e nenhuma regra muda.'
+  modulos:
+  - onboarding
+  - personalizacao
+  - design-system
+  - dinheiro
+  - agenda
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem testa errar o dia ou quem paga nas pílulas, ou pular o passo da cor sem olhar.

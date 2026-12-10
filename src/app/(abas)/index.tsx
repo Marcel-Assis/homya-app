@@ -28,7 +28,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, useAviso, useComemorar } from '@/components/ui';
+import { CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
@@ -256,12 +256,16 @@ export default function Hoje() {
   };
 
   const dia = diaPorExtenso();
+  const abrindo = carregando && !cartao.total && !agenda.length && !dia_.atencao.length && !dia_.feitos.length;
   return (
     <TelaSeda
       rolagem={rolagem}
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('index')), aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index'))) }}>
+      {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
+      {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
+      <>
       <GuiaDaAba aba="hoje" controle={guia} />
       <OQueMudou />
       {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
@@ -398,6 +402,8 @@ export default function Hoje() {
           {verAmanha ? <LinhaRecolhida titulo="Esconder amanhã" aberta aoTocar={() => setVerAmanha(false)} /> : null}
         </View>
       ) : null}
+      </>
+      )}
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), abrirConta(c, pagarConta?.k))} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />

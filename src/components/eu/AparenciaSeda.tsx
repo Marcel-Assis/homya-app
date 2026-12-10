@@ -24,11 +24,10 @@ function Nota({ children }: { children: string }) {
 }
 
 /* a cor da casa: a bolinha na cor do ponto do "homya." (o acento), com o nome embaixo; a escolhida ganha o anel e o nome em negrito */
-function CorDaCasa() {
+export function CorDaCasa({ semCartao }: { semCartao?: boolean } = {}) {
   const { cores, modo } = useSeda();
   const { corDaCasa, setCorDaCasa } = useTema();
-  return (
-    <CartaoVidro>
+  const bolinhas = (
       <View accessibilityRole="radiogroup" accessibilityLabel="Cor da casa" style={s.cores}>
         {CORES_DA_CASA.map(c => {
           const sel = c.id === corDaCasa;
@@ -50,8 +49,8 @@ function CorDaCasa() {
           );
         })}
       </View>
-    </CartaoVidro>
   );
+  return semCartao ? bolinhas : <CartaoVidro>{bolinhas}</CartaoVidro>;
 }
 
 export function AparenciaSeda({ mya }: { mya?: React.ReactNode }) {

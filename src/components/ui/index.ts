@@ -35,3 +35,5 @@ export * from './CartaoDestaque';
 export * from './SedaLista';
 export * from './JanelaSeda';
 export * from './GuiaSeda';
+export * from './PilulasEscolha';
+export * from './CarregandoSeda';
