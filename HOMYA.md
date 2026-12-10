@@ -37,7 +37,7 @@ o orçamento do mês no lugar da planilha, tarefas e compras ([ADR 0009](docs/pr
 | integrações (43) | [integracoes.yaml](docs/product/catalogos/integracoes.yaml) · [mapa](docs/product/mapa-modulos.md) |
 | personalizações (27) | [personalizacoes.yaml](docs/product/catalogos/personalizacoes.yaml) |
 | problemas conhecidos (157: IA, F, PRB) | [problemas-conhecidos.md](docs/product/problemas-conhecidos.md) |
-| decisões (138 + ADRs; as do Gus e do Marcel são DEC-M)  | [decisoes/](docs/product/decisoes/README.md) |
+| decisões (143 + ADRs; as do Gus e do Marcel são DEC-M)  | [decisoes/](docs/product/decisoes/README.md) |
 | propostas e roadmap (523) | [docs/evolution/](docs/evolution/README.md) · [roadmap.md](docs/product/roadmap.md) |
 | rumo do produto (foco na casa; a Mya como motor de blocos) | [ADR 0009](docs/product/decisoes/0009-foco-na-casa.md) · [módulo da IA](docs/product/modulos/assistente.md) |
 | padrões de interface | [padroes/interface.md](docs/product/padroes/interface.md) (os de um módulo, na página dele) · a Mya: [padroes/mya.md](docs/product/padroes/mya.md) |

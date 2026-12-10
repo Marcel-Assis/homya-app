@@ -76,7 +76,8 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 
 | Lugar | Tamanho | Momento |
 |---|---|---|
-| Campo da IA das abas | 30 a 38 px | Esperando |
+| Botão flutuante das abas, acima do + (DEC-M-073) | corpo de 56 px, o do + (`TAMANHO_DA_MYA` 100) | Esperando, com o jeito de se mexer de Sua Mya |
+| Campo da IA (Criar, guias e prévias) | 30 a 38 px | Esperando |
 | Botão de enviar do chat | 40 px (toque de 44) | vazio: Esperando; com texto: vidro claro e setinha; enviando: Pensando; falando: Ouvindo |
 | Cartão de sugestão das abas | 56 px, por cima da borda de cima à esquerda (centro a 46 px, 58% acima da borda), cartão inteiro, sem recorte (Gus 10/12, print 23b) | Esperando |
 | Alto do chat | 28 px, com o nome "Mya" | Esperando |
@@ -144,7 +145,7 @@ O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome`, `liberada` e `plus`.
 
 No lugar de "12 de 300 pedidos" (print 13): até 80%, "4% usado este mês" com a barrinha; de 80% a 99%, em cor de aviso,
 "85% usado · renova dia 1"; em 100%, "Você usou tudo deste mês · volta dia 1". O primeiro pedido já conta 1% (nunca "0%" depois de usar).
-No campo das abas aparece sempre no teste grátis e, no Plus, só a partir de 80%. Vale também no cartão Seu plano.
+O aviso de uso ficava no campo das abas, que saiu com a Mya flutuante (DEC-M-073): aparece no chat e no cartão Seu plano, sempre no teste grátis e, no Plus, a partir de 80%. Vale também no cartão Seu plano.
 
 ## Fala transcrita
 

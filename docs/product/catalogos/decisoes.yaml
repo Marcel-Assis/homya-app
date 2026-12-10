@@ -1556,3 +1556,37 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não achar a Mya ou confundir a Mya com o +.
+- id: DEC-M-074
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Trazer de volta a meta de água pelo peso" (projeto Homya), "ok" do Gus às 11:07Z aos prints (project-files/agua-pelo-peso), PR #431'
+  texto: 'A meta de água pelo peso volta ao formulário de Beber água: o campo "Seu peso (kg)" escolhe a meta sozinho (35 ml por kg, por exemplo 72 kg dá 2,5 L), e o peso já dado na Dieta vem pronto. "Quanto por dia" e "Tamanho do copo" ganham um Outro com valor livre (a meta em litros ou em ml; o copo em ml), dentro dos limites de 0,5 a 6 L por dia e de 50 a 2000 ml no copo.'
+  modulos:
+  - habitos.saude
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a meta pelo peso parecer alta ou baixa para quem testa.
+- id: DEC-M-075
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Corrigir retornos do teste da Mya" (projeto Homya), "aprovado" do Gus às 11:05Z ao print retornos-mya/5-6-listas-e-mudar-de-casa.png; SQL v209 colado por ele às 11:28Z; PR #433'
+  texto: 'As listas de Compras existem mesmo vazias: toda casa tem o Mercado (a principal) e a Farmácia (a casa vê), e cada pessoa tem a sua Pessoal (só ela vê). Quem mora em mais de uma casa pode levar uma tarefa, conta, hábito ou lista para outra casa: Mover leva o histórico junto, Copiar começa do zero, e só move quem criou (v210 segue as permissões de dependente e avisa a casa de origem). Quem é responsável pela casa pode tirar um morador, no fim da página dele, com confirmação, porque não tem volta; nunca a si mesmo. Os cartões de sugestão nunca cortam o texto: crescem se precisar.'
+  modulos:
+  - compras
+  - casa
+  - tarefas
+  - dinheiro
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém mover por engano e sentir falta de desfazer, ou se as listas prontas atrapalharem quem só usa o Mercado.
+- id: DEC-M-076
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Corrigir retornos do teste da Mya" (projeto Homya), aprovação do Gus repassada pelo coordenador às 11:20Z (junto com as listas prontas); PR #433'
+  texto: 'As frases de exemplo que giram no campo da Mya seguem o que a casa já tem: o que já existe sai e dá lugar a uma pergunta sobre ele (com o hábito da água, "Como fui na água esta semana?"; com o lixo já revezando, "De quem é o lixo hoje?").'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as frases repetirem demais para quem já tem quase tudo montado.

@@ -1,8 +1,8 @@
-# IA do Homya (blocos, conector e chat) (`assistente`)
+# Mya, a IA do Homya (blocos, conector e chat) (`assistente`)
 
 > Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
 
-Palavras que levam aqui: assistente, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase. Consulta rápida: `npm run context -- assistente`.
+Palavras que levam aqui: assistente, mya, sua mya, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase. Consulta rápida: `npm run context -- assistente`.
 
 ## Notas (escritas à mão)
 
@@ -145,7 +145,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (11)
+## Decisões do proprietário (12)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -160,3 +160,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-072` Gus, 10/12/2026: Sua Mya ganha o lote 2: Prontas para usar (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa), formas Mochi, Ovo, Nuvem e Estrela, olhos Redondos, Com sono, Piscadinha, Brilhantes e Corações, Bochechas, enfeites desenhados nela (Laço, Ó… (thread "Criar mais personalizações para a Mya" (projeto Homya): pedido "crie mais personalizações pra Mya" às 11:38Z; "perfeito" às 11:46Z sobre os prints 1 a 3 (project-files/mya/lote2); "só precisa garantir que as animações não vão quebrar" e "não precisa me mostrar, só resolva caso quebre algo" às 11:47Z)
 - `DEC-M-071` Gus, 10/12/2026: Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidad… (thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya")
 - `DEC-M-073` Gus, 10/12/2026: O campo da Mya de baixo sai das 5 abas e a própria Mya vira um botão flutuante: solta, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +, que fica no lugar de sempre, logo acima do menu. Ela tem a aparência que a pessoa escol… (thread "Repensar onde ficam o campo da Mya e o +" (projeto Homya): "a mya pode ficar flutuante mais pra cima, e o + onde sempre esteve?" às 12:56Z, "prefiro a 1, a mia pode ser do tamanho do +?" às 12:58Z, "prefiro ela solta, sem fundo" às 12:59Z e "pode" às 13:01Z (prints project-files/mya-e-mais))
+- `DEC-M-076` Gus, 10/12/2026: As frases de exemplo que giram no campo da Mya seguem o que a casa já tem: o que já existe sai e dá lugar a uma pergunta sobre ele (com o hábito da água, "Como fui na água esta semana?"; com o lixo já revezando, "De quem é o lixo hoje?"). (thread "Corrigir retornos do teste da Mya" (projeto Homya), aprovação do Gus repassada pelo coordenador às 11:20Z (junto com as listas prontas); PR #433)

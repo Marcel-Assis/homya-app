@@ -40,11 +40,11 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
-- **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Dinheiro, flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
+- **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Finanças (era Dinheiro até 06/12/2026), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
   Ícones Lucide de contorno, traço 2 (os ícones cheios do Suave saem); aba ligada em `texto`, as outras em `texto-suave`.
 - **Letras**: Hanken Grotesk; saudação e números grandes leves (300); campo com 17 px; rótulo de cartão em maiúsculas espaçadas, `texto-suave`.
 - **Cada aba mostra o que é dela** (Gus 04/12): o Hoje mostra só o dia (cartão "Hoje na casa", resumo da IA do dia, agenda Hoje e Amanhã com a hora à
-  esquerda; detalhe em [modulos/hoje.md](../modulos/hoje.md)); o mês, o gasto e o acerto ficam no Dinheiro; a semana e a agenda inteira, na Casa. Nada de
+  esquerda; detalhe em [modulos/hoje.md](../modulos/hoje.md)); o mês, o gasto e o acerto ficam em Finanças; a semana e a agenda inteira, na Casa. Nada de
   cartão de outra aba "só para preencher".
 - **Filtro em abas sublinhadas** (Gus 04/12, DEC-M-022): quando a tela troca o que mostra (Pessoal · Casa · Tudo, os bolsos), é a `AbasSeda`
   logo abaixo do título, nunca uma fileira de pílulas; o + no fim cria e o texto à direita abre a página de cuidar delas.
@@ -62,7 +62,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
-  principal que responde uma pergunta, a ideia da IA numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
+  principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito e o pago recolhem numa `LinhaRecolhida`. A ação da
   linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante, com a Mya logo acima dele nas cinco abas (DEC-M-073); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.

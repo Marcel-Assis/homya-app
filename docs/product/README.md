@@ -7,10 +7,10 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Visão e princípios | [visao.md](visao.md) |
 | Estratégia de produto, UX e crescimento (público, promessa, monetização, funil, prioridades) | [estrategia.md](estrategia.md) e a parte 2, experiência e IA ([estrategia-experiencia.md](estrategia-experiencia.md)) |
 | Lançamento nas lojas (1.0) | [lancamento-lojas.md](lancamento-lojas.md) |
-| Funcionalidades (154) | [funcionalidades.md](funcionalidades.md) → [catalogos/funcionalidades/](catalogos/funcionalidades/) |
-| Módulos (38, páginas geradas) | [modulos/](modulos/) · [catalogos/modulos.yaml](catalogos/modulos.yaml) |
+| Funcionalidades (173) | [funcionalidades.md](funcionalidades.md) → [catalogos/funcionalidades/](catalogos/funcionalidades/) |
+| Módulos (39, páginas geradas) | [modulos/](modulos/) · [catalogos/modulos.yaml](catalogos/modulos.yaml) |
 | Integrações (43) | [integracoes.md](integracoes.md) · [mapa-modulos.md](mapa-modulos.md) |
-| Personalizações (28) | [personalizacoes.md](personalizacoes.md) |
+| Personalizações (27) | [personalizacoes.md](personalizacoes.md) |
 | Navegação | [navegacao.md](navegacao.md) · [inventario.md](inventario.md) |
 | Regras de negócio | [regras.md](regras.md) |
 | Jornadas | [jornadas.md](jornadas.md) |
@@ -25,7 +25,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Acessibilidade | [acessibilidade.md](acessibilidade.md) |
 | Plataformas | [plataformas.md](plataformas.md) |
 | Decisões | [decisoes/](decisoes/README.md) · [catalogos/decisoes.yaml](catalogos/decisoes.yaml) |
-| Problemas conhecidos (150) | [problemas-conhecidos.md](problemas-conhecidos.md) |
+| Problemas conhecidos (157) | [problemas-conhecidos.md](problemas-conhecidos.md) |
 | Testes | [testes.md](testes.md) |
 | Histórico | [historico.md](historico.md) |
 | Roadmap | [roadmap.md](roadmap.md) · [docs/evolution](../evolution/README.md) |
