@@ -67,7 +67,11 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const sozinho = dados.membros.length <= 1;
   const { cores, paleta } = useTema();
   const soMeu = useNasceSoMeu(); // criado a partir do Pessoal nasce "Só eu" (Gus, 06/12/2026)
-  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: soMeu || soEuPadrao(kind), why: '', ...PADRAO_FORM[kind], ...inicial }));
+  /* água nova: com o peso da dieta, a meta já nasce pela conta (o que veio escrito em `inicial` vale mais) */
+  const metaPeloPeso = kind === 'water' && !g ? sugestaoAgua(pesoConhecido(dados.habitos, eu)) : 0;
+  const [f, setF] = useState<Form>(() =>
+    g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: soMeu || soEuPadrao(kind), why: '', ...PADRAO_FORM[kind], ...(metaPeloPeso ? { ml: String(metaPeloPeso) } : {}), ...inicial },
+  );
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
