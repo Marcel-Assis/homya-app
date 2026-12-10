@@ -6,7 +6,8 @@
 import { GrupoBolso } from '@/components/dinheiro/Bolso';
 import { BOLSO_CASA } from '@/dados/regras/dinheiro';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { LARGURA_DO_CONTEUDO, useComputador } from '@/tema/largura';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, ChevronDown, ChevronLeft, Minus, Plus, Receipt, Store, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
@@ -43,6 +44,10 @@ export default function Mercado() {
      vazio entre Compras e a Casa; sem histórico (aberto pelo endereço), vai direto */
   const paraCompras = () => (router.canGoBack() ? router.back() : router.navigate('/compras'));
   const insets = useSafeAreaInsets();
+  /* no computador o modo mercado segue sem menu, com a lista e a barra do carrinho na coluna do meio (src/tema/largura.ts) */
+  const computador = useComputador();
+  const { width: largura } = useWindowDimensions();
+  const lado = computador ? Math.max(ESPACO_SEDA[6], (largura - LARGURA_DO_CONTEUDO) / 2) : null;
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check grande já pergunta o preço ("Quanto custou?"), para o item ir ao carrinho preenchido; "Pular" põe como está */
   const [pondo, setPondo] = useState<ItemLista | null>(null);
@@ -80,7 +85,7 @@ export default function Mercado() {
     <View style={[m.tela, { backgroundColor: cores.fundo }]}>
       {/* o modo mercado na Seda (redesenho aprovado pelo Gus em 10/12/2026, print 3-compras): tela cheia, sem o menu e sem o campo
           da IA; no alto, Sair e o mercado; o total do carrinho em letra grande; a lista com o check grande, que pergunta o preço */}
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[3], paddingBottom: insets.bottom + 140, paddingHorizontal: ESPACO_SEDA[6] }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[3], paddingBottom: insets.bottom + 140, paddingHorizontal: lado ?? ESPACO_SEDA[6] }}>
         <View style={m.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Sair do modo mercado e voltar para Compras" onPress={paraCompras} style={m.sair} hitSlop={6}>
             <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />
@@ -188,7 +193,7 @@ export default function Mercado() {
       </ScrollView>
 
       {/* a barra do carrinho, sempre à vista: total, verba e Finalizar */}
-      <View style={[m.barraBaixo, { paddingBottom: insets.bottom + 12, backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
+      <View style={[m.barraBaixo, lado != null && { paddingHorizontal: lado }, { paddingBottom: insets.bottom + 12, backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
         <View style={m.barraLinha}>
           {/* tocar no total abre a verba (e o "só nesta ida") */}
           <Pressable accessibilityRole="button" accessibilityHint="Abre o limite do mercado" onPress={() => setPag('verba')} style={m.flex}>

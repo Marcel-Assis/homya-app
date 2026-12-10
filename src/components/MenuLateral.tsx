@@ -10,7 +10,7 @@ import { Plus, type LucideIcon } from 'lucide-react-native';
 import { Mya } from '@/components/ui/mya';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { LARGURA_DO_MENU_LATERAL } from '@/tema/largura';
+import { LARGURA_DO_MENU_LATERAL, teclaDeAtalho } from '@/tema/largura';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -18,17 +18,6 @@ export type AbaLateral = { id: string; nome: string; icone: LucideIcon };
 
 /* o Pressable da web também diz quando o mouse está em cima */
 type Estado = PressableStateCallbackType & { hovered?: boolean };
-
-/* a tecla vale fora de um campo de texto e sem Ctrl/Cmd/Alt (para não roubar o Ctrl+N do navegador) */
-export function teclaDeAtalho(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target?: unknown }): 'criar' | 'mya' | null {
-  if (e.ctrlKey || e.metaKey || e.altKey) return null;
-  const alvo = e.target as { tagName?: string; isContentEditable?: boolean } | null;
-  const tag = alvo?.tagName?.toLowerCase();
-  if (tag === 'input' || tag === 'textarea' || tag === 'select' || alvo?.isContentEditable) return null;
-  if (e.key === 'n' || e.key === 'N') return 'criar';
-  if (e.key === '/') return 'mya';
-  return null;
-}
 
 export function MenuLateral({
   abas,

@@ -9,6 +9,8 @@ export const LARGURA_DO_COMPUTADOR = 1024;
 export const LARGURA_DO_MENU_LATERAL = 248;
 /* a coluna do conteúdo das telas (abas e páginas) */
 export const LARGURA_DO_CONTEUDO = 720;
+/* a abertura e o entrar, numa coluna da largura de um celular grande */
+export const LARGURA_DA_ENTRADA = 480;
 /* as janelas (Criar, Pagar, Avisos…) abrem no meio da tela, desta largura */
 export const LARGURA_DA_JANELA = 600;
 
@@ -25,3 +27,15 @@ export function useComputador() {
 export function margemDaColuna(larguraDaTela: number, minima: number) {
   return Math.max(minima, (larguraDaTela - LARGURA_DO_MENU_LATERAL - LARGURA_DO_CONTEUDO) / 2);
 }
+
+/* os atalhos do teclado do menu da lateral (MenuLateral): N abre o Criar e / abre a Mya. a tecla vale fora de um campo de texto e sem Ctrl/Cmd/Alt (para não roubar o Ctrl+N do navegador) */
+export function teclaDeAtalho(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target?: unknown }): 'criar' | 'mya' | null {
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  const alvo = e.target as { tagName?: string; isContentEditable?: boolean } | null;
+  const tag = alvo?.tagName?.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || alvo?.isContentEditable) return null;
+  if (e.key === 'n' || e.key === 'N') return 'criar';
+  if (e.key === '/') return 'mya';
+  return null;
+}
+
