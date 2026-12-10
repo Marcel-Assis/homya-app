@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
 
+import { AvisoLigarNotificacoes, usePedidoDeAvisos } from '@/components/hoje/LigarAvisos';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { CartaoVidro, Icone, JanelaSeda, LinhaSeda, SecaoSeda, Texto } from '@/components/ui';
 import { daCasaHoje, useDados } from '@/dados/dados';
@@ -39,7 +40,9 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   const equipe = useEquipe();
   const casa = daCasaHoje(dados, eu);
   /* o ponto: alguém da casa fez algo que você não viu, ou a versão nova (some ao abrir as Novidades) */
-  const novo = casa.some(c => c.completed_at > visto) || equipe.novidade;
+  /* e as notificações desligadas ou bloqueadas (o aviso saiu do meio do Hoje em 10/12/2026 e mora aqui) */
+  const ligar = usePedidoDeAvisos('hoje');
+  const novo = casa.some(c => c.completed_at > visto) || equipe.novidade || !!ligar.pedido;
   const nome = (id: string) => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
   const abrir = useCallback(() => {
     setAberta(true);
@@ -70,6 +73,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       {children}
       {/* a janela Avisos na Homya Seda (Gus, 04/12/2026): o que espera você, as novidades e o que a casa fez hoje, com a hora à esquerda */}
       <JanelaSeda aberta={aberta} titulo="Avisos" aoFechar={() => setAberta(false)}>
+        {ligar.pedido ? <AvisoLigarNotificacoes lugar="hoje" p={ligar} seda /> : null}
         <SecaoSeda titulo="Para você responder">
           {pedidos.length ? (
             <CartaoVidro solido>

@@ -2,12 +2,16 @@
    lista e + para uma nova; o Mercado abre primeiro) e o campo da IA. No Mercado: o cartão "Para comprar" (a previsão pelo último
    preço pago, a verba e o botão que leva ao mercado); a lista com o campo "Anotar item" (com o código de barras), na ordem do
    corredor, com o check à direita; o que pode estar acabando, num toque; e "Mais do mercado" (Registrar compra, Histórico, Nota
-   fiscal, Enviar a lista, Mercado da casa) no lugar da fileira de atalhos. */
+   fiscal, Enviar a lista, Mercado da casa) no lugar da fileira de atalhos.
+   Redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 3-compras): Compras separa planejar de comprar. O cartão responde
+   "quanto falta e quanto vai custar" e tem o "Começar compra", que abre o modo mercado (o carrinho redondo saiu); "Pode estar
+   acabando" fica logo abaixo do "Anotar item"; a lista sem o desenho do produto (a faixa e o preço da última vez); os preços que
+   mudaram numa linha que abre o Histórico. */
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChartLine, Check, ChevronDown, ClipboardCheck, Lightbulb, Plus, Receipt, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
+import { ChartLine, Check, ChevronRight, ClipboardCheck, Lightbulb, Plus, Receipt, ScanBarcode, Settings2, Share2, Store, TrendingUp } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -22,7 +26,6 @@ import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '@/components/eu/CartaoDoResultado';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
-import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -38,7 +41,7 @@ import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, produtos, variacoesDePreco, type ItemLista,
 } from '@/dados/regras/compras';
-import { cartaoDoMercado, numerosDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
+import { cartaoDoMercado, sugestoesDasCompras } from '@/dados/regras/comprasSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -67,11 +70,10 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('compras')), aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AbasSeda
@@ -109,7 +111,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     () => variacoesDePreco(produtos(dados.itensIdas, dados.idas)).map(v => ({ chave: v.chave, nome: v.titulo, antes: brl(v.antes), agora: `${brl(v.agora)}${v.suf}`, pct: v.pct })),
     [dados.itensIdas, dados.idas],
   );
-  const abrirProduto = (k: string) => router.navigate({ pathname: '/compras/produto/[k]', params: { k } });
   const { cores } = useSeda();
   const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
@@ -209,14 +210,21 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     if (r.titulo) aviso(`Na lista: ${r.titulo}`, { desfazer: r.desfazer });
   };
   const linha = (i: ItemLista) => {
-    const I = iconeDoProduto(i.title, dados.secoes);
-    const preco = lojaSel ? (p => (p.melhor ? `mais barato no ${p.melhor.nome}` : p.aqui ? `${brl(p.aqui.preco)} no ${lojaSel.nome}` : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp)) : '';
+    /* o preço da última vez (no mercado escolhido, quando há mais de um); "mais barato no X" quando outro sai melhor */
+    const u = precos.get(chaveProduto(i.title));
+    const preco = lojaSel
+      ? (p => (p.aqui ? brl(p.aqui.preco) : u ? brl(u.preco) : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
+      : u
+        ? i.quantity
+          ? brl(u.preco)
+          : `${brl(u.preco)} da última vez`
+        : '';
     return (
       <LinhaAgenda
         key={i.id}
         semana=""
         dia=""
-        figura={<I color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />}
+        semData
         categoria="cat-compras"
         nome={i.title}
         detalhe={[i.quantity ?? '', preco].filter(Boolean).join(' · ') || undefined}
@@ -235,10 +243,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     sobra: verba ? verba.sobra : null,
     abrindo: carregando && !dados.compras.length,
   });
-  const numeros = useMemo(
-    () => numerosDoMercado({ carrinho: { itens: noCarrinho, total: carrinho }, idas: dados.idas, mes: mesChave(), hoje: hojeStr() }),
-    [noCarrinho, carrinho, dados.idas],
-  );
   const frase = [
     verba && lista.length && prev.conhecidos
       ? verba.sobra - prev.total >= 0
@@ -252,11 +256,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 
   return (
     <View style={s.blocos}>
-      {/* 1. Para comprar: quanto tem na lista, quanto deve dar, a verba e o botão do mercado */}
+      {/* 1. Para comprar: quantos itens, quanto deve dar, se cabe no limite, e o "Começar compra" (o modo mercado) */}
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
-            {cm.rotulo}
+            Para comprar
           </Text>
           {verba ? (
             <Pressable accessibilityRole="link" accessibilityLabel={`Limite de ${brl(verba.verba)}. Abrir o limite do mercado`} onPress={() => setMercado('verba')} hitSlop={12}>
@@ -265,58 +269,46 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           ) : null}
         </View>
         <View style={s.valorLinha}>
-          <Text style={[cm.previsto ? s.numero : s.numeroMenor, { color: cores.texto }]} accessibilityLiveRegion="polite">
-            {cm.numero}
+          <Text style={[lista.length ? s.numero : s.numeroMenor, { color: cores.texto }]} accessibilityLiveRegion="polite">
+            {carregando && !dados.compras.length ? 'Abrindo…' : lista.length ? `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}` : 'Lista vazia'}
           </Text>
-          {cm.pilula ? <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula> : null}
+          {cm.previsto ? <Text style={[s.previsto, { color: cores['texto-suave'] }]}>{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Text> : null}
         </View>
-        {cm.previsto ? (
-          lojaSel ? (
-            /* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */
-            <Pressable accessibilityRole="button" accessibilityLabel={`Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
-              <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>{`previsto no ${lojaSel.nome}`}</Text>
-              <ChevronDown color={cores.texto} size={tam(16)} strokeWidth={2} />
-            </Pressable>
-          ) : (
-            <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>{prev.conhecidos < prev.de ? `previsto, pelo preço de ${prev.conhecidos}` : 'previsto'}</Text>
-          )
-        ) : lista.length ? (
-          <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>O total aparece quando você puser os preços</Text>
-        ) : null}
-        {lojaSel && maisBarata && cm.previsto && maisBarata.k !== lojaSel.k ? (
-          <Text style={[s.pequeno, { color: cores['texto-suave'] }]} numberOfLines={2}>{`Mais barato no ${maisBarata.nome}: ~${brl(Math.round(maisBarata.p.total)).replace(/,00$/, '')}`}</Text>
+        {cm.pilula ? (
+          <View style={s.pilulaLinha}>
+            <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula>
+          </View>
         ) : null}
         {verba && cm.previsto ? (
           <View style={s.barra}>
             <BarraSeda parte={(verba.usado + prev.total) / verba.verba} tom={verba.sobra - prev.total < 0 ? 'erro' : 'ok'} rotulo="Previsto e já gasto, perto do limite" />
           </View>
         ) : null}
-        {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={2}>{frase}</Text> : null}
-        {/* embaixo, sem botão (Gus 06/12/2026): o carrinho, a última compra e o mês; o carrinho abre pelo botão flutuante */}
-        {numeros.length ? (
-          <View style={[s.numeros, { borderTopColor: cores.borda }]}>
-            {numeros.map(x => (
-              <View key={x.rotulo} style={s.numeroCol} accessible accessibilityLabel={`${x.rotulo.toLowerCase()}: ${x.valor}, ${x.nota}`}>
-                <Text style={[s.numeroRotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
-                  {x.rotulo}
-                </Text>
-                <Text style={[s.numeroValor, { color: cores.texto }]} numberOfLines={1}>
-                  {x.valor}
-                </Text>
-                <Text style={[s.numeroNota, { color: cores['texto-suave'] }]} numberOfLines={2}>
-                  {x.nota}
-                </Text>
-              </View>
-            ))}
-          </View>
+        {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={3}>{frase}</Text> : null}
+        {lista.length && !cm.previsto ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>O total aparece quando você puser os preços</Text> : null}
+        <View style={s.comecar}>
+          <BotaoSeda
+            titulo={noCarrinho ? `Voltar à compra · ${noCarrinho} no carrinho` : 'Começar compra'}
+            rotulo={noCarrinho ? `Voltar à compra: ${noCarrinho} no carrinho` : 'Começar compra: abre a lista em tela cheia para usar no mercado'}
+            onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
+          />
+        </View>
+        {/* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */}
+        {lojaSel && cm.previsto ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai cerca de ${brl(Math.round(maisBarata.p.total))}. Ver os mercados` : `Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
+            <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>
+              {maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai ~${brl(Math.round(maisBarata.p.total)).replace(/,00$/, '')}` : `Previsto no ${lojaSel.nome}`}
+            </Text>
+            <ChevronRight color={cores.texto} size={tam(16)} strokeWidth={2} />
+          </Pressable>
         ) : null}
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
       {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
 
-      {/* 2. A lista: o campo de anotar no alto dela, depois as seções do corredor com o check à direita */}
-      <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? ordenar : undefined}>
+      {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
+      <View>
         <CampoAnotar
           seda
           placeholder="Anotar item: leite, arroz…"
@@ -330,6 +322,31 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </Pressable>
           }
         />
+        {/* Pode estar acabando, logo abaixo do campo (onde a pessoa está pensando no que pôr): pelo ritmo das compras e o que a
+            casa mais compra, num toque; numa linha só */}
+        {acabar.length ? (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
+              {acabar.map(f => {
+                const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
+                return (
+                  <Pressable
+                    key={f.chave}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
+                    onPress={() => anotar(f.titulo, f.quantidade)}
+                    style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
+                    <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+                    <Text style={[s.fichaTexto, { color: cores.texto }]}>{f.titulo}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <Text style={[s.notaFichas, { color: cores['texto-suave'] }]}>Pode estar acabando</Text>
+          </>
+        ) : null}
+      </View>
+      <SecaoSeda titulo={lista.length ? `Na lista ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
         <View style={s.lista}>
           {grupos
             ? grupos.flatMap(g => [
@@ -342,35 +359,20 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </View>
       </SecaoSeda>
 
-      {/* 2b. No Plus: o preço de cada item desde a última vez; o toque abre o gráfico do produto (Gus 05/12/2026) */}
+      {/* 2b. No Plus: os preços que mudaram desde a última vez, numa linha que abre o Histórico de preços (Gus 05/12/2026) */}
       {!gratis && variacoes.length ? (
-        <SecaoSeda titulo="Preços desde a última vez" acao={{ titulo: 'Ver todos', rotulo: 'Ver o histórico de preços', aoTocar: () => router.navigate({ pathname: '/historico', params: { aba: 'precos' } }) }}>
+        <SecaoSeda titulo="Preços">
           <CartaoVidro>
-            <PreviaVariacoes linhas={variacoes} aoTocar={abrirProduto} />
+            <LinhaSeda
+              icone={TrendingUp}
+              titulo={variacoes.length === 1 ? '1 preço mudou desde a última vez' : `${variacoes.length} preços mudaram desde a última vez`}
+              detalhe={variacoes
+                .slice(0, 3)
+                .map(v => `${v.nome} ${v.pct > 0 ? '+' : '−'}${Math.abs(v.pct)}%`)
+                .join(' · ')}
+              aoTocar={() => router.navigate({ pathname: '/historico', params: { aba: 'precos' } })}
+            />
           </CartaoVidro>
-        </SecaoSeda>
-      ) : null}
-
-      {/* 3. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque; numa linha só */}
-      {acabar.length ? (
-        <SecaoSeda titulo="Pode estar acabando">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
-            {acabar.map(f => {
-              const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
-              return (
-                <Pressable
-                  key={f.chave}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
-                  onPress={() => anotar(f.titulo, f.quantidade)}
-                  style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
-                  <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
-                  <Text style={[s.fichaTexto, { color: cores.texto }]}>{f.titulo}</Text>
-                  {det ? <Text style={[s.fichaTexto, { color: cores['texto-suave'] }]}>{det}</Text> : null}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
         </SecaoSeda>
       ) : null}
 
@@ -379,7 +381,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         <CartaoVidro>
           <View style={s.sugestaoTopo}>
             <Lightbulb color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SUGESTÃO</Text>
+            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Sugestão</Text>
           </View>
           <Text style={[s.texto, { color: cores.texto }]}>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Text>
           <View style={s.botoes}>
@@ -468,7 +470,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  rotulo: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  pilulaLinha: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
+  comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
+  notaFichas: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
   numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
@@ -486,7 +492,7 @@ const s = StyleSheet.create({
   codigo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   lista: { marginTop: ESPACO_SEDA[3] },
   grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: tam(2) },
-  fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6] },
+  fichas: { flexGrow: 0, marginHorizontal: -ESPACO_SEDA[6], marginTop: ESPACO_SEDA[3] },
   fichasDentro: { gap: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] },
   ficha: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, borderWidth: 1, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(12), paddingRight: tam(16) },
   fichaTexto: { fontSize: tam(15), fontFamily: FONTE.regular },

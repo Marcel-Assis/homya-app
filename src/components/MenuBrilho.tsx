@@ -15,19 +15,16 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartNoAxesColumnIncreasing, ChartNoAxesGantt, Plus, ShoppingBasket, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { Armchair, ChartPie, Orbit, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
+import { MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
-import { useFinancas } from '@/dados/perfil';
 import { useDados } from '@/dados/dados';
-import { lojaEscolhidaNaCapa } from '@/dados/mercado';
 import { useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
 
@@ -41,12 +38,13 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
 const ORDEM = ['eu', 'casa', 'index', 'compras', 'financas'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
    (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
+/* redesenho aprovado em 10/12/2026 (prints da etapa 1): a órbita no Hoje e a pizza em Finanças */
 const ICONE: Record<string, LucideIcon> = {
-  index: ChartNoAxesGantt,
+  index: Orbit,
   eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
-  financas: ChartNoAxesColumnIncreasing,
+  financas: ChartPie,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
@@ -164,10 +162,6 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* Finanças desligado em Ajustes: a aba some */
   const { dados } = useDados();
   const semDinheiro = (dados.perfil.ocultos || []).includes('bills');
-  /* Finanças no Grátis mostra só a prévia do Plus: lá não há o que criar, então o + some (Gus, 06/12/2026) */
-  const financas = useFinancas();
-  const router = useRouter();
-  const noCarrinho = dados.compras.filter(i => i.checked).length;
   const atual = state.routes[state.index]?.name;
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
@@ -181,13 +175,10 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   }, [recolhido, menos, r]);
   const descer = useAnimatedStyle(() => ({ opacity: 1 - r.value, transform: [{ translateY: r.value * (ALTURA_MENU + MENU_SEDA.subidaDoHoje + 24) }] }));
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
-  const mais =
-    atual === 'compras'
-      ? { rotulo: noCarrinho ? `Abrir o carrinho, ${noCarrinho} ${noCarrinho === 1 ? 'item' : 'itens'}` : 'Abrir o carrinho, vazio', fn: () => (n => router.navigate(n ? { pathname: '/mercado', params: { loja: n } } : '/mercado'))(lojaEscolhidaNaCapa()), icone: ShoppingCart, numero: noCarrinho }
-      : { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))), icone: Plus, numero: 0 };
+  /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
+  const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
   /* o + (e o carrinho, em Compras) sobe acima do campo da IA, no mesmo lugar em todas as abas (Gus 08/12/2026) */
-  const baixoDoMais =
-    ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
+  const baixoDoMais = ALTURA_MENU + insets.bottom + 16;
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'financas' && semDinheiro) return [];
@@ -199,7 +190,8 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {SEM_MAIS.has(atual) || (atual === 'financas' && !financas) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
+      {/* nas 5 abas o + mora dentro do campo da IA (redesenho aprovado pelo Gus em 10/12/2026): o redondo só nas páginas de dentro */}
+      {SEM_MAIS.has(atual) || ORDEM.includes(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}

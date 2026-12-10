@@ -1430,6 +1430,33 @@ decisoes:
   quem: Gus
   datas:
   - 10/12/2026
+  fonte: 'thread "Melhorar as métricas das páginas internas" (projeto Homya), mensagens do Gus às 02:50Z ("mesmo no gratis nao deverá ter nada de análise, tudo o que for análise será trancado pro plus"; "a IA sugere melhorias nas analises tambem?"), 02:52Z ("perfeito") e 02:56Z ("ok", lote 1 com os dados que já existem)'
+  texto: 'Cada página de hábito responde a como você está, o que a gente percebeu (padrões por regras, sem IA) e uma sugestão para a semana, que vem da IA de domingo quando existe. A Sua semana vira o painel de produtividade (semana em dia, seu ritmo, o que se liga com o quê) e o Seu mês ganha o mês em dia. Toda análise é do Plus: no Grátis fica só o que a pessoa fez (hoje, calendário, histórico), e a faixa do Plus diz o que já está pronto com os dados dela. Depois, um lote com 4 dados novos (hora de cada copo, como acordou, esforço e tempo do treino, hora do hábito).'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a conversão do Plus não subir depois de 60 dias de lojas, ou se as descobertas parecerem erradas para quem testa.
+- id: DEC-M-064
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya), mensagem do Gus às 03:37Z ("todas as telas aprovadas"), prints em project-files/redesenho/etapa1 (1-hoje, 2-casa-v3, 3-compras, 4-financas-v3, 5-pessoal-v2, 5b-pessoal-registrar, 6-ia)'
+  texto: 'Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fica recolhido numa linha que abre. O + mora dentro do campo da IA (saem o + flutuante e o carrinho flutuante nas cinco abas; o + flutuante segue nas subpáginas); o ? e o calendário saem do alto; o aviso de notificações vira um ponto no sino. Finanças: Falta pagar é o número principal (Vai sobrar quando tudo está pago) e o cartão mostra até 3 dívidas. Compras: Começar compra abre o modo mercado. Casa: o estado e a liga no cartão do alto, o mural logo abaixo, a divisão da semana e as próximas. Pessoal: Seu espaço, com o registro rápido na linha. Chat: o nome e o uso no alto e as sugestões em cartões na conversa vazia. Nenhuma função saiu e nenhuma regra mudou. A marca da IA é uma peça só (MarcaIA), para a Mya entrar no lugar dela.'
+  modulos:
+  - hoje
+  - casa
+  - compras
+  - dinheiro
+  - habitos
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem testa não achar o + no campo da IA, ou se o modo mercado não for usado.
+
+- id: DEC-M-065
+  quem: Gus
+  datas:
+  - 10/12/2026
   fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1)'
   texto: 'A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5 s. Ela aparece em todo lugar onde a IA aparece (campo das abas, cartões de sugestão, alto do chat, respostas, sugestões, botão de enviar), sempre a mesma peça, com 5 momentos animados (Esperando, Ouvindo, Pensando, Respondendo, Pronto). A pessoa personaliza a Mya em Pessoal › Aparência › Sua Mya, com partes liberadas aos poucos ("Em breve" para o resto); Jeito de falar e Nome ainda não. O uso da IA aparece em % do mês, com aviso a partir de 80%. A Mya é o botão de enviar do chat, e o microfone transforma a fala em texto no próprio aparelho, sem gastar o uso. O degradê é só da Mya e do campo da IA. No Grátis a Mya aparece sem o brilho e no Plus com o brilho (Gus 04:08Z); ao assinar, ela acende com o pulinho do Pronto. Guia: docs/product/padroes/mya.md.'
   modulos:

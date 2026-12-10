@@ -18,7 +18,8 @@ export const iniciais = (nome: string) =>
     .join('') || '?';
 
 const daCasa = (t: TarefaCasa) => !t.private && t.status === 'open';
-const doMorador = (quem: QuemNaCasa, u: string | null | undefined) => quem === 'todos' || u === quem;
+/* 'sem': as tarefas sem dono (o filtro "Sem dono" das Próximas, redesenho de 10/12/2026) */
+const doMorador = (quem: QuemNaCasa, u: string | null | undefined) => quem === 'todos' || (quem === 'sem' ? !u : u === quem);
 
 /* as tarefas da casa que vencem até domingo (as atrasadas primeiro), sem as de dentro de um bloco (o bloco aparece no lugar delas) */
 export function tarefasDaSemana(c: CtxCasa, quem: QuemNaCasa = 'todos'): TarefaCasa[] {
@@ -85,4 +86,69 @@ export function sugestoesDaCasa(o: { outro?: string | null; faxina?: boolean }):
   L.push(o.faxina ? 'Passar a faxina para domingo' : 'Montar a faxina de sábado');
   L.push('Revezar o lixo entre todos');
   return L;
+}
+
+/* ---------- a Casa no redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 2-casa-v3) ---------- */
+
+const SIGLAS_CURTAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+/* a coluna da esquerda das Próximas: "Ontem", "Hoje", "Amanhã" ou o dia da semana ("Sáb"); mais longe, "12/12" */
+export function quandoDaTarefa(dia: string, hoje: string): string {
+  if (dia === hoje) return 'Hoje';
+  if (dia === somarDias(hoje, -1)) return 'Ontem';
+  if (dia === somarDias(hoje, 1)) return 'Amanhã';
+  if (dia < hoje || dia >= somarDias(hoje, 7)) return `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+  const [a, m, d] = dia.split('-').map(Number);
+  return SIGLAS_CURTAS[new Date(a, m - 1, d).getDay()];
+}
+
+/* a frase do "Estado da casa": a que venceu (ou quantas) e se o resto está em dia */
+export function fraseDoEstado(abertas: { title: string; due_date: string }[], hoje: string, feito: number | null): string {
+  const venceram = abertas.filter(t => t.due_date < hoje);
+  if (venceram.length === 1) {
+    const t = venceram[0];
+    const quando = t.due_date === somarDias(hoje, -1) ? 'ontem' : `dia ${+t.due_date.slice(8, 10)}`;
+    return `${t.title} venceu ${quando}. O resto está em dia.`;
+  }
+  if (venceram.length > 1) return `${venceram.length} tarefas venceram. Vale começar por elas.`;
+  if (feito === 1) return 'Tudo feito nesta semana.';
+  if (!abertas.length) return 'Nada para fazer até domingo.';
+  return 'Tudo em dia na casa.';
+}
+
+/* a divisão da semana: a parte de cada morador no que a casa fez. Pelo tempo quando as tarefas têm tempo (o cronômetro ou o tempo
+   médio das últimas vezes da mesma tarefa); sem tempo nenhum, pelo número de tarefas */
+export type DivisaoDaSemana = { por: 'tempo' | 'tarefas'; linhas: { u: string; parte: number; min: number; n: number }[] };
+export function divisaoDaSemana(c: CtxCasa): DivisaoDaSemana | null {
+  if (c.membros.length < 2) return null;
+  const ws = inicioDaSemana(c.hoje),
+    fim = somarDias(ws, 7);
+  const feitas = c.conclusoes.filter(x => !x.private && diaLocal(x.completed_at) >= ws && diaLocal(x.completed_at) < fim && c.membros.some(m => m.user_id === x.user_id));
+  if (!feitas.length) return null;
+  const media = (t: string) => {
+    const k = t.trim().toLowerCase();
+    const xs = c.conclusoes.filter(x => x.minutes && x.title.trim().toLowerCase() === k).slice(0, 10);
+    return xs.length ? xs.reduce((s, x) => s + (x.minutes ?? 0), 0) / xs.length : null;
+  };
+  const tempo = (x: (typeof feitas)[number]) => x.minutes ?? media(x.title);
+  /* por tempo só quando todas as feitas têm tempo (cronometrado ou de costume); senão, uma sem tempo contaria zero */
+  const comTempo = feitas.every(x => tempo(x) != null);
+  const por: Record<string, { min: number; n: number }> = {};
+  for (const m of c.membros) por[m.user_id] = { min: 0, n: 0 };
+  for (const x of feitas) {
+    por[x.user_id].n += 1;
+    por[x.user_id].min += tempo(x) ?? 0;
+  }
+  const total = Object.values(por).reduce((s, v) => s + (comTempo ? v.min : v.n), 0);
+  if (!total) return null;
+  const linhas = Object.entries(por)
+    .map(([u, v]) => ({ u, parte: (comTempo ? v.min : v.n) / total, min: Math.round(v.min), n: v.n }))
+    .sort((a, b) => b.parte - a.parte || a.u.localeCompare(b.u));
+  return { por: comTempo ? 'tempo' : 'tarefas', linhas };
+}
+
+/* o tempo de uma tarefa (o médio das últimas vezes), para "15 min" nas Próximas */
+export function tempoDaTarefa(c: CtxCasa, titulo: string): number | null {
+  const k = titulo.trim().toLowerCase();
+  const xs = c.conclusoes.filter(x => x.minutes && x.title.trim().toLowerCase() === k).slice(0, 10);
+  return xs.length ? Math.round(xs.reduce((s, x) => s + (x.minutes ?? 0), 0) / xs.length) : null;
 }

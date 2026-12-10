@@ -457,6 +457,11 @@
     "dinheiro.planilha"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx#JanelaComida": {
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/casa/Janelas.tsx#JanelaComodo": {
    "funcionalidades": [
     "casa.comodos"
@@ -546,6 +551,11 @@
     "habitos.criar"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx#JanelaHumor": {
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/hoje/Instalar.tsx#JanelaInstalar": {
    "funcionalidades": [
     "hoje.instalar"
@@ -569,6 +579,11 @@
   "src/components/dinheiro/Guardar.tsx#JanelaLancar": {
    "funcionalidades": [
     "dinheiro.guardar"
+   ]
+  },
+  "src/components/eu/EspacoSeda.tsx#JanelaLeitura": {
+   "funcionalidades": [
+    "habitos.seda"
    ]
   },
   "src/components/dinheiro/Plano.tsx#JanelaLimite": {
@@ -2497,6 +2512,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analise-habito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-detalhe.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2966,6 +2985,10 @@
    "justificativa": "Teste"
   },
   "__tests__/r1-privacidade.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/redesenho-etapa1.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4111,6 +4134,12 @@
     "habitos.dieta.alimentos"
    ]
   },
+  "src/components/eu/AnaliseHabito.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.analise"
+   ]
+  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4184,6 +4213,12 @@
     "design-system.seda"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/eu/FimDoPresente.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4201,12 +4236,6 @@
    "funcionalidades": [
     "P-HABITO-COR",
     "habitos.criar"
-   ]
-  },
-  "src/components/eu/HabitosSeda.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "habitos.seda"
    ]
   },
   "src/components/eu/IconeDoApp.tsx": {
@@ -4638,6 +4667,12 @@
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/MarcaIA.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/Marcas.tsx": {
    "modulo": "design-system",
@@ -5426,6 +5461,12 @@
     "habitos.dieta.alimentos"
    ]
   },
+  "src/dados/regras/habitos/analise.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
+   ]
+  },
   "src/dados/regras/habitos/anotar.ts": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5535,6 +5576,12 @@
    "modulo": "habitos.saude",
    "funcionalidades": [
     "habitos.saude.parar"
+   ]
+  },
+  "src/dados/regras/habitos/produtividade.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/progresso.ts": {
@@ -6058,8 +6105,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 110,
-   "ligados": 92,
+   "total": 113,
+   "ligados": 95,
    "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6079,9 +6126,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 644,
-   "ligados": 397,
-   "justificados": 171,
+   "total": 650,
+   "ligados": 401,
+   "justificados": 173,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

@@ -1,6 +1,6 @@
 # Mya: a cara da IA do Homya
 
-> Aprovada pelo Gus em 10/12/2026 (DEC-M-063): o Seixo com brilho às 03:44Z e "ok pode aplicar tudo" às 03:58Z.
+> Aprovada pelo Gus em 10/12/2026 (DEC-M-065): o Seixo com brilho às 03:44Z e "ok pode aplicar tudo" às 03:58Z.
 > Pedido dele às 03:59Z: "guarda bem os arquivos e documentação da Mya pra podermos mexer nela posteriormente, como customização e alterações".
 > Este é o guia para mexer nela. Os protótipos e os prints aprovados estão em [docs/design/mya/](../../design/mya/README.md).
 

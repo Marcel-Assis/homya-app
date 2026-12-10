@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { FioDoAlto, FundoBrilho, Icone, Texto, Troca, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { entradasDe, logDoPeriodo, nasceu, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { fonteDe } from '@/dados/regras/habitos/analise';
 import { cn } from '@/lib/cn';
 import { curto, deYmd, diasNoMes, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -29,6 +30,10 @@ export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
   const travas = useTravas();
   const [k, setK] = useState(mesChave(deYmd(c.hoje)));
   const feitos = diasFeitos(g, c, k);
+  /* cheio = bateu o alvo do dia; só o anel = anotou, mas faltou (DEC-M-063). Sem alvo por dia (corrida, treino), todo dia anotado é cheio */
+  const fonte = fonteDe(g, c);
+  const bateu = (d: string) => !fonte || !(fonte.alvoDia > 0) || fonte.val(d, somarDias(d, 1)) >= fonte.alvoDia * 0.95;
+  const temMeio = [...feitos].some(d => d < c.hoje && !bateu(d));
   const comeco = nasceu(g, c.hoje);
   const edita = g.kind === 'habit' && g.status === 'active' && podeMarcar(g, c);
   const n = diasNoMes(k);
@@ -79,7 +84,9 @@ export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
             <View key={s} className="flex-row">
               {celulas.slice(s * 7, s * 7 + 7).map((d, i) => {
                 if (!d) return <View key={'v' + i} className="flex-1" />;
-                const feito = feitos.has(d),
+                const anotou = feitos.has(d),
+                  feito = anotou && bateu(d),
+                  meio = anotou && !feito,
                   hoje = d === c.hoje,
                   futuro = d > c.hoje,
                   antes = d < comeco,
@@ -90,10 +97,12 @@ export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
                     disabled={!toca}
                     onPress={() => tocar(d)}
                     accessibilityRole={toca ? 'checkbox' : undefined}
-                    accessibilityState={toca ? { checked: feito } : undefined}
-                    accessibilityLabel={`${curto(d)}: ${feito ? 'feito' : futuro ? 'ainda não chegou' : 'sem registro'}`}
+                    accessibilityState={toca ? { checked: anotou } : undefined}
+                    accessibilityLabel={`${curto(d)}: ${feito ? 'bateu o alvo' : meio ? 'anotou, mas faltou' : futuro ? 'ainda não chegou' : 'sem registro'}`}
                     className="h-11 flex-1 items-center justify-center">
-                    <View className={cn('h-9 w-9 items-center justify-center overflow-hidden rounded-full', hoje && 'border-2 border-primary')}>
+                    <View
+                      className={cn('h-9 w-9 items-center justify-center overflow-hidden rounded-full', hoje && 'border-2 border-primary')}
+                      style={meio && !hoje ? { borderWidth: 2, borderColor: cores['grafico-1'] } : undefined}>
                       {feito ? <FundoBrilho de={degradeDe(cores, 'grafico-1')} /> : null}
                       <Texto estilo="detalhe" className={cn(feito ? 'font-semi text-primary-foreground' : futuro || antes ? 'text-muted-foreground opacity-50' : 'text-foreground')}>
                         {Number(d.slice(8))}
@@ -105,6 +114,22 @@ export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
             </View>
           ))}
         </Troca>
+        {temMeio ? (
+          <View className="mt-2 flex-row flex-wrap items-center gap-x-4 gap-y-1">
+            <View className="flex-row items-center gap-1.5">
+              <View className="h-3 w-3 rounded-full" style={{ backgroundColor: cores['grafico-1'] }} />
+              <Texto estilo="detalhe" tom="suave">
+                bateu o alvo
+              </Texto>
+            </View>
+            <View className="flex-row items-center gap-1.5">
+              <View className="h-3 w-3 rounded-full" style={{ borderWidth: 2, borderColor: cores['grafico-1'] }} />
+              <Texto estilo="detalhe" tom="suave">
+                anotou, mas faltou
+              </Texto>
+            </View>
+          </View>
+        ) : null}
         {edita ? (
           <Texto estilo="detalhe" tom="suave" className="mt-2">
             Esqueceu de marcar? Toque no dia.

@@ -134,3 +134,27 @@ export function sugestoesDoHoje(o: { conta?: string | null; mercado?: boolean })
   L.push('Passar a faxina para amanhã');
   return L;
 }
+
+/* ---------- a ordem comum das abas (redesenho aprovado pelo Gus em 10/12/2026, etapa 1) ----------
+   "Precisa da sua atenção": o que venceu (tarefa, etapa, gasto do carro, conta) e a conta que vence hoje, cada um com a ação na
+   própria linha. Só aparece quando há algo. O resto vai para a lista do dia; o que já foi feito fica recolhido numa linha que abre. */
+export const pedeAtencao = (i: Pick<ItemHoje, 'tipo' | 'estado'>) =>
+  i.tipo === 'atrasadas' || (i.tipo === 'conta' && i.estado !== 'normal') || (i.estado === 'atrasado' && i.tipo !== 'feito' && i.tipo !== 'compromisso' && i.tipo !== 'filme');
+
+export function separarDoDia<T extends Pick<ItemHoje, 'tipo' | 'estado'>>(lista: T[]): { atencao: T[]; agenda: T[]; feitos: T[] } {
+  const atencao: T[] = [];
+  const agenda: T[] = [];
+  const feitos: T[] = [];
+  for (const i of lista) (i.tipo === 'feito' ? feitos : pedeAtencao(i) ? atencao : agenda).push(i);
+  return { atencao, agenda, feitos };
+}
+
+/* a linha recolhida: "Regar as plantas, Lavar a louça" (até 3 nomes; depois "e mais 2") */
+export function nomesJuntos(nomes: string[], max = 3): string {
+  if (nomes.length <= max) return nomes.join(', ');
+  const resto = nomes.length - max;
+  return `${nomes.slice(0, max).join(', ')} e mais ${resto}`;
+}
+
+/* "1 feita", "3 feitas" */
+export const rotuloDasFeitas = (n: number) => `${n} ${n === 1 ? 'feita' : 'feitas'}`;

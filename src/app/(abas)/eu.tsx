@@ -10,15 +10,16 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, CalendarRange, ListChecks, ListTodo, NotebookPen, Wind } from 'lucide-react-native';
+import { Archive, CalendarDays, CalendarRange, Compass, ListChecks, ListTodo, NotebookPen, Plus, Smile, Wind } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, DivisorSeda, JanelaSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
-import { CartaoVoceHoje, LinhaHabitoSeda } from '@/components/eu/HabitosSeda';
+import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
+import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { useDados } from '@/dados/dados';
@@ -30,7 +31,7 @@ import { inicio } from '@/dados/regras/habitos';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { notasDoHoje, tituloDa } from '@/dados/regras/notas';
-import { sugestoesDoPessoal } from '@/dados/regras/pessoalSeda';
+import { naListaDoEspaco, sugestoesDoPessoal } from '@/dados/regras/pessoalSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
@@ -50,7 +51,10 @@ export default function Eu() {
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
   const { plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'respirar'>('');
+  const [janela, setJanela] = useState<'' | 'respirar' | 'explorar' | 'editar'>('');
+  const [comida, setComida] = useState<Habito | null>(null);
+  const [leitura, setLeitura] = useState<Habito | null>(null);
+  const [humor, setHumor] = useState<Habito | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
@@ -88,15 +92,9 @@ export default function Eu() {
   const T = tarefasDeHoje(dados.tarefas, dados.conclusoes, eu ?? '', t => !!eu && ehMinha(t, eu, dados.membros));
   const tarefasDetalhe = T.atrasadas ? `${T.atrasadas} ${T.atrasadas === 1 ? 'atrasada' : 'atrasadas'}` : T.proxima ? `Próxima: ${T.proxima}` : T.total ? 'Tudo feito hoje' : 'Nada para hoje';
   const temCalma = !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active');
-  const linhaHabito = (g: Habito, i: number) => (
-    <View key={g.id}>
-      {i ? <DivisorSeda /> : null}
-      <LinhaHabitoSeda g={g} c={ctx!} aoAbrir={() => abrir(g.id)} aoRespirar={() => respirar(g)} aoLutar={() => setLuta(g)} />
-    </View>
-  );
   const mais: { k: string; icone: typeof NotebookPen; titulo: string; detalhe?: string; valor?: string; tom?: 'erro'; aoTocar: () => void }[] = [
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
-    { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas de hoje', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
+    { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
     ...(A
       ? [
@@ -108,48 +106,83 @@ export default function Eu() {
     ...(passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
   ];
 
+  /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
+  const humorAtivo = A?.aneis.find(g => g.kind === 'mood') ?? null;
+  const lista = A ? naListaDoEspaco(A.aneis) : [];
+  const linhaDoEspaco = (g: Habito, i: number) => (
+    <View key={g.id}>
+      {i ? <DivisorSeda /> : null}
+      <LinhaDoEspaco g={g} c={ctx!} aoAbrir={() => abrir(g.id)} aoComida={() => setComida(g)} aoLeitura={() => setLeitura(g)} aoRespirar={() => respirar(g)} aoLutar={() => setLuta(g)} />
+    </View>
+  );
+  const linhas = (L: typeof mais) => (
+    <CartaoVidro>
+      {L.map((l, i) => (
+        <View key={l.k}>
+          {i ? <DivisorSeda /> : null}
+          <LinhaSeda icone={l.icone} titulo={l.titulo} detalhe={l.detalhe} valor={l.valor} tomValor="texto-suave" aoTocar={() => (setJanela(''), l.aoTocar())} />
+        </View>
+      ))}
+    </CartaoVidro>
+  );
+
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       contexto="Pessoal"
-      titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}
-      ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
+      titulo="Seu espaço"
+      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('eu')), aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
+      {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,
+          "O que você acompanha" com o registro rápido na própria linha e, embaixo, as linhas que abrem o resto */}
       <View style={s.blocos}>
-        {/* 1. Você hoje: os hábitos em dia e as linhas de Mover e Dormir (eram os três anéis) */}
         {A && ctx && A.aneis.length ? (
-          <CartaoVoceHoje ativos={A.aneis} c={ctx} aoAbrir={abrir} />
+          <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
         ) : A ? (
           <CartaoVidro>
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>SEUS HÁBITOS</Text>
-            <Text style={[s.numeroMenor, { color: cores.texto }]}>Nenhum hábito ainda</Text>
+            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
+            <Text style={[s.numeroMenor, { color: cores.texto }]}>Nada acompanhado ainda</Text>
             <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Água, leitura, sono, treino: o Homya anota e mostra como você está indo.</Text>
             <View style={s.botoes}>
-              <BotaoSeda titulo="Criar um hábito" onPress={() => novo()} />
+              <BotaoSeda titulo="Acompanhar algo" onPress={() => novo()} />
             </View>
           </CartaoVidro>
         ) : null}
 
-        {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
         {comIA ? <CartaoSugestaoIA tela="pessoal" /> : null}
 
-        {/* 2. Os seus hábitos: um por linha, o toque do dia à direita */}
-        {A && ctx && A.aneis.length ? (
-          <SecaoSeda titulo="Seus hábitos" acao={{ titulo: 'Novo', aoTocar: () => novo(), rotulo: 'Adicionar hábito' }}>
-            <CartaoVidro>{A.aneis.map(linhaHabito)}</CartaoVidro>
+        {A && ctx && lista.length ? (
+          <SecaoSeda titulo="O que você acompanha" acao={{ titulo: 'Editar', aoTocar: () => setJanela('editar'), rotulo: 'Editar o que você acompanha' }}>
+            <CartaoVidro>{lista.map(linhaDoEspaco)}</CartaoVidro>
           </SecaoSeda>
         ) : null}
         {A && ctx && passado && A.pausados.length ? (
           <SecaoSeda titulo={`Pausados · ${A.pausados.length}`}>
-            <CartaoVidro>{A.pausados.map(linhaHabito)}</CartaoVidro>
+            <CartaoVidro>{A.pausados.map(linhaDoEspaco)}</CartaoVidro>
           </SecaoSeda>
         ) : null}
         {A && ctx && passado && A.conquistados.length ? (
           <SecaoSeda titulo={`Conquistados · ${A.conquistados.length}`}>
-            <CartaoVidro>{A.conquistados.map(linhaHabito)}</CartaoVidro>
+            <CartaoVidro>{A.conquistados.map(linhaDoEspaco)}</CartaoVidro>
           </SecaoSeda>
         ) : null}
+
+        <View>
+          {A ? <LinhaSeda icone={Plus} titulo="Acompanhar outra coisa" aoTocar={() => novo()} /> : null}
+          {A ? <DivisorSeda /> : null}
+          {A ? (
+            <LinhaSeda
+              icone={Smile}
+              titulo="Como você está hoje?"
+              aoTocar={() => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' }))}
+            />
+          ) : null}
+          {A ? <DivisorSeda /> : null}
+          {A ? <LinhaSeda icone={CalendarDays} titulo="Sua semana e seu mês" valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined} tomValor="texto-suave" aoTocar={() => router.navigate('/eu/semana')} /> : null}
+          {A ? <DivisorSeda /> : null}
+          <LinhaSeda icone={Compass} titulo="Explorar ferramentas" aoTocar={() => setJanela('explorar')} />
+          <Text style={[s.nota, { color: cores['texto-suave'] }]}>Em Explorar: anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados.</Text>
+        </View>
 
         {/* no Grátis, o cartão do resultado dos hábitos (estratégia do Plus, Gus 05/12/2026) */}
         {A && A.aneis.length && eu ? (
@@ -160,21 +193,25 @@ export default function Eu() {
             />
           </CartaoDoResultado>
         ) : null}
-
-        {/* 3. Também seu: o que era a fileira de atalhos e os dois cartões de anotações e tarefas (DEC-M-022) */}
-        <SecaoSeda titulo="Também seu">
-          <CartaoVidro>
-            {mais.map((l, i) => (
-              <View key={l.k}>
-                {i ? <DivisorSeda /> : null}
-                <LinhaSeda icone={l.icone} titulo={l.titulo} detalhe={l.detalhe} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
-              </View>
-            ))}
-          </CartaoVidro>
-        </SecaoSeda>
-
       </View>
 
+      {/* Explorar ferramentas: o que era "Também seu" (DEC-M-022), a um toque */}
+      <JanelaSeda aberta={janela === 'explorar'} titulo="Explorar ferramentas" aoFechar={() => setJanela('')}>
+        {linhas(mais)}
+      </JanelaSeda>
+      {/* Editar: cada coisa abre a página dela (lá ficam Editar, Pausar e Apagar); embaixo, acompanhar outra e os pausados */}
+      <JanelaSeda aberta={janela === 'editar'} titulo="O que você acompanha" aoFechar={() => setJanela('')}>
+        <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou apagar.</Text>
+        {linhas([
+          ...(A?.aneis ?? []).map(g => ({ k: g.id, icone: iconeDo(g.kind), titulo: g.title, aoTocar: () => abrir(g.id) })),
+          { k: 'novo', icone: Plus, titulo: 'Acompanhar outra coisa', aoTocar: () => novo() },
+          ...(passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
+        ])}
+      </JanelaSeda>
+
+      {ctx ? <JanelaComida g={comida} c={ctx} aoFechar={() => setComida(null)} aoAbrirPagina={() => comida && abrir(comida.id)} /> : null}
+      {ctx ? <JanelaLeitura g={leitura} c={ctx} aoFechar={() => setLeitura(null)} /> : null}
+      {ctx ? <JanelaHumor g={humor} c={ctx} aoFechar={() => setHumor(null)} /> : null}
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
@@ -185,7 +222,9 @@ export default function Eu() {
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
-  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  nota: { fontSize: tam(13), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  notaJanela: { marginTop: 0, marginBottom: ESPACO_SEDA[4] },
   numeroMenor: { fontSize: tam(26), lineHeight: tam(32), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },

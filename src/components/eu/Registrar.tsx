@@ -1320,7 +1320,7 @@ function KcalDeHoje({ g, c }: Props) {
 
 /* o que comeu fora do plano (Gus, 25/10: "uma barra de proteína, um copo de whey"): escolhe na base, diz quanto e soma no dia,
    nas kcal e nos macros. Fica no registro do dia (info.x); o − da linha tira, com Desfazer */
-function ForaDoPlano({ g, c }: Props) {
+export function ForaDoPlano({ g, c }: Props) {
   const { definirDia } = useHabitos();
   const aviso = useAviso();
   const L = extras(g, c),

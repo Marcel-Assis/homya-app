@@ -7,9 +7,9 @@ import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, 
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, MessagesSquare, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MarcaIA, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { Mya, type MomentoMya } from '@/components/ui/mya';
 import { BarraSeda } from '@/components/ui/SedaLista';
@@ -18,7 +18,7 @@ import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
 import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { esperaDoCartao } from '@/dados/regras/esperaDoChat';
-import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
+import { sugestoesDoChat, tipoDaSugestao } from '@/dados/regras/sugestoesIA';
 import {
   MAX_LETRAS,
   aplicarLoteNoServidor,
@@ -436,7 +436,7 @@ export default function Pedir() {
   const semIA = !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
   const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
-  /* o rodapé compacto (Gus 05/12): ao descer a conversa, saem as sugestões, a linha do uso e o menu de baixo, e fica só o campo;
+  /* o rodapé compacto (Gus 05/12): ao descer a conversa, o rodapé afina e fica só o campo (as sugestões e o uso do mês subiram, print 6-ia);
      ao subir, perto do alto ou ao tocar no campo, tudo volta (regra em regras/rodapeDoChat.ts) */
   const menos = useMenosMovimento();
   const [recolhido, setRecolhido] = useState(false);
@@ -486,13 +486,10 @@ export default function Pedir() {
   useEffect(() => {
     fecho.value = menos ? (recolhido ? 1 : 0) : withTiming(recolhido ? 1 : 0, { duration: MOV.normal, easing: MOV.saida });
   }, [recolhido, menos, fecho]);
-  const altSugestoes = useSharedValue(0);
   /* sem o menu de baixo no chat (Gus 10/12/2026, mais espaço): o rodapé aberto só deixa a folga das sugestões */
   const baixoAberto = insets.bottom + ESPACO_SEDA[3];
   const baixoCompacto = insets.bottom + ESPACO_SEDA[2];
   const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
-  const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
-  const escondeDoLeitor = { accessibilityElementsHidden: recolhido, importantForAccessibility: recolhido ? ('no-hide-descendants' as const) : ('auto' as const), 'aria-hidden': recolhido };
   /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
   const [conversas, setConversas] = useState<ConversaSalva[]>([]);
   const [listaAberta, setListaAberta] = useState(false);
@@ -725,15 +722,36 @@ export default function Pedir() {
       </View>
       {/* o alto fica parado (retorno de teste 06/12: a conversa abre no fim e o menu das conversas sumia lá em cima) */}
       <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4] }}>
+        {/* o alto do redesenho aprovado (Gus 10/12/2026, print 6-ia): voltar, o nome no meio com o uso do mês embaixo, e as conversas */}
         <View style={s.topo}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
-            <ChevronLeft color={cores.texto} size={tam(22)} strokeWidth={2.2} />
-            <Text style={[s.voltarTexto, { color: cores.texto }]}>Hoje</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={voltar} style={s.icone}>
+            <ChevronLeft color={cores.texto} size={tam(24)} strokeWidth={2.2} />
           </Pressable>
+          <View style={s.meio}>
+            {/* a Mya e o nome dela (print 10) e, embaixo, o uso do mês em % (print 13): discreto; em aviso a partir de 80%; quando acaba, o envio para */}
+            <View style={s.nomeComMya}>
+              <Mya tamanho={tam(28)} parada />
+              <Text style={[s.nome, { color: cores.texto }]} accessibilityRole="header">
+                Mya
+              </Text>
+            </View>
+            {linhaUso && liberado && !semIA ? (
+              <View style={s.usoTopo} accessibilityLiveRegion="polite">
+                <Text numberOfLines={1} style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores.alerta }]}>
+                  {linhaUso.texto}
+                </Text>
+                {!linhaUso.acabou ? (
+                  <View style={s.usoBarra}>
+                    <BarraSeda parte={linhaUso.pct / 100} tom={linhaUso.tom === 'suave' ? 'ok' : 'alerta'} rotulo={linhaUso.texto} />
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
           <View style={s.botoesTopo}>
             {liberado && conversas.length ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Conversas salvas" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => setListaAberta(true)} style={s.icone}>
-                <MessagesSquare color={cores.texto} size={tam(20)} strokeWidth={2.2} />
+                <History color={cores.texto} size={tam(20)} strokeWidth={2.2} />
               </Pressable>
             ) : null}
             {liberado && ms.length ? (
@@ -742,23 +760,7 @@ export default function Pedir() {
               </Pressable>
             ) : null}
           </View>
-          {/* no meio do alto, a Mya e o nome dela (print 10) */}
-          <View pointerEvents="none" style={s.meioDoTopo}>
-            <Mya tamanho={tam(28)} parada />
-            <Text style={[s.nomeDoTopo, { color: cores.texto }]}>Mya</Text>
-          </View>
         </View>
-        {/* o uso do mês em % (Gus 10/12/2026, print 13): discreto; em aviso a partir de 80%; quando acaba, o envio para */}
-        {linhaUso ? (
-          <View style={s.usoTopo} accessibilityLiveRegion="polite">
-            <Text style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores.alerta }]}>{linhaUso.texto}</Text>
-            {!linhaUso.acabou ? (
-              <View style={s.usoBarra}>
-                <BarraSeda parte={linhaUso.pct / 100} tom={linhaUso.tom === 'suave' ? 'ok' : 'alerta'} rotulo={linhaUso.texto} />
-              </View>
-            ) : null}
-          </View>
-        ) : null}
       </View>
       <ScrollView
         ref={rolagem}
@@ -803,9 +805,32 @@ export default function Pedir() {
           </CartaoVidro>
           </>
         ) : !ms.length ? (
-          <Text style={[s.p, { color: cores['texto-suave'] }]}>
-            Escreva ou fale como falaria com alguém da casa. Eu preparo e nada muda sem você tocar em Aplicar.
-          </Text>
+          <>
+            <Text style={[s.p, { color: cores['texto-suave'] }]}>
+              Escreva ou fale como falaria com alguém da casa. Eu preparo e nada muda sem você tocar em Aplicar.
+            </Text>
+            {/* as sugestões dentro da conversa vazia, uma por cartão, com o que a resposta traz embaixo (print 6-ia) */}
+            {liberado ? (
+              <View style={{ gap: ESPACO_SEDA[2] }}>
+                {botoes.map(t => {
+                  const tipo = tipoDaSugestao(t);
+                  return (
+                    <Pressable key={t} accessibilityRole="button" accessibilityLabel={tipo ? `${t}. ${tipo}` : t} onPress={() => enviar(t)} style={({ pressed }) => [pressed && { opacity: 0.7 }]}>
+                      <CartaoVidro>
+                        <View style={s.sugestao}>
+                          <MarcaIA tamanho={18} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={[s.sugestaoTexto, { color: cores.texto }]}>{t}</Text>
+                            {tipo ? <Text style={[s.sugestaoTipo, { color: cores['texto-suave'] }]}>{tipo}</Text> : null}
+                          </View>
+                        </View>
+                      </CartaoVidro>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </>
         ) : (
           ms.map(m =>
             m.papel === 'pessoa' ? (
@@ -902,22 +927,6 @@ export default function Pedir() {
 
       {liberado && !semIA ? (
         <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[4] }, rodapeAnim]}>
-          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa. Só com a
-              conversa vazia: conversando, ficam embaixo da última resposta, para não cobrir a mensagem enviada (Gus 10/12/2026) */}
-          {!ms.length ? (
-          <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
-            <View style={s.abaixoDasSugestoes} onLayout={e => (altSugestoes.value = e.nativeEvent.layout.height)}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
-                {botoes.map(t => (
-                  <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
-                    <Mya tamanho={tam(20)} parada />
-                    <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </View>
-          </Animated.View>
-          ) : null}
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
@@ -1049,9 +1058,8 @@ const s = StyleSheet.create({
   quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   quemNome: { fontSize: tam(14), fontFamily: FONTE.media },
   myaGrande: { marginBottom: ESPACO_SEDA[3], marginLeft: -tam(10) },
-  meioDoTopo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tam(6) },
-  nomeDoTopo: { fontSize: tam(17), fontFamily: FONTE.media },
-  usoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACO_SEDA[2], marginTop: -tam(4), marginBottom: ESPACO_SEDA[1] },
+  nomeComMya: { flexDirection: 'row', alignItems: 'center', gap: tam(4) },
+  usoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACO_SEDA[2] },
   usoBarra: { width: tam(72) },
   parar: { width: tam(30), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
   seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
@@ -1062,13 +1070,15 @@ const s = StyleSheet.create({
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   propostaTitulo: { flex: 1, fontSize: tam(16), fontFamily: FONTE.media },
   nota: { marginTop: ESPACO_SEDA[2], fontSize: tam(14), fontFamily: FONTE.regular },
-  recolhe: { overflow: 'hidden' },
   esperando: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
   esperandoTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   destaque: { marginTop: tam(2) },
-  abaixoDasSugestoes: { paddingBottom: ESPACO_SEDA[3] },
-  acimaDoUso: { paddingTop: ESPACO_SEDA[3] },
-  uso: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
+  uso: { fontSize: tam(12), lineHeight: tam(16), fontFamily: FONTE.regular, textAlign: 'center' },
+  meio: { flex: 1, alignItems: 'center' },
+  nome: { fontSize: tam(17), fontFamily: FONTE.media },
+  sugestao: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[3] },
+  sugestaoTexto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular },
+  sugestaoTipo: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, marginTop: tam(2) },
   fontes: { gap: tam(2) },
   fonte: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },

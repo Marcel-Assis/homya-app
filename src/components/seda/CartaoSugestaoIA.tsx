@@ -5,10 +5,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
-import { Mya } from '@/components/ui/mya';
+import { ChevronRight, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, ContornoNeon, JanelaSeda, MarcaIA, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -31,10 +30,13 @@ import { tam } from '@/tema/escala';
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
-/* jeito: 'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
-export type JeitoDoCartao = 'cartao' | 'faixa' | 'bolha';
+/* jeito: 'linha' (o padrão desde o redesenho aprovado pelo Gus em 10/12/2026: a ideia numa linha com o contorno da IA, o botão e o X),
+   'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
+export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha';
+/* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
+export const botaoDaLinha = (botao: string) => (botao.length <= 10 ? botao : 'Ver');
 
-export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
+export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores } = useSeda();
@@ -132,13 +134,43 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
   );
   const plus = planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null;
 
+  if (jeito === 'linha') {
+    const curto = !G?.plus && botaoDaLinha(c.botao) !== 'Ver';
+    return (
+      <>
+        <ContornoNeon raio={RAIO_SEDA.cartao}>
+          <CartaoVidro estilo={s.linhaCartao}>
+            <View style={s.linha}>
+              <MarcaIA tamanho={20} />
+              <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={3}>
+                {c.fato}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={curto ? `${c.botao} com a IA: ${c.oferta}` : `Ver a ideia da IA: ${c.fato}`}
+                onPress={() => (curto ? tocar() : setAberto(true))}
+                style={[s.linhaBotao, { backgroundColor: cores.acao }]}>
+                <Text style={[s.linhaBotaoTexto, { color: cores['acao-texto'] }]}>{curto ? c.botao : 'Ver'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={s.linhaFechar}>
+                <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+              </Pressable>
+            </View>
+          </CartaoVidro>
+        </ContornoNeon>
+        {janela}
+        {plus}
+      </>
+    );
+  }
+
   if (jeito === 'faixa')
     return (
       <>
         <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da IA: ${c.fato}`} onPress={() => setAberto(true)}>
           <CartaoVidro>
             <View style={s.faixa}>
-              <Mya tamanho={tam(30)} parada />
+              <MarcaIA tamanho={18} />
               <View style={s.faixaTextos}>
                 <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA MYA</Text>
                 <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
@@ -163,7 +195,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
             accessibilityLabel={`A IA tem uma ideia: ${c.fato}`}
             onPress={() => setAberto(true)}
             style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
-            <Mya tamanho={tam(24)} parada />
+            <MarcaIA tamanho={16} />
             <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
               {c.titulo}
             </Text>
@@ -179,7 +211,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
     <>
       <CartaoVidro>
         <View style={s.topo}>
-          <Mya tamanho={tam(36)} parada />
+          <MarcaIA tamanho={20} />
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
             {c.titulo}
           </Text>
@@ -217,5 +249,11 @@ const s = StyleSheet.create({
     borderRadius: RAIO_SEDA.pilula,
     borderWidth: 1,
   },
+  linhaCartao: { paddingVertical: ESPACO_SEDA[2] },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginVertical: -ESPACO_SEDA[2], marginRight: -ESPACO_SEDA[3] },
+  linhaTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
+  linhaBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
+  linhaFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   bolhaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.media },
 });
