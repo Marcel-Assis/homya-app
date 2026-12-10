@@ -419,7 +419,43 @@ quando o Grátis forma o hábito e o pago tira trabalho ou dá profundidade.
 (já existe) faz a casa sentir, no mês seguinte, o trabalho de recadastrar; o histórico e a IA que planeja ficam no Plus. Critério para voltar ao A:
 se a conversão do presente cair mais de um terço comparada à base atual, nas mesmas condições. Isso é uma **decisão do Gus** (D-12).
 
-**Comandos rápidos (EST-38) no Grátis:** seguem valendo, porque são o Anotar e não a IA. não custam nada e ensinam o hábito de escrever. A cota do Grátis (3 pedidos) fica só para a IA que planeja.
+**Comandos rápidos (EST-38) no Grátis:** seguem valendo, porque são o Anotar e não a IA. não custam nada e ensinam o hábito de escrever. Com a decisão acima, o Grátis não tem mais pedidos à IA.
+
+### 6.3 O que fica no Grátis e o que fica no Plus (aprovado pelo Gus, 10/12)
+
+Esta é a divisão que a tela do Plus, os convites e os textos do app (`PLAN_GRATIS`, `PLAN_PLUS` e as perguntas de `src/dados/regras/planos.ts`) devem seguir.
+
+| | Grátis | Plus |
+|---|---|---|
+| Tarefas, lista do mercado e contas | sim | sim |
+| Anotar rápido ("leite, pão, luz dia 10"), sem IA | sim | sim |
+| Quantas tarefas, hábitos e listas | com limite (30 tarefas por fazer, 3 hábitos, 1 lista além da do mercado) | sem limite |
+| O que se repete volta sozinho (contas e tarefas) | até 3 | sem limite |
+| O Homya percebe e resolve (cartões de sugestão) | vê a sugestão, com o convite do Plus | resolve num toque |
+| Você pede, ele monta (IA do Homya) | não | sim |
+| O dinheiro da casa (Finanças) | explicação e prévia | sim |
+| Resumo da semana com IA | não | sim |
+| Preço de cada coisa do mercado e onde está mais barato | não | sim |
+| Meses anteriores e gráficos | não | sim |
+| Quem fez o quê na casa | não | sim |
+| Bolsos além de Pessoal e Casa | não | sim |
+| Como vão os hábitos (desempenho de cada um) | não | sim |
+
+O presente de 14 dias abre tudo do Plus, com 10 pedidos à IA.
+
+### 6.4 A tela do Plus (aprovada pelo Gus, 10/12 02:34Z)
+
+Prints em `project-files/estrategia/segunda-analise/plus-comparacao-1..4.png`.
+
+- É a **página principal do Plus**: substitui a tela atual, e todo convite do app leva para ela (cartões de sugestão, limites do Grátis, prévias de Finanças).
+- Abre com o resultado ("A casa da Bia e do Rafa no automático") e mostra **um exemplo real para cada recurso do Plus**, sem numeração e nunca mais de um por recurso:
+  percebe e resolve, você pede e ele monta, o que se repete volta sozinho, o dinheiro da casa, resumo da semana, preço de cada coisa do mercado,
+  meses anteriores, quem fez o quê, bolsos e hábitos.
+- Depois, a tabela "Grátis ou Plus" (a da seção 6.3, em linguagem de leigo, sem número de pedidos) e os preços (Mensal e Anual, Só eu e Casa).
+- Textos sem termos técnicos: nada de "pedidos", "IA com Aplicar" ou cotas.
+- **Botão flutuante** (proposto, aguardando ok do print `plus-botao-flutuante.png`): faixa fixa embaixo com "Começar 14 dias de presente" e
+  "Sem cartão · depois, a partir de R$ 10,83 por mês", visível desde o topo; no fim, a faixa fica logo abaixo dos preços e não há um segundo botão.
+- Para fazer junto: tirar das perguntas o "7 dias grátis" e o "cancelar no site", e trocar as listas do Grátis e do Plus pela tabela acima.
 
 ---
 
