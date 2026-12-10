@@ -608,7 +608,7 @@ function FormDaConta({
 /* quem recebe o aviso de conta paga (o gatilho do banco avisa a casa, menos quem marcou; supabase/functions/push onBillPaid): "Marcel", "Ana e Léo", "A casa" */
 function quemSabe(membros: { user_id: string; display_name: string }[], por: string) {
   const outros = membros.filter(m => m.user_id !== por).map(m => m.display_name.split(' ')[0]);
-  return outros.length === 1 ? outros[0] : outros.length === 2 ? `${outros[0]} e ${outros[1]}` : 'Quem mora com você';
+  return outros.length === 1 ? `${outros[0]} recebe` : outros.length === 2 ? `${outros[0]} e ${outros[1]} recebem` : 'Quem mora com você recebe';
 }
 export function JanelaPagar({ alvo, aoFechar, aoAbrirConta }: { alvo: { c: Conta; k: string } | null; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
   return (
@@ -711,7 +711,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-3">
           <Icone icone={Bell} tamanho={18} cor="muted-foreground" />
           <Texto estilo="detalhe" tom="suave" className="flex-1">
-            {`${quemSabe(d.membros, eu ?? '')} recebe o aviso: “${d.membros.find(m => m.user_id === por)?.display_name.split(' ')[0] ?? 'Alguém'} pagou ${c.title}${(lerValor(valor) ?? 0) > 0 ? ` (${brl(lerValor(valor) ?? 0)})` : ''}.”`}
+            {`${quemSabe(d.membros, eu ?? '')} o aviso: “${d.membros.find(m => m.user_id === por)?.display_name.split(' ')[0] ?? 'Alguém'} pagou ${c.title}${(lerValor(valor) ?? 0) > 0 ? ` (${brl(lerValor(valor) ?? 0)})` : ''}.”`}
           </Texto>
         </View>
       ) : null}
