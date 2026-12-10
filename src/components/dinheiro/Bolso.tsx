@@ -108,9 +108,10 @@ export function useFiltroDeBolso(d0: DadosDinheiro, eu: string, varios: boolean,
     () => (bolso != null ? dadosDoBolso(d0, bolso, eu, livre, cfgDe(bolso)) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0),
     [d0, bolso, eu, livre, vista, bolsos.length, cfgDe],
   );
+  /* a Casa primeiro (redesenho aprovado pelo Gus em 10/12/2026: o foco do Homya é a casa); Pessoal e Tudo seguem ao lado */
   const filtros: [string, string][] = [
-    ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
     ['casa', 'Casa'],
+    ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
     ...bolsos.map((b): [string, string] => [`b:${b}`, b]),
     ['tudo', 'Tudo'],
   ];

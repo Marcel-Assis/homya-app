@@ -10,7 +10,6 @@ import { ChevronRight, Download, RefreshCw, X } from 'lucide-react-native';
 
 import { useInstalar } from '@/dados/instalar';
 import type { Plataforma } from '@/dados/regras/instalar';
-import { AvisoLigarNotificacoes, usePedidoDeAvisos } from './LigarAvisos';
 import { Botao, CaixaDoIcone, Grupo, Icone, IconeTile, Janela, Texto, useAviso } from '@/components/ui';
 
 type Passo = { t: string; d?: string };
@@ -34,10 +33,8 @@ const PASSOS_TROCAR: Passo[] = [
 
 export function AvisoInstalar() {
   const { caso, plataforma, podeNoToque, instalarNoToque, agoraNao } = useInstalar();
-  /* um aviso por vez no alto do Hoje: ligar as notificações vem antes de instalar (Gus, 12/11) */
-  const avisos = usePedidoDeAvisos('hoje');
+  /* ligar as notificações saiu daqui (redesenho de 10/12/2026): vira o ponto no sino e mora na janela Avisos */
   const [aberta, setAberta] = useState(false);
-  if (avisos.pedido) return <AvisoLigarNotificacoes lugar="hoje" p={avisos} />;
   if (!caso) return null;
   const antigo = caso === 'icone-antigo';
   const titulo = antigo ? 'Troque pelo ícone novo' : plataforma === 'iphone' ? 'Instale o Homya no iPhone' : 'Instale o Homya no celular';

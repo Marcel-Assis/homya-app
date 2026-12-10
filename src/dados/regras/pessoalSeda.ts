@@ -29,7 +29,7 @@ export function voceHoje(ativos: Habito[], c: Ctx): { feitos: number; total: num
   return { feitos, total: ativos.length, linhas };
 }
 
-/* o que o campo da IA sugere no Pessoal (troca a cada 1,5 s) */
+/* o que o campo da IA sugere no Pessoal (troca a cada 3 s) */
 export function sugestoesDoPessoal(o: { habito?: string | null }): string[] {
   const L = ['Quero beber 2 litros de água por dia'];
   if (o.habito) L.push(`Como fui em ${o.habito.toLowerCase()} este mês?`);
@@ -38,3 +38,46 @@ export function sugestoesDoPessoal(o: { habito?: string | null }): string[] {
   L.push('Me lembrar de ligar para a minha mãe no domingo');
   return L;
 }
+
+/* ---------- Seu espaço (redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registrar) ---------- */
+
+/* o que cada linha de "O que você acompanha" faz no toque da direita: soma um copo na hora (água), abre a folha curta (comida e
+   leitura), marca o dia (hábito simples), soma 1 (contador), começa (respirar, luta) ou abre a página (treino, sono e o resto) */
+export type ToqueDoEspaco = 'copo' | 'comida' | 'leitura' | 'marcar' | 'somar' | 'respirar' | 'lutar' | 'pagina';
+export function toqueDoEspaco(kind: string, dietaHoje = true): ToqueDoEspaco {
+  if (kind === 'water') return 'copo';
+  if (kind === 'diet') return dietaHoje ? 'comida' : 'pagina';
+  if (kind === 'read') return 'leitura';
+  if (kind === 'habit') return 'marcar';
+  if (kind === 'count') return 'somar';
+  if (kind === 'calm') return 'respirar';
+  if (kind === 'fight') return 'lutar';
+  return 'pagina';
+}
+
+/* o humor sai da lista: ele vira a linha "Como você está hoje?", que abre as carinhas */
+export const naListaDoEspaco = (ativos: Habito[]) => ativos.filter(g => g.kind !== 'mood');
+
+/* a linha do sono: a última noite e o alvo, como "Ontem: 6h54 · alvo 8h" */
+export function detalheDoSono(h: number | null, alvo: number) {
+  const a = alvo > 0 ? ` · alvo ${horas(alvo).replace(/h00$/, 'h')}` : '';
+  return h != null && h > 0 ? `Ontem: ${horas(h)}${a}` : `Sem registro de ontem${a}`;
+}
+
+/* a linha da comida: as kcal do dia contra a meta, ou as refeições marcadas quando ainda não há meta */
+export function detalheDaComida(comeu: number, alvo: number | null, refeicoes: { feitas: number; total: number }) {
+  const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
+  if (alvo && alvo > 0) return `${n(comeu)} de ${n(alvo)} kcal`;
+  return refeicoes.total ? `${refeicoes.feitas} de ${refeicoes.total} refeições` : `${n(comeu)} kcal hoje`;
+}
+
+/* a folha "Quantas páginas hoje?": os atalhos de 5, 10 e 20 páginas e, quando o livro tem o total, "Terminei o livro" */
+export function paginasDaFolha(livro: { at?: number; n?: number } | null) {
+  const at = livro?.at || 0,
+    falta = livro?.n ? Math.max(0, livro.n - at) : 0;
+  return { atalhos: [5, 10, 20].filter(p => !falta || p <= falta), terminar: falta > 0 ? falta : null };
+}
+export const paginaDepois = (livro: { at?: number; n?: number } | null, n: number) => {
+  const at = (livro?.at || 0) + Math.max(0, n);
+  return livro?.n ? Math.min(at, livro.n) : at;
+};

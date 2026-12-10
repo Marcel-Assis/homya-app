@@ -10,7 +10,9 @@ import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, 
 import { BlurView } from 'expo-blur';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import { Check, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, Plus, type LucideIcon } from 'lucide-react-native';
+
+import { MarcaIA } from './MarcaIA';
 
 import { useSeda } from '@/tema/TemaProvider';
 import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
@@ -144,42 +146,59 @@ function useMenosMovimento() {
   return menos;
 }
 
-/* compacto: a pílula de 44 px do alto da TelaSeda (Gus 05/12/2026, topo mais enxuto): sem os pontinhos, letra menor */
+/* compacto: a pílula de 44 px de baixo da TelaSeda (Gus 05/12/2026, topo mais enxuto): sem os pontinhos, letra menor */
 /* contador: quantos pedidos da IA restam no mês (regras/usoIA.ts), na ponta direita do campo, em tom de status */
-export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador }: { sugestoes: string[]; aoTocar: () => void; compacto?: boolean; solido?: boolean; contador?: { texto: string; rotulo: string; tom: 'suave' | 'alerta' | 'erro' } | null }) {
+/* aoMais (redesenho aprovado pelo Gus 10/12/2026, etapa 1): o + mora dentro do campo, à esquerda, e abre o Criar da aba (o botão
+   redondo flutuante saiu das abas). Anotar à mão e pedir à IA ficam no mesmo lugar. Com ele, o campo começa no convite
+   (dica: "Peça ou anote algo…") e depois mostra as sugestões da aba entre aspas, uma de cada vez. */
+export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador, aoMais, dica }: { sugestoes: string[]; aoTocar: () => void; compacto?: boolean; solido?: boolean; contador?: { texto: string; rotulo: string; tom: 'suave' | 'alerta' | 'erro' } | null; aoMais?: () => void; dica?: string }) {
   const { cores } = useSeda();
   const menos = useMenosMovimento();
   const [i, setI] = useState(0);
-  const n = sugestoes.length;
+  const frases = dica ? [dica, ...sugestoes] : sugestoes;
+  const n = frases.length;
   useEffect(() => {
     if (menos || n < 2) return;
     const t = setInterval(() => setI(x => (x + 1) % n), TROCA_DA_SUGESTAO_MS);
     return () => clearInterval(t);
   }, [menos, n]);
-  const atual = sugestoes[i % Math.max(n, 1)] ?? '';
+  const atual = frases[i % Math.max(n, 1)] ?? '';
+  const ehDica = !!dica && atual === dica;
+  const exemplo = sugestoes[0] ?? '';
   return (
-    <Pressable onPress={aoTocar} accessibilityRole="search" accessibilityLabel={`Pedir ao Homya. Exemplo: ${atual}${contador ? `. ${contador.rotulo}` : ''}`} style={compacto ? s.campoCompactoToque : undefined}>
+    <View style={compacto ? s.campoCompactoToque : undefined}>
       <ContornoNeon raio={compacto ? RAIO_SEDA.pilula : RAIO_SEDA.campo}>
         <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
-          <View style={compacto ? s.campoCompactoDentro : s.campo}>
-            <Sparkles color={cores['texto-suave']} size={tam(compacto ? 18 : 20)} strokeWidth={traco(tam(compacto ? 18 : 20))} />
-            <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
-              “{atual}”
-            </Text>
-            {contador ? (
-              <Text style={[s.contador, { color: contador.tom === 'suave' ? cores['texto-suave'] : cores[contador.tom] }]}>{contador.texto}</Text>
+          <View style={compacto ? [s.campoCompactoDentro, aoMais && s.campoComMais] : s.campo}>
+            {aoMais ? (
+              <Pressable onPress={aoMais} accessibilityRole="button" accessibilityLabel="Criar: anotar à mão" hitSlop={4} style={[s.maisDoCampo, { backgroundColor: cores.superficie }]}>
+                <Plus color={cores.texto} size={tam(20)} strokeWidth={traco(tam(20))} />
+              </Pressable>
             ) : null}
-            {n > 1 && !compacto ? (
-              <View style={s.pontos}>
-                {sugestoes.map((x, k) => (
-                  <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
-                ))}
-              </View>
-            ) : null}
+            <Pressable
+              onPress={aoTocar}
+              accessibilityRole="search"
+              accessibilityLabel={`Pedir ao Homya. Exemplo: ${ehDica ? exemplo : atual}${contador ? `. ${contador.rotulo}` : ''}`}
+              style={s.campoToque}>
+              {aoMais ? null : <MarcaIA tom="suave" tamanho={compacto ? 18 : 20} />}
+              <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
+                {ehDica ? atual : `“${atual}”`}
+              </Text>
+              {contador ? (
+                <Text style={[s.contador, { color: contador.tom === 'suave' ? cores['texto-suave'] : cores[contador.tom] }]}>{contador.texto}</Text>
+              ) : null}
+              {n > 1 && !compacto ? (
+                <View style={s.pontos}>
+                  {frases.map((x, k) => (
+                    <View key={x} style={[s.ponto, { backgroundColor: k === i % n ? cores['texto-suave'] : cores.barra }]} />
+                  ))}
+                </View>
+              ) : null}
+            </Pressable>
           </View>
         </CartaoVidro>
       </ContornoNeon>
-    </Pressable>
+    </View>
   );
 }
 
@@ -257,9 +276,15 @@ type LinhaAgendaProps = {
   rotuloTocar?: string;
   /* no lugar da data, uma figura (o ícone do produto na lista de Compras) */
   figura?: ReactNode;
+  /* sem a coluna da data (a lista de Compras: só a faixa, o nome e o detalhe; redesenho de 10/12/2026) */
+  semData?: boolean;
+  /* o check maior (o modo mercado, para tocar com o carrinho na mão) */
+  grande?: boolean;
+  /* no lugar do check, a ação escrita numa pílula ("Paguei" em Finanças, redesenho de 10/12/2026) */
+  acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -271,14 +296,14 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         style={s.agendaToque}
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
-        <View style={s.data}>
+        {semData ? null : <View style={s.data}>
           {figura ?? (
             <>
               {semana ? <Text style={[s.semana, s.semanaCentro, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
               {dia ? <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text> : null}
             </>
           )}
-        </View>
+        </View>}
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
@@ -294,7 +319,16 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
-      {aoMarcar ? (
+      {acao ? (
+        <Pressable
+          onPress={acao.aoTocar}
+          accessibilityRole="button"
+          accessibilityLabel={acao.rotulo ?? `${acao.titulo}: ${nome}`}
+          hitSlop={4}
+          style={({ pressed }) => [s.acaoLinha, { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Text style={[s.acaoLinhaTexto, { color: cores.texto }]}>{acao.titulo}</Text>
+        </Pressable>
+      ) : aoMarcar ? (
       <Pressable
         onPress={aoMarcar}
         hitSlop={10}
@@ -302,8 +336,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         accessibilityRole="checkbox"
         accessibilityState={{ checked: feito }}
         accessibilityLabel={nome}>
-        <View style={[s.check, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
-          {feito ? <Check color={cores.fundo} size={tam(14)} strokeWidth={3} /> : null}
+        <View style={[s.check, grande && s.checkGrande, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
+          {feito ? <Check color={cores.fundo} size={tam(grande ? 18 : 14)} strokeWidth={3} /> : null}
         </View>
       </Pressable>
       ) : (
@@ -383,6 +417,9 @@ const s = StyleSheet.create({
   campoCompacto: { borderRadius: RAIO_SEDA.pilula },
   campoCompactoDentro: { flexDirection: 'row', alignItems: 'center', gap: tam(8), minHeight: ESPACO_SEDA.toque - 2, margin: -ESPACO_SEDA[5], paddingHorizontal: ESPACO_SEDA[4] },
   campoCompactoTexto: { fontSize: tam(15) },
+  campoComMais: { paddingLeft: tam(6) },
+  campoToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: tam(8), alignSelf: 'stretch' },
+  maisDoCampo: { width: tam(38), height: tam(38), borderRadius: tam(19), alignItems: 'center', justifyContent: 'center' },
   contador: { fontSize: tam(13), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   pontos: { flexDirection: 'row', gap: tam(3) },
   ponto: { width: tam(4), height: tam(4), borderRadius: tam(2) },
@@ -406,6 +443,9 @@ const s = StyleSheet.create({
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
   checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
+  checkGrande: { width: tam(30), height: tam(30), borderRadius: tam(15) },
+  acaoLinha: { minHeight: ESPACO_SEDA.toque - 6, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  acaoLinhaTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   check: { width: tam(24), height: tam(24), borderRadius: tam(12), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   menu: {
     height: MENU_SEDA.altura,

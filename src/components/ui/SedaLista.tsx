@@ -7,6 +7,10 @@
    - ChaveSeda: o liga/desliga (no lugar do Switch do sistema);
    - AbasSeda: as abas sublinhadas que trocam o que a tela mostra (Pessoal · Casa · Tudo), o padrão de filtro da Seda (Gus, 04/12/2026:
      "o seletor de bolso do B, grava esse padrão pras outras telas"); rolam para o lado quando não cabem, com o + no fim.
+   Do redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, a ordem comum das abas):
+   - BotaoPilula: o botão pequeno da ação na própria linha (Feito, Já paguei, Paguei), invertido no principal;
+   - LinhaAtencao: a linha de "Precisa da sua atenção" (data, faixa, o nome, o status colorido e as ações embaixo);
+   - LinhaRecolhida: o que já foi feito (ou o que vem amanhã) numa linha que abre ("1 feita ›").
    Cores só de useSeda(); letras da Hanken Grotesk. */
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -80,6 +84,80 @@ export function LinhaSeda({ icone: I, titulo, detalhe, valor, tomValor, aoTocar,
       </Pressable>
       {fim}
     </View>
+  );
+}
+
+export function BotaoPilula({ titulo, aoTocar, principal, rotulo }: { titulo: string; aoTocar: () => void; principal?: boolean; rotulo?: string }) {
+  const { cores } = useSeda();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo ?? titulo}
+      onPress={aoTocar}
+      style={({ pressed }) => [s.pilulaBotao, { backgroundColor: principal ? cores.acao : cores.superficie, borderColor: principal ? cores.acao : cores.borda }, pressed && { opacity: 0.7 }]}>
+      <Text style={[s.pilulaBotaoTexto, { color: principal ? cores['acao-texto'] : cores.texto }]}>{titulo}</Text>
+    </Pressable>
+  );
+}
+
+type LinhaAtencaoProps = {
+  /* a coluna da esquerda: a sigla do dia ('QUA') e o número ('9') */
+  semana: string;
+  dia: string;
+  faixa: CorSeda;
+  nome: string;
+  /* o status ("venceu ontem · Casa", "vence hoje · você paga"), na cor do tom */
+  detalhe?: string;
+  tom: Extract<CorSeda, 'erro' | 'alerta'>;
+  aoTocar?: () => void;
+  acoes: { titulo: string; aoTocar: () => void; principal?: boolean; rotulo?: string }[];
+};
+
+export function LinhaAtencao({ semana, dia, faixa, nome, detalhe, tom, aoTocar, acoes }: LinhaAtencaoProps) {
+  const { cores } = useSeda();
+  return (
+    <View style={s.atencao}>
+      <View style={s.atencaoData}>
+        {semana ? <Text style={[s.atencaoSemana, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
+        {dia ? <Text style={[s.atencaoDia, { color: cores.texto }]}>{dia}</Text> : null}
+      </View>
+      <View style={[s.atencaoFaixa, { backgroundColor: cores[faixa] }]} />
+      <View style={s.atencaoCorpo}>
+        <Pressable onPress={aoTocar} disabled={!aoTocar} accessibilityRole={aoTocar ? 'button' : undefined} accessibilityLabel={[nome, detalhe].filter(Boolean).join(', ')}>
+          <Text style={[s.atencaoNome, { color: cores.texto }]}>{nome}</Text>
+          {detalhe ? <Text style={[s.atencaoDetalhe, { color: cores[tom] }]}>{detalhe}</Text> : null}
+        </Pressable>
+        <View style={s.atencaoAcoes}>
+          {acoes.map(a => (
+            <BotaoPilula key={a.titulo} {...a} />
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+export function LinhaRecolhida({ titulo, detalhe, aberta, aoTocar, rotulo }: { titulo: string; detalhe?: string; aberta?: boolean; aoTocar: () => void; rotulo?: string }) {
+  const { cores } = useSeda();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo ?? [titulo, detalhe].filter(Boolean).join(', ')}
+      accessibilityState={aberta === undefined ? undefined : { expanded: aberta }}
+      onPress={aoTocar}
+      style={({ pressed }) => [s.recolhida, pressed && { opacity: 0.6 }]}>
+      <View style={s.linhaTexto}>
+        <Text style={[s.recolhidaTitulo, { color: cores.texto }]}>{titulo}</Text>
+        {detalhe ? (
+          <Text style={[s.recolhidaDetalhe, { color: cores['texto-suave'] }]} numberOfLines={1}>
+            {detalhe}
+          </Text>
+        ) : null}
+      </View>
+      <View style={aberta ? s.virada : undefined}>
+        <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={traco(tam(18))} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -217,6 +295,21 @@ const s = StyleSheet.create({
   fichaMais: { paddingHorizontal: tam(12) },
   fichaTexto: { fontSize: tam(15), fontFamily: FONTE.media },
   fichaValor: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  pilulaBotao: { minHeight: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pilulaBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
+  atencao: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[3] },
+  atencaoData: { width: 40, alignItems: 'center', paddingTop: tam(2) },
+  atencaoSemana: { fontSize: tam(11), letterSpacing: tam(1), fontFamily: FONTE.regular },
+  atencaoDia: { fontSize: tam(17), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  atencaoFaixa: { width: tam(3), borderRadius: RAIO_SEDA.faixa },
+  atencaoCorpo: { flex: 1, gap: ESPACO_SEDA[3] },
+  atencaoNome: { fontSize: tam(17), fontFamily: FONTE.media },
+  atencaoDetalhe: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: tam(2) },
+  atencaoAcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO_SEDA[2] },
+  recolhida: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: ESPACO_SEDA[2] },
+  recolhidaTitulo: { fontSize: tam(16), fontFamily: FONTE.regular },
+  recolhidaDetalhe: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: tam(2) },
+  virada: { transform: [{ rotate: '90deg' }] },
 });
 
 /* ChaveSeda: o liga/desliga da Seda (Gus, 04/12/2026: o Switch do sistema "destoa de todo o design"). Uma pílula de contorno fino;

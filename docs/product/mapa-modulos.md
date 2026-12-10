@@ -82,24 +82,24 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | habitos | sync | casa | dinheiro | perfil | compras | plus | hoje | gamificacao | tarefas | habitos.saude |
+| de \ para | design-system | habitos | sync | casa | perfil | dinheiro | compras | plus | hoje | gamificacao | tarefas | habitos.saude |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 3 |  |  | 2 |  |  | 1 |  | 1 |  |
-| **habitos** | 76 | · | 12 | 1 | 2 | 6 | 7 | 19 | 9 |  |  | 41 |
-| **sync** | 5 | 5 | · | 3 | 8 | 3 | 2 |  | 3 | 2 | 2 |  |
-| **casa** | 66 | 3 | 38 | · | 4 | 16 | 1 | 7 | 8 | 23 | 7 |  |
-| **dinheiro** | 83 |  | 38 |  | · | 10 | 12 | 22 | 13 |  |  |  |
-| **perfil** | 82 | 9 | 23 | 6 | 4 | · | 3 | 5 | 3 | 9 |  | 4 |
-| **compras** | 60 |  | 26 | 4 | 5 | 2 | · | 10 | 1 | 1 |  |  |
-| **plus** | 36 |  | 5 |  | 6 | 3 | 1 | · | 1 |  |  |  |
-| **hoje** | 15 | 7 | 9 | 4 | 3 | 3 | 2 |  | · | 2 | 2 |  |
-| **gamificacao** | 16 |  | 9 | 12 |  | 6 |  | 2 | 1 | · |  |  |
-| **tarefas** | 15 | 4 | 6 | 4 |  | 2 | 2 | 4 | 7 |  | · |  |
+| **design-system** | · |  | 3 |  | 2 |  |  |  | 1 |  | 1 |  |
+| **habitos** | 76 | · | 12 | 1 | 6 | 2 | 7 | 19 | 9 |  |  | 41 |
+| **sync** | 5 | 5 | · | 3 | 3 | 8 | 2 |  | 3 | 2 | 2 |  |
+| **casa** | 66 | 3 | 38 | · | 16 | 5 | 1 | 7 | 7 | 23 | 6 |  |
+| **perfil** | 82 | 11 | 23 | 6 | · | 4 | 3 | 5 | 3 | 9 |  | 4 |
+| **dinheiro** | 83 |  | 38 |  | 10 | · | 12 | 22 | 12 |  |  |  |
+| **compras** | 64 |  | 26 | 4 | 2 | 5 | · | 10 | 1 | 1 |  |  |
+| **plus** | 36 |  | 5 |  | 3 | 6 | 1 | · | 1 |  |  |  |
+| **hoje** | 15 | 7 | 9 | 4 | 3 | 3 | 2 |  | · | 2 | 3 |  |
+| **gamificacao** | 16 |  | 9 | 12 | 6 |  |  | 2 | 1 | · |  |  |
+| **tarefas** | 15 | 4 | 6 | 4 | 2 |  | 2 | 4 | 7 |  | · |  |
 | **habitos.saude** | 11 | 18 |  |  |  |  |  | 1 |  |  |  | · |
 
 ## Ciclos
 
-Entre arquivos (imports de valor, sem tipos): `src/components/hoje/Instalar.tsx` → `src/components/hoje/LigarAvisos.tsx`.
+Entre arquivos (imports de valor, sem tipos): nenhum.
 
 Entre módulos: 1 ciclo(s); o maior junta 33 módulos (agenda, assistente, auth, busca, carro, casa, compras, design-system, dinheiro, filmes, gamificacao, habitos, habitos.corrida, habitos.dieta, habitos.estudo, habitos.leitura, habitos.saude, habitos.treino, hoje, notas, notificacoes, observabilidade, onboarding, perfil, personalizacao, plus, projetos, remedios, rotina, shell, sync, tarefas, widgets). Motivo principal: `src/dados/dados.tsx` (o provedor de dados de todas as telas) importa regras de quase todos os módulos e quase todos importam ele. Veja [arquitetura/diagnostico.md](arquitetura/diagnostico.md).
 
