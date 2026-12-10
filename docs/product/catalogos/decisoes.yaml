@@ -1545,3 +1545,14 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: 'Se a pessoa puder dar outro nome à Mya (hoje "Nome" ainda não foi aprovado).'
+- id: DEC-M-073
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Repensar onde ficam o campo da Mya e o +" (projeto Homya): "a mya pode ficar flutuante mais pra cima, e o + onde sempre esteve?" às 12:56Z, "prefiro a 1, a mia pode ser do tamanho do +?" às 12:58Z, "prefiro ela solta, sem fundo" às 12:59Z e "pode" às 13:01Z (prints project-files/mya-e-mais)'
+  texto: 'O campo da Mya de baixo sai das 5 abas e a própria Mya vira um botão flutuante: solta, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +, que fica no lugar de sempre, logo acima do menu. Ela tem a aparência que a pessoa escolheu em Sua Mya, fica animada (respira e pisca; parada com "reduzir movimento") e apagada no Grátis; some ao rolar e volta com o +. O toque abre o chat já pronto para escrever. Ao abrir o chat, a última conversa continua se a última mensagem foi há menos de 1 hora; depois disso começa uma conversa nova, e a antiga fica em Conversas. Substitui a parte da DEC-M-033 que punha o campo da IA acima do menu.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem testa não achar a Mya ou confundir a Mya com o +.

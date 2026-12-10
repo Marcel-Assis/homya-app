@@ -19,6 +19,7 @@ import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
+import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
@@ -266,7 +267,7 @@ export default function Hoje() {
       rolagem={rolagem}
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('index'))) }}>
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))) }}>
       {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
       {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
       <>

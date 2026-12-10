@@ -475,7 +475,7 @@ export function BoasVindas() {
         <Linha icone={Repeat2} titulo={sozinho ? 'Tarefas da casa' : 'Tarefas e a vez de cada um'} valor="na Casa" />
         <Linha icone={Wallet} titulo="Contas do mês" valor="em Finanças" />
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor="em Compras" />
-        <Linha icone={Sparkles} titulo="Pedir à Mya" valor="no campo do alto" />
+        <Linha icone={Sparkles} titulo="Pedir à Mya" valor="no canto, acima do +" />
       </Grupo>
     );
     rodape = <Botao titulo="Começar" onPress={() => void terminar()} />;

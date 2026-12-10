@@ -163,6 +163,9 @@ export const ALTURA_DO_CAMPO_EMBAIXO = 56;
 /* onde o campo da IA de baixo para: acima do menu de vidro, com o vão */
 export const BAIXO_DO_CAMPO_IA = tam(68) + tam(8) + tam(12);
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
+/* os botões redondos flutuantes (o + e a Mya, Gus 10/12/2026: a Mya do tamanho do +) e onde o primeiro deles fica, logo acima do menu */
+export const TAMANHO_DO_FLUTUANTE = 56;
+export const ALTURA_DO_MENU_COM_FOLGA = MENU_SEDA.altura + 8 + 16;
 /* as sugestões do campo da IA trocam a cada 3 s (era 1,5 s; redesenho da etapa 1 aprovado pelo Gus em 10/12/2026) */
 export const TROCA_DA_SUGESTAO_MS = 3000;
 /* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */

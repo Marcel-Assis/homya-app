@@ -15,18 +15,15 @@ import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, TAMANHO_DO_FLUTUANTE } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { MOV } from './Movimento';
-import { CampoIA } from './Seda';
+import { Mya } from './mya';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
-import { useUsoGuardado } from '@/dados/usoIA';
-import { contadorDoCampo } from '@/dados/regras/usoIA';
-import { mesChave } from '@/lib/datas';
 
 type Props = {
   /* a linha pequena de cima ("QUINTA, 3 DE DEZEMBRO") e o título grande ("Boa noite, Gus.") */
@@ -38,8 +35,8 @@ type Props = {
   aoLadoDoTitulo?: ReactNode;
   /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
-  /* o campo da IA de baixo (toda aba tem, sem botão de IA). aoMais: o + dentro do campo, que abre o Criar da aba (redesenho
-     aprovado pelo Gus em 10/12/2026: o botão redondo flutuante saiu); dica: o convite que abre a fila de frases */
+  /* a Mya flutuante de toda aba (Gus 10/12/2026: o campo da Mya de baixo saiu, a Mya virou botão acima do +). aoTocar abre o chat;
+     sugestoes, aoMais e dica ficaram de quando era campo e não aparecem mais */
   ia?: { sugestoes: string[]; aoTocar: () => void; aoMais?: () => void; dica?: string };
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
@@ -90,7 +87,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0),
+          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0), /* a Mya ocupa o lugar que era do campo */
           paddingHorizontal: ESPACO_SEDA[6],
         }}>
         <View style={s.topo}>
@@ -123,12 +120,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         <View style={s.conteudo}>{children}</View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* o campo da IA fica parado logo acima do menu, perto do polegar (Gus, 05/12/2026, DEC-M-032); o + sobe para cima dele.
-          Em Compras, o carrinho fica no mesmo lugar do + (Gus 08/12/2026: estava ao lado do campo, na mesma linha) */}
+      {/* a Mya flutuante fica logo acima do +, no canto do polegar (Gus 10/12/2026); o + voltou ao lugar de sempre, logo acima do menu */}
       {ia ? (
-        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
-          <CampoIAComContador ia={ia} />
-        </Embaixo>
+        <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3]} aoTocar={ia.aoTocar} />
       ) : fixo ? (
         <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
           <View style={s.fixo}>{fixo}</View>
@@ -153,10 +147,32 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   );
 }
 
-/* o campo de baixo com quantos pedidos da IA restam no mês (o último número que o servidor mandou, guardado no aparelho) */
-function CampoIAComContador({ ia }: { ia: NonNullable<Props['ia']> }) {
-  const uso = useUsoGuardado();
-  return <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoMais={ia.aoMais} dica={ia.dica} contador={contadorDoCampo(uso, mesChave())} />;
+/* A Mya flutuante (Gus 10/12/2026, prints mya-e-mais/mya-tamanho-do-mais, opção 1A): o campo da Mya saiu de baixo e a própria Mya
+   virou um botão redondo de vidro do tamanho do +, logo acima dele, no canto do polegar. Tem as animações e a aparência que a
+   pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Some e volta com o + ao rolar.
+   O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
+const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
+function MyaFlutuante({ baixo, aoTocar }: { baixo: number; aoTocar: () => void }) {
+  const escondido = useMaisEscondido();
+  const v = useSharedValue(1);
+  useEffect(() => {
+    v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
+  }, [escondido, v]);
+  const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
+  return (
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
+      <Pressable
+        onPress={aoTocar}
+        accessibilityRole="button"
+        accessibilityLabel="Falar com a Mya"
+        style={({ pressed }) => [s.myaBotao, { transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
+        {/* solta, sem fundo (Gus 10/12/2026 12:59Z), com o corpo da largura do + (o corpo ocupa 112 de 200 do desenho) */}
+        <View pointerEvents="none" style={s.myaDesenho}>
+          <Mya tamanho={TAMANHO_DA_MYA} />
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
 }
 
 /* o sino num botão redondo de contorno fino; o número do que espera resposta no canto, invertido */
@@ -185,6 +201,10 @@ const s = StyleSheet.create({
   tela: { flex: 1 },
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
+  myaFlutuante: { position: 'absolute', right: 16 },
+  myaBotao: { width: TAMANHO_DO_FLUTUANTE, height: TAMANHO_DO_FLUTUANTE, borderRadius: TAMANHO_DO_FLUTUANTE / 2, overflow: 'visible' },
+  /* o desenho é maior que o corpo (estrela e brilho em volta): o corpo (x 44 a 156, y 62 a 154 em 200) cai em cima do botão */
+  myaDesenho: { position: 'absolute', left: -TAMANHO_DA_MYA * 0.22, top: -TAMANHO_DA_MYA * 0.31 + (TAMANHO_DO_FLUTUANTE - TAMANHO_DA_MYA * 0.46) / 2 },
   campoBaixo: { position: 'absolute', left: ESPACO_SEDA[4], right: ESPACO_SEDA[4], flexDirection: 'row', alignItems: 'center' },
   fixo: { flex: 1 },
   abas: { marginTop: ESPACO_SEDA[3] },

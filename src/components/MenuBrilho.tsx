@@ -22,7 +22,7 @@ import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -180,8 +180,9 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
-  /* o + (e o carrinho, em Compras) sobe acima do campo da IA, no mesmo lugar em todas as abas (Gus 08/12/2026) */
-  const baixoDoMais = ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
+  /* o + no lugar de sempre, logo acima do menu, em todas as abas; nas 5 abas a Mya flutuante fica logo acima dele (Gus 10/12/2026:
+     o campo da Mya de baixo saiu) */
+  const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'financas' && semDinheiro) return [];

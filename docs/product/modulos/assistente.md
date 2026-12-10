@@ -56,6 +56,8 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 - Pesquisa na web pela busca da própria API (web_search_20250305 no Haiku), no máximo 2 por mensagem, só quando precisa de algo atual ou a pessoa pede; cada busca (US$ 0,01) entra no custo da pessoa e as fontes (só https, até 4; quando a resposta não cita nenhuma, os até 3 sites que a busca trouxe) aparecem como links embaixo da resposta (Gus 04/12, DEC-M-026). (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#fontesDa`)
 - Os blocos de leitura rodam na hora; os que mudam o Homya viram proposta (até 12 por resposta; duas ou mais formam um pacote, num cartão só com um Aplicar e um Desfazer para tudo, aplicado numa ida só ao servidor) e só são aplicados quando a pessoa toca em Aplicar; o cartão aprovado é a confirmação das destrutivas. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#conversar`)
 - Cartão prometido (retorno de teste 06/12/2026: "é só tocar em Aplicar" sem cartão): se a resposta fala em Aplicar ou no cartão e nenhum bloco foi chamado, a IA é cobrada uma vez para chamar os blocos; se ainda assim não vier proposta, a resposta vira "Não consegui montar o cartão desta vez", nunca a promessa. As linhas "(Propostas: …)" do histórico que a IA copiar saem do texto. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#prometeCartao`)
+- A Mya flutuante (Gus 10/12/2026, DEC-M-073): nas 5 abas, o campo da Mya de baixo saiu e a própria Mya é um botão solto, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +. Tem a aparência de Sua Mya, fica animada e apagada no Grátis, e some e volta com o + ao rolar. Ao abrir o chat, a última conversa continua se foi há menos de 1 hora; senão começa uma nova (a antiga fica em Conversas). (`assistente.chat-h2`; evidência: `src/dados/focoDoChat.ts#continuaAConversa`)
+- O botão da Mya (antes o campo) abre o chat já pronto para escrever, com o cursor no campo e o teclado aberto (Gus 10/12/2026: "tenho que clicar novamente"). O pedido de foco vale uma vez e por 2,5 s: voltar ao chat depois não puxa o teclado. Na web do iPhone, o próprio toque põe o foco num campo invisível de passagem (o Safari só abre o teclado no toque) e o chat troca para o campo dele; sem o ok da IA ou sem pedidos no mês, o campo de passagem some e o teclado desce. (`assistente.chat-h2`; evidência: `src/dados/focoDoChat.ts#pedirFocoNoChat`)
 - O alto do chat (Hoje, Conversas, Nova conversa) fica parado acima da rolagem: a conversa abre no fim e o menu continua à vista (retorno de teste 06/12/2026). (`assistente.chat-h2`; evidência: `src/app/(abas)/pedir.tsx#Pedir`)
 - O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/chat.ts#resumoDaProposta`)
 - Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat. (`assistente.chat-h2`; evidência: `supabase/functions/homya-mcp/index.ts#antesDeAplicar`)
@@ -102,13 +104,13 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (21 arquivos, 4240 linhas)
+## Código (22 arquivos, 4334 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 1167 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 1207 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 827 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/eu/SuaMya.tsx` | 327 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
@@ -122,6 +124,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/EscolhasDaIA.tsx` | 76 | As peças do cartão da IA com escolhas (Gus 10/12/2026, print 8-ia-proposta): | useCasaDoCartao, useEscolhas, Escolhas, Marca |
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
+| `src/dados/focoDoChat.ts` | 54 | O campo da Mya das abas abre o chat já pronto para escrever (Gus 10/12/2026: | soltarCampoDePassagem, pedirFocoNoChat, tomarFocoDoChat, CONTINUA_A_CONVERSA_MS, continuaAConversa |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
 | `src/dados/regras/usoIA.ts` | 36 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | AVISO_DO_USO, usoEmPorcento, contadorDoCampo |
 | `src/dados/regras/fala.ts` | 33 | As regras da fala transcrita (src/dados/fala.ts): | LINGUA_DA_FALA, juntarFala, mensagemDoErroDaFala |
@@ -140,9 +143,9 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
+`__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (10)
+## Decisões do proprietário (11)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -156,3 +159,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-069` Gus, 10/12/2026: A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5… (thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1))
 - `DEC-M-072` Gus, 10/12/2026: Sua Mya ganha o lote 2: Prontas para usar (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa), formas Mochi, Ovo, Nuvem e Estrela, olhos Redondos, Com sono, Piscadinha, Brilhantes e Corações, Bochechas, enfeites desenhados nela (Laço, Ó… (thread "Criar mais personalizações para a Mya" (projeto Homya): pedido "crie mais personalizações pra Mya" às 11:38Z; "perfeito" às 11:46Z sobre os prints 1 a 3 (project-files/mya/lote2); "só precisa garantir que as animações não vão quebrar" e "não precisa me mostrar, só resolva caso quebre algo" às 11:47Z)
 - `DEC-M-071` Gus, 10/12/2026: Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidad… (thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya")
+- `DEC-M-073` Gus, 10/12/2026: O campo da Mya de baixo sai das 5 abas e a própria Mya vira um botão flutuante: solta, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +, que fica no lugar de sempre, logo acima do menu. Ela tem a aparência que a pessoa escol… (thread "Repensar onde ficam o campo da Mya e o +" (projeto Homya): "a mya pode ficar flutuante mais pra cima, e o + onde sempre esteve?" às 12:56Z, "prefiro a 1, a mia pode ser do tamanho do +?" às 12:58Z, "prefiro ela solta, sem fundo" às 12:59Z e "pode" às 13:01Z (prints project-files/mya-e-mais))

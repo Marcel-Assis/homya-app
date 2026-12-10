@@ -30,9 +30,11 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   `Campo`): na borda do campo inteiro, no `texto-suave` (3:1). Sem um indicador no lugar, o contorno fica.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, aparece a peça `Mya` (`src/components/ui/mya`), nunca a faísca.
   O degradê dela (`mya-1..3`, três tons da cor da casa) é só dela e do campo da IA. Guia completo, partes trocáveis e como liberar uma nova: [mya.md](mya.md).
-- **A IA é um campo**: o `CampoIA` fica em toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
-  "reduzir movimento"). Não há botão de IA no menu. Nas 5 abas, a `TelaSeda` o põe parado logo acima do menu, perto do polegar, numa pílula
-  sólida de 44 px (`ia`, `compacto`); o + flutuante sobe `ALTURA_DO_CAMPO_EMBAIXO` para ficar acima dele (Gus, 05/12/2026, DEC-M-033).
+- **A Mya é um botão flutuante** (Gus, 10/12/2026, DEC-M-073; antes era o campo da IA de baixo, DEC-M-033): nas 5 abas, a `TelaSeda`
+  (`ia`) põe a própria Mya solta, sem fundo, com o corpo do tamanho do + (`TAMANHO_DO_FLUTUANTE`, 56 px), logo acima do +, no canto do
+  polegar; o + fica no lugar de sempre, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`). A Mya tem a aparência de Sua Mya, fica animada
+  (parada com "reduzir movimento") e apagada no Grátis. O toque abre o chat já pronto para escrever (`focoDoChat.ts`); a última conversa
+  continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça (guias e prévias).
   Os dois somem ao rolar para baixo e voltam ao subir ou quando a rolagem para (`VOLTA_AO_PARAR_MS`, em `ui/rolagem.ts`).
 - **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com o sino e a foto, a linha pequena, o título (30) e as abas (`abas` da
   `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
@@ -62,8 +64,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
   principal que responde uma pergunta, a ideia da IA numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito e o pago recolhem numa `LinhaRecolhida`. A ação da
-  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + mora no campo da IA (`CampoIA` com `aoMais`; o + flutuante e o carrinho saem das
-  cinco abas e seguem nas subpáginas); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
+  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante, com a Mya logo acima dele nas cinco abas (DEC-M-073); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
   Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`, `JanelaHumor`); Compras abre o modo
   mercado em "Começar compra"; Finanças põe "Falta pagar" em destaque; Casa põe o estado e a liga no cartão do alto e o mural logo abaixo.
