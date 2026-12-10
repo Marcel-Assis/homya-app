@@ -26,7 +26,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **compras** | 22 | 22 | 13 | 4 | 2 | 17 | 2 | 2 | 1 | 59 | 2 |
 | **dinheiro** | 24 | 24 | 13 | 4 | 0 | 17 | 6 | 0 | 1 | 62 | 5 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
-| **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 10 | 0 |
+| **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
 | **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 18 | 0 |
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 12 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 173 | 117 | 58 | 13 | 11 | 60 | 12 | 88 | 13 | 279 | 13 |
+| **Total** | 173 | 117 | 58 | 13 | 11 | 60 | 12 | 88 | 13 | 281 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

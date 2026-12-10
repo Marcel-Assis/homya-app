@@ -29,6 +29,8 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O padrão é copo de 250 ml e lembrete a cada 120 minutos entre 8h e 22h. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#AGUA`)
+- Ao escrever o peso no formulário, a meta do dia vira 35 ml por kg, de 250 em 250 ml, até 6 L; o peso vem pronto do corpo da dieta da pessoa, se ela já deu. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#sugestaoAgua`)
+- "Outro" na meta e no copo abre um campo livre; a meta aceita litros (2,7) ou ml (2700): até 20 conta como litros. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#mlDoTexto`)
 - O dia é a soma dos copos num registro por pessoa por dia. (`habitos.saude.agua`; evidência: `src/dados/regras/habitos/agua.ts#aguaDoDia`)
 - A previsão do ciclo sempre vem com o aviso de que é estimativa e não é método para evitar gravidez. (`habitos.saude.ciclo`; evidência: `src/dados/regras/habitos/ciclo.ts#AVISO_CICLO`)
 - O humor do dia é um registro por dia, numa escala de 1 (muito mal) a 5 (muito bem). (`habitos.saude.humor`; evidência: `src/dados/regras/habitos/humor.ts#humorDoDia`)
@@ -46,7 +48,7 @@ Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobert
 | `I15` | habitos.saude → habitos.saude | existente | O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa. |
 | `I23` | habitos.saude → dinheiro | existente | O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro. |
 
-## Código (10 arquivos, 1042 linhas)
+## Código (10 arquivos, 1052 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -60,12 +62,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/respirar.ts` | 73 |  | PASSOS, ATERRAR, fase, relogio, CALMA, MODOS_CALMA, sessoesHoje, frequencia, sessoes, nomeCalma, cfgCalma |
 | `src/components/eu/PaginaSono.tsx` | 72 | O sono na página do hábito (Sleep Cycle, Rise, o Saúde do iPhone): | SemanaDeSono, EvolucaoSono |
 | `src/dados/regras/habitos/parar.ts` | 69 | Parar de… (como o QuitNow e os hábitos ao contrário do Streaks): | PARAR, cfgParar, inicioParar, recaidas, diasSem, recorde, economia |
-| `src/dados/regras/habitos/agua.ts` | 57 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua, comHora |
+| `src/dados/regras/habitos/agua.ts` | 67 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua, litros, mlDoTexto, pesoConhecido, comHora |
 | `src/dados/regras/habitos/corpo.ts` | 28 | O corpo da dieta e o alvo de kcal (escrito pela pessoa em cfg.kt ou calculado pelo corpo e pelo objetivo). | OBJETIVOS, SEXOS, corpoDe, alvoCalculado, alvoKcal |
 
 ## Testes
 
-`__tests__/analise-detalhes.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
+`__tests__/agua-peso.test.ts`, `__tests__/analise-detalhes.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/agua-peso.test.ts __tests__/analise-detalhes.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 

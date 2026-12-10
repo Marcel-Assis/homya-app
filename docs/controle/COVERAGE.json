@@ -2521,6 +2521,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/agua-peso.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/ajuda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6226,9 +6230,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 665,
+   "total": 666,
    "ligados": 412,
-   "justificados": 177,
+   "justificados": 178,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }
