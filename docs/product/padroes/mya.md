@@ -26,6 +26,8 @@
 - O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
 - O texto ao lado dela fica sempre neutro (`texto`, `texto-suave`), para o contraste AA. As cores são só da borda, do brilho e da luz.
 - A Mya é enfeite para o leitor de tela: quem a usa dá o rótulo (o botão "Enviar", a linha "Sua Mya").
+- Nas esperas de dentro do app, ela aparece no momento `pensando` (Gus 10/12/2026): no alto do carregamento das telas (`CarregandoSeda`, com a frase ao lado)
+  e no lugar da rodinha enquanto o chat espera o cartão. A abertura do app (splash) segue com o "homya.", que é a marca.
 - Com "reduzir movimento" ligado no aparelho, ela fica parada (só troca de cara entre os momentos). Em listas longas, use `parada`.
 
 ## Nos textos: "Mya", não "IA" (DEC-M-071)
