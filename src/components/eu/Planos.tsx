@@ -9,12 +9,11 @@
    e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
-import { MarcaIA } from '@/components/ui/MarcaIA';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, BarraSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
@@ -98,6 +97,17 @@ function Exemplo({ titulo, texto, children }: { titulo: string; texto: string; c
   );
 }
 
+/* a marca da IA no exemplo: as estrelinhas de hoje. Quando a Mya entrar (MarcaIA, thread "Pôr a Mya no app"), ela vem para cá */
+function MarcaDaIA({ rotulo }: { rotulo: string }) {
+  const { cores } = useSeda();
+  return (
+    <View style={s.marca}>
+      <Sparkles color={cores.marca} size={tam(18)} strokeWidth={traco(tam(18))} />
+      <Text style={[s.marcaTexto, { color: cores.marca }]}>{rotulo}</Text>
+    </View>
+  );
+}
+
 function Rotulo({ children }: { children: string }) {
   const { cores } = useSeda();
   return <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{children}</Text>;
@@ -149,7 +159,7 @@ function Exemplos({ a, b }: { a: string; b: string }) {
       <Exemplo titulo="Ele percebe e resolve num toque" texto="O Homya olha a casa todo dia e avisa o que dá para melhorar. Você toca e está feito.">
         <CartaoVidro>
           <View style={s.miolo} accessible accessibilityLabel={`Exemplo de sugestão: ${sugestao}`}>
-            <MarcaIA rotulo="Sugestão do Homya" />
+            <MarcaDaIA rotulo="Sugestão do Homya" />
             <Text style={[s.frase, { color: cores.texto }]}>{sugestao}</Text>
             <View style={s.botoes} pointerEvents="none">
               <View style={s.flex}>
@@ -636,6 +646,8 @@ const s = StyleSheet.create({
   avatar: { width: tam(32), height: tam(32), borderRadius: tam(16), alignItems: 'center', justifyContent: 'center' },
   avatarLetra: { fontSize: tam(13), fontFamily: FONTE.semi },
   flex: { flex: 1 },
+  marca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  marcaTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   barras: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(130) },
   barrasHabito: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(100) },
   barraCol: { flex: 1, alignItems: 'center', gap: ESPACO_SEDA[2] },

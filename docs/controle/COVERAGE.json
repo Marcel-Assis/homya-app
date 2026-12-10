@@ -4615,12 +4615,6 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
-  "src/components/ui/MarcaIA.tsx": {
-   "modulo": "design-system",
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/components/ui/Marcas.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -6028,8 +6022,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 639,
-   "ligados": 392,
+   "total": 638,
+   "ligados": 391,
    "justificados": 171,
    "soPeloModulo": 76,
    "semClassificacao": 0

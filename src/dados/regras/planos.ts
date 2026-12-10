@@ -112,7 +112,10 @@ export const economiaDoAnual = (t: TipoPlus = 'plus') => Math.round((1 - PLAN_MO
 export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MONEY[t].mes * 12 - PLAN_MONEY[t].ano) / PLAN_MONEY[t].mes);
 /* o Plus Só Eu só aparece à venda quando o servidor souber separar os planos (entitlement plus_casa no webhook do RevenueCat, cota de
    100 e nada liberado para os outros moradores): até lá, comprar o Só Eu liberaria o mesmo que o Casa. Liga no PR do servidor */
-export const SO_EU_A_VENDA = false;
+/* à venda (Gus 10/12/2026: "tá faltando o plano Só Eu"): o webhook já grava casa = false sem o direito plus_casa (revenuecat/regras.ts) e
+   a cota do Só Eu (100) já está no servidor. Vende de verdade quando a RevenueCat tiver os pacotes eu_mes/eu_ano e o plus_casa só nas
+   assinaturas do Casa; até lá, tocar no Só Eu cai em "A assinatura ainda não abriu na loja" */
+export const SO_EU_A_VENDA = true;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 /* as perguntas: a do Só Eu só quando ele estiver à venda */
 export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));

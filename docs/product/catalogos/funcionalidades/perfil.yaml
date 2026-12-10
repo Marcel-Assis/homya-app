@@ -73,7 +73,7 @@ funcionalidades:
     descricao: Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos.
     onde: Seu perfil › Homya Plus (/eu/plus)
     arquivos: ["src/app/(abas)/eu/plus.tsx"]
-    simbolos: [src/components/eu/Planos.tsx#usePlanos, src/components/eu/Planos.tsx#JanelaPlanos, src/components/eu/Planos.tsx#FaixaFixa, src/dados/regras/planos.ts#TABELA_PLANOS, src/dados/regras/planos.ts#presenteLivre, src/dados/boasvindas.ts#pedirPresente, src/components/ui/MarcaIA.tsx#MarcaIA, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
+    simbolos: [src/components/eu/Planos.tsx#usePlanos, src/components/eu/Planos.tsx#JanelaPlanos, src/components/eu/Planos.tsx#FaixaFixa, src/dados/regras/planos.ts#TABELA_PLANOS, src/dados/regras/planos.ts#presenteLivre, src/dados/boasvindas.ts#pedirPresente, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda]
     plataforma: "celular com flags.planos; web: Plus para todos"
     integracoes: [I28]
     regras:
@@ -91,7 +91,7 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#textoDoConvite
     - regra: 'O Só Eu compra os pacotes eu_mes e eu_ano; o Casa, os pacotes padrão da oferta.'
       evidencia: src/dados/regras/loja.ts#pacoteDe
-    - regra: 'O Só Eu só aparece à venda quando o servidor separar os planos (SO_EU_A_VENDA); até lá a tela mostra só o Casa. A pergunta sobre o Só Eu também só aparece com ele à venda.'
+    - regra: 'O Só Eu está à venda (SO_EU_A_VENDA, Gus 10/12/2026): a tela mostra Só Eu e Casa lado a lado, e a pergunta sobre os dois aparece. Compra de verdade depende dos pacotes eu_mes/eu_ano e do direito plus_casa só no Casa na RevenueCat.'
       evidencia: src/dados/regras/planos.ts#TIPOS_A_VENDA
     - regra: 'O cartão "Seu plano" no alto de Seu perfil mostra o plano, o uso da IA no mês em % (DEC-M-064) e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052).'
       evidencia: src/dados/regras/planos.ts#resumoDoPlano

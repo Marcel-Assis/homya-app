@@ -34,4 +34,3 @@ export * from './CartaoDestaque';
 export * from './SedaLista';
 export * from './JanelaSeda';
 export * from './GuiaSeda';
-export * from './MarcaIA';

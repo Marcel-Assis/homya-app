@@ -57,7 +57,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa. A página não tem o menu de baixo. (`plus`; evidência: `src/dados/regras/planos.ts#presenteLivre`)
 - Todo botão de convite do Plus diz "Começar 14 dias de presente" (ou "Ver o Homya Plus" depois do presente); sai o "Experimentar 7 dias grátis" (DEC-M-064). (`plus`; evidência: `src/dados/regras/planos.ts#textoDoConvite`)
 - O Só Eu compra os pacotes eu_mes e eu_ano; o Casa, os pacotes padrão da oferta. (`plus`; evidência: `src/dados/regras/loja.ts#pacoteDe`)
-- O Só Eu só aparece à venda quando o servidor separar os planos (SO_EU_A_VENDA); até lá a tela mostra só o Casa. A pergunta sobre o Só Eu também só aparece com ele à venda. (`plus`; evidência: `src/dados/regras/planos.ts#TIPOS_A_VENDA`)
+- O Só Eu está à venda (SO_EU_A_VENDA, Gus 10/12/2026): a tela mostra Só Eu e Casa lado a lado, e a pergunta sobre os dois aparece. Compra de verdade depende dos pacotes eu_mes/eu_ano e do direito plus_casa só no Casa na RevenueCat. (`plus`; evidência: `src/dados/regras/planos.ts#TIPOS_A_VENDA`)
 - O cartão "Seu plano" no alto de Seu perfil mostra o plano, o uso da IA no mês em % (DEC-M-064) e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052). (`plus`; evidência: `src/dados/regras/planos.ts#resumoDoPlano`)
 - Presente de 14 dias (DEC-M-052, v202): quem cria a casa no app da loja, com os planos ligados, ganha 14 dias de Plus Casa com 10 pedidos à IA, uma vez por pessoa e por casa, sem cartão; as boas-vindas mostram até quando vale. Na web não abre. (`plus`; evidência: `src/dados/boasvindas.ts#abrirPresente`)
 - Fim do presente: uma vez, no Hoje, até 30 dias depois, para quem ficou no Grátis: o que a casa fez no período (só o que aconteceu), o que muda no Grátis e o caminho para o Plus. (`plus`; evidência: `src/dados/regras/planos.ts#presenteQueAcabou`)
@@ -76,14 +76,14 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1829 linhas)
+## Código (12 arquivos, 1844 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 673 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 243 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/components/eu/Planos.tsx` | 685 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/dados/regras/planos.ts` | 246 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 188 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS… |
 | `src/components/eu/Plus.tsx` | 148 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
