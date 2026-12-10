@@ -4,7 +4,7 @@
 import { hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { supabase } from './supabase';
 import type { Perfil, TudoDaCasa } from './dados';
-import type { Compra, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, DiaMercado, PrecoVisto } from './regras/compras';
+import type { Compra, Frequente, ItemCompra, ItemLista, Ordens, ListaPronta, OutroItem, DiaMercado, PrecoVisto } from './regras/compras';
 import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
 import type { Acerto, Aporte, BolsoCfg, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
@@ -157,6 +157,17 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
     o => ({ outros: o.map(x => ({ ...x, price: num(x.price) })) }),
   ),
+  /* as listas prontas, que existem mesmo vazias (v209, Gus 10/12/2026). Sem a tabela no banco (antes de colar a v209), fica vazia
+     em vez de falhar: uma parte que falha deixaria a casa "carregando" para sempre */
+  listas: async () => {
+    const r = await Promise.resolve(supabase.from('shop_lists').select('id,name,private,created_by').order('created_at').limit(200)).then(
+      x => x,
+      () => null,
+    );
+    if (r && r.error && /PGRST205|42P01/.test(String(r.error.code))) return { listasProntas: [] };
+    if (!r || r.error) return null;
+    return { listasProntas: (r.data ?? []) as ListaPronta[] };
+  },
   casa: async casaId => {
     const r = await Promise.resolve(supabase.from('households').select('*').eq('id', casaId).maybeSingle()).then(
       x => x,
@@ -366,6 +377,7 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   purchases: d => d.idas,
   purchase_items: d => d.itensIdas,
   shop_others: d => d.outros,
+  shop_lists: d => d.listasProntas,
   expenses: d => d.gastos,
   income_extras: d => d.extras,
   pockets: d => d.bolsos,

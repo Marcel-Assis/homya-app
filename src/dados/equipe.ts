@@ -139,6 +139,16 @@ export async function sairDaCasa(id: string): Promise<string | null> {
   return /fetch|network/i.test(r.error.message) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para sair da casa agora. Tente de novo.';
 }
 
+/* tirar alguém da casa (v209, Gus 10/12/2026): não tem volta, então espera o servidor, como o sair */
+export async function tirarDaCasa(casa: string, pessoa: string): Promise<string | null> {
+  const r = await supabase.rpc('remover_morador', { p_casa: casa, p_pessoa: pessoa }).then(
+    x => x,
+    () => ({ error: { message: 'network' } }),
+  );
+  if (!r.error) return null;
+  return /fetch|network/i.test(r.error.message) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para tirar da casa agora. Tente de novo.';
+}
+
 /* Ajustes › O que avisar (pushCatsHtml, morningHtml e "Avisar quando eu concluir" do PWA): as mesmas escolhas do site, no
    user_state (get_prefs), então valem em todos os aparelhos. Cada mudança vai pela fila e a tela muda na hora */
 export const CATEGORIAS_AVISO: [string, string, string][] = [

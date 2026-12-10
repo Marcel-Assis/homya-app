@@ -126,12 +126,13 @@ export function resumoDaFrase(o: {
 }
 
 /* as sugestões do campo da IA no Hoje: o que dá para pedir sobre o dia */
-export function sugestoesDoHoje(o: { conta?: string | null; mercado?: boolean }): string[] {
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDoHoje(o: { conta?: string | null; mercado?: boolean; lixo?: boolean; faxinaHoje?: boolean }): string[] {
   const L = ['O que falta hoje?'];
   if (o.conta) L.push(`Como está a conta de ${o.conta.toLowerCase()}?`);
-  L.push('Lembrar de tirar o lixo às 20h');
+  L.push(o.lixo ? 'De quem é o lixo hoje?' : 'Lembrar de tirar o lixo às 20h');
   if (o.mercado) L.push('O que falta no mercado?');
-  L.push('Passar a faxina para amanhã');
+  L.push(o.faxinaHoje ? 'Passar a faxina para amanhã' : 'O que dá para adiantar hoje?');
   return L;
 }
 

@@ -49,8 +49,10 @@ export function fraseDoAcerto(de: string, para: string, eu: string | null, nome:
 }
 
 /* as sugestões do campo da IA em Finanças: o que dá para pedir sobre as contas, os gastos e o acerto */
-export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean }): string[] {
-  const L = ['Luz dia 10, metade cada'];
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean; temLuz?: boolean; temRenda?: boolean }): string[] {
+  const L = [o.temLuz ? 'A luz subiu nos últimos meses?' : 'Luz dia 10, metade cada'];
+  if (o.temRenda === false) L.push('Minha renda é R$ 3.000 por mês');
   if (o.conta) L.push(`Paguei a ${o.conta.toLowerCase()}`);
   L.push('Quanto sobra este mês?');
   if (o.acerto) L.push('Quem deve quanto na casa?');

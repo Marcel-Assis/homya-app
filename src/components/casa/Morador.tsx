@@ -2,12 +2,16 @@
    nível), o que fez na semana e no mês, chamar de volta quem está parado, o nível de acesso (só um responsável vê e muda) e as
    conquistas. Abre ao tocar em alguém em "Quem mora", na Casa, e em Quem fez o quê. Título, nível, borda, pontos e conquistas só com
    "Pontos e ranking" ligado. */
-import { View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { Award, CalendarCheck, CalendarDays, Lock, Send, Users } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Award, CalendarCheck, CalendarDays, Lock, Send, UserMinus, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso, Divisoria } from '@/components/ui';
+import { Botao, BotaoSeda, FolhaSeda, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso, Divisoria } from '@/components/ui';
+import { tirarDaCasa } from '@/dados/equipe';
+import { fraseDeTirar } from '@/dados/regras/levarParaCasa';
+import { useSeda } from '@/tema/TemaProvider';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -101,6 +105,8 @@ export function PaginaMorador() {
           {/* o acompanhamento, no fim: o que fez e as conquistas */}
           <OQueFez uid={m.user_id} jogo={jogo} />
           {jogo ? <Conquistas feitas={selos(ctx, m.user_id).filter(s => s.on)} total={selos(ctx, m.user_id).length} /> : null}
+          {/* tirar da casa, sozinho no fim (v209, Gus 10/12/2026): só um responsável, nunca a si mesmo */}
+          {podeMudarAcesso(dados.membros, eu, m.user_id) ? <BotaoTirarDaCasa uid={m.user_id} nome={m.display_name} /> : null}
         </>
       )}
     </Tela>
@@ -145,5 +151,40 @@ function Conquistas({ feitas, total }: { feitas: { id: string; nome: string; com
         <Linha key={s.id} icone={Award} titulo={s.nome} detalhe={s.como} />
       ))}
     </Grupo>
+  );
+}
+
+/* tirar alguém da casa: não tem volta, então pede confirmação numa folha e espera o servidor (tirarDaCasa) */
+function BotaoTirarDaCasa({ uid, nome }: { uid: string; nome: string }) {
+  const { dados, casaId, recarregar } = useDados();
+  const { cores } = useSeda();
+  const aviso = useAviso();
+  const router = useRouter();
+  const [aberta, setAberta] = useState(false);
+  const [indo, setIndo] = useState(false);
+  const nT = dados.tarefas.filter(t => t.assigned_to === uid && t.status === 'open').length;
+  const nC = dados.contas.filter(c => c.assigned_to === uid && c.active).length;
+  const tirar = async () => {
+    if (!casaId) return;
+    setIndo(true);
+    const erro = await tirarDaCasa(casaId, uid);
+    setIndo(false);
+    if (erro) return aviso(erro);
+    setAberta(false);
+    recarregar(['membros', 'tarefas', 'contas']);
+    router.back();
+    aviso(`${nome} saiu da casa`);
+  };
+  return (
+    <>
+      <Botao titulo="Tirar da casa" tipo="perigo" icone={UserMinus} className="mt-6" onPress={() => setAberta(true)} />
+      <FolhaSeda aberta={aberta} titulo={`Tirar ${nome} da casa?`} aoFechar={() => setAberta(false)}>
+        <Texto estilo="corpo" tom="suave">{fraseDeTirar(nome, nT, nC)}</Texto>
+        <BotaoSeda titulo={`Tirar ${nome} da casa`} contorno enviando={indo} onPress={tirar} />
+        <Pressable accessibilityRole="button" onPress={() => setAberta(false)} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: cores['texto-suave'], fontSize: 16 }}>Cancelar</Text>
+        </Pressable>
+      </FolhaSeda>
+    </>
   );
 }
