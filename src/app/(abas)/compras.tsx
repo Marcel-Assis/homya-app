@@ -25,6 +25,7 @@ import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '@/components/eu/CartaoDoResultado';
+import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
@@ -73,7 +74,7 @@ export default function Compras() {
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AbasSeda

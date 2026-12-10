@@ -13,6 +13,7 @@ import { CircleCheck, Plus, Vote } from 'lucide-react-native';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { LinhaDaLiga } from '@/components/casa/CartaoDaLiga';
+import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { aPagarDoMes, totalDoMes } from '@/dados/regras/dinheiro';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
@@ -149,7 +150,7 @@ export default function Casa() {
     <TelaSeda
       contexto={nome}
       titulo="Sua casa"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
       aoLadoDoTitulo={
         varias ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Quem mora: ${dados.membros.length} pessoas`} onPress={() => router.push('/casa/moradores')} style={s.rostos}>

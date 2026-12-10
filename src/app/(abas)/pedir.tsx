@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, t
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
@@ -539,10 +540,35 @@ export default function Pedir() {
   useFocusEffect(
     useCallback(() => {
       setEmFoco(true);
+      if (tomarFocoDoChat()) setQuerFoco(true);
       if (eu) lerConsentimentoIA(eu).then(setAceito);
       return () => setEmFoco(false);
     }, [eu]),
   );
+  /* veio do campo da Mya de uma aba: o cursor já vai para o campo do chat, sem segundo toque (Gus 10/12/2026, focoDoChat.ts).
+     Sem o ok da IA ou sem pedidos, não há campo para escrever: o pedido cai e o teclado desce */
+  const [querFoco, setQuerFoco] = useState(false);
+  const campoDoChat = useRef<ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (!querFoco || aceito === null) return;
+    const podeEscrever = aceito && liberado && !semIA && !linhaUso?.acabou;
+    if (!podeEscrever) {
+      setQuerFoco(false);
+      soltarCampoDePassagem();
+      return;
+    }
+    if (!campoDoChat.current) return;
+    setQuerFoco(false);
+    /* no aparelho, espera a tela terminar de entrar; na web, troca já, enquanto o teclado ainda está aberto */
+    const t = setTimeout(
+      () => {
+        campoDoChat.current?.focus();
+        soltarCampoDePassagem();
+      },
+      Platform.OS === 'web' ? 0 : 350,
+    );
+    return () => clearTimeout(t);
+  }, [querFoco, aceito, liberado, semIA, linhaUso?.acabou]);
   const aceitar = async () => {
     if (eu) await aceitarConsentimentoIA(eu);
     setAceito(true);
@@ -974,6 +1000,7 @@ export default function Pedir() {
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
               <View style={[s.campo, varias && s.campoVarias]}>
                 <TextInput
+                  ref={campoDoChat}
                   value={texto}
                   onChangeText={setTexto}
                   placeholder={linhaUso?.acabou ? (uso?.teste ? 'Você usou tudo do teste' : 'Você usou tudo deste mês') : 'Peça à Mya…'}

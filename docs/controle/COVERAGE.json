@@ -2772,6 +2772,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/foco-do-chat.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/guardar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5076,6 +5080,12 @@
     "filmes"
    ]
   },
+  "src/dados/focoDoChat.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/foto.ts": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -6184,9 +6194,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 663,
-   "ligados": 410,
-   "justificados": 177,
+   "total": 665,
+   "ligados": 411,
+   "justificados": 178,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

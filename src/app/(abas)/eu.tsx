@@ -4,6 +4,7 @@
    no lugar da fileira de atalhos. Planos pessoais e Ideias de hábitos saíram (Gus 04/12): a IA monta a rotina e sugere o hábito. Hábitos desligado em Ajustes some com a parte dos hábitos. O perfil, os ajustes, a ajuda e a
    conta abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx). */
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaBarras } from '@/components/eu/CartaoDoResultado';
+import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { constancia } from '@/dados/regras/resultadoPlus';
 import { hojeStr, mesChave } from '@/lib/datas';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
@@ -130,7 +131,7 @@ export default function Eu() {
     <TelaSeda
       contexto="Pessoal"
       titulo="Seu espaço"
-      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
+      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))) }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,
