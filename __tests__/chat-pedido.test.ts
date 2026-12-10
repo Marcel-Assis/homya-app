@@ -2,7 +2,7 @@
 jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 import { resumoDaProposta } from '../supabase/functions/homya-mcp/chat';
-import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, juntarNoIndice, quandoDaConversa, tituloDaConversa, lerUso, textoDoUso, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
+import { CAMPOS_DO_CARTAO, casaDaProposta, editarProposta, editavel, ehPacote, leitorDoFluxo, juntarNoIndice, quandoDaConversa, tituloDaConversa, lerUso, textoDoUso, resumoEditado, valoresDoCartao, partesDoPacote, restaurarConversa, semIds, textoAoVivo, type MensagemChat, type PropostaNaConversa } from '../src/dados/chatH2';
 
 const msg = (estado: 'aplicando' | 'aplicada'): MensagemChat => ({
   id: 'm', papel: 'homya', texto: 'ok', em: '2026-12-04T03:00:00Z', casa: 'A',
@@ -229,4 +229,16 @@ test('resumo da conversa: pedidos da pessoa e o que foi feito com os cartões', 
   ];
   expect(resumoDaConversa(ms)).toBe('pediu: Monta a faxina da semana. cartões: Criar a tarefa "Banheiro" (aplicado); Criar a tarefa "Vidros" (não quis)');
   expect(resumoDaConversa([])).toBe('');
+});
+
+describe('semIds: o texto sem os ids do banco (teste de 10/12/2026)', () => {
+  const id = '9aa9423d-7e75-45b8-a69f-4111b9f3fc64';
+  it('tira o id do fim da resposta do bloco', () => {
+    expect(semIds(`Conta criada: "Aluguel", vence dia 5, R$ 715,00, todo mês (só sua). id ${id}`)).toBe('Conta criada: "Aluguel", vence dia 5, R$ 715,00, todo mês (só sua)');
+  });
+  it('tira o id entre parênteses e solto no meio do texto, sem mexer no resto', () => {
+    expect(semIds(`Mudei a conta Luz (id ${id}) para o dia 10.`)).toBe('Mudei a conta Luz para o dia 10.');
+    expect(semIds(`A conta ${id} foi paga... ok`)).toBe('A conta foi paga... ok');
+    expect(semIds('Sem id nenhum aqui, R$ 1.500.')).toBe('Sem id nenhum aqui, R$ 1.500.');
+  });
 });

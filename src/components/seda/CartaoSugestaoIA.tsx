@@ -40,7 +40,9 @@ export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha';
 /* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
 export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ver');
 
-export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
+/* mes: o mês como a tela mostra (Finanças passa o do mês e do bolso abertos, para a ideia bater com o número da tela) */
+export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, number>; nome?: string; sobraMensal?: number };
+export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores } = useSeda();
@@ -77,7 +79,9 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
       mercado: { verba: dados.mercado.periodo === 'month' ? dados.mercado.valor : null, dia: dados.mercado.dia },
       comodos: comodosDe(dados.casa),
       /* o mês como Finanças mostra (Codex #421): a renda, a sobra com contas, gastos, mercado e carro, e o total de cada tipo */
-      ...(tela === 'financas'
+      ...(mes
+        ? { mes }
+        : tela === 'financas'
         ? (() => {
             const T = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'eu' : 'tudo');
             return { mes: { renda: T.M.renda, sobra: T.sobra, tipos: T.tipos } };
@@ -86,7 +90,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
     };
     return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
-  }, [tela, dados, dinheiro, eu, carregando, hoje]);
+  }, [tela, dados, dinheiro, eu, carregando, hoje, mes]);
   const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
   if (!c) return null;
 

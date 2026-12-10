@@ -52,7 +52,7 @@ export type EntradaDoCartao = {
   filmes?: { watched_on: string | null; session_at: string | null }[];
   comodos?: Comodo[];
   /* o mês como Finanças mostra (totalDoMes): a renda, a sobra e o total de cada tipo de gasto */
-  mes?: { renda: number; sobra: number; tipos: Record<string, number> };
+  mes?: { renda: number; sobra: number; tipos: Record<string, number>; nome?: string; sobraMensal?: number };
   /* quantos objetivos de juntar dinheiro a pessoa tem */
   guardando?: number;
 };
@@ -541,7 +541,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
       });
     /* o limite de um tipo de gasto quase no fim: o mesmo total de cada tipo que Finanças mostra (contas, gastos, mercado e carro) */
     const lim = d.limites ?? {};
-    const estouro = d.mes
+    const estouro = d.mes && !d.mes.nome
       ? Object.entries(lim)
           .filter(([, v]) => v > 0)
           .map(([cat, v]) => ({ cat, v, g: d.mes!.tipos[cat] ?? 0 }))
@@ -561,6 +561,9 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
     /* a sobra do mês como Finanças calcula (contas na parte de cada um, gastos, mercado e carro) */
     if (d.mes) {
       const { renda, sobra } = d.mes;
+      /* o mês e o bolso abertos em Finanças (o mesmo cálculo da tela); nome = outro mês aberto (a reserva só no mês de hoje) */
+      /* a reserva olha o que sobra todo mês: o menor entre este mês e o próximo (a conta que começa no mês que vem já conta) */
+      const sobraMensal = d.mes.sobraMensal ?? sobra;
       if (!renda && d.contas.length >= 2)
         add({
           id: 'f-sem-renda',
@@ -576,17 +579,17 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           id: `f-aperto-${mes}`,
           urgencia: 12,
           titulo: 'Planeje com a IA',
-          fato: `O mês fecha ${brl(-sobra)} acima da sua renda.`,
+          fato: d.mes.nome ? `${d.mes.nome[0].toUpperCase()}${d.mes.nome.slice(1)} fecha ${brl(-sobra)} acima da sua renda.` : `O mês fecha ${brl(-sobra)} acima da sua renda.`,
           oferta: 'A IA mostra o que dá para adiar, dividir ou cortar.',
           botao: 'Ver saídas',
           pedido: 'Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?',
         });
-      else if (renda && !d.guardando && sobra >= renda * 0.2)
+      else if (renda && !d.guardando && !d.mes.nome && sobraMensal >= renda * 0.2)
         add({
           id: 'f-reserva',
           urgencia: 75,
           titulo: 'Guarde com a IA',
-          fato: `Devem sobrar uns ${brl(sobra)} neste mês.`,
+          fato: `Devem sobrar uns ${brl(sobraMensal)} por mês, já com as contas.`,
           oferta: 'A IA monta uma reserva que cabe no mês, com quanto guardar e até quando.',
           botao: 'Montar reserva',
           pedido: 'Quero começar uma reserva. Monta um plano que caiba no meu mês',

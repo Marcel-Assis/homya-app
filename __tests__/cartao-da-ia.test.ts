@@ -12,6 +12,7 @@ const membros = [{ user_id: 'eu', display_name: 'Bia Souza' }, { user_id: 'ele',
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: 't', household_id: 'c', title: 'Lavar a louça', due_date: HOJE, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: 1, ...o });
 const feita = (o: Partial<Conclusao>): Conclusao => ({ id: Math.random().toString(), task_id: 't', title: 'x', user_id: 'eu', completed_at: `${HOJE}T10:00:00Z`, private: false, ...o });
 const ids = (tela: Parameters<typeof casosDaTela>[0], d: Partial<EntradaDoCartao>, hora = 10, sozinho = false) => casosDaTela(tela, { ...vazio, ...d }, 'eu', HOJE, sozinho, hora).map(c => c.id);
+const textoDe = (tela: Parameters<typeof casosDaTela>[0], d: Partial<EntradaDoCartao>, prefixo: string) => casosDaTela(tela, { ...vazio, ...d }, 'eu', HOJE, false, 10).find(c => c.id.startsWith(prefixo))?.fato ?? '';
 
 describe('Hoje', () => {
   it('a tarefa que sempre atrasa vira revezamento; atrasadas e dia lotado reorganizam', () => {
@@ -108,6 +109,12 @@ describe('casos de cada seção, pelo que a casa tem', () => {
     // sem renda contada, pede a renda; com folga e sem reserva, sugere guardar
     expect(ids('financas', { contas: contas.slice(2), mes: { renda: 0, sobra: 0, tipos: {} } })).toContain('f-sem-renda');
     expect(ids('financas', { contas: [conta({ due_day: 28 })], mes: { renda: 5000, sobra: 1800, tipos: {} }, guardando: 0 })).toContain('f-reserva');
+    // a reserva usa o menor entre este mês e o próximo (teste de 10/12: o aluguel que começa em janeiro já conta)
+    expect(ids('financas', { mes: { renda: 1500, sobra: 1500, sobraMensal: 200, tipos: {} }, guardando: 0 })).not.toContain('f-reserva');
+    expect(textoDe('financas', { mes: { renda: 1500, sobra: 1500, sobraMensal: 785, tipos: {} }, guardando: 0 }, 'f-reserva')).toContain('R$ 785');
+    // outro mês aberto em Finanças: a ideia fala daquele mês, sem reserva nem limite
+    expect(ids('financas', { mes: { renda: 1500, sobra: 785, tipos: {}, nome: 'janeiro' }, guardando: 0 })).not.toContain('f-reserva');
+    expect(textoDe('financas', { mes: { renda: 1000, sobra: -715, tipos: {}, nome: 'janeiro' } }, 'f-aperto')).toMatch(/^Janeiro fecha/);
     // o limite usa o total do tipo como Finanças (o mercado entra): 950 de 1000
     expect(ids('financas', { limites: { Mercado: 1000 }, mes: { renda: 5000, sobra: 100, tipos: { Mercado: 950 } } })).toContain('f-limite-mercado-2026-12-01');
   });
