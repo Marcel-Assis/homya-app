@@ -153,7 +153,7 @@ export default function Analises() {
           ) : (
             <View style={s.aval}>
               <View style={s.iaLinha}>
-                <Mya tamanho={tam(34)} parada />
+                <Mya tamanho={tam(40)} parada />
                 <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>
                   {`A Mya lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
                 </Text>
