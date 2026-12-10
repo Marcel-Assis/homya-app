@@ -16,7 +16,9 @@ import { useUsoGuardado } from '@/dados/usoIA';
 import { medir } from '@/dados/uso';
 import { PLAN_IA } from '@/dados/regras/planos';
 import { ritmo } from '@/dados/regras/guardar';
-import { tipoDoGasto } from '@/dados/regras/dinheiro';
+import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
+import { useDadosDinheiro } from '@/dados/dinheiro';
+import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
 import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
@@ -39,6 +41,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
   const { gratis } = useTravas();
   const uso = useUsoGuardado();
   const guardar = useGuardar('tudo');
+  const dinheiro = useDadosDinheiro();
   const [escondidos, setEscondidos] = useState<Record<string, string> | null>(null);
   const [planos, setPlanos] = useState(false);
   const [aberto, setAberto] = useState(false);
@@ -66,10 +69,17 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
       /* a verba do mercado só quando é do mês (a de cada ida ou da semana não compara com o mês) */
       mercado: { verba: dados.mercado.periodo === 'month' ? dados.mercado.valor : null, dia: dados.mercado.dia },
       comodos: comodosDe(dados.casa),
+      /* o mês como Finanças mostra (Codex #421): a renda, a sobra com contas, gastos, mercado e carro, e o total de cada tipo */
+      ...(tela === 'financas'
+        ? (() => {
+            const T = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'eu' : 'tudo');
+            return { mes: { renda: T.M.renda, sobra: T.sobra, tipos: T.tipos } };
+          })()
+        : {}),
     };
     return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
-  }, [tela, dados, eu, carregando, hoje]);
+  }, [tela, dados, dinheiro, eu, carregando, hoje]);
   const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
   if (!c) return null;
 

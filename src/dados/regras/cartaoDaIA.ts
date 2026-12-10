@@ -45,13 +45,14 @@ export type EntradaDoCartao = {
   /* o resto da casa, para os casos de cada seção (Gus 10/12/2026: "as dicas precisam abranger todos os tipos de dados e situações").
      Opcionais: o caso que depende de um deles só aparece quando a tela mandou */
   compromissos?: Compromisso[];
-  rendas?: { user_id: string; amount: number; months?: Record<string, number> | null }[];
   /* os limites por tipo de gasto do plano do dinheiro (money_plan.l) */
   limites?: Record<string, number>;
   mercado?: { verba: number | null; dia: string | null };
   itensCarro?: ItemCarroSimples[];
   filmes?: { watched_on: string | null; session_at: string | null }[];
   comodos?: Comodo[];
+  /* o mês como Finanças mostra (totalDoMes): a renda, a sobra e o total de cada tipo de gasto */
+  mes?: { renda: number; sobra: number; tipos: Record<string, number> };
   /* quantos objetivos de juntar dinheiro a pessoa tem */
   guardando?: number;
 };
@@ -538,14 +539,15 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         botao: 'Ver a ordem',
         pedido: 'Tenho contas atrasadas. Monta a ordem de pagar e lembra quem paga cada uma',
       });
-    /* o limite de um tipo de gasto quase no fim */
+    /* o limite de um tipo de gasto quase no fim: o mesmo total de cada tipo que Finanças mostra (contas, gastos, mercado e carro) */
     const lim = d.limites ?? {};
-    const gastoMes = (cat: string) => d.gastos.filter(g => g.category === cat && g.day >= mes && g.day < somarMeses(mes, 1)).reduce((s, g) => s + (Number(g.amount) || 0), 0);
-    const estouro = Object.entries(lim)
-      .filter(([, v]) => v > 0)
-      .map(([cat, v]) => ({ cat, v, g: gastoMes(cat) }))
-      .filter(x => x.g >= x.v * 0.9)
-      .sort((a, b) => b.g / b.v - a.g / a.v)[0];
+    const estouro = d.mes
+      ? Object.entries(lim)
+          .filter(([, v]) => v > 0)
+          .map(([cat, v]) => ({ cat, v, g: d.mes!.tipos[cat] ?? 0 }))
+          .filter(x => x.g >= x.v * 0.9)
+          .sort((a, b) => b.g / b.v - a.g / a.v)[0]
+      : undefined;
     if (estouro)
       add({
         id: `f-limite-${norm(estouro.cat)}-${mes}`,
@@ -556,13 +558,9 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         botao: 'Ver onde segurar',
         pedido: `${estouro.cat} está quase no limite do mês. Onde dá para segurar até o fim do mês?`,
       });
-    /* quanto vai sair passa da renda */
-    if (d.rendas) {
-      const renda = d.rendas.filter(x => x.user_id === eu).reduce((s, x) => s + (Number(x.months?.[mes] ?? x.amount) || 0), 0);
-      const n = Math.max(1, d.membros.filter(m => m.role !== 'dependent').length);
-      const contasMes = contasVisiveis
-        .filter(c => contaNoMes(c, mes, d.pagamentos) && c.amount != null)
-        .reduce((s, c) => s + (c.private || c.assigned_to === eu ? Number(c.amount) : c.assigned_to ? 0 : Number(c.amount) / n), 0);
+    /* a sobra do mês como Finanças calcula (contas na parte de cada um, gastos, mercado e carro) */
+    if (d.mes) {
+      const { renda, sobra } = d.mes;
       if (!renda && d.contas.length >= 2)
         add({
           id: 'f-sem-renda',
@@ -573,22 +571,22 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           botao: 'Contar a renda',
           pedido: 'Quero contar a minha renda para ver quanto sobra no mês',
         });
-      else if (renda && contasMes > renda)
+      else if (renda && sobra < 0)
         add({
           id: `f-aperto-${mes}`,
           urgencia: 12,
           titulo: 'Planeje com a IA',
-          fato: `As contas do mês passam da sua renda em ${brl(contasMes - renda)}.`,
+          fato: `O mês fecha ${brl(-sobra)} acima da sua renda.`,
           oferta: 'A IA mostra o que dá para adiar, dividir ou cortar.',
           botao: 'Ver saídas',
-          pedido: 'As contas deste mês passam da minha renda. O que dá para adiar, dividir ou cortar?',
+          pedido: 'Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?',
         });
-      else if (renda && !d.guardando && renda - contasMes >= renda * 0.2)
+      else if (renda && !d.guardando && sobra >= renda * 0.2)
         add({
           id: 'f-reserva',
           urgencia: 75,
           titulo: 'Guarde com a IA',
-          fato: `Sobram uns ${brl(renda - contasMes)} depois das contas.`,
+          fato: `Devem sobrar uns ${brl(sobra)} neste mês.`,
           oferta: 'A IA monta uma reserva que cabe no mês, com quanto guardar e até quando.',
           botao: 'Montar reserva',
           pedido: 'Quero começar uma reserva. Monta um plano que caiba no meu mês',

@@ -103,11 +103,13 @@ describe('casos de cada seção, pelo que a casa tem', () => {
   it('Finanças: atrasadas, limite quase no fim, aperto do mês e assinaturas', () => {
     const contas = [conta({ id: 'a', due_day: 2, amount: 3000 }), conta({ id: 'b', title: 'Netflix', due_day: 5, amount: 40 }), conta({ id: 'c', title: 'Spotify', due_day: 25 }), conta({ id: 'd', title: 'Disney', due_day: 26 })];
     const gastos = [{ title: 'Restaurante', day: '2026-12-05', bill_id: null, user_id: 'eu', amount: 280, category: 'Comer fora' }];
-    const r = ids('financas', { contas, gastos, limites: { 'Comer fora': 300 }, rendas: [{ user_id: 'eu', amount: 2000 }] });
+    const r = ids('financas', { contas, gastos, limites: { 'Comer fora': 300 }, mes: { renda: 2000, sobra: -1200, tipos: { 'Comer fora': 280 } } });
     expect(r).toEqual(['f-atrasadas-2026-12-01', 'f-aperto-2026-12-01', 'f-limite-comer fora-2026-12-01', 'f-assinaturas']);
     // sem renda contada, pede a renda; com folga e sem reserva, sugere guardar
-    expect(ids('financas', { contas: contas.slice(2), rendas: [] })).toContain('f-sem-renda');
-    expect(ids('financas', { contas: [conta({ due_day: 28 })], rendas: [{ user_id: 'eu', amount: 5000 }], guardando: 0 })).toContain('f-reserva');
+    expect(ids('financas', { contas: contas.slice(2), mes: { renda: 0, sobra: 0, tipos: {} } })).toContain('f-sem-renda');
+    expect(ids('financas', { contas: [conta({ due_day: 28 })], mes: { renda: 5000, sobra: 1800, tipos: {} }, guardando: 0 })).toContain('f-reserva');
+    // o limite usa o total do tipo como Finanças (o mercado entra): 950 de 1000
+    expect(ids('financas', { limites: { Mercado: 1000 }, mes: { renda: 5000, sobra: 100, tipos: { Mercado: 950 } } })).toContain('f-limite-mercado-2026-12-01');
   });
   it('Compras: verba quase no fim, carrinho esquecido e dia do mercado', () => {
     const idas = [1, 2, 3].map(n => ({ id: `i${n}`, purchased_on: `2026-12-0${n}`, store: n === 1 ? 'Extra' : 'Dia', total: 300, item_count: 1, priced_count: 1, created_by: 'eu' }));
