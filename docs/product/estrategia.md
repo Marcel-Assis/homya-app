@@ -370,6 +370,48 @@ fica perto de **R$ 14,50 por mês**.
 A saída mensal de 12% é hipótese: a RevenueCat mostra que apps com IA perdem assinantes mais rápido. A regra prática que sai daqui:
 **anúncio pago só depois de medir a conversão, e só se a instalação custar menos que o "custo máximo por instalação" do cenário medido**, com retorno em até 3 meses.
 
+### 6.6 Divisão da receita de cada assinatura (proposta do Gus, 10/12/2026)
+
+Ideia do Gus: cada real que entra de um assinante já nasce dividido em fatias fixas (lojas, impostos, IA, marketing, servidor e o que fica para
+o Gus e o Marcel), e a **cota de IA de cada plano sai da fatia da IA**. Esta é a tabela de referência para saber quanto separar de cada assinante.
+Estado: **proposta, aguardando o Gus** (cartão "Adoto as fatias do preço e a cota que sai delas?"). Mudou uma porcentagem? Atualize esta tabela,
+a DEC e, se a cota mudar, `PLAN_IA` (`src/dados/regras/planos.ts`) e `PEDIDOS_*` (`supabase/functions/homya-mcp/chat.ts`).
+
+**As fatias (porcentagem do preço que a pessoa paga):**
+
+| Fatia | Só Eu | Casa | Observação |
+|---|---|---|---|
+| Lojas (Apple e Google) | 15% | 15% | Fixa: a loja desconta antes de pagar |
+| Impostos | 6% | 6% | **Exemplo.** A alíquota real depende de como o Homya recebe (CPF, MEI, empresa): confirmar com contador |
+| IA | 20% | 24% | Define a cota. O Casa tem mais para a cota dele nunca ficar abaixo de 2× a do Só Eu |
+| Marketing | 15% | 15% | Vídeos, página de venda, anúncios quando a conversão for medida |
+| Servidor e reserva | 5% | 5% | Supabase, Cloudflare, domínio, contas de desenvolvedor, imprevistos |
+| Gus e Marcel (lucro) | 39% | 35% | O que sobra. Também recebe o que a IA não gastar |
+
+**Em reais, por assinante, por mês:**
+
+| Plano | Pago por mês | Lojas | Impostos | IA | Marketing | Servidor | Gus e Marcel |
+|---|---|---|---|---|---|---|---|
+| Casa mensal | R$ 24,90 | R$ 3,74 | R$ 1,49 | R$ 5,98 | R$ 3,74 | R$ 1,25 | **R$ 8,72** |
+| Casa anual (R$ 219,90 ÷ 12) | R$ 18,33 | R$ 2,75 | R$ 1,10 | R$ 4,40 | R$ 2,75 | R$ 0,92 | **R$ 6,41** |
+| Só Eu mensal | R$ 14,90 | R$ 2,24 | R$ 0,89 | R$ 2,98 | R$ 2,24 | R$ 0,75 | **R$ 5,81** |
+| Só Eu anual (R$ 129,90 ÷ 12) | R$ 10,83 | R$ 1,62 | R$ 0,65 | R$ 2,17 | R$ 1,62 | R$ 0,54 | **R$ 4,22** |
+
+**Como a cota sai da fatia da IA** (pedido médio de R$ 0,03, do custo medido em `chat.ts`): Casa R$ 5,98 ÷ R$ 0,03 ≈ **200 pedidos por mês**;
+Só Eu R$ 2,98 ÷ R$ 0,03 ≈ **100 pedidos por mês**. A cota é a mesma no mensal e no anual (a do mensal): quem paga o ano adianta o dinheiro e
+cancela menos. Se um assinante anual usar a cota inteira, a diferença (até R$ 1,60 no Casa) sai do que a IA não gastou nos outros e, se faltar, do lucro.
+
+**Pacote +50 pedidos (R$ 4,90, uma vez):** lojas R$ 0,74, impostos R$ 0,29, IA até R$ 2,50 (50 pedidos no pior caso), o resto (R$ 1,37) para o lucro;
+marketing e servidor não levam fatia, porque o pacote é a própria IA.
+
+**Duas regras que acompanham as fatias:**
+1. **Teto geral da IA = soma das fatias de IA** dos assinantes do mês anterior, mais um piso pequeno para o Grátis e o presente (substitui o teto fixo
+   de US$ 4; é a EST-02 e a decisão D-02).
+2. **A cota do Casa nunca fica abaixo de 2× a do Só Eu**, para o casal nunca perder IA ao escolher o Casa no lugar de dois Só Eu.
+
+**Revisar** depois de 60 dias de vendas com o uso medido (painel do Plus: pedidos e custo por casa), ou antes se o pedido médio passar de R$ 0,05,
+se o imposto real for maior que 6%, ou se o modelo da IA mudar.
+
 ---
 
 ## 7. Aquisição, ativação, conversão e retenção
