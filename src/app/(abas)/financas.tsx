@@ -131,6 +131,18 @@ export default function Financas() {
   // o que já saiu de verdade (o mesmo das Análises, Gus 22/11: o alto de Finanças não dizia quanto saiu, só o previsto)
   const saiuReal = useMemo(() => totalDoMes(d, k, euU, hoje, vista, true).saiu, [d, k, euU, hoje, vista]);
   const M = T.M;
+  /* a ideia da IA com o mesmo cálculo do cartão do alto (mês e bolso abertos); a reserva olha também o mês que vem, onde já
+     entra a conta que começa nele (teste de 10/12/2026: "vai sobrar o salário inteiro" com o aluguel anotado para janeiro) */
+  const mesDaIA = useMemo(
+    () => ({
+      renda: T.M.renda,
+      sobra: T.sobra,
+      tipos: T.tipos,
+      /* outro mês: o nome com o ano, que vai também no pedido ao chat ("janeiro de 2027") */
+      ...(k === agora ? { sobraMensal: Math.min(T.sobra, totalDoMes(d, somarMeses(k, 1), euU, hoje, vista).sobra) } : { nome: `${nomeMes(k)} de ${k.slice(0, 4)}` }),
+    }),
+    [T, d, k, agora, euU, hoje, vista],
+  );
   // as atrasadas de meses antes do aberto seguem em todo mês do atual em diante, até serem pagas ou deixadas (Gus 04/11)
   const velhas = useMemo(() => (k >= agora ? atrasadas(d, hoje, euU, vista, k) : []), [d, k, agora, hoje, euU, vista]);
   // a ordem que a pessoa escolheu (arrastando em "Ordenar"); sem ordem, a do vencimento
@@ -516,7 +528,7 @@ export default function Financas() {
           </CartaoVidro>
 
           {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
-          {comIA ? <CartaoSugestaoIA tela="financas" /> : null}
+          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
 
           {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
           {fechou && k === agora ? (
