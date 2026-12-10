@@ -64,6 +64,18 @@ export const treinoDoDia = (g: Habito, dia: string) => planos(g).find(p => (p.wd
 /* esse treino já conta no dia (marcado ou com exercício anotado) */
 export const treinou = (g: Habito, c: Ctx, p: Plano | undefined, dia: string) =>
   todosDoTreino(g, c).some(x => x.dia === dia && (x.ex === `@${p && p.id !== 'all' ? p.id : ''}` || (p?.ex || []).includes(x.ex)));
+/* o esforço do exercício (Gus 10/12/2026, lote 2 das análises): um toque, opcional, guardado em info.e */
+export const ESFORCOS: [string, string][] = [
+  ['1', 'Leve'],
+  ['2', 'Na medida'],
+  ['3', 'Puxado'],
+  ['4', 'No limite'],
+];
+/* o esforço já anotado no registro do exercício ('' sem) */
+export const esforcoDe = (c: Ctx, id?: string) => {
+  const e = id ? c.entradas.find(x => x.id === id)?.info?.e : null;
+  return e ? String(e) : '';
+};
 export const DESCANSOS: [number, string][] = [
   [60, '60 s'],
   [90, '90 s'],

@@ -27,6 +27,17 @@ export function lembreteAgua(x: { every: number; from: string; to: string }) {
 /* enquanto digita o peso: a sugestão de 35 ml por kg */
 export const sugestaoAgua = (kg: number | null) => (kg && kg > 30 && kg < 250 ? Math.min(6000, Math.round((kg * 35) / 250) * 250) : 0);
 
+/* o info.h da água depois de somar (com a hora) ou tirar um copo, igual à goal_day_add do banco (v208): no máximo 30, tirar apaga a última */
+export function comHora(info: Record<string, any> | null | undefined, delta: number, min?: number) {
+  const h: number[] = Array.isArray(info?.h) ? [...info!.h] : [];
+  if (delta > 0 && min !== undefined) h.push(min);
+  else if (delta < 0) h.pop();
+  const resto = { ...(info || {}) };
+  delete resto.h;
+  const fim = h.length ? { ...resto, h: h.slice(-30) } : resto;
+  return Object.keys(fim).length ? fim : null;
+}
+
 KIT.water = {
   prog: (g, c) => {
     const T = num(g.target) || 2000,
