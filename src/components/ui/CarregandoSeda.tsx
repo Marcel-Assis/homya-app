@@ -9,6 +9,7 @@ import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { tam } from '@/tema/escala';
 import { FONTE } from '@/tema/tokens';
 import { useMenosMovimento } from './Movimento';
+import { Mya } from './mya';
 
 /* a forma padrão: o cartão principal, a sugestão, o título de uma seção e três linhas */
 const FORMA = [tam(118), tam(64), 'titulo', tam(56), tam(56), tam(56)] as const;
@@ -30,6 +31,13 @@ export function CarregandoSeda({ frase = 'Abrindo…' }: { frase?: string }) {
   }, [menos, luz]);
   return (
     <View style={s.pagina}>
+      {/* a Mya pensando, com a frase ao lado, no alto (Gus 10/12/2026: "colocar a mya?"); a abertura do app segue com o "homya." */}
+      <View style={s.topo}>
+        <Mya tamanho={tam(56)} momento="pensando" parada={menos} />
+        <Text accessibilityLiveRegion="polite" style={[s.frase, { color: cores['texto-suave'] }]}>
+          {frase}
+        </Text>
+      </View>
       <Animated.View style={[s.pagina, { opacity: luz }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {FORMA.map((h, k) =>
           h === 'titulo' ? (
@@ -39,9 +47,6 @@ export function CarregandoSeda({ frase = 'Abrindo…' }: { frase?: string }) {
           ),
         )}
       </Animated.View>
-      <Text accessibilityLiveRegion="polite" style={[s.frase, { color: cores['texto-suave'] }]}>
-        {frase}
-      </Text>
     </View>
   );
 }
@@ -50,5 +55,6 @@ const s = StyleSheet.create({
   pagina: { gap: ESPACO_SEDA[3] },
   bloco: { borderRadius: RAIO_SEDA.cartao, borderWidth: 1 },
   titulo: { height: tam(14), width: '40%', borderRadius: 7, marginTop: ESPACO_SEDA[3] },
-  frase: { fontFamily: FONTE.regular, fontSize: tam(14), textAlign: 'center', marginTop: ESPACO_SEDA[3] },
+  topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[1] },
+  frase: { fontFamily: FONTE.regular, fontSize: tam(15) },
 });
