@@ -165,7 +165,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (42 arquivos, 10272 linhas)
+## Código (42 arquivos, 10278 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -173,7 +173,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1690 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/dados/dinheiro.ts` | 908 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/financas.tsx` | 890 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 892 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/regras/dinheiro.ts` | 633 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
@@ -182,10 +182,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 270 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
-| `src/app/(abas)/conta/[id].tsx` | 229 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
+| `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 219 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
 | `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
-| `src/dados/regras/dinheiroSeda.ts` | 193 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
+| `src/dados/regras/dinheiroSeda.ts` | 194 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
 | `src/dados/regras/guardar.ts` | 153 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam, dividaDoTopo |
@@ -258,7 +258,7 @@ Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
 - … +24 (veja o arquivo)
 
-## Decisões do proprietário (6)
+## Decisões do proprietário (7)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -268,3 +268,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-050` Gus, 06/12/2026: As Análises passam para a Seda e ficam detalhadas, sem repetir o cartão do mês de Finanças (o que saiu, a renda, a sobra e os limites ficam lá). Mês: a comparação com o mês passado, quanto da renda e por dia; as sugestões da IA; para onde … (thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens do Gus às 20:30Z ("eu acho a pagina de analises muito simples pra podermos esconder ... mais detalhada e exata ... pode incluir uma IA pra avaliar e sugerir melhorias nas financas"), 20:43Z ("algumas informaçoes nao ja tem no proprio card do mes ... a IA consegue sugerir inves de pontuar ... a IA tambem funciona pra analise do ano? o ano esta com pouca informacao") e 20:56Z ("aprovado, pode seguir com o restante tambem"); prints em project-files/analises-v3)
 - `DEC-M-053` Gus, 06/12/2026: Finanças continua só no Plus (DEC-M-043 fica). No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha no dia 1), compara a planilha com o Ho… (thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:28Z ("nao quero que a finanças seja aberta no gratis, mas que fique claro pro usuario como funciona e como pode facilitar o dia a dia dele com as automatizacoes e organizacao visual") e ok dos prints às 21:35Z)
 - `DEC-M-060` Gus, 10/12/2026: Com dívida ativa, o cartão do topo de Finanças ganha uma linha fina com a dívida mais perto de acabar ("Cartão · faltam R$ 2.300 · 6 de 12", com a barrinha) e "+N" quando há mais; tocar abre a dívida. Não vai para o Hoje. A IA cria "quitar… (thread da estratégia (projeto Homya), mensagem do Gus às 01:18Z ("aprovo"), respondendo à sugestão da linha fina da dívida no topo de Finanças e da IA criando dívida por frase)
+- `DEC-M-070` Gus, 10/12/2026: No cartão do mês de Finanças, o número grande é sempre "Falta pagar" no mês aberto e nos que vêm, mesmo com todas as contas pagas (fica R$ 0,00 com a pílula "tudo pago"); "Vai sobrar no fim do mês" fica sempre na segunda linha. Corrige a p… (thread "Pôr o Falta pagar em destaque em Finanças" (projeto Homya), cartão de decisão respondido às 11:24Z ("Sempre Falta pagar"))

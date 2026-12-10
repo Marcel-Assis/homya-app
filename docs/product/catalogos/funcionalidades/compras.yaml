@@ -176,6 +176,10 @@ funcionalidades:
       evidencia: src/dados/regras/compras.ts#voltaEm
     - regra: No Grátis, 1 lista além da do mercado.
       evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
+    - regra: 'Listas prontas (Gus 10/12/2026, v209): a lista existe mesmo vazia (shop_lists). Quem entra numa casa ganha Farmácia (a casa vê, uma só por casa) e a sua Pessoal (só a pessoa vê); quem já usava ganhou as duas. O item anotado na Pessoal nasce só da pessoa. Sem a tabela no banco, a leitura fica vazia em vez de falhar.'
+      evidencia: src/dados/regras/compras.ts#listasOutras
+    - regra: 'Levar a lista para outra casa onde a pessoa também mora (v209, mudar_de_casa): Mover leva os itens e tira o nome daqui (só quando todos os itens são de quem move); Copiar leva os que faltam comprar.'
+      evidencia: src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa
     regras_estado: lido-no-codigo
     estado: implementada
 

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, t
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
+import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
@@ -522,11 +522,13 @@ export default function Pedir() {
   const [conversas, setConversas] = useState<ConversaSalva[]>([]);
   const [listaAberta, setListaAberta] = useState(false);
   const conversaId = useRef<string>(novaConversaId());
+  const novaConversaRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     if (!eu) return;
     lerConversas(eu).then(async lista => {
       setConversas(lista);
-      if (lista[0]) {
+      /* a última conversa só abre se foi há menos de 1 hora; senão, o chat começa numa nova (Gus 10/12/2026) */
+      if (lista[0] && continuaAConversa(lista[0].em)) {
         conversaId.current = lista[0].id;
         setMs(await lerConversaLocal(eu, lista[0].id));
       }
@@ -537,9 +539,17 @@ export default function Pedir() {
   const [aceito, setAceito] = useState<boolean | null>(null);
   /* a aba fica montada: relê ao ganhar foco (a chave do perfil pode ter retirado o ok) e só mostra a janela com a tela em foco */
   const [emFoco, setEmFoco] = useState(false);
+  /* a conversa à vista, lida na hora (o foco e o pedido vindo das abas rodam antes de a tela desenhar de novo) */
+  const msAgora = useRef<MensagemChat[]>([]);
+  msAgora.current = ms;
+  const pensandoAgora = useRef(false);
+  pensandoAgora.current = pensando;
   useFocusEffect(
     useCallback(() => {
       setEmFoco(true);
+      /* a aba fica montada: voltar ao chat depois de 1 hora começa uma conversa nova (Gus 10/12/2026) */
+      const ultima = msAgora.current[msAgora.current.length - 1];
+      if (ultima && !pensandoAgora.current && !continuaAConversa(ultima.em)) novaConversaRef.current();
       if (tomarFocoDoChat()) setQuerFoco(true);
       if (eu) lerConsentimentoIA(eu).then(setAceito);
       return () => setEmFoco(false);
@@ -606,7 +616,7 @@ export default function Pedir() {
     const limpo = t.trim();
     /* enquanto ouve, nada vai: a fala ainda está chegando (Codex #427) */
     if (!aceito || !limpo || pensando || fala.ouvindo || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
-    const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
+    const conversa = [...msAgora.current.filter(m => !m.falha), mensagemDaPessoa(limpo)];
     mudar(() => conversa);
     setTexto('');
     await responder(conversa);
@@ -743,12 +753,14 @@ export default function Pedir() {
 
   const novaConversa = () => {
     conversaId.current = novaConversaId();
+    msAgora.current = [];
     setMs([]);
     setTexto('');
     desfazerHabito.current.clear();
     setListaAberta(false);
     trocarRodape(false);
   };
+  novaConversaRef.current = novaConversa;
   const abrirConversa = async (id: string) => {
     if (!eu) return;
     conversaId.current = id;

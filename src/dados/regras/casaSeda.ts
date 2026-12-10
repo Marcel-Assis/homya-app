@@ -80,11 +80,12 @@ export function linhaDoComodo(c: CtxCasa, id: string): { parte: number | null; t
 }
 
 /* o que o campo da IA sugere na Casa (troca a cada 1,5 s) */
-export function sugestoesDaCasa(o: { outro?: string | null; faxina?: boolean }): string[] {
-  const L = [o.outro ? `${o.outro} lava a louça às terças` : 'Lavar a louça às terças'];
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDaCasa(o: { outro?: string | null; faxina?: boolean; louca?: boolean; lixoReveza?: boolean }): string[] {
+  const L = [o.louca ? 'Quem lavou mais a louça este mês?' : o.outro ? `${o.outro} lava a louça às terças` : 'Lavar a louça às terças'];
   L.push('Quem está com mais tarefas?');
   L.push(o.faxina ? 'Passar a faxina para domingo' : 'Montar a faxina de sábado');
-  L.push('Revezar o lixo entre todos');
+  L.push(o.lixoReveza ? 'De quem é o lixo esta semana?' : 'Revezar o lixo entre todos');
   return L;
 }
 

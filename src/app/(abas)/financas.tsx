@@ -328,7 +328,9 @@ export default function Financas() {
   const cm = cartaoDoMes({ mes, ultimoDia: diasNoMes(k), passou, abertas: abertas.length + velhas.length, atrasadas: atrasou, pagas: pagas.length, semValor: falta.semValor });
   const abrindoContas = carregando && !dados.contas.length;
   const primeira = aPagar[0]?.c.title ?? null;
-  const sugestoes = useMemo(() => sugestoesDoDinheiro({ conta: primeira, acerto: varios }), [primeira, varios]);
+  /* as frases do campo da IA seguem o que já existe: com a conta de luz, pergunta dela; sem renda, ensina a contar */
+  const temLuz = dados.contas.some(c => c.active && /^luz\b|energia/i.test(c.title));
+  const sugestoes = useMemo(() => sugestoesDoDinheiro({ conta: primeira, acerto: varios, temLuz, temRenda: M.renda > 0 }), [primeira, varios, temLuz, M.renda]);
   const titulo = k.slice(0, 4) === agora.slice(0, 4) ? Maiuscula(mes) : `${Maiuscula(mes)} ${k.slice(0, 4)}`;
   const trancado = !!histDesde && k <= histDesde;
   const abrirAnalises = () => router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } });

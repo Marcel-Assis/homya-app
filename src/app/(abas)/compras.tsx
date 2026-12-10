@@ -60,13 +60,13 @@ export default function Compras() {
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
-  const listas = listasOutras(dados.outros);
+  const listas = listasOutras(dados.outros, dados.listasProntas);
   /* cada outra lista é uma página (/compras/lista/[k]); a aba leva até ela */
   const abrir = (l: string) => router.push({ pathname: '/compras/lista/[k]', params: { k: l } });
   /* a chave da aba fixa não colide com o nome de uma lista (uma lista chamada "mercado" continua abrindo a sua página) */
   const abas: [string, string][] = [[':mercado', 'Mercado'], ...listas.map(l => [`l:${l}`, l] as [string, string])];
   const acabandoAgora = dados.frequentes.find(f => f.stock === 1)?.title ?? null;
-  const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia });
+  const sugestoes = sugestoesDasCompras({ acabando: acabandoAgora, mercado: !!dados.mercado.dia, listaCheia: dados.compras.filter(i => !i.checked).length >= 8 });
 
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (

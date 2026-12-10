@@ -20,7 +20,7 @@
 
 ## Regras de uso
 
-- A Mya aparece **sempre que a IA aparece**: no campo da IA das abas, nos cartões de sugestão (no lugar da faísca), no alto do chat,
+- A Mya aparece **sempre que a IA aparece**: no botão flutuante das abas (acima do +, DEC-M-071), nos cartões de sugestão (no lugar da faísca), no alto do chat,
   ao lado de cada resposta, nas sugestões do chat, no botão de enviar e enquanto a pessoa fala. Nunca use a faísca (`Sparkles`) para a IA.
 - É **uma peça só** (`<Mya tamanho momento />`). Em cada lugar muda só o tamanho e o momento; a aparência vem da escolha da pessoa.
 - O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.

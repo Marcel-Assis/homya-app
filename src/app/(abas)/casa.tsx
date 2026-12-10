@@ -124,7 +124,15 @@ export default function Casa() {
   const nova = !abertas && !ctx.conclusoes.length;
   const comecar = nova && podeCasa && !ehDependente(dados.membros.find(m => m.user_id === eu));
   const outroMorador = dados.membros.find(m => m.user_id !== eu)?.display_name.split(/\s+/)[0] ?? null;
-  const sugestoes = sugestoesDaCasa({ outro: outroMorador, faxina: !!ctx.tarefas.find(t => t.title === 'Dia da faxina') });
+  /* as frases do campo da IA seguem o que a casa já tem (louça e lixo já combinados viram perguntas) */
+  const abertasDaCasa = dados.tarefas.filter(t => t.status === 'open' && !t.private);
+  const tem = (re: RegExp) => abertasDaCasa.filter(t => re.test(t.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()));
+  const sugestoes = sugestoesDaCasa({
+    outro: outroMorador,
+    faxina: !!ctx.tarefas.find(t => t.title === 'Dia da faxina'),
+    louca: tem(/louca/).length > 0,
+    lixoReveza: tem(/lixo/).some(t => Array.isArray((t.opts as { r?: unknown } | null)?.r)),
+  });
 
   const L = comodosDe(ctx.info);
   const comodos = L.map(r => ({ r, l: linhaDoComodo(ctx, r.id), tem: tarefasDoComodo(ctx, r.id).length > 0 }));

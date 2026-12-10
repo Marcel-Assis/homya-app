@@ -61,7 +61,7 @@ export default function Eu() {
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
   const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
   /* as listas de compras só suas (Minhas listas): quantos itens faltam comprar nelas */
-  const faltaListas = minhasListas(dados.outros, eu).reduce((s, l) => s + l.falta, 0);
+  const faltaListas = minhasListas(dados.outros, eu, dados.listasProntas).reduce((s, l) => s + l.falta, 0);
   useEffect(() => {
     if (q.semana) router.navigate('/eu/semana');
   }, [q.semana, router]);
@@ -85,7 +85,9 @@ export default function Eu() {
   const nota = ctx ? notaDa(dados.notasSemana, ctx.eu, w) : null;
   const mes = ctx ? resumoDoMes(ctx) : null;
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
-  const sugestoesIA = sugestoesDoPessoal({ habito: A?.aneis[0]?.title ?? null });
+  /* as frases do campo da IA seguem o que a pessoa já tem: com água ou treino, viram perguntas sobre eles */
+  const meusHabitos = dados.habitos.filter(g => g.status === 'active' && g.created_by === eu);
+  const sugestoesIA = sugestoesDoPessoal({ habito: A?.aneis[0]?.title ?? null, agua: meusHabitos.some(g => g.kind === 'water'), treino: meusHabitos.some(g => g.kind === 'gym' || g.kind === 'run') });
 
   /* as suas anotações (só suas) e as suas tarefas de hoje: o que os dois cartões do alto mostravam */
   const minhasNotas = dados.notas.filter(n => n.private && n.created_by === eu && !n.archived);

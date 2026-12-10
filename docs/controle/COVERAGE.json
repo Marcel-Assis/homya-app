@@ -1514,6 +1514,23 @@
     "compras.registrar"
    ]
   },
+  "shop_lists": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
   "shop_others": {
    "funcionalidades": [
     "compras.codigodebarras",
@@ -2133,6 +2150,13 @@
   "month_start_sp": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "mudar_de_casa": {
+   "usadoPor": [
+    "src/components/casa/LevarParaCasa.tsx#FolhaLevar",
+    "src/components/casa/LevarParaCasa.tsx#FolhaLevar.levar"
+   ],
+   "soPeloModulo": true
+  },
   "my_house_titles": {
    "usadoPor": [
     "src/dados/editarCasa.ts#useLiberados"
@@ -2254,6 +2278,11 @@
   "remove_app_push": {
    "funcionalidades": [
     "notificacoes"
+   ]
+  },
+  "remover_morador": {
+   "funcionalidades": [
+    "casa.levar-e-tirar"
    ]
   },
   "reward_shop": {
@@ -2829,6 +2858,10 @@
    "justificativa": "Teste"
   },
   "__tests__/leitura.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/levar-para-casa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3782,6 +3815,12 @@
     "casa.faxina",
     "casa.votos",
     "gamificacao"
+   ]
+  },
+  "src/components/casa/LevarParaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.levar-e-tirar"
    ]
   },
   "src/components/casa/Liga.tsx": {
@@ -5046,6 +5085,7 @@
     "P-AVISOS-EXTRAS",
     "P-AVISOS-SILENCIO",
     "P-COMPARTILHAR-PRECOS",
+    "casa.levar-e-tirar",
     "casa.trocar",
     "compras.precos.compartilhar",
     "notificacoes"
@@ -5716,6 +5756,12 @@
     "sync"
    ]
   },
+  "src/dados/regras/levarParaCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.levar-e-tirar"
+   ]
+  },
   "src/dados/regras/ligas.ts": {
    "modulo": "gamificacao",
    "funcionalidades": [
@@ -6180,23 +6226,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 85,
-   "ligados": 42,
+   "total": 86,
+   "ligados": 43,
    "justificados": 31,
    "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 186,
-   "ligados": 44,
+   "total": 188,
+   "ligados": 45,
    "justificados": 118,
-   "soPeloModulo": 24,
+   "soPeloModulo": 25,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 665,
-   "ligados": 411,
-   "justificados": 178,
+   "total": 668,
+   "ligados": 413,
+   "justificados": 179,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

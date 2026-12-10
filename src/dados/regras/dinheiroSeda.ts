@@ -49,8 +49,10 @@ export function fraseDoAcerto(de: string, para: string, eu: string | null, nome:
 }
 
 /* as sugestões do campo da IA em Finanças: o que dá para pedir sobre as contas, os gastos e o acerto */
-export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean }): string[] {
-  const L = ['Luz dia 10, metade cada'];
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDoDinheiro(o: { conta?: string | null; acerto?: boolean; temLuz?: boolean; temRenda?: boolean }): string[] {
+  const L = [o.temLuz ? 'A luz subiu nos últimos meses?' : 'Luz dia 10, metade cada'];
+  if (o.temRenda === false) L.push('Minha renda é R$ 3.000 por mês');
   if (o.conta) L.push(`Paguei a ${o.conta.toLowerCase()}`);
   L.push('Quanto sobra este mês?');
   if (o.acerto) L.push('Quem deve quanto na casa?');
@@ -119,13 +121,12 @@ const brlCurto = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractio
 
 /* ---------- Finanças no redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 4-financas-v3) ---------- */
 
-/* o número principal do cartão: "Falta pagar" enquanto há conta a pagar; com tudo pago, "Vai sobrar" passa para o destaque
-   (sem renda, fica "Falta pagar", que é o que a pessoa sabe). O mês que passou diz o que ficou sem pagar ou o que sobrou */
+/* o número principal do cartão: no mês aberto e nos que vêm, sempre "Falta pagar" (R$ 0,00 com a pílula "tudo pago" quando acaba),
+   e "Vai sobrar" fica na segunda linha (Gus, 10/12/2026: o destaque não troca de sentido). O mês que passou, com tudo pago e renda,
+   diz o que sobrou ou faltou; senão, o que ficou sem pagar */
 export function destaqueDoMes(o: { mes: string; passou: boolean; falta: number; abertas: number; sobra: number; renda: number }): { rotulo: string; v: number; sobra: boolean; negativo: boolean } {
-  if (!o.abertas && o.renda > 0)
-    return o.passou
-      ? { rotulo: o.sobra >= 0 ? `Sobrou em ${o.mes}` : `Faltou em ${o.mes}`, v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 }
-      : { rotulo: o.sobra >= 0 ? 'Vai sobrar no fim do mês' : 'Vai faltar no fim do mês', v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 };
+  if (o.passou && !o.abertas && o.renda > 0)
+    return { rotulo: o.sobra >= 0 ? `Sobrou em ${o.mes}` : `Faltou em ${o.mes}`, v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 };
   return { rotulo: o.passou ? `Ficou sem pagar em ${o.mes}` : `Falta pagar em ${o.mes}`, v: o.falta, sobra: false, negativo: false };
 }
 

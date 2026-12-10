@@ -42,3 +42,12 @@ export function tomarFocoDoChat(agora = Date.now()) {
   pedidoEm = 0;
   return vale;
 }
+
+/* Ao abrir o chat (Gus 10/12/2026): a última conversa continua se a última mensagem foi há menos de 1 hora (a pessoa ainda está no
+   assunto); depois disso, começa uma conversa nova, e a antiga fica em Conversas. */
+export const CONTINUA_A_CONVERSA_MS = 60 * 60 * 1000;
+export function continuaAConversa(ultimaEm: string | undefined, agora = Date.now()): boolean {
+  if (!ultimaEm) return false;
+  const t = Date.parse(ultimaEm);
+  return Number.isFinite(t) && agora - t < CONTINUA_A_CONVERSA_MS;
+}
