@@ -443,6 +443,8 @@ Esta é a divisão que a tela do Plus, os convites e os textos do app (`PLAN_GRA
 
 O presente de 14 dias abre tudo do Plus, com 10 pedidos à IA.
 
+**Toda análise só no Plus (Gus, 10/12 02:50Z, na thread das métricas):** o Grátis não vê nada de análise. Isso inclui gráficos, desempenho dos hábitos, meses anteriores, histórico de preços, a semana em números e o cartão de melhoria que a IA põe dentro da análise. No Grátis, cada um desses lugares mostra a prévia do Plus. A lista de hoje do Grátis promete "O progresso do dia e da semana" (`PLAN_GRATIS`). Ela precisa ser revista junto: sugiro manter só a contagem do dia ("3 de 5 feitas"), que é lista e não análise.
+
 ### 6.4 A tela do Plus (aprovada pelo Gus, 10/12 02:34Z)
 
 Prints em `project-files/estrategia/segunda-analise/plus-comparacao-1..4.png`.
