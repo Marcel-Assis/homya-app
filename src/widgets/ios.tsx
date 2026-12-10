@@ -124,7 +124,7 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
         <Link destination={p.urlPedir}>
           <HStack spacing={8} modifiers={[padding({ horizontal: 12, vertical: 9 }), background(c.linha), clipShape('roundedRectangle', 14)]}>
             <Image systemName="sparkles" size={14} color={c.suave} />
-            <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>Peça ao Homya…</Text>
+            <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>Peça à Mya…</Text>
             <Spacer />
           </HStack>
         </Link>

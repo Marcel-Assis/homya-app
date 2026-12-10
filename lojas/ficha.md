@@ -66,10 +66,10 @@ Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos n
 
 ```
 PEÇA EM UMA FRASE
-Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a IA do Homya monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. Todo mundo tem 5 pedidos por mês; no Plus, a casa tem 500.
+Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a Mya, a IA do Homya, monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. Todo mundo tem 5 pedidos por mês; no Plus, a casa tem 500.
 
 HOMYA PLUS
-Uma assinatura vale para a casa toda, até 6 moradores: o mês do Dinheiro completo, as análises, quem fez cada parte na Casa e 500 pedidos de IA por mês. R$ 19,90 por mês ou R$ 179,90 por ano, com 7 dias grátis para experimentar.
+Uma assinatura vale para a casa toda, até 6 moradores: o mês do Dinheiro completo, as análises, quem fez cada parte na Casa e 500 pedidos à Mya por mês. R$ 19,90 por mês ou R$ 179,90 por ano, com 7 dias grátis para experimentar.
 ```
 
 ## Privacidade (o questionário de cada loja)

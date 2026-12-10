@@ -122,7 +122,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     <>
       <Text style={[s.frase, { color: cores.texto }]}>{frase}</Text>
       <View style={s.botoes}>
-        <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a Mya`} />
         <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
           <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
         </Pressable>
@@ -144,7 +144,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
         {G ? null : <Text style={[s.folhaOferta, { color: cores['texto-suave'] }]}>{c.oferta}</Text>}
       </View>
       <View style={s.folhaBotoes}>
-        <BotaoSeda titulo={G?.botao ?? c.botao} onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <BotaoSeda titulo={G?.botao ?? c.botao} onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a Mya`} />
         <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
           <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
         </Pressable>
@@ -175,7 +175,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={curto ? `${c.botao} com a IA: ${c.oferta}` : `Ver a ideia da IA: ${c.fato}`}
+                  accessibilityLabel={curto ? `${c.botao} com a Mya: ${c.oferta}` : `Ver a ideia da Mya: ${c.fato}`}
                   onPress={() => (curto ? tocar() : setAberto(true))}
                   style={[s.linhaBotao, { backgroundColor: cores.acao }]}>
                   <Text style={[s.linhaBotaoTexto, { color: cores['acao-texto'] }]}>{curto ? c.botao : 'Ver'}</Text>
@@ -199,7 +199,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   if (jeito === 'faixa')
     return (
       <>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da IA: ${c.fato}`} onPress={() => setAberto(true)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da Mya: ${c.fato}`} onPress={() => setAberto(true)}>
           <CartaoVidro>
             <View style={s.faixa}>
               <MarcaIA tamanho={18} />
@@ -224,7 +224,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
         <View pointerEvents="box-none" style={s.bolhaLugar}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`A IA tem uma ideia: ${c.fato}`}
+            accessibilityLabel={`A Mya tem uma ideia: ${c.fato}`}
             onPress={() => setAberto(true)}
             style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
             <MarcaIA tamanho={16} />

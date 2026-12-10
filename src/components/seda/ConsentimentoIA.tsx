@@ -12,12 +12,12 @@ import { tam } from '@/tema/escala';
 const ITENS = [
   {
     Icone: Send,
-    titulo: 'O que vai para a IA',
+    titulo: 'O que vai para a Mya',
     texto:
       'O que você escreve aqui e um resumo do seu Homya na hora do pedido (o seu dia, tarefas, compras, contas e o que você registrou) vão para a Anthropic, a empresa da IA Claude, nos Estados Unidos.',
   },
   { Icone: ShieldCheck, titulo: 'Só para responder', texto: 'A Anthropic usa isso só para responder ao seu pedido e não treina a IA com os seus dados. Ninguém recebe nada para propaganda.' },
-  { Icone: Check, titulo: 'Você decide', texto: 'A IA só propõe. Nada muda no app até você tocar em Aplicar, e depois dá para desfazer.' },
+  { Icone: Check, titulo: 'Você decide', texto: 'A Mya só propõe. Nada muda no app até você tocar em Aplicar, e depois dá para desfazer.' },
   { Icone: Lock, titulo: 'A conversa é sua', texto: 'A conversa fica só neste aparelho e você apaga quando quiser.' },
 ] as const;
 
@@ -25,7 +25,7 @@ export function ConsentimentoIA({ aberta, aoAceitar, aoRecusar }: { aberta: bool
   const { cores } = useSeda();
   return (
     <JanelaSeda aberta={aberta} titulo="Antes de começar" aoFechar={aoRecusar}>
-      <Text style={[s.intro, { color: cores['texto-suave'] }]}>A IA do Homya cria e muda as coisas por frase. Para isso, ela precisa ler parte do seu Homya.</Text>
+      <Text style={[s.intro, { color: cores['texto-suave'] }]}>A Mya cria e muda as coisas por frase. Para isso, ela precisa ler parte do seu Homya.</Text>
       <CartaoVidro>
         <View style={s.lista}>
           {ITENS.map(({ Icone, titulo, texto }) => (
