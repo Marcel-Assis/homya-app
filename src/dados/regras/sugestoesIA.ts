@@ -64,3 +64,15 @@ export function sugestoesDoChat(d: Entrada, eu: string, hoje: string, sozinho: b
   ];
   return [...new Set([...doDia, ...deCostume])].slice(0, 4);
 }
+
+/* o que a resposta traz, embaixo de cada sugestão da conversa vazia (redesenho aprovado pelo Gus em 10/12/2026, print 6-ia):
+   a pessoa sabe antes de tocar se vem uma proposta para ajustar, um comparativo, um gráfico ou um formulário pronto */
+export function tipoDaSugestao(t: string): string | null {
+  const x = t.toLowerCase();
+  if (/rotina|dividi|divide|reveza|tarefas|limpeza/.test(x)) return 'Proposta que você ajusta';
+  if (/mais barat|compar|qual mercado|onde .*compr/.test(x)) return 'Comparativo';
+  if (/quanto (gast|falta)|gastamos|gastei|este mês|mês passado/.test(x)) return 'Gráfico com explicação';
+  if (/conta|lembr|me avisa|pagar/.test(x)) return 'Formulário pronto';
+  if (/lista|compra/.test(x)) return 'Lista pronta';
+  return null;
+}
