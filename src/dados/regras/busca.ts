@@ -92,6 +92,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'aparencia', titulo: 'Aparência', onde: 'Seu perfil › O que aparece nas telas', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'cores', titulo: 'Cor da casa', onde: 'Seu perfil › Aparência', palavras: 'cor cores tema destaque casa verde azul ambar âmbar ametista roxo violeta paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'icone', titulo: 'Ícone do app', onde: 'Seu perfil › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
+  { id: 'mya', titulo: 'Sua Mya', onde: 'Seu perfil › Aparência', palavras: 'mya ia inteligencia mascote personalizar brilho forma olhos', ir: { rota: '/eu/mya' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Seu perfil', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];
 

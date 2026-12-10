@@ -76,16 +76,16 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1844 linhas)
+## Código (12 arquivos, 1854 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 685 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/components/eu/Planos.tsx` | 687 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
 | `src/dados/regras/planos.ts` | 246 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 188 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, RISCO_ZERO, semanaDaCasa, mercadoDoMes, precoPorMercado, constancia, DIAS… |
-| `src/components/eu/Plus.tsx` | 148 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
+| `src/components/eu/Plus.tsx` | 156 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
 | `src/components/eu/CartaoDoResultado.tsx` | 113 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |

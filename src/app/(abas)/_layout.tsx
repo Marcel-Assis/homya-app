@@ -16,6 +16,7 @@ import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
+import { BrilhoPeloPlano } from '@/components/eu/Plus';
 
 /* uma tela que quebra (ou o pedaço de uma versão que já saiu do site) mostra a saída no lugar do branco sem menu */
 export const ErrorBoundary = ErroDaTela;
@@ -28,6 +29,7 @@ export default function Abas() {
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>
+      <BrilhoPeloPlano />
       <CriarProvider>
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
@@ -86,6 +88,7 @@ export default function Abas() {
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
             <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
             <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
+            <Tabs.Screen name="eu/mya" options={{ title: 'Sua Mya' }} />
             <Tabs.Screen name="eu/personalizar/index" options={{ title: 'Personalizar' }} />
             <Tabs.Screen name="eu/personalizar/[secao]" options={{ title: 'Personalizar' }} />
             <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />

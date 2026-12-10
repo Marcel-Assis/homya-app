@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (68)
+## Rotas (69)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -42,6 +42,7 @@
 | `/eu/homya2` | `src/app/(abas)/eu/homya2.tsx` | assistente | `assistente.area-h2` |
 | `/eu/listas` | `src/app/(abas)/eu/listas.tsx` | habitos | `compras.outras` |
 | `/eu/mensagens` | `src/app/(abas)/eu/mensagens.tsx` | notificacoes | `perfil.ajuda` |
+| `/eu/mya` | `src/app/(abas)/eu/mya.tsx` | assistente | `assistente.mya` |
 | `/eu/novidades` | `src/app/(abas)/eu/novidades.tsx` | perfil | `perfil.ajuda` |
 | `/eu/perfil` | `src/app/(abas)/eu/perfil/index.tsx` | perfil | `perfil` |
 | `/eu/perfil/bordas` | `src/app/(abas)/eu/perfil/bordas.tsx` | gamificacao | `gamificacao.bordas` |
@@ -75,7 +76,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (111)
+## Janelas, páginas montadas e formulários (112)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -136,7 +137,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1512` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:50` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:51` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
@@ -161,6 +162,7 @@
 | `Pagina` | `src/app/(abas)/eu/aparencia.tsx:5` | corpo da rota (personalizacao.aparencia) |
 | `Pagina` | `src/app/(abas)/eu/casas.tsx:5` | corpo da rota (casa.trocar) |
 | `Pagina` | `src/app/(abas)/eu/mensagens.tsx:8` | corpo da rota (perfil.ajuda) |
+| `Pagina` | `src/app/(abas)/eu/mya.tsx:5` | corpo da rota (assistente.mya) |
 | `Pagina` | `src/app/(abas)/eu/novidades.tsx:8` | corpo da rota (perfil.ajuda) |
 | `Pagina` | `src/app/(abas)/eu/perfil/bordas.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/perfil/index.tsx:10` | corpo da rota (perfil) |

@@ -186,6 +186,11 @@
     "perfil.ajuda"
    ]
   },
+  "/eu/mya": {
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
   "/eu/novidades": {
    "funcionalidades": [
     "perfil.ajuda"
@@ -769,6 +774,12 @@
    "justificativa": "Corpo da rota; a rota está no catálogo",
    "funcionalidadesDaRota": [
     "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/mya.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "assistente.mya"
    ]
   },
   "src/app/(abas)/eu/novidades.tsx#Pagina": {
@@ -2871,6 +2882,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/nativo-classes.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3374,6 +3389,12 @@
    "modulo": "notificacoes",
    "funcionalidades": [
     "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/mya.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.mya"
    ]
   },
   "src/app/(abas)/eu/novidades.tsx": {
@@ -4355,6 +4376,13 @@
     "plus"
    ]
   },
+  "src/components/eu/SuaMya.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "P-APARENCIA-MYA",
+    "assistente.mya"
+   ]
+  },
   "src/components/eu/SuaSemana.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4714,6 +4742,38 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/mya/Mya.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
+  "src/components/ui/mya/aparencia.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-MYA",
+    "assistente.mya"
+   ]
+  },
+  "src/components/ui/mya/index.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
+  "src/components/ui/mya/partes.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-MYA",
+    "assistente.mya"
+   ]
+  },
+  "src/components/ui/mya/pose.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
   "src/components/ui/rolagem.ts": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -4956,6 +5016,12 @@
    "modulo": "observabilidade",
    "funcionalidades": [
     "observabilidade"
+   ]
+  },
+  "src/dados/fala.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.mya"
    ]
   },
   "src/dados/fila-regras.ts": {
@@ -5333,6 +5399,12 @@
     "assistente.chat-h2"
    ]
   },
+  "src/dados/regras/escritaDaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
   "src/dados/regras/esperaDoChat.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -5349,6 +5421,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.planilha"
+   ]
+  },
+  "src/dados/regras/fala.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.mya"
    ]
   },
   "src/dados/regras/filmes.ts": {
@@ -5822,7 +5900,8 @@
   "src/dados/regras/usoIA.ts": {
    "modulo": "assistente",
    "funcionalidades": [
-    "assistente.chat-h2"
+    "assistente.chat-h2",
+    "assistente.mya"
    ]
   },
   "src/dados/regras/visibilidade.ts": {
@@ -6030,16 +6109,16 @@
  },
  "totais": {
   "rotas": {
-   "total": 68,
-   "ligados": 68,
+   "total": 69,
+   "ligados": 69,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 111,
+   "total": 112,
    "ligados": 95,
-   "justificados": 16,
+   "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
@@ -6058,9 +6137,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 642,
-   "ligados": 393,
-   "justificados": 173,
+   "total": 653,
+   "ligados": 403,
+   "justificados": 174,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

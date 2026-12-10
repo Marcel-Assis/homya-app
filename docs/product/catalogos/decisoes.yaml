@@ -1472,3 +1472,16 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não achar o + no campo da IA, ou se o modo mercado não for usado.
+
+- id: DEC-M-069
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1)'
+  texto: 'A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5 s. Ela aparece em todo lugar onde a IA aparece (campo das abas, cartões de sugestão, alto do chat, respostas, sugestões, botão de enviar), sempre a mesma peça, com 5 momentos animados (Esperando, Ouvindo, Pensando, Respondendo, Pronto). A pessoa personaliza a Mya em Pessoal › Aparência › Sua Mya, com partes liberadas aos poucos ("Em breve" para o resto); Jeito de falar e Nome ainda não. O uso da IA aparece em % do mês, com aviso a partir de 80%. A Mya é o botão de enviar do chat, e o microfone transforma a fala em texto no próprio aparelho, sem gastar o uso. O degradê é só da Mya e do campo da IA. No Grátis a Mya aparece sem o brilho e no Plus com o brilho (Gus 04:08Z); ao assinar, ela acende com o pulinho do Pronto. Guia: docs/product/padroes/mya.md.'
+  modulos:
+  - assistente
+  - design-system
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Ao liberar uma parte nova da Mya (seguir o passo a passo do guia), ou se a fala no aparelho errar muito em português.'

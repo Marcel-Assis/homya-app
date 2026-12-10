@@ -191,7 +191,7 @@ export function resumoDoPlano(a: {
   presenteAte?: string;
 }): { titulo: string; detalhe: string; linhas: LinhaDoPlano[]; botao: string } {
   const uso = a.uso && a.uso.mes === a.mes && a.uso.limite > 0 ? a.uso : null;
-  const ia: LinhaDoPlano[] = uso ? [{ nome: 'IA do Homya neste mês', usados: Math.min(100, Math.round((uso.usados / uso.limite) * 100)), limite: 100, porcento: true }] : [];
+  const ia: LinhaDoPlano[] = uso ? [{ nome: 'Uso da Mya neste mês', usados: Math.min(100, Math.round((uso.usados / uso.limite) * 100)), limite: 100, porcento: true }] : [];
   if (a.plano === 'plus') {
     const teste = !!uso?.teste;
     if (a.presenteAte)

@@ -31,12 +31,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (12)
+## Personalizações (13)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-APARENCIA-TEMA` | Tema (Automático, Claro, Escuro) | auto (segue o sistema) | aparelho, chave homya-aparencia | aparelho | não |
 | `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
+| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite | aparelho, chave homya-mya | aparelho | não |
 | `P-APARENCIA-FUNDO` | Fundo (Luz, Curva ou Dobra; Homya Seda) | Luz | aparelho, chave homya-aparencia (campo fundo) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
 | `P-APARENCIA-ICONE` | Ícone do app | H preto | sistema do celular (ícone alternativo) | aparelho | não |
@@ -54,21 +55,21 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (15 arquivos, 727 linhas)
+## Código (15 arquivos, 751 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 96 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
+| `src/components/eu/IconeDoApp.tsx` | 105 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/components/comum/Personalizar.tsx` | 57 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
+| `src/dados/regras/icone.ts` | 55 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, iconeDaMya, ehIconeDaMya, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 40 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
-| `src/dados/regras/icone.ts` | 40 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Finanças): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |

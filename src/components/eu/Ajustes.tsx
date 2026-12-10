@@ -4,8 +4,10 @@
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
 import { Pressable, View } from 'react-native';
 import { Bell, BellRing, Check, Sun } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
+import { Mya } from '@/components/ui/mya';
 import { useAvisos } from '@/dados/avisos';
 import { CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos } from '@/dados/equipe';
 import { useDados } from '@/dados/dados';
@@ -174,6 +176,7 @@ export function OQueAvisar() {
    da cor de destaque) e o fundo embaixo dela (EscolherFundo: Luz, Curva ou Dobra, Gus 06/12/2026). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
+  const router = useRouter();
   return (
     <>
       <Grupo junto semIcone rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
@@ -198,6 +201,10 @@ export function Aparencia() {
         <EscolherFundo />
       </Grupo>
       <IconeDoApp />
+      {/* a Mya, a cara da IA (Gus 10/12/2026): forma, brilho, cor, olhos e enfeite, liberados aos poucos */}
+      <Grupo nota="O jeito da Mya, a IA do Homya, em todo lugar onde ela aparece. Fica só neste aparelho.">
+        <Linha titulo="Sua Mya" direita={<Mya tamanho={32} parada />} aoTocar={() => router.push('/eu/mya')} />
+      </Grupo>
     </>
   );
 }

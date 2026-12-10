@@ -44,7 +44,7 @@ describe('cartão Seu plano', () => {
   });
   it('no Plus, mostra o uso da IA no mês em % (e ignora o número de outro mês)', () => {
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([
-      { nome: 'IA do Homya neste mês', usados: 13, limite: 100, porcento: true },
+      { nome: 'Uso da Mya neste mês', usados: 13, limite: 100, porcento: true },
     ]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 400, limite: 300 }, mes, usos: {} }).linhas[0].usados).toBe(100);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes: '2026-11-01', usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([]);

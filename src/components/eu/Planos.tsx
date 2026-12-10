@@ -9,7 +9,8 @@
    e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Mya } from '@/components/ui/mya';
+import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
@@ -102,7 +103,8 @@ function MarcaDaIA({ rotulo }: { rotulo: string }) {
   const { cores } = useSeda();
   return (
     <View style={s.marca}>
-      <Sparkles color={cores.marca} size={tam(18)} strokeWidth={traco(tam(18))} />
+      {/* a Mya é a cara da IA (DEC-M-069); aqui sempre acesa, porque mostra o que vem com o Plus */}
+      <Mya tamanho={tam(28)} acesa parada />
       <Text style={[s.marcaTexto, { color: cores.marca }]}>{rotulo}</Text>
     </View>
   );
@@ -159,7 +161,7 @@ function Exemplos({ a, b }: { a: string; b: string }) {
       <Exemplo titulo="Ele percebe e resolve num toque" texto="O Homya olha a casa todo dia e avisa o que dá para melhorar. Você toca e está feito.">
         <CartaoVidro>
           <View style={s.miolo} accessible accessibilityLabel={`Exemplo de sugestão: ${sugestao}`}>
-            <MarcaDaIA rotulo="Sugestão do Homya" />
+            <MarcaDaIA rotulo="Ideia da Mya" />
             <Text style={[s.frase, { color: cores.texto }]}>{sugestao}</Text>
             <View style={s.botoes} pointerEvents="none">
               <View style={s.flex}>
