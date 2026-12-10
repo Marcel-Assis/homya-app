@@ -9,6 +9,7 @@ import { deYmd, somarDias } from '@/lib/datas';
 /* pelo index: ele registra os prontos (KIT) antes, e o perfDe de cada um existe */
 import { duracao, entradasDe, inicio, nasceu, num, perfDe, type Ctx, type Habito } from './index';
 import { balancoDoDia } from './energia';
+import { descobertasDosDetalhes } from './detalhes';
 
 /* de onde vem o número de cada dia: o mesmo do Desempenho (perfDe) e, para quem não tem, o sono (horas) e a dieta (kcal) */
 export type Fonte = { val: (de: string, ate: string) => number; fmt: (v: number) => string; media: boolean; alvoDia: number; alvoSemana: number };
@@ -127,6 +128,13 @@ export function diasDeRegistro(g: Habito, c: Ctx) {
 }
 
 export function descobertas(g: Habito, c: Ctx): Descoberta[] {
+  /* os detalhes do lote 2 (hora da água, como acordou, esforço e tempo do treino, hora do hábito) têm os próprios mínimos */
+  const out = [...padroes(g, c), ...descobertasDosDetalhes(g, c)];
+  out.sort((a, b) => b.peso - a.peso);
+  return out.slice(0, 3);
+}
+
+function padroes(g: Habito, c: Ctx): Descoberta[] {
   const f = fonteDe(g, c);
   if (!f) return [];
   const todos = diasDe(g, c, f);
@@ -195,9 +203,7 @@ export function descobertas(g: Habito, c: Ctx): Descoberta[] {
   /* 4. o que anda junto: os dias com outro hábito seu anotado contra os dias sem ele; e as noites de 7h ou mais */
   const junto = ligacoes(g, c, f, ds);
   if (junto) out.push(junto);
-
-  out.sort((a, b) => b.peso - a.peso);
-  return out.slice(0, 3);
+  return out;
 }
 
 /* a ligação mais forte com outro hábito (5 dias de cada lado, diferença de 20% ou mais); o sono entra pelas horas da noite */
