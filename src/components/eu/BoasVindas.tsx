@@ -375,7 +375,7 @@ export function BoasVindas() {
   const mandarConvite = async () => {
     if (!link || !criada) return;
     const r = await Share.share({ message: `Entra na nossa casa “${criada.nome}” no Homya, para dividirmos as tarefas, as contas e as compras: ${link}`, url: link, title: 'Convite para o Homya' }).catch(() => null);
-    if (r && r.action !== Share.dismissedAction) medir('invite', { de: 'boasvindas' });
+    if (r && r.action !== Share.dismissedAction) medir('invite', { de: 'boasvindas' }, criada.id); // a casa ainda não está escolhida na sessão
   };
   const ligarAvisos = async () => {
     setLigando(true);

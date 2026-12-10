@@ -53,7 +53,7 @@ funcionalidades:
   - id: perfil.admin
     nome: Só para o admin (chaves de teste e painel)
     simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#ehAdminDeTeste, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel, src/dados/uso.ts#medirIA, src/dados/uso-regras.ts#porBloco, src/dados/uso-regras.ts#avisoTocadoNaWeb, src/dados/regras/boasvindas.ts#etapaDasBoasVindas]
-    arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql]
+    arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql, supabase/migrations/20261210030000_v207_funil_sem_teste.sql]
     regras_estado: parcial
     estado: implementada
     regras:

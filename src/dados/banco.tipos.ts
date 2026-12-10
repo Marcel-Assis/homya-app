@@ -3809,7 +3809,6 @@ export type Database = {
         Returns: undefined
       }
       admin_engagement: { Args: { p_days?: number }; Returns: Json }
-      admin_funil: { Args: { p_days?: number }; Returns: Json }
       admin_errors: { Args: { p_days?: number; p_src?: string }; Returns: Json }
       admin_feedback: {
         Args: { p_kind?: string; p_open?: boolean }
@@ -3824,6 +3823,7 @@ export type Database = {
         Args: { p_done: boolean; p_id: string }
         Returns: undefined
       }
+      admin_funil: { Args: { p_days?: number }; Returns: Json }
       admin_growth: { Args: { p_days?: number }; Returns: Json }
       admin_h3: { Args: { n: number }; Returns: number }
       admin_households: {

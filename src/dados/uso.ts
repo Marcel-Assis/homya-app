@@ -42,9 +42,10 @@ function enviarOrigem() {
     .then(() => {}, () => {});
 }
 
-export function medir(name: string, props?: Record<string, unknown>) {
+/* casaDoEvento: a casa certa quando a sessão ainda não a escolheu (o convite das boas-vindas, antes de terminar) */
+export function medir(name: string, props?: Record<string, unknown>, casaDoEvento?: string) {
   if (!uid) return;
-  fila.push({ name, props: { ...props, app: 'app' }, household_id: casa, user_id: uid });
+  fila.push({ name, props: { ...props, app: 'app' }, household_id: casaDoEvento ?? casa, user_id: uid });
   if (espera) clearTimeout(espera);
   espera = setTimeout(enviarUso, 8000);
   if (fila.length >= 20) enviarUso();

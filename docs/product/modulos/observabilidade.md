@@ -24,13 +24,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (5 arquivos, 279 linhas)
+## Código (5 arquivos, 280 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/uso.ts` | 118 | Medição de uso e erros do app: | medir, medirIA, enviarUso, registrarErro, useMedirUso |
+| `src/dados/uso.ts` | 119 | Medição de uso e erros do app: | medir, medirIA, enviarUso, registrarErro, useMedirUso |
 | `src/dados/uso-regras.ts` | 82 | Regras da medição de uso do app: | abaDoPainel, versaoDoApp, plataformaDoApp, agenteDoApp, deveEnviarErro, portaDoPlus, origemDoLink, porBloco, avisoTocadoNaWeb |
 | `src/dados/erros.ts` | 36 | Os erros do app no Sentry (Gus 02/11): | errosLigados, ligarErros, erroDeQuem, mandarErro |
 | `src/dados/regras/erros.ts` | 34 | Regras do Sentry (os erros do app, src/dados/erros.ts), sem tela e sem rede (testadas em __tests__/erros.test… | sentryLigado, semDadosPessoais, migalhaSemDados |
