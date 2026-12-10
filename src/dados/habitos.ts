@@ -126,7 +126,10 @@ export function useHabitos() {
         return () => {
           t?.desfazer();
           mudar(d => ({ ...d, entradas: e ? d.entradas.map(x => (x.id === id ? e : x)) : d.entradas.filter(x => x.id !== id) }));
-          chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: -delta, p_id: id, p_op: novoId() }, casaId);
+          /* desfazer um "tirar um copo" devolve também a hora que saiu (a última de info.h), senão o banco a perde */
+          const h = Array.isArray(e?.info?.h) ? (e!.info!.h as number[]) : [],
+            volta = delta < 0 && h.length ? h[h.length - 1] : undefined;
+          chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: -delta, p_id: id, p_op: novoId(), ...(volta !== undefined ? { p_min: volta } : {}) }, casaId);
         };
       }
       if (e && amount <= 0 && !info) {
