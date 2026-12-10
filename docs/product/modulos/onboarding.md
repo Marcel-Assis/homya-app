@@ -81,3 +81,10 @@ Estados: em análise 2. Nada aqui está aprovado só por estar listado. Arquivo:
 
 - `EVO-FINALREPOR-008` [em análise] P-07 onboarding
 - `EVO-IA-103` [em análise; P2] Resolver IA-103: regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando…
+
+## Decisões do proprietário (2)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-037` Gus, 05/12/2026: As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer… (thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu"))
+- `DEC-M-040` Gus, 06/12/2026: Cada aba da Seda tem um guia de uso curto, em linguagem simples (frases curtas, sem termo técnico, dizendo onde tocar e o que acontece), que abre sozinho uma vez na primeira visita de quem chegou depois da Seda; o ? no alto da aba abre de … (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), mensagens do Gus às 13:06Z ("o guia de uso está legal mas precisa explicar bem pra quem é leigo"; "o app todo precisa ter linguagem simples pros usuarios menos inteligentes conseguirem entender tudo") e 12:51Z ("o que mudou só continua pra quem tinha conta já"))

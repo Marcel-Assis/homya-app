@@ -66,3 +66,9 @@ Estados: em análise 3, planejada 1. Nada aqui está aprovado só por estar list
 - `EVO-IA-104` [em análise; P1] Resolver IA-104: Planos.tsx 46–47,59–69 mede planos/plan_want inclusive sem pacote ou loja; não registra resultados detalhados nesse…
 - `EVO-IA-105` [em análise; P2] Resolver IA-105: uso.ts 20–62,91–105 mantém fila e ultimaAbertura globais, fila volátil, reenvio só erro sem status, corta 200; troca…
 - `EVO-ROAD-R11` [planejada] Pacote R11 (ativação e receita): T13: métricas mínimas antes de lançar (IA-104), depois E01–E08, limites/free, revisão semanal,…
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-054` Gus, 02/11/2026: Erros no Sentry (Gus 02/11, `dados/erros.ts`): liga só no celular fora do desenvolvimento e na web em homya.app (`sentryLigado`); sai só o id da conta, sem e-mail, IP, cabeçalhos, console nem o "?" dos endereços (`semDadosPessoais`, `migal… (main:CLAUDE.md#L168)

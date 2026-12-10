@@ -108,3 +108,22 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-F-033` [em análise; P3] Resolver F-033: "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro"
 - `EVO-OPERACAOCI-024` [em análise] Antes de certificar backend
 - `EVO-P-08` [em análise] P-08 Personalização
+
+## Decisões do proprietário (14)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-002` Gus, 01/11/2026: Identidade "Suave" (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas (main:CLAUDE.md#L15)
+- `DEC-004` Gus, 01/11/2026: Cores (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no (main:CLAUDE.md#L21)
+- `DEC-005` Gus, 01/11/2026: Nenhuma seção tem cor própria (Gus 01/11): o ícone e o círculo de (main:CLAUDE.md#L24)
+- `DEC-011` Gus, 01/11/2026: Aparência (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`). (main:CLAUDE.md#L45)
+- `DEC-012` Gus, 01/11/2026: Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. (main:CLAUDE.md#L46)
+- `DEC-028` Gus, 12/11/2026: Uma porta só para personalizar (projeto de UX, Gus 12/11): toda seção termina com "Personalizar esta tela" (`PersonalizarTela`, `comum/Personalizar.tsx`), (main:CLAUDE.md#L102)
+- `DEC-044` Gus, 02/11/2026: A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem (main:CLAUDE.md#L142)
+- `DEC-045` Gus, 12/11/2026: por pessoa (`EscolherAtalhosDaSecao`); ficha só com contorno, sem fundo (Gus 12/11); seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras). (main:CLAUDE.md#L143)
+- `DEC-049` Gus, 02/11/2026: (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem (main:CLAUDE.md#L154)
+- `DEC-051` Gus, 16/11/2026: Atalhos: até 4 à vista (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar" (main:CLAUDE.md#L160)
+- `DEC-069` Gus, 01/11/2026: A grade Ícone do app fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta), (main:LEIA-ME.md#L297)
+- `DEC-M-039` Gus, 06/12/2026: O ícone do app passa a ser o "homya." escrito, branco no preto com o ponto verde (o H sai do padrão). Em Aparência dá para escolher o ponto nas outras cores da casa (azul, âmbar, ametista; Plus), o "homya." no fundo branco e o H no preto e… (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), retornos de teste e mensagem do Gus às 12:56Z ("gostei das versoes menos das do fundo verde, pode tirar elas e prosseguir"), prints em project-files/ajustes-visual-icone/6-icone-candidatos-v2-liso.png)
+- `DEC-M-044` Gus, 06/12/2026: Além da Luz, o fundo da Seda pode ser um de dois papéis de parede "dobras" bem escuros, Curva e Dobra: quase tudo preto, a luz só na borda das folhas, sem traço solto, na cor da casa (o fio de luz é laranja no verde, azul e ametista, e azu… (thread "Criar papéis de parede no estilo das dobras" (projeto Homya), mensagens do Gus às 13:51Z ("siga o padrão que eu enviei da apple, com aquele gradiente e uma escuridão profunda pra só aparecer detalhes no wallpaper, sem traços avulsos") e 14:01Z ("gostei da versão bem escuro, das duas, pode pôr essas duas como opção no app? dá pra ter variações de cores delas?"), 14:13Z ("ok mas pode escurecer mais") e 14:40Z ("nível 1 está bom"); prints em project-files/papeis-de-parede-dobras/v2 e no-app-real/mais-escuro)
+- `DEC-M-055` Gus, 07/12/2026: O ícone padrão do app volta a ser o H branco no preto (o de antes do "homya.", os mesmos arquivos). O "homya." escrito fica para escolher em Aparência: o ponto verde (o que foi padrão por um dia) e o fundo branco para todo mundo, o ponto a… (thread "Voltar o ícone do H como padrão" (projeto Homya), mensagem do Gus às 00:21Z ("vou querer o icone anterior como padrao, somente o H"))

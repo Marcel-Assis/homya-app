@@ -43,3 +43,13 @@ Estados: em análise 15, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-INT-I26` [em análise] Integração I26: Personalização → projeções
 - `EVO-INT-I27` [em análise] Integração I27: Permissões → todos módulos
 - … +4 (veja o arquivo)
+
+## Decisões do proprietário (5)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-018` Gus, 01/11/2026: (`GADNativeAdValidatorEnabled: false` no `infoPlist`; Gus 01/11). (main:CLAUDE.md#L74)
+- `DEC-030` Gus, 31/10/2026: Excluir o que tem coisas ligadas (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. (main:CLAUDE.md#L112)
+- `DEC-033` Gus, 22/10/2026: Movimento (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque. (main:CLAUDE.md#L116)
+- `DEC-067` Gus, 25/10/2026: É por pessoa (Gus, 25/10): vale só para quem assinou, (main:LEIA-ME.md#L236)
+- `DEC-072` Gus, 13/11/2026: Metas saiu do app (Gus, 13/11): em duas semanas ninguém tinha criado uma meta. (main:LEIA-ME.md#L474)

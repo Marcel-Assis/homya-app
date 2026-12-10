@@ -257,3 +257,14 @@ Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-05CPOSICIO-014` [em análise; P0] Antes de lançamento: P0/P1 críticos e segurança, trial e preço reais, restore/cancelar, entitlement e…
 - `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
 - … +24 (veja o arquivo)
+
+## Decisões do proprietário (6)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-015` Gus, 02/11/2026: Bolsos (Gus 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro): (main:CLAUDE.md#L58)
+- `DEC-074` Gus, 01/11/2026: objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta (main:LEIA-ME.md#L495)
+- `DEC-076` Gus, 01/11/2026: Sem plano do mês (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda. (main:LEIA-ME.md#L528)
+- `DEC-M-050` Gus, 06/12/2026: As Análises passam para a Seda e ficam detalhadas, sem repetir o cartão do mês de Finanças (o que saiu, a renda, a sobra e os limites ficam lá). Mês: a comparação com o mês passado, quanto da renda e por dia; as sugestões da IA; para onde … (thread "Melhorar a experiência e vender o Plus" (projeto Homya), mensagens do Gus às 20:30Z ("eu acho a pagina de analises muito simples pra podermos esconder ... mais detalhada e exata ... pode incluir uma IA pra avaliar e sugerir melhorias nas financas"), 20:43Z ("algumas informaçoes nao ja tem no proprio card do mes ... a IA consegue sugerir inves de pontuar ... a IA tambem funciona pra analise do ano? o ano esta com pouca informacao") e 20:56Z ("aprovado, pode seguir com o restante tambem"); prints em project-files/analises-v3)
+- `DEC-M-053` Gus, 06/12/2026: Finanças continua só no Plus (DEC-M-043 fica). No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha no dia 1), compara a planilha com o Ho… (thread "Repensar o Homya Plus para vender mais" (projeto Homya), mensagem do Gus às 20:28Z ("nao quero que a finanças seja aberta no gratis, mas que fique claro pro usuario como funciona e como pode facilitar o dia a dia dele com as automatizacoes e organizacao visual") e ok dos prints às 21:35Z)
+- `DEC-M-060` Gus, 10/12/2026: Com dívida ativa, o cartão do topo de Finanças ganha uma linha fina com a dívida mais perto de acabar ("Cartão · faltam R$ 2.300 · 6 de 12", com a barrinha) e "+N" quando há mais; tocar abre a dívida. Não vai para o Hoje. A IA cria "quitar… (thread da estratégia (projeto Homya), mensagem do Gus às 01:18Z ("aprovo"), respondendo à sugestão da linha fina da dívida no topo de Finanças e da IA criando dívida por frase)

@@ -59,3 +59,10 @@ Estados: em análise 7. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-MASTERSPEC-006` [em análise; P0] 8. Revisão adversarial: confrontar inventário independente, procurar páginas/estados omitidos e falsos…
 - `EVO-OPERACAOCI-002` [em análise] O Git por HTTPS consegue ler e escrever branches no repositório. A branch de IA-001/F-001 está no remoto. Já…
 - `EVO-VVALIDATION-006` [em análise; P1] V05 · IA-039
+
+## Decisões do proprietário (2)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-023` Gus, 16/11/2026: Tamanhos de letra, um por papel (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também); (main:CLAUDE.md#L94)
+- `DEC-052` Gus, 25/10/2026: Página ou janela (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa (main:CLAUDE.md#L162)

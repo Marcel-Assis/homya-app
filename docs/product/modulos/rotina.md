@@ -114,3 +114,12 @@ Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-IA-026` [em análise; P1] Resolver IA-026: **IA-026 P1 (planejamento, confiança alta no código, impacto a testar)**: JanelaBloco.tsx 94–123 valida nome/hora;…
 - `EVO-IA-031` [em análise; P1] Resolver IA-031: Mostrar diff de exceções, preservar quando possível, revisar conflitos ou descartar com confirmação; undo; testar uma…
 - `EVO-IA-032` [em análise; P2] Resolver IA-032: Separar configuração ativa de histórico versionado de ocorrências, usar data atual para política de retenção, nunca…
+
+## Decisões do proprietário (4)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-013` Gus, 13/11/2026: Sem Metas (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu. (main:CLAUDE.md#L51)
+- `DEC-025` Gus, 12/11/2026: A rotina não pressupõe trabalho (Gus 12/11): o primeiro caminho é "Um dia normal" (um tipo só, "Meu dia", sem turno), e o Hoje não mostra selo de tipo nem de escala, só o "Mudar"; texto da Rotina fala de rotina e de dia, e escala só para q… (main:CLAUDE.md#L100)
+- `DEC-078` Gus, 12/11/2026: Com foco (TDAH, Gus 12/11): cada coisa do bloco pode ter minutos (`Coisa.min`); o bloco de agora ganha "Começar" no Hoje e abre um passo por vez, com o tempo esvaziando (`FazerBloco`, regras em `regras/rotinaFoco.ts`). (main:LEIA-ME.md#L607)
+- `DEC-M-025` Gus, 04/12/2026: Saem do app, já, os caminhos que a IA do Homya faz melhor pelo pedido (a rotina ou o plano inteiro num cartão, com Aplicar e Desfazer): Planos pessoais (programas e modelos, na Rotina e no Pessoal), Ideias de hábitos (Pessoal), Ideias para… (thread "Fazer a IA do Homya mexer no app todo" (projeto Homya), cartão "Tiro do app os 4 itens que a IA já faz melhor?", opção "Tirar os 4 já")

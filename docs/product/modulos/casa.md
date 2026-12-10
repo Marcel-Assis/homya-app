@@ -161,3 +161,10 @@ Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CUSERJOURNE-004` [em análise] Mora sozinho(a)
 - `EVO-F-009` [em análise; P1] Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer
 - … +9 (veja o arquivo)
+
+## Decisões do proprietário (2)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-070` Gus, 26/10/2026: Plus e abrem o convite (Gus, 26/10). (main:LEIA-ME.md#L299)
+- `DEC-075` Gus, 02/11/2026: Casa: a capa é o resumo (`ResumoDaCasa`, Gus 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a (main:LEIA-ME.md#L516)

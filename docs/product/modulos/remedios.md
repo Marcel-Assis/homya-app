@@ -82,3 +82,9 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-INT-I13` [em análise] Integração I13: Remédio → estoque/compras/dinheiro
 - `EVO-VVALIDATION-004` [em análise; P1] V03 · IA-080
 - `EVO-VVALIDATION-011` [em análise; P1] V11 · IA-051
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-027` Gus, 16/11/2026: Remédio (Gus 16/11): Criar › Remédio (`JanelaRemedio`) grava uma tarefa por horário (todo dia, dias da semana com `opts.w` ou a cada N dias com `opts.fix`), com o fim em `repeat_until` e a marca `opts.rem = { g, s, d, i }` (o remédio, a do… (main:CLAUDE.md#L101)
