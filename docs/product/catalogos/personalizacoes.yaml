@@ -35,6 +35,21 @@ personalizacoes:
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
     simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
+  - id: P-APARENCIA-MYA
+    modulo: personalizacao
+    nome: Sua Mya (a cara da IA)
+    onde: Seu perfil › Aparência › Sua Mya (e o cartão Sua Mya no alto do Seu perfil)
+    opcoes: [forma (Seixo, Gota), brilho (Em cima, De lado, Dois), cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista), olhos (Traços, Felizes), enfeite (Nenhum); o resto "Em breve"]
+    padrao: Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite
+    guardado: aparelho, chave homya-mya
+    escopo: aparelho
+    efeito: 'Muda a Mya em todo lugar onde a IA aparece (campo, cartões, chat, botão de enviar). Catálogo em src/components/ui/mya/partes.ts; guia em docs/product/padroes/mya.md.'
+    plano: todos
+    plataforma: todas
+    voltar: escolher as partes do padrão e tocar em Usar esta Mya
+    entre_aparelhos: não
+    funcionalidades: [assistente.mya, personalizacao.aparencia]
+    simbolos: [src/components/eu/SuaMya.tsx#SuaMya, src/components/ui/mya/partes.ts#PARTES_MYA, src/components/ui/mya/aparencia.ts#trocarAparenciaMya]
   - id: P-APARENCIA-FUNDO
     modulo: personalizacao
     nome: Fundo (Luz, Curva ou Dobra; Homya Seda)
@@ -64,16 +79,16 @@ personalizacoes:
     modulo: personalizacao
     nome: Ícone do app
     onde: Seu perfil › Ajustes › Aparência
-    opcoes: [H preto, H branco, "homya. ponto verde", "homya. ponto azul, âmbar e ametista (Plus)", "homya. fundo branco"]
+    opcoes: [H preto, H branco, "homya. ponto verde", "homya. ponto azul, âmbar e ametista (Plus)", "homya. fundo branco", "Sua Mya: o Seixo na cor da Mya da pessoa (verde, azul, âmbar ou ametista; Plus; Gus 10/12/2026)"]
     padrao: H preto
     guardado: sistema do celular (ícone alternativo)
     escopo: aparelho
-    plano: "O H, o ponto verde e o fundo branco no Grátis; o ponto azul, âmbar e ametista no Plus (podeUsarIcone)"
+    plano: "O H, o ponto verde e o fundo branco no Grátis; o ponto azul, âmbar e ametista e a Mya no Plus (podeUsarIcone)"
     plataforma: celular (na web não aparece)
     voltar: escolher Preto
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/regras/icone.ts#ICONES_APP, src/dados/regras/icone.ts#podeUsarIcone]
+    simbolos: [src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/regras/icone.ts#ICONES_APP, src/dados/regras/icone.ts#podeUsarIcone, src/dados/regras/icone.ts#iconeDaMya]
 
   # ---------- Telas (set_tela: por pessoa, na conta; cópia no aparelho) ----------
   - id: P-FOCO-EU

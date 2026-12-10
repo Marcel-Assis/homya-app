@@ -15,7 +15,7 @@ import { Check, ChevronRight, Plus, type LucideIcon } from 'lucide-react-native'
 import { MarcaIA } from './MarcaIA';
 
 import { useSeda } from '@/tema/TemaProvider';
-import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
+import { DESFOQUE, ESPACO_SEDA, MENU_SEDA, MYA, NEON, RAIO_SEDA, TROCA_DA_SUGESTAO_MS, type CorSeda } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import type { CategoriaSeda } from '@/dados/regras/hojeSeda';
@@ -52,7 +52,8 @@ const SEM_LEITOR = { accessibilityElementsHidden: true, importantForAccessibilit
    (o brilho que corria pela borda pareceu uma cobrinha). É um degradê cuja direção gira em volta do centro, desenhado em traços
    largos e bem transparentes por trás do campo; roda na linha da interface (Reanimated), uma volta a cada NEON_VOLTA_MS. Quem pediu
    menos movimento vê só a borda parada, como antes. */
-const NEON_VOLTA_MS = 8000;
+/* a Mya (Gus 10/12/2026, DEC-M-069): os três tons da cor da casa (mya-1..3), uma volta a cada 5 s (MYA.giroS) */
+const NEON_VOLTA_MS = MYA.giroS * 1000;
 const HALO = 10; // quanto a luz pode escapar para fora da caixa, em px
 const GradienteAnimado = Animated.createAnimatedComponent(LinearGradient);
 
@@ -76,11 +77,11 @@ function LuzGirando({ w, h, r, cores }: { w: number; h: number; r: number; cores
       <Svg width={w + 2 * HALO} height={h + 2 * HALO}>
         <Defs>
           <GradienteAnimado id={gid} gradientUnits="userSpaceOnUse" animatedProps={props}>
-            <Stop offset="0" stopColor={cores['neon-1']} stopOpacity={0} />
-            <Stop offset="0.45" stopColor={cores['neon-1']} stopOpacity={0} />
-            <Stop offset="0.75" stopColor={cores['neon-1']} stopOpacity={0.7} />
-            <Stop offset="0.9" stopColor={cores['neon-2']} stopOpacity={1} />
-            <Stop offset="1" stopColor={cores['neon-3']} stopOpacity={1} />
+            <Stop offset="0" stopColor={cores['mya-1']} stopOpacity={0} />
+            <Stop offset="0.45" stopColor={cores['mya-1']} stopOpacity={0} />
+            <Stop offset="0.75" stopColor={cores['mya-1']} stopOpacity={0.7} />
+            <Stop offset="0.9" stopColor={cores['mya-2']} stopOpacity={1} />
+            <Stop offset="1" stopColor={cores['mya-3']} stopOpacity={1} />
           </GradienteAnimado>
         </Defs>
         {/* do mais largo e apagado ao mais fino: imita o desfoque de uma luz sem pesar no aparelho */}
@@ -109,9 +110,9 @@ export function ContornoNeon({ children, raio, forte, vivo }: { children: ReactN
           <Svg width={t.w} height={t.h}>
             <Defs>
               <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0.4">
-                <Stop offset="0" stopColor={cores['neon-1']} />
-                <Stop offset="0.55" stopColor={cores['neon-2']} />
-                <Stop offset="1" stopColor={cores['neon-3']} />
+                <Stop offset="0" stopColor={cores['mya-1']} />
+                <Stop offset="0.55" stopColor={cores['mya-2']} />
+                <Stop offset="1" stopColor={cores['mya-3']} />
               </LinearGradient>
             </Defs>
             <Rect
@@ -167,7 +168,7 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador, aoMais
   const exemplo = sugestoes[0] ?? '';
   return (
     <View style={compacto ? s.campoCompactoToque : undefined}>
-      <ContornoNeon raio={compacto ? RAIO_SEDA.pilula : RAIO_SEDA.campo}>
+      <ContornoNeon raio={compacto ? RAIO_SEDA.pilula : RAIO_SEDA.campo} vivo>
         <CartaoVidro solido={solido} estilo={compacto ? s.campoCompacto : { borderRadius: RAIO_SEDA.campo }}>
           <View style={compacto ? [s.campoCompactoDentro, aoMais && s.campoComMais] : s.campo}>
             {aoMais ? (
@@ -178,15 +179,17 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador, aoMais
             <Pressable
               onPress={aoTocar}
               accessibilityRole="search"
-              accessibilityLabel={`Pedir ao Homya. Exemplo: ${ehDica ? exemplo : atual}${contador ? `. ${contador.rotulo}` : ''}`}
+              accessibilityLabel={`Pedir à Mya. Exemplo: ${ehDica ? exemplo : atual}${contador ? `. ${contador.rotulo}` : ''}`}
               style={s.campoToque}>
-              {aoMais ? null : <MarcaIA tom="suave" tamanho={compacto ? 18 : 20} />}
+              {aoMais ? null : <MarcaIA tamanho={compacto ? 18 : 20} />}
               <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
                 {ehDica ? atual : `“${atual}”`}
               </Text>
               {contador ? (
                 <Text style={[s.contador, { color: contador.tom === 'suave' ? cores['texto-suave'] : cores[contador.tom] }]}>{contador.texto}</Text>
               ) : null}
+              {/* com o + à esquerda, a Mya fica na ponta direita do campo (print 10 da Mya) */}
+              {aoMais ? <MarcaIA tamanho={compacto ? 18 : 20} /> : null}
               {n > 1 && !compacto ? (
                 <View style={s.pontos}>
                   {frases.map((x, k) => (

@@ -5,8 +5,9 @@ import { useRouter } from 'expo-router';
 
 import { CartaoVidro } from '@/components/ui/Seda';
 import { BotaoPilula } from '@/components/ui/SedaLista';
-import { MarcaIA } from '@/components/ui/MarcaIA';
+import { Mya } from '@/components/ui/mya';
 import { mesChave } from '@/lib/datas';
+import { usoEmPorcento } from '@/dados/regras/usoIA';
 import { useUsoGuardado } from '@/dados/usoIA';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -18,17 +19,17 @@ export function CartaoSuaMya() {
   const { cores } = useSeda();
   const uso = useUsoGuardado();
   const doMes = uso && uso.mes === mesChave() && uso.limite > 0 ? uso : null;
-  const pct = doMes ? Math.min(100, Math.round((doMes.usados / doMes.limite) * 100)) : 0;
-  const texto = `${pct}% usado este mês`;
+  const uso_ = usoEmPorcento(doMes ?? { usados: 0, limite: 1 });
+  const texto = uso_.texto;
   return (
     <CartaoVidro>
       <View style={s.linha}>
-        <MarcaIA tamanho={44} />
+        <Mya tamanho={tam(48)} />
         <View style={s.texto}>
           <Text style={[s.titulo, { color: cores.texto }]}>Sua Mya</Text>
-          <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{texto}</Text>
+          <Text style={[s.detalhe, { color: cores[uso_.tom === 'suave' ? 'texto-suave' : uso_.tom === 'alerta' ? 'alerta' : 'erro'] }]}>{texto}</Text>
         </View>
-        <BotaoPilula titulo="Personalizar" rotulo="Personalizar a Mya" aoTocar={() => router.push('/eu/aparencia')} />
+        <BotaoPilula titulo="Personalizar" rotulo="Personalizar a Mya" aoTocar={() => router.push('/eu/mya')} />
       </View>
     </CartaoVidro>
   );

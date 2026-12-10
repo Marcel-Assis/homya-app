@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Gift } from 'lucide-react-native';
 
 import { Botao, LinhaAgenda } from '@/components/ui';
-import { MarcaIA } from '@/components/ui/MarcaIA';
+import { Mya } from '@/components/ui/mya';
 import { nomeMes, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CoresSeda } from '@/tema/seda';
@@ -146,14 +146,14 @@ function ComAMya() {
   return (
     <Figura leitura="Exemplo: você pede à Mya para montar a faxina da semana, e ela monta 5 tarefas, cerca de 55 minutos por vez, com Bia e Léo revezando: lavar a louça, varrer e passar pano e limpar o banheiro. Você confere e toca em Aplicar.">
       <View style={s.pedidoLinha}>
-        <MarcaIA tamanho={56} />
+        <Mya tamanho={tam(56)} acesa />
         <View style={[s.pedido, { backgroundColor: cores.acao }]}>
           <Text style={[s.pedidoTexto, { color: cores['acao-texto'] }]}>Monta a faxina da semana pra gente</Text>
         </View>
       </View>
       <View style={[s.cartao, solido(cores), { marginTop: ESPACO_SEDA[3] }]}>
         <View style={s.myaRotulo}>
-          <MarcaIA tamanho={18} />
+          <Mya tamanho={tam(22)} acesa parada />
           <Text style={[s.detalhe, { color: cores['texto-suave'], marginTop: 0 }]}>Mya</Text>
         </View>
         <Text style={[s.nomeForte, { color: cores.texto }]}>Faxina da semana · 5 tarefas</Text>

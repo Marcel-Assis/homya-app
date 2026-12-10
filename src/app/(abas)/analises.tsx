@@ -12,7 +12,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sparkles } from 'lucide-react-native';
+import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react-native';
+import { Mya } from '@/components/ui/mya';
 
 import { AbasSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -152,7 +153,7 @@ export default function Analises() {
           ) : (
             <View style={s.aval}>
               <View style={s.iaLinha}>
-                <Sparkles color={cores.marca} size={tam(20)} strokeWidth={2} />
+                <Mya tamanho={tam(34)} parada />
                 <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>
                   {`A IA lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
                 </Text>

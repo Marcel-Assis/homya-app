@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;background:#0b0b0c;font:16px/1.4 "Hanken Grotesk",sans-serif;color:#ECECEC;padding:30px;display:flex;gap:40px}
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;background:radial-gradient(60% 30% at 100% 75%,#2C9A7033,transparent 70%),radial-gradient(50% 25% at 50% 20%,#FF3D7F1f,transparent 70%),#050607;border:8px solid #1a1a1a;padding:18px 16px;position:relative}
+.hd{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;margin:6px 0 10px}.hd span{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#1E1E1E}
+.pv{height:230px;border-radius:24px;background:#14141499;border:1px solid #ffffff14;display:grid;place-items:center;position:relative}
+.pv small{position:absolute;bottom:10px;color:#A8A8A8;font-size:13px}
+h3{font-size:14px;color:#A8A8A8;font-weight:500;margin:16px 0 8px}
+.row{display:flex;gap:8px;overflow:hidden}
+.op{flex:none;width:76px;border-radius:18px;background:#1E1E1E;border:1.5px solid #ffffff14;display:flex;flex-direction:column;align-items:center;padding:6px 0 6px;font-size:12px;color:#A8A8A8;position:relative}
+.op.on{border-color:#ECECEC;color:#ECECEC}.op .lk{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#2A2A2A;display:grid;place-items:center}
+.op.tr{opacity:.55}
+.cor{width:40px;height:40px;border-radius:50%;flex:none;border:2px solid transparent;position:relative}.cor.on{outline:2px solid #ECECEC;outline-offset:3px}
+.pill{flex:none;padding:9px 14px;border-radius:20px;border:1px solid #ffffff1f;font-size:14px;color:#A8A8A8}.pill.on{background:#ECECEC;color:#0D0D0D}
+.nota{font-size:13px;color:#A8A8A8;margin-top:14px;display:flex;gap:8px;align-items:center}
+.btn{position:absolute;left:16px;right:16px;bottom:18px;height:52px;border-radius:26px;background:#ECECEC;color:#0D0D0D;display:grid;place-items:center;font-weight:600}
+</style><script src="mya-lib.js"></script></head><body>
+<div class="ph" id="p1"></div><div class="ph" id="p2"></div>
+<script>
+const L='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ECECEC" stroke-width="2.5" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const op=(v,n,on,lk,extra)=>lk?`<div class="op tr"><div style="width:56px;height:56px;display:grid;place-items:center"><span style="width:38px;height:30px;border-radius:50%;border:1.5px dashed #ffffff40"></span></div>Em breve<span class="lk">${L}</span></div>`:`<div class="op ${on?'on':''}">${mya(56,{crop:1,v,extra,e:n==='Felizes'?'done':'idle',t:n==='Felizes'?.8:1})}${n}</div>`;
+document.getElementById('p1').innerHTML=`<div class="hd"><span>‹</span>Sua Mya</div>
+<div class="pv">${mya(170,{crop:1,v:'lado'})}<small>Toque nela para ver como ela se mexe</small></div>
+<h3>Forma</h3><div class="row">${op('lado','Seixo',1)}${op('gota','Gota',0)}${op('lado','Mochi',0,1,{gota:0})}${op('lado','Cristal',0,1)}</div>
+<h3>Brilho</h3><div class="row">${op('classico','Em cima',0)}${op('lado','De lado',1)}${op('dois','Dois',0)}${op('dentro','Por dentro',0,1)}</div>
+<h3>Cor do brilho</h3><div class="row" style="gap:12px">${[['linear-gradient(135deg,#FFA436,#FF3D7F,#9059FF)',1],['#4CC38A'],['#5B8CFF'],['#F2B154'],['#B79CFF'],['conic-gradient(#FFA436,#4CC38A,#5B8CFF,#B79CFF,#FFA436)',0,1]].map(([c,on,lk])=>`<span class="cor ${on?'on':''}" style="background:${c};${lk?'opacity:.5':''}">${lk?`<span style="position:absolute;inset:0;display:grid;place-items:center">${L}</span>`:''}</span>`).join('')}</div>
+<div class="nota">${L.replace('#ECECEC','#A8A8A8')} Novas formas e cores chegam com o tempo.</div>
+<div class="btn">Usar esta Mya</div>`;
+document.getElementById('p2').innerHTML=`<div class="hd"><span>‹</span>Sua Mya</div>
+<div class="pv">${mya(170,{crop:1,v:'lado',e:'done',t:.8})}<small>Pronto!</small></div>
+<h3>Olhos</h3><div class="row">${op('lado','Traços',1)}${op('lado','Felizes',0,0)}${op('lado','Pontos',0,1)}${op('lado','Visor',0,1)}</div>
+<h3>Enfeite</h3><div class="row"><span class="pill on">Nenhum</span><span class="pill">Laço</span><span class="pill">Fone</span><span class="pill" style="opacity:.55">Gorro de Natal</span></div>
+<h3>Jeito de falar</h3><div class="row"><span class="pill on">Direta</span><span class="pill">Carinhosa</span><span class="pill">Divertida</span></div>
+<h3>Nome</h3><div style="height:52px;border-radius:16px;background:#1E1E1E;border:1px solid #ffffff14;display:flex;align-items:center;padding:0 16px;font-size:17px">Mya</div>
+<div class="nota">Ela aparece igual no chat, nos cartões e nas sugestões.</div>
+<div class="btn">Usar esta Mya</div>`;
+</script></body></html>

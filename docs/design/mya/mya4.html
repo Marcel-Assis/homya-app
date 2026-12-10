@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Seixo: formas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:#ECECEC;font:16px/1.4 "Hanken Grotesk",sans-serif;padding:28px}
+.g{display:grid;padding:20px;width:max-content;grid-template-columns:repeat(4,300px);gap:20px}
+.b{border-radius:28px;background:radial-gradient(60% 30% at 105% 70%,#2C9A7040,transparent 70%),#050607;border:1px solid #ffffff14;padding:18px 16px 16px}
+.tag{font-size:13px;color:#A8A8A8;margin:0}h2{font-size:22px;font-weight:500;margin:0 0 4px;letter-spacing:-.02em}.d{color:#A8A8A8;font-size:14px;margin:0 0 12px;min-height:58px}
+.hero{height:160px;display:grid;place-items:center;border-radius:20px;background:#14141499;border:1px solid #ffffff14;margin-bottom:10px;position:relative;overflow:hidden}
+.ia{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:24px;padding:0 8px;border:1.5px solid transparent;background:linear-gradient(#1E1E1E,#1E1E1E) padding-box,linear-gradient(100deg,#5B8CFF,#A77BFF,#FF7EB3) border-box}
+.ia .t{flex:1;color:#A8A8A8;font-size:15px}.pl{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2A2A2A;font-weight:300;font-size:20px}
+.m{position:relative;width:30px;height:30px;flex:none}
+.m>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,.3))}
+.glass{background:radial-gradient(circle at 30% 22%,#ffffff26,transparent 42%),linear-gradient(160deg,#2b2b35,#111115);box-shadow:inset 0 0 0 1px #ffffff1f,0 0 30px #7a6cff44}
+.eyes{display:flex;gap:14px}.eyes i{display:block;width:8px;height:20px;border-radius:9px;background:linear-gradient(#9fc0ff,#e2b5ff);box-shadow:0 0 10px #b9a2ff}
+/* 1 gota */
+.gota{width:84px;height:100px;border-radius:50% 50% 48% 52%/62% 62% 40% 40%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px}
+/* 2 visor */
+.visor{width:100px;height:80px;border-radius:44% 56% 46% 54%/52% 50% 50% 48%;display:flex;align-items:center;justify-content:center}
+.visor .bd{width:72px;height:22px;border-radius:12px;background:#07070a;box-shadow:inset 0 0 0 1px #ffffff14,0 0 14px #5B8CFF55;display:flex;align-items:center;justify-content:center;gap:12px}
+.visor .bd i{width:14px;height:5px;border-radius:4px;background:linear-gradient(90deg,#5B8CFF,#FF7EB3);box-shadow:0 0 8px #A77BFF}
+/* 3 flutuante */
+.flu{display:flex;flex-direction:column;align-items:center;gap:14px}.flu .sx{width:92px;height:76px;border-radius:46% 54% 48% 52%/55% 50% 50% 45%;display:flex;align-items:center;justify-content:center}.flu .sh{width:64px;height:10px;border-radius:50%;background:radial-gradient(#A77BFF66,transparent 70%)}
+/* 4 transparente */
+.trans{width:96px;height:80px;border-radius:46% 54% 48% 52%/55% 50% 50% 45%;background:radial-gradient(circle at 30% 22%,#ffffff55,transparent 30%),radial-gradient(circle at 75% 85%,#FF7EB344,transparent 50%),radial-gradient(circle at 15% 70%,#5B8CFF33,transparent 50%),#ffffff08;box-shadow:inset 0 0 0 1.5px #ffffff40,inset 0 -8px 18px #A77BFF33;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+/* 5 halo */
+.hal{position:relative;width:130px;height:130px;display:grid;place-items:center}.hal::before{content:"";position:absolute;inset:0;border-radius:50%;padding:4px;background:conic-gradient(#5B8CFF,#A77BFF,#FF7EB3,#5B8CFF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 10px #A77BFF);opacity:.85}
+.hal .sx{width:80px;height:66px;border-radius:46% 54% 48% 52%/55% 50% 50% 45%;display:flex;align-items:center;justify-content:center}
+/* 6 mochi */
+.mochi{width:104px;height:74px;border-radius:50% 50% 44% 44%/60% 60% 40% 40%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.mochi .ch{display:flex;gap:44px;margin-top:-2px}.mochi .ch i{width:12px;height:6px;border-radius:50%;background:#FF7EB377;filter:blur(1.5px)}
+/* 7 contorno */
+.cont{width:96px;height:80px;border-radius:46% 54% 48% 52%/55% 50% 50% 45%;border:3px solid transparent;background:linear-gradient(#141414,#141414) padding-box,linear-gradient(130deg,#5B8CFF,#A77BFF,#FF7EB3) border-box;display:flex;align-items:center;justify-content:center}
+.cont .eyes i{background:#ECECEC;box-shadow:none;width:7px}
+/* 8 broto */
+.broto{display:flex;flex-direction:column;align-items:center}.broto svg{margin-bottom:-6px;filter:drop-shadow(0 0 6px #A77BFF)}
+.broto .sx{width:92px;height:76px;border-radius:46% 54% 48% 52%/55% 50% 50% 45%;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset=".5" stop-color="#A77BFF"/><stop offset="1" stop-color="#FF7EB3"/></linearGradient><symbol id="star" viewBox="0 0 100 100"><path d="M50 4C53 34 66 47 96 50 66 53 53 66 50 96 47 66 34 53 4 50 34 47 47 34 50 4z" fill="url(#gr)"/></symbol></defs></svg>
+<div class="g">
+<div class="b"><p class="tag">A</p><h2>Gota</h2><p class="d">O seixo mais alto, em forma de gota, com os olhos embaixo. Parece que está olhando para cima, para você.</p><div class="hero"><div class="gota glass"><span class="eyes"><i></i><i></i></span></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.3"><div class="gota glass"><span class="eyes"><i></i><i></i></span></div></span></div></div>
+<div class="b"><p class="tag">B</p><h2>Visor</h2><p class="d">No lugar dos olhos, uma faixa escura de vidro com luz por dentro, como um visor. A mais futurista.</p><div class="hero"><div class="visor glass"><div class="bd"><i></i><i></i></div></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.3"><div class="visor glass"><div class="bd"><i></i><i></i></div></div></span></div></div>
+<div class="b"><p class="tag">C</p><h2>Flutuando</h2><p class="d">O seixo paira sobre a própria luz, que aparece no chão. Ao responder, ele sobe um pouco.</p><div class="hero"><div class="flu"><div class="sx glass"><span class="eyes"><i></i><i></i></span></div><div class="sh"></div></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.28"><div class="flu"><div class="sx glass"><span class="eyes"><i></i><i></i></span></div><div class="sh"></div></div></span></div></div>
+<div class="b"><p class="tag">D</p><h2>Vidro transparente</h2><p class="d">Um seixo de vidro claro, que deixa ver o fundo através dele. As cores do campo da IA ficam na borda.</p><div class="hero"><div class="trans"><span class="eyes"><i></i><i></i></span></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.3"><div class="trans"><span class="eyes"><i></i><i></i></span></div></span></div></div>
+<div class="b"><p class="tag">E</p><h2>Com halo</h2><p class="d">O seixo dentro de um anel de luz. O anel gira quando ela está pensando.</p><div class="hero"><div class="hal"><div class="sx glass"><span class="eyes"><i></i><i></i></span></div></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.24"><div class="hal"><div class="sx glass"><span class="eyes"><i></i><i></i></span></div></div></span></div></div>
+<div class="b"><p class="tag">F</p><h2>Mochi</h2><p class="d">Mais redondinho e macio, com um leve rosado nas bochechas. A mais carinhosa e próxima.</p><div class="hero"><div class="mochi glass"><span class="eyes"><i></i><i></i></span><span class="ch"><i></i><i></i></span></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.3"><div class="mochi glass"><span class="eyes"><i></i><i></i></span><span class="ch"><i></i><i></i></span></div></span></div></div>
+<div class="b"><p class="tag">G</p><h2>Contorno</h2><p class="d">Só o contorno do seixo, em degradê, como os ícones de traço do app. A mais leve e minimalista.</p><div class="hero"><div class="cont"><span class="eyes"><i></i><i></i></span></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.3"><div class="cont"><span class="eyes"><i></i><i></i></span></div></span></div></div>
+<div class="b"><p class="tag">H</p><h2>Broto de brilho</h2><p class="d">Uma estrelinha brota em cima do seixo, como uma ideia acendendo. Junta o Seixo e o Brilho.</p><div class="hero"><div class="broto"><svg width="26" height="26"><use href="#star"/></svg><div class="sx glass"><span class="eyes"><i></i><i></i></span></div></div></div><div class="ia"><span class="pl">+</span><span class="t">Peça à Mya…</span><span class="m" style="--k:.28"><div class="broto"><svg width="26" height="26"><use href="#star"/></svg><div class="sx glass"><span class="eyes"><i></i><i></i></span></div></div></span></div></div>
+</div></body></html>

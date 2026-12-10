@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
 import { semInternos } from './regras/escolhasDoCartao';
+import { usoEmPorcento } from './regras/usoIA';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
 /* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
@@ -260,25 +261,17 @@ async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (te
 /* Quanto a pessoa já usou dos pedidos da IA no mês (Gus 04/12: "pra ele saber se pode pedir algo antes ou não").
    O servidor manda { usados, limite, plus } ao abrir o chat ({uso:true}, não gasta pedido) e junto de cada resposta. */
 export type UsoIA = { usados: number; limite: number; plus: boolean; teste?: boolean };
-const MESES_USO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export function lerUso(v: unknown): UsoIA | null {
   const u = v as Partial<UsoIA> | null;
   // limite 0 = Grátis sem IA (v200): o app mostra o convite do Plus, sem linha de uso
   if (!u || typeof u !== 'object' || !Number.isInteger(u.usados) || !Number.isInteger(u.limite) || (u.limite as number) < 0) return null;
   return { usados: Math.max(0, u.usados as number), limite: u.limite as number, plus: u.plus === true, teste: u.teste === true };
 }
-/** A linha embaixo do campo: discreta no uso normal, em alerta quando faltam 20% ou menos, e em erro quando acabou. */
-export function textoDoUso(u: UsoIA, hoje = new Date()): { texto: string; tom: 'suave' | 'alerta' | 'erro'; acabou: boolean } {
-  const mes = MESES_USO[hoje.getMonth()];
-  const restam = Math.max(0, u.limite - u.usados);
-  // o teste grátis do Plus (v200): os pedidos são dos 7 dias, não do mês
-  if (u.teste) {
-    if (!restam) return { texto: `Os ${u.limite} pedidos do teste grátis acabaram.`, tom: 'erro', acabou: true };
-    return { texto: `${u.usados} de ${u.limite} pedidos do teste grátis usados`, tom: restam <= Math.ceil(u.limite * 0.2) ? 'alerta' : 'suave', acabou: false };
-  }
-  if (!restam) return { texto: `Os ${u.limite} pedidos de ${mes} acabaram. Voltam no dia 1.`, tom: 'erro', acabou: true }; // uma linha só; o Plus vai no campo
-  if (restam <= Math.ceil(u.limite * 0.2)) return { texto: `${u.usados} de ${u.limite} pedidos usados em ${mes}. ${restam === 1 ? 'Resta 1' : `Restam ${restam}`}.`, tom: 'alerta', acabou: false };
-  return { texto: `${u.usados} de ${u.limite} pedidos de IA usados em ${mes}`, tom: 'suave', acabou: false };
+/** A linha do uso da Mya no alto do chat, em % do mês (Gus 10/12/2026, print 13; regras/usoIA.ts): discreta, em aviso a partir de 80%,
+    e em erro quando acabou (aí o envio para). `pct` desenha a barrinha. */
+export function textoDoUso(u: UsoIA): { texto: string; tom: 'suave' | 'alerta' | 'erro'; acabou: boolean; pct: number } {
+  const p = usoEmPorcento(u);
+  return { texto: p.texto, tom: p.tom, acabou: p.acabou, pct: p.pct };
 }
 export async function buscarUso(): Promise<UsoIA | null> {
   try {

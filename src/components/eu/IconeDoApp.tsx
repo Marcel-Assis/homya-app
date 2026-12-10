@@ -1,5 +1,5 @@
 /* Seu perfil › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
-   é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. Os coloridos, no Grátis com os
+   é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. O primeiro é "Sua Mya" (o Seixo na cor da Mya da pessoa, regras/icone.ts iconeDaMya). Os coloridos, no Grátis com os
    planos ligados, levam o selo do Plus e abrem o convite. A grade mostra o H (o padrão, Gus 07/12/2026) e o "homya." escrito com o ponto nas
    cores da casa (ICONES_A_ESCOLHER). Some onde o celular não troca o ícone (web, Expo Go). */
 import { useState } from 'react';
@@ -9,7 +9,9 @@ import { Gem } from 'lucide-react-native';
 
 import { Apertavel, Grupo, Icone, Texto, useAviso } from '@/components/ui';
 import { iconeDisponivel, iconeNoCelular, trocarIcone } from '@/dados/icone';
-import { FRASE_ICONE, ICONES_A_ESCOLHER, iconeDe, podeUsarIcone, type IconeApp } from '@/dados/regras/icone';
+import { FRASE_ICONE, ICONES_A_ESCOLHER, ehIconeDaMya, iconeDaMya, iconeDe, podeUsarIcone, type IconeApp } from '@/dados/regras/icone';
+import { useAparenciaMya } from '@/components/ui/mya';
+import { useTema } from '@/tema/TemaProvider';
 import { cn } from '@/lib/cn';
 import { useJanelaPlanos, useTravas } from './Plus';
 
@@ -38,6 +40,10 @@ const PREVIA: Record<string, number> = {
   Noite: require('../../../assets/images/icones/noite-previa.png'),
   NoiteAzul: require('../../../assets/images/icones/noiteazul-previa.png'),
   NoiteVioleta: require('../../../assets/images/icones/noitevioleta-previa.png'),
+  MyaVerde: require('../../../assets/images/icones/myaverde-previa.png'),
+  MyaAzul: require('../../../assets/images/icones/myaazul-previa.png'),
+  MyaAmbar: require('../../../assets/images/icones/myaambar-previa.png'),
+  MyaAmetista: require('../../../assets/images/icones/myaametista-previa.png'),
 };
 
 export function IconeDoApp() {
@@ -45,6 +51,8 @@ export function IconeDoApp() {
   const planos = useJanelaPlanos();
   const aviso = useAviso();
   const [atual, setAtual] = useState(() => iconeDe(iconeNoCelular()).id);
+  const { corDaCasa } = useTema();
+  const mya = iconeDaMya(useAparenciaMya().cor, corDaCasa);
   if (!iconeDisponivel()) return null;
 
   const escolher = async (i: IconeApp) => {
@@ -62,8 +70,9 @@ export function IconeDoApp() {
     <>
       <Grupo rotulo="Ícone do app" nota="O ícone muda na tela inicial deste celular. O celular avisa da troca.">
         <View className="flex-row flex-wrap px-2 py-3">
-          {ICONES_A_ESCOLHER.map(i => {
-            const on = i.id === atual;
+          {/* primeiro, "Sua Mya": o Seixo na cor da Mya da pessoa (Gus 10/12/2026) */}
+          {[{ ...mya, nome: 'Sua Mya' }, ...ICONES_A_ESCOLHER].map(i => {
+            const on = i.id === atual || (i.nome === 'Sua Mya' && ehIconeDaMya(atual));
             const trava = !podeUsarIcone(i, gratis);
             return (
               <Apertavel

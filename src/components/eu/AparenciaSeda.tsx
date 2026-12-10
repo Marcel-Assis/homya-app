@@ -2,8 +2,11 @@
    numa linha só (no lugar da lista com ✓), a cor da casa em bolinhas num cartão, o fundo e o ícone do app. As escolhas e onde valem
    não mudaram: tudo fica só neste aparelho (TemaProvider), Curva e Dobra só no escuro. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 import { CartaoVidro } from '@/components/ui/Seda';
+import { Mya, PARTES_MYA, useAparenciaMya } from '@/components/ui/mya';
 import { FichasSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useSeda, useTema, type PrefModo } from '@/tema/TemaProvider';
 import { CORES_DA_CASA, ESPACO_SEDA } from '@/tema/seda';
@@ -53,11 +56,33 @@ export function CorDaCasa({ semCartao }: { semCartao?: boolean } = {}) {
   return semCartao ? bolinhas : <CartaoVidro>{bolinhas}</CartaoVidro>;
 }
 
-export function AparenciaSeda({ mya }: { mya?: React.ReactNode }) {
+/* Sua Mya no alto (print 18): a Mya como a pessoa escolheu, o nome da forma e o que dá para mudar; toque abre Sua Mya (/eu/mya) */
+function SuaMya() {
+  const { cores } = useSeda();
+  const router = useRouter();
+  const a = useAparenciaMya();
+  const forma = PARTES_MYA.forma.partes.find(p => p.id === a.forma)?.nome ?? 'Seixo';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`Sua Mya: ${forma}. Mudar forma, brilho, cor, olhos e enfeite`} onPress={() => router.push('/eu/mya')}>
+      <CartaoVidro>
+        <View style={s.mya}>
+          <Mya tamanho={tam(56)} />
+          <View style={s.flex}>
+            <Text style={[s.myaTitulo, { color: cores.texto }]}>{`Sua Mya · ${forma}`}</Text>
+            <Text style={[s.nota, s.semMargem, { color: cores['texto-suave'] }]}>Forma, brilho, cor, olhos e enfeite</Text>
+          </View>
+          <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+        </View>
+      </CartaoVidro>
+    </Pressable>
+  );
+}
+
+export function AparenciaSeda() {
   const { prefModo, setPrefModo } = useTema();
   return (
     <View style={s.pagina}>
-      {mya}
+      <SuaMya />
       <SecaoSeda titulo="Tema">
         <FichasSeda rotulo="Tema" opcoes={MODOS} valor={prefModo} aoMudar={setPrefModo} />
         <Nota>Automático segue o celular. Vale só neste aparelho.</Nota>
@@ -84,4 +109,8 @@ const s = StyleSheet.create({
   anel: { borderWidth: 2, borderRadius: 26, padding: 3 },
   bolinha: { width: 40, height: 40, borderRadius: 20 },
   corNome: { fontSize: tam(13) },
+  mya: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  flex: { flex: 1 },
+  myaTitulo: { fontFamily: FONTE.media, fontSize: tam(17) },
+  semMargem: { marginTop: 2, paddingHorizontal: 0 },
 });
