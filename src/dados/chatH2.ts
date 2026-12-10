@@ -318,7 +318,7 @@ export async function aplicarNoServidor(bloco: string, args: Record<string, unkn
   try {
     const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: { bloco, args: semInternos(args) }, ...(casa ? { casa } : {}) } });
     if (error || !data) return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
-    return { ok: !!data.ok, texto: String(data.texto ?? ''), desfazer: data.desfazer ?? null };
+    return { ok: !!data.ok, texto: semIds(String(data.texto ?? '')), desfazer: data.desfazer ?? null };
   } catch {
     return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
   }
@@ -333,13 +333,25 @@ export async function aplicarLoteNoServidor(itens: { bloco: string; args: Record
   try {
     const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens.map(i => ({ bloco: i.bloco, args: semInternos(i.args) })), ...(casa ? { casa } : {}) } });
     if (error || !data || !Array.isArray(data.resultados) || data.resultados.length !== itens.length) return falhou();
-    return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: String(r?.texto ?? ''), desfazer: r?.desfazer ?? null }));
+    return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: semIds(String(r?.texto ?? '')), desfazer: r?.desfazer ?? null }));
   } catch {
     return falhou();
   }
 }
 
 /** As propostas de uma resposta com duas ou mais viram um pacote: um cartão, um Aplicar e um Desfazer para tudo. */
+/** O texto sem os ids do banco (teste de 10/12/2026: "Conta criada: ... id 9aa9423d-…" no cartão aplicado). O id continua indo
+    para a IA, que precisa dele para mudar ou desfazer; só some do que a pessoa lê. */
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+export const semIds = (t: string) =>
+  t
+    .replace(new RegExp(`\\s*[([]\\s*(?:id[:\\s]*)?${UUID}\\s*[)\\]]`, 'gi'), '')
+    .replace(new RegExp(`[.,;]?\\s*\\bids?\\b[:\\s]*${UUID}(?:\\s*(?:,|e)\\s*${UUID})*`, 'gi'), '')
+    .replace(new RegExp(UUID, 'gi'), '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([.,;])/g, '$1')
+    .trim();
+
 export const ehPacote = (m: Pick<MensagemChat, 'propostas'>) => (m.propostas?.length ?? 0) > 1;
 
 /** O que o Aplicar do pacote ainda aplica (as abertas e as que falharam) e o que o Desfazer desfaz (as aplicadas, da última para a primeira). */

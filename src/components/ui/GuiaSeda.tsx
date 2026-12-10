@@ -29,7 +29,7 @@ type Props = {
 const LARGURA_MAX = 560;
 
 export function GuiaSeda({ aberta, secao, paginas, fim = 'Começar', aoFechar }: Props) {
-  const { cores, modo } = useSeda();
+  const { cores } = useSeda();
   const insets = useSafeAreaInsets();
   const [i, setI] = useState(0);
   const p = paginas[Math.min(i, paginas.length - 1)];
@@ -45,7 +45,7 @@ export function GuiaSeda({ aberta, secao, paginas, fim = 'Começar', aoFechar }:
           accessibilityRole="button"
           accessibilityLabel="Fechar o guia"
           onPress={fechar}
-          style={[StyleSheet.absoluteFill, { backgroundColor: '#000000', opacity: modo === 'escuro' ? 0.6 : 0.4 }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: cores.veu }]}
         />
         <View accessibilityViewIsModal style={[s.folha, { backgroundColor: cores.superficie, borderColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[6] }]}>
           <View style={[s.alca, { backgroundColor: cores.borda }]} />
