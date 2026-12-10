@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { Armchair, ChartPie, Orbit, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Armchair, ChartNoAxesColumnIncreasing, ChartNoAxesGantt, Plus, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react-native';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
@@ -38,13 +38,15 @@ export const ALTURA_MENU = MENU_SEDA.altura + 8;
 const ORDEM = ['eu', 'casa', 'index', 'compras', 'financas'];
 /* ícones de traço do Lucide, escolhidos pelo Gus em 04/12/2026 (Homya Seda, prints v17): a pessoa, a poltrona, a órbita do Hoje
    (que gira devagar, ver MenuVidro), a cesta e, desde 06/12/2026 (Gus, com o nome Finanças), as barras subindo */
-/* redesenho aprovado em 10/12/2026 (prints da etapa 1): a órbita no Hoje e a pizza em Finanças */
+/* os ícones que o Gus escolheu (não trocar sem o ok dele): a linha do tempo no Hoje, parada (04/12/2026, "H15"), e as barras
+   subindo em Finanças (06/12/2026). Os prints da etapa 1 do redesenho usaram a órbita e a pizza só por engano; o Gus pediu os dele
+   de volta em 10/12/2026. */
 const ICONE: Record<string, LucideIcon> = {
-  index: Orbit,
+  index: ChartNoAxesGantt,
   eu: UserRound,
   compras: ShoppingBasket,
   casa: Armchair,
-  financas: ChartPie,
+  financas: ChartNoAxesColumnIncreasing,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
