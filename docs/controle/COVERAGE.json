@@ -452,6 +452,11 @@
     "dinheiro.planilha"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx#JanelaComida": {
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/casa/Janelas.tsx#JanelaComodo": {
    "funcionalidades": [
     "casa.comodos"
@@ -541,6 +546,11 @@
     "habitos.criar"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx#JanelaHumor": {
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/hoje/Instalar.tsx#JanelaInstalar": {
    "funcionalidades": [
     "hoje.instalar"
@@ -564,6 +574,11 @@
   "src/components/dinheiro/Guardar.tsx#JanelaLancar": {
    "funcionalidades": [
     "dinheiro.guardar"
+   ]
+  },
+  "src/components/eu/EspacoSeda.tsx#JanelaLeitura": {
+   "funcionalidades": [
+    "habitos.seda"
    ]
   },
   "src/components/dinheiro/Plano.tsx#JanelaLimite": {
@@ -2958,6 +2973,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/redesenho-etapa1.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/remedios.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4173,6 +4192,12 @@
     "design-system.seda"
    ]
   },
+  "src/components/eu/EspacoSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.seda"
+   ]
+  },
   "src/components/eu/FimDoPresente.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -4190,12 +4215,6 @@
    "funcionalidades": [
     "P-HABITO-COR",
     "habitos.criar"
-   ]
-  },
-  "src/components/eu/HabitosSeda.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "habitos.seda"
    ]
   },
   "src/components/eu/IconeDoApp.tsx": {
@@ -4620,6 +4639,12 @@
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/MarcaIA.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/Marcas.tsx": {
    "modulo": "design-system",
@@ -6007,8 +6032,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 109,
-   "ligados": 92,
+   "total": 112,
+   "ligados": 95,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6028,9 +6053,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 638,
-   "ligados": 391,
-   "justificados": 171,
+   "total": 640,
+   "ligados": 392,
+   "justificados": 172,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }
