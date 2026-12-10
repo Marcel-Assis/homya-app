@@ -21,10 +21,12 @@ describe('Hoje', () => {
 });
 
 describe('Finanças', () => {
-  it('Falta pagar fica em destaque; com tudo pago e renda, vira Vai sobrar', () => {
+  it('Falta pagar fica sempre em destaque no mês aberto; no mês que passou, com tudo pago, mostra o que sobrou', () => {
     expect(destaqueDoMes({ mes: 'dezembro', passou: false, falta: 300, abertas: 2, sobra: 900, renda: 5000 })).toMatchObject({ rotulo: 'Falta pagar em dezembro', v: 300, sobra: false });
-    expect(destaqueDoMes({ mes: 'dezembro', passou: false, falta: 0, abertas: 0, sobra: 900, renda: 5000 })).toMatchObject({ rotulo: 'Vai sobrar no fim do mês', v: 900, sobra: true });
-    expect(destaqueDoMes({ mes: 'dezembro', passou: false, falta: 0, abertas: 0, sobra: -50, renda: 5000 })).toMatchObject({ rotulo: 'Vai faltar no fim do mês', negativo: true });
+    // tudo pago no mês aberto: segue "Falta pagar" (R$ 0,00) no destaque; "Vai sobrar" fica na segunda linha (Gus, 10/12/2026)
+    expect(destaqueDoMes({ mes: 'dezembro', passou: false, falta: 0, abertas: 0, sobra: 900, renda: 5000 })).toMatchObject({ rotulo: 'Falta pagar em dezembro', v: 0, sobra: false });
+    expect(destaqueDoMes({ mes: 'dezembro', passou: false, falta: 0, abertas: 0, sobra: -50, renda: 5000 })).toMatchObject({ rotulo: 'Falta pagar em dezembro', negativo: false });
+    expect(destaqueDoMes({ mes: 'novembro', passou: true, falta: 0, abertas: 0, sobra: 900, renda: 5000 })).toMatchObject({ rotulo: 'Sobrou em novembro', v: 900, sobra: true });
   });
   it('a pílula e a frase das pagas', () => {
     expect(pilulaDoMes({ abertas: 3, atrasadas: 0, ultimoVencimento: 27, passou: false, total: 10 })).toEqual({ tom: 'alerta', texto: '3 contas · até dia 27' });
