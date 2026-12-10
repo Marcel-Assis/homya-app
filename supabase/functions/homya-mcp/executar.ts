@@ -622,10 +622,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if ("erro" in m) return texto(m.erro, true);
       // a dívida ligada a uma conta: a que já existe (conta_id) ou a da parcela, criada agora (como "Quitar dívida" em Guardar e quitar)
       let conta: { id: string; title: string } | null = null;
+      let jaPago = 0;
       if (m.conta) {
         const { data: b } = await c.db.from("bills").select("id,title").eq("id", m.conta).eq("household_id", c.casa).maybeSingle();
         if (!b) return texto("Conta não encontrada: pegue o id em ver_contas.", true);
         conta = b;
+        // o que a conta já pagou entra na dívida (o progresso soma todos os pagamentos dela): o alvo é o que falta mais o já pago
+        const { data: pagos } = await c.db.from("bill_payments").select("amount").eq("bill_id", b.id).or("paid.is.null,paid.eq.true").limit(5000);
+        jaPago = Math.round((pagos ?? []).reduce((s: number, p: { amount: number | string | null }) => s + (Number(p.amount) || 0), 0) * 100) / 100;
       } else if (m.parcela) {
         const { data: b, error: eB } = await c.db.from("bills").insert({
           household_id: c.casa, title: m.titulo, private: m.private, amount: m.parcela.valor, variable: false, due_day: m.parcela.dia, recurring: true,
@@ -637,7 +641,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         c.contaCriada = b.id;
       }
       const { data, error } = await c.db.from("goals").insert({
-        household_id: c.casa, created_by: c.eu, title: m.titulo, kind: m.kind, target: m.target, unit: m.unit, start_value: m.start_value, due: m.due,
+        household_id: c.casa, created_by: c.eu, title: m.titulo, kind: m.kind, target: m.target + jaPago, unit: m.unit, start_value: m.start_value, due: m.due,
         private: m.private, contrib: m.private ? "me" : "all", contributors: [], status: "active", emoji: m.kind === "save" ? "🐷" : m.kind === "debt" ? "💳" : null,
         ...(conta ? { bill_id: conta.id } : {}),
       }).select("id").single();

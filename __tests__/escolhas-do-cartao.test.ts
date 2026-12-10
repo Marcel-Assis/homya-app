@@ -69,6 +69,8 @@ describe('lista de compras e tempo', () => {
     const volta = marcarItem(sem, 'Leite');
     expect(itensComMarca(volta).every(i => i.dentro)).toBe(true);
     expect(semInternos(sem)).toEqual({ itens: [{ nome: 'Café' }, { nome: 'Pão' }] });
+    // o _sr_exato (Desfazer do treino) é do servidor: fica
+    expect(semInternos({ ...sem, _sr_exato: true })).toEqual({ itens: [{ nome: 'Café' }, { nome: 'Pão' }], _sr_exato: true });
   });
   it('soma os minutos e divide por quem reveza', () => {
     const ps = [10, 15, 15, 10, 5].map(m => ({ minutos: m, revezar: ['Bia', 'Rafa'] }));

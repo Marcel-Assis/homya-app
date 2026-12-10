@@ -173,4 +173,6 @@ export function itensComMarca(a: Args): { nome: string; quantidade?: string; den
   return todos.sort((x, y) => ordem.indexOf(x.nome) - ordem.indexOf(y.nome));
 }
 /** O que vai ao servidor: sem as chaves que só o aparelho usa (começam com _). */
-export const semInternos = (a: Args): Args => Object.fromEntries(Object.entries(a).filter(([k]) => !k.startsWith('_')));
+/* só as chaves do cartão no aparelho (a seleção da lista de compras): as outras com _ são do servidor, como o _sr_exato do Desfazer do treino */
+const DO_CARTAO = new Set(['_fora', '_ordem']);
+export const semInternos = (a: Args): Args => Object.fromEntries(Object.entries(a).filter(([k]) => !DO_CARTAO.has(k)));
