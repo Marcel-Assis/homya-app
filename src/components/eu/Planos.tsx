@@ -104,7 +104,7 @@ function MarcaDaIA({ rotulo }: { rotulo: string }) {
   return (
     <View style={s.marca}>
       {/* a Mya é a cara da IA (DEC-M-069); aqui sempre acesa, porque mostra o que vem com o Plus */}
-      <Mya tamanho={tam(28)} acesa parada />
+      <Mya tamanho={tam(34)} acesa parada />
       <Text style={[s.marcaTexto, { color: cores.marca }]}>{rotulo}</Text>
     </View>
   );

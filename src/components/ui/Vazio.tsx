@@ -46,8 +46,8 @@ export function Vazio({
   return (
     <View className="items-center px-6 py-10">
       {liberada && (pedido || mya) ? (
-        <View className="mb-4 h-16 w-16 items-center justify-center">
-          <MarcaIA tamanho={44} />
+        <View className="mb-4 items-center justify-center">
+          <MarcaIA tamanho={40} />
         </View>
       ) : (
         <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-secondary">

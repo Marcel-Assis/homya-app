@@ -8,7 +8,7 @@ import { tam } from '@/tema/escala';
 
 export type JeitoDaMarcaIA = 'mya';
 /* quanto a Mya cresce sobre o tamanho de ícone pedido */
-const ESCALA_DA_MYA = 1.7;
+const ESCALA_DA_MYA = 2; /* era 1,7; Gus 10/12/2026: "quero a mya maior, tanto no campo quanto pelo app" */
 
 export function MarcaIA({
   tamanho = 20,

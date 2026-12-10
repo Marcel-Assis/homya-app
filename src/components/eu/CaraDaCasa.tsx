@@ -26,14 +26,14 @@ function Previa() {
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <CartaoVidro estilo={s.previa}>
         <View style={s.fala}>
-          <Mya tamanho={tam(44)} acesa />
+          <Mya tamanho={tam(54)} acesa />
           <View style={[s.balao, { backgroundColor: cores.superficie }]}>
             <Text style={[s.t, { color: cores.texto }]}>Oi! Eu sou a Mya.</Text>
             <Text style={[s.t, { color: cores['texto-suave'] }]}>Assim fico na sua casa.</Text>
           </View>
         </View>
         <View style={[s.sugestao, borda]}>
-          <Mya tamanho={tam(24)} acesa parada />
+          <Mya tamanho={tam(30)} acesa parada />
           <Text style={[s.t, s.flex, { color: cores.texto }]}>Roupa de cama atrasou 3 vezes. Revezar?</Text>
           <View style={[s.ver, { backgroundColor: cores.acao }]}>
             <Text style={[s.verT, { color: cores['acao-texto'] }]}>Ver</Text>
@@ -41,7 +41,7 @@ function Previa() {
         </View>
         <View style={[s.campo, borda, { shadowColor: cores.marca }]}>
           <Text style={[s.t, s.flex, { color: cores['texto-suave'] }]}>Peça à Mya...</Text>
-          <Mya tamanho={tam(26)} acesa parada />
+          <Mya tamanho={tam(32)} acesa parada />
         </View>
       </CartaoVidro>
     </View>
