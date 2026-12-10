@@ -15,6 +15,7 @@ export default function MinhasListas() {
   const { dados, eu } = useDados();
   const router = useRouter();
   const [nova, setNova] = useState(false);
+  const [nome, setNome] = useState('');
   const listas = minhasListas(dados.outros, eu);
   const abrir = (l: string) => router.navigate({ pathname: '/compras/lista/[k]', params: { k: l, de: 'eu' } });
   const sozinho = dados.membros.length < 2;
@@ -36,8 +37,8 @@ export default function MinhasListas() {
             titulo="Nenhuma lista ainda"
             texto="Listas só suas, que ninguém da casa vê: presentes, viagem, filmes para ver."
             exemplos={['Presentes', 'Viagem', 'Farmácia', 'Filmes']}
-            aoExemplo={abrir}
-            botao={{ titulo: 'Criar lista', aoTocar: () => setNova(true) }}
+            aoExemplo={n => (setNome(n), setNova(true))}
+            botao={{ titulo: 'Criar lista', aoTocar: () => (setNome(''), setNova(true)) }}
             pedido="lista para a viagem"
             pedidoDe="eu"
           />
@@ -46,6 +47,7 @@ export default function MinhasListas() {
       <JanelaNovaLista
         aberta={nova}
         soEu
+        nome={nome}
         aoFechar={() => setNova(false)}
         aoCriar={l => {
           setNova(false);

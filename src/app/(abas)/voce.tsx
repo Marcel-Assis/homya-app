@@ -85,6 +85,7 @@ function Cabecalho() {
         accessibilityRole="button"
         accessibilityLabel={`${selo.texto}. Ver os planos`}
         onPress={() => router.push('/eu/plus')}
+        hitSlop={{ top: 6, bottom: 6 }}
         style={({ pressed }) => [s.selo, { backgroundColor: selo.plus ? cores['ok-fundo'] : cores['superficie-2'] }, pressed && { opacity: 0.7 }]}>
         {selo.plus ? <Crown color={cores.ok} size={tam(14)} strokeWidth={(2 * 24) / tam(14)} /> : null}
         <Text style={[s.seloTexto, { color: selo.plus ? cores.ok : cores.texto }]}>{selo.texto}</Text>

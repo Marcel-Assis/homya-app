@@ -707,7 +707,8 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         />
       ) : null}
       <PilulasEscolha rotulo="Quando" opcoes={dias.map(x => ({ v: x, titulo: nomeDia(x) }))} valor={dia} aoEscolher={setDia} />
-      {varios && !paga(p) ? (
+      {/* conta só sua não avisa ninguém (onBillPaid em supabase/functions/push pula a privada) */}
+      {varios && !paga(p) && !c.private ? (
         <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-3">
           <Icone icone={Bell} tamanho={18} cor="muted-foreground" />
           <Texto estilo="detalhe" tom="suave" className="flex-1">
