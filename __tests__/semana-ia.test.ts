@@ -1,4 +1,4 @@
-import { custoMicro, lerSemana, paraOPlano, pedidoDaSemana, segundaDaSemana } from '../supabase/functions/semana-ia/regras';
+import { custoMicro, detalheDosHabitos, lerSemana, paraOPlano, pedidoDaSemana, segundaDaSemana } from '../supabase/functions/semana-ia/regras';
 
 describe('a semana com a IA (DEC-M-054)', () => {
   it('lê o JSON da IA, mesmo com texto em volta, e descarta o que não serve', () => {
@@ -22,5 +22,27 @@ describe('a semana com a IA (DEC-M-054)', () => {
   });
   it('custo do Haiku em microdólares', () => {
     expect(custoMicro(2000, 500)).toBe(450);
+  });
+});
+
+describe('a sugestão por hábito (DEC-M-063)', () => {
+  it('lê as sugestões por hábito e o Grátis não recebe', () => {
+    const s = lerSemana('{"resumo":"r","areas":[],"habitos":[{"nome":"Beber água","sugestao":"Lembrete às 16h no sábado"},{"nome":"X"}]}');
+    expect(s?.habitos).toEqual([{ nome: 'Beber água', sugestao: 'Lembrete às 16h no sábado' }]);
+    expect(paraOPlano(s!, false).habitos).toBeUndefined();
+    expect(paraOPlano(s!, true).habitos).toHaveLength(1);
+  });
+  it('o detalhe de cada hábito: a semana, a média de 4 semanas e o fim de semana contra os outros dias', () => {
+    const regs = [] as { goal_id: string; on_day: string; amount: number }[];
+    for (let i = 1; i <= 35; i++) {
+      const d = new Date(Date.UTC(2026, 11, 7 - 28 + i - 1)).toISOString().slice(0, 10);
+      const dow = new Date(d + 'T12:00:00Z').getUTCDay();
+      regs.push({ goal_id: 'a', on_day: d, amount: dow === 0 || dow === 6 ? 1000 : 2000 });
+    }
+    const [h] = detalheDosHabitos([{ id: 'a', title: 'Beber água', kind: 'water', target: 2000, unit: 'ml', period: 'day' }, { id: 'p', title: 'Peso', kind: 'number', target: 70, unit: 'kg', period: null }], regs, '2026-12-07');
+    expect(h).toMatchObject({ nome: 'Beber água', media_fim_de_semana: 1000, media_dias_uteis: 2000 });
+    expect(h.semana).toBeGreaterThan(1000);
+    const p = JSON.parse(pedidoDaSemana({}, [], [h]));
+    expect(p.detalhe_habitos[0].nome).toBe('Beber água');
   });
 });

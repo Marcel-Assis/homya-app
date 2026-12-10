@@ -12,9 +12,12 @@ import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 import { Anel, Barras, Bloco, Blocos, CartaoVidro, Grupo, Linha, AbasSeda, Segmentado, Texto, Vazio } from '@/components/ui';
 import { tam } from '@/tema/escala';
 import { recorde } from '@/dados/regras/habitos/parar';
+import { noHorario, noitesDaSemana } from '@/dados/regras/habitos/sono';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { AnaliseHabito, useSugestaoDaIA } from '@/components/eu/AnaliseHabito';
+import { fraseDaPerda } from '@/dados/regras/habitos/analise';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
@@ -24,7 +27,7 @@ import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
 import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
 import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
-import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { duracao, fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { balancoDoDia, diarioDoBalanco, mediasDoBalanco } from '@/dados/regras/habitos/energia';
 import { progresso } from '@/dados/regras/habitos/progresso';
 import { exercicios, recordeDe, series, todosDoTreino, nomeDoExercicio, type Anotado } from '@/dados/regras/habitos/treino';
@@ -92,7 +95,11 @@ function PaginaHabito() {
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
   const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
   /* o jejum em andamento: o anel é o desse jejum (as horas), não os dias da semana (Codex, #364) */
-  const pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
+  let pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
+  /* o sono (DEC-M-063): "0 de 7 noites, faltam 7" numa quarta, ao lado de "média 7h06", se contradizia. A capa mostra a média
+     da semana contra o alvo e as noites no alvo só entre as que já passaram */
+  const sonoCapa = g.kind === 'sleep' ? capaDoSono(g, ctx) : null;
+  if (sonoCapa) pctCapa = sonoCapa.pct;
   const detalheCapa = [
     /* sem o primeiro número, "— de 75 kg" não se lê: o alvo vai para o detalhe */
     capa.de && P.val === '—' ? `meta ${capa.de}` : '',
@@ -127,11 +134,11 @@ function PaginaHabito() {
               {rotuloCapa}
             </Texto>
             <Texto estilo="numero" className="mt-1">
-              {capa.de && P.val !== '—' ? `${P.val} de ${capa.de}` : String(P.val)}
+              {sonoCapa ? sonoCapa.valor : capa.de && P.val !== '—' ? `${P.val} de ${capa.de}` : String(P.val)}
             </Texto>
-            {detalheCapa ? (
+            {sonoCapa || detalheCapa ? (
               <Texto estilo="detalhe" tom="suave" className="mt-1">
-                {detalheCapa}
+                {sonoCapa ? sonoCapa.detalhe : detalheCapa}
               </Texto>
             ) : null}
           </View>
@@ -167,16 +174,41 @@ function PaginaHabito() {
           <Historico g={g} c={ctx} ver={ver} />
         )
       ) : (
-        <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : g.kind === 'number' ? <EvolucaoNumero g={g} c={ctx} /> : g.kind === 'fast' ? <EvolucaoJejum g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
-          {ver(['calendario', 'desempenho'])}
-        </View>
+        <Evolucao g={g} c={ctx} ver={ver} abrirEx={abrirEx} />
       )}
 
       {editar ? <JanelaHabito alvo={{ id: g.id }} inicio={editar} aoFechar={() => setEditar(null)} /> : null}
       <Respirar aberta={calma} g={g} aoFechar={() => setCalma(false)} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
     </Tela>
+  );
+}
+
+/* a Evolução (DEC-M-063): a análise (como você está, o que a gente percebeu e a ideia da semana) e os números do assunto são do
+   Plus; o calendário, o que a pessoa fez, fica livre. No Grátis, o calendário vem primeiro e a análise de verdade fica embaixo,
+   apagada, com a faixa dizendo o que já está pronto com os dados da pessoa. */
+function Evolucao({ g, c, ver, abrirEx }: { g: Habito; c: Ctx; ver: (so: ['calendario']) => React.ReactNode; abrirEx: (ex: string) => void }) {
+  const travas = useTravas();
+  const ctx = c;
+  const ia = useSugestaoDaIA(g);
+  const analise = (
+    <PreviaPlus titulo={`A análise de ${g.title.toLowerCase()}`} motivo="As análises dos hábitos (como você está, o que ajuda e o que atrapalha) são do Homya Plus." perda={fraseDaPerda(g, c, !!ia)} altura={travas.graficos ? 520 : undefined}>
+      <View>
+        <AnaliseHabito g={g} c={c} />
+        {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : g.kind === 'number' ? <EvolucaoNumero g={g} c={ctx} /> : g.kind === 'fast' ? <EvolucaoJejum g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
+      </View>
+    </PreviaPlus>
+  );
+  return travas.graficos ? (
+    <View>
+      {ver(['calendario'])}
+      {analise}
+    </View>
+  ) : (
+    <View>
+      {analise}
+      {ver(['calendario'])}
+    </View>
   );
 }
 
@@ -198,7 +230,8 @@ function NumerosDaSemana({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <Blocos>
         <Bloco className="w-[48.25%]" rotulo="Dias na semana" valor={String(dias)} detalhe="com registro" />
-        <Bloco className="w-[48.25%]" rotulo="Sequência" valor={String(seq)} detalhe={seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} quente />
+        {/* sem sequência, o zero desanima (DEC-M-063): no lugar, o que falta para começar uma */}
+        <Bloco className="w-[48.25%]" rotulo="Sequência" valor={seq ? String(seq) : '—'} detalhe={seq ? (seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas') : `bata o alvo ${(GPER[per] || GPER.week)[1]} para começar`} quente />
       </Blocos>
     </View>
   );
@@ -340,6 +373,22 @@ function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
       {antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'dia antigo' : 'dias antigos'} com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </View>
   );
+}
+
+/* a capa do sono: a média das noites da semana, o que falta por noite para o alvo e as noites no alvo entre as que já passaram */
+function capaDoSono(g: Habito, c: Ctx) {
+  const ns = noitesDaSemana(g, c).filter(x => x.plano),
+    anot = ns.filter(x => x.n).map(x => x.n!.h),
+    alvo = Number(g.target) || 8;
+  if (!anot.length) return { valor: 'Nenhuma noite anotada', detalhe: `alvo de ${duracao(alvo)} por noite · anote de manhã`, pct: 0 };
+  const m = anot.reduce((a, x) => a + x, 0) / anot.length,
+    falta = Math.round((alvo - m) * 60),
+    no = ns.filter(x => x.n && noHorario(g, x.n)).length;
+  return {
+    valor: `${duracao(m)} por noite`,
+    detalhe: [`alvo de ${duracao(alvo)}`, falta > 0 ? `faltam ${falta} min por noite` : 'no alvo', `noites no alvo: ${no} de ${ns.length} até agora`].join(' · '),
+    pct: Math.min(1, m / alvo),
+  };
 }
 
 /* divide o "de" do progresso entre o número com a unidade (vai no alto) e o resto (vai embaixo); a palavra que já está no valor sai */

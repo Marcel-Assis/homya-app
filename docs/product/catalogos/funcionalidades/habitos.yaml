@@ -81,6 +81,27 @@ funcionalidades:
       evidencia: src/components/eu/SemanaComIA.tsx#SemanaComIA
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: habitos.analise
+    nome: Análise de cada hábito e painel da semana
+    aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]
+    descricao: 'A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia.'
+    onde: 'Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana)'
+    arquivos: [src/dados/regras/habitos/analise.ts, src/dados/regras/habitos/produtividade.ts, src/components/eu/AnaliseHabito.tsx]
+    simbolos: [src/dados/regras/habitos/analise.ts#comoEsta, src/dados/regras/habitos/analise.ts#descobertas, src/dados/regras/habitos/analise.ts#fraseDaPerda, src/dados/regras/habitos/produtividade.ts#semanaEmDia, src/dados/regras/habitos/produtividade.ts#seuRitmo, src/dados/regras/habitos/produtividade.ts#ligacoesDaSemana, src/components/eu/AnaliseHabito.tsx#AnaliseHabito, supabase/functions/semana-ia/regras.ts#detalheDosHabitos]
+    regras:
+    - regra: 'Tudo o que é análise é do Plus (Gus 10/12/2026, DEC-M-063): no Grátis a página do hábito mostra o que a pessoa fez (o progresso de hoje, o calendário e o Histórico) e a análise de verdade fica apagada embaixo, com a faixa dizendo quantas descobertas já estão prontas com os dados dela.'
+      evidencia: src/dados/regras/habitos/analise.ts#fraseDaPerda
+    - regra: 'As descobertas são regras, sem IA: fim de semana contra os outros dias, o melhor e o pior dia da semana, a tendência de 4 semanas e o que anda junto com outro hábito ou com as noites de 7h. Só com 14 dias de registro, dias suficientes dos dois lados e uma diferença que se nota (menor no sono e no humor); no máximo 3.'
+      evidencia: src/dados/regras/habitos/analise.ts#descobertas
+    - regra: 'A semana em dia junta as tarefas feitas no prazo (contra as feitas e as que venceram abertas) e os hábitos no ritmo do alvo (a semana atual conta os dias que já passaram, sem hoje).'
+      evidencia: src/dados/regras/habitos/produtividade.ts#semanaEmDia
+    - regra: 'A sugestão da IA de cada hábito vem da semana com a IA de domingo (DEC-M-054), só no Plus e sem gastar pedido: a função manda os números de cada hábito (a semana, a média de 4 semanas, o fim de semana e os outros dias) e a página mostra a sugestão do hábito com o mesmo nome. Sem ela, a ideia pelas regras.'
+      evidencia: supabase/functions/semana-ia/regras.ts#detalheDosHabitos
+    - regra: 'O calendário pinta cheio o dia que bateu o alvo do dia e só com o anel o dia anotado que ficou abaixo; o sono mostra a média da semana contra o alvo e as noites no alvo entre as que já passaram; a sequência zerada vira o que falta para começar.'
+      evidencia: src/components/eu/Calendario.tsx#CalendarioHabito
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: "__tests__/analise-habito.test.ts; __tests__/semana-ia.test.ts; prints em project-files/metricas-paginas (formato aprovado pelo Gus em 10/12/2026 às 02:52Z)"
   - id: habitos.anotar
     nome: Anotar hábitos pelo texto
     simbolos: [src/dados/anotarHabitos.ts#useAnotarHabitos, src/dados/regras/habitos/anotar.ts#lerHabito]

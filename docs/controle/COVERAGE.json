@@ -2486,6 +2486,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analise-habito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-detalhe.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4082,6 +4086,12 @@
     "habitos.dieta.alimentos"
    ]
   },
+  "src/components/eu/AnaliseHabito.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.analise"
+   ]
+  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -5328,6 +5338,12 @@
     "habitos.dieta.alimentos"
    ]
   },
+  "src/dados/regras/habitos/analise.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
+   ]
+  },
   "src/dados/regras/habitos/anotar.ts": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -5437,6 +5453,12 @@
    "modulo": "habitos.saude",
    "funcionalidades": [
     "habitos.saude.parar"
+   ]
+  },
+  "src/dados/regras/habitos/produtividade.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/progresso.ts": {
@@ -5980,9 +6002,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 629,
-   "ligados": 385,
-   "justificados": 168,
+   "total": 633,
+   "ligados": 388,
+   "justificados": 169,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }
