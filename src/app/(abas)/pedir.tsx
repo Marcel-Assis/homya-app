@@ -58,6 +58,8 @@ import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
 import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
+import { BotaoMaisPedidos } from '@/components/eu/BotaoMaisPedidos';
+import { mostraMaisPedidos } from '@/dados/regras/loja';
 import { planoDe, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -822,6 +824,12 @@ export default function Pedir() {
                 ) : null}
               </View>
             ) : null}
+            {/* +50 pedidos (Gus 10/12/2026): no Plus pago, a partir de 80%; o servidor soma pelo webhook e o uso é lido de novo */}
+            {liberado && !semIA && mostraMaisPedidos(uso, '') ? (
+              <View style={s.maisPedidos}>
+                <BotaoMaisPedidos aoComprar={() => [4000, 12000].forEach(ms_ => setTimeout(() => buscarUso().then(u => u && setUso(u)), ms_))} />
+              </View>
+            ) : null}
           </View>
           <View style={s.botoesTopo}>
             {liberado && conversas.length ? (
@@ -1152,6 +1160,7 @@ const s = StyleSheet.create({
   nomeComMya: { flexDirection: 'row', alignItems: 'center', gap: tam(4) },
   usoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACO_SEDA[2] },
   usoBarra: { width: tam(72) },
+  maisPedidos: { alignItems: 'center', marginTop: ESPACO_SEDA[2] },
   parar: { width: tam(30), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
   seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   proposta: { marginTop: 0 },

@@ -4219,6 +4219,12 @@
     "onboarding"
    ]
   },
+  "src/components/eu/BotaoMaisPedidos.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/CaixaDaPerda.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -6280,8 +6286,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 672,
-   "ligados": 418,
+   "total": 673,
+   "ligados": 419,
    "justificados": 180,
    "soPeloModulo": 74,
    "semClassificacao": 0
