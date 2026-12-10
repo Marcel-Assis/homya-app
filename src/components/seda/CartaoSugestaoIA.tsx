@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, ContornoNeon, JanelaSeda, MarcaIA, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, ContornoNeon, JanelaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -27,6 +27,10 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+
+/* a Mya por cima do cartão: 56 px, centro a 46 px da borda esquerda, 58% dela acima da borda de cima */
+const MYA_NO_CARTAO = tam(56);
+const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.58);
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
@@ -138,26 +142,32 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
     const curto = !G?.plus && botaoDaLinha(c.botao) !== 'Ver';
     return (
       <>
-        <ContornoNeon raio={RAIO_SEDA.cartao}>
-          <CartaoVidro estilo={s.linhaCartao}>
-            <View style={s.linha}>
-              <MarcaIA tamanho={20} />
-              <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={3}>
-                {c.fato}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={curto ? `${c.botao} com a IA: ${c.oferta}` : `Ver a ideia da IA: ${c.fato}`}
-                onPress={() => (curto ? tocar() : setAberto(true))}
-                style={[s.linhaBotao, { backgroundColor: cores.acao }]}>
-                <Text style={[s.linhaBotaoTexto, { color: cores['acao-texto'] }]}>{curto ? c.botao : 'Ver'}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={s.linhaFechar}>
-                <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
-              </Pressable>
-            </View>
-          </CartaoVidro>
-        </ContornoNeon>
+        {/* a Mya (56 px) senta por cima da borda de cima, à esquerda, e o cartão fica inteiro, sem recorte
+            (Gus 10/12/2026, print 23b "B nova. Por cima"); a margem de cima abre lugar para a parte dela que sai do cartão */}
+        <View style={s.linhaLugar}>
+          <ContornoNeon raio={RAIO_SEDA.cartao}>
+            <CartaoVidro estilo={s.linhaCartao}>
+              <View style={s.linha}>
+                <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={3}>
+                  {c.fato}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={curto ? `${c.botao} com a IA: ${c.oferta}` : `Ver a ideia da IA: ${c.fato}`}
+                  onPress={() => (curto ? tocar() : setAberto(true))}
+                  style={[s.linhaBotao, { backgroundColor: cores.acao }]}>
+                  <Text style={[s.linhaBotaoTexto, { color: cores['acao-texto'] }]}>{curto ? c.botao : 'Ver'}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={s.linhaFechar}>
+                  <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+                </Pressable>
+              </View>
+            </CartaoVidro>
+          </ContornoNeon>
+          <View pointerEvents="none" style={s.linhaMya} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Mya tamanho={MYA_NO_CARTAO} />
+          </View>
+        </View>
         {janela}
         {plus}
       </>
@@ -249,7 +259,9 @@ const s = StyleSheet.create({
     borderRadius: RAIO_SEDA.pilula,
     borderWidth: 1,
   },
-  linhaCartao: { paddingVertical: ESPACO_SEDA[2] },
+  linhaLugar: { marginTop: MYA_ACIMA },
+  linhaMya: { position: 'absolute', top: -MYA_ACIMA, left: tam(46) - MYA_NO_CARTAO / 2 },
+  linhaCartao: { paddingTop: MYA_NO_CARTAO - MYA_ACIMA, paddingBottom: ESPACO_SEDA[2] },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginVertical: -ESPACO_SEDA[2], marginRight: -ESPACO_SEDA[3] },
   linhaTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },

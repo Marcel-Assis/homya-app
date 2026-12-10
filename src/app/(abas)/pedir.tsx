@@ -2,7 +2,7 @@
    do alto das abas. A pessoa escreve; a IA do Homya (Haiku, rota /chat do homya-mcp, os mesmos blocos do conector) responde e traz cada
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -141,13 +141,15 @@ const EXEMPLO: { pedido: string; resposta: string; destaque: DadosDoDestaque; it
     botao: 'Aplicar tudo',
   },
 ];
-/* quem responde: a Mya pequena e o nome dela (Gus 10/12/2026, a Mya em todo lugar onde a IA aparece) */
-function QuemResponde({ momento, animada }: { momento?: MomentoMya; animada?: boolean }) {
-  const { cores } = useSeda();
+/* a resposta da Mya: ela grande (56 px) na coluna da esquerda e a resposta alinhada a ela, como numa conversa
+   (Gus 10/12/2026, print 23 "A. Ao lado") */
+function RespostaDaMya({ momento, animada, children }: { momento?: MomentoMya; animada?: boolean; children: ReactNode }) {
   return (
-    <View style={s.quem}>
-      <Mya tamanho={tam(26)} momento={momento} parada={!animada} />
-      <Text style={[s.quemNome, { color: cores['texto-suave'] }]}>Mya</Text>
+    <View style={s.resposta}>
+      <View style={s.respostaMya} accessibilityLabel="Mya" accessible>
+        <Mya tamanho={tam(56)} momento={momento} parada={!animada} />
+      </View>
+      <View style={s.respostaCorpo}>{children}</View>
     </View>
   );
 }
@@ -161,8 +163,7 @@ function ExemploDaConversa() {
           <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
             <Text style={[s.p, { color: cores.texto }]}>{e.pedido}</Text>
           </View>
-          <View style={s.resposta}>
-            <QuemResponde />
+          <RespostaDaMya>
             <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
             <CartaoDestaque d={e.destaque} estilo={s.destaque} />
             <CartaoVidro>
@@ -178,7 +179,7 @@ function ExemploDaConversa() {
                 </View>
               </View>
             </CartaoVidro>
-          </View>
+          </RespostaDaMya>
         </View>
       ))}
     </View>
@@ -838,9 +839,8 @@ export default function Pedir() {
                 <Text style={[s.p, { color: cores.texto }]}>{m.texto}</Text>
               </View>
             ) : (
-              <View key={m.id} style={s.resposta}>
-                {/* ao aplicar, a Mya da resposta dá o pulinho do Pronto */}
-                <QuemResponde momento={m.id === prontoEm ? 'pronto' : 'esperando'} animada={m.id === prontoEm} />
+              /* ao aplicar, a Mya da resposta dá o pulinho do Pronto */
+              <RespostaDaMya key={m.id} momento={m.id === prontoEm ? 'pronto' : 'esperando'} animada={m.id === prontoEm}>
                 {m.texto ? <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text> : null}
                 {/* o cartão de destaque, como o da tela de boas-vindas (Gus 08/12/2026) */}
                 {m.destaque ? <CartaoDestaque d={m.destaque} estilo={s.destaque} /> : null}
@@ -892,7 +892,7 @@ export default function Pedir() {
                     aoEditar={(args, resumo) => (medirIA('editou', [p]), mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x)))}
                   />
                 ))}
-              </View>
+              </RespostaDaMya>
             ),
           )
         )}
@@ -908,20 +908,20 @@ export default function Pedir() {
           </ScrollView>
         ) : null}
         {pensando && parcial ? (
-          <View style={s.resposta}>
-            <QuemResponde momento="respondendo" animada />
+          <RespostaDaMya momento="respondendo" animada>
             <Text style={[s.p, { color: cores.texto }]}>{parcial}</Text>
             {/* o texto chega antes do cartão: sem isto parecia que tinha travado (Gus 08/12/2026) */}
             <View style={s.esperando} accessibilityLiveRegion="polite">
               <ActivityIndicator size="small" color={cores['texto-suave']} />
               <Text style={[s.esperandoTexto, { color: cores['texto-suave'] }]}>{esperaDoCartao(parcial)}</Text>
             </View>
-          </View>
+          </RespostaDaMya>
         ) : pensando ? (
-          <View style={s.quem} accessibilityLiveRegion="polite">
-            <Mya tamanho={tam(26)} momento="pensando" />
-            <Text style={[s.quemNome, { color: cores['texto-suave'] }]}>Pensando…</Text>
-          </View>
+          <RespostaDaMya momento="pensando" animada>
+            <Text accessibilityLiveRegion="polite" style={[s.quemNome, s.pensandoTexto, { color: cores['texto-suave'] }]}>
+              Pensando…
+            </Text>
+          </RespostaDaMya>
         ) : null}
       </ScrollView>
 
@@ -1053,7 +1053,10 @@ const s = StyleSheet.create({
   titulo: { marginTop: ESPACO_SEDA[1], fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
   p: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
   bolha: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: RAIO_SEDA.campo, paddingHorizontal: ESPACO_SEDA[4], paddingVertical: ESPACO_SEDA[3] },
-  resposta: { gap: ESPACO_SEDA[3] },
+  resposta: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
+  respostaMya: { width: tam(56), marginTop: -tam(10) },
+  respostaCorpo: { flex: 1, minWidth: 0, gap: ESPACO_SEDA[3] },
+  pensandoTexto: { marginTop: tam(18) },
   quem: { flexDirection: 'row', alignItems: 'center', gap: tam(6) },
   quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
   quemNome: { fontSize: tam(14), fontFamily: FONTE.media },

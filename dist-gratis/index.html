@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Homya</title>
+    <meta name="description" content="Suas tarefas, compras, contas e hábitos, e os da casa onde você mora, num lugar só" />
+    <!-- instalar na tela inicial (o mesmo manifest.json e id do PWA antigo: no Android, o ícone que já estava instalado vira o app novo) -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#F5F6F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050607" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icons/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Homya" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- A recomendação do react-native-web: a página não rola, quem rola são as telas -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      /* o fundo da página no primeiro instante (o iPhone tira dele a cor da barra de status); o TemaProvider troca pela do tema do app */
+      html,
+      body {
+        background-color: #F5F6F6;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #050607;
+        }
+      }
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* a abertura na Homya Seda (Gus, 04/12/2026): o fundo quase preto (ou o claro) com a luz da cor da casa vazando de baixo, o ícone
+         no meio e, se passar de meio segundo, um fio de luz que corre embaixo dele. A cor e o tema vêm do que a pessoa guardou no
+         aparelho (homya-aparencia, lido no script logo abaixo); sem nada guardado, segue o tema do sistema e o verde.
+         src/dados/pwa.ts tira a abertura quando a tela fica pronta. Mesmas cores de src/tema/seda.ts (luzDoFundo e CORES_DA_CASA). */
+      :root {
+        --fundo: #f5f6f6;
+        --luz-media: #d5e9e0;
+        --luz-viva: #7fc5a6;
+        --trilho: rgba(13, 13, 13, 0.08);
+        --forca: 0.55;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fundo: #050607;
+          --luz-media: #07160f;
+          --luz-viva: #2c9a70;
+          --trilho: rgba(236, 236, 236, 0.1);
+          --forca: 0.9;
+        }
+      }
+      body {
+        background: var(--fundo);
+      }
+      #abertura {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+        overflow: hidden;
+        background: var(--fundo);
+        transition: opacity 0.2s;
+      }
+      /* a luz que vaza "sem querer": uma dobra grande e escura e um trecho de brilho desfocado no canto de baixo */
+      #abertura::before,
+      #abertura::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+      }
+      #abertura::before {
+        width: 140vmax;
+        height: 140vmax;
+        right: -95vmax;
+        bottom: -80vmax;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, var(--luz-media), transparent);
+        opacity: var(--forca);
+      }
+      #abertura::after {
+        width: 70vmin;
+        height: 22vmin;
+        right: -18vmin;
+        bottom: 9vh;
+        border-radius: 50%;
+        background: var(--luz-viva);
+        filter: blur(48px);
+        transform: rotate(-28deg);
+        opacity: calc(var(--forca) * 0.55);
+      }
+      #abertura img {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        border-radius: 18px;
+        box-shadow: 0 0 0 1px var(--trilho);
+      }
+      /* carregando: um fio fino com um trecho de luz que corre, só se a abertura passar de meio segundo (abrir rápido não pisca nada) */
+      #abertura .fio {
+        position: relative;
+        width: 64px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--trilho);
+        opacity: 0;
+        animation: surge 0.2s ease-out 0.5s forwards;
+      }
+      #abertura .fio::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 24px;
+        border-radius: 2px;
+        background: var(--luz-viva);
+        box-shadow: 0 0 8px var(--luz-viva);
+        animation: corre 1.1s ease-in-out infinite;
+      }
+      @keyframes corre {
+        from {
+          transform: translateX(-24px);
+        }
+        to {
+          transform: translateX(64px);
+        }
+      }
+      @keyframes surge {
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #abertura .fio::after {
+          animation: none;
+          left: 20px;
+        }
+      }
+    </style>
+  <link rel="preload" href="/_expo/static/css/web-3596d219f4f8b1864262f3e50320a473.css" as="style">
+<link rel="stylesheet" href="/_expo/static/css/web-3596d219f4f8b1864262f3e50320a473.css"></head>
+
+  <body>
+    <noscript>O Homya precisa do JavaScript ligado no navegador.</noscript>
+    <div id="root"></div>
+    <div id="abertura" role="progressbar" aria-label="Carregando o Homya"><img src="/icons/icon-192.png" alt="" /><div class="fio"></div></div>
+    <script>
+      /* o tema e a cor da casa guardados no aparelho (TemaProvider, chave homya-aparencia) já na abertura; as cores são as de
+         luzDoFundo e CORES_DA_CASA em src/tema/seda.ts */
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('homya-aparencia') || '{}');
+          var escuro = p.modo === 'escuro' || (p.modo !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var LUZ = {
+            verde: ['#07160F', '#2C9A70', '#D5E9E0', '#7FC5A6'],
+            azul: ['#08112A', '#3A6FD0', '#D6E0F2', '#89A9E3'],
+            ambar: ['#1F0E05', '#C8682A', '#F0DCCB', '#E2A777'],
+            ametista: ['#170A28', '#8C4FD0', '#E3D7EF', '#B994DE'],
+          };
+          var c = LUZ[p.cor] || LUZ.verde;
+          var r = document.documentElement.style;
+          r.setProperty('--fundo', escuro ? '#050607' : '#F5F6F6');
+          r.setProperty('--luz-media', escuro ? c[0] : c[2]);
+          r.setProperty('--luz-viva', escuro ? c[1] : c[3]);
+          r.setProperty('--trilho', escuro ? 'rgba(236, 236, 236, 0.1)' : 'rgba(13, 13, 13, 0.08)');
+          r.setProperty('--forca', escuro ? '0.9' : '0.55');
+          document.documentElement.style.backgroundColor = escuro ? '#050607' : '#F5F6F6';
+        } catch (_) {}
+      })();
+    </script>
+    <script>
+      /* Versão nova publicada: a cópia guardada da página pode pedir um pedaço do app que o site já apagou, e a tela ficaria
+         presa no carregando. Então, enquanto a abertura está à vista, recarrega na versão nova (no máximo uma vez por minuto):
+         - quando o service worker (sw.js) avisa que publicaram uma versão nova;
+         - quando um arquivo do app não carrega;
+         - se a abertura passar de 15 s.
+         Com a pessoa já usando, a nova entra na próxima vez. Fica aqui, e não no app, para valer desde o começo. */
+      (function () {
+        function abrindo() {
+          return !!document.getElementById('abertura');
+        }
+        function recarregar() {
+          try {
+            var antes = +localStorage.getItem('homya-recarregou') || 0;
+            if (Date.now() - antes < 60000) return;
+            localStorage.setItem('homya-recarregou', String(Date.now()));
+          } catch (_) {
+            return;
+          }
+          location.reload();
+        }
+        if ('serviceWorker' in navigator)
+          navigator.serviceWorker.addEventListener('message', function (e) {
+            if (e.data && e.data.tipo === 'nova-versao' && abrindo()) recarregar();
+          });
+        /* um arquivo do app que não veio (erro no <script>) ou veio errado (erro ao rodar), ou um pedaço pedido depois que falhou */
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target;
+            if (abrindo() && ((t && t.tagName === 'SCRIPT') || e.error || e.message)) recarregar();
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', function () {
+          if (abrindo()) recarregar();
+        });
+        setTimeout(function () {
+          if (abrindo()) recarregar();
+        }, 15000);
+      })();
+    </script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js" defer></script><script src="/_expo/static/js/web/__common-8b75ea48f1e80aba65ae368ba8b975ba.js" defer></script><script src="/_expo/static/js/web/entry-e6531040aef2f99e96b0989e7be9dec6.js" defer></script>
+</body>
+</html>

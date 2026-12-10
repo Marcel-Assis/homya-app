@@ -72,9 +72,9 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 |---|---|---|
 | Campo da IA das abas | 30 a 38 px | Esperando |
 | Botão de enviar do chat | 40 px (toque de 44) | vazio: Esperando; com texto: vidro claro e setinha; enviando: Pensando; falando: Ouvindo |
-| Cartões de sugestão | 36 a 40 px | Esperando, parada |
+| Cartão de sugestão das abas | 56 px, por cima da borda de cima à esquerda (centro a 46 px, 58% acima da borda), cartão inteiro, sem recorte (Gus 10/12, print 23b) | Esperando |
 | Alto do chat | 28 px, com o nome "Mya" | Esperando |
-| Ao lado de cada resposta | 30 px | Respondendo enquanto chega, Pronto ao aplicar |
+| Ao lado de cada resposta | 56 px na coluna da esquerda, a resposta alinhada a ela (Gus 10/12, print 23 "A. Ao lado") | Pensando, Respondendo enquanto chega, Pronto ao aplicar |
 | Chat vazio | 84 px | Esperando |
 | Sua Mya (prévia) | 150 px | tocar passa pelos momentos |
 
