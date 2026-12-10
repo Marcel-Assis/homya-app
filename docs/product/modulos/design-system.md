@@ -52,7 +52,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (55 arquivos, 6472 linhas)
+## Código (55 arquivos, 6524 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -79,6 +79,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
+| `src/components/ui/JanelaSeda.tsx` | 110 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
 | `src/components/ui/mya/pose.ts` | 103 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose |
 | `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
 | `src/components/ui/Vazio.tsx` | 90 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
@@ -96,7 +97,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
-| `src/components/ui/JanelaSeda.tsx` | 58 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
 | `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
 | … | | +15 arquivos | |
 

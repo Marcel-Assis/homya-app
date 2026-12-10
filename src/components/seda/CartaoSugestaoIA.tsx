@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, ContornoNeon, JanelaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, ContornoNeon, FolhaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -134,11 +134,22 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
       <Text style={[s.pilulaTexto, { color: cores['texto-suave'] }]}>{G.pilula}</Text>
     </View>
   ) : null;
+  /* o "Ver" abre a folha curta que sobe de baixo (Gus 10/12/2026: a tela inteira ficava quase vazia): a Mya e o nome da ideia no alto,
+     o fato em destaque, o que a IA faz em letra suave, o botão largo e o Agora não perto do dedo */
   const janela = (
-    <JanelaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)}>
+    <FolhaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)} topo={<Mya tamanho={tam(40)} />}>
       {pilula ? <View style={s.pilulaNaJanela}>{pilula}</View> : null}
-      {corpo}
-    </JanelaSeda>
+      <View style={s.folhaTextos}>
+        <Text style={[s.folhaFato, { color: cores.texto }]}>{G ? G.frase : c.fato}</Text>
+        {G ? null : <Text style={[s.folhaOferta, { color: cores['texto-suave'] }]}>{c.oferta}</Text>}
+      </View>
+      <View style={s.folhaBotoes}>
+        <BotaoSeda titulo={G?.botao ?? c.botao} onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+          <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+        </Pressable>
+      </View>
+    </FolhaSeda>
   );
   const plus = planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null;
 
@@ -254,6 +265,10 @@ const s = StyleSheet.create({
   agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
   pilulaNaJanela: { alignItems: 'flex-start' },
+  folhaTextos: { gap: ESPACO_SEDA[2] },
+  folhaFato: { fontSize: tam(18), lineHeight: tam(25), fontFamily: FONTE.media },
+  folhaOferta: { fontSize: tam(16), lineHeight: tam(23), fontFamily: FONTE.regular },
+  folhaBotoes: { gap: ESPACO_SEDA[1] },
   faixa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   faixaTextos: { flex: 1, gap: tam(2) },
   faixaRotulo: { fontSize: tam(12), letterSpacing: 1.2, fontFamily: FONTE.media },
