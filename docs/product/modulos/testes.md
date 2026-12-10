@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (150 arquivos, 13471 linhas)
+## Código (150 arquivos, 13506 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -44,6 +44,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
+| `__tests__/analise-habito.test.ts` | 122 | A análise de cada hábito e o painel da semana (Gus 10/12/2026, DEC-M-063): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `testes-web/telas.js` | 122 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
 | `__tests__/plus-dois-planos.test.ts` | 120 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
@@ -58,7 +59,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Finanças (Gus, 25/10): |  |
-| `__tests__/analise-habito.test.ts` | 104 | A análise de cada hábito e o painel da semana (Gus 10/12/2026, DEC-M-063): |  |
 | `__tests__/boasvindas.test.ts` | 104 | Boas-vindas: |  |
 | … | | +110 arquivos | |
 

@@ -1158,7 +1158,7 @@
   "src/dados/regras/habitos/index.ts#entradasDe": ["src/components/eu/Calendario.tsx#diasFeitos","src/dados/regras/habitos/analise.ts#fonteDe","src/dados/regras/habitos/analise.ts#ligacoes"],
   "src/dados/regras/habitos/index.ts#logDoPeriodo": ["src/components/eu/Calendario.tsx#diasFeitos"],
   "src/dados/regras/habitos/analise.ts#fonteDe": ["src/components/eu/Calendario.tsx#CalendarioHabito","src/dados/regras/habitos/produtividade.ts#habitoNaSemana"],
-  "src/dados/regras/habitos/index.ts#nasceu": ["src/components/eu/Calendario.tsx#CalendarioHabito","src/dados/regras/habitos/analise.ts#comoEsta","src/dados/regras/habitos/analise.ts#diasDe"],
+  "src/dados/regras/habitos/index.ts#nasceu": ["src/components/eu/Calendario.tsx#CalendarioHabito","src/dados/regras/habitos/analise.ts#comoEsta","src/dados/regras/habitos/analise.ts#diasDe","src/dados/regras/habitos/produtividade.ts#habitoNaSemana"],
   "src/dados/regras/habitos/index.ts#podeMarcar": ["src/components/eu/Calendario.tsx#CalendarioHabito","src/components/eu/HabitosSeda.tsx#LinhaHabitoSeda","src/components/eu/JanelaHabito.tsx#VerHabito","src/components/eu/LinhaHabito.tsx#LinhaHabito","src/components/eu/PainelEu.tsx#CartaoHabito"],
   "src/dados/regras/resultadoPlus.ts#DIAS_SEM_O_CARTAO": ["src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado","src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado.agoraNao"],
   "src/dados/regras/resultadoPlus.ts#RISCO_ZERO": ["src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado"],

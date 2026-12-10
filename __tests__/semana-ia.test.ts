@@ -46,3 +46,20 @@ describe('a sugestão por hábito (DEC-M-063)', () => {
     expect(p.detalhe_habitos[0].nome).toBe('Beber água');
   });
 });
+
+describe('o detalhe na unidade do alvo (Codex no #422)', () => {
+  it('treino conta treinos (não soma os pesos) e estudo vira horas', () => {
+    const regs = [
+      { goal_id: 'g', on_day: '2026-12-08', amount: 40 },
+      { goal_id: 'g', on_day: '2026-12-08', amount: 60 },
+      { goal_id: 'e', on_day: '2026-12-09', amount: 90 },
+    ];
+    const [g, e] = detalheDosHabitos(
+      [{ id: 'g', title: 'Treino', kind: 'gym', target: 3, unit: null, period: 'week' }, { id: 'e', title: 'Estudo', kind: 'study', target: 10, unit: 'h', period: 'week' }],
+      regs,
+      '2026-12-07',
+    );
+    expect(g).toMatchObject({ semana: 1, unidade: 'treinos' });
+    expect(e).toMatchObject({ semana: 1.5, unidade: 'horas' });
+  });
+});

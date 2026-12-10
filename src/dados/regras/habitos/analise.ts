@@ -204,9 +204,11 @@ export function descobertas(g: Habito, c: Ctx): Descoberta[] {
 function ligacoes(g: Habito, c: Ctx, f: Fonte, ds: Dia[]): Descoberta | null {
   const meus = c.habitos.filter(h => h.id !== g.id && h.status === 'active' && h.created_by === c.eu && !SEM_PADRAO.includes(h.kind));
   let melhor: Descoberta | null = null;
-  const testar = (nome: string, sim: Set<string>, rotSim: string, detSim: string, rotNao: string, id: string) => {
-    const a = ds.filter(d => sim.has(d.dia)),
-      b = ds.filter(d => !sim.has(d.dia));
+  /* universo: só os dias em que dá para saber (no sono, as noites anotadas; um dia sem a noite anotada não é "noite curta") */
+  const testar = (nome: string, sim: Set<string>, rotSim: string, detSim: string, rotNao: string, id: string, universo?: Set<string>) => {
+    const base = universo ? ds.filter(d => universo.has(d.dia)) : ds;
+    const a = base.filter(d => sim.has(d.dia)),
+      b = base.filter(d => !sim.has(d.dia));
     if (a.length < 5 || b.length < 5) return;
     const ma = media(a.map(d => d.v)),
       mb = media(b.map(d => d.v)),
@@ -224,8 +226,8 @@ function ligacoes(g: Habito, c: Ctx, f: Fonte, ds: Dia[]): Descoberta | null {
   for (const h of meus) {
     if (h.kind === 'sleep') {
       const boas = new Set(entradasDe(h, c).filter(e => e.user_id === c.eu && num(e.amount) >= 7).map(e => e.on_day));
-      const anotadas = entradasDe(h, c).filter(e => e.user_id === c.eu && num(e.amount) > 0).length;
-      if (anotadas >= 10) testar('Dormir bem', boas, 'Depois de dormir 7h ou mais', 'depois de 7h ou mais de sono', 'depois de noites mais curtas', `sono:${h.id}`);
+      const anotadas = new Set(entradasDe(h, c).filter(e => e.user_id === c.eu && num(e.amount) > 0).map(e => e.on_day));
+      if (anotadas.size >= 10) testar('Dormir bem', boas, 'Depois de dormir 7h ou mais', 'depois de 7h ou mais de sono', 'depois de noites mais curtas', `sono:${h.id}`, anotadas);
       continue;
     }
     /* humor, água e dieta são como o dia foi, não algo que se faz: "nos dias de humor" seria só o dia em que lembrou de anotar */

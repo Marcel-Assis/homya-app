@@ -4,7 +4,7 @@
    - O que se liga com o quê: as semanas com um hábito no alvo contra as outras, e as ligações dos hábitos entre si.
    Tudo por regras, sem IA. Só aparece o que se repetiu o bastante; "anda junto" não quer dizer que um causa o outro. */
 import { deYmd, diaLocal, diasEntre, somarDias } from '@/lib/datas';
-import { inicio, meusAtivos, type Ctx, type Habito } from './index';
+import { inicio, meusAtivos, nasceu, type Ctx, type Habito } from './index';
 import { descobertas, fonteDe, type Descoberta } from './analise';
 
 const media = (v: number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0);
@@ -14,16 +14,20 @@ export function habitoNaSemana(g: Habito, c: Ctx, w: string): boolean | null {
   const f = fonteDe(g, c);
   if (!f) return null;
   const fim = somarDias(w, 7),
+    n0 = nasceu(g, c.hoje);
+  /* a semana antes de o hábito existir não conta (nem na nota nem nas ligações); a semana em que nasceu cobra só os dias dele */
+  if (n0 >= fim) return null;
+  const de = n0 > w ? n0 : w,
     ate = fim > c.hoje ? somarDias(c.hoje, 1) : fim,
     /* o ritmo conta os dias que já passaram, sem hoje (hoje ainda dá tempo), como o emDia */
-    passados = fim > c.hoje ? diasEntre(w, c.hoje) : 7;
+    passados = fim > c.hoje ? diasEntre(de, c.hoje) : diasEntre(de, fim);
   if (f.media) {
     if (!(f.alvoDia > 0)) return null;
-    const v = f.val(w, ate);
+    const v = f.val(de, ate);
     return v > 0 ? v >= f.alvoDia * 0.95 : false;
   }
   if (!(f.alvoSemana > 0)) return null;
-  return f.val(w, ate) >= (f.alvoSemana * passados) / 7;
+  return f.val(de, ate) >= (f.alvoSemana * Math.max(0, passados)) / 7;
 }
 
 const minhas = (c: Ctx, a: string, b: string) => c.conclusoes.filter(x => x.user_id === c.eu && x.completed_at && (d => d >= a && d < b)(diaLocal(x.completed_at)));

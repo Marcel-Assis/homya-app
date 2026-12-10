@@ -101,3 +101,21 @@ test('seu ritmo acha a parte do dia em que as tarefas saem', () => {
   const r = seuRitmo(ctx([], [], { conclusoes } as unknown as Partial<Ctx>), '2026-12-07');
   expect(r.find(x => x.id === 'hora')?.titulo).toBe('Você rende mais de manhã');
 });
+
+test('a noite sem anotação não conta como noite curta (Codex no #422)', () => {
+  const es: E[] = [];
+  dias(40).forEach((d, i) => {
+    if (i < 12) es.push(['s', d, 8, '23:00|07:15']); // só noites boas anotadas
+    es.push(['h', d, i < 12 ? 4 : 2]);
+  });
+  const c = ctx([humor, sono], es);
+  expect(descobertas(humor, c).some(d => d.id.startsWith('sono:'))).toBe(false);
+});
+
+test('o hábito criado agora não conta nas semanas de antes (Codex no #422)', () => {
+  const novo = { ...treino, created_at: '2026-12-08T10:00:00' } as Habito;
+  const c = ctx([novo], []);
+  expect(habitoNaSemana(novo, c, '2026-11-30')).toBeNull();
+  // nasceu na terça: na quarta, o ritmo cobra 1 dia (terça), 3/7 de treino; sem nada, atrasado
+  expect(habitoNaSemana(novo, c, '2026-12-07')).toBe(false);
+});

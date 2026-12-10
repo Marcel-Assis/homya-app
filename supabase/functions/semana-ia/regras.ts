@@ -48,6 +48,7 @@ export type DetalheDoHabito = {
   semana: number; media_4_semanas: number; media_fim_de_semana: number | null; media_dias_uteis: number | null; dias_anotados_na_semana: number;
 };
 const MEDIA_POR_DIA = ['water', 'mood', 'sleep'];
+const PELOS_DIAS = ['gym', 'fight'];
 const SEM_DETALHE = ['number', 'cycle', 'quit', 'fast', 'meta', 'rotina', 'save', 'debt', 'steps', 'diet'];
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const mediaDe = (v: number[]) => (v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0);
@@ -59,9 +60,12 @@ export function detalheDosHabitos(metas: Meta[], registros: Registro[], semana: 
   return metas
     .filter(g => !SEM_DETALHE.includes(g.kind))
     .map(g => {
-      const rs = registros.filter(r => r.goal_id === g.id && r.amount > 0);
+      /* cada tipo na unidade do alvo (como o Desempenho do app): o treino guarda o peso de cada exercício e o alvo é de treinos,
+         então conta 1 por dia com treino; a luta, dias; o estudo guarda minutos e o alvo é em horas */
+      const porDias = PELOS_DIAS.includes(g.kind);
+      const rs = registros.filter(r => r.goal_id === g.id && (porDias ? r.amount >= 0 : r.amount > 0));
       const porDia = new Map<string, number>();
-      rs.forEach(r => porDia.set(r.on_day, (porDia.get(r.on_day) || 0) + r.amount));
+      rs.forEach(r => porDia.set(r.on_day, porDias ? 1 : (porDia.get(r.on_day) || 0) + (g.kind === 'study' ? r.amount / 60 : r.amount)));
       const media = MEDIA_POR_DIA.includes(g.kind);
       const naSemana = [...porDia].filter(([d]) => d >= semana && d < fim);
       const valor = (lista: [string, number][], dias: number) => (media ? mediaDe(lista.map(x => x[1])) : lista.reduce((a, x) => a + x[1], 0) / dias);
@@ -69,7 +73,7 @@ export function detalheDosHabitos(metas: Meta[], registros: Registro[], semana: 
       const fds = [...porDia].filter(([d]) => d >= de4 && d < fim && [0, 6].includes(diaDaSemana(d)));
       const uteis = [...porDia].filter(([d]) => d >= de4 && d < fim && ![0, 6].includes(diaDaSemana(d)));
       return {
-        nome: g.title.slice(0, 40), tipo: g.kind, alvo: g.target, unidade: g.unit, periodo: g.period || 'week',
+        nome: g.title.slice(0, 40), tipo: g.kind, alvo: g.target, unidade: porDias ? (g.kind === 'gym' ? 'treinos' : 'dias') : g.kind === 'study' ? 'horas' : g.unit, periodo: g.period || 'week',
         semana: r1(media ? valor(naSemana, 1) : naSemana.reduce((a, x) => a + x[1], 0)),
         media_4_semanas: r1(media ? valor(antes, 1) : antes.reduce((a, x) => a + x[1], 0) / 4),
         media_fim_de_semana: fds.length >= 3 ? r1(valor(fds, 10)) : null,
