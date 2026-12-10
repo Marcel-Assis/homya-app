@@ -60,10 +60,12 @@ funcionalidades:
     aliases: [mover de casa, copiar para outra casa, transferir, remover morador, expulsar, tirar morador]
     descricao: 'Pedido do teste da Mya (Gus 10/12/2026, v209): tarefa, conta, hábito e lista vão para outra casa onde a pessoa também mora (Mover leva o histórico; Copiar começa do zero), e um responsável tira outra pessoa da casa.'
     onde: Tarefa, conta, hábito e lista (Levar para outra casa); Casa › morador (Tirar da casa)
-    arquivos: [src/components/casa/LevarParaCasa.tsx, supabase/migrations/20261210110000_v209_listas_prontas_e_mudar_de_casa.sql]
+    arquivos: [src/components/casa/LevarParaCasa.tsx, supabase/migrations/20261210110000_v209_listas_prontas_e_mudar_de_casa.sql, supabase/migrations/20261210120000_v210_mudar_de_casa_permissoes.sql]
     simbolos: [src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa, src/dados/regras/levarParaCasa.ts#textoDoLevar, src/dados/regras/levarParaCasa.ts#fraseDeTirar, src/dados/equipe.ts#tirarDaCasa]
     regras:
     - regra: 'O botão só aparece para quem mora em mais de uma casa. Só quem criou move; os outros só copiam o que a casa vê. Quem fazia ou pagava e não mora na casa de destino fica sem dono lá; a conta perde a divisão e o bolso. O banco confere tudo (mudar_de_casa).'
+      evidencia: src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa
+    - regra: 'Quem é dependente segue as permissões nas duas casas (tarefas, Compras; conta só um responsável move ou recebe). Lista com item de outra pessoa só copia. A casa de origem também relê o que saiu (v210).'
       evidencia: src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa
     - regra: 'Tirar da casa: só um responsável, nunca a si mesmo (para isso há Sair da casa). Não tem volta, então pede confirmação numa folha e espera o servidor; as tarefas e contas da pessoa ficam sem dono e ela volta só com um convite novo.'
       evidencia: src/dados/equipe.ts#tirarDaCasa

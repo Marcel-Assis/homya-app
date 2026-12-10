@@ -150,14 +150,14 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6480 linhas)
+## Código (33 arquivos, 6487 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1250 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
-| `src/dados/compras.ts` | 506 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
+| `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/compras.tsx` | 503 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 423 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 336 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
@@ -192,7 +192,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `expenses` (exclui, insere), `goals` (altera), `households` (altera), `purchases` (altera, exclui), `shop_aisles` (insere), `shop_eans` (insere), `shop_others` (altera, exclui, insere), `shopping_items` (altera, exclui, insere), `shopping_templates` (altera, exclui, insere), `store_prices` (exclui, insere).
+Tabelas: `expenses` (exclui, insere), `goals` (altera), `households` (altera), `purchases` (altera, exclui), `shop_aisles` (insere), `shop_eans` (insere), `shop_lists` (altera), `shop_others` (altera, exclui, insere), `shopping_items` (altera, exclui, insere), `shopping_templates` (altera, exclui, insere), `store_prices` (exclui, insere).
 
 Funções do banco: `delete_purchase_item`, `ean_nome`, `finish_purchase`, `merge_item_titles`, `save_purchase_item`, `set_purchase_discount`.
 

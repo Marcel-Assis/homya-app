@@ -1515,10 +1515,21 @@
    ]
   },
   "shop_lists": {
-   "usadoPor": [
-    "src/dados/partes.ts#PARTES"
-   ],
-   "soPeloModulo": true
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
   },
   "shop_others": {
    "funcionalidades": [
@@ -6202,9 +6213,9 @@
   },
   "tabelas": {
    "total": 86,
-   "ligados": 42,
+   "ligados": 43,
    "justificados": 31,
-   "soPeloModulo": 13,
+   "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {

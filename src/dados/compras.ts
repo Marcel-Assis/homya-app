@@ -328,8 +328,15 @@ export function useCompras() {
             trocarOutro(x.id, { private: patch.private });
             gravarLinha('shop_others', { id: x.id }, { patch: { private: patch.private } }, casaId);
           });
+      /* e a lista pronta com esse nome, se é sua: sem isso, o rótulo e os itens novos ficariam no "Quem vê" antigo */
+      const pronta = patch.private !== undefined && dados.listasProntas.find(l => l.name === o.list && l.created_by === eu && l.private !== patch.private);
+      if (pronta && patch.private !== undefined) {
+        const priv = patch.private;
+        mudar(d => ({ ...d, listasProntas: d.listasProntas.map(l => (l.id === pronta.id ? { ...l, private: priv } : l)) }));
+        gravarLinha('shop_lists', { id: pronta.id }, { patch: { private: priv } }, casaId);
+      }
     },
-    [casaId, eu, dados.outros, trocarOutro],
+    [casaId, eu, dados.outros, dados.listasProntas, trocarOutro, mudar],
   );
   const excluirOutro = useCallback(
     (o: OutroItem) => {
