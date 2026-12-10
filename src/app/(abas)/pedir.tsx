@@ -563,7 +563,9 @@ export default function Pedir() {
   const pedidos = new Set(ms.filter(m => m.papel === 'pessoa').map(m => m.texto.toLowerCase()));
   /* sem próximos pedidos na resposta: o que está acontecendo na casa (conta vencendo, lista cheia...) e os de costume pela hora */
   const doDia = useMemo(() => (eu && !carregando ? sugestoesDoChat(dados, eu, hojeLocal(), dados.casa.sozinho, new Date().getHours()) : []), [dados, eu, carregando]);
-  const botoes = (ultima?.acoes?.length ? ultima.acoes : doDia).filter(t => !pedidos.has(t.toLowerCase()));
+  /* conversando, só os próximos pedidos que a última resposta trouxe, ligados à conversa (Gus 10/12/2026: "referentes ao contexto da
+     conversa e mudar conforme as respostas"); os do dia (genéricos) só com a conversa vazia */
+  const botoes = (ms.length ? (ultima?.acoes ?? []) : doDia).filter(t => !pedidos.has(t.toLowerCase()));
 
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
