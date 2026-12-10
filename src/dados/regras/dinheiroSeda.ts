@@ -121,13 +121,12 @@ const brlCurto = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractio
 
 /* ---------- Finanças no redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 4-financas-v3) ---------- */
 
-/* o número principal do cartão: "Falta pagar" enquanto há conta a pagar; com tudo pago, "Vai sobrar" passa para o destaque
-   (sem renda, fica "Falta pagar", que é o que a pessoa sabe). O mês que passou diz o que ficou sem pagar ou o que sobrou */
+/* o número principal do cartão: no mês aberto e nos que vêm, sempre "Falta pagar" (R$ 0,00 com a pílula "tudo pago" quando acaba),
+   e "Vai sobrar" fica na segunda linha (Gus, 10/12/2026: o destaque não troca de sentido). O mês que passou, com tudo pago e renda,
+   diz o que sobrou ou faltou; senão, o que ficou sem pagar */
 export function destaqueDoMes(o: { mes: string; passou: boolean; falta: number; abertas: number; sobra: number; renda: number }): { rotulo: string; v: number; sobra: boolean; negativo: boolean } {
-  if (!o.abertas && o.renda > 0)
-    return o.passou
-      ? { rotulo: o.sobra >= 0 ? `Sobrou em ${o.mes}` : `Faltou em ${o.mes}`, v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 }
-      : { rotulo: o.sobra >= 0 ? 'Vai sobrar no fim do mês' : 'Vai faltar no fim do mês', v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 };
+  if (o.passou && !o.abertas && o.renda > 0)
+    return { rotulo: o.sobra >= 0 ? `Sobrou em ${o.mes}` : `Faltou em ${o.mes}`, v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 };
   return { rotulo: o.passou ? `Ficou sem pagar em ${o.mes}` : `Falta pagar em ${o.mes}`, v: o.falta, sobra: false, negativo: false };
 }
 
