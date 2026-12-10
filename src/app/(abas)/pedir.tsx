@@ -52,7 +52,7 @@ import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
 import { useHabitos } from '@/dados/habitos';
 import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { PLAN_IA, PLAN_TRIAL, planoDe } from '@/dados/regras/planos';
+import { planoDe, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -764,12 +764,12 @@ export default function Pedir() {
             <View style={{ gap: ESPACO_SEDA[3] }}>
               <Text style={[s.quemTexto, { color: cores.marca }]}>NO HOMYA PLUS</Text>
               <Text style={[s.p, { color: cores.texto }]}>
-                {`É isso que a IA faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um num pedido só. No Plus, a casa toda tem ${PLAN_IA.plus} pedidos por mês.`}
+                {`É isso que a IA faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um numa frase só. A IA do Homya é do Plus.`}
               </Text>
               {Platform.OS === 'web' ? (
                 <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
               ) : (
-                <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setPlanos(true)} />
+                <BotaoSeda titulo={textoDoConvite(presenteLivre(dados.perfil.planos))} onPress={() => setPlanos(true)} />
               )}
             </View>
           </CartaoVidro>

@@ -60,7 +60,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (39 arquivos, 3858 linhas)
+## Código (39 arquivos, 3859 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -83,7 +83,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CaraDaCasa.tsx` | 82 | Boas-vindas › "Deixe com a cara da casa" (Gus 10/12/2026, redesenho etapa 2, print 22: | CaraDaCasa |
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
 | `src/components/eu/FimDoPresente.tsx` | 73 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
-| `src/components/eu/SeuPlano.tsx` | 68 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
+| `src/components/eu/SeuPlano.tsx` | 69 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/components/eu/Ajustes.tsx` | 52 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |

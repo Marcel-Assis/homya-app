@@ -7,7 +7,7 @@
    - risco zero: 7 dias grátis e o aviso 2 dias antes da cobrança;
    - enquadramento do preço: por pessoa da casa e por dia.
    Regras puras: a tela passa os dados que já tem e recebe o que desenhar. */
-import { PLAN_IA, PLAN_LIMITS, PLAN_MONEY, PLAN_TRIAL } from './planos';
+import { PLAN_LIMITS, PLAN_MONEY, PRESENTE_DIAS } from './planos';
 import { brl } from '@/lib/datas';
 import { porMedida } from './compras';
 
@@ -20,7 +20,7 @@ export const PROMESSA_DO_PLUS = 'Troque a planilha: o Homya fecha o mês por voc
 
 /* o texto de cada cartão; mes = "dezembro", proximo = "janeiro" */
 export function textoDoCartao(aba: AbaDoResultado, mes: string, proximo: string): TextoDoCartao {
-  const ia = `${PLAN_IA.plus} pedidos à IA para a casa`;
+  const ia = 'A IA do Homya, que monta tudo por uma frase';
   if (aba === 'dinheiro')
     return {
       rotulo: 'O MÊS DA CASA, PRONTO NO PLUS',
@@ -76,7 +76,8 @@ export function textoGuardados(contas: number, gastos: number, mes: string) {
   const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
   return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
 }
-export const RISCO_ZERO = `${PLAN_TRIAL} dias grátis. Avisamos 2 dias antes de cobrar.`;
+/* o presente de 14 dias (DEC-M-064: sai o "7 dias grátis") */
+export const RISCO_ZERO = `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.`;
 
 /* ---------- os dados de cada prévia ---------- */
 
@@ -159,7 +160,7 @@ export const RESULTADO_DO_PLUS: { titulo: string; detalhe: string }[] = [
   { titulo: 'O mercado contra o combinado', detalhe: 'Limites do mês que avisam antes de estourar' },
   { titulo: 'O preço de cada item, com o histórico', detalhe: 'Quanto subiu ou baixou desde a última vez, e onde sai mais barato' },
   { titulo: 'As contas da casa num lugar só', detalhe: 'Quem paga cada uma, e todos avisados quando alguém pagou' },
-  { titulo: `${PLAN_IA.plus} pedidos à IA por mês, para a casa`, detalhe: `Só no Plus, com ${PLAN_IA.teste} no teste grátis. “Divide o aluguel meio a meio e me avisa no dia 5”` },
+  { titulo: 'A IA do Homya, para a casa toda', detalhe: 'Só no Plus. “Divide o aluguel meio a meio e me avisa no dia 5”' },
 ];
 
 /* O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: "sempre que for sugerir no app o plus, mostre o que o usuário
@@ -181,6 +182,6 @@ export function perdasDoGratis(p: DadosDaPerda): string[] {
   if (p.mesesAntes > 0) l.push(`${p.mesesAntes === 1 ? '1 mês anotado fica fechado' : `${p.mesesAntes} meses anotados ficam fechados`}. Nada é apagado: volta tudo no Plus.`);
   if (p.idasComPreco > 0) l.push(`${p.idasComPreco === 1 ? '1 ida ao mercado' : `${p.idasComPreco} idas ao mercado`} com preço, sem o histórico de cada item.`);
   l.push(`${p.faltam <= 1 ? `${p.mes[0].toUpperCase()}${p.mes.slice(1)} sai da tela amanhã` : `Em ${p.faltam} dias, ${p.mes} sai da tela`}, e o Grátis não guarda para comparar.`);
-  l.push(`A IA do Homya, que monta tudo por uma frase: ${PLAN_IA.plus} pedidos por mês no Plus.`);
+  l.push('A IA do Homya, que monta tudo por uma frase, fica no Plus.');
   return l.slice(0, 3);
 }

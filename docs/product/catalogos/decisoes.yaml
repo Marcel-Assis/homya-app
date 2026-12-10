@@ -1440,6 +1440,26 @@ decisoes:
   quem: Gus
   datas:
   - 10/12/2026
+  fonte: 'thread da estratégia (projeto Homya), "ficou bom" às 02:34Z (tela de comparação), "ok" às 04:00Z (botão flutuante e a contagem do dia); thread das métricas às 02:50Z (toda análise só no Plus)'
+  texto: 'A tela do Plus vira a página principal do Plus, e todo convite leva a ela: abre com o resultado, mostra um exemplo real para cada recurso (nunca mais de um), a tabela Grátis ou Plus em linguagem de leigo, sem número de pedidos, e os preços. Uma faixa fixa embaixo, desde o topo, diz "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês"; no fim, fica logo abaixo dos preços, sem um segundo botão. Sai o "7 dias grátis" e o "cancelar no site". Toda análise fica só no Plus: no Grátis, só o que a pessoa fez (a contagem do dia), e cada lugar de análise mostra a prévia do Plus. O uso da IA aparece em %.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se a conversão da tela do Plus ou do presente for baixa, ou quando o Plus Só Eu for à venda (o "a partir de" passa a usar o preço dele).'
+- id: DEC-M-065
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Melhorar as métricas das páginas internas" (projeto Homya), "ok" do Gus às 02:56Z (lote 2 com 4 dados novos) e às 04:03Z (lista dos pontos do lote 2)'
+  texto: 'O app passa a guardar 4 detalhes para as análises dos hábitos: a hora de cada copo de água, como a pessoa acordou (um toque opcional ao anotar a noite), o esforço de cada exercício (um toque opcional) com o tempo do treino calculado sozinho, e a hora do hábito comum (a hora em que foi marcado). Cada um vira descoberta no Plus quando tem registros suficientes.'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se ninguém usar os toques opcionais depois de 60 dias, ou se as descobertas novas parecerem erradas para quem testa.
+- id: DEC-M-066
+  quem: Gus
+  datas:
+  - 10/12/2026
   fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya), mensagem do Gus às 03:37Z ("todas as telas aprovadas"), prints em project-files/redesenho/etapa1 (1-hoje, 2-casa-v3, 3-compras, 4-financas-v3, 5-pessoal-v2, 5b-pessoal-registrar, 6-ia)'
   texto: 'Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fica recolhido numa linha que abre. O + mora dentro do campo da IA (saem o + flutuante e o carrinho flutuante nas cinco abas; o + flutuante segue nas subpáginas); o ? e o calendário saem do alto; o aviso de notificações vira um ponto no sino. Finanças: Falta pagar é o número principal (Vai sobrar quando tudo está pago) e o cartão mostra até 3 dívidas. Compras: Começar compra abre o modo mercado. Casa: o estado e a liga no cartão do alto, o mural logo abaixo, a divisão da semana e as próximas. Pessoal: Seu espaço, com o registro rápido na linha. Chat: o nome e o uso no alto e as sugestões em cartões na conversa vazia. Nenhuma função saiu e nenhuma regra mudou. A marca da IA é uma peça só (MarcaIA), para a Mya entrar no lugar dela.'
   modulos:

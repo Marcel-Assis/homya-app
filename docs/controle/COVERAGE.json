@@ -795,12 +795,6 @@
     "personalizacao"
    ]
   },
-  "src/app/(abas)/eu/plus.tsx#Pagina": {
-   "justificativa": "Corpo da rota; a rota está no catálogo",
-   "funcionalidadesDaRota": [
-    "plus"
-   ]
-  },
   "src/app/(abas)/financas/bolsos.tsx#PaginaBolsos": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -2492,6 +2486,10 @@
    "justificativa": "Teste"
   },
   "__tests__/amanha.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/analise-detalhes.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -5410,6 +5408,7 @@
   "src/dados/regras/habitos/agua.ts": {
    "modulo": "habitos.saude",
    "funcionalidades": [
+    "habitos.analise",
     "habitos.saude.agua"
    ]
   },
@@ -5459,6 +5458,12 @@
    "modulo": "habitos.corrida",
    "funcionalidades": [
     "habitos.corrida"
+   ]
+  },
+  "src/dados/regras/habitos/detalhes.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/dieta.ts": {
@@ -6074,9 +6079,9 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 111,
+   "total": 110,
    "ligados": 94,
-   "justificados": 17,
+   "justificados": 16,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
@@ -6095,9 +6100,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 649,
-   "ligados": 399,
-   "justificados": 174,
+   "total": 651,
+   "ligados": 400,
+   "justificados": 175,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

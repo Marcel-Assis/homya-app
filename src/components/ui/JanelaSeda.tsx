@@ -13,7 +13,8 @@ import { FONTE } from '@/tema/tokens';
 import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
 import { tam } from '@/tema/escala';
 
-export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode }) {
+/* fixo: uma faixa que fica parada embaixo, fora da rolagem (a do presente na tela do Plus, Gus 10/12/2026) */
+export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode; fixo?: ReactNode }) {
   const { cores } = useSeda();
   const insets = useSafeAreaInsets();
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -32,9 +33,10 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children }: { aberta: boo
             <X color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
         </View>
-        <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={[s.conteudo, { paddingBottom: insets.bottom + ESPACO_SEDA[8] }]}>
+        <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={[s.conteudo, { paddingBottom: fixo ? ESPACO_SEDA[4] : insets.bottom + ESPACO_SEDA[8] }]}>
           {children}
         </ScrollView>
+        {fixo ? <View style={[s.fixo, { borderTopColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[2] }]}>{fixo}</View> : null}
           <BarraDaJanela />
         </KeyboardAvoidingView>
       </ComBarraDoTeclado>
@@ -50,5 +52,6 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[2] },
   titulo: { flex: 1, fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(0.8), fontFamily: FONTE.leve },
   fechar: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  fixo: { paddingHorizontal: ESPACO_SEDA[6], paddingTop: ESPACO_SEDA[3], borderTopWidth: StyleSheet.hairlineWidth },
   conteudo: { paddingHorizontal: ESPACO_SEDA[6], paddingTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[6] },
 });

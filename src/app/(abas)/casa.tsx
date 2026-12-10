@@ -26,6 +26,7 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useTravas } from '@/components/eu/Plus';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -57,6 +58,7 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
+  const travas = useTravas();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -85,7 +87,7 @@ export default function Casa() {
   const guia = useGuiaDaAba('casa'); // o ? do alto abre o guia da aba de novo
 
   /* quem saiu da casa enquanto a aba dele estava aberta: volta para Todos */
-  const quemValido = quem === 'todos' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
+  const quemValido = quem === 'todos' || quem === 'sem' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
   const semana = useMemo(() => (ctx ? tarefasDaSemana(ctx, quemValido) : []), [ctx, quemValido]);
   const semanaTodos = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
   /* o cartão do alto é sempre da casa toda; o filtro de pessoa mora nas Próximas */
@@ -139,7 +141,8 @@ export default function Casa() {
      a ideia da IA depois dele, a divisão da semana, as próximas (com o filtro de pessoa em fichas), os cômodos e o que cada um fez */
   const atrasadasDaCasa = tarefasDaSemana(ctx, 'todos');
   const estado = fraseDoEstado(atrasadasDaCasa, ctx.hoje, cartao.feito);
-  const divisao = divisaoDaSemana(ctx);
+  /* quanto cada um fez é análise: no Grátis a divisão da semana não aparece (DEC-M-063 e DEC-M-064) */
+  const divisao = travas.gratis ? null : divisaoDaSemana(ctx);
   const proximas = semana.slice(0, PROXIMAS);
   const fichas: [string, string][] = varias ? [...abas, ...(semanaTodos.some(t => !t.assigned_to) ? [['sem', 'Sem dono'] as [string, string]] : [])] : [];
   return (

@@ -130,7 +130,8 @@ export function divisaoDaSemana(c: CtxCasa): DivisaoDaSemana | null {
     return xs.length ? xs.reduce((s, x) => s + (x.minutes ?? 0), 0) / xs.length : null;
   };
   const tempo = (x: (typeof feitas)[number]) => x.minutes ?? media(x.title);
-  const comTempo = feitas.some(x => tempo(x) != null);
+  /* por tempo só quando todas as feitas têm tempo (cronometrado ou de costume); senão, uma sem tempo contaria zero */
+  const comTempo = feitas.every(x => tempo(x) != null);
   const por: Record<string, { min: number; n: number }> = {};
   for (const m of c.membros) por[m.user_id] = { min: 0, n: 0 };
   for (const x of feitas) {

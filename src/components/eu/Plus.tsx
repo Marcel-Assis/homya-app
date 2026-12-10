@@ -10,7 +10,8 @@ import { ChartColumn, ChevronLeft, Lock } from 'lucide-react-native';
 
 import { Grupo, Icone, Linha, Vazio } from '@/components/ui';
 import { usePerfil } from '@/dados/perfil';
-import { FRASE_HISTORICO, PLAN_HIST_MESES, PLAN_TRIAL } from '@/dados/regras/planos';
+import { FRASE_HISTORICO, PLAN_HIST_MESES, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
+import { useDados } from '@/dados/dados';
 import { mesChave, somarMeses } from '@/lib/datas';
 import { BotaoSeda } from '@/components/ui/Seda';
 import { useSeda } from '@/tema/TemaProvider';
@@ -39,6 +40,13 @@ export function useTravas() {
     graficos: gratis,
     histDesde: gratis ? somarMeses(mesChave(), -PLAN_HIST_MESES) : null,
   };
+}
+
+/* o texto do botão de todo convite do Plus: "Começar 14 dias de presente" enquanto ninguém da casa usou; depois, "Ver o Homya Plus"
+   (Gus 10/12/2026, DEC-M-064: sai o "Experimentar 7 dias grátis") */
+export function useTextoDoConvite() {
+  const { dados } = useDados();
+  return textoDoConvite(presenteLivre(dados.perfil.planos));
 }
 
 /* a janela dos planos para abrir de um toque (criar além do limite): abrir(frase) e o elemento para pôr na tela */
@@ -95,7 +103,7 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
 }
 
 /* a análise de verdade, à vista (Gus 05/12/2026): no Grátis, ponha o gráfico ou a seção dentro dela em vez de trocá-la por uma linha.
-   Mostra o começo (altura, 220 por padrão), mais apagado, e embaixo a faixa do Plus com o botão dos 7 dias grátis. Fora do Grátis
+   Mostra o começo (altura, 220 por padrão), mais apagado, e embaixo a faixa do Plus com o botão do convite. Fora do Grátis
    (ou com os planos desligados), mostra o conteúdo como está. O conteúdo não recebe toque nem é lido pelo leitor de tela; quem lê
    ouve só a faixa. */
 export const ALTURA_DA_PREVIA = 220;
@@ -107,6 +115,7 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
   const { cores } = useSeda();
   const dentro = useContext(DentroDaPrevia);
   const [aberta, setAberta] = useState(false);
+  const convite = useTextoDoConvite();
   if (!graficos || dentro) return <>{children}</>;
   return (
     <View style={[st.caixa, { maxHeight: altura, borderColor: cores.borda }]}>
@@ -121,7 +130,7 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
           {/* a perda (Gus 06/12/2026): o que está aqui em cima já é dos seus dados, e no Grátis fica fechado */}
           <Text style={[st.perda, { color: cores['texto-suave'] }]}>{perda ?? 'Já está calculado com os seus dados. No Grátis, fica fechado.'}</Text>
         </View>
-        <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />
+        <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />
       </View>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </View>
