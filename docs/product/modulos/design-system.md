@@ -52,7 +52,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (55 arquivos, 6528 linhas)
+## Código (55 arquivos, 6534 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -95,9 +95,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/mya/aparencia.ts` | 65 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa |
 | `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
 | `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
+| `src/components/ui/CarregandoSeda.tsx` | 61 | Carregando com a forma da tela (Gus 10/12/2026, redesenho etapa 2, print 21): | CarregandoSeda |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
-| `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
 | … | | +15 arquivos | |
 
 ## Testes
