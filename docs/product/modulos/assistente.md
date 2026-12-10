@@ -101,7 +101,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (21 arquivos, 4230 linhas)
+## Código (21 arquivos, 4232 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -111,7 +111,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/cartaoDaIA.ts` | 827 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/eu/SuaMya.tsx` | 319 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
-| `src/components/seda/CartaoSugestaoIA.tsx` | 301 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
+| `src/components/seda/CartaoSugestaoIA.tsx` | 303 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |

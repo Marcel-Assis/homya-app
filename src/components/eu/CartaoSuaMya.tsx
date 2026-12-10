@@ -24,7 +24,7 @@ export function CartaoSuaMya() {
   return (
     <CartaoVidro>
       <View style={s.linha}>
-        <Mya tamanho={tam(48)} />
+        <Mya tamanho={tam(58)} />
         <View style={s.texto}>
           <Text style={[s.titulo, { color: cores.texto }]}>Sua Mya</Text>
           <Text style={[s.detalhe, { color: cores[uso_.tom === 'suave' ? 'texto-suave' : uso_.tom === 'alerta' ? 'alerta' : 'erro'] }]}>{texto}</Text>

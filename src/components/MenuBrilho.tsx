@@ -25,7 +25,7 @@ import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } 
 import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
-import { useTema } from '@/tema/TemaProvider';
+import { useSeda, useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
 
 /* a altura do menu de vidro mais a folga dele até a borda de baixo */
@@ -116,9 +116,14 @@ const SEM_MAIS = new Set([
    Na Grafite, sem degradê, fica em preto (branco no escuro) */
 /* em Compras, o mesmo círculo vira o carrinho (Gus, 06/12/2026): sempre lá, com o número de itens no balão, na linha do campo
    da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
-function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number }) {
+// Nas abas da Seda o + segue o botão invertido (cores 'acao'/'acao-texto', nunca a cor da casa);
+// o visual antigo (bg-primary e brilho) fica só para as telas que ainda estão no Suave.
+function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean }) {
   const { cores } = useTema();
-  const { de, tinta } = useBrilho();
+  const { cores: sc } = useSeda();
+  const brilho = useBrilho();
+  const de = seda ? undefined : brilho.de;
+  const tinta = brilho.tinta;
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
@@ -132,26 +137,21 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero }: {
         accessibilityRole="button"
         accessibilityLabel={rotulo}
         onPress={onPress}
-        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-primary"
+        className={`h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full${seda ? '' : ' bg-primary'}`}
         style={
-          true
-            ? {
-                shadowColor: cores.primary,
-                shadowOpacity: 0.35,
-                shadowRadius: 14,
-                shadowOffset: { width: 0, height: 6 },
-              }
-            : undefined
+          seda
+            ? { backgroundColor: sc.acao, shadowColor: sc.fundo, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }
+            : { shadowColor: cores.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }
         }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
-          <Icone icone={icone} cor={tinta} tamanho={26} />
+          <Icone icone={icone} cor={tinta} tamanho={26} corSeda={seda ? sc['acao-texto'] : undefined} />
         </View>
       </Apertavel>
       {numero ? (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', top: -tam(4), right: -tam(4), minWidth: tam(24), height: tam(24), borderRadius: tam(12), paddingHorizontal: tam(6), borderWidth: 2, borderColor: cores.primary, backgroundColor: cores.background, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ position: 'absolute', top: -tam(4), right: -tam(4), minWidth: tam(24), height: tam(24), borderRadius: tam(12), paddingHorizontal: tam(6), borderWidth: 2, borderColor: seda ? sc.acao : cores.primary, backgroundColor: seda ? sc.fundo : cores.background, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: cores.foreground, fontSize: tam(13), fontFamily: FONTE.semi, fontVariant: ['tabular-nums'] }}>{numero > 99 ? '99+' : numero}</Text>
         </View>
       ) : null}
@@ -195,7 +195,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     <>
       {/* o + redondo voltou às 5 abas (Gus 10/12/2026 10:46Z: "quero o botão de + de volta", abrindo a janela do Criar atual), acima
           do campo da Mya; o + de dentro do campo saiu, para não ter dois */}
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
+      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} seda={ORDEM.includes(atual)} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}
