@@ -6,6 +6,12 @@ import { deMin, doDia, duracao, entradasDe, hm, inicio, lerNumero, nasceu, num, 
 import { KIT } from './progresso';
 
 export const PEGAR_NO_SONO = 15;
+/* como acordou (Gus 10/12/2026, lote 2 das análises): um toque, opcional, guardado em info.a do registro da noite */
+export const ACORDOU: [string, string][] = [
+  ['1', 'Cansado'],
+  ['2', 'Normal'],
+  ['3', 'Descansado'],
+];
 export const DIAS_SONO: [number, string, string][] = [
   [1, 'S', 'Segunda'],
   [2, 'T', 'Terça'],
