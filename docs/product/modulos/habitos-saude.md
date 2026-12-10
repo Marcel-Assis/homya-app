@@ -46,7 +46,7 @@ Estado das regras das 7 funcionalidades: 7 lido-no-codigo (critérios em [cobert
 | `I15` | habitos.saude → habitos.saude | existente | O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa. |
 | `I23` | habitos.saude → dinheiro | existente | O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro. |
 
-## Código (10 arquivos, 1025 linhas)
+## Código (10 arquivos, 1042 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -54,18 +54,18 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/habitos/ciclo.ts` | 231 | Ciclo menstrual (js/ciclo.js, kind 'cycle', sempre "Só eu"): | CICLO, FLUXOS, SINTOMAS, HUMORES_CICLO, MUCOS, CONTRACEPTIVOS, AVISO_CICLO, cfgCiclo, meusDias, diaDoCiclo, nomeDoSintoma, listaDeSintomas, contraceptivoDoDia,… |
 | `src/components/eu/Respirar.tsx` | 142 | Respirar agora (js/calma.js do PWA): | Respirar |
+| `src/dados/regras/habitos/sono.ts` | 130 | Sono (js/goals-sleep.js): | PEGAR_NO_SONO, ACORDOU, DIAS_SONO, horasDeSono, planoSono, sonoDe, noite, atraso, noHorario, noiteDeHoje, sonoPendente, progressoSono, dicaSono, AJUDAS_SONO, n… |
 | `src/dados/regras/habitos/jejum.ts` | 129 | Jejum intermitente (Gus, 25/10; como o Zero e o Fastic): | JEJUM, JANELAS, cfgJejum, emJejum, horasTexto, terminaAs, jejumEncerrado, diasBatidos, ultimosJejuns, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, evolucaoJejum |
-| `src/dados/regras/habitos/sono.ts` | 124 | Sono (js/goals-sleep.js): | PEGAR_NO_SONO, DIAS_SONO, horasDeSono, planoSono, sonoDe, noite, atraso, noHorario, noiteDeHoje, sonoPendente, progressoSono, dicaSono, AJUDAS_SONO, noitesDaSe… |
 | `src/dados/regras/habitos/humor.ts` | 111 | Humor (js/goals-kits.js): | HUMORES, PESOU, humorDoDia, pesouNoDia, leituraHumor, pesouEm, oQuePesa |
 | `src/dados/regras/habitos/respirar.ts` | 73 |  | PASSOS, ATERRAR, fase, relogio, CALMA, MODOS_CALMA, sessoesHoje, frequencia, sessoes, nomeCalma, cfgCalma |
 | `src/components/eu/PaginaSono.tsx` | 72 | O sono na página do hábito (Sleep Cycle, Rise, o Saúde do iPhone): | SemanaDeSono, EvolucaoSono |
 | `src/dados/regras/habitos/parar.ts` | 69 | Parar de… (como o QuitNow e os hábitos ao contrário do Streaks): | PARAR, cfgParar, inicioParar, recaidas, diasSem, recorde, economia |
-| `src/dados/regras/habitos/agua.ts` | 46 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua |
+| `src/dados/regras/habitos/agua.ts` | 57 | Água (js/goals-kits.js): | AGUA, ml, aguaDoDia, seguidosAgua, lembreteAgua, sugestaoAgua, comHora |
 | `src/dados/regras/habitos/corpo.ts` | 28 | O corpo da dieta e o alvo de kcal (escrito pela pessoa em cfg.kt ou calculado pelo corpo e pelo objetivo). | OBJETIVOS, SEXOS, corpoDe, alvoCalculado, alvoKcal |
 
 ## Testes
 
-`__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
+`__tests__/analise-detalhes.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/sono-pagina.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/sono-pagina.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 

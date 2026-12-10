@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | habitos | sync | casa | dinheiro | perfil | compras | plus | hoje | gamificacao | tarefas | assistente |
+| de \ para | design-system | habitos | sync | casa | dinheiro | perfil | compras | plus | hoje | gamificacao | tarefas | habitos.saude |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 3 |  |  | 2 |  |  | 1 |  | 1 | 2 |
-| **habitos** | 75 | · | 12 | 1 | 2 | 6 | 7 | 19 | 9 |  |  | 2 |
+| **design-system** | · |  | 3 |  |  | 2 |  |  | 1 |  | 1 |  |
+| **habitos** | 76 | · | 12 | 1 | 2 | 6 | 7 | 19 | 9 |  |  | 41 |
 | **sync** | 5 | 5 | · | 3 | 8 | 3 | 2 |  | 3 | 2 | 2 |  |
-| **casa** | 66 | 3 | 38 | · | 4 | 16 | 1 | 6 | 8 | 23 | 7 | 2 |
-| **dinheiro** | 83 |  | 38 |  | · | 10 | 12 | 22 | 13 |  |  | 3 |
+| **casa** | 66 | 3 | 38 | · | 4 | 16 | 1 | 6 | 8 | 23 | 7 |  |
+| **dinheiro** | 83 |  | 38 |  | · | 10 | 12 | 22 | 13 |  |  |  |
 | **perfil** | 82 | 9 | 23 | 6 | 4 | · | 3 | 5 | 3 | 9 |  | 4 |
-| **compras** | 60 |  | 26 | 4 | 5 | 2 | · | 10 | 1 | 1 |  | 2 |
+| **compras** | 60 |  | 26 | 4 | 5 | 2 | · | 10 | 1 | 1 |  |  |
 | **plus** | 36 |  | 4 |  | 6 | 4 | 1 | · | 1 |  |  |  |
-| **hoje** | 15 | 7 | 9 | 4 | 3 | 3 | 2 |  | · | 2 | 2 | 2 |
+| **hoje** | 15 | 7 | 9 | 4 | 3 | 3 | 2 |  | · | 2 | 2 |  |
 | **gamificacao** | 16 |  | 9 | 12 |  | 6 |  | 2 | 1 | · |  |  |
 | **tarefas** | 15 | 4 | 6 | 4 |  | 2 | 2 | 4 | 7 |  | · |  |
-| **assistente** | 28 | 1 | 9 | 2 | 4 |  | 1 | 5 | 2 |  |  | · |
+| **habitos.saude** | 11 | 18 |  |  |  |  |  | 1 |  |  |  | · |
 
 ## Ciclos
 

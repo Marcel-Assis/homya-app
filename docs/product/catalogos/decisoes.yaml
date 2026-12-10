@@ -1436,3 +1436,13 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se a conversão do Plus não subir depois de 60 dias de lojas, ou se as descobertas parecerem erradas para quem testa.
+- id: DEC-M-065
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Melhorar as métricas das páginas internas" (projeto Homya), "ok" do Gus às 02:56Z (lote 2 com 4 dados novos) e às 04:03Z (lista dos pontos do lote 2)'
+  texto: 'O app passa a guardar 4 detalhes para as análises dos hábitos: a hora de cada copo de água, como a pessoa acordou (um toque opcional ao anotar a noite), o esforço de cada exercício (um toque opcional) com o tempo do treino calculado sozinho, e a hora do hábito comum (a hora em que foi marcado). Cada um vira descoberta no Plus quando tem registros suficientes.'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se ninguém usar os toques opcionais depois de 60 dias, ou se as descobertas novas parecerem erradas para quem testa.
