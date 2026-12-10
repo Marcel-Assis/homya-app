@@ -28,6 +28,7 @@ import { aoPedirTopo, aoRolar, mostrarMais } from "./rolagem";
 import { useNavigation, useRoute, useRouter, type Href } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LARGURA_DO_CONTEUDO, useComputador } from "@/tema/largura";
 
 import { SeloRede } from "@/components/SeloRede";
 import { Sino } from "@/components/Sino";
@@ -87,6 +88,8 @@ export function Tela({
   const insets = useSafeAreaInsets();
   const { cores, modo, corDaCasa } = useTema();
   const { height: altura } = useWindowDimensions();
+  /* no computador (src/tema/largura.ts) o conteúdo fica numa coluna no meio e não há menu nem + embaixo */
+  const computador = useComputador();
   const router = useRouter();
   const nav = useNavigation();
   const rota = useRoute();
@@ -168,10 +171,11 @@ export function Tela({
         style={{ flex: 1 }}
         contentContainerStyle={{
           paddingTop: insets.top + 8,
-          paddingBottom: insets.bottom + 110 + 72,
-          paddingHorizontal: 16,
+          paddingBottom: computador ? 64 : insets.bottom + 110 + 72,
+          paddingHorizontal: computador ? 32 : 16,
         }}
       >
+        <View style={computador ? coluna : undefined}>
         <View className="min-h-toque flex-row items-center justify-between">
           {voltar ? (
             <Pressable
@@ -219,6 +223,7 @@ export function Tela({
         <SeloRede />
         {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         {children}
+        </View>
       </Animated.ScrollView>
       </SobeComTeclado>
       {/* o estilo animado num Animated.View sem classe (com cssInterop, o Reanimated o descarta no aparelho); a cor vem da View de dentro */}
@@ -294,3 +299,5 @@ export function Tela({
     </View>
   );
 }
+
+const coluna = { width: "100%", maxWidth: LARGURA_DO_CONTEUDO, alignSelf: "center" } as const;

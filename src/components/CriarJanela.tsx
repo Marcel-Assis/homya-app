@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { SlideInDown } from 'react-native-reanimated';
+import { useComputador } from '@/tema/largura';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
 
@@ -161,9 +162,11 @@ function FolhaCurta({ aberta, aoFechar, children }: { aberta: boolean; aoFechar:
   const insets = useSafeAreaInsets();
   const { estilo } = useTema();
   const { cores, modo } = useSeda();
+  /* no computador o Criar abre no meio da tela (src/tema/largura.ts) */
+  const computador = useComputador();
   return (
     <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
-      <View className="flex-1 justify-end" style={estilo}>
+      <View className="flex-1" style={[estilo, { justifyContent: computador ? 'center' : 'flex-end', padding: computador ? 32 : 0 }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Fechar o Criar"
@@ -172,8 +175,8 @@ function FolhaCurta({ aberta, aoFechar, children }: { aberta: boolean; aoFechar:
         />
         {/* só estilo no Animated.View: classe nele some no aparelho (CLAUDE.md) */}
         <Animated.View entering={SlideInDown.duration(MOV.normal).easing(MOV.saida)} accessibilityViewIsModal style={{ width: '100%', maxWidth: 560, maxHeight: '92%', alignSelf: 'center' }}>
-          <View style={[s.folha, { backgroundColor: cores.fundo, borderColor: cores.borda, borderTopColor: cores.brilho, paddingBottom: insets.bottom + tam(16) }]}>
-            <View style={[s.alca, { backgroundColor: cores.barra }]} />
+          <View style={[s.folha, computador && { borderRadius: tam(28), borderWidth: 1 }, { backgroundColor: cores.fundo, borderColor: cores.borda, borderTopColor: cores.brilho, paddingBottom: insets.bottom + tam(16) }]}>
+            {computador ? null : <View style={[s.alca, { backgroundColor: cores.barra }]} />}
             <View style={s.topo}>
               <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
                 Criar
