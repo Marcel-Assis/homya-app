@@ -11,6 +11,10 @@ export const PACOTE_EU = (per: Periodo) => `eu_${per}`;
 /* o pacote padrão que o RevenueCat cria para cada período */
 export const PACOTE_RC: Record<Periodo, string> = { mes: '$rc_monthly', ano: '$rc_annual' };
 
+/* o pacote +50 pedidos à Mya (compra avulsa, consumível, sem direito no RevenueCat): o webhook soma 50 pedidos no mês
+   (supabase/functions/revenuecat, ia_somar_pacote). Gus 10/12/2026: o botão aparece no chat e no cartão Sua Mya quando o uso passa de 80% */
+export const PACOTE_PEDIDOS = 'pedidos_50';
+
 /* só o que o app lê de um pacote do RevenueCat */
 export type PacoteLoja = {
   identifier: string;
@@ -25,6 +29,12 @@ export const pacoteDe = <P extends PacoteLoja>(pacotes: P[] | null | undefined, 
   tipo === 'eu'
     ? (pacotes || []).find(p => p.identifier === PACOTE_EU(per)) || null
     : (pacotes || []).find(p => p.identifier === PACOTE(per)) || (pacotes || []).find(p => p.identifier === PACOTE_RC[per]) || null;
+
+export const pacoteDePedidos = <P extends PacoteLoja>(pacotes: P[] | null | undefined) => (pacotes || []).find(p => p.identifier === PACOTE_PEDIDOS) || null;
+
+/* mostrar "Mais 50 pedidos"? Só para quem paga o Plus (no presente de 14 dias e no Grátis, não), no mês guardado, a partir do aviso de 80% */
+export const mostraMaisPedidos = (u: { usados: number; limite: number; plus: boolean; teste?: boolean; mes?: string } | null, mes: string, aviso = 80) =>
+  !!u && u.plus && !u.teste && u.limite > 0 && (u.mes === undefined || u.mes === mes) && u.usados * 100 >= u.limite * aviso;
 
 /* o pacote começa com dias grátis? (iPhone: oferta de entrada a R$ 0; Android: fase grátis na opção padrão) */
 export const temTeste = (p: PacoteLoja | null) => !!p && (p.product.introPrice?.price === 0 || !!p.product.defaultOption?.freePhase);

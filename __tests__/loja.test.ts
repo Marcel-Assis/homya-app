@@ -1,5 +1,5 @@
 /* A assinatura pelas lojas: o pacote certo da oferta, o teste grátis, o preço da loja e o plano que ela liberou. */
-import { nivelDaLoja, PACOTE, pacoteDe, precoDaLoja, temTeste, type PacoteLoja } from '@/dados/regras/loja';
+import { mostraMaisPedidos, nivelDaLoja, PACOTE, pacoteDe, pacoteDePedidos, precoDaLoja, temTeste, type PacoteLoja } from '@/dados/regras/loja';
 
 const pac = (identifier: string, product: Partial<PacoteLoja['product']> = {}): PacoteLoja => ({ identifier, product: { priceString: 'R$ 99,00', ...product } });
 
@@ -35,4 +35,17 @@ test('o plano liberado vem do direito ativo plus', () => {
   expect(nivelDaLoja({ plus: {} })).toBe('plus');
   expect(nivelDaLoja({})).toBe('free');
   expect(nivelDaLoja(null)).toBe('free');
+});
+
+test('+50 pedidos: acha o pacote e só aparece no Plus pago a partir de 80% do mês', () => {
+  expect(pacoteDePedidos([pac('plus_mes'), pac('pedidos_50')])?.identifier).toBe('pedidos_50');
+  expect(pacoteDePedidos([pac('plus_mes')])).toBeNull();
+  const u = { usados: 240, limite: 300, plus: true };
+  expect(mostraMaisPedidos(u, '2026-12')).toBe(true);
+  expect(mostraMaisPedidos({ ...u, usados: 239 }, '2026-12')).toBe(false);
+  expect(mostraMaisPedidos({ ...u, teste: true }, '2026-12')).toBe(false);
+  expect(mostraMaisPedidos({ ...u, plus: false }, '2026-12')).toBe(false);
+  expect(mostraMaisPedidos({ ...u, mes: '2026-11' }, '2026-12')).toBe(false);
+  expect(mostraMaisPedidos({ ...u, mes: '2026-12' }, '2026-12')).toBe(true);
+  expect(mostraMaisPedidos(null, '2026-12')).toBe(false);
 });

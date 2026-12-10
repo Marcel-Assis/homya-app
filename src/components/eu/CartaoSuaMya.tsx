@@ -6,9 +6,12 @@ import { useRouter } from 'expo-router';
 import { CartaoVidro } from '@/components/ui/Seda';
 import { BotaoPilula } from '@/components/ui/SedaLista';
 import { Mya } from '@/components/ui/mya';
+import { BotaoMaisPedidos } from '@/components/eu/BotaoMaisPedidos';
+import { mostraMaisPedidos } from '@/dados/regras/loja';
 import { mesChave } from '@/lib/datas';
 import { usoEmPorcento } from '@/dados/regras/usoIA';
-import { useUsoGuardado } from '@/dados/usoIA';
+import { guardarUso, useUsoGuardado } from '@/dados/usoIA';
+import { buscarUso } from '@/dados/chatH2';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { tam } from '@/tema/escala';
@@ -31,6 +34,12 @@ export function CartaoSuaMya() {
         </View>
         <BotaoPilula titulo="Personalizar" rotulo="Personalizar a Mya" aoTocar={() => router.push('/eu/mya')} />
       </View>
+      {/* +50 pedidos (Gus 10/12/2026): no Plus pago, a partir de 80% do mês */}
+      {mostraMaisPedidos(doMes, mesChave()) ? (
+        <View style={s.mais}>
+          <BotaoMaisPedidos aoComprar={() => [4000, 12000].forEach(ms => setTimeout(() => buscarUso().then(u => u && guardarUso(u)), ms))} />
+        </View>
+      ) : null}
     </CartaoVidro>
   );
 }
@@ -38,6 +47,7 @@ export function CartaoSuaMya() {
 const s = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   texto: { flex: 1 },
+  mais: { alignItems: 'flex-start', marginTop: ESPACO_SEDA[3] },
   titulo: { fontFamily: FONTE.media, fontSize: tam(17) },
   detalhe: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
 });

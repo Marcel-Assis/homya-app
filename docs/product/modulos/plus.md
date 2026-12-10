@@ -61,6 +61,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - O cartão "Seu plano" no alto de Seu perfil mostra o plano, o uso da IA no mês em % (DEC-M-064) e, no Grátis, quanto já usou das tarefas que se repetem, dos hábitos e das contas que se repetem (DEC-M-052). (`plus`; evidência: `src/dados/regras/planos.ts#resumoDoPlano`)
 - Presente de 14 dias (DEC-M-052, v202): quem cria a casa no app da loja, com os planos ligados, ganha 14 dias de Plus Casa com 10 pedidos à IA, uma vez por pessoa e por casa, sem cartão; as boas-vindas mostram até quando vale. Na web não abre. (`plus`; evidência: `src/dados/boasvindas.ts#abrirPresente`)
 - Fim do presente: uma vez, no Hoje, até 30 dias depois, para quem ficou no Grátis: o que a casa fez no período (só o que aconteceu), o que muda no Grátis e o caminho para o Plus. (`plus`; evidência: `src/dados/regras/planos.ts#presenteQueAcabou`)
+- +50 pedidos à Mya (Gus 10/12/2026): no Plus pago, a partir de 80% do mês, o chat da Mya e o cartão Sua Mya mostram "+50 pedidos · R$ 4,90", que compra o pacote pedidos_50 pela loja; o servidor soma os 50 no mês pelo webhook. Só no celular e só quando a oferta tem o pacote; no presente de 14 dias e no Grátis, não aparece. (`plus`; evidência: `src/dados/regras/loja.ts#mostraMaisPedidos`)
 - O Plus Só Eu de outra pessoa da casa não libera o Plus para os outros (user_plans.casa = false). (`plus`; evidência: `src/dados/regras/planos.ts#planoDe`)
 - No Grátis, cada aba (Dinheiro, Casa, Compras, Pessoal) tem um cartão do resultado com os números escondidos; "Agora não" esconde por 30 dias. No Dinheiro, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão. (`plus`; evidência: `src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado`)
 - Todo convite ao Plus mostra o que a pessoa perde no Grátis, com os dados dela (DEC-M-051): a caixa "O que fica de fora no Grátis" no fim de Finanças no Grátis (o que já saiu no mês, quem deve, os meses fechados, as idas com preço, o mês que sai da tela e a IA), sem culpa. (`plus`; evidência: `src/dados/regras/resultadoPlus.ts#perdasDoGratis`)
@@ -76,7 +77,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (12 arquivos, 1854 linhas)
+## Código (12 arquivos, 1864 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -90,8 +91,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CartaoDoResultado.tsx` | 113 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
 | `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
+| `src/dados/regras/loja.ts` | 47 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, PACOTE_PEDIDOS, pacoteDe, pacoteDePedidos, mostraMaisPedidos, temTeste, precoDaLoja, nivelDaLoja |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
-| `src/dados/regras/loja.ts` | 37 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, pacoteDe, temTeste, precoDaLoja, nivelDaLoja |
 | `src/app/(abas)/eu/plus.tsx` | 30 | Seu perfil › Homya Plus: | Rota |
 | `src/dados/loja.web.ts` | 26 | Na web não há loja (o Plus fica liberado para todos, planoNoAparelho): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 
