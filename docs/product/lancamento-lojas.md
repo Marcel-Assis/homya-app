@@ -1,9 +1,10 @@
 # Lançamento nas lojas (versão 1.0)
 
 Roteiro do primeiro envio à App Store e ao Google Play. Textos e questionários: [lojas/ficha.md](../../lojas/ficha.md).
-Decisão (DEC-M-028, mudada pelo Gus em 05/12/2026): a 1.0 sai com o Homya Plus da casa (R$ 19,90 por mês ou R$ 179,90 por ano, até 6
-moradores, 500 pedidos de IA por mês somados pela casa, 7 dias grátis) e a IA aberta a todos depois da janela de consentimento; o Grátis
-tem 5 pedidos por mês, e o teto geral de custo da IA segue em US$ 4 por mês.
+Decisão (DEC-M-028, mudada pelo Gus em 05/12/2026): a 1.0 sai com o Homya Plus e a IA depois da janela de consentimento. Os planos e cotas
+vigentes são os da DEC-M-052 (Plus Casa e Plus Só Eu, presente de 14 dias no lugar do teste de 7 dias; resumo em [monetizacao.md](monetizacao.md)).
+Os valores antigos que ainda aparecem abaixo e em [lojas/ficha.md](../../lojas/ficha.md) (R$ 19,90, 500 pedidos, 7 dias, 5 pedidos no Grátis) precisam
+ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-03).
 
 ## Já pronto (04/12/2026)
 

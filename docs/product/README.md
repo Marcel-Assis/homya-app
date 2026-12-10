@@ -5,6 +5,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Tema | Arquivo |
 |---|---|
 | Visão e princípios | [visao.md](visao.md) |
+| Estratégia de produto, UX e crescimento (público, promessa, monetização, funil, prioridades) | [estrategia.md](estrategia.md) |
 | Lançamento nas lojas (1.0) | [lancamento-lojas.md](lancamento-lojas.md) |
 | Funcionalidades (154) | [funcionalidades.md](funcionalidades.md) → [catalogos/funcionalidades/](catalogos/funcionalidades/) |
 | Módulos (38, páginas geradas) | [modulos/](modulos/) · [catalogos/modulos.yaml](catalogos/modulos.yaml) |
