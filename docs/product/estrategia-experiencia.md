@@ -451,6 +451,7 @@ Prints em `project-files/estrategia/segunda-analise/plus-comparacao-1..4.png`.
 - Abre com o resultado ("A casa da Bia e do Rafa no automático") e mostra **um exemplo real para cada recurso do Plus**, sem numeração e nunca mais de um por recurso:
   percebe e resolve, você pede e ele monta, o que se repete volta sozinho, o dinheiro da casa, resumo da semana, preço de cada coisa do mercado,
   meses anteriores, quem fez o quê, bolsos e hábitos.
+- Os exemplos de hábitos e de meses anteriores e gráficos esperam a melhoria das análises do Plus (outra thread, pedida pelo Gus em 10/12) e entram com o visual real de lá. O print atual dos hábitos é só uma aproximação: no app, o Desempenho mostra média, melhor e constância, com barras e a linha do alvo.
 - Depois, a tabela "Grátis ou Plus" (a da seção 6.3, em linguagem de leigo, sem número de pedidos) e os preços (Mensal e Anual, Só eu e Casa).
 - Textos sem termos técnicos: nada de "pedidos", "IA com Aplicar" ou cotas.
 - **Botão flutuante** (proposto, aguardando ok do print `plus-botao-flutuante.png`): faixa fixa embaixo com "Começar 14 dias de presente" e
