@@ -58,3 +58,9 @@ it('quandoFoi: hoje, ontem, o dia da semana e o dia do mês', () => {
   expect(quandoFoi('2026-12-01', '2026-12-04')).toBe('ter');
   expect(quandoFoi('2026-11-20', '2026-12-04')).toBe('dia 20');
 });
+
+it('sugestoesDoDinheiro: com luz anotada e sem renda, as frases mudam (Gus 10/12/2026)', () => {
+  const L = sugestoesDoDinheiro({ temLuz: true, temRenda: false });
+  expect(L[0]).toBe('A luz subiu nos últimos meses?');
+  expect(L).toContain('Minha renda é R$ 3.000 por mês');
+});

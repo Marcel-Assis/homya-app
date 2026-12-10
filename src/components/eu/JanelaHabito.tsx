@@ -1,6 +1,7 @@
 /* A janela do hábito (objDetailHtml e o objSheet do PWA). Aberta num hábito: quanto já foi no período, o toque do dia
    (Registrar), o desempenho, os últimos registros (com Desfazer) e, no fim, Editar, Pausar, Conquistado e Excluir.
    Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
+import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CircleCheck, CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
@@ -320,6 +321,8 @@ export function VerHabito({
           )}
         </Grupo>
       ) : null}
+      {/* levar para outra casa onde a pessoa também mora (v209, Gus 10/12/2026) */}
+      {ver('acoes') && meu ? <BotaoLevarParaCasa tipo="habito" id={g.id} titulo={g.title} podeMover /> : null}
       {/* Excluir longe de Pausar e Conquistado, sozinho no fim, como na página da conta */}
       {ver('acoes') && meu ? (
         perguntar ? (

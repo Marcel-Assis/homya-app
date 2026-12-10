@@ -2981,6 +2981,44 @@ export type Database = {
           },
         ]
       }
+      shop_lists: {
+        Row: {
+          created_at: string
+          created_by: string
+          household_id: string
+          id: string
+          name: string
+          private: boolean
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          household_id: string
+          id?: string
+          name: string
+          private?: boolean
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          household_id?: string
+          id?: string
+          name?: string
+          private?: boolean
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_lists_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_others: {
         Row: {
           created_at: string
@@ -4491,6 +4529,16 @@ export type Database = {
         Returns: Json
       }
       month_start_sp: { Args: never; Returns: string }
+      mudar_de_casa: {
+        Args: {
+          p_copiar: boolean
+          p_destino: string
+          p_id: string
+          p_lista: string
+          p_tipo: string
+        }
+        Returns: string
+      }
       my_house_titles: { Args: never; Returns: string[] }
       my_household: { Args: never; Returns: string }
       my_households: {
@@ -4703,6 +4751,10 @@ export type Database = {
       }
       refresh_all_harmony: { Args: never; Returns: number }
       remove_app_push: { Args: { p_token: string }; Returns: undefined }
+      remover_morador: {
+        Args: { p_casa: string; p_pessoa: string }
+        Returns: undefined
+      }
       reward_shop: { Args: never; Returns: Json }
       roll_missed_tasks: { Args: never; Returns: undefined }
       save_app_push: {

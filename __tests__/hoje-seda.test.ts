@@ -64,3 +64,9 @@ test('a faixa da categoria e as sugestões do campo da IA', () => {
   expect(s).toContain('O que falta no mercado?');
   expect(new Set(s).size).toBe(s.length);
 });
+
+test('as frases do Hoje seguem o que já existe (Gus 10/12/2026)', () => {
+  expect(sugestoesDoHoje({ lixo: true })).toContain('De quem é o lixo hoje?');
+  expect(sugestoesDoHoje({})).not.toContain('Passar a faxina para amanhã');
+  expect(sugestoesDoHoje({ faxinaHoje: true })).toContain('Passar a faxina para amanhã');
+});
