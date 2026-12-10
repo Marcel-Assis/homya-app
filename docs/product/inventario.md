@@ -75,7 +75,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (109)
+## Janelas, páginas montadas e formulários (108)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -133,7 +133,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1512` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:34` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:50` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
@@ -141,7 +141,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1272` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |
-| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:16` | `design-system.seda` |
+| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:17` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
@@ -163,7 +163,6 @@
 | `Pagina` | `src/app/(abas)/eu/perfil/index.tsx:10` | corpo da rota (perfil) |
 | `Pagina` | `src/app/(abas)/eu/perfil/titulo.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
-| `Pagina` | `src/app/(abas)/eu/plus.tsx:8` | corpo da rota (plus) |
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |

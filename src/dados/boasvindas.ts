@@ -120,3 +120,17 @@ export async function tentarPresentePendente(web: boolean): Promise<boolean> {
   if (web || !(await ler<boolean>(PENDENTE, false))) return false;
   return !!(await abrirPresente(web));
 }
+
+/** O presente pedido na tela do Plus (Gus 10/12/2026, DEC-M-064: "Começar 14 dias de presente"): a mesma função do banco, que decide se
+ *  a pessoa ainda pode ganhar. Diz por que não abriu, para a tela seguir para a loja (já usou, já tem o Plus) ou pedir para tentar de novo. */
+export async function pedirPresente(): Promise<{ ate: string } | { motivo: 'ja_usou' | 'ja_tem_plus' | 'sem_rede' }> {
+  try {
+    const { data, error } = await supabase.rpc('abrir_presente');
+    if (error) throw error;
+    const r = data as { ok?: boolean; ate?: string; motivo?: string } | null;
+    if (r?.ok && r.ate) return { ate: r.ate };
+    return { motivo: r?.motivo === 'ja_tem_plus' ? 'ja_tem_plus' : 'ja_usou' };
+  } catch {
+    return { motivo: 'sem_rede' };
+  }
+}

@@ -149,7 +149,7 @@ const TODOS_OS_CARTOES: Cartao[] = [
   {
     titulo: 'Peça com uma frase. O Homya monta.',
     /* a IA é só do Plus (Gus 06/12/2026): o exemplo de cima mostra o que ela faz, e o texto diz como testar */
-    sub: 'Escreva do seu jeito e o Homya monta as tarefas, as contas e a lista. Você confere tudo antes de aplicar. A IA vem no Plus, com 7 dias grátis para testar.',
+    sub: 'Escreva do seu jeito e o Homya monta as tarefas, as contas e a lista. Você confere tudo antes de aplicar. A IA vem no Plus, com 14 dias de presente para testar.',
     figura: <ComAIa />,
     ia: true,
   },

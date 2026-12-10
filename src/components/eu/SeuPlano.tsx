@@ -1,5 +1,5 @@
-/* Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, os pedidos à IA
-   do mês e, no Grátis, quanto já usou dos limites que mais pesam (com a barra cheia em alerta). Toque leva à página do Plus.
+/* Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, o uso da IA
+   no mês, em % (Gus 10/12/2026) e, no Grátis, quanto já usou dos limites que mais pesam (com a barra cheia em alerta). Toque leva à página do Plus.
    As contas vêm de regras/planos.ts (resumoDoPlano); o uso da IA, do último número que o servidor mandou (dados/usoIA.ts) */
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -39,13 +39,14 @@ export function CartaoSeuPlano() {
       <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{r.detalhe}</Text>
       {r.linhas.map(l => {
         const cheio = l.usados >= l.limite;
+        const quanto = l.porcento ? `${l.usados}% usado` : `${l.usados} de ${l.limite}`;
         return (
           <View key={l.nome} style={s.linha}>
             <View style={s.linhaTopo}>
               <Text style={[s.nome, { color: cores.texto }]}>{l.nome}</Text>
-              <Text style={[s.nome, { color: cheio ? cores.alerta : cores.texto }]}>{`${l.usados} de ${l.limite}`}</Text>
+              <Text style={[s.nome, { color: cheio ? cores.alerta : cores.texto }]}>{quanto}</Text>
             </View>
-            <BarraSeda parte={l.usados / l.limite} tom={cheio ? 'alerta' : 'ok'} rotulo={`${l.nome}: ${l.usados} de ${l.limite}`} />
+            <BarraSeda parte={l.usados / l.limite} tom={cheio ? 'alerta' : 'ok'} rotulo={`${l.nome}: ${quanto}`} />
           </View>
         );
       })}

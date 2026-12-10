@@ -34,6 +34,8 @@ export function numerosDoMercado(o: {
   idas: { purchased_on: string; store: string | null; total: number | null }[];
   mes: string;
   hoje: string;
+  /* o total do mês é análise: no Grátis, fora (Gus 10/12/2026, DEC-M-064) */
+  semMes?: boolean;
 }): NumeroDoMercado[] {
   const L: NumeroDoMercado[] = [];
   L.push(
@@ -49,7 +51,7 @@ export function numerosDoMercado(o: {
   }
   const m = o.mes.slice(0, 7);
   const doMes = o.idas.filter(i => i.purchased_on.startsWith(m));
-  if (doMes.length)
+  if (doMes.length && !o.semMes)
     L.push({ rotulo: `EM ${nomeMes(o.mes).toUpperCase()}`, valor: curtoBrl(doMes.reduce((a, i) => a + (Number(i.total) || 0), 0)), nota: n(doMes.length, 'compra', 'compras') });
   return L;
 }

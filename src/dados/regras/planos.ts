@@ -1,7 +1,7 @@
 /* Planos: Grátis e Homya Plus (Gus, 25/10; antes eram Grátis, Plus e Max, como em js/assinatura.js do PWA), sem tela.
    O Plus vale para a casa toda (Gus, 05/12/2026; antes, desde 25/10, era só de quem assinou): a linha de user_plans de qualquer
-   pessoa da casa libera o Plus para todos que moram nela. As linhas antigas de Max contam como Plus. Regra do Gus (25/10, à noite): o app é livre de usar no Grátis, com o progresso do dia e da
-   semana; análises, gráficos e históricos são do Plus; e um limite pequeno de tarefas e gastos, para o banco não crescer sem o
+   pessoa da casa libera o Plus para todos que moram nela. As linhas antigas de Max contam como Plus. Regra do Gus (25/10, à noite; 10/12/2026, DEC-M-064): o app é livre de usar no Grátis, com a contagem do
+   dia; toda análise (inclusive a da semana),, gráficos e históricos são do Plus; e um limite pequeno de tarefas e gastos, para o banco não crescer sem o
    Plus. Os limites contam o que está ativo e foi criado por você, e só valem com a chave do admin ligada
    (app_config.flags.planos): desligada, tudo segue liberado. O que a pessoa já criou nunca some; no limite, só não cria mais. */
 import type { Plano } from '../dados';
@@ -18,7 +18,9 @@ export const PLAN_MONEY: Record<TipoPlus, { mes: number; ano: number }> = { plus
 export const NOME_DO_TIPO: Record<TipoPlus, string> = { plus: 'Casa', eu: 'Só Eu' };
 /* o Plus vale para a casa toda (Gus, 05/12/2026: "um plano ativo libera plus pra casa toda") */
 export const PLAN_PITCH = 'Para todos que moram na casa';
-export const PLAN_TRIAL = 7;
+/* o presente de 14 dias, sem cartão (DEC-M-052, v202): o único "teste" que o app oferece (Gus 10/12/2026, DEC-M-064: sai o "7 dias
+   grátis"). Uma vez por pessoa e por casa; o banco decide (abrir_presente) */
+export const PRESENTE_DIAS = 14;
 /* o Grátis vê só o mês atual (histórico de compras, meses de Finanças); os de antes ficam no Plus, e o dado continua guardado */
 export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
@@ -54,50 +56,52 @@ export const fraseDoLimite = (k: string) => {
 /* a cota de pedidos da IA do Homya por mês (DEC-M-031): os mesmos números de PEDIDOS_GRATIS e PEDIDOS_PLUS da função homya-mcp
    (supabase/functions/homya-mcp/chat.ts); mudou lá, muda aqui. Os pedidos voltam no dia 1. No Plus, os 300 são da casa toda
    (v197: quem divide a casa com quem assinou soma no mesmo pacote). A IA é só do Plus (Gus 06/12/2026, v200): no Grátis, 0;
-   nos 7 dias grátis, 10 no total (Gus 06/12 20:32Z: Plus 300, teste 10), para o teste não pesar no custo */
+   no presente de 14 dias, 10 no total (Gus 06/12 20:32Z: Plus 300, teste 10), para o teste não pesar no custo */
 /* o Plus Só Eu tem 100 por mês, só da pessoa (Gus, 06/12/2026, cartão das 20:32Z) */
 /* Grátis: 3 pedidos de boas-vindas, uma vez só (v202, Gus 06/12/2026): o servidor conta desde sempre, não volta no dia 1 */
 /* IA só no Plus (Gus 10/12/2026, DEC-M-062): o Grátis não tem pedidos; vê as sugestões da IA com o convite do Plus */
 export const PLAN_IA = { gratis: 0, teste: 10, plus: 300, eu: 100 } as const;
-export const PLAN_PLUS = [
-  'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
-  `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
-  'O histórico de preço de cada item do mercado, e quanto mudou desde a última vez',
-  'Todos os gráficos e análises',
-  'O histórico completo, dos meses anteriores',
-  'Tarefas que se repetem sozinhas, sem limite',
-  'Tarefas, hábitos e listas sem limite',
-  'Bolsos além de Pessoal e Casa, com renda e plano próprios',
-  'O desempenho de cada hábito',
-  'Quem fez o quê na casa',
+/* o que fica no Grátis e o que fica no Plus (Gus 10/12/2026, DEC-M-064; estrategia-experiencia.md, seção 6.3): a tabela da tela do Plus,
+   em linguagem de leigo e sem número de pedidos. [o que, no Grátis, no Plus]: '✓' = tem, '' = não tem, ou uma palavra curta.
+   No lugar das listas PLAN_GRATIS e PLAN_PLUS de antes. Toda análise é do Plus: no Grátis fica só o que a pessoa fez (a contagem do dia) */
+export const TABELA_PLANOS: [string, string, string][] = [
+  ['Tarefas, lista do mercado e contas', '✓', '✓'],
+  ['Anotar rápido: “leite, pão, luz dia 10”', '✓', '✓'],
+  ['Quantas tarefas, hábitos e listas', 'com limite', 'sem limite'],
+  ['O que se repete volta sozinho', 'até 3', 'tudo'],
+  ['O Homya percebe e resolve', 'só avisa', '✓'],
+  ['Você pede, ele monta', '', '✓'],
+  ['O dinheiro da casa', '', '✓'],
+  ['Resumo da semana', '', '✓'],
+  ['Preço de cada coisa do mercado', '', '✓'],
+  ['Meses anteriores e gráficos', '', '✓'],
+  ['Quem fez o quê', '', '✓'],
+  ['Bolsos além de Pessoal e Casa', '', '✓'],
+  ['Como vão os seus hábitos', '', '✓'],
 ];
-export const PLAN_GRATIS = [
-  'A lista do mercado e os compromissos sem limite',
-  'Até 3 tarefas que se repetem sozinhas',
-  'Até 30 tarefas por fazer, 3 hábitos e uma lista além da do mercado',
-  'O progresso do dia e da semana',
-  'Ranking, pontos e ligas da casa',
+/* as perguntas da tela do Plus (Gus 10/12/2026: sem "7 dias grátis", sem "cancelar no site" e sem número de pedidos) */
+const FAQ_TODAS: [string, string][] = [
+  [
+    `Como funciona o presente de ${PRESENTE_DIAS} dias?`,
+    `Vocês usam tudo do Plus por ${PRESENTE_DIAS} dias, a casa toda, sem pôr cartão. No fim, o Homya volta ao Grátis sozinho e nada é cobrado. O presente vale uma vez por pessoa e por casa.`,
+  ],
+  [
+    'Qual a diferença entre o Plus Casa e o Plus Só Eu?',
+    'O Plus Casa vale para todos que moram na casa de quem assinou, até 6 pessoas. O Plus Só Eu vale só para você. Se alguém vier morar com você, dá para passar para o Casa, e a loja cobra só a diferença.',
+  ],
+  ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças e as análises ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis. No limite, o que já existe continua.'],
+  ['Por que o dinheiro da casa é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
+  ['A IA do Homya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Seu perfil, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
+  ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago. O presente não precisa cancelar: ele acaba sozinho.'],
+  ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto.'],
 ];
-export const PLAN_FAQ: [string, string][] = [
-  ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
-  ['Qual a diferença entre o Plus Casa e o Plus Só Eu?', `O Plus Casa vale para todos que moram na casa de quem assinou, até 6 pessoas, com ${PLAN_IA.plus} pedidos à IA por mês para a casa. O Plus Só Eu vale só para você, com ${PLAN_IA.eu} pedidos por mês. Se alguém vier morar com você, dá para passar para o Casa, e a loja cobra só a diferença. Quem assinou e sair da casa leva o plano junto.`],
-  ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua.'],
-  ['Por que Finanças é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro, quem deve para quem e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
-  ['O que conta como pedido da IA?', `Cada frase que você manda para a IA do Homya, no campo do alto, é um pedido, com a resposta e o que ela cria para você. A IA do Homya é do Plus: ${PLAN_IA.plus} pedidos por mês para a casa toda, e ${PLAN_IA.teste} nos ${PLAN_TRIAL} dias grátis. Os pedidos voltam no dia 1, e o resto do app nunca para.`],
-  ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
-  ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
-];
-/* a linha do tempo do teste, com as datas de verdade (varredura de UX, 06/12/2026: saber o que vem e quando tira o medo de
-   esquecer e ser cobrado): hoje libera, 2 dias antes da cobrança avisamos, no 8º dia cobra. hoje = "AAAA-MM-DD" */
-export function linhaDoTeste(hoje: string, nomeMes: (k: string) => string, somarDias: (s: string, n: number) => string): [string, string][] {
-  const dia = (n: number) => {
-    const d = somarDias(hoje, n);
-    return `${Number(d.slice(8, 10))} de ${nomeMes(d)}`;
-  };
+/* a linha do tempo do presente, com as datas de verdade (saber o que vem e quando tira o medo de ser cobrado): hoje libera tudo, no
+   14º dia volta ao Grátis sem cobrar. hoje = "AAAA-MM-DD" */
+export function linhaDoPresente(hoje: string, nomeMes: (k: string) => string, somarDias: (s: string, n: number) => string): [string, string][] {
+  const d = somarDias(hoje, PRESENTE_DIAS);
   return [
-    ['Hoje', 'Tudo do Plus liberado para a casa toda'],
-    [dia(PLAN_TRIAL - 2), 'Avisamos que a cobrança está chegando'],
-    [dia(PLAN_TRIAL), 'Começa a cobrança. Cancelando antes, você não paga nada'],
+    ['Hoje', 'Tudo do Plus liberado para a casa toda, sem cartão'],
+    [`${Number(d.slice(8, 10))} de ${nomeMes(d)}`, 'Volta ao Grátis sozinho, sem cobrar nada. Nada é apagado'],
   ];
 }
 /* Finanças inteira fica no Plus (Gus, 06/12/2026): no Grátis com os planos ligados, ou com Finanças desligado em Personalizar, as contas e
@@ -106,22 +110,22 @@ export const financasLiberadas = (ocultos: string[] | null | undefined, ligados:
 export const economiaDoAnual = (t: TipoPlus = 'plus') => Math.round((1 - PLAN_MONEY[t].ano / (PLAN_MONEY[t].mes * 12)) * 100);
 /* quantos meses de graça o anual dá, inteiros (plano do Plus, 06/12/2026: "mais de 3 meses grátis" se entende melhor que "−26%") */
 export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MONEY[t].mes * 12 - PLAN_MONEY[t].ano) / PLAN_MONEY[t].mes);
-/* a tabela Grátis × Plus da tela do Plus (prints v1, ok do Gus 06/12/2026): [o que, no Grátis, no Plus]; '' = não tem, '✓' = tem */
-/* a linha dos pedidos acompanha o plano escolhido (Casa 300, Só Eu 100) */
-export const tabelaPlus = (tipo: TipoPlus = 'plus'): [string, string, string][] => [
-  ['Finanças da casa: contas, quem paga, o mês fechado', '', '✓'],
-  ['Pedidos à IA', '', `${PLAN_IA[tipo]} por mês`],
-  ['Tarefas que se repetem sozinhas', '3', 'todas'],
-  ['Hábitos', '3', 'todos'],
-  ['Preço de cada item, por mercado', '', '✓'],
-  ['Meses anteriores e gráficos', '', '✓'],
-  ['Bolsos além de Pessoal e Casa', '', '✓'],
-  ['Lista do mercado, agenda e tarefas', '✓', '✓'],
-];
 /* o Plus Só Eu só aparece à venda quando o servidor souber separar os planos (entitlement plus_casa no webhook do RevenueCat, cota de
    100 e nada liberado para os outros moradores): até lá, comprar o Só Eu liberaria o mesmo que o Casa. Liga no PR do servidor */
-export const SO_EU_A_VENDA = false;
+/* à venda (Gus 10/12/2026: "tá faltando o plano Só Eu"): o webhook já grava casa = false sem o direito plus_casa (revenuecat/regras.ts) e
+   a cota do Só Eu (100) já está no servidor. Vende de verdade quando a RevenueCat tiver os pacotes eu_mes/eu_ano e o plus_casa só nas
+   assinaturas do Casa; até lá, tocar no Só Eu cai em "A assinatura ainda não abriu na loja" */
+export const SO_EU_A_VENDA = true;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
+/* as perguntas: a do Só Eu só quando ele estiver à venda */
+export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));
+/* o menor preço por mês, no anual, do que está à venda ("depois, a partir de R$ 18,33 por mês") */
+export const aPartirDe = () => Math.min(...TIPOS_A_VENDA.map(t => Math.round((PLAN_MONEY[t].ano / 12) * 100) / 100));
+/* o presente ainda está livre: ninguém da casa usou (o plano dele fica com source 'presente'). É só para o texto do botão: quem
+   decide é o banco (abrir_presente, uma vez por pessoa e por casa) */
+export const presenteLivre = (planos: Plano[] | null | undefined) => !(planos || []).some(p => p.source === 'presente');
+/* o botão de todo convite do Plus (Gus 10/12/2026: todo convite leva à tela do Plus) */
+export const textoDoConvite = (livre: boolean) => (livre ? `Começar ${PRESENTE_DIAS} dias de presente` : 'Ver o Homya Plus');
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;
 export const planoAtivo = (p: Plano | null | undefined, agora = new Date()) => !!p && (!!p.lifetime || !p.until || new Date(p.until) > agora);
@@ -176,7 +180,8 @@ export function planoNoAparelho(web: boolean, ligados: boolean, plano: Nivel): {
 
 /* o cartão "Seu plano" no alto de Seu perfil (Gus, 06/12/2026, plano de vender o Plus, print 4): em que plano a pessoa está, quantos
    pedidos à IA já usou no mês e, no Grátis, o quanto já usou dos limites que mais pesam. Linguagem simples: "3 de 3", sem sigla */
-export type LinhaDoPlano = { nome: string; usados: number; limite: number };
+/* porcento: a linha da IA mostra o uso em % (Gus 10/12/2026: sem número de pedidos na frente da pessoa) */
+export type LinhaDoPlano = { nome: string; usados: number; limite: number; porcento?: boolean };
 export function resumoDoPlano(a: {
   plano: Nivel;
   uso: { mes: string; usados: number; limite: number; teste?: boolean } | null;
@@ -186,7 +191,7 @@ export function resumoDoPlano(a: {
   presenteAte?: string;
 }): { titulo: string; detalhe: string; linhas: LinhaDoPlano[]; botao: string } {
   const uso = a.uso && a.uso.mes === a.mes && a.uso.limite > 0 ? a.uso : null;
-  const ia: LinhaDoPlano[] = uso ? [{ nome: 'Pedidos à IA neste mês', usados: Math.min(uso.usados, uso.limite), limite: uso.limite }] : [];
+  const ia: LinhaDoPlano[] = uso ? [{ nome: 'IA do Homya neste mês', usados: Math.min(100, Math.round((uso.usados / uso.limite) * 100)), limite: 100, porcento: true }] : [];
   if (a.plano === 'plus') {
     const teste = !!uso?.teste;
     if (a.presenteAte)

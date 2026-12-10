@@ -1436,6 +1436,16 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se a conversão do Plus não subir depois de 60 dias de lojas, ou se as descobertas parecerem erradas para quem testa.
+- id: DEC-M-064
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread da estratégia (projeto Homya), "ficou bom" às 02:34Z (tela de comparação), "ok" às 04:00Z (botão flutuante e a contagem do dia); thread das métricas às 02:50Z (toda análise só no Plus)'
+  texto: 'A tela do Plus vira a página principal do Plus, e todo convite leva a ela: abre com o resultado, mostra um exemplo real para cada recurso (nunca mais de um), a tabela Grátis ou Plus em linguagem de leigo, sem número de pedidos, e os preços. Uma faixa fixa embaixo, desde o topo, diz "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês"; no fim, fica logo abaixo dos preços, sem um segundo botão. Sai o "7 dias grátis" e o "cancelar no site". Toda análise fica só no Plus: no Grátis, só o que a pessoa fez (a contagem do dia), e cada lugar de análise mostra a prévia do Plus. O uso da IA aparece em %.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se a conversão da tela do Plus ou do presente for baixa, ou quando o Plus Só Eu for à venda (o "a partir de" passa a usar o preço dele).'
 - id: DEC-M-065
   quem: Gus
   datas:
