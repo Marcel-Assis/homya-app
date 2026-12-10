@@ -558,12 +558,13 @@ export default function Pedir() {
       return;
     }
     if (!campoDoChat.current) return;
-    setQuerFoco(false);
-    /* no aparelho, espera a tela terminar de entrar; na web, troca já, enquanto o teclado ainda está aberto */
+    /* no aparelho, espera a tela terminar de entrar; na web, troca já, enquanto o teclado ainda está aberto.
+       O pedido só é consumido dentro do timer: limpar antes faria o efeito rodar de novo e cancelar o foco (Codex #438) */
     const t = setTimeout(
       () => {
         campoDoChat.current?.focus();
         soltarCampoDePassagem();
+        setQuerFoco(false);
       },
       Platform.OS === 'web' ? 0 : 350,
     );
