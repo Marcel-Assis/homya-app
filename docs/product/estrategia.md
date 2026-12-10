@@ -13,6 +13,9 @@ move, e como vamos saber se moveu?". Se não move nenhuma, não entra.
 **rumo**, a **ordem** e os **critérios de sucesso**, com links para o resto. Quando uma iniciativa `EST-nn` for aprovada, ela ganha a DEC e muda de
 estado na tabela da [seção 10](#10-matriz-de-priorização). Revisar este documento a cada 30 dias depois das lojas, com os números do painel.
 
+**Parte 2 (10/12/2026):** [estrategia-experiencia.md](estrategia-experiencia.md) avalia a experiência de cada área (telas reais), a IA ideal, a
+jornada até a assinatura e traz as EST-34 a EST-50 com protótipos. Esta parte 1 foi revista por ela (teto da IA, EST-17, matriz, roadmap, métricas).
+
 ---
 
 ## 1. Resumo em dez linhas
@@ -366,9 +369,11 @@ O `homya-mcp` pausa a IA **de todo mundo** quando o gasto do mês passa de `HOMY
 crédito, DEC-M-031). A cerca de US$ 0,005 por pedido, são uns 800 pedidos por mês para a base inteira. Uma casa no Plus pode usar 300.
 Com o Plus à venda, o teto fixo faz o pagante perder o que pagou por causa de outros.
 
-**Proposta (EST-02):** o teto passa a ser a soma de um piso pequeno (para o Grátis e o presente) com uma parte da receita líquida do mês anterior
-(por exemplo, 30%), mais o limite por casa que já existe. Assim o custo nunca passa de uma fração do que entra e o pagante não fica sem IA.
-Isso não muda preço nem cota; muda só a regra do teto. Precisa da decisão do Gus (D-02) e, para ler a receita, da função `revenuecat` no ar.
+**Proposta (EST-02, revista em 10/12 pela parte 2):** **dois cofres.** A cota de quem paga nunca é bloqueada pelo teto geral: o limite de uma casa
+paga é a própria cota (300 ou 100 pedidos), e o custo dela já está na fatia de IA do preço (seção 6.6). O teto geral passa a valer **só para o Grátis
+e o presente**, com um valor fixo por mês pago pela fatia de marketing (cada pedido grátis é custo de aquisição). A primeira versão ("parte da receita
+do mês anterior") falhava no primeiro mês (receita zero ou atrasada pela loja) e no mês em que muita gente assina. Não muda preço nem cota.
+Precisa da decisão do Gus (D-02 / D-16).
 
 ### 6.4 Grátis, presente e Finanças
 
@@ -521,10 +526,34 @@ revisto a cada 30 dias com dado.
 | EST-12 | Divisão por esforço | Casa | 2 | 1 | 1 | 2 | nenhum | EST-05 | Depois | testar |
 | EST-14 | Teste numa ida ao mercado | Compras | 1 | 2 | 3 | 6 | tempo | EST-05 | Próximo | proposta |
 | EST-20 | Medir abertura dos avisos | Retenção | 1 | 2 | 2 | 4 | nenhum | EST-03 | Depois | proposta |
-| EST-17 | Edição em lote na proposta | IA | 1 | 1 | 1 | 1 | nenhum | EST-05 | Adiado | adiada |
+| EST-17 | Edição em lote na proposta | IA | — | — | — | — | — | — | — | **absorvida pela EST-32** (10/12) |
 | EST-18 | Determinístico antes da IA | IA | 1 | 1 | 1 | 1 | reduz pouco | — | Adiado | adiada |
 | EST-25 | Indicação com prêmio | Aquisição | 2 | 1 | 1 | 2 | risco de abuso | conversão medida | Adiado | adiada |
 | EST-26 | Modelos compartilháveis | Aquisição | 2 | 1 | 1 | 2 | baixo | retenção medida | Adiado | adiada |
+| EST-27 | Linha da dívida no topo de Finanças | Retenção | 2 | 3 | 3 | 18 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
+| EST-28 | IA cria "quitar dívida" | IA | 2 | 3 | 3 | 18 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
+| EST-29 | "Como foi calculado" no acerto | Confiança | 3 | 3 | 2 | 18 | nenhum | — | Agora | entra na EST-36/37 |
+| EST-30 | Modo "No mercado" | Retenção | 2 | 2 | 2 | 8 | nenhum | teste com testadores | Antes de L+60 | proposta |
+| EST-31 | Cartão de sugestão da IA no fim das telas | IA, conversão | 3 | 2 | 2 | 12 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
+| EST-32 | Proposta da IA com escolhas editáveis | IA | 3 | 3 | 2 | 18 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
+| EST-33 | Campo da IA leve (+ dentro, some ao rolar) | UX | 2 | 2 | 2 | 8 | nenhum | junto com EST-38 | Antes de L | proposta |
+| EST-34 | Casa de exemplo antes do cadastro | Aquisição | 3 | 2 | 1 | 6 | nenhum | teste | L+30 a L+60 | proposta |
+| EST-35 | "Precisa de você" no Hoje | Retenção | 3 | 3 | 2 | 18 | nenhum | prints | Antes de L | proposta |
+| EST-36 | Finanças em três perguntas, números coerentes | Ativação, confiança | 3 | 3 | 2 | 18 | nenhum | prints | Antes de L | proposta |
+| EST-37 | Acerto pela regra da casa | Retenção, conversão | 3 | 2 | 1 | 6 | nenhum | migração, teste com 5 casais | L a L+30 | proposta |
+| EST-38 | Um campo só, que entende na hora (Anotar + IA) | IA, ativação | 3 | 2 | 1 | 6 | reduz IA | EST-33 | L+30 a L+60 | proposta |
+| EST-39 | Kit de peças da IA e conversa vazia com exemplos | IA | 2 | 2 | 2 | 8 | nenhum | — | Antes de L (vazia) | proposta |
+| EST-40 | Confirmação do tamanho do risco | IA, segurança | 2 | 3 | 2 | 12 | nenhum | — | Antes de L | proposta |
+| EST-41 | Grátis com o mês corrente de Finanças | Conversão | 3 | 1 | 2 | 6 | nenhum | D-12, experimento | L+60 a L+90 | proposta |
+| EST-42 | Presente que começa com a casa completa | Conversão | 2 | 2 | 2 | 8 | nenhum | migração | L+60 a L+90 | proposta |
+| EST-43 | Convite com prévia da casa | Aquisição | 3 | 2 | 1 | 6 | baixo | função pública | L+30 a L+60 | proposta |
+| EST-44 | Seu plano: valor do mês e saída que escuta | Retenção | 2 | 2 | 2 | 8 | nenhum | revenuecat | L a L+30 | proposta |
+| EST-45 | Correções objetivas (grupo A da parte 2) | Confiança | 3 | 3 | 3 | 27 | nenhum | — | Agora | proposta |
+| EST-46 | Auditoria dos avisos no aparelho | Retenção | 2 | 1 | 2 | 4 | nenhum | testadores | L a L+30 | proposta |
+| EST-47 | Resumo do mês no dia 1 | Retenção, conversão | 3 | 2 | 2 | 12 | nenhum | — | L a L+30 | proposta |
+| EST-48 | Roteiro de teste com os 29 testadores | Pesquisa | 3 | 3 | 3 | 27 | nenhum | — | Agora | proposta |
+| EST-49 | Métrica "necessidade resolvida" | Medição | 3 | 3 | 2 | 18 | nenhum | EST-03 | Agora | proposta |
+| EST-50 | Aviso único de volta para quem parou | Retenção | 1 | 1 | 2 | 2 | nenhum | dados | Depois de L+90 | proposta |
 | — | Marketplace, voz própria, anúncio pago | — | — | — | — | — | — | — | — | descartada por ora |
 
 ---
@@ -535,10 +564,10 @@ Datas relativas ao dia em que as duas lojas aceitarem a venda (o "dia L"). A Pla
 
 | Fase | Produto e UX | Crescimento | Medição | Sai da fase quando |
 |---|---|---|---|---|
-| **Agora (até o dia L)** | EST-01; prints e ficha (EST-21) | Recrutar 20 a 30 casas para usar desde o primeiro dia (testadores, amigos) | EST-02, EST-03, EST-04 | Ficha certa, teto ligado à receita, funil contando o presente |
-| **L a L+30** | Entrevistas (EST-05); corrigir o que travar as jornadas E1 e E2 | Os 10 primeiros assinantes reais, vindos de gente conhecida | Primeira leitura do funil, sem mudar nada por 2 semanas | Sabemos onde as pessoas param |
-| **L+30 a L+60** | EST-06, EST-07, EST-09, EST-11 (com prints) | Página de venda (EST-22) e 2 ou 3 vídeos por semana | Segunda leitura; conversão do presente | A ativação subiu ou sabemos por que não |
-| **L+60 a L+90** | EST-10 (podar portas); rever o critério da DEC-M-043 (D-07) | Calculadora (EST-23); se o custo por instalação couber na seção 6.5, um teste pequeno de anúncio | Custo de IA por casa paga, saída mensal | Decidir o próximo trimestre com dado |
+| **Agora (até o dia L)** | EST-01, EST-45 (correções), EST-27/28/31/32 (#419); prints e teste de EST-35, 36, 37, 38 com os testadores (EST-48); EST-35, 36, 39 (conversa vazia), 40 se passarem | Os 29 testadores da Play usando desde já; recrutar mais casais | EST-02 (dois cofres), EST-03, EST-49, EST-04 | Ficha certa, teto em dois cofres, funil com o presente, roteiro rodado com 5 casais |
+| **L a L+30** | Entrevistas (EST-05); corrigir o que travar as jornadas E1 e E2; EST-37 se o teste confirmar; EST-44, EST-46, EST-47 | Os 10 primeiros assinantes reais, vindos de gente conhecida | Primeira leitura do funil, sem mudar nada por 2 semanas | Sabemos onde as pessoas param |
+| **L+30 a L+60** | EST-06, EST-07, EST-09, EST-11 (com prints); EST-34, EST-38 (+33), EST-30, EST-43 | Página de venda (EST-22) e 2 ou 3 vídeos por semana | Segunda leitura; conversão do presente | A ativação subiu ou sabemos por que não |
+| **L+60 a L+90** | EST-10 (podar portas); experimento EST-41 e EST-42 (D-07, D-12, D-15); peças Comparar, Explicar, Escolher (EST-39) | Calculadora (EST-23); se o custo por instalação couber na seção 6.5, um teste pequeno de anúncio | Custo de IA por casa paga, saída mensal | Decidir o próximo trimestre com dado |
 
 ---
 
@@ -580,6 +609,15 @@ Os números são **metas de partida** para revisar depois dos primeiros 30 dias 
 | Custo | Custo de IA por casa paga por mês | Sim (painel do Plus, `ai_usage`) | Até R$ 5, e nunca mais que 30% da receita líquida |
 | Aquisição | Assinantes por canal (orgânico, vídeo, convite, loja) | Sim (origem do cadastro) | Saber o canal de 80% dos assinantes |
 
+| Qualidade | Propostas da IA desfeitas em 24 h | Não (EST-03) | Abaixo de 10% |
+| Qualidade | Pedido repetido com outras palavras logo depois (sinal de que a IA não entendeu) | Não (EST-03) | Abaixo de 15% |
+| Qualidade | "Isso resolveu?" depois do acerto e da proposta (sim/não, um toque) | Não | 80% sim |
+| Qualidade | Teste de 5 segundos: "quanto falta pagar? quem deve a quem?" | Teste com testadores | 4 de 5 acertam |
+| Qualidade | Frases resolvidas sem IA com Desfazer abaixo de 5% (EST-38) | Depois da EST-38 | 60% das frases curtas |
+
+**Atividade não é necessidade resolvida (EST-49).** Abrir, tocar e criar contam como atividade. Contam como necessidade resolvida: conta paga até o
+vencimento, acerto do mês fechado, compra finalizada, proposta aplicada e não desfeita em 24 h, tarefa da casa feita no prazo. A métrica central usa só estas.
+
 O que fica fora de propósito: tempo de tela, instalações sozinhas, seguidores e visualizações.
 
 ---
@@ -599,6 +637,9 @@ O que fica fora de propósito: tempo de tela, instalações sozinhas, seguidores
 | D-09 | Ordem do "Próximo" (EST-06, 07, 09, 11, 08, 22), cada uma com prints antes | Começar pelo convite (EST-07) e pelas boas-vindas (EST-06) |
 | D-10 | Ritmo de conteúdo: 2 ou 3 vídeos por semana em 2 pilares; quem grava | Começar depois da página de venda |
 | D-11 | Adiar indicação com prêmio, modelos compartilháveis, voz própria, IA determinística e anúncio pago; descartar marketplace | Sim |
+| D-12 a D-17 | Grátis com o mês corrente, acerto pela regra da casa, campo único, presente pela casa completa, teto em dois cofres, casa de exemplo | Ver a [parte 2, seção 10](estrategia-experiencia.md#10-decisões-para-o-gus) |
+
+> Nota (10/12): a D-11 dizia adiar a "IA determinística". A parte 2 revê: o campo único (EST-38) usa o Anotar que já existe, por velocidade, offline e previsibilidade, não só pelo custo.
 
 ---
 

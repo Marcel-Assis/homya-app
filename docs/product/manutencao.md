@@ -31,7 +31,7 @@ Antes de enviar: `npm run docs:gerar && npm run docs:check`. O CI roda `docs:che
 | Regras e decisões de um módulo | bloco "Notas" de `docs/product/modulos/<módulo>.md` | AGENTS.md |
 | O que existe e onde | catálogos + índice | LEIA-ME, CLAUDE.md |
 | Por que é assim | `decisoes.yaml` / ADRs | CLAUDE.md |
-| Rumo de produto e crescimento, prioridades, critérios de sucesso | [estrategia.md](estrategia.md) (preços e regras só por link) | catálogos, módulos |
+| Rumo de produto e crescimento, prioridades, critérios de sucesso | [estrategia.md](estrategia.md) e [estrategia-experiencia.md](estrategia-experiencia.md) (preços e regras só por link) | catálogos, módulos |
 | Como usar (para pessoas) | `LEIA-ME.md` | catálogos |
 | Banco | Supabase (fonte) → [banco.md](banco.md) (foto) | — |
 | Auditorias | `docs/audit/` e as branches de auditoria (históricas, não se editam) | — |
