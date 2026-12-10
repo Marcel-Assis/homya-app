@@ -84,7 +84,7 @@ export function SuaMya() {
                     accessibilityLabel={p.liberada ? p.nome : `${p.nome}, em breve`}
                     style={[s.bolinhaToque, on && { borderColor: cores.texto }]}>
                     <View style={[s.bolinha, { backgroundColor: c[1], borderColor: c[0], opacity: p.liberada ? 1 : 0.35 }]}>
-                      {p.id === 'mya' ? <View style={[s.bolinhaMeia, { backgroundColor: c[2] }]} /> : null}
+                      {p.id === 'casa' ? <View style={[s.bolinhaMeia, { backgroundColor: c[2] }]} /> : null}
                       {!p.liberada ? <Lock color={cores.texto} size={tam(14)} strokeWidth={2} /> : null}
                     </View>
                   </Pressable>

@@ -6,7 +6,8 @@ Servem para estudar mudanças (formas, cores, enfeites novos) antes de passar pa
 | Arquivo | O que é |
 |---|---|
 | `seixo-final.html` | O Seixo com brilho: os 5 momentos animados e a grade das variações (`svg(p, v, id)`, `st(nome, t)`) |
-| `mya-lib-coral.js` | A mesma Mya como biblioteca, nas cores finais (coral): `window.mya(px, {v, e, t, claro, crop})` |
+| `mya-lib-casa.js` | A mesma Mya como biblioteca, nas cores finais (da cor da casa, 04:21Z) |
+| `mya-lib-coral.js` | A versão com coral, rosa e roxo (trocada pela cor da casa): `window.mya(px, {v, e, t, claro, crop})` |
 | `mya-lib.js` | A versão anterior, com o laranja do Firefox (antes do coral) |
 | `mya-coral.html` | Antes e depois do laranja para o coral (print 12) |
 | `mya-perso.html` | A tela Sua Mya (print 11) |

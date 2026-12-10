@@ -38,8 +38,8 @@ export const CORES_SEDA = [
   'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco',
   /* o contorno fino do campo da IA (Gus 06/12/2026, "neon bem sutil, como o do Gemini"): azul, violeta e rosa em degradê */
   'neon-1', 'neon-2', 'neon-3',
-  /* as cores da Mya, a IA do Homya (Gus 10/12/2026, paleta "tipo Firefox" com coral no lugar do laranja, para não confundir com o âmbar
-     de aviso): coral, rosa e roxo, em degradê só na Mya e no campo da IA; no claro, mais fortes. Guia: docs/product/padroes/mya.md */
+  /* as cores da Mya, a IA do Homya (Gus 10/12/2026, 04:21Z, opção A: "mais harmonioso" com o tema): três tons da cor da casa
+     (CORES_DA_CASA[].mya; aqui, os do verde), em degradê só na Mya e no campo da IA; no claro, mais fortes. Guia: docs/product/padroes/mya.md */
   'mya-1', 'mya-2', 'mya-3',
 ] as const;
 export type CorSeda = (typeof CORES_SEDA)[number];
@@ -59,7 +59,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-verde': '#4CC38A', 'anel-azul': '#7AAEFF', 'anel-ametista': '#B79CFF', 'anel-ambar': '#F0A35E', 'anel-rosa': '#FF8FB8',
     'anel-vermelho': '#FF7A7A', 'anel-ciano': '#5ED3E0', 'anel-lima': '#B8E05E', 'anel-branco': '#ECECEC',
     'neon-1': '#5B8CFF', 'neon-2': '#A77BFF', 'neon-3': '#FF7EB3',
-    'mya-1': '#FF8A4C', 'mya-2': '#FF3D7F', 'mya-3': '#9059FF',
+    'mya-1': '#4CC38A', 'mya-2': '#36B9C9', 'mya-3': '#8FE3B5',
   },
   claro: {
     fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
@@ -73,29 +73,35 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-verde': '#087450', 'anel-azul': '#2A62C9', 'anel-ametista': '#7A4FD1', 'anel-ambar': '#A64F0A', 'anel-rosa': '#B8306A',
     'anel-vermelho': '#C62828', 'anel-ciano': '#0F7A86', 'anel-lima': '#557A0F', 'anel-branco': '#3A3A40',
     'neon-1': '#3D6FE0', 'neon-2': '#8A5CE0', 'neon-3': '#D6578F',
-    'mya-1': '#C2461A', 'mya-2': '#C81E5B', 'mya-3': '#6E3AD9',
+    'mya-1': '#087450', 'mya-2': '#0F7A86', 'mya-3': '#1F7A55',
   },
 };
 
 /* as quatro cores da casa, que a pessoa troca em Aparência: o acento é o ponto do "homya." (AA sobre o fundo) e a luz do fundo usa
    a profunda (a dobra), a media (o corpo da dobra) e a viva (o brilho que vaza). No claro, a mesma ideia em quase branco */
 type Luz = { profunda: string; media: string; viva: string };
-export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSeda, string>; luz: Record<ModoSeda, Luz> }[] = [
+/* os três tons da Mya em cada cor da casa (mya-1, mya-2, mya-3) */
+type TonsDaMya = [string, string, string];
+export const CORES_DA_CASA: { id: CorDaCasa; nome: string; acento: Record<ModoSeda, string>; luz: Record<ModoSeda, Luz>; mya: Record<ModoSeda, TonsDaMya> }[] = [
   {
     id: 'verde', nome: 'Verde', acento: { escuro: '#4CC38A', claro: '#087450' },
     luz: { escuro: { profunda: '#040807', media: '#07160F', viva: '#2C9A70' }, claro: { profunda: '#EEF3F1', media: '#D5E9E0', viva: '#7FC5A6' } },
+    mya: { escuro: ['#4CC38A', '#36B9C9', '#8FE3B5'], claro: ['#087450', '#0F7A86', '#1F7A55'] },
   },
   {
     id: 'azul', nome: 'Azul', acento: { escuro: '#7AAEFF', claro: '#2A62C9' },
     luz: { escuro: { profunda: '#04060C', media: '#08112A', viva: '#3A6FD0' }, claro: { profunda: '#EEF1F6', media: '#D6E0F2', viva: '#89A9E3' } },
+    mya: { escuro: ['#7AAEFF', '#5ED3E0', '#A9A0FF'], claro: ['#2F6FDB', '#0F7A86', '#5B4FD1'] },
   },
   {
     id: 'ambar', nome: 'Âmbar', acento: { escuro: '#F0A35E', claro: '#A64F0A' },
     luz: { escuro: { profunda: '#080504', media: '#1F0E05', viva: '#C8682A' }, claro: { profunda: '#F5F0EC', media: '#F0DCCB', viva: '#E2A777' } },
+    mya: { escuro: ['#F2B154', '#F08A5D', '#F7D08A'], claro: ['#9A5B00', '#B4570B', '#8A6A00'] },
   },
   {
     id: 'ametista', nome: 'Ametista', acento: { escuro: '#B79CFF', claro: '#7A4FD1' },
     luz: { escuro: { profunda: '#07050A', media: '#170A28', viva: '#8C4FD0' }, claro: { profunda: '#F2EFF5', media: '#E3D7EF', viva: '#B994DE' } },
+    mya: { escuro: ['#B79CFF', '#8FA8FF', '#E0B8FF'], claro: ['#7A4FD1', '#3D6FE0', '#9B3FBF'] },
   },
 ];
 /* a cor de destaque do Suave que acompanha cada cor da casa, para as telas que ainda não passaram (e o caminho de volta, para quem
@@ -112,7 +118,8 @@ export function corDaPaleta(p: string | undefined): CorDaCasa {
 const casa = (id: CorDaCasa) => CORES_DA_CASA.find(c => c.id === id) ?? CORES_DA_CASA[0];
 
 export function coresSeda(modo: ModoSeda, cor: CorDaCasa = COR_DA_CASA_PADRAO): CoresSeda {
-  return { ...BASE[modo], marca: casa(cor).acento[modo] };
+  const [m1, m2, m3] = casa(cor).mya[modo];
+  return { ...BASE[modo], marca: casa(cor).acento[modo], 'mya-1': m1, 'mya-2': m2, 'mya-3': m3 };
 }
 
 /* a luz do fundo (FundoLuz): duas dobras grandes quase pretas e um trecho curto de brilho desfocado que vaza pela borda de um cartão.

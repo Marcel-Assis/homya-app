@@ -6,14 +6,14 @@
 
 export type FormaMya = 'seixo' | 'gota' | 'nuvem' | 'estrela';
 export type BrilhoMya = 'cima' | 'lado' | 'dois' | 'dentro';
-export type CorMya = 'mya' | 'verde' | 'azul' | 'ambar' | 'ametista' | 'aurora';
+export type CorMya = 'casa' | 'verde' | 'azul' | 'ambar' | 'ametista' | 'aurora';
 export type OlhosMya = 'tracos' | 'felizes' | 'redondos' | 'sono';
 export type EnfeiteMya = 'nenhum' | 'laco' | 'fone' | 'gorro';
 
 export type AparenciaMya = { forma: FormaMya; brilho: BrilhoMya; cor: CorMya; olhos: OlhosMya; enfeite: EnfeiteMya };
 export type GrupoMya = keyof AparenciaMya;
 
-export const MYA_PADRAO: AparenciaMya = { forma: 'seixo', brilho: 'cima', cor: 'mya', olhos: 'tracos', enfeite: 'nenhum' };
+export const MYA_PADRAO: AparenciaMya = { forma: 'seixo', brilho: 'cima', cor: 'casa', olhos: 'tracos', enfeite: 'nenhum' };
 
 export type ParteMya<V extends string> = { id: V; nome: string; liberada: boolean };
 
@@ -39,7 +39,8 @@ export const PARTES_MYA: { [G in GrupoMya]: { titulo: string; partes: ParteMya<A
   cor: {
     titulo: 'Cor do brilho',
     partes: [
-      { id: 'mya', nome: 'Mya (coral, rosa e roxo)', liberada: true },
+      /* o padrão: três tons da cor da casa (Gus 10/12/2026, 04:21Z); as outras fixam uma cor, mesmo trocando a da casa */
+      { id: 'casa', nome: 'Da casa', liberada: true },
       { id: 'verde', nome: 'Verde', liberada: true },
       { id: 'azul', nome: 'Azul', liberada: true },
       { id: 'ambar', nome: 'Âmbar', liberada: true },

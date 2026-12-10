@@ -1,5 +1,5 @@
 /* A Mya, a cara da IA do Homya (Gus, 10/12/2026: "a Mya aparecerá sempre que a IA aparecer, seja no chat, nos cards, nas sugestões").
-   Uma peça só: o Seixo de vidro escuro com a borda de luz coral e rosa embaixo, a seda por dentro e o brilho de 4 pontas em traço.
+   Uma peça só: o Seixo de vidro escuro com a borda de luz na cor da casa embaixo, a seda por dentro e o brilho de 4 pontas em traço.
    - `momento`: Esperando, Ouvindo, Pensando, Respondendo ou Pronto (pose.ts dá a pose de cada instante; a troca é suave).
    - `aparencia`: as partes trocáveis (partes.ts); sem ela, a que a pessoa escolheu em Sua Mya (useAparenciaMya).
    - `tamanho` em px; abaixo de 40 px o desenho corta as sobras em volta, para ela não ficar minúscula.
@@ -31,7 +31,7 @@ function corpo(forma: AparenciaMya['forma']) {
   return 'M100 62C136 62 156 84 156 110 156 138 132 154 100 154 68 154 44 138 44 110 44 84 64 62 100 62z';
 }
 
-/* as três cores do brilho: a da Mya (coral, rosa, roxo) ou uma só, das cores de anel (que já passam no contraste) */
+/* as três cores do brilho: as da casa (mya-1..3, que seguem a cor da casa) ou uma fixa, das cores de anel (que já passam no contraste) */
 export function coresDoBrilho(cor: CorMya, c: CoresSeda): [string, string, string] {
   switch (cor) {
     case 'verde': return [c['anel-verde'], c['anel-verde'], c['anel-ciano']];

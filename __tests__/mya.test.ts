@@ -40,8 +40,8 @@ describe('a pose da Mya', () => {
 });
 
 describe('as partes trocáveis da Mya', () => {
-  it('o padrão é o Seixo com o brilho em cima, nas cores da Mya, e tudo dele está liberado', () => {
-    expect(MYA_PADRAO).toEqual({ forma: 'seixo', brilho: 'cima', cor: 'mya', olhos: 'tracos', enfeite: 'nenhum' });
+  it('o padrão é o Seixo com o brilho em cima, na cor da casa, e tudo dele está liberado', () => {
+    expect(MYA_PADRAO).toEqual({ forma: 'seixo', brilho: 'cima', cor: 'casa', olhos: 'tracos', enfeite: 'nenhum' });
     for (const g of GRUPOS_MYA) expect(parteLiberada(g, MYA_PADRAO[g])).toBe(true);
   });
   it('cada grupo tem nome e ids únicos', () => {
@@ -55,6 +55,8 @@ describe('as partes trocáveis da Mya', () => {
     expect(aparenciaValida({ forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes' })).toEqual({ forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes', enfeite: 'nenhum' });
     expect(aparenciaValida({ forma: 'dragao', enfeite: 'gorro' })).toEqual(MYA_PADRAO);
     expect(aparenciaValida(null)).toEqual(MYA_PADRAO);
+    /* quem guardou a cor antiga (coral, rosa e roxo, antes de 04:21Z) volta para a da casa */
+    expect(aparenciaValida({ cor: 'mya' }).cor).toBe('casa');
   });
 });
 

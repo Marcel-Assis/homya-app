@@ -39,8 +39,8 @@ personalizacoes:
     modulo: personalizacao
     nome: Sua Mya (a cara da IA)
     onde: Seu perfil › Ajustes › Aparência › Sua Mya
-    opcoes: [forma (Seixo, Gota), brilho (Em cima, De lado, Dois), cor do brilho (Mya, Verde, Azul, Âmbar, Ametista), olhos (Traços, Felizes), enfeite (Nenhum); o resto "Em breve"]
-    padrao: Seixo, brilho em cima, cores da Mya, olhos em traço, sem enfeite
+    opcoes: [forma (Seixo, Gota), brilho (Em cima, De lado, Dois), cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista), olhos (Traços, Felizes), enfeite (Nenhum); o resto "Em breve"]
+    padrao: Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite
     guardado: aparelho, chave homya-mya
     escopo: aparelho
     efeito: 'Muda a Mya em todo lugar onde a IA aparece (campo, cartões, chat, botão de enviar). Catálogo em src/components/ui/mya/partes.ts; guia em docs/product/padroes/mya.md.'

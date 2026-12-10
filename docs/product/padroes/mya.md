@@ -23,35 +23,32 @@
 - A Mya aparece **sempre que a IA aparece**: no campo da IA das abas, nos cartões de sugestão (no lugar da faísca), no alto do chat,
   ao lado de cada resposta, nas sugestões do chat, no botão de enviar e enquanto a pessoa fala. Nunca use a faísca (`Sparkles`) para a IA.
 - É **uma peça só** (`<Mya tamanho momento />`). Em cada lugar muda só o tamanho e o momento; a aparência vem da escolha da pessoa.
-- O degradê coral, rosa e roxo é **só da Mya e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
+- O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
 - O texto ao lado dela fica sempre neutro (`texto`, `texto-suave`), para o contraste AA. As cores são só da borda, do brilho e da luz.
 - A Mya é enfeite para o leitor de tela: quem a usa dá o rótulo (o botão "Enviar", a linha "Sua Mya").
 - Com "reduzir movimento" ligado no aparelho, ela fica parada (só troca de cara entre os momentos). Em listas longas, use `parada`.
 
 ## Cores
 
-| Token | Escuro | Claro |
+A Mya usa **três tons da cor da casa** (Gus 10/12/2026, 04:21Z, opção A: o coral, o rosa e o roxo do primeiro desenho "destoavam do tema").
+Os tokens `mya-1`, `mya-2` e `mya-3` saem de `CORES_DA_CASA[].mya` em `src/tema/seda.ts` (`coresSeda` os põe no lugar):
+
+| Cor da casa | Escuro | Claro |
 |---|---|---|
-| `mya-1` (coral) | #FF8A4C | #C2461A |
-| `mya-2` (rosa) | #FF3D7F | #C81E5B |
-| `mya-3` (roxo) | #9059FF | #6E3AD9 |
+| Verde | #4CC38A, #36B9C9, #8FE3B5 | #087450, #0F7A86, #1F7A55 |
+| Azul | #7AAEFF, #5ED3E0, #A9A0FF | #2F6FDB, #0F7A86, #5B4FD1 |
+| Âmbar | #F2B154, #F08A5D, #F7D08A | #9A5B00, #B4570B, #8A6A00 |
+| Ametista | #B79CFF, #8FA8FF, #E0B8FF | #7A4FD1, #3D6FE0, #9B3FBF |
 
-A paleta lembra a do Firefox, com coral no lugar do laranja (#FFA436), para não confundir com o âmbar de aviso. As três passam 3:1
-sobre o fundo e o vidro nos dois temas (`__tests__/seda.test.ts`). A borda e a luz do campo da IA dão uma volta a cada 5 s (`MYA.giroS`).
-
-## Acesa no Plus, apagada no Grátis
-
-Decisão do Gus (10/12/2026, 04:08Z): "a Mya no grátis fica sem o brilho e no Plus fica com brilho". É um estado da mesma peça, não outro
-componente: `<Mya acesa={false} />` tira a estrela e enfraquece a luz embaixo e a seda; sem a prop, ela segue o plano (`useMyaAcesa`,
-definido por `<BrilhoPeloPlano />` em `src/components/eu/Plus.tsx`, montado no layout das abas; fora dele, acesa).
-Quando a pessoa assina e ela acende, a Mya dá o pulinho do Pronto: o brilho chegando é o momento visual da assinatura.
-Em Sua Mya, no Grátis, a prévia fica apagada e a nota diz que o brilho vem com o Plus.
+Todos passam 3:1 sobre o fundo e o vidro nos dois temas (`__tests__/seda.test.ts`). Em Sua Mya, "Cor do brilho" começa em "Da casa";
+as outras fixam uma cor mesmo se a casa trocar. A borda e a luz do campo da IA dão uma volta a cada 5 s (`MYA.giroS`).
+Trocar a paleta = mudar só esses valores; nenhuma tela muda.
 
 ## O corpo
 
 Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em volta para ela não ficar minúscula):
 - **Seixo**: vidro escuro (#26262C → #17171B → #101013; no claro, #FFFFFF → #F6F4F8 → #ECE8F0), com a borda de luz que "vaza" por baixo
-  (branco fraco no alto, rosa e coral embaixo).
+  (branco fraco no alto, os tons da casa embaixo).
 - **Seda por dentro**: três fitas de luz nas cores do brilho, cortadas pelo corpo, ondulando devagar.
 - **Luz embaixo e sombra no chão**: degradês redondos (fazem o papel do desfoque, que o celular não desenha igual em todo lugar).
 - **Olhos**: dois traços arredondados de 9 × 22, separados por 30 (claros no escuro, roxo escuro no claro). Felizes = arcos ^ ^.
@@ -92,7 +89,7 @@ O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome` e `liberada`. O que t
 |---|---|---|
 | Forma | Seixo, Gota | Nuvem, Estrela |
 | Brilho | Em cima, De lado, Dois | Por dentro (o desenho já existe) |
-| Cor do brilho | Mya, Verde, Azul, Âmbar, Ametista | Aurora |
+| Cor do brilho | Da casa, Verde, Azul, Âmbar, Ametista | Aurora |
 | Olhos | Traços, Felizes | Redondos, Com sono |
 | Enfeite | Nenhum | Laço, Fone, Gorro de Natal |
 
@@ -128,4 +125,4 @@ O campo do chat cresce com o texto, com folga de 12 px em cima e embaixo e as li
 03:10Z o Gus deu o nome Mya · 03:25Z nenhuma das 3 primeiras agradou · 03:33Z gostou de Brilho e Seixo · 03:40Z pediu as cores do Firefox
 com o brilho girando · 03:44Z escolheu o Seixo com brilho e pediu variações e animações fluidas · 03:47Z pediu a Mya em todo lugar e
 personalizável · 03:53Z pediu o uso em % · 03:54Z ficou o coral · 03:56Z aprovou a Mya como botão de enviar e pediu a fala transcrita ·
-03:58Z "ok pode aplicar tudo". Descartadas: prints 7, 7b, 7c, 7d e 7e (em project-files/mya/prints).
+03:58Z "ok pode aplicar tudo" · 04:08Z sem brilho no Grátis, com brilho no Plus · 04:16Z a paleta destoava do tema · 04:21Z escolheu as cores da casa (opção A). Descartadas: prints 7, 7b, 7c, 7d e 7e (em project-files/mya/prints).
