@@ -149,7 +149,7 @@ export default function Casa() {
     <TelaSeda
       contexto={nome}
       titulo="Sua casa"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('casa')), aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}
       aoLadoDoTitulo={
         varias ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Quem mora: ${dados.membros.length} pessoas`} onPress={() => router.push('/casa/moradores')} style={s.rostos}>
