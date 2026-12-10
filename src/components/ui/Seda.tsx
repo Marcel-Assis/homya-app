@@ -276,9 +276,11 @@ type LinhaAgendaProps = {
   rotuloTocar?: string;
   /* no lugar da data, uma figura (o ícone do produto na lista de Compras) */
   figura?: ReactNode;
+  /* no lugar do check, a ação escrita numa pílula ("Paguei" em Finanças, redesenho de 10/12/2026) */
+  acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -313,7 +315,16 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
           ) : null}
         </View>
       </Pressable>
-      {aoMarcar ? (
+      {acao ? (
+        <Pressable
+          onPress={acao.aoTocar}
+          accessibilityRole="button"
+          accessibilityLabel={acao.rotulo ?? `${acao.titulo}: ${nome}`}
+          hitSlop={4}
+          style={({ pressed }) => [s.acaoLinha, { backgroundColor: cores.superficie, borderColor: cores.borda }, pressed && { opacity: 0.7 }]}>
+          <Text style={[s.acaoLinhaTexto, { color: cores.texto }]}>{acao.titulo}</Text>
+        </Pressable>
+      ) : aoMarcar ? (
       <Pressable
         onPress={aoMarcar}
         hitSlop={10}
@@ -428,6 +439,8 @@ const s = StyleSheet.create({
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
   checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
+  acaoLinha: { minHeight: ESPACO_SEDA.toque - 6, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  acaoLinhaTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   check: { width: tam(24), height: tam(24), borderRadius: tam(12), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   menu: {
     height: MENU_SEDA.altura,

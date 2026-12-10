@@ -116,3 +116,77 @@ export function mesQueFechou(o: { hoje: string; saiu: number; renda: number; sai
   return { titulo: `${o.nomeMes.slice(0, 1).toUpperCase()}${o.nomeMes.slice(1)} fechou: saiu ${brlCurto(o.saiu)}`, linhas };
 }
 const brlCurto = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/* ---------- Finanças no redesenho aprovado pelo Gus em 10/12/2026 (etapa 1, print 4-financas-v3) ---------- */
+
+/* o número principal do cartão: "Falta pagar" enquanto há conta a pagar; com tudo pago, "Vai sobrar" passa para o destaque
+   (sem renda, fica "Falta pagar", que é o que a pessoa sabe). O mês que passou diz o que ficou sem pagar ou o que sobrou */
+export function destaqueDoMes(o: { mes: string; passou: boolean; falta: number; abertas: number; sobra: number; renda: number }): { rotulo: string; v: number; sobra: boolean; negativo: boolean } {
+  if (!o.abertas && o.renda > 0)
+    return o.passou
+      ? { rotulo: o.sobra >= 0 ? `Sobrou em ${o.mes}` : `Faltou em ${o.mes}`, v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 }
+      : { rotulo: o.sobra >= 0 ? 'Vai sobrar no fim do mês' : 'Vai faltar no fim do mês', v: Math.abs(o.sobra), sobra: true, negativo: o.sobra < 0 };
+  return { rotulo: o.passou ? `Ficou sem pagar em ${o.mes}` : `Falta pagar em ${o.mes}`, v: o.falta, sobra: false, negativo: false };
+}
+
+/* a pílula do cartão: "3 contas · até dia 27" (o último vencimento que falta), "1 atrasada" ou "tudo pago" */
+export function pilulaDoMes(o: { abertas: number; atrasadas: number; ultimoVencimento: number | null; passou: boolean; total: number }): { tom: TomSeda; texto: string } | null {
+  if (!o.total) return null;
+  if (o.atrasadas && !o.passou) return { tom: 'erro', texto: n(o.atrasadas, 'atrasada', 'atrasadas') };
+  if (!o.abertas) return { tom: 'ok', texto: 'tudo pago' };
+  return { tom: 'alerta', texto: `${n(o.abertas, 'conta', 'contas')}${o.ultimoVencimento ? ` · até dia ${o.ultimoVencimento}` : ''}` };
+}
+
+/* "90% das contas do mês já pagas" (pelo número de contas) */
+export function fraseDasPagas(pagas: number, total: number): string {
+  if (!total) return 'Nenhuma conta no mês';
+  if (pagas >= total) return 'Todas as contas do mês pagas';
+  return `${Math.floor((pagas / total) * 100)}% das contas do mês já pagas`;
+}
+
+/* as dívidas dentro do cartão: até 3, a mais perto de acabar primeiro, cada uma com quanto falta, a barra e as parcelas */
+export type DividaDoCartao = { id: string; titulo: string; resta: number; parte: number; detalhe: string };
+export function dividasDoCartao(
+  ds: { id: string; titulo: string; resta: number; alvo: number; pct: number; parcelas: number; pagas: number }[],
+  max = 3,
+): { lista: DividaDoCartao[]; total: number; mais: number } {
+  const ativas = ds.filter(x => x.alvo > 0 && x.resta > 0).sort((a, b) => b.pct - a.pct || a.resta - b.resta || a.titulo.localeCompare(b.titulo));
+  const total = Math.round(ativas.reduce((t, x) => t + x.resta, 0) * 100) / 100;
+  return {
+    lista: ativas.slice(0, max).map(x => ({
+      id: x.id,
+      titulo: x.titulo,
+      resta: x.resta,
+      parte: Math.min(1, x.pct),
+      detalhe: x.parcelas ? `${Math.min(x.pagas, x.parcelas)} de ${x.parcelas} parcelas pagas` : `${Math.floor(Math.min(1, x.pct) * 100)}% pago`,
+    })),
+    total,
+    mais: Math.max(0, ativas.length - max),
+  };
+}
+
+/* "Para onde foi": a frase com a conclusão e as barras dos maiores tipos (só o que já saiu). A frase compara o maior tipo com a
+   média dos meses anteriores que tiveram gasto nele: "O mercado levou 61% dos gastos, R$ 80 a mais que a média dos últimos 3 meses." */
+export function paraOndeFoiDoMes(real: Record<string, number>, antes: Record<string, number>[], nome: (t: string) => string, max = 4) {
+  const tipos = Object.entries(real)
+    .filter(([, v]) => v > 0.004)
+    .sort((a, b) => b[1] - a[1]);
+  const total = tipos.reduce((t, [, v]) => t + v, 0);
+  if (!tipos.length || total <= 0) return { frase: null as string | null, linhas: [] as { tipo: string; v: number; parte: number }[] };
+  const maior = tipos[0][1];
+  const linhas = tipos.slice(0, max).map(([tipo, v]) => ({ tipo, v, parte: v / maior }));
+  const [t0, v0] = tipos[0];
+  const pct = Math.round((v0 / total) * 100);
+  const meses = antes.map(m => m[t0] || 0).filter(v => v > 0);
+  let comparacao = '';
+  if (meses.length) {
+    const media = meses.reduce((a, b) => a + b, 0) / meses.length;
+    const dif = Math.round(v0 - media);
+    const quando = meses.length === 1 ? 'o mês passado' : `a média dos últimos ${meses.length} meses`;
+    if (Math.abs(dif) >= 1) comparacao = `, ${reaisRedondos(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ${quando}`;
+  }
+  const quem = nome(t0);
+  return { frase: `${quem.charAt(0).toUpperCase()}${quem.slice(1)} levou ${pct}% dos gastos${comparacao}.`, linhas };
+}
+/* o valor redondo da frase: "R$ 80" (sem centavos) */
+const reaisRedondos = (v: number) => `R$ ${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
