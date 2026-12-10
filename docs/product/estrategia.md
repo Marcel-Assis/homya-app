@@ -292,6 +292,27 @@ Legenda do veredito: **Aproveitar** (fazer como está) · **Adaptar** (fazer de 
 | "Necessidades resolvidas por casa por semana" como métrica central | **Aproveitar** | Dá para medir com as tabelas que o painel já lê (seção 13) |
 | Plano de 90 dias | Adaptar | Começa quando as lojas abrirem, não hoje (seção 11) |
 
+### 4.12 Prints do ChatGPT e ideias do Gus (10/12)
+
+O Gus mandou 16 prints de telas sugeridas pelo ChatGPT e três ideias próprias. Avaliação:
+
+| Proposta | Veredito | Por quê |
+|---|---|---|
+| Hoje como centro de decisão (progresso do dia, "Precisa da sua atenção", feitas recolhidas) | Já existe | Seu dia vem primeiro (DEC-M-033) e as feitas já ficam riscadas e recolhidas |
+| "Ver agenda" no Hoje | Já existe | O botão do calendário (DEC-M-056) |
+| Casa com estado "Em dia", contas pendentes, próximas responsabilidades | Já existe em parte | A Casa já mostra "% feito"; o cartão "sem dono" é o EST-11 |
+| Divisão da semana por esforço (55/45 %) | Testar | É o EST-12; sem competição (DEC-M-034/035) |
+| Finanças: disponível depois das contas, entradas, já pago, a pagar | Já existe | "O mês numa tela" (DEC-M-043) |
+| Acerto "ver como foi calculado" | **Testar** (novo) | Mostra de onde vem o "R$85 a receber"; ajuda a confiança sem custo de IA |
+| Compras: modo "Iniciar compra" com total estimado × total real | **Testar** (novo) | Complementa o carrinho (DEC-M-038/058); medir uso antes de crescer |
+| Pessoal com hábitos de hoje e "Explorar ferramentas" | Adaptar | O Pessoal fica como está sem ok do Gus; só a ordem pode mudar |
+| Proposta da IA com tempo estimado por tarefa | **Testar** (novo) | Alimenta a divisão por esforço (EST-12) |
+| Microfone no campo da IA | Adaptar | Botão que abre o ditado do sistema (EST-15), sem transcrição paga |
+| Níveis de processamento (regra local antes da IA) | Adiar | É o EST-18 |
+| Cartão "A IA pode resolver" no Hoje (Gus não gostou) | Adaptar | Sai o cartão; a sugestão mais urgente vira a frase fixa do campo da IA (EST-08) |
+| Dívida que vai completando a cada pagamento (Gus) | Já existe | "Quitar dívida" em Guardar e quitar, ligada a uma conta ou com "Paguei"; falta aparecer (EST-27) e a IA criar (EST-28) |
+
+
 ---
 
 ## 5. Jornadas que a estratégia precisa que funcionem
@@ -445,6 +466,10 @@ Pequenas e ligadas a uma frente. Cada uma precisa do ok antes de começar; as vi
 | EST-16 | Guardar no aparelho a proposta da IA não aplicada e oferecer de volta | IA | não |
 | EST-22 | Página de venda estática em homya.app (o que faz, preço, prints, lojas) | Aquisição | não |
 | EST-23 | Calculadora de divisão de contas pela renda, estática, sem login e sem guardar nada | Aquisição | não |
+| EST-27 | Linha fina com a barrinha da dívida ativa no cartão do topo de Finanças (a mais perto de acabar, "+N" se houver mais) | Retenção, Finanças | não |
+| EST-28 | A IA cria "quitar dívida" por frase (hoje `criar_meta` só tem guardar, número e contar) | IA | não |
+| EST-29 | "Ver como foi calculado" no acerto do mês | Confiança, Finanças | não |
+| EST-30 | Modo "Iniciar compra" no mercado, com total estimado × real | Compras | não |
 
 ---
 
