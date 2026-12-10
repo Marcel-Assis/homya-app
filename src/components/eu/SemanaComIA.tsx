@@ -48,7 +48,7 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   if (texto) {
     return (
       <CartaoVidro>
-        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A IA</Text>
+        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A MYA</Text>
         <Text style={[s.resumo, { color: cores.texto }]}>{texto.resumo}</Text>
         {texto.areas.map(a => (
           <View key={a.area} style={s.area}>
@@ -59,7 +59,7 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
         ))}
         {!plusAqui ? (
           <View style={s.botao}>
-            <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Plus, a IA escreve uma sugestão para cada área da sua semana.</Text>
+            <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Plus, a Mya escreve uma sugestão para cada área da sua semana.</Text>
             <BotaoSeda titulo="Ver o Homya Plus" contorno onPress={() => router.push('/eu/plus')} />
           </View>
         ) : null}
@@ -71,9 +71,9 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   if (!plusAqui) {
     return (
       <CartaoVidro>
-        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A IA</Text>
+        <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A MYA</Text>
         <Text style={[s.detalhe, { color: cores.texto }]}>
-          No Plus, todo domingo a IA do Homya lê a sua semana (tarefas, contas, gastos e hábitos) e escreve aqui como foi e o que dá para melhorar em cada área.
+          No Plus, todo domingo a Mya lê a sua semana (tarefas, contas, gastos e hábitos) e escreve aqui como foi e o que dá para melhorar em cada área.
         </Text>
         <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Grátis, esta semana fica sem essa leitura.</Text>
         <View style={s.botao}>
@@ -84,16 +84,16 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   }
   return (
     <CartaoVidro>
-      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A IA</Text>
+      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>A SEMANA COM A MYA</Text>
       {ligada ? (
-        <Text style={[s.detalhe, { color: cores.texto }]}>Domingo, às 19h, a IA escreve aqui como foi a sua semana e o que dá para melhorar.</Text>
+        <Text style={[s.detalhe, { color: cores.texto }]}>Domingo, às 19h, a Mya escreve aqui como foi a sua semana e o que dá para melhorar.</Text>
       ) : (
         <>
           <Text style={[s.detalhe, { color: cores.texto }]}>
-            Todo domingo, a IA do Homya escreve como foi a sua semana e o que dá para melhorar. Não gasta os seus pedidos.
+            Todo domingo, a Mya escreve como foi a sua semana e o que dá para melhorar. Não gasta os seus pedidos.
           </Text>
           <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
-            Para isso, os números da semana (tarefas, contas, gastos e hábitos) vão para a IA da Anthropic. Nada de nomes de pessoas.
+            Para isso, os números da semana (tarefas, contas, gastos e hábitos) vão para a Mya, que usa a IA da Anthropic. Nada de nomes de pessoas.
           </Text>
           <View style={s.botao}>
             <BotaoSeda titulo="Receber a semana" onPress={() => ligar(true)} />

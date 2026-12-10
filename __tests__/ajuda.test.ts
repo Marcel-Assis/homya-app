@@ -71,6 +71,6 @@ test('o que é da IA fica marcado para aparecer só com a IA liberada', () => {
   const { COMO_FACO, FAQ } = require('../src/dados/regras/ajuda');
   const daIA = COMO_FACO.filter((c: { soComIA?: boolean }) => c.soComIA).map((c: { id: string }) => c.id);
   expect(daIA).toEqual(['pedir', 'pedirduvida']);
-  expect(FAQ.filter((a: { soComIA?: boolean }) => a.soComIA).map((a: { t: string }) => a.t)).toEqual(['Peça ao Homya (IA)']);
+  expect(FAQ.filter((a: { soComIA?: boolean }) => a.soComIA).map((a: { t: string }) => a.t)).toEqual(['Peça à Mya']);
   expect(COMO_FACO.filter((c: { soComIA?: boolean; ir?: string }) => c.soComIA).every((c: { ir?: string }) => c.ir === '/pedir')).toBe(true);
 });

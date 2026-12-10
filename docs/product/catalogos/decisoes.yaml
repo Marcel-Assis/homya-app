@@ -1522,3 +1522,13 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa sentir falta de ver a sobra em destaque depois de pagar tudo.
+- id: DEC-M-071
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya"'
+  texto: 'Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidade e a ficha das lojas. A própria Mya se apresenta assim no chat. Continua "IA" quando o texto fala de outra IA (Conectar a sua IA, ChatGPT, Claude) ou da IA da Anthropic que a Mya usa, e nos nomes internos do código.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se a pessoa puder dar outro nome à Mya (hoje "Nome" ainda não foi aprovado).'

@@ -142,7 +142,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -154,3 +154,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-061` Gus, 10/12/2026: Cada aba tem um cartão de sugestão da IA logo abaixo do cartão principal (lugar escolhido pelo Gus às 02:16Z, entre faixa fina, cartão no alto, bolha flutuante e fim da tela, porque no fim não ficaria óbvio), montado por regras com os dado… (thread da estratégia (projeto Homya), mensagem do Gus às 01:30Z ("esses cartoes da IA sugerindo ficaram muito bons ... gostei demais"), sobre os prints estrategia/prints-gpt-seda/ia-*.png)
 - `DEC-M-062` Gus, 10/12/2026: A IA do Homya fica só no Plus: o Grátis passa a ter 0 pedidos (saem os 3 de boas-vindas da DEC-M-052). O Grátis continua vendo as sugestões da IA de cada aba, que viram o convite do Plus mostrando o que se perde; o presente de 14 dias segu… (thread da estratégia (projeto Homya), cartão de decisão das 02:22Z, opção "Sim, IA só no Plus")
 - `DEC-M-069` Gus, 10/12/2026: A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5… (thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1))
+- `DEC-M-071` Gus, 10/12/2026: Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidad… (thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya")

@@ -279,9 +279,9 @@ describe('cota de pedidos da IA (v195)', () => {
     expect([pedidosDaResposta(0), pedidosDaResposta(2)]).toEqual([1, 3]);
   });
   it('sem Plus, o aviso convida para o Plus; no teste, diz que os pedidos do teste acabaram', () => {
-    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A IA do Homya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
+    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A Mya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
     const t = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: true, teste: true, motivo: 'pessoa' });
-    expect(t).toContain('Os 10 pedidos de IA do presente acabaram');
+    expect(t).toContain('Os 10 pedidos à Mya do presente acabaram');
   });
   it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
     const gratis = avisoDeLimite({ id: null, usados: 3, limite: 3, plus: false, motivo: 'pessoa' });
@@ -293,7 +293,7 @@ describe('cota de pedidos da IA (v195)', () => {
   it('o teto geral pausa sem culpar a pessoa', () => {
     const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });
     expect(t).toContain('pausada');
-    expect(t).not.toContain('pedidos de IA deste mês');
+    expect(t).not.toContain('pedidos à Mya deste mês');
   });
 });
 

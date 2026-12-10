@@ -40,11 +40,11 @@ export const PEDIDOS_DA_BUSCA = 3;
 export const pedidosDaResposta = (buscas: number) => (buscas > 0 ? PEDIDOS_DA_BUSCA : 1);
 export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'geral' | null };
 export function avisoDeLimite(c: Cota): string {
-  if (c.motivo === 'geral') return 'A IA do Homya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
-  if (c.teste) return `Os ${c.limite} pedidos de IA do presente acabaram. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
-  if (c.plus) return `Os ${c.limite} pedidos de IA deste mês acabaram. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
-  if (!c.limite) return `A IA do Homya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
-  return `Você usou os ${c.limite} pedidos de boas-vindas da IA. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
+  if (c.motivo === 'geral') return 'A Mya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  if (c.teste) return `Os ${c.limite} pedidos à Mya do presente acabaram. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
+  if (c.plus) return `Os ${c.limite} pedidos à Mya deste mês acabaram. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
+  if (!c.limite) return `A Mya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
+  return `Você usou os ${c.limite} pedidos de boas-vindas à Mya. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
 }
 export type Fonte = { url: string; titulo: string };
 
@@ -137,7 +137,7 @@ export const ferramentasDaIa = () =>
   });
 
 /** As regras fixas (sem dado nenhum da pessoa, para o cache da API valer entre pessoas). */
-export const INSTRUCOES = `Você é a IA do Homya, um app para quem mora junto organizar a casa (contas, orçamento do mês, tarefas e compras) e a
+export const INSTRUCOES = `Você é a Mya, a IA do Homya, um app para quem mora junto organizar a casa (contas, orçamento do mês, tarefas e compras) e a
 vida pessoal. Você conversa em português do Brasil dentro do app, como um amigo organizado que conhece bem a casa da pessoa.
 
 Como pensar:

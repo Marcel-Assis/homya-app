@@ -91,7 +91,7 @@ const FAQ_TODAS: [string, string][] = [
   ],
   ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças e as análises ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis. No limite, o que já existe continua.'],
   ['Por que o dinheiro da casa é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
-  ['A IA do Homya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Seu perfil, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
+  ['A Mya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Seu perfil, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
   ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago. O presente não precisa cancelar: ele acaba sozinho.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto.'],
 ];
@@ -198,7 +198,7 @@ export function resumoDoPlano(a: {
       return { titulo: 'Presente de Homya Plus', detalhe: `Vale até ${a.presenteAte}. Depois, volta ao Grátis sem cobrar nada.`, linhas: ia, botao: 'Ver os planos' };
     return {
       titulo: teste ? 'Homya Plus, no teste grátis' : 'Homya Plus',
-      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o teste.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a IA do Homya.',
+      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o teste.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
       linhas: ia,
       botao: 'Ver o seu plano',
     };
@@ -210,7 +210,7 @@ export function resumoDoPlano(a: {
   });
   return {
     titulo: PLAN_NAME.free,
-    detalhe: 'Finanças e a IA do Homya ficam no Plus. Veja quanto você já usou do Grátis.',
+    detalhe: 'Finanças e a Mya ficam no Plus. Veja quanto você já usou do Grátis.',
     linhas,
     botao: 'Ver o Homya Plus',
   };
