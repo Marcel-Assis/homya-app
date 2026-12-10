@@ -1452,7 +1452,7 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não achar o + no campo da IA, ou se o modo mercado não for usado.
-- id: DEC-M-065
+- id: DEC-M-067
   quem: Gus
   datas:
   - 10/12/2026
@@ -1465,7 +1465,7 @@ decisoes:
   - notificacoes
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não passar da abertura, ou se não achar onde chamar alguém para a casa.
-- id: DEC-M-066
+- id: DEC-M-068
   quem: Gus
   datas:
   - 10/12/2026
