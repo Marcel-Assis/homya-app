@@ -4,6 +4,11 @@
 |---|---|---|
 | Hoje | `src/app/(abas)/index.tsx`, `hoje` | página inicial |
 | Pessoal | rota `/eu`, chaves `eu` | era "Eu" e "Você" |
+| Finanças | rota `/financas`, módulo `dinheiro`, `useDinheiro` | era "Dinheiro" até 06/12/2026; `/dinheiro` leva para `/financas` |
+| Mya | peça `Mya` (`src/components/ui/mya`), módulo `assistente`, `supabase/functions/homya-mcp` | a IA do Homya (DEC-M-069, 071); no código segue "IA" (`usoIA`, `CampoIA`) |
+| Sua Mya | `/eu/mya`, `AparenciaMya`, chave `homya-mya` no aparelho | a aparência da Mya (forma, olhos, brilho…) |
+| Pedido (à Mya) | `PLAN_IA`, cota em % (`usoEmPorcento`) | cada mensagem que a Mya responde; só no Plus (DEC-M-062) |
+| Presente de 14 dias | `abrirPresente`, `presenteQueAcabou` | Plus Casa sem cartão, uma vez (DEC-M-052, 064) |
 | Casa | `household`, `households`, `casa` | o lar; até 6 moradores |
 | Morador, responsável, dependente | `members` (`role`) | |
 | Hábito | `goals` (kinds), `habitos` | o número do dia é o **alvo** |
@@ -14,6 +19,9 @@
 | Conta | `bills`, `bill_payments` | só a conta a pagar; o cadastro é a conta no Homya |
 | Gasto | `expenses` | do dia a dia |
 | Compra / Histórico | `purchases`, `purchase_items` | o que já foi comprado |
+| Lista (de Compras) | `shop_lists` (itens em `shop_others`) | existe mesmo vazia; Mercado, Farmácia (da casa) e Pessoal (só da pessoa) vêm prontas (v209) |
+| Levar para outra casa | RPC `mudar_de_casa` | Mover (com o histórico) ou Copiar (do zero) tarefa, conta, hábito ou lista (v209, v210) |
+| Tirar da casa | RPC `remover_morador` | só o responsável, nunca a si mesmo (v209) |
 | Bolso | `pockets`, `private` + `pocket` | Casa, Pessoal e os criados |
 | Pontos, nível, saldo | `points`, RPCs de pontos | |
 | Liga | `league_marks`, `house_seasons` | temporada = mês |

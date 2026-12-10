@@ -24,7 +24,7 @@ Palavras que levam aqui: plus, assinatura, assinar, plano, planos, grátis, limi
   dos hábitos, mais o que se perde sem o Plus (o mês sai da tela no dia 1) e "Agora não" por 30 dias. A cota da IA vem de `PLAN_IA`.
 - **Plus da casa toda** (Gus 05/12/2026: "um plano ativo libera plus pra casa toda"): `planoDe` vale para quem mora na casa de quem assinou.
   No banco (v197, aplicada 05/12/2026), `private.plus_de` vale para quem divide a casa com quem assinou e a cota da IA no Plus soma os
-  pedidos da casa (`private.grupo_da_ia`, v198: o grupo parte de quem assinou, igual para todos da casa). Preço R$ 19,90/mês ou R$ 179,90/ano, 500 pedidos por casa (DEC-M-036). A tela do Plus abre
+  pedidos da casa (`private.grupo_da_ia`, v198: o grupo parte de quem assinou, igual para todos da casa). O preço e a cota de 19,90 e 500 pedidos (DEC-M-036) foram trocados pelos dois planos da DEC-M-052 (Plus Casa R$ 24,90 com 300 pedidos; Plus Só Eu R$ 14,90 com 100), e a IA (a Mya) ficou só no Plus (DEC-M-062). A tela do Plus abre
   com `PreviaDaCasa` (o mês da casa de verdade, ou um exemplo quando ainda não há dados).
 <!-- /manual -->
 

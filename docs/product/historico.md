@@ -16,8 +16,17 @@
 | 17/11 | Parar tratamento do remédio |
 | 22/11 | Análises só com o que já saiu |
 | 24/11 | auditoria antes das lojas (docs/audit, PR #227); esta base de conhecimento (branch `docs/product-knowledge-architecture`) |
+| 24/11 | banco versionado no homya-app (ADR 0003, #230) e o pacote R1 de segurança e privacidade (#231) |
+| 26–28/11 | CI por impacto (#234); planos pessoais e Programas no Hoje (#242 a #258) |
+| 29/11–03/12 | "Homya 2": assistente com IA, conector da IA da pessoa (OAuth) e chat, atrás da flag `homya_2` (#290 a #337); hoje só histórico, menos o motor de blocos |
+| 04/12 | foco na casa (ADR 0009, #338); identidade **Homya Seda** (DEC-M-020): Hoje, menu de vidro, todas as abas e subpáginas em lotes (#339 a #363); ficha das lojas da 1.0 (#360) |
+| 05/12 | campo da IA acima do menu (#372), Plus que vende o resultado (#373), consentimento da IA (#368), Harmonia fora de vista e Mural à vista (#374) |
+| 06/12 | linguagem simples no app todo (#381), Pessoal privado (#383), Dinheiro vira **Finanças** e fica no Plus (#385), IA só no Plus (#388), blocos da IA de hábitos, treino e divisão |
+| 07/12 | dois planos, Plus Casa e Plus Só Eu, e o presente de 14 dias (DEC-M-052, #392, #397); Semana com a IA (#398, #401); aba Plus do painel do admin (#403); funções do Supabase publicadas pelo GitHub (#404) |
+| 08/12 | IA mais esperta (#408); correções do Android e dos widgets; séries do treino (#416) |
+| 10/12 | estratégia de produto (#417); funil no painel (#418); tela nova do Plus e análises só no Plus (DEC-M-064, #422, #423, #425); **redesenho** das 5 abas e das telas secundárias (DEC-M-066 a 068, #424, #426); a IA ganha nome e cara, a **Mya** (DEC-M-069, #427, #432, #436), e todo texto diz "Mya" (DEC-M-071, #435); Falta pagar sempre em destaque (DEC-M-070, #434); água pelo peso (#431); listas prontas, levar para outra casa e tirar morador (v209, v210, #433); Mya flutuante acima do + e mais personalizações (#437, #438) |
 
-## PRs mesclados na `main` (no clone desta branch: de 02/11 a 22/11)
+## PRs mesclados na `main` (de 02/11 a 22/11; os seguintes, resumidos na linha do tempo acima)
 | Dia | PR | Título |
 |---|---|---|
 | 22/11 | #225 | Análises só com o que já saiu, sem previsão |
