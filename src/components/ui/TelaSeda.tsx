@@ -5,7 +5,7 @@
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
 import { useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
-import { Bell, CalendarDays } from 'lucide-react-native';
+import { Bell } from 'lucide-react-native';
 import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useNavigation } from 'expo-router';
@@ -19,7 +19,6 @@ import { ALTURA_DO_CAMPO_EMBAIXO, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } fr
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
-import { BotaoGuia } from './GuiaSeda';
 import { MOV } from './Movimento';
 import { CampoIA } from './Seda';
 import { SobeComTeclado } from './Teclado';
@@ -39,14 +38,13 @@ type Props = {
   aoLadoDoTitulo?: ReactNode;
   /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
-  /* o campo da IA do alto (toda aba tem, sem botão de IA): a TelaSeda o põe no lugar certo do topo */
-  ia?: { sugestoes: string[]; aoTocar: () => void };
+  /* o campo da IA de baixo (toda aba tem, sem botão de IA). aoMais: o + dentro do campo, que abre o Criar da aba (redesenho
+     aprovado pelo Gus em 10/12/2026: o botão redondo flutuante saiu); dica: o convite que abre a fila de frases */
+  ia?: { sugestoes: string[]; aoTocar: () => void; aoMais?: () => void; dica?: string };
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
-  /* o ? do alto: abre o guia de uso da aba (GuiasSeda) */
-  ajuda?: () => void;
-  /* o calendário do alto (só no Hoje, Gus 07/12/2026): um botão redondo entre o ? e o sino que abre a Semana e o Mês */
-  calendario?: () => void;
+  /* (o ? e o calendário saíram do alto no redesenho de 10/12/2026: ficam só o sino e a foto, iguais em todas as abas; a Ajuda
+     mora no Seu perfil e a agenda abre pelo "Agenda" da lista do Hoje) */
   /* no lugar do campo da IA de baixo, quando a tela não tem campo: um botão fixo (no Grátis, o teste do Plus em Finanças,
      Gus 06/12/2026). Some e volta com o +, como o campo */
   fixo?: ReactNode;
@@ -55,7 +53,7 @@ type Props = {
 };
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, ajuda, calendario, fixo, aoRolarTela }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -100,18 +98,12 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             homya<Text style={{ color: cores.marca }}>.</Text>
           </Text>
           <View style={s.botoes}>
-            {ajuda ? <BotaoGuia onPress={ajuda} /> : null}
-            {calendario ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Calendário: a semana e o mês" onPress={calendario} style={[s.redondo, { borderColor: cores.borda }]}>
-                <CalendarDays color={cores.texto} size={tam(20)} strokeWidth={2} />
-              </Pressable>
-            ) : null}
             <SinoSeda />
             <VoceTopo />
           </View>
         </View>
         <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
-          {contexto.toUpperCase()}
+          {contexto}
         </Text>
         <View style={s.tituloLinha}>
           <Pressable
@@ -164,7 +156,7 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
 /* o campo de baixo com quantos pedidos da IA restam no mês (o último número que o servidor mandou, guardado no aparelho) */
 function CampoIAComContador({ ia }: { ia: NonNullable<Props['ia']> }) {
   const uso = useUsoGuardado();
-  return <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} contador={contadorDoCampo(uso, mesChave())} />;
+  return <CampoIA compacto solido sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoMais={ia.aoMais} dica={ia.dica} contador={contadorDoCampo(uso, mesChave())} />;
 }
 
 /* o sino num botão redondo de contorno fino; o número do que espera resposta no canto, invertido */
@@ -202,9 +194,9 @@ const s = StyleSheet.create({
   numero: { position: 'absolute', right: -tam(2), top: -tam(2), minWidth: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 2, paddingHorizontal: tam(3), alignItems: 'center', justifyContent: 'center' },
   numeroTexto: { fontSize: tam(10), fontFamily: FONTE.semi },
   novo: { position: 'absolute', right: tam(2), top: tam(2), width: tam(10), height: tam(10), borderRadius: tam(5), borderWidth: 2 },
-  contexto: { marginTop: ESPACO_SEDA[6], fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  contexto: { marginTop: ESPACO_SEDA[6], fontSize: tam(15), fontFamily: FONTE.regular },
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
   tituloToque: { flex: 1 },
-  titulo: { fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(1), fontFamily: FONTE.leve },
+  titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
   conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[6] },
 });

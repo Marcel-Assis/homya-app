@@ -12,7 +12,7 @@ import { useAvisos } from '@/dados/avisos';
 import { lerAparelho } from '@/dados/instalar';
 import { pedidoDeAvisos } from '@/dados/regras/avisos';
 import { gravar, ler } from '@/lib/guardado';
-import { Botao, CaixaDoIcone, Grupo, Icone, IconeTile, Janela, Texto, useAviso } from '@/components/ui';
+import { Botao, BotaoPilula, CaixaDoIcone, CartaoVidro, Grupo, Icone, IconeTile, Janela, LinhaSeda, Texto, useAviso } from '@/components/ui';
 import { JanelaInstalar } from './Instalar';
 
 const kDispensa = 'homya-avisos-pedir-dispensa';
@@ -38,7 +38,8 @@ const TEXTOS = {
   instalar: { titulo: 'Ligue as notificações', detalhe: 'No iPhone, pela Tela de Início' },
 } as const;
 
-export function AvisoLigarNotificacoes({ lugar, p }: { lugar: 'hoje' | 'perfil'; p?: ReturnType<typeof usePedidoDeAvisos> }) {
+/* seda: dentro da janela Avisos do sino (redesenho de 10/12/2026: o aviso saiu do meio do Hoje e virou o ponto no sino) */
+export function AvisoLigarNotificacoes({ lugar, p, seda }: { lugar: 'hoje' | 'perfil'; p?: ReturnType<typeof usePedidoDeAvisos>; seda?: boolean }) {
   const proprio = usePedidoDeAvisos(lugar);
   const { pedido, avisos, agoraNao } = p ?? proprio;
   const aviso = useAviso();
@@ -58,6 +59,21 @@ export function AvisoLigarNotificacoes({ lugar, p }: { lugar: 'hoje' | 'perfil';
     if (caso === 'liberar' && !avisos.naWeb) return avisos.abrirAjustesDoCelular();
     setJanela(caso === 'instalar' ? 'instalar' : 'liberar');
   };
+  if (seda)
+    return pedido ? (
+      <>
+        <CartaoVidro>
+          <LinhaSeda
+            icone={BellRing}
+            titulo={t.titulo}
+            detalhe={t.detalhe}
+            aoTocar={caso === 'ligar' ? undefined : tocar}
+            fim={caso === 'ligar' ? <BotaoPilula titulo={ligando ? 'Ligando…' : 'Ligar'} principal aoTocar={() => void ligar()} rotulo="Ligar as notificações" /> : undefined}
+          />
+        </CartaoVidro>
+        <JanelasDosAvisos janela={janela} aoFechar={() => setJanela('')} />
+      </>
+    ) : null;
   return (
     <>
       {pedido ? (

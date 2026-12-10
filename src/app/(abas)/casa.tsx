@@ -126,7 +126,6 @@ export default function Casa() {
 
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       contexto={nome}
       titulo="Esta semana"
       ia={{ sugestoes, aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('casa'))) }}

@@ -147,7 +147,7 @@ export const ALTURA_DO_CAMPO_EMBAIXO = 56;
 /* onde o campo da IA de baixo para: acima do menu de vidro, com o vão */
 export const BAIXO_DO_CAMPO_IA = tam(68) + tam(8) + tam(12);
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
-/* as sugestões do campo da IA trocam a cada 1,5 s (Gus, 04/12: "a cada 1 ou 2 segundos") */
-export const TROCA_DA_SUGESTAO_MS = 1500;
+/* as sugestões do campo da IA trocam a cada 3 s (era 1,5 s; redesenho da etapa 1 aprovado pelo Gus em 10/12/2026) */
+export const TROCA_DA_SUGESTAO_MS = 3000;
 /* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */
 export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as const;

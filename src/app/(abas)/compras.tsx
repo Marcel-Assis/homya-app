@@ -67,7 +67,6 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"

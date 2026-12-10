@@ -7,9 +7,9 @@ import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, 
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, SquarePen, Trash2 } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MarcaIA, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
 import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
@@ -149,7 +149,7 @@ function ExemploDaConversa() {
           </View>
           <View style={s.resposta}>
             <View style={s.quem}>
-              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+              <MarcaIA tamanho={16} />
               <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
             </View>
             <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
@@ -783,7 +783,7 @@ export default function Pedir() {
             ) : (
               <View key={m.id} style={s.resposta}>
                 <View style={s.quem}>
-                  <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+                  <MarcaIA tamanho={16} />
                   <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
                 </View>
                 {m.texto ? <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text> : null}
@@ -854,7 +854,7 @@ export default function Pedir() {
         {pensando && parcial ? (
           <View style={s.resposta}>
             <View style={s.quem}>
-              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
+              <MarcaIA tamanho={16} />
               <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
             </View>
             <Text style={[s.p, { color: cores.texto }]}>{parcial}</Text>
@@ -892,7 +892,7 @@ export default function Pedir() {
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
               <View style={s.campo}>
-                <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
+                <MarcaIA tamanho={20} />
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}

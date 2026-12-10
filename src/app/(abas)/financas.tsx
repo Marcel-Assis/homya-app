@@ -338,7 +338,6 @@ export default function Financas() {
 
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       contexto={dados.casa.nome ? `Finanças · ${dados.casa.nome}` : 'Finanças'}
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}

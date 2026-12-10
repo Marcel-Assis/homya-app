@@ -110,7 +110,6 @@ export default function Eu() {
 
   return (
     <TelaSeda
-      ajuda={guia.abrir}
       contexto="Pessoal"
       titulo={(casa.display_name || 'Você').split(/\s+/)[0]!}
       ia={{ sugestoes: sugestoesIA, aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
