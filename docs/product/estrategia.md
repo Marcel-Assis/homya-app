@@ -312,6 +312,10 @@ O Gus mandou 16 prints de telas sugeridas pelo ChatGPT e três ideias próprias.
 | Cartão "A IA pode resolver" no Hoje (Gus não gostou) | Adaptar | Sai o cartão; a sugestão mais urgente vira a frase fixa do campo da IA (EST-08) |
 | Dívida que vai completando a cada pagamento (Gus) | Já existe | "Quitar dívida" em Guardar e quitar, ligada a uma conta ou com "Paguei"; falta aparecer (EST-27) e a IA criar (EST-28) |
 
+Casos do cartão de sugestão da IA (EST-31), todos com dados que o app já tem: **Hoje** conta vencendo, tarefas atrasadas, a mesma tarefa que sempre atrasa, dia lotado; **Casa** tarefas sem dono, divisão desigual pelo tempo, tarefa que ninguém faz há semanas, morador novo sem tarefa, casa sem rotina de limpeza; **Finanças** conta acima da média, gasto que se repete e não é conta, limite perto de estourar, sobra negativa, dívida que dá para adiantar, acerto parado; **Compras** item de toda semana, preço que subiu, mercado mais barato, lista vazia perto do dia de costume; **Pessoal** treino abaixo do plano, sequência em risco, sono curto, objetivo de guardar atrasado. Cada toque é medido para saber quais convertem.
+
+Acerto de contas (Gus 10/12: "muito confuso"): proposta de regra única da casa (meio a meio, pela renda ou cada um as suas), só "Quem pagou?" por conta, acerto do mês em três linhas e "Acertamos" fechando o mês. Aguarda o Gus.
+
 
 ---
 
@@ -470,6 +474,9 @@ Pequenas e ligadas a uma frente. Cada uma precisa do ok antes de começar; as vi
 | EST-28 | A IA cria "quitar dívida" por frase (hoje `criar_meta` só tem guardar, número e contar) | IA | não |
 | EST-29 | "Ver como foi calculado" no acerto do mês | Confiança, Finanças | não |
 | EST-30 | Modo "Iniciar compra" no mercado, com total estimado × real | Compras | não |
+| EST-31 | Cartão de sugestão da IA no fim de cada tela, montado por regras (sem gastar pedido para aparecer): um por tela, o mais urgente; "Agora não" esconde por 30 dias; Grátis mostra o contador e, sem pedidos, vira convite do Plus com a perda; uns 25 casos (lista na 4.12). Gus gostou 10/12 | IA, conversão | não |
+| EST-32 | Proposta da IA com escolhas editáveis no cartão (quando, quem, marca por item, minutos, total). **Aprovada pelo Gus 10/12** para tudo o que for pertinente | IA | não |
+| EST-33 | Campo da IA mais leve: + dentro do campo, some ao rolar para baixo, folga no fim das listas, sem frases trocando | UX | não |
 
 ---
 
