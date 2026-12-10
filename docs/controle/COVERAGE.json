@@ -812,12 +812,6 @@
     "personalizacao"
    ]
   },
-  "src/app/(abas)/eu/plus.tsx#Pagina": {
-   "justificativa": "Corpo da rota; a rota está no catálogo",
-   "funcionalidadesDaRota": [
-    "plus"
-   ]
-  },
   "src/app/(abas)/financas/bolsos.tsx#PaginaBolsos": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -6122,9 +6116,9 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 113,
+   "total": 112,
    "ligados": 95,
-   "justificados": 18,
+   "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },

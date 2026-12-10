@@ -58,7 +58,7 @@ funcionalidades:
   - id: assistente.mya
     nome: Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %)
     aliases: [mya, mascote, seixo, brilho, sua mya, personalizar a mya, falar com a ia, microfone, ditado, fala transcrita, uso em porcentagem]
-    descricao: 'A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-067): o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês.'
+    descricao: 'A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-069): o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês.'
     onde: 'Campo da IA das abas, cartões de sugestão, chat (/pedir), Pessoal › Aparência › Sua Mya (/eu/mya). Guia: docs/product/padroes/mya.md'
     arquivos: ["src/app/(abas)/eu/mya.tsx", src/components/ui/mya/index.ts, src/components/ui/mya/Mya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/partes.ts, src/components/ui/mya/aparencia.ts, src/components/eu/SuaMya.tsx, src/dados/fala.ts, src/dados/regras/fala.ts, src/dados/regras/escritaDaMya.ts]
     simbolos: [src/components/ui/mya/pose.ts#pose, src/components/ui/mya/partes.ts#aparenciaValida, src/components/ui/mya/Mya.tsx#coresDoBrilho, src/dados/regras/usoIA.ts#usoEmPorcento, src/dados/regras/fala.ts#juntarFala, src/dados/regras/fala.ts#mensagemDoErroDaFala]

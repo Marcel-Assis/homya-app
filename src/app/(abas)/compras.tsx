@@ -294,7 +294,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           />
         </View>
         {/* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */}
-        {lojaSel && cm.previsto ? (
+        {/* trocar o mercado e ver onde sai mais barato compara preços: é do Plus (DEC-M-064) */}
+        {lojaSel && cm.previsto && !gratis ? (
           <Pressable accessibilityRole="button" accessibilityLabel={maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai cerca de ${brl(Math.round(maisBarata.p.total))}. Ver os mercados` : `Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
             <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>
               {maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai ~${brl(Math.round(maisBarata.p.total)).replace(/,00$/, '')}` : `Previsto no ${lojaSel.nome}`}
