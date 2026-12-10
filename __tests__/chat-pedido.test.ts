@@ -129,6 +129,16 @@ describe('editar o cartão antes de aplicar', () => {
     ];
     for (const [b, a] of casos) expect(resumoEditado(b, a, '')).toBe(resumoDaProposta(b, a));
     expect(Object.keys(CAMPOS_DO_CARTAO).sort()).toEqual(casos.map(([b]) => b).sort());
+    /* as pílulas do cartão (10/12/2026) mudam quem faz, a lista e a dívida: a frase segue a do servidor */
+    const pilulas: [string, Record<string, unknown>][] = [
+      ['criar_tarefa', { titulo: 'Louça', repetir_a_cada_dias: 2, so_minha: false, revezar: ['Bia', 'Rafa'], minutos: 10 }],
+      ['criar_tarefa', { titulo: 'Lixo', so_minha: false, quem_faz: 'eu', passos: ['Separar', 'Descer'] }],
+      ['criar_meta', { titulo: 'Cartão', tipo: 'divida', alvo: 3000, por_mes: 250, dia_vencimento: 10 }],
+      ['criar_meta', { titulo: 'Carro', tipo: 'divida', alvo: 20000, conta_id: 'x', so_minha: false }],
+      ['criar_meta', { titulo: 'Viagem', tipo: 'guardar', alvo: 5000, prazo: '2027-06-30' }],
+      ['adicionar_compras', { itens: [{ nome: 'Café' }, 'Leite'] }],
+    ];
+    for (const [b, a] of pilulas) expect(resumoEditado(b, a, '')).toBe(resumoDaProposta(b, a));
   });
   it('só a proposta aberta de criar se edita', () => {
     expect(editavel({ bloco: 'criar_tarefa', estado: 'aberta' })).toBe(true);

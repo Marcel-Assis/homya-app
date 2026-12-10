@@ -7,10 +7,12 @@ import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, 
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2 } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
+import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
+import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { esperaDoCartao } from '@/dados/regras/esperaDoChat';
 import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
@@ -172,10 +174,39 @@ function ExemploDaConversa() {
   );
 }
 
+/* a frase curta da linha quando as pílulas já dizem o resto (quando, quem faz, quem paga): o nome e o que as pílulas não mostram */
+const dmCurto = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
+function linhaCurta(p: PropostaNaConversa): { titulo: string; detalhe: string | null } {
+  const a = p.args;
+  const t = typeof a.titulo === 'string' && a.titulo.trim() ? a.titulo.trim() : null;
+  if (!t) return { titulo: p.resumo, detalhe: null };
+  const quando = [a.dia && a.dia !== hojeLocal() ? `a partir de ${dmCurto(a.dia)}` : '', typeof a.hora === 'string' ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
+  if (p.bloco === 'criar_tarefa') return { titulo: t, detalhe: [quando, Array.isArray(a.passos) && a.passos.length ? `${a.passos.length} passos` : ''].filter(Boolean).join(' · ') || null };
+  if (p.bloco === 'criar_conta')
+    return { titulo: t, detalhe: [typeof a.valor === 'number' ? `R$ ${a.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '', `vence dia ${a.dia_vencimento}`].filter(Boolean).join(' · ') };
+  if (p.bloco === 'criar_compromisso') return { titulo: t, detalhe: [dmCurto(a.dia), typeof a.hora === 'string' ? `às ${a.hora}` : ''].filter(Boolean).join(' ') || null };
+  return { titulo: p.resumo, detalhe: null };
+}
+
+/* Um cartão, uma mudança. Com escolhas (Gus 10/12/2026, print 8-ia-proposta): as pílulas mudam o pedido com um toque; a lista de
+   compras ganha a marca em cada item. Tocar na frase abre os campos (nome, dia, hora, valor), como antes. */
 function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoEditar }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void; aoEditar: Editar }) {
   const { cores } = useSeda();
   const [editando, setEditando] = useState(false);
   const aberta = p.estado === 'aberta' || p.estado === 'aplicando' || p.estado === 'falhou';
+  const muda = p.estado === 'aberta' && !editando;
+  const escolhas = useEscolhas(muda ? p.bloco : null, [p.args]);
+  const escolher = (e: Escolha, v: string) => {
+    const args = e.aplicar(p.args, v);
+    aoEditar(args, resumoEditado(p.bloco, args, p.resumo));
+  };
+  const lista = p.bloco === 'adicionar_compras' && aberta ? itensComMarca(p.args) : null;
+  const marcar = (nome: string) => {
+    const args = marcarItem(p.args, nome);
+    aoEditar(args, resumoEditado(p.bloco, args, p.resumo));
+  };
+  const vazia = !!lista && !lista.some(i => i.dentro);
+  const min = p.bloco === 'criar_tarefa' ? minutosDe(p.args) : null;
   const pilula =
     p.estado === 'aplicada' ? { tom: 'ok' as const, t: 'aplicada' } : p.estado === 'falhou' ? { tom: 'erro' as const, t: 'não deu' } : p.estado === 'desfeita' ? { tom: 'alerta' as const, t: 'desfeita' } : p.estado === 'incerta' ? { tom: 'alerta' as const, t: 'conferir' } : null;
   return (
@@ -191,17 +222,32 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
             accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}
             style={s.vazio}>
             <Text style={[s.propostaTitulo, { color: cores.texto }]}>{p.resumo}</Text>
+            {min ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{`~${tempo(min)} por vez`}</Text> : null}
           </Pressable>
           {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
         </View>
       )}
+      {lista ? (
+        <View style={s.itens}>
+          {lista.map(i => (
+            <View key={i.nome} style={s.item}>
+              <Text style={[s.itemNome, { color: i.dentro ? cores.texto : cores['texto-suave'] }, i.dentro ? null : s.riscada]} numberOfLines={1}>
+                {i.nome}
+              </Text>
+              {i.quantidade ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{i.quantidade}</Text> : null}
+              <Marca dentro={i.dentro} rotulo={`${i.nome}: ${i.dentro ? 'vai para a lista' : 'fica de fora'}`} aoTocar={p.estado === 'aberta' ? () => marcar(i.nome) : undefined} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {muda ? <Escolhas escolhas={escolhas} propostas={[p.args]} aoEscolher={escolher} /> : null}
       {p.nota && p.estado !== 'aberta' ? <Text style={[s.nota, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text> : null}
       {aberta && !editando ? (
         <>
           {SEM_VOLTA.has(p.bloco) ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Isto não tem desfazer por aqui.</Text> : null}
           <View style={s.duas}>
             <BotaoSeda titulo="Agora não" contorno disabled={p.estado === 'aplicando'} onPress={aoDispensar} />
-            <BotaoSeda titulo="Aplicar" enviando={p.estado === 'aplicando'} onPress={aoAplicar} rotulo={`Aplicar: ${p.resumo}`} />
+            <BotaoSeda titulo="Aplicar" enviando={p.estado === 'aplicando'} disabled={vazia} onPress={aoAplicar} rotulo={`Aplicar: ${p.resumo}`} />
           </View>
         </>
       ) : p.estado === 'aplicada' && p.desfazer ? (
@@ -216,8 +262,9 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
   );
 }
 
-/* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, com uma linha por mudança,
-   um Aplicar e um Desfazer para tudo. O que falhar fica marcado na linha e o Aplicar passa a tentar só o resto. */
+/* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, um Aplicar e um Desfazer para
+   tudo. Desde 10/12/2026 (Gus, print 8-ia-proposta), quando todas são do mesmo tipo, as pílulas valem para todas ("Quando" em cima,
+   "Quem faz" embaixo), cada linha tem a marca à direita para tirar ou voltar, os minutos de cada tarefa e o tempo total. */
 function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTirar, aoVoltar, aoEditar }: {
   ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void;
   aoTirar: (pid: string) => void; aoVoltar: (pid: string) => void; aoEditar: (pid: string, args: Record<string, unknown>, resumo: string) => void;
@@ -239,68 +286,94 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
             ? { tom: 'alerta' as const, t: 'desfeito' }
             : null;
   const dispensado = ps.every(p => p.estado === 'dispensada');
-  /* tirar uma linha (X) a deixa riscada com "Voltar"; antes de aplicar qualquer coisa, o cartão conta só as que ficam */
+  /* tirar uma linha deixa a marca vazia e o nome riscado; antes de aplicar qualquer coisa, o cartão conta só as que ficam */
   const tiradas = ps.filter(p => p.estado === 'dispensada').length;
   const mexendo = aplicando || desfazendo;
   const semVolta = ps.some(p => SEM_VOLTA.has(p.bloco) && (p.estado === 'aberta' || p.estado === 'falhou'));
+  /* as pílulas: só com todas do mesmo tipo, valendo para as que ainda estão abertas */
+  const tipos = new Set(ps.map(p => p.bloco));
+  const tipo = tipos.size === 1 ? ps[0].bloco : null;
+  const abertas = ps.filter(p => p.estado === 'aberta');
+  const argsAbertas = abertas.map(p => p.args);
+  const escolhas = useEscolhas(tipo && abertas.length && !mexendo && !editando ? tipo : null, argsAbertas);
+  const escolher = (e: Escolha, v: string) =>
+    abertas.forEach(p => {
+      const args = e.aplicar(p.args, v);
+      aoEditar(p.id, args, resumoEditado(p.bloco, args, p.resumo));
+    });
+  const curta = escolhas.length > 0;
+  const tarefas = tipo === 'criar_tarefa';
+  const soma = tarefas ? totalDoPacote(ps.filter(p => p.estado !== 'dispensada' && p.estado !== 'desfeita').map(p => p.args)) : null;
+  const n = total - tiradas;
   return (
     <CartaoVidro estilo={s.proposta}>
       <View style={s.propostaTopo}>
-        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{total - tiradas} MUDANÇA{total - tiradas === 1 ? '' : 'S'} JUNTAS</Text>
+        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{tarefas ? `${n} TAREFA${n === 1 ? '' : 'S'} NOVA${n === 1 ? '' : 'S'}` : `${n} MUDANÇA${n === 1 ? '' : 'S'} JUNTAS`}</Text>
         {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
       </View>
-      <View style={s.linhas}>
-        {ps.map(p =>
-          editando === p.id ? (
-            <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />
-          ) : (
-            <View key={p.id} style={s.linha}>
-              <View style={s.marca}>
-                {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
-              </View>
+      <Escolhas escolhas={escolhas.slice(0, 1)} propostas={argsAbertas} aoEscolher={escolher} />
+      {tarefas && curta ? <Text style={[s.rotuloGrupo, { color: cores['texto-suave'] }]}>Tarefas</Text> : null}
+      <View style={curta ? s.linhasJuntas : s.linhas}>
+        {ps.map(p => {
+          if (editando === p.id)
+            return <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />;
+          const L = curta ? linhaCurta(p) : { titulo: p.resumo, detalhe: null };
+          const min = p.bloco === 'criar_tarefa' ? minutosDe(p.args) : null;
+          const fora = p.estado === 'dispensada' || p.estado === 'desfeita';
+          return (
+            <View key={p.id} style={s.linhaPacote}>
               <Pressable
                 style={s.vazio}
                 disabled={!editavel(p) || mexendo}
                 onPress={() => setEditando(p.id)}
                 accessibilityRole={editavel(p) ? 'button' : undefined}
                 accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}>
-                <Text
-                  style={[
-                    s.linhaTexto,
-                    { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto },
-                    p.estado === 'dispensada' && !dispensado ? s.riscada : null,
-                  ]}>
-                  {p.resumo}
-                </Text>
+                <Text style={[s.linhaTexto, { color: fora ? cores['texto-suave'] : cores.texto }, p.estado === 'dispensada' && !dispensado ? s.riscada : null]}>{L.titulo}</Text>
+                {L.detalhe ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{L.detalhe}</Text> : null}
                 {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
                   <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
                 ) : null}
               </Pressable>
-              {p.estado === 'aberta' && !mexendo ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Tirar: ${p.resumo}`} onPress={() => aoTirar(p.id)} style={s.tirar}>
-                  <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
-                </Pressable>
-              ) : p.estado === 'dispensada' && !dispensado && !mexendo ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Voltar: ${p.resumo}`} onPress={() => aoVoltar(p.id)} style={s.tirar}>
-                  <Text style={[s.voltarLinha, { color: cores.texto }]}>Voltar</Text>
-                </Pressable>
+              {min ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{`${min} min`}</Text> : null}
+              {p.estado === 'aplicada' ? (
+                <Marca dentro feita rotulo={`${L.titulo}: aplicada`} />
+              ) : p.estado === 'aberta' ? (
+                <Marca dentro rotulo={`${L.titulo}: entra no Aplicar. Toque para tirar`} aoTocar={mexendo ? undefined : () => aoTirar(p.id)} />
+              ) : p.estado === 'dispensada' && !dispensado ? (
+                <Marca dentro={false} rotulo={`${L.titulo}: fica de fora. Toque para voltar`} aoTocar={mexendo ? undefined : () => aoVoltar(p.id)} />
               ) : null}
             </View>
-          ),
-        )}
+          );
+        })}
       </View>
+      <Escolhas escolhas={escolhas.slice(1)} propostas={argsAbertas} aoEscolher={escolher} />
+      {soma && !dispensado ? (
+        <>
+          <View style={[s.divisor, { backgroundColor: cores.linha }]} />
+          <View style={s.total}>
+            <Text style={[s.totalTexto, { color: cores.texto }]}>{soma.texto}</Text>
+            {soma.cada ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{soma.cada}</Text> : null}
+          </View>
+        </>
+      ) : null}
       {semVolta ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Concluir tarefa não tem desfazer por aqui.</Text> : null}
       {dispensado ? (
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
       ) : editando ? null /* enquanto uma linha está aberta, o Aplicar some (como no cartão único): o que se digita só vale depois do Pronto */ : aplicar.length || aplicando ? (
-        <View style={s.duas}>
-          {desfazer.length ? (
+        desfazer.length ? (
+          <View style={s.duas}>
             <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo || aplicando} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
-          ) : (
-            <BotaoSeda titulo="Agora não" contorno disabled={aplicando} onPress={aoDispensar} />
-          )}
-          <BotaoSeda titulo={feitas ? 'Aplicar o resto' : tiradas ? `Aplicar ${aplicar.length}` : 'Aplicar tudo'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
-        </View>
+            <BotaoSeda titulo="Aplicar o resto" enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+          </View>
+        ) : (
+          /* um Aplicar só, largo (print 8-ia-proposta); "Agora não" fica como link embaixo */
+          <View style={s.aplicarSo}>
+            <BotaoSeda titulo={feitas ? 'Aplicar o resto' : 'Aplicar'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+            <Pressable accessibilityRole="button" onPress={aoDispensar} disabled={aplicando} style={s.agoraNao}>
+              <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+            </Pressable>
+          </View>
+        )
       ) : desfazer.length ? (
         <View style={s.duas}>
           <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
@@ -925,15 +998,25 @@ const s = StyleSheet.create({
   fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   linhas: { marginTop: ESPACO_SEDA[3], gap: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
-  marca: { width: tam(18), height: tam(22), alignItems: 'center', justifyContent: 'center' },
-  ponto: { width: tam(6), height: tam(6), borderRadius: tam(3) },
   linhaTexto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
   notaLinha: { marginTop: tam(2), fontSize: tam(14), fontFamily: FONTE.regular },
   duas: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4] },
   vazio: { flex: 1 },
-  tirar: { minWidth: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginTop: -tam(11), marginRight: -tam(10) },
   riscada: { textDecorationLine: 'line-through' },
-  voltarLinha: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  /* o cartão com escolhas (print 8-ia-proposta): linhas mais juntas, minutos e a marca à direita, o total e um Aplicar largo */
+  linhasJuntas: { marginTop: ESPACO_SEDA[1] },
+  linhaPacote: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque + tam(4) },
+  rotuloGrupo: { marginTop: ESPACO_SEDA[3], fontSize: tam(14), fontFamily: FONTE.regular },
+  minutos: { fontSize: tam(15), fontFamily: FONTE.regular },
+  divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
+  total: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
+  totalTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.media },
+  aplicarSo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[1] },
+  agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
+  agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  itens: { marginTop: ESPACO_SEDA[2] },
+  item: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
+  itemNome: { flex: 1, fontSize: tam(16), fontFamily: FONTE.regular },
   edicao: { borderRadius: RAIO_SEDA.campo, padding: ESPACO_SEDA[3], gap: ESPACO_SEDA[2] },
   lado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   rotuloCampo: { fontSize: tam(13), fontFamily: FONTE.media, marginBottom: tam(4), marginLeft: tam(2) },

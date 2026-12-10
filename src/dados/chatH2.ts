@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
+import { semInternos } from './regras/escolhasDoCartao';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
 /* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
@@ -322,7 +323,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
 /** Aplica no servidor uma proposta (ou o caminho de volta dela). */
 export async function aplicarNoServidor(bloco: string, args: Record<string, unknown>, casa: string | null): Promise<{ ok: boolean; texto: string; desfazer: Desfazer }> {
   try {
-    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: { bloco, args }, ...(casa ? { casa } : {}) } });
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: { bloco, args: semInternos(args) }, ...(casa ? { casa } : {}) } });
     if (error || !data) return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
     return { ok: !!data.ok, texto: String(data.texto ?? ''), desfazer: data.desfazer ?? null };
   } catch {
@@ -337,7 +338,7 @@ export async function aplicarLoteNoServidor(itens: { bloco: string; args: Record
   const falhou = (): ResultadoAplicar[] => itens.map(() => ({ ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null }));
   if (!itens.length) return [];
   try {
-    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens, ...(casa ? { casa } : {}) } });
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens.map(i => ({ bloco: i.bloco, args: semInternos(i.args) })), ...(casa ? { casa } : {}) } });
     if (error || !data || !Array.isArray(data.resultados) || data.resultados.length !== itens.length) return falhou();
     return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: String(r?.texto ?? ''), desfazer: r?.desfazer ?? null }));
   } catch {
@@ -444,12 +445,33 @@ export function editarProposta(p: Pick<Proposta, 'bloco' | 'args'>, valores: Rec
 const dmBr = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
 const reaisBr = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 const aspas = (s: unknown) => (typeof s === 'string' && s.trim() ? `"${s.trim().slice(0, 60)}"` : '');
-/** A frase do cartão depois de editar (as mesmas palavras do resumoDaProposta do servidor, só para os blocos editáveis). */
+/* quem faz e os passos, com as mesmas palavras do servidor (vez e passosNoResumo em chat.ts) */
+const nomesBr = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => (x as string).trim().slice(0, 30)) : []);
+const vezBr = (a: Record<string, unknown>) => {
+  const r = nomesBr(a.revezar);
+  if (r.length >= 2) return `, revezando: ${r.join(', ')}`;
+  if (Array.isArray(a.revezar) && !r.length && a.quem_faz === undefined) return ', sem revezamento';
+  if (typeof a.quem_faz === 'string') return a.quem_faz.trim() ? `, quem faz: ${a.quem_faz.trim().slice(0, 30)}` : ', sem responsável';
+  return '';
+};
+const passosBr = (a: Record<string, unknown>) => {
+  if (!Array.isArray(a.passos)) return '';
+  const ps = a.passos.filter((x): x is string => typeof x === 'string');
+  return ps.length ? ` (passos: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? '…' : ''})` : ' (sem passos)';
+};
+/** A frase do cartão depois de editar ou de trocar uma pílula (as mesmas palavras do resumoDaProposta do servidor). */
 export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: string): string {
   const quando = [a.dia ? `em ${dmBr(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (bloco) {
-      case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}`;
+      case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vezBr(a)}${passosBr(a)}`;
+      case 'criar_meta':
+        if (a.tipo === 'divida') return `Quitar a dívida ${aspas(a.titulo)}: ${reaisBr(a.alvo)}${a.por_mes ? `, pagando ${reaisBr(a.por_mes)} por mês${a.dia_vencimento ? ` no dia ${a.dia_vencimento}` : ''}` : a.conta_id ? ', pela conta que já existe' : ''}${a.prazo ? ` até ${dmBr(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+        return `Criar a meta ${aspas(a.titulo)}: ${a.tipo === 'guardar' ? reaisBr(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dmBr(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+      case 'adicionar_compras': {
+        const itens = Array.isArray(a.itens) ? a.itens.map(i => (typeof i === 'string' ? i : (i as Record<string, unknown>)?.nome)).filter(x => typeof x === 'string') : [];
+        return `Pôr na lista: ${itens.slice(0, 6).join(', ')}${itens.length > 6 ? '…' : ''}`;
+      }
       case 'criar_compromisso': return `Marcar ${aspas(a.titulo)}${quando ? ' ' + quando : ''}`;
       case 'criar_habito': return `Criar o hábito ${aspas(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
       case 'criar_conta': return `Criar a conta ${aspas(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reaisBr(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;

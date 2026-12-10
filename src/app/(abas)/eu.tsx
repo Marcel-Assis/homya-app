@@ -14,6 +14,7 @@ import { Archive, CalendarDays, CalendarRange, ListChecks, ListTodo, NotebookPen
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { BotaoSeda, CartaoVidro, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -130,6 +131,9 @@ export default function Eu() {
           </CartaoVidro>
         ) : null}
 
+        {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+        {comIA ? <CartaoSugestaoIA tela="pessoal" /> : null}
+
         {/* 2. Os seus hábitos: um por linha, o toque do dia à direita */}
         {A && ctx && A.aneis.length ? (
           <SecaoSeda titulo="Seus hábitos" acao={{ titulo: 'Novo', aoTocar: () => novo(), rotulo: 'Adicionar hábito' }}>
@@ -168,6 +172,7 @@ export default function Eu() {
             ))}
           </CartaoVidro>
         </SecaoSeda>
+
       </View>
 
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />

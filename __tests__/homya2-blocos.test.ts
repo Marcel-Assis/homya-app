@@ -631,13 +631,32 @@ describe('hábitos e metas pela IA', () => {
 
   test('criar meta: tipos, prazo e só minha por padrão', () => {
     expect(lerNovaMeta({ titulo: 'Viagem', tipo: 'guardar', alvo: 3000, unidade: 'x' }, HOJE)).toEqual({
-      titulo: 'Viagem', kind: 'save', target: 3000, unit: null, start_value: null, due: null, private: true,
+      titulo: 'Viagem', kind: 'save', target: 3000, unit: null, start_value: null, due: null, private: true, parcela: null, conta: null,
     });
     expect(lerNovaMeta({ titulo: 'Peso', tipo: 'numero', alvo: 70, unidade: 'kg', inicio: 78, prazo: '2027-06-01', so_minha: false }, HOJE)).toMatchObject({
       kind: 'number', unit: 'kg', start_value: 78, due: '2027-06-01', private: false,
     });
     expect(lerNovaMeta({ titulo: 'Ler', tipo: 'contar', alvo: 12, prazo: '2026-01-01' }, HOJE)).toEqual({ erro: 'O prazo já passou.' });
     expect(lerNovaMeta({ titulo: 'Ler', tipo: 'outro', alvo: 12 }, HOJE)).toHaveProperty('erro');
+  });
+
+  test('quitar dívida por frase (EST-28): a parcela vira conta parcelada até acabar, ou liga a uma conta que já existe', () => {
+    // "devo 3 mil no cartão, pago 250 por mês" = 12 parcelas, no dia de hoje se ela não disse o dia
+    expect(lerNovaMeta({ titulo: 'Cartão', tipo: 'divida', alvo: 3000, por_mes: 250 }, HOJE)).toMatchObject({
+      kind: 'debt', target: 3000, unit: null, private: true, parcela: { valor: 250, dia: Number(HOJE.slice(8, 10)), parcelas: 12 }, conta: null,
+    });
+    // a última parcela menor conta como uma a mais; o dia que ela disse vale
+    expect(lerNovaMeta({ titulo: 'Empréstimo', tipo: 'divida', alvo: 1000, por_mes: 300, dia_vencimento: 10, so_minha: false }, HOJE)).toMatchObject({
+      parcela: { valor: 300, dia: 10, parcelas: 4 }, private: false,
+    });
+    // mais de 120 parcelas ou uma só: a conta se repete sem fim (o banco só aceita de 2 a 120)
+    expect(lerNovaMeta({ titulo: 'Casa', tipo: 'divida', alvo: 100000, por_mes: 500 }, HOJE)).toMatchObject({ parcela: { parcelas: null } });
+    const id = '11111111-2222-3333-4444-555555555555';
+    expect(lerNovaMeta({ titulo: 'Carro', tipo: 'divida', alvo: 20000, conta_id: id }, HOJE)).toMatchObject({ conta: id, parcela: null });
+    expect(lerNovaMeta({ titulo: 'Carro', tipo: 'divida', alvo: 20000, conta_id: id, por_mes: 100 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaMeta({ titulo: 'Cartão', tipo: 'divida', alvo: 200, por_mes: 300 }, HOJE)).toEqual({ erro: 'A parcela (por_mes) não pode passar do total da dívida.' });
+    expect(lerNovaMeta({ titulo: 'Viagem', tipo: 'guardar', alvo: 200, por_mes: 50 }, HOJE)).toHaveProperty('erro');
+    expect(lerNovaMeta({ titulo: 'Cartão', tipo: 'divida', alvo: 200, dia_vencimento: 5 }, HOJE)).toHaveProperty('erro');
   });
 });
 
