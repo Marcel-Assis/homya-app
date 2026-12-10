@@ -83,7 +83,7 @@ funcionalidades:
       evidencia: src/dados/loja.ts#lojaRestaurar
     - regra: 'Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido.'
       evidencia: src/dados/regras/planos.ts#PLAN_MONEY
-    - regra: 'A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, quem fez o quê, bolsos), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos. Os exemplos de hábitos e de meses anteriores esperam as análises novas.'
+    - regra: 'A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos.'
       evidencia: src/components/eu/Planos.tsx#usePlanos
     - regra: 'A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa. A página não tem o menu de baixo.'
       evidencia: src/dados/regras/planos.ts#presenteLivre

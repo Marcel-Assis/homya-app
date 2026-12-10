@@ -3,8 +3,7 @@
    planos (para quem bate numa trava) e a página Seu perfil › Homya Plus. Abre com o resultado ("A casa da Bia e do Rafa no automático"),
    mostra um exemplo para cada recurso do Plus (nunca mais de um), a tabela Grátis ou Plus, as perguntas e os preços. Embaixo, fixa desde
    o topo, a faixa "Começar 14 dias de presente · Sem cartão": no fim da rolagem ela fica logo abaixo dos preços, sem um segundo botão.
-   Textos sem termos técnicos: nada de "pedidos" nem de cotas. Os exemplos de hábitos e de meses anteriores esperam as análises novas do
-   Plus (PR #422) e entram com o visual de lá.
+   Textos sem termos técnicos: nada de "pedidos" nem de cotas. O exemplo dos hábitos usa o desenho da análise nova (DEC-M-063).
    O presente (abrir_presente) vale uma vez por pessoa e por casa; quem já usou vê "Assinar o Plus Casa", que compra pela loja
    (src/dados/loja.ts): o preço vem da loja, e embaixo ficam a frase da renovação, Restaurar compras e Gerenciar assinatura, como a Apple
    e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse. */
@@ -257,6 +256,34 @@ function Exemplos({ a, b }: { a: string; b: string }) {
         </CartaoVidro>
       </Exemplo>
 
+      <Exemplo titulo="Os meses anteriores, lado a lado" texto="Veja se a casa está gastando mais ou menos que antes, sem montar gráfico nenhum.">
+        <CartaoVidro>
+          <View style={s.miolo} accessible accessibilityLabel="Exemplo: gastos da casa por mês, de julho a dezembro; dezembro gastou R$ 410 a menos que outubro">
+            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Gastos da casa por mês</Text>
+            <View style={s.barras}>
+              {(
+                [
+                  ['jul', 0.62],
+                  ['ago', 0.7],
+                  ['set', 0.66],
+                  ['out', 0.84],
+                  ['nov', 0.72],
+                  ['dez', 0.7],
+                ] as const
+              ).map(([m, h], i, l) => (
+                <View key={m} style={s.barraCol}>
+                  <View style={s.barraFundo}>
+                    <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: i === l.length - 1 ? cores.ok : cores.barra }]} />
+                  </View>
+                  <Text style={[s.itemNota, { color: i === l.length - 1 ? cores.texto : cores['texto-suave'] }]}>{m}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={[s.itemNota, { color: cores.texto }]}>Dezembro: R$ 410 a menos que outubro.</Text>
+          </View>
+        </CartaoVidro>
+      </Exemplo>
+
       <Exemplo titulo="Quem fez o quê na casa" texto="Sem discussão de quem fez mais: o Homya mostra como as tarefas se dividiram no mês.">
         <CartaoVidro>
           <View style={s.miolo}>
@@ -287,6 +314,34 @@ function Exemplos({ a, b }: { a: string; b: string }) {
           <LinhaComIcone icone={Wallet} titulo="Viagem de julho" detalhe="R$ 1.850 de R$ 4.000" parte={0.46} />
           <DivisorSeda />
           <LinhaComIcone icone={CreditCard} titulo={`Trabalho de ${a}`} detalhe="R$ 620 de entrada este mês" parte={0.7} />
+        </CartaoVidro>
+      </Exemplo>
+
+      {/* o mesmo desenho da análise do hábito (AnaliseHabito, DEC-M-063): como você está, as barras com o alvo e o que a gente percebeu */}
+      <Exemplo titulo="Como vão os seus hábitos" texto="Para cada hábito, como você está, o que mudou e o que dá para melhorar nesta semana.">
+        <CartaoVidro>
+          <View style={s.miolo} accessible accessibilityLabel="Exemplo: beber água, 1,6 litro por dia nesta semana, 15% menos que a sua média; nos dias de meditar, a leitura rende mais">
+            <Rotulo>COMO VOCÊ ESTÁ</Rotulo>
+            <Text style={[s.frase, { color: cores.texto }]}>
+              {'Beber água nesta semana: 1,6 L por dia, '}
+              <Text style={{ color: cores.alerta }}>15% menos</Text>
+              {' que a sua média (1,9 L).'}
+            </Text>
+            <View style={s.barrasHabito}>
+              <View style={[s.alvo, { borderColor: cores['texto-suave'] }]} />
+              {[0.9, 0.86, 0.8, 0.76, 0.72, 0.66, 0.5].map((h, i, l) => (
+                <View key={i} style={s.barraCol}>
+                  <View style={s.barraFundo}>
+                    <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: cores.ok, opacity: i === l.length - 1 ? 1 : 0.45 }]} />
+                  </View>
+                </View>
+              ))}
+            </View>
+            <DivisorSeda />
+            <Text style={[s.rotulo, { color: cores.marca }]}>O QUE A GENTE PERCEBEU</Text>
+            <Text style={[s.item, { color: cores.texto }]}>Nos dias de Meditar, a Leitura rende mais</Text>
+            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>22 páginas nos dias de Meditar, contra 7 nos outros.</Text>
+          </View>
         </CartaoVidro>
       </Exemplo>
     </>
@@ -581,6 +636,12 @@ const s = StyleSheet.create({
   avatar: { width: tam(32), height: tam(32), borderRadius: tam(16), alignItems: 'center', justifyContent: 'center' },
   avatarLetra: { fontSize: tam(13), fontFamily: FONTE.semi },
   flex: { flex: 1 },
+  barras: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(130) },
+  barrasHabito: { flexDirection: 'row', gap: ESPACO_SEDA[3], height: tam(100) },
+  barraCol: { flex: 1, alignItems: 'center', gap: ESPACO_SEDA[2] },
+  barraFundo: { flex: 1, width: '100%', justifyContent: 'flex-end' },
+  barraMes: { width: '100%', borderRadius: tam(6) },
+  alvo: { position: 'absolute', left: 0, right: 0, top: '20%', borderTopWidth: 1, borderStyle: 'dashed', zIndex: 1 },
   precos: { gap: ESPACO_SEDA[4] },
   planos: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   plano: { flex: 1, borderRadius: tam(18), padding: ESPACO_SEDA[4], gap: tam(4), minHeight: ESPACO_SEDA.toque, alignItems: 'flex-start' },
