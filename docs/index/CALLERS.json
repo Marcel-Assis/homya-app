@@ -562,6 +562,7 @@
   "src/dados/chatH2.ts#novaConversaId": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.apagarConversa","src/app/(abas)/pedir.tsx#Pedir.novaConversa"],
   "src/dados/chatH2.ts#perguntar": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.responder"],
   "src/dados/chatH2.ts#quandoDaConversa": ["src/app/(abas)/pedir.tsx#Pedir"],
+  "src/dados/chatH2.ts#recentesParaEnviar": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.responder"],
   "src/dados/chatH2.ts#textoDoUso": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/dados/consentimentoIA.ts#aceitarConsentimentoIA": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.aceitar"],
   "src/dados/consentimentoIA.ts#lerConsentimentoIA": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/voce.tsx#SeuPerfil"],

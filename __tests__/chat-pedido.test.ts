@@ -220,3 +220,19 @@ describe('aviso de espera do chat (Gus 08/12/2026)', () => {
     expect(esperaDoCartao('Seu dia está livre.')).toBe('Terminando a resposta…');
   });
 });
+
+/* lembrar das últimas conversas (Gus 10/12/2026): o resumo de uma conversa guardada é curto e diz o que a pessoa fez com cada cartão */
+test('resumo da conversa: pedidos da pessoa e o que foi feito com os cartões', () => {
+  const { resumoDaConversa } = require('../src/dados/chatH2');
+  const ms = [
+    { id: '1', papel: 'pessoa', texto: 'Monta a faxina da semana', em: '2026-12-09T10:00:00Z' },
+    { id: '2', papel: 'homya', texto: 'Preparei.', em: '2026-12-09T10:00:05Z', propostas: [
+      { id: 'p1', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Banheiro"', estado: 'aplicada' },
+      { id: 'p2', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Vidros"', estado: 'dispensada' },
+      { id: 'p3', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Falhou"', estado: 'falhou' },
+    ] },
+    { id: '3', papel: 'pessoa', texto: 'falhou', em: '2026-12-09T10:01:00Z', falha: true },
+  ];
+  expect(resumoDaConversa(ms)).toBe('pediu: Monta a faxina da semana. cartões: Criar a tarefa "Banheiro" (aplicado); Criar a tarefa "Vidros" (não quis)');
+  expect(resumoDaConversa([])).toBe('');
+});

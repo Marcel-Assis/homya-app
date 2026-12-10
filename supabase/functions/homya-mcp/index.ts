@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -56,7 +56,7 @@ const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome própri
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
 // teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
-const RESERVA_CHAT = 60_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando, e as 2 buscas na web)
+const RESERVA_CHAT = 100_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando alto, contexto maior e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
 type Desfazer = { bloco: string; args: Json } | null;
@@ -529,6 +529,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   }
 
   const mensagens = lerConversa(corpo.mensagens);
+  const recentes = lerRecentes(corpo.recentes); // as últimas conversas, guardadas no aparelho: só para a IA não começar do zero
   const agora = typeof corpo.agora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corpo.agora) ? corpo.agora : "";
   if (!mensagens) return resp({ error: "conversa inválida" }, 400);
   if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
@@ -557,21 +558,32 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       const mais = (n: number) => new Date(d.getTime() + n * 86_400_000).toISOString().slice(0, 10);
       /* mais contexto de saída (Gus 08/12/2026: "não tem contexto do usuário"): as tarefas abertas todas (com id, quem faz e se
          repetem), os gastos e o plano do mês; assim a IA responde e muda sem precisar ler antes, e não chuta id */
-      const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria, abertas, gastos, plano] = await Promise.all([
+      /* mais contexto ainda (Gus 10/12/2026: "trabalhando com poucas informações"): o mês passado (para comparar sem ler antes), a renda,
+         quem faz o quê na casa e o preço do que a casa mais compra; e as listas grandes não são mais cortadas no meio */
+      const mesPassado = (() => { const [a, m] = c.hoje.slice(0, 7).split("-").map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`; })();
+      const [perfil, rotina, habitos, metas, dia, feitas, proximos, contas, memoria, abertas, gastos, plano, renda, divisao, precos, gastosAntes] = await Promise.all([
         ler("ver_perfil"), ler("ver_rotina"), ler("ver_habitos"), ler("ver_metas"), ler("ver_dia"),
         ler("ver_tarefas", { situacao: "feitas", de: mais(-7), ate: mais(-1) }), ler("ver_periodo", { de: mais(1), ate: mais(7) }), ler("ver_contas"), ler("ver_memoria"),
         ler("ver_tarefas", { situacao: "abertas" }), ler("ver_gastos"), ler("ver_plano"),
+        ler("ver_renda"), ler("ver_divisao", { dias: 30 }), ler("ver_precos"), ler("ver_gastos", { mes: mesPassado }),
       ]);
+      // do mês passado só o total e o total por tipo (as duas primeiras linhas): o bastante para comparar
+      const resumoDoMesPassado = gastosAntes.split("\n").slice(0, 2).join("\n");
       const contexto = blocoDeContexto(c.hoje, agora || "?", [
-        ["O que a pessoa pediu para lembrar", memoria], ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia],
-        ["Feito nos últimos 7 dias", feitas], ["Próximos 7 dias", proximos], ["Tarefas abertas", abertas], ["Contas do mês", contas], ["Gastos do mês", gastos], ["Plano do mês da casa", plano],
+        ["O que a pessoa pediu para lembrar", memoria], ["Conversas recentes com você (do aparelho dela)", recentes, 2500],
+        ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia, 6000, "ver_dia"],
+        ["Feito nos últimos 7 dias", feitas, 5000, "ver_tarefas (situacao feitas)"], ["Próximos 7 dias", proximos, 6000, "ver_periodo"],
+        ["Tarefas abertas", abertas, 14000, "ver_tarefas com busca"], ["Quem faz o quê na casa (30 dias)", divisao, 3000, "ver_divisao"],
+        ["Contas do mês", contas, 6000, "ver_contas"], ["Gastos do mês", gastos, 6000, "ver_gastos com busca"], ["Gastos do mês passado", resumoDoMesPassado],
+        ["Renda do mês", renda], ["Plano do mês da casa", plano], ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca"],
       ]);
-      const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 30_000, maxRetries: 1 });
+      const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }); // 45 s: pensando mais, a volta longa passava de 30
       const ia: ChamarIa = async (p, aoPedaco) => {
         const params = {
           /* pensar antes (Gus 08/12/2026: "ela não pensa"): effort médio, o padrão do Haiku 5.5; com low ela respondia sem pensar.
-             O limite de saída subiu para o pensamento não comer a resposta (era 3000) */
-          model: MODELO_CHAT, max_tokens: 8000, output_config: { effort: (Deno.env.get("HOMYA_CHAT_ESFORCO") ?? "medium") as "low" | "medium" | "high" },
+             Alto desde 10/12/2026 ("ainda acho que ela tá burrinha"): pensa mais nos planos, custa uns R$ 0,004 a mais por pedido.
+             A saída subiu junto (era 8000) para o pensamento não comer a resposta; HOMYA_CHAT_ESFORCO volta para medium sem publicar de novo */
+          model: MODELO_CHAT, max_tokens: 12000, output_config: { effort: (Deno.env.get("HOMYA_CHAT_ESFORCO") ?? "high") as "low" | "medium" | "high" },
           system: p.system as Anthropic.TextBlockParam[], messages: p.messages as Anthropic.MessageParam[], tools: p.tools as Anthropic.ToolUnion[],
         } as Anthropic.MessageCreateParamsNonStreaming;
         if (!aoPedaco) return await cliente.messages.create(params) as unknown as Awaited<ReturnType<ChamarIa>>;

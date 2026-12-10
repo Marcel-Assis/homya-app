@@ -42,7 +42,7 @@ export function lerDestaque(v: unknown): Destaque | null {
 const idsDa = (args: Record<string, unknown>) =>
   Object.entries(args).filter(([k, v]) => k.endsWith('_id') && typeof v === 'string').map(([k, v]) => `${k} ${v}`).join(', ');
 
-export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
+export const MAX_LETRAS = 2000; // o mesmo limite do servidor (chat.ts): dá para colar a lista da planilha ou um extrato (Gus 10/12/2026)
 const GUARDAR = 60; // mensagens que ficam no aparelho
 const chave = (eu: string) => `homya.h2.chat.${eu}`;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -156,6 +156,24 @@ export function historicoParaEnviar(ms: MensagemChat[]) {
       m.propostas?.length ? `(Propostas: ${m.propostas.map(p => `${p.resumo} [${p.estado}]${idsDa(p.args) ? ` {${p.bloco}: ${idsDa(p.args)}}` : ''}`).join('; ')})` : '',
     ].filter(Boolean).join('\n'),
   }));
+}
+
+/* Lembrar das últimas conversas (Gus 10/12/2026, lote A da "IA menos limitada"): conversa nova começava do zero. Vai o título,
+   o dia e o que ficou de cada uma das 3 últimas (o que a pessoa pediu e o que foi aplicado), já guardadas neste aparelho. */
+export type Recente = { titulo: string; quando: string; resumo: string };
+export const MAX_RECENTES = 3;
+const ESTADO_NO_RESUMO: Partial<Record<EstadoProposta, string>> = { aplicada: 'aplicado', desfeita: 'desfeito', dispensada: 'não quis', aberta: 'não aplicado' };
+/** O que ficou de uma conversa, curto: os pedidos da pessoa e as propostas com o que ela fez com cada uma. */
+export function resumoDaConversa(ms: MensagemChat[]): string {
+  const pedidos = ms.filter(m => m.papel === 'pessoa' && !m.falha).map(m => m.texto.replace(/\s+/g, ' ').trim().slice(0, 120)).slice(-3);
+  const props = ms.flatMap(m => m.propostas ?? []).filter(p => ESTADO_NO_RESUMO[p.estado]).slice(-6)
+    .map(p => `${p.resumo} (${ESTADO_NO_RESUMO[p.estado]})`);
+  return [pedidos.length ? `pediu: ${pedidos.join(' / ')}` : '', props.length ? `cartões: ${props.join('; ')}` : ''].filter(Boolean).join('. ').slice(0, 700);
+}
+export async function recentesParaEnviar(eu: string, atual: string): Promise<Recente[]> {
+  const lista = (await lerConversas(eu)).filter(c => c.id !== atual).slice(0, MAX_RECENTES);
+  const rs = await Promise.all(lista.map(async c => ({ titulo: c.titulo, quando: String(c.em).slice(0, 10), resumo: resumoDaConversa(await lerConversaLocal(eu, c.id)) })));
+  return rs.filter(r => r.resumo);
 }
 
 const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -273,7 +291,7 @@ export async function buscarUso(): Promise<UsoIA | null> {
 
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
  *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
-export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu'): Promise<MensagemChat> {
+export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu', recentes: Recente[] = []): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = [], destaque: Destaque | null = null): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
@@ -283,7 +301,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
     ...(falha ? { falha } : {}),
   });
   const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
-  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}) };
+  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}), ...(recentes.length ? { recentes } : {}) };
   try {
     let data: Record<string, unknown> | null = null;
     if (aoParcial) data = await perguntarAosPoucos(corpo, aoParcial).catch(() => null);
