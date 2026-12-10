@@ -1426,3 +1426,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: 'Se a conversão do convite do Plus nas sugestões da IA for baixa, ou se o custo da IA cair o bastante para voltar a dar pedidos de amostra.'
+- id: DEC-M-063
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Melhorar as métricas das páginas internas" (projeto Homya), mensagens do Gus às 02:50Z ("mesmo no gratis nao deverá ter nada de análise, tudo o que for análise será trancado pro plus"; "a IA sugere melhorias nas analises tambem?"), 02:52Z ("perfeito") e 02:56Z ("ok", lote 1 com os dados que já existem)'
+  texto: 'Cada página de hábito responde a como você está, o que a gente percebeu (padrões por regras, sem IA) e uma sugestão para a semana, que vem da IA de domingo quando existe. A Sua semana vira o painel de produtividade (semana em dia, seu ritmo, o que se liga com o quê) e o Seu mês ganha o mês em dia. Toda análise é do Plus: no Grátis fica só o que a pessoa fez (hoje, calendário, histórico), e a faixa do Plus diz o que já está pronto com os dados dela. Depois, um lote com 4 dados novos (hora de cada copo, como acordou, esforço e tempo do treino, hora do hábito).'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a conversão do Plus não subir depois de 60 dias de lojas, ou se as descobertas parecerem erradas para quem testa.
