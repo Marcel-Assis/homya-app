@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Sparkles } from 'lucide-react-native';
+import { ChevronRight, Sparkles } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -26,7 +26,10 @@ import { tam } from '@/tema/escala';
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
-export function CartaoSugestaoIA({ tela }: { tela: TelaDoCartao }) {
+/* jeito: 'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
+export type JeitoDoCartao = 'cartao' | 'faixa' | 'bolha';
+
+export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores } = useSeda();
@@ -36,6 +39,7 @@ export function CartaoSugestaoIA({ tela }: { tela: TelaDoCartao }) {
   const guardar = useGuardar('tudo');
   const [escondidos, setEscondidos] = useState<Record<string, string> | null>(null);
   const [planos, setPlanos] = useState(false);
+  const [aberto, setAberto] = useState(false);
   const chave = `homya-ia-cartao-fora-${eu ?? ''}`;
   useEffect(() => {
     if (eu) ler<Record<string, string>>(chave, {}).then(setEscondidos);
@@ -79,6 +83,73 @@ export function CartaoSugestaoIA({ tela }: { tela: TelaDoCartao }) {
       },
     });
   };
+  const corpo = (
+    <>
+      <Text style={[s.frase, { color: cores.texto }]}>{frase}</Text>
+      <View style={s.botoes}>
+        <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+          <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+        </Pressable>
+      </View>
+    </>
+  );
+  const pilula = G ? (
+    <View style={[s.pilula, { backgroundColor: cores.superficie }]}>
+      <Text style={[s.pilulaTexto, { color: cores['texto-suave'] }]}>{G.pilula}</Text>
+    </View>
+  ) : null;
+  const janela = (
+    <JanelaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)}>
+      {pilula ? <View style={s.pilulaNaJanela}>{pilula}</View> : null}
+      {corpo}
+    </JanelaSeda>
+  );
+  const plus = planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null;
+
+  if (jeito === 'faixa')
+    return (
+      <>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da IA: ${c.fato}`} onPress={() => setAberto(true)}>
+          <CartaoVidro>
+            <View style={s.faixa}>
+              <Sparkles color={cores.texto} size={tam(18)} strokeWidth={2} />
+              <View style={s.faixaTextos}>
+                <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA IA</Text>
+                <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
+                  {c.fato}
+                </Text>
+              </View>
+              <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+            </View>
+          </CartaoVidro>
+        </Pressable>
+        {janela}
+        {plus}
+      </>
+    );
+
+  if (jeito === 'bolha')
+    return (
+      <>
+        <View pointerEvents="box-none" style={s.bolhaLugar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`A IA tem uma ideia: ${c.fato}`}
+            onPress={() => setAberto(true)}
+            style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+            <Sparkles color={cores.texto} size={tam(16)} strokeWidth={2} />
+            <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
+              {c.titulo}
+            </Text>
+            <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+          </Pressable>
+        </View>
+        {janela}
+        {plus}
+      </>
+    );
+
   return (
     <>
       <CartaoVidro>
@@ -87,21 +158,11 @@ export function CartaoSugestaoIA({ tela }: { tela: TelaDoCartao }) {
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
             {c.titulo}
           </Text>
-          {G ? (
-            <View style={[s.pilula, { backgroundColor: cores.superficie }]}>
-              <Text style={[s.pilulaTexto, { color: cores['texto-suave'] }]}>{G.pilula}</Text>
-            </View>
-          ) : null}
+          {pilula}
         </View>
-        <Text style={[s.frase, { color: cores.texto }]}>{frase}</Text>
-        <View style={s.botoes}>
-          <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={tocar} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={s.agoraNao}>
-            <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
-          </Pressable>
-        </View>
+        {corpo}
       </CartaoVidro>
-      {planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null}
+      {plus}
     </>
   );
 }
@@ -115,4 +176,21 @@ const s = StyleSheet.create({
   botoes: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[1] },
   agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  pilulaNaJanela: { alignItems: 'flex-start' },
+  faixa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  faixaTextos: { flex: 1, gap: tam(2) },
+  faixaRotulo: { fontSize: tam(12), letterSpacing: 1.2, fontFamily: FONTE.media },
+  faixaTexto: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  bolhaLugar: { position: 'absolute', left: 0, right: 0, bottom: tam(200), alignItems: 'center' },
+  bolha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ESPACO_SEDA[2],
+    minHeight: ESPACO_SEDA.toque,
+    maxWidth: '86%',
+    paddingHorizontal: ESPACO_SEDA[4],
+    borderRadius: RAIO_SEDA.pilula,
+    borderWidth: 1,
+  },
+  bolhaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.media },
 });
