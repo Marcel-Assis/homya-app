@@ -7,7 +7,7 @@ describe('preços e cotas aprovados (Gus 06/12 20:32Z)', () => {
   it('Casa R$24,90/R$219,90 com 300 pedidos; Só Eu R$14,90/R$129,90 com 100', () => {
     expect(PLAN_MONEY.plus).toEqual({ mes: 24.9, ano: 219.9 });
     expect(PLAN_MONEY.eu).toEqual({ mes: 14.9, ano: 129.9 });
-    expect(PLAN_IA).toMatchObject({ gratis: 3, teste: 10, plus: 300, eu: 100 });
+    expect(PLAN_IA).toMatchObject({ gratis: 0, teste: 10, plus: 300, eu: 100 }); // Grátis sem pedidos (DEC-M-062)
   });
   it('o anual sai mais barato: meses grátis e economia', () => {
     expect(mesesGratisNoAnual('plus')).toBe(3);

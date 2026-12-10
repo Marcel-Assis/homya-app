@@ -274,8 +274,8 @@ describe('resposta aos poucos', () => {
 });
 
 describe('cota de pedidos da IA (v195)', () => {
-  it('planos novos (v202): Grátis 3 de boas-vindas, presente 10 em 14 dias, Plus Casa 300, Só Eu 100, busca vale 3', () => {
-    expect([PEDIDOS_GRATIS, PEDIDOS_TESTE, PEDIDOS_PLUS, PEDIDOS_EU]).toEqual([3, 10, 300, 100]);
+  it('planos novos (v202, DEC-M-062): Grátis sem pedidos, presente 10 em 14 dias, Plus Casa 300, Só Eu 100, busca vale 3', () => {
+    expect([PEDIDOS_GRATIS, PEDIDOS_TESTE, PEDIDOS_PLUS, PEDIDOS_EU]).toEqual([0, 10, 300, 100]);
     expect([pedidosDaResposta(0), pedidosDaResposta(2)]).toEqual([1, 3]);
   });
   it('sem Plus, o aviso convida para o Plus; no teste, diz que os pedidos do teste acabaram', () => {

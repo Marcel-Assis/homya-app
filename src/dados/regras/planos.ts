@@ -57,7 +57,8 @@ export const fraseDoLimite = (k: string) => {
    nos 7 dias grátis, 10 no total (Gus 06/12 20:32Z: Plus 300, teste 10), para o teste não pesar no custo */
 /* o Plus Só Eu tem 100 por mês, só da pessoa (Gus, 06/12/2026, cartão das 20:32Z) */
 /* Grátis: 3 pedidos de boas-vindas, uma vez só (v202, Gus 06/12/2026): o servidor conta desde sempre, não volta no dia 1 */
-export const PLAN_IA = { gratis: 3, teste: 10, plus: 300, eu: 100 } as const;
+/* IA só no Plus (Gus 10/12/2026, DEC-M-062): o Grátis não tem pedidos; vê as sugestões da IA com o convite do Plus */
+export const PLAN_IA = { gratis: 0, teste: 10, plus: 300, eu: 100 } as const;
 export const PLAN_PLUS = [
   'Finanças da casa: contas, quem paga, o orçamento do mês, quem deve para quem e limites',
   `A IA do Homya com ${PLAN_IA.plus} pedidos por mês para a casa`,
@@ -109,7 +110,7 @@ export const mesesGratisNoAnual = (t: TipoPlus = 'plus') => Math.floor((PLAN_MON
 /* a linha dos pedidos acompanha o plano escolhido (Casa 300, Só Eu 100) */
 export const tabelaPlus = (tipo: TipoPlus = 'plus'): [string, string, string][] => [
   ['Finanças da casa: contas, quem paga, o mês fechado', '', '✓'],
-  ['Pedidos à IA (no Grátis, só os primeiros)', `${PLAN_IA.gratis}`, `${PLAN_IA[tipo]} por mês`],
+  ['Pedidos à IA', '', `${PLAN_IA[tipo]} por mês`],
   ['Tarefas que se repetem sozinhas', '3', 'todas'],
   ['Hábitos', '3', 'todos'],
   ['Preço de cada item, por mercado', '', '✓'],
