@@ -28,9 +28,9 @@ import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-/* a Mya por cima do cartão: 56 px, centro a 46 px da borda esquerda, 58% dela acima da borda de cima */
+/* a Mya por cima do cartão: 56 px, centro a 46 px da borda esquerda, 70% dela acima da borda de cima (para o cartão ficar baixo) */
 const MYA_NO_CARTAO = tam(56);
-const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.58);
+const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.7);
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
@@ -38,7 +38,7 @@ const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
    'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
 export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha';
 /* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
-export const botaoDaLinha = (botao: string) => (botao.length <= 10 ? botao : 'Ver');
+export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ver');
 
 export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
   const router = useRouter();
@@ -148,9 +148,15 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
           <ContornoNeon raio={RAIO_SEDA.cartao}>
             <CartaoVidro estilo={s.linhaCartao}>
               <View style={s.linha}>
-                <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={3}>
-                  {c.fato}
-                </Text>
+                {/* o dado e a sugestão (Gus 10/12/2026: só o dado não parecia sugestão); o dado menor, a sugestão em destaque */}
+                <View style={s.linhaTextos}>
+                  <Text style={[s.linhaDado, { color: cores['texto-suave'] }]} numberOfLines={2}>
+                    {c.fato}
+                  </Text>
+                  <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={2}>
+                    {c.oferta}
+                  </Text>
+                </View>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={curto ? `${c.botao} com a IA: ${c.oferta}` : `Ver a ideia da IA: ${c.fato}`}
@@ -262,9 +268,11 @@ const s = StyleSheet.create({
   linhaLugar: { marginTop: MYA_ACIMA },
   linhaMya: { position: 'absolute', top: -MYA_ACIMA, left: tam(46) - MYA_NO_CARTAO / 2 },
   /* o mesmo espaço em cima e embaixo (Gus 10/12/2026): o de cima já deixa o texto começar abaixo da Mya */
-  linhaCartao: { paddingVertical: MYA_NO_CARTAO - MYA_ACIMA },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginVertical: -ESPACO_SEDA[2], marginRight: -ESPACO_SEDA[3] },
-  linhaTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  linhaCartao: { paddingVertical: ESPACO_SEDA[4] },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginRight: -ESPACO_SEDA[3] },
+  linhaTextos: { flex: 1, gap: tam(2) },
+  linhaDado: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
+  linhaTexto: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.media },
   linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
   linhaBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   linhaFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
