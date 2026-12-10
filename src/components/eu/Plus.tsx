@@ -3,7 +3,7 @@
    limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece de verdade, sem borrar e sem
    o diamante (Gus 05/12/2026: "não precisa borrar nada, mostrar efetivamente como mostrará"): o começo dela, mais apagado, e por
    cima da borda de baixo uma faixa com o que o Plus mostra e o mesmo botão dos cartões do Plus (varredura de UX, 06/12/2026). */
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Redirect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChartColumn, ChevronLeft, Lock } from 'lucide-react-native';
@@ -107,16 +107,20 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
    (ou com os planos desligados), mostra o conteúdo como está. O conteúdo não recebe toque nem é lido pelo leitor de tela; quem lê
    ouve só a faixa. */
 export const ALTURA_DA_PREVIA = 220;
-export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
+/* dentro de uma prévia, as prévias de dentro mostram o conteúdo como está (uma faixa só, a de fora) */
+const DentroDaPrevia = createContext(false);
+/* perda: a frase do que já está pronto com os dados da pessoa (DEC-M-063); sem ela, a frase de sempre */
+export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA, perda }: { titulo: string; motivo: string; children: ReactNode; altura?: number; perda?: string }) {
   const { graficos } = useTravas();
   const { cores } = useSeda();
+  const dentro = useContext(DentroDaPrevia);
   const [aberta, setAberta] = useState(false);
   const convite = useTextoDoConvite();
-  if (!graficos) return <>{children}</>;
+  if (!graficos || dentro) return <>{children}</>;
   return (
     <View style={[st.caixa, { maxHeight: altura, borderColor: cores.borda }]}>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ opacity: 0.55 }}>
-        {children}
+        <DentroDaPrevia.Provider value>{children}</DentroDaPrevia.Provider>
       </View>
       {/* a faixa nas peças da Seda, com o mesmo botão dos cartões do Plus (Codex no #382) */}
       <View style={[st.faixa, { backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
@@ -124,7 +128,7 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
           <Text style={[st.rotulo, { color: cores.marca }]}>NO HOMYA PLUS</Text>
           <Text style={[st.titulo, { color: cores.texto }]}>{titulo}</Text>
           {/* a perda (Gus 06/12/2026): o que está aqui em cima já é dos seus dados, e no Grátis fica fechado */}
-          <Text style={[st.perda, { color: cores['texto-suave'] }]}>Já está calculado com os seus dados. No Grátis, fica fechado.</Text>
+          <Text style={[st.perda, { color: cores['texto-suave'] }]}>{perda ?? 'Já está calculado com os seus dados. No Grátis, fica fechado.'}</Text>
         </View>
         <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />
       </View>

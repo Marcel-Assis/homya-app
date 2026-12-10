@@ -44,5 +44,7 @@ pessoas: o Homya começa pelo que é **seu** ("o que eu faço agora?") e deixa o
 Lista completa: [modulos.yaml](catalogos/modulos.yaml) (38 módulos, incluindo os técnicos).
 
 ## Para onde vai
+O rumo de produto, UX e crescimento (público inicial, promessa, monetização, funil, prioridades e critérios de sucesso) está em
+[estrategia.md](estrategia.md), o filtro de toda funcionalidade nova.
 O roadmap de estabilização antes das lojas (R0–R14) e as oportunidades por módulo estão em [roadmap.md](roadmap.md) e [docs/evolution](../evolution/README.md).
 Nada do que está em evolução está aprovado só por ter sido sugerido.
