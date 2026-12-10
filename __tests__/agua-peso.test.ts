@@ -1,5 +1,5 @@
 /* A meta de água pelo peso (35 ml por kg) no formulário do hábito de água */
-import { litros, pesoConhecido, sugestaoAgua } from '@/dados/regras/habitos/agua';
+import { litros, mlDoTexto, pesoConhecido, sugestaoAgua } from '@/dados/regras/habitos/agua';
 
 describe('meta de água pelo peso', () => {
   it('35 ml por kg, de 250 em 250 ml', () => {
@@ -25,5 +25,12 @@ describe('meta de água pelo peso', () => {
     ];
     expect(pesoConhecido(h, 'a')).toBe(72.5);
     expect(pesoConhecido(h, 'c')).toBeNull();
+  });
+  it('meta escrita à mão: litros ou ml', () => {
+    expect(mlDoTexto('2,7')).toBe(2700);
+    expect(mlDoTexto('2.5')).toBe(2500);
+    expect(mlDoTexto('2700')).toBe(2700);
+    expect(mlDoTexto('')).toBe(0);
+    expect(mlDoTexto('abc')).toBe(0);
   });
 });

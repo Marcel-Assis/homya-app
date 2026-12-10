@@ -22,7 +22,7 @@ import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
 import { lerData } from '@/dados/regras/carro';
-import { litros as emLitros, pesoConhecido, sugestaoAgua } from '@/dados/regras/habitos/agua';
+import { litros as emLitros, mlDoTexto, pesoConhecido, sugestaoAgua } from '@/dados/regras/habitos/agua';
 import { lerNumero } from '@/dados/regras/habitos/base';
 import { curto, hojeStr, somarDias, ymd } from '@/lib/datas';
 import { FormDieta } from './FormDieta';
@@ -88,6 +88,10 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const metasAgua: [string, string][] = [1500, 2000, 2500, 3000, ...(f.ml && ![1500, 2000, 2500, 3000].includes(+f.ml) ? [+f.ml] : [])]
     .sort((a, b) => a - b)
     .map(v => [String(v), emLitros(v)]);
+  /* "Outro": a meta e o copo escritos à mão (a meta em litros, 2,7, ou em ml, 2700) */
+  const [aguaLivre, setAguaLivre] = useState(''),
+    [copoLivre, setCopoLivre] = useState(false);
+  const COPOS = ['200', '250', '300', '500'];
   /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
   const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
   const porNaAgenda = useAgendaDoHabito();
@@ -283,7 +287,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             onChangeText={t => {
               setPeso(t);
               const s = sugestaoAgua(lerNumero(t));
-              if (s) mudar('ml', String(s));
+              if (s) (mudar('ml', String(s)), setAguaLivre(''));
             }}
             keyboardType="decimal-pad"
             dica={pelaConta ? `Com ${peso} kg, o certo é cerca de ${emLitros(pelaConta)} por dia (35 ml por kg). Já escolhemos abaixo.` : 'Escreva seu peso e o app calcula quanta água beber.'}
@@ -292,25 +296,39 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           <Fichas
             rotulo="Quanto por dia"
             className="mb-2"
-            opcoes={metasAgua}
-            valor={f.ml}
-            aoTocar={v => mudar('ml', v)}
+            opcoes={[...(aguaLivre ? metasAgua.filter(([v]) => [1500, 2000, 2500, 3000].includes(+v)) : metasAgua), ['outro', 'Outro']]}
+            valor={aguaLivre ? 'outro' : f.ml}
+            aoTocar={v => (v === 'outro' ? (setAguaLivre(' '), mudar('ml', '0')) : (setAguaLivre(''), mudar('ml', v)))}
           />
-          <Erro frase={e('ml')} />
+          {aguaLivre ? (
+            <Campo
+              rotulo="Seu valor por dia"
+              placeholder="Ex.: 2,7 (litros) ou 2700 (ml)"
+              value={aguaLivre.trim()}
+              onChangeText={t => {
+                setAguaLivre(t || ' ');
+                mudar('ml', String(mlDoTexto(t)));
+              }}
+              keyboardType="decimal-pad"
+              erro={e('ml')}
+              dica="Escreva em litros (2,7) ou em ml (2700)."
+            />
+          ) : (
+            <Erro frase={e('ml')} />
+          )}
           <Rotulo>Tamanho do copo</Rotulo>
           <Fichas
             rotulo="Tamanho do copo"
             className="mb-2"
-            opcoes={[
-              ['200', '200 ml'],
-              ['250', '250 ml'],
-              ['300', '300 ml'],
-              ['500', '500 ml'],
-            ]}
-            valor={f.cup}
-            aoTocar={v => mudar('cup', v)}
+            opcoes={[...COPOS.map(c => [c, `${c} ml`] as [string, string]), ['outro', 'Outro']]}
+            valor={copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? 'outro' : f.cup}
+            aoTocar={v => (v === 'outro' ? (setCopoLivre(true), mudar('cup', '')) : (setCopoLivre(false), mudar('cup', v)))}
           />
-          <Erro frase={e('cup')} />
+          {copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? (
+            num('cup', 'Tamanho do copo (ml)', { placeholder: 'Ex.: 350', keyboardType: 'number-pad', dica: 'Quanto cabe no seu copo ou garrafa, em ml.' })
+          ) : (
+            <Erro frase={e('cup')} />
+          )}
           <View className="h-4" />
           <Grupo>
             <Escolha
