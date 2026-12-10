@@ -266,7 +266,7 @@ export function Desenho({
 
   /* os enfeites, por cima do corpo (mexem junto com ele) */
   const tp = F.topo;
-  const contorno = claro ? '#00000022' : '#00000044';
+  const contorno = tons.contorno;
   let enfeite: React.ReactNode = null;
   if (a.enfeite === 'laco') {
     const c = paleta['anel-rosa'];

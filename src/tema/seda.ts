@@ -172,8 +172,8 @@ export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as co
 export const MYA = { giroS: 5, opacidadeDaBorda: { escuro: 0.9, claro: 0.8 }, luzAtras: { escuro: 0.32, claro: 0.18 } } as const;
 /* o corpo da Mya (vidro, olhos, miolo da estrela, aro e sombra) por modo: fica aqui, com o resto do tema, e não no desenho
    (o brilho vem dos tokens mya-1..3, da cor da casa). Tons do desenho aprovado pelo Gus em 10/12/2026 (DEC-M-069).
-   pelo = o branco do gorro; linha = o traço dos óculos e do fone; furo = o reflexo dos olhos Brilhantes (lote 2, Gus 10/12/2026). */
+   pelo = o branco do gorro; linha = o traço dos óculos e do fone; furo = o reflexo dos olhos Brilhantes; contorno = a borda fina dos enfeites (lote 2, Gus 10/12/2026). */
 export const MYA_CORPO = {
-  escuro: { vidro: ['#26262C', '#17171B', '#101013'], meioDoVidro: 0.6, olho: ['#F4F4F6', '#E6E2EC'], miolo: '#FFFFFF10', aro: '#FFFFFF', aroForca: [0.18, 0.05], sombra: null, sombraForca: 0.3, pelo: '#F4F4F6', linha: '#ECECEC', vidroDoOculos: '#FFFFFF0D', furo: '#17171B' },
-  claro: { vidro: ['#FFFFFF', '#F6F4F8', '#ECE8F0'], meioDoVidro: 0.7, olho: ['#3A2350', '#5A2A6A'], miolo: '#FFFFFFAA', aro: '#000000', aroForca: [0.07, 0.03], sombra: '#000000', sombraForca: 0.14, pelo: '#FFFFFF', linha: '#3A3A40', vidroDoOculos: '#FFFFFF66', furo: '#FFFFFF' },
+  escuro: { vidro: ['#26262C', '#17171B', '#101013'], meioDoVidro: 0.6, olho: ['#F4F4F6', '#E6E2EC'], miolo: '#FFFFFF10', aro: '#FFFFFF', aroForca: [0.18, 0.05], sombra: null, sombraForca: 0.3, pelo: '#F4F4F6', linha: '#ECECEC', vidroDoOculos: '#FFFFFF0D', furo: '#17171B', contorno: '#00000044' },
+  claro: { vidro: ['#FFFFFF', '#F6F4F8', '#ECE8F0'], meioDoVidro: 0.7, olho: ['#3A2350', '#5A2A6A'], miolo: '#FFFFFFAA', aro: '#000000', aroForca: [0.07, 0.03], sombra: '#000000', sombraForca: 0.14, pelo: '#FFFFFF', linha: '#3A3A40', vidroDoOculos: '#FFFFFF66', furo: '#FFFFFF', contorno: '#00000022' },
 } as const;
