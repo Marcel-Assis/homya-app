@@ -58,7 +58,7 @@ export function AnaliseHabito({ g, c }: { g: Habito; c: Ctx }) {
       </CartaoVidro>
       {ideia ? (
         <CartaoVidro estilo={s.cartao}>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{ia ? 'SUGESTÃO DA IA PARA ESTA SEMANA' : 'UMA IDEIA PARA ESTA SEMANA'}</Text>
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{ia ? 'SUGESTÃO DA MYA PARA ESTA SEMANA' : 'UMA IDEIA PARA ESTA SEMANA'}</Text>
           <Text style={[s.frase, { color: cores.texto }]}>{ideia}</Text>
         </CartaoVidro>
       ) : null}

@@ -864,7 +864,7 @@ export default function Pedir() {
             <View style={{ gap: ESPACO_SEDA[3] }}>
               <Text style={[s.quemTexto, { color: cores.marca }]}>NO HOMYA PLUS</Text>
               <Text style={[s.p, { color: cores.texto }]}>
-                {`É isso que a IA faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um numa frase só. A IA do Homya é do Plus.`}
+                {`É isso que a Mya faria pela sua casa agora: a rotina de limpeza montada e dividida, o cardápio da semana e a lista de compras prontos, cada um numa frase só. A Mya é do Plus.`}
               </Text>
               {Platform.OS === 'web' ? (
                 <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>
@@ -1081,7 +1081,7 @@ export default function Pedir() {
         </Animated.View>
       ) : null}
 
-      <JanelaPlanos aberta={planos} motivo="A IA do Homya é do Plus." aoFechar={() => setPlanos(false)} />
+      <JanelaPlanos aberta={planos} motivo="A Mya é do Plus." aoFechar={() => setPlanos(false)} />
       <ConsentimentoIA aberta={liberado && emFoco && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => {
           setEmFoco(false);
           voltar();

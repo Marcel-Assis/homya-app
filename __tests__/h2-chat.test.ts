@@ -1,6 +1,6 @@
 /* Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): conversa, propostas no lugar de gravações, custo. */
 import {
-  BUSCA, COBRAR_BLOCOS, MAX_VOLTAS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
+  BUSCA, COBRAR_BLOCOS, MAX_VOLTAS, SEM_CARTAO, MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, conversar, DO_PESSOAL, JEITOS_DE_FALAR, jeitoDeFalar, fontesDa, custoMicro, ehLeitura, ferramentasDaIa, lerConversa, lerHabito, resumoDaProposta, type ChamarIa, type RespostaIa,
 } from '../supabase/functions/homya-mcp/chat';
 
 const uso = { input_tokens: 1000, output_tokens: 100 };
@@ -93,6 +93,16 @@ describe('conversar', () => {
     const { ia: ia2, pedidos: p2 } = roteiro(fala('Ok'));
     await conversar({ ia: ia2, executar, mensagens: [{ papel: 'pessoa', texto: 'oi' }], contexto: 'c' });
     expect((p2[0].system as { text: string }[]).map(x => x.text)).not.toContain(DO_PESSOAL);
+  });
+
+  it('o jeito de falar da Mya (Sua Mya, lote 2) entra como instrução antes do contexto; o direto e o desconhecido não mandam nada', async () => {
+    expect(jeitoDeFalar('carinhosa')).toBe(JEITOS_DE_FALAR.carinhosa);
+    for (const x of ['direta', 'grosseira', 'toString', 42, null]) expect(jeitoDeFalar(x)).toBeNull();
+    const { ia, pedidos } = roteiro(fala('Ok'));
+    await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'oi' }], contexto: '<contexto>x</contexto>', jeito: jeitoDeFalar('curta') });
+    const sys = (pedidos[0].system as { text: string }[]).map(x => x.text);
+    expect(sys[1]).toBe(JEITOS_DE_FALAR.curta);
+    expect(sys[2]).toBe('<contexto>x</contexto>');
   });
 
   it('lê na hora e transforma a mudança em proposta, sem executar', async () => {
@@ -279,9 +289,9 @@ describe('cota de pedidos da IA (v195)', () => {
     expect([pedidosDaResposta(0), pedidosDaResposta(2)]).toEqual([1, 3]);
   });
   it('sem Plus, o aviso convida para o Plus; no teste, diz que os pedidos do teste acabaram', () => {
-    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A IA do Homya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
+    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A Mya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
     const t = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: true, teste: true, motivo: 'pessoa' });
-    expect(t).toContain('Os 10 pedidos de IA do presente acabaram');
+    expect(t).toContain('Os 10 pedidos à Mya do presente acabaram');
   });
   it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
     const gratis = avisoDeLimite({ id: null, usados: 3, limite: 3, plus: false, motivo: 'pessoa' });
@@ -293,7 +303,7 @@ describe('cota de pedidos da IA (v195)', () => {
   it('o teto geral pausa sem culpar a pessoa', () => {
     const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });
     expect(t).toContain('pausada');
-    expect(t).not.toContain('pedidos de IA deste mês');
+    expect(t).not.toContain('pedidos à Mya deste mês');
   });
 });
 

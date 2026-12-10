@@ -137,7 +137,7 @@ export default function Analises() {
   /* o cartão das sugestões da IA (no mês e no ano): antes, o que ela faz; depois, as sugestões numeradas */
   const blocoIA = (oQue: 'mês' | 'ano') =>
     temIA ? (
-      <SecaoSeda titulo={`Sugestões da IA para o seu ${oQue}`}>
+      <SecaoSeda titulo={`Sugestões da Mya para o seu ${oQue}`}>
         <CartaoVidro>
           {aval ? (
             <View style={s.aval}>
@@ -147,7 +147,7 @@ export default function Analises() {
                   <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>{l}</Text>
                 </View>
               ))}
-              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`Feitas em ${curto(aval.em.slice(0, 10))} com os números desta tela. A IA pode errar: confira antes de mudar algo.`}</Text>
+              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`Feitas em ${curto(aval.em.slice(0, 10))} com os números desta tela. A Mya pode errar: confira antes de mudar algo.`}</Text>
               <BotaoSeda titulo="Sugerir de novo (1 pedido)" contorno enviando={avaliando} onPress={avaliar} />
             </View>
           ) : (
@@ -155,7 +155,7 @@ export default function Analises() {
               <View style={s.iaLinha}>
                 <Mya tamanho={tam(40)} parada />
                 <Text style={[s.detalhe, s.flex, { color: cores.texto }]}>
-                  {`A IA lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
+                  {`A Mya lê os números desta tela e diz o que fazer para sobrar mais ${oQue === 'mês' ? 'no mês' : 'no ano que vem'}, com quanto cada mudança rende.`}
                 </Text>
               </View>
               <BotaoSeda titulo={`Pedir sugestões (1 pedido)`} enviando={avaliando} onPress={avaliar} />

@@ -77,11 +77,11 @@ describe('um por tela, Agora não e Grátis', () => {
   });
   it('no Grátis, quantos restam; sem nenhum, o convite do Plus com a perda', () => {
     // IA só no Plus (DEC-M-062): Grátis sem pedidos, o convite sem falar de pedidos gastos
-    expect(textoDoGratis(casos[0], 0, 0).frase).toBe('Faltam R$ 2.300 para quitar Cartão. Com o Plus, a IA mostra quanto adiantar por mês para acabar antes, sem apertar o mês.');
+    expect(textoDoGratis(casos[0], 0, 0).frase).toBe('Faltam R$ 2.300 para quitar Cartão. Com o Plus, a Mya mostra quanto adiantar por mês para acabar antes, sem apertar o mês.');
     expect(textoDoGratis(casos[0], 2, 3)).toMatchObject({ pilula: 'restam 2 grátis', botao: 'Ver como adiantar', plus: false });
     expect(textoDoGratis(casos[0], 0, 3)).toEqual({
       pilula: 'Plus',
-      frase: 'Faltam R$ 2.300 para quitar Cartão. Com o Plus, a IA mostra quanto adiantar por mês para acabar antes, sem apertar o mês. Seus 3 pedidos grátis já foram.',
+      frase: 'Faltam R$ 2.300 para quitar Cartão. Com o Plus, a Mya mostra quanto adiantar por mês para acabar antes, sem apertar o mês. Seus 3 pedidos grátis já foram.',
       botao: 'Ver o que o Plus faz',
       plus: true,
     });

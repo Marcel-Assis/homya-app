@@ -1,6 +1,8 @@
 /* A Mya (docs/product/mya/README.md): a pose de cada momento, a passagem suave e o catálogo de partes trocáveis */
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 import { DURACAO_DO_PRONTO_S, MISTURA_S, pose, piscar, MOMENTOS_MYA } from '@/components/ui/mya/pose';
-import { aparenciaValida, GRUPOS_MYA, MYA_PADRAO, PARTES_MYA, parteLiberada } from '@/components/ui/mya/partes';
+import { aparenciaValida, aplicarPronta, GRUPOS_MYA, GRUPOS_SO_DO_PLUS, MYA_PADRAO, PARTES_MYA, PRONTAS_MYA, parteDoPlus, parteLiberada, partesDoPlusEm, prontaDaAparencia, semPartesDoPlus, type AparenciaMya, type ParteMya } from '@/components/ui/mya/partes';
+import { comJeito, PULINHO_S } from '@/components/ui/mya/pose';
 
 describe('a pose da Mya', () => {
   it('cada momento dá números finitos em qualquer instante', () => {
@@ -41,7 +43,7 @@ describe('a pose da Mya', () => {
 
 describe('as partes trocáveis da Mya', () => {
   it('o padrão é o Seixo com o brilho em cima, na cor da casa, e tudo dele está liberado', () => {
-    expect(MYA_PADRAO).toEqual({ forma: 'seixo', brilho: 'cima', cor: 'casa', olhos: 'tracos', enfeite: 'nenhum' });
+    expect(MYA_PADRAO).toEqual({ forma: 'seixo', olhos: 'tracos', bochecha: 'nenhuma', enfeite: 'nenhum', brilho: 'cima', cor: 'casa', festa: 'estouro', mexer: 'calma', falar: 'direta' });
     for (const g of GRUPOS_MYA) expect(parteLiberada(g, MYA_PADRAO[g])).toBe(true);
   });
   it('cada grupo tem nome e ids únicos', () => {
@@ -52,11 +54,104 @@ describe('as partes trocáveis da Mya', () => {
     }
   });
   it('o que vem guardado é conferido: parte desconhecida ou "Em breve" volta ao padrão', () => {
-    expect(aparenciaValida({ forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes' })).toEqual({ forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes', enfeite: 'nenhum' });
-    expect(aparenciaValida({ forma: 'dragao', enfeite: 'gorro' })).toEqual(MYA_PADRAO);
+    /* quem guardou na versão de antes (5 grupos) ganha o resto do padrão */
+    expect(aparenciaValida({ forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes', enfeite: 'nenhum' })).toEqual({ ...MYA_PADRAO, forma: 'gota', brilho: 'lado', cor: 'azul', olhos: 'felizes' });
+    expect(aparenciaValida({ forma: 'dragao', enfeite: 'cartola', falar: 'grosseira' })).toEqual(MYA_PADRAO);
+    expect(aparenciaValida({ enfeite: 'gorro', falar: 'curta' })).toEqual({ ...MYA_PADRAO, enfeite: 'gorro', falar: 'curta' });
     expect(aparenciaValida(null)).toEqual(MYA_PADRAO);
     /* quem guardou a cor antiga (coral, rosa e roxo, antes de 04:21Z) volta para a da casa */
     expect(aparenciaValida({ cor: 'mya' }).cor).toBe('casa');
+  });
+});
+
+describe('o lote 2 da Mya: Grátis × Plus e as prontas (Gus 10/12/2026, 11:46Z)', () => {
+  it('no Grátis ficam as partes sem luz; tudo que tem brilho é do Plus', () => {
+    for (const id of ['mochi', 'ovo']) expect(parteDoPlus('forma', id)).toBe(false);
+    for (const id of ['nuvem', 'estrela']) expect(parteDoPlus('forma', id)).toBe(true);
+    for (const id of ['laco', 'oculos', 'folha']) expect(parteDoPlus('enfeite', id)).toBe(false);
+    for (const id of ['fone', 'coroa', 'gorro', 'festa']) expect(parteDoPlus('enfeite', id)).toBe(true);
+    expect(GRUPOS_SO_DO_PLUS).toEqual(['brilho', 'cor', 'festa', 'mexer', 'falar']);
+    /* a padrão é de todo mundo, mesmo com o brilho e a cor do Plus */
+    expect(partesDoPlusEm(MYA_PADRAO)).toEqual([]);
+  });
+  it('sem as partes do Plus, cada uma volta à da marca e as do Grátis ficam', () => {
+    const a: AparenciaMya = { ...MYA_PADRAO, forma: 'nuvem', olhos: 'piscadinha', enfeite: 'coroa', cor: 'arco', falar: 'divertida' };
+    expect(partesDoPlusEm(a)).toEqual(['forma', 'enfeite', 'cor', 'falar']);
+    expect(semPartesDoPlus(a)).toEqual({ ...MYA_PADRAO, olhos: 'piscadinha' });
+  });
+  it('as prontas: a Clássica é a Mya da marca, a pronta guarda o jeito de falar e é reconhecida de volta', () => {
+    expect(aplicarPronta(PRONTAS_MYA[0], MYA_PADRAO)).toEqual(MYA_PADRAO);
+    const atual = { ...MYA_PADRAO, falar: 'carinhosa' as const };
+    for (const p of PRONTAS_MYA) {
+      const a = aplicarPronta(p, atual);
+      expect(a.falar).toBe('carinhosa');
+      expect(aparenciaValida(a)).toEqual(a);
+      expect(prontaDaAparencia(a)).toBe(p.id);
+    }
+    expect(partesDoPlusEm(aplicarPronta(PRONTAS_MYA.find(p => p.id === 'soninho')!, MYA_PADRAO))).toEqual([]);
+  });
+  it('o jeito de se mexer: Calma é o de sempre, Quietinha mexe um terço, Animada dá o pulinho esperando', () => {
+    const t = 0.8;
+    expect(comJeito(pose('esperando', t), 'calma', 'esperando', t)).toEqual(pose('esperando', t));
+    expect(Math.abs(comJeito(pose('ouvindo', t), 'quietinha', 'ouvindo', t).inclina)).toBeCloseTo(Math.abs(pose('ouvindo', t).inclina) / 3);
+    expect(comJeito(pose('esperando', PULINHO_S + 0.25), 'animada', 'esperando', PULINHO_S + 0.25).by).toBeLessThan(pose('esperando', PULINHO_S + 0.25).by - 6);
+    /* o Pensando continua dando voltas em qualquer jeito */
+    for (const j of ['animada', 'quietinha'] as const) expect(comJeito(pose('pensando', 1), j, 'pensando', 1).orbita).toBe(1);
+  });
+});
+
+import { createElement, isValidElement, type ReactNode } from 'react';
+import { Desenho, FORMAS_MYA } from '@/components/ui/mya/Mya';
+import { coresDoBrilho } from '@/components/ui/mya/Mya';
+import { coresSeda } from '@/tema/seda';
+
+/* percorre o desenho (só peças do SVG, sem relógio) e junta o que estiver torto: número não finito ou "NaN"/"undefined" num atributo */
+function tortos(no: ReactNode, achados: string[] = []): string[] {
+  if (Array.isArray(no)) no.forEach(n => tortos(n, achados));
+  else if (isValidElement(no)) {
+    const { children, ...props } = no.props as Record<string, unknown> & { children?: ReactNode };
+    for (const [k, v] of Object.entries(props)) {
+      if (typeof v === 'number' && !Number.isFinite(v)) achados.push(`${k}=${v}`);
+      if (typeof v === 'string' && /NaN|undefined|Infinity/.test(v)) achados.push(`${k}=${v}`);
+    }
+    tortos(children, achados);
+  }
+  return achados;
+}
+describe('as animações não quebram com nenhuma parte (Gus 10/12/2026: "garantir que as animações não vão quebrar")', () => {
+  const tempos = [0, 0.2, 0.5, 1.1, 1.6, DURACAO_DO_PRONTO_S - 0.1, PULINHO_S + 0.2, 7.3];
+  const desenhar = (a: AparenciaMya, modo: 'escuro' | 'claro', acesa: boolean) => {
+    const paleta = coresSeda(modo);
+    const cor = coresDoBrilho(a.cor, paleta);
+    const achados: string[] = [];
+    for (const m of MOMENTOS_MYA)
+      for (const t of tempos) {
+        const p = comJeito(pose(m, t, { momento: 'esperando', durou: 1 }), a.mexer, m, t);
+        const arvore = (Desenho as (x: unknown) => ReactNode)({ p, a, id: 'x', claro: modo === 'claro', cor, paleta, t, acesa });
+        for (const x of tortos(arvore)) achados.push(`${JSON.stringify(a)} ${m} t=${t}: ${x}`);
+      }
+    return achados;
+  };
+  it('cada parte de cada grupo, em cada momento, nos dois temas, acesa e apagada', () => {
+    const achados: string[] = [];
+    for (const g of GRUPOS_MYA)
+      for (const p of PARTES_MYA[g].partes as ParteMya<string>[])
+        for (const modo of ['escuro', 'claro'] as const)
+          for (const acesa of [true, false]) achados.push(...desenhar({ ...MYA_PADRAO, [g]: p.id } as AparenciaMya, modo, acesa));
+    expect(achados).toEqual([]);
+  });
+  it('as combinações que mais se encostam: cada forma com cada enfeite, brilho e quando termina', () => {
+    const achados: string[] = [];
+    for (const forma of Object.keys(FORMAS_MYA) as AparenciaMya['forma'][])
+      for (const enfeite of PARTES_MYA.enfeite.partes.map(p => p.id))
+        for (const brilho of ['dentro', 'dois', 'lua'] as const)
+          achados.push(...desenhar({ ...MYA_PADRAO, forma, enfeite, brilho, festa: 'confete', mexer: 'animada', olhos: 'brilhantes' }, 'escuro', true));
+    for (const p of PRONTAS_MYA) achados.push(...desenhar(aplicarPronta(p, MYA_PADRAO), 'claro', true));
+    expect(achados).toEqual([]);
+  });
+  it('todas as formas do catálogo têm desenho', () => {
+    for (const p of PARTES_MYA.forma.partes) expect(FORMAS_MYA[p.id]).toBeDefined();
+    void createElement;
   });
 });
 

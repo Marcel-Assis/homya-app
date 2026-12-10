@@ -163,7 +163,7 @@ describe('o que fica de fora no Grátis (Gus 06/12: todo convite mostra a perda)
   it('sem dado nenhum: o mês que fecha e a IA', () => {
     expect(perdasDoGratis(base)).toEqual([
       'Em 25 dias, dezembro sai da tela, e o Grátis não guarda para comparar.',
-      'A IA do Homya, que monta tudo por uma frase, fica no Plus.',
+      'A Mya, que monta tudo por uma frase, fica no Plus.',
     ]);
   });
   it('com os números da casa: no máximo 3, o que mais pesa primeiro', () => {

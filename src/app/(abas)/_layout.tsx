@@ -52,7 +52,7 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             {/* o pedido por frase (Homya Seda, 04/12): abre pelo campo da IA */}
-            <Tabs.Screen name="pedir" options={{ title: 'Peça ao Homya' }} />
+            <Tabs.Screen name="pedir" options={{ title: 'Peça à Mya' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} />
             {/* as páginas de Finanças (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}

@@ -257,6 +257,6 @@ export function fraseDaPerda(g: Habito, c: Ctx, temIA: boolean) {
   const n = descobertas(g, c).length,
     dias = diasDeRegistro(g, c);
   if (!n) return `Com o Plus, o Homya lê os seus registros de ${g.title.toLowerCase()} e mostra como você está, o que ajuda e o que atrapalha.`;
-  return `Com os seus ${dias} dias de ${g.title.toLowerCase()}, a gente já achou ${n} ${n === 1 ? 'coisa' : 'coisas'} sobre o seu jeito${temIA ? ', e a IA tem 1 sugestão para você' : ''}.`;
+  return `Com os seus ${dias} dias de ${g.title.toLowerCase()}, a gente já achou ${n} ${n === 1 ? 'coisa' : 'coisas'} sobre o seu jeito${temIA ? ', e a Mya tem 1 sugestão para você' : ''}.`;
 }
 export const diasAteDescobrir = (g: Habito, c: Ctx) => Math.max(0, MINIMO_DE_DIAS - diasDeRegistro(g, c));

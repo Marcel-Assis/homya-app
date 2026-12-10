@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -500,7 +500,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
       p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
     });
-    if (eS || !cotaS) return resp({ error: "A IA está fora do ar agora." }, 503);
+    if (eS || !cotaS) return resp({ error: "A Mya está fora do ar agora." }, 503);
     const cs = cotaS as Cota;
     const usoS = { usados: cs.usados, limite: cs.limite, plus: cs.plus };
     if (cs.id === null) return resp({ limite: true, texto: avisoDeLimite(cs), ...(cs.motivo === "pessoa" ? { uso: usoS } : {}) });
@@ -519,7 +519,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       return sug ? resp({ avaliacao: sug, uso: usoS }) : resp({ error: "resposta inválida" }, 502);
     } catch (e) {
       console.error("homya-sugestoes: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
-      return resp({ error: "A IA não respondeu agora." }, 503);
+      return resp({ error: "A Mya não respondeu agora." }, 503);
     } finally {
       await adminS.rpc("assistente_ia_reconciliar", {
         p_id: cs.id, p_tokens_in: tinS, p_tokens_out: toutS, p_custo: tinS || toutS ? custoMicro(MODELO_CHAT, tinS, toutS, 0) : resultadoS === "falha" ? RESERVA_CHAT : 0,
@@ -532,7 +532,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   const recentes = lerRecentes(corpo.recentes); // as últimas conversas, guardadas no aparelho: só para a IA não começar do zero
   const agora = typeof corpo.agora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corpo.agora) ? corpo.agora : "";
   if (!mensagens) return resp({ error: "conversa inválida" }, 400);
-  if (!CHAVE_IA) return resp({ texto: "O chat ainda não tem a chave da IA ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
+  if (!CHAVE_IA) return resp({ texto: "A Mya ainda não está ligada. Assim que ela for configurada, eu respondo por aqui.", propostas: [], fonte: "sem_chave" });
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
@@ -598,10 +598,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
       const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", aoTexto }).catch(e => {
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
-          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", aoTexto });
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto });
         }
         throw e;
       });

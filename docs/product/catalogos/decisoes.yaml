@@ -1505,13 +1505,26 @@ decisoes:
   datas:
   - 10/12/2026
   fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1)'
-  texto: 'A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5 s. Ela aparece em todo lugar onde a IA aparece (campo das abas, cartões de sugestão, alto do chat, respostas, sugestões, botão de enviar), sempre a mesma peça, com 5 momentos animados (Esperando, Ouvindo, Pensando, Respondendo, Pronto). A pessoa personaliza a Mya em Pessoal › Aparência › Sua Mya, com partes liberadas aos poucos ("Em breve" para o resto); Jeito de falar e Nome ainda não. O uso da IA aparece em % do mês, com aviso a partir de 80%. A Mya é o botão de enviar do chat, e o microfone transforma a fala em texto no próprio aparelho, sem gastar o uso. O degradê é só da Mya e do campo da IA. No Grátis a Mya aparece sem o brilho e no Plus com o brilho (Gus 04:08Z); ao assinar, ela acende com o pulinho do Pronto. Guia: docs/product/padroes/mya.md.'
+  texto: 'A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5 s. Ela aparece em todo lugar onde a IA aparece (campo das abas, cartões de sugestão, alto do chat, respostas, sugestões, botão de enviar), sempre a mesma peça, com 5 momentos animados (Esperando, Ouvindo, Pensando, Respondendo, Pronto). A pessoa personaliza a Mya em Pessoal › Aparência › Sua Mya, com partes liberadas aos poucos (lote 2 em DEC-M-072). O uso da IA aparece em % do mês, com aviso a partir de 80%. A Mya é o botão de enviar do chat, e o microfone transforma a fala em texto no próprio aparelho, sem gastar o uso. O degradê é só da Mya e do campo da IA. No Grátis a Mya aparece sem o brilho e no Plus com o brilho (Gus 04:08Z); ao assinar, ela acende com o pulinho do Pronto. Guia: docs/product/padroes/mya.md.'
   modulos:
   - assistente
   - design-system
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: 'Ao liberar uma parte nova da Mya (seguir o passo a passo do guia), ou se a fala no aparelho errar muito em português.'
+- id: DEC-M-072
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Criar mais personalizações para a Mya" (projeto Homya): pedido "crie mais personalizações pra Mya" às 11:38Z; "perfeito" às 11:46Z sobre os prints 1 a 3 (project-files/mya/lote2); "só precisa garantir que as animações não vão quebrar" e "não precisa me mostrar, só resolva caso quebre algo" às 11:47Z'
+  texto: 'Sua Mya ganha o lote 2: Prontas para usar (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa), formas Mochi, Ovo, Nuvem e Estrela, olhos Redondos, Com sono, Piscadinha, Brilhantes e Corações, Bochechas, enfeites desenhados nela (Laço, Óculos, Folhinha, Fone, Coroa, Gorro de Natal, Chapéu de festa), brilho Por dentro, Coração e Lua, cores Aurora, Pôr do sol, Prata, Ouro e Arco-íris, o que ela faz quando termina (Estouro, Confete, Corações, Estrelinhas), Jeito de se mexer (Calma, Animada, Quietinha) e Jeito de falar (Direta, Carinhosa, Divertida, Bem curta; muda só o tom do chat). No Grátis fica o que não depende de luz; tudo que tem brilho e as partes marcadas são do Plus, que aparecem acesas com a estrelinha e acendem a prévia ao tocar ("Conhecer o Plus" ou "Voltar ao que é do Grátis"). A Mya da marca segue o padrão e a Clássica. Nome não entrou.'
+  modulos:
+  - assistente
+  - design-system
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se alguma parte nova desenhar torto em algum momento (o teste das animações em __tests__/mya.test.ts acusa), ou se o jeito de falar mudar o que a IA faz, não só o tom.'
+
 - id: DEC-M-070
   quem: Gus
   datas:
@@ -1523,6 +1536,16 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa sentir falta de ver a sobra em destaque depois de pagar tudo.
 - id: DEC-M-071
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya"'
+  texto: 'Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidade e a ficha das lojas. A própria Mya se apresenta assim no chat. Continua "IA" quando o texto fala de outra IA (Conectar a sua IA, ChatGPT, Claude) ou da IA da Anthropic que a Mya usa, e nos nomes internos do código.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Se a pessoa puder dar outro nome à Mya (hoje "Nome" ainda não foi aprovado).'
+- id: DEC-M-073
   quem: Gus
   datas:
   - 10/12/2026

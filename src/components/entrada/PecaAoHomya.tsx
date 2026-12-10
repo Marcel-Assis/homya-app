@@ -33,8 +33,8 @@ export function PecaAoHomya({ comIA }: { comIA: boolean }) {
     gravar(PECA_VISTO, true);
   };
   return (
-    <JanelaSeda aberta={aberta} titulo="Peça ao Homya" aoFechar={fechar}>
-      <Text style={[s.intro, { color: cores['texto-suave'] }]}>O campo no alto de cada aba entende frases. Ele responde, monta e mostra antes de aplicar.</Text>
+    <JanelaSeda aberta={aberta} titulo="Peça à Mya" aoFechar={fechar}>
+      <Text style={[s.intro, { color: cores['texto-suave'] }]}>A Mya, no canto de baixo de cada aba, entende frases. Ela responde, monta e mostra antes de aplicar.</Text>
       {EXEMPLOS_DA_IA.map(([k, frase], i) => (
         <View key={k} style={[s.ex, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
           <Text style={[s.k, { color: cores['texto-suave'] }]}>{k}</Text>

@@ -458,10 +458,10 @@ export function BoasVindas() {
     /* print 2 do plano do Plus (ok do Gus 06/12/2026 21:35Z): o que acontece em cada dia, sem cartão e sem cobrança */
     topo = 'nada';
     pergunta = sozinho ? 'Você ganhou 14 dias de Homya Plus.' : 'A casa de vocês ganhou 14 dias de Homya Plus.';
-    sub = 'Sem cartão e sem cobrança. Use tudo: as finanças da casa, as tarefas que se repetem sozinhas e a IA.';
+    sub = 'Sem cartão e sem cobrança. Use tudo: as finanças da casa, as tarefas que se repetem sozinhas e a Mya.';
     corpo = (
       <Grupo rotulo="Presente de boas-vindas">
-        <Linha icone={Gift} titulo="Hoje" detalhe={`Tudo do Plus liberado${sozinho ? '' : ' para a casa toda'}, com a IA do Homya`} />
+        <Linha icone={Gift} titulo="Hoje" detalhe={`Tudo do Plus liberado${sozinho ? '' : ' para a casa toda'}, com a Mya`} />
         <Linha icone={CalendarDays} titulo={curto(presente.ate.slice(0, 10))} detalhe="Volta ao Grátis sem cobrar nada. Nada do que você criou é apagado." />
       </Grupo>
     );
@@ -475,7 +475,7 @@ export function BoasVindas() {
         <Linha icone={Repeat2} titulo={sozinho ? 'Tarefas da casa' : 'Tarefas e a vez de cada um'} valor="na Casa" />
         <Linha icone={Wallet} titulo="Contas do mês" valor="em Finanças" />
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor="em Compras" />
-        <Linha icone={Sparkles} titulo="Pedir ao Homya" valor="no campo do alto" />
+        <Linha icone={Sparkles} titulo="Pedir à Mya" valor="no canto, acima do +" />
       </Grupo>
     );
     rodape = <Botao titulo="Começar" onPress={() => void terminar()} />;
