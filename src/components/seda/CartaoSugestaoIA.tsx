@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoVidro, ContornoNeon, JanelaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
+import { BotaoSeda, CartaoVidro, ContornoNeon, FolhaSeda, MarcaIA, Mya, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
@@ -42,7 +42,9 @@ export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha';
 /* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
 export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ver');
 
-export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
+/* mes: o mês como a tela mostra (Finanças passa o do mês e do bolso abertos, para a ideia bater com o número da tela) */
+export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, number>; nome?: string; sobraMensal?: number };
+export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores } = useSeda();
@@ -79,7 +81,9 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
       mercado: { verba: dados.mercado.periodo === 'month' ? dados.mercado.valor : null, dia: dados.mercado.dia },
       comodos: comodosDe(dados.casa),
       /* o mês como Finanças mostra (Codex #421): a renda, a sobra com contas, gastos, mercado e carro, e o total de cada tipo */
-      ...(tela === 'financas'
+      ...(mes
+        ? { mes }
+        : tela === 'financas'
         ? (() => {
             const T = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'eu' : 'tudo');
             return { mes: { renda: T.M.renda, sobra: T.sobra, tipos: T.tipos } };
@@ -88,7 +92,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
     };
     return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
-  }, [tela, dados, dinheiro, eu, carregando, hoje]);
+  }, [tela, dados, dinheiro, eu, carregando, hoje, mes]);
   const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
   if (!c) return null;
 
@@ -132,11 +136,22 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
       <Text style={[s.pilulaTexto, { color: cores['texto-suave'] }]}>{G.pilula}</Text>
     </View>
   ) : null;
+  /* o "Ver" abre a folha curta que sobe de baixo (Gus 10/12/2026: a tela inteira ficava quase vazia): a Mya e o nome da ideia no alto,
+     o fato em destaque, o que a IA faz em letra suave, o botão largo e o Agora não perto do dedo */
   const janela = (
-    <JanelaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)}>
+    <FolhaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)} topo={<Mya tamanho={tam(40)} />}>
       {pilula ? <View style={s.pilulaNaJanela}>{pilula}</View> : null}
-      {corpo}
-    </JanelaSeda>
+      <View style={s.folhaTextos}>
+        <Text style={[s.folhaFato, { color: cores.texto }]}>{G ? G.frase : c.fato}</Text>
+        {G ? null : <Text style={[s.folhaOferta, { color: cores['texto-suave'] }]}>{c.oferta}</Text>}
+      </View>
+      <View style={s.folhaBotoes}>
+        <BotaoSeda titulo={G?.botao ?? c.botao} onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+          <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+        </Pressable>
+      </View>
+    </FolhaSeda>
   );
   const plus = planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null;
 
@@ -151,11 +166,12 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
             <CartaoVidro estilo={s.linhaCartao}>
               <View style={s.linha}>
                 {/* o dado e a sugestão (Gus 10/12/2026: só o dado não parecia sugestão); o dado menor, a sugestão em destaque */}
+                {/* o texto sempre inteiro (Gus 10/12/2026: "não deixa os cartões de sugestões ficarem com textos incompletos"): o cartão cresce */}
                 <View style={s.linhaTextos}>
-                  <Text style={[s.linhaDado, { color: cores['texto-suave'] }]} numberOfLines={2}>
+                  <Text style={[s.linhaDado, { color: cores['texto-suave'] }]}>
                     {c.fato}
                   </Text>
-                  <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={2}>
+                  <Text style={[s.linhaTexto, { color: cores.texto }]}>
                     {c.oferta}
                   </Text>
                 </View>
@@ -191,7 +207,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
               <MarcaIA tamanho={18} />
               <View style={s.faixaTextos}>
                 <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA MYA</Text>
-                <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
+                <Text style={[s.faixaTexto, { color: cores.texto }]}>
                   {c.fato}
                 </Text>
               </View>
@@ -214,7 +230,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
             onPress={() => setAberto(true)}
             style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
             <MarcaIA tamanho={16} />
-            <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
+            <Text style={[s.bolhaTexto, { color: cores.texto }]}>
               {c.titulo}
             </Text>
             <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
@@ -230,7 +246,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha' }: { tela: TelaDoCartao
       <CartaoVidro>
         <View style={s.topo}>
           <MarcaIA tamanho={20} />
-          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
+          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
             {c.titulo}
           </Text>
           {pilula}
@@ -252,6 +268,10 @@ const s = StyleSheet.create({
   agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
   pilulaNaJanela: { alignItems: 'flex-start' },
+  folhaTextos: { gap: ESPACO_SEDA[2] },
+  folhaFato: { fontSize: tam(18), lineHeight: tam(25), fontFamily: FONTE.media },
+  folhaOferta: { fontSize: tam(16), lineHeight: tam(23), fontFamily: FONTE.regular },
+  folhaBotoes: { gap: ESPACO_SEDA[1] },
   faixa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   faixaTextos: { flex: 1, gap: tam(2) },
   faixaRotulo: { fontSize: tam(12), letterSpacing: 1.2, fontFamily: FONTE.media },

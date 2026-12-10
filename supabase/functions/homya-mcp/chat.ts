@@ -320,7 +320,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
   const r = (() => {
     switch (nome) {
       case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vez(a)}${passosNoResumo(a)}`;
-      case 'criar_compromisso': return `Marcar ${q(a.titulo)}${quando ? ' ' + quando : ''}`;
+      case 'criar_compromisso': return `Marcar ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.todo_ano === true ? ', todo ano' : ''}`;
       case 'concluir_tarefa': return alvo ? `Marcar${o} como feita` : 'Marcar uma tarefa como feita';
       case 'adicionar_compras': {
         const itens = Array.isArray(a.itens) ? a.itens.map(i => (typeof i === 'string' ? i : (i as Json)?.nome)).filter(x => typeof x === 'string') : [];

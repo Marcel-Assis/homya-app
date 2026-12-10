@@ -42,6 +42,7 @@ import {
   mensagemDaPessoa,
   partesDoPacote,
   perguntar,
+  semIds,
   buscarUso,
   textoDoUso,
   type UsoIA,
@@ -272,7 +273,7 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
         </View>
       ) : null}
       {muda ? <Escolhas escolhas={escolhas} propostas={[p.args]} aoEscolher={escolher} /> : null}
-      {p.nota && p.estado !== 'aberta' ? <Text style={[s.nota, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text> : null}
+      {p.nota && p.estado !== 'aberta' ? <Text style={[s.nota, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{semIds(p.nota)}</Text> : null}
       {aberta && !editando ? (
         <>
           {SEM_VOLTA.has(p.bloco) ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Isto não tem desfazer por aqui.</Text> : null}
@@ -362,7 +363,7 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
                 <Text style={[s.linhaTexto, { color: fora ? cores['texto-suave'] : cores.texto }, p.estado === 'dispensada' && !dispensado ? s.riscada : null]}>{L.titulo}</Text>
                 {L.detalhe ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{L.detalhe}</Text> : null}
                 {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
-                  <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
+                  <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{semIds(p.nota)}</Text>
                 ) : null}
               </Pressable>
               {min ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{`${min} min`}</Text> : null}
@@ -874,9 +875,9 @@ export default function Pedir() {
                 momento={m.id === escrevendo ? 'respondendo' : m.id === prontoEm ? 'pronto' : 'esperando'}
                 animada={m.id === prontoEm || m.id === escrevendo}>
                 {m.texto && m.id === escrevendo ? (
-                  <TextoCrescente texto={m.texto} de={mostrado.current} estilo={[s.p, { color: cores.texto }]} aoAcabar={() => setEscrevendo(null)} />
+                  <TextoCrescente texto={semIds(m.texto)} de={mostrado.current} estilo={[s.p, { color: cores.texto }]} aoAcabar={() => setEscrevendo(null)} />
                 ) : m.texto ? (
-                  <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
+                  <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{semIds(m.texto)}</Text>
                 ) : null}
                 {/* os cartões entram depois que o texto terminou de aparecer */}
                 {m.id === escrevendo ? null : (

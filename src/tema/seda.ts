@@ -41,6 +41,8 @@ export const CORES_SEDA = [
   /* as cores da Mya, a IA do Homya (Gus 10/12/2026, 04:21Z, opção A: "mais harmonioso" com o tema): três tons da cor da casa
      (CORES_DA_CASA[].mya; aqui, os do verde), em degradê só na Mya e no campo da IA; no claro, mais fortes. Guia: docs/product/padroes/mya.md */
   'mya-1', 'mya-2', 'mya-3',
+  /* o véu que escurece a tela atrás de uma folha que sobe de baixo (FolhaSeda, GuiaSeda) */
+  'veu',
 ] as const;
 export type CorSeda = (typeof CORES_SEDA)[number];
 export type CoresSeda = Record<CorSeda, string>;
@@ -60,6 +62,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-vermelho': '#FF7A7A', 'anel-ciano': '#5ED3E0', 'anel-lima': '#B8E05E', 'anel-branco': '#ECECEC',
     'neon-1': '#5B8CFF', 'neon-2': '#A77BFF', 'neon-3': '#FF7EB3',
     'mya-1': '#4CC38A', 'mya-2': '#36B9C9', 'mya-3': '#8FE3B5',
+    veu: '#00000099',
   },
   claro: {
     fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
@@ -74,6 +77,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-vermelho': '#C62828', 'anel-ciano': '#0F7A86', 'anel-lima': '#557A0F', 'anel-branco': '#3A3A40',
     'neon-1': '#3D6FE0', 'neon-2': '#8A5CE0', 'neon-3': '#D6578F',
     'mya-1': '#087450', 'mya-2': '#0F7A86', 'mya-3': '#1F7A55',
+    veu: '#00000066',
   },
 };
 

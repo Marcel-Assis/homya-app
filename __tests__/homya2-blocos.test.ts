@@ -89,8 +89,14 @@ describe('criar compromisso', () => {
     const c = lerNovoCompromisso({ titulo: 'Dentista', dia: '2026-12-10', hora: '14:00', hora_fim: '15:30', local: 'Centro' });
     if ('erro' in c) throw new Error(c.erro);
     expect(linhaCompromisso(c, CASA, EU)).toEqual({
-      household_id: CASA, title: 'Dentista', on_day: '2026-12-10', at_time: '14:00', end_time: '15:30', place: 'Centro', private: true, created_by: EU,
+      household_id: CASA, title: 'Dentista', on_day: '2026-12-10', at_time: '14:00', end_time: '15:30', place: 'Centro', private: true, yearly: false, created_by: EU,
     });
+  });
+  test('aniversário repete todo ano (teste de 10/12/2026: a IA dizia que o Homya não repetia)', () => {
+    const c = lerNovoCompromisso({ titulo: 'Aniversário do Carlos', dia: '2026-12-18', todo_ano: true });
+    if ('erro' in c) throw new Error(c.erro);
+    expect(linhaCompromisso(c, CASA, EU)).toMatchObject({ on_day: '2026-12-18', yearly: true });
+    expect(compromissoNoDia({ on_day: '2026-12-18', yearly: true }, '2027-12-18')).toBe(true);
   });
   test('fim sem início, ou antes do início, recusa', () => {
     expect(lerNovoCompromisso({ titulo: 'a', dia: HOJE, hora_fim: '10:00' })).toHaveProperty('erro');
