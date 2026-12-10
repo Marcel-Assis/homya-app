@@ -114,7 +114,8 @@ describe('casos de cada seção, pelo que a casa tem', () => {
     expect(textoDe('financas', { mes: { renda: 1500, sobra: 1500, sobraMensal: 785, tipos: {} }, guardando: 0 }, 'f-reserva')).toContain('R$ 785');
     // outro mês aberto em Finanças: a ideia fala daquele mês, sem reserva nem limite
     expect(ids('financas', { mes: { renda: 1500, sobra: 785, tipos: {}, nome: 'janeiro' }, guardando: 0 })).not.toContain('f-reserva');
-    expect(textoDe('financas', { mes: { renda: 1000, sobra: -715, tipos: {}, nome: 'janeiro' } }, 'f-aperto')).toMatch(/^Janeiro fecha/);
+    expect(textoDe('financas', { mes: { renda: 1000, sobra: -715, tipos: {}, nome: 'janeiro de 2027' } }, 'f-aperto')).toMatch(/^Janeiro de 2027 fecha/);
+    expect(casosDaTela('financas', { ...vazio, mes: { renda: 1000, sobra: -715, tipos: {}, nome: 'janeiro de 2027' } }, 'eu', HOJE, false, 10).find(c => c.id.startsWith('f-aperto'))?.pedido).toMatch(/^Em janeiro de 2027/);
     // o limite usa o total do tipo como Finanças (o mercado entra): 950 de 1000
     expect(ids('financas', { limites: { Mercado: 1000 }, mes: { renda: 5000, sobra: 100, tipos: { Mercado: 950 } } })).toContain('f-limite-mercado-2026-12-01');
   });

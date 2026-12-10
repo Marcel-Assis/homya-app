@@ -48,7 +48,7 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { abert
    aba que sobe"): sobe de baixo só da altura do que tem dentro, com a tela de trás escurecida à vista (o mesmo véu do GuiaSeda).
    Fecha no X, tocando fora, arrastando a alça para baixo ou no voltar do Android. topo: o que vai à esquerda do título (a Mya) */
 export function FolhaSeda({ aberta, titulo, aoFechar, children, topo }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode; topo?: ReactNode }) {
-  const { cores, modo } = useSeda();
+  const { cores } = useSeda();
   const insets = useSafeAreaInsets();
   const fechar = useRef(aoFechar);
   fechar.current = aoFechar;
@@ -65,7 +65,7 @@ export function FolhaSeda({ aberta, titulo, aoFechar, children, topo }: { aberta
   return (
     <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
       <View style={s.folhaTela}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={[StyleSheet.absoluteFill, { backgroundColor: '#000000', opacity: modo === 'escuro' ? 0.6 : 0.4 }]} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={[StyleSheet.absoluteFill, { backgroundColor: cores.veu }]} />
         <View accessibilityViewIsModal style={[s.folhaCurta, { backgroundColor: cores.superficie, borderColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[6] }]}>
           <View {...arrastar.panHandlers} style={s.alcaLugar}>
             <View style={[s.alca, { backgroundColor: cores.borda }]} />

@@ -138,7 +138,8 @@ export default function Financas() {
       renda: T.M.renda,
       sobra: T.sobra,
       tipos: T.tipos,
-      ...(k === agora ? { sobraMensal: Math.min(T.sobra, totalDoMes(d, somarMeses(k, 1), euU, hoje, vista).sobra) } : { nome: nomeMes(k) }),
+      /* outro mês: o nome com o ano, que vai também no pedido ao chat ("janeiro de 2027") */
+      ...(k === agora ? { sobraMensal: Math.min(T.sobra, totalDoMes(d, somarMeses(k, 1), euU, hoje, vista).sobra) } : { nome: `${nomeMes(k)} de ${k.slice(0, 4)}` }),
     }),
     [T, d, k, agora, euU, hoje, vista],
   );

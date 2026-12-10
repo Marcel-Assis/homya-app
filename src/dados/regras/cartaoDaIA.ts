@@ -582,7 +582,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: d.mes.nome ? `${d.mes.nome[0].toUpperCase()}${d.mes.nome.slice(1)} fecha ${brl(-sobra)} acima da sua renda.` : `O mês fecha ${brl(-sobra)} acima da sua renda.`,
           oferta: 'A IA mostra o que dá para adiar, dividir ou cortar.',
           botao: 'Ver saídas',
-          pedido: 'Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?',
+          pedido: d.mes.nome ? `Em ${d.mes.nome} os gastos vão passar da minha renda. O que dá para adiar, dividir ou cortar?` : 'Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?',
         });
       else if (renda && !d.guardando && !d.mes.nome && sobraMensal >= renda * 0.2)
         add({
