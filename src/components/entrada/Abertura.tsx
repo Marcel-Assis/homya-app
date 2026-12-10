@@ -5,7 +5,6 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Sparkles } from 'lucide-react-native';
 
 import { Botao, CartaoVidro, LinhaAgenda, Texto } from '@/components/ui';
 import { ExemploDaIa } from '@/components/entrada/ExemploDaIa';
@@ -13,6 +12,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+import { Mya } from '@/components/ui/mya';
 
 export const ABERTURA_VISTA = 'homya-abertura-vista';
 const nada = () => {};
@@ -82,7 +82,7 @@ function ComAIa() {
       <Linhas leitura={`Outros pedidos: ${PEDIDOS.join('; ')}.`}>
         {PEDIDOS.map(p => (
           <View key={p} style={[s.pedido, { borderColor: cores.borda }]}>
-            <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={(2 * 24) / tam(16)} />
+            <Mya tamanho={tam(22)} parada />
             <Text style={[s.rotulo, { color: cores.texto, flex: 1 }]} numberOfLines={1}>
               {p}
             </Text>

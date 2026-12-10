@@ -16,6 +16,7 @@ import {
   PARTES_MYA,
   trocarAparenciaMya,
   useAparenciaMya,
+  useMyaAcesa,
   coresDoBrilho,
   type AparenciaMya,
   type GrupoMya,
@@ -30,6 +31,7 @@ export function SuaMya() {
   const { cores } = useSeda();
   const aviso = useAviso();
   const salva = useAparenciaMya();
+  const acesa = useMyaAcesa();
   const [a, setA] = useState<AparenciaMya>(salva);
   const [momento, setMomento] = useState<MomentoMya>('esperando');
   const mudou = GRUPOS_MYA.some(g => a[g] !== salva[g]);
@@ -53,6 +55,13 @@ export function SuaMya() {
           <Text style={[s.legenda, { color: cores['texto-suave'] }]}>{momento === 'esperando' ? 'Toque nela para ver como ela se mexe' : `${NOME_DO_MOMENTO[momento]}`}</Text>
         </CartaoVidro>
       </Pressable>
+      {/* no Grátis, a Mya fica sem o brilho (Gus 10/12/2026); a prévia mostra o que vem com o Plus */}
+      {!acesa ? (
+        <View style={s.plus}>
+          <Mya tamanho={tam(44)} aparencia={a} parada acesa />
+          <Text style={[s.notaTexto, { color: cores['texto-suave'] }]}>No Homya Plus, a Mya ganha o brilho e passa a fazer as coisas por você.</Text>
+        </View>
+      ) : null}
 
       {GRUPOS_MYA.map(g => (
         <View key={g} style={s.grupo}>
@@ -145,6 +154,7 @@ const s = StyleSheet.create({
   bolinhaMeia: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 16 },
   ficha: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[1], paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, borderWidth: 1 },
   fichaTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  plus: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   nota: { flexDirection: 'row', gap: ESPACO_SEDA[2], alignItems: 'flex-start' },
   notaTexto: { flex: 1, fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
 });

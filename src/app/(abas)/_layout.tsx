@@ -16,6 +16,7 @@ import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
+import { BrilhoPeloPlano } from '@/components/eu/Plus';
 
 /* uma tela que quebra (ou o pedaço de uma versão que já saiu do site) mostra a saída no lugar do branco sem menu */
 export const ErrorBoundary = ErroDaTela;
@@ -28,6 +29,7 @@ export default function Abas() {
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>
+      <BrilhoPeloPlano />
       <CriarProvider>
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>

@@ -7,10 +7,13 @@ import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, 
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
+import { Mya, type MomentoMya } from '@/components/ui/mya';
+import { BarraSeda } from '@/components/ui/SedaLista';
+import { useFala } from '@/dados/fala';
 import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
 import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
@@ -138,6 +141,17 @@ const EXEMPLO: { pedido: string; resposta: string; destaque: DadosDoDestaque; it
     botao: 'Aplicar tudo',
   },
 ];
+/* quem responde: a Mya pequena e o nome dela (Gus 10/12/2026, a Mya em todo lugar onde a IA aparece) */
+function QuemResponde({ momento, animada }: { momento?: MomentoMya; animada?: boolean }) {
+  const { cores } = useSeda();
+  return (
+    <View style={s.quem}>
+      <Mya tamanho={tam(26)} momento={momento} parada={!animada} />
+      <Text style={[s.quemNome, { color: cores['texto-suave'] }]}>Mya</Text>
+    </View>
+  );
+}
+
 function ExemploDaConversa() {
   const { cores } = useSeda();
   return (
@@ -148,10 +162,7 @@ function ExemploDaConversa() {
             <Text style={[s.p, { color: cores.texto }]}>{e.pedido}</Text>
           </View>
           <View style={s.resposta}>
-            <View style={s.quem}>
-              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
-              <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
-            </View>
+            <QuemResponde />
             <Text style={[s.p, { color: cores.texto }]}>{e.resposta}</Text>
             <CartaoDestaque d={e.destaque} estilo={s.destaque} />
             <CartaoVidro>
@@ -415,7 +426,11 @@ export default function Pedir() {
     if (u) guardarUso(u);
   }, []);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
-  const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até 120) e começa numa linha, centrado
+  const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até ALTURA_MAXIMA_DO_CAMPO) e começa numa linha, centrado
+  /* a resposta cuja proposta acabou de ser aplicada: a Mya dela dá o pulinho do Pronto */
+  const [prontoEm, setProntoEm] = useState<string | null>(null);
+  /* falar com a Mya: o texto entra no campo enquanto a pessoa fala (src/dados/fala.ts) */
+  const fala = useFala(texto, setTexto, msg => aviso(msg));
   // Grátis sem pedidos (os 3 de boas-vindas acabaram, v202): o convite do Plus fica no lugar da conversa e do campo
   // (só com a conversa vazia: a resposta que gastou o último pedido, com os Aplicar e o Desfazer, continua à vista; o servidor recusa o próximo)
   const semIA = !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
@@ -472,13 +487,11 @@ export default function Pedir() {
     fecho.value = menos ? (recolhido ? 1 : 0) : withTiming(recolhido ? 1 : 0, { duration: MOV.normal, easing: MOV.saida });
   }, [recolhido, menos, fecho]);
   const altSugestoes = useSharedValue(0);
-  const altUso = useSharedValue(0);
   /* sem o menu de baixo no chat (Gus 10/12/2026, mais espaço): o rodapé aberto só deixa a folga das sugestões */
   const baixoAberto = insets.bottom + ESPACO_SEDA[3];
   const baixoCompacto = insets.bottom + ESPACO_SEDA[2];
   const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
   const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
-  const usoAnim = useAnimatedStyle(() => (altUso.value ? { height: altUso.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
   const escondeDoLeitor = { accessibilityElementsHidden: recolhido, importantForAccessibility: recolhido ? ('no-hide-descendants' as const) : ('auto' as const), 'aria-hidden': recolhido };
   /* várias conversas, só neste aparelho (Gus 04/12): abre a mais recente; "Nova" começa outra; a lista troca */
   const [conversas, setConversas] = useState<ConversaSalva[]>([]);
@@ -581,6 +594,7 @@ export default function Pedir() {
     desfazerHabito.current.set(p.id, r.desfazer);
     medirIA('aplicou', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
+    setProntoEm(m.id);
   };
 
   const aplicar = async (m: MensagemChat, p: PropostaNaConversa) => {
@@ -591,7 +605,7 @@ export default function Pedir() {
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicando' }));
     const r = await aplicarNoServidor(p.bloco, p.args, origem.casa);
     mudarProposta(m.id, p.id, x => (r.ok ? { ...x, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...x, estado: 'falhou', nota: r.texto }));
-    if (r.ok) (medirIA('aplicou', [p]), recarregar());
+    if (r.ok) (medirIA('aplicou', [p]), setProntoEm(m.id), recarregar());
   };
 
   const desfazer = async (m: MensagemChat, p: PropostaNaConversa) => {
@@ -640,7 +654,7 @@ export default function Pedir() {
         return r.ok ? { ...p, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...p, estado: 'falhou', nota: r.texto };
       });
       medirIA('aplicou', servidor.filter((_, i) => rs[i]?.ok));
-      if (rs.some(r => r.ok)) recarregar();
+      if (rs.some(r => r.ok)) (setProntoEm(m.id), recarregar());
     }
     travaPacote.current.delete(m.id);
   };
@@ -700,7 +714,9 @@ export default function Pedir() {
 
   const voltar = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const longo = texto.length > MAX_LETRAS;
-  const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou;
+  const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou && !fala.ouvindo;
+  const momentoDoEnviar: MomentoMya = pensando ? 'pensando' : fala.ouvindo ? 'ouvindo' : 'esperando';
+  const varias = texto.includes('\n') || texto.length > 28;
 
   return (
     <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior="padding">
@@ -726,7 +742,23 @@ export default function Pedir() {
               </Pressable>
             ) : null}
           </View>
+          {/* no meio do alto, a Mya e o nome dela (print 10) */}
+          <View pointerEvents="none" style={s.meioDoTopo}>
+            <Mya tamanho={tam(28)} parada />
+            <Text style={[s.nomeDoTopo, { color: cores.texto }]}>Mya</Text>
+          </View>
         </View>
+        {/* o uso do mês em % (Gus 10/12/2026, print 13): discreto; em aviso a partir de 80%; quando acaba, o envio para */}
+        {linhaUso ? (
+          <View style={s.usoTopo} accessibilityLiveRegion="polite">
+            <Text style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores.alerta }]}>{linhaUso.texto}</Text>
+            {!linhaUso.acabou ? (
+              <View style={s.usoBarra}>
+                <BarraSeda parte={linhaUso.pct / 100} tom={linhaUso.tom === 'suave' ? 'ok' : 'alerta'} rotulo={linhaUso.texto} />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </View>
       <ScrollView
         ref={rolagem}
@@ -744,9 +776,9 @@ export default function Pedir() {
         {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
         {!ms.length || semIA ? (
           <View>
-            <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
+            <Mya tamanho={tam(84)} momento={fala.ouvindo ? 'ouvindo' : 'esperando'} estilo={s.myaGrande} />
             <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
-              O que a casa precisa?
+              Oi, eu sou a Mya. O que a casa precisa?
             </Text>
           </View>
         ) : null}
@@ -772,7 +804,7 @@ export default function Pedir() {
           </>
         ) : !ms.length ? (
           <Text style={[s.p, { color: cores['texto-suave'] }]}>
-            Escreva como falaria com alguém da casa. Eu preparo as mudanças e nada muda sem você tocar em Aplicar.
+            Escreva ou fale como falaria com alguém da casa. Eu preparo e nada muda sem você tocar em Aplicar.
           </Text>
         ) : (
           ms.map(m =>
@@ -782,10 +814,8 @@ export default function Pedir() {
               </View>
             ) : (
               <View key={m.id} style={s.resposta}>
-                <View style={s.quem}>
-                  <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
-                  <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
-                </View>
+                {/* ao aplicar, a Mya da resposta dá o pulinho do Pronto */}
+                <QuemResponde momento={m.id === prontoEm ? 'pronto' : 'esperando'} animada={m.id === prontoEm} />
                 {m.texto ? <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text> : null}
                 {/* o cartão de destaque, como o da tela de boas-vindas (Gus 08/12/2026) */}
                 {m.destaque ? <CartaoDestaque d={m.destaque} estilo={s.destaque} /> : null}
@@ -846,6 +876,7 @@ export default function Pedir() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
             {botoes.map(t => (
               <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                <Mya tamanho={tam(20)} parada />
                 <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
               </Pressable>
             ))}
@@ -853,10 +884,7 @@ export default function Pedir() {
         ) : null}
         {pensando && parcial ? (
           <View style={s.resposta}>
-            <View style={s.quem}>
-              <Sparkles color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} />
-              <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>HOMYA</Text>
-            </View>
+            <QuemResponde momento="respondendo" animada />
             <Text style={[s.p, { color: cores.texto }]}>{parcial}</Text>
             {/* o texto chega antes do cartão: sem isto parecia que tinha travado (Gus 08/12/2026) */}
             <View style={s.esperando} accessibilityLiveRegion="polite">
@@ -865,9 +893,10 @@ export default function Pedir() {
             </View>
           </View>
         ) : pensando ? (
-          <Text style={[s.p, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">
-            Pensando…
-          </Text>
+          <View style={s.quem} accessibilityLiveRegion="polite">
+            <Mya tamanho={tam(26)} momento="pensando" />
+            <Text style={[s.quemNome, { color: cores['texto-suave'] }]}>Pensando…</Text>
+          </View>
         ) : null}
       </ScrollView>
 
@@ -881,6 +910,7 @@ export default function Pedir() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
                 {botoes.map(t => (
                   <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                    <Mya tamanho={tam(20)} parada />
                     <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
                   </Pressable>
                 ))}
@@ -891,15 +921,14 @@ export default function Pedir() {
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
-              <View style={s.campo}>
-                <Sparkles color={cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
+              <View style={[s.campo, varias && s.campoVarias]}>
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}
-                  placeholder={linhaUso?.acabou ? (uso?.teste ? 'Os pedidos do teste acabaram' : 'Os pedidos do mês acabaram') : 'Escreva um pedido'}
+                  placeholder={linhaUso?.acabou ? (uso?.teste ? 'Você usou tudo do teste' : 'Você usou tudo deste mês') : 'Peça à Mya…'}
                   editable={!linhaUso?.acabou}
                   placeholderTextColor={cores['texto-suave']}
-                  accessibilityLabel="Pedido para o Homya"
+                  accessibilityLabel="Pedido para a Mya"
                   multiline={!linhaUso?.acabou}
                   numberOfLines={1}
                   onContentSizeChange={e => setAlturaCampo(e.nativeEvent.contentSize.height)}
@@ -917,30 +946,46 @@ export default function Pedir() {
                   }}
                   maxLength={MAX_LETRAS + 50}
                   onSubmitEditing={() => enviar()}
-                  style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, texto.includes('\n') || texto.length > 28 ? (alturaCampo && !linhaUso?.acabou ? { height: Math.min(120, alturaCampo) } : null) : null]}
+                  /* mais de uma linha: o campo cresce com 12 px de folga em cima e embaixo e as linhas a 1,4 (Gus 10/12/2026) */
+                  style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, varias ? s.entradaVarias : null, varias && alturaCampo && !linhaUso?.acabou ? { height: Math.min(ALTURA_MAXIMA_DO_CAMPO, alturaCampo) } : null]}
                 />
+                {/* o microfone: a fala vira texto no próprio aparelho, sem gastar o uso (print 15); falando, vira o quadrado de parar */}
+                {fala.disponivel && !linhaUso?.acabou ? (
+                  fala.ouvindo ? (
+                    <Pressable accessibilityRole="button" accessibilityLabel="Parar de ouvir" onPress={fala.parar} style={s.icone}>
+                      <View style={[s.parar, { backgroundColor: cores.acao }]}>
+                        <Square color={cores['acao-texto']} fill={cores['acao-texto']} size={tam(12)} strokeWidth={2} />
+                      </View>
+                    </Pressable>
+                  ) : (
+                    <Pressable accessibilityRole="button" accessibilityLabel="Falar o pedido" accessibilityState={{ disabled: pensando }} disabled={pensando} onPress={() => void fala.comecar()} style={s.icone}>
+                      <Mic color={cores['texto-suave']} size={tam(20)} strokeWidth={2.2} />
+                    </Pressable>
+                  )
+                ) : null}
+                {/* a Mya é o botão de enviar (print 14): vazia, respira; com texto, acorda no vidro claro com a setinha; enviando, pensa */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Enviar"
-                  accessibilityState={{ disabled: !pode }}
+                  accessibilityState={{ disabled: !pode, busy: pensando }}
                   onPress={() => enviar()}
-                  style={[s.enviar, { backgroundColor: pode ? cores.acao : cores.barra }]}>
-                  <ArrowUp color={pode ? cores['acao-texto'] : cores['texto-suave']} size={tam(20)} strokeWidth={2.4} />
+                  style={s.enviar}>
+                  <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
+                  {pode ? (
+                    <View style={[s.seta, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
+                      <ArrowUp color={cores['acao-texto']} size={tam(11)} strokeWidth={3} />
+                    </View>
+                  ) : null}
                 </Pressable>
               </View>
             </CartaoVidro>
           </ContornoNeon>
-          {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
-          {/* quanto já usou dos pedidos do mês (Gus 04/12): discreto; em alerta perto do fim; quando acaba, o envio para */}
-          {linhaUso && !longo ? (
-            <Animated.View style={[s.recolhe, usoAnim]} {...escondeDoLeitor}>
-              <View style={s.acimaDoUso} onLayout={e => (altUso.value = e.nativeEvent.layout.height)}>
-                <Text accessibilityLiveRegion="polite" style={[s.uso, { color: linhaUso.tom === 'suave' ? cores['texto-suave'] : cores[linhaUso.tom] }]}>
-                  {linhaUso.texto}
-                </Text>
-              </View>
-            </Animated.View>
+          {fala.ouvindo ? (
+            <Text style={[s.nota, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">
+              Ouvindo… toque no quadrado para parar.
+            </Text>
           ) : null}
+          {longo ? <Text style={[s.nota, { color: cores.erro }]}>Pedido longo: até {MAX_LETRAS} letras.</Text> : null}
         </Animated.View>
       ) : null}
 
@@ -977,6 +1022,10 @@ export default function Pedir() {
   );
 }
 
+/* o campo com mais de uma linha (Gus 10/12/2026): 12 px de folga em cima e embaixo, e cresce até 5 linhas */
+const FOLGA_DO_CAMPO = 12;
+const ALTURA_MAXIMA_DO_CAMPO = Math.round(LETRA_DO_CAMPO * 1.4) * 5 + FOLGA_DO_CAMPO * 2;
+
 /* na web, o navegador desenha um contorno próprio no campo em foco; aqui quem mostra o foco é a borda do campo inteiro */
 const SEM_CONTORNO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
 
@@ -998,6 +1047,14 @@ const s = StyleSheet.create({
   resposta: { gap: ESPACO_SEDA[3] },
   quem: { flexDirection: 'row', alignItems: 'center', gap: tam(6) },
   quemTexto: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular },
+  quemNome: { fontSize: tam(14), fontFamily: FONTE.media },
+  myaGrande: { marginBottom: ESPACO_SEDA[3], marginLeft: -tam(10) },
+  meioDoTopo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tam(6) },
+  nomeDoTopo: { fontSize: tam(17), fontFamily: FONTE.media },
+  usoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACO_SEDA[2], marginTop: -tam(4), marginBottom: ESPACO_SEDA[1] },
+  usoBarra: { width: tam(72) },
+  parar: { width: tam(30), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
+  seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   proposta: { marginTop: 0 },
   itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
   itemExemploTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
@@ -1040,11 +1097,14 @@ const s = StyleSheet.create({
   lado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   rotuloCampo: { fontSize: tam(13), fontFamily: FONTE.media, marginBottom: tam(4), marginLeft: tam(2) },
   campoCartao: { minHeight: ESPACO_SEDA.toque + tam(4), borderRadius: tam(12), borderWidth: 1, paddingHorizontal: ESPACO_SEDA[3], fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
-  chip: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
+  chip: { minHeight: ESPACO_SEDA.toque, flexDirection: 'row', alignItems: 'center', gap: tam(6), justifyContent: 'center', borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: ESPACO_SEDA[4] },
   chipTexto: { fontSize: tam(14), fontFamily: FONTE.media },
   /* o campo fino (Gus 08/12: "o bloco do campo é bem grande"): o vidro tem 18 de folga; aqui sobra 4 em cima e embaixo, 52 no total */
-  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(10), marginVertical: -tam(14), marginLeft: -tam(4), marginRight: -tam(10) },
+  campo: { flexDirection: 'row', alignItems: 'center', gap: tam(4), marginVertical: -tam(14), marginLeft: tam(2), marginRight: -tam(12) },
+  /* com várias linhas, a Mya e o microfone ficam embaixo, perto do polegar */
+  campoVarias: { alignItems: 'flex-end' },
   /* includeFontPadding: no Android a fonte ganha uma folga em cima e embaixo que engrossava o campo */
-  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: 120, paddingVertical: tam(8), textAlignVertical: 'center', includeFontPadding: false },
-  enviar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, borderRadius: ESPACO_SEDA.toque / 2, alignItems: 'center', justifyContent: 'center' },
+  entrada: { flex: 1, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular, maxHeight: ALTURA_MAXIMA_DO_CAMPO, paddingVertical: tam(8), textAlignVertical: 'center', includeFontPadding: false },
+  entradaVarias: { paddingVertical: FOLGA_DO_CAMPO, lineHeight: Math.round(LETRA_DO_CAMPO * 1.4), textAlignVertical: 'top' },
+  enviar: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

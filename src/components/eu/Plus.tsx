@@ -3,12 +3,13 @@
    limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece de verdade, sem borrar e sem
    o diamante (Gus 05/12/2026: "não precisa borrar nada, mostrar efetivamente como mostrará"): o começo dela, mais apagado, e por
    cima da borda de baixo uma faixa com o que o Plus mostra e o mesmo botão dos cartões do Plus (varredura de UX, 06/12/2026). */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Redirect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChartColumn, ChevronLeft, Lock } from 'lucide-react-native';
 
 import { Grupo, Icone, Linha, Vazio } from '@/components/ui';
+import { definirMyaAcesa } from '@/components/ui/mya';
 import { usePerfil } from '@/dados/perfil';
 import { FRASE_HISTORICO, PLAN_HIST_MESES, PLAN_TRIAL } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
@@ -31,6 +32,13 @@ export function SoComPlanos({ children }: { children: ReactNode }) {
 
 /* gratis: no Grátis com os planos ligados (mais de uma casa, bordas); graficos: os gráficos e as análises estão trancados;
    histDesde: o primeiro mês que o Grátis vê ("AAAA-MM-01"), ou null */
+/* a Mya acesa (com o brilho) no Plus e apagada no Grátis (Gus 10/12/2026): montado uma vez no layout das abas */
+export function BrilhoPeloPlano() {
+  const { gratis } = useTravas();
+  useEffect(() => definirMyaAcesa(!gratis), [gratis]);
+  return null;
+}
+
 export function useTravas() {
   const { ligados, plano } = usePerfil();
   const gratis = ligados && plano === 'free';

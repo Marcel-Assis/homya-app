@@ -39,6 +39,14 @@
 A paleta lembra a do Firefox, com coral no lugar do laranja (#FFA436), para não confundir com o âmbar de aviso. As três passam 3:1
 sobre o fundo e o vidro nos dois temas (`__tests__/seda.test.ts`). A borda e a luz do campo da IA dão uma volta a cada 5 s (`MYA.giroS`).
 
+## Acesa no Plus, apagada no Grátis
+
+Decisão do Gus (10/12/2026, 04:08Z): "a Mya no grátis fica sem o brilho e no Plus fica com brilho". É um estado da mesma peça, não outro
+componente: `<Mya acesa={false} />` tira a estrela e enfraquece a luz embaixo e a seda; sem a prop, ela segue o plano (`useMyaAcesa`,
+definido por `<BrilhoPeloPlano />` em `src/components/eu/Plus.tsx`, montado no layout das abas; fora dele, acesa).
+Quando a pessoa assina e ela acende, a Mya dá o pulinho do Pronto: o brilho chegando é o momento visual da assinatura.
+Em Sua Mya, no Grátis, a prévia fica apagada e a nota diz que o brilho vem com o Plus.
+
 ## O corpo
 
 Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em volta para ela não ficar minúscula):

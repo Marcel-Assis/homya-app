@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Sparkles } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Mya } from '@/components/ui/mya';
 
 import { BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
 import { JanelaPlanos } from '@/components/eu/Planos';
@@ -137,9 +138,9 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
         <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da IA: ${c.fato}`} onPress={() => setAberto(true)}>
           <CartaoVidro>
             <View style={s.faixa}>
-              <Sparkles color={cores.texto} size={tam(18)} strokeWidth={2} />
+              <Mya tamanho={tam(30)} parada />
               <View style={s.faixaTextos}>
-                <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA IA</Text>
+                <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA MYA</Text>
                 <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
                   {c.fato}
                 </Text>
@@ -162,7 +163,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
             accessibilityLabel={`A IA tem uma ideia: ${c.fato}`}
             onPress={() => setAberto(true)}
             style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
-            <Sparkles color={cores.texto} size={tam(16)} strokeWidth={2} />
+            <Mya tamanho={tam(24)} parada />
             <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
               {c.titulo}
             </Text>
@@ -178,7 +179,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
     <>
       <CartaoVidro>
         <View style={s.topo}>
-          <Sparkles color={cores.texto} size={tam(20)} strokeWidth={2} />
+          <Mya tamanho={tam(36)} parada />
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
             {c.titulo}
           </Text>

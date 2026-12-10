@@ -40,3 +40,25 @@ export function trocarAparenciaMya(a: AparenciaMya) {
   gravar(CHAVE, atual);
   avisar();
 }
+
+/* A Mya acesa (com o brilho) é do Plus; no Grátis ela aparece apagada, sem o brilho (Gus 10/12/2026). Quem diz o plano é
+   <BrilhoPeloPlano /> (components/eu/Plus.tsx), montado uma vez no layout das abas; sem ele (a entrada, os testes), ela fica acesa. */
+let acesa = true;
+const ouvintesDoBrilho = new Set<() => void>();
+export function definirMyaAcesa(v: boolean) {
+  if (v === acesa) return;
+  acesa = v;
+  for (const f of ouvintesDoBrilho) f();
+}
+export function useMyaAcesa(): boolean {
+  return useSyncExternalStore(
+    f => {
+      ouvintesDoBrilho.add(f);
+      return () => {
+        ouvintesDoBrilho.delete(f);
+      };
+    },
+    () => acesa,
+    () => acesa,
+  );
+}

@@ -5,6 +5,8 @@
    - `tamanho` em px; abaixo de 40 px o desenho corta as sobras em volta, para ela não ficar minúscula.
    - `parada`: sem animação (listas longas); com "reduzir movimento" ligado no aparelho ela também fica parada.
    - `clara`: o vidro claro mesmo no tema escuro (o botão de enviar "acordado", print 14).
+   - `acesa`: com o brilho (Plus) ou apagada, sem o brilho (Grátis; Gus 10/12/2026). Sem a prop, segue o plano (useMyaAcesa).
+     Quando ela acende (a pessoa assinou), dá o pulinho do Pronto: o brilho chegando é o momento da assinatura.
    Nada aqui é lido pelo leitor de tela: quem usa a Mya dá o rótulo (o botão, a linha). Guia: docs/product/padroes/mya.md. */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -12,9 +14,9 @@ import Svg, { ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGrad
 
 import { useSeda } from '@/tema/TemaProvider';
 import type { CoresSeda } from '@/tema/seda';
-import { pose as poseDe, type MomentoMya, type Pose } from './pose';
+import { DURACAO_DO_PRONTO_S, pose as poseDe, type MomentoMya, type Pose } from './pose';
 import { type AparenciaMya, type CorMya } from './partes';
-import { useAparenciaMya } from './aparencia';
+import { useAparenciaMya, useMyaAcesa } from './aparencia';
 
 const SEM_LEITOR = { accessible: false, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true };
 /* ~30 quadros por segundo bastam para o movimento ficar fluido e poupar a bateria */
@@ -84,15 +86,36 @@ export type MyaProps = {
   aparencia?: AparenciaMya;
   parada?: boolean;
   clara?: boolean;
+  acesa?: boolean;
   estilo?: StyleProp<ViewStyle>;
 };
 
-export function Mya({ tamanho, momento = 'esperando', aparencia, parada, clara, estilo }: MyaProps) {
+/* acendeu agora (apagada → acesa): fica no Pronto por DURACAO_DO_PRONTO_S, para o brilho chegar com o pulinho */
+function useAcendeu(acesa: boolean) {
+  const antes = useRef(acesa);
+  const [festa, setFesta] = useState(false);
+  useEffect(() => {
+    if (acesa && !antes.current) {
+      setFesta(true);
+      const t = setTimeout(() => setFesta(false), DURACAO_DO_PRONTO_S * 1000);
+      antes.current = acesa;
+      return () => clearTimeout(t);
+    }
+    antes.current = acesa;
+  }, [acesa]);
+  return festa;
+}
+
+export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada, clara, acesa: acesaProp, estilo }: MyaProps) {
   const escolhida = useAparenciaMya();
+  const peloPlano = useMyaAcesa();
+  const acesa = acesaProp ?? peloPlano;
+  const festa = useAcendeu(acesa);
+  const momento: MomentoMya = festa ? 'pronto' : pedido;
   const a = aparencia ?? escolhida;
   const { cores, modo } = useSeda();
   const menos = useMenosMovimentoMya();
-  const ativo = !parada && !menos;
+  const ativo = (!parada || festa) && !menos;
   const { t, antes } = useRelogio(momento, ativo);
   /* parada no Pronto, ela fica com a cara do Pronto já pousado */
   const p = poseDe(momento, ativo ? t : momento === 'pronto' ? 1.2 : 1, antes);
@@ -103,14 +126,14 @@ export function Mya({ tamanho, momento = 'esperando', aparencia, parada, clara, 
   return (
     <View style={[{ width: tamanho, height: tamanho }, estilo]} pointerEvents="none" {...SEM_LEITOR}>
       <Svg width={tamanho} height={tamanho} viewBox={corte ? '30 14 140 160' : '0 0 200 200'}>
-        <Desenho p={p} a={a} id={id} claro={claro} cor={cor} t={ativo ? t : 1} />
+        <Desenho p={p} a={a} id={id} claro={claro} cor={cor} t={ativo ? t : 1} acesa={acesa} />
       </Svg>
     </View>
   );
 }
 
 /* o desenho de uma pose: separado para a página Sua Mya e os testes desenharem sem relógio */
-export function Desenho({ p, a, id, claro, cor, t }: { p: Pose; a: AparenciaMya; id: string; claro: boolean; cor: [string, string, string]; t: number }) {
+export function Desenho({ p, a, id, claro, cor, t, acesa = true }: { p: Pose; a: AparenciaMya; id: string; claro: boolean; cor: [string, string, string]; t: number; acesa?: boolean }) {
   const d = corpo(a.forma);
   const gota = a.forma === 'gota';
   const tr = `translate(100 154) translate(0 ${p.by}) rotate(${p.inclina}) scale(${p.sx} ${p.sy}) translate(-100 -154)`;
@@ -140,8 +163,10 @@ export function Desenho({ p, a, id, claro, cor, t }: { p: Pose; a: AparenciaMya;
       <Path d={ESTRELA} fill={claro ? '#FFFFFFAA' : '#FFFFFF10'} stroke={`url(#st${id})`} strokeWidth={2.8 / Math.max(s, 0.4)} strokeLinejoin="round" />
     </G>
   );
-  const estrelas = [estrela(bx, by, bt, bg, 1, 'e1')];
-  if (a.brilho === 'dois') estrelas.push(estrela(bx + 24, by - 14 + 3 * Math.sin(p.bg / 40), bt * 0.45, -bg * 1.3, 0.95, 'e2'));
+  /* apagada (Grátis): sem o brilho, e a luz embaixo e a seda bem mais fracas */
+  const estrelas = acesa ? [estrela(bx, by, bt, bg, 1, 'e1')] : [];
+  const forca = acesa ? 1 : 0.35;
+  if (acesa && a.brilho === 'dois') estrelas.push(estrela(bx + 24, by - 14 + 3 * Math.sin(p.bg / 40), bt * 0.45, -bg * 1.3, 0.95, 'e2'));
   const atras = p.orbita > 0.5 && !p.frente;
 
   return (
@@ -189,13 +214,13 @@ export function Desenho({ p, a, id, claro, cor, t }: { p: Pose; a: AparenciaMya;
           })
         : null}
       <G transform={tr}>
-        <Ellipse cx={100} cy={142} rx={70} ry={30} fill={`url(#halo${id})`} opacity={(claro ? 0.3 : 0.5) * p.luz} />
+        <Ellipse cx={100} cy={142} rx={70} ry={30} fill={`url(#halo${id})`} opacity={(claro ? 0.3 : 0.5) * p.luz * forca} />
       </G>
       {atras ? estrelas : null}
       <G transform={tr}>
         <Path d={d} fill={`url(#gb${id})`} />
         {/* a seda por dentro do vidro: três fitas de luz que ondulam devagar */}
-        <G clipPath={`url(#cp${id})`} opacity={claro ? 0.3 : 0.42}>
+        <G clipPath={`url(#cp${id})`} opacity={(claro ? 0.3 : 0.42) * forca}>
           {[0, 1, 2].map(i => {
             const ph = t * 0.9 + i * 1.7;
             const y = 122 + i * 11;
@@ -213,7 +238,7 @@ export function Desenho({ p, a, id, claro, cor, t }: { p: Pose; a: AparenciaMya;
           })}
         </G>
         <Path d={d} fill="none" stroke={`url(#rim${id})`} strokeWidth={1.8} />
-        {dentro ? <G clipPath={`url(#cp${id})`}>{estrela(bx, by, bt * 2.2, bg, 0.35 * p.luz, 'eg')}</G> : null}
+        {dentro && acesa ? <G clipPath={`url(#cp${id})`}>{estrela(bx, by, bt * 2.2, bg, 0.35 * p.luz, 'eg')}</G> : null}
         {dentro ? estrelas : null}
         {[-1, 1].map(lado2 => {
           const x = 100 + lado2 * 15 + p.lx;
@@ -231,7 +256,7 @@ export function Desenho({ p, a, id, claro, cor, t }: { p: Pose; a: AparenciaMya;
         })}
       </G>
       {!atras && !dentro ? estrelas : null}
-      {p.estouro >= 0
+      {p.estouro >= 0 && acesa
         ? Array.from({ length: 8 }, (_, i) => {
             const f = p.estouro * p.estouro * (3 - 2 * p.estouro);
             const ang = (i / 8) * 2 * Math.PI - Math.PI / 2;
