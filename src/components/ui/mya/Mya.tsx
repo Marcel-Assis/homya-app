@@ -13,7 +13,7 @@ import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from 'react-n
 import Svg, { ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSeda } from '@/tema/TemaProvider';
-import type { CoresSeda } from '@/tema/seda';
+import { MYA_CORPO, type CoresSeda } from '@/tema/seda';
 import { DURACAO_DO_PRONTO_S, pose as poseDe, type MomentoMya, type Pose } from './pose';
 import { type AparenciaMya, type CorMya } from './partes';
 import { useAparenciaMya, useMyaAcesa } from './aparencia';
@@ -151,16 +151,16 @@ export function Desenho({ p, a, id, claro, cor, t, acesa = true }: { p: Pose; a:
     by = 84 + (p.by2 - 36) * 0.5;
     bt = p.bt * 0.55;
   }
-  const olhoClaro = ['#F4F4F6', '#E6E2EC'];
-  const olhoEscuro = ['#3A2350', '#5A2A6A'];
-  const olho = claro ? olhoEscuro : olhoClaro;
+  const tons = claro ? MYA_CORPO.claro : MYA_CORPO.escuro;
+  const olho = tons.olho;
+  const sombra = tons.sombra ?? cor[1];
   const feliz = a.olhos === 'felizes' ? 1 : p.feliz;
 
   const estrela = (x: number, y: number, s: number, r: number, o = 1, k = 'a') => (
     <G key={k} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} opacity={o}>
       {/* a luz em volta do traço (no lugar de um desfoque, que o celular não desenha igual em todo lugar) */}
       <Path d={ESTRELA} fill="none" stroke={`url(#st${id})`} strokeWidth={9 / Math.max(s, 0.4)} strokeLinejoin="round" opacity={0.22} />
-      <Path d={ESTRELA} fill={claro ? '#FFFFFFAA' : '#FFFFFF10'} stroke={`url(#st${id})`} strokeWidth={2.8 / Math.max(s, 0.4)} strokeLinejoin="round" />
+      <Path d={ESTRELA} fill={tons.miolo} stroke={`url(#st${id})`} strokeWidth={2.8 / Math.max(s, 0.4)} strokeLinejoin="round" />
     </G>
   );
   /* apagada (Grátis): sem o brilho, e a luz embaixo e a seda bem mais fracas */
@@ -173,9 +173,9 @@ export function Desenho({ p, a, id, claro, cor, t, acesa = true }: { p: Pose; a:
     <>
       <Defs>
         <RadialGradient id={`gb${id}`} cx="0.36" cy="0.28" r="0.85">
-          <Stop offset="0" stopColor={claro ? '#FFFFFF' : '#26262C'} />
-          <Stop offset={claro ? '0.7' : '0.6'} stopColor={claro ? '#F6F4F8' : '#17171B'} />
-          <Stop offset="1" stopColor={claro ? '#ECE8F0' : '#101013'} />
+          <Stop offset="0" stopColor={tons.vidro[0]} />
+          <Stop offset={String(tons.meioDoVidro)} stopColor={tons.vidro[1]} />
+          <Stop offset="1" stopColor={tons.vidro[2]} />
         </RadialGradient>
         <LinearGradient id={`ey${id}`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={olho[0]} />
@@ -187,8 +187,8 @@ export function Desenho({ p, a, id, claro, cor, t, acesa = true }: { p: Pose; a:
           <Stop offset="1" stopColor={cor[2]} />
         </LinearGradient>
         <LinearGradient id={`rim${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={claro ? '#000000' : '#FFFFFF'} stopOpacity={claro ? 0.07 : 0.18} />
-          <Stop offset="0.55" stopColor={claro ? '#000000' : '#FFFFFF'} stopOpacity={claro ? 0.03 : 0.05} />
+          <Stop offset="0" stopColor={tons.aro} stopOpacity={tons.aroForca[0]} />
+          <Stop offset="0.55" stopColor={tons.aro} stopOpacity={tons.aroForca[1]} />
           <Stop offset="0.8" stopColor={cor[1]} stopOpacity={0.55} />
           <Stop offset="1" stopColor={cor[0]} />
         </LinearGradient>
@@ -199,8 +199,8 @@ export function Desenho({ p, a, id, claro, cor, t, acesa = true }: { p: Pose; a:
           <Stop offset="1" stopColor={cor[2]} stopOpacity={0} />
         </RadialGradient>
         <RadialGradient id={`chao${id}`} cx="0.5" cy="0.5" r="0.5">
-          <Stop offset="0" stopColor={claro ? '#000000' : cor[1]} stopOpacity={claro ? 0.14 : 0.3} />
-          <Stop offset="1" stopColor={claro ? '#000000' : cor[1]} stopOpacity={0} />
+          <Stop offset="0" stopColor={sombra} stopOpacity={tons.sombraForca} />
+          <Stop offset="1" stopColor={sombra} stopOpacity={0} />
         </RadialGradient>
         <ClipPath id={`cp${id}`}>
           <Path d={d} />

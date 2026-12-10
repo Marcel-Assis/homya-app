@@ -1629,6 +1629,7 @@
   "src/components/ui/mya/aparencia.ts#useAparenciaMya": ["src/components/ui/mya/Mya.tsx#Mya"],
   "src/components/ui/mya/aparencia.ts#useMyaAcesa": ["src/components/ui/mya/Mya.tsx#Mya"],
   "src/components/ui/mya/pose.ts#pose": ["src/components/ui/mya/Mya.tsx#Mya"],
+  "src/tema/seda.ts#MYA_CORPO": ["src/components/ui/mya/Mya.tsx#Desenho"],
   "src/components/ui/mya/partes.ts#MYA_PADRAO": ["src/components/ui/mya/aparencia.ts#atual"],
   "src/components/ui/mya/partes.ts#aparenciaValida": ["src/components/ui/mya/aparencia.ts#carregar","src/components/ui/mya/aparencia.ts#trocarAparenciaMya"],
   "src/dados/supabase.ts#solto": ["src/dados/adminDoApp.ts#useAdminDoApp","src/dados/casa.ts#useCasa","src/dados/casa.ts#useCasa.salvarMeta","src/dados/cotacao.ts#useCotacao","src/dados/fila.ts#enviar","src/dados/fila.ts#mandar","src/dados/homya2.ts#voltarMemoria","src/dados/pontos.ts#useLoja","src/dados/pontos.ts#useLoja.rpc","src/dados/uso.ts#enviarOrigem","src/dados/uso.ts#enviarUso"],

@@ -548,7 +548,8 @@ export default function Pedir() {
   };
   const enviar = async (t = texto) => {
     const limpo = t.trim();
-    if (!aceito || !limpo || pensando || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
+    /* enquanto ouve, nada vai: a fala ainda está chegando (Codex #427) */
+    if (!aceito || !limpo || pensando || fala.ouvindo || limpo.length > MAX_LETRAS || linhaUso?.acabou) return;
     const conversa = [...ms.filter(m => !m.falha), mensagemDaPessoa(limpo)];
     mudar(() => conversa);
     setTexto('');
@@ -977,6 +978,7 @@ export default function Pedir() {
                   accessibilityRole="button"
                   accessibilityLabel="Enviar"
                   accessibilityState={{ disabled: !pode, busy: pensando }}
+                  disabled={!pode}
                   onPress={() => enviar()}
                   style={s.enviar}>
                   <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />

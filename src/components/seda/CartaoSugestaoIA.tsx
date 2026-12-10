@@ -261,7 +261,8 @@ const s = StyleSheet.create({
   },
   linhaLugar: { marginTop: MYA_ACIMA },
   linhaMya: { position: 'absolute', top: -MYA_ACIMA, left: tam(46) - MYA_NO_CARTAO / 2 },
-  linhaCartao: { paddingTop: MYA_NO_CARTAO - MYA_ACIMA, paddingBottom: ESPACO_SEDA[2] },
+  /* o mesmo espaço em cima e embaixo (Gus 10/12/2026): o de cima já deixa o texto começar abaixo da Mya */
+  linhaCartao: { paddingVertical: MYA_NO_CARTAO - MYA_ACIMA },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginVertical: -ESPACO_SEDA[2], marginRight: -ESPACO_SEDA[3] },
   linhaTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
