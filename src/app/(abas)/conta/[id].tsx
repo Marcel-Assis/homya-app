@@ -53,7 +53,7 @@ function PaginaConta() {
   if (!c)
     return (
       <Tela titulo="Conta" voltar={voltar} aba={deHoje ? 'index' : 'financas'}>
-        <Vazio icone={FileText} titulo="Esta conta não existe mais" texto="Ela foi excluída. Volte para Finanças para ver as outras." />
+        <Vazio icone={FileText} titulo="Esta conta não existe mais" mya texto="Ela foi excluída. As outras contas continuam em Finanças." botao={{ titulo: 'Voltar para Finanças', aoTocar: () => router.navigate('/financas') }} />
       </Tela>
     );
 

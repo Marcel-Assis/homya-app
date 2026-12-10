@@ -6,26 +6,40 @@
    Criar cadastro · Já tenho cadastro, abre em Criar para quem nunca entrou neste aparelho (`JA_ENTROU`); o erro que é do
    outro caminho oferece o outro com o mesmo e-mail; criado com confirmação de e-mail, a tela vira "Confira o seu e-mail".
    Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): a primeira tela é a chamada "A casa em ordem. Peça e o Homya monta.",
-   um exemplo do que a IA faz (ExemploDaIa, hoje no último cartão da Abertura) e só Apple, Google e "Entrar com e-mail"; o formulário de e-mail
+   um exemplo do que a IA faz (saiu com a abertura v2) e só Apple, Google e "Entrar com e-mail"; o formulário de e-mail
    abre depois do toque, com o Criar · Já tenho em abas sublinhadas e o fundo com a luz da Seda.
    Boas-vindas inspiradas no Bevel (Gus, 05/12/2026): antes, uma vez por aparelho, a Abertura (cinco cartões: tarefas, contas,
-   compras, orçamento e a IA); o exemplo da IA foi para o último cartão, e aqui fica a promessa "Os dados da casa são da casa". */
+   compras, orçamento e a IA); o exemplo da IA foi para o último cartão, e aqui fica a promessa "Os dados da casa são da casa".
+   Abertura v2 (Gus, 10/12/2026, print 16-abertura-v2): a primeira tela daqui é a 5ª da história, o fechamento: "homya.", "A casa em ordem.
+   A cabeça mais leve.", o cartão do que a pessoa ganha (o básico de graça e 14 dias de Plus), Apple, Google e "Continuar com e-mail" e,
+   embaixo, as três promessas curtas (o seu fica com você, sem anúncios, leve ou apague tudo) e os termos. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { EyeOff, House, Lock, ShieldCheck } from 'lucide-react-native';
+import { Check, Download, EyeOff, Gift, Lock, Mail, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
-import { AbasSeda, Botao, Campo, FundoLuz, Grupo, Icone, Linha, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
-import { Abertura, ABERTURA_VISTA } from '@/components/entrada/Abertura';
+import { AbasSeda, Botao, Campo, FundoLuz, Icone, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
+import { Abertura, ABERTURA_VISTA, MarcaHomya } from '@/components/entrada/Abertura';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { gravar, ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
-import { useTema } from '@/tema/TemaProvider';
+import { useSeda, useTema } from '@/tema/TemaProvider';
+
+/* o que a pessoa ganha (a 5ª tela da abertura): o básico de graça e o presente de 14 dias do Plus */
+const GANHOS: [LucideIcon, string, string][] = [
+  [Check, 'Contas, tarefas e compras da casa', 'O básico é de graça, para todos que moram junto'],
+  [Gift, 'A Mya e as análises, de presente', '14 dias de Plus para testar, sem cartão'],
+];
+const PROMESSAS: [LucideIcon, string][] = [
+  [Lock, 'O seu fica só com você'],
+  [EyeOff, 'Sem anúncios'],
+  [Download, 'Leve ou apague tudo'],
+];
 
 type Modo = 'entrar' | 'criar';
 const emailOk = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim());
@@ -41,6 +55,7 @@ const jaEntrouNaWeb = () => {
 export default function Entrar() {
   const insets = useSafeAreaInsets();
   const { modo: tema, corDaCasa } = useTema();
+  const { cores } = useSeda();
   /* a primeira tela só tem os botões de um toque; o e-mail abre o formulário (volta com Voltar) */
   const [comEmail, setComEmail] = useState(false);
   const [modo, setModoBruto] = useState<Modo>(() => (jaEntrouNaWeb() ? 'entrar' : 'criar'));
@@ -160,33 +175,48 @@ export default function Entrar() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: insets.top + 48,
+          paddingTop: insets.top + (comEmail || confirmar ? 48 : 12),
           paddingBottom: insets.bottom + 32,
           paddingHorizontal: 16,
           flexGrow: 1,
         }}>
-        <View className="mb-8">
-          {!confirmar && !comEmail ? <Icone icone={ShieldCheck} tamanho={32} cor="destaque" /> : <Logo tamanho={36} />}
-          <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-            {confirmar ? 'Confira o seu e-mail' : !comEmail ? 'Os dados da casa\nsão da casa.' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
-          </Texto>
-          <Texto estilo="corpo" tom="suave" className="mt-2">
-            {confirmar
-              ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
-              : !comEmail
-                ? 'Nunca vendemos nada do que você guarda aqui, e o Homya não tem anúncios. Só quem mora com você vê o que é da casa.'
+        {!confirmar && !comEmail ? (
+          <View className="mb-6">
+            <MarcaHomya />
+            {/* o fechamento da abertura (5ª tela, Gus 10/12/2026, print 16-abertura-v2): a marca repetida e o que a pessoa ganha */}
+            <Texto estilo="chamada" className="mt-6" accessibilityRole="header">
+              A casa em ordem.
+              <Texto estilo="chamada" tom="suave">{'\nA cabeça mais leve.'}</Texto>
+            </Texto>
+            <View className="mt-6 border px-4 py-1" style={{ backgroundColor: cores.superficie, borderColor: cores.borda, borderRadius: 24 }}>
+              {GANHOS.map(([I, titulo, detalhe], k) => (
+                <View key={titulo} className="flex-row gap-3 py-3" style={k ? { borderTopWidth: 1, borderTopColor: cores.linha } : undefined}>
+                  <I color={cores.ok} size={20} strokeWidth={2} />
+                  <View className="flex-1">
+                    <Texto className="font-media">{titulo}</Texto>
+                    <Texto estilo="detalhe" tom="suave" className="mt-0.5">
+                      {detalhe}
+                    </Texto>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : (
+          <View className="mb-8">
+            <Logo tamanho={36} />
+            <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
+              {confirmar ? 'Confira o seu e-mail' : modo === 'entrar' ? 'Entre no seu Homya' : 'Crie o seu Homya'}
+            </Texto>
+            <Texto estilo="corpo" tom="suave" className="mt-2">
+              {confirmar
+                ? `Enviamos um link para ${email.trim()}. Abra o link e o seu cadastro fica pronto.`
                 : modo === 'criar'
                   ? 'Grátis, em menos de um minuto.'
                   : 'Que bom ver você de novo.'}
-          </Texto>
-          {!confirmar && !comEmail ? (
-            <Grupo className="mt-6" junto>
-              <Linha icone={Lock} titulo="O que é seu fica só com você" detalhe="Hábitos e gastos pessoais não aparecem para a casa" />
-              <Linha icone={EyeOff} titulo="Sem anúncio, sem rastreio" detalhe="Nada vai para anunciantes" />
-              <Linha icone={House} titulo="Saiu da casa, levou o seu" detalhe="Você pode exportar ou apagar tudo" />
-            </Grupo>
-          ) : null}
-        </View>
+            </Texto>
+          </View>
+        )}
         {confirmar ? (
           <View>
             <Botao titulo="Já confirmei, entrar" onPress={() => (setConfirmar(false), setModo('entrar'))} />
@@ -225,8 +255,6 @@ export default function Entrar() {
             ) : null}
             {!comEmail ? (
             <>
-            {/* os botões de um toque descem para perto do polegar */}
-            <View className="min-h-8 flex-1" />
             {appleNoAparelho ? (
               <AppleAuthentication.AppleAuthenticationButton
                 buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -256,7 +284,19 @@ export default function Entrar() {
                 {erro.social}
               </Texto>
             ) : null}
-            <Botao titulo="Entrar com e-mail" tipo="texto" onPress={() => setComEmail(true)} className="mt-3" />
+            <Botao titulo="Continuar com e-mail" tipo="suave" icone={Mail} onPress={() => setComEmail(true)} className="mt-3" />
+            {/* as promessas de privacidade, curtas, perto do polegar (eram a primeira tela; Gus 10/12/2026) */}
+            <View className="min-h-8 flex-1" />
+            <View className="flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
+              {PROMESSAS.map(([icone, t]) => (
+                <View key={t} className="flex-1 items-center gap-1.5">
+                  <Icone icone={icone} tamanho={20} cor="muted-foreground" />
+                  <Texto estilo="detalhe" tom="suave" className="text-center">
+                    {t}
+                  </Texto>
+                </View>
+              ))}
+            </View>
             </>
             ) : (
             <View className="mb-6">

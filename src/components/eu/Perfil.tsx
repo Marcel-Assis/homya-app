@@ -358,8 +358,8 @@ const nomeDoAnelEscolhido = (c: CtxPerfil, modo: 'claro' | 'escuro') => {
   return anelDe(escolha, nivel(c, c.eu).n)?.nome ?? nomeDoAnel(bordaDe(c, c.eu));
 };
 
-const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
-const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;
+export const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
+export const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;
 
 const proximasNota = (c: CtxPerfil) => {
   const L = nivel(c, c.eu);

@@ -41,7 +41,7 @@ function PaginaObjetivo() {
   if (!g || !P)
     return (
       <Tela titulo="Objetivo" voltar={['Finanças', '/financas']} aba="financas">
-        <Vazio icone={PiggyBank} titulo="Este objetivo não existe mais" texto="Ele foi excluído. Volte para Finanças para ver os outros." />
+        <Vazio icone={PiggyBank} titulo="Este objetivo não existe mais" mya texto="Ele foi excluído. Os outros continuam em Finanças." botao={{ titulo: 'Voltar para Finanças', aoTocar: () => router.navigate('/financas') }} />
       </Tela>
     );
 

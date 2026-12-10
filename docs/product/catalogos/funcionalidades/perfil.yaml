@@ -13,9 +13,9 @@ funcionalidades:
     estado: implementada
   - id: perfil.ajustes
     nome: Seu perfil numa página só (o que era Ajustes)
-    descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda.'
+    descricao: 'Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome, a casa e o selo do plano (seloDoPlano; sem selo quando os planos estão desligados, como na web); o cartão Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos foram para a página da Liga; o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.'
     arquivos: ["src/app/(abas)/eu/ajustes/index.tsx", "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/ajustes/avisos.tsx"]
-    simbolos: [src/components/eu/Ajustes.tsx#Notificacoes, src/components/ui/Lista.tsx#LinhaChave]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/eu/CartaoSuaMya.tsx#CartaoSuaMya, src/dados/regras/perfilSeda.ts#seloDoPlano, src/dados/regras/perfilSeda.ts#quemMora, src/components/ui/SedaLista.tsx#ChaveSeda]
     regras_estado: nao-verificado
     estado: implementada
   - id: perfil.pausa
@@ -150,8 +150,9 @@ funcionalidades:
   - id: personalizacao.aparencia
     modulo: personalizacao
     nome: Aparência (tema, cor da casa, ícone do app)
-    arquivos: ["src/app/(abas)/eu/aparencia.tsx", src/components/eu/EscolherCorDaCasa.tsx]
-    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone, src/dados/regras/icone.ts#ICONES_A_ESCOLHER]
+    descricao: 'Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.'
+    arquivos: ["src/app/(abas)/eu/aparencia.tsx", src/components/eu/AparenciaSeda.tsx]
+    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone, src/dados/regras/icone.ts#ICONES_A_ESCOLHER]
     regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos
@@ -184,8 +185,8 @@ funcionalidades:
     modulo: onboarding
     nome: Boas-vindas e nova casa
     aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar]
-    descricao: 'Abertura de cinco cartões antes de entrar (tarefas, contas, compras, orçamento e a IA, que diz que vem no Plus com 7 dias grátis; o exemplo da IA fica nítido, em cartão sólido), "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
-    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
+    descricao: 'Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
+    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
     regras_estado: nos-filhos
     estado: implementada
   - id: onboarding.previas
@@ -211,9 +212,9 @@ funcionalidades:
     modulo: notificacoes
     nome: Sino e avisos (push)
     aliases: [notificação, push, lembrete, sino]
-    descricao: O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push.
+    descricao: 'O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram.'
     arquivos: ["src/app/(abas)/eu/ajustes/avisos.tsx"]
-    simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/Ajustes.tsx#OQueAvisar, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
+    simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
     integracoes: [I30]
     regras_estado: nao-verificado
     estado: implementada
@@ -223,7 +224,7 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/ExemploDaIa.tsx#ExemploDaIa, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/Abertura.tsx#Abertura, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.

@@ -35,7 +35,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A luz do fundo fica parada atrás da rolagem, como papel de parede (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - O liga/desliga das telas Seda é a ChaveSeda (pílula que fica invertida, como o botão, quando ligada), nunca o Switch do sistema. (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#ChaveSeda`)
 - Ícones do menu (Gus, 04/12/2026): pessoa (Pessoal), poltrona (Casa), linha do tempo (Hoje, ChartNoAxesGantt, parada; Gus escolheu às 15:41Z no lugar da órbita que girava), cesta (Compras) e pizza (Dinheiro). (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#MenuVidro`)
-- A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z). (`design-system.seda`; evidência: `src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa`)
+- A cor da casa (Verde, Azul, Âmbar, Ametista) se escolhe em Aparência, no lugar da cor de destaque, e fica só no aparelho; quem tinha uma paleta do Suave começa na cor mais perto (Gus aprovou em 04/12/2026 às 15:58Z). (`design-system.seda`; evidência: `src/components/eu/AparenciaSeda.tsx#AparenciaSeda`)
 - O fundo se escolhe em Aparência, logo abaixo da cor da casa (DEC-M-044, Gus 06/12/2026): Luz (padrão), Curva ou Dobra. Curva e Dobra são papéis de parede "dobras" bem escuros, imagens prontas na cor da casa (src/tema/papeis.ts), só no tema escuro; no claro fica a Luz. Fica só no aparelho. (`design-system.seda`; evidência: `src/components/eu/EscolherFundo.tsx#EscolherFundo`)
 - Ponte para a Seda (lote 1, Gus aprovou em 04/12/2026 às 16:06Z): as telas que ainda usam as classes do Suave ganham o fundo, os cartões, o botão invertido e as cores de estado da Seda; a cor de destaque segue a cor da casa. (`design-system.seda`; evidência: `src/tema/tokens.ts#coresDe`)
 - As subpáginas (Tela) também têm a luz da Seda parada atrás; a luz desce até perto do menu e some devagar, sem parecer que acaba no meio (Gus, 04/12/2026). (`design-system.seda`; evidência: `src/components/ui/Tela.tsx#Tela`)
@@ -45,14 +45,14 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - As subpáginas do Dinheiro também usam as abas sublinhadas (Análises com os bolsos e "Ver o ano" à direita, Gastos, Histórico, Plano do mês com Pessoal · Casa · Tudo); o filtro do extrato é um texto à direita que troca Só o que saiu › Só o que entrou › Entrou e saiu (lote 5, Gus aprovou em 04/12/2026 às 20:16Z). (`design-system.seda`; evidência: `src/components/dinheiro/Janelas.tsx#Extrato`)
 - No mercado: a escolha do mercado fica nas abas sublinhadas logo abaixo do título (lote 6, Gus aprovou em 04/12/2026 às 20:28Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
 - No Pessoal, Sua semana (Semana · Mês), cada hábito e cada projeto têm as seções nas abas sublinhadas logo abaixo do título, acima do cartão; escolha dentro de formulário segue no Segmentado (lote 7, Gus aprovou em 04/12/2026 às 20:37Z). (`design-system.seda`; evidência: `src/components/ui/SedaLista.tsx#AbasSeda`)
-- Entrada na Seda (lote 8, Gus aprovou em 04/12/2026 às 21:06Z): a tela inicial diz "A casa em ordem. Peça e o Homya monta.", mostra um exemplo do que a IA faz (sem nome de ninguém) e só Apple, Google e "Entrar com e-mail"; o formulário abre com Criar cadastro · Já tenho cadastro nas abas sublinhadas e "Voltar" à direita. (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#ExemploDaIa`)
+- Entrada na Seda, abertura v2 (Gus aprovou em 10/12/2026, DEC-M-067): a tela de entrar é o fechamento da abertura, com "homya.", "A casa em ordem. A cabeça mais leve.", o cartão do que a pessoa ganha (o básico de graça e 14 dias de Plus, sem cartão), Apple, Google e Continuar com e-mail, as três promessas curtas e os termos; o formulário de e-mail abre depois do toque. (`design-system.seda`; evidência: `src/app/entrar.tsx#Entrar`)
 - Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores". (`design-system.seda`; evidência: `src/components/entrada/PecaAoHomya.tsx#PecaAoHomya`)
-- A tela inicial mostra quatro exemplos da IA que trocam a cada 2,5 s (dividir o aluguel, faxina de sábado, lista do mercado e uma pergunta de gastos), com pontos embaixo; quem pediu menos movimento vê só o primeiro (Gus 04/12/2026). (`design-system.seda`; evidência: `src/components/entrada/ExemploDaIa.tsx#EXEMPLOS_DA_ENTRADA`)
+- A abertura conta uma história em 5 telas com a mesma casa de exemplo (Bia e Léo): a cobrança no grupo da casa, Falta pagar, a divisão pelo tempo e a Mya montando a faxina; os exemplos são figuras (o leitor de tela lê uma frase só) em cartões sólidos. (`design-system.seda`; evidência: `src/components/entrada/Abertura.tsx#Abertura`)
 - A abertura do app (web e splash das lojas) usa o fundo da Seda com a luz da cor da casa e um fio de luz no lugar do anel girando. (`design-system.seda`; evidência: `public/index.html`)
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (53 arquivos, 6287 linhas)
+## Código (55 arquivos, 6472 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -81,6 +81,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/mya/pose.ts` | 103 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose |
 | `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
+| `src/components/ui/Vazio.tsx` | 90 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
 | `src/components/ui/FundoLuz.tsx` | 86 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/mya/partes.ts` | 86 | A Mya é feita de partes trocáveis (Gus, 10/12/2026: | MYA_PADRAO, PARTES_MYA, GRUPOS_MYA, parteLiberada, aparenciaValida |
 | `src/components/ui/rolagem.ts` | 81 | O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o val… | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, irAoTopoDaAba, aoPedirTopo, recolherMenu, useMenuRecolhido |
@@ -88,6 +89,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
+| `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
 | `src/components/ui/Campo.tsx` | 66 | Campo de texto: | Campo |
 | `src/components/ui/mya/aparencia.ts` | 65 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa |
 | `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
@@ -96,9 +98,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
 | `src/components/ui/JanelaSeda.tsx` | 58 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda |
 | `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
-| `src/components/ui/MaisOpcoes.tsx` | 41 | Mais opções (projeto de UX, Gus 12/11): | MaisOpcoes |
-| `src/components/ui/index.ts` | 40 | As peças de tela. |  |
-| … | | +13 arquivos | |
+| … | | +15 arquivos | |
 
 ## Testes
 

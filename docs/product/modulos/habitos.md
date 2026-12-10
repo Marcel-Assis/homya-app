@@ -84,7 +84,7 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (40 arquivos, 7932 linhas)
+## Código (40 arquivos, 7938 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -117,8 +117,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
 | `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
 | `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
+| `src/app/(abas)/eu/listas.tsx` | 60 | Minhas listas (Gus 31/10): | MinhasListas |
 | `src/components/eu/IconeHabito.tsx` | 58 | O ícone de cada tipo de hábito (no lugar do emoji, Gus 21/10): | ICONE_DO_TIPO, iconeDo, ICONE_HUMOR, IconeHabito |
-| `src/app/(abas)/eu/listas.tsx` | 54 | Minhas listas (Gus 31/10): | MinhasListas |
 | `src/app/(abas)/eu/semana.tsx` | 54 | Sua semana e Seu mês como página (no lugar da janela, Gus 25/10): | PaginaSemana |
 | `src/components/tarefas/DoHabito.tsx` | 49 | Na janela da tarefa que um hábito pôs em Tarefas (kitTaskHtml do PWA): | DoHabito |
 | `src/components/eu/CartaoTarefas.tsx` | 44 | As suas tarefas de hoje no Eu (Gus 01/11): | CartaoTarefas |

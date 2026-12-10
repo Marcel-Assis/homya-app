@@ -26,6 +26,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 ### O que cada uma faz
 
 - **Personalizar (uma porta só)** (`personalizacao`): Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
+- **Aparência (tema, cor da casa, ícone do app)** (`personalizacao.aparencia`): Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.
 
 ### Regras
 
@@ -75,7 +76,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Seu perfil › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
-| `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência: | Pagina |
+| `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência (Homya Seda, redesenho etapa 2): | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 

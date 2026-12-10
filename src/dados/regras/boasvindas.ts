@@ -8,7 +8,7 @@ import { colunasDe, formDe, type FormTarefa } from './tarefas';
 
 export type Caminho = 'criar' | 'entrar';
 export type ComQuem = 'alone' | 'couple' | 'family' | 'shared';
-export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'tarefas' | 'metas';
+export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'cor' | 'tarefas' | 'metas';
 
 /* [valor, rótulo, a frase de baixo] */
 export const COM_QUEM: [ComQuem, string, string][] = [
@@ -100,7 +100,8 @@ export const ligadoNoResumo = (res: Partial<Record<ItemResumo, boolean>>, k: Ite
    ("Prazer, Bia!"); as tarefas da casa têm a pergunta delas; o resumo virou o "Tudo pronto" (depois de criar) */
 export const passosDe = (c: Caminho, sozinho: boolean, temNome = false): Passo[] => {
   const apelido: Passo[] = temNome ? [] : ['apelido'];
-  return c === 'entrar' ? ['codigo', ...apelido] : [...apelido, 'quem', ...(sozinho ? [] : ['casa' as const]), 'tarefas', 'metas'];
+  /* 'cor': "Deixe com a cara da casa", a cor e o tema logo no começo (Gus 10/12/2026, redesenho etapa 2, print 22) */
+  return c === 'entrar' ? ['codigo', ...apelido, 'cor'] : [...apelido, 'quem', ...(sozinho ? [] : ['casa' as const]), 'cor', 'tarefas', 'metas'];
 };
 
 /* o primeiro nome do cadastro da Apple ou do Google (user_metadata), para chamar a pessoa pelo nome; sem ele, o apelido é perguntado */

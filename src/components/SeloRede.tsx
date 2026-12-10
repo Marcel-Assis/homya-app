@@ -1,4 +1,4 @@
-/* Selo de uma linha enquanto falta internet ou o login venceu: diz quantas mudanças estão guardadas no aparelho
+/* Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: "sem susto", a fila já guarda tudo) ou o login venceu: diz quantas mudanças estão guardadas no aparelho
    (status à vista, heurística 1). Some sozinho quando tudo chega ao banco. */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -16,11 +16,11 @@ export function SeloRede() {
   if (!e.semRede && !e.semLogin && !e.semArmazenamento) return null;
   const n = e.pendentes;
   const guardadas = n ? `${n} ${n === 1 ? 'mudança guardada' : 'mudanças guardadas'}` : '';
-  const texto = e.semArmazenamento ? 'Não deu para guardar o que você mudou neste celular. Deixe o app aberto.' : e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet${guardadas ? ` · ${guardadas}` : ''}`;
+  const texto = e.semArmazenamento ? 'Não deu para guardar o que você mudou neste celular. Deixe o app aberto.' : e.semLogin ? `Entre de novo para enviar ${guardadas || 'o que mudou'}` : `Sem internet. O que você fizer fica guardado e vai quando voltar.${guardadas ? ` (${guardadas})` : ''}`;
   return (
-    <View className="mb-4 flex-row items-center gap-2 self-start rounded-full bg-muted px-3 py-2" accessibilityLiveRegion="polite">
+    <View className="mb-4 flex-row items-center gap-2 rounded-2xl bg-muted px-3 py-2" accessibilityLiveRegion="polite">
       <Icone icone={e.semLogin ? LogIn : CloudOff} cor="muted-foreground" tamanho={16} />
-      <Texto estilo="detalhe" tom="suave">
+      <Texto estilo="detalhe" tom="suave" className="flex-1">
         {texto}
       </Texto>
     </View>

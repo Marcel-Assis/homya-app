@@ -5,9 +5,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
-import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, User, Users, Wallet } from 'lucide-react-native';
+import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, LinhaChave, LinhaItem, MaisOpcoes, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
+import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
+import { AbasSeda } from '@/components/ui/SedaLista';
+import { diasDeVencer } from '@/dados/regras/pilulasRapidas';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -182,6 +185,8 @@ function FormDaConta({
   const [avisar, setAvisar] = useState<string[]>(conta?.remind_also ?? []);
   const [sec, setSec] = useState<'repete' | 've' | 'inicio' | 'quem' | 'tipo' | 'parte' | 'moeda' | 'pix' | 'dividir' | 'avisar' | null>(null);
   const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
+  /* o dia fora das pílulas (5, 10, 15, 20, 25): o campo de escrever */
+  const [outroDia, setOutroDia] = useState(false);
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
   const usada = !!conta && dados.pagamentos.some(p => p.bill_id === conta.id);
@@ -348,17 +353,49 @@ function FormDaConta({
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
         mascara="decimal"
         placeholder="0,00"
+        className="h-16 font-semi text-[32px]"
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
-      <Campo
-        rotulo="Vence no dia"
-        value={dia}
-        onChangeText={v => (setDia(v.replace(/\D/g, '').slice(0, 2)), setErros(x => ({ ...x, dia: undefined })))}
-        keyboardType="number-pad"
-        placeholder="10"
-        erro={erros.dia}
+      {/* Redesenho etapa 2 (Gus, 10/12/2026, print 20): o dia de vencer e quem paga em pílulas, na própria janela */}
+      <PilulasEscolha
+        rotulo={repete === '1' ? 'Vence todo dia' : 'Vence no dia'}
+        opcoes={[...diasDeVencer(d >= 1 && d <= 31 ? d : null).map(n => ({ v: String(n), titulo: String(n) })), { v: 'outro', titulo: 'Outro' }]}
+        valor={outroDia ? 'outro' : dia || null}
+        aoEscolher={v => (v === 'outro' ? setOutroDia(true) : (setOutroDia(false), setDia(v), setErros(x => ({ ...x, dia: undefined }))))}
       />
+      {outroDia || erros.dia ? (
+        <Campo
+          rotulo="Vence no dia"
+          value={dia}
+          onChangeText={v => (setDia(v.replace(/\D/g, '').slice(0, 2)), setErros(x => ({ ...x, dia: undefined })))}
+          keyboardType="number-pad"
+          placeholder="10"
+          erro={erros.dia}
+        />
+      ) : null}
+      {quemPaga ? (
+        <PilulasEscolha
+          rotulo="Quem paga"
+          opcoes={[
+            ...[...dados.membros]
+              .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
+              .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : m.display_name.split(' ')[0], rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
+            ...(comQuem ? [{ v: 'metade', titulo: 'Metade cada' }] : []),
+            { v: '', titulo: 'Qualquer um' },
+          ]}
+          valor={div.modo === 'eq' && div.quem.length === dados.membros.length ? 'metade' : quem}
+          aoEscolher={v => {
+            if (v === 'metade') {
+              setQuem('');
+              setDiv({ modo: 'eq', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
+              return;
+            }
+            setQuem(v);
+            if (div.modo === 'eq' && div.quem.length === dados.membros.length) setDiv({ modo: '', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
+          }}
+        />
+      ) : null}
 
       {/* repete, quem vê e as opções raras em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
       <Grupo>
@@ -393,7 +430,7 @@ function FormDaConta({
         />
       ) : null}
 
-      <MaisOpcoes resumo="Começo, quem paga, dividir, Pix e tipo" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!conta}>
+      <MaisOpcoes resumo="Começo, dividir, Pix e tipo" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!conta}>
       <Grupo>
         <Escolha
           titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : conta ? 'Desde quando' : 'Começa em'}
@@ -404,17 +441,6 @@ function FormDaConta({
           aberta={sec === 'inicio'}
           aoAbrir={() => abrir('inicio')}
         />
-        {quemPaga ? (
-          <Escolha
-            titulo="Quem paga"
-            icone={User}
-            opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])]}
-            valor={quem}
-            aoEscolher={v => (setQuem(v), setSec(null))}
-            aberta={sec === 'quem'}
-            aoAbrir={() => abrir('quem')}
-          />
-        ) : null}
         {quemPaga && quem ? (
           <Escolha
             titulo="Avisar também"
@@ -579,9 +605,14 @@ function FormDaConta({
 }
 
 /* ---------- pagar o mês ---------- */
+/* quem recebe o aviso de conta paga (o gatilho do banco avisa a casa, menos quem marcou; supabase/functions/push onBillPaid): "Marcel", "Ana e Léo", "A casa" */
+function quemSabe(membros: { user_id: string; display_name: string }[], por: string) {
+  const outros = membros.filter(m => m.user_id !== por).map(m => m.display_name.split(' ')[0]);
+  return outros.length === 1 ? `${outros[0]} recebe` : outros.length === 2 ? `${outros[0]} e ${outros[1]} recebem` : 'Quem mora com você recebe';
+}
 export function JanelaPagar({ alvo, aoFechar, aoAbrirConta }: { alvo: { c: Conta; k: string } | null; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
   return (
-    <Janela aberta={!!alvo} titulo={alvo ? `${alvo.c.title} · ${nomeMes(alvo.k)}` : ''} aoFechar={aoFechar}>
+    <Janela aberta={!!alvo} titulo={alvo ? `Pagar ${alvo.c.title}` : ''} aoFechar={aoFechar}>
       {alvo ? <Pagar key={`${alvo.c.id}${alvo.k}`} c={alvo.c} k={alvo.k} aoFechar={aoFechar} aoAbrirConta={aoAbrirConta} /> : null}
     </Janela>
   );
@@ -599,7 +630,6 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
   const [valor, setValor] = useState(escrito(inicial));
   const [erro, setErro] = useState<string | null>(null);
   const { eu } = useDados();
-  const lin = useAberta();
   const hoje = hojeStr();
   const [por, setPor] = useState(p?.paid_by ?? eu ?? '');
   const [dia, setDia] = useState(p?.paid_on ?? hoje);
@@ -628,6 +658,11 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
 
   return (
     <View>
+      {/* Redesenho etapa 2 (Gus, 10/12/2026, print 20): de quando é a conta, o valor grande, quem pagou e quando em pílulas e,
+          embaixo, quem fica sabendo (o aviso de conta paga do banco, push_bill_paid; a regra não muda) */}
+      <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-4 px-2">
+        {`${venc < hoje ? 'Venceu' : 'Vence'} ${venc === hoje ? 'hoje' : curto(venc)} · ${c.private ? 'só sua' : 'conta da casa'}${k.slice(0, 7) !== hoje.slice(0, 7) ? ` · ${nomeDoMes}` : ''}`}
+      </Texto>
       <Campo
         rotulo="Valor pago (R$)"
         value={valor}
@@ -635,8 +670,10 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         mascara="decimal"
         placeholder={ant ? escrito(Number(ant.amount)) : '0,00'}
         selectTextOnFocus
+        className="h-16 font-semi text-[32px]"
         erro={erro}
         aviso={erro ? undefined : avisoPouco(valor)}
+        dica={!erro && !p && c.amount != null && valor === escrito(inicial) ? 'Igual ao de costume. Toque para mudar.' : undefined}
       />
       {c.currency && !p ? (
         <Nota>
@@ -659,35 +696,37 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
           </Texto>
         </Pressable>
       ) : null}
-      {/* quem pagou e quando, em linhas (Gus 22/10): o comum (você, hoje) já vem escolhido */}
-      <Grupo className="mb-4">
-        {varios ? (
-          <Escolha
-            titulo="Quem pagou"
-            icone={User}
-            opcoes={d.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name] as [string, string])}
-            valor={por}
-            aoEscolher={v => (setPor(v), lin.fechar())}
-            aberta={lin.aberta === 'por'}
-            aoAbrir={() => lin.abrir('por')}
-          />
-        ) : null}
-        <Escolha
-          titulo="Pago em"
-          icone={CalendarDays}
-          opcoes={dias.map(x => [x, nomeDia(x)] as [string, string])}
-          valor={dia}
-          aoEscolher={v => (setDia(v), lin.fechar())}
-          aberta={lin.aberta === 'dia'}
-          aoAbrir={() => lin.abrir('dia')}
+      {varios ? (
+        <PilulasEscolha
+          rotulo="Quem pagou"
+          opcoes={[...d.membros]
+            .sort((x, y) => (x.user_id === eu ? -1 : y.user_id === eu ? 1 : 0))
+            .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : m.display_name.split(' ')[0], rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } }))}
+          valor={por}
+          aoEscolher={setPor}
         />
-      </Grupo>
+      ) : null}
+      <PilulasEscolha rotulo="Quando" opcoes={dias.map(x => ({ v: x, titulo: nomeDia(x) }))} valor={dia} aoEscolher={setDia} />
+      {/* conta só sua não avisa ninguém (onBillPaid em supabase/functions/push pula a privada) */}
+      {varios && !paga(p) && !c.private ? (
+        <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-3">
+          <Icone icone={Bell} tamanho={18} cor="muted-foreground" />
+          <Texto estilo="detalhe" tom="suave" className="flex-1">
+            {`${quemSabe(d.membros, eu ?? '')} o aviso: “${d.membros.find(m => m.user_id === por)?.display_name.split(' ')[0] ?? 'Alguém'} pagou ${c.title}${(lerValor(valor) ?? 0) > 0 ? ` (${brl(lerValor(valor) ?? 0)})` : ''}.”`}
+          </Texto>
+        </View>
+      ) : null}
       {c.pay_code ? (
         <View className="mb-4">
           <CodigoParaPagar codigo={c.pay_code} />
         </View>
       ) : null}
-      <Botao titulo={paga(p) ? 'Salvar' : 'Pagar'} onPress={() => gravar(true)} />
+      <Botao titulo={paga(p) ? 'Salvar' : 'Marcar como paga'} onPress={() => gravar(true)} />
+      {!paga(p) ? (
+        <Texto estilo="detalhe" tom="suave" className="mt-2 text-center">
+          Errou? Dá para desfazer logo depois.
+        </Texto>
+      ) : null}
       {!paga(p) && c.variable ? <Botao titulo="Só anotar o valor (ainda não paguei)" tipo="texto" className="mt-2" onPress={() => gravar(false)} /> : null}
       {/* a atrasada acompanha nos meses seguintes até ser paga; "Deixar em outubro" a deixa no mês dela, sem pagar (Gus 04/11) */}
       {!paga(p) && venc < hoje && !deixada(p) ? (
@@ -744,13 +783,14 @@ type Pagina =
 /* Gasto ou conta mensal: a escolha vem antes dos campos, no alto das duas janelas novas (gtipoHtml do PWA, como Despesa e
    Receita no Mobills); trocar leva o nome, o valor e quem vê */
 function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' | 'c') => void }) {
+  /* abas sublinhadas, com a conta do mês primeiro (redesenho etapa 2, print 20) */
   return (
     <View className="mb-5">
-      <Segmentado
-        rotulo="Gasto ou conta mensal"
+      <AbasSeda
+        rotulo="Conta do mês ou gasto"
         opcoes={[
+          ['c', 'Conta do mês'],
           ['g', 'Gasto'],
-          ['c', 'Conta mensal'],
         ]}
         valor={valor}
         aoMudar={aoMudar}

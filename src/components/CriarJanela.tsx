@@ -2,14 +2,18 @@
    página dela, com as opções de criar ali. Para não ser muita decisão, ficam à vista só as 4 que mais servem na criação rápida da
    seção onde a pessoa está (PRIMEIRO_DA_SECAO); na Seda (Gus, 04/12) as outras ficam todas à vista, numa grade embaixo. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Apertavel, CartaoVidro, MOV } from '@/components/ui';
-import { GRUPOS_CRIAR, gruposDaSecao, sugeridas, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
+import { Apertavel, ContornoNeon, MOV } from '@/components/ui';
+import { MarcaIA } from '@/components/ui/MarcaIA';
+import { BotaoPilula } from '@/components/ui/SedaLista';
+import { useIALiberada } from '@/dados/homya2';
+import { GRUPOS_CRIAR, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
@@ -41,55 +45,87 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
   rotina: CalendarClock,
 };
 
-/* Criar na Seda (Gus, 04/12: "rever o design da página de dentro do botão"): as 4 da seção em ladrilhos de vidro, ícone no tom do texto
-   (a cor fica para status e categoria) e o nome embaixo; as outras, todas à vista numa grade de duas colunas dentro de um cartão,
-   sem o "Mais opções" recolhido (era um toque a mais para achar Treino, Estudo, Dieta). Ordem das outras: as sugeridas pelo uso primeiro */
+/* Criar v2 (Gus, 10/12/2026, redesenho etapa 2, print 20): no alto, o campo da Mya ("Ex.: luz dia 10, metade cada"), que manda a frase
+   para o chat e a Mya preenche; embaixo, os 6 tipos mais usados em quadradinhos da mesma altura, cada um com um exemplo; o resto
+   numa linha de pílulas ("Mais"), na ordem do uso deste aparelho. Ícones no tom do texto (sem cor: na Seda a cor fica em status,
+   categoria e morador). Uma tela só para todas as abas: o que muda é o que a pessoa desligou (useMostrar). */
 /* o ícone Lucide com a cor da Seda (o Icone das peças antigas só aceita os tokens do Suave) */
 function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: number; cor: string }) {
   return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;
 }
 
-function Ladrilho({ o, aoIr }: { o: OpcaoCriar; aoIr: (d: Destino) => void }) {
+/* os 6 quadradinhos, na ordem do print, com o exemplo de cada um */
+export const PRINCIPAIS_DO_CRIAR: [string, string][] = [
+  ['tarefa', 'Lavar a louça, faxina'],
+  ['conta', 'Luz, aluguel, internet'],
+  ['gasto', 'Padaria, Uber'],
+  ['compra', 'Leite, pão, sabão'],
+  ['notas', 'Wi-Fi, recado'],
+  ['compromisso', 'Consulta, aniversário'],
+];
+
+function Quadrado({ o, exemplo, aoIr }: { o: OpcaoCriar; exemplo: string; aoIr: (d: Destino) => void }) {
   const { cores } = useSeda();
   return (
-    <Apertavel quanto={0.97} accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}`} onPress={() => aoIr(o.ir)} style={s.ladrilho}>
-      <CartaoVidro estilo={s.ladrilhoCartao}>
-        <View style={s.ladrilhoDentro}>
-          <IconeSeda icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={tam(22)} cor={cores.texto} />
+    <Apertavel quanto={0.97} accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}. ${exemplo}`} onPress={() => aoIr(o.ir)} style={s.ladrilho}>
+      <View style={[s.ladrilhoDentro, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+        <IconeSeda icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={tam(20)} cor={cores.texto} />
+        <View>
           <Text style={[s.ladrilhoNome, { color: cores.texto }]} numberOfLines={1}>
             {o.titulo}
           </Text>
+          <Text style={[s.ladrilhoExemplo, { color: cores['texto-suave'] }]} numberOfLines={1}>
+            {exemplo}
+          </Text>
         </View>
-      </CartaoVidro>
+      </View>
     </Apertavel>
   );
 }
 
-function Outra({ o, aoIr }: { o: OpcaoCriar; aoIr: (d: Destino) => void }) {
+/* o campo da Mya: a frase vai para o chat, que preenche (no Grátis, o chat mostra o exemplo e o convite do Plus) */
+function CampoDaMya({ aoEnviar }: { aoEnviar: (t: string) => void }) {
   const { cores } = useSeda();
+  const [texto, setTexto] = useState('');
+  const ir = () => texto.trim() && aoEnviar(texto.trim());
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}`} onPress={() => aoIr(o.ir)} style={({ pressed }) => [s.outra, pressed && { opacity: 0.7 }]}>
-      <IconeSeda icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={tam(18)} cor={cores['texto-suave']} />
-      <Text style={[s.outraNome, { color: cores.texto }]} numberOfLines={1}>
-        {o.titulo}
-      </Text>
-    </Pressable>
+    <View style={s.campoBloco}>
+      <ContornoNeon raio={RAIO_SEDA.pilula} vivo>
+        <View style={[s.campo, { backgroundColor: cores.superficie }]}>
+          <TextInput
+            value={texto}
+            onChangeText={setTexto}
+            onSubmitEditing={ir}
+            returnKeyType="send"
+            placeholder="Ex.: luz dia 10, metade cada"
+            placeholderTextColor={cores['texto-suave']}
+            accessibilityLabel="Peça à Mya com uma frase"
+            style={[s.campoTexto, { color: cores.texto }]}
+          />
+          <Pressable accessibilityRole="button" accessibilityLabel="Mandar para a Mya" onPress={ir} style={s.campoEnviar} hitSlop={4}>
+            <MarcaIA tamanho={22} />
+          </Pressable>
+        </View>
+      </ContornoNeon>
+      <Text style={[s.campoNota, { color: cores['texto-suave'] }]}>A Mya preenche para você. Ou escolha abaixo.</Text>
+    </View>
   );
 }
 
-/* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as sugeridas na ordem */
+/* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as pílulas do "Mais" na ordem */
 const USOS = 'homya-criar-usos';
-function JanelaCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
+function JanelaCriar({ aoIr, aoMya }: { aoIr: (d: Destino) => void; aoMya: (t: string) => void }) {
   const mostrar = useMostrar();
   const { cores } = useSeda();
+  const comIA = useIALiberada();
   const [usos, setUsos] = useState<Record<string, number>>({});
   useEffect(() => {
     void ler<Record<string, number>>(USOS, {}).then(setUsos);
   }, []);
-  const [primeiro] = gruposDaSecao(secao).map(g => ({ ...g, opcoes: g.opcoes.filter(mostrar) }));
-  const sug = sugeridas(secao, usos, mostrar);
-  const vistas = new Set(primeiro.opcoes.map(o => o.id));
-  const outras = [...sug.filter(o => !vistas.has(o.id)), ...GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(o => mostrar(o) && !vistas.has(o.id) && !sug.some(x => x.id === o.id))];
+  const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(mostrar);
+  const principais = PRINCIPAIS_DO_CRIAR.map(([id, ex]) => [todas.find(o => o.id === id), ex] as const).filter((x): x is readonly [OpcaoCriar, string] => !!x[0]);
+  const vistas = new Set(principais.map(([o]) => o.id));
+  const mais = todas.filter(o => !vistas.has(o.id)).sort((a, b) => (usos[b.id] ?? 0) - (usos[a.id] ?? 0));
   const abrir = (d: Destino) => {
     const o = GRUPOS_CRIAR.flatMap(g => g.opcoes).find(x => x.ir === d);
     if (o) void gravar(USOS, { ...usos, [o.id]: (usos[o.id] ?? 0) + 1 });
@@ -97,23 +133,22 @@ function JanelaCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: Seca
   };
   return (
     <>
+      {comIA ? <CampoDaMya aoEnviar={aoMya} /> : null}
       <View style={s.grade}>
-        {primeiro.opcoes.map(o => (
-          <Ladrilho key={o.id} o={o} aoIr={abrir} />
+        {principais.map(([o, ex]) => (
+          <Quadrado key={o.id} o={o} exemplo={ex} aoIr={abrir} />
         ))}
       </View>
-      {outras.length ? (
+      {mais.length ? (
         <>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityRole="header">
-            OUTRAS
+            Mais
           </Text>
-          <CartaoVidro>
-            <View style={s.outras}>
-              {outras.map(o => (
-                <Outra key={o.id} o={o} aoIr={abrir} />
-              ))}
-            </View>
-          </CartaoVidro>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.pilulas}>
+            {mais.map(o => (
+              <BotaoPilula key={o.id} titulo={o.titulo} rotulo={`Criar: ${o.titulo}`} aoTocar={() => abrir(o.ir)} />
+            ))}
+          </ScrollView>
         </>
       ) : null}
     </>
@@ -166,13 +201,16 @@ const s = StyleSheet.create({
   rolagem: { paddingHorizontal: tam(16), paddingBottom: tam(8) },
   grade: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: tam(12), marginBottom: tam(24) },
   ladrilho: { width: '48.4%' },
-  ladrilhoCartao: { borderRadius: RAIO_SEDA.cartao },
-  ladrilhoDentro: { minHeight: tam(92), padding: tam(16), justifyContent: 'space-between', gap: tam(12) },
+  ladrilhoDentro: { height: tam(104), padding: tam(14), justifyContent: 'space-between', borderWidth: 1, borderRadius: RAIO_SEDA.cartao },
   ladrilhoNome: { fontFamily: FONTE.media, fontSize: tam(17) },
-  rotulo: { fontFamily: FONTE.media, fontSize: tam(12), letterSpacing: 1.6, marginBottom: tam(8), marginLeft: tam(4) },
-  outras: { flexDirection: 'row', flexWrap: 'wrap' },
-  outra: { width: '50%', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: tam(12), paddingHorizontal: tam(4), paddingVertical: tam(8) },
-  outraNome: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(16) },
+  ladrilhoExemplo: { fontFamily: FONTE.regular, fontSize: tam(13), marginTop: 2 },
+  rotulo: { fontFamily: FONTE.media, fontSize: tam(15), marginBottom: tam(8), marginLeft: tam(4) },
+  pilulas: { gap: tam(8), paddingRight: tam(16) },
+  campoBloco: { marginBottom: tam(16) },
+  campo: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(18), paddingRight: tam(4) },
+  campoTexto: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(17), minHeight: 48 },
+  campoEnviar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  campoNota: { fontFamily: FONTE.regular, fontSize: tam(13), marginTop: tam(8), marginLeft: tam(4) },
 });
 
 export function CriarProvider({ children }: { children: ReactNode }) {
@@ -192,12 +230,20 @@ export function CriarProvider({ children }: { children: ReactNode }) {
     },
     [ir],
   );
+  const router = useRouter();
+  const paraMya = useCallback(
+    (t: string) => {
+      fechar();
+      router.push({ pathname: '/pedir', params: { pedido: t, vez: String(Date.now()), ...(secao === 'eu' ? { de: 'eu' } : {}) } });
+    },
+    [fechar, router, secao],
+  );
   const valor = useMemo(() => ({ abrir, criar }), [abrir, criar]);
   return (
     <Ctx.Provider value={valor}>
       {children}
       <FolhaCurta aberta={aberta} aoFechar={fechar}>
-        {aberta ? <JanelaCriar aoIr={ir} secao={secao} /> : null}
+        {aberta ? <JanelaCriar aoIr={ir} aoMya={paraMya} /> : null}
       </FolhaCurta>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
     </Ctx.Provider>

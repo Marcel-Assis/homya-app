@@ -34,11 +34,11 @@ personalizacoes:
     voltar: escolher Verde
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
+    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
   - id: P-APARENCIA-MYA
     modulo: personalizacao
     nome: Sua Mya (a cara da IA)
-    onde: Seu perfil › Ajustes › Aparência › Sua Mya
+    onde: Seu perfil › Aparência › Sua Mya (e o cartão Sua Mya no alto do Seu perfil)
     opcoes: [forma (Seixo, Gota), brilho (Em cima, De lado, Dois), cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista), olhos (Traços, Felizes), enfeite (Nenhum); o resto "Em breve"]
     padrao: Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite
     guardado: aparelho, chave homya-mya

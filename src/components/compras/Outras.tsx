@@ -270,21 +270,22 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
 }
 
 /* lista nova: o nome e o primeiro item (a lista existe pelos itens dela) e quem vê */
-export function JanelaNovaLista({ aberta, aoFechar, aoCriar, soEu }: { aberta: boolean; aoFechar: () => void; aoCriar: (lista: string) => void; soEu?: boolean }) {
+/* nome: a lista já vem com esse nome (o exemplo tocado na tela vazia de Minhas listas) */
+export function JanelaNovaLista({ aberta, aoFechar, aoCriar, soEu, nome }: { aberta: boolean; aoFechar: () => void; aoCriar: (lista: string) => void; soEu?: boolean; nome?: string }) {
   return (
     <Janela aberta={aberta} titulo="Nova lista" aoFechar={aoFechar}>
-      {aberta ? <NovaLista aoCriar={aoCriar} soEu={soEu} /> : null}
+      {aberta ? <NovaLista aoCriar={aoCriar} soEu={soEu} nome={nome} /> : null}
     </Janela>
   );
 }
 
 /* aberta pelo Eu (Minhas listas), já vem em Só eu */
-function NovaLista({ aoCriar, soEu: inicial = false }: { aoCriar: (lista: string) => void; soEu?: boolean }) {
+function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (lista: string) => void; soEu?: boolean; nome?: string }) {
   const lin = useAberta();
   const { dados } = useDados();
   const { anotarOutro } = useCompras();
   const aviso = useAviso();
-  const [lista, setLista] = useState('');
+  const [lista, setLista] = useState(nome);
   const [item, setItem] = useState('');
   const [soEu, setSoEu] = useState(inicial);
   const [erros, setErros] = useState<{ lista?: string; item?: string }>({});
