@@ -102,3 +102,14 @@ describe('Chat', () => {
     expect(tipoDaSugestao('O que falta hoje?')).toBeNull();
   });
 });
+
+describe('Divisão da semana', () => {
+  const { divisaoDaSemana } = require('@/dados/regras/casaSeda');
+  it('conta por tarefas quando alguma feita não tem tempo', () => {
+    const f = (u: string, title: string, minutes: number | null) => ({ user_id: u, title, minutes, private: false, completed_at: '2026-12-09T12:00:00Z' });
+    const ctx = { hoje: '2026-12-10', membros: [{ user_id: 'a' }, { user_id: 'b' }], conclusoes: [f('a', 'Lavar o box', 30), ...['x', 'y', 'z'].map(t => f('b', t, null))] };
+    const r = divisaoDaSemana(ctx as never);
+    expect(r?.por).toBe('tarefas');
+    expect(r?.linhas.find((l: { u: string }) => l.u === 'b')?.parte).toBe(0.75);
+  });
+});

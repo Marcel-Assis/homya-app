@@ -85,7 +85,7 @@ export default function Casa() {
   const guia = useGuiaDaAba('casa'); // o ? do alto abre o guia da aba de novo
 
   /* quem saiu da casa enquanto a aba dele estava aberta: volta para Todos */
-  const quemValido = quem === 'todos' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
+  const quemValido = quem === 'todos' || quem === 'sem' || dados.membros.some(m => m.user_id === quem) ? quem : 'todos';
   const semana = useMemo(() => (ctx ? tarefasDaSemana(ctx, quemValido) : []), [ctx, quemValido]);
   const semanaTodos = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
   /* o cartão do alto é sempre da casa toda; o filtro de pessoa mora nas Próximas */
