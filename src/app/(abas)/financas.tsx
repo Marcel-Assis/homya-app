@@ -381,7 +381,7 @@ export default function Financas() {
       contexto="Finanças"
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
-      ia={{ sugestoes, dica: 'Peça ou anote um gasto…', aoMais: () => abrirCriar(secaoDaAba('dinheiro')), aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('dinheiro'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote um gasto…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('dinheiro'))) }}
       /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
       abas={
         filtros.length > 2 ? (

@@ -130,7 +130,7 @@ export default function Eu() {
     <TelaSeda
       contexto="Pessoal"
       titulo="Seu espaço"
-      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('eu')), aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
+      ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push({ pathname: '/pedir', params: { de: 'eu' } }) : abrirCriar(secaoDaAba('eu'))) }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,

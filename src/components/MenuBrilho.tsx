@@ -22,7 +22,7 @@ import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, MENU_SEDA } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
@@ -181,7 +181,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
   /* o + (e o carrinho, em Compras) sobe acima do campo da IA, no mesmo lugar em todas as abas (Gus 08/12/2026) */
-  const baixoDoMais = ALTURA_MENU + insets.bottom + 16;
+  const baixoDoMais = ALTURA_MENU + insets.bottom + 16 + (ORDEM.includes(atual) ? ALTURA_DO_CAMPO_EMBAIXO : 0);
   if (SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'financas' && semDinheiro) return [];
@@ -193,8 +193,9 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
   return (
     <>
-      {/* nas 5 abas o + mora dentro do campo da IA (redesenho aprovado pelo Gus em 10/12/2026): o redondo só nas páginas de dentro */}
-      {SEM_MAIS.has(atual) || ORDEM.includes(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
+      {/* o + redondo voltou às 5 abas (Gus 10/12/2026 10:46Z: "quero o botão de + de volta", abrindo a janela do Criar atual), acima
+          do campo da Mya; o + de dentro do campo saiu, para não ter dois */}
+      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}
