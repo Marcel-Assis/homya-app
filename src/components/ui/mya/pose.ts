@@ -100,3 +100,33 @@ export function pose(m: MomentoMya, t: number, antes?: { momento: MomentoMya; du
   if (antes.momento === 'pensando') r.frente = 1;
   return r;
 }
+
+/* O jeito de se mexer (Sua Mya, lote 2, Gus 10/12/2026): muda só a força do movimento, nunca o sentido de cada momento
+   (o brilho continua dando voltas no Pensando, as ondas continuam no Ouvindo). Calma = como sempre foi.
+   - animada: respira mais forte e, esperando, dá um pulinho a cada PULINHO_S segundos; o brilho gira devagar o tempo todo.
+   - quietinha: quase parada (um terço do movimento do corpo), sem pulinho; bom para quem se distrai fácil. */
+export type JeitoDeMexer = 'calma' | 'animada' | 'quietinha';
+export const PULINHO_S = 4;
+export function comJeito(p: Pose, jeito: JeitoDeMexer, m: MomentoMya, t: number): Pose {
+  if (jeito === 'calma') return p;
+  const r = { ...p };
+  if (jeito === 'quietinha') {
+    r.by = p.by / 3;
+    r.sx = 1 + (p.sx - 1) / 3;
+    r.sy = 1 + (p.sy - 1) / 3;
+    r.inclina = p.inclina / 3;
+    return r;
+  }
+  r.by = p.by * 1.5;
+  if (m === 'esperando') {
+    const f = (t % PULINHO_S) / 0.5;
+    if (f < 1) {
+      const pulo = S(PI * f);
+      r.by -= 10 * pulo;
+      r.sy = p.sy + 0.04 * pulo;
+      r.sx = p.sx - 0.03 * pulo;
+    }
+    if (!p.orbita) r.bg = p.bg + t * 40;
+  }
+  return r;
+}

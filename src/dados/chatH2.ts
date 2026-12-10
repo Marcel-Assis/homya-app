@@ -8,6 +8,7 @@ import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { semInternos } from './regras/escolhasDoCartao';
 import { usoEmPorcento } from './regras/usoIA';
+import { jeitoDeFalarDaMya } from '@/components/ui/mya/aparencia';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
 /* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
@@ -294,7 +295,9 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
     ...(falha ? { falha } : {}),
   });
   const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
-  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}), ...(recentes.length ? { recentes } : {}) };
+  /* o jeito de falar da Mya (Sua Mya); o direto é o de sempre e não vai */
+  const jeito = jeitoDeFalarDaMya();
+  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}), ...(recentes.length ? { recentes } : {}), ...(jeito !== 'direta' ? { jeito } : {}) };
   try {
     let data: Record<string, unknown> | null = null;
     if (aoParcial) data = await perguntarAosPoucos(corpo, aoParcial).catch(() => null);

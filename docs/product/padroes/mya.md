@@ -94,26 +94,45 @@ cartões da resposta entram só no fim. Com "reduzir movimento", o texto aparece
 
 ## Personalização (liberada aos poucos)
 
-A aparência é `{ forma, brilho, cor, olhos, enfeite }` (`AparenciaMya`), escolhida em Pessoal › Aparência › Sua Mya e guardada **neste aparelho**
-(chave `homya-mya`), como o resto da Aparência. Para valer em todos os aparelhos, um dia ela vai para o perfil no banco (migração com ok).
+A aparência é `{ forma, olhos, bochecha, enfeite, brilho, cor, festa, mexer, falar }` (`AparenciaMya`), escolhida em Pessoal › Aparência › Sua Mya
+e guardada **neste aparelho** (chave `homya-mya`), como o resto da Aparência. Para valer em todos os aparelhos, um dia ela vai para o perfil no banco
+(migração com ok). Quem guardou na versão de antes (5 grupos) ganha o resto do padrão (`aparenciaValida`).
 
-O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome` e `liberada`. O que tem `liberada: false` aparece em Sua Mya trancado, "Em breve".
+O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome`, `liberada` e `plus`. O que tem `liberada: false` aparece em Sua Mya trancado.
 
-| Grupo | Já saiu | Em breve |
+**Lote 2 (Gus 10/12/2026, 11:46Z "perfeito", DEC-M-072; prints em project-files/mya/lote2):**
+
+| Grupo | Grátis | Plus |
 |---|---|---|
-| Forma | Seixo, Gota | Nuvem, Estrela |
-| Brilho | Em cima, De lado, Dois | Por dentro (o desenho já existe) |
-| Cor do brilho | Da casa, Verde, Azul, Âmbar, Ametista | Aurora |
-| Olhos | Traços, Felizes | Redondos, Com sono |
-| Enfeite | Nenhum | Laço, Fone, Gorro de Natal |
+| Forma | Seixo, Gota, Mochi, Ovo | Nuvem, Estrela |
+| Olhos | Traços, Felizes, Redondos, Com sono, Piscadinha | Brilhantes, Corações |
+| Bochechas | Nenhuma, Rosadas | Da cor dela |
+| Enfeite | Nenhum, Laço, Óculos, Folhinha | Fone, Coroa, Gorro de Natal, Chapéu de festa |
+| Brilho | (a Mya fica apagada) | Em cima, De lado, Dois, Por dentro, Coração, Lua |
+| Cor do brilho | (apagada) | Da casa, Verde, Azul, Âmbar, Ametista, Aurora, Pôr do sol, Prata, Ouro, Arco-íris |
+| Quando ela termina (o Pronto) | (apagada) | Estouro, Confete, Corações, Estrelinhas |
+| Jeito de se mexer | Calma | Calma, Animada, Quietinha (`comJeito` em `pose.ts`) |
+| Jeito de falar | (a IA é do Plus) | Direta, Carinhosa, Divertida, Bem curta |
+
+- **Regra**: no Grátis fica o que não depende de luz; tudo que tem brilho é do Plus. A Mya da marca (o padrão) é de todo mundo.
+- **Prontas para usar** (`PRONTAS_MYA`): Clássica (a da marca), Soninho, Estudiosa, Festa, Natal, Charmosa. A pronta muda o visual e guarda o jeito de falar.
+- **No Grátis**, as partes do Plus aparecem acesas, com a estrelinha dourada (`anel-ouro`). Tocar numa delas acende a prévia ("Assim ela fica com o Plus")
+  e troca o botão por "Conhecer o Plus" e "Voltar ao que é do Grátis" (`semPartesDoPlus`). Nada do Plus é guardado no Grátis, e quem cancelou o Plus
+  vê a Mya sem as partes do Plus (`Mya` usa `semPartesDoPlus` quando está apagada).
+- **Enfeite na cabeça** (Folhinha, Coroa, Gorro, Chapéu): o brilho de cima vai sozinho para o lado; no Gorro, para o outro lado. Os enfeites ficam
+  dentro do `<G transform={tr}>`, então pulam e inclinam junto com ela.
+- **Jeito de falar**: o app manda `jeito` no pedido do chat (`jeitoDeFalarDaMya`), e o servidor acrescenta uma instrução curta (`JEITOS_DE_FALAR` em
+  `supabase/functions/homya-mcp/chat.ts`). Muda só o tom; as regras (blocos, cartões, destaque, botões) valem igual. "Direta" é o de sempre e não manda nada.
+- **Animações**: `__tests__/mya.test.ts` desenha cada parte de cada grupo em cada momento, nos dois temas, acesa e apagada, e cada forma com cada enfeite,
+  e falha se algum número sair torto (NaN, infinito). Rode-o depois de mexer em qualquer parte.
 
 **Para liberar uma parte nova:**
-1. Desenhe-a em `Mya.tsx` (o corpo em `corpo()`, os olhos no bloco dos olhos, a cor em `coresDoBrilho`, o enfeite por cima do corpo, dentro do `<G transform={tr}>`, para ele acompanhar os pulos).
-2. Troque `liberada` para `true` em `partes.ts` (ou acrescente a parte, se for nova). A tela Sua Mya não muda.
-3. Acrescente o caso em `__tests__/mya.test.ts` e confira o desenho nos dois temas (prints antes, com o ok do Gus ou do Marcel).
-4. Uma parte paga (Plus, evento) ganha a regra junto do `liberada`; quem tinha e perdeu volta ao padrão por `aparenciaValida`.
+1. Desenhe-a em `Mya.tsx` (a forma em `FORMAS_MYA`, com a altura dos olhos e o alto da cabeça; os olhos no `switch` dos olhos; a cor em `coresDoBrilho`, só com tokens `anel-*`;
+   o enfeite por cima do corpo, dentro do `<G transform={tr}>`).
+2. Acrescente a parte em `partes.ts`, com `plus` certo. A tela Sua Mya não muda.
+3. O teste das animações já passa por ela; acrescente o caso do Grátis × Plus em `__tests__/mya.test.ts`. Prints antes, com o ok do Gus ou do Marcel.
 
-"Jeito de falar" e "Nome" foram mostrados como ideia nos prints, mas mudam a IA, não só o visual: só entram com o ok do Gus.
+"Nome" foi mostrado como ideia, mas não entrou: a Mya é a marca da IA.
 
 ## Uso da IA em %
 

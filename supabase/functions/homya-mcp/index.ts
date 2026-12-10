@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -598,10 +598,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
       const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", aoTexto }).catch(e => {
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
-          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", aoTexto });
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto });
         }
         throw e;
       });

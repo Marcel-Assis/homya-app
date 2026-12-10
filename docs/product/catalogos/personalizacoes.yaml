@@ -39,17 +39,17 @@ personalizacoes:
     modulo: personalizacao
     nome: Sua Mya (a cara da IA)
     onde: Seu perfil › Aparência › Sua Mya (e o cartão Sua Mya no alto do Seu perfil)
-    opcoes: [forma (Seixo, Gota), brilho (Em cima, De lado, Dois), cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista), olhos (Traços, Felizes), enfeite (Nenhum); o resto "Em breve"]
-    padrao: Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite
+    opcoes: ['prontas (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa)', 'forma (Seixo, Gota, Mochi, Ovo; Plus: Nuvem, Estrela)', 'olhos (Traços, Felizes, Redondos, Com sono, Piscadinha; Plus: Brilhantes, Corações)', 'bochechas (Nenhuma, Rosadas; Plus: Da cor dela)', 'enfeite (Nenhum, Laço, Óculos, Folhinha; Plus: Fone, Coroa, Gorro de Natal, Chapéu de festa)', 'Plus: brilho (Em cima, De lado, Dois, Por dentro, Coração, Lua)', 'Plus: cor do brilho (Da casa, Verde, Azul, Âmbar, Ametista, Aurora, Pôr do sol, Prata, Ouro, Arco-íris)', 'Plus: quando ela termina (Estouro, Confete, Corações, Estrelinhas)', 'Plus: jeito de se mexer (Calma, Animada, Quietinha)', 'Plus: jeito de falar (Direta, Carinhosa, Divertida, Bem curta; muda o tom do chat)']
+    padrao: Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta
     guardado: aparelho, chave homya-mya
     escopo: aparelho
-    efeito: 'Muda a Mya em todo lugar onde a IA aparece (campo, cartões, chat, botão de enviar). Catálogo em src/components/ui/mya/partes.ts; guia em docs/product/padroes/mya.md.'
-    plano: todos
+    efeito: 'Muda a Mya em todo lugar onde a IA aparece (campo, cartões, chat, botão de enviar) e, no jeito de falar, o tom das respostas do chat (jeito no pedido, JEITOS_DE_FALAR no servidor). Catálogo em src/components/ui/mya/partes.ts; guia em docs/product/padroes/mya.md.'
+    plano: 'todos; as partes com luz, Nuvem, Estrela, os enfeites Fone, Coroa, Gorro e Chapéu, o jeito de se mexer e o de falar são do Plus (no Grátis aparecem com a estrelinha e acendem a prévia)'
     plataforma: todas
     voltar: escolher as partes do padrão e tocar em Usar esta Mya
     entre_aparelhos: não
     funcionalidades: [assistente.mya, personalizacao.aparencia]
-    simbolos: [src/components/eu/SuaMya.tsx#SuaMya, src/components/ui/mya/partes.ts#PARTES_MYA, src/components/ui/mya/aparencia.ts#trocarAparenciaMya]
+    simbolos: [src/components/eu/SuaMya.tsx#SuaMya, src/components/ui/mya/partes.ts#PARTES_MYA, src/components/ui/mya/partes.ts#PRONTAS_MYA, src/components/ui/mya/partes.ts#semPartesDoPlus, src/components/ui/mya/aparencia.ts#trocarAparenciaMya, supabase/functions/homya-mcp/chat.ts#JEITOS_DE_FALAR]
   - id: P-APARENCIA-FUNDO
     modulo: personalizacao
     nome: Fundo (Luz, Curva ou Dobra; Homya Seda)

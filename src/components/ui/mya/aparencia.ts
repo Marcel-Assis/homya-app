@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { gravar, ler } from '@/lib/guardado';
-import { aparenciaValida, MYA_PADRAO, type AparenciaMya } from './partes';
+import { aparenciaValida, MYA_PADRAO, type AparenciaMya, type FalarMya } from './partes';
 
 const CHAVE = 'homya-mya';
 let atual: AparenciaMya = MYA_PADRAO;
@@ -33,6 +33,12 @@ function assinar(f: () => void) {
 
 export function useAparenciaMya(): AparenciaMya {
   return useSyncExternalStore(assinar, () => atual, () => atual);
+}
+
+/* o jeito de falar escolhido em Sua Mya, para o chat mandar à IA junto com o pedido (lote 2, Gus 10/12/2026) */
+export function jeitoDeFalarDaMya(): FalarMya {
+  carregar();
+  return atual.falar;
 }
 
 export function trocarAparenciaMya(a: AparenciaMya) {
