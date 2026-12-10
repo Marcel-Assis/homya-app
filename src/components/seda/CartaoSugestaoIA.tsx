@@ -1,7 +1,7 @@
 /* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/2026) (Gus 10/12/2026, EST-31; prints em project-files/estrategia/prints-gpt-seda/ia-*.png).
    As regras e os textos ficam em src/dados/regras/cartaoDaIA.ts: aparecer não gasta pedido; o toque abre o chat com o pedido já
-   enviado. "Agora não" esconde aquele caso por 30 dias, só neste aparelho. No Grátis, a pílula diz quantos pedidos grátis restam; sem
-   nenhum, o cartão vira o convite do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
+   enviado. "Agora não" esconde aquele caso por 30 dias, só neste aparelho. No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
+   do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -16,6 +16,8 @@ import { useUsoGuardado } from '@/dados/usoIA';
 import { medir } from '@/dados/uso';
 import { PLAN_IA } from '@/dados/regras/planos';
 import { ritmo } from '@/dados/regras/guardar';
+import { tipoDoGasto } from '@/dados/regras/dinheiro';
+import { comodosDe } from '@/dados/regras/casa';
 import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
 import { hojeStr } from '@/lib/datas';
@@ -53,13 +55,25 @@ export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCarta
       .filter(g => g.kind === 'save' && g.created_by === eu)
       .filter(g => ritmo(g, guardar.prog(g), hoje)?.estado === 'atencao')
       .map(g => ({ titulo: g.title }));
-    return casosDaTela(tela, { ...dados, dividas, guardarAtrasado }, eu, hoje, dados.casa.sozinho, new Date().getHours());
+    const entrada = {
+      ...dados,
+      dividas,
+      guardarAtrasado,
+      guardando: guardar.lista.filter(g => g.kind === 'save' && g.created_by === eu && g.status === 'active').length,
+      /* o tipo do gasto como em Finanças: o escolhido ou o que o nome diz */
+      gastos: dados.gastos.map(g => ({ ...g, category: g.category ?? tipoDoGasto(g.title) })),
+      limites: dados.planoDinheiro?.l ?? {},
+      /* a verba do mercado só quando é do mês (a de cada ida ou da semana não compara com o mês) */
+      mercado: { verba: dados.mercado.periodo === 'month' ? dados.mercado.valor : null, dia: dados.mercado.dia },
+      comodos: comodosDe(dados.casa),
+    };
+    return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
   }, [tela, dados, eu, carregando, hoje]);
   const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
   if (!c) return null;
 
-  /* no Grátis: os pedidos de boas-vindas que restam (sem uso guardado, a pessoa ainda não pediu nada) */
+  /* no Grátis (sem pedidos desde DEC-M-062): o convite do Plus; o presente de 14 dias vem como Plus (uso.plus) e segue com o cartão normal */
   const semPlus = gratis || (!!uso && !uso.plus);
   const limite = uso && !uso.plus ? uso.limite : PLAN_IA.gratis;
   const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;

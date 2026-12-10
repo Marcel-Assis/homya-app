@@ -27,7 +27,9 @@ export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses
    PEDIDOS_TESTE, contados nos últimos 7 dias, para o teste não estourar o orçamento */
 /* planos novos (Gus 06/12/2026, DEC-M-052, v202): o Grátis tem 3 pedidos de boas-vindas, uma vez só (o banco conta desde sempre);
    o presente de 14 dias, 10; o Plus Só Eu, 100 só da pessoa; a busca na web vale 3 pedidos (PEDIDOS_DA_BUSCA) */
-export const PEDIDOS_GRATIS = 3;
+/* IA só no Plus de novo (Gus 10/12/2026 02:22Z, DEC-M-062): saem os 3 de boas-vindas; o Grátis vê as sugestões da IA com o convite do Plus,
+   e o presente de 14 dias segue com PEDIDOS_TESTE */
+export const PEDIDOS_GRATIS = 0;
 export const PEDIDOS_TESTE = 10;
 /* o Plus da casa (Gus 06/12/2026 20:32Z, cartão dos preços novos: 300 pedidos da casa): somados no banco (v197) */
 export const PEDIDOS_PLUS = 300;

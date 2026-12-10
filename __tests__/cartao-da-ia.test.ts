@@ -1,4 +1,4 @@
-/* O cartão de sugestão da IA no fim de cada tela (EST-31, Gus 10/12/2026): os casos por regra, o mais urgente primeiro, o "Agora não"
+/* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): os casos por regra, o mais urgente primeiro, o "Agora não"
    de 30 dias e o Grátis (quantos pedidos restam; sem nenhum, o convite do Plus com o que perde). */
 import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
 import type { Conclusao, Membro, Tarefa } from '../src/dados/regras/hoje';
@@ -50,7 +50,8 @@ describe('Finanças, Compras e Pessoal', () => {
     const idas = [{ id: 'i1', purchased_on: '2026-11-01' }, { id: 'i2', purchased_on: '2026-12-01' }] as EntradaDoCartao['idas'];
     const itensIdas = [{ id: 'a', purchase_id: 'i1', title: 'Café', quantity: null, price: 20 }, { id: 'b', purchase_id: 'i2', title: 'Café', quantity: null, price: 25 }];
     const r = casosDaTela('compras', { ...vazio, frequentes, idas, itensIdas }, 'eu', HOJE, false, 10);
-    expect(r.map(c => c.id)).toEqual(['co-semana-cafe-leite', 'co-preco-cafe', 'co-vazia']);
+    // sem dieta e com idas ao mercado, o cardápio da semana entra por último (urgência baixa)
+    expect(r.map(c => c.id)).toEqual(['co-semana-cafe-leite', 'co-preco-cafe', 'co-vazia', 'co-cardapio']);
     expect(r[0].fato).toBe('Café e Leite entram na lista quase toda semana.');
     expect(r[1].fato).toBe('Café subiu 25% desde a compra anterior.');
   });
@@ -74,6 +75,8 @@ describe('um por tela, Agora não e Grátis', () => {
     expect(cartaoDaTela(casos, fora, '2027-01-09')?.id).toBe('f-divida');
   });
   it('no Grátis, quantos restam; sem nenhum, o convite do Plus com a perda', () => {
+    // IA só no Plus (DEC-M-062): Grátis sem pedidos, o convite sem falar de pedidos gastos
+    expect(textoDoGratis(casos[0], 0, 0).frase).toBe('Faltam R$ 2.300 para quitar Cartão. Com o Plus, a IA mostra quanto adiantar por mês para acabar antes, sem apertar o mês.');
     expect(textoDoGratis(casos[0], 2, 3)).toMatchObject({ pilula: 'restam 2 grátis', botao: 'Ver como adiantar', plus: false });
     expect(textoDoGratis(casos[0], 0, 3)).toEqual({
       pilula: 'Plus',
@@ -81,5 +84,48 @@ describe('um por tela, Agora não e Grátis', () => {
       botao: 'Ver o que o Plus faz',
       plus: true,
     });
+  });
+});
+
+/* os casos novos (Gus 10/12/2026: "as dicas precisam abranger todos os tipos de dados e nuances e situações de cada seção") */
+describe('casos de cada seção, pelo que a casa tem', () => {
+  const conta = (o: Record<string, unknown>) => ({ id: 'c1', title: 'Luz', amount: 100, due_day: 12, recurring: true, month: null, active: true, variable: false, private: false, installments: null, start_month: '2026-01-01', assigned_to: null, currency: null, split: null, yearly: false, created_at: '2026-01-01', ...o }) as never;
+  it('Hoje: contas da semana vêm antes; compromisso cedo, aniversário e carro', () => {
+    const contas = [conta({ id: 'a', due_day: 12 }), conta({ id: 'b', title: 'Água', due_day: 15 })];
+    const compromissos = [
+      { id: 'm', title: 'Médico', on_day: '2026-12-11', at_time: '08:00', end_day: null, private: false, created_by: 'eu', yearly: false },
+      { id: 'n', title: 'Aniversário da Ana', on_day: '1990-12-14', at_time: null, end_day: null, private: false, created_by: 'eu', yearly: true },
+    ];
+    const itensCarro = [{ title: 'Troca de óleo', active: true, every_months: 6, hist: [{ d: '2026-06-01' }] }];
+    const r = ids('hoje', { contas, compromissos, itensCarro, tarefas: [t({})] }, 18);
+    expect(r).toEqual(['h-contas-semana-2026-12-01', 'h-cedo-m', 'h-aniversario-n-2026', 'h-carro-troca de oleo-2026-12']);
+  });
+  it('Finanças: atrasadas, limite quase no fim, aperto do mês e assinaturas', () => {
+    const contas = [conta({ id: 'a', due_day: 2, amount: 3000 }), conta({ id: 'b', title: 'Netflix', due_day: 5, amount: 40 }), conta({ id: 'c', title: 'Spotify', due_day: 25 }), conta({ id: 'd', title: 'Disney', due_day: 26 })];
+    const gastos = [{ title: 'Restaurante', day: '2026-12-05', bill_id: null, user_id: 'eu', amount: 280, category: 'Comer fora' }];
+    const r = ids('financas', { contas, gastos, limites: { 'Comer fora': 300 }, rendas: [{ user_id: 'eu', amount: 2000 }] });
+    expect(r).toEqual(['f-atrasadas-2026-12-01', 'f-aperto-2026-12-01', 'f-limite-comer fora-2026-12-01', 'f-assinaturas']);
+    // sem renda contada, pede a renda; com folga e sem reserva, sugere guardar
+    expect(ids('financas', { contas: contas.slice(2), rendas: [] })).toContain('f-sem-renda');
+    expect(ids('financas', { contas: [conta({ due_day: 28 })], rendas: [{ user_id: 'eu', amount: 5000 }], guardando: 0 })).toContain('f-reserva');
+  });
+  it('Compras: verba quase no fim, carrinho esquecido e dia do mercado', () => {
+    const idas = [1, 2, 3].map(n => ({ id: `i${n}`, purchased_on: `2026-12-0${n}`, store: n === 1 ? 'Extra' : 'Dia', total: 300, item_count: 1, priced_count: 1, created_by: 'eu' }));
+    const compras = [1, 2, 3].map(n => ({ id: `k${n}`, title: `Item ${n}`, quantity: null, checked: true, checked_at: '2026-12-08T10:00:00Z' }));
+    const r = ids('compras', { idas, compras, itensIdas: [{ id: 'x', purchase_id: 'i1', title: 'Arroz', quantity: null, price: 20 }], mercado: { verba: 1000, dia: null }, habitos: [{ id: 'd', title: 'Dieta', kind: 'diet', status: 'active', created_by: 'eu', created_at: '2026-01-01' }] });
+    expect(r).toEqual(['co-verba-2026-12-01', 'co-carrinho-2026-12-10', 'co-lojas', 'co-dia']);
+  });
+  it('Casa: carga desigual, cômodo sem limpeza e faxina sem passos', () => {
+    const minhas = [1, 2, 3, 4].map(n => t({ id: `m${n}`, title: n === 1 ? 'Faxina geral' : `Tarefa ${n}`, assigned_to: 'eu', due_date: '2026-12-12', opts: { c: 'cozinha' } }));
+    const r = ids('casa', { membros, tarefas: minhas, comodos: [{ id: 'cozinha', n: 'Cozinha' }, { id: 'banheiro', n: 'Banheiro' }] });
+    expect(r).toEqual(['c-carga', 'c-sem-tarefa-ele', 'c-comodo-banheiro', 'c-passos-m1']);
+  });
+  it('Pessoal: treino e dieta sem plano, semana cheia e aniversários', () => {
+    const habitos = [
+      { id: 'g', title: 'Academia', kind: 'gym', status: 'active', created_by: 'eu', created_at: '2026-12-09T00:00:00Z', cfg: {} },
+      { id: 'd', title: 'Dieta', kind: 'diet', status: 'active', created_by: 'eu', created_at: '2026-12-09T00:00:00Z', cfg: { meals: [] } },
+    ];
+    const compromissos = [11, 12, 13, 14].map(n => ({ id: `c${n}`, title: 'x', on_day: `2026-12-${n}`, at_time: null, end_day: null, private: true, created_by: 'eu', yearly: false }));
+    expect(ids('pessoal', { habitos, compromissos })).toEqual(['p-semana-2026-12-10', 'p-treino-g', 'p-dieta-d', 'p-aniversarios']);
   });
 });

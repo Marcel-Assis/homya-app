@@ -59,7 +59,8 @@ const DENTRO: Record<string, string> = {
   carro: 'financas',
 };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
-const SEM_MENU = new Set(['mercado']);
+/* o chat da IA também (Gus 10/12/2026: "acho que tá com pouco espaço"): a conversa vai até embaixo, e o Voltar do alto leva de volta */
+const SEM_MENU = new Set(['mercado', 'pedir']);
 /* telas sem o + flutuante (curadoria 01/11, aprovado pelo Gus): as que já têm o campo de anotar no alto (Compras, outra lista,
    Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
    botões, como o "Testar 7 dias grátis") */
