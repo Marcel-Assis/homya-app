@@ -71,6 +71,11 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A luz do fundo fica parada** atrás da rolagem, como papel de parede (Gus 04/12).
 - **Ícones do menu** (Gus 04/12): pessoa (Pessoal), poltrona (Casa), linha do tempo parada (Hoje; Gus 04/12 15:41Z, no lugar da órbita que girava), cesta (Compras)
   e barras subindo sem eixos (Finanças; Gus 06/12/2026, DEC-M-043, no lugar da pizza).
+- **No computador** (Gus 10/12/2026, DEC-M-077): na web a partir de 1024 px (`useComputador`, `src/tema/largura.ts`), o menu vira o `MenuLateral`
+  (o "homya.", Criar, Falar com a Mya e as abas com o Hoje primeiro; atalhos N e /), o conteúdo fica numa coluna de 720 px no meio (`TelaSeda`, `Tela`,
+  o chat e o modo mercado) e as janelas abrem no meio da tela (`JanelaNoMeio`, `ui/NoMeio.tsx`). Tela nova com layout próprio (fora da `TelaSeda`/`Tela`)
+  limita a largura com `LARGURA_DO_CONTEUDO` ou `margemDaColuna`; botão flutuante novo some no computador (o menu da lateral faz o papel dele).
+  O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 

@@ -14,6 +14,7 @@ import { marcar } from '@/dados/abertura';
 import { DadosProvider } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
+import { useComputador } from '@/tema/largura';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
@@ -25,6 +26,8 @@ export default function Abas() {
   const { cores } = useTema();
   const { escolherCasa } = useSessao();
   const menos = useMenosMovimento();
+  /* no computador o menu mora na lateral esquerda (src/tema/largura.ts, MenuLateral) */
+  const computador = useComputador();
   marcar('abas');
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
@@ -32,7 +35,7 @@ export default function Abas() {
       <BrilhoPeloPlano />
       <CriarProvider>
         <SinoProvider>
-          <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
+          <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />

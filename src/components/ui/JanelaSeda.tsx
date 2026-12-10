@@ -12,6 +12,8 @@ import { FONTE } from '@/tema/tokens';
 
 import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
 import { tam } from '@/tema/escala';
+import { useComputador } from '@/tema/largura';
+import { JanelaNoMeio } from './NoMeio';
 
 /* fixo: uma faixa que fica parada embaixo, fora da rolagem (a do presente na tela do Plus, Gus 10/12/2026) */
 export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode; fixo?: ReactNode }) {
@@ -21,8 +23,11 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { abert
   useEffect(() => {
     if (aberta) rolagem.current?.scrollTo({ y: 0, animated: false });
   }, [aberta]);
+  /* no computador, a janela abre no meio da tela (NoMeio.tsx) */
+  const computador = useComputador();
+  const Fora = computador ? JanelaNoMeio : JanelaCheia;
   return (
-    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
+    <Fora aberta={aberta} aoFechar={aoFechar}>
       <ComBarraDoTeclado>
         <KeyboardAvoidingView behavior="padding" style={[s.folha, { backgroundColor: cores.fundo }]}>
         <View style={[s.topo, { paddingTop: ESPACO_SEDA[4] + topoNoAndroid(insets.top) }]}>
@@ -40,6 +45,15 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { abert
           <BarraDaJanela />
         </KeyboardAvoidingView>
       </ComBarraDoTeclado>
+    </Fora>
+  );
+}
+
+/* no celular, a folha que cobre a tela */
+function JanelaCheia({ aberta, aoFechar, children }: { aberta: boolean; aoFechar: () => void; children: ReactNode }) {
+  return (
+    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
+      {children}
     </Modal>
   );
 }
@@ -50,6 +64,7 @@ export function JanelaSeda({ aberta, titulo, aoFechar, children, fixo }: { abert
 export function FolhaSeda({ aberta, titulo, aoFechar, children, topo }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode; topo?: ReactNode }) {
   const { cores } = useSeda();
   const insets = useSafeAreaInsets();
+  const computador = useComputador();
   const fechar = useRef(aoFechar);
   fechar.current = aoFechar;
   const arrastar = useMemo(
@@ -64,12 +79,16 @@ export function FolhaSeda({ aberta, titulo, aoFechar, children, topo }: { aberta
   );
   return (
     <Modal visible={aberta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
-      <View style={s.folhaTela}>
+      <View style={[s.folhaTela, computador && s.folhaTelaMeio]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={[StyleSheet.absoluteFill, { backgroundColor: cores.veu }]} />
-        <View accessibilityViewIsModal style={[s.folhaCurta, { backgroundColor: cores.superficie, borderColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[6] }]}>
-          <View {...arrastar.panHandlers} style={s.alcaLugar}>
-            <View style={[s.alca, { backgroundColor: cores.borda }]} />
-          </View>
+        <View accessibilityViewIsModal style={[s.folhaCurta, computador && s.folhaCurtaMeio, { backgroundColor: cores.superficie, borderColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[6] }]}>
+          {computador ? (
+            <View style={s.alcaLugar} />
+          ) : (
+            <View {...arrastar.panHandlers} style={s.alcaLugar}>
+              <View style={[s.alca, { backgroundColor: cores.borda }]} />
+            </View>
+          )}
           <View style={s.folhaTopo}>
             {topo}
             <Text style={[s.folhaTitulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
@@ -99,6 +118,8 @@ const s = StyleSheet.create({
   fixo: { paddingHorizontal: ESPACO_SEDA[6], paddingTop: ESPACO_SEDA[3], borderTopWidth: StyleSheet.hairlineWidth },
   folhaTela: { flex: 1, justifyContent: 'flex-end' },
   folhaCurta: { width: '100%', maxWidth: 560, maxHeight: '88%', alignSelf: 'center', borderTopLeftRadius: tam(28), borderTopRightRadius: tam(28), borderTopWidth: 1, paddingHorizontal: ESPACO_SEDA[6] },
+  folhaTelaMeio: { justifyContent: 'center', padding: 32 },
+  folhaCurtaMeio: { borderRadius: tam(28), borderWidth: 1 },
   alcaLugar: { paddingTop: ESPACO_SEDA[3], paddingBottom: ESPACO_SEDA[3], alignItems: 'center' },
   alca: { width: tam(36), height: 5, borderRadius: 3 },
   folhaTopo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },

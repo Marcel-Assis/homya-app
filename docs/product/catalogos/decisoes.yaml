@@ -1590,3 +1590,13 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se as frases repetirem demais para quem já tem quase tudo montado.
+- id: DEC-M-077
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador)'
+  texto: 'O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das telas, do chat e do modo mercado fica numa coluna de 720 px no meio, e as janelas abrem no meio da tela (fecham no Esc ou clicando fora). Atalhos do teclado: N abre o Criar e / abre a Mya, fora de um campo de texto. O app instalado e a web estreita (celular) não mudam.'
+  modulos:
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a coluna parecer estreita demais em telas grandes, ou se quem usa no computador pedir mais atalhos.

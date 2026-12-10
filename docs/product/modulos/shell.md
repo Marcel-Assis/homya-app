@@ -26,14 +26,15 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (7 arquivos, 513 linhas)
+## Código (8 arquivos, 670 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/MenuBrilho.tsx` | 217 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
-| `src/app/(abas)/_layout.tsx` | 116 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
+| `src/components/MenuBrilho.tsx` | 242 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
+| `src/components/MenuLateral.tsx` | 129 | O menu da lateral, no computador (Gus 10/12/2026: | MenuLateral |
+| `src/app/(abas)/_layout.tsx` | 119 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
 | `src/app/_layout.tsx` | 100 | A raiz: | Raiz |
 | `src/components/Logo.tsx` | 33 | A marca do Homya: | SIMBOLO_H, Simbolo, Logo |
 | `src/lib/porItem.tsx` | 19 | A página de um item (/habito/[id], /conta/[id]…) é uma rota só no menu de baixo, que troca de item pelo ender… | chaveDoItem, porItem |

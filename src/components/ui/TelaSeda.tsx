@@ -24,6 +24,7 @@ import { Mya } from './mya';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
+import { LARGURA_DO_CONTEUDO, useComputador } from '@/tema/largura';
 
 type Props = {
   /* a linha pequena de cima ("QUINTA, 3 DE DEZEMBRO") e o título grande ("Boa noite, Gus.") */
@@ -55,6 +56,8 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
   const nav = useNavigation();
+  /* no computador (src/tema/largura.ts): o "homya." e a Mya moram no menu da lateral, e o conteúdo fica numa coluna no meio */
+  const computador = useComputador();
   const sv = useAnimatedRef<Animated.ScrollView>();
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
@@ -87,13 +90,16 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0), /* a Mya ocupa o lugar que era do campo */
-          paddingHorizontal: ESPACO_SEDA[6],
+          paddingBottom: computador ? ESPACO_SEDA[8] * 2 + (fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0) : insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0), /* a Mya ocupa o lugar que era do campo */
+          paddingHorizontal: computador ? ESPACO_SEDA[8] : ESPACO_SEDA[6],
         }}>
-        <View style={s.topo}>
-          <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
-            homya<Text style={{ color: cores.marca }}>.</Text>
-          </Text>
+        <View style={computador ? s.coluna : undefined}>
+        <View style={[s.topo, computador && s.topoComputador]}>
+          {computador ? null : (
+            <Text style={[s.marca, { color: cores.texto }]} accessibilityRole="header" accessibilityLabel="Homya">
+              homya<Text style={{ color: cores.marca }}>.</Text>
+            </Text>
+          )}
           <View style={s.botoes}>
             <SinoSeda />
             <VoceTopo />
@@ -118,14 +124,15 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         {abas ? <View style={s.abas}>{abas}</View> : null}
         <SeloRede />
         <View style={s.conteudo}>{children}</View>
+        </View>
       </Animated.ScrollView>
       </SobeComTeclado>
       {/* a Mya flutuante fica logo acima do +, no canto do polegar (Gus 10/12/2026); o + voltou ao lugar de sempre, logo acima do menu */}
-      {ia ? (
+      {ia && !computador ? (
         <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3]} aoTocar={ia.aoTocar} />
       ) : fixo ? (
-        <Embaixo baixo={insets.bottom + BAIXO_DO_CAMPO_IA}>
-          <View style={s.fixo}>{fixo}</View>
+        <Embaixo baixo={computador ? ESPACO_SEDA[6] : insets.bottom + BAIXO_DO_CAMPO_IA}>
+          <View style={[s.fixo, computador && s.coluna]}>{fixo}</View>
         </Embaixo>
       ) : null}
     </View>
@@ -201,6 +208,8 @@ const s = StyleSheet.create({
   tela: { flex: 1 },
   luz: { position: 'absolute', top: 0, left: 0, right: 0 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
+  topoComputador: { justifyContent: 'flex-end' },
+  coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
   myaFlutuante: { position: 'absolute', right: 16 },
   myaBotao: { width: TAMANHO_DO_FLUTUANTE, height: TAMANHO_DO_FLUTUANTE, borderRadius: TAMANHO_DO_FLUTUANTE / 2, overflow: 'visible' },
   /* o desenho é maior que o corpo (estrela e brilho em volta): o corpo (x 44 a 156, y 62 a 154 em 200) cai em cima do botão */
