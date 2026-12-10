@@ -252,3 +252,7 @@ export function avisoDoDia2(cinco: boolean, agora = new Date()) {
     ? { quando, titulo: 'Sua lista de compras', texto: `Ela tem ${CINCO.length} itens. Vai ao mercado hoje?` }
     : { quando, titulo: 'Bom dia!', texto: 'Veja o que tem para hoje no Homya: leva um minuto.' };
 }
+
+/* a etapa das boas-vindas para o painel (evento "bv", aba Funil): a tela de escolha, cada passo das perguntas e cada fase depois */
+export const etapaDasBoasVindas = (fase: string, caminho: Caminho | null, passo: Passo | undefined): string =>
+  fase !== 'perguntas' ? fase : !caminho ? 'inicio' : passo ?? 'inicio';

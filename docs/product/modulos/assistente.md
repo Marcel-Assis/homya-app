@@ -84,13 +84,13 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 
-## Código (16 arquivos, 2907 linhas)
+## Código (16 arquivos, 2923 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 1013 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 1029 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/chatH2.ts` | 466 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/dados/regras/cartaoDaIA.ts` | 341 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 197 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | CartaoSugestaoIA |

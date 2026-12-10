@@ -1695,6 +1695,9 @@
   "admin_feedback_resolve": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "admin_funil": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "admin_growth": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -4995,6 +4998,12 @@
    "modulo": "plus",
    "soPeloModulo": true
   },
+  "src/dados/medicao.ts": {
+   "modulo": "observabilidade",
+   "funcionalidades": [
+    "perfil.admin"
+   ]
+  },
   "src/dados/mercado.ts": {
    "modulo": "compras",
    "funcionalidades": [
@@ -5152,7 +5161,8 @@
    "modulo": "onboarding",
    "funcionalidades": [
     "hoje.primeirospassos",
-    "onboarding"
+    "onboarding",
+    "perfil.admin"
    ]
   },
   "src/dados/regras/bolinhas.ts": {
@@ -5823,12 +5833,15 @@
   },
   "src/dados/uso-regras.ts": {
    "modulo": "observabilidade",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "perfil.admin"
+   ]
   },
   "src/dados/uso.ts": {
    "modulo": "observabilidade",
    "funcionalidades": [
-    "observabilidade"
+    "observabilidade",
+    "perfil.admin"
    ]
   },
   "src/dados/usoIA.ts": {
@@ -5986,17 +5999,17 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 185,
+   "total": 186,
    "ligados": 44,
-   "justificados": 117,
+   "justificados": 118,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 633,
-   "ligados": 386,
+   "total": 634,
+   "ligados": 388,
    "justificados": 170,
-   "soPeloModulo": 77,
+   "soPeloModulo": 76,
    "semClassificacao": 0
   }
  }

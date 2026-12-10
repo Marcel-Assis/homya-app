@@ -44,6 +44,7 @@ import {
   type PropostaNaConversa,
 } from '@/dados/chatH2';
 import { guardarUso } from '@/dados/usoIA';
+import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
 import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
@@ -527,6 +528,7 @@ export default function Pedir() {
     const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined);
     setPensando(false);
     setParcial('');
+    if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
@@ -571,6 +573,7 @@ export default function Pedir() {
     const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora ?? null });
     if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
     desfazerHabito.current.set(p.id, r.desfazer);
+    medirIA('aplicou', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
   };
 
@@ -582,7 +585,7 @@ export default function Pedir() {
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicando' }));
     const r = await aplicarNoServidor(p.bloco, p.args, origem.casa);
     mudarProposta(m.id, p.id, x => (r.ok ? { ...x, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...x, estado: 'falhou', nota: r.texto }));
-    if (r.ok) recarregar();
+    if (r.ok) (medirIA('aplicou', [p]), recarregar());
   };
 
   const desfazer = async (m: MensagemChat, p: PropostaNaConversa) => {
@@ -590,6 +593,7 @@ export default function Pedir() {
       const f = desfazerHabito.current.get(p.id);
       if (!f) return aviso('Para desfazer este hábito, apague-o em Hábitos.');
       f();
+      medirIA('desfez', [p]);
       return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     }
     if (!p.desfazer || travaDesfazer.current.has(p.id)) return;
@@ -601,6 +605,7 @@ export default function Pedir() {
     travaDesfazer.current.delete(p.id);
     setDesfazendo(new Set(travaDesfazer.current));
     if (!r.ok) return aviso(r.texto || 'Não deu para desfazer agora.');
+    medirIA('desfez', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     recarregar();
   };
@@ -628,6 +633,7 @@ export default function Pedir() {
         if (!r) return p;
         return r.ok ? { ...p, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...p, estado: 'falhou', nota: r.texto };
       });
+      medirIA('aplicou', servidor.filter((_, i) => rs[i]?.ok));
       if (rs.some(r => r.ok)) recarregar();
     }
     travaPacote.current.delete(m.id);
@@ -656,6 +662,7 @@ export default function Pedir() {
       if (rs.some(r => r.ok)) recarregar();
     }
     if (habitoSemVolta) aviso('Para desfazer o hábito, apague-o em Hábitos.');
+    medirIA('desfez', lista.filter(p => desfeitas.has(p.id)));
     mudarVarias(m.id, p => (desfeitas.has(p.id) ? { ...p, estado: 'desfeita', desfazer: null } : p));
   };
 
@@ -796,10 +803,19 @@ export default function Pedir() {
                     desfazendo={desfazendo.has(m.id)}
                     aoAplicar={() => aplicarPacote(m)}
                     aoDesfazer={() => desfazerPacote(m)}
-                    aoDispensar={() => mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p))}
-                    aoTirar={pid => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, estado: 'dispensada' } : x))}
+                    aoDispensar={() => {
+                      medirIA('dispensou', (m.propostas ?? []).filter(p => p.estado === 'aberta' || p.estado === 'falhou'));
+                      mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p));
+                    }}
+                    aoTirar={pid => {
+                      medirIA('dispensou', (m.propostas ?? []).filter(p => p.id === pid && p.estado === 'aberta'));
+                      mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, estado: 'dispensada' } : x));
+                    }}
                     aoVoltar={pid => mudarProposta(m.id, pid, x => (x.estado === 'dispensada' ? { ...x, estado: 'aberta' } : x))}
-                    aoEditar={(pid, args, resumo) => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
+                    aoEditar={(pid, args, resumo) => {
+                      medirIA('editou', (m.propostas ?? []).filter(p => p.id === pid && p.estado === 'aberta'));
+                      mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x));
+                    }}
                   />
                 ) : m.propostas?.map(p => (
                   <CartaoProposta
@@ -808,8 +824,8 @@ export default function Pedir() {
                     desfazendo={desfazendo.has(p.id)}
                     aoAplicar={() => aplicar(m, p)}
                     aoDesfazer={() => desfazer(m, p)}
-                    aoDispensar={() => mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' }))}
-                    aoEditar={(args, resumo) => mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
+                    aoDispensar={() => (medirIA('dispensou', [p]), mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' })))}
+                    aoEditar={(args, resumo) => (medirIA('editou', [p]), mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x)))}
                   />
                 ))}
               </View>

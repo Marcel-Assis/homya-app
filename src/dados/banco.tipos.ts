@@ -3823,6 +3823,7 @@ export type Database = {
         Args: { p_done: boolean; p_id: string }
         Returns: undefined
       }
+      admin_funil: { Args: { p_days?: number }; Returns: Json }
       admin_growth: { Args: { p_days?: number }; Returns: Json }
       admin_h3: { Args: { n: number }; Returns: number }
       admin_households: {

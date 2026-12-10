@@ -222,14 +222,14 @@ const card = (t, body, note) => `<div class="card"><h2>${t}</h2>${body}${note ? 
 
 /* ---------- Casca: o menu (do lado no computador, fichas no celular) e o topo de cada seção ---------- */
 const IC = {
-  geral: '<path d="M3 12h4l3 8 4-16 3 8h4"/>', pessoas: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
+  geral: '<path d="M3 12h4l3 8 4-16 3 8h4"/>', funil: '<path d="M3 4h18l-7 9v6l-4 2v-8z"/>', pessoas: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
   retencao: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/>', marketing: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   casas: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>', uso: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
   erros: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', versoes: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   planos: '<path d="M12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5z"/>', sugestoes: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   suporte: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
 };
-const TABS = [["geral", "Visão geral"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["ajustes", "Ajustes"]];
+const TABS = [["geral", "Visão geral"], ["funil", "Funil"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["ajustes", "Ajustes"]];
 const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="currentColor"/><path d="M22 22H37V44.75H63V22H78V78H63V65L72.75 55.25H37V78H22Z" fill="var(--bg)"/></svg>';
 function menu() {
   const cnt = k => { const n = k === "sugestoes" ? inbox : k === "erros" ? (ov?.errors_new || 0) : 0; return n ? `<span class="cnt" aria-label="${n} ${k === "erros" ? "novos" : "sem resposta"}">${n > 9 ? "9+" : n}</span>` : ""; };
@@ -538,6 +538,83 @@ function viewMkt() {
 }
 const fmtPct1 = v => String(Math.round(v)) + "%";
 
+/* ---------- Funil (admin_funil, v206; Gus 10/12/2026): o que decide o produto, da casa nova ao pagamento ---------- */
+let fun = { days: 30, data: null, err: null };
+const BV = [["inicio", "Escolheu criar ou entrar"], ["codigo", "Código do convite"], ["apelido", "Apelido"], ["quem", "Com quem mora"], ["casa", "Nome da casa"],
+  ["tarefas", "Tarefas da casa"], ["metas", "O que quer organizar"], ["montando", "Montando a casa"], ["avisos", "Ligar os avisos"], ["convite", "Mandar o convite"],
+  ["conheceu", "Como conheceu o Homya"], ["presente", "Presente de 14 dias"], ["pronto", "Tudo pronto"]];
+const IA_PLANO = { casa: "Plus Casa (loja)", eu: "Plus Só Eu (loja)", presente: "Presente de 14 dias", cortesia: "Plus dado pelo admin", coberto: "Coberto pelo Plus Casa de quem mora junto", gratis: "Grátis" };
+const AVISO_K = { w: "Lembretes (água, remédio, hábitos)", today: "Resumo de hoje", deadline: "Prazo chegando", done: "Alguém fez uma tarefa", morning: "Bom dia", bill: "Conta vencendo",
+  billpaid: "Alguém pagou uma conta", purchase: "Compra registrada", streak: "Sequência", week: "Resumo da semana", shop: "Lista de compras", nudge: "Lembrete de tarefa",
+  goal: "Hábito", goalclose: "Hábito quase lá", market: "Dia do mercado", pp: "Plano pessoal" };
+const bloco = b => b === "outro" ? "Outro" : (b.charAt(0).toUpperCase() + b.slice(1)).replace(/_/g, " ");
+const brl = (v, cur) => v == null ? "—" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: cur && cur !== "?" ? cur : "BRL" });
+const vez = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR");
+async function loadFun() {
+  const r = await sb.rpc("admin_funil", { p_days: fun.days });
+  fun.data = r.error ? null : r.data; fun.err = r.error ? r.error.message : null; if (tab === "funil") viewFun();
+}
+function viewFun() {
+  const F = fun.data, top = topo(`Últimos ${fun.days} dias`, "Funil", segP("fd", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]], fun.days));
+  if (fun.err) return shell(top + `<div class="card">${precisa("v206")}</div>`);
+  if (!F) return shell(top + `<div class="msg">Carregando…</div>`);
+  const C = F.casas || {}, A = (F.ia || {}).acoes || {}, P = F.presente || {}, R = F.receita || {}, AV = F.avisos || {};
+  const q = k => (A[k] || {}).q || 0;
+  // a métrica central: necessidades resolvidas por casa ativa, semana a semana (a semana atual ainda está correndo)
+  const S = F.semanas || [], soma = s => s.conta + s.tarefa + s.compra + s.ia, porCasa = s => s.casas > 0 ? soma(s) / s.casas : null;
+  const fechada = [...S].reverse().find(s => !s.atual) || {}, antes = S[S.indexOf(fechada) - 1];
+  const pc = porCasa(fechada), pa = antes ? porCasa(antes) : null;
+  const sem = `<div class="tw"><table class="ct"><thead><tr><th>Semana de</th><th class="n">Casas ativas</th><th class="n">Contas pagas</th><th class="n">Tarefas feitas</th><th class="n">Compras</th><th class="n">IA aplicada</th><th class="n">Por casa</th></tr></thead><tbody>
+    ${[...S].reverse().map(s => `<tr><td>${fmtD(s.w)}${s.atual ? ` <span class="sub">(correndo)</span>` : ""}</td><td class="n">${N(s.casas)}</td><td class="n">${num(s.conta)}</td><td class="n">${num(s.tarefa)}</td><td class="n">${num(s.compra)}</td><td class="n">${num(s.ia)}</td><td class="n"><b>${porCasa(s) == null ? "—" : vez(porCasa(s))}</b></td></tr>`).join("")}</tbody></table></div>`;
+  const ordem = Object.fromEntries(BV.map(([k], i) => [k, i])), bvs = [...(F.bv || [])].sort((a, b) => (ordem[a.e] ?? 99) - (ordem[b.e] ?? 99));
+  const bvBase = (bvs.find(x => x.e === "inicio") || {}).n;
+  const ped = (F.ia || {}).planos || [];
+  const custo = ped.length ? `<div class="tw"><table><thead><tr><th>Plano de hoje</th><th class="n">Pessoas</th><th class="n">Pedidos</th><th class="n">Custo</th><th class="n">Por pessoa</th></tr></thead><tbody>
+    ${ped.map(x => `<tr><td>${esc(IA_PLANO[x.c] || x.c)}</td><td class="n">${N(x.p)}</td><td class="n">${num(x.ped)}</td><td class="n">US$ ${Number(x.usd).toFixed(2).replace(".", ",")}</td><td class="n">${x.p > 0 ? "US$ " + (x.usd / x.p).toFixed(2).replace(".", ",") : "—"}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="note" style="margin:0">Ninguém usou a IA no período.</p>`;
+  const prods = R.produtos || [];
+  const rec = prods.length ? `<div class="tw"><table><thead><tr><th>Plano na loja</th><th class="n">Novas</th><th class="n">Testes</th><th class="n">Renovações</th><th class="n">Cancelaram</th><th class="n">Receita</th></tr></thead><tbody>
+    ${prods.map(x => `<tr><td class="wrap">${esc(x.p)}</td><td class="n">${num(x.novas)}</td><td class="n">${num(x.testes)}</td><td class="n">${num(x.renov)}</td><td class="n">${num(x.cancel)}</td><td class="n">${brl(x.v, x.cur)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="note" style="margin:0">${R.eventos ? "Nenhuma compra nas lojas no período." : "Ainda não chegou nenhuma compra das lojas: a ligação com a RevenueCat ainda não foi publicada."}</p>`;
+  shell(top + `<div class="tiles">
+      ${tile(pc == null ? null : vez(pc), "necessidades resolvidas por casa ativa", `na semana de ${fmtD(fechada.w)}${pc != null && pa != null && pa > 0 ? ` · ${pc >= pa ? "+" : ""}${Math.round((pc - pa) / pa * 100)}% sobre a anterior` : ""}`)}
+      ${tile(C.b1 ? pct(C.res24, C.b1) : null, "casas novas com resultado em 24 h", `${N(C.res24)} de ${N(C.b1)} · meta 50%`)}
+      ${tile(q("mostrou") ? pct(q("aplicou") - q("desfez"), q("mostrou")) : null, "propostas da IA aplicadas e mantidas", `${num(q("aplicou"))} aplicadas, ${num(q("desfez"))} desfeitas · meta 70%`)}
+      ${tile(P.fim ? pct(P.fim_pag, P.fim) : null, "presentes que viraram assinatura", `${N(P.fim_pag)} de ${N(P.fim)} que terminaram · meta 10%`)}
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Necessidades resolvidas por semana</h2>${sem}
+      <p class="note">A métrica principal do Homya: quantas vezes o app resolveu algo da casa (conta marcada como paga, tarefa da casa feita, compra registrada, proposta da IA aplicada), dividido pelas casas que usaram na semana. Tarefa só minha não conta.</p></div>
+    <div class="card" style="margin-top:12px"><h2>O caminho da casa nova (${N(C.n)} casas no período)</h2>${bars([
+        ["1º resultado em 24 h", C.res24, `${pct(C.res24, C.b1)} de ${N(C.b1)}${C.h_res != null ? ", mediana " + hrs(C.h_res) : ""}`],
+        ["1º resultado em 7 dias", C.res7, `${pct(C.res7, C.b7)} de ${N(C.b7)}`],
+        ["Mandaram o convite", C.conv, `${pct(C.conv, C.n)} de ${N(C.n)}`],
+        ["2ª pessoa entrou em 7 dias", C.dois7, `${pct(C.dois7, C.junto_b7)} das ${N(C.junto_b7)} que moram junto`],
+        ["Voltaram na 2ª semana", C.r7, `${pct(C.r7, C.b14)} de ${N(C.b14)}`],
+        ["Abriram o presente", C.pres, pct(C.pres, C.n)],
+        ["Alguém da casa assina", C.pag, pct(C.pag, C.n)]])}
+      <p class="note">Casas criadas no período. Cada etapa conta só as casas com idade para medir (1 dia, 7 dias, 14 dias). 1º resultado = a primeira necessidade resolvida depois de criar a casa (as tarefas que as boas-vindas criam não contam).</p></div>
+    <div class="grid2">
+      ${card("Boas-vindas: até onde as pessoas vão", bvs.length ? bars(bvs.map(x => [(BV.find(b => b[0] === x.e) || [, x.e])[1], x.n, bvBase > 0 && x.e !== "inicio" ? pct(x.n, bvBase) : ""])) : `<p class="note" style="margin:0">Aparece quando as pessoas abrirem as boas-vindas na versão nova do app.</p>`,
+        "Pessoas diferentes que chegaram a cada etapa. Uma queda grande de uma etapa para a outra mostra onde simplificar.")}
+      ${card("Propostas da IA", bars([["Mostradas", q("mostrou")], ["Aplicadas", q("aplicou"), pct(q("aplicou"), q("mostrou"))], ["Mudadas antes de aplicar", q("editou"), pct(q("editou"), q("mostrou"))],
+          ["Desfeitas", q("desfez"), pct(q("desfez"), q("aplicou")) + " das aplicadas"], ["Dispensadas", q("dispensou"), pct(q("dispensou"), q("mostrou"))]])
+        + (((F.ia || {}).blocos || []).length ? `<h3>O que mais aplicam</h3>` + bars(F.ia.blocos.map(x => [bloco(x.b), x.q])) : ""),
+        `Cada cartão do chat conta uma vez. ${((F.ia || {}).desfeitos || []).length ? "Mais desfeitas: " + F.ia.desfeitos.map(x => esc(bloco(x.b)) + " (" + x.q + ")").join(", ") + "." : ""}`)}
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Custo da IA por plano (US$ ${Number((F.ia || {}).usd || 0).toFixed(2).replace(".", ",")} no período)</h2>${custo}<p class="note">${num((F.ia || {}).pedidos || 0)} pedidos. O plano é o de hoje de quem pediu. Meta: até R$ 5 por casa paga por mês, e nunca mais que 30% da receita.</p></div>
+    <div class="grid2">
+      ${card("Presente de 14 dias", bars([["Abriram o presente", P.n], ["Ainda no presente", P.ativo], ["Terminaram", P.fim], ["Resolveram algo no presente", P.ativ, pct(P.ativ, P.n)],
+          ["Assinaram depois", P.fim_pag, pct(P.fim_pag, P.fim) + " das que terminaram"], ["… das que resolveram algo", P.ativ_pag, pct(P.ativ_pag, P.ativ_fim)]]),
+        "Quem ganhou o presente no período. Assinou = a pessoa ou alguém da casa comprou nas lojas.")}
+      ${card("Receita por plano", rec + `<div class="kv" style="margin-top:12px"><span>Assinam o Plus Casa agora</span><b>${N(R.casa)}</b><span>Assinam o Só Eu agora</span><b>${N(R.eu)}</b></div>`,
+        `Valores brutos da loja (a loja fica com uma parte).${R.sandbox ? ` ${num(R.sandbox)} compras de teste (sandbox) ficaram de fora.` : ""}`)}
+      ${card("Avisos no celular", bars([["Ligaram os avisos", AV.ligaram], ["Avisos enviados", AV.enviados], ["Avisos tocados", AV.tocados, AV.enviados ? pct(AV.tocados, AV.enviados) + " dos enviados" : ""], ["Pessoas que tocaram", AV.pessoas]])
+        + ((AV.tipos || []).length ? `<h3>O que mais enviamos</h3>` + bars(AV.tipos.map(x => [AVISO_K[x.k] || x.k, x.n])) : ""),
+        "Tocados e ligados contam a partir desta versão do app.")}
+    </div>
+    <p class="note" style="text-align:center;margin-top:16px">Só contagens e somas: nenhuma pessoa ou casa aparece. Números de 1 ou 2 aparecem como “&lt;3”.</p>`);
+}
+
 /* ---------- Uso: só totais ---------- */
 function viewUso() {
   const s = stats; if (!s) return shell(topo("Uso", "Uso", "") + `<div class="msg">Carregando…</div>`);
@@ -727,6 +804,7 @@ function show() {
   else if (tab === "ajustes") { viewAj(); if (!cfg) loadCfg(); } else if (tab === "uso") { viewUso(); if (!surf && !surfErr) loadSurf(); } else if (tab === "casas") { viewCasas(); if (!casas.data && !casas.err) loadCasas(); }
   else if (tab === "retencao") { viewRet(); if (!ret.data && !ret.err) loadRet(); }
   else if (tab === "marketing") { viewMkt(); if (!mkt.data && !mkt.err) loadMkt(); }
+  else if (tab === "funil") { viewFun(); if (!fun.data && !fun.err) loadFun(); }
   else if (tab === "erros") { viewErros(); if (!errs.data && !errs.err) loadErrs(); } else if (tab === "versoes") { viewVersoes(); if (!surf && !surfErr) loadSurf(); }
   else if (tab === "planos") { viewPlanos(); if (!ppl.plansOk) loadPlans(); } else { tab = "geral"; viewGeral(); }
 }
@@ -738,13 +816,14 @@ async function loadStats() {
   stats = data; inbox = data.totals.feedback_open || 0; if (tab !== "geral" || !ov) show();
 }
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-tab],[data-d],[data-pd],[data-act],[data-fbopen],[data-fbkind],[data-od],[data-cst],[data-esrc],[data-pf],[data-md],[data-plf],[data-fcasa],[data-fprazo]"); if (!t) return;
+  const t = e.target.closest("[data-tab],[data-d],[data-pd],[data-act],[data-fbopen],[data-fbkind],[data-od],[data-cst],[data-esrc],[data-pf],[data-md],[data-fd],[data-plf],[data-fcasa],[data-fprazo]"); if (!t) return;
   const d = t.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, "", "#" + tab); scrollTo(0, 0); return show(); }
   if (d.d) { days = +d.d; stats = null; surf = null; viewUso(); loadSurf(); return loadStats(); }
   if (d.od) { ovDays = +d.od; ov = null; viewGeral(); return loadOv(); }
   if (d.cst) { casas.st = d.cst; return loadCasas(); }
   if (d.md) { mkt.days = +d.md; mkt.data = null; viewMkt(); return loadMkt(); }
+  if (d.fd) { fun.days = +d.fd; fun.data = null; viewFun(); return loadFun(); }
   if (d.esrc != null) { errs.src = d.esrc || null; return loadErrs(); }
   if (d.pf) { pplF = d.pf; return viewPpl(); }
   if (d.act === "casafind") { casas.q = ($("casa-q")?.value || "").trim(); return loadCasas(); }

@@ -10,7 +10,8 @@ import { usePathname } from 'expo-router';
 import { erroDeQuem } from './erros';
 import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
-import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
+import { ligarMedicao } from './medicao';
+import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, porBloco, versaoDoApp, type AcaoIA } from './uso-regras';
 
 type Evento = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
 
@@ -41,12 +42,20 @@ function enviarOrigem() {
     .then(() => {}, () => {});
 }
 
-export function medir(name: string, props?: Record<string, unknown>) {
+/* casaDoEvento: a casa certa quando a sessão ainda não a escolheu (o convite das boas-vindas, antes de terminar) */
+export function medir(name: string, props?: Record<string, unknown>, casaDoEvento?: string) {
   if (!uid) return;
-  fila.push({ name, props: { ...props, app: 'app' }, household_id: casa, user_id: uid });
+  fila.push({ name, props: { ...props, app: 'app' }, household_id: casaDoEvento ?? casa, user_id: uid });
   if (espera) clearTimeout(espera);
   espera = setTimeout(enviarUso, 8000);
   if (fila.length >= 20) enviarUso();
+}
+
+ligarMedicao(medir);
+
+/* propostas da IA (aba Funil do painel): só o bloco e quantas, nunca o que a pessoa pediu */
+export function medirIA(a: AcaoIA, ps: readonly { bloco: string }[]) {
+  for (const x of porBloco(ps)) medir('ia', { a, b: x.b, n: x.n });
 }
 
 export async function enviarUso() {
