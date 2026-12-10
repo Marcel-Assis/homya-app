@@ -23,6 +23,7 @@ import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -327,6 +328,9 @@ export default function Casa() {
 
         {/* 5. As páginas da Casa e quem mora */}
         <MaisDaCasa seda semMuralENotas={!nova} moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+
+        {/* 6. A sugestão da IA no fim da tela (Gus 10/12/2026, EST-31) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" /> : null}
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}

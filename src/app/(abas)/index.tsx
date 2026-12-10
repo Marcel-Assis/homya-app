@@ -25,10 +25,9 @@ import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/Ja
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { CartaoVidro, LinhaAgenda, useAviso, useComemorar } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
-import { SugestoesIA } from '@/components/hoje/SugestoesIA';
-import { sugestoesDaIA } from '@/dados/regras/sugestoesIA';
 import { GuiaDaAba, OQueMudou, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { PecaAoHomya } from '@/components/entrada/PecaAoHomya';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
@@ -166,8 +165,6 @@ export default function Hoje() {
   const agenda = ordemDaAgenda([...itens, ...feitos], agora);
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
-  /* o que a IA pode resolver agora (só com a IA liberada; sem chamar a IA) */
-  const paraIA = useMemo(() => (comIA && eu && !carregando ? sugestoesDaIA(dados, eu, hojeStr(), dados.casa.sozinho) : []), [comIA, carregando, dados, eu]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
   const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
   const sugestoes = useMemo(() => sugestoesDoHoje({ conta: cartao.conta, mercado: !!mercado }), [cartao.conta, mercado]);
@@ -232,8 +229,8 @@ export default function Hoje() {
         <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
       </CartaoVidro>
 
-      {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal): o que a IA pode resolver e, na web do celular, instalar */}
-      <SugestoesIA itens={paraIA} />
+      {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
+          saiu (Gus 10/12/2026): a sugestão da IA fica no fim da tela (CartaoSugestaoIA) */}
       <AvisoInstalar />
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
@@ -293,6 +290,9 @@ export default function Hoje() {
           })}
         </View>
       ) : null}
+
+      {/* a sugestão da IA no fim da tela (Gus 10/12/2026, EST-31): no lugar do cartão "A IA pode resolver" */}
+      {comIA ? <CartaoSugestaoIA tela="hoje" /> : null}
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), abrirConta(c, pagarConta?.k))} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />

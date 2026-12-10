@@ -16,12 +16,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins, CreditCard, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
@@ -37,6 +38,7 @@ import { useBolsos } from '@/dados/bolsos';
 import { fraseDoLimite } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
+import { dividaDoTopo } from '@/dados/regras/guardar';
 import { useIALiberada } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
@@ -183,6 +185,8 @@ export default function Financas() {
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
   const guardar = useGuardar(vista);
+  /* a dívida mais perto de acabar, numa linha fina no cartão do topo (Gus 10/12/2026, EST-27) */
+  const divida = dividaDoTopo(guardar.lista, guardar.prog);
   const comCasa = varios;
   const moradorDe = (u: string | null | undefined) =>
     comCasa && u && dados.membros.some(m => m.user_id === u)
@@ -459,6 +463,33 @@ export default function Financas() {
                 </View>
               </>
             ) : null}
+            {divida ? (
+              <>
+                <View style={[s.divisor, { backgroundColor: cores.linha }]} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Dívida ${divida.titulo}: ${divida.contagem}, ${divida.detalhe}. Abrir`}
+                  onPress={() => router.push({ pathname: '/financas/objetivo/[id]', params: { id: divida.id } })}
+                  style={({ pressed }) => [s.quitar, pressed && { opacity: 0.7 }]}>
+                  <View style={[s.quitarIcone, { backgroundColor: cores.superficie }]}>
+                    <CreditCard color={cores.texto} size={tam(20)} strokeWidth={2} />
+                  </View>
+                  <View style={s.flex}>
+                    <View style={s.valorLinha}>
+                      <Text style={[s.limiteNome, s.flex, { color: cores.texto }]} numberOfLines={1}>
+                        {divida.titulo}
+                      </Text>
+                      <Text style={[s.mini, { color: cores['texto-suave'] }]}>{divida.contagem}</Text>
+                    </View>
+                    <View style={s.limiteBarra}>
+                      <BarraSeda parte={divida.parte} />
+                    </View>
+                    <Text style={[s.mini, s.miniBaixo, { color: cores['texto-suave'] }]}>{divida.detalhe}</Text>
+                  </View>
+                  <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+                </Pressable>
+              </>
+            ) : null}
             {!M.renda && !dep ? (
               <View style={s.renda}>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
@@ -733,6 +764,9 @@ export default function Financas() {
               <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} aoTocar={levarParaPlanilha} />
             </CartaoVidro>
           </SecaoSeda>
+
+          {/* 11. A sugestão da IA no fim da tela (Gus 10/12/2026, EST-31) */}
+          {comIA ? <CartaoSugestaoIA tela="financas" /> : null}
         </View>
       </Troca>
       <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
@@ -783,6 +817,8 @@ const s = StyleSheet.create({
   miniBaixo: { marginTop: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   renda: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
+  quitar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4], minHeight: ESPACO_SEDA.toque },
+  quitarIcone: { width: tam(40), height: tam(40), borderRadius: tam(12), alignItems: 'center', justifyContent: 'center' },
   botoes: { flexDirection: 'row', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
   flex: { flex: 1 },
   fechar: { minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'flex-end', justifyContent: 'center' },

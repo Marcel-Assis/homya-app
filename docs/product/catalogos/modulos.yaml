@@ -8,7 +8,7 @@ modulos:
     nome: IA do Homya (blocos, conector e chat)
     doc: docs/product/modulos/assistente.md
     termos: [assistente, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase]
-    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, src/dados/usoIA.ts, src/dados/regras/usoIA.ts, src/dados/consentimentoIA.ts, src/components/seda/ConsentimentoIA.tsx, src/dados/regras/sugestoesIA.ts, src/dados/regras/rodapeDoChat.ts, src/dados/regras/esperaDoChat.ts, "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
+    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, src/dados/usoIA.ts, src/dados/regras/usoIA.ts, src/dados/consentimentoIA.ts, src/components/seda/ConsentimentoIA.tsx, src/dados/regras/sugestoesIA.ts, src/dados/regras/cartaoDaIA.ts, src/dados/regras/escolhasDoCartao.ts, src/components/seda/CartaoSugestaoIA.tsx, src/components/seda/EscolhasDaIA.tsx, src/dados/regras/rodapeDoChat.ts, src/dados/regras/esperaDoChat.ts, "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md

@@ -25,6 +25,7 @@ import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -82,7 +83,7 @@ export default function Compras() {
         />
       }>
       <GuiaDaAba aba="compras" controle={guia} />
-      <ListaMercado />
+      <ListaMercado comIA={comIA} />
 
       <JanelaNovaLista
         aberta={nova}
@@ -97,7 +98,7 @@ export default function Compras() {
   );
 }
 
-function ListaMercado() {
+function ListaMercado({ comIA }: { comIA: boolean }) {
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -429,6 +430,9 @@ function ListaMercado() {
           />
         </CartaoVidro>
       </SecaoSeda>
+
+      {/* a sugestão da IA no fim da tela, antes de Personalizar, como na Casa (Gus 10/12/2026, EST-31) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
 
       <PersonalizarTela secao="compras" />
 

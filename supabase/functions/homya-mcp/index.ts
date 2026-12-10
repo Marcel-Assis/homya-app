@@ -240,7 +240,8 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return { bloco: "anotar_treino", args: { habito_id: id, dia: r.dia, exercicios } };
     }
     case "registrar_progresso": return criado("apagar_registro", "registro_id");
-    case "criar_meta": return criado("apagar_habito", "habito_id");
+    // a dívida com a conta da parcela: o desfazer apaga as duas (a conta só se ainda não tem pagamento)
+    case "criar_meta": return async () => (c.criado ? { bloco: "apagar_habito", args: { habito_id: c.criado, confirmado: true, ...(c.contaCriada ? { conta_junto: c.contaCriada } : {}) } } : null);
     case "montar_treino": case "montar_dieta": {
       // criou: volta apagando (o treino leva as tarefas dele); trocou: volta com o plano de antes
       const id = a.habito_id ? lerId(a.habito_id) : null;
@@ -438,7 +439,7 @@ const propostaValida = (v: unknown) => {
 /** Aplica uma proposta aprovada no cartão e devolve o caminho de volta dela. */
 async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: boolean; texto: string; desfazer: Desfazer }> {
   const a = { ...args, confirmado: true }; // o cartão aprovado é a confirmação da pessoa
-  c.criado = undefined; // no pacote, o id criado é sempre o desta proposta
+  c.criado = undefined; c.contaCriada = undefined; // no pacote, o id criado é sempre o desta proposta
   try {
     const volta = await antesDeAplicar(c, bloco, a);
     const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };

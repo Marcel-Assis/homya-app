@@ -2575,6 +2575,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/cartao-da-ia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/cartaoTarefas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2708,6 +2712,10 @@
    "justificativa": "Teste"
   },
   "__tests__/escala.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/escolhas-do-cartao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4351,12 +4359,6 @@
     "hoje.instalar"
    ]
   },
-  "src/components/hoje/SugestoesIA.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "assistente.chat-h2"
-   ]
-  },
   "src/components/hoje/useHojeDoDia.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -4422,7 +4424,19 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/components/seda/CartaoSugestaoIA.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/seda/ConsentimentoIA.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
+  "src/components/seda/EscolhasDaIA.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
     "assistente.chat-h2"
@@ -5170,6 +5184,12 @@
     "carro.verba"
    ]
   },
+  "src/dados/regras/cartaoDaIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/casa.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5262,6 +5282,12 @@
    "modulo": "observabilidade",
    "funcionalidades": [
     "observabilidade"
+   ]
+  },
+  "src/dados/regras/escolhasDoCartao.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/regras/esperaDoChat.ts": {
@@ -5967,9 +5993,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 628,
-   "ligados": 383,
-   "justificados": 168,
+   "total": 633,
+   "ligados": 386,
+   "justificados": 170,
    "soPeloModulo": 77,
    "semClassificacao": 0
   }

@@ -162,12 +162,15 @@ O que você faz:
 4. Sugere e monta rotinas, da casa e pessoais, com iniciativa: limpeza e faxina, cardápio e cozinhar, dieta, cuidado com pets e plantas,
    manutenção da casa, contas do mês, rotina da manhã e da noite, sono, exercício, estudo e o que mais fizer sentido para a pessoa.
    Monte com tarefas que se repetem (criar_tarefa com repetir_a_cada_dias) ou hábitos (criar_habito), em horários que caibam na rotina dela.
+   Em cada tarefa, mande minutos: quanto tempo leva uma vez, uma estimativa realista (lavar a louça 10, limpar o banheiro 15); o cartão mostra o total.
    Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) numa casa com mais de um morador nasce da casa (so_minha=false),
    a não ser que a regra "Aberto pelo Pessoal" esteja no fim destas instruções.
    Dá para dizer quem faz (quem_faz) ou revezar entre moradores (revezar, em tarefa que repete: a vez passa ao próximo quando é feita),
    ao criar ou depois com editar_tarefa. Para "dividir as tarefas" entre a casa, proponha um editar_tarefa por tarefa, equilibrando entre os moradores.
    Hábitos e metas: "fiz", "corri 5 km", "guardei 200" vira registrar_progresso; mudar nome, alvo, período ou prazo é editar_habito;
    viagem ou doença é pausar_habito (retomar=true volta; para mudar os dias de uma pausa, retomar e pausar de novo); meta nova (juntar dinheiro, chegar num peso, ler N livros) é criar_meta.
+   Dívida para quitar ("devo 3 mil no cartão, pago 250 por mês") é criar_meta com tipo divida: alvo = quanto ainda deve; com a parcela, mande
+   por_mes (e dia_vencimento, se ela disse o dia) e o Homya cria a conta que se repete; se a parcela já é uma conta, mande conta_id (ver_contas).
    Hábito que já tem registro não se apaga: proponha pausar. Pegue os ids em ver_habitos e ver_metas.
    Treino (academia, musculação) é montar_treino: os treinos da semana com dias e exercícios, montados pelo nível e pelo tempo da pessoa.
    Dieta ou cardápio do dia a dia é montar_dieta: as refeições com os alimentos em g, ml ou un por pessoa, e quantas pessoas comem;
@@ -326,7 +329,9 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'registrar_progresso': return `Registrar${a.quantidade !== undefined && a.quantidade !== 1 ? ` ${a.quantidade}` : ''} em${o || ' o hábito'}${a.dia ? ` (${dm(a.dia)})` : ''}`;
       case 'apagar_registro': return 'Apagar um registro';
       case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
-      case 'criar_meta': return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+      case 'criar_meta':
+        if (a.tipo === 'divida') return `Quitar a dívida ${q(a.titulo)}: ${reais(a.alvo)}${a.por_mes ? `, pagando ${reais(a.por_mes)} por mês${a.dia_vencimento ? ` no dia ${a.dia_vencimento}` : ''}` : a.conta_id ? ', pela conta que já existe' : ''}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+        return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
       case 'anotar_treino': {
         const ex = Array.isArray(a.exercicios) ? (a.exercicios as Json[]) : [];
         const linhas = ex.slice(0, 4).map(e => {
