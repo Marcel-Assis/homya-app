@@ -164,11 +164,12 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
             <CartaoVidro estilo={s.linhaCartao}>
               <View style={s.linha}>
                 {/* o dado e a sugestão (Gus 10/12/2026: só o dado não parecia sugestão); o dado menor, a sugestão em destaque */}
+                {/* o texto sempre inteiro (Gus 10/12/2026: "não deixa os cartões de sugestões ficarem com textos incompletos"): o cartão cresce */}
                 <View style={s.linhaTextos}>
-                  <Text style={[s.linhaDado, { color: cores['texto-suave'] }]} numberOfLines={2}>
+                  <Text style={[s.linhaDado, { color: cores['texto-suave'] }]}>
                     {c.fato}
                   </Text>
-                  <Text style={[s.linhaTexto, { color: cores.texto }]} numberOfLines={2}>
+                  <Text style={[s.linhaTexto, { color: cores.texto }]}>
                     {c.oferta}
                   </Text>
                 </View>
@@ -204,7 +205,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
               <MarcaIA tamanho={18} />
               <View style={s.faixaTextos}>
                 <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA MYA</Text>
-                <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
+                <Text style={[s.faixaTexto, { color: cores.texto }]}>
                   {c.fato}
                 </Text>
               </View>
@@ -227,7 +228,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
             onPress={() => setAberto(true)}
             style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
             <MarcaIA tamanho={16} />
-            <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
+            <Text style={[s.bolhaTexto, { color: cores.texto }]}>
               {c.titulo}
             </Text>
             <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
@@ -243,7 +244,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
       <CartaoVidro>
         <View style={s.topo}>
           <MarcaIA tamanho={20} />
-          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
+          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
             {c.titulo}
           </Text>
           {pilula}
