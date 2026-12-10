@@ -1463,7 +1463,7 @@ decisoes:
   estado: aprovada pelo proprietário
   revisar_quando: Se quem testa não achar o + no campo da IA, ou se o modo mercado não for usado.
 
-- id: DEC-M-066
+- id: DEC-M-067
   quem: Gus
   datas:
   - 10/12/2026

@@ -28,7 +28,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   ametista (`cat-limpeza`), que nenhum gasto usa (Gus 06/12/2026).
 - **Foco do campo**: na web, o contorno azul do navegador sai só onde o foco aparece de outro jeito (`EntradaDeTexto semContorno`,
   `Campo`): na borda do campo inteiro, no `texto-suave` (3:1). Sem um indicador no lugar, o contorno fica.
-- **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-066): onde a IA aparece, aparece a peça `Mya` (`src/components/ui/mya`), nunca a faísca.
+- **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-067): onde a IA aparece, aparece a peça `Mya` (`src/components/ui/mya`), nunca a faísca.
   O degradê dela (`mya-1..3`, três tons da cor da casa) é só dela e do campo da IA. Guia completo, partes trocáveis e como liberar uma nova: [mya.md](mya.md).
 - **A IA é um campo**: o `CampoIA` fica em toda aba, com sugestões da seção trocando a cada 1,5 s (`TROCA_DA_SUGESTAO_MS`; parado com
   "reduzir movimento"). Não há botão de IA no menu. Nas 5 abas, a `TelaSeda` o põe parado logo acima do menu, perto do polegar, numa pílula
