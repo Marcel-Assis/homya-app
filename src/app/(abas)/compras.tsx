@@ -73,7 +73,7 @@ export default function Compras() {
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoMais: () => abrirCriar(secaoDaAba('compras')), aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? router.push('/pedir') : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AbasSeda
