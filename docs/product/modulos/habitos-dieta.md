@@ -102,9 +102,3 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-IA-045` [em análise; P1] Resolver IA-045: IA-045 P1 (precisão nutricional): energia.ts 52–74 prioriza qualquer kcal digitada >0 e ignora estimativa das outras…
 - `EVO-INT-I01` [em análise] Integração I01: Dieta → Compras
 - `EVO-INT-I04` [em análise] Integração I04: Compras/estoque → dieta
-
-## Decisões do proprietário (1)
-
-Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
-
-- `DEC-071` Gus, 25/10/2026: Base de alimentos e macros (Gus, 25/10): `regras/habitos/alimentos.ts` tem uns 270 alimentos como se comem (kcal, proteína, (main:LEIA-ME.md#L441)

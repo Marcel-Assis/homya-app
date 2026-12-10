@@ -124,9 +124,3 @@ Estados: em análise 14, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-084` [em análise; P1] Resolver IA-084: dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos;…
 - `EVO-IA-085` [em análise; P1] Resolver IA-085: fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id…
 - … +3 (veja o arquivo)
-
-## Decisões do proprietário (1)
-
-Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
-
-- `DEC-M-001` Gus, 24/11/2026: Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadad… (docs/product/decisoes/0003-backend-versionado.md)

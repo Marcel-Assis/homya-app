@@ -23,7 +23,7 @@ describe('lerConversa', () => {
   it('recusa conversa que termina na IA, papel estranho ou mensagem longa', () => {
     expect(lerConversa([{ papel: 'homya', texto: 'oi' }])).toBeNull();
     expect(lerConversa([{ papel: 'sistema', texto: 'oi' }])).toBeNull();
-    expect(lerConversa([{ papel: 'pessoa', texto: 'x'.repeat(601) }])).toBeNull();
+    expect(lerConversa([{ papel: 'pessoa', texto: 'x'.repeat(2001) }])).toBeNull();
     expect(lerConversa([])).toBeNull();
   });
   it('manda só as 12 mais recentes, começando pela pessoa', () => {
@@ -155,9 +155,51 @@ describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
   });
   it('as regras pedem resposta no tamanho da pergunta, sem pergunta no fim, e rotinas da casa e pessoais', () => {
     const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
-    expect(INSTRUCOES).toContain('Responda no tamanho da\npergunta');
+    expect(INSTRUCOES).toContain('Responda no tamanho da');
     expect(INSTRUCOES).toContain('nunca invente id');
     expect(INSTRUCOES).toContain('rotinas, da casa e pessoais');
+  });
+  it('as regras soltam a conversa (Gus 10/12/2026: "engessada"): pensa no que a pessoa quer, lê antes de negar, pergunta com opções', () => {
+    const { INSTRUCOES } = require('../supabase/functions/homya-mcp/chat');
+    expect(INSTRUCOES).toContain('Converse de verdade');
+    expect(INSTRUCOES).toContain('Nunca diga que algo\n  não existe sem ter lido');
+    expect(INSTRUCOES).toContain('com 2 a 4 opções');
+    expect(INSTRUCOES).not.toContain('Se faltar um dado indispensável, faça uma pergunta curta');
+    // o regulamento ficou menor: o "qual bloco usar" mora na descrição de cada bloco
+    expect(INSTRUCOES.length).toBeLessThan(9000);
+  });
+});
+
+describe('contexto sem corte no meio (Gus 10/12/2026: "trabalhando com poucas informações")', () => {
+  const { blocoDeContexto, cortarPorLinha, lerRecentes, LETRAS_POR_PARTE, MAX_LETRAS } = require('../supabase/functions/homya-mcp/chat');
+  const tarefas = Array.from({ length: 45 }, (_, i) => `- 10/12 Tarefa ${i + 1} · Ana · id 00000000-0000-0000-0000-${String(i).padStart(12, '0')}`).join('\n');
+  it('corta só em linha inteira e diz quantas ficaram de fora e onde ler', () => {
+    const r = cortarPorLinha(tarefas, 1000, 'ver_tarefas com busca');
+    const linhas = r.split('\n');
+    expect(linhas.slice(0, -1).every((l: string) => /id [0-9-]{36}$/.test(l))).toBe(true);
+    expect(linhas[linhas.length - 1]).toMatch(/^\(\+\d+ linhas que não couberam aqui: leia com ver_tarefas com busca\)$/);
+    expect(cortarPorLinha('curto')).toBe('curto');
+  });
+  it('as 45 tarefas cabem na parte das tarefas abertas; parte vazia não entra', () => {
+    const c = blocoDeContexto('2026-12-10', '20:00', [['Tarefas abertas', tarefas, 14000], ['Vazia', ''], ['Perfil', 'x'.repeat(LETRAS_POR_PARTE + 50)]]);
+    expect(c).toContain('Tarefa 45 ·');
+    expect(c).not.toContain('## Vazia');
+    expect(c).toContain('## Perfil');
+  });
+  it('as últimas conversas viram poucas linhas de dado, só com resumo', () => {
+    const t = lerRecentes([
+      { titulo: 'Rotina de faxina', quando: '2026-12-09', resumo: 'pediu: monta a faxina. cartões: Criar 5 tarefas (aplicado)' },
+      { titulo: 'Sem resumo', quando: '2026-12-08', resumo: '' },
+      'lixo', null,
+      { titulo: 'a', resumo: 'b' }, { titulo: 'c', resumo: 'd' }, { titulo: 'e', resumo: 'quarta fica de fora' },
+    ]);
+    expect(t).toBe('- Rotina de faxina (09/12): pediu: monta a faxina. cartões: Criar 5 tarefas (aplicado)\n- a: b\n- c: d');
+    expect(lerRecentes('nada')).toBe('');
+  });
+  it('a mensagem da pessoa cabe 2.000 letras (colar a lista da planilha)', () => {
+    expect(MAX_LETRAS).toBe(2000);
+    expect(lerConversa([{ papel: 'pessoa', texto: 'a'.repeat(1900) }])).not.toBeNull();
+    expect(lerConversa([{ papel: 'pessoa', texto: 'a'.repeat(2001) }])).toBeNull();
   });
 });
 

@@ -42,9 +42,3 @@ Estados: em análise 37, planejada 2. Nada aqui está aprovado só por estar lis
 - `EVO-CODEXREVIE-002` [em análise] Não esperar por iOS/backend para hotfix isolado IA-001/F-001, que já tem regressão e baixo acoplamento.…
 - `EVO-F-023` [em análise; P2] Resolver F-023: Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra)
 - … +27 (veja o arquivo)
-
-## Decisões do proprietário (1)
-
-Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
-
-- `DEC-001` Gus, 01/11/2026: com o ok do Marcel ou do Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11). (main:CLAUDE.md#L8)

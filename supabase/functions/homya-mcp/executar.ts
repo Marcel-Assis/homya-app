@@ -14,7 +14,7 @@ export const texto = (t: string, erro = false) => ({ content: [{ type: "text", t
 const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }], structuredContent: s, isError: false });
 
 /** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
-export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string };
+export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string; contaCriada?: string };
 
 const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts,subtasks";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
@@ -576,6 +576,12 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         if (count) return texto(`"${antes.title}" já tem registros: para não perder o histórico, pause (pausar_habito) ou apague no app.`, true);
         const { data, error } = await c.db.from("goals").delete().eq("id", id).select("id");
         if (error || !data?.length) return texto("O Homya recusou apagar.", true);
+        // o desfazer da dívida que nasceu com a conta da parcela leva a conta junto, se ela ainda não tem pagamento (a IA não vê conta_junto)
+        const junto = antes.kind === "debt" ? lerId(a.conta_junto) : null;
+        if (junto) {
+          const { count: pagos } = await c.db.from("bill_payments").select("id", { count: "exact", head: true }).eq("bill_id", junto);
+          if (!pagos) await c.db.from("bills").delete().eq("id", junto).eq("household_id", c.casa).eq("created_by", c.eu);
+        }
         // o treino leva junto as tarefas que pôs em Tarefas, como no app (excluir)
         const velhos = antes.kind === "gym" ? agendaDoTreino(antes.cfg) : [];
         if (velhos.length) {
@@ -614,12 +620,44 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "criar_meta": {
       const m = lerNovaMeta(a, c.hoje);
       if ("erro" in m) return texto(m.erro, true);
+      // a dívida ligada a uma conta: a que já existe (conta_id) ou a da parcela, criada agora (como "Quitar dívida" em Guardar e quitar)
+      let conta: { id: string; title: string } | null = null;
+      let jaPago = 0;
+      if (m.conta) {
+        const { data: b } = await c.db.from("bills").select("id,title").eq("id", m.conta).eq("household_id", c.casa).maybeSingle();
+        if (!b) return texto("Conta não encontrada: pegue o id em ver_contas.", true);
+        conta = b;
+        // o que a conta já pagou entra na dívida (o progresso soma todos os pagamentos dela): o alvo é o que falta mais o já pago
+        const { data: pagos } = await c.db.from("bill_payments").select("amount").eq("bill_id", b.id).or("paid.is.null,paid.eq.true").limit(5000);
+        jaPago = Math.round((pagos ?? []).reduce((s: number, p: { amount: number | string | null }) => s + (Number(p.amount) || 0), 0) * 100) / 100;
+      } else if (m.parcela) {
+        const { data: b, error: eB } = await c.db.from("bills").insert({
+          household_id: c.casa, title: m.titulo, private: m.private, amount: m.parcela.valor, variable: false, due_day: m.parcela.dia, recurring: true,
+          month: null, installments: m.parcela.parcelas, start_month: `${c.hoje.slice(0, 7)}-01`, assigned_to: null, category: null, currency: null,
+          active: true, created_by: c.eu,
+        }).select("id,title").single();
+        if (eB) return texto("O Homya recusou a conta da parcela.", true);
+        conta = b;
+        c.contaCriada = b.id;
+      }
       const { data, error } = await c.db.from("goals").insert({
-        household_id: c.casa, created_by: c.eu, title: m.titulo, kind: m.kind, target: m.target, unit: m.unit, start_value: m.start_value, due: m.due,
-        private: m.private, contrib: "me", contributors: [], status: "active", emoji: m.kind === "save" ? "🐷" : null,
+        household_id: c.casa, created_by: c.eu, title: m.titulo, kind: m.kind, target: m.target + jaPago, unit: m.unit, start_value: m.start_value, due: m.due,
+        private: m.private, contrib: m.private ? "me" : "all", contributors: [], status: "active", emoji: m.kind === "save" ? "🐷" : m.kind === "debt" ? "💳" : null,
+        ...(conta ? { bill_id: conta.id } : {}),
       }).select("id").single();
-      if (error) return texto("O Homya recusou a meta.", true);
-      await registrar(c, nome, `Criou a meta "${m.titulo}"`, "goals", data.id);
+      if (error) {
+        if (c.contaCriada) await c.db.from("bills").delete().eq("id", c.contaCriada);
+        c.contaCriada = undefined;
+        return texto("O Homya recusou a meta.", true);
+      }
+      await registrar(c, nome, `Criou ${m.kind === "debt" ? "a dívida" : "a meta"} "${m.titulo}"`, "goals", data.id);
+      if (m.kind === "debt") {
+        const p = m.parcela;
+        return texto(
+          `Dívida criada: "${m.titulo}", faltam ${moeda(m.target, null)}${p ? `, parcela de ${moeda(p.valor, null)} todo dia ${p.dia}${p.parcelas ? ` (${p.parcelas} vezes)` : ""}` : conta ? `, ligada à conta "${conta.title}"` : ""}` +
+            `${m.private ? " (só sua)" : " (da casa)"}. Cada pagamento abate a dívida. id ${data.id}`,
+        );
+      }
       return texto(`Meta criada: "${m.titulo}", alvo ${m.kind === "save" ? moeda(m.target, null) : `${m.target}${m.unit ? " " + m.unit : ""}`}${m.due ? `, até ${dm(m.due)}` : ""}${m.private ? " (só sua)" : " (da casa)"}. id ${data.id}`);
     }
     case "ver_precos": {

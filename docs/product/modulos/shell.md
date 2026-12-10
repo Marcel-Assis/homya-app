@@ -69,9 +69,3 @@ Estados: em análise 8, planejada 1. Nada aqui está aprovado só por estar list
 - `EVO-IA-087` [em análise; P1] Resolver IA-087: app/(abas)/_layout.tsx 36–39 declara rotina e metas duas vezes e título Metas como Rotina. Pode gerar configuração…
 - `EVO-IA-089` [em análise; P1] Resolver IA-089: MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define…
 - `EVO-ROAD-R13` [planejada] Pacote R13 (evolução): navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12)
-
-## Decisões do proprietário (1)
-
-Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
-
-- `DEC-053` Gus, 02/11/2026: Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`), para o estado não passar de u… (main:CLAUDE.md#L167)
