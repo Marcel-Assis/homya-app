@@ -172,10 +172,15 @@ export function SuaMya() {
     <View style={s.tela}>
       <Pressable onPress={proximo} accessibilityRole="button" accessibilityLabel={`Prévia da sua Mya, ${NOME_DO_MOMENTO[momento]}. Toque para ver como ela se mexe.`}>
         <CartaoVidro estilo={[s.previa, provando ? { borderColor: cores['anel-ouro'] } : null]}>
-          <Mya tamanho={tam(176)} momento={momento} aparencia={a} acesa={!gratis || provando} />
-          <Text style={[s.legenda, { color: cores['texto-suave'] }]}>
-            {provando && momento === 'esperando' ? 'Assim ela fica com o Plus' : momento === 'esperando' ? 'Toque nela para ver como ela se mexe' : NOME_DO_MOMENTO[momento]}
-          </Text>
+          {/* tudo no meio e sempre no mesmo lugar (Gus 10/12/2026, 12:36Z: "a disposição da Mya e dos textos está incoerente"): a Mya,
+              o momento numa pílula de altura fixa e a dica embaixo, que não muda de tamanho quando o momento troca */}
+          <View style={s.previaDentro}>
+            <Mya tamanho={tam(176)} momento={momento} aparencia={a} acesa={!gratis || provando} />
+            <View style={[s.momento, { borderColor: cores.borda }]}>
+              <Text style={[s.momentoTexto, { color: cores.texto }]}>{NOME_DO_MOMENTO[momento]}</Text>
+            </View>
+            <Text style={[s.legenda, { color: cores['texto-suave'] }]}>{provando ? 'Assim ela fica com o Plus' : 'Toque nela para ver como ela se mexe'}</Text>
+          </View>
         </CartaoVidro>
       </Pressable>
 
@@ -286,8 +291,11 @@ export function SuaMya() {
 
 const s = StyleSheet.create({
   tela: { gap: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[8] },
-  previa: { alignItems: 'center', paddingVertical: ESPACO_SEDA[6], gap: ESPACO_SEDA[2], borderWidth: 1 },
-  legenda: { fontSize: tam(15), fontFamily: FONTE.regular },
+  previa: { paddingVertical: ESPACO_SEDA[5], borderWidth: 1 },
+  previaDentro: { alignSelf: 'stretch', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  momento: { minHeight: tam(28), justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[3], borderRadius: RAIO_SEDA.pilula, borderWidth: 1 },
+  momentoTexto: { fontSize: tam(13), fontFamily: FONTE.media },
+  legenda: { fontSize: tam(14), fontFamily: FONTE.regular, textAlign: 'center' },
   faixa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], padding: ESPACO_SEDA[3], borderRadius: RAIO_SEDA.botao, borderWidth: 1 },
   faixaTexto: { flex: 1, fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
   grupo: { gap: ESPACO_SEDA[3] },
