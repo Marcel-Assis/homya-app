@@ -66,7 +66,7 @@ function SuaMya() {
     <Pressable accessibilityRole="button" accessibilityLabel={`Sua Mya: ${forma}. Mudar forma, brilho, cor, olhos e enfeite`} onPress={() => router.push('/eu/mya')}>
       <CartaoVidro>
         <View style={s.mya}>
-          <Mya tamanho={tam(56)} />
+          <Mya tamanho={tam(66)} />
           <View style={s.flex}>
             <Text style={[s.myaTitulo, { color: cores.texto }]}>{`Sua Mya · ${forma}`}</Text>
             <Text style={[s.nota, s.semMargem, { color: cores['texto-suave'] }]}>Forma, brilho, cor, olhos e enfeite</Text>

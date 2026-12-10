@@ -181,7 +181,7 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador, aoMais
               accessibilityRole="search"
               accessibilityLabel={`Pedir à Mya. Exemplo: ${ehDica ? exemplo : atual}${contador ? `. ${contador.rotulo}` : ''}`}
               style={s.campoToque}>
-              {aoMais ? null : <MarcaIA tamanho={compacto ? 18 : 20} />}
+              {aoMais ? null : <MarcaIA tamanho={compacto ? 21 : 22} />}
               <Text numberOfLines={1} style={[s.campoTexto, compacto && s.campoCompactoTexto, { color: cores['texto-suave'] }]}>
                 {ehDica ? atual : `“${atual}”`}
               </Text>
@@ -189,7 +189,7 @@ export function CampoIA({ sugestoes, aoTocar, compacto, solido, contador, aoMais
                 <Text style={[s.contador, { color: contador.tom === 'suave' ? cores['texto-suave'] : cores[contador.tom] }]}>{contador.texto}</Text>
               ) : null}
               {/* com o + à esquerda, a Mya fica na ponta direita do campo (print 10 da Mya) */}
-              {aoMais ? <MarcaIA tamanho={compacto ? 18 : 20} /> : null}
+              {aoMais ? <MarcaIA tamanho={compacto ? 21 : 22} /> : null}
               {n > 1 && !compacto ? (
                 <View style={s.pontos}>
                   {frases.map((x, k) => (

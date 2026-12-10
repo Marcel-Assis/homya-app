@@ -64,14 +64,14 @@ export function SuaMya() {
     <View style={s.tela}>
       <Pressable onPress={proximo} accessibilityRole="button" accessibilityLabel={`Prévia da sua Mya, ${NOME_DO_MOMENTO[momento]}. Toque para ver como ela se mexe.`}>
         <CartaoVidro estilo={s.previa}>
-          <Mya tamanho={tam(150)} momento={momento} aparencia={a} />
+          <Mya tamanho={tam(176)} momento={momento} aparencia={a} />
           <Text style={[s.legenda, { color: cores['texto-suave'] }]}>{momento === 'esperando' ? 'Toque nela para ver como ela se mexe' : `${NOME_DO_MOMENTO[momento]}`}</Text>
         </CartaoVidro>
       </Pressable>
       {/* no Grátis, a Mya fica sem o brilho (Gus 10/12/2026); a prévia mostra o que vem com o Plus */}
       {!acesa ? (
         <View style={s.plus}>
-          <Mya tamanho={tam(44)} aparencia={a} parada acesa />
+          <Mya tamanho={tam(54)} aparencia={a} parada acesa />
           <Text style={[s.notaTexto, { color: cores['texto-suave'] }]}>No Homya Plus, a Mya ganha o brilho e passa a fazer as coisas por você.</Text>
         </View>
       ) : null}

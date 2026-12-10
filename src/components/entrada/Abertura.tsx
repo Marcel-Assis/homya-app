@@ -146,14 +146,14 @@ function ComAMya() {
   return (
     <Figura leitura="Exemplo: você pede à Mya para montar a faxina da semana, e ela monta 5 tarefas, cerca de 55 minutos por vez, com Bia e Léo revezando: lavar a louça, varrer e passar pano e limpar o banheiro. Você confere e toca em Aplicar.">
       <View style={s.pedidoLinha}>
-        <Mya tamanho={tam(56)} acesa />
+        <Mya tamanho={tam(68)} acesa />
         <View style={[s.pedido, { backgroundColor: cores.acao }]}>
           <Text style={[s.pedidoTexto, { color: cores['acao-texto'] }]}>Monta a faxina da semana pra gente</Text>
         </View>
       </View>
       <View style={[s.cartao, solido(cores), { marginTop: ESPACO_SEDA[3] }]}>
         <View style={s.myaRotulo}>
-          <Mya tamanho={tam(22)} acesa parada />
+          <Mya tamanho={tam(28)} acesa parada />
           <Text style={[s.detalhe, { color: cores['texto-suave'], marginTop: 0 }]}>Mya</Text>
         </View>
         <Text style={[s.nomeForte, { color: cores.texto }]}>Faxina da semana · 5 tarefas</Text>
