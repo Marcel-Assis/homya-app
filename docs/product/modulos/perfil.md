@@ -43,6 +43,8 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 
 - O painel (homya.app/admin.html) é para o computador, na Homya Seda: menu do lado, aba Plus logo depois da Visão geral (pedido do Marcel, 07/12/2026). (`perfil.admin`; evidência: `public/admin.html`)
 - Na aba Plus o admin busca a pessoa por nome, e-mail ou casa e, na ficha à direita, dá o Plus Casa ou o Plus Só Eu por 14 dias, 30 dias, 3 meses, 1 ano, até uma data ou para sempre, com o motivo; também dá pedidos da IA de cortesia (somam só no mês) e tira o Plus. Dar o Plus tira o teste do presente (cota cheia). Tudo fica em admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261207140000_v205_painel_plus.sql`)
+- Aba Funil (Gus, 10/12/2026, EST-03): necessidades resolvidas por casa ativa por semana (conta paga, tarefa da casa feita, compra, proposta da IA aplicada), o caminho da casa nova (1º resultado em 24 h e 7 dias, convite, 2ª pessoa, 2ª semana, presente, assinatura), boas-vindas por etapa, propostas da IA (mostradas, aplicadas, mudadas, desfeitas, dispensadas), custo da IA pelo plano de hoje, presente de 14 dias até a assinatura, receita por plano da loja e avisos (ligados, enviados, tocados). Só contagens; 1 ou 2 viram "<3". (`perfil.admin`; evidência: `supabase/migrations/20261210020000_v206_painel_funil.sql`)
+- O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa. (`perfil.admin`; evidência: `src/dados/uso-regras.ts#porBloco`)
 
 ## Personalizações (2)
 

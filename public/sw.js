@@ -122,7 +122,9 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.registration.scope).href;
+  const u = new URL((e.notification.data && e.notification.data.url) || '/', self.registration.scope);
+  u.searchParams.set('de', 'aviso'); // o app conta o aviso tocado (aba Funil do painel) e tira a marca do endereço
+  const url = u.href;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
       for (const w of ws) if ('navigate' in w && 'focus' in w) return w.navigate(url).then(x => (x || w).focus());

@@ -153,7 +153,7 @@ modulos:
     nome: Erros e medição de uso
     doc: docs/product/modulos/observabilidade.md
     termos: [erro, erros, sentry, métrica, uso, eventos, track, painel]
-    padroes: [src/dados/erros.ts, src/dados/regras/erros.ts, src/dados/uso.ts, src/dados/uso-regras.ts, src/components/comum/ErroDaTela.tsx]
+    padroes: [src/dados/erros.ts, src/dados/regras/erros.ts, src/dados/uso.ts, src/dados/medicao.ts, src/dados/uso-regras.ts, src/components/comum/ErroDaTela.tsx]
   - id: widgets
     nome: Widgets da tela inicial
     doc: docs/product/modulos/widgets.md
