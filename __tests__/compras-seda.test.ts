@@ -28,7 +28,8 @@ test('sugestões do campo da IA', () => {
     'Mudar o dia do mercado para sábado',
     'Quanto gastamos no mercado este mês?',
   ]);
-  expect(sugestoesDasCompras({})).toHaveLength(3);
+  expect(sugestoesDasCompras({})).toHaveLength(4);
+  expect(sugestoesDasCompras({ listaCheia: true })[0]).toBe("Quanto deve dar a lista de hoje?");
 });
 
 describe('números do cartão Para comprar (Gus 06/12/2026, no lugar do botão do mercado)', () => {

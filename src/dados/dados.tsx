@@ -16,7 +16,7 @@ import { enviarAbertura, marcar } from './abertura';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
-import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, PrecoVisto, Verba } from './regras/compras';
+import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, ListaPronta, OutroItem, PrecoVisto, Verba } from './regras/compras';
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type BolsoCfg, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
@@ -49,6 +49,8 @@ export type TudoDaCasa = Dados & {
   secoes: Record<string, string>;
   /* outras listas (Farmácia, Livros…), fora do mercado */
   outros: OutroItem[];
+  /* as listas que existem mesmo sem item (Farmácia, Pessoal e as criadas vazias, v209) */
+  listasProntas: ListaPronta[];
   /* código de barras → nome, o que a casa já leu */
   eans: Record<string, string>;
   /* o preço visto num mercado sem ter comprado ali (store_prices, v168) */
@@ -135,6 +137,7 @@ const VAZIO: TudoDaCasa = {
   mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
   secoes: {},
   outros: [],
+  listasProntas: [],
   eans: {},
   precosVistos: [],
   gastos: [],

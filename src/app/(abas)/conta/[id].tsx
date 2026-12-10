@@ -1,6 +1,7 @@
 /* Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finanças, Plano e Hoje): a capa com quanto é este mês, quando vence e se está paga;
    Este mês (pagar, as partes da dividida, o Pix ou o código, o que dá para mudar) e Histórico (cada pagamento dos últimos 3 meses,
    com quem pagou e se foi em dia; ★ Homya Plus: quanto variou no ano, a média e o total). Mudar a conta abre a janela (Editar). */
+import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -166,6 +167,8 @@ function PaginaConta() {
               ) : null}
               {c.category ? <Linha titulo="Tipo" icone={Tag} valor={c.category} aoTocar={dep ? undefined : () => setEditar(true)} /> : null}
             </Grupo>
+            {/* levar para outra casa onde a pessoa também mora (v209, Gus 10/12/2026) */}
+            {dep ? null : <BotaoLevarParaCasa tipo="conta" id={c.id} titulo={c.title} podeMover={c.created_by === eu} aoMover={() => router.back()} />}
             {dep ? null : <Botao titulo={c.category === 'Guardar' ? 'Encerrar a conta' : 'Excluir a conta'} tipo="perigo" icone={Trash2} onPress={excluir} />}
           </>
         ) : (

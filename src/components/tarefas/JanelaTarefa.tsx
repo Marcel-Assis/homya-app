@@ -73,6 +73,7 @@ import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
+import { BotaoLevarParaCasa } from '@/components/casa/LevarParaCasa';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
@@ -671,6 +672,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
               }}
             />
           ) : null}
+          {/* levar para outra casa onde a pessoa também mora (v209, Gus 10/12/2026) */}
+          <BotaoLevarParaCasa tipo="tarefa" id={t.id} titulo={t.title} podeMover={t.created_by === eu} aoMover={aoFechar} />
           <Botao
             titulo={t.recurrence_days ? 'Excluir todas as vezes' : 'Excluir'}
             tipo="perigo"

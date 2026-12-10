@@ -15,6 +15,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   purchases: ['idas', 'perfil'],
   purchase_items: ['idas'],
   shop_others: ['outros'],
+  shop_lists: ['listas'],
   households: ['casa'],
   shop_aisles: ['secoes'],
   shop_eans: ['eans'],
@@ -50,6 +51,8 @@ export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())]
    a tela lê. Função fora daqui relê tudo (o seguro, para quem esquecer de pôr a nova). */
 export const RPC_TABELAS: Record<string, string[]> = {
   complete_task: ['tasks', 'completions'],
+  mudar_de_casa: ['tasks', 'completions', 'bills', 'bill_payments', 'goals', 'goal_entries', 'shop_others', 'shop_lists'], // levar para outra casa (v209)
+  remover_morador: ['members', 'tasks', 'bills'], // tirar alguém da casa (v209)
   set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
   set_semana_ia: [], // o ok e os objetivos da semana com a IA (v203): o app não lê de volta
   finish_purchase: ['shopping_items', 'shopping_templates', 'purchases', 'purchase_items', 'completions', 'tasks'],

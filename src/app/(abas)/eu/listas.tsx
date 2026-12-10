@@ -16,7 +16,7 @@ export default function MinhasListas() {
   const router = useRouter();
   const [nova, setNova] = useState(false);
   const [nome, setNome] = useState('');
-  const listas = minhasListas(dados.outros, eu);
+  const listas = minhasListas(dados.outros, eu, dados.listasProntas);
   const abrir = (l: string) => router.navigate({ pathname: '/compras/lista/[k]', params: { k: l, de: 'eu' } });
   const sozinho = dados.membros.length < 2;
   return (

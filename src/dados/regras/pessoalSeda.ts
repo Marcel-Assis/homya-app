@@ -30,10 +30,11 @@ export function voceHoje(ativos: Habito[], c: Ctx): { feitos: number; total: num
 }
 
 /* o que o campo da IA sugere no Pessoal (troca a cada 3 s) */
-export function sugestoesDoPessoal(o: { habito?: string | null }): string[] {
-  const L = ['Quero beber 2 litros de água por dia'];
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDoPessoal(o: { habito?: string | null; agua?: boolean; treino?: boolean }): string[] {
+  const L = [o.agua ? 'Quanta água bebi esta semana?' : 'Quero beber 2 litros de água por dia'];
   if (o.habito) L.push(`Como fui em ${o.habito.toLowerCase()} este mês?`);
-  L.push('Montar um treino de 3 dias por semana');
+  L.push(o.treino ? 'Como foram os treinos este mês?' : 'Montar um treino de 3 dias por semana');
   L.push('Anotar a senha do wi-fi');
   L.push('Me lembrar de ligar para a minha mãe no domingo');
   return L;

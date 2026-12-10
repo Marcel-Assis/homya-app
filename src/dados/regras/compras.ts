@@ -17,6 +17,8 @@ export type OutroItem = {
   id: string; list: string; title: string; price: number | null; link: string | null; done: boolean; done_at: string | null; created_by: string | null;
   created_at?: string; repeat_days: number | null; repeat_until: string | null; private: boolean; room?: string | null;
 };
+/* uma lista de Compras que existe mesmo vazia (shop_lists, v209): Farmácia da casa e a Pessoal de cada um nascem prontas */
+export type ListaPronta = { id: string; name: string; private: boolean; created_by: string };
 export type Verba = { valor: number | null; periodo: string | null; extra?: number | null; extraDesde?: string | null };
 
 /* as seções do mercado, na ordem do corredor (AISLES do PWA) */
@@ -264,10 +266,18 @@ export function ultimoNaMedida(ultimo: { preco: number; qtd: string | null } | u
 }
 
 /* ---------- Outras listas (shop-outras.js do PWA) ---------- */
-export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+/* as listas fora do mercado: as que têm item e as prontas, mesmo vazias (sem repetir "farmacia" e "Farmácia") */
+export const listasOutras = (os: OutroItem[], prontas: readonly ListaPronta[] = []) => {
+  const porChave = new Map<string, string>();
+  for (const l of [...os.map(o => o.list), ...prontas.map(p => p.name)]) if (!porChave.has(chaveProduto(l))) porChave.set(chaveProduto(l), l);
+  return [...porChave.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+};
 /* as listas só suas (Quem vê: Só eu), que moram também no Eu (Minhas listas): o nome e quantos itens faltam comprar */
-export const minhasListas = (os: OutroItem[], eu: string | null) =>
-  listasOutras(os.filter(o => o.private && o.created_by === eu)).map(l => ({ lista: l, falta: os.filter(o => o.list === l && !o.done).length }));
+export const minhasListas = (os: OutroItem[], eu: string | null, prontas: readonly ListaPronta[] = []) =>
+  listasOutras(
+    os.filter(o => o.private && o.created_by === eu),
+    prontas.filter(p => p.private && p.created_by === eu),
+  ).map(l => ({ lista: l, falta: os.filter(o => o.list === l && !o.done).length }));
 /* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
 export const nomeDaLista = (nome: string, os: OutroItem[]) => {
   const n = nome.replace(/\s+/g, ' ').trim().slice(0, 24);
