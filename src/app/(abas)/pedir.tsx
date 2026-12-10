@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -954,7 +954,7 @@ export default function Pedir() {
             <TextoCrescente texto={parcial} estilo={[s.p, { color: cores.texto }]} aoMostrar={mostrar} />
             {/* o texto chega antes do cartão: sem isto parecia que tinha travado (Gus 08/12/2026) */}
             <View style={s.esperando} accessibilityLiveRegion="polite">
-              <ActivityIndicator size="small" color={cores['texto-suave']} />
+              <Mya tamanho={tam(32)} momento="pensando" />
               <Text style={[s.esperandoTexto, { color: cores['texto-suave'] }]}>{esperaDoCartao(parcial)}</Text>
             </View>
           </RespostaDaMya>
