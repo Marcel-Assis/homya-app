@@ -78,6 +78,14 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 | Chat vazio | 84 px | Esperando |
 | Sua Mya (prévia) | 150 px | tocar passa pelos momentos |
 
+## A Mya no ícone do app
+
+O celular só troca para ícones que já vêm prontos no build, então existem 4 ícones da Mya: o Seixo em cada cor da casa
+(`MyaVerde`, `MyaAzul`, `MyaAmbar`, `MyaAmetista`; Gus 10/12/2026: "somente o seixo normal, sem gota"). Em Aparência › Ícone do app, o primeiro
+é "Sua Mya", que usa o da cor do brilho dela (`iconeDaMya` em `src/dados/regras/icone.ts`); a tela Sua Mya tem "Pôr a Mya no ícone do app".
+Forma, olhos, lugar do brilho e enfeite não entram no ícone. Ficam no Plus. Só no app instalado, e cor nova pede ícone novo num build
+novo: gere com `node lojas/icones_mya.js` e acrescente no `app.json`, em `ICONES_APP` e na prévia de `IconeDoApp.tsx`.
+
 ## A resposta escrita aos poucos
 
 A resposta aparece crescendo, como no ChatGPT (Gus 10/12/2026): o texto que chega pela rede entra na tela num ritmo calmo (~65 letras por

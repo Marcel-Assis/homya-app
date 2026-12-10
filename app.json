@@ -345,6 +345,42 @@
               "backgroundImage": "./assets/images/icones/noite-fundo.png",
               "monochromeImage": "./assets/images/android-icon-monochrome.png"
             }
+          },
+          {
+            "name": "MyaVerde",
+            "ios": "./assets/images/icones/myaverde.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/myaverde-frente.png",
+              "backgroundColor": "#09090B",
+              "monochromeImage": "./assets/images/icones/mya-mono.png"
+            }
+          },
+          {
+            "name": "MyaAzul",
+            "ios": "./assets/images/icones/myaazul.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/myaazul-frente.png",
+              "backgroundColor": "#09090B",
+              "monochromeImage": "./assets/images/icones/mya-mono.png"
+            }
+          },
+          {
+            "name": "MyaAmbar",
+            "ios": "./assets/images/icones/myaambar.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/myaambar-frente.png",
+              "backgroundColor": "#09090B",
+              "monochromeImage": "./assets/images/icones/mya-mono.png"
+            }
+          },
+          {
+            "name": "MyaAmetista",
+            "ios": "./assets/images/icones/myaametista.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/myaametista-frente.png",
+              "backgroundColor": "#09090B",
+              "monochromeImage": "./assets/images/icones/mya-mono.png"
+            }
           }
         ]
       ],

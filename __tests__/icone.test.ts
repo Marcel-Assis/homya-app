@@ -38,3 +38,13 @@ test('na grade, o H primeiro (o padrão) e depois o "homya." escrito, sem os do 
   const { ICONES_A_ESCOLHER } = require('../src/dados/regras/icone');
   expect(ICONES_A_ESCOLHER.map((i: { nome: string }) => i.nome)).toEqual(['H preto', 'H branco', 'Ponto verde', 'Ponto azul', 'Ponto âmbar', 'Ponto ametista', 'Fundo branco']);
 });
+
+test('Sua Mya no ícone: o Seixo na cor do brilho dela, no Plus (Gus 10/12/2026)', () => {
+  const { iconeDaMya, ehIconeDaMya } = require('../src/dados/regras/icone');
+  expect(iconeDaMya('casa', 'azul').id).toBe('MyaAzul');
+  expect(iconeDaMya('ametista', 'verde').id).toBe('MyaAmetista');
+  expect(iconeDaMya('aurora', 'ambar').id).toBe('MyaVerde');
+  expect(iconeDaMya('casa', 'verde').plus).toBe(true);
+  expect(ehIconeDaMya('MyaAmbar')).toBe(true);
+  expect(ehIconeDaMya(null)).toBe(false);
+});

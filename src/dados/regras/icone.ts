@@ -23,14 +23,29 @@ export const ICONES_APP: IconeApp[] = [
   { id: 'Noite', nome: 'Noite', plus: true },
   { id: 'NoiteAzul', nome: 'Noite azul', plus: true },
   { id: 'NoiteVioleta', nome: 'Noite violeta', plus: true },
+  /* a Mya (Gus 10/12/2026): só o Seixo, um em cada cor da casa; ficam no Plus, como os coloridos */
+  { id: 'MyaVerde', nome: 'Mya verde', plus: true },
+  { id: 'MyaAzul', nome: 'Mya azul', plus: true },
+  { id: 'MyaAmbar', nome: 'Mya âmbar', plus: true },
+  { id: 'MyaAmetista', nome: 'Mya ametista', plus: true },
 ];
+
+/* "Sua Mya" no ícone: o celular só troca para ícones prontos no build, então vale o Seixo na cor do brilho da Mya da pessoa
+   (a cor da casa quando ela segue a casa; uma cor que ainda não tem ícone cai no verde). Forma, olhos, lugar do brilho e enfeite
+   não entram no ícone (cada mistura seria mais um ícone pronto). Prints: redesenho/etapa2/24b-mya-icone-seixo.jpg */
+const ICONE_DA_COR: Record<string, string> = { verde: 'MyaVerde', azul: 'MyaAzul', ambar: 'MyaAmbar', ametista: 'MyaAmetista' };
+export const iconeDaMya = (corDaMya: string, corDaCasa: string): IconeApp => {
+  const id = ICONE_DA_COR[corDaMya === 'casa' ? corDaCasa : corDaMya] ?? 'MyaVerde';
+  return ICONES_APP.find(i => i.id === id)!;
+};
+export const ehIconeDaMya = (id: string | null) => !!id && id.startsWith('Mya');
 
 /* na grade, só os da Seda: o H (no preto, o padrão, e no branco) e o "homya." escrito; os coloridos do Suave saíram da escolha
    (Gus, 04/12/2026) e seguem no app.json só para quem já usa um não perder o ícone */
 const DA_SEDA: (string | null)[] = [null, 'Branco', 'HomyaVerde', 'HomyaAzul', 'HomyaAmbar', 'HomyaAmetista', 'HomyaBranco'];
 export const ICONES_A_ESCOLHER = DA_SEDA.map(id => ICONES_APP.find(i => i.id === id)!);
 
-export const FRASE_ICONE = 'O ponto azul, âmbar e ametista fica no Homya Plus. Os outros são de todo mundo.';
+export const FRASE_ICONE = 'A Mya e o ponto azul, âmbar e ametista ficam no Homya Plus. Os outros são de todo mundo.';
 
 /* o ícone que está no celular: o nativo devolve o nome (ou null no padrão); um nome que não é mais da lista conta como o H preto */
 export const iconeDe = (nome: string | null | undefined): IconeApp => ICONES_APP.find(i => i.id === (nome ?? null)) ?? ICONES_APP[0];

@@ -22,7 +22,10 @@ import {
   type GrupoMya,
   type MomentoMya,
 } from '@/components/ui/mya';
-import { useSeda } from '@/tema/TemaProvider';
+import { useSeda, useTema } from '@/tema/TemaProvider';
+import { iconeDisponivel, trocarIcone } from '@/dados/icone';
+import { FRASE_ICONE, iconeDaMya, podeUsarIcone } from '@/dados/regras/icone';
+import { useJanelaPlanos, useTravas } from './Plus';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
@@ -45,6 +48,16 @@ export function SuaMya() {
     trocarAparenciaMya(a);
     setMomento('pronto');
     aviso('Pronto. A sua Mya já aparece assim em todo lugar.');
+  };
+  /* a Mya no ícone do app (Gus 10/12/2026): o Seixo na cor do brilho dela; só no app instalado (a web não troca o ícone) */
+  const { corDaCasa } = useTema();
+  const { gratis } = useTravas();
+  const planos = useJanelaPlanos();
+  const icone = iconeDaMya(a.cor, corDaCasa);
+  const porNoIcone = async () => {
+    if (!podeUsarIcone(icone, gratis)) return planos.abrir(FRASE_ICONE);
+    if (mudou) trocarAparenciaMya(a);
+    aviso((await trocarIcone(icone.id)) ? 'Pronto. A Mya está no ícone do app.' : 'O celular não trocou o ícone agora. Tente de novo daqui a pouco.');
   };
 
   return (
@@ -135,6 +148,8 @@ export function SuaMya() {
         <Text style={[s.notaTexto, { color: cores['texto-suave'] }]}>Novas formas, cores e enfeites chegam com o tempo. Ela aparece igual no chat, nos cartões e nas sugestões. Fica só neste aparelho.</Text>
       </View>
       <BotaoSeda titulo="Usar esta Mya" onPress={usar} disabled={!mudou} />
+      {iconeDisponivel() ? <BotaoSeda titulo="Pôr a Mya no ícone do app" contorno onPress={porNoIcone} /> : null}
+      {planos.janela}
     </View>
   );
 }
