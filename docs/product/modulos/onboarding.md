@@ -35,19 +35,19 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (13 arquivos, 2206 linhas)
+## Código (13 arquivos, 2219 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/BoasVindas.tsx` | 667 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
+| `src/components/eu/BoasVindas.tsx` | 666 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
 | `src/dados/regras/boasvindas.ts` | 259 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
 | `src/components/entrada/Abertura.tsx` | 217 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, IA_NA_ABERTURA, Abertura |
 | `src/components/previas/GuiasSeda.tsx` | 207 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | GUIAS, useGuiaDaAba, GuiaDaAba, OQueMudou |
+| `src/dados/boasvindas.ts` | 137 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu, abrirPresente, tentarPresentePendente, pedirPresente |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
-| `src/dados/boasvindas.ts` | 123 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu, abrirPresente, tentarPresentePendente |
 | `src/components/entrada/ExemploDaIa.tsx` | 100 | A tela inicial na Homya Seda (lote 8, Gus 04/12/2026, prints v38-entrada): | EXEMPLOS_DA_ENTRADA, ExemploDaIa |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/entrada/PecaAoHomya.tsx` | 58 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |

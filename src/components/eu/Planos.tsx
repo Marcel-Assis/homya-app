@@ -479,7 +479,11 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
                   { borderColor: sel ? cores.texto : cores.borda, borderWidth: sel ? 2 : 1, backgroundColor: sel ? cores.brilho : 'transparent' },
                   pressed && { opacity: 0.7 },
                 ]}>
-                {t === 'plus' && moradores > 1 ? <Pilula tom="ok">O da casa</Pilula> : null}
+                {t === 'plus' && moradores > 1 ? (
+                  <View style={s.pilula}>
+                    <Pilula tom="ok">O da casa</Pilula>
+                  </View>
+                ) : null}
                 <Text style={[s.nome, { color: cores.texto }]}>{NOME_DO_TIPO[t]}</Text>
                 <Text style={[s.preco, { color: cores.texto }]}>
                   {precoDaLoja(pac, brl(v))}
@@ -543,8 +547,6 @@ export function FaixaFixa({ children }: { children: ReactNode }) {
   if (!children) return null;
   return <View style={[s.faixaFixa, { backgroundColor: cores.fundo, borderTopColor: cores.borda, paddingBottom: insets.bottom + ESPACO_SEDA[2] }]}>{children}</View>;
 }
-/* a altura que a faixa ocupa, para o fim da rolagem não ficar embaixo dela */
-export const ALTURA_DA_FAIXA = tam(112);
 
 const s = StyleSheet.create({
   tudo: { gap: ESPACO_SEDA[8], paddingBottom: ESPACO_SEDA[4] },
@@ -593,6 +595,7 @@ const s = StyleSheet.create({
   tdNome: { flex: 1, paddingRight: ESPACO_SEDA[2] },
   tdCol: { width: tam(78), alignItems: 'center' },
   ja: { alignItems: 'center' },
+  pilula: { alignSelf: 'flex-start' },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1] },
   renova: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: ESPACO_SEDA[5] },

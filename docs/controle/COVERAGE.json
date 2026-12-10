@@ -786,12 +786,6 @@
     "personalizacao"
    ]
   },
-  "src/app/(abas)/eu/plus.tsx#Pagina": {
-   "justificativa": "Corpo da rota; a rota está no catálogo",
-   "funcionalidadesDaRota": [
-    "plus"
-   ]
-  },
   "src/app/(abas)/financas/bolsos.tsx#PaginaBolsos": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -4611,6 +4605,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/MarcaIA.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/ui/Marcas.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5985,9 +5985,9 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 109,
+   "total": 108,
    "ligados": 92,
-   "justificados": 17,
+   "justificados": 16,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
@@ -6006,8 +6006,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 634,
-   "ligados": 388,
+   "total": 635,
+   "ligados": 389,
    "justificados": 170,
    "soPeloModulo": 76,
    "semClassificacao": 0

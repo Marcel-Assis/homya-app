@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { Tela } from '@/components/ui/Tela';
-import { ALTURA_DA_FAIXA, FaixaFixa, usePlanos } from '@/components/eu/Planos';
+import { FaixaFixa, usePlanos } from '@/components/eu/Planos';
 import { SoComPlanos } from '@/components/eu/Plus';
 
 function Pagina() {
@@ -14,7 +14,6 @@ function Pagina() {
     <View style={{ flex: 1 }}>
       <Tela titulo="Homya Plus" voltar={['Seu perfil', '/voce']}>
         {p.conteudo}
-        {p.barra ? <View style={{ height: ALTURA_DA_FAIXA }} /> : null}
       </Tela>
       <FaixaFixa>{p.barra}</FaixaFixa>
     </View>
