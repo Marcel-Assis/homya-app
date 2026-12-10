@@ -34,7 +34,7 @@ export function ListaOutra({ lista }: { lista: string }) {
   const gasto = useMemo(() => gastoDaLista(dados.outros, lista, hojeStr()), [dados.outros, lista]);
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const prev = previsaoOutra(dados.outros, lista, precos);
-  const soEu = todos.some(o => o.private);
+  const soEu = todos.some(o => o.private) || dados.listasProntas.some(p => p.private && p.name === lista);
   /* com algum item num cômodo, a lista se separa por cômodo, na ordem dos cômodos da casa */
   const comodos = comodosDe(dados.casa);
   const grupos = porComodo(falta, comodos);

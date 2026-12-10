@@ -114,6 +114,8 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 - Comprado com preço vira um gasto do dia a dia em Dinheiro (quem usa Dinheiro e não é dependente); desmarcar tira o gasto. (`compras.outras`; evidência: `src/dados/compras.ts#useCompras.comprarOutro`)
 - O comprado que repete volta sozinho N dias depois; depois da data "até", não volta mais. (`compras.outras`; evidência: `src/dados/regras/compras.ts#voltaEm`)
 - No Grátis, 1 lista além da do mercado. (`compras.outras`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
+- Listas prontas (Gus 10/12/2026, v209): a lista existe mesmo vazia (shop_lists). Quem entra numa casa ganha Farmácia (a casa vê, uma só por casa) e a sua Pessoal (só a pessoa vê); quem já usava ganhou as duas. O item anotado na Pessoal nasce só da pessoa. Sem a tabela no banco, a leitura fica vazia em vez de falhar. (`compras.outras`; evidência: `src/dados/regras/compras.ts#listasOutras`)
+- Levar a lista para outra casa onde a pessoa também mora (v209, mudar_de_casa): Mover leva os itens e tira o nome daqui (só quando todos os itens são de quem move); Copiar leva os que faltam comprar. (`compras.outras`; evidência: `src/components/casa/LevarParaCasa.tsx#BotaoLevarParaCasa`)
 - A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes. (`compras.precos`; evidência: `src/dados/regras/compras.ts#produtos`)
 - Anotar preço visto guarda uma linha por produto e mercado (anotar de novo troca); não é gasto; o Desfazer devolve o que estava. (`compras.precos`; evidência: `src/dados/compras.ts#useCompras.anotarPreco`)
 - Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices). (`compras.precos.compartilhar`; evidência: `src/dados/equipe.ts#useCompartilharPrecos`)
@@ -148,14 +150,14 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6460 linhas)
+## Código (33 arquivos, 6480 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1240 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
-| `src/dados/compras.ts` | 505 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
+| `src/dados/regras/compras.ts` | 1250 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
+| `src/dados/compras.ts` | 506 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/compras.tsx` | 503 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 423 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 336 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
@@ -176,12 +178,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Produto.tsx` | 108 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
 | `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
-| `src/dados/regras/comprasSeda.ts` | 68 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, numerosDoMercado, sugestoesDasCompras |
+| `src/dados/regras/comprasSeda.ts` | 69 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, numerosDoMercado, sugestoesDasCompras |
 | `src/components/compras/NotaNaPagina.tsx` | 65 | A página da nota aberta no app, escondida, como no Safari (Gus 12/11: | NotaNaPagina |
 | `src/components/compras/MercadoDaCasa.tsx` | 57 | Compras › Mercado da casa (curadoria de espaço, Gus 01/11: | PaginaMercadoDaCasa |
+| `src/app/(abas)/compras/lista/[k].tsx` | 38 | A página de uma outra lista (Farmácia, Pet, Decoração…), pelo nome dela: |  |
 | `src/app/(abas)/compras/compra/[id].tsx` | 32 | A página de uma compra do Histórico (Gus, 25/10: |  |
 | `src/app/(abas)/compras/produto/[k].tsx` | 31 | A página de um produto e do preço dele (Compras › Histórico › Preços), pela chave do produto |  |
-| `src/app/(abas)/compras/lista/[k].tsx` | 30 | A página de uma outra lista (Farmácia, Pet, Decoração…), pelo nome dela: |  |
 | `src/lib/leitorDeCodigos.web.ts` | 21 | Na web, o expo-camera lê o QR da nota e o código de barras pelo BarcodeDetector do navegador. | ENDERECO_DO_LEITOR, prepararLeitorDeCodigos |
 | `src/components/compras/CameraLeitora.tsx` | 10 | A câmera que lê o QR da nota e o código de barras. | CameraLeitora |
 | `src/components/compras/NotaNaPagina.web.tsx` | 7 | Na web o navegador não deixa o Homya abrir a página da Sefaz por dentro: | NotaNaPagina |

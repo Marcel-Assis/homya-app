@@ -251,7 +251,8 @@ export function useCompras() {
       if (!title || !list) return {};
       const ja = dados.outros.find(o => o.list === list && !o.done && chaveProduto(o.title) === chaveProduto(title));
       if (ja) return { ja };
-      const priv = soEu ?? dados.outros.some(o => o.list === list && o.private);
+      /* a lista pronta "só minha" (a Pessoal) também deixa o item só da pessoa */
+      const priv = soEu ?? (dados.outros.some(o => o.list === list && o.private) || dados.listasProntas.some(p => p.private && p.created_by === eu && chaveProduto(p.name) === chaveProduto(list)));
       const id = novoId();
       const row = { household_id: casaId, list, title, private: priv, price: null, link: null, done: false, done_at: null, created_by: eu, repeat_days: null, repeat_until: null, room };
       mudar(d => ({ ...d, outros: [...d.outros, { id, ...row, created_at: new Date().toISOString() }] }));
@@ -266,7 +267,7 @@ export function useCompras() {
         },
       };
     },
-    [eu, casaId, dados.outros, dados.casa, mudar],
+    [eu, casaId, dados.outros, dados.listasProntas, dados.casa, mudar],
   );
   /* comprado com preço: vira um gasto do dia a dia em Finanças (quem tem Finanças); desmarcar tira o gasto. Devolve o desfazer e o valor */
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';

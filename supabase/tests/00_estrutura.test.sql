@@ -13,7 +13,7 @@ select is(
   null, 'toda tabela de public tem RLS ligado');
 
 -- 2 a 4. A foto de produção de 24/11 (docs/product/banco.md): mudou de propósito? atualize o número aqui e lá.
-select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'), 85, '85 tabelas em public (v190: memory_facts, assistant_runs; v191: h2_registro; v192: saem as 3 das moedas; v203: semanas_ia)');
+select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'), 86, '86 tabelas em public (v190: memory_facts, assistant_runs; v191: h2_registro; v192: saem as 3 das moedas; v203: semanas_ia; v209: shop_lists)');
 select cmp_ok((select count(*)::int from pg_policies where schemaname = 'public'), '>=', 169, 'pelo menos as 169 políticas de public');
 select cmp_ok((select count(*)::int from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace)), '>=', 226, 'pelo menos as 226 funções');
 

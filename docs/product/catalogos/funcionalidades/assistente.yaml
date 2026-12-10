@@ -106,6 +106,8 @@ funcionalidades:
         evidencia: src/dados/regras/cartaoDaIA.ts#casosDaTela
       - regra: 'O "Ver" da ideia da IA abre a folha curta que sobe de baixo, só da altura do conteúdo, com a tela de trás escurecida (Gus 10/12/2026, retornos do teste: a tela inteira ficava quase vazia): a Mya e o nome da ideia no alto, o fato em destaque, o que a IA faz em letra suave, o botão largo e o Agora não. Fecha no X, tocando fora, arrastando a alça ou no voltar.'
         evidencia: src/components/ui/JanelaSeda.tsx#FolhaSeda
+      - regra: 'As frases que giram no campo da IA de cada aba seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe (hábito da água, treino, lixo revezando, louça, conta de luz, lista cheia, faxina fora de hoje) sai e vira uma pergunta sobre ele.'
+        evidencia: src/dados/regras/hojeSeda.ts#sugestoesDoHoje
       - regra: 'O que a pessoa lê no chat não mostra id do banco (teste de 10/12/2026: "id 9aa9…" no cartão aplicado): semIds tira o id da resposta e da nota do cartão; a IA continua recebendo o id, para mudar ou desfazer.'
         evidencia: src/dados/chatH2.ts#semIds
       - regra: 'Compromisso todo ano (teste de 10/12/2026: a IA dizia que o Homya não repete aniversário): criar_compromisso aceita todo_ano, que grava events.yearly, o mesmo "todo ano" do app.'

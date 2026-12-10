@@ -57,11 +57,12 @@ export function numerosDoMercado(o: {
 }
 
 /* o que o campo da IA sugere em Compras (troca a cada 1,5 s) */
-export function sugestoesDasCompras(o: { acabando?: string | null; mercado?: boolean }): string[] {
-  const L = ['Pôr leite, pão e café na lista'];
+/* as frases seguem o que a casa já tem (Gus 10/12/2026: "mesmo que eu já tenha feito algo ela continua aparecendo?"): o que já existe sai e vira uma pergunta sobre ele */
+export function sugestoesDasCompras(o: { acabando?: string | null; mercado?: boolean; listaCheia?: boolean }): string[] {
+  const L = [o.listaCheia ? 'Quanto deve dar a lista de hoje?' : 'Pôr leite, pão e café na lista'];
   if (o.acabando) L.push(`${o.acabando} está acabando?`);
   L.push('Onde a lista sai mais barata?');
-  if (o.mercado) L.push('Mudar o dia do mercado para sábado');
+  L.push(o.mercado ? 'Mudar o dia do mercado para sábado' : 'Ir ao mercado todo sábado');
   L.push('Quanto gastamos no mercado este mês?');
   return L;
 }

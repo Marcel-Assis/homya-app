@@ -96,3 +96,10 @@ test('iniciais e sugestões', () => {
   expect(sugestoesDaCasa({ outro: 'Ana' })[0]).toBe('Ana lava a louça às terças');
   expect(sugestoesDaCasa({}).length).toBeGreaterThanOrEqual(3);
 });
+
+test('as frases do campo seguem o que a casa já tem (Gus 10/12/2026)', () => {
+  const L = sugestoesDaCasa({ outro: 'Ana', louca: true, lixoReveza: true });
+  expect(L).not.toContain('Revezar o lixo entre todos');
+  expect(L).toContain('De quem é o lixo esta semana?');
+  expect(L[0]).toBe('Quem lavou mais a louça este mês?');
+});
