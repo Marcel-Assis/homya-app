@@ -30,9 +30,9 @@ import { tam } from '@/tema/escala';
 
 /* a Mya por cima do cartão: 56 px, centro a 46 px da borda esquerda, 70% dela acima da borda de cima (para o cartão ficar baixo) */
 /* Gus 10/12/2026: maior e mais perto do texto, pegando parte do espaço de cima do cartão. O corpo dela vai até ~78% da caixa e o texto
-   começa ~30 px abaixo da borda (a folga do CartaoVidro + a do cartão), então a Mya para a uns 4 px da primeira linha. */
+   começa ~30 px abaixo da borda (a folga do CartaoVidro + a do cartão), então a Mya para uns 12 px acima da primeira linha (Gus: com 4 px ficou "bem colado no texto"). */
 const MYA_NO_CARTAO = tam(100);
-const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.78 - tam(31));
+const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.78 - tam(22));
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
