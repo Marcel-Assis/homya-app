@@ -1383,3 +1383,35 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se o carrinho atrapalhar o Anotar item ou a lista.
+- id: DEC-M-059
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread da estratégia (projeto Homya), mensagem do Gus às 01:29Z ("essa tela de parametros editaveis na IA ficou perfeito, pode aplicar em tudo o que for pertinente"), sobre o print estrategia/prints-gpt-seda/8-ia-proposta.png'
+  texto: 'A proposta da IA no chat mostra escolhas em pílulas que mudam o pedido com um toque (Quando e Quem faz na tarefa, Repete e Quem paga na conta, de quem é no gasto, no compromisso e na meta). No pacote do mesmo tipo, a pílula vale para todas, cada linha tem a marca redonda à direita para tirar ou voltar, os minutos de cada tarefa e o tempo total, com um Aplicar só. A lista de compras ganha a marca em cada item.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pílulas confundirem quem testa ou a IA passar a guardar o tempo das tarefas (EST-12).
+- id: DEC-M-060
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread da estratégia (projeto Homya), mensagem do Gus às 01:18Z ("aprovo"), respondendo à sugestão da linha fina da dívida no topo de Finanças e da IA criando dívida por frase'
+  texto: 'Com dívida ativa, o cartão do topo de Finanças ganha uma linha fina com a dívida mais perto de acabar ("Cartão · faltam R$ 2.300 · 6 de 12", com a barrinha) e "+N" quando há mais; tocar abre a dívida. Não vai para o Hoje. A IA cria "quitar dívida" por frase ("devo 3 mil no cartão, pago 250 por mês"), com a conta da parcela ligada.'
+  modulos:
+  - dinheiro
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a linha pesar no cartão do topo ou a casa tiver muitas dívidas.
+- id: DEC-M-061
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread da estratégia (projeto Homya), mensagem do Gus às 01:30Z ("esses cartoes da IA sugerindo ficaram muito bons ... gostei demais"), sobre os prints estrategia/prints-gpt-seda/ia-*.png'
+  texto: 'Cada aba tem um cartão de sugestão da IA logo abaixo do cartão principal (lugar escolhido pelo Gus às 02:16Z, entre faixa fina, cartão no alto, bolha flutuante e fim da tela, porque no fim não ficaria óbvio), montado por regras com os dados da casa (aparecer não gasta pedido; só o toque). Um por tela, o mais urgente; "Agora não" esconde por 30 dias. No Grátis, a pílula diz quantos pedidos grátis restam e, sem nenhum, o cartão vira o convite do Plus mostrando o que se perde. O cartão "A IA pode resolver" do Hoje sai.'
+  modulos:
+  - assistente
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: 'Depois de medir os toques (ia_cartao): caso que ninguém toca sai ou muda.'

@@ -25,6 +25,7 @@ import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { iconeDoProduto } from '@/components/IconeProduto';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -82,7 +83,7 @@ export default function Compras() {
         />
       }>
       <GuiaDaAba aba="compras" controle={guia} />
-      <ListaMercado />
+      <ListaMercado comIA={comIA} />
 
       <JanelaNovaLista
         aberta={nova}
@@ -97,7 +98,7 @@ export default function Compras() {
   );
 }
 
-function ListaMercado() {
+function ListaMercado({ comIA }: { comIA: boolean }) {
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -310,6 +311,9 @@ function ListaMercado() {
           </View>
         ) : null}
       </CartaoVidro>
+
+      {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
 
       {/* 2. A lista: o campo de anotar no alto dela, depois as seções do corredor com o check à direita */}
       <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? ordenar : undefined}>
