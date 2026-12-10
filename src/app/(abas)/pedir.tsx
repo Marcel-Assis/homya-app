@@ -7,10 +7,12 @@ import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, 
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
+import { ArrowUp, Check, ChevronLeft, MessagesSquare, Sparkles, SquarePen, Trash2 } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
+import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
+import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { esperaDoCartao } from '@/dados/regras/esperaDoChat';
 import { sugestoesDoChat } from '@/dados/regras/sugestoesIA';
@@ -20,6 +22,7 @@ import {
   aplicarNoServidor,
   apagarConversaLocal,
   lerConversas,
+  recentesParaEnviar,
   novaConversaId,
   quandoDaConversa,
   type ConversaSalva,
@@ -42,6 +45,7 @@ import {
   type PropostaNaConversa,
 } from '@/dados/chatH2';
 import { guardarUso } from '@/dados/usoIA';
+import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
 import { ConsentimentoIA } from '@/components/seda/ConsentimentoIA';
@@ -50,7 +54,7 @@ import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { PLAN_IA, PLAN_TRIAL, planoDe } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
@@ -170,10 +174,39 @@ function ExemploDaConversa() {
   );
 }
 
+/* a frase curta da linha quando as pílulas já dizem o resto (quando, quem faz, quem paga): o nome e o que as pílulas não mostram */
+const dmCurto = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
+function linhaCurta(p: PropostaNaConversa): { titulo: string; detalhe: string | null } {
+  const a = p.args;
+  const t = typeof a.titulo === 'string' && a.titulo.trim() ? a.titulo.trim() : null;
+  if (!t) return { titulo: p.resumo, detalhe: null };
+  const quando = [a.dia && a.dia !== hojeLocal() ? `a partir de ${dmCurto(a.dia)}` : '', typeof a.hora === 'string' ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
+  if (p.bloco === 'criar_tarefa') return { titulo: t, detalhe: [quando, Array.isArray(a.passos) && a.passos.length ? `${a.passos.length} passos` : ''].filter(Boolean).join(' · ') || null };
+  if (p.bloco === 'criar_conta')
+    return { titulo: t, detalhe: [typeof a.valor === 'number' ? `R$ ${a.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '', `vence dia ${a.dia_vencimento}`].filter(Boolean).join(' · ') };
+  if (p.bloco === 'criar_compromisso') return { titulo: t, detalhe: [dmCurto(a.dia), typeof a.hora === 'string' ? `às ${a.hora}` : ''].filter(Boolean).join(' ') || null };
+  return { titulo: p.resumo, detalhe: null };
+}
+
+/* Um cartão, uma mudança. Com escolhas (Gus 10/12/2026, print 8-ia-proposta): as pílulas mudam o pedido com um toque; a lista de
+   compras ganha a marca em cada item. Tocar na frase abre os campos (nome, dia, hora, valor), como antes. */
 function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoEditar }: { p: PropostaNaConversa; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void; aoEditar: Editar }) {
   const { cores } = useSeda();
   const [editando, setEditando] = useState(false);
   const aberta = p.estado === 'aberta' || p.estado === 'aplicando' || p.estado === 'falhou';
+  const muda = p.estado === 'aberta' && !editando;
+  const escolhas = useEscolhas(muda ? p.bloco : null, [p.args]);
+  const escolher = (e: Escolha, v: string) => {
+    const args = e.aplicar(p.args, v);
+    aoEditar(args, resumoEditado(p.bloco, args, p.resumo));
+  };
+  const lista = p.bloco === 'adicionar_compras' && aberta ? itensComMarca(p.args) : null;
+  const marcar = (nome: string) => {
+    const args = marcarItem(p.args, nome);
+    aoEditar(args, resumoEditado(p.bloco, args, p.resumo));
+  };
+  const vazia = !!lista && !lista.some(i => i.dentro);
+  const min = p.bloco === 'criar_tarefa' ? minutosDe(p.args) : null;
   const pilula =
     p.estado === 'aplicada' ? { tom: 'ok' as const, t: 'aplicada' } : p.estado === 'falhou' ? { tom: 'erro' as const, t: 'não deu' } : p.estado === 'desfeita' ? { tom: 'alerta' as const, t: 'desfeita' } : p.estado === 'incerta' ? { tom: 'alerta' as const, t: 'conferir' } : null;
   return (
@@ -189,17 +222,32 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
             accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}
             style={s.vazio}>
             <Text style={[s.propostaTitulo, { color: cores.texto }]}>{p.resumo}</Text>
+            {min ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{`~${tempo(min)} por vez`}</Text> : null}
           </Pressable>
           {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
         </View>
       )}
+      {lista ? (
+        <View style={s.itens}>
+          {lista.map(i => (
+            <View key={i.nome} style={s.item}>
+              <Text style={[s.itemNome, { color: i.dentro ? cores.texto : cores['texto-suave'] }, i.dentro ? null : s.riscada]} numberOfLines={1}>
+                {i.nome}
+              </Text>
+              {i.quantidade ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{i.quantidade}</Text> : null}
+              <Marca dentro={i.dentro} rotulo={`${i.nome}: ${i.dentro ? 'vai para a lista' : 'fica de fora'}`} aoTocar={p.estado === 'aberta' ? () => marcar(i.nome) : undefined} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {muda ? <Escolhas escolhas={escolhas} propostas={[p.args]} aoEscolher={escolher} /> : null}
       {p.nota && p.estado !== 'aberta' ? <Text style={[s.nota, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text> : null}
       {aberta && !editando ? (
         <>
           {SEM_VOLTA.has(p.bloco) ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Isto não tem desfazer por aqui.</Text> : null}
           <View style={s.duas}>
             <BotaoSeda titulo="Agora não" contorno disabled={p.estado === 'aplicando'} onPress={aoDispensar} />
-            <BotaoSeda titulo="Aplicar" enviando={p.estado === 'aplicando'} onPress={aoAplicar} rotulo={`Aplicar: ${p.resumo}`} />
+            <BotaoSeda titulo="Aplicar" enviando={p.estado === 'aplicando'} disabled={vazia} onPress={aoAplicar} rotulo={`Aplicar: ${p.resumo}`} />
           </View>
         </>
       ) : p.estado === 'aplicada' && p.desfazer ? (
@@ -214,8 +262,9 @@ function CartaoProposta({ p, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoE
   );
 }
 
-/* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, com uma linha por mudança,
-   um Aplicar e um Desfazer para tudo. O que falhar fica marcado na linha e o Aplicar passa a tentar só o resto. */
+/* Proposta em pacote (Gus 04/12, bloco 2 do plano da IA): a rotina ou o plano inteiro num cartão só, um Aplicar e um Desfazer para
+   tudo. Desde 10/12/2026 (Gus, print 8-ia-proposta), quando todas são do mesmo tipo, as pílulas valem para todas ("Quando" em cima,
+   "Quem faz" embaixo), cada linha tem a marca à direita para tirar ou voltar, os minutos de cada tarefa e o tempo total. */
 function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTirar, aoVoltar, aoEditar }: {
   ps: PropostaNaConversa[]; desfazendo: boolean; aoAplicar: () => void; aoDispensar: () => void; aoDesfazer: () => void;
   aoTirar: (pid: string) => void; aoVoltar: (pid: string) => void; aoEditar: (pid: string, args: Record<string, unknown>, resumo: string) => void;
@@ -237,68 +286,94 @@ function CartaoPacote({ ps, desfazendo, aoAplicar, aoDispensar, aoDesfazer, aoTi
             ? { tom: 'alerta' as const, t: 'desfeito' }
             : null;
   const dispensado = ps.every(p => p.estado === 'dispensada');
-  /* tirar uma linha (X) a deixa riscada com "Voltar"; antes de aplicar qualquer coisa, o cartão conta só as que ficam */
+  /* tirar uma linha deixa a marca vazia e o nome riscado; antes de aplicar qualquer coisa, o cartão conta só as que ficam */
   const tiradas = ps.filter(p => p.estado === 'dispensada').length;
   const mexendo = aplicando || desfazendo;
   const semVolta = ps.some(p => SEM_VOLTA.has(p.bloco) && (p.estado === 'aberta' || p.estado === 'falhou'));
+  /* as pílulas: só com todas do mesmo tipo, valendo para as que ainda estão abertas */
+  const tipos = new Set(ps.map(p => p.bloco));
+  const tipo = tipos.size === 1 ? ps[0].bloco : null;
+  const abertas = ps.filter(p => p.estado === 'aberta');
+  const argsAbertas = abertas.map(p => p.args);
+  const escolhas = useEscolhas(tipo && abertas.length && !mexendo && !editando ? tipo : null, argsAbertas);
+  const escolher = (e: Escolha, v: string) =>
+    abertas.forEach(p => {
+      const args = e.aplicar(p.args, v);
+      aoEditar(p.id, args, resumoEditado(p.bloco, args, p.resumo));
+    });
+  const curta = escolhas.length > 0;
+  const tarefas = tipo === 'criar_tarefa';
+  const soma = tarefas ? totalDoPacote(ps.filter(p => p.estado !== 'dispensada' && p.estado !== 'desfeita').map(p => p.args)) : null;
+  const n = total - tiradas;
   return (
     <CartaoVidro estilo={s.proposta}>
       <View style={s.propostaTopo}>
-        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{total - tiradas} MUDANÇA{total - tiradas === 1 ? '' : 'S'} JUNTAS</Text>
+        <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>{tarefas ? `${n} TAREFA${n === 1 ? '' : 'S'} NOVA${n === 1 ? '' : 'S'}` : `${n} MUDANÇA${n === 1 ? '' : 'S'} JUNTAS`}</Text>
         {pilula ? <Pilula tom={pilula.tom}>{pilula.t}</Pilula> : null}
       </View>
-      <View style={s.linhas}>
-        {ps.map(p =>
-          editando === p.id ? (
-            <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />
-          ) : (
-            <View key={p.id} style={s.linha}>
-              <View style={s.marca}>
-                {p.estado === 'aplicada' ? <Check color={cores['texto-suave']} size={tam(16)} strokeWidth={2.4} /> : <View style={[s.ponto, { backgroundColor: cores['texto-suave'] }]} />}
-              </View>
+      <Escolhas escolhas={escolhas.slice(0, 1)} propostas={argsAbertas} aoEscolher={escolher} />
+      {tarefas && curta ? <Text style={[s.rotuloGrupo, { color: cores['texto-suave'] }]}>Tarefas</Text> : null}
+      <View style={curta ? s.linhasJuntas : s.linhas}>
+        {ps.map(p => {
+          if (editando === p.id)
+            return <EdicaoDoCartao key={p.id} p={p} aoCancelar={() => setEditando(null)} aoPronto={(a, r) => { aoEditar(p.id, a, r); setEditando(null); }} />;
+          const L = curta ? linhaCurta(p) : { titulo: p.resumo, detalhe: null };
+          const min = p.bloco === 'criar_tarefa' ? minutosDe(p.args) : null;
+          const fora = p.estado === 'dispensada' || p.estado === 'desfeita';
+          return (
+            <View key={p.id} style={s.linhaPacote}>
               <Pressable
                 style={s.vazio}
                 disabled={!editavel(p) || mexendo}
                 onPress={() => setEditando(p.id)}
                 accessibilityRole={editavel(p) ? 'button' : undefined}
                 accessibilityHint={editavel(p) ? 'Toque para mudar antes de aplicar' : undefined}>
-                <Text
-                  style={[
-                    s.linhaTexto,
-                    { color: p.estado === 'dispensada' || p.estado === 'desfeita' ? cores['texto-suave'] : cores.texto },
-                    p.estado === 'dispensada' && !dispensado ? s.riscada : null,
-                  ]}>
-                  {p.resumo}
-                </Text>
+                <Text style={[s.linhaTexto, { color: fora ? cores['texto-suave'] : cores.texto }, p.estado === 'dispensada' && !dispensado ? s.riscada : null]}>{L.titulo}</Text>
+                {L.detalhe ? <Text style={[s.notaLinha, { color: cores['texto-suave'] }]}>{L.detalhe}</Text> : null}
                 {(p.estado === 'falhou' || p.estado === 'incerta') && p.nota ? (
                   <Text style={[s.notaLinha, { color: p.estado === 'falhou' ? cores.erro : cores['texto-suave'] }]}>{p.nota}</Text>
                 ) : null}
               </Pressable>
-              {p.estado === 'aberta' && !mexendo ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Tirar: ${p.resumo}`} onPress={() => aoTirar(p.id)} style={s.tirar}>
-                  <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
-                </Pressable>
-              ) : p.estado === 'dispensada' && !dispensado && !mexendo ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Voltar: ${p.resumo}`} onPress={() => aoVoltar(p.id)} style={s.tirar}>
-                  <Text style={[s.voltarLinha, { color: cores.texto }]}>Voltar</Text>
-                </Pressable>
+              {min ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{`${min} min`}</Text> : null}
+              {p.estado === 'aplicada' ? (
+                <Marca dentro feita rotulo={`${L.titulo}: aplicada`} />
+              ) : p.estado === 'aberta' ? (
+                <Marca dentro rotulo={`${L.titulo}: entra no Aplicar. Toque para tirar`} aoTocar={mexendo ? undefined : () => aoTirar(p.id)} />
+              ) : p.estado === 'dispensada' && !dispensado ? (
+                <Marca dentro={false} rotulo={`${L.titulo}: fica de fora. Toque para voltar`} aoTocar={mexendo ? undefined : () => aoVoltar(p.id)} />
               ) : null}
             </View>
-          ),
-        )}
+          );
+        })}
       </View>
+      <Escolhas escolhas={escolhas.slice(1)} propostas={argsAbertas} aoEscolher={escolher} />
+      {soma && !dispensado ? (
+        <>
+          <View style={[s.divisor, { backgroundColor: cores.linha }]} />
+          <View style={s.total}>
+            <Text style={[s.totalTexto, { color: cores.texto }]}>{soma.texto}</Text>
+            {soma.cada ? <Text style={[s.minutos, { color: cores['texto-suave'] }]}>{soma.cada}</Text> : null}
+          </View>
+        </>
+      ) : null}
       {semVolta ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Concluir tarefa não tem desfazer por aqui.</Text> : null}
       {dispensado ? (
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>Deixado de lado.</Text>
       ) : editando ? null /* enquanto uma linha está aberta, o Aplicar some (como no cartão único): o que se digita só vale depois do Pronto */ : aplicar.length || aplicando ? (
-        <View style={s.duas}>
-          {desfazer.length ? (
+        desfazer.length ? (
+          <View style={s.duas}>
             <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo || aplicando} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
-          ) : (
-            <BotaoSeda titulo="Agora não" contorno disabled={aplicando} onPress={aoDispensar} />
-          )}
-          <BotaoSeda titulo={feitas ? 'Aplicar o resto' : tiradas ? `Aplicar ${aplicar.length}` : 'Aplicar tudo'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
-        </View>
+            <BotaoSeda titulo="Aplicar o resto" enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+          </View>
+        ) : (
+          /* um Aplicar só, largo (print 8-ia-proposta); "Agora não" fica como link embaixo */
+          <View style={s.aplicarSo}>
+            <BotaoSeda titulo={feitas ? 'Aplicar o resto' : 'Aplicar'} enviando={aplicando} disabled={desfazendo} onPress={aoAplicar} rotulo={`Aplicar ${aplicar.length} mudanças`} />
+            <Pressable accessibilityRole="button" onPress={aoDispensar} disabled={aplicando} style={s.agoraNao}>
+              <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+            </Pressable>
+          </View>
+        )
       ) : desfazer.length ? (
         <View style={s.duas}>
           <BotaoSeda titulo="Desfazer tudo" contorno enviando={desfazendo} disabled={desfazendo} onPress={aoDesfazer} rotulo={`Desfazer as ${desfazer.length} mudanças aplicadas`} />
@@ -398,7 +473,8 @@ export default function Pedir() {
   }, [recolhido, menos, fecho]);
   const altSugestoes = useSharedValue(0);
   const altUso = useSharedValue(0);
-  const baixoAberto = insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5];
+  /* sem o menu de baixo no chat (Gus 10/12/2026, mais espaço): o rodapé aberto só deixa a folga das sugestões */
+  const baixoAberto = insets.bottom + ESPACO_SEDA[3];
   const baixoCompacto = insets.bottom + ESPACO_SEDA[2];
   const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
   const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
@@ -451,9 +527,12 @@ export default function Pedir() {
     if (!aceito) return;
     setPensando(true);
     setParcial('');
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined);
+    // as últimas conversas guardadas no aparelho vão junto, para a IA não começar do zero (Gus 10/12/2026)
+    const recentes = eu ? await recentesParaEnviar(eu, conversaId.current).catch(() => []) : [];
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes);
     setPensando(false);
     setParcial('');
+    if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
@@ -487,7 +566,9 @@ export default function Pedir() {
   const pedidos = new Set(ms.filter(m => m.papel === 'pessoa').map(m => m.texto.toLowerCase()));
   /* sem próximos pedidos na resposta: o que está acontecendo na casa (conta vencendo, lista cheia...) e os de costume pela hora */
   const doDia = useMemo(() => (eu && !carregando ? sugestoesDoChat(dados, eu, hojeLocal(), dados.casa.sozinho, new Date().getHours()) : []), [dados, eu, carregando]);
-  const botoes = (ultima?.acoes?.length ? ultima.acoes : doDia).filter(t => !pedidos.has(t.toLowerCase()));
+  /* conversando, só os próximos pedidos que a última resposta trouxe, ligados à conversa (Gus 10/12/2026: "referentes ao contexto da
+     conversa e mudar conforme as respostas"); os do dia (genéricos) só com a conversa vazia */
+  const botoes = (ms.length ? (ultima?.acoes ?? []) : doDia).filter(t => !pedidos.has(t.toLowerCase()));
 
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
@@ -498,6 +579,7 @@ export default function Pedir() {
     const r = criar({ kind: 'habit', title: a.titulo, target: a.vezes, period: a.periodo, private: true }, { nome: a.titulo, hora: a.hora ?? null });
     if (!r.g) return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'falhou', nota: 'Não deu para criar o hábito agora.' }));
     desfazerHabito.current.set(p.id, r.desfazer);
+    medirIA('aplicou', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicada', nota: 'Hábito criado.', desfazer: { bloco: 'criar_habito', args: {} } }));
   };
 
@@ -509,7 +591,7 @@ export default function Pedir() {
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'aplicando' }));
     const r = await aplicarNoServidor(p.bloco, p.args, origem.casa);
     mudarProposta(m.id, p.id, x => (r.ok ? { ...x, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...x, estado: 'falhou', nota: r.texto }));
-    if (r.ok) recarregar();
+    if (r.ok) (medirIA('aplicou', [p]), recarregar());
   };
 
   const desfazer = async (m: MensagemChat, p: PropostaNaConversa) => {
@@ -517,6 +599,7 @@ export default function Pedir() {
       const f = desfazerHabito.current.get(p.id);
       if (!f) return aviso('Para desfazer este hábito, apague-o em Hábitos.');
       f();
+      medirIA('desfez', [p]);
       return mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     }
     if (!p.desfazer || travaDesfazer.current.has(p.id)) return;
@@ -528,6 +611,7 @@ export default function Pedir() {
     travaDesfazer.current.delete(p.id);
     setDesfazendo(new Set(travaDesfazer.current));
     if (!r.ok) return aviso(r.texto || 'Não deu para desfazer agora.');
+    medirIA('desfez', [p]);
     mudarProposta(m.id, p.id, x => ({ ...x, estado: 'desfeita', desfazer: null }));
     recarregar();
   };
@@ -555,6 +639,7 @@ export default function Pedir() {
         if (!r) return p;
         return r.ok ? { ...p, estado: 'aplicada', nota: r.texto, desfazer: r.desfazer } : { ...p, estado: 'falhou', nota: r.texto };
       });
+      medirIA('aplicou', servidor.filter((_, i) => rs[i]?.ok));
       if (rs.some(r => r.ok)) recarregar();
     }
     travaPacote.current.delete(m.id);
@@ -583,6 +668,7 @@ export default function Pedir() {
       if (rs.some(r => r.ok)) recarregar();
     }
     if (habitoSemVolta) aviso('Para desfazer o hábito, apague-o em Hábitos.');
+    medirIA('desfez', lista.filter(p => desfeitas.has(p.id)));
     mudarVarias(m.id, p => (desfeitas.has(p.id) ? { ...p, estado: 'desfeita', desfazer: null } : p));
   };
 
@@ -622,7 +708,7 @@ export default function Pedir() {
         <FundoLuz modo={modo} cor={cor} />
       </View>
       {/* o alto fica parado (retorno de teste 06/12: a conversa abre no fim e o menu das conversas sumia lá em cima) */}
-      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] }}>
+      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4] }}>
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
             <ChevronLeft color={cores.texto} size={tam(22)} strokeWidth={2.2} />
@@ -654,13 +740,16 @@ export default function Pedir() {
           segurar();
           rolagem.current?.scrollToEnd({ animated: true });
         }}
-        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
-        <View>
-          <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
-          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
-            O que a casa precisa?
-          </Text>
-        </View>
+        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
+        {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
+        {!ms.length || semIA ? (
+          <View>
+            <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
+            <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
+              O que a casa precisa?
+            </Text>
+          </View>
+        ) : null}
 
         {semIA ? (
           /* a IA é do Plus (Gus 06/12/2026): no Grátis, um exemplo de conversa apagado (o que a pessoa está perdendo, Gus 20:02Z)
@@ -723,10 +812,19 @@ export default function Pedir() {
                     desfazendo={desfazendo.has(m.id)}
                     aoAplicar={() => aplicarPacote(m)}
                     aoDesfazer={() => desfazerPacote(m)}
-                    aoDispensar={() => mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p))}
-                    aoTirar={pid => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, estado: 'dispensada' } : x))}
+                    aoDispensar={() => {
+                      medirIA('dispensou', (m.propostas ?? []).filter(p => p.estado === 'aberta' || p.estado === 'falhou'));
+                      mudarVarias(m.id, p => (p.estado === 'aberta' || p.estado === 'falhou' ? { ...p, estado: 'dispensada' } : p));
+                    }}
+                    aoTirar={pid => {
+                      medirIA('dispensou', (m.propostas ?? []).filter(p => p.id === pid && p.estado === 'aberta'));
+                      mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, estado: 'dispensada' } : x));
+                    }}
                     aoVoltar={pid => mudarProposta(m.id, pid, x => (x.estado === 'dispensada' ? { ...x, estado: 'aberta' } : x))}
-                    aoEditar={(pid, args, resumo) => mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
+                    aoEditar={(pid, args, resumo) => {
+                      medirIA('editou', (m.propostas ?? []).filter(p => p.id === pid && p.estado === 'aberta'));
+                      mudarProposta(m.id, pid, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x));
+                    }}
                   />
                 ) : m.propostas?.map(p => (
                   <CartaoProposta
@@ -735,14 +833,24 @@ export default function Pedir() {
                     desfazendo={desfazendo.has(p.id)}
                     aoAplicar={() => aplicar(m, p)}
                     aoDesfazer={() => desfazer(m, p)}
-                    aoDispensar={() => mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' }))}
-                    aoEditar={(args, resumo) => mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x))}
+                    aoDispensar={() => (medirIA('dispensou', [p]), mudarProposta(m.id, p.id, x => ({ ...x, estado: 'dispensada' })))}
+                    aoEditar={(args, resumo) => (medirIA('editou', [p]), mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x)))}
                   />
                 ))}
               </View>
             ),
           )
         )}
+        {/* os próximos pedidos, embaixo da última resposta (Gus 10/12/2026: em cima do campo, cobriam a mensagem enviada) */}
+        {liberado && !semIA && !pensando && ms.length && ms[ms.length - 1].papel === 'homya' && botoes.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
+            {botoes.map(t => (
+              <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
         {pensando && parcial ? (
           <View style={s.resposta}>
             <View style={s.quem}>
@@ -764,8 +872,10 @@ export default function Pedir() {
       </ScrollView>
 
       {liberado && !semIA ? (
-        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[6] }, rodapeAnim]}>
-          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
+        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[4] }, rodapeAnim]}>
+          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa. Só com a
+              conversa vazia: conversando, ficam embaixo da última resposta, para não cobrir a mensagem enviada (Gus 10/12/2026) */}
+          {!ms.length ? (
           <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
             <View style={s.abaixoDasSugestoes} onLayout={e => (altSugestoes.value = e.nativeEvent.layout.height)}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
@@ -777,6 +887,7 @@ export default function Pedir() {
               </ScrollView>
             </View>
           </Animated.View>
+          ) : null}
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
@@ -906,15 +1017,25 @@ const s = StyleSheet.create({
   fonteTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   linhas: { marginTop: ESPACO_SEDA[3], gap: ESPACO_SEDA[3] },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
-  marca: { width: tam(18), height: tam(22), alignItems: 'center', justifyContent: 'center' },
-  ponto: { width: tam(6), height: tam(6), borderRadius: tam(3) },
   linhaTexto: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },
   notaLinha: { marginTop: tam(2), fontSize: tam(14), fontFamily: FONTE.regular },
   duas: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[4] },
   vazio: { flex: 1 },
-  tirar: { minWidth: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginTop: -tam(11), marginRight: -tam(10) },
   riscada: { textDecorationLine: 'line-through' },
-  voltarLinha: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  /* o cartão com escolhas (print 8-ia-proposta): linhas mais juntas, minutos e a marca à direita, o total e um Aplicar largo */
+  linhasJuntas: { marginTop: ESPACO_SEDA[1] },
+  linhaPacote: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque + tam(4) },
+  rotuloGrupo: { marginTop: ESPACO_SEDA[3], fontSize: tam(14), fontFamily: FONTE.regular },
+  minutos: { fontSize: tam(15), fontFamily: FONTE.regular },
+  divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
+  total: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
+  totalTexto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.media },
+  aplicarSo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[1] },
+  agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
+  agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  itens: { marginTop: ESPACO_SEDA[2] },
+  item: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
+  itemNome: { flex: 1, fontSize: tam(16), fontFamily: FONTE.regular },
   edicao: { borderRadius: RAIO_SEDA.campo, padding: ESPACO_SEDA[3], gap: ESPACO_SEDA[2] },
   lado: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   rotuloCampo: { fontSize: tam(13), fontFamily: FONTE.media, marginBottom: tam(4), marginLeft: tam(2) },

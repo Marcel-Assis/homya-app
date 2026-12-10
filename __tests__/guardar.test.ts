@@ -1,5 +1,5 @@
 /* Guardar e quitar: o que já tem (lançamentos e a conta ligada), a visão, o ritmo e a conta "Guardar" (js/goals.js do PWA) */
-import { guardarDaVista, guardarPorMes, pagamentosQueContam, progresso, ritmo, type Lancamento, type Objetivo } from '../src/dados/regras/guardar';
+import { dividaDoTopo, guardarDaVista, guardarPorMes, pagamentosQueContam, progresso, ritmo, type Lancamento, type Objetivo } from '../src/dados/regras/guardar';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
 const obj = (o: Partial<Objetivo>): Objetivo => ({
@@ -91,4 +91,24 @@ test('guardar todo mês: o valor escrito ou o alvo dividido pelos meses; parcela
 test('os pagamentos recentes valem sobre a cópia velha', () => {
   const novo = pg('p1', 'b1', 250, '2026-10-01');
   expect(pagamentosQueContam([novo], [pg('p1', 'b1', 200, '2026-10-01', false), pg('p0', 'b1', 200, '2026-01-01')])).toEqual([novo, pg('p0', 'b1', 200, '2026-01-01')]);
+});
+
+test('a dívida do topo de Finanças: a mais perto de acabar, parcelas pagas e "+N" (EST-27)', () => {
+  const conta = { id: 'b1', installments: 12 } as Conta;
+  const cartao = obj({ id: 'g1', title: 'Cartão Nubank', kind: 'debt', bill_id: 'b1', target: 3000 });
+  const emprestimo = obj({ id: 'g2', title: 'Empréstimo', kind: 'debt', target: 5000 });
+  const viagem = obj({ id: 'g3', title: 'Viagem', kind: 'save', target: 1000 });
+  const pagos = ['2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01'].map((m, i) => pg(`p${i}`, 'b1', 250, m));
+  const prog = (g: Objetivo) => progresso(g, g.id === 'g2' ? [{ ...lanc(500), goal_id: 'g2' }] : [], pagos, [conta]);
+  expect(dividaDoTopo([viagem, emprestimo, cartao], prog)).toEqual({
+    id: 'g1',
+    titulo: 'Cartão Nubank',
+    contagem: '6 de 12',
+    parte: 0.5,
+    detalhe: 'faltam R$ 1.500,00 · +1 dívida',
+  });
+  // sem conta parcelada: a porcentagem; quitada ou sem dívida: nada
+  expect(dividaDoTopo([emprestimo], prog)).toMatchObject({ contagem: '10%', detalhe: 'faltam R$ 4.500,00' });
+  expect(dividaDoTopo([viagem], prog)).toBeNull();
+  expect(dividaDoTopo([obj({ kind: 'debt', target: 100 })], g => progresso(g, [lanc(100)], [], []))).toBeNull();
 });

@@ -40,13 +40,13 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (8 arquivos, 615 linhas)
+## Código (8 arquivos, 627 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/avisos.ts` | 221 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
+| `src/dados/avisos.ts` | 233 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
 | `src/components/Sino.tsx` | 171 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
 | `src/dados/regras/avisos.ts` | 89 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos |
 | `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |
@@ -63,7 +63,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/avisos.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/pwa.test.ts`. Rodar: `npx jest __tests__/avisos.test.ts __tests__/bolinhas.test.ts __tests__/pwa.test.ts`.
+`__tests__/avisos.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/pwa.test.ts`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/avisos.test.ts __tests__/bolinhas.test.ts __tests__/pwa.test.ts __tests__/uso.test.ts`.
 
 ## Oportunidades de evolução (4)
 

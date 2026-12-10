@@ -91,6 +91,7 @@ export const FERRAMENTAS: Ferramenta[] = [
         revezar: REVEZAR,
         comodo: COMODO,
         passos: PASSOS,
+        minutos: { type: 'integer', minimum: 1, maximum: 240, description: 'quanto tempo leva uma vez, em minutos (estimativa; o cartão mostra, o Homya não guarda)' },
       },
       required: ['titulo'],
       additionalProperties: false,
@@ -1626,7 +1627,7 @@ export const textoDaMemoria = (ms: { id: string; categoria: string; chave: strin
    cfg.pauses ([de, até | null]); registrar é uma linha em goal_entries no dia (nunca no futuro). Tarefa ligada ao hábito não é concluída aqui. */
 /** Os tipos em que registrar é somar um número numa linha do dia (água, luta e os especiais têm registro próprio no app). */
 export const REGISTRAVEIS = ['habit', 'count', 'number', 'save', 'debt'];
-const TIPOS_NOVA_META: Record<string, string> = { guardar: 'save', numero: 'number', contar: 'count' };
+const TIPOS_NOVA_META: Record<string, string> = { guardar: 'save', numero: 'number', contar: 'count', divida: 'debt' };
 const QUANTO = { type: 'number', minimum: -99999999, maximum: 99999999 };
 FERRAMENTAS.push(
   {
@@ -1703,8 +1704,10 @@ FERRAMENTAS.push(
     name: 'criar_meta',
     title: 'Criar meta',
     description:
-      'Cria uma meta: guardar (juntar dinheiro, alvo em reais), numero (chegar num valor medido, ex.: peso 70 kg, com o valor de hoje em inicio) ou contar ' +
-      '(fazer algo N vezes no total, ex.: ler 12 livros). Prazo opcional. Por padrão é só da pessoa.',
+      'Cria uma meta: guardar (juntar dinheiro, alvo em reais), numero (chegar num valor medido, ex.: peso 70 kg, com o valor de hoje em inicio), contar ' +
+      '(fazer algo N vezes no total, ex.: ler 12 livros) ou divida (quitar uma dívida: alvo = quanto ainda deve, em reais; aparece em Finanças › Guardar e quitar ' +
+      'e vai completando a cada pagamento). Na divida, com quanto paga por mês (por_mes), o Homya cria a conta da parcela que se repete (no dia_vencimento, ' +
+      'padrão hoje) e cada pagamento dela abate a dívida; ou ligue a uma conta que já existe com conta_id (pegue em ver_contas). Prazo opcional. Por padrão é só da pessoa.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1714,6 +1717,9 @@ FERRAMENTAS.push(
         unidade: { type: 'string', maxLength: 20, description: 'ex.: kg, livros, km; vazio no guardar' },
         inicio: { type: 'number', minimum: -9999999, maximum: 99999999, description: 'só no numero: o valor de hoje' },
         prazo: { type: 'string', description: 'AAAA-MM-DD' },
+        por_mes: { type: 'number', exclusiveMinimum: 0, maximum: 9999999, description: 'só na divida: quanto paga por mês (cria a conta da parcela)' },
+        dia_vencimento: { type: 'integer', minimum: 1, maximum: 31, description: 'só na divida com por_mes: o dia da parcela' },
+        conta_id: { type: 'string', description: 'só na divida: a conta que já existe e paga a dívida (ver_contas)' },
         so_minha: { type: 'boolean', default: true },
       },
       required: ['titulo', 'tipo', 'alvo'],
@@ -1802,15 +1808,25 @@ export function lerRegistro(a: Json, g: { kind: string; title: string }, hoje: s
   return { id, quantidade: Math.round(q * 100) / 100, dia, nota };
 }
 /** criar_meta: a linha nova de goals. */
-export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: string; target: number; unit: string | null; start_value: number | null; due: string | null; private: boolean } | Erro {
+/* a dívida pode trazer a parcela (por_mes: a conta nova que se repete, parcelada até acabar) ou a conta que já existe (conta_id) */
+export type ParcelaDaDivida = { valor: number; dia: number; parcelas: number | null };
+export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: string; target: number; unit: string | null; start_value: number | null; due: string | null; private: boolean; parcela: ParcelaDaDivida | null; conta: string | null } | Erro {
   const titulo = texto(a.titulo, 60);
   if (!titulo) return { erro: 'O nome tem de 1 a 60 letras.' };
   const kind = TIPOS_NOVA_META[String(a.tipo)];
-  if (!kind) return { erro: 'O tipo é guardar, numero ou contar.' };
+  if (!kind) return { erro: 'O tipo é guardar, numero, contar ou divida.' };
+  const divida = kind === 'debt';
+  if (!divida && (a.por_mes !== undefined || a.conta_id !== undefined || a.dia_vencimento !== undefined)) return { erro: 'por_mes, dia_vencimento e conta_id são só da divida.' };
+  if (a.por_mes !== undefined && a.conta_id !== undefined) return { erro: 'Use por_mes (conta nova) ou conta_id (conta que já existe), não os dois.' };
+  let conta: string | null = null;
+  if (a.conta_id !== undefined) {
+    conta = lerId(a.conta_id);
+    if (!conta) return { erro: 'conta_id inválido: pegue o id em ver_contas.' };
+  }
   const alvo = Number(a.alvo);
   if (!(alvo > 0) || alvo >= 1e8) return { erro: 'O alvo é um número maior que zero.' };
-  const unit = kind === 'save' ? null : a.unidade === undefined || a.unidade === '' ? null : texto(a.unidade, 20);
-  if (kind !== 'save' && a.unidade !== undefined && a.unidade !== '' && !unit) return { erro: 'A unidade tem até 20 letras.' };
+  const unit = kind === 'save' || kind === 'debt' ? null : a.unidade === undefined || a.unidade === '' ? null : texto(a.unidade, 20);
+  if (kind !== 'save' && kind !== 'debt' && a.unidade !== undefined && a.unidade !== '' && !unit) return { erro: 'A unidade tem até 20 letras.' };
   let start_value: number | null = null;
   if (kind === 'number' && a.inicio !== undefined) {
     start_value = Number(a.inicio);
@@ -1822,7 +1838,20 @@ export function lerNovaMeta(a: Json, hoje: string): { titulo: string; kind: stri
     if (a.prazo < hoje) return { erro: 'O prazo já passou.' };
     due = a.prazo;
   }
-  return { titulo, kind, target: Math.round(alvo * 100) / 100, unit, start_value, due, private: a.so_minha !== false };
+  const target = Math.round(alvo * 100) / 100;
+  let parcela: ParcelaDaDivida | null = null;
+  if (a.por_mes !== undefined) {
+    const v = Number(a.por_mes);
+    if (!(v > 0) || v >= 1e7) return { erro: 'por_mes é um valor maior que zero.' };
+    const valor = Math.round(v * 100) / 100;
+    if (valor > target) return { erro: 'A parcela (por_mes) não pode passar do total da dívida.' };
+    const dia = a.dia_vencimento === undefined ? Number(hoje.slice(8, 10)) : Number(a.dia_vencimento);
+    if (!Number.isInteger(dia) || dia < 1 || dia > 31) return { erro: 'dia_vencimento vai de 1 a 31.' };
+    /* parcelada até acabar (o banco aceita de 2 a 120); com uma parcela só, ou mais de 120, a conta se repete sem fim e a pessoa encerra */
+    const n = Math.ceil(target / valor - 1e-9);
+    parcela = { valor, dia, parcelas: n >= 2 && n <= 120 ? n : null };
+  } else if (a.dia_vencimento !== undefined) return { erro: 'dia_vencimento só vale com por_mes.' };
+  return { titulo, kind, target, unit, start_value, due, private: a.so_minha !== false, parcela, conta };
 }
 /** O fim da última pausa (null = sem data ou sem pausa). */
 export const pausaAteDe = (cfg: Json | null) => (Array.isArray(cfg?.pauses) ? ((cfg!.pauses as [string, string | null][]).at(-1)?.[1] ?? null) : null);

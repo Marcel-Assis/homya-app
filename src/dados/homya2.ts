@@ -22,7 +22,7 @@ export function useHomya2Liberado() {
   return sessao?.user.app_metadata?.homya_2 === true;
 }
 
-/** A IA do Homya no app (o chat e o campo das abas que leva a ele): o Plus tem a cota do plano e o Grátis, 3 pedidos de boas-vindas,
+/** A IA do Homya no app (o chat e o campo das abas que leva a ele): o Plus tem a cota do plano e o Grátis, nenhum pedido (DEC-M-062, Gus 10/12/2026; antes eram 3 de boas-vindas,
  *  uma vez só (Gus 06/12/2026, DEC-M-052, v202). Por isso o chat abre para todos; quando os pedidos do Grátis acabam, o chat mostra o
  *  convite do Plus (pedir.tsx). O servidor confere a cota. */
 export function useIALiberada() {

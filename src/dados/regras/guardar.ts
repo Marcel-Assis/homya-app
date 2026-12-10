@@ -127,3 +127,26 @@ export const pagamentosQueContam = (recentes: Pagamento[], velhos: Pagamento[]) 
   const ids = new Set(recentes.map(p => p.id));
   return [...recentes, ...velhos.filter(p => !ids.has(p.id))];
 };
+
+/* A dívida no cartão do topo de Finanças (Gus 10/12/2026, EST-27): só com dívida ativa, a mais perto de acabar; com mais de uma, "+N".
+   Ligada a uma conta parcelada, conta as parcelas pagas ("6 de 12"); senão, a porcentagem paga. */
+export type DividaDoTopo = { id: string; titulo: string; contagem: string; parte: number; detalhe: string };
+export function dividaDoTopo(gs: Objetivo[], prog: (g: Objetivo) => Progresso): DividaDoTopo | null {
+  const ativas = gs
+    .filter(g => g.kind === 'debt' && ehGuardar(g))
+    .map(g => ({ g, P: prog(g) }))
+    .filter(x => x.P.alvo > 0 && x.P.resta > 0);
+  if (!ativas.length) return null;
+  ativas.sort((a, b) => b.P.pct - a.P.pct || a.P.resta - b.P.resta || a.g.title.localeCompare(b.g.title));
+  const { g, P } = ativas[0];
+  const parcelas = P.conta?.installments ?? 0;
+  const pagas = parcelas ? Math.min(parcelas, P.log.filter(v => v.conta).length) : 0;
+  const mais = ativas.length - 1;
+  return {
+    id: g.id,
+    titulo: g.title,
+    contagem: parcelas ? `${pagas} de ${parcelas}` : `${Math.floor(Math.min(1, P.pct) * 100)}%`,
+    parte: Math.min(1, P.pct),
+    detalhe: `faltam ${brl(P.resta)}${mais ? ` · +${mais} dívida${mais > 1 ? 's' : ''}` : ''}`,
+  };
+}

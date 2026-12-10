@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
+import { semInternos } from './regras/escolhasDoCartao';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
 /* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
@@ -41,7 +42,7 @@ export function lerDestaque(v: unknown): Destaque | null {
 const idsDa = (args: Record<string, unknown>) =>
   Object.entries(args).filter(([k, v]) => k.endsWith('_id') && typeof v === 'string').map(([k, v]) => `${k} ${v}`).join(', ');
 
-export const MAX_LETRAS = 600; // o mesmo limite do servidor (chat.ts)
+export const MAX_LETRAS = 2000; // o mesmo limite do servidor (chat.ts): dá para colar a lista da planilha ou um extrato (Gus 10/12/2026)
 const GUARDAR = 60; // mensagens que ficam no aparelho
 const chave = (eu: string) => `homya.h2.chat.${eu}`;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -155,6 +156,24 @@ export function historicoParaEnviar(ms: MensagemChat[]) {
       m.propostas?.length ? `(Propostas: ${m.propostas.map(p => `${p.resumo} [${p.estado}]${idsDa(p.args) ? ` {${p.bloco}: ${idsDa(p.args)}}` : ''}`).join('; ')})` : '',
     ].filter(Boolean).join('\n'),
   }));
+}
+
+/* Lembrar das últimas conversas (Gus 10/12/2026, lote A da "IA menos limitada"): conversa nova começava do zero. Vai o título,
+   o dia e o que ficou de cada uma das 3 últimas (o que a pessoa pediu e o que foi aplicado), já guardadas neste aparelho. */
+export type Recente = { titulo: string; quando: string; resumo: string };
+export const MAX_RECENTES = 3;
+const ESTADO_NO_RESUMO: Partial<Record<EstadoProposta, string>> = { aplicada: 'aplicado', desfeita: 'desfeito', dispensada: 'não quis', aberta: 'não aplicado' };
+/** O que ficou de uma conversa, curto: os pedidos da pessoa e as propostas com o que ela fez com cada uma. */
+export function resumoDaConversa(ms: MensagemChat[]): string {
+  const pedidos = ms.filter(m => m.papel === 'pessoa' && !m.falha).map(m => m.texto.replace(/\s+/g, ' ').trim().slice(0, 120)).slice(-3);
+  const props = ms.flatMap(m => m.propostas ?? []).filter(p => ESTADO_NO_RESUMO[p.estado]).slice(-6)
+    .map(p => `${p.resumo} (${ESTADO_NO_RESUMO[p.estado]})`);
+  return [pedidos.length ? `pediu: ${pedidos.join(' / ')}` : '', props.length ? `cartões: ${props.join('; ')}` : ''].filter(Boolean).join('. ').slice(0, 700);
+}
+export async function recentesParaEnviar(eu: string, atual: string): Promise<Recente[]> {
+  const lista = (await lerConversas(eu)).filter(c => c.id !== atual).slice(0, MAX_RECENTES);
+  const rs = await Promise.all(lista.map(async c => ({ titulo: c.titulo, quando: String(c.em).slice(0, 10), resumo: resumoDaConversa(await lerConversaLocal(eu, c.id)) })));
+  return rs.filter(r => r.resumo);
 }
 
 const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -272,7 +291,7 @@ export async function buscarUso(): Promise<UsoIA | null> {
 
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
  *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
-export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu'): Promise<MensagemChat> {
+export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu', recentes: Recente[] = []): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = [], destaque: Destaque | null = null): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
@@ -282,7 +301,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
     ...(falha ? { falha } : {}),
   });
   const semRede = () => resposta('Não consegui falar com o Homya agora. Confira a internet e tente de novo.', [], [], true);
-  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}) };
+  const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}), ...(recentes.length ? { recentes } : {}) };
   try {
     let data: Record<string, unknown> | null = null;
     if (aoParcial) data = await perguntarAosPoucos(corpo, aoParcial).catch(() => null);
@@ -304,7 +323,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
 /** Aplica no servidor uma proposta (ou o caminho de volta dela). */
 export async function aplicarNoServidor(bloco: string, args: Record<string, unknown>, casa: string | null): Promise<{ ok: boolean; texto: string; desfazer: Desfazer }> {
   try {
-    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: { bloco, args }, ...(casa ? { casa } : {}) } });
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: { bloco, args: semInternos(args) }, ...(casa ? { casa } : {}) } });
     if (error || !data) return { ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null };
     return { ok: !!data.ok, texto: String(data.texto ?? ''), desfazer: data.desfazer ?? null };
   } catch {
@@ -319,7 +338,7 @@ export async function aplicarLoteNoServidor(itens: { bloco: string; args: Record
   const falhou = (): ResultadoAplicar[] => itens.map(() => ({ ok: false, texto: 'Não deu para aplicar agora. Tente de novo.', desfazer: null }));
   if (!itens.length) return [];
   try {
-    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens, ...(casa ? { casa } : {}) } });
+    const { data, error } = await supabase.functions.invoke('homya-mcp/chat', { body: { aplicar: itens.map(i => ({ bloco: i.bloco, args: semInternos(i.args) })), ...(casa ? { casa } : {}) } });
     if (error || !data || !Array.isArray(data.resultados) || data.resultados.length !== itens.length) return falhou();
     return (data.resultados as Partial<ResultadoAplicar>[]).map(r => ({ ok: !!r?.ok, texto: String(r?.texto ?? ''), desfazer: r?.desfazer ?? null }));
   } catch {
@@ -426,12 +445,33 @@ export function editarProposta(p: Pick<Proposta, 'bloco' | 'args'>, valores: Rec
 const dmBr = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
 const reaisBr = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 const aspas = (s: unknown) => (typeof s === 'string' && s.trim() ? `"${s.trim().slice(0, 60)}"` : '');
-/** A frase do cartão depois de editar (as mesmas palavras do resumoDaProposta do servidor, só para os blocos editáveis). */
+/* quem faz e os passos, com as mesmas palavras do servidor (vez e passosNoResumo em chat.ts) */
+const nomesBr = (v: unknown) => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => (x as string).trim().slice(0, 30)) : []);
+const vezBr = (a: Record<string, unknown>) => {
+  const r = nomesBr(a.revezar);
+  if (r.length >= 2) return `, revezando: ${r.join(', ')}`;
+  if (Array.isArray(a.revezar) && !r.length && a.quem_faz === undefined) return ', sem revezamento';
+  if (typeof a.quem_faz === 'string') return a.quem_faz.trim() ? `, quem faz: ${a.quem_faz.trim().slice(0, 30)}` : ', sem responsável';
+  return '';
+};
+const passosBr = (a: Record<string, unknown>) => {
+  if (!Array.isArray(a.passos)) return '';
+  const ps = a.passos.filter((x): x is string => typeof x === 'string');
+  return ps.length ? ` (passos: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? '…' : ''})` : ' (sem passos)';
+};
+/** A frase do cartão depois de editar ou de trocar uma pílula (as mesmas palavras do resumoDaProposta do servidor). */
 export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: string): string {
   const quando = [a.dia ? `em ${dmBr(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (bloco) {
-      case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}`;
+      case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vezBr(a)}${passosBr(a)}`;
+      case 'criar_meta':
+        if (a.tipo === 'divida') return `Quitar a dívida ${aspas(a.titulo)}: ${reaisBr(a.alvo)}${a.por_mes ? `, pagando ${reaisBr(a.por_mes)} por mês${a.dia_vencimento ? ` no dia ${a.dia_vencimento}` : ''}` : a.conta_id ? ', pela conta que já existe' : ''}${a.prazo ? ` até ${dmBr(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+        return `Criar a meta ${aspas(a.titulo)}: ${a.tipo === 'guardar' ? reaisBr(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dmBr(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
+      case 'adicionar_compras': {
+        const itens = Array.isArray(a.itens) ? a.itens.map(i => (typeof i === 'string' ? i : (i as Record<string, unknown>)?.nome)).filter(x => typeof x === 'string') : [];
+        return `Pôr na lista: ${itens.slice(0, 6).join(', ')}${itens.length > 6 ? '…' : ''}`;
+      }
       case 'criar_compromisso': return `Marcar ${aspas(a.titulo)}${quando ? ' ' + quando : ''}`;
       case 'criar_habito': return `Criar o hábito ${aspas(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
       case 'criar_conta': return `Criar a conta ${aspas(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reaisBr(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;

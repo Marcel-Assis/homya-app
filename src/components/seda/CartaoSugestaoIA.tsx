@@ -1,0 +1,220 @@
+/* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/2026) (Gus 10/12/2026, EST-31; prints em project-files/estrategia/prints-gpt-seda/ia-*.png).
+   As regras e os textos ficam em src/dados/regras/cartaoDaIA.ts: aparecer não gasta pedido; o toque abre o chat com o pedido já
+   enviado. "Agora não" esconde aquele caso por 30 dias, só neste aparelho. No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
+   do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ChevronRight, Sparkles } from 'lucide-react-native';
+
+import { BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { useTravas } from '@/components/eu/Plus';
+import { useGuardar } from '@/components/dinheiro/Guardar';
+import { useDados } from '@/dados/dados';
+import { useUsoGuardado } from '@/dados/usoIA';
+import { medir } from '@/dados/uso';
+import { PLAN_IA } from '@/dados/regras/planos';
+import { ritmo } from '@/dados/regras/guardar';
+import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
+import { useDadosDinheiro } from '@/dados/dinheiro';
+import { mesChave } from '@/lib/datas';
+import { comodosDe } from '@/dados/regras/casa';
+import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
+import { gravar, ler } from '@/lib/guardado';
+import { hojeStr } from '@/lib/datas';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
+
+const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
+
+/* jeito: 'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
+export type JeitoDoCartao = 'cartao' | 'faixa' | 'bolha';
+
+export function CartaoSugestaoIA({ tela, jeito = 'cartao' }: { tela: TelaDoCartao; jeito?: JeitoDoCartao }) {
+  const router = useRouter();
+  const aviso = useAviso();
+  const { cores } = useSeda();
+  const { dados, eu, carregando } = useDados();
+  const { gratis } = useTravas();
+  const uso = useUsoGuardado();
+  const guardar = useGuardar('tudo');
+  const dinheiro = useDadosDinheiro();
+  const [escondidos, setEscondidos] = useState<Record<string, string> | null>(null);
+  const [planos, setPlanos] = useState(false);
+  const [aberto, setAberto] = useState(false);
+  const chave = `homya-ia-cartao-fora-${eu ?? ''}`;
+  useEffect(() => {
+    if (eu) ler<Record<string, string>>(chave, {}).then(setEscondidos);
+  }, [eu, chave]);
+
+  const hoje = hojeStr();
+  const casos = useMemo(() => {
+    if (!eu || carregando) return [];
+    const dividas = guardar.lista.filter(g => g.kind === 'debt').map(g => ({ titulo: g.title, resta: guardar.prog(g).resta })).filter(x => x.resta > 0);
+    const guardarAtrasado = guardar.lista
+      .filter(g => g.kind === 'save' && g.created_by === eu)
+      .filter(g => ritmo(g, guardar.prog(g), hoje)?.estado === 'atencao')
+      .map(g => ({ titulo: g.title }));
+    const entrada = {
+      ...dados,
+      dividas,
+      guardarAtrasado,
+      guardando: guardar.lista.filter(g => g.kind === 'save' && g.created_by === eu && g.status === 'active').length,
+      /* o tipo do gasto como em Finanças: o escolhido ou o que o nome diz */
+      gastos: dados.gastos.map(g => ({ ...g, category: g.category ?? tipoDoGasto(g.title) })),
+      limites: dados.planoDinheiro?.l ?? {},
+      /* a verba do mercado só quando é do mês (a de cada ida ou da semana não compara com o mês) */
+      mercado: { verba: dados.mercado.periodo === 'month' ? dados.mercado.valor : null, dia: dados.mercado.dia },
+      comodos: comodosDe(dados.casa),
+      /* o mês como Finanças mostra (Codex #421): a renda, a sobra com contas, gastos, mercado e carro, e o total de cada tipo */
+      ...(tela === 'financas'
+        ? (() => {
+            const T = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'eu' : 'tudo');
+            return { mes: { renda: T.M.renda, sobra: T.sobra, tipos: T.tipos } };
+          })()
+        : {}),
+    };
+    return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
+  }, [tela, dados, dinheiro, eu, carregando, hoje]);
+  const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
+  if (!c) return null;
+
+  /* no Grátis (sem pedidos desde DEC-M-062): o convite do Plus; o presente de 14 dias vem como Plus (uso.plus) e segue com o cartão normal */
+  const semPlus = gratis || (!!uso && !uso.plus);
+  const limite = uso && !uso.plus ? uso.limite : PLAN_IA.gratis;
+  const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;
+  const G = semPlus ? textoDoGratis(c, restam, limite) : null;
+  const frase = G?.frase ?? `${c.fato} ${c.oferta}`;
+  const tocar = () => {
+    medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: G?.plus ? 'plus' : 'pedir' });
+    if (G?.plus) return setPlanos(true);
+    router.push({ pathname: '/pedir', params: { pedido: c.pedido, vez: String(Date.now()), ...(tela === 'pessoal' ? { de: 'eu' } : {}) } });
+  };
+  const agoraNao = () => {
+    medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: 'agora_nao' });
+    const antes = escondidos ?? {};
+    const novo = esconder(antes, c.id, hoje);
+    setEscondidos(novo);
+    gravar(chave, novo);
+    aviso('Esta sugestão volta daqui a 30 dias', {
+      desfazer: () => {
+        setEscondidos(antes);
+        gravar(chave, antes);
+      },
+    });
+  };
+  const corpo = (
+    <>
+      <Text style={[s.frase, { color: cores.texto }]}>{frase}</Text>
+      <View style={s.botoes}>
+        <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a IA`} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+          <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
+        </Pressable>
+      </View>
+    </>
+  );
+  const pilula = G ? (
+    <View style={[s.pilula, { backgroundColor: cores.superficie }]}>
+      <Text style={[s.pilulaTexto, { color: cores['texto-suave'] }]}>{G.pilula}</Text>
+    </View>
+  ) : null;
+  const janela = (
+    <JanelaSeda aberta={aberto} titulo={c.titulo} aoFechar={() => setAberto(false)}>
+      {pilula ? <View style={s.pilulaNaJanela}>{pilula}</View> : null}
+      {corpo}
+    </JanelaSeda>
+  );
+  const plus = planos ? <JanelaPlanos aberta motivo={frase} aoFechar={() => setPlanos(false)} /> : null;
+
+  if (jeito === 'faixa')
+    return (
+      <>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Sugestão da IA: ${c.fato}`} onPress={() => setAberto(true)}>
+          <CartaoVidro>
+            <View style={s.faixa}>
+              <Sparkles color={cores.texto} size={tam(18)} strokeWidth={2} />
+              <View style={s.faixaTextos}>
+                <Text style={[s.faixaRotulo, { color: cores['texto-suave'] }]}>IDEIA DA IA</Text>
+                <Text style={[s.faixaTexto, { color: cores.texto }]} numberOfLines={2}>
+                  {c.fato}
+                </Text>
+              </View>
+              <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+            </View>
+          </CartaoVidro>
+        </Pressable>
+        {janela}
+        {plus}
+      </>
+    );
+
+  if (jeito === 'bolha')
+    return (
+      <>
+        <View pointerEvents="box-none" style={s.bolhaLugar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`A IA tem uma ideia: ${c.fato}`}
+            onPress={() => setAberto(true)}
+            style={[s.bolha, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+            <Sparkles color={cores.texto} size={tam(16)} strokeWidth={2} />
+            <Text style={[s.bolhaTexto, { color: cores.texto }]} numberOfLines={1}>
+              {c.titulo}
+            </Text>
+            <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+          </Pressable>
+        </View>
+        {janela}
+        {plus}
+      </>
+    );
+
+  return (
+    <>
+      <CartaoVidro>
+        <View style={s.topo}>
+          <Sparkles color={cores.texto} size={tam(20)} strokeWidth={2} />
+          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={2}>
+            {c.titulo}
+          </Text>
+          {pilula}
+        </View>
+        {corpo}
+      </CartaoVidro>
+      {plus}
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
+  titulo: { flex: 1, fontSize: tam(18), fontFamily: FONTE.media },
+  pilula: { borderRadius: RAIO_SEDA.pilula, paddingHorizontal: ESPACO_SEDA[3], paddingVertical: tam(4) },
+  pilulaTexto: { fontSize: tam(13), fontFamily: FONTE.media },
+  frase: { marginTop: ESPACO_SEDA[3], fontSize: tam(16), lineHeight: tam(23), fontFamily: FONTE.regular },
+  botoes: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[1] },
+  agoraNao: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
+  agoraNaoTexto: { fontSize: tam(15), fontFamily: FONTE.media },
+  pilulaNaJanela: { alignItems: 'flex-start' },
+  faixa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  faixaTextos: { flex: 1, gap: tam(2) },
+  faixaRotulo: { fontSize: tam(12), letterSpacing: 1.2, fontFamily: FONTE.media },
+  faixaTexto: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
+  bolhaLugar: { position: 'absolute', left: 0, right: 0, bottom: tam(200), alignItems: 'center' },
+  bolha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ESPACO_SEDA[2],
+    minHeight: ESPACO_SEDA.toque,
+    maxWidth: '86%',
+    paddingHorizontal: ESPACO_SEDA[4],
+    borderRadius: RAIO_SEDA.pilula,
+    borderWidth: 1,
+  },
+  bolhaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.media },
+});

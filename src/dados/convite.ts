@@ -9,6 +9,7 @@ import { useAviso } from '@/components/ui';
 import { gravar, ler } from '@/lib/guardado';
 import { useDados } from './dados';
 import { useSessao } from './sessao';
+import { medir } from './uso';
 
 const PEDIR = 'homya-convidar';
 let ouvir: ((id: string | null) => void) | null = null;
@@ -34,12 +35,14 @@ export function useConvite() {
   const copiar = useCallback(async () => {
     if (!link) return;
     await Clipboard.setStringAsync(link);
+    medir('invite', { de: 'copiar' }); // o painel conta as casas que mandaram convite (aba Funil)
     aviso('Link do convite copiado');
   }, [link, aviso]);
   const mandar = useCallback(async () => {
     if (!link) return;
     try {
-      await Share.share({ message: `Entra na nossa casa “${nome}” no Homya, para dividirmos tarefas e compras: ${link}`, url: link, title: 'Convite para o Homya' });
+      const r = await Share.share({ message: `Entra na nossa casa “${nome}” no Homya, para dividirmos tarefas e compras: ${link}`, url: link, title: 'Convite para o Homya' });
+      if (r.action !== Share.dismissedAction) medir('invite', { de: 'link' });
     } catch {
       await copiar();
     }

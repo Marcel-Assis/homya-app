@@ -13,6 +13,8 @@ import { router } from 'expo-router';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from './fila';
 import { lerAparelho } from './instalar';
+import { medirNoPainel as medir } from './medicao';
+import { abaDoPainel, avisoTocadoNaWeb } from './uso-regras';
 import { bytesDaChave, CHAVE_DO_PUSH_WEB, destinoDoAviso, tokenValido, webPushDoAparelho, type EstadoAvisos, type WebPush } from './regras/avisos';
 import { supabase } from './supabase';
 
@@ -163,7 +165,9 @@ export function useAvisos() {
       const p = await Notification.requestPermission().catch(() => 'default' as NotificationPermission);
       if (p !== 'granted') return fim(p === 'denied' ? 'bloqueado' : 'desligado');
       await gravar(kDesligado, false);
-      return fim((await inscrever()) ? 'ligado' : 'indisponivel');
+      if (!(await inscrever())) return fim('indisponivel');
+      medir('push_on'); // o painel conta quem ligou os avisos (aba Funil e Retenção)
+      return fim('ligado');
     }
     const p = await Notifications.requestPermissionsAsync();
     if (!p.granted) {
@@ -175,6 +179,7 @@ export function useAvisos() {
     const t = await codigo();
     if (!t) return fim('indisponivel');
     registrar(t);
+    medir('push_on');
     return fim('ligado');
   }, [estado]);
   return { estado, escolheuDesligar, mudar, naWeb, abrirAjustesDoCelular: () => Linking.openSettings() };
@@ -186,6 +191,12 @@ export function useOuvirAvisos(trocarCasa: (id: string) => void) {
   useEffect(() => {
     let vivo = true;
     if (naWeb) {
+      /* tocou num aviso: o sw.js abre o endereço com de=aviso; conta no painel e tira a marca do endereço */
+      const tocado = typeof location === 'undefined' ? null : avisoTocadoNaWeb(location.href, u => destinoDoAviso(u).rota);
+      if (tocado) {
+        medir('aviso', { r: tocado.r });
+        history.replaceState(history.state, '', tocado.limpo);
+      }
       (async () => {
         if (webPush() !== 'pode' || Notification.permission !== 'granted' || (await ler<boolean>(kDesligado, false))) return;
         const s = await inscricaoAtual();
@@ -204,6 +215,7 @@ export function useOuvirAvisos(trocarCasa: (id: string) => void) {
     const abrir = (r: Notifications.NotificationResponse | null) => {
       if (!r) return;
       const d = destinoDoAviso(r.notification.request.content.data?.url);
+      medir('aviso', { r: abaDoPainel(d.rota) });
       if (d.casa) trocarCasa(d.casa);
       router.navigate(d.rota as never);
     };

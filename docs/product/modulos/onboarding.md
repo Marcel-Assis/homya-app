@@ -35,15 +35,15 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 
 Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (13 arquivos, 2190 linhas)
+## Código (13 arquivos, 2206 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/BoasVindas.tsx` | 655 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
+| `src/components/eu/BoasVindas.tsx` | 667 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
-| `src/dados/regras/boasvindas.ts` | 255 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
+| `src/dados/regras/boasvindas.ts` | 259 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
 | `src/components/entrada/Abertura.tsx` | 217 | A abertura antes de entrar (Gus, 05/12/2026, boas-vindas inspiradas no Bevel; prints em project-files/boas-vi… | ABERTURA_VISTA, IA_NA_ABERTURA, Abertura |
 | `src/components/previas/GuiasSeda.tsx` | 207 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | GUIAS, useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
@@ -65,7 +65,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/boasvindas.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/guias-seda.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/guias-seda.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx`.
+`__tests__/boasvindas.test.ts`, `__tests__/curadoria-hoje.test.ts`, `__tests__/dicas.test.ts`, `__tests__/guias-seda.test.ts`, `__tests__/passo.test.ts`, `__tests__/previas.test.tsx`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/boasvindas.test.ts __tests__/curadoria-hoje.test.ts __tests__/dicas.test.ts __tests__/guias-seda.test.ts __tests__/passo.test.ts __tests__/previas.test.tsx __tests__/uso.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

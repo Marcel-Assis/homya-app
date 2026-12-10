@@ -210,16 +210,20 @@ funcionalidades:
   - id: dinheiro.guardar
     nome: Guardar e quitar (objetivos de dinheiro)
     aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
-    descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso.
-    onde: Dinheiro › Plano › Guardar e quitar; /dinheiro/objetivo/[id]
+    descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso. A dívida ativa aparece também no cartão do topo de Finanças.
+    onde: Finanças › Guardar e quitar e o cartão do topo; /financas/objetivo/[id]
     arquivos: ["src/app/(abas)/financas/objetivo/[id].tsx"]
-    simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo]
+    simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo, src/dados/regras/guardar.ts#dividaDoTopo, supabase/functions/homya-mcp/blocos.ts#lerNovaMeta]
     integracoes: [I22]
     regras:
     - regra: O progresso soma os lançamentos (e as parcelas pagas da conta ligada); "quitada!" na dívida e "batido!" no juntar quando chega ao alvo; dívida parcelada diz quantas parcelas faltam.
       evidencia: src/dados/regras/guardar.ts#progresso
     - regra: Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado.
       evidencia: src/dados/regras/guardar.ts#ritmo
+    - regra: 'A dívida no cartão do topo de Finanças (Gus 10/12/2026, EST-27, DEC-M-060): só com dívida ativa, uma linha fina com o nome, a barrinha, "6 de 12" (parcelas pagas da conta parcelada; sem ela, a porcentagem) e "faltam R$ X"; com mais de uma, a mais perto de acabar e "+N dívidas". Tocar abre a dívida.'
+      evidencia: src/dados/regras/guardar.ts#dividaDoTopo
+    - regra: 'A IA cria a dívida por frase (EST-28): criar_meta com tipo divida, alvo = quanto ainda deve; com por_mes cria a conta da parcela que se repete (parcelada até acabar, de 2 a 120 vezes; fora disso, sem fim) ligada à dívida, e cada pagamento abate; com conta_id liga a uma conta que já existe. O Desfazer apaga a dívida e a conta criada, se ela ainda não tem pagamento.'
+      evidencia: supabase/functions/homya-mcp/blocos.ts#lerNovaMeta
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.analises

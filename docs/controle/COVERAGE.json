@@ -1695,6 +1695,9 @@
   "admin_feedback_resolve": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "admin_funil": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "admin_growth": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2483,6 +2486,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analise-habito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analises-detalhe.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2572,6 +2579,10 @@
    "justificativa": "Teste"
   },
   "__tests__/carro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cartao-da-ia.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -2708,6 +2719,10 @@
    "justificativa": "Teste"
   },
   "__tests__/escala.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/escolhas-do-cartao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4079,6 +4094,12 @@
     "habitos.dieta.alimentos"
    ]
   },
+  "src/components/eu/AnaliseHabito.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.analise"
+   ]
+  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4351,12 +4372,6 @@
     "hoje.instalar"
    ]
   },
-  "src/components/hoje/SugestoesIA.tsx": {
-   "modulo": "hoje",
-   "funcionalidades": [
-    "assistente.chat-h2"
-   ]
-  },
   "src/components/hoje/useHojeDoDia.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -4422,7 +4437,19 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/components/seda/CartaoSugestaoIA.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/seda/ConsentimentoIA.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
+  "src/components/seda/EscolhasDaIA.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
     "assistente.chat-h2"
@@ -4981,6 +5008,12 @@
    "modulo": "plus",
    "soPeloModulo": true
   },
+  "src/dados/medicao.ts": {
+   "modulo": "observabilidade",
+   "funcionalidades": [
+    "perfil.admin"
+   ]
+  },
   "src/dados/mercado.ts": {
    "modulo": "compras",
    "funcionalidades": [
@@ -5138,7 +5171,8 @@
    "modulo": "onboarding",
    "funcionalidades": [
     "hoje.primeirospassos",
-    "onboarding"
+    "onboarding",
+    "perfil.admin"
    ]
   },
   "src/dados/regras/bolinhas.ts": {
@@ -5168,6 +5202,12 @@
     "carro.gastos",
     "carro.km",
     "carro.verba"
+   ]
+  },
+  "src/dados/regras/cartaoDaIA.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
    ]
   },
   "src/dados/regras/casa.ts": {
@@ -5264,6 +5304,12 @@
     "observabilidade"
    ]
   },
+  "src/dados/regras/escolhasDoCartao.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/esperaDoChat.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -5316,6 +5362,12 @@
    "modulo": "habitos.dieta",
    "funcionalidades": [
     "habitos.dieta.alimentos"
+   ]
+  },
+  "src/dados/regras/habitos/analise.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/anotar.ts": {
@@ -5427,6 +5479,12 @@
    "modulo": "habitos.saude",
    "funcionalidades": [
     "habitos.saude.parar"
+   ]
+  },
+  "src/dados/regras/habitos/produtividade.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/progresso.ts": {
@@ -5797,12 +5855,15 @@
   },
   "src/dados/uso-regras.ts": {
    "modulo": "observabilidade",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "perfil.admin"
+   ]
   },
   "src/dados/uso.ts": {
    "modulo": "observabilidade",
    "funcionalidades": [
-    "observabilidade"
+    "observabilidade",
+    "perfil.admin"
    ]
   },
   "src/dados/usoIA.ts": {
@@ -5960,17 +6021,17 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 185,
+   "total": 186,
    "ligados": 44,
-   "justificados": 117,
+   "justificados": 118,
    "soPeloModulo": 24,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 628,
-   "ligados": 383,
-   "justificados": 168,
-   "soPeloModulo": 77,
+   "total": 638,
+   "ligados": 391,
+   "justificados": 171,
+   "soPeloModulo": 76,
    "semClassificacao": 0
   }
  }

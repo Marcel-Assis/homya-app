@@ -129,6 +129,16 @@ describe('editar o cartão antes de aplicar', () => {
     ];
     for (const [b, a] of casos) expect(resumoEditado(b, a, '')).toBe(resumoDaProposta(b, a));
     expect(Object.keys(CAMPOS_DO_CARTAO).sort()).toEqual(casos.map(([b]) => b).sort());
+    /* as pílulas do cartão (10/12/2026) mudam quem faz, a lista e a dívida: a frase segue a do servidor */
+    const pilulas: [string, Record<string, unknown>][] = [
+      ['criar_tarefa', { titulo: 'Louça', repetir_a_cada_dias: 2, so_minha: false, revezar: ['Bia', 'Rafa'], minutos: 10 }],
+      ['criar_tarefa', { titulo: 'Lixo', so_minha: false, quem_faz: 'eu', passos: ['Separar', 'Descer'] }],
+      ['criar_meta', { titulo: 'Cartão', tipo: 'divida', alvo: 3000, por_mes: 250, dia_vencimento: 10 }],
+      ['criar_meta', { titulo: 'Carro', tipo: 'divida', alvo: 20000, conta_id: 'x', so_minha: false }],
+      ['criar_meta', { titulo: 'Viagem', tipo: 'guardar', alvo: 5000, prazo: '2027-06-30' }],
+      ['adicionar_compras', { itens: [{ nome: 'Café' }, 'Leite'] }],
+    ];
+    for (const [b, a] of pilulas) expect(resumoEditado(b, a, '')).toBe(resumoDaProposta(b, a));
   });
   it('só a proposta aberta de criar se edita', () => {
     expect(editavel({ bloco: 'criar_tarefa', estado: 'aberta' })).toBe(true);
@@ -209,4 +219,20 @@ describe('aviso de espera do chat (Gus 08/12/2026)', () => {
     expect(esperaDoCartao('Montei 4 tarefas. É só tocar em Aplicar.')).toBe('Montando o cartão para aplicar…');
     expect(esperaDoCartao('Seu dia está livre.')).toBe('Terminando a resposta…');
   });
+});
+
+/* lembrar das últimas conversas (Gus 10/12/2026): o resumo de uma conversa guardada é curto e diz o que a pessoa fez com cada cartão */
+test('resumo da conversa: pedidos da pessoa e o que foi feito com os cartões', () => {
+  const { resumoDaConversa } = require('../src/dados/chatH2');
+  const ms = [
+    { id: '1', papel: 'pessoa', texto: 'Monta a faxina da semana', em: '2026-12-09T10:00:00Z' },
+    { id: '2', papel: 'homya', texto: 'Preparei.', em: '2026-12-09T10:00:05Z', propostas: [
+      { id: 'p1', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Banheiro"', estado: 'aplicada' },
+      { id: 'p2', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Vidros"', estado: 'dispensada' },
+      { id: 'p3', bloco: 'criar_tarefa', args: {}, resumo: 'Criar a tarefa "Falhou"', estado: 'falhou' },
+    ] },
+    { id: '3', papel: 'pessoa', texto: 'falhou', em: '2026-12-09T10:01:00Z', falha: true },
+  ];
+  expect(resumoDaConversa(ms)).toBe('pediu: Monta a faxina da semana. cartões: Criar a tarefa "Banheiro" (aplicado); Criar a tarefa "Vidros" (não quis)');
+  expect(resumoDaConversa([])).toBe('');
 });

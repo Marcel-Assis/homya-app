@@ -53,3 +53,29 @@ export function origemDoLink(url: string | null | undefined, os: string) {
   const g = (k: string) => (q?.get(k) || '').slice(0, 80) || null;
   return { p_s: g('utm_source') ?? g('ref'), p_m: g('utm_medium'), p_c: g('utm_campaign'), p_r: null, p_l: q?.get('convite') ? 'convite' : plataformaDoApp(os) };
 }
+
+/* ---------- Funil do painel (aba Funil, v206; Gus 10/12/2026): só o tipo de cada ação, nunca o conteúdo ---------- */
+
+/* propostas da IA: um evento por bloco, com quantas (o banco soma "n", de 1 a 20) */
+export type AcaoIA = 'mostrou' | 'aplicou' | 'editou' | 'desfez' | 'dispensou';
+export function porBloco(ps: readonly { bloco: string }[]): { b: string; n: number }[] {
+  const conta = new Map<string, number>();
+  for (const p of ps) {
+    const b = /^[a-z_]{2,40}$/.test(p.bloco) ? p.bloco : 'outro';
+    conta.set(b, (conta.get(b) ?? 0) + 1);
+  }
+  return [...conta].map(([b, n]) => ({ b, n: Math.min(n, 20) }));
+}
+
+/* aviso tocado na web: o sw.js abre o endereço do aviso com de=aviso; a aba de destino vai para o painel e a marca sai do endereço */
+export function avisoTocadoNaWeb(href: string, abaDoAviso: (url: string) => string): { r: string; limpo: string } | null {
+  let u: URL;
+  try {
+    u = new URL(href);
+  } catch {
+    return null;
+  }
+  if (u.searchParams.get('de') !== 'aviso') return null;
+  u.searchParams.delete('de');
+  return { r: abaDoPainel(abaDoAviso(href)), limpo: u.pathname + u.search + u.hash };
+}
