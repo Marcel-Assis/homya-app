@@ -148,7 +148,7 @@ function RespostaDaMya({ momento, animada, children }: { momento?: MomentoMya; a
   return (
     <View style={s.resposta}>
       <View style={s.respostaMya} accessibilityLabel="Mya" accessible>
-        <Mya tamanho={tam(56)} momento={momento} parada={!animada} />
+        <Mya tamanho={tam(66)} momento={momento} parada={!animada} />
       </View>
       <View style={s.respostaCorpo}>{children}</View>
     </View>
@@ -760,7 +760,7 @@ export default function Pedir() {
           <View style={s.meio}>
             {/* a Mya e o nome dela (print 10) e, embaixo, o uso do mês em % (print 13): discreto; em aviso a partir de 80%; quando acaba, o envio para */}
             <View style={s.nomeComMya}>
-              <Mya tamanho={tam(28)} parada />
+              <Mya tamanho={tam(34)} parada />
               <Text style={[s.nome, { color: cores.texto }]} accessibilityRole="header">
                 Mya
               </Text>
@@ -808,7 +808,7 @@ export default function Pedir() {
         {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
         {!ms.length || semIA ? (
           <View>
-            <Mya tamanho={tam(84)} momento={fala.ouvindo ? 'ouvindo' : 'esperando'} estilo={s.myaGrande} />
+            <Mya tamanho={tam(100)} momento={fala.ouvindo ? 'ouvindo' : 'esperando'} estilo={s.myaGrande} />
             <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
               Oi, eu sou a Mya. O que a casa precisa?
             </Text>
@@ -942,7 +942,7 @@ export default function Pedir() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
             {botoes.map(t => (
               <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
-                <Mya tamanho={tam(20)} parada />
+                <Mya tamanho={tam(24)} parada />
                 <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
               </Pressable>
             ))}

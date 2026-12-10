@@ -29,7 +29,7 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a Mya por cima do cartão: 56 px, centro a 46 px da borda esquerda, 70% dela acima da borda de cima (para o cartão ficar baixo) */
-const MYA_NO_CARTAO = tam(56);
+const MYA_NO_CARTAO = tam(66);
 const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.7);
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
