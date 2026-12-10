@@ -6,10 +6,10 @@
 import { GrupoBolso } from '@/components/dinheiro/Bolso';
 import { BOLSO_CASA } from '@/dados/regras/dinheiro';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Minus, Plus, Receipt, ShoppingCart, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronLeft, Minus, Plus, Receipt, Store, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
@@ -17,8 +17,12 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
-import { AbasSeda, Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
-import { Tela } from '@/components/ui/Tela';
+import { BarraSeda, Botao, BotaoSeda, Campo, CartaoVidro, DivisorSeda, Fichas, Grupo, Icone, Janela, Linha, LinhaAgenda, LinhaItem, LinhaSeda, Segmentado, Texto, useAviso } from '@/components/ui';
+import { JanelaSeda } from '@/components/ui/JanelaSeda';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
@@ -40,6 +44,10 @@ export default function Mercado() {
   const paraCompras = () => (router.canGoBack() ? router.back() : router.navigate('/compras'));
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
+  /* o check grande já pergunta o preço ("Quanto custou?"), para o item ir ao carrinho preenchido; "Pular" põe como está */
+  const [pondo, setPondo] = useState<ItemLista | null>(null);
+  const [escolher, setEscolher] = useState(false);
+  const { cores } = useSeda();
   const [finalizando, setFinalizando] = useState(false);
   const [pag, setPag] = useState<PagMercado | null>(null);
   const [nota, setNota] = useState<{ loja: string } | null>(null);
@@ -65,56 +73,80 @@ export default function Mercado() {
   /* o que está no carrinho sem preço entra no total pelo preço da última vez, com "~" (curadoria de 22/10, heurística 1) */
   const estimado = carrinho.reduce((s, i) => s + (i.price == null ? (ultimo(i)?.preco ?? 0) : 0), 0);
   const semNada = carrinho.filter(i => i.price == null && !ultimo(i)).length;
+  /* o previsto da compra inteira: o carrinho mais o que falta, pelo preço da última vez */
+  const previsto = total + estimado + faltam.reduce((t, i) => t + (ultimo(i)?.preco ?? 0), 0);
 
   return (
-    <View className="flex-1 bg-background">
-      <Tela titulo="No mercado" voltar={['Compras', '/compras']} direita={<View />}>
-        {lojasCmp.length >= 2 ? (
-          /* em qual mercado: as abas sublinhadas logo abaixo do título (Homya Seda, DEC-M-022) */
-          <View className="mb-4">
-            <AbasSeda
-              rotulo="Em qual mercado"
-              opcoes={[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map(x => [x, x] as [string, string])}
-              valor={lojaAtual ?? ''}
-              aoMudar={setLojaAqui}
-            />
-          </View>
-        ) : null}
-        {/* quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
-        {carrinho.length + faltam.length ? (
-          <View className="mb-4 px-2" accessibilityLiveRegion="polite">
-            <Texto estilo="detalhe" tom="suave" className="mb-2">
-              {faltam.length
-                ? `${carrinho.length} de ${carrinho.length + faltam.length} no carrinho · ${faltam.length === 1 ? 'falta 1' : `faltam ${faltam.length}`}`
-                : 'Tudo no carrinho'}
-            </Texto>
-            <Barra pct={carrinho.length / (carrinho.length + faltam.length)} rotulo={`${carrinho.length} de ${carrinho.length + faltam.length} itens no carrinho`} />
-          </View>
-        ) : null}
+    <View style={[m.tela, { backgroundColor: cores.fundo }]}>
+      {/* o modo mercado na Seda (redesenho aprovado pelo Gus em 10/12/2026, print 3-compras): tela cheia, sem o menu e sem o campo
+          da IA; no alto, Sair e o mercado; o total do carrinho em letra grande; a lista com o check grande, que pergunta o preço */}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + ESPACO_SEDA[3], paddingBottom: insets.bottom + 140, paddingHorizontal: ESPACO_SEDA[6] }}>
+        <View style={m.topo}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Sair do modo mercado e voltar para Compras" onPress={paraCompras} style={m.sair} hitSlop={6}>
+            <ChevronLeft color={cores.texto} size={tam(20)} strokeWidth={2} />
+            <Text style={[m.sairTexto, { color: cores.texto }]}>Sair</Text>
+          </Pressable>
+          {lojasCmp.length >= 2 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Mercado: ${lojaAtual ?? 'escolher'}. Trocar`}
+              onPress={() => setEscolher(true)}
+              style={[m.loja, { borderColor: cores.borda }]}>
+              <Store color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+              <Text style={[m.lojaTexto, { color: cores.texto }]} numberOfLines={1}>
+                {lojaAtual ?? 'Mercado'}
+              </Text>
+              <ChevronDown color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+            </Pressable>
+          ) : null}
+        </View>
+        {/* quanto está no carrinho e quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
+        <View accessibilityLiveRegion="polite" style={m.cabeca}>
+          <Text style={[m.total, { color: cores.texto }]}>{estimado ? `~${brl(total + estimado)}` : brl(total)}</Text>
+          <Text style={[m.pequeno, { color: cores['texto-suave'] }]}>
+            {[
+              'no carrinho',
+              carrinho.length + faltam.length ? `${carrinho.length} de ${n(carrinho.length + faltam.length, 'item', 'itens')}` : null,
+              previsto ? `previsto ~${brl(Math.round(previsto)).replace(/,00$/, '')}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          {carrinho.length + faltam.length ? (
+            <View style={m.barra}>
+              <BarraSeda parte={carrinho.length / (carrinho.length + faltam.length)} rotulo={`${carrinho.length} de ${carrinho.length + faltam.length} itens no carrinho`} />
+            </View>
+          ) : null}
+        </View>
         {grupos.length ? (
-          <Grupo>
+          <View>
             {grupos.flatMap(g => [
-              <SecaoDoGrupo key={'s' + g.secao.id} titulo={g.secao.nome} />,
+              <Text key={'s' + g.secao.id} style={[m.grupo, { color: cores['texto-suave'] }]}>
+                {g.secao.nome.toUpperCase()}
+              </Text>,
               ...g.itens.map(i => {
                 const u = ultimo(i);
                 return (
-                  <LinhaItem
+                  <LinhaAgenda
                     key={i.id}
-                    titulo={i.title}
-                    detalhe={[i.quantity ?? '', u ? `${brl(u.preco)}${naLoja(i) ? ' aqui' : ''} da última vez` : '']}
-                    rotuloConcluir={`Pôr ${i.title} no carrinho`}
-                    aoConcluir={() => alternar(i)}
+                    semana=""
+                    dia=""
+                    semData
+                    grande
+                    categoria="cat-compras"
+                    nome={i.title}
+                    detalhe={[i.quantity ?? '', u ? `${brl(u.preco)}${naLoja(i) ? ' aqui' : ''}${i.quantity ? '' : ' da última vez'}` : ''].filter(Boolean).join(' · ') || undefined}
+                    feito={false}
+                    aoMarcar={() => setPondo(i)}
                     aoTocar={() => setAberto(i)}
                     rotuloTocar={`Preço de ${i.title}`}
                   />
                 );
               }),
             ])}
-          </Grupo>
+          </View>
         ) : (
-          <Grupo>
-            <Vazio icone={ShoppingCart} titulo={carrinho.length ? 'Tudo no carrinho' : 'Lista vazia'} texto={carrinho.length ? 'Confira os preços e toque em Finalizar.' : 'Anote o que precisa em Compras.'} />
-          </Grupo>
+          <Text style={[m.vazio, { color: cores['texto-suave'] }]}>{carrinho.length ? 'Tudo no carrinho. Confira os preços e toque em Finalizar.' : 'Lista vazia. Anote o que precisa em Compras.'}</Text>
         )}
 
         {/* pegou algo que não estava na lista: entra direto no carrinho e abre o preço */}
@@ -153,24 +185,37 @@ export default function Mercado() {
             ))}
           </Grupo>
         ) : null}
-      </Tela>
+      </ScrollView>
 
       {/* a barra do carrinho, sempre à vista: total, verba e Finalizar */}
-      <View className="absolute bottom-0 left-0 right-0 border-t border-vidro-borda bg-vidro px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        <View className="flex-row items-center gap-3">
+      <View style={[m.barraBaixo, { paddingBottom: insets.bottom + 12, backgroundColor: cores.superficie, borderTopColor: cores.borda }]}>
+        <View style={m.barraLinha}>
           {/* tocar no total abre a verba (e o "só nesta ida") */}
-          <Pressable accessibilityRole="button" accessibilityHint="Abre o limite do mercado" onPress={() => setPag('verba')} className="flex-1">
-            <Texto estilo="titulo" accessibilityLiveRegion="polite">
+          <Pressable accessibilityRole="button" accessibilityHint="Abre o limite do mercado" onPress={() => setPag('verba')} style={m.flex}>
+            <Text style={[m.barraTotal, { color: cores.texto }]} accessibilityLiveRegion="polite">
               {estimado ? `~${brl(total + estimado)}` : brl(total)}
-            </Texto>
-            <Texto estilo="detalhe" tom={verba && verba.sobra < 0 ? 'atrasado' : 'suave'} numberOfLines={2}>
+            </Text>
+            <Text style={[m.pequeno, { color: verba && verba.sobra < 0 ? cores.erro : cores['texto-suave'] }]} numberOfLines={2}>
               {fraseVerba(verba) ?? (carrinho.length ? `${n(carrinho.length, 'item', 'itens')} no carrinho${semPreco ? `, ${semPreco} sem preço de hoje${semNada ? ` (${semNada} fora do total)` : ''}` : ''}` : 'Carrinho vazio')}
-            </Texto>
+            </Text>
           </Pressable>
-          <Botao titulo="Finalizar" disabled={!carrinho.length} onPress={() => setFinalizando(true)} />
+          <View style={m.finalizar}>
+            <BotaoSeda titulo="Finalizar" disabled={!carrinho.length} onPress={() => setFinalizando(true)} />
+          </View>
         </View>
       </View>
 
+      <JanelaPreco rapido item={pondo ? (dados.compras.find(i => i.id === pondo.id) ?? null) : null} aoFechar={() => setPondo(null)} />
+      <JanelaSeda aberta={escolher} titulo="Em qual mercado" aoFechar={() => setEscolher(false)}>
+        <CartaoVidro solido>
+          {[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map((x, i) => (
+            <View key={x}>
+              {i ? <DivisorSeda /> : null}
+              <LinhaSeda icone={x === lojaAtual ? Check : Store} titulo={x} aoTocar={() => (setLojaAqui(x), setEscolher(false))} rotulo={`${x}${x === lojaAtual ? ', escolhido' : ''}`} />
+            </View>
+          ))}
+        </CartaoVidro>
+      </JanelaSeda>
       <JanelaPreco item={aberto ? (dados.compras.find(i => i.id === aberto.id) ?? null) : null} aoFechar={() => setAberto(null)} />
       <JanelaMercado inicio={pag} aoFechar={() => setPag(null)} />
       <JanelaNota
@@ -355,3 +400,23 @@ function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFe
     </>
   );
 }
+
+const m = StyleSheet.create({
+  tela: { flex: 1 },
+  flex: { flex: 1 },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
+  sair: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque, paddingRight: ESPACO_SEDA[3] },
+  sairTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
+  loja: { flexDirection: 'row', alignItems: 'center', gap: tam(6), minHeight: ESPACO_SEDA.toque, maxWidth: '62%', paddingHorizontal: ESPACO_SEDA[3], borderRadius: RAIO_SEDA.pilula, borderWidth: 1 },
+  lojaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  cabeca: { marginTop: ESPACO_SEDA[4], marginBottom: ESPACO_SEDA[3] },
+  total: { fontSize: tam(42), lineHeight: tam(50), letterSpacing: -tam(1), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  pequeno: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
+  barra: { marginTop: ESPACO_SEDA[3] },
+  grupo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4], marginBottom: tam(2) },
+  vazio: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[4] },
+  barraBaixo: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[3] },
+  barraLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  barraTotal: { fontSize: tam(22), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  finalizar: { width: tam(140), flexDirection: 'row' },
+});

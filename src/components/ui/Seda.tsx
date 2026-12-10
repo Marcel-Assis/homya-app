@@ -276,11 +276,15 @@ type LinhaAgendaProps = {
   rotuloTocar?: string;
   /* no lugar da data, uma figura (o ícone do produto na lista de Compras) */
   figura?: ReactNode;
+  /* sem a coluna da data (a lista de Compras: só a faixa, o nome e o detalhe; redesenho de 10/12/2026) */
+  semData?: boolean;
+  /* o check maior (o modo mercado, para tocar com o carrinho na mão) */
+  grande?: boolean;
   /* no lugar do check, a ação escrita numa pílula ("Paguei" em Finanças, redesenho de 10/12/2026) */
   acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -292,14 +296,14 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         style={s.agendaToque}
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={[rotuloTocar ?? nome, detalhe].filter(Boolean).join(', ')}>
-        <View style={s.data}>
+        {semData ? null : <View style={s.data}>
           {figura ?? (
             <>
               {semana ? <Text style={[s.semana, s.semanaCentro, { color: cores['texto-suave'] }]}>{semana}</Text> : null}
               {dia ? <Text style={[s.dia, { color: cores.texto }]}>{dia}</Text> : null}
             </>
           )}
-        </View>
+        </View>}
         <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
@@ -332,8 +336,8 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
         accessibilityRole="checkbox"
         accessibilityState={{ checked: feito }}
         accessibilityLabel={nome}>
-        <View style={[s.check, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
-          {feito ? <Check color={cores.fundo} size={tam(14)} strokeWidth={3} /> : null}
+        <View style={[s.check, grande && s.checkGrande, feito ? { backgroundColor: cores.texto, borderColor: cores.texto } : { borderColor: cores['texto-suave'] }]}>
+          {feito ? <Check color={cores.fundo} size={tam(grande ? 18 : 14)} strokeWidth={3} /> : null}
         </View>
       </Pressable>
       ) : (
@@ -439,6 +443,7 @@ const s = StyleSheet.create({
   morador: { width: tam(16), height: tam(16), borderRadius: tam(8), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(8), fontFamily: FONTE.forte },
   checkToque: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },
+  checkGrande: { width: tam(30), height: tam(30), borderRadius: tam(15) },
   acaoLinha: { minHeight: ESPACO_SEDA.toque - 6, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   acaoLinhaTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   check: { width: tam(24), height: tam(24), borderRadius: tam(12), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
