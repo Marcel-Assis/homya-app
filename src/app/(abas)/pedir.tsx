@@ -836,6 +836,16 @@ export default function Pedir() {
             ),
           )
         )}
+        {/* os próximos pedidos, embaixo da última resposta (Gus 10/12/2026: em cima do campo, cobriam a mensagem enviada) */}
+        {liberado && !semIA && !pensando && ms.length && ms[ms.length - 1].papel === 'homya' && botoes.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
+            {botoes.map(t => (
+              <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
         {pensando && parcial ? (
           <View style={s.resposta}>
             <View style={s.quem}>
@@ -858,7 +868,9 @@ export default function Pedir() {
 
       {liberado && !semIA ? (
         <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[4] }, rodapeAnim]}>
-          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
+          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa. Só com a
+              conversa vazia: conversando, ficam embaixo da última resposta, para não cobrir a mensagem enviada (Gus 10/12/2026) */}
+          {!ms.length ? (
           <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
             <View style={s.abaixoDasSugestoes} onLayout={e => (altSugestoes.value = e.nativeEvent.layout.height)}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
@@ -870,6 +882,7 @@ export default function Pedir() {
               </ScrollView>
             </View>
           </Animated.View>
+          ) : null}
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
