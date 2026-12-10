@@ -10,7 +10,8 @@ import { usePathname } from 'expo-router';
 import { erroDeQuem } from './erros';
 import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
-import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
+import { ligarMedicao } from './medicao';
+import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, porBloco, versaoDoApp, type AcaoIA } from './uso-regras';
 
 type Evento = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
 
@@ -47,6 +48,13 @@ export function medir(name: string, props?: Record<string, unknown>) {
   if (espera) clearTimeout(espera);
   espera = setTimeout(enviarUso, 8000);
   if (fila.length >= 20) enviarUso();
+}
+
+ligarMedicao(medir);
+
+/* propostas da IA (aba Funil do painel): só o bloco e quantas, nunca o que a pessoa pediu */
+export function medirIA(a: AcaoIA, ps: readonly { bloco: string }[]) {
+  for (const x of porBloco(ps)) medir('ia', { a, b: x.b, n: x.n });
 }
 
 export async function enviarUso() {

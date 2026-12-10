@@ -6,7 +6,7 @@
    de verdade) · avisos explicados antes do pedido do celular · o convite · "Como conheceu" (opcional) · "Tudo pronto".
    Os exemplos nunca usam o nome de ninguém (Gus: "a pessoa pode ter outro nome"). As regras moram em dados/regras/boasvindas.ts;
    criar e gravar, em dados/boasvindas.ts. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,6 +49,7 @@ import { conviteDoLink } from '@/dados/regras/link';
 import {
   COM_QUEM,
   DIVISOES,
+  etapaDasBoasVindas,
   metasNaPergunta,
   NOMES_CASA,
   NOMES_SOZINHO,
@@ -67,6 +68,7 @@ import {
   type TarefaPronta,
 } from '@/dados/regras/boasvindas';
 import { useSessao } from '@/dados/sessao';
+import { medir } from '@/dados/uso';
 import { lerHora } from '@/components/casa/Quando';
 
 const IC_QUEM: Record<ComQuem, LucideIcon> = { alone: User, couple: Heart, family: House, shared: Users };
@@ -286,6 +288,15 @@ export function BoasVindas() {
   const passo = passos[i];
   const ultimo = i === passos.length - 1;
 
+  /* cada etapa vista conta uma vez no painel (evento "bv", aba Funil): mostra onde as pessoas param */
+  const etapa = etapaDasBoasVindas(fase, caminho, passo);
+  const etapasVistas = useRef(new Set<string>());
+  useEffect(() => {
+    if (etapasVistas.current.has(etapa)) return;
+    etapasVistas.current.add(etapa);
+    medir('bv', { e: etapa, c: caminho ?? undefined });
+  }, [etapa, caminho]);
+
   /* as linhas do "Montando a casa", na ordem em que ficam prontas */
   const marcadas = tarefas.filter(t => t.marcada);
   const linhasMontando =
@@ -363,7 +374,8 @@ export function BoasVindas() {
   const link = criada?.codigo ? `https://homya.app/?convite=${encodeURIComponent(criada.codigo)}` : null;
   const mandarConvite = async () => {
     if (!link || !criada) return;
-    await Share.share({ message: `Entra na nossa casa “${criada.nome}” no Homya, para dividirmos as tarefas, as contas e as compras: ${link}`, url: link, title: 'Convite para o Homya' }).catch(() => null);
+    const r = await Share.share({ message: `Entra na nossa casa “${criada.nome}” no Homya, para dividirmos as tarefas, as contas e as compras: ${link}`, url: link, title: 'Convite para o Homya' }).catch(() => null);
+    if (r && r.action !== Share.dismissedAction) medir('invite', { de: 'boasvindas' });
   };
   const ligarAvisos = async () => {
     setLigando(true);

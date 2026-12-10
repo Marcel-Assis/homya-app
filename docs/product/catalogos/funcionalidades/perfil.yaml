@@ -52,8 +52,8 @@ funcionalidades:
     estado: implementada
   - id: perfil.admin
     nome: Só para o admin (chaves de teste e painel)
-    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#ehAdminDeTeste, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel]
-    arquivos: [public/admin.html, supabase/migrations/20261207140000_v205_painel_plus.sql]
+    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#ehAdminDeTeste, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel, src/dados/uso.ts#medirIA, src/dados/uso-regras.ts#porBloco, src/dados/uso-regras.ts#avisoTocadoNaWeb, src/dados/regras/boasvindas.ts#etapaDasBoasVindas]
+    arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql]
     regras_estado: parcial
     estado: implementada
     regras:
@@ -61,6 +61,10 @@ funcionalidades:
       evidencia: public/admin.html
     - regra: 'Na aba Plus o admin busca a pessoa por nome, e-mail ou casa e, na ficha à direita, dá o Plus Casa ou o Plus Só Eu por 14 dias, 30 dias, 3 meses, 1 ano, até uma data ou para sempre, com o motivo; também dá pedidos da IA de cortesia (somam só no mês) e tira o Plus. Dar o Plus tira o teste do presente (cota cheia). Tudo fica em admin_log.'
       evidencia: supabase/migrations/20261207140000_v205_painel_plus.sql
+    - regra: 'Aba Funil (Gus, 10/12/2026, EST-03): necessidades resolvidas por casa ativa por semana (conta paga, tarefa da casa feita, compra, proposta da IA aplicada), o caminho da casa nova (1º resultado em 24 h e 7 dias, convite, 2ª pessoa, 2ª semana, presente, assinatura), boas-vindas por etapa, propostas da IA (mostradas, aplicadas, mudadas, desfeitas, dispensadas), custo da IA pelo plano de hoje, presente de 14 dias até a assinatura, receita por plano da loja e avisos (ligados, enviados, tocados). Só contagens; 1 ou 2 viram "<3".'
+      evidencia: supabase/migrations/20261210020000_v206_painel_funil.sql
+    - regra: 'O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa.'
+      evidencia: src/dados/uso-regras.ts#porBloco
 
   - id: plus
     modulo: plus
