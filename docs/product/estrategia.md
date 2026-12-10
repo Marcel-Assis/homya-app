@@ -537,14 +537,14 @@ revisto a cada 30 dias com dado.
 | EST-31 | Cartão de sugestão da IA no fim das telas | IA, conversão | 3 | 2 | 2 | 12 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
 | EST-32 | Proposta da IA com escolhas editáveis | IA | 3 | 3 | 2 | 18 | nenhum | — | Agora | **aprovada** (Gus 10/12), PR #419 |
 | EST-33 | Campo da IA leve (+ dentro, some ao rolar) | UX | 2 | 2 | 2 | 8 | nenhum | junto com EST-38 | Antes de L | proposta |
-| EST-34 | Casa de exemplo antes do cadastro | Aquisição | 3 | 2 | 1 | 6 | nenhum | teste | L+30 a L+60 | proposta |
+| EST-34 | Casa de exemplo antes do cadastro | Aquisição | — | — | — | — | — | — | — | **descartada** (Gus 10/12: "casa de exemplo não quero") |
 | EST-35 | "Precisa de você" no Hoje | Retenção | 3 | 3 | 2 | 18 | nenhum | prints | Antes de L | proposta |
 | EST-36 | Finanças em três perguntas, números coerentes | Ativação, confiança | 3 | 3 | 2 | 18 | nenhum | prints | Antes de L | proposta |
-| EST-37 | Acerto pela regra da casa | Retenção, conversão | 3 | 2 | 1 | 6 | nenhum | migração, teste com 5 casais | L a L+30 | proposta |
+| EST-37 | Acerto pela regra da casa | Retenção, conversão | 3 | 1 | 1 | 3 | nenhum | migração | Adiado | **adiada** (Gus 10/12: focar em outras coisas; só corrigir números incoerentes) |
 | EST-38 | Um campo só, que entende na hora (Anotar + IA) | IA, ativação | 3 | 2 | 1 | 6 | reduz IA | EST-33 | L+30 a L+60 | proposta |
 | EST-39 | Kit de peças da IA e conversa vazia com exemplos | IA | 2 | 2 | 2 | 8 | nenhum | — | Antes de L (vazia) | proposta |
 | EST-40 | Confirmação do tamanho do risco | IA, segurança | 2 | 3 | 2 | 12 | nenhum | — | Antes de L | proposta |
-| EST-41 | Grátis com o mês corrente de Finanças | Conversão | 3 | 1 | 2 | 6 | nenhum | D-12, experimento | L+60 a L+90 | proposta |
+| EST-41 | IA só no Plus, vendida por sugestões e automações (no lugar de "Grátis com o mês de Finanças") | Conversão | 3 | 2 | 3 | 18 | reduz IA | — | Agora | **aprovada** (Gus 10/12 02:22Z), código na thread do #419 |
 | EST-42 | Presente que começa com a casa completa | Conversão | 2 | 2 | 2 | 8 | nenhum | migração | L+60 a L+90 | proposta |
 | EST-43 | Convite com prévia da casa | Aquisição | 3 | 2 | 1 | 6 | baixo | função pública | L+30 a L+60 | proposta |
 | EST-44 | Seu plano: valor do mês e saída que escuta | Retenção | 2 | 2 | 2 | 8 | nenhum | revenuecat | L a L+30 | proposta |

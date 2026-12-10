@@ -221,7 +221,7 @@ depois de assinar, a saída e a volta (seção 6).
 
 Cada uma tem protótipo em `project-files/estrategia/segunda-analise/`. Os números de impacto são hipóteses até medir.
 
-### EST-34 · Casa de exemplo antes do cadastro (p1a, p1b)
+### EST-34 · Casa de exemplo antes do cadastro (p1a, p1b) · **descartada pelo Gus (10/12)**
 
 - **Problema:** para ver o Homya funcionando é preciso criar conta. Os 5 cartões mostram, mas não deixam tocar.
 - **Evidência:** tela real (V). Princípio do Notion e dos modelos: a página em branco assusta; o valor de um app de casal só aparece com dados.
@@ -256,7 +256,7 @@ Cada uma tem protótipo em `project-files/estrategia/segunda-analise/`. Os núme
 - **Impacto técnico:** baixo (app). **Comercial:** é a tela que a ficha da loja promete. **Validação:** teste de 5 segundos com testadores
   ("quanto falta pagar? quem deve a quem?"), meta de 4 em 5 acertando.
 
-### EST-37 · Acerto pela regra da casa (p4a, p4b, p4c)
+### EST-37 · Acerto pela regra da casa (p4a, p4b, p4c) · **adiada pelo Gus (10/12)**: "não ficou claro como seja útil"; foco em outras coisas
 
 - **Problema:** o acerto depende de cada conta ter a divisão certa, junta 12 meses e some com a conta paga só em parte. O Gus achou "muito confuso" (10/12).
 - **Evidência:** código (`quemDeve` em `regras/dinheiro.ts`: conta dividida só entra coberta e com as partes certas; janela de 12 meses); Splitwise e dividi.
@@ -415,11 +415,11 @@ quando o Grátis forma o hábito e o pago tira trabalho ou dá profundidade.
 | Por que paga | para ter Finanças | para não ter trabalho e ver o passado | para ter IA |
 | Risco | promessa da loja não cumprida no Grátis; avaliação ruim | menos motivo para pagar no 1º mês | IA sozinha não sustenta R$ 24,90 |
 
-**Recomendação: B, como teste.** O Grátis prova a promessa no mês corrente (o acerto funciona), e o limite de 3 contas que se repetem
+**Decidido pelo Gus (10/12 02:22Z): A, mais forte.** O Gus achou que no B "o Grátis tem tudo e o Plus não vale a pena". Ficou: Finanças só no Plus e a **IA só no Plus** (o Grátis perde os 3 pedidos de boas-vindas e vê as sugestões com o convite), vendida pelas sugestões e automações. O Anotar segue grátis (não é IA). Risco que fica: a promessa da loja ("Adeus brigas & planilhas") depende do presente; a ficha deve deixar claro que é do Plus. A análise original, para registro: **Recomendação: B, como teste.** O Grátis prova a promessa no mês corrente (o acerto funciona), e o limite de 3 contas que se repetem
 (já existe) faz a casa sentir, no mês seguinte, o trabalho de recadastrar; o histórico e a IA que planeja ficam no Plus. Critério para voltar ao A:
 se a conversão do presente cair mais de um terço comparada à base atual, nas mesmas condições. Isso é uma **decisão do Gus** (D-12).
 
-**Comandos rápidos (EST-38) sem limite no Grátis:** não custam nada e ensinam o hábito de escrever. A cota do Grátis (3 pedidos) fica só para a IA que planeja.
+**Comandos rápidos (EST-38) no Grátis:** seguem valendo, porque são o Anotar e não a IA. não custam nada e ensinam o hábito de escrever. A cota do Grátis (3 pedidos) fica só para a IA que planeja.
 
 ---
 
@@ -504,12 +504,12 @@ medir antes de gastar com anúncio, custo máximo por instalação. Do que esta 
 
 | ID | Pergunta | Recomendo |
 |---|---|---|
-| D-12 | O Grátis passa a ter o mês corrente de Finanças da casa (contas, quem pagou, acerto do mês), como experimento? | Sim, como teste com critério de volta (seção 6.2) |
-| D-13 | O acerto passa a seguir uma regra da casa e só "Quem pagou?" em cada conta? | Sim, depois de testar com 5 casais (EST-37) |
+| D-12 | O Grátis passa a ter o mês corrente de Finanças? | **Não.** Gus 10/12 02:22Z (cartão): **IA só no Plus**, Grátis com 0 pedidos, sugestões com convite do Plus, presente de 14 dias com 10 pedidos, Finanças segue no Plus |
+| D-13 | O acerto passa a seguir uma regra da casa? | **Adiada** pelo Gus (10/12) |
 | D-14 | O + e o campo da IA viram um campo só, que resolve o simples sem IA? | Sim (EST-33 + EST-38) |
 | D-15 | O presente começa quando entra o segundo morador? | Sim, com limite de 7 dias para quem mora só (EST-42) |
 | D-16 | O teto geral da IA deixa de bloquear quem paga (dois cofres)? | Sim (EST-02 revista) |
-| D-17 | Casa de exemplo antes do cadastro? | Sim, depois do teste com testadores novos (EST-34) |
+| D-17 | Casa de exemplo antes do cadastro? | **Não** (Gus 10/12) |
 
 ---
 
