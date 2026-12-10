@@ -50,7 +50,8 @@ import {
   type MensagemChat,
   type PropostaNaConversa,
 } from '@/dados/chatH2';
-import { guardarUso } from '@/dados/usoIA';
+import { guardarUso, useUsoGuardado } from '@/dados/usoIA';
+import { mesChave } from '@/lib/datas';
 import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
 import { aceitarConsentimentoIA, lerConsentimentoIA } from '@/dados/consentimentoIA';
@@ -456,6 +457,14 @@ export default function Pedir() {
     setUsoLocal(u);
     if (u) guardarUso(u);
   }, []);
+  /* o pacote +50 comprado pelo cartão Sua Mya (Seu perfil) atualiza o uso guardado; o chat fica montado nas abas e acompanha:
+     limite maior no mesmo mês = mais pedidos liberados */
+  const guardado = useUsoGuardado();
+  useEffect(() => {
+    if (guardado && uso && guardado.mes === mesChave() && guardado.limite > uso.limite) {
+      setUsoLocal({ ...uso, usados: guardado.usados, limite: guardado.limite });
+    }
+  }, [guardado, uso]);
   const [focado, setFocado] = useState(false); // foco como no ChatGPT: sem o contorno do navegador, a borda do campo inteiro clareia
   const [alturaCampo, setAlturaCampo] = useState(0); // o campo cresce com o texto (até ALTURA_MAXIMA_DO_CAMPO) e começa numa linha, centrado
   /* a resposta cuja proposta acabou de ser aplicada: a Mya dela dá o pulinho do Pronto */
