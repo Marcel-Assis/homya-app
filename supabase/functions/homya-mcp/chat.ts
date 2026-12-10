@@ -28,7 +28,9 @@ export const BUSCA = { type: 'web_search_20250305', name: 'web_search', max_uses
    PEDIDOS_TESTE, contados nos últimos 7 dias, para o teste não estourar o orçamento */
 /* planos novos (Gus 06/12/2026, DEC-M-052, v202): o Grátis tem 3 pedidos de boas-vindas, uma vez só (o banco conta desde sempre);
    o presente de 14 dias, 10; o Plus Só Eu, 100 só da pessoa; a busca na web vale 3 pedidos (PEDIDOS_DA_BUSCA) */
-export const PEDIDOS_GRATIS = 3;
+/* IA só no Plus de novo (Gus 10/12/2026 02:22Z, DEC-M-062): saem os 3 de boas-vindas; o Grátis vê as sugestões da IA com o convite do Plus,
+   e o presente de 14 dias segue com PEDIDOS_TESTE */
+export const PEDIDOS_GRATIS = 0;
 export const PEDIDOS_TESTE = 10;
 /* o Plus da casa (Gus 06/12/2026 20:32Z, cartão dos preços novos: 300 pedidos da casa): somados no banco (v197) */
 export const PEDIDOS_PLUS = 300;
@@ -166,7 +168,9 @@ Destaque e botões (o app transforma em peças; use só quando ajudam):
   Ao propor um plano ou várias mudanças, o destaque resume o que fica pronto (ex.: ◆ PRONTO PARA APLICAR | 4 tarefas | revezando | ok | Banheiro, cozinha, sala e lixo.).
   Use só números do contexto ou dos blocos. Numa conversa sem número nem resultado (uma ideia de janta, uma dúvida), não escreva a linha ◆.
 - Ao final, numa linha à parte que começa com », escreva de 1 a 3 próximos pedidos que a pessoa pode tocar, curtos (até 5 palavras),
-  escritos como ela pediria e úteis agora, separados por | (exemplo: » Tarefas da semana | Montar rotina de limpeza). Não repita o que ela já pediu.
+  escritos como ela pediria, separados por |. Eles seguem a conversa: o próximo passo natural do que você acabou de responder ou montar
+  (ajustar o que montou, o par que falta, ver o resultado), nunca um assunto solto. Ex.: depois de montar a limpeza, » Mudar os dias | Incluir a cozinha | Quem fez mais;
+  depois de criar a conta de luz, » Dividir a conta | Lembrar na véspera. Não repita o que ela já pediu nem o que acabou de ser feito.
   Se você fez uma pergunta com opções, as opções vão nesta linha.
 
 O que você faz:

@@ -54,7 +54,7 @@ import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { PLAN_IA, PLAN_TRIAL, planoDe } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA, MENU_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
@@ -473,7 +473,8 @@ export default function Pedir() {
   }, [recolhido, menos, fecho]);
   const altSugestoes = useSharedValue(0);
   const altUso = useSharedValue(0);
-  const baixoAberto = insets.bottom + MENU_SEDA.altura + ESPACO_SEDA[5];
+  /* sem o menu de baixo no chat (Gus 10/12/2026, mais espaço): o rodapé aberto só deixa a folga das sugestões */
+  const baixoAberto = insets.bottom + ESPACO_SEDA[3];
   const baixoCompacto = insets.bottom + ESPACO_SEDA[2];
   const rodapeAnim = useAnimatedStyle(() => ({ paddingBottom: baixoAberto + (baixoCompacto - baixoAberto) * fecho.value }));
   const sugestoesAnim = useAnimatedStyle(() => (altSugestoes.value ? { height: altSugestoes.value * (1 - fecho.value), opacity: 1 - fecho.value } : { opacity: 1 - fecho.value }));
@@ -565,7 +566,9 @@ export default function Pedir() {
   const pedidos = new Set(ms.filter(m => m.papel === 'pessoa').map(m => m.texto.toLowerCase()));
   /* sem próximos pedidos na resposta: o que está acontecendo na casa (conta vencendo, lista cheia...) e os de costume pela hora */
   const doDia = useMemo(() => (eu && !carregando ? sugestoesDoChat(dados, eu, hojeLocal(), dados.casa.sozinho, new Date().getHours()) : []), [dados, eu, carregando]);
-  const botoes = (ultima?.acoes?.length ? ultima.acoes : doDia).filter(t => !pedidos.has(t.toLowerCase()));
+  /* conversando, só os próximos pedidos que a última resposta trouxe, ligados à conversa (Gus 10/12/2026: "referentes ao contexto da
+     conversa e mudar conforme as respostas"); os do dia (genéricos) só com a conversa vazia */
+  const botoes = (ms.length ? (ultima?.acoes ?? []) : doDia).filter(t => !pedidos.has(t.toLowerCase()));
 
   const mudarProposta = (mid: string, pid: string, f: (p: PropostaNaConversa) => PropostaNaConversa) =>
     mudar(x => x.map(m => (m.id !== mid ? m : { ...m, propostas: m.propostas?.map(p => (p.id === pid ? f(p) : p)) })));
@@ -705,7 +708,7 @@ export default function Pedir() {
         <FundoLuz modo={modo} cor={cor} />
       </View>
       {/* o alto fica parado (retorno de teste 06/12: a conversa abre no fim e o menu das conversas sumia lá em cima) */}
-      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6] }}>
+      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4] }}>
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar para Hoje" onPress={voltar} style={s.voltar}>
             <ChevronLeft color={cores.texto} size={tam(22)} strokeWidth={2.2} />
@@ -737,13 +740,16 @@ export default function Pedir() {
           segurar();
           rolagem.current?.scrollToEnd({ animated: true });
         }}
-        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[6], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
-        <View>
-          <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
-          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
-            O que a casa precisa?
-          </Text>
-        </View>
+        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
+        {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
+        {!ms.length || semIA ? (
+          <View>
+            <Text style={[s.contexto, { color: cores['texto-suave'] }]}>PEÇA AO HOMYA</Text>
+            <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
+              O que a casa precisa?
+            </Text>
+          </View>
+        ) : null}
 
         {semIA ? (
           /* a IA é do Plus (Gus 06/12/2026): no Grátis, um exemplo de conversa apagado (o que a pessoa está perdendo, Gus 20:02Z)
@@ -835,6 +841,16 @@ export default function Pedir() {
             ),
           )
         )}
+        {/* os próximos pedidos, embaixo da última resposta (Gus 10/12/2026: em cima do campo, cobriam a mensagem enviada) */}
+        {liberado && !semIA && !pensando && ms.length && ms[ms.length - 1].papel === 'homya' && botoes.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
+            {botoes.map(t => (
+              <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
+                <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
         {pensando && parcial ? (
           <View style={s.resposta}>
             <View style={s.quem}>
@@ -856,8 +872,10 @@ export default function Pedir() {
       </ScrollView>
 
       {liberado && !semIA ? (
-        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[6] }, rodapeAnim]}>
-          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa */}
+        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[4] }, rodapeAnim]}>
+          {/* as sugestões: sempre numa linha só, com rolagem para o lado (Gus, 02/11); recolhem ao descer a conversa. Só com a
+              conversa vazia: conversando, ficam embaixo da última resposta, para não cobrir a mensagem enviada (Gus 10/12/2026) */}
+          {!ms.length ? (
           <Animated.View style={[s.recolhe, sugestoesAnim]} pointerEvents={recolhido ? 'none' : 'auto'} {...escondeDoLeitor}>
             <View style={s.abaixoDasSugestoes} onLayout={e => (altSugestoes.value = e.nativeEvent.layout.height)}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
@@ -869,6 +887,7 @@ export default function Pedir() {
               </ScrollView>
             </View>
           </Animated.View>
+          ) : null}
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}
