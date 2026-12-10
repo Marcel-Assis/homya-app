@@ -65,3 +65,26 @@ funcionalidades:
     plataforma: todas
     estado: parcial
     validacao: __tests__/seda.test.ts; prints v12 aprovados pelo Gus em 04/12/2026
+  - id: design-system.computador
+    nome: O Homya no computador (menu na lateral, coluna no meio)
+    aliases: [computador, desktop, notebook, tela larga, menu lateral, barra lateral, sidebar, atalhos do teclado, atalho, teclado, web larga]
+    descricao: 'Na web, a partir de 1024 px de largura (DEC-M-077), o menu de baixo vira um menu na lateral esquerda (o "homya.", o Criar, o Falar com a Mya e as abas com o Hoje primeiro), o conteúdo fica numa coluna de 720 px no meio e as janelas abrem no meio da tela. O app instalado e a web do celular não mudam.'
+    onde: 'Regra em src/tema/largura.ts (useComputador); menu em src/components/MenuLateral.tsx, ligado pelo MenuBrilho e pelo tabBarPosition das abas; janelas no meio em src/components/ui/NoMeio.tsx'
+    simbolos: [src/tema/largura.ts#ehComputador, src/tema/largura.ts#useComputador, src/tema/largura.ts#margemDaColuna, src/tema/largura.ts#teclaDeAtalho, src/components/MenuLateral.tsx#MenuLateral, src/components/ui/NoMeio.tsx#JanelaNoMeio, src/components/MenuBrilho.tsx#MenuBrilho, src/components/ui/TelaSeda.tsx#TelaSeda, src/components/ui/Tela.tsx#Tela]
+    arquivos: [src/tema/largura.ts, src/components/MenuLateral.tsx, src/components/ui/NoMeio.tsx, src/components/MenuBrilho.tsx, src/app/(abas)/_layout.tsx, src/components/ui/TelaSeda.tsx, src/components/ui/Tela.tsx, src/components/ui/JanelaSeda.tsx, src/components/ui/Janela.tsx, src/components/CriarJanela.tsx, src/app/(abas)/pedir.tsx, src/app/(abas)/mercado.tsx]
+    regras:
+      - regra: 'É "computador" só na web e a partir de 1024 px de largura; o app instalado nunca muda, nem num tablet largo.'
+        evidencia: src/tema/largura.ts#ehComputador
+      - regra: 'O menu da lateral tem o Criar (botão invertido) e o Falar com a Mya no alto, e as abas com o Hoje primeiro; aparece também no chat e no Plus, e só o modo mercado fica sem ele.'
+        evidencia: src/components/MenuLateral.tsx#MenuLateral
+      - regra: 'Atalhos: N abre o Criar e / abre a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele).'
+        evidencia: src/tema/largura.ts#teclaDeAtalho
+      - regra: 'As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + e a Mya flutuantes não aparecem.'
+        evidencia: src/components/ui/TelaSeda.tsx#TelaSeda
+      - regra: 'As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora.'
+        evidencia: src/components/ui/NoMeio.tsx#JanelaNoMeio
+    regras_estado: lido-no-codigo
+    plano: todos
+    plataforma: web
+    estado: implementada
+    validacao: __tests__/computador.test.ts; prints do app real aprovados pelo Gus em 10/12/2026 (project-files/homya-computador)

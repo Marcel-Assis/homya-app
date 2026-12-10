@@ -9,6 +9,8 @@ import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
+import { useComputador } from '@/tema/largura';
+import { JanelaNoMeio } from './NoMeio';
 
 type Props = {
   aberta: boolean;
@@ -58,8 +60,11 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
   useEffect(() => {
     if (aberta) irAoTopo();
   }, [aberta, titulo, irAoTopo]);
+  /* no computador, a janela abre no meio da tela (NoMeio.tsx) */
+  const computador = useComputador();
+  const Fora = computador ? JanelaNoMeio : JanelaCheia;
   return (
-    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
+    <Fora aberta={aberta} aoFechar={aoFechar}>
       <ComBarraDoTeclado>
       <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background" style={estilo}>
         <View className="min-h-[56px] flex-row items-center border-b border-border px-2" style={{ paddingTop: topoNoAndroid(insets.top) }}>
@@ -91,6 +96,15 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
         <BarraDaJanela />
       </KeyboardAvoidingView>
       </ComBarraDoTeclado>
+    </Fora>
+  );
+}
+
+/* no celular, a folha que cobre a tela */
+function JanelaCheia({ aberta, aoFechar, children }: { aberta: boolean; aoFechar: () => void; children: ReactNode }) {
+  return (
+    <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={aoFechar}>
+      {children}
     </Modal>
   );
 }

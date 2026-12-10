@@ -10,22 +10,29 @@ Palavras que levam aqui: peça, componente, botão, janela, cartão, capa, lista
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Funcionalidades (1)
+## Funcionalidades (2)
 
 Catálogo: [design-system.yaml](../catalogos/funcionalidades/design-system.yaml). Estado = o que existe no código; validação = o que comprova.
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
+| · `design-system.computador` | O Homya no computador (menu na lateral, coluna no meio) | Regra em src/tema/largura.ts (useComputador); menu em src/components/MenuLateral.tsx, ligado pelo MenuBrilho e pelo tabBarPosition das abas; janelas no meio em src/components/ui/NoMeio.tsx | implementada (__tests__/computador.test.ts; prints do app real aprovados pelo Gus em 10/12/2026 (projec…) | todos · web |
 | · `design-system.seda` | Identidade Homya Seda (cores, luz do fundo e peças) | Peças em src/components/ui (FundoLuz, CartaoVidro, CampoIA, Pilula, LinhaAgenda, MenuVidro, TelaSeda); cores em src/tema/seda.ts; guia no design system Homya Seda | parcial (__tests__/seda.test.ts; prints v12 aprovados pelo Gus em 04/12/2026) | todos · todas |
 
 ### O que cada uma faz
 
+- **O Homya no computador (menu na lateral, coluna no meio)** (`design-system.computador`): Na web, a partir de 1024 px de largura (DEC-M-077), o menu de baixo vira um menu na lateral esquerda (o "homya.", o Criar, o Falar com a Mya e as abas com o Hoje primeiro), o conteúdo fica numa coluna de 720 px no meio e as janelas abrem no meio da tela. O app instalado e a web do celular não mudam. _Também: computador, desktop, notebook, tela larga, menu lateral, barra lateral, sidebar, atalhos do teclado, atalho, teclado, web larga._
 - **Identidade Homya Seda (cores, luz do fundo e peças)** (`design-system.seda`): A identidade visual nova (DEC-M-020): escuro por padrão, cartões de vidro sobre uma luz difusa que vaza sem querer, cor só em status, categoria e morador, e quatro cores da casa. As telas passam para elas uma a uma, com prints e ok: o Hoje e o menu de vidro (Pessoal · Casa · Hoje · Compras · Dinheiro) foram os primeiros (04/12); depois o Dinheiro e a janela Avisos do sino. _Também: seda, homya seda, identidade nova, vidro, cartão de vidro, luz do fundo, papel de parede, fundo curva, fundo dobra, campo da ia, menu de vidro, cor da casa._
 
 ### Regras
 
-Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
+- É "computador" só na web e a partir de 1024 px de largura; o app instalado nunca muda, nem num tablet largo. (`design-system.computador`; evidência: `src/tema/largura.ts#ehComputador`)
+- O menu da lateral tem o Criar (botão invertido) e o Falar com a Mya no alto, e as abas com o Hoje primeiro; aparece também no chat e no Plus, e só o modo mercado fica sem ele. (`design-system.computador`; evidência: `src/components/MenuLateral.tsx#MenuLateral`)
+- Atalhos: N abre o Criar e / abre a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele). (`design-system.computador`; evidência: `src/tema/largura.ts#teclaDeAtalho`)
+- As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + e a Mya flutuantes não aparecem. (`design-system.computador`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
+- As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
 - A luz do fundo não usa filtro de desfoque: brilho e sombra são traços empilhados, e uma vela do fundo esconde a luz antes da lista. (`design-system.seda`; evidência: `src/components/ui/FundoLuz.tsx#FundoLuz`)
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
@@ -52,7 +59,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (55 arquivos, 6804 linhas)
+## Código (57 arquivos, 6926 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -63,10 +70,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 343 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Lista.tsx` | 330 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
-| `src/components/ui/Tela.tsx` | 297 | Tela de seção: | Tela |
+| `src/components/ui/Tela.tsx` | 304 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
-| `src/components/ui/TelaSeda.tsx` | 223 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
+| `src/components/ui/TelaSeda.tsx` | 232 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/tema/seda.ts` | 183 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE… |
@@ -74,6 +81,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
 | `src/components/ui/mya/pose.ts` | 133 | A Mya (Gus, 10/12/2026): | MOMENTOS_MYA, NOME_DO_MOMENTO, MISTURA_S, DURACAO_DO_PRONTO_S, suave, piscar, misturar, pose, PULINHO_S, comJeito |
+| `src/components/ui/JanelaSeda.tsx` | 131 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
 | `src/tema/TemaProvider.tsx` | 130 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTemaOpcional, useTema, useSeda |
 | `src/components/ui/Ordenar.tsx` | 126 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Teclado.tsx` | 126 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara, SobeComTeclado, topoNoAndroid |
@@ -81,8 +89,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
-| `src/components/ui/JanelaSeda.tsx` | 110 | A janela da Homya Seda (Gus, 04/12/2026, DEC-M-020): | JanelaSeda, FolhaSeda |
-| `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
+| `src/components/ui/Janela.tsx` | 114 | Janela, como no iPhone: | Janela, useNoTopo |
 | `src/components/ui/Vazio.tsx` | 90 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
 | `src/components/ui/FundoLuz.tsx` | 86 | O fundo da identidade Homya Seda. | FundoLuz |
 | `src/components/ui/rolagem.ts` | 81 | O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o val… | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, irAoTopoDaAba, aoPedirTopo, recolherMenu, useMenuRecolhido |
@@ -98,11 +105,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/CarregandoSeda.tsx` | 61 | Carregando com a forma da tela (Gus 10/12/2026, redesenho etapa 2, print 21): | CarregandoSeda |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
-| … | | +15 arquivos | |
+| … | | +17 arquivos | |
 
 ## Testes
 
-`__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
+`__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/computador.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/computador.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (15, das auditorias de 24/11)
 
@@ -144,7 +151,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (15)
+## Decisões do proprietário (16)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -163,3 +170,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-068` Gus, 01/11/2026: Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`). (main:LEIA-ME.md#L291)
 - `DEC-M-030` Gus, 04/12/2026: O + flutuante volta ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro: com a IA ligada, o campo do alto vai à IA e não sobrava jeito de criar à mão. O Criar passa à Seda (título à esquerda, as 4 da seção em ladrilhos de vidro, ícones n… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), varredura de layout (ok às 22:37Z) e prints v44-botao-criar (opção B às 22:49Z))
 - `DEC-M-033` Gus, 05/12/2026: O topo das cinco abas (Pessoal, Casa, Hoje, Compras, Dinheiro) fica enxuto: o "homya." com o sino e a foto, a linha pequena, o título menor e as abas; logo depois, o cartão principal. O campo da IA sai do alto e fica parado logo acima do m… (thread "Enxugar o topo das telas principais" (projeto Homya), pedido do Gus "muita informação em cima, antes do card principal", ideia dele do campo flutuante acima do menu ("pode subir o botão do +") e escolha da opção C às 07:37Z (prints em project-files/topo-enxuto))
+- `DEC-M-077` Gus, 10/12/2026: O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das… (thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador))

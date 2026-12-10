@@ -296,7 +296,8 @@
   "/mercado": {
    "funcionalidades": [
     "compras.finalizar",
-    "compras.mercado"
+    "compras.mercado",
+    "design-system.computador"
    ]
   },
   "/metas": {
@@ -321,7 +322,8 @@
   },
   "/pedir": {
    "funcionalidades": [
-    "assistente.chat-h2"
+    "assistente.chat-h2",
+    "design-system.computador"
    ]
   },
   "/plano": {
@@ -599,6 +601,11 @@
   "src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia": {
    "funcionalidades": [
     "rotina.mudardia"
+   ]
+  },
+  "src/components/ui/NoMeio.tsx#JanelaNoMeio": {
+   "funcionalidades": [
+    "design-system.computador"
    ]
   },
   "src/components/compras/NotaFiscal.tsx#JanelaNota": {
@@ -2677,6 +2684,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/computador.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/concluir.test.tsx": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3228,6 +3239,7 @@
   "src/app/(abas)/_layout.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "design-system.computador",
     "shell"
    ]
   },
@@ -3572,7 +3584,8 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.finalizar",
-    "compras.mercado"
+    "compras.mercado",
+    "design-system.computador"
    ]
   },
   "src/app/(abas)/metas.tsx": {
@@ -3596,7 +3609,8 @@
   "src/app/(abas)/pedir.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
-    "assistente.chat-h2"
+    "assistente.chat-h2",
+    "design-system.computador"
    ]
   },
   "src/app/(abas)/plano.tsx": {
@@ -3683,7 +3697,8 @@
   "src/components/CriarJanela.tsx": {
    "modulo": "busca",
    "funcionalidades": [
-    "busca"
+    "busca",
+    "design-system.computador"
    ]
   },
   "src/components/IconeProduto.tsx": {
@@ -3698,8 +3713,15 @@
    "modulo": "shell",
    "funcionalidades": [
     "compras.seda",
+    "design-system.computador",
     "design-system.seda",
     "shell"
+   ]
+  },
+  "src/components/MenuLateral.tsx": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "design-system.computador"
    ]
   },
   "src/components/RecuperarSenha.tsx": {
@@ -4714,12 +4736,15 @@
   },
   "src/components/ui/Janela.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "design-system.computador"
+   ]
   },
   "src/components/ui/JanelaSeda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.chat-h2",
+    "design-system.computador",
     "design-system.seda"
    ]
   },
@@ -4748,6 +4773,12 @@
   "src/components/ui/Movimento.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/NoMeio.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.computador"
+   ]
   },
   "src/components/ui/Ordenar.tsx": {
    "modulo": "design-system",
@@ -4797,11 +4828,14 @@
   },
   "src/components/ui/Tela.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "design-system.computador"
+   ]
   },
   "src/components/ui/TelaSeda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "design-system.computador",
     "design-system.seda",
     "hoje"
    ]
@@ -6146,6 +6180,12 @@
     "design-system.seda"
    ]
   },
+  "src/tema/largura.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.computador"
+   ]
+  },
   "src/tema/papeis.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -6219,8 +6259,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 111,
-   "ligados": 94,
+   "total": 112,
+   "ligados": 95,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6240,10 +6280,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 668,
-   "ligados": 413,
-   "justificados": 179,
-   "soPeloModulo": 76,
+   "total": 672,
+   "ligados": 418,
+   "justificados": 180,
+   "soPeloModulo": 74,
    "semClassificacao": 0
   }
  }

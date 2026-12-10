@@ -16,6 +16,7 @@ import { Mya } from '@/components/ui/mya';
 import { nomeMes, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CoresSeda } from '@/tema/seda';
+import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -217,7 +218,10 @@ const TELAS: Tela[] = [
 export function Abertura({ aoTerminar }: { aoTerminar: (jaTemConta: boolean) => void }) {
   const { cores } = useSeda();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  /* no computador (src/tema/largura.ts) a abertura fica numa coluna no meio, da largura de um celular grande */
+  const computador = useComputador();
+  const { width: janela } = useWindowDimensions();
+  const width = computador ? Math.min(janela, LARGURA_DA_ENTRADA) : janela;
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const [i, setI] = useState(0);
   const ultimo = i === TELAS.length - 1;
@@ -228,7 +232,7 @@ export function Abertura({ aoTerminar }: { aoTerminar: (jaTemConta: boolean) => 
     setI(i + 1);
   };
   return (
-    <View style={{ flex: 1, paddingTop: insets.top + ESPACO_SEDA[2], paddingBottom: insets.bottom + ESPACO_SEDA[4] }}>
+    <View style={{ flex: 1, width, alignSelf: 'center', paddingTop: insets.top + ESPACO_SEDA[2], paddingBottom: insets.bottom + ESPACO_SEDA[4] }}>
       <View style={s.topo}>
         <MarcaHomya />
         <Pressable accessibilityRole="button" accessibilityLabel="Pular a apresentação" onPress={() => aoTerminar(false)} style={s.pular} hitSlop={8}>

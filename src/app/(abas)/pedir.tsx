@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
@@ -62,6 +62,7 @@ import { planoDe, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
+import { margemDaColuna, useComputador } from '@/tema/largura';
 import { LETRA_DO_CAMPO, tam } from '@/tema/escala';
 
 const SEM_VOLTA = new Set(['concluir_tarefa']);
@@ -784,6 +785,10 @@ export default function Pedir() {
   const pode = !!texto.trim() && !pensando && !longo && !linhaUso?.acabou && !fala.ouvindo;
   const momentoDoEnviar: MomentoMya = pensando ? 'pensando' : fala.ouvindo ? 'ouvindo' : 'esperando';
   const varias = texto.includes('\n') || texto.length > 28;
+  /* no computador, a conversa e o campo ficam na coluna do meio (src/tema/largura.ts) */
+  const computador = useComputador();
+  const { width: largura } = useWindowDimensions();
+  const lado = computador ? margemDaColuna(largura, ESPACO_SEDA[4]) : ESPACO_SEDA[4];
 
   return (
     <KeyboardAvoidingView style={[s.tela, { backgroundColor: cores.fundo }]} behavior="padding">
@@ -791,7 +796,7 @@ export default function Pedir() {
         <FundoLuz modo={modo} cor={cor} />
       </View>
       {/* o alto fica parado (retorno de teste 06/12: a conversa abre no fim e o menu das conversas sumia lá em cima) */}
-      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4] }}>
+      <View style={{ paddingTop: insets.top + ESPACO_SEDA[2], paddingHorizontal: lado }}>
         {/* o alto do redesenho aprovado (Gus 10/12/2026, print 6-ia): voltar, o nome no meio com o uso do mês embaixo, e as conversas */}
         <View style={s.topo}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={voltar} style={s.icone}>
@@ -844,7 +849,7 @@ export default function Pedir() {
           segurar();
           rolagem.current?.scrollToEnd({ animated: true });
         }}
-        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[4], paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
+        contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: lado, paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
         {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
         {!ms.length || semIA ? (
           <View>
@@ -1007,7 +1012,7 @@ export default function Pedir() {
       </ScrollView>
 
       {liberado && !semIA ? (
-        <Animated.View style={[{ paddingHorizontal: ESPACO_SEDA[4] }, rodapeAnim]}>
+        <Animated.View style={[{ paddingHorizontal: lado }, rodapeAnim]}>
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
               {/* o toque no campo já em foco (descer com a roda do mouse não tira o foco) também reabre o rodapé */}

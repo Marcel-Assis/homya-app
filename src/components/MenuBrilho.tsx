@@ -27,6 +27,11 @@ import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
+import { MenuLateral } from '@/components/MenuLateral';
+import { useComputador } from '@/tema/largura';
+import { useIALiberada } from '@/dados/homya2';
+import { pedirFocoNoChat } from '@/dados/focoDoChat';
+import { useRouter } from 'expo-router';
 
 /* a altura do menu de vidro mais a folga dele até a borda de baixo */
 export const ALTURA_MENU = MENU_SEDA.altura + 8;
@@ -183,7 +188,11 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + no lugar de sempre, logo acima do menu, em todas as abas; nas 5 abas a Mya flutuante fica logo acima dele (Gus 10/12/2026:
      o campo da Mya de baixo saiu) */
   const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
-  if (SEM_MENU.has(atual)) return null;
+  const computador = useComputador();
+  const comIA = useIALiberada();
+  const router = useRouter();
+  /* no computador o menu fica na lateral (src/tema/largura.ts) também no chat e no Plus; só o Modo mercado, de foco, fica sem ele */
+  if (computador ? atual === 'mercado' : SEM_MENU.has(atual)) return null;
   const abas = ORDEM.flatMap(nomeRota => {
     if (nomeRota === 'financas' && semDinheiro) return [];
     const rota = state.routes.find(r => r.name === nomeRota);
@@ -192,6 +201,27 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   });
   /* a aba acesa: a aberta, ou a dona da página dedicada */
   const ativa = ORDEM.includes(atual) ? atual : (dona ?? atual);
+  const tocarAba = (id: string) => {
+    const i = state.routes.findIndex(r => r.name === id);
+    if (i < 0) return;
+    if (state.index !== i) navigateToTab(state.routes[i].key);
+    else irAoTopoDaAba();
+  };
+  if (computador) {
+    const secao = dona ?? atual;
+    /* a Mya abre o chat pronto para escrever, como a Mya flutuante das abas; sem a Mya liberada, abre o Criar */
+    const aoMya = () => (comIA ? (pedirFocoNoChat(), router.push(secao === 'eu' ? { pathname: '/pedir', params: { de: 'eu' } } : '/pedir')) : criar(secaoDaAba(secao)));
+    return (
+      <MenuLateral
+        abas={[...abas.filter(a => a.id === 'index'), ...abas.filter(a => a.id !== 'index')]}
+        ativa={ativa}
+        novas={novas as ReadonlySet<string>}
+        aoTocar={tocarAba}
+        aoCriar={mais.fn}
+        aoMya={aoMya}
+      />
+    );
+  }
   return (
     <>
       {/* o + redondo voltou às 5 abas (Gus 10/12/2026 10:46Z: "quero o botão de + de volta", abrindo a janela do Criar atual), acima
@@ -203,12 +233,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
           ativa={ativa}
           destaque="index"
           novas={novas as ReadonlySet<string>}
-          aoTocar={id => {
-            const i = state.routes.findIndex(r => r.name === id);
-            if (i < 0) return;
-            if (state.index !== i) navigateToTab(state.routes[i].key);
-            else irAoTopoDaAba();
-          }}
+          aoTocar={tocarAba}
         />
       </Animated.View>
     </>

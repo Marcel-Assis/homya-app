@@ -15,7 +15,8 @@
    embaixo, as três promessas curtas (o seu fica com você, sem anúncios, leve ou apague tudo) e os termos. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
+import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
 import { Check, Download, EyeOff, Gift, Lock, Mail, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -54,6 +55,9 @@ const jaEntrouNaWeb = () => {
 
 export default function Entrar() {
   const insets = useSafeAreaInsets();
+  /* no computador o entrar fica numa coluna no meio (src/tema/largura.ts) */
+  const computador = useComputador();
+  const { width: janela } = useWindowDimensions();
   const { modo: tema, corDaCasa } = useTema();
   const { cores } = useSeda();
   /* a primeira tela só tem os botões de um toque; o e-mail abre o formulário (volta com Voltar) */
@@ -177,7 +181,7 @@ export default function Entrar() {
         contentContainerStyle={{
           paddingTop: insets.top + (comEmail || confirmar ? 48 : 12),
           paddingBottom: insets.bottom + 32,
-          paddingHorizontal: 16,
+          paddingHorizontal: computador ? Math.max(16, (janela - LARGURA_DA_ENTRADA) / 2) : 16,
           flexGrow: 1,
         }}>
         {!confirmar && !comEmail ? (

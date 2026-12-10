@@ -63,12 +63,12 @@
 | `/habito/[id]/livro/[livro]` | `src/app/(abas)/habito/[id]/livro/[livro].tsx` | habitos.leitura | `habitos.leitura` |
 | `/habito/[id]/materia/[sid]` | `src/app/(abas)/habito/[id]/materia/[sid].tsx` | habitos.estudo | `habitos.estudo` |
 | `/historico` | `src/app/(abas)/historico.tsx` | compras | `compras.historico` |
-| `/mercado` | `src/app/(abas)/mercado.tsx` | compras | `compras.finalizar`, `compras.mercado` |
+| `/mercado` | `src/app/(abas)/mercado.tsx` | compras | `compras.finalizar`, `compras.mercado`, `design-system.computador` |
 | `/metas` | `src/app/(abas)/metas.tsx` | habitos | `rotina` |
 | `/nota/[id]` | `src/app/(abas)/nota/[id].tsx` | notas | `notas` |
 | `/notas` | `src/app/(abas)/notas.tsx` | notas | `notas` |
 | `/oauth/consent` | `src/app/oauth/consent.tsx` | assistente | `assistente.area-h2` |
-| `/pedir` | `src/app/(abas)/pedir.tsx` | assistente | `assistente.chat-h2` |
+| `/pedir` | `src/app/(abas)/pedir.tsx` | assistente | `assistente.chat-h2`, `design-system.computador` |
 | `/plano` | `src/app/(abas)/plano.tsx` | dinheiro | `dinheiro.plano` |
 | `/projeto/[id]` | `src/app/(abas)/projeto/[id].tsx` | projetos | `projetos` |
 | `/rotina` | `src/app/(abas)/rotina.tsx` | rotina | `rotina` |
@@ -76,7 +76,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (111)
+## Janelas, páginas montadas e formulários (112)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -91,7 +91,7 @@
 | `FormHabito` | `src/components/eu/FormHabito.tsx:57` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
 | `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:117` | sem uso (possível código morto) |
-| `Janela` | `src/components/ui/Janela.tsx:25` | peça do design system |
+| `Janela` | `src/components/ui/Janela.tsx:27` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:162` | `carro.abastecer` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
@@ -129,6 +129,7 @@
 | `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |
 | `JanelaMudarDia` | `src/components/rotina/JanelaMudarDia.tsx:25` | `rotina.mudardia` |
+| `JanelaNoMeio` | `src/components/ui/NoMeio.tsx:11` | `design-system.computador` |
 | `JanelaNota` | `src/components/compras/NotaFiscal.tsx:26` | `compras.notafiscal`, `compras.precos.compartilhar` |
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:274` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:144` | `dinheiro.bolsos` |
@@ -144,7 +145,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1312` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:181` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |
-| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:17` | `design-system.seda` |
+| `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |

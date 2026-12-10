@@ -163,7 +163,7 @@ modulos:
     nome: Navegação, abas e menu
     doc: docs/product/modulos/shell.md
     termos: [menu, abas, aba, navegação, rota, voltar, layout, topo, rolagem]
-    padroes: ["src/app/_layout.tsx", "src/app/(abas)/_layout.tsx", src/components/MenuBrilho.tsx, src/components/Logo.tsx, src/lib/porItem.tsx, src/lib/caminho.ts, src/dados/regras/link.ts]
+    padroes: ["src/app/_layout.tsx", "src/app/(abas)/_layout.tsx", src/components/MenuBrilho.tsx, src/components/MenuLateral.tsx, src/components/Logo.tsx, src/lib/porItem.tsx, src/lib/caminho.ts, src/dados/regras/link.ts]
   - id: design-system
     nome: Design system (peças, tema, tokens)
     doc: docs/product/modulos/design-system.md
