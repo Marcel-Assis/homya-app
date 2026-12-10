@@ -20,6 +20,7 @@ import {
   aplicarNoServidor,
   apagarConversaLocal,
   lerConversas,
+  recentesParaEnviar,
   novaConversaId,
   quandoDaConversa,
   type ConversaSalva,
@@ -452,7 +453,9 @@ export default function Pedir() {
     if (!aceito) return;
     setPensando(true);
     setParcial('');
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined);
+    // as últimas conversas guardadas no aparelho vão junto, para a IA não começar do zero (Gus 10/12/2026)
+    const recentes = eu ? await recentesParaEnviar(eu, conversaId.current).catch(() => []) : [];
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes);
     setPensando(false);
     setParcial('');
     if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
