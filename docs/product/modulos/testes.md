@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (157 arquivos, 14067 linhas)
+## Código (157 arquivos, 14172 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,7 +24,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
-| `__tests__/h2-chat.test.ts` | 363 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
+| `__tests__/h2-chat.test.ts` | 373 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/fila.test.ts` | 309 | Regras da fila de gravação: |  |
 | `__tests__/contexto.test.ts` | 294 | As ferramentas de contexto (scripts/contexto): |  |
@@ -34,6 +34,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/resultado-plus.test.ts` | 183 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
+| `__tests__/mya.test.ts` | 182 | A Mya (docs/product/mya/README.md): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
 | `__tests__/tokens.test.ts` | 110 | Tokens: |  |
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
-| `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | … | | +117 arquivos | |
 
 ## Testes

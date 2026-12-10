@@ -100,9 +100,9 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
-| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite | aparelho, chave homya-mya | aparelho | não |
+| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (21 arquivos, 4086 linhas)
+## Código (21 arquivos, 4240 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -110,10 +110,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/app/(abas)/pedir.tsx` | 1167 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 827 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
-| `src/dados/chatH2.ts` | 489 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
+| `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
+| `src/components/eu/SuaMya.tsx` | 327 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 303 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
-| `src/components/eu/SuaMya.tsx` | 176 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11): | SuaMya |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
@@ -142,7 +142,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (9)
+## Decisões do proprietário (10)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -154,4 +154,5 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-061` Gus, 10/12/2026: Cada aba tem um cartão de sugestão da IA logo abaixo do cartão principal (lugar escolhido pelo Gus às 02:16Z, entre faixa fina, cartão no alto, bolha flutuante e fim da tela, porque no fim não ficaria óbvio), montado por regras com os dado… (thread da estratégia (projeto Homya), mensagem do Gus às 01:30Z ("esses cartoes da IA sugerindo ficaram muito bons ... gostei demais"), sobre os prints estrategia/prints-gpt-seda/ia-*.png)
 - `DEC-M-062` Gus, 10/12/2026: A IA do Homya fica só no Plus: o Grátis passa a ter 0 pedidos (saem os 3 de boas-vindas da DEC-M-052). O Grátis continua vendo as sugestões da IA de cada aba, que viram o convite do Plus mostrando o que se perde; o presente de 14 dias segu… (thread da estratégia (projeto Homya), cartão de decisão das 02:22Z, opção "Sim, IA só no Plus")
 - `DEC-M-069` Gus, 10/12/2026: A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, em três tons da cor da casa (Gus 04:21Z, opção A, no lugar do coral, rosa e roxo, que destoavam do tema), com a borda e a luz do campo da IA girando a cada 5… (thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1))
+- `DEC-M-072` Gus, 10/12/2026: Sua Mya ganha o lote 2: Prontas para usar (Clássica, Soninho, Estudiosa, Festa, Natal, Charmosa), formas Mochi, Ovo, Nuvem e Estrela, olhos Redondos, Com sono, Piscadinha, Brilhantes e Corações, Bochechas, enfeites desenhados nela (Laço, Ó… (thread "Criar mais personalizações para a Mya" (projeto Homya): pedido "crie mais personalizações pra Mya" às 11:38Z; "perfeito" às 11:46Z sobre os prints 1 a 3 (project-files/mya/lote2); "só precisa garantir que as animações não vão quebrar" e "não precisa me mostrar, só resolva caso quebre algo" às 11:47Z)
 - `DEC-M-071` Gus, 10/12/2026: Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidad… (thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya")
