@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (151 arquivos, 13659 linhas)
+## Código (151 arquivos, 13670 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -52,6 +52,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
 | `__tests__/liga-mensal.test.ts` | 116 | A liga mensal (Gus, 01/11): |  |
+| `__tests__/redesenho-etapa1.test.ts` | 116 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
 | `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/tokens.test.ts` | 110 | Tokens: |  |
 | `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
-| `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Finanças (Gus, 25/10): |  |
 | … | | +111 arquivos | |
 
 ## Testes
