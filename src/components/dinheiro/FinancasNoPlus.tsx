@@ -1,6 +1,6 @@
 /* Finanças no Grátis (Gus, 06/12/2026: "o dinheiro todo bloqueado, mas quando o usuário abrir, mostrar o que lhe aguarda"): no lugar da
    aba, a prévia do módulo inteiro, na ordem da aba de verdade (o que falta pagar, para onde foi, quem deve para quem, o mercado contra o
-   combinado e a sobra), e embaixo o teste de 7 dias com as datas. Com dados da casa, a prévia usa os dados dela e os nomes de cada um;
+   combinado e a sobra), e embaixo o presente de 14 dias com as datas (DEC-M-064). Com dados da casa, a prévia usa os dados dela e os nomes de cada um;
    sem dados, um exemplo marcado como exemplo, sem nome de pessoa. Urgência só verdadeira: quantos dias faltam para o mês fechar.
    Finanças explicada (Gus, 06/12/2026, 20:28Z: "não quero que a finanças seja aberta no grátis, mas que fique claro pro usuário como
    funciona e como pode facilitar o dia a dia dele com as automatizações e organização visual"; prints v1 3 e 3b): no alto, o que o Homya
@@ -21,7 +21,7 @@ import { analiseDoMes } from '@/dados/regras/analises';
 import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
 import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
 import { CaixaDaPerda } from '@/components/eu/CaixaDaPerda';
-import { linhaDoTeste, PLAN_TRIAL } from '@/dados/regras/planos';
+import { linhaDoPresente, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
 import { diasParaFecharOMes, precoEnquadrado, textoGuardados } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -55,6 +55,8 @@ function Bloco({ rotulo, exemplo, children }: { rotulo: string; exemplo?: boolea
 export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
   const [aberta, setAberta] = useState(false);
   const [fimAVista, setFimAVista] = useState(false);
+  const { dados } = useDados();
+  const convite = textoDoConvite(presenteLivre(dados.perfil.planos));
   const fim = useRef<ComponentRef<typeof View>>(null);
   const { height } = useWindowDimensions();
   const conferir = useCallback(() => fim.current?.measureInWindow((_x: number, y: number) => setFimAVista(y < height - 140)), [height]);
@@ -67,7 +69,7 @@ export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
       contexto={contexto}
       titulo="Finanças"
       aoRolarTela={conferir}
-      fixo={fimAVista ? undefined : <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={() => setAberta(true)} />}>
+      fixo={fimAVista ? undefined : <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />}>
       <FinancasNoPlus fim={fim} aoExperimentar={() => setAberta(true)} />
       <JanelaPlanos aberta={aberta} motivo="As finanças da casa ficam no Homya Plus." aoFechar={() => setAberta(false)} />
     </TelaSeda>
@@ -98,6 +100,7 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
   const exemplo = !p.fatias.length && !p.divida;
   const guardados = textoGuardados(d0.contas.filter(c => c.active !== false).length, d0.gastos.filter(x => String(x.day).startsWith(k.slice(0, 7))).length, mes);
   const faltam = diasParaFecharOMes(hoje);
+  const livre = presenteLivre(dados.perfil.planos);
   return (
     <View style={s.tudo}>
       <View style={s.alto}>
@@ -213,10 +216,10 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
           {faltam <= 1 ? `${Maiuscula(mes)} fecha amanhã.` : `${Maiuscula(mes)} fecha em ${faltam} dias.`} Comece agora e o mês já fecha com tudo no lugar.
         </Text>
         <View style={s.botao}>
-          <BotaoSeda titulo={`Experimentar ${PLAN_TRIAL} dias grátis`} onPress={aoExperimentar} />
+          <BotaoSeda titulo={textoDoConvite(livre)} onPress={aoExperimentar} />
         </View>
         <View style={s.teste}>
-          {linhaDoTeste(hoje, nomeMes, somarDias).map(([quando, oque], i, l) => (
+          {(livre ? linhaDoPresente(hoje, nomeMes, somarDias) : []).map(([quando, oque], i, l) => (
             <View key={quando} style={s.passo}>
               <View style={s.marcaCol}>
                 <View style={[s.ponto, { backgroundColor: i ? cores['texto-suave'] : cores.ok }]} />

@@ -42,10 +42,11 @@ describe('cartão Seu plano', () => {
     ]);
     expect(r.botao).toBe('Ver o Homya Plus');
   });
-  it('no Plus, mostra os pedidos à IA do mês (e ignora o número de outro mês)', () => {
+  it('no Plus, mostra o uso da IA no mês em % (e ignora o número de outro mês)', () => {
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([
-      { nome: 'Pedidos à IA neste mês', usados: 40, limite: 300 },
+      { nome: 'IA do Homya neste mês', usados: 13, limite: 100, porcento: true },
     ]);
+    expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 400, limite: 300 }, mes, usos: {} }).linhas[0].usados).toBe(100);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes: '2026-11-01', usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toMatch(/teste grátis/);
   });
@@ -68,10 +69,24 @@ describe('textoGuardados concorda em gênero e número', () => {
 });
 
 describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
-  it('a linha dos pedidos acompanha o plano escolhido', () => {
-    const { tabelaPlus } = jest.requireActual('@/dados/regras/planos');
-    expect(tabelaPlus('plus')[1][2]).toBe('300 por mês');
-    expect(tabelaPlus('eu')[1][2]).toBe('100 por mês');
+  it('a tabela Grátis ou Plus não fala de pedidos nem de números da IA (DEC-M-064)', () => {
+    const { TABELA_PLANOS, PLAN_FAQ } = jest.requireActual('@/dados/regras/planos');
+    const tudo = JSON.stringify([TABELA_PLANOS, PLAN_FAQ]);
+    expect(tudo).not.toMatch(/pedido|\b7 dias|300|100 por/i);
+    const cancelar = PLAN_FAQ.find(([q]: [string]) => q === 'Como cancelo?')[1];
+    expect(cancelar).not.toMatch(/site/);
+    expect(TABELA_PLANOS).toHaveLength(13);
+    expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado e contas', '✓', '✓']);
+  });
+  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é o menor anual por mês à venda', () => {
+    const { presenteLivre, textoDoConvite, aPartirDe, PLAN_MONEY, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
+    expect(presenteLivre(null)).toBe(true);
+    expect(presenteLivre([{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin' }])).toBe(true);
+    expect(presenteLivre([{ user_id: 'b', tier: 'plus', until: '2026-01-01', lifetime: false, source: 'presente' }])).toBe(false);
+    expect(textoDoConvite(true)).toBe('Começar 14 dias de presente');
+    expect(textoDoConvite(false)).toBe('Ver o Homya Plus');
+    const menor = Math.min(...TIPOS_A_VENDA.map((t: 'plus' | 'eu') => PLAN_MONEY[t].ano / 12));
+    expect(aPartirDe()).toBeCloseTo(menor, 2);
   });
   it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
     const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');

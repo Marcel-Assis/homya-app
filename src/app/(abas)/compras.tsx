@@ -236,8 +236,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const numeros = useMemo(
-    () => numerosDoMercado({ carrinho: { itens: noCarrinho, total: carrinho }, idas: dados.idas, mes: mesChave(), hoje: hojeStr() }),
-    [noCarrinho, carrinho, dados.idas],
+    () => numerosDoMercado({ carrinho: { itens: noCarrinho, total: carrinho }, idas: dados.idas, mes: mesChave(), hoje: hojeStr(), semMes: gratis }),
+    [noCarrinho, carrinho, dados.idas, gratis],
   );
   const frase = [
     verba && lista.length && prev.conhecidos
@@ -271,7 +271,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           {cm.pilula ? <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula> : null}
         </View>
         {cm.previsto ? (
-          lojaSel ? (
+          /* trocar o mercado e ver o previsto de cada um compara preços: é do Plus (DEC-M-064) */
+          lojaSel && !gratis ? (
             /* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */
             <Pressable accessibilityRole="button" accessibilityLabel={`Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
               <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>{`previsto no ${lojaSel.nome}`}</Text>
@@ -283,7 +284,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         ) : lista.length ? (
           <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>O total aparece quando você puser os preços</Text>
         ) : null}
-        {lojaSel && maisBarata && cm.previsto && maisBarata.k !== lojaSel.k ? (
+        {/* onde está mais barato é do Plus (DEC-M-064) */}
+        {!gratis && lojaSel && maisBarata && cm.previsto && maisBarata.k !== lojaSel.k ? (
           <Text style={[s.pequeno, { color: cores['texto-suave'] }]} numberOfLines={2}>{`Mais barato no ${maisBarata.nome}: ~${brl(Math.round(maisBarata.p.total)).replace(/,00$/, '')}`}</Text>
         ) : null}
         {verba && cm.previsto ? (

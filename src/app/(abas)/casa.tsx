@@ -24,6 +24,7 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useTravas } from '@/components/eu/Plus';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -55,6 +56,7 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
+  const travas = useTravas();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -122,7 +124,8 @@ export default function Casa() {
     const { desfazer } = concluirTarefa(t);
     aviso(feita(t), { desfazer });
   };
-  const textoDoQuemMais = cartao.quemMais ? `${primeiro(cartao.quemMais.u)} · ${cartao.quemMais.n}` : null;
+  /* quem mais fez é análise: no Grátis fica só o que falta até domingo (Gus 10/12/2026, DEC-M-064) */
+  const textoDoQuemMais = cartao.quemMais && !travas.gratis ? `${primeiro(cartao.quemMais.u)} · ${cartao.quemMais.n}` : null;
 
   return (
     <TelaSeda
