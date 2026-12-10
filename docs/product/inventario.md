@@ -75,7 +75,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (112)
+## Janelas, páginas montadas e formulários (111)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -83,7 +83,6 @@
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
 | `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
-| `EscolherCorDaCasa` | `src/components/eu/EscolherCorDaCasa.tsx:14` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
@@ -170,7 +169,7 @@
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
-| `PaginaDaLiga` | `src/components/casa/Liga.tsx:30` | `gamificacao.liga` |
+| `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |

@@ -133,7 +133,7 @@ modulos:
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
     termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
-    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
+    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
   - id: auth
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md

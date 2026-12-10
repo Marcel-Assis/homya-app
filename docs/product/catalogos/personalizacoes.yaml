@@ -34,7 +34,7 @@ personalizacoes:
     voltar: escolher Verde
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
-    simbolos: [src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
+    simbolos: [src/components/eu/AparenciaSeda.tsx#AparenciaSeda, src/tema/seda.ts#CORES_DA_CASA, src/tema/seda.ts#paletaDaCor, src/tema/tokens.ts#coresDe]
   - id: P-APARENCIA-FUNDO
     modulo: personalizacao
     nome: Fundo (Luz, Curva ou Dobra; Homya Seda)

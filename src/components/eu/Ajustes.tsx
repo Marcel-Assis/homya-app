@@ -1,28 +1,13 @@
 /* As peças do que era Ajustes (SHEETS.prefs do PWA): a página Ajustes saiu e tudo mora em Seu perfil (Homya Seda, lote 2, Gus 04/12/2026;
-   app/(abas)/voce.tsx, onde ficaram os preços das notas e os valores no widget). Aqui: Pausar por uns dias, Notificações (a chave deste
-   aparelho, dados/avisos.ts) e O que avisar, juntos na página Avisos, e a Aparência. O que avisar: as categorias, quantos por dia, o
-   silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
-import { Pressable, View } from 'react-native';
-import { Bell, BellRing, Check, Sun } from 'lucide-react-native';
+   app/(abas)/voce.tsx). Aqui ficou Pausar por uns dias; os Avisos foram para AvisosSeda.tsx e a Aparência para AparenciaSeda.tsx
+   (redesenho etapa 2, Gus 10/12/2026). */
+import { View } from 'react-native';
 
-import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
-import { useAvisos } from '@/dados/avisos';
-import { CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos } from '@/dados/equipe';
-import { useDados } from '@/dados/dados';
+import { Botao, Grupo, Linha, Texto, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { usePerfil } from '@/dados/perfil';
 import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
-import { useTema, type PrefModo } from '@/tema/TemaProvider';
-import { EscolherCorDaCasa } from './EscolherCorDaCasa';
-import { EscolherFundo } from './EscolherFundo';
-import { IconeDoApp } from './IconeDoApp';
-
-const MODOS: [PrefModo, string][] = [
-  ['auto', 'Automático'],
-  ['claro', 'Claro'],
-  ['escuro', 'Escuro'],
-];
 
 /* Pausar por uns dias (SHEETS.away do PWA, como pausar os anéis do Apple Fitness): de hoje até a data, a sequência fica guardada
    (set_away) e os seus hábitos ativos pausam até lá (voltam sozinhos no dia seguinte). Até 30 dias; "Voltar agora" encerra */
@@ -62,142 +47,5 @@ export function PausarDias({ aoFim }: { aoFim: () => void }) {
       {op(14, '2 semanas')}
       {op(PAUSA_MAX, `${PAUSA_MAX} dias`)}
     </Grupo>
-  );
-}
-
-
-/* a mesma regra do site: o que chega, o limite do dia e o silêncio da noite valem para todos os aparelhos */
-const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite valem para todos os seus aparelhos. Desligar vale só para este.';
-
-export function Notificacoes({ aoAvisos }: { aoAvisos?: () => void }) {
-  const { estado, mudar, naWeb, abrirAjustesDoCelular } = useAvisos();
-  /* o que avisar vale para a conta (o site e os celulares), então fica à vista mesmo sem os avisos neste aparelho */
-  const oQue = aoAvisos ? <Linha titulo="O que avisar" icone={BellRing} aoTocar={aoAvisos} /> : null;
-  if (estado === 'carregando') return null;
-  if (estado === 'instalar')
-    return (
-      <Grupo nota="No iPhone, o aviso chega com o Homya na Tela de Início: no Safari, toque em Compartilhar › Adicionar à Tela de Início e abra o Homya por lá.">
-        <Linha titulo="Notificações" icone={Bell} valor="Na Tela de Início" />
-        {oQue}
-      </Grupo>
-    );
-  if (estado === 'indisponivel')
-    return (
-      <Grupo
-        nota={
-          naWeb
-            ? 'Este navegador não recebe avisos. No celular, abra o homya.app no Chrome (Android) ou pela Tela de Início (iPhone).'
-            : 'Este aparelho não recebe avisos (simulador ou app sem o serviço de avisos).'
-        }>
-        <Linha titulo="Notificações" icone={Bell} valor="Indisponível" />
-        {oQue}
-      </Grupo>
-    );
-  if (estado === 'bloqueado')
-    return naWeb ? (
-      <Grupo nota="As notificações do Homya estão bloqueadas neste navegador. Libere nos ajustes do site (o cadeado ao lado do endereço) ou nos ajustes do celular.">
-        <Linha titulo="Notificações" icone={Bell} valor="Bloqueadas" />
-        {oQue}
-      </Grupo>
-    ) : (
-      <Grupo nota="As notificações do Homya estão desligadas nos ajustes do celular. Toque para abrir e ligar.">
-        <Linha titulo="Notificações" icone={Bell} valor="Desligadas no celular" aoTocar={abrirAjustesDoCelular} />
-        {oQue}
-      </Grupo>
-    );
-  return (
-    <Grupo nota={NOTA_AVISOS}>
-      <LinhaChave titulo="Notificações" icone={Bell} ligado={estado === 'ligado'} aoMudar={mudar} />
-      {oQue}
-    </Grupo>
-  );
-}
-
-const CAPS: [string, string][] = [
-  ['2', 'Poucos'],
-  ['4', 'Normal'],
-  ['6', 'Mais'],
-];
-
-/* O que avisar: as mesmas escolhas do site (get_prefs), para a conta toda */
-export function OQueAvisar() {
-  const { dados } = useDados();
-  const { p, ligada, categoria, limites, manha, concluir } = usePrefsAvisos();
-  if (!p) return null;
-  const ligadas = CATEGORIAS_AVISO.filter(([k]) => ligada(k));
-  return (
-    <>
-      <Grupo
-        rotulo="O que avisar"
-        nota={ligadas.length ? ligadas.map(([, l, d]) => `${l}: ${d}.`).join(' ') : 'Só o que é direto para você: tarefa que passaram para você, horário marcado e mural da casa.'}>
-        {CATEGORIAS_AVISO.map(([k, l]) => (
-          <LinhaChave key={k} titulo={l} ligado={ligada(k)} aoMudar={v => categoria(k, v)} />
-        ))}
-      </Grupo>
-      <Divisoria titulo="Quantos avisos por dia" />
-      <View className="mb-6">
-        <Segmentado rotulo="Quantos avisos por dia" opcoes={CAPS} valor={String(p.cap)} aoMudar={v => limites(Number(v), p.de, p.ate)} />
-      </View>
-      <Divisoria titulo="Silêncio" />
-      <View className="mb-2">
-        <Segmentado
-          rotulo="Silêncio"
-          opcoes={SILENCIOS.map(([a, b]) => [`${a}-${b}`, `${a}h às ${b}h`] as [string, string])}
-          valor={`${p.de}-${p.ate}`}
-          aoMudar={v => {
-            const [a, b] = v.split('-').map(Number);
-            limites(p.cap, a, b);
-          }}
-        />
-      </View>
-      <Texto estilo="detalhe" tom="suave" className="mb-6 px-4">
-        {`No máximo ${p.cap} por dia e nada das ${p.de}h às ${p.ate}h. Não contam o que é direto para você e os lembretes que você mesmo ligou (água, pomodoro).`}
-      </Texto>
-      <Grupo
-        rotulo="Resumo da manhã"
-        nota={p.manha ? `Um aviso por dia, às ${p.ate}h30, com o que tem para hoje. Sem nada para o dia, não avisa.` : 'Um aviso por dia de manhã, com as tarefas, as contas que vencem e o mercado.'}>
-        <LinhaChave titulo="Resumo da manhã" icone={Sun} ligado={p.manha} aoMudar={manha} />
-      </Grupo>
-      {dados.membros.length > 1 ? (
-        <Grupo
-          rotulo="A casa"
-          nota={p.notifyDone ? 'Quem mora com você recebe um resumo do que você concluiu no celular. O desafio cumprido avisa na hora.' : 'Suas conclusões aparecem só no app (no sino), sem notificação no celular dos outros.'}>
-          <LinhaChave titulo="Avisar quando eu concluir uma tarefa" ligado={p.notifyDone} aoMudar={concluir} />
-        </Grupo>
-      ) : null}
-    </>
-  );
-}
-
-/* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
-   (IconeDoApp, Gus 26/10), com a cor da casa no meio (EscolherCorDaCasa: Verde, Azul, Âmbar ou Ametista, Homya Seda, Gus 04/12/2026, no lugar
-   da cor de destaque) e o fundo embaixo dela (EscolherFundo: Luz, Curva ou Dobra, Gus 06/12/2026). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
-export function Aparencia() {
-  const { prefModo, setPrefModo } = useTema();
-  return (
-    <>
-      <Grupo junto semIcone rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
-        {MODOS.map(([id, nome]) => (
-          <Pressable
-            key={id}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: prefModo === id }}
-            accessibilityLabel={nome}
-            onPress={() => setPrefModo(id)}
-            className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-            <Texto className="flex-1">{nome}</Texto>
-            {prefModo === id ? <Icone icone={Check} cor="destaque" /> : null}
-          </Pressable>
-        ))}
-      </Grupo>
-      <Grupo rotulo="Cor da casa" nota="Muda a luz do fundo e o ponto do homya. Feito, atenção e atrasado continuam nas cores de sempre. Fica só neste aparelho.">
-        <EscolherCorDaCasa />
-      </Grupo>
-      {/* o desenho do fundo (Gus 06/12/2026): a Luz ou os papéis de parede "dobras", Curva e Dobra, na cor da casa */}
-      <Grupo rotulo="Fundo" nota="Curva e Dobra aparecem no tema escuro. No claro, fica a Luz. Fica só neste aparelho.">
-        <EscolherFundo />
-      </Grupo>
-      <IconeDoApp />
-    </>
   );
 }

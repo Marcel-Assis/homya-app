@@ -374,12 +374,6 @@
     "personalizacao.blocos"
    ]
   },
-  "src/components/eu/EscolherCorDaCasa.tsx#EscolherCorDaCasa": {
-   "funcionalidades": [
-    "P-APARENCIA-COR",
-    "personalizacao.aparencia"
-   ]
-  },
   "src/components/eu/EscolherFundo.tsx#EscolherFundo": {
    "funcionalidades": [
     "P-APARENCIA-FUNDO",
@@ -2913,6 +2907,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/perfil-seda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/perfil.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4080,12 +4078,6 @@
     "onboarding"
    ]
   },
-  "src/components/entrada/ExemploDaIa.tsx": {
-   "modulo": "onboarding",
-   "funcionalidades": [
-    "auth"
-   ]
-  },
   "src/components/entrada/PecaAoHomya.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4101,10 +4093,7 @@
   "src/components/eu/Ajustes.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
-    "notificacoes",
-    "perfil.ajustes",
-    "perfil.pausa",
-    "personalizacao.aparencia"
+    "perfil.pausa"
    ]
   },
   "src/components/eu/Alimentos.tsx": {
@@ -4117,6 +4106,19 @@
    "modulo": "perfil",
    "funcionalidades": [
     "habitos.analise"
+   ]
+  },
+  "src/components/eu/AparenciaSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-APARENCIA-COR",
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/components/eu/AvisosSeda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "notificacoes"
    ]
   },
   "src/components/eu/BoasVindas.tsx": {
@@ -4147,6 +4149,12 @@
    "modulo": "habitos",
    "soPeloModulo": true
   },
+  "src/components/eu/CartaoSuaMya.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajustes"
+   ]
+  },
   "src/components/eu/CartaoTarefas.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -4176,13 +4184,6 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
-   ]
-  },
-  "src/components/eu/EscolherCorDaCasa.tsx": {
-   "modulo": "perfil",
-   "funcionalidades": [
-    "P-APARENCIA-COR",
-    "personalizacao.aparencia"
    ]
   },
   "src/components/eu/EscolherFundo.tsx": {
@@ -4632,9 +4633,7 @@
   },
   "src/components/ui/Lista.tsx": {
    "modulo": "design-system",
-   "funcionalidades": [
-    "perfil.ajustes"
-   ]
+   "soPeloModulo": true
   },
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
@@ -4672,7 +4671,8 @@
   "src/components/ui/SedaLista.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
-    "design-system.seda"
+    "design-system.seda",
+    "perfil.ajustes"
    ]
   },
   "src/components/ui/Segmentado.tsx": {
@@ -5690,6 +5690,12 @@
     "gamificacao.bordas"
    ]
   },
+  "src/dados/regras/perfilSeda.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajustes"
+   ]
+  },
   "src/dados/regras/pessoalSeda.ts": {
    "modulo": "habitos",
    "funcionalidades": [
@@ -6032,8 +6038,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 112,
-   "ligados": 95,
+   "total": 111,
+   "ligados": 94,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6053,10 +6059,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 640,
-   "ligados": 392,
-   "justificados": 172,
-   "soPeloModulo": 76,
+   "total": 643,
+   "ligados": 393,
+   "justificados": 173,
+   "soPeloModulo": 77,
    "semClassificacao": 0
   }
  }

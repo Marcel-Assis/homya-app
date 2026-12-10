@@ -1,11 +1,11 @@
-/* Seu perfil › Aparência: o tema (Automático, Claro ou Escuro), as cores e o ícone do app */
-import { Aparencia } from '@/components/eu/Ajustes';
+/* Seu perfil › Aparência (Homya Seda, redesenho etapa 2): Sua Mya, o tema, a cor da casa, o fundo e o ícone do app */
+import { AparenciaSeda } from '@/components/eu/AparenciaSeda';
 import { Tela } from '@/components/ui/Tela';
 
 export default function Pagina() {
   return (
     <Tela titulo="Aparência" voltar={['Seu perfil', '/voce']}>
-      <Aparencia />
+      <AparenciaSeda />
     </Tela>
   );
 }

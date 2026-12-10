@@ -2,13 +2,17 @@
    Na Homya Seda (Gus, 04/12/2026, lote 2): uma página só, sem o degrau dos Ajustes. O cartão do perfil no alto; Você (casas,
    aparência, avisos, o que aparece em cada tela, pausar, bordas, Plus e a IA), Ajuda e contato, Privacidade e dados (preços das
    notas, valores no widget, baixar, privacidade e termos) e a Conta (senha, sair e excluir o cadastro, no fim, longe do resto).
-   As linhas abrem as páginas de app/(abas)/eu; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
+   As linhas abrem as páginas de app/(abas)/eu; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela.
+   Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): quem você é no alto (foto, nome, casa e o selo do plano); o nível e os pontos
+   foram para a Liga (Bordas e títulos seguem em Você); o cartão Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (com
+   "Chamar alguém para a casa"), Você, Ajuda e Privacidade e conta. O aviso de notificações bloqueadas saiu daqui (é o ponto no sino) e
+   a chave "IA do Homya" virou "A Mya pode ler seus dados". Nenhuma função saiu. */
 import { useCallback, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Bell, Blocks, CircleHelp, Download, EyeOff, FileText, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone,
-  Palette, Pause, Receipt, Shield, SlidersHorizontal, Sparkles, Star, Trash2,
+  Bell, Blocks, CircleHelp, Crown, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
+  Palette, Pause, Receipt, Shield, Sparkles, Star, Trash2, UserPlus, Users,
 } from 'lucide-react-native';
 
 import { CartaoVidro } from '@/components/ui/Seda';
@@ -22,10 +26,15 @@ import { lerConsentimentoIA, retirarConsentimentoIA } from '@/dados/consentiment
 import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
-import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
-import { CartaoPerfil } from '@/components/eu/Perfil';
+import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, useBaixarDados } from '@/components/eu/Conta';
+import { Avatar } from '@/components/Avatar';
+import { CartaoSuaMya } from '@/components/eu/CartaoSuaMya';
+import { abrirConvite } from '@/dados/convite';
+import { usePrefsAvisos } from '@/dados/equipe';
+import { nomeDoLimite, quemMora, seloDoPlano } from '@/dados/regras/perfilSeda';
+import { escolhaDoAnelDe } from '@/dados/regras/perfil';
+import { emojiDe, fotoDe } from '@/components/eu/Perfil';
 import { CartaoSeuPlano } from '@/components/eu/SeuPlano';
-import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
@@ -43,6 +52,48 @@ import { useValoresNoWidget } from '@/widgets/preferencia';
 
 const TEMA: Record<string, string> = { auto: 'Automático', claro: 'Claro', escuro: 'Escuro' };
 
+/* quem você é, no alto e no meio: a foto (abre o seu perfil, com o Editar), o nome, a casa e o selo do plano (abre o Plus) */
+function Cabecalho() {
+  const router = useRouter();
+  const { casa } = useSessao();
+  const { cores } = useSeda();
+  const { ctx, jogo, ligados } = usePerfil();
+  const { eu, dados } = useDados();
+  if (!casa) return null;
+  const selo = seloDoPlano(eu ?? '', dados.perfil.planos);
+  return (
+    <View style={s.cabecalho}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir o seu perfil`} onPress={() => router.push('/eu/perfil')} hitSlop={8}>
+        <Avatar
+          nome={casa.display_name}
+          tamanho={84}
+          borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null}
+          escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null}
+          foto={ctx ? fotoDe(ctx) : null}
+          emoji={ctx ? emojiDe(ctx) : null}
+        />
+      </Pressable>
+      <Text style={[s.nome, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
+        {casa.display_name}
+      </Text>
+      <Text style={[s.casa, { color: cores['texto-suave'] }]} numberOfLines={1}>
+        {casa.name}
+      </Text>
+      {/* sem planos (a web, enquanto o Plus fica escondido e liberado para todos), sem selo */}
+      {ligados ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${selo.texto}. Ver os planos`}
+        onPress={() => router.push('/eu/plus')}
+        style={({ pressed }) => [s.selo, { backgroundColor: selo.plus ? cores['ok-fundo'] : cores['superficie-2'] }, pressed && { opacity: 0.7 }]}>
+        {selo.plus ? <Crown color={cores.ok} size={tam(14)} strokeWidth={(2 * 24) / tam(14)} /> : null}
+        <Text style={[s.seloTexto, { color: selo.plus ? cores.ok : cores.texto }]}>{selo.texto}</Text>
+      </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 export default function SeuPerfil() {
   const router = useRouter();
   const { casa, casas, sessao, sair } = useSessao();
@@ -58,10 +109,11 @@ export default function SeuPerfil() {
   /* a IA do Homya (conector e chat), só para as contas com a flag homya_2 enquanto está em testes */
   const homya2 = useHomya2Liberado();
   const comIA = useIALiberada();
-  const { ctx: ctxP, jogo, pausas } = usePerfil();
+  const { ctx: ctxP, jogo, pausas, plano } = usePerfil();
+  const prefs = usePrefsAvisos();
   const precos = useCompartilharPrecos();
   const [valores, setValores] = useValoresNoWidget();
-  const { eu } = useDados();
+  const { eu, dados } = useDados();
   const [okIA, setOkIA] = useState<boolean | null>(null);
   useFocusEffect(useCallback(() => { if (eu) void lerConsentimentoIA(eu).then(setOkIA); }, [eu]));
   const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir'>('');
@@ -71,31 +123,35 @@ export default function SeuPerfil() {
   const mensagens = naoVistas(equipe.respostas).length;
 
   return (
-    <Tela titulo="Seu perfil" voltar={['Hoje', '/']}>
-      <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
-      {/* notificações desligadas neste aparelho: ligar num toque, logo abaixo do cartão (Gus, 12/11) */}
-      <AvisoLigarNotificacoes lugar="perfil" />
-      {/* o plano em que você está, no alto (Gus, 06/12/2026, plano de vender o Plus): no lugar da linha "Homya Plus" */}
-      <View style={s.plano}>
-        <CartaoSeuPlano />
-      </View>
+    <Tela titulo="Seu perfil" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
+      {/* no alto, a Mya (Plus) ou o seu plano com o que já usou do Grátis (Gus, 10/12/2026, print 17-perfil) */}
+      <View style={s.plano}>{plano === 'plus' && comIA ? <CartaoSuaMya /> : <CartaoSeuPlano />}</View>
 
       <View style={s.secoes}>
-      <SecaoSeda titulo="Você">
+      {/* a casa primeiro, com o convite à vista (o que faz o Homya crescer, antes escondido na Casa) */}
+      <SecaoSeda titulo="Sua casa">
         <CartaoVidro>
         <LinhaSeda icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : casa.name} aoTocar={() => router.push('/eu/casas')} />
         <DivisorSeda />
+        <LinhaSeda icone={Users} titulo="Quem mora aqui" valor={eu ? quemMora(eu, dados.membros) : undefined} aoTocar={() => router.push('/casa/moradores')} />
+        <DivisorSeda />
+        <LinhaSeda icone={UserPlus} titulo="Chamar alguém para a casa" detalhe="Manda um convite por mensagem" aoTocar={abrirConvite} />
+        </CartaoVidro>
+      </SecaoSeda>
+
+      <SecaoSeda titulo="Você">
+        <CartaoVidro>
         <LinhaSeda icone={Palette} titulo="Aparência" valor={[TEMA[prefModo], cor].filter(Boolean).join(' · ')} aoTocar={() => router.push('/eu/aparencia')} />
         <DivisorSeda />
-        <LinhaSeda icone={Bell} titulo="Avisos" aoTocar={() => router.push('/eu/ajustes/avisos')} />
+        <LinhaSeda icone={Bell} titulo="Avisos" valor={prefs.p ? nomeDoLimite(prefs.p.cap) : undefined} aoTocar={() => router.push('/eu/ajustes/avisos')} />
         <DivisorSeda />
-        <LinhaSeda icone={SlidersHorizontal} titulo="O que aparece nas telas" aoTocar={() => router.push('/eu/personalizar')} />
+        <LinhaSeda icone={ListChecks} titulo="O que aparece nas telas" aoTocar={() => router.push('/eu/personalizar')} />
         <DivisorSeda />
         <LinhaSeda icone={Pause} titulo="Pausar por uns dias" valor={pausa ? `Até ${curto(pausa[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />
         {jogo ? (
           <>
             <DivisorSeda />
-            <LinhaSeda icone={Sparkles} titulo="Bordas e títulos" valor={ctxP ? nomeDoAnel(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
+            <LinhaSeda icone={Shield} titulo="Bordas e títulos" valor={ctxP ? nomeDoAnel(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} />
           </>
         ) : null}
         {homya2 ? (
@@ -107,11 +163,11 @@ export default function SeuPerfil() {
         </CartaoVidro>
       </SecaoSeda>
 
-      <SecaoSeda titulo="Ajuda e contato">
+      <SecaoSeda titulo="Ajuda">
         <CartaoVidro>
-        <LinhaSeda icone={CircleHelp} titulo="Ajuda" aoTocar={() => router.push('/eu/ajuda')} />
+        <LinhaSeda icone={CircleHelp} titulo="Ajuda e dúvidas" aoTocar={() => router.push('/eu/ajuda')} />
         <DivisorSeda />
-        <LinhaSeda icone={Megaphone} titulo="Novidades" valor={equipe.novidade ? 'Nova' : undefined} tomValor="ok" aoTocar={() => router.push('/eu/novidades')} />
+        <LinhaSeda icone={Gift} titulo="Novidades" valor={equipe.novidade ? '1 nova' : undefined} tomValor="ok" aoTocar={() => router.push('/eu/novidades')} />
         <DivisorSeda />
         <LinhaSeda icone={MessageCircle} titulo="Fale com a gente" aoTocar={() => setJanela('fale')} />
         {equipe.respostas.length ? (
@@ -143,8 +199,21 @@ export default function SeuPerfil() {
       </SecaoSeda>
       ) : null}
 
-      <SecaoSeda titulo="Privacidade e dados">
+      <SecaoSeda titulo="Privacidade e conta">
         <CartaoVidro>
+        {/* o ok para a IA (regra 5.1.2 da Apple), com o nome que diz o que a chave faz: desligar retira; ligar abre o Peça ao Homya,
+            que mostra o que vai para a IA antes */}
+        {comIA && eu ? (
+          <>
+            <LinhaSeda
+              icone={Shield}
+              titulo="A Mya pode ler seus dados"
+              detalhe="Para montar e responder"
+              fim={<ChaveSeda ligado={!!okIA} aoMudar={l => (l ? router.push('/pedir') : void retirarConsentimentoIA(eu).then(() => (setOkIA(false), aviso('A Mya vai pedir o seu ok de novo.'))))} rotulo="A Mya pode ler seus dados" />}
+            />
+            <DivisorSeda />
+          </>
+        ) : null}
         {precos.on != null ? (
           <>
             <LinhaSeda
@@ -156,34 +225,18 @@ export default function SeuPerfil() {
             <DivisorSeda />
           </>
         ) : null}
-        {/* os widgets da tela inicial (só no app da loja): os valores aparecem; quem não quer que se veja na tela inicial esconde aqui (Gus 08/12/2026) */}
+        {/* os widgets da tela inicial (só no app da loja): quem não quer que se veja na tela inicial esconde aqui (Gus 08/12/2026) */}
         {Platform.OS !== 'web' ? (
           <>
             <LinhaSeda icone={EyeOff} titulo="Esconder valores no widget" fim={<ChaveSeda ligado={!valores} aoMudar={v => setValores(!v)} rotulo="Esconder valores no widget" />} />
             <DivisorSeda />
           </>
         ) : null}
-        {/* o ok para a IA do Homya (regra 5.1.2 da Apple): desligar retira; ligar abre o Peça ao Homya, que mostra o que vai para a IA antes */}
-        {comIA && eu ? (
-          <>
-            <LinhaSeda
-              icone={MessageCircle}
-              titulo="IA do Homya"
-              fim={<ChaveSeda ligado={!!okIA} aoMudar={l => (l ? router.push('/pedir') : void retirarConsentimentoIA(eu).then(() => (setOkIA(false), aviso('A IA do Homya vai pedir o seu ok de novo.'))))} rotulo="Usar a IA do Homya" />}
-            />
-            <DivisorSeda />
-          </>
-        ) : null}
         <LinhaSeda icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
         <DivisorSeda />
-        <LinhaSeda icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
+        {/* a página da privacidade leva aos termos de uso (link no fim dela) */}
+        <LinhaSeda icone={FileText} titulo="Privacidade e termos" aoTocar={abrirPrivacidade} />
         <DivisorSeda />
-        <LinhaSeda icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
-        </CartaoVidro>
-      </SecaoSeda>
-
-      <SecaoSeda titulo="Conta">
-        <CartaoVidro>
         {temSenha(sessao?.user) ? (
           <>
             <LinhaSeda icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} />
@@ -193,7 +246,7 @@ export default function SeuPerfil() {
         <LinhaSeda icone={LogOut} titulo="Sair deste aparelho" aoTocar={sair} />
         <DivisorSeda />
         {/* excluir o cadastro: no fim, longe do resto (Gus 02/11); as lojas pedem que exista dentro do app */}
-        <LinhaSeda icone={Trash2} titulo="Excluir cadastro" aoTocar={() => setJanela('excluir')} />
+        <LinhaSeda icone={Trash2} titulo="Excluir minha conta" aoTocar={() => setJanela('excluir')} />
         </CartaoVidro>
       </SecaoSeda>
 
@@ -217,6 +270,11 @@ export default function SeuPerfil() {
 }
 
 const s = StyleSheet.create({
+  cabecalho: { alignItems: 'center', marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[2] },
+  nome: { fontFamily: FONTE.semi, fontSize: tam(26), lineHeight: tam(32), marginTop: ESPACO_SEDA[3] },
+  casa: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
+  selo: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, minHeight: 32, marginTop: ESPACO_SEDA[3] },
+  seloTexto: { fontFamily: FONTE.media, fontSize: tam(14) },
   plano: { marginTop: ESPACO_SEDA[4] },
   secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
