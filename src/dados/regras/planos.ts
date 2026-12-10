@@ -7,6 +7,7 @@
 import type { Plano } from '../dados';
 import { mesChave } from '@/lib/datas';
 import { ehRemedio } from './remedios';
+import { usoEmPorcento } from './usoIA';
 
 export type Nivel = 'free' | 'plus';
 export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Homya Plus' };
@@ -176,7 +177,8 @@ export function planoNoAparelho(web: boolean, ligados: boolean, plano: Nivel): {
 
 /* o cartão "Seu plano" no alto de Seu perfil (Gus, 06/12/2026, plano de vender o Plus, print 4): em que plano a pessoa está, quantos
    pedidos à IA já usou no mês e, no Grátis, o quanto já usou dos limites que mais pesam. Linguagem simples: "3 de 3", sem sigla */
-export type LinhaDoPlano = { nome: string; usados: number; limite: number };
+/* texto: no lugar de "3 de 3" (o uso da Mya vai em %, Gus 10/12/2026) */
+export type LinhaDoPlano = { nome: string; usados: number; limite: number; texto?: string };
 export function resumoDoPlano(a: {
   plano: Nivel;
   uso: { mes: string; usados: number; limite: number; teste?: boolean } | null;
@@ -186,7 +188,9 @@ export function resumoDoPlano(a: {
   presenteAte?: string;
 }): { titulo: string; detalhe: string; linhas: LinhaDoPlano[]; botao: string } {
   const uso = a.uso && a.uso.mes === a.mes && a.uso.limite > 0 ? a.uso : null;
-  const ia: LinhaDoPlano[] = uso ? [{ nome: 'Pedidos à IA neste mês', usados: Math.min(uso.usados, uso.limite), limite: uso.limite }] : [];
+  const ia: LinhaDoPlano[] = uso
+    ? [{ nome: uso.teste ? 'Uso da Mya no teste' : 'Uso da Mya neste mês', usados: Math.min(uso.usados, uso.limite), limite: uso.limite, texto: usoEmPorcento(uso).curto }]
+    : [];
   if (a.plano === 'plus') {
     const teste = !!uso?.teste;
     if (a.presenteAte)

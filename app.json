@@ -90,7 +90,6 @@
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
@@ -100,6 +99,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Homya usa o microfone só quando você toca nele para falar com a Mya. O que você diz vira texto no campo, para você conferir antes de enviar.",
+          "speechRecognitionPermission": "O Homya transforma o que você fala em texto, para escrever o seu pedido à Mya sem digitar."
+        }
+      ],
       "./plugins/http-da-sefaz.js",
       [
         "expo-splash-screen",
@@ -118,14 +124,14 @@
         {
           "photosPermission": "O Homya usa as suas fotos só quando você escolhe uma foto de perfil.",
           "cameraPermission": "O Homya usa a câmera para ler o código de barras e, se você quiser, tirar a sua foto de perfil.",
-          "microphonePermission": false
+          "microphonePermission": "O Homya usa o microfone só quando você toca nele para falar com a Mya. O que você diz vira texto no campo, para você conferir antes de enviar."
         }
       ],
       [
         "expo-camera",
         {
           "cameraPermission": "O Homya usa a câmera para ler o código de barras dos produtos e pôr na lista de compras.",
-          "microphonePermission": false,
+          "microphonePermission": "O Homya usa o microfone só quando você toca nele para falar com a Mya. O que você diz vira texto no campo, para você conferir antes de enviar.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }

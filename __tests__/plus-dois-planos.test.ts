@@ -44,7 +44,7 @@ describe('cartão Seu plano', () => {
   });
   it('no Plus, mostra os pedidos à IA do mês (e ignora o número de outro mês)', () => {
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([
-      { nome: 'Pedidos à IA neste mês', usados: 40, limite: 300 },
+      { nome: 'Uso da Mya neste mês', usados: 40, limite: 300, texto: '13%' },
     ]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes: '2026-11-01', usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toMatch(/teste grátis/);

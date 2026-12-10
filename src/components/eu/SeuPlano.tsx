@@ -43,9 +43,9 @@ export function CartaoSeuPlano() {
           <View key={l.nome} style={s.linha}>
             <View style={s.linhaTopo}>
               <Text style={[s.nome, { color: cores.texto }]}>{l.nome}</Text>
-              <Text style={[s.nome, { color: cheio ? cores.alerta : cores.texto }]}>{`${l.usados} de ${l.limite}`}</Text>
+              <Text style={[s.nome, { color: cheio ? cores.alerta : cores.texto }]}>{l.texto ?? `${l.usados} de ${l.limite}`}</Text>
             </View>
-            <BarraSeda parte={l.usados / l.limite} tom={cheio ? 'alerta' : 'ok'} rotulo={`${l.nome}: ${l.usados} de ${l.limite}`} />
+            <BarraSeda parte={l.usados / l.limite} tom={cheio ? 'alerta' : 'ok'} rotulo={`${l.nome}: ${l.texto ? `${l.texto} usado` : `${l.usados} de ${l.limite}`}`} />
           </View>
         );
       })}

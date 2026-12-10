@@ -38,6 +38,9 @@ export const CORES_SEDA = [
   'anel-verde', 'anel-azul', 'anel-ametista', 'anel-ambar', 'anel-rosa', 'anel-vermelho', 'anel-ciano', 'anel-lima', 'anel-branco',
   /* o contorno fino do campo da IA (Gus 06/12/2026, "neon bem sutil, como o do Gemini"): azul, violeta e rosa em degradê */
   'neon-1', 'neon-2', 'neon-3',
+  /* as cores da Mya, a IA do Homya (Gus 10/12/2026, paleta "tipo Firefox" com coral no lugar do laranja, para não confundir com o âmbar
+     de aviso): coral, rosa e roxo, em degradê só na Mya e no campo da IA; no claro, mais fortes. Guia: docs/product/mya/README.md */
+  'mya-1', 'mya-2', 'mya-3',
 ] as const;
 export type CorSeda = (typeof CORES_SEDA)[number];
 export type CoresSeda = Record<CorSeda, string>;
@@ -56,6 +59,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-verde': '#4CC38A', 'anel-azul': '#7AAEFF', 'anel-ametista': '#B79CFF', 'anel-ambar': '#F0A35E', 'anel-rosa': '#FF8FB8',
     'anel-vermelho': '#FF7A7A', 'anel-ciano': '#5ED3E0', 'anel-lima': '#B8E05E', 'anel-branco': '#ECECEC',
     'neon-1': '#5B8CFF', 'neon-2': '#A77BFF', 'neon-3': '#FF7EB3',
+    'mya-1': '#FF8A4C', 'mya-2': '#FF3D7F', 'mya-3': '#9059FF',
   },
   claro: {
     fundo: '#F7F8F8', superficie: '#FFFFFF', 'superficie-2': '#F0F0F2', vidro: '#FFFFFFB3', 'vidro-menu': '#FFFFFFC7',
@@ -69,6 +73,7 @@ const BASE: Record<ModoSeda, CoresSeda> = {
     'anel-verde': '#087450', 'anel-azul': '#2A62C9', 'anel-ametista': '#7A4FD1', 'anel-ambar': '#A64F0A', 'anel-rosa': '#B8306A',
     'anel-vermelho': '#C62828', 'anel-ciano': '#0F7A86', 'anel-lima': '#557A0F', 'anel-branco': '#3A3A40',
     'neon-1': '#3D6FE0', 'neon-2': '#8A5CE0', 'neon-3': '#D6578F',
+    'mya-1': '#C2461A', 'mya-2': '#C81E5B', 'mya-3': '#6E3AD9',
   },
 };
 
@@ -151,3 +156,6 @@ export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), mar
 export const TROCA_DA_SUGESTAO_MS = 1500;
 /* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */
 export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as const;
+
+/* a Mya (docs/product/mya/README.md): a borda e o brilho do campo dela dão uma volta a cada GIRO_S segundos (Gus 10/12/2026, print 8) */
+export const MYA = { giroS: 5, opacidadeDaBorda: { escuro: 0.9, claro: 0.8 }, luzAtras: { escuro: 0.32, claro: 0.18 } } as const;
