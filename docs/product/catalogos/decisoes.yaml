@@ -1461,7 +1461,7 @@ decisoes:
   datas:
   - 10/12/2026
   fonte: 'thread "Redesenhar as telas do Homya" (projeto Homya), mensagem do Gus às 03:37Z ("todas as telas aprovadas"), prints em project-files/redesenho/etapa1 (1-hoje, 2-casa-v3, 3-compras, 4-financas-v3, 5-pessoal-v2, 5b-pessoal-registrar, 6-ia)'
-  texto: 'Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fica recolhido numa linha que abre. O + mora dentro do campo da IA (saem o + flutuante e o carrinho flutuante nas cinco abas; o + flutuante segue nas subpáginas); o ? e o calendário saem do alto; o aviso de notificações vira um ponto no sino. Finanças: Falta pagar é o número principal (Vai sobrar quando tudo está pago) e o cartão mostra até 3 dívidas. Compras: Começar compra abre o modo mercado. Casa: o estado e a liga no cartão do alto, o mural logo abaixo, a divisão da semana e as próximas. Pessoal: Seu espaço, com o registro rápido na linha. Chat: o nome e o uso no alto e as sugestões em cartões na conversa vazia. Nenhuma função saiu e nenhuma regra mudou. A marca da IA é uma peça só (MarcaIA), para a Mya entrar no lugar dela.'
+  texto: 'Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fica recolhido numa linha que abre. O + mora dentro do campo da IA (saem o + flutuante e o carrinho flutuante nas cinco abas; o + flutuante segue nas subpáginas); o ? e o calendário saem do alto; o aviso de notificações vira um ponto no sino. Finanças: Falta pagar é o número principal (sempre, DEC-M-070) e o cartão mostra até 3 dívidas. Compras: Começar compra abre o modo mercado. Casa: o estado e a liga no cartão do alto, o mural logo abaixo, a divisão da semana e as próximas. Pessoal: Seu espaço, com o registro rápido na linha. Chat: o nome e o uso no alto e as sugestões em cartões na conversa vazia. Nenhuma função saiu e nenhuma regra mudou. A marca da IA é uma peça só (MarcaIA), para a Mya entrar no lugar dela.'
   modulos:
   - hoje
   - casa
@@ -1512,6 +1512,16 @@ decisoes:
   - personalizacao
   estado: aprovada pelo proprietário
   revisar_quando: 'Ao liberar uma parte nova da Mya (seguir o passo a passo do guia), ou se a fala no aparelho errar muito em português.'
+- id: DEC-M-070
+  quem: Gus
+  datas:
+  - 10/12/2026
+  fonte: 'thread "Pôr o Falta pagar em destaque em Finanças" (projeto Homya), cartão de decisão respondido às 11:24Z ("Sempre Falta pagar")'
+  texto: 'No cartão do mês de Finanças, o número grande é sempre "Falta pagar" no mês aberto e nos que vêm, mesmo com todas as contas pagas (fica R$ 0,00 com a pílula "tudo pago"); "Vai sobrar no fim do mês" fica sempre na segunda linha. Corrige a parte da DEC-M-066 que trocava o destaque para "Vai sobrar" quando tudo estava pago. No mês que passou, com tudo pago e renda, o destaque segue mostrando o que sobrou ou faltou.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem testa sentir falta de ver a sobra em destaque depois de pagar tudo.
 - id: DEC-M-071
   quem: Gus
   datas:
