@@ -1,6 +1,7 @@
 # Roadmap
 
 > Nada aqui está aprovado só por estar listado. O que o Gus aprovou vira `planejada` (com a fonte) em [docs/evolution](../evolution/README.md).
+> A ordem de produto, UX e crescimento depois das lojas (iniciativas EST-nn, matriz e fases a partir do "dia L") está em [estrategia.md](estrategia.md#11-roadmap-integrado).
 
 ## Estabilização antes das lojas (proposta da auditoria independente, R0–R14)
 | Pacote | Tipo | Assunto | Depende de |
