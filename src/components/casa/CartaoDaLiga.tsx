@@ -4,6 +4,7 @@
    três casas em volta da sua. "Ver a liga" abre Casa › Liga. As contas são de cartaoDaLiga (regras/ligas.ts). Some com a liga desligada. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
 
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Escudo, corDaLiga } from '@/components/casa/Escudo';
@@ -108,4 +109,38 @@ const s = StyleSheet.create({
   casa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, borderTopWidth: StyleSheet.hairlineWidth },
   pos: { width: tam(24), fontSize: tam(14), fontVariant: ['tabular-nums'] },
   casaNome: { flex: 1, fontSize: tam(15) },
+  linhaLiga: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
+  linhaLigaNome: { fontSize: tam(16), fontFamily: FONTE.media },
+  linhaLigaDetalhe: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: tam(2) },
 });
+
+/* a liga numa linha dentro do cartão do alto da Casa (redesenho aprovado pelo Gus em 10/12/2026, print 2-casa-v3): o escudo, a liga
+   do mês, o lugar e o que falta para subir; o toque abre Casa › Liga. Some com a liga desligada */
+export function LinhaDaLiga() {
+  const { liga } = useJogo();
+  const { D } = useRanking(liga);
+  const { cores } = useSeda();
+  const router = useRouter();
+  if (!liga) return null;
+  const c = D ? cartaoDaLiga(D) : null;
+  const titulo = c ? `${c.nome}${D ? ` de ${nomeMes(D.ws.slice(0, 10))}` : ''}` : 'Liga das casas';
+  const detalhe = c ? [c.lugar, c.subir?.texto].filter(Boolean).join(' · ') : 'A sua casa disputa com outras casas todo mês';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${titulo}: ${detalhe}. Ver a liga`}
+      onPress={() => router.push('/casa/liga')}
+      style={({ pressed }) => [s.linhaLiga, pressed && { opacity: 0.7 }]}>
+      {c ? <Escudo liga={c.liga} tamanho={tam(28)} /> : null}
+      <View style={s.flex}>
+        <Text style={[s.linhaLigaNome, { color: cores.texto }]} numberOfLines={1}>
+          {titulo}
+        </Text>
+        <Text style={[s.linhaLigaDetalhe, { color: cores['texto-suave'] }]} numberOfLines={2}>
+          {detalhe}
+        </Text>
+      </View>
+      <ChevronRight color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+    </Pressable>
+  );
+}

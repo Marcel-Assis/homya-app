@@ -53,6 +53,8 @@ export type Feita = {
   on_time?: boolean | null;
   private?: boolean | null;
   held?: number | null;
+  /* o tempo da tarefa (o cronômetro), para a divisão da semana pelo tempo */
+  minutes?: number | null;
 };
 export type TarefaCasa = Tarefa & { created_at?: string | null; points?: number | null };
 
