@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { Escolhas, Marca, useEscolhas } from '@/components/seda/EscolhasDaIA';
 import { itensComMarca, marcarItem, minutosDe, tempo, totalDoPacote, type Escolha } from '@/dados/regras/escolhasDoCartao';
 import { rodapeAoRolar, type RodapeDoChat } from '@/dados/regras/rodapeDoChat';
 import { esperaDoCartao } from '@/dados/regras/esperaDoChat';
+import { ESCRITA_MS, passoDaEscrita } from '@/dados/regras/escritaDaMya';
 import { sugestoesDoChat, tipoDaSugestao } from '@/dados/regras/sugestoesIA';
 import {
   MAX_LETRAS,
@@ -152,6 +153,24 @@ function RespostaDaMya({ momento, animada, children }: { momento?: MomentoMya; a
       <View style={s.respostaCorpo}>{children}</View>
     </View>
   );
+}
+
+/* o texto da Mya crescendo aos poucos (regras/escritaDaMya.ts); começa de "de" (o que já apareceu enquanto chegava) e avisa a cada passo */
+function TextoCrescente({ texto, de = 0, estilo, aoMostrar, aoAcabar }: { texto: string; de?: number; estilo: StyleProp<TextStyle>; aoMostrar?: (n: number) => void; aoAcabar?: () => void }) {
+  const menos = useMenosMovimento();
+  const [n, setN] = useState(() => (menos ? texto.length : Math.min(de, texto.length)));
+  const acabou = useRef(aoAcabar);
+  acabou.current = aoAcabar;
+  useEffect(() => {
+    if (menos || n >= texto.length) {
+      if (n >= texto.length) acabou.current?.();
+      return;
+    }
+    const t = setTimeout(() => setN(x => x + passoDaEscrita(texto.length - x)), ESCRITA_MS);
+    return () => clearTimeout(t);
+  }, [n, texto.length, menos]);
+  useEffect(() => aoMostrar?.(n), [n, aoMostrar]);
+  return <Text style={estilo}>{menos ? texto : texto.slice(0, n)}</Text>;
 }
 
 function ExemploDaConversa() {
@@ -410,6 +429,12 @@ export default function Pedir() {
   const [pensando, setPensando] = useState(false);
   /* o texto que vai aparecendo enquanto a IA escreve (Gus 04/12); os cartões chegam no fim */
   const [parcial, setParcial] = useState('');
+  /* a resposta que ainda está sendo escrita na tela, e quanto dela já apareceu enquanto chegava */
+  const [escrevendo, setEscrevendo] = useState<string | null>(null);
+  const mostrado = useRef(0);
+  const mostrar = useCallback((n: number) => {
+    mostrado.current = n;
+  }, []);
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   /* o desfazer do hábito é uma função da fila: fica só na memória desta tela */
   const desfazerHabito = useRef(new Map<string, () => void>());
@@ -538,12 +563,15 @@ export default function Pedir() {
     if (!aceito) return;
     setPensando(true);
     setParcial('');
+    setEscrevendo(null);
+    mostrado.current = 0;
     // as últimas conversas guardadas no aparelho vão junto, para a IA não começar do zero (Gus 10/12/2026)
     const recentes = eu ? await recentesParaEnviar(eu, conversaId.current).catch(() => []) : [];
     const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes);
     setPensando(false);
     setParcial('');
     if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
+    if (resposta.texto && !resposta.falha) setEscrevendo(resposta.id);
     mudar(x => [...x, resposta]);
   };
   const enviar = async (t = texto) => {
@@ -841,8 +869,18 @@ export default function Pedir() {
               </View>
             ) : (
               /* ao aplicar, a Mya da resposta dá o pulinho do Pronto */
-              <RespostaDaMya key={m.id} momento={m.id === prontoEm ? 'pronto' : 'esperando'} animada={m.id === prontoEm}>
-                {m.texto ? <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text> : null}
+              <RespostaDaMya
+                key={m.id}
+                momento={m.id === escrevendo ? 'respondendo' : m.id === prontoEm ? 'pronto' : 'esperando'}
+                animada={m.id === prontoEm || m.id === escrevendo}>
+                {m.texto && m.id === escrevendo ? (
+                  <TextoCrescente texto={m.texto} de={mostrado.current} estilo={[s.p, { color: cores.texto }]} aoAcabar={() => setEscrevendo(null)} />
+                ) : m.texto ? (
+                  <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{m.texto}</Text>
+                ) : null}
+                {/* os cartões entram depois que o texto terminou de aparecer */}
+                {m.id === escrevendo ? null : (
+                  <>
                 {/* o cartão de destaque, como o da tela de boas-vindas (Gus 08/12/2026) */}
                 {m.destaque ? <CartaoDestaque d={m.destaque} estilo={s.destaque} /> : null}
                 {/* as fontes da pesquisa na web: links que abrem fora do app */}
@@ -893,12 +931,14 @@ export default function Pedir() {
                     aoEditar={(args, resumo) => (medirIA('editou', [p]), mudarProposta(m.id, p.id, x => (x.estado === 'aberta' ? { ...x, args, resumo } : x)))}
                   />
                 ))}
+                  </>
+                )}
               </RespostaDaMya>
             ),
           )
         )}
         {/* os próximos pedidos, embaixo da última resposta (Gus 10/12/2026: em cima do campo, cobriam a mensagem enviada) */}
-        {liberado && !semIA && !pensando && ms.length && ms[ms.length - 1].papel === 'homya' && botoes.length ? (
+        {liberado && !semIA && !pensando && !escrevendo && ms.length && ms[ms.length - 1].papel === 'homya' && botoes.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
             {botoes.map(t => (
               <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
@@ -910,7 +950,7 @@ export default function Pedir() {
         ) : null}
         {pensando && parcial ? (
           <RespostaDaMya momento="respondendo" animada>
-            <Text style={[s.p, { color: cores.texto }]}>{parcial}</Text>
+            <TextoCrescente texto={parcial} estilo={[s.p, { color: cores.texto }]} aoMostrar={mostrar} />
             {/* o texto chega antes do cartão: sem isto parecia que tinha travado (Gus 08/12/2026) */}
             <View style={s.esperando} accessibilityLiveRegion="polite">
               <ActivityIndicator size="small" color={cores['texto-suave']} />

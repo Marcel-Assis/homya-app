@@ -5405,6 +5405,12 @@
     "assistente.chat-h2"
    ]
   },
+  "src/dados/regras/escritaDaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
   "src/dados/regras/esperaDoChat.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -6137,8 +6143,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 652,
-   "ligados": 402,
+   "total": 653,
+   "ligados": 403,
    "justificados": 174,
    "soPeloModulo": 76,
    "semClassificacao": 0

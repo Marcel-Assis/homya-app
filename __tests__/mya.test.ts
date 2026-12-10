@@ -74,3 +74,13 @@ describe('a fala transcrita', () => {
     expect(mensagemDoErroDaFala('qualquer')).toMatch(/Tente de novo/);
   });
 });
+
+import { ESCRITA_LETRAS, passoDaEscrita } from '@/dados/regras/escritaDaMya';
+describe('a escrita da Mya (Gus 10/12/2026: crescendo, como no ChatGPT)', () => {
+  it('escreve num ritmo calmo e acelera só quando fica muito para trás', () => {
+    expect(passoDaEscrita(0)).toBe(0);
+    expect(passoDaEscrita(1)).toBe(1);
+    expect(passoDaEscrita(100)).toBe(ESCRITA_LETRAS);
+    expect(passoDaEscrita(600)).toBeGreaterThan(ESCRITA_LETRAS);
+  });
+});

@@ -97,13 +97,13 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, brilho em cima, cor da casa, olhos em traço, sem enfeite | aparelho, chave homya-mya | aparelho | não |
 
-## Código (20 arquivos, 3984 linhas)
+## Código (21 arquivos, 4033 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 1126 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 1166 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 824 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 477 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 281 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
@@ -122,6 +122,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/fala.ts` | 33 | As regras da fala transcrita (src/dados/fala.ts): | LINGUA_DA_FALA, juntarFala, mensagemDoErroDaFala |
 | `src/dados/regras/rodapeDoChat.ts` | 21 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | LONGE_DO_FIM, PERTO_DO_FIM, rodapeAoRolar |
 | `src/app/(abas)/eu/mya.tsx` | 12 | Seu perfil › Aparência › Sua Mya: | Pagina |
+| `src/dados/regras/escritaDaMya.ts` | 9 | A resposta da Mya aparece sendo escrita aos poucos, como no ChatGPT (Gus 10/12/2026): | ESCRITA_MS, ESCRITA_LETRAS, passoDaEscrita |
 | `src/dados/regras/esperaDoChat.ts` | 6 | O aviso embaixo do texto enquanto a IA ainda trabalha (Gus 08/12/2026: | esperaDoCartao |
 
 ## Banco (o que o código deste módulo lê e grava)

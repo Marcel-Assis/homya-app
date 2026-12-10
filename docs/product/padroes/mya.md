@@ -78,6 +78,12 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 | Chat vazio | 84 px | Esperando |
 | Sua Mya (prévia) | 150 px | tocar passa pelos momentos |
 
+## A resposta escrita aos poucos
+
+A resposta aparece crescendo, como no ChatGPT (Gus 10/12/2026): o texto que chega pela rede entra na tela num ritmo calmo (~65 letras por
+segundo) e só acelera quando fica muito para trás (`src/dados/regras/escritaDaMya.ts`). Enquanto escreve, a Mya fica em Respondendo e os
+cartões da resposta entram só no fim. Com "reduzir movimento", o texto aparece inteiro.
+
 ## Personalização (liberada aos poucos)
 
 A aparência é `{ forma, brilho, cor, olhos, enfeite }` (`AparenciaMya`), escolhida em Pessoal › Aparência › Sua Mya e guardada **neste aparelho**
