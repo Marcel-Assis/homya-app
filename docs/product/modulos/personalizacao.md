@@ -31,12 +31,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Personalizações (12)
+## Personalizações (13)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
 |---|---|---|---|---|---|
 | `P-APARENCIA-TEMA` | Tema (Automático, Claro, Escuro) | auto (segue o sistema) | aparelho, chave homya-aparencia | aparelho | não |
 | `P-APARENCIA-COR` | Cor da casa (Homya Seda, no lugar da cor de destaque) | Verde | aparelho, chave homya-aparencia (campo cor; a paleta antiga vira a cor mais perto) | aparelho | não |
+| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, brilho em cima, cores da Mya, olhos em traço, sem enfeite | aparelho, chave homya-mya | aparelho | não |
 | `P-APARENCIA-FUNDO` | Fundo (Luz, Curva ou Dobra; Homya Seda) | Luz | aparelho, chave homya-aparencia (campo fundo) | aparelho | não |
 | `P-APARENCIA-DALTONISMO` | Cores para daltonismo | off | aparelho, chave homya-aparencia | aparelho | — |
 | `P-APARENCIA-ICONE` | Ícone do app | H preto | sistema do celular (ícone alternativo) | aparelho | não |

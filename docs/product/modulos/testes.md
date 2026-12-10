@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (149 arquivos, 13393 linhas)
+## Código (150 arquivos, 13474 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -30,7 +30,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/contexto.test.ts` | 294 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
-| `__tests__/chat-pedido.test.ts` | 239 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
+| `__tests__/chat-pedido.test.ts` | 233 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/resultado-plus.test.ts` | 183 |  |  |
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/bolsos.test.ts` | 106 | Bolsos (v172): |  |
 | `__tests__/paginas-dinheiro.test.ts` | 106 | As páginas dedicadas de Finanças (Gus, 25/10): |  |
 | `__tests__/boasvindas.test.ts` | 104 | Boas-vindas: |  |
-| … | | +109 arquivos | |
+| … | | +110 arquivos | |
 
 ## Testes
 

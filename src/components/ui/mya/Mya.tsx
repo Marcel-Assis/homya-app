@@ -5,7 +5,7 @@
    - `tamanho` em px; abaixo de 40 px o desenho corta as sobras em volta, para ela não ficar minúscula.
    - `parada`: sem animação (listas longas); com "reduzir movimento" ligado no aparelho ela também fica parada.
    - `clara`: o vidro claro mesmo no tema escuro (o botão de enviar "acordado", print 14).
-   Nada aqui é lido pelo leitor de tela: quem usa a Mya dá o rótulo (o botão, a linha). Guia: docs/product/mya/README.md. */
+   Nada aqui é lido pelo leitor de tela: quem usa a Mya dá o rótulo (o botão, a linha). Guia: docs/product/padroes/mya.md. */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';

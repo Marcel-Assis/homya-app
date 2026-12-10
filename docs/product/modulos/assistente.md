@@ -17,7 +17,7 @@ Palavras que levam aqui: assistente, homya 2, homya core, ia, inteligência, con
 - **Consentimento da IA do Homya (regra 5.1.2 da Apple):** o ok fica no aparelho e na conta (`user_metadata.consentimento_ia` = versão do texto); vale depois de reinstalar ou em outro aparelho, e retirar em Seu perfil apaga dos dois (07/12/2026, testadora do Android viu a janela voltar).
 <!-- /manual -->
 
-## Funcionalidades (4)
+## Funcionalidades (5)
 
 Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -27,6 +27,7 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 | · `assistente.area-h2` | Área do Homya 2 e permissão da IA | Seu perfil > Homya 2 (/eu/homya2) e /oauth/consent | escondida | todos |
 | · `assistente.chat-h2` | Chat com a IA do Homya | Tela Peça ao Homya (/pedir, Homya Seda, prints v15 aprovados), aberta pelo campo da IA do Hoje para as contas com a flag homya_2; servidor na rota /chat da Edge Function homya-mcp | escondida | todos |
 | · `assistente.conector` | Conector do Homya para a IA da pessoa (Homya 2) | Edge Function homya-mcp (MCP Streamable HTTP sem estado); login pelo OAuth 2.1 do Supabase Auth | escondida | todos |
+| · `assistente.mya` | Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %) | Campo da IA das abas, cartões de sugestão, chat (/pedir), Pessoal › Aparência › Sua Mya (/eu/mya). Guia: docs/product/padroes/mya.md | implementada | todos |
 
 ### O que cada uma faz
 
@@ -34,10 +35,11 @@ Catálogo: [assistente.yaml](../catalogos/funcionalidades/assistente.yaml). Esta
 - **Área do Homya 2 e permissão da IA** (`assistente.area-h2`): Em Seu perfil › Conectar a sua IA (só com a flag) a pessoa copia o endereço do conector, vê e desconecta as IAs, vê os blocos e o que cada IA fez; em /oauth/consent permite ou recusa a IA. _Também: homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso._
 - **Chat com a IA do Homya** (`assistente.chat-h2`): A pessoa conversa com a IA do Homya (Claude Haiku 5.5, paga pelo Homya, com cota de pedidos por mês e teto de custo). A IA lê a rotina, os hábitos, as metas e o dia, tira dúvidas (ex.: como criar um hábito) e propõe mudanças com os mesmos blocos do conector; nada muda sem a pessoa tocar em Aplicar, e o que foi aplicado tem Desfazer. Antes do primeiro pedido, a janela Antes de começar diz o que vai para a Anthropic e pede o ok (regra 5.1.2 da Apple); sem o ok nada vai ao servidor, nem o uso do mês nem o pedido vindo do Hoje; desligar a chave IA do Homya em Seu perfil (Privacidade) pede de novo. _Também: chat, conversa, converse com o homya, pergunte ou peça, haiku, ia paga pelo homya, propostas, aplicar, desfazer._
 - **Conector do Homya para a IA da pessoa (Homya 2)** (`assistente.conector`): A pessoa conecta a IA que já usa (Claude, ChatGPT...) ao Homya; a IA usa 37 blocos prontos com o login da própria pessoa, para ler (perfil, dia, vários dias, tarefas abertas e feitas, anotações, busca, hábitos, metas, rotina, renda, contas, gastos, plano do mês, o que lembra), criar (tarefa, compromisso, compras, anotação, conta, gasto), lembrar, concluir tarefa e, com a confirmação da pessoa, pagar e desmarcar conta, mudar e apagar tarefa, compromisso, anotação e conta, apagar gasto, mudar o plano do mês, esquecer e tirar da lista. _Também: mcp, conector, conectar ia, chatgpt, claude, gemini, blocos, scratch, oauth._
+- **Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %)** (`assistente.mya`): A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-063): o Seixo de vidro com o brilho de 4 pontas, nas cores coral, rosa e roxo, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês. _Também: mya, mascote, seixo, brilho, sua mya, personalizar a mya, falar com a ia, microfone, ditado, fala transcrita, uso em porcentagem._
 
 ### Regras
 
-Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Sem a flag, a página diz "ainda não liberado" e a tela de permissão só deixa voltar para a IA. (`assistente.area-h2`; evidência: `src/app/oauth/consent.tsx#Consentimento`)
 - O pedido de acesso que chega sem login fica guardado na aba e volta depois de entrar. (`assistente.area-h2`; evidência: `src/dados/homya2.ts#useRetomarConsentimento`)
@@ -84,8 +86,18 @@ Estado das regras das 4 funcionalidades: 1 nos-filhos, 3 lido-no-codigo (critér
 - Toda leitura devolve também structuredContent no formato do outputSchema do bloco; a busca tira os curingas do SQL e o que quebraria o filtro. (`assistente.conector`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerBusca`)
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
+- Momentos: Esperando (respira e pisca), Ouvindo (inclina, ondas de voz), Pensando (o brilho orbita por trás e pela frente), Respondendo (pula no ritmo) e Pronto (pulinho, olhos ^ ^, o brilho estoura; volta sozinha a Esperando em 2,4 s). A troca desliza da pose anterior em 0,55 s; com "reduzir movimento", parada. (`assistente.mya`; evidência: `src/components/ui/mya/pose.ts#pose`)
+- Partes trocáveis (forma, brilho, cor do brilho, olhos, enfeite) num catálogo com liberada; o que não saiu aparece trancado como "Em breve"; o guardado é conferido e parte desconhecida ou trancada volta ao padrão. Fica só no aparelho (chave homya-mya). Jeito de falar e Nome não entram sem o ok do Gus. (`assistente.mya`; evidência: `src/components/ui/mya/partes.ts#aparenciaValida`)
+- Uso da IA em % do mês: até 80% discreto ("4% usado este mês"); de 80% a 99% em aviso ("85% usado · renova dia 1"); em 100% "Você usou tudo deste mês · volta dia 1". O primeiro pedido já conta 1%. No campo das abas, sempre no teste e, no Plus, só a partir de 80%. (`assistente.mya`; evidência: `src/dados/regras/usoIA.ts#usoEmPorcento`)
+- Fala transcrita pelo reconhecimento do próprio aparelho (expo-speech-recognition; na web, a Web Speech API), em pt-BR, sem passar pela IA e sem gastar o uso. Num build sem o módulo nativo ou num navegador sem a API, o microfone não aparece. Parar ou não falar nada não é erro. (`assistente.mya`; evidência: `src/dados/regras/fala.ts#mensagemDoErroDaFala`)
 
-## Código (16 arquivos, 3472 linhas)
+## Personalizações (1)
+
+| ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
+|---|---|---|---|---|---|
+| `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, brilho em cima, cores da Mya, olhos em traço, sem enfeite | aparelho, chave homya-mya | aparelho | não |
+
+## Código (20 arquivos, 3827 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -93,9 +105,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/app/(abas)/pedir.tsx` | 1051 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 824 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
-| `src/dados/chatH2.ts` | 484 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
+| `src/dados/chatH2.ts` | 477 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 221 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
+| `src/components/eu/SuaMya.tsx` | 151 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11): | SuaMya |
+| `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
@@ -104,8 +118,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/seda/ConsentimentoIA.tsx` | 66 | A janela de consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | ConsentimentoIA |
 | `src/dados/consentimentoIA.ts` | 64 | Consentimento da IA (regra 5.1.2(i) da Apple, Gus 05/12/2026): | VERSAO_CONSENTIMENTO_IA, lerConsentimentoIA, aceitarConsentimentoIA, retirarConsentimentoIA |
 | `src/dados/usoIA.ts` | 37 | O último uso da IA que o servidor mandou, guardado no aparelho para o contador do campo das abas (regras em r… | guardarUso, useUsoGuardado |
+| `src/dados/regras/usoIA.ts` | 36 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | AVISO_DO_USO, usoEmPorcento, contadorDoCampo |
+| `src/dados/regras/fala.ts` | 33 | As regras da fala transcrita (src/dados/fala.ts): | LINGUA_DA_FALA, juntarFala, mensagemDoErroDaFala |
 | `src/dados/regras/rodapeDoChat.ts` | 21 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | LONGE_DO_FIM, PERTO_DO_FIM, rodapeAoRolar |
-| `src/dados/regras/usoIA.ts` | 21 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | contadorDoCampo |
+| `src/app/(abas)/eu/mya.tsx` | 12 | Seu perfil › Aparência › Sua Mya: | Pagina |
 | `src/dados/regras/esperaDoChat.ts` | 6 | O aviso embaixo do texto enquanto a IA ainda trabalha (Gus 08/12/2026: | esperaDoCartao |
 
 ## Banco (o que o código deste módulo lê e grava)
@@ -118,9 +134,9 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
+`__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/mya.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/mya.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -131,3 +147,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-059` Gus, 10/12/2026: A proposta da IA no chat mostra escolhas em pílulas que mudam o pedido com um toque (Quando e Quem faz na tarefa, Repete e Quem paga na conta, de quem é no gasto, no compromisso e na meta). No pacote do mesmo tipo, a pílula vale para todas… (thread da estratégia (projeto Homya), mensagem do Gus às 01:29Z ("essa tela de parametros editaveis na IA ficou perfeito, pode aplicar em tudo o que for pertinente"), sobre o print estrategia/prints-gpt-seda/8-ia-proposta.png)
 - `DEC-M-061` Gus, 10/12/2026: Cada aba tem um cartão de sugestão da IA logo abaixo do cartão principal (lugar escolhido pelo Gus às 02:16Z, entre faixa fina, cartão no alto, bolha flutuante e fim da tela, porque no fim não ficaria óbvio), montado por regras com os dado… (thread da estratégia (projeto Homya), mensagem do Gus às 01:30Z ("esses cartoes da IA sugerindo ficaram muito bons ... gostei demais"), sobre os prints estrategia/prints-gpt-seda/ia-*.png)
 - `DEC-M-062` Gus, 10/12/2026: A IA do Homya fica só no Plus: o Grátis passa a ter 0 pedidos (saem os 3 de boas-vindas da DEC-M-052). O Grátis continua vendo as sugestões da IA de cada aba, que viram o convite do Plus mostrando o que se perde; o presente de 14 dias segu… (thread da estratégia (projeto Homya), cartão de decisão das 02:22Z, opção "Sim, IA só no Plus")
+- `DEC-M-063` Gus, 10/12/2026: A IA do Homya se chama Mya e tem cara: o Seixo de vidro com o brilho de 4 pontas, nas cores coral #FF8A4C, rosa #FF3D7F e roxo #9059FF (mais fortes no claro), com a borda e a luz do campo da IA girando a cada 5 s. Ela aparece em todo lugar… (thread "Redesenhar as telas do Homya" (projeto Homya): Seixo com brilho às 03:44Z, "ok pode aplicar tudo" às 03:58Z e "guarda bem os arquivos e documentação da Mya" às 03:59Z, sobre os prints 8 a 15 (project-files/redesenho/etapa1))

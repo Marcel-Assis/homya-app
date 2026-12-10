@@ -55,6 +55,24 @@ funcionalidades:
         evidencia: worker/index.ts
     regras_estado: lido-no-codigo
     estado: escondida
+  - id: assistente.mya
+    nome: Mya, a cara da IA (peça, momentos, partes trocáveis, fala e uso em %)
+    aliases: [mya, mascote, seixo, brilho, sua mya, personalizar a mya, falar com a ia, microfone, ditado, fala transcrita, uso em porcentagem]
+    descricao: 'A Mya é a cara da IA do Homya (Gus, 10/12/2026, DEC-M-063): o Seixo de vidro com o brilho de 4 pontas, nas cores coral, rosa e roxo, em todo lugar onde a IA aparece. Uma peça só, com 5 momentos animados e partes trocáveis que a pessoa escolhe em Sua Mya; o microfone transforma a fala em texto no próprio aparelho; o uso da IA aparece em % do mês.'
+    onde: 'Campo da IA das abas, cartões de sugestão, chat (/pedir), Pessoal › Aparência › Sua Mya (/eu/mya). Guia: docs/product/padroes/mya.md'
+    arquivos: ["src/app/(abas)/eu/mya.tsx", src/components/ui/mya/index.ts, src/components/ui/mya/Mya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/partes.ts, src/components/ui/mya/aparencia.ts, src/components/eu/SuaMya.tsx, src/dados/fala.ts, src/dados/regras/fala.ts]
+    simbolos: [src/components/ui/mya/pose.ts#pose, src/components/ui/mya/partes.ts#aparenciaValida, src/components/ui/mya/Mya.tsx#coresDoBrilho, src/dados/regras/usoIA.ts#usoEmPorcento, src/dados/regras/fala.ts#juntarFala, src/dados/regras/fala.ts#mensagemDoErroDaFala]
+    regras:
+      - regra: 'Momentos: Esperando (respira e pisca), Ouvindo (inclina, ondas de voz), Pensando (o brilho orbita por trás e pela frente), Respondendo (pula no ritmo) e Pronto (pulinho, olhos ^ ^, o brilho estoura; volta sozinha a Esperando em 2,4 s). A troca desliza da pose anterior em 0,55 s; com "reduzir movimento", parada.'
+        evidencia: src/components/ui/mya/pose.ts#pose
+      - regra: 'Partes trocáveis (forma, brilho, cor do brilho, olhos, enfeite) num catálogo com liberada; o que não saiu aparece trancado como "Em breve"; o guardado é conferido e parte desconhecida ou trancada volta ao padrão. Fica só no aparelho (chave homya-mya). Jeito de falar e Nome não entram sem o ok do Gus.'
+        evidencia: src/components/ui/mya/partes.ts#aparenciaValida
+      - regra: 'Uso da IA em % do mês: até 80% discreto ("4% usado este mês"); de 80% a 99% em aviso ("85% usado · renova dia 1"); em 100% "Você usou tudo deste mês · volta dia 1". O primeiro pedido já conta 1%. No campo das abas, sempre no teste e, no Plus, só a partir de 80%.'
+        evidencia: src/dados/regras/usoIA.ts#usoEmPorcento
+      - regra: 'Fala transcrita pelo reconhecimento do próprio aparelho (expo-speech-recognition; na web, a Web Speech API), em pt-BR, sem passar pela IA e sem gastar o uso. Num build sem o módulo nativo ou num navegador sem a API, o microfone não aparece. Parar ou não falar nada não é erro.'
+        evidencia: src/dados/regras/fala.ts#mensagemDoErroDaFala
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: assistente.area-h2
     nome: Área do Homya 2 e permissão da IA
     aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>@property --a{syntax:'<angle>';initial-value:40deg;inherits:true}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:#ECECEC;font:16px/1.4 "Hanken Grotesk",sans-serif;padding:50px 60px;width:1500px}
+h1{font-weight:500;font-size:40px;margin:0}.sub{color:#A8A8A8;font-size:21px;margin:8px 0 34px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.c h3{font-size:22px;font-weight:500;margin:0 0 4px}.c p{color:#A8A8A8;font-size:17px;margin:0 0 20px;min-height:52px}
+.ph{background:radial-gradient(60% 50% at 100% 100%,#2C9A7022,transparent),#0a0a0c;border-radius:28px;border:1px solid #ffffff14;padding:36px 18px 22px}
+.ia{position:relative;display:flex;align-items:center;gap:8px;min-height:60px;border-radius:30px;padding:4px 8px 4px 18px;border:1.5px solid transparent;background:linear-gradient(#1E1E1E,#1E1E1E) padding-box,conic-gradient(from var(--a),#FF8A4C,#FF3D7F,#9059FF,#FF3D7F,#FF8A4C) border-box}
+.ia::before{content:"";position:absolute;inset:-6px;border-radius:36px;background:conic-gradient(from var(--a),#FF8A4C,#FF3D7F,#9059FF,#FF3D7F,#FF8A4C);filter:blur(16px);opacity:.45;z-index:-1}
+.ph{position:relative;z-index:0}
+.t{flex:1;font-size:17px;line-height:1.4;padding:12px 4px 12px 0}.t.ph0{color:#A8A8A8}.mic{width:40px;height:40px;display:grid;place-items:center;color:#A8A8A8}
+.env{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.env.on{background:#ECECEC;box-shadow:0 0 0 4px #FF3D7F22}
+.badge{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#0D0D0D;border:2px solid #ECECEC;display:grid;place-items:center}
+.me{margin-left:auto;max-width:80%;background:#2A2A2A;border-radius:18px;padding:10px 14px;font-size:16px;margin-bottom:16px}
+.pen{display:flex;align-items:center;gap:8px;color:#A8A8A8;font-size:15px;margin-bottom:16px}
+</style><script src="mya-lib-coral.js"></script></head><body>
+<h1>Falar com a Mya</h1><p class="sub">Toque no microfone e fale. O texto aparece no campo enquanto você fala. Usa o reconhecimento do próprio celular: não gasta o uso do mês.</p>
+<div class="g" id="g"></div>
+<script>
+const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
+const UP='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ECECEC" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+const STOP='<svg width="16" height="16" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="#0D0D0D"/></svg>';
+const C=[
+['1. Toque no microfone','O campo vazio, como sempre. O microfone fica ao lado da Mya.','','Peça à Mya…',`<span class="mic">${MIC}</span><span class="env">${mya(46,{crop:1})}</span>`,0],
+['2. Fale','A Mya fica no momento "Ouvindo" e o texto vai aparecendo. O microfone vira um botão de parar.','','Monta uma rotina de limpeza pra<span style="color:#A8A8A8"> gente…</span>',`<span class="env on" style="width:40px;height:40px">${STOP}</span><span class="env">${mya(46,{crop:1,e:'listen',t:.4})}</span>`,1],
+['3. Confira e envie','Quando você para de falar, o texto fica no campo para corrigir. Toque na Mya para enviar.','','Monta uma rotina de limpeza pra gente',`<span class="mic">${MIC}</span><span class="env on">${mya(44,{crop:1,e:'listen',t:.6,claro:1})}<span class="badge">${UP}</span></span>`,1]];
+document.getElementById('g').innerHTML=C.map(([h,p,top,tx,btn,on])=>`<div class="c"><h3>${h}</h3><p>${p}</p><div class="ph">${top}<div class="ia"><span class="t ${on?'':'ph0'}">${tx}</span>${btn}</div>${on===1&&h[0]==='2'?'<p style="margin:12px 4px 0;color:#A8A8A8;font-size:14px;min-height:0">Ouvindo… toque no quadrado para parar</p>':''}</div></div>`).join('');</script></body></html>

@@ -2,7 +2,7 @@
    Este arquivo é o catálogo: cada grupo (forma, brilho, cor do brilho, olhos, enfeite) com as opções e se já saíram.
    Para liberar uma parte nova: desenhe-a em Mya.tsx (o `switch` do grupo), troque `liberada` para true aqui e acrescente o caso no teste
    (__tests__/mya.test.ts). Uma parte com `liberada: false` aparece em Sua Mya como "Em breve", trancada.
-   Passo a passo e decisões: docs/product/mya/README.md. */
+   Passo a passo e decisões: docs/product/padroes/mya.md. */
 
 export type FormaMya = 'seixo' | 'gota' | 'nuvem' | 'estrela';
 export type BrilhoMya = 'cima' | 'lado' | 'dois' | 'dentro';

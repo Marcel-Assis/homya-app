@@ -33,6 +33,7 @@
   "src/app/(abas)/eu/homya2.tsx": {"rota":"/eu/homya2","layout":false,"modulo":"assistente","componente":"PaginaHomya2","importa":["src/components/ui/Tela.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/eu/listas.tsx": {"rota":"/eu/listas","layout":false,"modulo":"habitos","componente":"MinhasListas","importa":["src/components/compras/Outras.tsx","src/components/ui/Tela.tsx","src/components/ui/index.ts"]},
   "src/app/(abas)/eu/mensagens.tsx": {"rota":"/eu/mensagens","layout":false,"modulo":"notificacoes","componente":"Pagina","importa":["src/components/SinoCtx.ts","src/components/eu/Ajuda.tsx","src/components/ui/Tela.tsx"]},
+  "src/app/(abas)/eu/mya.tsx": {"rota":"/eu/mya","layout":false,"modulo":"assistente","componente":"Pagina","importa":["src/components/eu/SuaMya.tsx","src/components/ui/Tela.tsx"]},
   "src/app/(abas)/eu/novidades.tsx": {"rota":"/eu/novidades","layout":false,"modulo":"perfil","componente":"Pagina","importa":["src/components/SinoCtx.ts","src/components/eu/Ajuda.tsx","src/components/ui/Tela.tsx"]},
   "src/app/(abas)/eu/perfil/bordas.tsx": {"rota":"/eu/perfil/bordas","layout":false,"modulo":"gamificacao","componente":"Pagina","importa":["src/components/eu/Perfil.tsx","src/components/ui/Tela.tsx"]},
   "src/app/(abas)/eu/perfil/index.tsx": {"rota":"/eu/perfil","layout":false,"modulo":"perfil","componente":"Pagina","importa":["src/components/eu/Perfil.tsx","src/components/ui/Tela.tsx","src/components/ui/index.ts"]},

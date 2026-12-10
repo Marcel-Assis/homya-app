@@ -26,6 +26,8 @@
   Toda tela nova ou redesenhada segue a Seda à risca: cores de `src/tema/seda.ts` (`useSeda().cores`) e as peças `FundoLuz`, `CartaoVidro`, `CampoIA`,
   `Pilula`, `LinhaAgenda` e `MenuVidro`. As telas antigas seguem no Suave (`src/tema/tokens.ts`: classes `bg-primary`… ou `useTema().cores`) até passarem,
   uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
+- **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-063): onde a IA aparece, usa a peça `Mya` (`src/components/ui/mya`), nunca outro ícone; partes novas
+  entram pelo catálogo `partes.ts`, sem mexer nas telas. Guia: [padroes/mya.md](docs/product/padroes/mya.md); fontes do desenho em `docs/design/mya/`.
 - **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/seda.test.ts` (Seda) e `__tests__/tokens.test.ts` (Suave); cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
