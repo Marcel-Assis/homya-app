@@ -233,11 +233,13 @@ funcionalidades:
     modulo: habitos.saude
     nome: Beber água
     aliases: [água, copo, hidratação, registro de água]
-    simbolos: [src/components/eu/Registrar.tsx#Agua, src/dados/regras/habitos/agua.ts#aguaDoDia, src/dados/regras/habitos/agua.ts#AGUA, src/components/eu/PaginaOutros.tsx#EvolucaoAgua]
-    nota: sugestaoAgua e lembreteAgua (regras/habitos/agua.ts) não têm uso no app em 24/11 (diagnóstico da arquitetura).
+    simbolos: [src/components/eu/Registrar.tsx#Agua, src/dados/regras/habitos/agua.ts#aguaDoDia, src/dados/regras/habitos/agua.ts#sugestaoAgua, src/dados/regras/habitos/agua.ts#pesoConhecido, src/dados/regras/habitos/agua.ts#AGUA, src/components/eu/PaginaOutros.tsx#EvolucaoAgua]
+    nota: lembreteAgua (regras/habitos/agua.ts) segue sem uso no app. A meta pelo peso, que existia no PWA e não tinha tela no app novo, voltou ao formulário em 10/12 (pedido do Gus).
     regras:
     - regra: O padrão é copo de 250 ml e lembrete a cada 120 minutos entre 8h e 22h.
       evidencia: src/dados/regras/habitos/agua.ts#AGUA
+    - regra: Ao escrever o peso no formulário, a meta do dia vira 35 ml por kg, de 250 em 250 ml, até 6 L; o peso vem pronto do corpo da dieta da pessoa, se ela já deu.
+      evidencia: src/dados/regras/habitos/agua.ts#sugestaoAgua
     - regra: O dia é a soma dos copos num registro por pessoa por dia.
       evidencia: src/dados/regras/habitos/agua.ts#aguaDoDia
     regras_estado: lido-no-codigo

@@ -22,6 +22,8 @@ import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
 import { lerData } from '@/dados/regras/carro';
+import { litros as emLitros, pesoConhecido, sugestaoAgua } from '@/dados/regras/habitos/agua';
+import { lerNumero } from '@/dados/regras/habitos/base';
 import { curto, hojeStr, somarDias, ymd } from '@/lib/datas';
 import { FormDieta } from './FormDieta';
 import { alternar, DIAS_FICHAS, Erro, Rotulo } from './campos';
@@ -80,6 +82,12 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   ];
   const [parouOutro, setParouOutro] = useState(() => kind === 'quit' && !!ultima);
   const lin = useAberta();
+  /* água: o peso dá a meta (35 ml por kg); vem pronto do corpo da dieta, se a pessoa já deu */
+  const [peso, setPeso] = useState(() => (kind === 'water' && !g ? String(pesoConhecido(dados.habitos, eu) ?? '').replace('.', ',') : ''));
+  const pelaConta = sugestaoAgua(lerNumero(peso));
+  const metasAgua: [string, string][] = [1500, 2000, 2500, 3000, ...(f.ml && ![1500, 2000, 2500, 3000].includes(+f.ml) ? [+f.ml] : [])]
+    .sort((a, b) => a - b)
+    .map(v => [String(v), emLitros(v)]);
   /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
   const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
   const porNaAgenda = useAgendaDoHabito();
@@ -268,16 +276,23 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
       {kind === 'water' ? (
         <>
+          <Campo
+            rotulo="Seu peso (kg), para calcular"
+            placeholder="Ex.: 70"
+            value={peso}
+            onChangeText={t => {
+              setPeso(t);
+              const s = sugestaoAgua(lerNumero(t));
+              if (s) mudar('ml', String(s));
+            }}
+            keyboardType="decimal-pad"
+            dica={pelaConta ? `Com ${peso} kg, o certo é cerca de ${emLitros(pelaConta)} por dia (35 ml por kg). Já escolhemos abaixo.` : 'Escreva seu peso e o app calcula quanta água beber.'}
+          />
           <Rotulo>Quanto por dia</Rotulo>
           <Fichas
             rotulo="Quanto por dia"
             className="mb-2"
-            opcoes={[
-              ['1500', '1,5 L'],
-              ['2000', '2 L'],
-              ['2500', '2,5 L'],
-              ['3000', '3 L'],
-            ]}
+            opcoes={metasAgua}
             valor={f.ml}
             aoTocar={v => mudar('ml', v)}
           />
