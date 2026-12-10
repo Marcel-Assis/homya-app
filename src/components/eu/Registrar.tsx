@@ -18,7 +18,7 @@ import { doDia, fmt, lerNumero, num, type Ctx, type Entrada, type Habito } from 
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
-import { horasDeSono, noite, noHorario, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
+import { ACORDOU, horasDeSono, noite, noHorario, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
 import { km, minutosDaCorrida, ritmo } from '@/dados/regras/habitos/corrida';
 import {
   DESCANSOS,
@@ -39,6 +39,8 @@ import {
   treinoDoDia,
   treinou,
   ultimaVez,
+  ESFORCOS,
+  esforcoDe,
   type LinhaSerie,
   type Plano,
 } from '@/dados/regras/habitos/treino';
@@ -354,12 +356,14 @@ function Sono({ g, c }: Props) {
   const hoje = doDia(g, c, dia);
   const [bed, setBed] = useState(hoje ? noite(hoje).bed || s.bed : s.bed);
   const [wake, setWake] = useState(hoje ? noite(hoje).wake || s.wake : s.wake);
+  const [acordou, setAcordou] = useState(hoje?.info?.a ? String(hoje.info.a) : '');
   /* trocar o dia mostra a noite daquele dia (ou o plano, quando não foi anotada) */
   const trocarDia = (d: string) => {
     const e = doDia(g, c, d);
     setDia(d);
     setBed(e ? noite(e).bed || s.bed : s.bed);
     setWake(e ? noite(e).wake || s.wake : s.wake);
+    setAcordou(e?.info?.a ? String(e.info.a) : '');
     setErro(null);
   };
   const [erro, setErro] = useState<{ campo: string; frase: string } | null>(null);
@@ -369,7 +373,7 @@ function Sono({ g, c }: Props) {
     const h = horasDeSono(bed, wake);
     if (h < 1 || h > 16) return setErro({ campo: 'wake', frase: 'Confira os horários: a noite precisa ter de 1 a 16 horas.' });
     const volta = hoje ? apagarRegistro(hoje) : null;
-    const { desfazer, n } = registrar(g, h, { note: `${bed}|${wake}`, dia });
+    const { desfazer, n } = registrar(g, h, { note: `${bed}|${wake}`, dia, ...(acordou ? { info: { a: +acordou } } : {}) });
     aviso((noHorario(g, { bed, h }) ? 'Noite no horário' : 'Noite anotada') + textoDasTarefas(n), { desfazer: () => (desfazer(), volta?.()) });
   };
   const dica = dicaSono(g, c);
@@ -397,6 +401,8 @@ function Sono({ g, c }: Props) {
           />
         </View>
       </View>
+      <Rotulo>Como acordou? (se quiser)</Rotulo>
+      <Fichas className="mb-4" rotulo="Como acordou" opcoes={ACORDOU} valor={acordou} aoTocar={v => setAcordou(a => (a === v ? '' : v))} />
       <Botao titulo={hoje ? 'Salvar a noite' : 'Anotar a noite'} onPress={salvar} />
       {dica ? <Nota>{typeof dica === 'string' ? dica : String(dica)}</Nota> : null}
     </View>
@@ -582,6 +588,9 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
     exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje), previstoDe(g, exFixo)) : [],
   );
   const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
+  /* o esforço (opcional) e a hora da 1ª série marcada: dão o tempo do treino e o "puxado demais" nas análises */
+  const [esforco, setEsforco] = useState(() => (exFixo ? esforcoDe(c, todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje)?.id) : ''));
+  const [inicioEx, setInicioEx] = useState<string | null>(null);
   /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
   const [pausa, setPausa] = useState<{ fim: number; n: string } | null>(null);
   const rest = descanso(g);
@@ -590,12 +599,15 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
     if (aoAbrir) return aoAbrir(id);
     setEx(id);
     setLinhas(linhasDoExercicio(ultimaVez(g, c, id, c.hoje), doDiaDe(id), previstoDe(g, id)));
+    setEsforco(esforcoDe(c, doDiaDe(id)?.id));
+    setInicioEx(null);
     setErro(null);
   };
   const muda = (i: number, k: 'kg' | 'r', v: string) => (setLinhas(L => L.map((y, j) => (j === i ? { ...y, [k]: v } : y))), setErro(null));
   const feita = (i: number) => {
     const y = linhas[i];
     setLinhas(L => L.map((z, j) => (j === i ? { ...z, feita: !z.feita } : z)));
+    if (!y.feita && !inicioEx) setInicioEx(horaDeAgora());
     if (!y.feita && i < linhas.length - 1) setPausa({ fim: Date.now() + rest * 1000, n: nomeDoExercicio(g, ex!) });
   };
   const salvar = () => {
@@ -605,7 +617,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
     const ant = ultimaVez(g, c, ex!, c.hoje),
       rec = recordeDe(g, c, ex!, doDiaDe(ex!)?.id),
       kg = Math.max(0, ...r.s.map(y => y[0]));
-    const desfazer = anotarExercicio(g, ex!, c.hoje, r.s, linhas.map(y => y.p));
+    const desfazer = anotarExercicio(g, ex!, c.hoje, r.s, linhas.map(y => y.p), { ...(esforco ? { e: +esforco } : {}), ...(inicioEx ? { i: inicioEx } : {}) });
     aviso(rec > 0 && kg > rec ? `Recorde: ${nomeDoExercicio(g, ex!)}, ${fmt(kg)} kg` : ant && kg > ant.kg ? `Novo peso: +${fmt(kg - ant.kg)} kg` : 'Anotado', { desfazer });
     setEx(null);
   };
@@ -699,6 +711,8 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
             {`Série ${erro.i + 1}: ${erro.frase}`}
           </Texto>
         ) : null}
+        <Rotulo>Esforço (se quiser)</Rotulo>
+        <Fichas className="mb-4" rotulo="Esforço" opcoes={ESFORCOS} valor={esforco} aoTocar={v => setEsforco(a => (a === v ? '' : v))} />
         <View className="mb-5">
           <Segmentado rotulo="Descanso entre séries" opcoes={DESCANSOS.map(([v, l]) => [String(v), l] as [string, string])} valor={String(rest)} aoMudar={v => mudarCfg(g, { rest: +v })} />
         </View>
@@ -925,6 +939,12 @@ function Estudo({ g, c }: Props) {
     </View>
   );
 }
+
+/* a hora de agora, "HH:MM" */
+const horaDeAgora = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 /* os minutos de estudo de hoje na matéria (o que já entrou no hábito) */
 const minutosHoje = (g: Habito, c: Ctx, sid: string) =>

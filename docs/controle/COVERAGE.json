@@ -2486,6 +2486,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/analise-detalhes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/analise-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5355,6 +5359,7 @@
   "src/dados/regras/habitos/agua.ts": {
    "modulo": "habitos.saude",
    "funcionalidades": [
+    "habitos.analise",
     "habitos.saude.agua"
    ]
   },
@@ -5404,6 +5409,12 @@
    "modulo": "habitos.corrida",
    "funcionalidades": [
     "habitos.corrida"
+   ]
+  },
+  "src/dados/regras/habitos/detalhes.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.analise"
    ]
   },
   "src/dados/regras/habitos/dieta.ts": {
@@ -6028,9 +6039,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 638,
-   "ligados": 391,
-   "justificados": 171,
+   "total": 640,
+   "ligados": 392,
+   "justificados": 172,
    "soPeloModulo": 76,
    "semClassificacao": 0
   }

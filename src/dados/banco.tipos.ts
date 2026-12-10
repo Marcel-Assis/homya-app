@@ -4340,6 +4340,7 @@ export type Database = {
           p_delta: number
           p_goal: string
           p_id?: string
+          p_min?: number
           p_op?: string
         }
         Returns: {

@@ -10,6 +10,7 @@ import { cadaQuantosDias, ehHabito, mesmaTarefa, pausar as pausaDe, tarefasDoHab
 import { comEtiqueta, comNota, notaDa, type NotaSemana } from './regras/habitos/mes';
 import { tarefasDoRegistro, tarefasParaConcluir } from './regras/habitos/tarefas';
 import { paraComparar } from './regras/medidas';
+import { comHora } from './regras/habitos/agua';
 import type { Tarefa } from './regras/hoje';
 
 const SOMAM = new Set(['water', 'fight']);
@@ -108,14 +109,18 @@ export function useHabitos() {
         if (!delta) return () => {};
         const id = e?.id || novoId(),
           novo = Math.max(0, amount);
+        /* a água guarda a hora de cada copo de hoje (v208, lote 2 das análises): o minuto do dia vai junto e entra em info.h */
+        const agora = new Date(),
+          min = g.kind === 'water' && dia === hojeStr() && delta > 0 ? agora.getHours() * 60 + agora.getMinutes() : undefined,
+          horas = comHora(e?.info, delta, min);
         mudar(d => ({
           ...d,
           entradas: [
             ...d.entradas.filter(x => x.id !== id),
-            { id, goal_id: g.id, user_id: eu, amount: novo, note: null, on_day: dia, created_at: e?.created_at || new Date().toISOString() },
+            { id, goal_id: g.id, user_id: eu, amount: novo, note: null, on_day: dia, created_at: e?.created_at || agora.toISOString(), info: horas },
           ],
         }));
-        chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: delta, p_id: id, p_op: novoId() }, casaId);
+        chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: delta, p_id: id, p_op: novoId(), ...(min !== undefined ? { p_min: min } : {}) }, casaId);
         /* o primeiro treino de luta do dia conclui a tarefa de luta de hoje */
         const t = g.kind === 'fight' && !(e && Number(e.amount) > 0) && novo > 0 ? concluirDoRegistro(g, null, dia) : null;
         return () => {
@@ -153,12 +158,16 @@ export function useHabitos() {
 
   /* o exercício do dia, série a série (gymPut do PWA): um registro por exercício por dia; sem séries, apaga o do dia */
   const anotarExercicio = useCallback(
-    (g: Habito, ex: string, dia: string, s: [number, number][], p: number[]) => {
+    (g: Habito, ex: string, dia: string, s: [number, number][], p: number[], extra: { e?: number; i?: string } = {}) => {
       const e = dados.entradas.find(x => x.goal_id === g.id && x.user_id === eu && x.on_day === dia && String(x.note || '').startsWith(ex + '|')) || null;
       if (!s.length) return e ? apagarRegistro(e) : () => {};
+      /* o esforço (1 leve a 4 no limite) e a hora da 1ª série (para o tempo do treino): os dois opcionais; editar mantém o que já tinha */
+      const antes = (e?.info || {}) as { e?: number; i?: string },
+        esf = extra.e ?? antes.e,
+        ini = antes.i && extra.i ? (antes.i < extra.i ? antes.i : extra.i) : (antes.i ?? extra.i);
       const top = s.reduce((m, y) => (y[0] > m[0] || (y[0] === m[0] && y[1] > m[1]) ? y : m), s[0]),
         note = `${ex}|${s.length}|${top[1]}`,
-        info = { s, p };
+        info = { s, p, ...(esf ? { e: esf } : {}), ...(ini ? { i: ini } : {}) };
       if (!e) return registrar(g, top[0], { dia, note, info }).desfazer;
       const patch = { amount: top[0], note, info };
       mudar(d => ({ ...d, entradas: d.entradas.map(x => (x.id === e.id ? { ...x, ...patch } : x)) }));

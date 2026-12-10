@@ -86,8 +86,8 @@ funcionalidades:
     aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]
     descricao: 'A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia.'
     onde: 'Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana)'
-    arquivos: [src/dados/regras/habitos/analise.ts, src/dados/regras/habitos/produtividade.ts, src/components/eu/AnaliseHabito.tsx]
-    simbolos: [src/dados/regras/habitos/analise.ts#comoEsta, src/dados/regras/habitos/analise.ts#descobertas, src/dados/regras/habitos/analise.ts#fraseDaPerda, src/dados/regras/habitos/produtividade.ts#semanaEmDia, src/dados/regras/habitos/produtividade.ts#seuRitmo, src/dados/regras/habitos/produtividade.ts#ligacoesDaSemana, src/components/eu/AnaliseHabito.tsx#AnaliseHabito, supabase/functions/semana-ia/regras.ts#detalheDosHabitos]
+    arquivos: [src/dados/regras/habitos/analise.ts, src/dados/regras/habitos/detalhes.ts, src/dados/regras/habitos/produtividade.ts, src/components/eu/AnaliseHabito.tsx]
+    simbolos: [src/dados/regras/habitos/analise.ts#comoEsta, src/dados/regras/habitos/analise.ts#descobertas, src/dados/regras/habitos/analise.ts#fraseDaPerda, src/dados/regras/habitos/produtividade.ts#semanaEmDia, src/dados/regras/habitos/produtividade.ts#seuRitmo, src/dados/regras/habitos/produtividade.ts#ligacoesDaSemana, src/components/eu/AnaliseHabito.tsx#AnaliseHabito, supabase/functions/semana-ia/regras.ts#detalheDosHabitos, src/dados/regras/habitos/detalhes.ts#descobertasDosDetalhes, src/dados/regras/habitos/agua.ts#comHora]
     regras:
     - regra: 'Tudo o que é análise é do Plus (Gus 10/12/2026, DEC-M-063): no Grátis a página do hábito mostra o que a pessoa fez (o progresso de hoje, o calendário e o Histórico) e a análise de verdade fica apagada embaixo, com a faixa dizendo quantas descobertas já estão prontas com os dados dela.'
       evidencia: src/dados/regras/habitos/analise.ts#fraseDaPerda
@@ -99,9 +99,13 @@ funcionalidades:
       evidencia: supabase/functions/semana-ia/regras.ts#detalheDosHabitos
     - regra: 'O calendário pinta cheio o dia que bateu o alvo do dia e só com o anel o dia anotado que ficou abaixo; o sono mostra a média da semana contra o alvo e as noites no alvo entre as que já passaram; a sequência zerada vira o que falta para começar.'
       evidencia: src/components/eu/Calendario.tsx#CalendarioHabito
+    - regra: 'Os detalhes do lote 2 (Gus 10/12/2026, DEC-M-065) viram descobertas com mínimos próprios: a hora de cada copo de água (info.h, v208; 30 copos em 4 semanas), como acordou (info.a, um toque opcional ao anotar a noite; 8 noites), o esforço de cada exercício (info.e, um toque opcional; 6 exercícios) e o tempo do treino (da 1ª série marcada, info.i, até o último exercício salvo; 3 treinos), e a hora do hábito comum (created_at, só quando marcado no próprio dia; 6 vezes).'
+      evidencia: src/dados/regras/habitos/detalhes.ts#descobertasDosDetalhes
+    - regra: 'A água guarda o minuto de cada copo de hoje pela goal_day_add (p_min, opcional, v208): tirar um copo apaga a última hora e ficam no máximo as 30 mais novas, no app e no banco igual.'
+      evidencia: src/dados/regras/habitos/agua.ts#comHora
     regras_estado: lido-no-codigo
     estado: implementada
-    validacao: "__tests__/analise-habito.test.ts; __tests__/semana-ia.test.ts; prints em project-files/metricas-paginas (formato aprovado pelo Gus em 10/12/2026 às 02:52Z)"
+    validacao: "__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_agua_hora.test.sql; __tests__/semana-ia.test.ts; prints em project-files/metricas-paginas (formato aprovado pelo Gus em 10/12/2026 às 02:52Z)"
   - id: habitos.anotar
     nome: Anotar hábitos pelo texto
     simbolos: [src/dados/anotarHabitos.ts#useAnotarHabitos, src/dados/regras/habitos/anotar.ts#lerHabito]
