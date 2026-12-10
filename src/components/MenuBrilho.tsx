@@ -124,7 +124,6 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
   const brilho = useBrilho();
   const de = seda ? undefined : brilho.de;
   const tinta = brilho.tinta;
-  const Simbolo = icone;
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
@@ -146,7 +145,7 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
         }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
-          {seda ? <Simbolo color={sc['acao-texto']} size={26} strokeWidth={2} /> : <Icone icone={icone} cor={tinta} tamanho={26} />}
+          <Icone icone={icone} cor={tinta} tamanho={26} corSeda={seda ? sc['acao-texto'] : undefined} />
         </View>
       </Apertavel>
       {numero ? (
