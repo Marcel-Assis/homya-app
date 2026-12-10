@@ -108,7 +108,7 @@ export const FERRAMENTAS: Ferramenta[] = [
   {
     name: 'criar_compromisso',
     title: 'Criar compromisso',
-    description: 'Põe um compromisso na agenda do Homya (consulta, reunião, aniversário). Por padrão só a pessoa vê.',
+    description: 'Põe um compromisso na agenda do Homya (consulta, reunião, aniversário). Por padrão só a pessoa vê. Aniversário e data especial: todo_ano=true, que repete no mesmo dia todo ano (dia = a próxima vez que cai).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -118,6 +118,7 @@ export const FERRAMENTAS: Ferramenta[] = [
         hora_fim: { type: 'string', description: 'HH:MM, opcional' },
         local: { type: 'string', maxLength: 120 },
         so_minha: { type: 'boolean', default: true },
+        todo_ano: { type: 'boolean', default: false, description: 'true = repete todo ano no mesmo dia (aniversário)' },
       },
       required: ['titulo', 'dia'],
       additionalProperties: false,
@@ -498,7 +499,7 @@ function lerVez(a: Json, moradores: Morador[], eu: string, repete: boolean): { q
   return { quem: quem && rot.includes(quem) ? quem : rot[0], rot }; // o revezamento começa pela primeira da ordem, como no app
 }
 
-export type NovoCompromisso = { titulo: string; dia: string; hora: string | null; fim: string | null; local: string | null; soMinha: boolean };
+export type NovoCompromisso = { titulo: string; dia: string; hora: string | null; fim: string | null; local: string | null; soMinha: boolean; todoAno: boolean };
 export function lerNovoCompromisso(a: Json): NovoCompromisso | Erro {
   const titulo = texto(a.titulo, 80);
   if (!titulo) return { erro: 'Dê um título de até 80 letras.' };
@@ -509,7 +510,7 @@ export function lerNovoCompromisso(a: Json): NovoCompromisso | Erro {
   if (fim && hora && fim <= hora) return { erro: 'A hora de fim vem depois da de início.' };
   const local = a.local === undefined || a.local === null ? null : texto(a.local, 120);
   if (a.local && !local) return { erro: 'Local de até 120 letras.' };
-  return { titulo, dia: a.dia, hora: hora ?? null, fim: fim ?? null, local, soMinha: a.so_minha !== false };
+  return { titulo, dia: a.dia, hora: hora ?? null, fim: fim ?? null, local, soMinha: a.so_minha !== false, todoAno: a.todo_ano === true };
 }
 
 export type ItemCompra = { nome: string; quantidade: string | null };
@@ -560,6 +561,7 @@ export const linhaCompromisso = (c: NovoCompromisso, casa: string, eu: string) =
   end_time: c.fim,
   place: c.local,
   private: c.soMinha,
+  yearly: c.todoAno, // aniversário: o app e o compromissoNoDia repetem no mesmo dia todo ano (teste de 10/12/2026)
   created_by: eu,
 });
 

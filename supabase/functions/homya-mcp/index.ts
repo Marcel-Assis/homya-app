@@ -124,10 +124,10 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "editar_compromisso": case "apagar_compromisso": {
       const id = lerId(a.compromisso_id);
-      const { data: e } = id ? await c.db.from("events").select("title,on_day,at_time,end_time,place,private").eq("id", id).maybeSingle() : { data: null };
+      const { data: e } = id ? await c.db.from("events").select("title,on_day,at_time,end_time,place,private,yearly").eq("id", id).maybeSingle() : { data: null };
       if (!e) return null;
       if (nome === "apagar_compromisso") {
-        return { bloco: "criar_compromisso", args: { titulo: e.title, dia: e.on_day, ...(e.at_time ? { hora: s(e.at_time) } : {}), ...(e.end_time ? { hora_fim: s(e.end_time) } : {}), ...(e.place ? { local: e.place } : {}), so_minha: !!e.private } };
+        return { bloco: "criar_compromisso", args: { titulo: e.title, dia: e.on_day, ...(e.at_time ? { hora: s(e.at_time) } : {}), ...(e.end_time ? { hora_fim: s(e.end_time) } : {}), ...(e.place ? { local: e.place } : {}), so_minha: !!e.private, ...(e.yearly ? { todo_ano: true } : {}) } };
       }
       const volta: Json = { compromisso_id: id, confirmado: true };
       if ("titulo" in a) volta.titulo = e.title;

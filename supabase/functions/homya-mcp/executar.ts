@@ -103,7 +103,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const { data, error } = await c.db.from("events").insert(linhaCompromisso(n, c.casa, c.eu)).select("id").single();
       if (error) return texto("O Homya recusou o compromisso.", true);
       await registrar(c, nome, `Marcou "${n.titulo}" em ${dm(n.dia)}`, "events", data.id);
-      return texto(`Compromisso marcado: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}.`);
+      return texto(`Compromisso marcado: "${n.titulo}" em ${dm(n.dia)}${n.hora ? " às " + n.hora : ""}${n.todoAno ? ", todo ano" : ""}.`);
     }
     case "adicionar_compras": {
       const { data: lista, error: eL } = await c.db.from("shopping_items").select("title").eq("household_id", c.casa).eq("checked", false).limit(500);
