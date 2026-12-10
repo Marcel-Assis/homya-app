@@ -3,10 +3,12 @@
 > Regras vigentes em [padroes/interface.md](padroes/interface.md) (menu de baixo, página ou janela) e em [modulos/perfil.md](modulos/perfil.md) (Seu perfil pela foto); rotas e janelas no [inventario.md](inventario.md) (gerado).
 
 ## Estrutura
-- **Menu de baixo** (`src/components/MenuBrilho.tsx`): Hoje · Pessoal · Casa · Compras · Dinheiro (Gus 16/11). O Hoje é sempre a página inicial; a rota `/eu` é a aba Pessoal.
-- **Seu perfil** abre pela foto no alto de toda aba (`VoceTopo`), não pelo menu: ajustes, aparência, ajuda, conta, Plus.
-- **O +** flutua acima do menu e abre o Criar (`CriarJanela.tsx`): 4 opções da seção onde a pessoa está, o resto em Mais opções e "Sugeridas para você".
-- **Rotina, Tarefas e Agenda** moram no Hoje, em fichas logo abaixo da capa.
+- **Menu de baixo** (`src/components/MenuBrilho.tsx`, `ORDEM`): Pessoal · Casa · Hoje · Compras · Finanças (Homya Seda, Gus 04/12/2026; Finanças desde 06/12). O Hoje fica no meio e é sempre a página inicial; a rota `/eu` é a aba Pessoal e `/financas` é Finanças (o `/dinheiro` antigo leva para lá).
+- **Seu perfil** abre pela foto no alto de toda aba, não pelo menu: Sua Mya, Sua casa, Você (Aparência, Avisos), Ajuda, Privacidade e conta, Plus (DEC-M-067).
+- **O +** flutua logo acima do menu e abre o Criar: o campo da Mya e 6 quadradinhos (Tarefa, Conta, Gasto, Compra, Anotação, Agenda), o resto em pílulas (DEC-M-068).
+- **A Mya** flutua logo acima do + nas 5 abas (DEC-M-073): o toque abre o chat (`/pedir`) pronto para escrever; a conversa continua se a última foi há menos de 1 hora. Não há botão de IA no menu.
+- **Ordem de toda aba** (DEC-M-066): título, cartão principal, a ideia da Mya numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>"; o ? e o calendário saíram do alto (o guia abre sozinho na 1ª vez) e o aviso de notificações é o ponto no sino.
+- **Rotina, Tarefas e Agenda** moram no Hoje (só hoje e amanhã); o mês e o acerto ficam em Finanças, a semana na Casa.
 
 ## Página ou janela
 - **Página** (rota própria em `src/app/(abas)`, com `Tela`, voltar com o nome de onde veio, `aba` que acende): o que a pessoa acompanha e a que volta (hábito, projeto, conta, Pontos, Para assistir).
@@ -14,7 +16,7 @@
 - Página nova = uma `Tabs.Screen` em `src/app/(abas)/_layout.tsx`; com item, `porItem(Pagina, 'id')`; exemplo em `EXEMPLOS` de `testes-web/telas.js`.
 
 ## Inventário
-- 67 rotas, todas ligadas a uma funcionalidade ([COVERAGE.json](../controle/COVERAGE.json)); 112 janelas, 93 ligadas e 19 justificadas.
+- 69 rotas e 111 janelas, páginas montadas e formulários (contagem do [inventario.md](inventario.md), gerado; ligações em [COVERAGE.json](../controle/COVERAGE.json)).
 - Para achar a tela de uma rota: `npm run context -- /mercado`.
 
 ## Achados das auditorias sobre navegação

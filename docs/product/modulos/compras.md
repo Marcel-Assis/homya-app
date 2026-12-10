@@ -239,7 +239,7 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -250,3 +250,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-038` Gus, 06/12/2026: Em Compras, o botão flutuante é o carrinho, no lugar do +: sempre lá, com o número de itens num balão, na mesma linha do campo da IA, e abre o No mercado. O cartão Para comprar não tem botão de ir ao mercado; embaixo mostra o carrinho, a ú… (thread "Melhorar o carrinho de Compras" (projeto Homya), retornos de teste do Gus de 06/12 e "ok" às 12:52Z aos prints em project-files/compras-carrinho (PR)
 - `DEC-M-042` Gus, 06/12/2026: O app todo, guias inclusive, se escreve para quem é leigo: frases curtas, dizendo onde tocar e o que acontece, sem termo técnico. Vocabulário: "limite" no lugar de "verba" (mercado, combustível, dieta), "anotar" no lugar de "lançar", "inte… (thread "Simplificar a linguagem do app todo" (projeto Homya), cartão de decisão respondido às 13:21Z ("Aprovar e mesclar") ao antes e depois do PR)
 - `DEC-M-058` Gus, 08/12/2026: Em Compras, o carrinho fica exatamente onde o + fica nas outras abas: acima do campo da IA, à direita, e não mais ao lado do campo na mesma linha (muda a posição da DEC-M-038). O campo da IA volta a ocupar a largura toda, como nas outras a… (thread "Pôr o carrinho no lugar do + em Compras" (projeto Homya), mensagem do Gus às 11:02Z com print do Android ("nao deveria ficar no lugar do +, ja que na sessao compras ele nao aparece?"))
+- `DEC-M-075` Gus, 10/12/2026: As listas de Compras existem mesmo vazias: toda casa tem o Mercado (a principal) e a Farmácia (a casa vê), e cada pessoa tem a sua Pessoal (só ela vê). Quem mora em mais de uma casa pode levar uma tarefa, conta, hábito ou lista para outra … (thread "Corrigir retornos do teste da Mya" (projeto Homya), "aprovado" do Gus às 11:05Z ao print retornos-mya/5-6-listas-e-mudar-de-casa.png; SQL v209 colado por ele às 11:28Z; PR #433)

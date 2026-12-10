@@ -28,6 +28,10 @@
   uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, usa a peça `Mya` (`src/components/ui/mya`), nunca outro ícone; partes novas
   entram pelo catálogo `partes.ts`, sem mexer nas telas. Guia: [padroes/mya.md](docs/product/padroes/mya.md); fontes do desenho em `docs/design/mya/`.
+  Nas 5 abas a Mya fica solta, logo acima do + (DEC-M-073); o toque abre o chat pronto para escrever. Em todo texto que a pessoa lê, a IA do Homya
+  se chama **Mya** (DEC-M-071); "IA" só para outras IAs (Conectar a sua IA) e nos nomes do código. A Mya e toda análise são só do Plus (DEC-M-062, DEC-M-064).
+- **Ordem de toda aba** (Gus, 10/12/2026, DEC-M-066): título, o cartão principal que responde uma pergunta, a ideia da Mya numa linha, "Precisa de atenção"
+  só quando há, a lista e "Mais de <aba>"; a ação fica na linha e o que já foi feito fica recolhido. Menu: Pessoal · Casa · Hoje (meio) · Compras · Finanças.
 - **Contraste AA sempre** (texto 4,5:1; texto grande e o que se toca 3:1), conferido em `__tests__/seda.test.ts` (Seda) e `__tests__/tokens.test.ts` (Suave); cor nova entra lá. Detalhe em padroes/interface.md.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
@@ -59,7 +63,7 @@ Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar 
 
 ## Foco do produto: a casa
 Rumo vigente (Gus, 04/12/2026, DEC-M-019 e [ADR 0009](docs/product/decisoes/0009-foco-na-casa.md)): o Homya é para quem mora junto organizar a casa:
-contas (quem paga, aviso quando alguém pagou), o orçamento doméstico do mês (no lugar da planilha), tarefas e compras. Prioridade nas telas da Casa, do Dinheiro e das Compras.
+contas (quem paga, aviso quando alguém pagou), o orçamento doméstico do mês (no lugar da planilha), tarefas e compras. Prioridade nas telas da Casa, de Finanças e das Compras.
 A IA é o **motor** que cria e configura as coisas por frase: só pelos blocos de `supabase/functions/homya-mcp` (conector da IA da pessoa e chat com a IA do Homya),
 com o RLS da pessoa, atrás da flag `app_metadata.homya_2` enquanto está em testes ([módulo](docs/product/modulos/assistente.md)). A identidade é a Homya Seda (acima); a área escura `/h2`
 e o assistente da v190 saíram. `docs/evolution/homya-2/`, o banco `homya-2` e os PRs #267 a #328 são só histórico. O lado pessoal fica como está; nada dele sai sem o ok

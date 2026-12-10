@@ -7,6 +7,9 @@ Um app para **organizar a vida pessoal e a da casa num lugar só**, substituindo
 (lista de compras, controle de gastos, tarefas, hábitos, treino, dieta, agenda…). "Casa" aqui é o lar onde a pessoa mora, sozinha ou com até 6
 pessoas: o Homya começa pelo que é **seu** ("o que eu faço agora?") e deixa o que é da casa a um toque.
 
+**Rumo desde 04/12/2026** (DEC-M-019, [ADR 0009](decisoes/0009-foco-na-casa.md)): o foco é quem mora junto organizar a casa (contas e quem paga,
+o orçamento do mês no lugar da planilha, tarefas e compras), com a Mya, a IA do Homya, criando e arrumando as coisas por frase no Plus. O lado pessoal fica como está.
+
 ## Princípios
 1. **Profundidade por módulo.** Cada área precisa ser boa o bastante para substituir o app especialista ou a planilha que a pessoa usa
    (as auditorias comparam com os líderes de cada área: [docs/evolution](../evolution/README.md)).
@@ -22,7 +25,7 @@ pessoas: o Homya começa pelo que é **seu** ("o que eu faço agora?") e deixa o
 
 | Domínio | Módulo | Estado |
 |---|---|---|
-| Finanças pessoais e da casa | `dinheiro` (bolsos, contas, gastos, renda, plano, guardar e quitar, análises) | implementado |
+| Finanças pessoais e da casa (aba Finanças) | `dinheiro` (bolsos, contas, gastos, renda, plano, guardar e quitar, análises) | implementado |
 | Tarefas | `tarefas` | implementado |
 | Projetos | `projetos` | implementado |
 | Hábitos | `habitos` | implementado |
@@ -40,8 +43,9 @@ pessoas: o Homya começa pelo que é **seu** ("o que eu faço agora?") e deixa o
 | Anotações | `notas` | implementado |
 | Metas | — | **saiu em 13/11** (Gus): projeto, objetivo de dinheiro e hábito ocupam o lugar |
 | Casa (moradores, cômodos, faxina, mural, votos, pontos, liga) | `casa`, `gamificacao` | implementado |
+| A Mya, a IA do Homya (cria e arruma por frase, ideias em cada aba, chat) | `assistente` | implementado, só no Plus (DEC-M-062, 069) |
 
-Lista completa: [modulos.yaml](catalogos/modulos.yaml) (38 módulos, incluindo os técnicos).
+Lista completa: [modulos.yaml](catalogos/modulos.yaml) (39 módulos, incluindo os técnicos).
 
 ## Para onde vai
 O rumo de produto, UX e crescimento (público inicial, promessa, monetização, funil, prioridades e critérios de sucesso) está em

@@ -99,3 +99,9 @@ Estados: em análise 20. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-IA-046` [em análise; P2] Resolver IA-046: IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários.…
 - `EVO-IA-052` [em análise; P1] Resolver IA-052: humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com…
 - … +8 (veja o arquivo)
+
+## Decisões do proprietário (1)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-M-074` Gus, 10/12/2026: A meta de água pelo peso volta ao formulário de Beber água: o campo "Seu peso (kg)" escolhe a meta sozinho (35 ml por kg, por exemplo 72 kg dá 2,5 L), e o peso já dado na Dieta vem pronto. "Quanto por dia" e "Tamanho do copo" ganham um Out… (thread "Trazer de volta a meta de água pelo peso" (projeto Homya), "ok" do Gus às 11:07Z aos prints (project-files/agua-pelo-peso), PR #431)
