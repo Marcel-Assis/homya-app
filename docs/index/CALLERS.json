@@ -545,7 +545,7 @@
   "src/components/seda/ConsentimentoIA.tsx#ConsentimentoIA": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/components/ui/index.ts#ContornoNeon": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/components/ui/index.ts#FundoLuz": ["src/app/(abas)/pedir.tsx#Pedir","src/app/entrar.tsx#Entrar","src/components/eu/BoasVindas.tsx#BoasVindas"],
-  "src/components/ui/index.ts#JanelaSeda": ["src/app/(abas)/pedir.tsx#Pedir","src/components/Sino.tsx#SinoProvider","src/components/entrada/PecaAoHomya.tsx#PecaAoHomya","src/components/eu/BoasVindas.tsx#EditarTarefa","src/components/seda/ConsentimentoIA.tsx#ConsentimentoIA"],
+  "src/components/ui/index.ts#JanelaSeda": ["src/app/(abas)/pedir.tsx#Pedir","src/components/Sino.tsx#SinoProvider","src/components/entrada/PecaAoHomya.tsx#PecaAoHomya","src/components/eu/BoasVindas.tsx#EditarTarefa","src/components/seda/CartaoSugestaoIA.tsx#CartaoSugestaoIA","src/components/seda/ConsentimentoIA.tsx#ConsentimentoIA"],
   "src/components/ui/index.ts#MOV": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.segurar","src/components/CriarJanela.tsx#FolhaCurta","src/components/MenuBrilho.tsx#BotaoMais","src/components/MenuBrilho.tsx#MenuBrilho"],
   "src/components/ui/rolagem.ts#recolherMenu": ["src/app/(abas)/pedir.tsx#Pedir"],
   "src/dados/chatH2.ts#MAX_LETRAS": ["src/app/(abas)/pedir.tsx#Pedir","src/app/(abas)/pedir.tsx#Pedir.enviar"],

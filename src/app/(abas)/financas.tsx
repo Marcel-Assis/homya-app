@@ -509,6 +509,9 @@ export default function Financas() {
             ) : null}
           </CartaoVidro>
 
+          {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+          {comIA ? <CartaoSugestaoIA tela="financas" /> : null}
+
           {/* 2. O acerto do mês: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
           {/* no Grátis, o acerto, para onde foi, os últimos gastos e os limites ficam no cartão do resultado (estratégia do Plus, Gus 05/12/2026) */}
           {varios && vista !== 'eu' && k <= agora && !gratis ? (
@@ -765,8 +768,6 @@ export default function Financas() {
             </CartaoVidro>
           </SecaoSeda>
 
-          {/* 11. A sugestão da IA no fim da tela (Gus 10/12/2026, EST-31) */}
-          {comIA ? <CartaoSugestaoIA tela="financas" /> : null}
         </View>
       </Troca>
       <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />

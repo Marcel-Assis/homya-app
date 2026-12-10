@@ -60,7 +60,8 @@ describe('Finanças, Compras e Pessoal', () => {
     expect(ids('pessoal', { habitos, entradas }, 18)).toEqual(['p-sequencia-h']);
     expect(ids('pessoal', { habitos, entradas }, 9)).toEqual([]);
     expect(ids('pessoal', { habitos, guardarAtrasado: [{ titulo: 'Viagem' }] })).toEqual(['p-parado-h', 'p-guardar']);
-    expect(ids('pessoal', {})).toEqual(['p-comecar']);
+    /* sem hábito, o cartão do alto do Pessoal já convida a criar um: a IA não repete logo abaixo */
+    expect(ids('pessoal', {})).toEqual([]);
   });
 });
 

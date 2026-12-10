@@ -206,6 +206,9 @@ export default function Casa() {
           )}
         </CartaoVidro>
 
+        {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" /> : null}
+
         {/* 1b. A liga das casas, em destaque (Gus 04/12/2026): a disputa com as outras casas à vista de todo mundo */}
         {comecar ? null : <CartaoDaLiga />}
 
@@ -329,8 +332,6 @@ export default function Casa() {
         {/* 5. As páginas da Casa e quem mora */}
         <MaisDaCasa seda semMuralENotas={!nova} moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
 
-        {/* 6. A sugestão da IA no fim da tela (Gus 10/12/2026, EST-31) */}
-        {comIA ? <CartaoSugestaoIA tela="casa" /> : null}
       </View>
 
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}

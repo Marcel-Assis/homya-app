@@ -312,6 +312,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         ) : null}
       </CartaoVidro>
 
+      {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
+
       {/* 2. A lista: o campo de anotar no alto dela, depois as seções do corredor com o check à direita */}
       <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? ordenar : undefined}>
         <CampoAnotar
@@ -430,9 +433,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           />
         </CartaoVidro>
       </SecaoSeda>
-
-      {/* a sugestão da IA no fim da tela, antes de Personalizar, como na Casa (Gus 10/12/2026, EST-31) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
 
       <PersonalizarTela secao="compras" />
 

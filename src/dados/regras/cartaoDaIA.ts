@@ -1,4 +1,4 @@
-/* O cartão de sugestão da IA no fim de cada tela (Gus 10/12/2026: "esses cartões da IA sugerindo ficaram muito bons"; EST-31 em
+/* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/2026) (Gus 10/12/2026: "esses cartões da IA sugerindo ficaram muito bons"; EST-31 em
    docs/product/estrategia.md, prints em project-files/estrategia/prints-gpt-seda/ia-*.png). Montado aqui, por regras, com os dados que
    o app já tem: aparecer não gasta pedido; só o toque manda o pedido à IA. Um cartão por tela, o mais urgente; "Agora não" esconde
    aquele caso por 30 dias. Cada caso tem o fato (o que a pessoa já vê na casa) e a oferta (o que a IA faz), separados para o Grátis
@@ -312,15 +312,6 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         oferta: 'A IA mostra onde dá para tirar um pouco no mês para voltar ao ritmo.',
         botao: 'Ver onde tirar',
         pedido: `"${g.titulo}" está atrás do ritmo. Onde dá para tirar dinheiro este mês para voltar ao ritmo?`,
-      });
-    if (!meus.length)
-      add({
-        id: 'p-comecar',
-        titulo: 'Comece com a IA',
-        fato: 'Você ainda não tem um hábito.',
-        oferta: 'Diga o que quer mudar e a IA monta um começo pequeno, no horário certo.',
-        botao: 'Criar um hábito',
-        pedido: 'Quero criar um hábito simples. Me ajuda a começar pequeno',
       });
   }
   return r;

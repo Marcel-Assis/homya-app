@@ -131,6 +131,9 @@ export default function Eu() {
           </CartaoVidro>
         ) : null}
 
+        {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
+        {comIA ? <CartaoSugestaoIA tela="pessoal" /> : null}
+
         {/* 2. Os seus hábitos: um por linha, o toque do dia à direita */}
         {A && ctx && A.aneis.length ? (
           <SecaoSeda titulo="Seus hábitos" acao={{ titulo: 'Novo', aoTocar: () => novo(), rotulo: 'Adicionar hábito' }}>
@@ -170,8 +173,6 @@ export default function Eu() {
           </CartaoVidro>
         </SecaoSeda>
 
-        {/* 4. A sugestão da IA no fim da tela (Gus 10/12/2026, EST-31) */}
-        {comIA ? <CartaoSugestaoIA tela="pessoal" /> : null}
       </View>
 
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />

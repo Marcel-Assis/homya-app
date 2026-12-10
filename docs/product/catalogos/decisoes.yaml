@@ -1409,7 +1409,7 @@ decisoes:
   datas:
   - 10/12/2026
   fonte: 'thread da estratégia (projeto Homya), mensagem do Gus às 01:30Z ("esses cartoes da IA sugerindo ficaram muito bons ... gostei demais"), sobre os prints estrategia/prints-gpt-seda/ia-*.png'
-  texto: 'Cada aba termina com um cartão de sugestão da IA, montado por regras com os dados da casa (aparecer não gasta pedido; só o toque). Um por tela, o mais urgente; "Agora não" esconde por 30 dias. No Grátis, a pílula diz quantos pedidos grátis restam e, sem nenhum, o cartão vira o convite do Plus mostrando o que se perde. O cartão "A IA pode resolver" do Hoje sai.'
+  texto: 'Cada aba tem um cartão de sugestão da IA logo abaixo do cartão principal (lugar escolhido pelo Gus às 02:16Z, entre faixa fina, cartão no alto, bolha flutuante e fim da tela, porque no fim não ficaria óbvio), montado por regras com os dados da casa (aparecer não gasta pedido; só o toque). Um por tela, o mais urgente; "Agora não" esconde por 30 dias. No Grátis, a pílula diz quantos pedidos grátis restam e, sem nenhum, o cartão vira o convite do Plus mostrando o que se perde. O cartão "A IA pode resolver" do Hoje sai.'
   modulos:
   - assistente
   - hoje

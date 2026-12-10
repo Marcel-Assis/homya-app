@@ -1,4 +1,4 @@
-/* O cartão de sugestão da IA no fim de cada tela (Gus 10/12/2026, EST-31; prints em project-files/estrategia/prints-gpt-seda/ia-*.png).
+/* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/2026) (Gus 10/12/2026, EST-31; prints em project-files/estrategia/prints-gpt-seda/ia-*.png).
    As regras e os textos ficam em src/dados/regras/cartaoDaIA.ts: aparecer não gasta pedido; o toque abre o chat com o pedido já
    enviado. "Agora não" esconde aquele caso por 30 dias, só neste aparelho. No Grátis, a pílula diz quantos pedidos grátis restam; sem
    nenhum, o cartão vira o convite do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */

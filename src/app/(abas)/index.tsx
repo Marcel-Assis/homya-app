@@ -230,8 +230,11 @@ export default function Hoje() {
       </CartaoVidro>
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
-          saiu (Gus 10/12/2026): a sugestão da IA fica no fim da tela (CartaoSugestaoIA) */}
+          saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}
       <AvisoInstalar />
+
+      {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
+      {comIA ? <CartaoSugestaoIA tela="hoje" /> : null}
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
       {P.alto ? (
@@ -291,8 +294,6 @@ export default function Hoje() {
         </View>
       ) : null}
 
-      {/* a sugestão da IA no fim da tela (Gus 10/12/2026, EST-31): no lugar do cartão "A IA pode resolver" */}
-      {comIA ? <CartaoSugestaoIA tela="hoje" /> : null}
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), abrirConta(c, pagarConta?.k))} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
