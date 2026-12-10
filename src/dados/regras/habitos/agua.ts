@@ -1,7 +1,7 @@
 /* Água (js/goals-kits.js): target = ml por dia; cfg = { cup, every (minutos entre lembretes, 0 = sem), from, to }. O dia é a soma
    dos copos, num registro por pessoa por dia (o banco soma a diferença: goal_day_add, para dois aparelhos não se sobrescreverem). */
 import { somarDias } from '@/lib/datas';
-import { type Ctx, doDia, fmt, type Habito, mediaPorDia, nasceu, num } from './base';
+import { type Ctx, doDia, fmt, type Habito, lerNumero, mediaPorDia, nasceu, num } from './base';
 import { KIT } from './progresso';
 
 export const AGUA = { cup: 250, every: 120, from: '08:00', to: '22:00' };
@@ -24,8 +24,18 @@ export function lembreteAgua(x: { every: number; from: string; to: string }) {
     m = x.every % 60;
   return `Lembrete a cada ${m ? `${h ? h + 'h' : ''}${m}${x.every < 60 ? ' min' : ''}` : h + ' h'}, das ${x.from} às ${x.to}, até chegar no alvo.`;
 }
-/* enquanto digita o peso: a sugestão de 35 ml por kg */
+/* enquanto digita o peso: a sugestão de 35 ml por kg, de 250 em 250 ml (o formulário da água usa ao escrever o peso) */
 export const sugestaoAgua = (kg: number | null) => (kg && kg > 30 && kg < 250 ? Math.min(6000, Math.round((kg * 35) / 250) * 250) : 0);
+/* a meta em litros sem arredondar (2,25 L), para as fichas do formulário */
+export const litros = (v: number) => `${fmt(v / 1000)} L`;
+/* a meta escrita à mão: até 20 é em litros (2,7), acima é em ml (2700); o que não dá número vira 0 (o formulário pede de novo) */
+export function mlDoTexto(t: string) {
+  const v = lerNumero(t);
+  return !v || v <= 0 ? 0 : Math.round(v <= 20 ? v * 1000 : v);
+}
+/* o peso que a pessoa já deu ao app (o corpo da dieta dela), para a conta da água já vir pronta */
+export const pesoConhecido = (habitos: Pick<Habito, 'kind' | 'created_by' | 'cfg'>[], eu: string | null | undefined) =>
+  habitos.filter(h => h.kind === 'diet' && h.created_by === eu).map(h => num(h.cfg?.body?.kg)).find(kg => kg > 30 && kg < 250) ?? null;
 
 /* o info.h da água depois de somar (com a hora) ou tirar um copo, igual à goal_day_add do banco (v208): no máximo 30, tirar apaga a última */
 export function comHora(info: Record<string, any> | null | undefined, delta: number, min?: number) {
