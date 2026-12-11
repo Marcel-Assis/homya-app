@@ -25,7 +25,7 @@ import {
   type Gasto,
   type ParteConta,
 } from './regras/dinheiro';
-import type { Conta, Pagamento } from './regras/hoje';
+import { inicioDaConta, type Conta, type Pagamento } from './regras/hoje';
 import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Finanças leem */
@@ -197,6 +197,12 @@ export function useDinheiro() {
         ...extrasDaConta(f, antiga),
       };
       if (antiga) {
+        /* "Desde quando" sem mexer e a mesma repetição: o mês da conta fica como estava. Antes, a conta antiga sem start_month
+           ganhava o mês aberto (ou a "uma vez" com start_month trocava de mês) e sumia da lista (Gus 10/12/2026, aluguel) */
+        if (f.repete === repeteDe(antiga) && f.mes === inicioDaConta(antiga)) {
+          row.month = antiga.month ?? null;
+          row.start_month = antiga.start_month ?? null;
+        }
         const hist =
           !antiga.variable && !row.variable && antiga.amount != null && row.amount != null && Number(antiga.amount) !== row.amount && !antiga.currency
             ? guardarValorAntigo(antiga, mesChave(), dados.pagamentos)
@@ -206,6 +212,7 @@ export function useDinheiro() {
         mudar(d => ({ ...d, contas: d.contas.map(c => (c.id === antiga.id ? { ...c, ...patch } : c)) }));
         gravarLinha('bills', { id: antiga.id }, { patch }, casaId);
         return {
+          conta: { ...antiga, ...patch } as Conta,
           desfazer: () => {
             mudar(d => ({ ...d, contas: d.contas.map(c => (c.id === antiga.id ? antiga : c)) }));
             gravarLinha('bills', { id: antiga.id }, { patch: volta }, casaId);

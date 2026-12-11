@@ -93,6 +93,8 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - As contas do mês vêm ordenadas pelo dia do vencimento; a "só eu" de outra pessoa o banco já não entrega. (`dinheiro.contas`; evidência: `src/dados/regras/dinheiro.ts#contasDoMes`)
 - A linha da conta mostra o estado (atrasada, vence hoje ou amanhã, vence dia N, paga) e uma coisa só: quem paga, dividida, a parcela ou o valor que falta anotar. (`dinheiro.contas`; evidência: `src/dados/regras/dinheiro.ts#linhaDaConta`)
 - Mudar o valor fixo não muda os meses passados ainda sem pagamento (guardam o valor antigo, até 36 trocas). (`dinheiro.contas`; evidência: `src/dados/regras/dinheiro.ts#guardarValorAntigo`)
+- Editar a conta sem mexer em "Desde quando" nem na repetição deixa o mês dela como estava (o mesmo que a lista lê: a "uma vez" pelo mês, as outras pelo start_month ou pelo mês em que foi criada). Se a mudança tira a conta do mês aberto, o aviso diz em que mês ela começa (Gus 10/12/2026: mudou o valor do aluguel e a conta sumiu). (`dinheiro.contas`; evidência: `src/dados/regras/hoje.ts#inicioDaConta`)
+- As contas do mês têm duas fichas no alto da lista, "A pagar N" e "Pagas N": as pagas ficam a um toque e, sem nada a pagar, a lista já abre nelas (Gus 10/12/2026: "as contas que já foram pagas precisam estar de fácil acesso"). (`dinheiro.contas`; evidência: `src/app/(abas)/financas.tsx#Financas`)
 - A atrasada acompanha a pessoa em todo mês, do atual em diante, até ser paga ou deixada no mês dela; olha até 12 meses para trás. (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#atrasadas`)
 - Só conta como atrasada o que já venceu, depois de a conta ser cadastrada, e só nos meses em que a casa já marcava contas no Homya (o mês atual sempre). (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#atrasadas`)
 - Deixar o mês cria ou marca o lançamento como não pago e deixado (left_unpaid); deixar de novo como falso volta a lembrar. (`dinheiro.contas.atrasadas`; evidência: `src/dados/dinheiro.ts#useDinheiro.deixarMes`)
@@ -165,15 +167,15 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (42 arquivos, 10278 linhas)
+## Código (42 arquivos, 10298 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Janelas.tsx` | 1690 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/dados/dinheiro.ts` | 908 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/app/(abas)/financas.tsx` | 892 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/components/dinheiro/Janelas.tsx` | 1692 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/dados/dinheiro.ts` | 915 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
+| `src/app/(abas)/financas.tsx` | 903 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/regras/dinheiro.ts` | 633 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |

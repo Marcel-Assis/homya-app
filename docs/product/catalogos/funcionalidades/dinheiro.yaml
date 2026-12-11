@@ -76,6 +76,10 @@ funcionalidades:
       evidencia: src/dados/regras/dinheiro.ts#linhaDaConta
     - regra: Mudar o valor fixo não muda os meses passados ainda sem pagamento (guardam o valor antigo, até 36 trocas).
       evidencia: src/dados/regras/dinheiro.ts#guardarValorAntigo
+    - regra: 'Editar a conta sem mexer em "Desde quando" nem na repetição deixa o mês dela como estava (o mesmo que a lista lê: a "uma vez" pelo mês, as outras pelo start_month ou pelo mês em que foi criada). Se a mudança tira a conta do mês aberto, o aviso diz em que mês ela começa (Gus 10/12/2026: mudou o valor do aluguel e a conta sumiu).'
+      evidencia: src/dados/regras/hoje.ts#inicioDaConta
+    - regra: 'As contas do mês têm duas fichas no alto da lista, "A pagar N" e "Pagas N": as pagas ficam a um toque e, sem nada a pagar, a lista já abre nelas (Gus 10/12/2026: "as contas que já foram pagas precisam estar de fácil acesso").'
+      evidencia: src/app/(abas)/financas.tsx#Financas
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.pagar

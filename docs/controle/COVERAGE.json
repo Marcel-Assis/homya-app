@@ -2700,6 +2700,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/conta-editar-mes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/contexto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6286,9 +6290,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 673,
+   "total": 674,
    "ligados": 419,
-   "justificados": 180,
+   "justificados": 181,
    "soPeloModulo": 74,
    "semClassificacao": 0
   }
