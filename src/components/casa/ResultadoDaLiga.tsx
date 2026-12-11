@@ -1,5 +1,5 @@
 /* O fechamento do mês da liga (Gus, 01/11), uma vez, na primeira abertura dos primeiros dias do mês novo: a liga a que a casa chegou,
-   o lugar e que a temporada recomeçou no Bronze. Some no botão ou no X e não volta no mesmo mês. */
+   o lugar e quem subiu e desceu (desde a v212 ninguém volta ao Bronze). Some no botão ou no X e não volta no mesmo mês. */
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 

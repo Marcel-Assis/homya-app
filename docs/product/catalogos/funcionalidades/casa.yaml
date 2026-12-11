@@ -134,10 +134,15 @@ funcionalidades:
   - id: gamificacao.liga
     modulo: gamificacao
     nome: Liga da casa
-    descricao: A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze. A página da Liga mostra o ranking igual ao cartão da Casa sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).
-    arquivos: ["src/app/(abas)/casa/liga.tsx"]
-    simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga, src/dados/regras/ligas.ts#cartaoDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival, src/dados/regras/ligas.ts#rankingAVista]
-    regras_estado: nao-verificado
+    descricao: A temporada é o mês; cada casa pública disputa num grupo de até 20 casas da mesma liga, pela média por morador que pontuou; no fim do mês as 5 primeiras sobem uma liga e as 5 últimas descem uma, sem voltar ao Bronze (Gus 11/12/2026, DEC-M-084, v212). A página da Liga mostra o ranking igual ao cartão da Casa sempre que há outra casa e alguém pontuou no mês, mesmo com a sua casa em 0 pts (Gus, 08/12/2026, PR #410).
+    arquivos: ["src/app/(abas)/casa/liga.tsx", supabase/migrations/20261211010000_v212_liga_em_grupos.sql]
+    simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga, src/dados/regras/ligas.ts#cartaoDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival, src/dados/regras/ligas.ts#rankingAVista, src/dados/regras/ligas.ts#noGrupo, src/dados/regras/ligas.ts#quemPassou, src/dados/regras/ligas.ts#zonas]
+    regras:
+    - regra: 'Liga em grupos (DEC-M-084): o grupo é de até 20 casas da mesma liga; sobem as 5 primeiras (com ponto no mês) e descem as 5 últimas (nunca abaixo do Bronze); grupo com menos de 5 casas sobe pela marca e não desce. A página mostra as zonas "Sobem", "Ficam" e "Descem", quanto falta para subir ou sair da descida, e o cartão avisa quando uma casa passou a sua.'
+      evidencia: src/dados/regras/ligas.ts#noGrupo
+    - regra: 'O elo de cada liga é o cristal de vidro da Seda (opção B, Gus 11/12/2026): o mesmo cristal alto, mais facetas a cada 2 ligas, a cor e o brilho dizem o nível.'
+      evidencia: src/components/casa/Escudo.tsx#Escudo
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: gamificacao.bordas
     modulo: gamificacao

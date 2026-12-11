@@ -2900,6 +2900,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/liga-grupos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/liga-mensal.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6377,9 +6381,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 687,
+   "total": 688,
    "ligados": 426,
-   "justificados": 186,
+   "justificados": 187,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }
