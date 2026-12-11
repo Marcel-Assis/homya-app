@@ -33,9 +33,7 @@ import {
   type MomentoMya,
   type ParteMya,
 } from '@/components/ui/mya';
-import { useSeda, useTema } from '@/tema/TemaProvider';
-import { iconeDisponivel, trocarIcone } from '@/dados/icone';
-import { FRASE_ICONE, iconeDaMya, podeUsarIcone } from '@/dados/regras/icone';
+import { useSeda } from '@/tema/TemaProvider';
 import { useJanelaPlanos, useTravas } from './Plus';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -84,14 +82,7 @@ export function SuaMya() {
     setProvou(false);
     setMomento('pronto');
   };
-  /* a Mya no ícone do app (Gus 10/12/2026): o Seixo na cor do brilho dela; só no app instalado (a web não troca o ícone) */
-  const { corDaCasa } = useTema();
-  const icone = iconeDaMya(a.cor, corDaCasa);
-  const porNoIcone = async () => {
-    if (!podeUsarIcone(icone, gratis)) return planos.abrir(FRASE_ICONE);
-    if (mudou && !provando) trocarAparenciaMya(a);
-    aviso((await trocarIcone(icone.id)) ? 'Pronto. A Mya está no ícone do app.' : 'O celular não trocou o ícone agora. Tente de novo daqui a pouco.');
-  };
+  /* sem botão do ícone aqui (Gus 11/12/2026): mudar a Mya nunca troca o ícone do app; a Mya no ícone se escolhe só em Aparência › Ícone do app */
 
   const selo = (
     <View style={[s.selo, { backgroundColor: cores['anel-ouro'] }]}>
@@ -283,7 +274,6 @@ export function SuaMya() {
       ) : (
         <BotaoSeda titulo="Usar esta Mya" onPress={usar} disabled={!mudou} />
       )}
-      {iconeDisponivel() ? <BotaoSeda titulo="Pôr a Mya no ícone do app" contorno onPress={porNoIcone} /> : null}
       {planos.janela}
     </View>
   );
