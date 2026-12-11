@@ -59,24 +59,24 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (57 arquivos, 6928 linhas)
+## Código (58 arquivos, 7103 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/ui/Seda.tsx` | 477 | As peças da identidade Homya Seda (Gus, 04/12/2026, DEC-M-020). | CartaoVidro, ContornoNeon, CampoIA, BotaoSeda, Pilula, LinhaAgenda, MenuVidro |
-| `src/components/ui/mya/Mya.tsx` | 449 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, useMenosMovimentoMya, Mya, Desenho |
+| `src/components/ui/mya/Mya.tsx` | 467 | A Mya, a cara da IA do Homya (Gus, 10/12/2026: | FORMAS_MYA, coresDoBrilho, useMenosMovimentoMya, Mya, Desenho |
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Finanças, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/SedaLista.tsx` | 343 | Peças de lista da Homya Seda (Gus, 04/12/2026, DEC-M-020), nascidas com Finanças e para as próximas telas: | SecaoSeda, DivisorSeda, LinhaSeda, BotaoPilula, LinhaAtencao, LinhaRecolhida, BarraSeda, FichasSeda, AbasSeda, ChaveSeda |
 | `src/components/ui/Lista.tsx` | 330 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
+| `src/components/ui/TelaSeda.tsx` | 313 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | useBalaoDaMya, TelaSeda |
 | `src/components/ui/Tela.tsx` | 304 | Tela de seção: | Tela |
 | `src/tema/tokens.ts` | 276 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/LinhaItem.tsx` | 271 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
-| `src/components/ui/TelaSeda.tsx` | 232 | A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | TelaSeda |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
-| `src/tema/seda.ts` | 183 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE… |
+| `src/tema/seda.ts` | 186 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE… |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
@@ -90,9 +90,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
 | `src/components/ui/Janela.tsx` | 114 | Janela, como no iPhone: | Janela, useNoTopo |
+| `src/components/ui/rolagem.ts` | 100 | O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o val… | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, irAoTopoDaAba, aoPedirTopo, recolherMenu, useMenuRecolhido, tirarOMais, us… |
 | `src/components/ui/Vazio.tsx` | 90 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
 | `src/components/ui/FundoLuz.tsx` | 86 | O fundo da identidade Homya Seda. | FundoLuz |
-| `src/components/ui/rolagem.ts` | 81 | O + flutuante (e, nas 5 abas da Seda, o campo da IA de baixo) some ao rolar para baixo, para não cobrir o val… | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, irAoTopoDaAba, aoPedirTopo, recolherMenu, useMenuRecolhido |
 | `src/components/ui/Botao.tsx` | 72 | Botão em pílula, como na Ticto: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/mya/aparencia.ts` | 71 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa |
@@ -105,11 +105,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/CarregandoSeda.tsx` | 61 | Carregando com a forma da tela (Gus 10/12/2026, redesenho etapa 2, print 21): | CarregandoSeda |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
 | `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
-| … | | +17 arquivos | |
+| … | | +18 arquivos | |
 
 ## Testes
 
-`__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/computador.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/computador.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
+`__tests__/analise-detalhes.test.ts`, `__tests__/analise-habito.test.ts`, `__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/computador.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/escala.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mya-olhar.test.ts`, `__tests__/mya.test.ts`, `__tests__/rolagem.test.ts`, `__tests__/seda.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/analise-detalhes.test.ts __tests__/analise-habito.test.ts __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/computador.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/escala.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mya-olhar.test.ts __tests__/mya.test.ts __tests__/rolagem.test.ts __tests__/seda.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (15, das auditorias de 24/11)
 
@@ -151,7 +151,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (16)
+## Decisões do proprietário (17)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -171,3 +171,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-030` Gus, 04/12/2026: O + flutuante volta ao Hoje, à Casa, ao Pessoal, às Compras e ao Dinheiro: com a IA ligada, o campo do alto vai à IA e não sobrava jeito de criar à mão. O Criar passa à Seda (título à esquerda, as 4 da seção em ladrilhos de vidro, ícones n… (thread "Levar o Homya Seda a todas as telas" (projeto Homya), varredura de layout (ok às 22:37Z) e prints v44-botao-criar (opção B às 22:49Z))
 - `DEC-M-033` Gus, 05/12/2026: O topo das cinco abas (Pessoal, Casa, Hoje, Compras, Dinheiro) fica enxuto: o "homya." com o sino e a foto, a linha pequena, o título menor e as abas; logo depois, o cartão principal. O campo da IA sai do alto e fica parado logo acima do m… (thread "Enxugar o topo das telas principais" (projeto Homya), pedido do Gus "muita informação em cima, antes do card principal", ideia dele do campo flutuante acima do menu ("pode subir o botão do +") e escolha da opção C às 07:37Z (prints em project-files/topo-enxuto))
 - `DEC-M-077` Gus, 10/12/2026: O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das… (thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador))
+- `DEC-M-079` Gus, 11/12/2026: Varredura de UX pelas heurísticas. Nas 5 abas, a Mya flutuante fica no canto do polegar, logo acima do menu (o lugar de antes do +), e o + fica menor (44 px), de vidro com contorno, logo acima dela, para dar ênfase à Mya sem perder o atalh… (thread "Varrer a experiência do usuário com heurísticas" (projeto Homya): "pode realizar as alterações menos de mudar a Mya flutuante de lugar, pode colocar ela na direita embaixo do + e o + menorzinho meio discreto" (00:49Z), sobre os prints em project-files/varredura-ux-heuristicas)

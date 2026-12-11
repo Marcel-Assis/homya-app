@@ -78,3 +78,22 @@ export const useMenuRecolhido = () =>
     () => menuRecolhido,
     () => false,
   );
+
+/* uma tela que não tem o que criar e tem o próprio botão embaixo (Finanças no Grátis, com o "Começar 14 dias de presente") tira o +
+   enquanto está à vista (varredura de UX, Gus 11/12/2026: o + cobria a ponta do botão) */
+let semMais = 0;
+const ouvintesSemMais = new Set<() => void>();
+export function tirarOMais(): () => void {
+  semMais += 1;
+  ouvintesSemMais.forEach(f => f());
+  return () => {
+    semMais -= 1;
+    ouvintesSemMais.forEach(f => f());
+  };
+}
+export const useSemMais = () =>
+  useSyncExternalStore(
+    f => (ouvintesSemMais.add(f), () => ouvintesSemMais.delete(f)),
+    () => semMais > 0,
+    () => false,
+  );

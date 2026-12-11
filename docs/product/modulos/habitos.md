@@ -65,6 +65,7 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 - O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#toqueDoEspaco`)
 - O humor sai da lista e vira a linha "Como você está hoje?", que abre as cinco carinhas; sem o hábito do humor, ela cria um. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#naListaDoEspaco`)
 - Editar abre a lista do que a pessoa acompanha; cada coisa abre a página dela, onde ficam Editar, Pausar e Apagar. Nada saiu do app: o que era Também seu está em Explorar ferramentas. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
+- Toda linha de "O que você acompanha" tem o mesmo botão redondo à direita: + registra o de hoje (copo, comida, páginas, respirar, rounds) ou abre a página onde se registra (corrida, treino, sono), e ✓ cheio mostra que já fez; a seta e o ▷ saíram (DEC-M-079). (`habitos.seda`; evidência: `src/components/eu/EspacoSeda.tsx#LinhaDoEspaco`)
 - A semana com a IA (Gus 06/12/2026, DEC-M-054, v203): no domingo às 19h (Brasília) a função semana-ia manda os números da semana de quem ligou (tarefas, contas, gastos, hábitos e os objetivos das boas-vindas) ao Haiku e grava o texto, que só a pessoa lê. Não gasta os pedidos do plano; tem teto do mês próprio (US$ 1 desde 07/12, HOMYA_SEMANA_TETO_MICRO). (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#lerSemana`)
 - Só no Plus (Gus 07/12/2026), com teto de US$ 1 por mês: cada área com a sugestão. No Grátis, o cartão mostra o que fica sem a leitura e leva ao Plus. (`habitos.semana`; evidência: `supabase/functions/semana-ia/regras.ts#paraOPlano`)
 - Só vai para a IA quem toca em "Receber a semana", que diz o que vai (regra 5.1.2 da Apple). O pedido "Como foi sua semana?" e a nota Produtiva/Mais ou menos/Procrastinei saíram. (`habitos.semana`; evidência: `src/components/eu/SemanaComIA.tsx#SemanaComIA`)
@@ -84,7 +85,7 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (40 arquivos, 7982 linhas)
+## Código (40 arquivos, 7985 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -102,7 +103,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
-| `src/app/(abas)/eu.tsx` | 235 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 238 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/detalhes.ts` | 205 | O lote 2 das análises (Gus, 10/12/2026, DEC-M-065): | minutoDoRegistro, PERIODOS, periodoDe, MIN_COPOS, MIN_NOITES, MIN_ESFORCOS, MIN_MARCADOS, descobertasDosDetalhes |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |

@@ -8,10 +8,10 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CircleCheck, Plus, Vote } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
+import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
 import { LinhaDaLiga } from '@/components/casa/CartaoDaLiga';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useDadosDinheiro } from '@/dados/dinheiro';
@@ -27,18 +27,18 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { useTravas } from '@/components/eu/Plus';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
-import { comodosDe, ehDependente, haQuanto, metaParaGuardar, naCasa, tarefasDoComodo, type Evento, type Voto } from '@/dados/regras/casa';
+import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dados/regras/casa';
 import { cartaoDaSemana, divisaoDaSemana, fraseDoEstado, iniciais, linhaDoComodo, quandoDaTarefa, sugestoesDaCasa, tarefasDaSemana, tempoDaTarefa, type QuemNaCasa } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { placarNaTela } from '@/dados/regras/pontos';
 import { useSessao } from '@/dados/sessao';
-import { brl, hojeStr, mesChave } from '@/lib/datas';
+import { hojeStr, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -59,13 +59,14 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
+  const computador = useComputador();
   const travas = useTravas();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
   const [quem, setQuem] = useState<QuemNaCasa>('todos');
   const [comodo, setComodo] = useState<string | null>(null);
-  const [voto, setVoto] = useState<Voto | null>(null);
+  const [todosComodos, setTodosComodos] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
@@ -77,7 +78,6 @@ export default function Casa() {
       router.setParams({ abrir: undefined });
     }
   }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
@@ -99,7 +99,8 @@ export default function Casa() {
     if (!eu || !dinheiro.contas.length) return null;
     const hoje = hojeStr();
     const M = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'casa' : 'tudo').M;
-    return aPagarDoMes(dinheiro, M, eu, hoje).length;
+    // o gasto do carro que vence no mês conta também, como em Finanças (varredura de UX, Gus 11/12/2026)
+    return aPagarDoMes(dinheiro, M, eu, hoje).length + M.carroVenc.length;
   }, [dinheiro, eu, dados.membros.length]);
   if (!casa || !ctx || !eu || !cartao) return null;
 
@@ -107,18 +108,14 @@ export default function Casa() {
   const varias = dados.membros.length > 1;
   const nomeDe = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const primeiro = (u: string) => (u === eu ? 'Você' : nomeDe(u).split(/\s+/)[0]!);
-  const moradorDe = (u: string | null | undefined) =>
-    varias && u && dados.membros.some(m => m.user_id === u) ? { iniciais: iniciais(nomeDe(u) === 'Você' ? (casa.display_name ?? 'Você') : nomeDe(u)), n: (u === eu ? 1 : 2) as 1 | 2 } : undefined;
   const abas: [QuemNaCasa, string][] = [
     ['todos', 'Todos'],
     [eu, 'Você'],
     ...dados.membros.filter(m => m.user_id !== eu).map(m => [m.user_id, m.display_name.split(/\s+/)[0]!] as [QuemNaCasa, string]),
   ];
 
-  const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
-  /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino); depois, os 2 últimos acontecimentos */
+  /* a votação que espera o seu voto vem com a resposta na linha (o mesmo pedido do sino) */
   const pedidosDeVoto = sino.pedidos.filter(p => p.k === 'voto' && p.v);
-  const outros = eventos.filter(e => !(e.tipo === 'voto' && pedidosDeVoto.some(p => p.v!.id === e.v.id))).slice(0, 2);
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
   /* casa nova (nenhuma tarefa e nada feito): o cartão do alto leva a Montar a casa, em etapas */
   const nova = !abertas && !ctx.conclusoes.length;
@@ -138,6 +135,13 @@ export default function Casa() {
   const comodos = L.map(r => ({ r, l: linhaDoComodo(ctx, r.id), tem: tarefasDoComodo(ctx, r.id).length > 0 }));
   const medidos = comodos.filter(x => x.tem);
   const semNada = comodos.filter(x => !x.tem);
+  const pedem = medidos.filter(x => x.l.tom);
+  const emDia = medidos.length - pedem.length;
+  /* a linha que abre todos: os em dia e os sem tarefas (estes só aparecem com todos abertos, então a linha vale para eles também) */
+  const linhaDosOutros =
+    !pedem.length && !semNada.length
+      ? 'Todos os cômodos em dia'
+      : [emDia ? `${emDia} ${emDia === 1 ? 'cômodo em dia' : 'cômodos em dia'}` : '', semNada.length ? `${semNada.length} sem tarefas` : ''].filter(Boolean).join(', ');
 
   /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
   const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
@@ -156,6 +160,7 @@ export default function Casa() {
   const fichas: [string, string][] = varias ? [...abas, ...(semanaTodos.some(t => !t.assigned_to) ? [['sem', 'Sem dono'] as [string, string]] : [])] : [];
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="casa" jeito="balao" /> : undefined}
       contexto={nome}
       titulo="Sua casa"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
@@ -219,7 +224,7 @@ export default function Casa() {
         {nova ? null : <MuralNaCasa />}
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
-        {comIA ? <CartaoSugestaoIA tela="casa" /> : null}
+        {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
 
         {/* 4. A divisão da semana: a parte de cada um, pelo tempo das tarefas (ou pelo número, sem tempo) */}
         {divisao ? (
@@ -276,7 +281,9 @@ export default function Casa() {
         {!nova ? (
           <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
             <CartaoVidro>
-              {medidos.map(({ r, l }, i) => (
+              {/* só os cômodos que pedem limpeza (com tom: a vez, atrasada); os em dia ficam numa linha que abre todos (varredura de UX,
+                  Gus 11/12/2026: a Casa tinha quase 3 telas) */}
+              {(todosComodos ? medidos : pedem).map(({ r, l }, i) => (
                 <Pressable
                   key={r.id}
                   accessibilityRole="button"
@@ -298,8 +305,19 @@ export default function Casa() {
                   ) : null}
                 </Pressable>
               ))}
+              {!todosComodos && (emDia || semNada.length) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${linhaDosOutros}. Ver todos`}
+                  onPress={() => setTodosComodos(true)}
+                  style={({ pressed }) => [s.adicionar, pedem.length ? s.comodoMais : null, pressed && { opacity: 0.6 }]}>
+                  <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>
+                    {`${linhaDosOutros} · ver todos`}
+                  </Text>
+                </Pressable>
+              ) : null}
               {/* os cômodos sem tarefas numa linha só, cada nome abre o seu (editar ou excluir mora na página do cômodo) */}
-              {semNada.length ? (
+              {todosComodos && semNada.length ? (
                 <View style={[s.semNada, medidos.length ? s.comodoMais : null]}>
                   {medidos.length ? <Text style={[s.mini, { color: cores['texto-suave'] }]}>+</Text> : null}
                   {semNada.map(({ r }, i) => (
@@ -328,9 +346,10 @@ export default function Casa() {
           </SecaoSeda>
         ) : null}
 
-        {/* 7. Na casa: a votação com a resposta na linha, depois o que os outros fizeram (o resto em Ver tudo) */}
-        {pedidosDeVoto.length || outros.length ? (
-          <SecaoSeda titulo="Na casa" acao={eventos.length > outros.length + pedidosDeVoto.length ? { titulo: 'Ver tudo', aoTocar: () => router.push('/casa/atividade'), rotulo: `Ver tudo o que aconteceu na casa (${eventos.length})` } : undefined}>
+        {/* 7. A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
+            para a Casa ficar mais curta (varredura de UX, Gus 11/12/2026) */}
+        {pedidosDeVoto.length ? (
+          <SecaoSeda titulo="Para votar">
             <CartaoVidro solido>
               {pedidosDeVoto.map((p, i) => (
                 <View key={p.id}>
@@ -338,20 +357,7 @@ export default function Casa() {
                   <LinhaPedido p={p} />
                 </View>
               ))}
-              {outros.map((e, i) => (
-                <View key={e.id}>
-                  {i || pedidosDeVoto.length ? <DivisorSeda /> : null}
-                  <LinhaDoEvento e={e} agora={ctx.agora} morador={moradorDe(e.quem)} aoVotar={setVoto} />
-                </View>
-              ))}
             </CartaoVidro>
-          </SecaoSeda>
-        ) : varias ? (
-          <SecaoSeda titulo="Na casa">
-            <View style={s.nada}>
-              <CircleCheck color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
-              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Nada novo nos últimos 3 dias.</Text>
-            </View>
           </SecaoSeda>
         ) : null}
 
@@ -372,45 +378,8 @@ export default function Casa() {
       <PersonalizarTela secao="casa" />
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
-      <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
     </TelaSeda>
-  );
-}
-
-/* o círculo do morador, na cor dele */
-function Morador({ m }: { m: { iniciais: string; n: 1 | 2 } }) {
-  const { cores } = useSeda();
-  return (
-    <View style={[s.morador, { backgroundColor: cores[m.n === 1 ? 'morador-1' : 'morador-2'] }]}>
-      <Text style={[s.moradorTexto, { color: cores[m.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] }]}>{m.iniciais}</Text>
-    </View>
-  );
-}
-
-/* um acontecimento da casa: quem (o círculo), o que e quando; a votação que não é a sua vez abre a janela dela */
-function LinhaDoEvento({ e, agora, morador, aoVotar }: { e: Evento; agora: Date; morador?: { iniciais: string; n: 1 | 2 }; aoVotar: (v: Voto) => void }) {
-  const { cores } = useSeda();
-  const onde = e.tipo === 'feita' ? 'Tarefas' : e.tipo === 'compras' ? 'Compras' : e.tipo === 'pagou' ? brl(e.valor) : e.tipo === 'recado' ? 'Mural' : null;
-  const detalhe = e.tipo === 'voto' ? (e.minhaVez ? 'sua vez de votar' : 'votação aberta') : [haQuanto(e.quando, agora).toLowerCase(), onde].filter(Boolean).join(' · ');
-  return (
-    <Pressable
-      disabled={e.tipo !== 'voto'}
-      accessibilityRole={e.tipo === 'voto' ? 'button' : undefined}
-      accessibilityLabel={`${e.texto}, ${detalhe}`}
-      onPress={e.tipo === 'voto' ? () => aoVotar(e.v) : undefined}
-      style={s.evento}>
-      {e.tipo === 'voto' ? <Vote color={cores['texto-suave']} size={tam(20)} strokeWidth={2} /> : morador ? <Morador m={morador} /> : null}
-      <View style={s.eventoTexto}>
-        <Text style={[s.eventoTitulo, { color: cores.texto }]} numberOfLines={2}>
-          {e.texto}
-        </Text>
-        <Text style={[s.mini, { color: cores['texto-suave'] }]} numberOfLines={1}>
-          {detalhe}
-        </Text>
-      </View>
-      {e.tipo === 'feita' && e.pts ? <Text style={[s.mini, { color: cores.ok }]}>{`+${e.pts} pts`}</Text> : null}
-    </Pressable>
   );
 }
 

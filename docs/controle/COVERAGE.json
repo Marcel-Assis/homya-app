@@ -2952,6 +2952,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-olhar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4887,6 +4891,7 @@
   "src/components/ui/TelaSeda.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.chat-h2",
     "design-system.computador",
     "design-system.seda",
     "hoje"
@@ -4920,6 +4925,12 @@
    ]
   },
   "src/components/ui/mya/index.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.mya"
+   ]
+  },
+  "src/components/ui/mya/olhar.ts": {
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.mya"
@@ -6338,9 +6349,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 679,
-   "ligados": 423,
-   "justificados": 182,
+   "total": 681,
+   "ligados": 424,
+   "justificados": 183,
    "soPeloModulo": 74,
    "semClassificacao": 0
   }

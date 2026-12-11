@@ -22,11 +22,11 @@ import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA } from '@/tema/seda';
+import { ALTURA_DO_MENU_COM_FOLGA, ESPACO_SEDA, MENU_SEDA, TAMANHO_DO_FLUTUANTE, TAMANHO_DO_MAIS } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useSeda, useTema } from '@/tema/TemaProvider';
-import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido } from '@/components/ui/rolagem';
+import { irAoTopoDaAba, useMaisEscondido, useMenuRecolhido, useSemMais } from '@/components/ui/rolagem';
 import { MenuLateral } from '@/components/MenuLateral';
 import { useComputador } from '@/tema/largura';
 import { useIALiberada } from '@/dados/homya2';
@@ -125,7 +125,9 @@ const SEM_MAIS = new Set([
    da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
 // Nas abas da Seda o + segue o botão invertido (cores 'acao'/'acao-texto', nunca a cor da casa);
 // o visual antigo (bg-primary e brilho) fica só para as telas que ainda estão no Suave.
-function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean }) {
+/* discreto: nas 5 abas, o + menor (TAMANHO_DO_MAIS), de vidro com contorno, logo acima da Mya flutuante, centrado com ela e com o vão
+   da estrela dela (Gus 11/12/2026) */
+function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false, discreto = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean; discreto?: boolean }) {
   const { cores } = useTema();
   const { cores: sc } = useSeda();
   const brilho = useBrilho();
@@ -138,7 +140,17 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: 16, bottom: baixo }, anim]}>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: discreto ? 16 + (TAMANHO_DO_FLUTUANTE - TAMANHO_DO_MAIS) / 2 : 16, bottom: baixo }, anim]}>
+      {discreto ? (
+        <Apertavel
+          quanto={0.92}
+          accessibilityRole="button"
+          accessibilityLabel={rotulo}
+          onPress={onPress}
+          style={{ width: TAMANHO_DO_MAIS, height: TAMANHO_DO_MAIS, borderRadius: TAMANHO_DO_MAIS / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sc.superficie, borderWidth: 1, borderColor: sc.borda }}>
+          <Icone icone={icone} cor="foreground" tamanho={22} corSeda={sc.texto} />
+        </Apertavel>
+      ) : (
       <Apertavel
         quanto={0.92}
         accessibilityRole="button"
@@ -155,6 +167,7 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
           <Icone icone={icone} cor={tinta} tamanho={26} corSeda={seda ? sc['acao-texto'] : undefined} />
         </View>
       </Apertavel>
+      )}
       {numero ? (
         <View
           pointerEvents="none"
@@ -190,6 +203,10 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + no lugar de sempre, logo acima do menu, em todas as abas; nas 5 abas a Mya flutuante fica logo acima dele (Gus 10/12/2026:
      o campo da Mya de baixo saiu) */
   const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
+  /* nas 5 abas a Mya fica no lugar de sempre do + (logo acima do menu) e o + menor sobe para cima dela (Gus 11/12/2026); nas outras
+     páginas o + segue redondo e cheio, logo acima do menu. Uma tela sem o que criar tira o + (tirarOMais, em rolagem.ts) */
+  const nasAbas = ORDEM.includes(atual);
+  const semMais = useSemMais();
   const computador = useComputador();
   const comIA = useIALiberada();
   const router = useRouter();
@@ -228,7 +245,11 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     <>
       {/* o + redondo voltou às 5 abas (Gus 10/12/2026 10:46Z: "quero o botão de + de volta", abrindo a janela do Criar atual), acima
           do campo da Mya; o + de dentro do campo saiu, para não ter dois */}
-      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} seda={ORDEM.includes(atual)} />}
+      {SEM_MAIS.has(atual) || semMais ? null : nasAbas ? (
+        <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} baixo={baixoDoMais + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[7]} seda discreto />
+      ) : (
+        <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />
+      )}
       <Animated.View pointerEvents={recolhido ? 'none' : 'box-none'} accessibilityElementsHidden={recolhido} importantForAccessibility={recolhido ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 8 }, descer]}>
         <MenuVidro
           abas={abas}

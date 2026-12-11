@@ -6,3 +6,4 @@ export {
   partesDoPlusEm, semPartesDoPlus, aplicarPronta, prontaDaAparencia, type AparenciaMya, type GrupoMya, type ParteMya, type ProntaMya, type FalarMya,
 } from './partes';
 export { useAparenciaMya, trocarAparenciaMya, useMyaAcesa, definirMyaAcesa, jeitoDeFalarDaMya } from './aparencia';
+export { olharAoRolar, olharNaPagina, olharDaRolagem, useOlharDaRolagem, OLHAR_NA_PAGINA, OLHAR_NO_BALAO, type Olhar } from './olhar';

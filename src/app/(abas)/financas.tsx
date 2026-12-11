@@ -21,8 +21,9 @@ import { ArrowUpDown, ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
@@ -193,6 +194,25 @@ export default function Financas() {
   const meuAporte = Number(d0.aportes.find(a => a.user_id === eu)?.amount) || 0;
   // só você tem renda: a linha já é a sua, sem repetir "a sua" no detalhe
   const soMinhaRenda = !!minhaRenda && Math.abs(M.renda - M.extra - (emReal(minhaRenda.amount, minhaRenda.currency, d.cotacao) ?? -1)) < 0.01;
+  const tituloDaRenda = doBolso ? `Renda de ${bolso}` : varios && vista !== 'eu' ? 'Entra na casa' : 'Sua renda';
+  const detalheDaRenda = [
+                  doBolso
+                    ? M.renda - M.extra
+                      ? 'todo mês'
+                      : 'toque para informar'
+                    : minhaRenda && soMinhaRenda
+                      ? minhaRenda.shared
+                        ? null
+                        : 'só você vê'
+                      : minhaRenda && !minhaRenda.shared && vista === 'casa' && meuAporte
+                        ? `você põe ${brl(meuAporte)}`
+                        : minhaRenda
+                          ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
+                          : 'toque para informar',
+                  M.xs.length ? `+ ${M.xs.length} ${M.xs.length === 1 ? 'entrada extra' : 'entradas extras'}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
   const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
   const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
@@ -200,6 +220,7 @@ export default function Financas() {
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
+  const computador = useComputador();
   const guardar = useGuardar(vista);
   const comCasa = varios;
   const moradorDe = (u: string | null | undefined) =>
@@ -327,7 +348,10 @@ export default function Financas() {
 
   /* o cartão do mês: o número que decide (quanto falta pagar), a pílula, as pagas e, embaixo, o que saiu e a sobra */
   const atrasou = velhas.length + abertas.filter(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, euU, dados.membros).estado === 'atrasado').length;
-  const cm = cartaoDoMes({ mes, ultimoDia: diasNoMes(k), passou, abertas: abertas.length + velhas.length, atrasadas: atrasou, pagas: pagas.length, semValor: falta.semValor });
+  /* o gasto do carro que vence no mês (troca de óleo, revisão) entra no "Falta pagar" e na lista; entra também na contagem e na pílula,
+     senão o cartão dizia "tudo pago" com R$ 280 faltando (varredura de UX, Gus 11/12/2026) */
+  const doCarro = M.carroVenc.length;
+  const cm = cartaoDoMes({ mes, ultimoDia: diasNoMes(k), passou, abertas: abertas.length + velhas.length + doCarro, atrasadas: atrasou, pagas: pagas.length, semValor: falta.semValor });
   const abrindoContas = carregando && !dados.contas.length;
   const primeira = aPagar[0]?.c.title ?? null;
   /* as frases do campo da IA seguem o que já existe: com a conta de luz, pergunta dela; sem renda, ensina a contar */
@@ -348,12 +372,18 @@ export default function Financas() {
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
   /* o redesenho de 10/12/2026: o número principal, a pílula, as dívidas do cartão e "Para onde foi" */
-  const abertasTodas = abertas.length + velhas.length;
-  const ultimoVencimento = abertas.length ? Math.max(...abertas.map(x => +vencimento(x.c, x.k).slice(8, 10))) : null;
+  const abertasTodas = abertas.length + velhas.length + doCarro;
+  const diasQueVencem = [...abertas.map(x => +vencimento(x.c, x.k).slice(8, 10)), ...M.carroVenc.map(x => +x.vence.slice(8, 10))];
+  const ultimoVencimento = diasQueVencem.length ? Math.max(...diasQueVencem) : null;
+  /* quando falta uma só, a frase diz qual é ('falta: Troca de óleo') */
+  const falta1 = abertasTodas === 1 ? (aPagar[0]?.c.title ?? M.carroVenc[0]?.it.title ?? null) : null;
   const destaque = destaqueDoMes({ mes, passou, falta: falta.v, abertas: abertasTodas, sobra: T.sobra, renda: M.renda });
   const pilula = pilulaDoMes({ abertas: abertasTodas, atrasadas: atrasou, ultimoVencimento, passou, total: cm.total });
   const [verDividas, setVerDividas] = useState(false);
   const [verAcerto, setVerAcerto] = useState(false);
+  const [grupoMais, setGrupoMais] = useState<null | 'extrato' | 'entradas' | 'banco'>(null);
+  /* fecha a janela do grupo e abre o que foi tocado */
+  const doGrupo = (f: () => void) => () => (setGrupoMais(null), f());
   const paraDivida = guardar.lista
     .filter(g => g.kind === 'debt' && ehGuardar(g))
     .map(g => {
@@ -384,6 +414,7 @@ export default function Financas() {
 
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="balao" /> : undefined}
       contexto="Finanças"
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
@@ -446,9 +477,9 @@ export default function Financas() {
             {cm.total ? (
               <>
                 <View style={s.barraInteira}>
-                  <BarraSeda parte={cm.pagas / cm.total} rotulo={fraseDasPagas(cm.pagas, cm.total)} />
+                  <BarraSeda parte={cm.pagas / cm.total} rotulo={fraseDasPagas(cm.pagas, cm.total, falta1)} />
                 </View>
-                <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{fraseDasPagas(cm.pagas, cm.total)}</Text>
+                <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{fraseDasPagas(cm.pagas, cm.total, falta1)}</Text>
               </>
             ) : null}
             {M.renda || M.lista.length || T.saiu ? (
@@ -533,7 +564,7 @@ export default function Financas() {
           </CartaoVidro>
 
           {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
-          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
+          {comIA && computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
 
           {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
           {fechou && k === agora ? (
@@ -742,62 +773,27 @@ export default function Financas() {
               também moram aqui (saíram do meio da aba no redesenho de 10/12/2026; nada saiu do app) */}
           <SecaoSeda titulo="Mais de Finanças">
             <CartaoVidro>
-              <LinhaSeda icone={ReceiptText} titulo="Extrato do mês" detalhe={ultimos[0] ? `último: ${ultimos[0].title}, ${quandoFoi(ultimos[0].day, hoje)}` : 'tudo o que entrou e saiu'} aoTocar={() => abrirGastos()} />
-              <DivisorSeda />
-              <LinhaSeda icone={ChartPie} titulo="Análises" detalhe="os meses e o ano, comparados" aoTocar={abrirAnalises} />
+              {/* "Mais de Finanças" em 4 linhas (varredura de UX, Gus 11/12/2026: eram 8, com assuntos repetidos); as que juntam mais de
+                  uma coisa abrem uma janela curta com as opções (grupoMais) */}
+              <LinhaSeda icone={ReceiptText} titulo="Extrato e análises" detalhe="cada gasto, os meses e o ano" aoTocar={() => setGrupoMais('extrato')} />
               <DivisorSeda />
               <LinhaSeda icone={Target} titulo="Plano do mês" detalhe={M.renda ? `previsto para sair: ${brl(mesTela.previsto)}` : 'quanto pode sair em cada tipo'} aoTocar={abrirPlano} />
               <DivisorSeda />
               <LinhaSeda
                 icone={Wallet}
-                titulo={doBolso ? `Renda de ${bolso}` : varios && vista !== 'eu' ? 'Entra na casa' : 'Sua renda'}
-                detalhe={[
-                  doBolso
-                    ? M.renda - M.extra
-                      ? 'todo mês'
-                      : 'toque para informar'
-                    : minhaRenda && soMinhaRenda
-                      ? minhaRenda.shared
-                        ? null
-                        : 'só você vê'
-                      : minhaRenda && !minhaRenda.shared && vista === 'casa' && meuAporte
-                        ? `você põe ${brl(meuAporte)}`
-                        : minhaRenda
-                          ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
-                          : 'toque para informar',
-                  M.xs.length ? `+ ${M.xs.length} ${M.xs.length === 1 ? 'entrada extra' : 'entradas extras'}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                titulo="Entradas"
+                detalhe={detalheDaRenda}
                 valor={M.renda ? brl(Math.round(M.renda * 100) / 100) : undefined}
-                aoTocar={abrirRenda}
+                aoTocar={() => (dep ? abrirRenda() : setGrupoMais('entradas'))}
               />
-              {!dep ? (
-                <>
-                  <DivisorSeda />
-                  <LinhaSeda icone={Coins} titulo="Nova entrada" detalhe="freela, venda, presente" aoTocar={() => setEntrada({ x: null })} />
-                </>
-              ) : null}
               {varios && vista !== 'eu' && k <= agora && !dividas.length ? (
                 <>
                   <DivisorSeda />
                   <LinhaSeda icone={Users} titulo="Acerto da casa" detalhe={verAcerto ? 'aberto acima' : 'ninguém deve nada'} aoTocar={() => setVerAcerto(v => !v)} />
                 </>
               ) : null}
-              {k === agora ? (
-                <>
-                  <DivisorSeda />
-                  <LinhaSeda icone={Landmark} titulo="Conferir com o banco" detalhe="o que o Homya espera contra o saldo do banco" aoTocar={() => setBanco(true)} />
-                </>
-              ) : null}
-              {!dep ? (
-                <>
-                  <DivisorSeda />
-                  <LinhaSeda icone={ClipboardPaste} titulo="Colar o extrato" detalhe="as linhas copiadas do banco viram gastos de uma vez" aoTocar={() => setColar(true)} />
-                </>
-              ) : null}
               <DivisorSeda />
-              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} aoTocar={levarParaPlanilha} />
+              <LinhaSeda icone={Landmark} titulo="Banco e planilha" detalhe="conferir o saldo, colar o extrato, levar para a planilha" aoTocar={() => setGrupoMais('banco')} />
               {M.lista.length > 1 ? (
                 <>
                   <DivisorSeda />
@@ -816,6 +812,43 @@ export default function Financas() {
         </View>
       </Troca>
       <JanelaBanco aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
+      {/* as janelas curtas de "Mais de Finanças" (cada uma junta o que era 2 ou 3 linhas) */}
+      <JanelaSeda
+        aberta={!!grupoMais}
+        titulo={grupoMais === 'extrato' ? 'Extrato e análises' : grupoMais === 'entradas' ? 'Entradas' : 'Banco e planilha'}
+        aoFechar={() => setGrupoMais(null)}>
+        <CartaoVidro solido>
+          {grupoMais === 'extrato' ? (
+            <>
+              <LinhaSeda icone={ReceiptText} titulo="Extrato do mês" detalhe={ultimos[0] ? `último: ${ultimos[0].title}, ${quandoFoi(ultimos[0].day, hoje)}` : 'tudo o que entrou e saiu'} aoTocar={doGrupo(() => abrirGastos())} />
+              <DivisorSeda />
+              <LinhaSeda icone={ChartPie} titulo="Análises" detalhe="os meses e o ano, comparados" aoTocar={doGrupo(abrirAnalises)} />
+            </>
+          ) : grupoMais === 'entradas' ? (
+            <>
+              <LinhaSeda icone={Wallet} titulo={tituloDaRenda} detalhe={detalheDaRenda} valor={M.renda ? brl(Math.round(M.renda * 100) / 100) : undefined} aoTocar={doGrupo(abrirRenda)} />
+              <DivisorSeda />
+              <LinhaSeda icone={Coins} titulo="Nova entrada" detalhe="freela, venda, presente" aoTocar={doGrupo(() => setEntrada({ x: null }))} />
+            </>
+          ) : (
+            <>
+              {k === agora ? (
+                <>
+                  <LinhaSeda icone={Landmark} titulo="Conferir com o banco" detalhe="o que o Homya espera contra o saldo do banco" aoTocar={doGrupo(() => setBanco(true))} />
+                  <DivisorSeda />
+                </>
+              ) : null}
+              {!dep ? (
+                <>
+                  <LinhaSeda icone={ClipboardPaste} titulo="Colar o extrato" detalhe="as linhas copiadas do banco viram gastos de uma vez" aoTocar={doGrupo(() => setColar(true))} />
+                  <DivisorSeda />
+                </>
+              ) : null}
+              <LinhaSeda icone={FileSpreadsheet} titulo="Levar para a planilha" detalhe={`${Maiuscula(mes)} num arquivo do Excel ou do Google Planilhas`} aoTocar={doGrupo(levarParaPlanilha)} />
+            </>
+          )}
+        </CartaoVidro>
+      </JanelaSeda>
       <JanelaColarExtrato aberta={colar} bolso={bolso} vista={vista} aoFechar={() => setColar(false)} />
 
       <JanelaConta

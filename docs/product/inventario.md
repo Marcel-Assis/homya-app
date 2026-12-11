@@ -101,7 +101,7 @@
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1605` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
 | `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
-| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:149` | `habitos.seda` |
+| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:152` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:100` | `dinheiro.contas` |
@@ -120,13 +120,13 @@
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1021` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:808` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
-| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:232` | `habitos.seda` |
+| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:235` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
 | `JanelaItem` | `src/components/dinheiro/Carro.tsx:468` | `carro.gastos` |
 | `JanelaKm` | `src/components/dinheiro/Carro.tsx:419` | `carro.km` |
 | `JanelaLancar` | `src/components/dinheiro/Guardar.tsx:242` | `dinheiro.guardar` |
-| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:181` | `habitos.seda` |
+| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:184` | `habitos.seda` |
 | `JanelaLimite` | `src/components/dinheiro/Plano.tsx:196` | `dinheiro.plano` |
 | `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |

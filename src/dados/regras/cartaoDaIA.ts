@@ -798,6 +798,182 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         pedido: 'Quero guardar os aniversários das pessoas próximas para lembrar todo ano',
       });
   }
+  /* ---------- o leque maior para o balão da Mya (Gus 11/12/2026: "aumentar o leque de sugestões") ----------
+     Ideias do dia a dia, com urgência baixa (75 a 95): aparecem quando nada pede atenção, para a Mya ter sempre o que sugerir
+     com os dados da própria casa. */
+  const semanaQueVem = somarDias(hoje, 7);
+  const dia = Number(hoje.slice(8, 10));
+  if (tela === 'hoje') {
+    const deAmanha = d.tarefas.filter(t => minhas(t) && t.due_date === amanha);
+    if (hora >= 18 && deAmanha.length >= 3)
+      add({
+        id: `h-amanha-${amanha}`,
+        urgencia: 60,
+        titulo: 'Planeje com a Mya',
+        fato: `Amanhã tem ${deAmanha.length} tarefas.`,
+        oferta: 'A Mya monta a ordem do dia, com o que fazer primeiro.',
+        botao: 'Montar amanhã',
+        pedido: 'O que eu tenho amanhã? Monta a ordem do meu dia, com o que fazer primeiro',
+      });
+    const feitasHoje = d.conclusoes.filter(c => c.user_id === eu && c.completed_at.slice(0, 10) === hoje).length;
+    if (!doDiaTodo.length && feitasHoje >= 3)
+      add({
+        id: `h-feito-${hoje}`,
+        urgencia: 80,
+        titulo: 'Adiante com a Mya',
+        fato: `Você já fez ${feitasHoje} coisas hoje e o dia está livre.`,
+        oferta: 'A Mya vê o que dá para adiantar de amanhã, sem pesar.',
+        botao: 'Ver amanhã',
+        pedido: 'Terminei o que tinha hoje. O que dá para adiantar de amanhã sem pesar?',
+      });
+    if (hora < 11 && doDiaTodo.length >= 2)
+      add({
+        id: `h-bom-dia-${hoje}`,
+        urgencia: 85,
+        titulo: 'Comece o dia com a Mya',
+        fato: `Hoje tem ${doDiaTodo.length} tarefas${meusComps.some(c => c.on_day.slice(0, 10) === hoje) ? ' e um compromisso' : ''}.`,
+        oferta: 'A Mya resume o dia numa frase e diz por onde começar.',
+        botao: 'Resumir o dia',
+        pedido: 'Resume meu dia de hoje numa frase e diz por onde começar',
+      });
+    const daSemana = d.tarefas.filter(t => minhas(t) && t.due_date > hoje && t.due_date <= semanaQueVem);
+    const compsDaSemana = meusComps.filter(c => c.on_day.slice(0, 10) > hoje && c.on_day.slice(0, 10) <= semanaQueVem);
+    if (daSemana.length + compsDaSemana.length >= 4)
+      add({
+        id: `h-semana-${mes}-${Math.ceil(dia / 7)}`,
+        urgencia: 95,
+        titulo: 'Veja a semana com a Mya',
+        fato: `Os próximos 7 dias têm ${daSemana.length} tarefas${compsDaSemana.length ? ` e ${compsDaSemana.length} ${compsDaSemana.length === 1 ? 'compromisso' : 'compromissos'}` : ''}.`,
+        oferta: 'A Mya mostra o dia mais cheio e onde tem folga.',
+        botao: 'Ver a semana',
+        pedido: 'Como está minha semana? Mostra o dia mais cheio e onde tem folga',
+      });
+  }
+
+  if (tela === 'casa') {
+    const feitasDaCasa = d.conclusoes.filter(c => !c.private && c.completed_at.slice(0, 10) >= desde(7)).length;
+    if (casa && feitasDaCasa >= 5)
+      add({
+        id: `c-resumo-${mes}-${Math.ceil(dia / 7)}`,
+        urgencia: 85,
+        titulo: 'Veja a semana com a Mya',
+        fato: `A casa fez ${feitasDaCasa} tarefas nos últimos 7 dias.`,
+        oferta: 'A Mya resume quem fez o quê e o que ficou para trás, sem cobrar ninguém.',
+        botao: 'Resumir a semana',
+        pedido: 'Resume a semana da casa: quem fez o quê e o que ficou para trás, sem cobrar ninguém',
+      });
+    const semRevezar = repetemDaCasa.filter(t => !t.assigned_to && !(Array.isArray(t.opts?.r) && (t.opts!.r as unknown[]).length >= 2));
+    if (casa && semRevezar.length >= 3)
+      add({
+        id: 'c-revezar',
+        urgencia: 75,
+        titulo: 'Reveze com a Mya',
+        fato: `${semRevezar.length} tarefas fixas da casa não têm revezamento.`,
+        oferta: 'A Mya alterna entre vocês, e cada um sabe quando é a vez.',
+        botao: 'Revezar',
+        pedido: 'Monta um revezamento das tarefas fixas da casa entre a gente',
+      });
+    if (dia <= 5 && repetemDaCasa.length >= 5)
+      add({
+        id: `c-revisar-${mes}`,
+        urgencia: 88,
+        titulo: 'Revise com a Mya',
+        fato: `Começo do mês: a casa tem ${repetemDaCasa.length} tarefas fixas.`,
+        oferta: 'A Mya revisa a rotina e sugere tirar ou espaçar o que ninguém faz mais.',
+        botao: 'Revisar a rotina',
+        pedido: 'Revisa a rotina da casa e sugere tirar ou espaçar as tarefas que ninguém faz mais',
+      });
+  }
+
+  if (tela === 'financas') {
+    const gastosDoMes = d.gastos.filter(g => g.day >= mes && g.day <= hoje && !g.bill_id);
+    if (gastosDoMes.length >= 5)
+      add({
+        id: `f-resumo-${mes}`,
+        urgencia: 85,
+        titulo: 'Entenda com a Mya',
+        fato: `${gastosDoMes.length} gastos anotados este mês.`,
+        oferta: 'A Mya mostra para onde foi o dinheiro e o que dá para cortar.',
+        botao: 'Para onde foi',
+        pedido: 'Para onde foi o dinheiro este mês? E o que dá para cortar?',
+      });
+    const recentes = d.gastos.filter(g => g.day >= desde(60) && !g.bill_id).length;
+    if (d.limites && !Object.keys(d.limites).length && recentes >= 10)
+      add({
+        id: 'f-sem-limites',
+        urgencia: 70,
+        titulo: 'Planeje com a Mya',
+        fato: 'Ainda não tem limite para nenhum tipo de gasto.',
+        oferta: 'A Mya sugere limites pelo que já sai todo mês, e você ajusta antes.',
+        botao: 'Sugerir limites',
+        pedido: 'Sugere limites para cada tipo de gasto pelo que eu já gasto todo mês',
+      });
+    if (dia >= 25 && contasVisiveis.length >= 3)
+      add({
+        id: `f-proximo-${mes}`,
+        urgencia: 80,
+        titulo: 'Prepare com a Mya',
+        fato: 'O mês está acabando.',
+        oferta: 'A Mya prevê as contas do mês que vem e quanto deve sobrar.',
+        botao: 'Prever o mês',
+        pedido: 'Prevê as contas do mês que vem e quanto deve sobrar',
+      });
+  }
+
+  if (tela === 'compras') {
+    const naLista = new Set(d.compras.filter(i => !i.checked).map(i => norm(i.title)));
+    const acabando = d.frequentes.filter(f => (f.stock === 0 || f.stock === 1) && !naLista.has(norm(f.title)));
+    if (acabando.length)
+      add({
+        id: `co-acabando-${acabando.map(f => norm(f.title)).slice(0, 3).join('-')}`,
+        urgencia: 40,
+        titulo: 'Lembre com a Mya',
+        fato: `${e(acabando.slice(0, 3).map(f => f.title))} ${acabando.length > 1 ? 'estão' : 'está'} acabando e fora da lista.`,
+        oferta: 'A Mya põe na lista com a quantidade de sempre.',
+        botao: 'Pôr na lista',
+        pedido: `Põe na lista o que está acabando: ${acabando.slice(0, 5).map(f => f.title).join(', ')}`,
+      });
+    const idasDoMes = d.idas.filter(c => c.purchased_on >= mes);
+    if (idasDoMes.length >= 2) {
+      const total = idasDoMes.reduce((s, c) => s + (Number(c.total) || 0), 0);
+      add({
+        id: `co-mes-${mes}`,
+        urgencia: 85,
+        titulo: 'Economize com a Mya',
+        fato: `${idasDoMes.length} idas ao mercado este mês${total ? `, ${brl(total)}` : ''}.`,
+        oferta: 'A Mya compara com os meses antes e mostra onde dá para economizar.',
+        botao: 'Comparar',
+        pedido: 'Compara o mercado deste mês com os meses antes e mostra onde dá para economizar',
+      });
+    }
+    const itens = d.compras.filter(i => !i.checked).length;
+    if (itens >= 5)
+      add({
+        id: `co-receitas-${mes}`,
+        urgencia: 90,
+        titulo: 'Cozinhe com a Mya',
+        fato: `A lista tem ${itens} itens.`,
+        oferta: 'A Mya sugere receitas da semana com o que vocês já vão comprar.',
+        botao: 'Sugerir receitas',
+        pedido: 'Sugere receitas para a semana com o que está na lista de compras',
+      });
+  }
+
+  if (tela === 'pessoal') {
+    /* (sem hábito nenhum, o cartão do alto do Pessoal já convida a criar: a Mya não repete) */
+    const marcas = d.entradas.filter(x => x.user_id === eu && x.on_day.slice(0, 10) >= desde(7)).length;
+    if (marcas >= 5)
+      add({
+        id: `p-minha-semana-${mes}-${Math.ceil(dia / 7)}`,
+        urgencia: 85,
+        titulo: 'Veja a semana com a Mya',
+        fato: `Você registrou seus hábitos ${marcas} vezes nos últimos 7 dias.`,
+        oferta: 'A Mya mostra como foi a semana e o que ajustar.',
+        botao: 'Ver minha semana',
+        pedido: 'Como foi minha semana nos hábitos? O que vale ajustar?',
+      });
+  }
+
   /* o mais urgente primeiro; no empate, a ordem em que entrou */
   return r.map((c, k) => ({ c, k })).sort((a, b) => (a.c.urgencia ?? 50) - (b.c.urgencia ?? 50) || a.k - b.k).map(x => x.c);
 }

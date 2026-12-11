@@ -31,6 +31,7 @@ import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -52,12 +53,16 @@ import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
+/* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
+const ITENS_COMUNS = ['Leite', 'Pão', 'Ovos', 'Café', 'Arroz', 'Feijão', 'Banana', 'Papel higiênico'];
+
 export default function Compras() {
   const { dados } = useDados();
   const [nova, setNova] = useState(false);
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
+  const computador = useComputador();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
@@ -72,6 +77,7 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="compras" jeito="balao" /> : undefined}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
@@ -103,6 +109,7 @@ export default function Compras() {
 }
 
 function ListaMercado({ comIA }: { comIA: boolean }) {
+  const computador = useComputador();
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -289,13 +296,16 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         ) : null}
         {frase ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]} numberOfLines={3}>{frase}</Text> : null}
         {lista.length && !cm.previsto ? <Text style={[s.pequeno, s.abaixo, { color: cores['texto-suave'] }]}>O total aparece quando você puser os preços</Text> : null}
-        <View style={s.comecar}>
-          <BotaoSeda
-            titulo={noCarrinho ? `Voltar à compra · ${noCarrinho} no carrinho` : 'Começar compra'}
-            rotulo={noCarrinho ? `Voltar à compra: ${noCarrinho} no carrinho` : 'Começar compra: abre a lista em tela cheia para usar no mercado'}
-            onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
-          />
-        </View>
+        {/* com a lista vazia não há o que comprar: o botão some e a lista ensina o que fazer (varredura de UX, Gus 11/12/2026) */}
+        {lista.length || noCarrinho ? (
+          <View style={s.comecar}>
+            <BotaoSeda
+              titulo={noCarrinho ? `Voltar à compra · ${noCarrinho} no carrinho` : 'Começar compra'}
+              rotulo={noCarrinho ? `Voltar à compra: ${noCarrinho} no carrinho` : 'Começar compra: abre a lista em tela cheia para usar no mercado'}
+              onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
+            />
+          </View>
+        ) : null}
         {/* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */}
         {/* trocar o mercado e ver onde sai mais barato compara preços: é do Plus (DEC-M-064) */}
         {lojaSel && cm.previsto && !gratis ? (
@@ -309,7 +319,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
+      {comIA && computador ? <CartaoSugestaoIA tela="compras" /> : null}
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
@@ -360,6 +370,28 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
                 ...g.itens.map(linha),
               ])
             : lista.map(linha)}
+          {!lista.length && !(carregando && !dados.compras.length) ? (
+            <View>
+              <Text style={[s.vazia, { color: cores['texto-suave'] }]}>
+                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num item de "Pode estar acabando".' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
+              </Text>
+              {acabar.length ? null : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
+                  {ITENS_COMUNS.map(t => (
+                    <Pressable
+                      key={t}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Pôr ${t} na lista`}
+                      onPress={() => anotar(t)}
+                      style={({ pressed }) => [s.ficha, { borderColor: cores.borda }, pressed && { opacity: 0.6 }]}>
+                      <Plus color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+                      <Text style={[s.fichaTexto, { color: cores.texto }]}>{t}</Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              )}
+            </View>
+          ) : null}
         </View>
       </SecaoSeda>
 
@@ -487,6 +519,7 @@ const s = StyleSheet.create({
   pilulaLinha: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
   comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
   notaFichas: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  vazia: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
   numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },

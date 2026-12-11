@@ -13,7 +13,9 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { PreviaAcerto, PreviaBarras, PreviaNumero } from '@/components/eu/Previas';
 import { nomeDoTipo } from '@/components/dinheiro/tipos';
 import { BotaoSeda, CartaoVidro, LinhaAgenda } from '@/components/ui/Seda';
+import { useFocusEffect } from 'expo-router';
 import { TelaSeda } from '@/components/ui/TelaSeda';
+import { tirarOMais } from '@/components/ui/rolagem';
 import { DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
@@ -59,6 +61,8 @@ export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
   const convite = textoDoConvite(presenteLivre(dados.perfil.planos));
   const fim = useRef<ComponentRef<typeof View>>(null);
   const { height } = useWindowDimensions();
+  /* aqui não há o que criar: o + sai enquanto a tela está à vista, para não cobrir o botão do presente (varredura de UX 11/12/2026) */
+  useFocusEffect(useCallback(() => tirarOMais(), []));
   const conferir = useCallback(() => fim.current?.measureInWindow((_x: number, y: number) => setFimAVista(y < height - 140)), [height]);
   useEffect(() => {
     const t = setTimeout(conferir, 600); // a tela já cabe toda (aparelho alto): o fim pode estar à vista sem rolar
