@@ -76,28 +76,34 @@ export function textoGuardados(contas: number, gastos: number, mes: string) {
   const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
   return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
 }
+/* o gasto no cartão já está na fatura paga (gastoNoCartao em regras/dinheiro.ts): somar os dois contaria duas vezes */
+const foraDaFatura = <G extends { bill_id?: string | null }>(gastos: G[], contas: { id: string }[]) => {
+  const ids = new Set(contas.map(c => c.id));
+  return gastos.filter(g => !g.bill_id || !ids.has(g.bill_id));
+};
 /* Finanças guardada (Gus 11/12/2026, C-02, DEC-M-081): depois do presente, a aba mostra o que a casa já anotou, fechado e inteiro.
    Os números são contagens do que a casa fez (não análise, DEC-M-063): contas guardadas, quanto foi anotado no mês e quantas
    contas foram pagas no mês. k = o mês (AAAA-MM-01) */
 export function guardadoDaCasa(
-  contas: { active?: boolean | null }[],
+  contas: { id: string; active?: boolean | null }[],
   pagamentos: { month: string; paid: boolean | null; amount: number | null }[],
-  gastos: { day: string; amount: number }[],
+  gastos: { day: string; amount: number; bill_id?: string | null }[],
   k: string,
 ) {
   const doMes = pagamentos.filter(p => p.month === k && p.paid);
-  const anotado = doMes.reduce((a, p) => a + (p.amount || 0), 0) + gastos.filter(g => String(g.day).startsWith(k.slice(0, 7))).reduce((a, g) => a + g.amount, 0);
+  const anotado = doMes.reduce((a, p) => a + (p.amount || 0), 0) + foraDaFatura(gastos, contas).filter(g => String(g.day).startsWith(k.slice(0, 7))).reduce((a, g) => a + g.amount, 0);
   return { contas: contas.filter(c => c.active !== false).length, anotado: Math.round(anotado * 100) / 100, pagas: doMes.length };
 }
 /* um exemplo real do que abre: quem pagou o quê no mês (contas pagas e gastos), a maior primeiro; vazio sem ninguém */
 export function quemPagouNoMes(
   pagamentos: { month: string; paid: boolean | null; paid_by: string | null; amount: number | null }[],
-  gastos: { user_id: string; day: string; amount: number }[],
+  gastos: { user_id: string; day: string; amount: number; bill_id?: string | null }[],
   k: string,
+  contas: { id: string }[] = [],
 ) {
   const v: Record<string, number> = {};
   for (const p of pagamentos) if (p.month === k && p.paid && p.paid_by) v[p.paid_by] = (v[p.paid_by] || 0) + (p.amount || 0);
-  for (const g of gastos) if (String(g.day).startsWith(k.slice(0, 7))) v[g.user_id] = (v[g.user_id] || 0) + g.amount;
+  for (const g of foraDaFatura(gastos, contas)) if (String(g.day).startsWith(k.slice(0, 7))) v[g.user_id] = (v[g.user_id] || 0) + g.amount;
   return Object.entries(v)
     .filter(([, x]) => x > 0)
     .map(([user_id, x]) => ({ user_id, v: Math.round(x * 100) / 100 }))

@@ -37,3 +37,12 @@ test('a resposta agrupa por tipo', () => {
   expect(textoDoForaDoLimite(1)).toMatch(/^1 coisa/);
   expect(textoDoForaDoLimite(2)).toMatch(/^2 coisas/);
 });
+
+import { guardadoDaCasa, quemPagouNoMes } from '../src/dados/regras/resultadoPlus';
+test('Finanças guardada: o gasto no cartão não soma de novo com a fatura paga', () => {
+  const contas = [{ id: 'cartao', active: true }];
+  const pg = [{ month: '2026-10-01', paid: true, amount: 100, paid_by: 'a' }];
+  const gs = [{ user_id: 'a', day: '2026-10-05', amount: 100, bill_id: 'cartao' }, { user_id: 'b', day: '2026-10-06', amount: 30, bill_id: null }];
+  expect(guardadoDaCasa(contas, pg, gs, '2026-10-01').anotado).toBe(130);
+  expect(quemPagouNoMes(pg, gs, '2026-10-01', contas)).toEqual([{ user_id: 'a', v: 100 }, { user_id: 'b', v: 30 }]);
+});

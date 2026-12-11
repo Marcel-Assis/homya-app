@@ -683,7 +683,7 @@ export default function Pedir() {
     const fora = foraDoLimite(r.partes, folga);
     const uma = deUmaVez(r.partes, folga);
     const entram = r.partes.map((p, i) => (uma.has(i) ? semRepetir(p) : p)).filter((_, i) => !fora.has(i));
-    const feito = entram.length ? anotar(entram) : null;
+    const feito = entram.length ? anotar(entram, { privado: de === 'eu' }) : null;
     const textoMya = [entram.length ? textoDoAnotado(entram) : '', fora.size ? textoDoForaDoLimite(fora.size) : ''].filter(Boolean).join(' ');
     setBasica(x => [...x, pessoa, { id: `b${Date.now()}m`, papel: 'mya', texto: textoMya, desfazer: feito?.n ? feito.desfazer : undefined }]);
   };
@@ -698,12 +698,14 @@ export default function Pedir() {
   const enviado = useRef<string | null>(null);
   useEffect(() => {
     const chave = `${pedido ?? ''}|${vez ?? ''}`;
-    if (!lida || !aceito || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
+    // no Grátis o pedido vai à Mya básica (sem IA, sem consentimento); senão, à IA depois do ok
+    if (!lida || (!semIA && !aceito) || typeof pedido !== 'string' || !pedido.trim() || enviado.current === chave) return;
     enviado.current = chave;
     router.setParams({ pedido: undefined, vez: undefined });
-    void enviar(pedido);
+    if (semIA) enviarBasica(pedido);
+    else void enviar(pedido);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando a conversa foi lida ou chega um toque novo; enviar muda a cada render
-  }, [lida, aceito, pedido, vez]);
+  }, [lida, aceito, pedido, vez, semIA]);
   /* a resposta que falhou sai da conversa e o mesmo pedido vai de novo */
   const tentarDeNovo = async () => {
     if (pensando) return;

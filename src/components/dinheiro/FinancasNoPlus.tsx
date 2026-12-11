@@ -105,7 +105,7 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
   const livre = presenteLivre(dados.perfil.planos);
   /* depois do presente (ou de um Plus que acabou), com algo anotado: o dinheiro da casa guardado, fechado e inteiro (DEC-M-081, print 2) */
   const g = guardadoDaCasa(d0.contas, d0.pagamentos, d0.gastos, k);
-  const quem = quemPagouNoMes(d0.pagamentos, d0.gastos, k).slice(0, 3);
+  const quem = quemPagouNoMes(d0.pagamentos, d0.gastos, k, d0.contas).slice(0, 3);
   const guardado = !livre && !!guardados;
   return (
     <View style={s.tudo}>
