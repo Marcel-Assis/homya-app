@@ -1630,6 +1630,38 @@ decisoes:
   quem: Gus
   datas:
   - 11/12/2026
+  fonte: 'thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1'
+  texto: 'A Mya básica no Grátis (C-01): no chat, sem IA e sem gastar nada, a Mya anota o simples (compras, contas, tarefas e lembretes) pelo mesmo leitor do +, dentro dos limites do Grátis e com Desfazer. Um pedido para pensar (montar, dividir, planejar, comparar, perguntas) responde "Essa eu monto no Plus" com um modelo fixo de como ficaria e o convite. A IA de verdade segue só no Plus e no presente (DEC-M-062).'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente no Grátis escrever pedidos que o leitor do + não entende, ou se o modelo fixo parecer enganar.
+- id: DEC-M-081
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1'
+  texto: 'Finanças guardada depois do presente (C-02): no Grátis, com algo anotado, a aba diz que o dinheiro da casa continua lá, fechado e inteiro ("Nada foi apagado"), com três números da casa (contas guardadas, valor anotado, contas pagas) e um exemplo real do que abre (quem pagou o quê no mês). Finanças segue só no Plus (DEC-M-043).'
+  modulos:
+  - dinheiro
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a tela for lida como cobrança ou chantagem em vez de lembrete do que a casa já construiu.
+- id: DEC-M-082
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1'
+  texto: 'Aviso honesto antes do fim do presente (C-03): nos 2 últimos dias do presente de 14 dias, o Hoje mostra a data em que volta ao Grátis, que nada é cobrado e o que para, com "Escolher um plano" e "Deixar acabar" (fecha até o fim). Só para quem está no presente, nunca para quem paga.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aviso não mudar a escolha de quem termina o presente.
+- id: DEC-M-083
+  quem: Gus
+  datas:
+  - 11/12/2026
   fonte: 'thread "Mostrar de quanto em quanto tempo compro cada coisa" (projeto Homya), "ok" do Gus às 00:44Z aos prints (project-files/ritmo-de-compra) e escolha "Plus, com prévia no Grátis" no cartão de decisão'
   texto: 'Compras ganha a página "De quanto em quanto tempo" (em Mais do mercado): cada coisa que a casa compra com "a cada 32 dias", há quanto tempo foi a última compra e quando deve acabar; no alto, o que deve acabar esta semana com "Pôr na lista". A página do produto mostra as datas das compras numa linha e oferece o Repetir na lista. É do Plus: no Grátis, um produto aparece de verdade e o resto fica borrado com o convite. O "Pode estar acabando" e a sugestão de Repetir seguem no Grátis.'
   modulos:

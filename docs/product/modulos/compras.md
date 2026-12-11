@@ -129,7 +129,7 @@ Estado das regras das 23 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 2 nao
 - Deve acabar logo quando já passou 85% do intervalo médio (o mesmo corte do "Pode estar acabando"); esses vêm primeiro, o mais atrasado no alto, e o cartão do alto põe na lista os que não estão nela nem voltam sozinhos. (`compras.ritmo`; evidência: `src/dados/regras/ritmo.ts#ritmoDeCompra`)
 - "Bem certinho" quando há 2 intervalos ou mais e eles variam até 25% da média. (`compras.ritmo`; evidência: `src/dados/regras/ritmo.ts#ritmoDeCompra`)
 - A página do produto mostra as últimas 5 compras numa linha, a próxima prevista, a última compra, quem mais compra e oferece o Repetir na lista no prazo do ritmo. (`compras.ritmo`; evidência: `src/components/compras/Ritmo.tsx#PaginaRitmoItem`)
-- É do Plus (DEC-M-080); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus. (`compras.ritmo`; evidência: `src/components/compras/Ritmo.tsx#PaginaRitmo`)
+- É do Plus (DEC-M-083); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus. (`compras.ritmo`; evidência: `src/components/compras/Ritmo.tsx#PaginaRitmo`)
 - O cartão Para comprar não tem botão (Gus 06/12/2026); embaixo, três números: o carrinho (itens e o total com preço), a última compra (quanto, há quanto tempo e onde) e o mercado do mês (só com compra no mês). (`compras.seda`; evidência: `src/dados/regras/comprasSeda.ts#numerosDoMercado`)
 - Em Compras, o botão flutuante é o carrinho (no lugar do +), sempre lá com o número de itens no balão, no mesmo lugar do + das outras abas (acima do campo da IA, DEC-M-058); abre o No mercado. (`compras.seda`; evidência: `src/components/MenuBrilho.tsx#MenuBrilho`)
 - O check do item abre Pôr no carrinho com o preço, a quantidade, a marca e as embalagens iguais à vista; Pular põe no carrinho como está, com Desfazer. (`compras.seda`; evidência: `src/components/compras/Preco.tsx#JanelaPreco`)
@@ -158,7 +158,7 @@ Estado das regras das 23 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (37 arquivos, 7033 linhas)
+## Código (37 arquivos, 7034 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -168,7 +168,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/compras.tsx` | 547 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 428 | Modo mercado: | Mercado |
-| `src/components/compras/Ritmo.tsx` | 357 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
+| `src/components/compras/Ritmo.tsx` | 358 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
 | `src/components/compras/Outras.tsx` | 336 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/app/(abas)/historico.tsx` | 275 | Histórico (Compras › Histórico e preços): | Historico |
@@ -263,4 +263,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-042` Gus, 06/12/2026: O app todo, guias inclusive, se escreve para quem é leigo: frases curtas, dizendo onde tocar e o que acontece, sem termo técnico. Vocabulário: "limite" no lugar de "verba" (mercado, combustível, dieta), "anotar" no lugar de "lançar", "inte… (thread "Simplificar a linguagem do app todo" (projeto Homya), cartão de decisão respondido às 13:21Z ("Aprovar e mesclar") ao antes e depois do PR)
 - `DEC-M-058` Gus, 08/12/2026: Em Compras, o carrinho fica exatamente onde o + fica nas outras abas: acima do campo da IA, à direita, e não mais ao lado do campo na mesma linha (muda a posição da DEC-M-038). O campo da IA volta a ocupar a largura toda, como nas outras a… (thread "Pôr o carrinho no lugar do + em Compras" (projeto Homya), mensagem do Gus às 11:02Z com print do Android ("nao deveria ficar no lugar do +, ja que na sessao compras ele nao aparece?"))
 - `DEC-M-075` Gus, 10/12/2026: As listas de Compras existem mesmo vazias: toda casa tem o Mercado (a principal) e a Farmácia (a casa vê), e cada pessoa tem a sua Pessoal (só ela vê). Quem mora em mais de uma casa pode levar uma tarefa, conta, hábito ou lista para outra … (thread "Corrigir retornos do teste da Mya" (projeto Homya), "aprovado" do Gus às 11:05Z ao print retornos-mya/5-6-listas-e-mudar-de-casa.png; SQL v209 colado por ele às 11:28Z; PR #433)
-- `DEC-M-080` Gus, 11/12/2026: Compras ganha a página "De quanto em quanto tempo" (em Mais do mercado): cada coisa que a casa compra com "a cada 32 dias", há quanto tempo foi a última compra e quando deve acabar; no alto, o que deve acabar esta semana com "Pôr na lista"… (thread "Mostrar de quanto em quanto tempo compro cada coisa" (projeto Homya), "ok" do Gus às 00:44Z aos prints (project-files/ritmo-de-compra) e escolha "Plus, com prévia no Grátis" no cartão de decisão)
+- `DEC-M-083` Gus, 11/12/2026: Compras ganha a página "De quanto em quanto tempo" (em Mais do mercado): cada coisa que a casa compra com "a cada 32 dias", há quanto tempo foi a última compra e quando deve acabar; no alto, o que deve acabar esta semana com "Pôr na lista"… (thread "Mostrar de quanto em quanto tempo compro cada coisa" (projeto Homya), "ok" do Gus às 00:44Z aos prints (project-files/ritmo-de-compra) e escolha "Plus, com prévia no Grátis" no cartão de decisão)

@@ -131,7 +131,7 @@ funcionalidades:
       evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
     - regra: A página do produto mostra as últimas 5 compras numa linha, a próxima prevista, a última compra, quem mais compra e oferece o Repetir na lista no prazo do ritmo.
       evidencia: src/components/compras/Ritmo.tsx#PaginaRitmoItem
-    - regra: É do Plus (DEC-M-080); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus.
+    - regra: É do Plus (DEC-M-083); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus.
       evidencia: src/components/compras/Ritmo.tsx#PaginaRitmo
     regras_estado: lido-no-codigo
     estado: implementada

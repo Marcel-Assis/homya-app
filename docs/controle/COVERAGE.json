@@ -2952,6 +2952,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-basica.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-olhar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3045,6 +3049,10 @@
    "justificativa": "Teste"
   },
   "__tests__/premios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/presente-acabando.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4255,6 +4263,12 @@
    "funcionalidades": [
     "P-APARENCIA-COR",
     "personalizacao.aparencia"
+   ]
+  },
+  "src/components/eu/AvisoDoPresente.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/AvisosSeda.tsx": {
@@ -5914,6 +5928,12 @@
     "dinheiro.montarmes"
    ]
   },
+  "src/dados/regras/myaBasica.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/notas.ts": {
    "modulo": "notas",
    "funcionalidades": [
@@ -6349,9 +6369,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 681,
-   "ligados": 424,
-   "justificados": 183,
+   "total": 685,
+   "ligados": 426,
+   "justificados": 185,
    "soPeloModulo": 74,
    "semClassificacao": 0
   }
