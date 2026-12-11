@@ -114,6 +114,16 @@
     "compras.precos"
    ]
   },
+  "/compras/ritmo": {
+   "funcionalidades": [
+    "compras.ritmo"
+   ]
+  },
+  "/compras/ritmo/[k]": {
+   "funcionalidades": [
+    "compras.ritmo"
+   ]
+  },
   "/conta/[id]": {
    "funcionalidades": [
     "dinheiro.contas"
@@ -916,6 +926,16 @@
   "src/components/casa/QuemFez.tsx#PaginaQuemFez": {
    "funcionalidades": [
     "casa.quemfez"
+   ]
+  },
+  "src/components/compras/Ritmo.tsx#PaginaRitmo": {
+   "funcionalidades": [
+    "compras.ritmo"
+   ]
+  },
+  "src/components/compras/Ritmo.tsx#PaginaRitmoItem": {
+   "funcionalidades": [
+    "compras.ritmo"
    ]
   },
   "src/app/(abas)/rotina.tsx#PaginaRotina": {
@@ -3080,6 +3100,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/ritmo-compra.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/rodape-do-chat.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3388,6 +3412,18 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.precos"
+   ]
+  },
+  "src/app/(abas)/compras/ritmo/[k].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.ritmo"
+   ]
+  },
+  "src/app/(abas)/compras/ritmo/index.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.ritmo"
    ]
   },
   "src/app/(abas)/conta/[id].tsx": {
@@ -4045,6 +4081,12 @@
    "modulo": "compras",
    "funcionalidades": [
     "compras.registrar"
+   ]
+  },
+  "src/components/compras/Ritmo.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.ritmo"
    ]
   },
   "src/components/compras/UmaCompra.tsx": {
@@ -6029,6 +6071,12 @@
     "dinheiro.revisao"
    ]
   },
+  "src/dados/regras/ritmo.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.ritmo"
+   ]
+  },
   "src/dados/regras/rodapeDoChat.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -6301,15 +6349,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 69,
-   "ligados": 69,
+   "total": 71,
+   "ligados": 71,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 112,
-   "ligados": 95,
+   "total": 114,
+   "ligados": 97,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6329,9 +6377,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 682,
-   "ligados": 422,
-   "justificados": 185,
+   "total": 687,
+   "ligados": 426,
+   "justificados": 186,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (69)
+## Rotas (71)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -28,6 +28,8 @@
 | `/compras/lista/[k]` | `src/app/(abas)/compras/lista/[k].tsx` | compras | `compras.outras` |
 | `/compras/mercado-da-casa` | `src/app/(abas)/compras/mercado-da-casa.tsx` | compras | `compras.precos` |
 | `/compras/produto/[k]` | `src/app/(abas)/compras/produto/[k].tsx` | compras | `compras.precos` |
+| `/compras/ritmo` | `src/app/(abas)/compras/ritmo/index.tsx` | compras | `compras.ritmo` |
+| `/compras/ritmo/[k]` | `src/app/(abas)/compras/ritmo/[k].tsx` | compras | `compras.ritmo` |
 | `/conta/[id]` | `src/app/(abas)/conta/[id].tsx` | dinheiro | `dinheiro.contas` |
 | `/dinheiro` | `src/app/(abas)/dinheiro.tsx` | dinheiro | `dinheiro` |
 | `/dinheiro/[...resto]` | `src/app/(abas)/dinheiro/[...resto].tsx` | dinheiro | `dinheiro` |
@@ -76,7 +78,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (112)
+## Janelas, páginas montadas e formulários (114)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -189,6 +191,8 @@
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:43` | `casa.quemfez` |
+| `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
+| `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:241` | `compras.ritmo` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |

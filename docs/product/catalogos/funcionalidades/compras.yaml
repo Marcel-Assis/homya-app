@@ -115,6 +115,26 @@ funcionalidades:
     - Quem devolve o item à lista no dia certo é o cron casa-compras-repetir do banco (não lido neste trabalho; ver docs/product/banco.md).
     regras_estado: parcial
     estado: implementada
+  - id: compras.ritmo
+    nome: De quanto em quanto tempo
+    aliases: [frequência de compra, ritmo de compra, quanto dura cada coisa]
+    descricao: Página com o intervalo médio entre as compras de cada produto, o que deve acabar esta semana e a página do produto com as datas das compras.
+    onde: Compras › Mais do mercado › De quanto em quanto tempo (/compras/ritmo; /compras/ritmo/[k])
+    arquivos: ["src/app/(abas)/compras/ritmo/index.tsx", "src/app/(abas)/compras/ritmo/[k].tsx"]
+    simbolos: [src/dados/regras/ritmo.ts#ritmoDeCompra, src/dados/regras/ritmo.ts#fraseDoRitmo, src/components/compras/Ritmo.tsx#PaginaRitmo, src/components/compras/Ritmo.tsx#PaginaRitmoItem, src/components/compras/Ritmo.tsx#LinhaRitmo]
+    regras:
+    - regra: O ritmo é a média dos intervalos entre os dias diferentes em que o produto foi comprado (pelo nome normalizado); precisa de 2 dias de compra, e com 1 o produto fica em "Ainda aprendendo". A linha "Total da compra" fica fora.
+      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
+    - regra: Deve acabar logo quando já passou 85% do intervalo médio (o mesmo corte do "Pode estar acabando"); esses vêm primeiro, o mais atrasado no alto, e o cartão do alto põe na lista os que não estão nela nem voltam sozinhos.
+      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
+    - regra: '"Bem certinho" quando há 2 intervalos ou mais e eles variam até 25% da média.'
+      evidencia: src/dados/regras/ritmo.ts#ritmoDeCompra
+    - regra: A página do produto mostra as últimas 5 compras numa linha, a próxima prevista, a última compra, quem mais compra e oferece o Repetir na lista no prazo do ritmo.
+      evidencia: src/components/compras/Ritmo.tsx#PaginaRitmoItem
+    - regra: É do Plus (DEC-M-083); no Grátis, o primeiro produto aparece de verdade e o resto fica borrado com a prévia do Plus. Na web tudo fica liberado, como o resto do Plus.
+      evidencia: src/components/compras/Ritmo.tsx#PaginaRitmo
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: compras.lista.previsao
     nome: Previsão e verba do mercado
     aliases: [verba do mercado, quanto vou gastar]
