@@ -50,7 +50,7 @@ funcionalidades:
         evidencia: src/components/ui/SedaLista.tsx#AbasSeda
       - regra: 'Entrada na Seda, abertura v2 (Gus aprovou em 10/12/2026, DEC-M-067): a tela de entrar é o fechamento da abertura, com "homya.", "A casa em ordem. A cabeça mais leve.", o cartão do que a pessoa ganha (o básico de graça e 14 dias de Plus, sem cartão), Apple, Google e Continuar com e-mail, as três promessas curtas e os termos; o formulário de e-mail abre depois do toque.'
         evidencia: src/app/entrar.tsx#Entrar
-      - regra: 'Com a IA liberada, a primeira vez no Hoje abre a janela "Peça ao Homya" (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores".'
+      - regra: 'Com a IA liberada, a primeira vez no Hoje abre a janela "Peça à Mya", com a própria Mya no alto (do jeito que a pessoa deixou; Gus 10/12/2026) e três exemplos (tira dúvidas, monta estratégias, cria e lembra), uma vez por aparelho; as Novidades recomeçam em dezembro de 2026, com as antigas em "Versões anteriores".'
         evidencia: src/components/entrada/PecaAoHomya.tsx#PecaAoHomya
       - regra: 'A abertura conta uma história em 5 telas com a mesma casa de exemplo (Bia e Léo): a cobrança no grupo da casa, Falta pagar, a divisão pelo tempo e a Mya montando a faxina; os exemplos são figuras (o leitor de tela lê uma frase só) em cartões sólidos.'
         evidencia: src/components/entrada/Abertura.tsx#Abertura
