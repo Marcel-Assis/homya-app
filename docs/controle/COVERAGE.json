@@ -2928,6 +2928,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-olhar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4879,6 +4883,10 @@
     "assistente.mya"
    ]
   },
+  "src/components/ui/mya/olhar.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
   "src/components/ui/mya/partes.ts": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -6286,10 +6294,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 673,
+   "total": 675,
    "ligados": 419,
-   "justificados": 180,
-   "soPeloModulo": 74,
+   "justificados": 181,
+   "soPeloModulo": 75,
    "semClassificacao": 0
   }
  }

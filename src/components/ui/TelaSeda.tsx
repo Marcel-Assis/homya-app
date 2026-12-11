@@ -21,7 +21,7 @@ import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { MOV, useMenosMovimento } from './Movimento';
-import { Mya, useMyaAcesa } from './mya';
+import { Mya, olharParaAba, useAbaAcesa, useMyaAcesa } from './mya';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
@@ -167,6 +167,10 @@ function MyaFlutuante({ baixo, aoTocar }: { baixo: number; aoTocar: () => void }
     v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
+  /* ela olha para a aba aberta do menu (Gus 11/12/2026) */
+  const { width } = useWindowDimensions();
+  const aba = useAbaAcesa();
+  const olhar = olharParaAba(aba.i, aba.n, width, 16 + TAMANHO_DO_FLUTUANTE / 2, TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] + MENU_SEDA.altura / 2);
   return (
     <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
       <Pressable
@@ -177,7 +181,7 @@ function MyaFlutuante({ baixo, aoTocar }: { baixo: number; aoTocar: () => void }
         <BrilhoDaMya />
         {/* solta, sem fundo (Gus 10/12/2026 12:59Z), com o corpo da largura do + (o corpo ocupa 112 de 200 do desenho) */}
         <View pointerEvents="none" style={s.myaDesenho}>
-          <Mya tamanho={TAMANHO_DA_MYA} />
+          <Mya tamanho={TAMANHO_DA_MYA} olhar={olhar} />
         </View>
       </Pressable>
     </Animated.View>
