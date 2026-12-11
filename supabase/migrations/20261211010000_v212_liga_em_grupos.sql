@@ -60,6 +60,12 @@ begin
   if h is null then return null; end if;
   v_end := (v_m + interval '1 month')::date;
   select rank_public, league into pub, v_lg from households where id = h;
+  -- o mês que passou fecha antes de a casa entrar num grupo do mês novo (senão ela entraria com a liga antiga, antes do cron das 03:05 UTC)
+  if not exists (select 1 from private.liga_fechada where mes = (v_m - interval '1 month')::date)
+     and exists (select 1 from private.liga_grupos where mes = (v_m - interval '1 month')::date) then
+    perform public.close_house_month();
+    select league into v_lg from households where id = h;
+  end if;
   if pub then g := private.liga_grupo_da_casa(h, v_m); end if;
   drop table if exists _mb;
   -- as casas do grupo (a sua sempre; as outras só se continuam públicas), com os pontos do mês (0 sem ponto)
@@ -110,7 +116,8 @@ begin
     with base as (
       select x.id as household_id, x.league as lg0, x.created_at, g.grp, coalesce(b.pts, 0) as pts, coalesce(b.active, 0) as active
       from households x
-      left join private.liga_grupos g on g.mes = v_m and g.household_id = x.id
+      -- os mesmos participantes do ranking: quem saiu do ranking público no mês não conta no grupo
+      left join private.liga_grupos g on g.mes = v_m and g.household_id = x.id and x.rank_public
       left join private.month_board(v_m, v_end) b on b.household_id = x.id
       where g.grp is not null or b.pts > 0
     )
