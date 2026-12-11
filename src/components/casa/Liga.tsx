@@ -114,7 +114,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
           <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="Cada disputa dura um mês. No dia 1, todas as casas voltam para o Bronze. Conta a média de pontos por pessoa, então casa grande e casa pequena disputam igual.">
+      <Grupo nota="Cada disputa dura um mês, num grupo de até 20 casas da mesma liga. No fim do mês, as primeiras sobem e as últimas descem; ninguém volta ao Bronze. Conta a média de pontos por pessoa, então casa grande e casa pequena disputam igual.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
@@ -129,7 +129,7 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
       {/* a casa na coroa de louros da liga dela (Gus 16/11); a borda gira como no Editar casa (Gus 16/11: "na liga não mexe
           as bordas"); na lista inteira, só a da sua casa */}
       {/* a posição numa coluna estreita à esquerda (Gus 16/11: o selo sobre os louros não ficou bom) */}
-      <Texto estilo="detalhe" tom="suave" className="w-6 text-center font-semi">{`${r.pos}º`}</Texto>
+      <Texto estilo="detalhe" tom="suave" className="w-8 text-center font-semi" numberOfLines={1}>{`${r.pos}º`}</Texto>
       <NaCoroa liga={r.lg ?? 0} tamanho={64}>
         <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={34} parado={parado && !r.me} />
       </NaCoroa>
@@ -214,10 +214,10 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
 function PaginaLigas() {
   const { D } = useRanking(true);
   const ctx = useCtxCasa();
-  const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
+  const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> & Partial<Pick<Ranking, 'grupos' | 'up'>> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
   return (
     <>
-      <Grupo nota="Quando a casa passa da marca de pontos por pessoa, ela sobe na hora. Ninguém cai durante o mês. No dia 1, todas voltam para o Bronze, mas a moldura de cada liga que vocês ganharam fica.">
+      <Grupo nota="A liga muda só no fim do mês: as primeiras do grupo sobem uma liga e as últimas descem uma, nunca abaixo do Bronze. Num grupo com menos de 5 casas, sobe quem fizer a marca de pontos da próxima liga. A moldura de cada liga que vocês ganharam fica.">
         {trilha(base, curto).map(l => (
           <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
             <Escudo liga={l.i} estado={l.estado} tamanho={30} />

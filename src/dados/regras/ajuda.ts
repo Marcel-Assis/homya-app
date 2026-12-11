@@ -226,7 +226,7 @@ export const FAQ: Assunto[] = [
     t: 'Pontos e ranking',
     qs: [
       ['Como funcionam os pontos?', 'Cada tarefa feita conta para a casa na liga do mês (Casa › Liga) e para o seu nível, que muda o tom do anel da sua foto e nunca cai. Ficar no pódio da liga dá medalha, títulos e bordas para a casa. Nada se compra no app.'],
-      ['Como funciona a liga?', 'Cada disputa dura um mês. A liga sai da média de pontos por pessoa da casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).'],
+      ['Como funciona a liga?', 'Cada disputa dura um mês. A sua casa disputa num grupo de até 20 casas da mesma liga, pela média de pontos por pessoa no mês. No fim do mês, as 5 primeiras do grupo sobem uma liga e as 5 últimas descem uma; ninguém volta ao Bronze, e a casa começa o mês seguinte na liga que conquistou. Num grupo pequeno (menos de 5 casas), sobe quem fizer a marca da próxima liga (Prata com 40 pts, Ouro com 100… Lenda com 1000). A moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › O que aparece nas telas, em O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },

@@ -1658,3 +1658,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se o aviso não mudar a escolha de quem termina o presente.
+- id: DEC-M-083
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Definir a estratégia comercial do Plus" (projeto Homya): cartão "Mudar a Liga para dar vontade de subir?" (recomendação "Grupos de 20, sobe e desce") aceito pelo "finalize sozinho o q ta em andamento" do Gus às 01:29Z; elos "B" do Gus às 01:00Z sobre project-files/estrategia-comercial/v2/elos-B-mesmo-cristal.png'
+  texto: 'A Liga passa a ser em grupos: no mês, cada casa pública disputa num grupo de até 20 casas da mesma liga; a liga não muda durante o mês; no fechamento, as 5 primeiras do grupo (com ponto) sobem uma liga e as 5 últimas descem uma, nunca abaixo do Bronze, e ninguém volta ao Bronze no dia 1. Grupo com menos de 5 casas: sobe quem fizer a marca da próxima liga e ninguém desce. A tela mostra as zonas (sobem, ficam, descem), quanto falta para subir ou sair da descida, e avisa quando uma casa passou a sua. O elo de cada liga vira o cristal de vidro da Seda (o mesmo cristal alto, com mais facetas a cada 2 ligas). Os nomes das ligas ficam os mesmos.'
+  modulos:
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se os grupos ficarem vazios demais (poucas casas públicas por liga) ou se a descida desanimar quem fica parado.

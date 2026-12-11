@@ -2,6 +2,7 @@
    existe essa dinâmica de competir com outras casas"; prints v42 aprovados às 21:28Z). Logo abaixo de "A casa na semana": o escudo e a
    liga do mês com o lugar da casa, a barra até a próxima liga (na cor da liga, com o brilho da Seda), quem passar e quando fecha, e as
    três casas em volta da sua. "Ver a liga" abre Casa › Liga. As contas são de cartaoDaLiga (regras/ligas.ts). Some com a liga desligada. */
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
@@ -10,12 +11,31 @@ import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Escudo, corDaLiga } from '@/components/casa/Escudo';
 import { CartaoVidro } from '@/components/ui';
 import { useJogo, useRanking } from '@/dados/pontos';
-import { cartaoDaLiga } from '@/dados/regras/ligas';
+import { abaixoDaMinha, cartaoDaLiga, quemPassou, type Ranking } from '@/dados/regras/ligas';
+import { gravar, ler } from '@/lib/guardado';
 import { nomeMes } from '@/lib/datas';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+
+/* o aviso "a casa X passou vocês" (DEC-M-083): as casas que estavam abaixo da sua na última visita, guardadas no aparelho por mês */
+function useAbaixoAntes(D: Ranking | null) {
+  const chave = D ? `homya-liga-abaixo-${String(D.ws).slice(0, 10)}` : null;
+  const [antes, setAntes] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!chave) return;
+    let vivo = true;
+    ler<string[]>(chave, []).then(v => vivo && setAntes(Array.isArray(v) ? v : []));
+    return () => {
+      vivo = false;
+    };
+  }, [chave]);
+  useEffect(() => {
+    if (chave && antes !== null && D) void gravar(chave, abaixoDaMinha(D));
+  }, [chave, antes, D]);
+  return antes ?? [];
+}
 
 export function CartaoDaLiga() {
   const { liga } = useJogo();
@@ -23,6 +43,7 @@ export function CartaoDaLiga() {
   const { cores } = useSeda();
   const { cores: tons } = useTema();
   const router = useRouter();
+  const antes = useAbaixoAntes(D);
   if (!liga) return null;
   const abrir = () => router.push('/casa/liga');
   const topo = (
@@ -42,7 +63,7 @@ export function CartaoDaLiga() {
         <Text style={[s.detalhe, s.espaco, { color: cores['texto-suave'] }]}>A sua casa disputa com outras casas todo mês. A liga abre com internet.</Text>
       </CartaoVidro>
     );
-  const c = cartaoDaLiga(D);
+  const c = cartaoDaLiga(D, new Date(), antes);
   const cor = tons[corDaLiga(c.liga)];
   return (
     <CartaoVidro>
@@ -121,10 +142,16 @@ export function LinhaDaLiga() {
   const { D } = useRanking(liga);
   const { cores } = useSeda();
   const router = useRouter();
+  const antes = useAbaixoAntes(D);
   if (!liga) return null;
-  const c = D ? cartaoDaLiga(D) : null;
+  const c = D ? cartaoDaLiga(D, new Date(), antes) : null;
+  const passou = quemPassou(D, antes)[0];
   const titulo = c ? `${c.nome}${D ? ` de ${nomeMes(D.ws.slice(0, 10))}` : ''}` : 'Liga das casas';
-  const detalhe = c ? [c.lugar, c.subir?.texto].filter(Boolean).join(' · ') : 'A sua casa disputa com outras casas todo mês';
+  const detalhe = c
+    ? passou
+      ? `${c.lugar} · ${passou.name} passou vocês`
+      : [c.lugar, c.subir?.texto].filter(Boolean).join(' · ')
+    : 'A sua casa disputa com outras casas todo mês';
   return (
     <Pressable
       accessibilityRole="button"
