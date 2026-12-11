@@ -16,6 +16,7 @@ import { Archive, CalendarDays, CalendarRange, Compass, ListChecks, ListTodo, No
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { BotaoSeda, CartaoVidro, DivisorSeda, JanelaSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -51,6 +52,7 @@ export default function Eu() {
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
+  const computador = useComputador();
   const { plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'respirar' | 'explorar' | 'editar'>('');
   const [comida, setComida] = useState<Habito | null>(null);
@@ -131,6 +133,7 @@ export default function Eu() {
 
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="pessoal" jeito="balao" /> : undefined}
       contexto="Pessoal"
       titulo="Seu espaço"
       ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))) }}>
@@ -152,7 +155,7 @@ export default function Eu() {
           </CartaoVidro>
         ) : null}
 
-        {comIA ? <CartaoSugestaoIA tela="pessoal" /> : null}
+        {comIA && computador ? <CartaoSugestaoIA tela="pessoal" /> : null}
 
         {A && ctx && lista.length ? (
           <SecaoSeda titulo="O que você acompanha" acao={{ titulo: 'Editar', aoTocar: () => setJanela('editar'), rotulo: 'Editar o que você acompanha' }}>

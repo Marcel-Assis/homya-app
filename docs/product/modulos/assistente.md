@@ -94,6 +94,8 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 - O endereço público é https://homya.app/mcp; o Worker do site repassa para a função e os metadados do OAuth saem com esse endereço (só os da lista BASES_PUBLICAS). (`assistente.conector`; evidência: `worker/index.ts#destinoDe`)
 - A verificação de domínio da OpenAI sai em homya.app/.well-known/openai-apps-challenge, da variável OPENAI_APPS_CHALLENGE do wrangler.jsonc (vazia = 404). (`assistente.conector`; evidência: `worker/index.ts`)
 - Momentos: Esperando (respira e pisca), Ouvindo (inclina, ondas de voz), Pensando (o brilho orbita por trás e pela frente), Respondendo (pula no ritmo) e Pronto (pulinho, olhos ^ ^, o brilho estoura; volta sozinha a Esperando em 2,4 s). A troca desliza da pose anterior em 0,55 s; com "reduzir movimento", parada. (`assistente.mya`; evidência: `src/components/ui/mya/pose.ts#pose`)
+- A Mya flutuante das abas tem um brilho suave atrás, na cor da casa (parado com menos movimento, fora no Grátis), e olha para a página: os olhos seguem a rolagem (o conteúdo sobe, ela olha para cima) e voltam a descansar quando para, sem deixar de piscar (Gus 11/12/2026). (`assistente.mya`; evidência: `src/components/ui/mya/olhar.ts#olharDaRolagem`)
+- A ideia da Mya de cada aba é um balão de fala que sai da Mya flutuante (DEC-M-078): abre ao entrar na aba, fecha na primeira rolagem para baixo ou no X, e "Agora não" esconde a ideia por 30 dias. No computador fica no cartão. Além dos casos que pedem atenção, há ideias do dia a dia de urgência baixa (ordem de amanhã, resumo do dia, semana da casa, para onde foi o dinheiro, limites, o que está acabando, receitas com a lista, semana dos hábitos). (`assistente.mya`; evidência: `src/components/ui/TelaSeda.tsx#useBalaoDaMya`)
 - Partes trocáveis (forma, brilho, cor do brilho, olhos, enfeite) num catálogo com liberada; o que não saiu aparece trancado como "Em breve"; o guardado é conferido e parte desconhecida ou trancada volta ao padrão. Fica só no aparelho (chave homya-mya). Jeito de falar e Nome não entram sem o ok do Gus. (`assistente.mya`; evidência: `src/components/ui/mya/partes.ts#aparenciaValida`)
 - Uso da IA em % do mês: até 80% discreto ("4% usado este mês"); de 80% a 99% em aviso ("85% usado · renova dia 1"); em 100% "Você usou tudo deste mês · volta dia 1". O primeiro pedido já conta 1%. No campo das abas, sempre no teste e, no Plus, só a partir de 80%. (`assistente.mya`; evidência: `src/dados/regras/usoIA.ts#usoEmPorcento`)
 - Fala transcrita pelo reconhecimento do próprio aparelho (expo-speech-recognition; na web, a Web Speech API), em pt-BR, sem passar pela IA e sem gastar o uso. Num build sem o módulo nativo ou num navegador sem a API, o microfone não aparece. Parar ou não falar nada não é erro. (`assistente.mya`; evidência: `src/dados/regras/fala.ts#mensagemDoErroDaFala`)
@@ -104,17 +106,17 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (22 arquivos, 4357 linhas)
+## Código (22 arquivos, 4598 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/(abas)/pedir.tsx` | 1230 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
-| `src/dados/regras/cartaoDaIA.ts` | 827 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
+| `src/dados/regras/cartaoDaIA.ts` | 1003 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
+| `src/components/seda/CartaoSugestaoIA.tsx` | 368 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/components/eu/SuaMya.tsx` | 327 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
-| `src/components/seda/CartaoSugestaoIA.tsx` | 303 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
@@ -145,7 +147,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/cartao-da-ia.test.ts`, `__tests__/chat-pedido.test.ts`, `__tests__/consentimento-ia.test.ts`, `__tests__/escolhas-do-cartao.test.ts`, `__tests__/foco-do-chat.test.ts`, `__tests__/mya.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/rodape-do-chat.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/uso-ia-campo.test.ts`. Rodar: `npx jest __tests__/cartao-da-ia.test.ts __tests__/chat-pedido.test.ts __tests__/consentimento-ia.test.ts __tests__/escolhas-do-cartao.test.ts __tests__/foco-do-chat.test.ts __tests__/mya.test.ts __tests__/redesenho-etapa1.test.ts __tests__/rodape-do-chat.test.ts __tests__/sugestoes-ia.test.ts __tests__/uso-ia-campo.test.ts`.
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -161,3 +163,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-071` Gus, 10/12/2026: Todo texto que a pessoa lê e que fala da IA do Homya diz "Mya": telas, cartões de sugestão ("Organize com a Mya"), Plus, guias e Ajuda, avisos de limite ("pedidos à Mya"), o campo "Peça à Mya", o widget, os termos, a política de privacidad… (thread "Trocar IA por Mya nos textos do app" (projeto Homya), 11:37Z: "o que for de texto falando IA muda pra Mya")
 - `DEC-M-073` Gus, 10/12/2026: O campo da Mya de baixo sai das 5 abas e a própria Mya vira um botão flutuante: solta, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +, que fica no lugar de sempre, logo acima do menu. Ela tem a aparência que a pessoa escol… (thread "Repensar onde ficam o campo da Mya e o +" (projeto Homya): "a mya pode ficar flutuante mais pra cima, e o + onde sempre esteve?" às 12:56Z, "prefiro a 1, a mia pode ser do tamanho do +?" às 12:58Z, "prefiro ela solta, sem fundo" às 12:59Z e "pode" às 13:01Z (prints project-files/mya-e-mais))
 - `DEC-M-076` Gus, 10/12/2026: As frases de exemplo que giram no campo da Mya seguem o que a casa já tem: o que já existe sai e dá lugar a uma pergunta sobre ele (com o hábito da água, "Como fui na água esta semana?"; com o lixo já revezando, "De quem é o lixo hoje?"). (thread "Corrigir retornos do teste da Mya" (projeto Homya), aprovação do Gus repassada pelo coordenador às 11:20Z (junto com as listas prontas); PR #433)
+- `DEC-M-078` Gus, 11/12/2026: A Mya flutuante das abas ganha um brilho suave atrás dela, na cor da casa (sem filtro de desfoque; parado com menos movimento; fora no Grátis), e olha para a página: os olhos seguem a rolagem e voltam a descansar quando ela para, sem deixa… (thread "Pôr um brilho atrás da Mya flutuante" (projeto Homya): "ok" ao brilho (00:18Z), "olhar pra página e acompanhar a rolagem com os olhos, enquanto pisca" (00:28Z) e "gostei assim no lugar do cartão fixo, pode substituir e aumentar o leque de sugestões" (00:27Z), sobre os prints em project-files/mya-brilho)
