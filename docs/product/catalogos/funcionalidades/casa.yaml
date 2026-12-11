@@ -26,6 +26,10 @@ funcionalidades:
       evidencia: src/dados/regras/casaSeda.ts#linhaDoComodo
     - regra: Sem fileira de atalhos nem + flutuante; o resumo antigo e a liga saem do alto (a liga segue em Pontos e prêmios).
       evidencia: "src/app/(abas)/casa.tsx#Casa"
+    - regra: 'Cômodos mostra só os que pedem limpeza (a linha com cor) e uma linha que abre todos ("4 cômodos em dia, 1 sem tarefas · ver todos"); o que os outros fizeram saiu da Casa e fica no sino (Avisos › Na casa hoje e "Tudo o que aconteceu na casa"); a votação que espera o seu voto segue na Casa, em "Para votar" (DEC-M-079).'
+      evidencia: "src/app/(abas)/casa.tsx#Casa"
+    - regra: 'Contas a pagar conta também o gasto do carro que vence no mês, o mesmo número de Finanças (DEC-M-079).'
+      evidencia: "src/app/(abas)/casa.tsx#Casa"
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: __tests__/casa-seda.test.ts; prints v21-casa (mockup v19 aprovado pelo Gus em 04/12/2026)

@@ -4,7 +4,7 @@
    o sono abrem a página. Nenhuma regra mudou: as gravações são as mesmas da página do hábito (useHabitos, pela fila). */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronRight, Minus, Play, Plus, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
 import { BotaoPilula, BotaoSeda, CartaoVidro, JanelaSeda, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
@@ -108,8 +108,11 @@ export function LinhaDoEspaco({
     else if (toque === 'marcar') {
       const fez = !!doDia(g, c);
       acao = { icone: Check, rot: fez ? `Desfazer o de hoje em ${g.title}` : `Fiz hoje: ${g.title}`, fn: () => tocar(marcar(g)), feito: fez };
-    } else if (toque === 'respirar') acao = { icone: Play, rot: 'Respirar agora', fn: aoRespirar };
-    else if (toque === 'lutar') acao = { icone: Play, rot: 'Começar os rounds', fn: aoLutar };
+    } else if (toque === 'respirar') acao = { icone: Plus, rot: 'Respirar agora', fn: aoRespirar };
+    else if (toque === 'lutar') acao = { icone: Plus, rot: 'Começar os rounds', fn: aoLutar };
+    /* um botão só em toda linha (varredura de UX, Gus 11/12/2026: eram 4 sinais, + > ✓ ▷): o + registra o de hoje e o ✓ mostra
+       que já fez; o que se registra na página (corrida, treino, sono) abre a página pelo mesmo + */ else
+      acao = { icone: Plus, rot: `Anotar o de hoje: ${g.title}`, fn: aoAbrir };
   }
 
   const I = iconeDo(g.kind);
