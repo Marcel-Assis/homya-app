@@ -165,6 +165,9 @@ export const BAIXO_DO_CAMPO_IA = tam(68) + tam(8) + tam(12);
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
 /* os botões redondos flutuantes (o + e a Mya, Gus 10/12/2026: a Mya do tamanho do +) e onde o primeiro deles fica, logo acima do menu */
 export const TAMANHO_DO_FLUTUANTE = 56;
+/* o + das 5 abas, menor e discreto, logo acima da Mya (Gus 11/12/2026: "a Mya embaixo do + e o + menorzinho, meio discreto, para dar
+   ênfase à Mya sem perder o acesso rápido de criar"): 44 px, o mínimo de toque, de vidro com contorno, sem o botão invertido */
+export const TAMANHO_DO_MAIS = 44;
 export const ALTURA_DO_MENU_COM_FOLGA = MENU_SEDA.altura + 8 + 16;
 /* as sugestões do campo da IA trocam a cada 3 s (era 1,5 s; redesenho da etapa 1 aprovado pelo Gus em 10/12/2026) */
 export const TROCA_DA_SUGESTAO_MS = 3000;
