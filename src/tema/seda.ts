@@ -172,7 +172,7 @@ export const TROCA_DA_SUGESTAO_MS = 3000;
 export const NEON = { traco: 1, opacidade: { escuro: 0.65, claro: 0.55 } } as const;
 
 /* a Mya (docs/product/padroes/mya.md): a borda e o brilho do campo dela dão uma volta a cada GIRO_S segundos (Gus 10/12/2026, print 8) */
-export const MYA = { giroS: 5, opacidadeDaBorda: { escuro: 0.9, claro: 0.8 }, luzAtras: { escuro: 0.32, claro: 0.18 } } as const;
+export const MYA = { giroS: 5, opacidadeDaBorda: { escuro: 0.9, claro: 0.8 }, luzAtras: { escuro: 0.32, claro: 0.18 }, brilhoFlutuante: { escuro: 0.6, claro: 0.4 } } as const;
 /* o corpo da Mya (vidro, olhos, miolo da estrela, aro e sombra) por modo: fica aqui, com o resto do tema, e não no desenho
    (o brilho vem dos tokens mya-1..3, da cor da casa). Tons do desenho aprovado pelo Gus em 10/12/2026 (DEC-M-069).
    pelo = o branco do gorro; linha = o traço dos óculos e do fone; furo = o reflexo dos olhos Brilhantes; contorno = a borda fina dos enfeites (lote 2, Gus 10/12/2026). */

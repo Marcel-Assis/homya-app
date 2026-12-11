@@ -23,7 +23,7 @@ describe('Hoje', () => {
     expect(r[0].fato).toBe('Lavar a louça atrasou 3 vezes este mês.');
     // revezando já, não sugere de novo
     expect(ids('hoje', { membros, tarefas: [t({ opts: { r: ['eu', 'ele'] } })], conclusoes: atrasou })).toEqual([]);
-    expect(ids('hoje', { tarefas: Array.from({ length: 8 }, (_, i) => t({ id: `d${i}`, recurrence_days: i ? null : 1 })) })).toEqual(['h-lotado']);
+    expect(ids('hoje', { tarefas: Array.from({ length: 8 }, (_, i) => t({ id: `d${i}`, recurrence_days: i ? null : 1 })) })).toEqual(['h-lotado', 'h-bom-dia-2026-12-10']);
     expect(ids('hoje', {})).toEqual(['h-rotina']);
   });
 });
@@ -33,7 +33,7 @@ describe('Casa', () => {
     const semana = [...Array(6)].map((_, i) => feita({ user_id: i ? 'ele' : 'eu' }));
     const tarefas = [t({ id: 'a' }), t({ id: 'b' }), t({ id: 'c', assigned_to: 'eu', due_date: '2026-11-20' })];
     const r = casosDaTela('casa', { ...vazio, membros, tarefas, conclusoes: semana }, 'eu', HOJE, false, 10);
-    expect(r.map(c => c.id)).toEqual(['c-desigual', 'c-sem-dono', 'c-parada-c']);
+    expect(r.map(c => c.id)).toEqual(['c-desigual', 'c-sem-dono', 'c-parada-c', 'c-resumo-2026-12-01-2']);
     expect(r[0].fato).toBe('Rafa fez 83% das tarefas da casa nesta semana.');
     expect(r[2].fato).toBe('Lavar a louça está parada há 20 dias.');
     expect(ids('casa', { membros, tarefas: [t({ id: 'a', assigned_to: 'eu' }), t({ id: 'b', assigned_to: 'eu' }), t({ id: 'c', assigned_to: 'eu' })] })).toEqual(['c-sem-tarefa-ele']);
@@ -123,7 +123,7 @@ describe('casos de cada seção, pelo que a casa tem', () => {
     const idas = [1, 2, 3].map(n => ({ id: `i${n}`, purchased_on: `2026-12-0${n}`, store: n === 1 ? 'Extra' : 'Dia', total: 300, item_count: 1, priced_count: 1, created_by: 'eu' }));
     const compras = [1, 2, 3].map(n => ({ id: `k${n}`, title: `Item ${n}`, quantity: null, checked: true, checked_at: '2026-12-08T10:00:00Z' }));
     const r = ids('compras', { idas, compras, itensIdas: [{ id: 'x', purchase_id: 'i1', title: 'Arroz', quantity: null, price: 20 }], mercado: { verba: 1000, dia: null }, habitos: [{ id: 'd', title: 'Dieta', kind: 'diet', status: 'active', created_by: 'eu', created_at: '2026-01-01' }] });
-    expect(r).toEqual(['co-verba-2026-12-01', 'co-carrinho-2026-12-10', 'co-lojas', 'co-dia']);
+    expect(r).toEqual(['co-verba-2026-12-01', 'co-carrinho-2026-12-10', 'co-lojas', 'co-dia', 'co-mes-2026-12-01']);
   });
   it('Casa: carga desigual, cômodo sem limpeza e faxina sem passos', () => {
     const minhas = [1, 2, 3, 4].map(n => t({ id: `m${n}`, title: n === 1 ? 'Faxina geral' : `Tarefa ${n}`, assigned_to: 'eu', due_date: '2026-12-12', opts: { c: 'cozinha' } }));
@@ -137,5 +137,28 @@ describe('casos de cada seção, pelo que a casa tem', () => {
     ];
     const compromissos = [11, 12, 13, 14].map(n => ({ id: `c${n}`, title: 'x', on_day: `2026-12-${n}`, at_time: null, end_day: null, private: true, created_by: 'eu', yearly: false }));
     expect(ids('pessoal', { habitos, compromissos })).toEqual(['p-semana-2026-12-10', 'p-treino-g', 'p-dieta-d', 'p-aniversarios']);
+  });
+});
+
+/* o leque maior do balão da Mya (Gus 11/12/2026): ideias do dia a dia, sempre depois do que pede atenção */
+describe('o leque do balão da Mya', () => {
+  const hoje = '2026-12-10';
+  const vazio = { tarefas: [], conclusoes: [], contas: [], pagamentos: [], membros: [], compras: [], frequentes: [], idas: [], itensIdas: [], gastos: [], habitos: [], entradas: [], dividas: [], guardarAtrasado: [] };
+  const tarefa = (id: string, due_date: string) => ({ id, household_id: 'c', title: id, due_date, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, created_by: 'eu' });
+  it('Hoje: de noite, a ordem de amanhã; de manhã, o resumo do dia', () => {
+    const tarefas = ['a', 'b', 'c'].map(x => tarefa(x, '2026-12-11'));
+    expect(casosDaTela('hoje', { ...vazio, tarefas } as never, 'eu', hoje, true, 20).map(c => c.id)).toContain('h-amanha-2026-12-11');
+    const doDia = ['a', 'b'].map(x => tarefa(x, hoje));
+    expect(casosDaTela('hoje', { ...vazio, tarefas: doDia } as never, 'eu', hoje, true, 9).map(c => c.id)).toContain('h-bom-dia-2026-12-10');
+  });
+  it('Compras: o que está acabando e fora da lista vem antes das ideias do dia a dia', () => {
+    const frequentes = [{ id: 'f', title: 'Café', quantity: null, uses: 5, stock: 1 }];
+    const compras = ['Arroz', 'Feijão', 'Leite', 'Ovos', 'Pão'].map((title, k) => ({ id: String(k), title, quantity: null, checked: false }));
+    const ids = casosDaTela('compras', { ...vazio, frequentes, compras } as never, 'eu', hoje, true, 10).map(c => c.id);
+    expect(ids.indexOf('co-acabando-cafe')).toBeLessThan(ids.indexOf('co-receitas-2026-12-01'));
+  });
+  it('Finanças: sem limites e com gastos, sugere limites', () => {
+    const gastos = Array.from({ length: 10 }, (_, k) => ({ title: 'Padaria', day: '2026-12-0' + ((k % 9) + 1), bill_id: null, user_id: 'eu', amount: 10 }));
+    expect(casosDaTela('financas', { ...vazio, gastos, limites: {} } as never, 'eu', hoje, true, 10).map(c => c.id)).toEqual(expect.arrayContaining(['f-sem-limites', 'f-resumo-2026-12-01']));
   });
 });

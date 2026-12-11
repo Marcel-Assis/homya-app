@@ -27,6 +27,7 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { useTravas } from '@/components/eu/Plus';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
@@ -59,6 +60,7 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
+  const computador = useComputador();
   const travas = useTravas();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
@@ -156,6 +158,7 @@ export default function Casa() {
   const fichas: [string, string][] = varias ? [...abas, ...(semanaTodos.some(t => !t.assigned_to) ? [['sem', 'Sem dono'] as [string, string]] : [])] : [];
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="casa" jeito="balao" /> : undefined}
       contexto={nome}
       titulo="Sua casa"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
@@ -219,7 +222,7 @@ export default function Casa() {
         {nova ? null : <MuralNaCasa />}
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
-        {comIA ? <CartaoSugestaoIA tela="casa" /> : null}
+        {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
 
         {/* 4. A divisão da semana: a parte de cada um, pelo tempo das tarefas (ou pelo número, sem tempo) */}
         {divisao ? (

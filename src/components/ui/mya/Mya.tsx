@@ -118,8 +118,24 @@ export type MyaProps = {
   acesa?: boolean;
   /* parada: o instante (em segundos) do momento que ela mostra; sem ele, a pose de sempre (o Pronto já pousado) */
   instante?: number;
+  /* para onde os olhos apontam, de -1 a 1 (x: esquerda, direita; y: cima, baixo); a Mya flutuante olha para a aba aberta (olhar.ts).
+     Os olhos vão até lá devagar; com menos movimento, vão direto */
+  olhar?: { x: number; y: number };
   estilo?: StyleProp<ViewStyle>;
 };
+
+/* quanto os olhos andam (no desenho de 200) quando olham para um lado */
+const OLHAR_X = 15;
+const OLHAR_Y = 9;
+/* o olhar chega aos poucos: a cada quadro anda esta fração do que falta */
+const PASSO_DO_OLHAR = 0.12;
+function useOlharSuave(alvo: { x: number; y: number } | undefined, ativo: boolean) {
+  const r = useRef(alvo ?? { x: 0, y: 0 });
+  const x = alvo?.x ?? 0, y = alvo?.y ?? 0;
+  if (!ativo) r.current = { x, y };
+  else r.current = { x: r.current.x + (x - r.current.x) * PASSO_DO_OLHAR, y: r.current.y + (y - r.current.y) * PASSO_DO_OLHAR };
+  return r.current;
+}
 
 /* acendeu agora (apagada → acesa): fica no Pronto por DURACAO_DO_PRONTO_S, para o brilho chegar com o pulinho */
 function useAcendeu(acesa: boolean) {
@@ -137,7 +153,7 @@ function useAcendeu(acesa: boolean) {
   return festa;
 }
 
-export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada, clara, acesa: acesaProp, instante, estilo }: MyaProps) {
+export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada, clara, acesa: acesaProp, instante, olhar, estilo }: MyaProps) {
   const escolhida = useAparenciaMya();
   const peloPlano = useMyaAcesa();
   const acesa = acesaProp ?? peloPlano;
@@ -151,7 +167,9 @@ export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada,
   const { t, antes } = useRelogio(momento, ativo);
   /* parada no Pronto, ela fica com a cara do Pronto já pousado */
   const tp = ativo ? t : (instante ?? (momento === 'pronto' ? 1.2 : 1));
-  const p = comJeito(poseDe(momento, tp, antes), a.mexer, momento, tp);
+  const bruta = comJeito(poseDe(momento, tp, antes), a.mexer, momento, tp);
+  const o = useOlharSuave(olhar, ativo);
+  const p = olhar ? { ...bruta, lx: bruta.lx + o.x * OLHAR_X, ly: bruta.ly + o.y * OLHAR_Y } : bruta;
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const claro = clara || modo === 'claro';
   const cor = useMemo(() => coresDoBrilho(a.cor, cores), [a.cor, cores]);
