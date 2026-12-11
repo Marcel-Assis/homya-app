@@ -77,9 +77,9 @@ funcionalidades:
     plataforma: "celular com flags.planos; web: Plus para todos"
     integracoes: [I28]
     regras:
-    - regra: 'Nos 2 últimos dias do presente, o Hoje avisa a data em que volta ao Grátis, que nada é cobrado e o que para (contas e tarefas acima de 3, Finanças guardada, a Mya montando), com "Escolher um plano" e "Deixar acabar" (DEC-M-081). Só quem está só no presente vê.'
+    - regra: 'Nos 2 últimos dias do presente, o Hoje avisa a data em que volta ao Grátis, que nada é cobrado e o que para (contas e tarefas acima de 3, Finanças guardada, a Mya montando), com "Escolher um plano" e "Deixar acabar" (DEC-M-082). Só quem está só no presente vê.'
       evidencia: src/dados/regras/planos.ts#presenteAcabando
-    - regra: 'Mya básica no Grátis (DEC-M-079): no chat, a frase passa pelo leitor do + e é anotada sem IA, dentro dos limites do Grátis e com Desfazer; pedido para pensar mostra "Essa eu monto no Plus" com um modelo fixo (tarefas, cardápio, dinheiro ou geral) e o convite.'
+    - regra: 'Mya básica no Grátis (DEC-M-080): no chat, a frase passa pelo leitor do + e é anotada sem IA, dentro dos limites do Grátis e com Desfazer; pedido para pensar mostra "Essa eu monto no Plus" com um modelo fixo (tarefas, cardápio, dinheiro ou geral) e o convite.'
       evidencia: src/dados/regras/myaBasica.ts#responderBasica
     - regra: Na web, o Plus fica escondido e liberado para todos (sem compra pelo navegador).
       evidencia: src/dados/regras/planos.ts#planoNoAparelho

@@ -106,13 +106,13 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (22 arquivos, 4691 linhas)
+## Código (22 arquivos, 4693 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/pedir.tsx` | 1324 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
+| `src/app/(abas)/pedir.tsx` | 1326 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 1003 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 367 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
@@ -164,4 +164,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-073` Gus, 10/12/2026: O campo da Mya de baixo sai das 5 abas e a própria Mya vira um botão flutuante: solta, sem fundo, com o corpo do tamanho do + (56 px), logo acima do +, que fica no lugar de sempre, logo acima do menu. Ela tem a aparência que a pessoa escol… (thread "Repensar onde ficam o campo da Mya e o +" (projeto Homya): "a mya pode ficar flutuante mais pra cima, e o + onde sempre esteve?" às 12:56Z, "prefiro a 1, a mia pode ser do tamanho do +?" às 12:58Z, "prefiro ela solta, sem fundo" às 12:59Z e "pode" às 13:01Z (prints project-files/mya-e-mais))
 - `DEC-M-076` Gus, 10/12/2026: As frases de exemplo que giram no campo da Mya seguem o que a casa já tem: o que já existe sai e dá lugar a uma pergunta sobre ele (com o hábito da água, "Como fui na água esta semana?"; com o lixo já revezando, "De quem é o lixo hoje?"). (thread "Corrigir retornos do teste da Mya" (projeto Homya), aprovação do Gus repassada pelo coordenador às 11:20Z (junto com as listas prontas); PR #433)
 - `DEC-M-078` Gus, 11/12/2026: A Mya flutuante das abas ganha um brilho suave atrás dela, na cor da casa (sem filtro de desfoque; parado com menos movimento; fora no Grátis), e olha para a página: os olhos seguem a rolagem e voltam a descansar quando ela para, sem deixa… (thread "Pôr um brilho atrás da Mya flutuante" (projeto Homya): "ok" ao brilho (00:18Z), "olhar pra página e acompanhar a rolagem com os olhos, enquanto pisca" (00:28Z) e "gostei assim no lugar do cartão fixo, pode substituir e aumentar o leque de sugestões" (00:27Z), sobre os prints em project-files/mya-brilho)
-- `DEC-M-079` Gus, 11/12/2026: A Mya básica no Grátis (C-01): no chat, sem IA e sem gastar nada, a Mya anota o simples (compras, contas, tarefas e lembretes) pelo mesmo leitor do +, dentro dos limites do Grátis e com Desfazer. Um pedido para pensar (montar, dividir, pla… (thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1)
+- `DEC-M-080` Gus, 11/12/2026: A Mya básica no Grátis (C-01): no chat, sem IA e sem gastar nada, a Mya anota o simples (compras, contas, tarefas e lembretes) pelo mesmo leitor do +, dentro dos limites do Grátis e com Desfazer. Um pedido para pensar (montar, dividir, pla… (thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1)

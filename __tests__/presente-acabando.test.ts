@@ -1,4 +1,4 @@
-/* O aviso antes do fim do presente (DEC-M-081): só nos 2 últimos dias e só para quem está no presente. */
+/* O aviso antes do fim do presente (DEC-M-082): só nos 2 últimos dias e só para quem está no presente. */
 import { oQueParaNoGratis, presenteAcabando } from '../src/dados/regras/planos';
 import type { Plano } from '../src/dados/dados';
 

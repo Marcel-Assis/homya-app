@@ -56,7 +56,7 @@ export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
   const [aberta, setAberta] = useState(false);
   const [fimAVista, setFimAVista] = useState(false);
   const { dados } = useDados();
-  /* depois do presente, o botão abre o que está guardado (DEC-M-080) */
+  /* depois do presente, o botão abre o que está guardado (DEC-M-081) */
   const livre = presenteLivre(dados.perfil.planos);
   const convite = livre ? textoDoConvite(true) : 'Abrir com o Plus';
   const fim = useRef<ComponentRef<typeof View>>(null);
@@ -103,7 +103,7 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
   const guardados = textoGuardados(d0.contas.filter(c => c.active !== false).length, d0.gastos.filter(x => String(x.day).startsWith(k.slice(0, 7))).length, mes);
   const faltam = diasParaFecharOMes(hoje);
   const livre = presenteLivre(dados.perfil.planos);
-  /* depois do presente (ou de um Plus que acabou), com algo anotado: o dinheiro da casa guardado, fechado e inteiro (DEC-M-080, print 2) */
+  /* depois do presente (ou de um Plus que acabou), com algo anotado: o dinheiro da casa guardado, fechado e inteiro (DEC-M-081, print 2) */
   const g = guardadoDaCasa(d0.contas, d0.pagamentos, d0.gastos, k);
   const quem = quemPagouNoMes(d0.pagamentos, d0.gastos, k).slice(0, 3);
   const guardado = !livre && !!guardados;

@@ -1611,7 +1611,7 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se o balão cobrir o que a pessoa quer ver logo ao abrir a aba, ou se as ideias do dia a dia parecerem repetidas.
-- id: DEC-M-079
+- id: DEC-M-080
   quem: Gus
   datas:
   - 11/12/2026
@@ -1622,7 +1622,7 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se muita gente no Grátis escrever pedidos que o leitor do + não entende, ou se o modelo fixo parecer enganar.
-- id: DEC-M-080
+- id: DEC-M-081
   quem: Gus
   datas:
   - 11/12/2026
@@ -1633,7 +1633,7 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a tela for lida como cobrança ou chantagem em vez de lembrete do que a casa já construiu.
-- id: DEC-M-081
+- id: DEC-M-082
   quem: Gus
   datas:
   - 11/12/2026

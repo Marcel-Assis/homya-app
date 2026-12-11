@@ -183,7 +183,7 @@ function TextoCrescente({ texto, de = 0, estilo, aoMostrar, aoAcabar }: { texto:
   return <Text style={estilo}>{menos ? texto : texto.slice(0, n)}</Text>;
 }
 
-/* a conversa da Mya básica do Grátis (DEC-M-079): fica só nesta tela, sem ir à IA; o que foi anotado tem Desfazer */
+/* a conversa da Mya básica do Grátis (DEC-M-080): fica só nesta tela, sem ir à IA; o que foi anotado tem Desfazer */
 type MsgBasica =
   | { id: string; papel: 'pessoa'; texto: string }
   | { id: string; papel: 'mya'; texto: string; desfazer?: () => void; desfeito?: boolean }
@@ -507,7 +507,7 @@ export default function Pedir() {
   const fala = useFala(texto, setTexto, msg => aviso(msg));
   // Grátis sem pedidos (os 3 de boas-vindas acabaram, v202): o convite do Plus fica no lugar da conversa e do campo
   // (só com a conversa vazia: a resposta que gastou o último pedido, com os Aplicar e o Desfazer, continua à vista; o servidor recusa o próximo)
-  // no Grátis (sem o presente) a Mya é a básica (DEC-M-079): nada vai à IA, então nem o consentimento nem o uso do mês são pedidos
+  // no Grátis (sem o presente) a Mya é a básica (DEC-M-080): nada vai à IA, então nem o consentimento nem o uso do mês são pedidos
   const gratis = ligados && plano === 'free';
   const semIA = gratis || !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
   const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
@@ -669,7 +669,7 @@ export default function Pedir() {
     setTexto('');
     await responder(conversa);
   };
-  /* a Mya básica do Grátis (DEC-M-079): o simples é anotado aqui, sem IA e sem gastar nada; o resto mostra o Plus.
+  /* a Mya básica do Grátis (DEC-M-080): o simples é anotado aqui, sem IA e sem gastar nada; o resto mostra o Plus.
      O limite do Grátis vale como no Anotar: o que passa fica de fora, e o que se repete além do limite entra de uma vez */
   const enviarBasica = (t = texto) => {
     const limpo = t.trim();

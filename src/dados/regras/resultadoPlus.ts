@@ -76,7 +76,7 @@ export function textoGuardados(contas: number, gastos: number, mes: string) {
   const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
   return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
 }
-/* Finanças guardada (Gus 11/12/2026, C-02, DEC-M-080): depois do presente, a aba mostra o que a casa já anotou, fechado e inteiro.
+/* Finanças guardada (Gus 11/12/2026, C-02, DEC-M-081): depois do presente, a aba mostra o que a casa já anotou, fechado e inteiro.
    Os números são contagens do que a casa fez (não análise, DEC-M-063): contas guardadas, quanto foi anotado no mês e quantas
    contas foram pagas no mês. k = o mês (AAAA-MM-01) */
 export function guardadoDaCasa(
