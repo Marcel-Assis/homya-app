@@ -275,7 +275,8 @@ export function PaginaRitmoItem({ chave }: { chave: string }) {
       <PreviaPlus titulo={`Veja de quanto em quanto tempo ${voces ? 'vocês compram' : 'você compra'} ${r.titulo.toLocaleLowerCase('pt-BR')}`} motivo={MOTIVO} altura={300} perda="Já está calculado com as suas compras. No Grátis, fica fechado.">
         <View style={s.pilha}>
           {capa}
-          {!r.volta && !r.naLista ? (
+          {/* o banco aceita repetir até 365 dias (shopping_templates_repeat_days_check) */}
+          {!r.volta && !r.naLista && r.dias <= 365 ? (
             <CartaoVidro>
               <Text style={[s.sugestao, { color: cores.texto }]}>{`Quer que ${r.titulo.toLocaleLowerCase('pt-BR')} volte para a lista sozinho a cada ${r.dias} dias?`}</Text>
               <View style={s.altoBotao}>
