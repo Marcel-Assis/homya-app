@@ -507,7 +507,9 @@ export default function Pedir() {
   const fala = useFala(texto, setTexto, msg => aviso(msg));
   // Grátis sem pedidos (os 3 de boas-vindas acabaram, v202): o convite do Plus fica no lugar da conversa e do campo
   // (só com a conversa vazia: a resposta que gastou o último pedido, com os Aplicar e o Desfazer, continua à vista; o servidor recusa o próximo)
-  const semIA = !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
+  // no Grátis (sem o presente) a Mya é a básica (DEC-M-079): nada vai à IA, então nem o consentimento nem o uso do mês são pedidos
+  const gratis = ligados && plano === 'free';
+  const semIA = gratis || !liberado || (!!uso && !uso.plus && uso.usados >= uso.limite && ms.length === 0);
   const linhaUso = uso && uso.limite > 0 ? textoDoUso(uso) : null;
 
   /* o rodapé compacto (Gus 05/12): ao descer a conversa, o rodapé afina e fica só o campo (as sugestões e o uso do mês subiram, print 6-ia);
@@ -1196,7 +1198,7 @@ export default function Pedir() {
       ) : null}
 
       <JanelaPlanos aberta={planos} motivo="A Mya é do Plus." aoFechar={() => setPlanos(false)} />
-      <ConsentimentoIA aberta={liberado && emFoco && aceito === false} aoAceitar={() => void aceitar()} aoRecusar={() => {
+      <ConsentimentoIA aberta={liberado && emFoco && aceito === false && !gratis} aoAceitar={() => void aceitar()} aoRecusar={() => {
           setEmFoco(false);
           voltar();
         }} />
