@@ -1,38 +1,46 @@
-/* O + e o campo da IA de baixo somem ao rolar para baixo e voltam ao subir ou quando a rolagem para (Gus, 05/12/2026, DEC-M-033) */
-import { aoDigitar, aoRolar, maisEscondido, mostrarMais, VOLTA_AO_PARAR_MS } from '@/components/ui/rolagem';
+/* A Mya e o + ficam sempre à vista ao rolar (Gus 11/12/2026); só o balão da Mya sai da frente enquanto a pessoa desce e volta quando
+   a rolagem para, ao subir ou perto do alto (antes sumia para sempre). O + e a Mya só saem enquanto um campo tem o foco. */
+import { aoDigitar, aoRolar, maisEscondido, mostrarMais, rolandoParaBaixo, VOLTA_AO_PARAR_MS } from '@/components/ui/rolagem';
 
-describe('o + e o campo de baixo na rolagem', () => {
+describe('a Mya, o + e o balão na rolagem', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     mostrarMais();
   });
   afterEach(() => jest.useRealTimers());
 
-  test('somem ao rolar para baixo e voltam quando a rolagem para', () => {
+  test('a Mya e o + não somem ao rolar para baixo', () => {
     aoRolar(100);
     aoRolar(200);
-    expect(maisEscondido()).toBe(true);
-    jest.advanceTimersByTime(VOLTA_AO_PARAR_MS - 50);
-    aoRolar(260); // ainda rolando: segue escondido
-    jest.advanceTimersByTime(VOLTA_AO_PARAR_MS - 50);
-    expect(maisEscondido()).toBe(true);
-    jest.advanceTimersByTime(100);
+    aoRolar(900);
     expect(maisEscondido()).toBe(false);
   });
 
-  test('voltam na hora ao subir e perto do alto', () => {
+  test('o balão sai da frente ao descer e volta quando a rolagem para', () => {
+    aoRolar(100);
+    aoRolar(200);
+    expect(rolandoParaBaixo()).toBe(true);
+    jest.advanceTimersByTime(VOLTA_AO_PARAR_MS - 50);
+    aoRolar(260); // ainda rolando: segue fora da frente
+    jest.advanceTimersByTime(VOLTA_AO_PARAR_MS - 50);
+    expect(rolandoParaBaixo()).toBe(true);
+    jest.advanceTimersByTime(100);
+    expect(rolandoParaBaixo()).toBe(false);
+  });
+
+  test('o balão volta na hora ao subir e perto do alto', () => {
     aoRolar(300);
     aoRolar(400);
-    expect(maisEscondido()).toBe(true);
+    expect(rolandoParaBaixo()).toBe(true);
     aoRolar(380);
-    expect(maisEscondido()).toBe(false);
+    expect(rolandoParaBaixo()).toBe(false);
     aoRolar(500);
-    expect(maisEscondido()).toBe(true);
+    expect(rolandoParaBaixo()).toBe(true);
     aoRolar(10);
-    expect(maisEscondido()).toBe(false);
+    expect(rolandoParaBaixo()).toBe(false);
   });
 
-  test('somem enquanto um campo tem o foco, mesmo com a rolagem parada, e voltam ao sair do campo', () => {
+  test('a Mya e o + saem enquanto um campo tem o foco, mesmo rolando, e voltam ao sair do campo', () => {
     aoDigitar(true);
     expect(maisEscondido()).toBe(true);
     aoRolar(10);

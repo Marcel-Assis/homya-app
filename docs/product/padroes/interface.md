@@ -37,7 +37,10 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   e com botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`). A Mya tem a aparência de Sua Mya, fica animada
   (parada com "reduzir movimento") e apagada no Grátis. O toque abre o chat já pronto para escrever (`focoDoChat.ts`); a última conversa
   continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça (guias e prévias).
-  Os dois somem ao rolar para baixo e voltam ao subir ou quando a rolagem para (`VOLTA_AO_PARAR_MS`, em `ui/rolagem.ts`).
+  Os dois ficam sempre à vista ao rolar, em todas as abas (DEC-M-085); só saem enquanto um campo tem o foco (`aoDigitar`). O fim de cada
+  aba rola até acima do + (`ALTURA_DOS_FLUTUANTES`, em `tema/seda.ts`), para eles não cobrirem o check da última linha. O balão da Mya
+  sai da frente enquanto a pessoa desce e volta quando a rolagem para, ao subir ou perto do alto (`useRolandoParaBaixo`); só fecha de
+  vez no X ou no "Agora não".
 - **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com o sino e a foto, a linha pequena, o título (30) e as abas (`abas` da
   `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.

@@ -1711,6 +1711,8 @@
   "src/lib/caminho.ts#nomeDoVoltar": ["src/components/ui/Tela.tsx#Tela"],
   "src/components/ui/mya/index.ts#olharAoRolar": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/components/ui/mya/index.ts#olharNaPagina": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
+  "src/components/ui/rolagem.ts#useRolandoParaBaixo": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
+  "src/tema/seda.ts#ALTURA_DOS_FLUTUANTES": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/tema/seda.ts#ALTURA_DO_CAMPO_EMBAIXO": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/tema/seda.ts#BAIXO_DO_CAMPO_IA": ["src/components/ui/TelaSeda.tsx#TelaSeda"],
   "src/components/ui/mya/index.ts#OLHAR_NO_BALAO": ["src/components/ui/TelaSeda.tsx#MyaFlutuante"],

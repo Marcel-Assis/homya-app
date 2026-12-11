@@ -16,14 +16,14 @@ import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, MYA, TAMANHO_DO_FLUTUANTE } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, MYA, TAMANHO_DO_FLUTUANTE } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { MOV, useMenosMovimento } from './Movimento';
 import { Mya, OLHAR_NO_BALAO, olharAoRolar, olharNaPagina, useMyaAcesa, useOlharDaRolagem } from './mya';
 import { SobeComTeclado } from './Teclado';
-import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
+import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido, useRolandoParaBaixo } from './rolagem';
 import { tam } from '@/tema/escala';
 import { LARGURA_DO_CONTEUDO, useComputador } from '@/tema/largura';
 
@@ -74,14 +74,15 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
     scheduleOnRN(olharAoRolar, e.contentOffset.y);
     if (aoRolarTela) scheduleOnRN(aoRolarTela);
   });
-  /* o balão abre ao entrar na aba e fecha quando a pessoa rola para baixo (o + e a Mya somem; o balão não volta com eles) */
+  /* o balão abre ao entrar na aba e só fecha de vez no X (ou no "Agora não"); enquanto a pessoa desce a tela ele sai da frente e
+     volta quando a rolagem para, ao subir ou perto do alto (Gus 11/12/2026: antes sumia para sempre na primeira rolagem) */
   const [balaoAberto, setBalaoAberto] = useState(true);
   const [temBalao, setTemBalao] = useState(false);
-  const escondido = useMaisEscondido();
-  useEffect(() => {
-    if (escondido) setBalaoAberto(false);
-  }, [escondido]);
-  const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAberto, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAberto]);
+  const rolando = useRolandoParaBaixo();
+  /* com um campo em foco (o "Anotar item" de Compras) o balão também sai da frente, como a Mya e o +, e volta ao sair do campo */
+  const digitando = useMaisEscondido();
+  const balaoAVista = balaoAberto && !rolando && !digitando;
+  const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAVista, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAVista]);
   useEffect(() => {
     const aoEntrar = () => (mostrarMais(), olharNaPagina(), setBalaoAberto(true));
     if (nav.isFocused()) aoEntrar();
@@ -108,7 +109,12 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         style={s.tela}
         contentContainerStyle={{
           paddingTop: insets.top + ESPACO_SEDA[2],
-          paddingBottom: computador ? ESPACO_SEDA[8] * 2 + (fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0) : insets.bottom + MENU_SEDA.altura + 72 + (ia || fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0), /* a Mya ocupa o lugar que era do campo */
+          paddingBottom: computador
+            ? ESPACO_SEDA[8] * 2 + (fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0)
+            : ia
+              ? /* a Mya e o + ficam sempre à vista (Gus 11/12/2026): o fim da aba rola até acima do + */
+                insets.bottom + ALTURA_DOS_FLUTUANTES + ESPACO_SEDA[4]
+              : insets.bottom + MENU_SEDA.altura + 72 + (fixo ? ALTURA_DO_CAMPO_EMBAIXO : 0),
           paddingHorizontal: computador ? ESPACO_SEDA[8] : ESPACO_SEDA[6],
         }}>
         <View style={computador ? s.coluna : undefined}>
@@ -149,7 +155,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           a Mya ficava acima do +) */}
       {ia && !computador ? (
         <>
-          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAberto && temBalao} />
+          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} />
           {balao ? (
             <ContextoDoBalao.Provider value={contextoDoBalao}>
               <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA }]}>
@@ -167,7 +173,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   );
 }
 
-/* o campo da IA de baixo (ou o botão fixo) some junto com o + ao rolar para baixo e volta com ele (ao subir ou quando a rolagem para) */
+/* o botão fixo de baixo sai junto com o + só enquanto um campo tem o foco; a rolagem não o esconde (Gus 11/12/2026) */
 function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
@@ -184,7 +190,7 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
 
 /* A Mya flutuante (Gus 10/12/2026, prints mya-e-mais/mya-tamanho-do-mais, opção 1A): o campo da Mya saiu de baixo e a própria Mya
    virou um botão redondo de vidro do tamanho do +, logo acima dele, no canto do polegar. Tem as animações e a aparência que a
-   pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Some e volta com o + ao rolar.
+   pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Fica sempre à vista ao rolar (Gus 11/12/2026); só sai, com o +, enquanto um campo tem o foco.
    O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
 const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
 function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean }) {
