@@ -1,10 +1,11 @@
-/* O brasão de uma liga (Gus, 01/11): o cristal facetado na cor do nome da liga, dentro de uma coroa de louros que enche a cada liga.
+/* O elo de uma liga: desde 11/12/2026 (DEC-M-084) o elo de vidro da Seda (EloDeVidro, abaixo); os louros seguem só em NaCoroa.
+   Antes (Gus, 01/11): o cristal facetado na cor do nome da liga, dentro de uma coroa de louros que enche a cada liga.
    A coroa inteira fica num tom claro da cor; as folhas ganham a cor de baixo até o alto conforme a liga sobe, e na Lenda ela fecha.
    Sem número e sem degradê: as facetas são a mesma cor com branco ou preto por cima. Bem pequeno (menos de 24 px), só o cristal.
    A bloqueada fica cinza, com o cadeado; a conquistada ganha o visto no canto. */
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
-import Svg, { G, Path, Polygon } from 'react-native-svg';
+import Svg, { Circle, G, Path, Polygon } from 'react-native-svg';
 import { Check, Lock } from 'lucide-react-native';
 
 import { Icone } from '@/components/ui';
@@ -13,24 +14,33 @@ import { useTema } from '@/tema/TemaProvider';
 
 export { corDaLiga };
 
-type P = [number, number];
-const pts = (l: P[]) => l.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ');
 
-/* o hexágono lapidado: as 6 facetas de fora, mais claras em cima e mais escuras embaixo, e a mesa no meio */
-const LUZ = [0.28, 0.14, -0.14, -0.24, -0.06, 0.2];
-function Cristal({ cor, cx, cy, r, branco, preto }: { cor: string; cx: number; cy: number; r: number; branco: string; preto: string }) {
-  const F: P[] = [0, 1, 2, 3, 4, 5].map(k => {
-    const a = ((-90 + k * 60) * Math.PI) / 180;
-    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-  });
-  const M = F.map(([x, y]): P => [cx + (x - cx) * 0.52, cy + (y - cy) * 0.52]);
+/* o elo de vidro (Gus 11/12/2026, opção B dos elos na Seda, DEC-M-084): o mesmo cristal alto para todas as ligas, com mais facetas a
+   cada 2 ligas; a cor e o brilho dizem o nível, com 1 a 3 brilhos de 4 pontas (a estrela da Mya). Desenhado em 200 e reduzido a 48 */
+const CORPO = '100,16 158,52 158,148 100,184 42,148 42,52';
+const FACETAS = [
+  '',
+  'M100 16V184',
+  'M100 16V184M42 52L100 88L158 52',
+  'M100 16V184M42 52L100 88L158 52M42 148L100 112L158 148',
+  'M100 16V184M42 52L100 88L158 52M42 148L100 112L158 148M42 100H158',
+];
+const brilho = (x: number, y: number, r: number) =>
+  `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`;
+function EloDeVidro({ liga, cor, branco }: { liga: number; cor: string; branco: string }) {
+  const lv = Math.max(0, Math.min(LIGA_TOPO, liga)) / LIGA_TOPO;
+  const n = liga < 3 ? 1 : liga < 6 ? 2 : 3;
   return (
-    <G>
-      <Polygon points={pts(F)} fill={cor} />
-      {LUZ.map((v, k) => (
-        <Polygon key={k} points={pts([F[k], F[(k + 1) % 6], M[(k + 1) % 6], M[k]])} fill={v > 0 ? branco : preto} fillOpacity={Math.abs(v)} />
+    <G transform="scale(0.24)">
+      <Circle cx={100} cy={100} r={98} fill={cor} fillOpacity={0.08 + lv * 0.22} />
+      <Polygon points={CORPO} fill={cor} fillOpacity={0.35 + lv * 0.35} />
+      <Polygon points="100,16 158,52 100,88 42,52" fill={branco} fillOpacity={0.22} />
+      <Polygon points="42,52 100,88 100,184 42,148" fill={branco} fillOpacity={0.08} />
+      <Path d={FACETAS[Math.min(4, Math.floor(liga / 2))]} stroke={branco} strokeOpacity={0.35} strokeWidth={4} fill="none" />
+      <Polygon points={CORPO} fill="none" stroke={branco} strokeOpacity={0.7} strokeWidth={5} strokeLinejoin="round" />
+      {[brilho(146, 40, 14), brilho(166, 70, 8), brilho(52, 40, 7)].slice(0, n).map(d => (
+        <Path key={d} d={d} fill={branco} />
       ))}
-      <Polygon points={pts(M)} fill={branco} fillOpacity={0.12} />
     </G>
   );
 }
@@ -45,7 +55,7 @@ const R = 18.5,
   PASSO = 16;
 /* os ramos (o caule) e as folhas, dos dois lados, de DE até fim (em graus, a partir de baixo) */
 function Louros({ cor, fim, opacidade, raio = R }: { cor: string; fim: number; opacidade: number; raio?: number }) {
-  const ponto = (a: number): P => [Math.sin((a * Math.PI) / 180) * raio, Math.cos((a * Math.PI) / 180) * raio];
+  const ponto = (a: number): [number, number] => [Math.sin((a * Math.PI) / 180) * raio, Math.cos((a * Math.PI) / 180) * raio];
   const lados = [-1, 1];
   return (
     <G opacity={opacidade}>
@@ -84,13 +94,7 @@ export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number;
   return (
     <View style={{ width: tamanho, height: tamanho }} importantForAccessibility="no-hide-descendants">
       <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48">
-        {pequeno ? null : (
-          <>
-            <Louros cor={cor} fim={ATE} opacidade={0.28} />
-            {bloqueada ? null : <Louros cor={cor} fim={fimDaCoroa(liga)} opacidade={1} />}
-          </>
-        )}
-        <Cristal cor={bloqueada ? cores.muted : cor} cx={CX} cy={CY} r={pequeno ? 21 : 10} branco={cores['faceta-luz']} preto={cores['faceta-sombra']} />
+        <EloDeVidro liga={bloqueada ? 0 : liga} cor={bloqueada ? cores.muted : cor} branco={cores['faceta-luz']} />
       </Svg>
       {bloqueada && !pequeno ? (
         <View className="absolute inset-0 items-center justify-center">
