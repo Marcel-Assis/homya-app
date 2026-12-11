@@ -137,6 +137,11 @@ export default function Casa() {
   const semNada = comodos.filter(x => !x.tem);
   const pedem = medidos.filter(x => x.l.tom);
   const emDia = medidos.length - pedem.length;
+  /* a linha que abre todos: os em dia e os sem tarefas (estes só aparecem com todos abertos, então a linha vale para eles também) */
+  const linhaDosOutros =
+    !pedem.length && !semNada.length
+      ? 'Todos os cômodos em dia'
+      : [emDia ? `${emDia} ${emDia === 1 ? 'cômodo em dia' : 'cômodos em dia'}` : '', semNada.length ? `${semNada.length} sem tarefas` : ''].filter(Boolean).join(', ');
 
   /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
   const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
@@ -300,14 +305,14 @@ export default function Casa() {
                   ) : null}
                 </Pressable>
               ))}
-              {!todosComodos && emDia ? (
+              {!todosComodos && (emDia || semNada.length) ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${emDia} ${emDia === 1 ? 'cômodo em dia' : 'cômodos em dia'}. Ver todos`}
+                  accessibilityLabel={`${linhaDosOutros}. Ver todos`}
                   onPress={() => setTodosComodos(true)}
                   style={({ pressed }) => [s.adicionar, pedem.length ? s.comodoMais : null, pressed && { opacity: 0.6 }]}>
                   <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>
-                    {pedem.length ? `${emDia} ${emDia === 1 ? 'cômodo em dia' : 'cômodos em dia'} · ver todos` : 'Todos os cômodos em dia · ver todos'}
+                    {`${linhaDosOutros} · ver todos`}
                   </Text>
                 </Pressable>
               ) : null}

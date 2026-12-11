@@ -26,13 +26,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (8 arquivos, 690 linhas)
+## Código (8 arquivos, 691 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/MenuBrilho.tsx` | 262 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
+| `src/components/MenuBrilho.tsx` | 263 | O menu de baixo. | ALTURA_MENU, MenuBrilho |
 | `src/components/MenuLateral.tsx` | 129 | O menu da lateral, no computador (Gus 10/12/2026: | MenuLateral |
 | `src/app/(abas)/_layout.tsx` | 119 | O menu de baixo (MenuBrilho): | ErrorBoundary, Abas |
 | `src/app/_layout.tsx` | 100 | A raiz: | Raiz |
