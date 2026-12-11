@@ -107,6 +107,7 @@
         }
       ],
       "./plugins/http-da-sefaz.js",
+      "./plugins/recursos-opcionais.js",
       [
         "expo-splash-screen",
         {

@@ -1,4 +1,4 @@
-/* O elo de uma liga: desde 11/12/2026 (DEC-M-083) o elo de vidro da Seda (EloDeVidro, abaixo); os louros seguem só em NaCoroa.
+/* O elo de uma liga: desde 11/12/2026 (DEC-M-084) o elo de vidro da Seda (EloDeVidro, abaixo); os louros seguem só em NaCoroa.
    Antes (Gus, 01/11): o cristal facetado na cor do nome da liga, dentro de uma coroa de louros que enche a cada liga.
    A coroa inteira fica num tom claro da cor; as folhas ganham a cor de baixo até o alto conforme a liga sobe, e na Lenda ela fecha.
    Sem número e sem degradê: as facetas são a mesma cor com branco ou preto por cima. Bem pequeno (menos de 24 px), só o cristal.
@@ -15,7 +15,7 @@ import { useTema } from '@/tema/TemaProvider';
 export { corDaLiga };
 
 
-/* o elo de vidro (Gus 11/12/2026, opção B dos elos na Seda, DEC-M-083): o mesmo cristal alto para todas as ligas, com mais facetas a
+/* o elo de vidro (Gus 11/12/2026, opção B dos elos na Seda, DEC-M-084): o mesmo cristal alto para todas as ligas, com mais facetas a
    cada 2 ligas; a cor e o brilho dizem o nível, com 1 a 3 brilhos de 4 pontas (a estrela da Mya). Desenhado em 200 e reduzido a 48 */
 const CORPO = '100,16 158,52 158,148 100,184 42,148 42,52';
 const FACETAS = [

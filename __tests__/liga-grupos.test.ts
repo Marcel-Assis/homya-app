@@ -1,4 +1,4 @@
-/* A liga em grupos de até 20 casas (Gus 11/12/2026, DEC-M-083, v212): as primeiras sobem e as últimas descem no fim do mês,
+/* A liga em grupos de até 20 casas (Gus 11/12/2026, DEC-M-084, v212): as primeiras sobem e as últimas descem no fim do mês,
    ninguém volta ao Bronze, "faltam X pts" e o aviso de quem passou vocês. */
 import { cartaoDaLiga, dicaDaLiga, fraseDaLiga, noGrupo, quemPassou, trilha, zonas, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
 

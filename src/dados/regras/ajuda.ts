@@ -56,7 +56,7 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/financas' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/personalizar' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/mya' | '/eu/casas' | '/pedir';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/financas' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/personalizar' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/mya' | '/eu/casas' | '/pedir' | '/compras/ritmo';
 /* soComIA: só aparece para quem tem a IA do Homya liberada (a flag homya_2, enquanto está em testes) */
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string; soComIA?: boolean };
 
@@ -75,6 +75,7 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'gasto', t: 'Anotar um gasto do dia a dia', onde: 'Finanças', passos: 'Em Finanças, toque em Novo gasto. Também dá pelo +, em Gasto.', ir: '/financas', kw: 'despesa padaria uber' },
   { id: 'lista', t: 'Ver a lista de compras', onde: 'Casa › Lista de compras', passos: 'Na Casa, toque em Lista de compras. No alto fica o campo Anotar item; no mercado, toque em Ir ao mercado.', ir: '/compras', kw: 'mercado comprar' },
   { id: 'mercado', t: 'Fazer a compra no mercado', onde: 'Casa › Lista de compras', passos: 'Na lista, toque em Ir ao mercado. O círculo põe no carrinho e o nome abre o preço. No fim, toque em Finalizar.', ir: '/compras', kw: 'carrinho finalizar preco' },
+  { id: 'ritmo', t: 'Ver de quanto em quanto tempo compro cada coisa', onde: 'Compras › De quanto em quanto tempo', passos: 'Na aba Compras, desça até Mais do mercado e toque em De quanto em quanto tempo. Cada coisa aparece com "a cada 32 dias" e quando deve acabar; no alto, o que deve acabar esta semana, com um botão para pôr na lista. Toque numa delas para ver as datas das compras. Conta a partir da 2ª compra registrada com os itens. É do Homya Plus.', ir: '/compras/ritmo', kw: 'frequencia ritmo quanto tempo compro acabar acabando dias intervalo desodorante' },
   { id: 'precos', t: 'Ver quanto paguei num produto', onde: 'Compras › Histórico e preços', passos: 'Na lista de compras, desça até Histórico e preços e busque o produto: cada vez que a casa comprou, o menor preço e a média.', ir: '/historico', kw: 'preco historico paguei' },
   { id: 'habito', t: 'Criar um hábito', onde: 'Pessoal', passos: 'Em Pessoal, toque em Novo hábito. Água, sono, corrida, treino e outros já vêm prontos.', ir: '/eu', kw: 'objetivo agua treino sono' },
   { id: 'remedio', t: 'Cadastrar um remédio com horário e prazo', onde: 'Botão + › Remédio', passos: 'Toque no + e em Remédio. Escreva o nome e a dose. Em Quando toma, escolha Todo dia, Na semana (os dias) ou A cada X dias. Nos horários, use um atalho (12 em 12 h, 8 em 8 h…) ou Outro horário; cada horário pode ter a dose dele. Em Até quando, escolha os dias do tratamento, outro número de dias, uma data ou Uso contínuo. Em Mais opções: como tomar (em jejum, junto com a comida…), o começo e o aviso. Cada horário aparece no Hoje e avisa na hora.', ir: '/', kw: 'remedio remedios medicamento medicacao comprimido antibiotico horario dose prazo tratamento' },

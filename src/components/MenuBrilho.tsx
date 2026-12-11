@@ -109,6 +109,8 @@ const SEM_MAIS = new Set([
   'casa/mural',
   'casa/moradores',
   'compras/mercado-da-casa',
+  'compras/ritmo/index',
+  'compras/ritmo/[k]',
   'casa/atividade',
   'casa/morador/[id]',
   'financas/gastos',

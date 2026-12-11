@@ -48,7 +48,7 @@ export type Ranking = {
   pts?: number;
   marks?: number[];
   since?: string | null;
-  /* v212 (DEC-M-083): a liga em grupos de até 20 casas da mesma liga; up e down = quantas sobem e descem no fim do mês */
+  /* v212 (DEC-M-084): a liga em grupos de até 20 casas da mesma liga; up e down = quantas sobem e descem no fim do mês */
   grupos?: boolean;
 };
 
@@ -70,7 +70,7 @@ export const ptsDoMes = (D: Ranking | null) => D?.pts ?? minhaCasa(D)?.pts ?? 0;
    antes dependia só dos pontos da sua casa, e a página dizia "só a sua casa pontuou" enquanto o cartão da Casa listava as outras */
 export const rankingAVista = (D: Ranking | null) => !!D && (D.rows || []).length >= 2 && (D.rows || []).some(r => r.pts > 0);
 
-/* (Gus 11/12/2026, DEC-M-083) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
+/* (Gus 11/12/2026, DEC-M-084) a liga em grupos: no fim do mês as `up` primeiras do grupo sobem (com ponto) e as `down` últimas descem.
    null fora dos grupos (antes da v212, ou grupo com menos de 5 casas, onde vale a marca da próxima liga). falta: pts para entrar na zona
    de subida (0 = dentro); sair: pts para sair da zona de descida (0 = fora dela) */
 export type NoGrupo = { prox: number; ant: number; dentro: boolean; falta: number; desce: boolean; sair: number };

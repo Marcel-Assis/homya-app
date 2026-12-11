@@ -19,7 +19,7 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
-/* o aviso "a casa X passou vocês" (DEC-M-083): as casas que estavam abaixo da sua na última visita, guardadas no aparelho por mês */
+/* o aviso "a casa X passou vocês" (DEC-M-084): as casas que estavam abaixo da sua na última visita, guardadas no aparelho por mês */
 function useAbaixoAntes(D: Ranking | null) {
   const chave = D ? `homya-liga-abaixo-${String(D.ws).slice(0, 10)}` : null;
   const [antes, setAntes] = useState<string[] | null>(null);

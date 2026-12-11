@@ -1662,6 +1662,16 @@ decisoes:
   quem: Gus
   datas:
   - 11/12/2026
+  fonte: 'thread "Mostrar de quanto em quanto tempo compro cada coisa" (projeto Homya), "ok" do Gus às 00:44Z aos prints (project-files/ritmo-de-compra) e escolha "Plus, com prévia no Grátis" no cartão de decisão'
+  texto: 'Compras ganha a página "De quanto em quanto tempo" (em Mais do mercado): cada coisa que a casa compra com "a cada 32 dias", há quanto tempo foi a última compra e quando deve acabar; no alto, o que deve acabar esta semana com "Pôr na lista". A página do produto mostra as datas das compras numa linha e oferece o Repetir na lista. É do Plus: no Grátis, um produto aparece de verdade e o resto fica borrado com o convite. O "Pode estar acabando" e a sugestão de Repetir seguem no Grátis.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem usa o Grátis não entender por que vê só um produto, ou se o ritmo errar muito com poucas compras.
+- id: DEC-M-084
+  quem: Gus
+  datas:
+  - 11/12/2026
   fonte: 'thread "Definir a estratégia comercial do Plus" (projeto Homya): cartão "Mudar a Liga para dar vontade de subir?" (recomendação "Grupos de 20, sobe e desce") aceito pelo "finalize sozinho o q ta em andamento" do Gus às 01:29Z; elos "B" do Gus às 01:00Z sobre project-files/estrategia-comercial/v2/elos-B-mesmo-cristal.png'
   texto: 'A Liga passa a ser em grupos: no mês, cada casa pública disputa num grupo de até 20 casas da mesma liga; a liga não muda durante o mês; no fechamento, as 5 primeiras do grupo (com ponto) sobem uma liga e as 5 últimas descem uma, nunca abaixo do Bronze, e ninguém volta ao Bronze no dia 1. Grupo com menos de 5 casas: sobe quem fizer a marca da próxima liga e ninguém desce. A tela mostra as zonas (sobem, ficam, descem), quanto falta para subir ou sair da descida, e avisa quando uma casa passou a sua. O elo de cada liga vira o cristal de vidro da Seda (o mesmo cristal alto, com mais facetas a cada 2 ligas). Os nomes das ligas ficam os mesmos.'
   modulos:
