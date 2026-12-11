@@ -79,7 +79,9 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   const [balaoAberto, setBalaoAberto] = useState(true);
   const [temBalao, setTemBalao] = useState(false);
   const rolando = useRolandoParaBaixo();
-  const balaoAVista = balaoAberto && !rolando;
+  /* com um campo em foco (o "Anotar item" de Compras) o balão também sai da frente, como a Mya e o +, e volta ao sair do campo */
+  const digitando = useMaisEscondido();
+  const balaoAVista = balaoAberto && !rolando && !digitando;
   const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAVista, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAVista]);
   useEffect(() => {
     const aoEntrar = () => (mostrarMais(), olharNaPagina(), setBalaoAberto(true));
