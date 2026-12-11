@@ -4,6 +4,7 @@
    do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { ChevronRight, X } from 'lucide-react-native';
 
@@ -25,6 +26,7 @@ import { gravar, ler } from '@/lib/guardado';
 import { hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { useBalaoDaMya } from '@/components/ui/TelaSeda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
@@ -37,8 +39,9 @@ const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.78 - tam(22));
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
 /* jeito: 'linha' (o padrão desde o redesenho aprovado pelo Gus em 10/12/2026: a ideia numa linha com o contorno da IA, o botão e o X),
-   'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo) */
-export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha';
+   'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo),
+   'balao' (Gus 11/12/2026, no lugar do cartão fixo: um balão de fala que sai da Mya flutuante; vai na prop balao da TelaSeda) */
+export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha' | 'balao';
 /* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
 export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ver');
 
@@ -47,7 +50,8 @@ export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, 
 export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao }) {
   const router = useRouter();
   const aviso = useAviso();
-  const { cores } = useSeda();
+  const { cores, modo } = useSeda();
+  const balao = useBalaoDaMya();
   const { dados, eu, carregando } = useDados();
   const { gratis } = useTravas();
   const uso = useUsoGuardado();
@@ -94,6 +98,10 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
   }, [tela, dados, dinheiro, eu, carregando, hoje, mes]);
   const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
+  /* no balão, a Mya olha para ele só quando há uma ideia */
+  const avisar = balao.avisar;
+  const tem = jeito === 'balao' && !!c;
+  useEffect(() => avisar(tem), [avisar, tem]);
   if (!c) return null;
 
   /* no Grátis (sem pedidos desde DEC-M-062): o convite do Plus; o presente de 14 dias vem como Plus (uso.plus) e segue com o cartão normal */
@@ -192,6 +200,41 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
             <Mya tamanho={MYA_NO_CARTAO} />
           </View>
         </View>
+        {janela}
+        {plus}
+      </>
+    );
+  }
+
+  if (jeito === 'balao') {
+    const curto = !G?.plus && c.botao.length <= 18;
+    return (
+      <>
+        {balao.aberto ? (
+          <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={[s.balao, { backgroundColor: cores.superficie, borderColor: cores['mya-1'], shadowColor: modo === 'escuro' ? cores.fundo : cores.texto, shadowOpacity: modo === 'escuro' ? 0.6 : 0.12 }]}>
+            <View style={s.balaoTopo}>
+              <Text style={[s.balaoRotulo, { color: cores['texto-suave'] }]}>{c.titulo}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Fechar o balão da Mya" onPress={balao.fechar} hitSlop={8} style={s.balaoFechar}>
+                <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+              </Pressable>
+            </View>
+            <Text style={[s.balaoTexto, { color: cores.texto }]}>{frase}</Text>
+            <View style={s.balaoBotoes}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={G?.plus ? 'Ver o que o Plus faz' : curto ? `${c.botao} com a Mya` : `Ver a ideia da Mya: ${c.fato}`}
+                onPress={() => (G?.plus || curto ? tocar() : setAberto(true))}
+                style={[s.balaoBotao, { backgroundColor: cores.acao }]}>
+                <Text style={[s.balaoBotaoTexto, { color: cores['acao-texto'] }]}>{G?.plus ? G.botao : curto ? c.botao : 'Ver'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={[s.balaoBotao, s.balaoContorno, { borderColor: cores.borda }]}>
+                <Text style={[s.balaoBotaoTexto, { color: cores.texto }]}>Agora não</Text>
+              </Pressable>
+            </View>
+            {/* a pontinha do balão, apontando para a Mya */}
+            <View style={[s.balaoPonta, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]} />
+          </Animated.View>
+        ) : null}
         {janela}
         {plus}
       </>
@@ -298,5 +341,27 @@ const s = StyleSheet.create({
   linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
   linhaBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   linhaFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
+  /* o balão: opaco (o texto de trás não aparece), contorno fino na cor da Mya e uma sombra curta; a ponta embaixo, à direita */
+  balao: {
+    borderWidth: 1,
+    borderRadius: RAIO_SEDA.cartao,
+    borderBottomRightRadius: tam(6),
+    paddingLeft: ESPACO_SEDA[4],
+    paddingRight: ESPACO_SEDA[3],
+    paddingTop: ESPACO_SEDA[3],
+    paddingBottom: ESPACO_SEDA[3],
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  balaoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
+  balaoRotulo: { flex: 1, fontSize: tam(13), fontFamily: FONTE.regular },
+  balaoFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, marginVertical: -ESPACO_SEDA[2], marginRight: -ESPACO_SEDA[2], alignItems: 'center', justifyContent: 'center' },
+  balaoTexto: { marginTop: tam(2), fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.regular },
+  balaoBotoes: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
+  balaoBotao: { minHeight: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
+  balaoContorno: { borderWidth: 1 },
+  balaoBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
+  balaoPonta: { position: 'absolute', right: -tam(7), bottom: tam(14), width: tam(12), height: tam(12), borderTopWidth: 1, borderRightWidth: 1, borderTopRightRadius: tam(3), transform: [{ rotate: '45deg' }] },
   bolhaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.media },
 });

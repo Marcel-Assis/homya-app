@@ -1,36 +1,52 @@
-/* Para onde a Mya flutuante olha (Gus 11/12/2026: "faz a Mya olhar pra seção aberta"): os olhos dela apontam para a aba acesa do
-   menu de baixo. O menu diz qual aba está acesa (definirAbaAcesa, no MenuBrilho); a Mya flutuante lê (useAbaAcesa) e converte em
-   direção com olharParaAba. A direção vai de -1 a 1 em x (esquerda, direita) e em y (cima, baixo); o desenho move os olhos um pouco. */
+/* Para onde a Mya flutuante olha (Gus 11/12/2026: "é pra olhar pra página e acompanhar a rolagem com os olhos, enquanto pisca").
+   Parada, ela olha para a página, à esquerda dela e um pouco para cima. Quando a página rola, os olhos seguem o conteúdo: ele sobe
+   (rolando para baixo), ela olha para cima; ele desce, ela olha para baixo. Logo que a rolagem para, os olhos voltam a descansar na
+   página. Enquanto o balão de sugestão está aberto, ela olha para ele. A direção vai de -1 a 1 em x (esquerda, direita) e em y
+   (cima, baixo); o desenho (Mya.tsx) leva os olhos até lá aos poucos e continua piscando. */
 import { useSyncExternalStore } from 'react';
 
-type AbaAcesa = { i: number; n: number };
-let atual: AbaAcesa = { i: -1, n: 0 };
-const ouvintes = new Set<() => void>();
+export type Olhar = { x: number; y: number };
+export const OLHAR_NA_PAGINA: Olhar = { x: -0.75, y: -0.3 };
+export const OLHAR_NO_BALAO: Olhar = { x: -1, y: 0.15 };
+/* sem rolar por este tempo, os olhos voltam a descansar na página */
+export const DESCANSO_MS = 260;
 
-export function definirAbaAcesa(i: number, n: number) {
-  if (atual.i === i && atual.n === n) return;
-  atual = { i, n };
-  for (const f of ouvintes) f();
+/* a rolagem de agora (y) e a de antes viram uma direção: quanto mais rápido, mais para cima ou para baixo, até o limite */
+export function olharDaRolagem(antes: number, agora: number): Olhar {
+  const passo = agora - antes;
+  if (Math.abs(passo) < 1) return OLHAR_NA_PAGINA;
+  const y = -Math.max(-1, Math.min(1, passo / 14));
+  return { x: -0.55, y };
 }
 
-export function useAbaAcesa(): AbaAcesa {
+let atual: Olhar = OLHAR_NA_PAGINA;
+let ultimoY = 0;
+let descanso: ReturnType<typeof setTimeout> | undefined;
+const ouvintes = new Set<() => void>();
+const trocar = (o: Olhar) => {
+  if (o.x === atual.x && o.y === atual.y) return;
+  atual = o;
+  ouvintes.forEach(f => f());
+};
+
+/* a TelaSeda avisa a cada passo da rolagem */
+export function olharAoRolar(y: number) {
+  trocar(olharDaRolagem(ultimoY, y));
+  ultimoY = y;
+  clearTimeout(descanso);
+  descanso = setTimeout(() => trocar(OLHAR_NA_PAGINA), DESCANSO_MS);
+}
+/* trocou de aba: começa olhando a página */
+export function olharNaPagina(y = 0) {
+  ultimoY = y;
+  clearTimeout(descanso);
+  trocar(OLHAR_NA_PAGINA);
+}
+
+export function useOlharDaRolagem(): Olhar {
   return useSyncExternalStore(
-    f => {
-      ouvintes.add(f);
-      return () => {
-        ouvintes.delete(f);
-      };
-    },
+    f => (ouvintes.add(f), () => void ouvintes.delete(f)),
     () => atual,
     () => atual,
   );
-}
-
-/* A Mya fica no canto direito, acima do +; o menu ocupa a largura da tela, com as abas lado a lado. Da Mya (x = largura - dx,
-   y = 0) até o meio da aba i (x = largura × (i + 0,5) / n, y = abaixo), a direção normalizada. Sem aba acesa, olha para a frente. */
-export function olharParaAba(i: number, n: number, largura: number, deDaDireita = 44, abaixo = 110): { x: number; y: number } {
-  if (i < 0 || n <= 0 || largura <= 0) return { x: 0, y: 0 };
-  const dx = (largura * (i + 0.5)) / n - (largura - deDaDireita);
-  const d = Math.hypot(dx, abaixo);
-  return { x: dx / d, y: abaixo / d };
 }

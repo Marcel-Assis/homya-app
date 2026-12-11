@@ -1600,3 +1600,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a coluna parecer estreita demais em telas grandes, ou se quem usa no computador pedir mais atalhos.
+- id: DEC-M-078
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Pôr um brilho atrás da Mya flutuante" (projeto Homya): "ok" ao brilho (00:18Z), "olhar pra página e acompanhar a rolagem com os olhos, enquanto pisca" (00:28Z) e "gostei assim no lugar do cartão fixo, pode substituir e aumentar o leque de sugestões" (00:27Z), sobre os prints em project-files/mya-brilho'
+  texto: 'A Mya flutuante das abas ganha um brilho suave atrás dela, na cor da casa (sem filtro de desfoque; parado com menos movimento; fora no Grátis), e olha para a página: os olhos seguem a rolagem e voltam a descansar quando ela para, sem deixar de piscar. A ideia da Mya sai do cartão fixo abaixo do cartão principal e vira um balão de fala que sai da Mya flutuante, com o botão da ideia, "Agora não" (30 dias) e o X (fecha até voltar à aba); abre ao entrar na aba e fecha na primeira rolagem para baixo. Enquanto o balão está aberto, ela olha para ele. No computador, sem a Mya flutuante, a ideia segue no cartão. O leque de ideias cresce com casos do dia a dia, de urgência baixa, para a Mya ter sempre o que sugerir.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o balão cobrir o que a pessoa quer ver logo ao abrir a aba, ou se as ideias do dia a dia parecerem repetidas.

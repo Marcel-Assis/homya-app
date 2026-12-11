@@ -3,7 +3,7 @@
    letras pequenas, a saudação grande e fina, e o conteúdo com margem de 16 px. Embaixo, espaço para o menu de vidro.
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
-import { useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
 import { Bell } from 'lucide-react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -21,7 +21,7 @@ import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { MOV, useMenosMovimento } from './Movimento';
-import { Mya, olharParaAba, useAbaAcesa, useMyaAcesa } from './mya';
+import { Mya, OLHAR_NO_BALAO, olharAoRolar, olharNaPagina, useMyaAcesa, useOlharDaRolagem } from './mya';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
@@ -49,10 +49,18 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
+  /* o balão da Mya flutuante (Gus 11/12/2026: no lugar do cartão fixo de sugestão): a peça que monta o balão (CartaoSugestaoIA
+     jeito="balao") lê useBalaoDaMya para saber se está aberto. Abre ao entrar na aba e fecha na primeira rolagem para baixo */
+  balao?: ReactNode;
 };
 
+/* O balão da Mya: aberto = à vista; fechar = o X (só até voltar à aba); tem = a peça avisa que achou uma ideia (a Mya olha para ela) */
+type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void };
+const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {} });
+export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela }: Props) {
+
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, balao }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -63,10 +71,19 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
     scheduleOnRN(aoRolar, e.contentOffset.y);
+    scheduleOnRN(olharAoRolar, e.contentOffset.y);
     if (aoRolarTela) scheduleOnRN(aoRolarTela);
   });
+  /* o balão abre ao entrar na aba e fecha quando a pessoa rola para baixo (o + e a Mya somem; o balão não volta com eles) */
+  const [balaoAberto, setBalaoAberto] = useState(true);
+  const [temBalao, setTemBalao] = useState(false);
+  const escondido = useMaisEscondido();
   useEffect(() => {
-    const aoEntrar = () => mostrarMais();
+    if (escondido) setBalaoAberto(false);
+  }, [escondido]);
+  const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAberto, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAberto]);
+  useEffect(() => {
+    const aoEntrar = () => (mostrarMais(), olharNaPagina(), setBalaoAberto(true));
     if (nav.isFocused()) aoEntrar();
     return nav.addListener('focus', aoEntrar);
   }, [nav]);
@@ -130,7 +147,16 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
       </SobeComTeclado>
       {/* a Mya flutuante fica logo acima do +, no canto do polegar (Gus 10/12/2026); o + voltou ao lugar de sempre, logo acima do menu */}
       {ia && !computador ? (
-        <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3]} aoTocar={ia.aoTocar} />
+        <>
+          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3]} aoTocar={ia.aoTocar} olhaOBalao={balaoAberto && temBalao} />
+          {balao ? (
+            <ContextoDoBalao.Provider value={contextoDoBalao}>
+              <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] }]}>
+                {balao}
+              </View>
+            </ContextoDoBalao.Provider>
+          ) : null}
+        </>
       ) : fixo ? (
         <Embaixo baixo={computador ? ESPACO_SEDA[6] : insets.bottom + BAIXO_DO_CAMPO_IA}>
           <View style={[s.fixo, computador && s.coluna]}>{fixo}</View>
@@ -160,17 +186,16 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
    pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Some e volta com o + ao rolar.
    O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
 const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
-function MyaFlutuante({ baixo, aoTocar }: { baixo: number; aoTocar: () => void }) {
+function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean }) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
     v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
-  /* ela olha para a aba aberta do menu (Gus 11/12/2026) */
-  const { width } = useWindowDimensions();
-  const aba = useAbaAcesa();
-  const olhar = olharParaAba(aba.i, aba.n, width, 16 + TAMANHO_DO_FLUTUANTE / 2, TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] + MENU_SEDA.altura / 2);
+  /* ela olha para a página e segue a rolagem com os olhos (Gus 11/12/2026, olhar.ts) */
+  const daRolagem = useOlharDaRolagem();
+  const olhar = olhaOBalao ? OLHAR_NO_BALAO : daRolagem;
   return (
     <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
       <Pressable
@@ -263,6 +288,8 @@ const s = StyleSheet.create({
   topoComputador: { justifyContent: 'flex-end' },
   coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
   myaFlutuante: { position: 'absolute', right: 16 },
+  /* o balão fica à esquerda da Mya, com a ponta apontando para ela (a margem da direita = a Mya e um respiro) */
+  balao: { position: 'absolute', left: ESPACO_SEDA[4], right: 16 + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] },
   myaBotao: { width: TAMANHO_DO_FLUTUANTE, height: TAMANHO_DO_FLUTUANTE, borderRadius: TAMANHO_DO_FLUTUANTE / 2, overflow: 'visible' },
   /* o desenho é maior que o corpo (estrela e brilho em volta): o corpo (x 44 a 156, y 62 a 154 em 200) cai em cima do botão */
   brilho: { position: 'absolute', left: -ALCANCE_DO_BRILHO, top: -ALCANCE_DO_BRILHO, width: LADO_DO_BRILHO, height: LADO_DO_BRILHO },

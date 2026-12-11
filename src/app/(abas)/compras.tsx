@@ -30,6 +30,7 @@ import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -57,6 +58,7 @@ export default function Compras() {
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
+  const computador = useComputador();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
@@ -71,6 +73,7 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="compras" jeito="balao" /> : undefined}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
@@ -102,6 +105,7 @@ export default function Compras() {
 }
 
 function ListaMercado({ comIA }: { comIA: boolean }) {
+  const computador = useComputador();
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -307,7 +311,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
-      {comIA ? <CartaoSugestaoIA tela="compras" /> : null}
+      {comIA && computador ? <CartaoSugestaoIA tela="compras" /> : null}
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>

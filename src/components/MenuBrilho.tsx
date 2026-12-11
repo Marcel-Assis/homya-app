@@ -32,7 +32,6 @@ import { useComputador } from '@/tema/largura';
 import { useIALiberada } from '@/dados/homya2';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useRouter } from 'expo-router';
-import { definirAbaAcesa } from '@/components/ui/mya';
 
 /* a altura do menu de vidro mais a folga dele até a borda de baixo */
 export const ALTURA_MENU = MENU_SEDA.altura + 8;
@@ -182,11 +181,6 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   useEffect(() => {
     r.value = menos ? (recolhido ? 1 : 0) : withTiming(recolhido ? 1 : 0, { duration: MOV.normal, easing: MOV.saida });
   }, [recolhido, menos, r]);
-  /* a Mya flutuante olha para a aba acesa (Gus 11/12/2026): o menu diz qual é, na ordem em que aparecem */
-  const visiveis = semDinheiro ? ORDEM.filter(n => n !== 'financas') : ORDEM;
-  const acesa = ORDEM.includes(atual) ? atual : (dona ?? atual);
-  const iAcesa = visiveis.indexOf(acesa);
-  useEffect(() => definirAbaAcesa(iAcesa, visiveis.length), [iAcesa, visiveis.length]);
   const descer = useAnimatedStyle(() => ({ opacity: 1 - r.value, transform: [{ translateY: r.value * (ALTURA_MENU + MENU_SEDA.subidaDoHoje + 24) }] }));
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */

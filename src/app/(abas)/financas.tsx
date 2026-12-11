@@ -23,6 +23,7 @@ import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaRecolhida, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
+import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
@@ -198,6 +199,7 @@ export default function Financas() {
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
+  const computador = useComputador();
   const guardar = useGuardar(vista);
   const comCasa = varios;
   const moradorDe = (u: string | null | undefined) =>
@@ -382,6 +384,7 @@ export default function Financas() {
 
   return (
     <TelaSeda
+      balao={comIA && !computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="balao" /> : undefined}
       contexto="Finanças"
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
@@ -531,7 +534,7 @@ export default function Financas() {
           </CartaoVidro>
 
           {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
-          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
+          {comIA && computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
 
           {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
           {fechou && k === agora ? (

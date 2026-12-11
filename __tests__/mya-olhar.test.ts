@@ -1,21 +1,18 @@
-import { olharParaAba } from '@/components/ui/mya/olhar';
+import { OLHAR_NA_PAGINA, olharDaRolagem } from '@/components/ui/mya/olhar';
 
-describe('a Mya flutuante olha para a aba aberta', () => {
-  it('olha para a esquerda e para baixo na primeira aba', () => {
-    const o = olharParaAba(0, 5, 375, 44, 110);
-    expect(o.x).toBeLessThan(-0.9);
-    expect(o.y).toBeGreaterThan(0);
+describe('a Mya flutuante olha para a página e segue a rolagem', () => {
+  it('parada, olha para a página (à esquerda dela)', () => {
+    expect(olharDaRolagem(300, 300)).toEqual(OLHAR_NA_PAGINA);
+    expect(OLHAR_NA_PAGINA.x).toBeLessThan(0);
   });
-  it('olha quase reto para baixo na última aba, que fica embaixo dela', () => {
-    const o = olharParaAba(4, 5, 375, 44, 110);
-    expect(Math.abs(o.x)).toBeLessThan(0.3);
-    expect(o.y).toBeGreaterThan(0.9);
+  it('rolando para baixo, o conteúdo sobe e ela olha para cima', () => {
+    expect(olharDaRolagem(100, 110).y).toBeLessThan(0);
   });
-  it('a direção tem tamanho 1', () => {
-    const o = olharParaAba(2, 5, 375);
-    expect(Math.hypot(o.x, o.y)).toBeCloseTo(1);
+  it('rolando para cima, ela olha para baixo', () => {
+    expect(olharDaRolagem(110, 100).y).toBeGreaterThan(0);
   });
-  it('sem aba acesa, olha para a frente', () => {
-    expect(olharParaAba(-1, 5, 375)).toEqual({ x: 0, y: 0 });
+  it('rolagem rápida não passa do limite', () => {
+    expect(olharDaRolagem(0, 500).y).toBe(-1);
+    expect(olharDaRolagem(500, 0).y).toBe(1);
   });
 });
