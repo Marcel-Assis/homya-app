@@ -3056,6 +3056,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/recursos-opcionais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/redesenho-etapa1.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3165,6 +3169,10 @@
    "justificativa": "Teste"
   },
   "plugins/http-da-sefaz.js": {
+   "modulo": "ferramentas",
+   "soPeloModulo": true
+  },
+  "plugins/recursos-opcionais.js": {
    "modulo": "ferramentas",
    "soPeloModulo": true
   },
@@ -6321,10 +6329,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 680,
+   "total": 682,
    "ligados": 422,
-   "justificados": 184,
-   "soPeloModulo": 74,
+   "justificados": 185,
+   "soPeloModulo": 75,
    "semClassificacao": 0
   }
  }
