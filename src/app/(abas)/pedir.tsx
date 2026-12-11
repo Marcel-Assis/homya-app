@@ -61,7 +61,11 @@ import { useIALiberada } from '@/dados/homya2';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { BotaoMaisPedidos } from '@/components/eu/BotaoMaisPedidos';
 import { mostraMaisPedidos } from '@/dados/regras/loja';
-import { planoDe, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
+import { limite, planoDe, presenteLivre, textoDoConvite, usado } from '@/dados/regras/planos';
+import { deUmaVez, foraDoLimite, semRepetir } from '@/dados/regras/anotar';
+import { responderBasica, textoDoAnotado, textoDoForaDoLimite, type ModeloDoPlus } from '@/dados/regras/myaBasica';
+import { usePerfil } from '@/dados/perfil';
+import { hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -177,6 +181,34 @@ function TextoCrescente({ texto, de = 0, estilo, aoMostrar, aoAcabar }: { texto:
   }, [n, texto.length, menos]);
   useEffect(() => aoMostrar?.(n), [n, aoMostrar]);
   return <Text style={estilo}>{menos ? texto : texto.slice(0, n)}</Text>;
+}
+
+/* a conversa da Mya básica do Grátis (DEC-M-078): fica só nesta tela, sem ir à IA; o que foi anotado tem Desfazer */
+type MsgBasica =
+  | { id: string; papel: 'pessoa'; texto: string }
+  | { id: string; papel: 'mya'; texto: string; desfazer?: () => void; desfeito?: boolean }
+  | { id: string; papel: 'plus'; modelo: ModeloDoPlus };
+
+/* o pedido que pede pensamento, no Grátis: como a Mya faria no Plus (modelo fixo pelo assunto) e o convite */
+function CartaoDoModelo({ modelo, botao, aoConvite }: { modelo: ModeloDoPlus; botao: string | null; aoConvite: () => void }) {
+  const { cores } = useSeda();
+  return (
+    <CartaoVidro>
+      <View style={{ gap: ESPACO_SEDA[3] }}>
+        <Text style={[s.p, { color: cores.texto }]}>Essa eu monto no Plus. Ficaria assim:</Text>
+        {modelo.linhas.map(([t, d]) => (
+          <View key={t} style={s.itemExemplo}>
+            <View style={[s.faixaModelo, { backgroundColor: cores.marca }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.itemExemploTexto, { color: cores.texto }]}>{t}</Text>
+              <Text style={[s.nota, { color: cores['texto-suave'] }]}>{d}</Text>
+            </View>
+          </View>
+        ))}
+        {botao ? <BotaoSeda titulo={botao} onPress={aoConvite} /> : <Text style={[s.p, { color: cores['texto-suave'] }]}>Assine pelo app do Homya no celular.</Text>}
+      </View>
+    </CartaoVidro>
+  );
 }
 
 function ExemploDaConversa() {
@@ -428,7 +460,9 @@ export default function Pedir() {
   const aviso = useAviso();
   const liberado = useIALiberada();
   const [planos, setPlanos] = useState(false);
-  const { dados, eu, casaId, recarregar, carregando } = useDados();
+  const { dados, eu, casaId, recarregar, carregando, anotar } = useDados();
+  const { ligados, plano } = usePerfil();
+  const [basica, setBasica] = useState<MsgBasica[]>([]);
   const { criar } = useHabitos();
   const [ms, setMs] = useState<MensagemChat[]>([]);
   const [texto, setTexto] = useState('');
@@ -573,7 +607,7 @@ export default function Pedir() {
   const campoDoChat = useRef<ComponentRef<typeof TextInput>>(null);
   useEffect(() => {
     if (!querFoco || aceito === null) return;
-    const podeEscrever = aceito && liberado && !semIA && !linhaUso?.acabou;
+    const podeEscrever = liberado && (semIA || (aceito && !linhaUso?.acabou));
     if (!podeEscrever) {
       setQuerFoco(false);
       soltarCampoDePassagem();
@@ -632,6 +666,30 @@ export default function Pedir() {
     mudar(() => conversa);
     setTexto('');
     await responder(conversa);
+  };
+  /* a Mya básica do Grátis (DEC-M-078): o simples é anotado aqui, sem IA e sem gastar nada; o resto mostra o Plus.
+     O limite do Grátis vale como no Anotar: o que passa fica de fora, e o que se repete além do limite entra de uma vez */
+  const enviarBasica = (t = texto) => {
+    const limpo = t.trim();
+    if (!limpo || fala.ouvindo || limpo.length > MAX_LETRAS || !eu) return;
+    const lista = dados.compras.filter(c => !c.checked).map(c => c.title);
+    const r = responderBasica(limpo, { lista, frequentes: [], contas: dados.contas.map(c => c.title) });
+    const pessoa: MsgBasica = { id: `b${Date.now()}p`, papel: 'pessoa', texto: limpo };
+    setTexto('');
+    if (r.tipo === 'plus') return setBasica(x => [...x, pessoa, { id: `b${Date.now()}m`, papel: 'plus', modelo: r.modelo }]);
+    const folga = (k: string) => limite(k, ligados, plano) - usado(k, eu, dados, hojeStr());
+    const fora = foraDoLimite(r.partes, folga);
+    const uma = deUmaVez(r.partes, folga);
+    const entram = r.partes.map((p, i) => (uma.has(i) ? semRepetir(p) : p)).filter((_, i) => !fora.has(i));
+    const feito = entram.length ? anotar(entram) : null;
+    const textoMya = [entram.length ? textoDoAnotado(entram) : '', fora.size ? textoDoForaDoLimite(fora.size) : ''].filter(Boolean).join(' ');
+    setBasica(x => [...x, pessoa, { id: `b${Date.now()}m`, papel: 'mya', texto: textoMya, desfazer: feito?.n ? feito.desfazer : undefined }]);
+  };
+  const desfazerBasica = (id: string) => {
+    const m = basica.find(x => x.id === id);
+    if (!m || m.papel !== 'mya' || !m.desfazer || m.desfeito) return;
+    m.desfazer();
+    setBasica(x => x.map(y => (y.id === id ? { ...y, desfeito: true } : y)));
   };
   /* a sugestão tocada no Hoje chega como ?pedido= e vai sozinha, uma vez, depois que a conversa guardada foi lida */
   /* vez: cada toque no Hoje é uma navegação nova (a tela fica montada entre as visitas), então o mesmo pedido pode ir de novo */
@@ -868,7 +926,7 @@ export default function Pedir() {
         }}
         contentContainerStyle={{ paddingTop: ESPACO_SEDA[2], paddingHorizontal: lado, paddingBottom: ESPACO_SEDA[6], gap: ESPACO_SEDA[5] }}>
         {/* o título só com a conversa vazia: conversando, o espaço é da conversa (Gus 10/12/2026) */}
-        {!ms.length || semIA ? (
+        {(semIA ? !basica.length : !ms.length) ? (
           <View>
             <Mya tamanho={tam(100)} momento={fala.ouvindo ? 'ouvindo' : 'esperando'} estilo={s.myaGrande} />
             <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
@@ -881,6 +939,38 @@ export default function Pedir() {
           /* a IA é do Plus (Gus 06/12/2026): no Grátis, um exemplo de conversa apagado (o que a pessoa está perdendo, Gus 20:02Z)
              e o convite embaixo; na web não há compra, então só o texto */
           <>
+            <CartaoVidro>
+              <Text style={[s.p, { color: cores['texto-suave'] }]}>
+                No Grátis, eu anoto o simples: compras, contas, tarefas e lembretes. Montar, planejar e cuidar da casa por vocês é do Plus.
+              </Text>
+            </CartaoVidro>
+            {basica.map(m =>
+              m.papel === 'pessoa' ? (
+                <View key={m.id} style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
+                  <Text style={[s.p, { color: cores.texto }]}>{m.texto}</Text>
+                </View>
+              ) : m.papel === 'mya' ? (
+                <RespostaDaMya key={m.id}>
+                  <Text style={[s.p, { color: cores.texto }]}>{m.texto}</Text>
+                  {m.desfazer ? (
+                    m.desfeito ? (
+                      <Text style={[s.nota, { color: cores['texto-suave'] }]}>Desfeito.</Text>
+                    ) : (
+                      <Pressable accessibilityRole="button" accessibilityLabel="Desfazer o que a Mya anotou" onPress={() => desfazerBasica(m.id)} style={s.desfazerBasica} hitSlop={8}>
+                        <Check color={cores.marca} size={tam(16)} strokeWidth={2.4} />
+                        <Text style={[s.nota, { color: cores['texto-suave'] }]}>Feito · Desfazer</Text>
+                      </Pressable>
+                    )
+                  ) : null}
+                </RespostaDaMya>
+              ) : (
+                <RespostaDaMya key={m.id}>
+                  <CartaoDoModelo modelo={m.modelo} botao={Platform.OS === 'web' ? null : textoDoConvite(presenteLivre(dados.perfil.planos))} aoConvite={() => setPlanos(true)} />
+                </RespostaDaMya>
+              ),
+            )}
+            {basica.length ? null : (
+            <>
             <ExemploDaConversa />
           <CartaoVidro>
             <View style={{ gap: ESPACO_SEDA[3] }}>
@@ -895,6 +985,8 @@ export default function Pedir() {
               )}
             </View>
           </CartaoVidro>
+            </>
+            )}
           </>
         ) : !ms.length ? (
           <>
@@ -1028,7 +1120,7 @@ export default function Pedir() {
         ) : null}
       </ScrollView>
 
-      {liberado && !semIA ? (
+      {liberado ? (
         <Animated.View style={[{ paddingHorizontal: lado }, rodapeAnim]}>
           <ContornoNeon raio={RAIO_SEDA.campo} forte={focado} vivo>
             <CartaoVidro estilo={[{ borderRadius: RAIO_SEDA.campo }, focado ? { borderColor: cores['texto-suave'], borderTopColor: cores['texto-suave'] } : null]}>
@@ -1058,7 +1150,7 @@ export default function Pedir() {
                     trocarRodape(false);
                   }}
                   maxLength={MAX_LETRAS + 50}
-                  onSubmitEditing={() => enviar()}
+                  onSubmitEditing={() => (semIA ? enviarBasica() : enviar())}
                   /* mais de uma linha: o campo cresce com 12 px de folga em cima e embaixo e as linhas a 1,4 (Gus 10/12/2026) */
                   style={[s.entrada, SEM_CONTORNO, { color: cores.texto }, varias ? s.entradaVarias : null, varias && alturaCampo && !linhaUso?.acabou ? { height: Math.min(ALTURA_MAXIMA_DO_CAMPO, alturaCampo) } : null]}
                 />
@@ -1082,7 +1174,7 @@ export default function Pedir() {
                   accessibilityLabel="Enviar"
                   accessibilityState={{ disabled: !pode, busy: pensando }}
                   disabled={!pode}
-                  onPress={() => enviar()}
+                  onPress={() => (semIA ? enviarBasica() : enviar())}
                   style={s.enviar}>
                   <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
                   {pode ? (
@@ -1174,6 +1266,8 @@ const s = StyleSheet.create({
   seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   proposta: { marginTop: 0 },
   itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },
+  faixaModelo: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  desfazerBasica: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[1], minHeight: 44, alignSelf: 'flex-start' },
   itemExemploTexto: { flex: 1, fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   botaoExemplo: { alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: RAIO_SEDA.campo, marginTop: ESPACO_SEDA[1] },
   propostaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },

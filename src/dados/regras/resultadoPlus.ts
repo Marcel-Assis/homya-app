@@ -76,6 +76,34 @@ export function textoGuardados(contas: number, gastos: number, mes: string) {
   const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
   return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
 }
+/* Finanças guardada (Gus 11/12/2026, C-02, DEC-M-079): depois do presente, a aba mostra o que a casa já anotou, fechado e inteiro.
+   Os números são contagens do que a casa fez (não análise, DEC-M-063): contas guardadas, quanto foi anotado no mês e quantas
+   contas foram pagas no mês. k = o mês (AAAA-MM-01) */
+export function guardadoDaCasa(
+  contas: { active?: boolean | null }[],
+  pagamentos: { month: string; paid: boolean | null; amount: number | null }[],
+  gastos: { day: string; amount: number }[],
+  k: string,
+) {
+  const doMes = pagamentos.filter(p => p.month === k && p.paid);
+  const anotado = doMes.reduce((a, p) => a + (p.amount || 0), 0) + gastos.filter(g => String(g.day).startsWith(k.slice(0, 7))).reduce((a, g) => a + g.amount, 0);
+  return { contas: contas.filter(c => c.active !== false).length, anotado: Math.round(anotado * 100) / 100, pagas: doMes.length };
+}
+/* um exemplo real do que abre: quem pagou o quê no mês (contas pagas e gastos), a maior primeiro; vazio sem ninguém */
+export function quemPagouNoMes(
+  pagamentos: { month: string; paid: boolean | null; paid_by: string | null; amount: number | null }[],
+  gastos: { user_id: string; day: string; amount: number }[],
+  k: string,
+) {
+  const v: Record<string, number> = {};
+  for (const p of pagamentos) if (p.month === k && p.paid && p.paid_by) v[p.paid_by] = (v[p.paid_by] || 0) + (p.amount || 0);
+  for (const g of gastos) if (String(g.day).startsWith(k.slice(0, 7))) v[g.user_id] = (v[g.user_id] || 0) + g.amount;
+  return Object.entries(v)
+    .filter(([, x]) => x > 0)
+    .map(([user_id, x]) => ({ user_id, v: Math.round(x * 100) / 100 }))
+    .sort((a, b) => b.v - a.v);
+}
+
 /* o presente de 14 dias (DEC-M-064: sai o "7 dias grátis") */
 export const RISCO_ZERO = `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.`;
 

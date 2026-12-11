@@ -22,7 +22,7 @@ import { quemDeve, totalDoMes } from '@/dados/regras/dinheiro';
 import { corDoTipo, fraseDoAcerto } from '@/dados/regras/dinheiroSeda';
 import { CaixaDaPerda } from '@/components/eu/CaixaDaPerda';
 import { linhaDoPresente, presenteLivre, textoDoConvite } from '@/dados/regras/planos';
-import { diasParaFecharOMes, precoEnquadrado, textoGuardados } from '@/dados/regras/resultadoPlus';
+import { diasParaFecharOMes, guardadoDaCasa, precoEnquadrado, quemPagouNoMes, textoGuardados } from '@/dados/regras/resultadoPlus';
 import { brl, hojeStr, mesChave, nomeMes, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -56,7 +56,9 @@ export function TelaFinancasNoPlus({ contexto }: { contexto: string }) {
   const [aberta, setAberta] = useState(false);
   const [fimAVista, setFimAVista] = useState(false);
   const { dados } = useDados();
-  const convite = textoDoConvite(presenteLivre(dados.perfil.planos));
+  /* depois do presente, o botão abre o que está guardado (DEC-M-079) */
+  const livre = presenteLivre(dados.perfil.planos);
+  const convite = livre ? textoDoConvite(true) : 'Abrir com o Plus';
   const fim = useRef<ComponentRef<typeof View>>(null);
   const { height } = useWindowDimensions();
   const conferir = useCallback(() => fim.current?.measureInWindow((_x: number, y: number) => setFimAVista(y < height - 140)), [height]);
@@ -101,8 +103,53 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
   const guardados = textoGuardados(d0.contas.filter(c => c.active !== false).length, d0.gastos.filter(x => String(x.day).startsWith(k.slice(0, 7))).length, mes);
   const faltam = diasParaFecharOMes(hoje);
   const livre = presenteLivre(dados.perfil.planos);
+  /* depois do presente (ou de um Plus que acabou), com algo anotado: o dinheiro da casa guardado, fechado e inteiro (DEC-M-079, print 2) */
+  const g = guardadoDaCasa(d0.contas, d0.pagamentos, d0.gastos, k);
+  const quem = quemPagouNoMes(d0.pagamentos, d0.gastos, k).slice(0, 3);
+  const guardado = !livre && !!guardados;
   return (
     <View style={s.tudo}>
+      {guardado ? (
+        <>
+          <View style={s.alto}>
+            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>GUARDADO PARA VOCÊS</Text>
+            <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
+              O dinheiro da casa continua aqui, só está fechado
+            </Text>
+            <Text style={[s.sub, { color: cores['texto-suave'] }]}>Nada foi apagado. Assinou, volta tudo como estava.</Text>
+          </View>
+          <View style={s.numeros}>
+            {(
+              [
+                [String(g.contas), g.contas === 1 ? 'conta guardada' : 'contas guardadas'],
+                [brl(g.anotado), `anotados em ${mes}`],
+                [String(g.pagas), g.pagas === 1 ? `conta paga em ${mes}` : `contas pagas em ${mes}`],
+              ] as const
+            ).map(([n, t]) => (
+              <View key={t} style={[s.numero, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+                <Text style={[s.numeroValor, { color: cores.texto }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {n}
+                </Text>
+                <Text style={[s.nota, { color: cores['texto-suave'] }]}>{t}</Text>
+              </View>
+            ))}
+          </View>
+          {quem.length ? (
+            <CartaoVidro>
+              <Text style={[s.blocoRotulo, { color: cores['texto-suave'] }]}>UM EXEMPLO DO QUE ABRE</Text>
+              <Text style={[s.linhaTitulo, s.quemTitulo, { color: cores.texto }]}>{`Quem pagou o quê em ${mes}`}</Text>
+              {quem.map(x => (
+                <View key={x.user_id} style={s.quemLinha}>
+                  <Text style={[s.linhaTitulo, s.flex, { color: cores.texto }]}>{curto(x.user_id)}</Text>
+                  <Text style={[s.linhaTitulo, { color: cores.texto, fontFamily: FONTE.semi }]}>{brl(x.v)}</Text>
+                </View>
+              ))}
+              <Text style={[s.nota, { color: cores['texto-suave'] }]}>Com os números de vocês, não um exemplo pronto.</Text>
+            </CartaoVidro>
+          ) : null}
+        </>
+      ) : (
+      <>
       <View style={s.alto}>
         <Text style={[s.rotulo, { color: cores.marca }]}>NO HOMYA PLUS</Text>
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
@@ -118,6 +165,8 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
           <Text style={[s.linhaDetalhe, { color: cores['texto-suave'] }]}>Nada foi apagado. Voltam inteiros quando a casa tiver o Plus.</Text>
         </CartaoVidro>
       ) : null}
+      </>
+      )}
 
       <CartaoVidro>
         <Text style={[s.blocoRotulo, { color: cores['texto-suave'] }]}>O QUE O HOMYA FAZ SOZINHO</Text>
@@ -216,7 +265,7 @@ function FinancasNoPlus({ fim, aoExperimentar }: { fim: RefObject<ComponentRef<t
           {faltam <= 1 ? `${Maiuscula(mes)} fecha amanhã.` : `${Maiuscula(mes)} fecha em ${faltam} dias.`} Comece agora e o mês já fecha com tudo no lugar.
         </Text>
         <View style={s.botao}>
-          <BotaoSeda titulo={textoDoConvite(livre)} onPress={aoExperimentar} />
+          <BotaoSeda titulo={livre ? textoDoConvite(true) : 'Abrir com o Plus'} onPress={aoExperimentar} />
         </View>
         <View style={s.teste}>
           {(livre ? linhaDoPresente(hoje, nomeMes, somarDias) : []).map(([quando, oque], i, l) => (
@@ -263,6 +312,11 @@ const s = StyleSheet.create({
   ponto: { width: tam(10), height: tam(10), borderRadius: tam(5), marginTop: tam(5) },
   fio: { width: 2, flex: 1, marginVertical: tam(2) },
   flex: { flex: 1 },
+  numeros: { flexDirection: 'row', gap: ESPACO_SEDA[2] },
+  numero: { flex: 1, borderRadius: tam(14), borderWidth: 1, padding: ESPACO_SEDA[3], gap: ESPACO_SEDA[1] },
+  numeroValor: { fontSize: tam(20), lineHeight: tam(26), fontFamily: FONTE.semi },
+  quemTitulo: { marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[1] },
+  quemLinha: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: ESPACO_SEDA[3] },
   quando: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.media },
   oque: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, paddingBottom: ESPACO_SEDA[3] },
   preco: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, textAlign: 'center' },

@@ -19,6 +19,7 @@ import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
+import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
@@ -296,6 +297,9 @@ export default function Hoje() {
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
           saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}
       <AvisoInstalar />
+
+      {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-080) */}
+      <AvisoDoPresente />
 
       {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
       {comIA ? <CartaoSugestaoIA tela="hoje" /> : null}
