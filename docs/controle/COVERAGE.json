@@ -4885,7 +4885,9 @@
   },
   "src/components/ui/mya/olhar.ts": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "assistente.mya"
+   ]
   },
   "src/components/ui/mya/partes.ts": {
    "modulo": "design-system",
@@ -6295,9 +6297,9 @@
   },
   "arquivos": {
    "total": 675,
-   "ligados": 419,
+   "ligados": 420,
    "justificados": 181,
-   "soPeloModulo": 75,
+   "soPeloModulo": 74,
    "semClassificacao": 0
   }
  }
