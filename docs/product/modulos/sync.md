@@ -88,7 +88,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
+`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
 
 ## Problemas conhecidos (10, das auditorias de 24/11)
 

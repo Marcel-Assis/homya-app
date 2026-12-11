@@ -1,4 +1,4 @@
-/* A Mya básica do Grátis (Gus, 11/12/2026, C-01 da estratégia comercial, DEC-M-078), sem tela, sem rede e sem IA (testada em
+/* A Mya básica do Grátis (Gus, 11/12/2026, C-01 da estratégia comercial, DEC-M-079), sem tela, sem rede e sem IA (testada em
    __tests__/mya-basica.test.ts). No Grátis, a Mya responde sem chamar a IA: o que o Anotar já entende (compras, contas, tarefas,
    compromissos, gastos, anotações) ela anota de graça; o pedido que pede pensamento (montar, organizar, dividir, perguntar) vira o
    exemplo de como ela faria no Plus, com o convite. Os exemplos são modelos fixos por assunto: não inventam números da casa. */

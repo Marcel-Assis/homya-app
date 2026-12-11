@@ -183,7 +183,7 @@ function TextoCrescente({ texto, de = 0, estilo, aoMostrar, aoAcabar }: { texto:
   return <Text style={estilo}>{menos ? texto : texto.slice(0, n)}</Text>;
 }
 
-/* a conversa da Mya básica do Grátis (DEC-M-078): fica só nesta tela, sem ir à IA; o que foi anotado tem Desfazer */
+/* a conversa da Mya básica do Grátis (DEC-M-079): fica só nesta tela, sem ir à IA; o que foi anotado tem Desfazer */
 type MsgBasica =
   | { id: string; papel: 'pessoa'; texto: string }
   | { id: string; papel: 'mya'; texto: string; desfazer?: () => void; desfeito?: boolean }
@@ -667,7 +667,7 @@ export default function Pedir() {
     setTexto('');
     await responder(conversa);
   };
-  /* a Mya básica do Grátis (DEC-M-078): o simples é anotado aqui, sem IA e sem gastar nada; o resto mostra o Plus.
+  /* a Mya básica do Grátis (DEC-M-079): o simples é anotado aqui, sem IA e sem gastar nada; o resto mostra o Plus.
      O limite do Grátis vale como no Anotar: o que passa fica de fora, e o que se repete além do limite entra de uma vez */
   const enviarBasica = (t = texto) => {
     const limpo = t.trim();

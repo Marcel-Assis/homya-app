@@ -1,4 +1,4 @@
-/* A Mya básica do Grátis (DEC-M-078): anota o simples sem IA e mostra o Plus no resto. Hoje é terça, 21/10/2026. */
+/* A Mya básica do Grátis (DEC-M-079): anota o simples sem IA e mostra o Plus no resto. Hoje é terça, 21/10/2026. */
 import { modeloDoPedido, pedeOPlus, responderBasica, textoDoAnotado, textoDoForaDoLimite } from '../src/dados/regras/myaBasica';
 
 const H = '2026-10-21';

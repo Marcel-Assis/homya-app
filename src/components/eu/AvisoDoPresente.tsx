@@ -1,4 +1,4 @@
-/* O aviso honesto antes do fim do presente (Gus 11/12/2026, C-03 da estratégia comercial, DEC-M-080, print 3): nos 2 últimos dias,
+/* O aviso honesto antes do fim do presente (Gus 11/12/2026, C-03 da estratégia comercial, DEC-M-081, print 3): nos 2 últimos dias,
    no Hoje, logo abaixo do cartão principal. Diz a data, que nada é cobrado e o que deixa de ser automático, com os números da casa.
    "Deixar acabar" esconde até o fim (guardado no aparelho). A regra está em regras/planos.ts: presenteAcabando e oQueParaNoGratis */
 import { useEffect, useState } from 'react';

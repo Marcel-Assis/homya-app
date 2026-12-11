@@ -301,7 +301,7 @@ export default function Hoje() {
           saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}
       <AvisoInstalar />
 
-      {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-080) */}
+      {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-081) */}
       <AvisoDoPresente />
 
       {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
