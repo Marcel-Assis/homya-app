@@ -51,7 +51,7 @@ test('a frase do cartão: a posição só com outras casas, e o topo na Lenda', 
 test('a dica fala da marca e do reset', () => {
   expect(dicaDaLiga(R())).toBe('A casa tem 120 pts por morador neste mês. Mais 60 e ela chega à Esmeralda.');
   expect(dicaDaLiga(R({ league: 0, pts: 0 }))).toBe('Conclua tarefas para pontuar. Com 40 pts por morador neste mês, a casa chega à Prata.');
-  expect(dicaDaLiga(R({ league: 9, pts: 1000 }))).toMatch(/voltam para o Bronze/);
+  expect(dicaDaLiga(R({ league: 9, pts: 1000 }))).toBe('A sua casa chegou à Lenda, o topo.');
 });
 
 test('as casas da liga numa lista só, sem zona de queda', () => {
@@ -88,9 +88,14 @@ test('a trilha: as ligas do mês com a marca de cada uma', () => {
 });
 
 test('o fechamento do mês', () => {
-  const [t, f] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 6, pts: 420 }, 'outubro');
+  const [t, f] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 3, pts: 420 }, 'outubro');
   expect(t).toBe('Em outubro, a casa chegou à Liga Rubi');
-  expect(f).toMatch(/^Terminou em 2º entre 6 casas, com 420 pts por morador\./);
+  expect(f).toMatch(/^Terminou em 2º entre 3 casas, com 420 pts por morador\./);
+  expect(f).not.toMatch(/Bronze/);
+  // a liga em grupos (v212): o lugar no grupo e quem sobe e desce, sem voltar ao Bronze
+  const [t2, f2] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 20, pts: 420 }, 'outubro');
+  expect(t2).toBe('Em outubro, a casa terminou em 2º no grupo da Liga Rubi');
+  expect(f2).toMatch(/ninguém volta ao Bronze/);
   expect(textoDoMes({ month: '2026-10-01', league: 9, pos: null, houses: null, pts: 1010 }, 'outubro')[0]).toBe('Em outubro, a casa chegou à Lenda');
 });
 
