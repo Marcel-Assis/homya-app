@@ -21,7 +21,7 @@ import { ArrowUpDown, ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaRecolhida, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -186,6 +186,8 @@ export default function Financas() {
 
   const aPagar: Linha[] = [...velhas.map(x => ({ c: x.c, k: x.k, a: x.a, falta: x.falta })), ...abertas];
   const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
+  // sem nada a pagar, a lista abre nas pagas
+  const mostrarPagas = pagas.length > 0 && (verPagas || (!aPagar.length && !M.carroVenc.length));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const minhaRenda = dados.rendas.find(r => r.user_id === eu);
   // o que você disse que põe na casa (com a renda "só eu"): na Casa, a sua linha da renda diz isso, não a renda inteira
@@ -559,7 +561,7 @@ export default function Financas() {
           ) : null}
 
           {/* 2. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem escolhida em "Ordem das contas"), com o
-              "Paguei" na própria linha; as pagas recolhidas numa linha que abre */}
+              "Paguei" na própria linha; as pagas a um toque, nas fichas do alto */}
           {ordenando && paraOrdenar.length > 1 ? (
             <SecaoSeda titulo="Ordem das contas" acao={{ titulo: 'Pronto', aoTocar: () => setOrdenando(false) }} nota="Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.">
               <CartaoVidro solido>
@@ -568,30 +570,39 @@ export default function Financas() {
             </SecaoSeda>
           ) : aPagar.length || M.carroVenc.length || pagas.length ? (
             <SecaoSeda
-              titulo={aPagar.length || M.carroVenc.length ? `A pagar ${aPagar.length + M.carroVenc.length}` : 'A pagar'}
+              titulo={pagas.length ? `Contas de ${mes}` : aPagar.length || M.carroVenc.length ? `A pagar ${aPagar.length + M.carroVenc.length}` : 'A pagar'}
               acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
-              {velhas.length ? (
-                <>
-                  <Text style={[s.grupo, { color: cores['texto-suave'] }]}>{`${rotVelhas} · ${velhas.length}`}</Text>
-                  {aPagar.slice(0, velhas.length).map(linha)}
-                  <Text style={[s.grupo, { color: cores['texto-suave'] }]}>{`De ${mes} · ${aPagar.length - velhas.length + M.carroVenc.length}`}</Text>
-                </>
-              ) : null}
-              {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
-              {aPagar.slice(velhas.length).map(linha)}
-              {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
-              {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
+              {/* as pagas a um toque, no alto da lista (Gus 10/12/2026: "as contas que já foram pagas precisam estar de fácil acesso");
+                  sem nada a pagar, a lista já abre nas pagas */}
               {pagas.length ? (
-                <>
-                  <LinhaRecolhida
-                    titulo={`Pagas · ${pagas.length}`}
-                    aberta={verPagas}
-                    aoTocar={() => setVerPagas(!verPagas)}
-                    rotulo={verPagas ? 'Esconder as contas pagas' : `Ver as ${pagas.length} contas pagas`}
-                  />
-                  {verPagas ? pagas.map(linha) : null}
-                </>
+                <FichasSeda
+                  rotulo="Contas a pagar ou pagas"
+                  opcoes={[
+                    ['abertas', 'A pagar'],
+                    ['pagas', 'Pagas'],
+                  ]}
+                  valores={{ abertas: String(aPagar.length + M.carroVenc.length), pagas: String(pagas.length) }}
+                  valor={mostrarPagas ? 'pagas' : 'abertas'}
+                  aoMudar={v => setVerPagas(v === 'pagas')}
+                />
               ) : null}
+              {mostrarPagas ? (
+                pagas.map(linha)
+              ) : (
+                <>
+                  {velhas.length ? (
+                    <>
+                      <Text style={[s.grupo, { color: cores['texto-suave'] }]}>{`${rotVelhas} · ${velhas.length}`}</Text>
+                      {aPagar.slice(0, velhas.length).map(linha)}
+                      <Text style={[s.grupo, { color: cores['texto-suave'] }]}>{`De ${mes} · ${aPagar.length - velhas.length + M.carroVenc.length}`}</Text>
+                    </>
+                  ) : null}
+                  {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
+                  {aPagar.slice(velhas.length).map(linha)}
+                  {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
+                  {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
+                </>
+              )}
             </SecaoSeda>
           ) : !carregando ? (
             <SecaoSeda titulo="A pagar" acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>

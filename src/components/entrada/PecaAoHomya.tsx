@@ -1,10 +1,10 @@
 /* A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): uma janela curta que mostra o que o campo
    do alto faz, com três exemplos sem nome de ninguém (tira dúvidas, monta estratégias, cria e lembra) e o Entendi. Abre uma vez
-   por aparelho (PECA_VISTO); sem a IA liberada, não abre. */
+   por aparelho (PECA_VISTO); sem a IA liberada, não abre. No alto, a própria Mya (Gus 10/12/2026). */
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BotaoSeda, JanelaSeda } from '@/components/ui';
+import { BotaoSeda, JanelaSeda, Mya } from '@/components/ui';
 import { ler, gravar } from '@/lib/guardado';
 import { useComputador } from '@/tema/largura';
 import { tam } from '@/tema/escala';
@@ -37,6 +37,10 @@ export function PecaAoHomya({ comIA }: { comIA: boolean }) {
   };
   return (
     <JanelaSeda aberta={aberta} titulo="Peça à Mya" aoFechar={fechar}>
+      {/* a própria Mya, do jeito que a pessoa deixou em Sua Mya (Gus 10/12/2026: "mostrar a Mya aqui") */}
+      <View style={s.mya}>
+        <Mya tamanho={tam(120)} />
+      </View>
       <Text style={[s.intro, { color: cores['texto-suave'] }]}>{computador ? 'A Mya, no menu da esquerda, entende frases.' : 'A Mya, no canto de baixo de cada aba, entende frases.'} Ela responde, monta e mostra antes de aplicar.</Text>
       {EXEMPLOS_DA_IA.map(([k, frase], i) => (
         <View key={k} style={[s.ex, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
@@ -52,6 +56,7 @@ export function PecaAoHomya({ comIA }: { comIA: boolean }) {
 }
 
 const s = StyleSheet.create({
+  mya: { alignItems: 'center', marginTop: tam(4), marginBottom: tam(12) },
   intro: { fontFamily: FONTE.regular, fontSize: tam(15), lineHeight: tam(21), marginBottom: tam(8) },
   ex: { paddingVertical: tam(12) },
   k: { fontFamily: FONTE.regular, fontSize: tam(12), marginBottom: tam(2) },

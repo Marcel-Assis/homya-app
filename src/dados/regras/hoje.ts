@@ -155,6 +155,13 @@ const parcela = (c: Conta, k: string) => {
   return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;
 };
 /* billApplies do PWA (js/bills.js): a conta vale neste mês? */
+/* o mês em que a conta começa, do jeito que contaNoMes lê: a "uma vez" pelo mês dela; as outras pelo start_month ou, sem ele
+   (contas antigas), pelo mês em que foi criada. A janela de editar parte daqui: salvar sem mexer em "Desde quando" não pode
+   mudar o mês da conta (Gus 10/12/2026: mudou o valor do aluguel e a conta sumiu do mês) */
+export function inicioDaConta(c: Pick<Conta, 'recurring' | 'month' | 'start_month' | 'created_at'>) {
+  if (c.recurring === false) return String(c.month ?? c.start_month ?? mesChave(new Date(c.created_at ?? Date.now()))).slice(0, 10);
+  return String(c.start_month ?? mesChave(new Date(c.created_at ?? Date.now()))).slice(0, 10);
+}
 export function contaNoMes(c: Conta, k: string, ps: Pagamento[]) {
   const temPg = !!pagamentoDe(c, k, ps);
   if (!c.recurring) return String(c.month ?? '').slice(0, 10) === k && (c.active !== false || temPg);

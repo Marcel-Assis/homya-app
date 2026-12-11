@@ -64,7 +64,7 @@ import {
   PaginaDividirGasto,
   type FormDivisao,
 } from './Dividir';
-import { deixada, type Conta } from '@/dados/regras/hoje';
+import { contaNoMes, deixada, inicioDaConta, type Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, semPlano, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
@@ -202,7 +202,7 @@ function FormDaConta({
   /* conta nova que vence todo mês, aberta no mês de hoje, com um dia que já passou: a primeira vence no mês seguinte (billStart0) */
   const d = parseInt(dia, 10);
   const passou = !conta && !comeco && repete === '1' && mes === mesChave() && d >= 1 && d <= 31 && Math.min(d, diasNoMes(mes)) < deYmd(hojeStr()).getDate();
-  const inicio0 = conta ? String(conta.start_month ?? conta.month ?? mes).slice(0, 10) : null;
+  const inicio0 = conta ? inicioDaConta(conta) : null; // o mesmo mês que a lista lê (sem start_month, o mês em que foi criada)
   const inicio = comeco ?? inicio0 ?? (passou ? somarMeses(mes, 1) : mes);
   /* a nova: o mês anterior, o aberto e o seguinte; a já criada ("Desde quando?"): os 12 meses antes do aberto até o seguinte */
   const meses = conta
@@ -280,7 +280,9 @@ function FormDaConta({
         JSON.stringify(f.avisar?.length ? f.avisar : null) === JSON.stringify(conta.remind_also?.length ? conta.remind_also : null);
       if (igual) return true;
       const r = salvarConta(f, conta);
-      aviso('Conta salva', { desfazer: r.desfazer });
+      /* se a mudança tira a conta do mês aberto (outro "Desde quando", outra repetição), o aviso diz para onde ela foi */
+      const fora = r.conta && !contaNoMes(r.conta, mes, dados.pagamentos);
+      aviso(fora ? `Conta salva: agora ela começa em ${nomeMes(f.mes)}${f.mes.slice(0, 4) !== mes.slice(0, 4) ? ` de ${f.mes.slice(0, 4)}` : ''}` : 'Conta salva', { desfazer: r.desfazer });
       return true;
     }
     const r = salvarConta(f);
