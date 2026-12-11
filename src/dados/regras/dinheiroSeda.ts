@@ -139,9 +139,11 @@ export function pilulaDoMes(o: { abertas: number; atrasadas: number; ultimoVenci
 }
 
 /* "90% das contas do mês já pagas" (pelo número de contas) */
-export function fraseDasPagas(pagas: number, total: number): string {
+/* falta1: o nome da única que falta, para a frase dizer qual é ("falta: Troca de óleo") */
+export function fraseDasPagas(pagas: number, total: number, falta1?: string | null): string {
   if (!total) return 'Nenhuma conta no mês';
   if (pagas >= total) return 'Todas as contas do mês pagas';
+  if (falta1 && total - pagas === 1) return `${pagas} de ${total} contas pagas · falta: ${falta1}`;
   return `${Math.floor((pagas / total) * 100)}% das contas do mês já pagas`;
 }
 

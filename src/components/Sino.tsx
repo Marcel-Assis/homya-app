@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
+import { Bell, CircleCheck, History, Megaphone } from 'lucide-react-native';
 
 import { AvisoLigarNotificacoes, usePedidoDeAvisos } from '@/components/hoje/LigarAvisos';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -132,6 +132,17 @@ export function SinoProvider({ children }: { children: ReactNode }) {
             })}
           </SecaoSeda>
         ) : null}
+        {/* o que a casa fez saiu da aba Casa e mora aqui (varredura de UX, Gus 11/12/2026): a lista inteira abre em Na casa */}
+        <CartaoVidro>
+          <LinhaSeda
+            icone={History}
+            titulo="Tudo o que aconteceu na casa"
+            aoTocar={() => {
+              setAberta(false);
+              router.push('/casa/atividade');
+            }}
+          />
+        </CartaoVidro>
       </JanelaSeda>
     </Ctx.Provider>
   );

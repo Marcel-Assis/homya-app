@@ -33,6 +33,8 @@ funcionalidades:
       evidencia: src/dados/regras/comprasSeda.ts#cartaoDoMercado
     - regra: Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item.
       evidencia: "src/app/(abas)/compras.tsx#Compras"
+    - regra: 'Com a lista vazia, o "Começar compra" some (não há o que comprar) e a lista diz o que fazer: escrever no campo ou tocar num item comum (Leite, Pão, Ovos…), ou, quando há, num de "Pode estar acabando" (DEC-M-079).'
+      evidencia: "src/app/(abas)/compras.tsx#Compras"
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: "__tests__/compras-seda.test.ts; prints v22-compras (layout aprovado pelo Gus em 04/12/2026 às 15:22Z, com os dois campos por enquanto, o da IA e o Anotar item)"

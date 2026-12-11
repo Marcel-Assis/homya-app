@@ -54,7 +54,10 @@ describe('cartão Seu plano', () => {
 
 describe('Finanças no Grátis: o que já está guardado', () => {
   it('conta as contas e os gastos do mês, sem inventar', () => {
-    expect(textoGuardados(6, 23, 'dezembro')).toMatch(/6 contas e 23 gastos de dezembro/);
+    expect(textoGuardados(6, 23, 'dezembro')).toBe('Suas 6 contas e seus 23 gastos de dezembro estão guardados');
+    // cada grupo com o seu possessivo (antes: "Suas conta e 5 gastos")
+    expect(textoGuardados(1, 5, 'dezembro')).toBe('Sua conta e seus 5 gastos de dezembro estão guardados');
+    expect(textoGuardados(1, 0, 'dezembro')).toBe('Sua conta está guardada');
     expect(textoGuardados(0, 0, 'dezembro')).toBeNull();
   });
 });

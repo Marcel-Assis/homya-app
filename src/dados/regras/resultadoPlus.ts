@@ -71,10 +71,13 @@ export function textoGuardados(contas: number, gastos: number, mes: string) {
   /* o português concorda com a primeira palavra (Suas contas / Seus gastos) e o particípio com o grupo (só contas: guardadas) */
   const c = contas === 1 ? 'conta' : `${contas} contas`,
     g = gastos === 1 ? `gasto de ${mes}` : `${gastos} gastos de ${mes}`;
+  /* cada grupo com o seu possessivo: "Sua conta e seus 5 gastos" (antes saía "Suas conta e 5 gastos", varredura de UX 11/12/2026) */
   const um = contas + gastos === 1;
-  const dono = contas ? (um ? 'Sua' : 'Suas') : um ? 'Seu' : 'Seus';
+  const daConta = contas === 1 ? 'Sua' : 'Suas',
+    doGasto = gastos === 1 ? 'Seu' : 'Seus';
   const fim = um ? (contas ? 'está guardada' : 'está guardado') : contas && !gastos ? 'estão guardadas' : 'estão guardados';
-  return `${dono} ${[contas ? c : '', gastos ? g : ''].filter(Boolean).join(' e ')} ${fim}`;
+  const partes = contas && gastos ? `${daConta} ${c} e ${doGasto.toLowerCase()} ${g}` : contas ? `${daConta} ${c}` : `${doGasto} ${g}`;
+  return `${partes} ${fim}`;
 }
 /* o presente de 14 dias (DEC-M-064: sai o "7 dias grátis") */
 export const RISCO_ZERO = `${PRESENTE_DIAS} dias de presente, sem cartão. No fim, volta ao Grátis sem cobrar.`;
