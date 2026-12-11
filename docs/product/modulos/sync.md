@@ -55,14 +55,14 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7234 linhas)
+## Código (16 arquivos, 7236 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/banco.tipos.ts` | 5174 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 642 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/dados.tsx` | 644 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 301 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
 | `src/dados/regras/leitura.ts` | 146 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
@@ -88,7 +88,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
+`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
 
 ## Problemas conhecidos (10, das auditorias de 24/11)
 
