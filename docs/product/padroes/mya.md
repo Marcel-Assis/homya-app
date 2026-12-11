@@ -89,7 +89,8 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 
 O celular só troca para ícones que já vêm prontos no build, então existem 4 ícones da Mya: o Seixo em cada cor da casa
 (`MyaVerde`, `MyaAzul`, `MyaAmbar`, `MyaAmetista`; Gus 10/12/2026: "somente o seixo normal, sem gota"). Em Aparência › Ícone do app, o primeiro
-é "Sua Mya", que usa o da cor do brilho dela (`iconeDaMya` em `src/dados/regras/icone.ts`); a tela Sua Mya tem "Pôr a Mya no ícone do app".
+é "Sua Mya", que usa o da cor do brilho dela (`iconeDaMya` em `src/dados/regras/icone.ts`). Mudar a Mya nunca troca o ícone: a tela Sua Mya não tem botão do ícone (Gus 11/12/2026,
+o "Pôr a Mya no ícone do app" logo abaixo de "Usar esta Mya" trocava o ícone de quem só queria guardar a Mya).
 Forma, olhos, lugar do brilho e enfeite não entram no ícone. Ficam no Plus. Só no app instalado, e cor nova pede ícone novo num build
 novo: gere com `node lojas/icones_mya.js` e acrescente no `app.json`, em `ICONES_APP` e na prévia de `IconeDoApp.tsx`.
 
