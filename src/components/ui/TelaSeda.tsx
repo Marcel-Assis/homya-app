@@ -145,13 +145,14 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* a Mya flutuante fica logo acima do +, no canto do polegar (Gus 10/12/2026); o + voltou ao lugar de sempre, logo acima do menu */}
+      {/* a Mya flutuante fica no canto do polegar, logo acima do menu, e o + menor fica logo acima dela (Gus 11/12/2026; antes, DEC-M-073,
+          a Mya ficava acima do +) */}
       {ia && !computador ? (
         <>
-          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3]} aoTocar={ia.aoTocar} olhaOBalao={balaoAberto && temBalao} />
+          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAberto && temBalao} />
           {balao ? (
             <ContextoDoBalao.Provider value={contextoDoBalao}>
-              <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] }]}>
+              <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA }]}>
                 {balao}
               </View>
             </ContextoDoBalao.Provider>

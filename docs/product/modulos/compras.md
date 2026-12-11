@@ -129,6 +129,7 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 - Com o foco no Anotar item, o botão flutuante e o campo da IA somem até o campo perder o foco, para não cobrirem o campo nem as sugestões. (`compras.seda`; evidência: `src/components/ui/rolagem.ts#aoDigitar`)
 - A pílula do cartão diz se a previsão cabe na verba (ok) ou passa (erro); sem verba não há pílula; lista vazia mostra Lista em dia. (`compras.seda`; evidência: `src/dados/regras/comprasSeda.ts#cartaoDoMercado`)
 - Sem fileira de atalhos; Registrar compra, Histórico e preços, Nota fiscal, Enviar a lista e Mercado da casa ficam em Mais do mercado; Excluir o item fica na janela do item. (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
+- Com a lista vazia, o "Começar compra" some (não há o que comprar) e a lista diz o que fazer: escrever no campo ou tocar num item comum (Leite, Pão, Ovos…), ou, quando há, num de "Pode estar acabando" (DEC-M-079). (`compras.seda`; evidência: `src/app/(abas)/compras.tsx#Compras`)
 
 ## Personalizações (2)
 
@@ -150,15 +151,15 @@ Estado das regras das 22 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (33 arquivos, 6497 linhas)
+## Código (33 arquivos, 6526 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1250 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
+| `src/app/(abas)/compras.tsx` | 537 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 508 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/app/(abas)/mercado.tsx` | 428 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 336 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |

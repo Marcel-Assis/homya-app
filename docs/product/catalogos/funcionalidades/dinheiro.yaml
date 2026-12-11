@@ -38,6 +38,12 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: Excluir e "Deixar no mês" saíram do deslizar da lista; ficam dentro da conta e na janela de pagar.
       evidencia: "src/app/(abas)/financas.tsx#Financas"
+    - regra: 'O gasto do carro que vence no mês (troca de óleo, revisão) entra na contagem e na pílula do cartão, não só no valor que falta: o cartão não diz mais "tudo pago" com valor faltando; com uma só faltando, a frase diz qual ("7 de 8 contas pagas · falta: Troca de óleo") (DEC-M-079).'
+      evidencia: src/dados/regras/dinheiroSeda.ts#fraseDasPagas
+    - regra: '"Mais de Finanças" tem 4 linhas: Extrato e análises, Plano do mês, Entradas e Banco e planilha; as que juntam mais de uma coisa abrem uma janela curta com as opções (DEC-M-079).'
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
+    - regra: 'No Grátis, a tela de Finanças tira o + (não há o que criar e o botão do presente fica embaixo) e o texto do que está guardado põe cada grupo com o seu possessivo ("Sua conta e seus 5 gastos") (DEC-M-079).'
+      evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: __tests__/dinheiro-seda.test.ts; prints v18 (design aprovado pelo Gus em 04/12/2026, DEC-M-022)

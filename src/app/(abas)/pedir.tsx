@@ -10,7 +10,7 @@ import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dad
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
-import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MarcaIA, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
+import { BotaoSeda, CartaoDestaque, CartaoVidro, ContornoNeon, type DadosDoDestaque, FundoLuz, JanelaSeda, MOV, Pilula, useAviso, useMenosMovimento } from '@/components/ui';
 import { recolherMenu } from '@/components/ui/rolagem';
 import { Mya, type MomentoMya } from '@/components/ui/mya';
 import { BarraSeda } from '@/components/ui/SedaLista';
@@ -1005,8 +1005,8 @@ export default function Pedir() {
                   return (
                     <Pressable key={t} accessibilityRole="button" accessibilityLabel={tipo ? `${t}. ${tipo}` : t} onPress={() => enviar(t)} style={({ pressed }) => [pressed && { opacity: 0.7 }]}>
                       <CartaoVidro>
+                        {/* sem a Mya em cada sugestão (varredura de UX, Gus 11/12/2026: ela aparecia 7 vezes na tela) */}
                         <View style={s.sugestao}>
-                          <MarcaIA tamanho={18} />
                           <View style={{ flex: 1 }}>
                             <Text style={[s.sugestaoTexto, { color: cores.texto }]}>{t}</Text>
                             {tipo ? <Text style={[s.sugestaoTipo, { color: cores['texto-suave'] }]}>{tipo}</Text> : null}
@@ -1100,7 +1100,6 @@ export default function Pedir() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: ESPACO_SEDA[2] }}>
             {botoes.map(t => (
               <Pressable key={t} accessibilityRole="button" onPress={() => enviar(t)} style={[s.chip, { borderColor: cores.borda }]}>
-                <Mya tamanho={tam(24)} parada />
                 <Text style={[s.chipTexto, { color: cores.texto }]}>{t}</Text>
               </Pressable>
             ))}
