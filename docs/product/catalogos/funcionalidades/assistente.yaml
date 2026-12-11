@@ -75,6 +75,8 @@ funcionalidades:
         evidencia: src/dados/regras/usoIA.ts#usoEmPorcento
       - regra: 'Fala transcrita pelo reconhecimento do próprio aparelho (expo-speech-recognition; na web, a Web Speech API), em pt-BR, sem passar pela IA e sem gastar o uso. Num build sem o módulo nativo ou num navegador sem a API, o microfone não aparece. Parar ou não falar nada não é erro.'
         evidencia: src/dados/regras/fala.ts#mensagemDoErroDaFala
+      - regra: 'No Android, o microfone (e a câmera) entram no manifesto como recursos opcionais (android:required="false"): a permissão do microfone sozinha faz a Play exigir o microfone e esconder o app dos aparelhos que não o declaram (aconteceu no build de 10/12/2026). Sem microfone, a pessoa digita.'
+        evidencia: plugins/recursos-opcionais.js#marcarOpcionais
     regras_estado: lido-no-codigo
     estado: implementada
   - id: assistente.area-h2

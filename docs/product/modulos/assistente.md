@@ -99,6 +99,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 - Partes trocáveis (forma, brilho, cor do brilho, olhos, enfeite) num catálogo com liberada; o que não saiu aparece trancado como "Em breve"; o guardado é conferido e parte desconhecida ou trancada volta ao padrão. Fica só no aparelho (chave homya-mya). Jeito de falar e Nome não entram sem o ok do Gus. (`assistente.mya`; evidência: `src/components/ui/mya/partes.ts#aparenciaValida`)
 - Uso da IA em % do mês: até 80% discreto ("4% usado este mês"); de 80% a 99% em aviso ("85% usado · renova dia 1"); em 100% "Você usou tudo deste mês · volta dia 1". O primeiro pedido já conta 1%. No campo das abas, sempre no teste e, no Plus, só a partir de 80%. (`assistente.mya`; evidência: `src/dados/regras/usoIA.ts#usoEmPorcento`)
 - Fala transcrita pelo reconhecimento do próprio aparelho (expo-speech-recognition; na web, a Web Speech API), em pt-BR, sem passar pela IA e sem gastar o uso. Num build sem o módulo nativo ou num navegador sem a API, o microfone não aparece. Parar ou não falar nada não é erro. (`assistente.mya`; evidência: `src/dados/regras/fala.ts#mensagemDoErroDaFala`)
+- No Android, o microfone (e a câmera) entram no manifesto como recursos opcionais (android:required="false"): a permissão do microfone sozinha faz a Play exigir o microfone e esconder o app dos aparelhos que não o declaram (aconteceu no build de 10/12/2026). Sem microfone, a pessoa digita. (`assistente.mya`; evidência: `plugins/recursos-opcionais.js#marcarOpcionais`)
 
 ## Personalizações (1)
 
@@ -106,7 +107,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (22 arquivos, 4598 linhas)
+## Código (22 arquivos, 4597 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -115,7 +116,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/pedir.tsx` | 1230 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 1003 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, textoDoGratis |
 | `src/dados/chatH2.ts` | 492 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
-| `src/components/seda/CartaoSugestaoIA.tsx` | 368 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
+| `src/components/seda/CartaoSugestaoIA.tsx` | 367 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/components/eu/SuaMya.tsx` | 327 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
