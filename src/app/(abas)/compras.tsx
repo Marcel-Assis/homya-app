@@ -11,13 +11,14 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChartLine, Check, ChevronRight, ClipboardCheck, Lightbulb, Plus, Receipt, ScanBarcode, Settings2, Share2, Store, TrendingUp } from 'lucide-react-native';
+import { ChartLine, Check, ChevronRight, ClipboardCheck, History, Lightbulb, Plus, Receipt, ScanBarcode, Settings2, Share2, Store, TrendingUp } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
 import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
+import { useRitmos } from '@/components/compras/Ritmo';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
@@ -192,6 +193,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   /* com 4 itens ou mais, a lista se divide pelas seções do mercado, cada uma com o seu título (como no PWA) */
   const grupos = useMemo(() => (lista.length >= 4 ? porSecao(lista, dados.secoes, seq) : null), [lista, dados.secoes, seq]);
   const voces = dados.membros.length > 1;
+  const ritmo1 = useRitmos().ritmos[0];
 
   const anotar = (t: string, qtd?: string | null) => {
     /* uma lista colada (a do WhatsApp): um item por linha, sem o que já está na lista nem o que veio riscado */
@@ -416,6 +418,14 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}
       <SecaoSeda titulo="Mais do mercado">
         <CartaoVidro>
+          {/* de quanto em quanto tempo a casa compra cada coisa (Gus 11/12/2026): o detalhe mostra o primeiro que deve acabar */}
+          <LinhaSeda
+            icone={History}
+            titulo="De quanto em quanto tempo"
+            detalhe={ritmo1 ? `${ritmo1.titulo.toLocaleLowerCase('pt-BR')}: a cada ${ritmo1.dias} dias` : 'quanto dura cada coisa'}
+            aoTocar={() => router.push('/compras/ritmo')}
+          />
+          <DivisorSeda />
           <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="o que gastou e onde" aoTocar={() => setRegistrando(true)} />
           <DivisorSeda />
           <LinhaSeda icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />

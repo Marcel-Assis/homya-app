@@ -1600,3 +1600,13 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a coluna parecer estreita demais em telas grandes, ou se quem usa no computador pedir mais atalhos.
+- id: DEC-M-078
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Mostrar de quanto em quanto tempo compro cada coisa" (projeto Homya), "ok" do Gus às 00:44Z aos prints (project-files/ritmo-de-compra) e escolha "Plus, com prévia no Grátis" no cartão de decisão'
+  texto: 'Compras ganha a página "De quanto em quanto tempo" (em Mais do mercado): cada coisa que a casa compra com "a cada 32 dias", há quanto tempo foi a última compra e quando deve acabar; no alto, o que deve acabar esta semana com "Pôr na lista". A página do produto mostra as datas das compras numa linha e oferece o Repetir na lista. É do Plus: no Grátis, um produto aparece de verdade e o resto fica borrado com o convite. O "Pode estar acabando" e a sugestão de Repetir seguem no Grátis.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem usa o Grátis não entender por que vê só um produto, ou se o ritmo errar muito com poucas compras.
