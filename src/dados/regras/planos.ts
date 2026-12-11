@@ -216,6 +216,29 @@ export function resumoDoPlano(a: {
   };
 }
 
+/* o aviso honesto antes do fim do presente (Gus 11/12/2026, C-03, DEC-M-082, print 3): nos 2 últimos dias, no Hoje, a data em que
+   volta ao Grátis, "nada é cobrado" e o que deixa de ser automático, com os números da casa. Só quando o Plus de quem vê é o presente
+   (assinante não vê); dias = quantos faltam, contando o de hoje (1 = acaba amanhã) */
+export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new Date()): { ate: string; dias: number } | null {
+  const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
+  if (!ativos.length || ativos.some(x => x.source !== 'presente' || !x.until)) return null;
+  const fim = Math.max(...ativos.map(x => new Date(x.until as string).getTime()));
+  const dias = Math.ceil((fim - agora.getTime()) / 86_400_000);
+  if (dias < 1 || dias > 2) return null;
+  return { ate: new Date(fim).toISOString().slice(0, 10), dias };
+}
+/* o que deixa de ser automático no Grátis, com os números da casa (o Grátis guarda 3 contas e 3 tarefas que se repetem) */
+export function oQueParaNoGratis(d: { contas: { active: boolean; recurring: boolean }[]; tarefas: { status: string; recurrence_days?: number | null }[] }) {
+  const contas = d.contas.filter(c => c.active !== false && c.recurring !== false).length;
+  const tarefas = d.tarefas.filter(t => t.status !== 'done' && !!t.recurrence_days).length;
+  return [
+    contas > 3 ? `${contas} contas que voltam sozinhas todo mês (no Grátis, só 3)` : '',
+    tarefas > 3 ? `${tarefas} tarefas que se repetem sozinhas (no Grátis, só 3)` : '',
+    'Finanças da casa (fica guardada, nada é apagado)',
+    'A Mya montando e organizando por vocês',
+  ].filter(Boolean);
+}
+
 /* o fim do presente de 14 dias (print 8, ok do Gus 06/12/2026): a janela aparece uma vez, até 30 dias depois de acabar, para quem
    ficou no Grátis. Mostra o que a casa fez no período (só o que aconteceu, sem número inventado) e o que muda no Grátis */
 export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = new Date()): { de: string; ate: string } | null {

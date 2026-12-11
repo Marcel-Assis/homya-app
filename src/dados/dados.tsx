@@ -184,7 +184,7 @@ type Ctx = {
   /* desfazer a conclusão de uma feita hoje (o círculo das feitas): volta a ficar aberta, sem os pontos */
   desconcluir: (c: Conclusao) => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
-  anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
+  anotar: (ps: Parte[], o?: { privado?: boolean }) => { n: number; desfazer: () => void };
   /* relê do banco: as partes dadas (regras/leitura.ts), ou tudo */
   recarregar: (partes?: readonly string[]) => void;
   /* para as gravações das áreas (src/dados/compras.ts): muda a cópia na hora e guarda no aparelho */
@@ -521,8 +521,10 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* o que o Anotar entendeu, cada parte na tabela dela; o que já existe não é gravado de novo */
   const anotar = useCallback(
-    (ps: Parte[]) => {
+    (ps: Parte[], o?: { privado?: boolean }) => {
       if (!eu || !casaId) return { n: 0, desfazer: () => {} };
+      // o que nasce pelo Pessoal (a Mya básica aberta de lá) nasce só seu, como a Mya do Plus (DEC-M-039)
+      const privado = !!o?.privado;
       const feitos: [Tabela, string][] = [];
       const agora = new Date().toISOString();
       for (const p of ps) {
@@ -538,7 +540,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           const row = {
             household_id: casaId,
             title: p.titulo.slice(0, 80),
-            private: false,
+            private: privado,
             amount: p.valor,
             variable: p.valor == null,
             due_day: p.diaVence,
@@ -557,7 +559,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         } else if (p.tipo === 'gasto') {
           // como a janela Novo gasto (anotarGasto em src/dados/dinheiro.ts): quem anota é quem pagou
           if (!(p.valor && p.valor > 0)) continue;
-          const row = { household_id: casaId, user_id: eu, title: p.titulo.slice(0, 80), amount: centavos(p.valor), category: tipoDoGasto(p.titulo), day: p.dia, private: false, bill_id: null };
+          const row = { household_id: casaId, user_id: eu, title: p.titulo.slice(0, 80), amount: centavos(p.valor), category: tipoDoGasto(p.titulo), day: p.dia, private: privado, bill_id: null };
           mudar(d => ({ ...d, gastos: [{ ...row, id, created_at: agora }, ...d.gastos] }));
           gravarLinha('expenses', { id }, { ins: row }, casaId);
           feitos.push(['expenses', id]);
@@ -570,7 +572,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           gravarLinha('fuel_logs', { id }, { ins: row }, casaId);
           feitos.push(['fuel_logs', id]);
         } else if (p.tipo === 'compromisso') {
-          const row = { household_id: casaId, title: p.titulo.slice(0, 120), on_day: p.dia, at_time: p.hora, private: false, created_by: eu };
+          const row = { household_id: casaId, title: p.titulo.slice(0, 120), on_day: p.dia, at_time: p.hora, private: privado, created_by: eu };
           mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
           gravarLinha('events', { id }, { ins: row }, casaId);
           feitos.push(['events', id]);
@@ -583,7 +585,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             recurrence_days: p.repete,
             points: 10,
             created_by: eu,
-            private: false,
+            private: privado,
             opts: null,
           };
           mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', assigned_to: null, completed_by: null, completed_at: null }] }));
