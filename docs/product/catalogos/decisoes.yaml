@@ -1668,3 +1668,14 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se quem usa o Grátis não entender por que vê só um produto, ou se o ritmo errar muito com poucas compras.
+- id: DEC-M-084
+  quem: Gus
+  datas:
+  - 11/12/2026
+  fonte: 'thread "Manter a Mya, o + e o balão ao rolar" (projeto Homya), pedido do Gus às 08:06Z: "quando a mya sugere algo no balao, e eu desço a tela, o balao some pra sempre / nao quero mais que a mya e o + sumam ao rolar a tela"'
+  texto: 'A Mya flutuante e o + ficam sempre à vista ao rolar, em todas as abas e páginas (só saem enquanto um campo tem o foco, como o Anotar item de Compras). O fim de cada aba rola até acima do +, para eles não cobrirem o check da última linha. O balão da Mya não some mais de vez na rolagem: sai da frente enquanto a pessoa desce e volta quando a rolagem para, ao subir ou perto do alto; fecha de vez só no X ou no "Agora não". Substitui a parte da DEC-M-033 e da DEC-M-073 em que o + e a Mya sumiam ao rolar, e a da DEC-M-078 em que o balão fechava na primeira rolagem.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.

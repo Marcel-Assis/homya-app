@@ -192,7 +192,7 @@
   "src/components/ui/Previa.tsx": [[63,"Fechar o Como funciona"],[89,"Como funciona"],[95,"Fechar"],[149,"Voltar"],[150,"Próximo"],[168,"Exemplo"],[197,"Como funciona esta seção"]],
   "src/components/ui/Seda.tsx": [[175,"Criar: anotar à mão"]],
   "src/components/ui/Teclado.tsx": [[37,"Guardar o teclado"],[39,"Concluir"],[70,"Guardar o teclado"],[72,"Concluir"]],
-  "src/components/ui/TelaSeda.tsx": [[117,"Homya"],[118,"homya"],[205,"Falar com a Mya"]],
+  "src/components/ui/TelaSeda.tsx": [[121,"Homya"],[122,"homya"],[209,"Falar com a Mya"]],
   "src/widgets/android.tsx": [[24,"Abra o Homya para ver aqui."],[37,"Hoje"],[91,"Abra o Homya para ver aqui."],[98,"HÁBITOS DE HOJE"],[112,"Crie um hábito em Pessoal"],[123,"Abra o Homya para ver aqui."],[131,"MERCADO"],[145,"Nada para comprar. Toque para anotar."],[156,"Abra o Homya para ver aqui."]],
   "src/widgets/ios.tsx": [[25,"Abra o Homya para ver aqui."],[39,"Hoje"],[64,"SEU DIA"],[103,"Hoje"],[119,"AMANHÃ"],[127,"Peça à Mya…"],[143,"Abra o Homya para ver aqui."],[170,"HÁBITOS"],[193,"Hábitos de hoje"],[218,"Abra o Homya para ver aqui."],[231,"Mercado"],[249,"MERCADO"],[268,"Nada para comprar. Toque para anotar."],[283,"Mercado"],[293,"Nada para comprar. Toque para anotar."],[308,"Abra o Homya para ver aqui."],[365,"falta pagar"]]
 }
