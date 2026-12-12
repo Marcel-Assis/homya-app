@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
-import { Check, Download, EyeOff, Gift, Lock, Mail, type LucideIcon } from 'lucide-react-native';
+import { Download, EyeOff, Gift, Lock, Mail, PieChart, Receipt, Repeat, ShoppingCart, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha } from '@/components/Captcha';
@@ -34,9 +34,13 @@ import { configurado } from '@/dados/supabase';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 
 /* o que a pessoa ganha (a 5ª tela da abertura): o básico de graça e o presente de 14 dias do Plus */
+/* o que o Homya faz pela casa, em frases de quem mora junto (Gus 12/12/2026: preencher o espaço com o que é pertinente) */
 const GANHOS: [LucideIcon, string, string][] = [
-  [Check, 'Contas, tarefas e compras da casa', 'O básico é de graça, para todos que moram junto'],
-  [Gift, 'A Mya e as análises, de presente', '14 dias de Plus para testar, sem cartão'],
+  [Receipt, 'Contas sem cobrança no grupo', 'Quem paga cada uma, e aviso quando alguém pagou'],
+  [PieChart, 'O mês no lugar da planilha', 'Quanto falta pagar e quanto vai sobrar'],
+  [Repeat, 'Tarefas que revezam sozinhas', 'Cada um sabe o que é seu, sem precisar lembrar ninguém'],
+  [ShoppingCart, 'Uma lista de compras para todos', 'O que um anota aparece no celular dos outros'],
+  [Gift, 'De graça para a casa toda', 'E 14 dias de Plus com a Mya, sem cartão'],
 ];
 const PROMESSAS: [LucideIcon, string][] = [
   [Lock, 'O seu fica só com você'],
@@ -185,8 +189,6 @@ export default function Entrar() {
           paddingBottom: insets.bottom + 32,
           paddingHorizontal: computador ? Math.max(16, (janela - LARGURA_DA_ENTRADA) / 2) : 16,
           flexGrow: 1,
-          /* a primeira tela fica no meio, sem o vão entre os botões e as promessas (Gus 12/12/2026: "tem muito espaço vazio") */
-          justifyContent: !confirmar && !comEmail ? 'center' : undefined,
         }}>
         {!confirmar && !comEmail ? (
           <View className="mb-6">
@@ -309,8 +311,9 @@ export default function Entrar() {
               </Texto>
             ) : null}
             <Botao titulo="Continuar com e-mail" tipo="suave" icone={Mail} onPress={() => setComEmail(true)} className="mt-3" />
-            {/* as promessas de privacidade, curtas, logo abaixo dos botões (eram a primeira tela; Gus 10/12/2026) */}
-            <View className="mt-8 flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
+            {/* as promessas de privacidade, curtas, perto do polegar (eram a primeira tela; Gus 10/12/2026) */}
+            <View className="min-h-8 flex-1" />
+            <View className="flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
               {PROMESSAS.map(([icone, t]) => (
                 <View key={t} className="flex-1 items-center gap-1.5">
                   <Icone icone={icone} tamanho={20} cor="muted-foreground" />
