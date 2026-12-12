@@ -14,6 +14,7 @@ import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
+import { abrirBemVindoPlus, type OrigemDoPlus } from '@/dados/bemVindoPlus';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, BarraSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -35,12 +36,12 @@ import {
   PLAN_NAME,
   PRESENTE_DIAS,
   presenteLivre,
+  soNoPresente,
   TABELA_PLANOS,
   TIPOS_A_VENDA,
-  type Nivel,
   type TipoPlus,
 } from '@/dados/regras/planos';
-import { brl, curto } from '@/lib/datas';
+import { brl } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -372,7 +373,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   /* o Anual já escolhido: o valor por mês dele faz do Mensal a âncora (estratégia do Plus, Gus 05/12/2026) */
   const [per, setPer] = useState<Periodo>('ano');
   const [faq, setFaq] = useState<number | null>(null);
-  const { recarregar, dados } = useDados();
+  const { recarregar, dados, eu } = useDados();
   /* o plano já escolhido: o Casa para quem mora com alguém, o Só Eu para quem mora sozinho (prints v1, ok do Gus 06/12/2026) */
   const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 || !TIPOS_A_VENDA.includes('eu') ? 'plus' : 'eu');
   const loja = lojaDisponivel();
@@ -387,14 +388,11 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   useEffect(() => {
     if (ativo) medir('planos', { k: portaDoPlus(motivo) });
   }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
-  const pronto = (n: Nivel) => {
+  /* a loja confirmou: a janela fecha e a tela "Pronto, a casa é Plus!" espera o plano chegar do servidor (BemVindoPlus.tsx, Gus 12/12/2026) */
+  const pronto = (o: OrigemDoPlus) => {
     recarregar(['perfil']);
-    setTimeout(() => recarregar(['perfil']), 4000);
-    if (n !== 'free') {
-      aoFim();
-      aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
-    }
+    aoFim();
+    abrirBemVindoPlus(o);
   };
   const assinar = async () => {
     medir('plan_want', { v: tipo === 'eu' ? 'eu' : 'plus', per });
@@ -407,7 +405,8 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     setEnviando('plus');
     const r = await lojaComprar(p);
     setEnviando(null);
-    if (r.ok) pronto(nivelDaLoja(r.ativos));
+    /* a compra passou na loja: o servidor é quem liga o Plus (o webhook), então não depende do nome do direito no RevenueCat */
+    if (r.ok) pronto('loja');
     else if (r.erro) aviso(r.erro);
   };
   const presente = async () => {
@@ -415,12 +414,8 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     setEnviando('presente');
     const r = await pedirPresente();
     setEnviando(null);
-    if ('ate' in r) {
-      recarregar(['perfil']);
-      aoFim();
-      aviso(`Pronto: ${PRESENTE_DIAS} dias de Homya Plus para a casa toda, até ${curto(r.ate.slice(0, 10))}.`);
-    } else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
-    else if (r.motivo === 'ja_tem_plus') pronto('plus');
+    if ('ate' in r) pronto('presente'); else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
+    else if (r.motivo === 'ja_tem_plus') pronto('presente');
     else {
       setSemPresente(true);
       aviso('O presente desta casa já foi usado. Dá para assinar aqui embaixo.');
@@ -431,12 +426,12 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     const r = await lojaRestaurar();
     setEnviando(null);
     if (!r.ok) return aviso(r.erro || 'Não deu para falar com a loja.');
-    const n = nivelDaLoja(r.ativos);
-    n === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto(n);
+    nivelDaLoja(r.ativos, r.assinaturas) === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto('restaurar');
   };
   const moradores = dados.membros.length;
   const nomes = dados.membros.map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
   const atual = plano === 'plus',
+    noPresente = atual && soNoPresente(eu ?? '', dados.perfil.planos),
     p = pacoteDe(pacotes, per, tipo),
     /* o produto da loja com dias grátis próprios (a loja decide): só muda a frase da renovação */
     testeDaLoja = !!loja && !!p && temTeste(p),
@@ -564,7 +559,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
         </View>
         {atual ? (
           <View style={s.ja}>
-            <Pilula tom="ok">Você já tem o Plus</Pilula>
+            <Pilula tom="ok">{noPresente ? 'Você está no presente de 14 dias' : 'Você já tem o Plus'}</Pilula>
           </View>
         ) : null}
       </View>
@@ -592,8 +587,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     </View>
   );
 
-  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa */
-  const barra = atual ? null : (
+  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa, menos quem está
+     no presente: esse já pode assinar (Gus 12/12/2026) */
+  const barra = atual && !noPresente ? null : (
     <View style={s.barra}>
       <BotaoSeda
         titulo={livre ? `Começar ${PRESENTE_DIAS} dias de presente` : `Assinar o Plus ${NOME_DO_TIPO[tipo]}`}
@@ -604,7 +600,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
       <Text style={[s.barraNota, { color: cores['texto-suave'] }]}>
         {livre
           ? `Sem cartão · depois, a partir de ${brl(aPartirDe())} por mês`
-          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · cancele quando quiser`}
+          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · ${noPresente ? 'começa já, no lugar do presente' : 'cancele quando quiser'}`}
       </Text>
     </View>
   );
