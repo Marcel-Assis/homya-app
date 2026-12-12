@@ -257,6 +257,8 @@ export const NOVIDADES: Versao[] = [
     titulo: 'Dezembro de 2026',
     itens: [
       'Peça à Mya: toque nela, no canto de baixo de qualquer aba, acima do +, e escreva. Ela tira dúvidas, monta rotinas e cria contas, tarefas e compras.',
+      'Resumo da semana no domingo e do mês no dia 1: quem fez o quê, as contas pagas e o mercado, para ver e compartilhar.',
+      'Se duas pessoas da casa mudarem a mesma tarefa ou conta, o Homya avisa e você escolhe se fica a sua.',
       'Visual novo: fundo escuro com luz, cartões de vidro e a cor da casa em Aparência.',
       'Anel de luz: o seu perfil ganha um anel que muda de tom com o nível.',
       'Tudo mais confortável: letras e caixas no tamanho dos outros apps.',

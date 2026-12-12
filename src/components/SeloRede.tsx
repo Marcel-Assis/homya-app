@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { CloudOff, LogIn } from 'lucide-react-native';
 
-import { ouvirFila, quandoRecusar } from '@/dados/fila';
-import { fraseDaRecusa } from '@/dados/fila-regras';
+import { ouvirFila, quandoConflitar, quandoRecusar, usarAMinha } from '@/dados/fila';
+import { fraseDaRecusa, fraseDoConflito } from '@/dados/fila-regras';
 import { useAviso } from './ui/Aviso';
 import { Icone } from './ui/Icone';
 import { Texto } from './ui/Texto';
@@ -27,13 +27,15 @@ export function SeloRede() {
   );
 }
 
-/* o banco recusou uma gravação (uma regra dele, como a borda que a casa ainda não ganhou): a tela volta ao que o banco tem
+/* o banco recusou uma gravação (ou outra pessoa mudou a mesma coisa antes, F-027) (uma regra dele, como a borda que a casa ainda não ganhou): a tela volta ao que o banco tem
    (a leitura relê a tabela) e o aviso diz por quê, em vez de a mudança sumir calada. Uma vez, na raiz (app/_layout.tsx). */
 export function AvisoDaRecusa() {
   const aviso = useAviso();
   useEffect(() => {
     quandoRecusar((_op, msg) => aviso(fraseDaRecusa(msg)));
-    return () => quandoRecusar(() => {});
+    /* F-027: dois moradores mudaram a mesma coisa; a de quem gravou antes fica, e "Usar a minha" grava a sua por cima */
+    quandoConflitar(op => aviso(fraseDoConflito(op), { alt: ['Usar a minha', () => usarAMinha(op)] }));
+    return () => (quandoRecusar(() => {}), quandoConflitar(() => {}));
   }, [aviso]);
   return null;
 }
