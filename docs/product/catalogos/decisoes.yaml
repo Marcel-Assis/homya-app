@@ -1725,7 +1725,7 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
-- id: DEC-M-105
+- id: DEC-M-109
   quem: Gus
   datas:
   - 12/12/2026
