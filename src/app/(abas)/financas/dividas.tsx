@@ -55,6 +55,8 @@ export default function PaginaDividas() {
     </CartaoVidro>
   );
   const ordem: Ordem = coach.ordem === 'menor' ? 'menor' : 'juros';
+  /* o extra pausado neste mês por um imprevisto (lote 3): a data de ficar livre anda 1 mês */
+  const pausado = coach.pausa === k;
   const faixa = useMemo(() => faixaDoDeslizar(dividas), [dividas]);
   const salvo = Number(coach.porMes) || 0;
   const [porMes, setPorMes] = useState(() => Math.min(faixa.max, Math.max(faixa.min, salvo || Math.ceil((faixa.min * 1.3) / faixa.passo) * faixa.passo)));
@@ -119,7 +121,7 @@ export default function PaginaDividas() {
         <View>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês'}</Text>
           <Text style={[s.grande, { color: cores.texto }]} accessibilityLiveRegion="polite">
-            {rota.meses != null ? nomeDoMesLivre(k, rota.meses).replace(' de ', '\nde ') : 'as dívidas\nnão acabam'}
+            {rota.meses != null ? nomeDoMesLivre(k, rota.meses + (pausado ? 1 : 0)).replace(' de ', '\nde ') : 'as dívidas\nnão acabam'}
           </Text>
           {rota.meses == null ? (
             <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
@@ -127,6 +129,14 @@ export default function PaginaDividas() {
             <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${brl(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
           ) : ganho && ganho.meses == null ? (
             <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
+          ) : null}
+          {pausado ? (
+            <View style={s.pausa}>
+              <Text style={[s.pequeno, s.flex, { color: cores['texto-suave'] }]}>{`Extra pausado em ${nomeMes(k)} por um imprevisto.`}</Text>
+              <Pressable accessibilityRole="button" onPress={() => aviso('Extra de volta neste mês', { desfazer: mudarCoach({ pausa: null }) })} style={s.porque}>
+                <Text style={[s.porqueTexto, { color: cores.texto }]}>Voltar o extra</Text>
+              </Pressable>
+            </View>
           ) : null}
         </View>
 
@@ -339,6 +349,7 @@ const s = StyleSheet.create({
   segmento: { height: tam(36), borderRadius: RAIO_SEDA.faixa * 3, justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[2], minWidth: tam(28) },
   segmentoTexto: { fontSize: tam(13), fontFamily: FONTE.media },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  pausa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[2] },
   exclamacao: { fontSize: tam(22), fontFamily: FONTE.media },
   porque: { minHeight: 44, justifyContent: 'center' },
   porqueTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },

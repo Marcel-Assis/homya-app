@@ -88,7 +88,7 @@ modulos:
     nome: Dinheiro
     doc: docs/product/modulos/dinheiro.md
     termos: [dinheiro, conta, contas, pagar, pagamento, boleto, gasto, gastos, despesa, renda, salário, entrada, bolso, bolsos, cartão, fatura, categoria, orçamento, verba, plano, sobra, análises, extrato, dividir, acerto, pix, guardar, objetivo, dívida, quitar, cotação, dólar, euro, banco, conferir, bills, expenses]
-    padroes: [src/components/dinheiro/**, src/dados/dinheiro.ts, src/dados/bolsos.ts, src/dados/cotacao.ts, src/dados/revisao.ts, src/dados/regras/dinheiro.ts, src/dados/regras/dinheiroSeda.ts, src/dados/regras/guardar.ts, src/dados/regras/analises.ts, src/dados/regras/analisesMais.ts, src/dados/avaliarFinancas.ts, src/dados/regras/montarMes.ts, src/dados/regras/paginasDinheiro.ts, src/dados/regras/dividirGasto.ts, src/dados/regras/planilha.ts, src/dados/regras/extrato.ts, src/dados/regras/revisao.ts, src/dados/regras/plano.ts, src/dados/financas.ts, src/dados/regras/renda.ts, src/dados/regras/dividas.ts, src/dados/regras/caminho.ts, src/dados/regras/parcelas.ts, src/dados/regras/checkup.ts, "src/app/(abas)/financas.tsx", "src/app/(abas)/financas/**", "src/app/(abas)/dinheiro.tsx", "src/app/(abas)/dinheiro/**", "src/app/(abas)/analises.tsx", "src/app/(abas)/plano.tsx", "src/app/(abas)/conta/**"]
+    padroes: [src/components/dinheiro/**, src/dados/dinheiro.ts, src/dados/bolsos.ts, src/dados/cotacao.ts, src/dados/revisao.ts, src/dados/regras/dinheiro.ts, src/dados/regras/dinheiroSeda.ts, src/dados/regras/guardar.ts, src/dados/regras/analises.ts, src/dados/regras/analisesMais.ts, src/dados/avaliarFinancas.ts, src/dados/regras/montarMes.ts, src/dados/regras/paginasDinheiro.ts, src/dados/regras/dividirGasto.ts, src/dados/regras/planilha.ts, src/dados/regras/extrato.ts, src/dados/regras/revisao.ts, src/dados/regras/plano.ts, src/dados/financas.ts, src/dados/regras/renda.ts, src/dados/regras/dividas.ts, src/dados/regras/caminho.ts, src/dados/regras/parcelas.ts, src/dados/regras/checkup.ts, src/dados/regras/mesFlexivel.ts, "src/app/(abas)/financas.tsx", "src/app/(abas)/financas/**", "src/app/(abas)/dinheiro.tsx", "src/app/(abas)/dinheiro/**", "src/app/(abas)/analises.tsx", "src/app/(abas)/plano.tsx", "src/app/(abas)/conta/**"]
   - id: filmes
     nome: Filmes e séries
     doc: docs/product/modulos/filmes.md
@@ -128,7 +128,7 @@ modulos:
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md
     termos: [aviso, avisos, notificação, notificações, push, lembrete, sino, silêncio, alerta]
-    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/dados/regras/myaAvisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
   - id: perfil
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
