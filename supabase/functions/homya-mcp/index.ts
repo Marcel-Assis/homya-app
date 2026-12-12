@@ -561,6 +561,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const inicio = Date.now();
   let tin = 0, tcache = 0, tout = 0, buscas = 0, resultado = "falha";
+  /* o botão de parar do app (Gus 12/12/2026, DEC-M-123): o app desliga e a resposta para na próxima volta. O pedido parado não conta no
+     uso do mês da pessoa (fica como "falha", que a cota não soma); o custo continua no livro e nos tetos da casa e geral, que seguram abuso */
+  let parado = false;
+  req.signal?.addEventListener("abort", () => { parado = true; });
   /** A conversa inteira; aoTexto (só com fluxo) recebe os pedaços conforme a IA escreve. Sempre acerta o livro de custo no fim. */
   const responder = async (aoTexto?: (volta: number, pedaco: string) => void): Promise<Json> => {
     try {
@@ -618,10 +622,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
       const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto }).catch(e => {
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto, parou: () => parado }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
-          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto });
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto, parou: () => parado });
         }
         throw e;
       });
@@ -649,6 +653,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
       return { texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" };
     } finally {
+      if (parado) resultado = "falha"; // parou: não conta no uso do mês (o custo, sim)
       await admin.rpc("assistente_ia_reconciliar", {
         p_id: reserva, p_tokens_in: tin + tcache, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas, tcache) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
         p_latencia: Date.now() - inicio, p_resultado: resultado, p_pedidos: pedidosDaResposta(buscas), // a busca na web vale 3 (v202)
@@ -662,11 +667,12 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   const cod = new TextEncoder();
   const corpoFluxo = new ReadableStream<Uint8Array>({
     async start(ctrl) {
-      const manda = (o: Json) => { try { ctrl.enqueue(cod.encode(JSON.stringify(o) + "\n")); } catch { /* o app fechou: segue até acertar o custo */ } };
+      const manda = (o: Json) => { try { ctrl.enqueue(cod.encode(JSON.stringify(o) + "\n")); } catch { parado = true; /* o app fechou: segue até acertar o custo */ } };
       const fim = await responder((v, x) => manda({ t: "d", v, x }));
       manda({ t: "fim", ...fim });
       try { ctrl.close(); } catch { /* já fechado */ }
     },
+    cancel() { parado = true; }, // o app tocou em parar (ou fechou): o fluxo é cancelado
   });
   return new Response(corpoFluxo, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", ...CORS } });
 }

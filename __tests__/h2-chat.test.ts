@@ -139,6 +139,18 @@ describe('conversar', () => {
     const { ia } = roteiro({ content: [], stop_reason: 'refusal', usage: uso });
     expect((await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '' })).recusou).toBe(true);
   });
+
+  it('parou (botão de parar, DEC-M-123): nenhuma volta nova com a IA depois do toque', async () => {
+    let parado = false;
+    let voltas = 0;
+    const ia: ChamarIa = async () => {
+      voltas++;
+      parado = true; // a pessoa tocou em parar enquanto a 1ª volta rodava
+      return usa(['ver_dia', {}]);
+    };
+    await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'x' }], contexto: '', parou: () => parado });
+    expect(voltas).toBe(1);
+  });
 });
 
 it('custo em microdólares (modelo desconhecido conta caro)', () => {

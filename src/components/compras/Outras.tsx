@@ -9,7 +9,7 @@ import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, ChaveQuemVe, paraQuem, QuemVe, SecaoDoGrupo, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
@@ -281,7 +281,6 @@ export function JanelaNovaLista({ aberta, aoFechar, aoCriar, soEu, nome }: { abe
 
 /* aberta pelo Eu (Minhas listas), já vem em Só eu */
 function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (lista: string) => void; soEu?: boolean; nome?: string }) {
-  const lin = useAberta();
   const { dados } = useDados();
   const { anotarOutro } = useCompras();
   const aviso = useAviso();
@@ -304,6 +303,8 @@ function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (li
   };
   return (
     <>
+      {/* Quem vê no alto (DEC-M-124) */}
+      {dados.membros.length > 1 ? <ChaveQuemVe rotulo="Quem vê a lista" soEu={soEu} aoMudar={setSoEu} /> : null}
       <Campo
         rotulo="Nome da lista"
         value={lista}
@@ -322,14 +323,7 @@ function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (li
         onSubmitEditing={criar}
         erro={erros.item}
       />
-      {dados.membros.length > 1 ? (
-        <>
-          <Grupo>
-            <QuemVe titulo="Quem vê a lista" soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-          </Grupo>
-        </>
-      ) : null}
-      <Botao titulo="Criar lista" onPress={criar} />
+      <Botao titulo={dados.membros.length > 1 ? `Criar ${paraQuem(soEu)}` : 'Criar lista'} onPress={criar} />
     </>
   );
 }

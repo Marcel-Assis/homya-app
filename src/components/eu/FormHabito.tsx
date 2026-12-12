@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, ChaveQuemVe, paraQuem, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
 import { useTema } from '@/tema/TemaProvider';
@@ -198,8 +198,11 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
     />
   );
 
+  /* Quem vê no alto, logo depois de escolher o tipo (DEC-M-124); humor, ciclo, parar de e jejum são sempre só seus */
+  const temQuemVe = !(sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast');
   return (
     <View>
+      {temQuemVe ? <ChaveQuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} notaCasa="A casa vê o seu progresso." notaEu="Só você vê o seu progresso." /> : null}
       {pronto ? null : nomeCampo}
 
       {kind === 'habit' ? (
@@ -607,7 +610,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       ) : null}
 
       {/* formulários simples (Gus 12/12/2026, DEC-M-116): à vista só o essencial do tipo; o nome pronto, os ajustes do tipo, o porquê,
-          a cor e quem vê ficam em Mais detalhes (abre sozinho quando o erro é de um campo dali) */}
+          e a cor ficam em Mais detalhes (o Quem vê mora na chave do alto, DEC-M-124) (abre sozinho quando o erro é de um campo dali) */}
       <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto}>
       {pronto ? nomeCampo : null}
       {kind === 'habit' ? (
@@ -844,14 +847,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       </View>
 
       </MaisOpcoes>
-      {/* Quem vê fica à vista (DEC-M-039), fora do Mais detalhes */}
-      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
-        <>
-          <Grupo>
-            <QuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-          </Grupo>
-        </>
-      )}
 
       <Erro
         frase={
@@ -898,7 +893,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
         </Grupo>
       ) : null}
-      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Começar'} onPress={salvarForm} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : temQuemVe ? `Começar ${paraQuem(!!f.priv)}` : 'Começar'} onPress={salvarForm} />
     </View>
   );
 }

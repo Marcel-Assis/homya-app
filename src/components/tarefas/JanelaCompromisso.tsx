@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { CalendarRange } from 'lucide-react-native';
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, QuemVe, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, ChaveQuemVe, paraQuem, Texto, useAviso } from '@/components/ui';
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
@@ -68,6 +68,8 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   return (
     <Janela aberta titulo={e ? e.title : 'Novo compromisso'} aoFechar={fechar} aoSalvar={e ? fechar : undefined}>
+      {/* Quem vê no alto, antes do nome (DEC-M-124) */}
+      {junto ? <ChaveQuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} /> : null}
       <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} erro={erro.titulo} />
       {/* quando e quem vê em linhas, como na Nova tarefa (Gus 22/10) */}
       <Grupo>
@@ -83,12 +85,6 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
           aoAbrir={setAberta}
         />
       </Grupo>
-      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026) */}
-      {junto ? (
-        <Grupo>
-          <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
-        </Grupo>
-      ) : null}
       {/* projeto de UX (Gus 12/11): o que nem todo compromisso usa fica em Mais opções */}
       <MaisOpcoes
         resumo="Vários dias e todo ano"
@@ -114,7 +110,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
       </Grupo>
       </MaisOpcoes>
       <View className="h-6" />
-      <Botao titulo={e ? 'Salvar' : 'Adicionar compromisso'} onPress={() => gravar() && aoFechar()} />
+      <Botao titulo={e ? 'Salvar' : junto ? `Criar ${paraQuem(f.soEu)}` : 'Adicionar compromisso'} onPress={() => gravar() && aoFechar()} />
       {e ? (
         <Botao
           titulo="Excluir"

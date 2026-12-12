@@ -27,6 +27,9 @@ import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
 import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
 import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
+import { useDuplas, useResumosDaDupla } from '@/dados/duplas';
+import { duplaDoHabito, lados } from '@/dados/regras/habitos/dupla';
+import { CartaoDupla, ComoVocesEstao, DiaADia, LinhaFazerJunto, SairDaDupla } from '@/components/eu/Dupla';
 import { duracao, fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { balancoDoDia, diarioDoBalanco, mediasDoBalanco } from '@/dados/regras/habitos/energia';
 import { progresso } from '@/dados/regras/habitos/progresso';
@@ -47,6 +50,8 @@ function PaginaHabito() {
   const { id, de } = useLocalSearchParams<{ id: string; de?: string }>();
   const router = useRouter();
   const { ctx } = useHabitos();
+  const { duplas } = useDuplas();
+  useResumosDaDupla();
   const travas = useTravas();
   const [sec, setSec] = useState<Secao>('hoje');
   const [editar, setEditar] = useState<'editar' | 'pausar' | null>(null);
@@ -63,6 +68,9 @@ function PaginaHabito() {
       </Tela>
     );
   const P = progresso(g, ctx);
+  /* feito junto com alguém da casa (DEC-M-121): o cartão da dupla fica no lugar da capa */
+  const dupla = duplaDoHabito(g, duplas);
+  const juntos = dupla?.status === 'active' && ctx.membros.some(m => m.user_id === lados(dupla, ctx.eu).outro) ? dupla : null;
   const seq = sequencia(g, ctx).n;
   const per = String(g.period || 'week');
   const editarBtn =
@@ -127,6 +135,8 @@ function PaginaHabito() {
       </View>
       {/* a capa na Seda (varredura, Gus 04/12: "espaço desnecessário"): o número à esquerda e o anel do quanto falta à direita,
           sem repetir o que o número já diz ("de 365" e "faltam 345 para 365 dias"; "Hoje" e "hoje"); o recorde do parar entra aqui */}
+      {juntos ? <CartaoDupla g={g} c={ctx} d={juntos} aoAnotar={() => setSec('hoje')} /> : null}
+      {juntos ? null : (
       <CartaoVidro estilo={{ marginBottom: tam(16) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: tam(16) }}>
           <View style={{ flex: 1 }}>
@@ -145,11 +155,15 @@ function PaginaHabito() {
           {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={pctCapa} meio={`${Math.min(100, Math.round(pctCapa * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(pctCapa * 100)}%`} tamanho={tam(64)} /> : null}
         </View>
       </CartaoVidro>
+      )}
+      {juntos || dupla?.partner === ctx.eu ? null : <LinhaFazerJunto g={g} c={ctx} />}
 
       {sec === 'hoje' ? (
         <View>
           {ver(['registrar'], { aoExercicio: g.kind === 'gym' ? abrirEx : undefined, ...(g.kind === 'diet' ? { parte: 'hoje' as const } : {}) })}
           {g.kind === 'gym' ? <NumerosDoTreino g={g} c={ctx} /> : null}
+          {juntos ? <DiaADia g={g} c={ctx} d={juntos} /> : null}
+          {dupla && (juntos || dupla.created_by === ctx.eu) ? <SairDaDupla c={ctx} d={dupla} /> : null}
           {/* zona 7: o raro, no fim do que se faz */}
           {ver(['acoes'])}
         </View>
@@ -174,7 +188,10 @@ function PaginaHabito() {
           <Historico g={g} c={ctx} ver={ver} />
         )
       ) : (
-        <Evolucao g={g} c={ctx} ver={ver} abrirEx={abrirEx} />
+        <View>
+          {juntos ? <ComoVocesEstao g={g} c={ctx} d={juntos} /> : null}
+          <Evolucao g={g} c={ctx} ver={ver} abrirEx={abrirEx} />
+        </View>
       )}
 
       {editar ? <JanelaHabito alvo={{ id: g.id }} inicio={editar} aoFechar={() => setEditar(null)} /> : null}

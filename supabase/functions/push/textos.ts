@@ -135,3 +135,14 @@ export function semanaDaCasa(total: number, meta: number, por: { nome: string; p
 export function votacao(quem: string, tarefa: string | null, mudanca: string): Texto {
   return { title: `${quem} quer sua opinião`, body: tarefa ? `Tirar “${limpo(tarefa)}” das tarefas da casa? Toque para responder.` : `Mudar para ${mudanca}? Toque para responder.` };
 }
+
+/* fazer um hábito junto (v224, DEC-M-121): o convite, o aceite e o "Dar força". Nunca um número da outra pessoa: só o nome do hábito */
+export function duplaConvite(quem: string, habito: string): Texto {
+  return { title: `${quem} te chamou para fazer junto`, body: `“${limpo(habito)}”: cada um faz a sua parte. Toque para ver.` };
+}
+export function duplaAceite(quem: string, habito: string): Texto {
+  return { title: `${quem} topou fazer junto`, body: `“${limpo(habito)}” agora é de vocês dois.` };
+}
+export function duplaForca(quem: string, habito: string): Texto {
+  return { title: `${quem} te deu força`, body: `Para “${limpo(habito)}” hoje. Bora?` };
+}

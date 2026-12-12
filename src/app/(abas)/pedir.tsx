@@ -645,6 +645,10 @@ export default function Pedir() {
 
   /* de=eu: a pessoa abriu pelo Pessoal, e o que a IA propõe criar nasce só dela (Gus, 06/12/2026) */
   const { pedido, vez, de } = useLocalSearchParams<{ pedido?: string; vez?: string; de?: string }>();
+  /* o botão de parar (Gus 12/12/2026, DEC-M-123): enquanto a Mya responde, o enviar vira o quadrado de parar */
+  const pararRef = useRef<AbortController | null>(null);
+  const pararResposta = () => pararRef.current?.abort();
+  useEffect(() => () => pararRef.current?.abort(), []);
   const responder = async (conversa: MensagemChat[]) => {
     if (!aceito) return;
     setPensando(true);
@@ -653,8 +657,14 @@ export default function Pedir() {
     mostrado.current = 0;
     // as últimas conversas guardadas no aparelho vão junto, para a IA não começar do zero (Gus 10/12/2026)
     const recentes = eu ? await recentesParaEnviar(eu, conversaId.current).catch(() => []) : [];
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes);
+    const controle = new AbortController();
+    pararRef.current = controle;
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes, controle.signal);
+    pararRef.current = null;
     setPensando(false);
+    /* parou: o pedido não conta, mas o servidor só devolve o pedido quando a volta com a IA que já ia termina (até uns 45 s);
+       o uso do mês é lido de novo agora e depois disso, para o campo não ficar travado no último pedido (Codex #472) */
+    if (resposta.parada) [0, 15000, 50000].forEach(ms_ => setTimeout(() => buscarUso().then(u => u && setUso(u)), ms_));
     setParcial('');
     if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
     if (resposta.texto && !resposta.falha) setEscrevendo(resposta.id);
@@ -1036,6 +1046,7 @@ export default function Pedir() {
                 ) : m.texto ? (
                   <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{semIds(m.texto)}</Text>
                 ) : null}
+                {m.parada && !m.falha ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Você parou a resposta aqui.</Text> : null}
                 {/* os cartões entram depois que o texto terminou de aparecer */}
                 {m.id === escrevendo ? null : (
                   <>
@@ -1171,21 +1182,30 @@ export default function Pedir() {
                     </Pressable>
                   )
                 ) : null}
-                {/* a Mya é o botão de enviar (print 14): vazia, respira; com texto, acorda no vidro claro com a setinha; enviando, pensa */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Enviar"
-                  accessibilityState={{ disabled: !pode, busy: pensando }}
-                  disabled={!pode}
-                  onPress={() => (semIA ? enviarBasica() : enviar())}
-                  style={s.enviar}>
-                  <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
-                  {pode ? (
-                    <View style={[s.seta, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
-                      <ArrowUp color={cores['acao-texto']} size={tam(11)} strokeWidth={3} />
+                {/* a Mya é o botão de enviar (print 14): vazia, respira; com texto, acorda no vidro claro com a setinha.
+                    Enquanto ela responde, vira o quadrado de parar, o mesmo do microfone (Gus 12/12/2026, DEC-M-123) */}
+                {pensando && !semIA ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Parar a resposta" onPress={pararResposta} style={s.enviar} hitSlop={4}>
+                    <View style={[s.pararGrande, { backgroundColor: cores.acao }]}>
+                      <Square color={cores['acao-texto']} fill={cores['acao-texto']} size={tam(14)} strokeWidth={2} />
                     </View>
-                  ) : null}
-                </Pressable>
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Enviar"
+                    accessibilityState={{ disabled: !pode }}
+                    disabled={!pode}
+                    onPress={() => (semIA ? enviarBasica() : enviar())}
+                    style={s.enviar}>
+                    <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
+                    {pode ? (
+                      <View style={[s.seta, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
+                        <ArrowUp color={cores['acao-texto']} size={tam(11)} strokeWidth={3} />
+                      </View>
+                    ) : null}
+                  </Pressable>
+                )}
               </View>
             </CartaoVidro>
           </ContornoNeon>
@@ -1266,6 +1286,7 @@ const s = StyleSheet.create({
   usoBarra: { width: tam(72) },
   maisPedidos: { alignItems: 'center', marginTop: ESPACO_SEDA[2] },
   parar: { width: tam(30), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
+  pararGrande: { width: tam(36), height: tam(36), borderRadius: tam(18), alignItems: 'center', justifyContent: 'center' },
   seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   proposta: { marginTop: 0 },
   itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },

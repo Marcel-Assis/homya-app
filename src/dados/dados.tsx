@@ -33,6 +33,7 @@ import { supabase, type Tabela } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { ehDependente, INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
+import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
 import type { ModeloTarefa } from './regras/tarefas';
@@ -98,6 +99,8 @@ export type TudoDaCasa = Dados & {
   /* Pontos e prêmios e Quem fez o quê: as missões em dupla desta semana e da passada (duo_missions), os pagamentos dos últimos
      12 meses com a data em que foram marcados (a Harmonia: contas da casa pagas em dia) e o que tem em casa (shopping_templates.stock) */
   missoes: Missao[];
+  /* os hábitos feitos junto com alguém da casa (habit_duos, v224): só as duplas em que a pessoa está */
+  duplas: Dupla[];
   pagamentosHarmonia: (Pagamento & { created_at: string | null })[];
   estoque: Estoque[];
   /* Anotações (notes: as "Só eu" de outra pessoa o banco não entrega) e os Filmes da casa (movies e a parte de cada um, movie_people) */
@@ -169,6 +172,7 @@ const VAZIO: TudoDaCasa = {
   votos: [],
   recados: [],
   missoes: [],
+  duplas: [],
   pagamentosHarmonia: [],
   estoque: [],
   notas: [],

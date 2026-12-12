@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, Users, X, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, paraQuem, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -413,7 +413,6 @@ function Edicao({
   aoSair: () => void;
   antes: () => boolean;
 }) {
-  const lin = useAberta();
   const { itens: gravarItens, arquivar, excluir } = useNotas();
   const aviso = useAviso();
   const [novo, setNovo] = useState('');
@@ -431,6 +430,8 @@ function Edicao({
   const vence = lerData(f.vence);
   return (
     <>
+      {/* Quem vê no alto (DEC-M-124) */}
+      <ChaveQuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} />
       <Campo
         rotulo="Título"
         value={f.titulo}
@@ -496,16 +497,13 @@ function Edicao({
       ) : (
         <Botao tipo="texto" icone={ListChecks} titulo="Adicionar lista com caixinhas" className="mb-4 self-start" onPress={() => setF(x => ({ ...x, lista: true }))} />
       )}
-      <Grupo>
-        <QuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-      </Grupo>
       <Grupo rotulo="Mais opções">
         <Linha icone={Bell} titulo="Lembrete" valor={lembrete} aoTocar={() => ir('rem')} />
         <Linha icone={CalendarClock} titulo="Vence em" valor={vence ? diaDoVence(vence) : 'Nunca'} aoTocar={() => ir('vence')} />
         <Linha icone={Folder} titulo="Pasta" valor={f.pasta || 'Nenhuma'} aoTocar={() => ir('pasta')} />
         <LinhaChave icone={Bookmark} titulo="Fixar no topo" ligado={f.fixada} aoMudar={v => setF(x => ({ ...x, fixada: v }))} />
       </Grupo>
-      <Botao titulo={n0 ? 'Salvar' : 'Salvar anotação'} className="mb-6" onPress={aoSalvar} />
+      <Botao titulo={n0 ? 'Salvar' : `Salvar ${paraQuem(f.priv)}`} className="mb-6" onPress={aoSalvar} />
       {n0 ? (
         <>
           <Grupo nota={n0.archived ? undefined : 'Arquivada, ela sai da lista e fica guardada no fim, em “Arquivadas”.'}>

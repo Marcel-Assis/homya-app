@@ -22,7 +22,7 @@ export type PropostaNaConversa = Proposta & { id: string; estado: EstadoProposta
 export type Fonte = { url: string; titulo: string };
 /* destaque: o cartão da resposta, como o da tela de boas-vindas (Gus 08/12/2026), montado pelo servidor (chat.ts, separarDestaque) */
 export type Destaque = { rotulo: string; valor: string; pilula: string | null; tom: 'ok' | 'alerta' | 'erro'; detalhe: string | null };
-export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; destaque?: Destaque; fontes?: Fonte[]; falha?: boolean };
+export type MensagemChat = { id: string; papel: 'pessoa' | 'homya'; texto: string; em: string; casa?: string | null; propostas?: PropostaNaConversa[]; acoes?: string[]; destaque?: Destaque; fontes?: Fonte[]; falha?: boolean; parada?: boolean };
 
 /** Confere o cartão que veio do servidor (nada de campo torto na tela). */
 export function lerDestaque(v: unknown): Destaque | null {
@@ -224,7 +224,7 @@ export function textoAoVivo(voltas: string[]): string {
 }
 
 /** Lê a resposta aos poucos. Só onde o fetch entrega o corpo em pedaços (web e expo/fetch); sem isso, devolve null e vai do jeito de sempre. */
-async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (texto: string) => void): Promise<Record<string, unknown> | null> {
+async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (texto: string) => void, sinal?: AbortSignal): Promise<Record<string, unknown> | null> {
   const url = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -234,6 +234,7 @@ async function perguntarAosPoucos(corpo: Record<string, unknown>, aoParcial: (te
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...corpo, fluxo: true }),
+    ...(sinal ? { signal: sinal } : {}),
   });
   if (!r.ok) return null;
   // limite do mês ou sem chave: o servidor responde em JSON de uma vez
@@ -285,7 +286,7 @@ export async function buscarUso(): Promise<UsoIA | null> {
 
 /** Manda a conversa e devolve a resposta do Homya (com as propostas), ou uma mensagem de erro legível.
  *  Com aoParcial, o texto vai aparecendo enquanto a IA escreve; os cartões e os botões chegam inteiros no fim. */
-export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu', recentes: Recente[] = []): Promise<MensagemChat> {
+export async function perguntar(ms: MensagemChat[], casa: string | null, aoParcial?: (texto: string) => void, aoUso?: (u: UsoIA) => void, de?: 'eu', recentes: Recente[] = [], sinal?: AbortSignal): Promise<MensagemChat> {
   const resposta = (texto: string, propostas: Proposta[] = [], acoes: string[] = [], falha = false, fontes: Fonte[] = [], destaque: Destaque | null = null): MensagemChat => ({
     id: novoId(), papel: 'homya', texto, em: new Date().toISOString(), casa,
     propostas: propostas.map(p => ({ ...p, id: novoId(), estado: 'aberta' as const })),
@@ -298,11 +299,24 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
   /* o jeito de falar da Mya (Sua Mya); o direto é o de sempre e não vai */
   const jeito = jeitoDeFalarDaMya();
   const corpo = { mensagens: historicoParaEnviar(ms), agora: hhmm(), ...(casa ? { casa } : {}), ...(de ? { de } : {}), ...(recentes.length ? { recentes } : {}), ...(jeito !== 'direta' ? { jeito } : {}) };
+  /* o botão de parar (Gus 12/12/2026, DEC-M-123): o que a Mya já tinha escrito fica; sem nada escrito, fica o aviso com "Tentar de novo".
+     O servidor percebe que o app desligou e não conta o pedido no uso do mês */
+  let ultimo = '';
+  const parada = (): MensagemChat =>
+    ultimo.trim() ? { ...resposta(ultimo.trim()), parada: true } : { ...resposta('Você parou a resposta.', [], [], true), parada: true };
+  const aoPedaco = aoParcial
+    ? (t: string) => {
+        ultimo = t;
+        aoParcial(t);
+      }
+    : undefined;
   try {
     let data: Record<string, unknown> | null = null;
-    if (aoParcial) data = await perguntarAosPoucos(corpo, aoParcial).catch(() => null);
+    if (aoPedaco) data = await perguntarAosPoucos(corpo, aoPedaco, sinal).catch(() => null);
+    if (sinal?.aborted) return parada();
     if (!data) {
-      const r = await supabase.functions.invoke('homya-mcp/chat', { body: corpo });
+      const r = await supabase.functions.invoke('homya-mcp/chat', { body: corpo, ...(sinal ? { signal: sinal } : {}) });
+      if (sinal?.aborted) return parada();
       if (r.error) return semRede();
       data = r.data as Record<string, unknown> | null;
     }
@@ -312,7 +326,7 @@ export async function perguntar(ms: MensagemChat[], casa: string | null, aoParci
     const acoes = Array.isArray(data.acoes) ? data.acoes.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) : [];
     return resposta(data.texto, Array.isArray(data.propostas) ? (data.propostas as Proposta[]) : [], acoes, data.fonte === 'falha', lerFontes(data.fontes), lerDestaque(data.destaque));
   } catch {
-    return semRede();
+    return sinal?.aborted ? parada() : semRede();
   }
 }
 

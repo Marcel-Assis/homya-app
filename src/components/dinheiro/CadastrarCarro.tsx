@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Check, Circle, Fuel, Gauge, Wrench } from 'lucide-react-native';
 
-import { Campo, Capa, Etapas, Fichas, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Campo, Capa, Etapas, Fichas, Grupo, Icone, Linha, ChaveQuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import {
@@ -36,7 +36,6 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
   const [tipo, setTipo] = useState<'car' | 'moto'>('car');
   const [nome, setNome] = useState('');
   const [soEu, setSoEu] = useState(false);
-  const [quemAberta, setQuemAberta] = useState(false);
   const [km, setKm] = useState('');
   const [per, setPer] = useState('week');
   const [un, setUn] = useState<'l' | 'r'>('l');
@@ -96,6 +95,8 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
     sub = 'O nome aparece em Finanças e no Hoje, quando vence a troca de óleo ou a revisão.';
     corpo = (
       <>
+        {/* Quem vê no alto (DEC-M-124) */}
+        {casa ? <ChaveQuemVe soEu={soEu} aoMudar={setSoEu} /> : null}
         <View className="mb-5">
           <Segmentado
             rotulo="Tipo"
@@ -108,11 +109,6 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
           />
         </View>
         <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} returnKeyType="done" />
-        {casa ? (
-          <Grupo>
-            <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={quemAberta} aoAbrir={() => setQuemAberta(x => !x)} />
-          </Grupo>
-        ) : null}
       </>
     );
   } else if (etapa === 'km') {

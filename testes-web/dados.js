@@ -103,6 +103,13 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         const e = (id, goal_id, amount, n, o = {}) => ({ id, goal_id, user_id: uid, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z', ...o });
         dados.entradas = [e('w0', 'hw', 1250, 0)];
         for (let i = 1; i < 40; i++) dados.entradas.push(e('w' + i, 'hw', 1500 + (i * 137) % 900, i));
+        /* fazer junto (v224): a Corrida com o Marcel (o resumo dele é só o que ele mostra) e o convite dele para a água */
+        const seg = (H.getDay() + 6) % 7, dsem = Array.from({ length: 7 }, (_, i) => (i > seg ? '-' : i % 3 === 2 ? '0' : '1')).join('');
+        dados.duplas = [
+          { id: 'du1', household_id: 'c1', created_by: uid, partner: 'ma', goal_a: 'hc', goal_b: 'mc', kind: 'run', title: 'Corrida', status: 'active', view_a: null,
+            view_b: { p: 0.6, t: '6 de 10 km', e: '2 km a mais que na semana passada', d: dsem, h: 1, q: hoje }, cheer_a: null, cheer_b: hoje, created_at: dd(20) + 'T10:00:00Z', accepted_at: dd(20) + 'T10:05:00Z' },
+          { id: 'du2', household_id: 'c1', created_by: 'ma', partner: uid, goal_a: 'mw', goal_b: null, kind: 'water', title: 'Beber água', status: 'open', view_a: null, view_b: null, cheer_a: null, cheer_b: null, created_at: dd(0) + 'T09:00:00Z', accepted_at: null },
+        ];
         for (let i = 1; i < 30; i += 1) if (i % 4) dados.entradas.push(e('r' + i, 'hr', 12 + (i * 7) % 20, i, { note: 'b1' }));
         [1, 3, 6, 8, 10, 13, 15, 17, 20, 22].forEach((n, i) => dados.entradas.push(e('c' + n, 'hc', 4 + (i % 3) * 1.5, n, { note: String(26 + i % 4 * 3) })));
         [1, 3, 8, 10].forEach(n => dados.entradas.push(e('g' + n, 'hg', 60 + n, n, { note: 'e1|3|10', info: { s: [[60, 10], [60, 10], [62, 8]] } })));

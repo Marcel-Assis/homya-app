@@ -1966,3 +1966,49 @@ decisoes:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém não achar algo que saiu da tela (Divisão, nota fiscal, check-up, acertos dos outros) ou sentir falta do filtro de pessoa na Casa.
+- id: DEC-M-121
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Fazer hábitos junto com alguém da casa" (projeto Homya): pedido do Gus às 18:59Z ("alguém da casa vai correr junto, aí cada um tem sua parte interligada, ou academia, ou dieta juntos") e prints em project-files/habitos-juntos aprovados às 19:08Z ("legal gostei")'
+  texto: 'Fazer um hábito junto com alguém da casa: na página do hábito, "Fazer junto" escolhe a pessoa; o convite chega numa linha no Pessoal dela, que escolhe o próprio alvo ou usa o hábito que já tem. Cada um continua dono do próprio hábito (Só eu); o outro vê só se fez no dia, quanto falta e a evolução, nunca tempo, peso, calorias, refeições ou anotações (na dieta, só "no plano"). "Dar força" manda um aviso, uma vez por dia. Ciclo, humor e remédios ficam fora. Grátis: 1 dupla; Plus sem limite e com "Como vocês estão".'
+  modulos:
+  - habitos
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pedirem para fazer em grupo (mais de dois) ou desafios de 7 ou 30 dias.
+- id: DEC-M-122
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Fazer hábitos junto com alguém da casa" (projeto Homya), 19:10Z: "os dados comparativos entre os usuarios devem ser apenas comparados a eles mesmo, sem uma competicao, ate pq cada pessoa eh uma"; 19:11Z: "mas a dupla ve em conjunto"'
+  texto: 'Sem competição entre moradores: na dupla, cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem"); os dois veem juntos, no mesmo cartão, a evolução pessoal de cada um. Nunca "quem fez mais".'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um dia entrar desafio de casa com placar (aí precisa de um ok novo).
+- id: DEC-M-123
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Tirar a IA do + e pôr botão de parar" (projeto Homya): mensagem do Gus às 19:12Z ("não gostei do campo da IA estar no +, eu confundi na hora de criar uma tarefa e abriu a IA e gastou meus tokens, deveria tirar de lá e também ter a opção de parar a resposta da IA com um botão de stop embaixo, no campo onde escreve e envia")'
+  texto: 'O Criar (o +) perde o campo da Mya e só cria coisas; a Mya fica na Mya flutuante (e no Falar com a Mya do computador). No chat, enquanto a Mya responde, o botão de enviar vira o quadrado de parar; o que já foi escrito fica, e o pedido parado não conta no uso do mês (o custo segue nos tetos da casa e geral). Substitui a parte da DEC-M-068 que punha o campo da Mya no alto do Criar.'
+  modulos:
+  - assistente
+  - busca
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente parar respostas de propósito (o custo da casa sobe sem pedidos contados), ou se alguém sentir falta de pedir à Mya pelo +.
+- id: DEC-M-124
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Deixar o Quem vê à mão ao criar" (projeto Homya): pedido do Gus às 19:09Z ("o Quem vê está meio distante e apagado... eu queria criar coisas pessoais mas automaticamente ia pra casa"); prints em project-files/quem-ve-a-mao/ aprovados às 19:13Z ("bem melhor, obrigado, pode aplicar")'
+  texto: 'Quem vê no alto de todo formulário de criar, antes do nome: uma chave grande "A casa | Só eu" (ChaveQuemVe, ui/ChaveQuemVe.tsx) de um toque, com uma frase embaixo do que acontece; sai da fileira de pílulas e de Mais detalhes. O botão de criar repete a escolha ("Criar só para mim", "Criar para a casa"). Conta, gasto e entrada usam a mesma chave com os bolsos ("De quem é": Casa, Pessoal, os criados e Novo no Plus; ChaveBolso), também para quem mora sozinho; nas outras, quem mora sozinho não vê a chave. Criado pelo Pessoal segue nascendo Só eu (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a chave no alto atrapalhar quem só quer escrever o nome, ou se alguém ainda criar algo pessoal para a casa sem querer.
