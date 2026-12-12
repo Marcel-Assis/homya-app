@@ -19,10 +19,12 @@ export function useTarefas() {
   const trocar = useCallback((id: string, p: Partial<Tarefa>) => mudar(d => ({ ...d, tarefas: d.tarefas.map(t => (t.id === id ? { ...t, ...p } : t)) })), [mudar]);
   const patch = useCallback(
     (id: string, p: Partial<Tarefa>) => {
+      // F-027: leva o updated_at que a tela tinha; se outro morador mudou a tarefa antes, a dele fica e aparece o aviso
+      const visto = (dados.tarefas.find(t => t.id === id) as { updated_at?: string | null } | undefined)?.updated_at ?? null;
       trocar(id, p);
-      gravarLinha('tasks', { id }, { patch: p }, casaId);
+      gravarLinha('tasks', { id }, { patch: p, visto }, casaId);
     },
-    [trocar, casaId],
+    [trocar, casaId, dados.tarefas],
   );
 
   /* nova: toda tarefa vale 10 pontos (X9 do PWA); a só sua não tem "com quem" */

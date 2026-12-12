@@ -20,6 +20,7 @@ import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
+import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
@@ -310,6 +311,9 @@ export default function Hoje() {
 
       {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-082) */}
       <AvisoDoPresente />
+
+      {/* o resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), por regra fixa (C-06; P2 da avaliação, 12/12/2026) */}
+      <CartaoDoResumo />
 
       {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
       {comIA && computador ? <CartaoSugestaoIA tela="hoje" /> : null}
