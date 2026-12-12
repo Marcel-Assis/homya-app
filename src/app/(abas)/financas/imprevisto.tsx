@@ -44,10 +44,11 @@ export default function PaginaImprevisto() {
   const [erro, setErro] = useState<{ oQue?: string; quanto?: string }>({});
   const valor = quanto.trim() ? lerValor(quanto) || 0 : 0;
 
-  /* de onde dá para tirar: os limites dos desejos (com o que ainda sobra), a reserva e o extra da dívida (se não está pausado) */
+  /* de onde dá para tirar: remanejar das áreas com limite (os desejos primeiro; as essenciais depois, apertando o mês), a reserva e o
+     extra da dívida (se não está pausado); o imprevisto maior que tudo o que dá para remanejar começa pela reserva */
   const plano = dados.planoDinheiro;
   const limites = useMemo(
-    () => planoDoMes(d, plano, k, eu ?? '', hoje, 'tudo').lims.filter(x => parteDoTipo(plano, x.c) === 'w').map(x => ({ c: x.c, nome: nomeNoPlano(x.c), L: x.L, gasto: x.v })),
+    () => planoDoMes(d, plano, k, eu ?? '', hoje, 'tudo').lims.map(x => ({ c: x.c, nome: nomeNoPlano(x.c), L: x.L, gasto: x.v, essencial: parteDoTipo(plano, x.c) === 'n' })),
     [d, plano, k, eu, hoje],
   );
   /* só a reserva em que a pessoa pode lançar (o banco recusa o Tirei de quem não põe nela: goal_can_add) */
@@ -115,7 +116,7 @@ export default function PaginaImprevisto() {
                         ? `ficam ${brl(Math.max(0, naReserva - v))} dos ${brl(naReserva)}`
                         : `tem ${brl(naReserva)} guardados`
                       : c.tipo === 'limite'
-                        ? `limite de ${brl(L)} para ${brl(L - v)}`
+                        ? `limite de ${brl(L)} para ${brl(L - v)}${c.essencial ? ' · aperta o mês' : ''}`
                         : c.detalhe;
                   return (
                     <View key={c.id}>
@@ -148,9 +149,10 @@ export default function PaginaImprevisto() {
           ) : (
             <CartaoVidro>
               <Text style={[s.texto, { color: cores.texto }]}>
-                Ainda não há de onde tirar: sem limites nos desejos, sem reserva e sem extra na dívida. O gasto fica anotado e o mês mostra quanto
-                ainda dá.
+                Ainda não há de onde tirar. Com um limite em cada área (comer fora, lazer, transporte), o Homya mostra de qual tirar o valor.
               </Text>
+              <View style={s.vao} />
+              <BotaoSeda titulo="Pôr limites nas áreas" contorno onPress={() => router.push('/financas/limites')} />
             </CartaoVidro>
           )
         ) : (
@@ -181,4 +183,5 @@ const s = StyleSheet.create({
   texto: { fontSize: tam(16), lineHeight: tam(23), fontFamily: FONTE.regular },
   botoes: { gap: ESPACO_SEDA[3], alignItems: 'stretch' },
   nota: { fontSize: tam(14), fontFamily: FONTE.regular, textAlign: 'center' },
+  vao: { height: ESPACO_SEDA[4] },
 });
