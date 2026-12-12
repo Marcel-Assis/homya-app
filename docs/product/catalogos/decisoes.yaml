@@ -1840,3 +1840,24 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se muita gente desligar a chave "Ideias da Mya", ou se os avisos da Mya tocados converterem pouco para o Plus.
+- id: DEC-M-109
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): print da tela de Finanças no Grátis ("Quero esse card do que o homya faz sozinho mais pra baixo, deixe os gráficos do financeiro como primeiro") e "nao tem essa opcao" (assinar com o presente aberto)'
+  texto: 'Finanças no Grátis mostra primeiro a prévia com os gráficos e depois o cartão "O que o Homya faz sozinho". Quem está só no presente de 14 dias pode assinar o Plus pela tela do Plus, sem esperar o presente acabar.'
+  modulos:
+  - dinheiro
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se assinar durante o presente gerar reclamação de cobrança antes da hora.
+- id: DEC-M-115
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z'
+  texto: 'Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil mostra o cartão do plano com "Gerenciar assinatura".'
+  modulos:
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o webhook da loja passar a demorar mais de 1 minuto com frequência.
