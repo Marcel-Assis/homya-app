@@ -507,10 +507,11 @@ problemas:
   - sync
   validacao_codex: Confirmado em parte
   validacao_evidencia: V01 confirma perda local na fila; concorrência entre moradores e last-write-wins do backend pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
   verificado_em: 35ebd24
   oportunidade: EVO-F-027
   equivale_a: IA-079
+  nota_correcao: 'P2 da avaliação (12/12/2026): tarefas e contas comparam o updated_at e avisam com "Usar a minha" (fila-regras.ts#conflitou).'
 - id: F-028
   origem: Claude (auditoria de lançamento)
   fonte: main:docs/audit/FINDINGS.md
@@ -899,9 +900,10 @@ problemas:
   - casa
   validacao_codex: Bloqueado
   validacao_evidencia: V12. O cliente não permite verificar versão do endpoint, revogação Apple e atomicidade do servidor.
-  estado_na_main: aberto
+  estado_na_main: corrigido
   verificado_em: 35ebd24
   oportunidade: EVO-IA-006
+  nota_correcao: 'P2 da avaliação (12/12/2026): a exclusão sai das casas numa transação só (excluir_dados_da_conta, v218).'
 - id: IA-007
   origem: ChatGPT (auditoria independente)
   fonte: audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md

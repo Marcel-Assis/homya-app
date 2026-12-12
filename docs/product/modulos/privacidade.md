@@ -23,6 +23,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho. (`perfil.conta`; evidência: `src/dados/conta.ts#excluirCadastro`)
+- Sair das casas, avisos e preferências vai numa transação só no banco (excluir_dados_da_conta, v218; IA-006, P2 da avaliação): ou vai tudo, ou nada, e quem está em várias casas nunca fica com a exclusão pela metade. O login é apagado depois; repetir a exclusão termina o que faltou. (`perfil.conta`; evidência: `supabase/functions/account/index.ts`)
 - Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra. (`perfil.conta`; evidência: `src/dados/regras/exportar.ts#meusDados`)
 
 ## Integrações (1)

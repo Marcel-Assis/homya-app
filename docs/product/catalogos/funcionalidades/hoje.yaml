@@ -12,6 +12,29 @@ funcionalidades:
     integracoes: [I34]
     regras_estado: nos-filhos
     estado: implementada
+  - id: hoje.resumodasemana
+    nome: Resumo da semana e do mês
+    aliases: [recap, retrospectiva, resumo do mês, resumo semanal]
+    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). O cartão aparece no Hoje no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus.'
+    onde: cartão no Hoje (/), abre as telas por cima
+    arquivos: [src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
+    simbolos: [src/components/hoje/Resumo.tsx#CartaoDoResumo, src/components/hoje/Resumo.tsx#TelasDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
+    testes: [__tests__/resumo.test.ts]
+    regras:
+    - regra: 'A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou.'
+      evidencia: src/dados/regras/resumo.ts#periodoDoResumo
+    - regra: 'Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês).'
+      evidencia: src/dados/regras/resumo.ts#emDiaNoPeriodo
+    - regra: 'Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total.'
+      evidencia: src/dados/regras/resumo.ts#quemFezNoPeriodo
+    - regra: 'Contas: as da casa que venceram no período, uma a uma, com quem pagou e se foi até o vencimento. Mercado: idas, itens, mercados e os mais comprados. Nada em reais nas telas que saem do app.'
+      evidencia: src/dados/regras/resumo.ts#contasNoPeriodo
+    - regra: 'A ideia (só a pessoa vê): a tarefa semanal que atrasou 2 vezes passa para o dia seguinte da semana (Aplicar, com Desfazer); senão a conta sem dono; senão a tarefa sempre com a mesma pessoa. Na mesma tela, quanto saiu em contas e no mercado, em reais.'
+      evidencia: src/dados/regras/resumo.ts#ideiaDoResumo
+    - regra: 'Compartilhar esta tela: a imagem da tela no celular (react-native-view-shot e expo-sharing); sem a imagem, vai o texto.'
+      evidencia: src/components/hoje/Resumo.tsx#TelasDoResumo
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: hoje.proxima
     nome: Capa Próxima
     descricao: 'Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). As regras da próxima seguem em linhaDoTempo.ts.'

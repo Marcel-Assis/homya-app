@@ -212,7 +212,9 @@ async function mandar(op: Op, token: string, repetida = false) {
   if (op.ins && reenvioSemDobro(op, repetida)) q = tab.upsert({ ...op.ins, ...op.m }, { onConflict: 'id', ignoreDuplicates: true });
   else if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
-  else if (op.visto) q = tab.update(op.patch ?? {}).match(op.m).eq('updated_at', op.visto).select('updated_at'); // F-027
+  // F-027: compara com o updated_at que a tela tinha. No reenvio (a resposta da 1ª tentativa se perdeu), não compara: a linha pode já
+  // ter a mudança desta própria pessoa, e isso não é conflito
+  else if (op.visto && !repetida) q = tab.update(op.patch ?? {}).match(op.m).eq('updated_at', op.visto).select('updated_at');
   else q = tab.update(op.patch ?? {}).match(op.m);
   if (op.casa) q.setHeader('x-casa', op.casa);
   return q.setHeader('Authorization', 'Bearer ' + token);
