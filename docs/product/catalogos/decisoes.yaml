@@ -1940,3 +1940,13 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém não achar uma opção que ficou em Mais detalhes, ou se uma pílula pronta errar o padrão com frequência.
+- id: DEC-M-119
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ampliar o MCP do Homya para todos os módulos" (projeto Homya): pedido do Gus às 16:58Z (auditoria e conector cobrindo todos os módulos, em lote, com idempotência, auditoria e confirmação para exclusão em massa) e escolha "Seguir os 4 lotes" no cartão às 17:01Z'
+  texto: 'O conector (MCP) do Homya cobre todos os módulos com a camada comum: todo *_id aceita o nome, aviso de duplicado (repetir=true força), páginas nas listas, fazer_varios (até 20 blocos numa chamada; 3 ou mais mudanças pedem a prévia com código e o sim da pessoa), trocar_lista, ver_registro, desfazer, chave_pedido (idempotência), freio de 120 chamadas por minuto e conjuntos menores de blocos (?conjunto=). A v223 guarda a chave do pedido, o caminho de volta e troca a lista numa transação só. A Mya segue com os blocos de antes até um ok separado (custo).'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o ChatGPT ou o Claude errarem por causa do tamanho da lista de blocos, ou se a Mya precisar dos blocos novos.

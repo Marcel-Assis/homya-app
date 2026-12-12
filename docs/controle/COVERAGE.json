@@ -1347,6 +1347,9 @@
     "rotina.validarplano"
    ]
   },
+  "h2_pedidos": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
   "h2_registro": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
@@ -2215,6 +2218,12 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "goal_visible": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "h2_ritmo": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "h2_trocar_lista": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "house_bills_due": {
@@ -3128,6 +3137,18 @@
    "justificativa": "Teste"
   },
   "__tests__/mascaras.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mcp-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mcp-nucleo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mcp-pessoal.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -6885,23 +6906,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 87,
+   "total": 88,
    "ligados": 44,
-   "justificados": 31,
+   "justificados": 32,
    "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 193,
+   "total": 195,
    "ligados": 46,
-   "justificados": 120,
+   "justificados": 122,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 747,
+   "total": 750,
    "ligados": 475,
-   "justificados": 200,
+   "justificados": 203,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

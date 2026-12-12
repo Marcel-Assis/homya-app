@@ -14,14 +14,17 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (179 arquivos, 15771 linhas)
+## Código (182 arquivos, 17238 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `__tests__/homya2-blocos.test.ts` | 1097 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
+| `__tests__/mcp-nucleo.test.ts` | 486 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
+| `__tests__/mcp-pessoal.test.ts` | 473 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
@@ -57,10 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/redesenho-etapa1.test.ts` | 118 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
 | `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
-| `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
-| `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
-| `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
-| … | | +139 arquivos | |
+| … | | +142 arquivos | |
 
 ## Testes
 

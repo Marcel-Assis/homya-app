@@ -11,22 +11,22 @@ import {
 
 export const texto = (t: string, erro = false) => ({ content: [{ type: "text", text: t }], isError: erro });
 /** Leitura: o texto para a conversa e os mesmos dados estruturados (structuredContent, no formato do outputSchema do bloco). */
-const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }], structuredContent: s, isError: false });
+export const dados = (t: string, s: unknown) => ({ content: [{ type: "text", text: t }], structuredContent: s, isError: false });
 
 /** `criado`: o id do que este pedido acabou de criar (o desfazer do chat usa este, nunca "o último do registro", que outro pedido pode ter mudado). */
-export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string; contaCriada?: string };
+export type Ctx = { db: SupabaseClient; eu: string; casa: string; casas: { id: string; name: string }[]; hoje: string; tz: string; cliente: string; criado?: string; contaCriada?: string; registros?: string[] };
 
 const COLS_TAREFA = "id,title,due_date,due_time,private,recurrence_days,assigned_to,created_by,opts,subtasks";
 const COLS_COMPROMISSO = "id,title,on_day,end_day,yearly,at_time,end_time,place";
 
 /** Os nomes de quem mora na casa (para "quem faz"), nunca o e-mail; o id só fica aqui dentro. */
 /** Os cômodos da casa (households.rooms; sem lista, os de fábrica do app). */
-async function comodosDe(c: Ctx): Promise<Comodo[]> {
+export async function comodosDe(c: Ctx): Promise<Comodo[]> {
   const { data } = await c.db.from("households").select("rooms").eq("id", c.casa).maybeSingle();
   return comodosDaCasa(data?.rooms);
 }
 
-async function quemDaCasa(c: Ctx): Promise<Quem & { moradores: { nome: string; papel: string; user_id: string }[] }> {
+export async function quemDaCasa(c: Ctx): Promise<Quem & { moradores: { nome: string; papel: string; user_id: string }[] }> {
   const { data } = await c.db.from("members").select("user_id,display_name,role").eq("household_id", c.casa).limit(50);
   const ms = (data ?? []).map(m => ({
     user_id: m.user_id as string, nome: (m.display_name as string) || "Sem nome",
@@ -47,9 +47,11 @@ async function minhaTarefa(c: Ctx, id: string): Promise<MinhaTarefa | { erro: st
 /* o banco (v191) só aceita estas tabelas em alvo: as outras (contas, gastos, plano, memória) entram sem alvo, com o id e o resumo */
 const ALVOS_DO_REGISTRO = new Set(["tasks", "events", "shopping_items", "notes"]);
 
-async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
+export async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: string, alvoId?: string) {
   if (alvoId) c.criado = alvoId;
-  await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo && ALVOS_DO_REGISTRO.has(alvo) ? alvo : null, alvo_id: alvoId ?? null });
+  const { data } = await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo && ALVOS_DO_REGISTRO.has(alvo) ? alvo : null, alvo_id: alvoId ?? null }).select("id").maybeSingle();
+  // o id da linha, para o conector guardar nela o caminho de volta (Desfazer, v223)
+  if (data?.id) (c.registros ??= []).push(String(data.id));
 }
 
 export async function chamar(c: Ctx, nome: string, a: Json) {
@@ -233,7 +235,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const busca = lerBusca(a.busca);
       if (busca && typeof busca === "object") return texto(busca.erro, true);
       let sel = c.db.from("notes").select("id,body,pinned,archived,folder,private,created_by,updated_at").eq("household_id", c.casa)
-        .order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(30);
+        .order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(c.cliente.startsWith("homya-") ? 30 : 300); // a Mya lê 30 (custo); o conector tem páginas
       if (a.incluir_arquivadas !== true) sel = sel.eq("archived", false);
       if (busca) sel = sel.ilike("body", `%${busca}%`);
       const { data, error } = await sel;
@@ -1096,7 +1098,8 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if ("erro" in r) return texto(r.erro, true);
       const g = crypto.randomUUID();
       const { error } = await c.db.from("tasks").insert(linhasDoNovoRemedio(r, g, c.casa, c.eu));
-      if (error) return texto("O Homya recusou o remédio.", true);
+      // sem o aceite de saúde (v220) o banco recusa com 42501: diz o que fazer, em vez do recusou genérico
+      if (error) return texto(error.code === "42501" ? "Remédio é dado de saúde: antes do primeiro, a pessoa precisa aceitar no app (ao cadastrar um remédio, o Homya pede o aceite). Não dá para aceitar por aqui." : "O Homya recusou o remédio.", true);
       await registrar(c, nome, `Cadastrou o remédio "${r.nome}" (${r.horarios.join(", ")})`, "tasks", g);
       return texto(`Remédio cadastrado: "${r.nome}"${r.dose ? `, ${r.dose}` : ""}, às ${r.horarios.join(", ")}${r.ate ? `, até ${dm(r.ate)}` : ""}. id ${g}`);
     }

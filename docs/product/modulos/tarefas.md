@@ -79,7 +79,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/amanha.test.ts`, `__tests__/boasvindas.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/passo-tempo.test.ts`, `__tests__/pilulas-rapidas.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`. Rodar: `npx jest __tests__/amanha.test.ts __tests__/boasvindas.test.ts __tests__/montar-casa.test.ts __tests__/p1-somas.test.ts __tests__/passo-tempo.test.ts __tests__/pilulas-rapidas.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts`.
+`__tests__/amanha.test.ts`, `__tests__/boasvindas.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/passo-tempo.test.ts`, `__tests__/pilulas-rapidas.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`. Rodar: `npx jest __tests__/amanha.test.ts __tests__/boasvindas.test.ts __tests__/mcp-pessoal.test.ts __tests__/montar-casa.test.ts __tests__/p1-somas.test.ts __tests__/passo-tempo.test.ts __tests__/pilulas-rapidas.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 
