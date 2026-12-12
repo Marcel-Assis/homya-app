@@ -8,7 +8,7 @@
 -- 4) A regra também no banco (achado do Codex no PR #457): criar hábito de ciclo ou humor, ou remédio, sem o aceite é recusado
 --    (gatilhos em goals e tasks), venha do app, da Mya ou do conector. Só vale com login (auth.uid()); o service_role passa.
 -- Nenhuma tabela existente muda. Desfazer: drop function public.set_aceite_saude(boolean); drop function public.aceite_saude();
---   drop trigger aceite_saude_goals on goals; drop trigger aceite_saude_tasks on tasks; drop function private.exige_aceite_saude();
+--   drop trigger aceite_saude_goals on goals; drop trigger aceite_saude_tasks on tasks; drop function private.exige_aceite_saude_goals(); drop function private.exige_aceite_saude_tasks();
 --   drop table private.aceites. (O que foi apagado ao tirar o aceite não volta: está nos backups diários do R2.)
 
 create table if not exists private.aceites (
@@ -81,30 +81,37 @@ as $$
 $$;
 revoke all on function private.tem_aceite_saude(uuid) from public, anon, authenticated;
 
-create or replace function private.exige_aceite_saude()
+-- um gatilho para cada tabela: em plpgsql, "new.kind" numa linha de tasks quebra mesmo depois de um "and" falso
+create or replace function private.exige_aceite_saude_goals()
 returns trigger
 language plpgsql
 security definer
 set search_path = public, private
 as $$
 begin
-  if auth.uid() is null then
-    return new;
-  end if;
-  if tg_table_name = 'goals' and new.kind not in ('cycle', 'mood') then
-    return new;
-  end if;
-  if tg_table_name = 'tasks' and not coalesce(new.opts ? 'rem', false) then
-    return new;
-  end if;
-  if not private.tem_aceite_saude(auth.uid()) then
+  if auth.uid() is not null and new.kind in ('cycle', 'mood') and not private.tem_aceite_saude(auth.uid()) then
     raise exception 'sem aceite de dados de saude' using errcode = '42501';
   end if;
   return new;
 end $$;
-revoke all on function private.exige_aceite_saude() from public, anon, authenticated;
+revoke all on function private.exige_aceite_saude_goals() from public, anon, authenticated;
+
+create or replace function private.exige_aceite_saude_tasks()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private
+as $$
+begin
+  if auth.uid() is not null and coalesce(new.opts ? 'rem', false) and not private.tem_aceite_saude(auth.uid()) then
+    raise exception 'sem aceite de dados de saude' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+revoke all on function private.exige_aceite_saude_tasks() from public, anon, authenticated;
 
 drop trigger if exists aceite_saude_goals on goals;
-create trigger aceite_saude_goals before insert on goals for each row execute function private.exige_aceite_saude();
+create trigger aceite_saude_goals before insert on goals for each row execute function private.exige_aceite_saude_goals();
 drop trigger if exists aceite_saude_tasks on tasks;
-create trigger aceite_saude_tasks before insert on tasks for each row execute function private.exige_aceite_saude();
+create trigger aceite_saude_tasks before insert on tasks for each row execute function private.exige_aceite_saude_tasks();
+drop function if exists private.exige_aceite_saude();
