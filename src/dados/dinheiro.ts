@@ -387,7 +387,7 @@ export function useDinheiro() {
       // o Desfazer: a renda, as rendas por mês, a moeda e o que põe na casa voltam como eram
       const desfazer = () => {
         mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), ...(antiga ? [antiga] : [])], aportes: [...d.aportes.filter(a => a.user_id !== eu), ...(aporte0 ? [aporte0] : [])] }));
-        if (antiga) gravarLinha('incomes', me, { ins: { amount: antiga.amount, shared: antiga.shared, months: antiga.months ?? {}, currency: antiga.currency ?? null, updated_at: new Date().toISOString() }, up: oc }, casaId);
+        if (antiga) gravarLinha('incomes', me, { ins: { amount: antiga.amount, shared: antiga.shared, months: antiga.months ?? {}, currency: antiga.currency ?? null, updated_at: new Date().toISOString(), ...(antiga.sources ? { sources: antiga.sources } : {}) }, up: oc }, casaId);
         else gravarLinha('incomes', me, { del: true }, casaId);
         if (aporte0) gravarLinha('house_contribs', me, { ins: { amount: aporte0.amount, updated_at: new Date().toISOString() }, up: oc }, casaId);
         else gravarLinha('house_contribs', me, { del: true }, casaId);
@@ -403,9 +403,12 @@ export function useDinheiro() {
         if (doMes.v == null || doMes.v === valor) delete months[doMes.k];
         else months[doMes.k] = doMes.v;
       }
-      const r = { user_id: eu, amount: valor, shared: casaVe, currency: moeda, months };
+      /* com as fontes de renda (Sua renda, v217): escrever outro total aqui (a janela antiga, o Montar o mês) vale mais que as fontes,
+         que saem; só mudar quem vê ou o que põe na casa mantém as fontes */
+      const tiraFontes = !!antiga?.sources && valor !== antiga.amount;
+      const r = { user_id: eu, amount: valor, shared: casaVe, currency: moeda, months, ...(antiga?.sources && !tiraFontes ? { sources: antiga.sources } : {}) };
       mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), r] }));
-      gravarLinha('incomes', me, { ins: { amount: valor, shared: casaVe, months, currency: moeda, updated_at: agora }, up: oc }, casaId);
+      gravarLinha('incomes', me, { ins: { amount: valor, shared: casaVe, months, currency: moeda, updated_at: agora, ...(tiraFontes ? { sources: null } : {}) }, up: oc }, casaId);
       const aporte = !casaVe && naCasa ? naCasa : null;
       mudar(d => ({ ...d, aportes: [...d.aportes.filter(a => a.user_id !== eu), ...(aporte ? [{ user_id: eu, amount: aporte }] : [])] }));
       if (aporte) gravarLinha('house_contribs', me, { ins: { amount: aporte, updated_at: agora }, up: oc }, casaId);

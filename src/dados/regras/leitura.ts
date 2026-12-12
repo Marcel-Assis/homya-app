@@ -24,6 +24,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   incomes: ['rendas'],
   income_extras: ['extras'],
   pockets: ['bolsos'],
+  money_coach: ['coach'],
   house_contribs: ['aportes'],
   bill_shares: ['partes'],
   settlements: ['acertos'],

@@ -62,6 +62,8 @@ export type TudoDaCasa = Dados & {
   extras: Extra[];
   /* os bolsos que a pessoa criou, com a renda e o plano de cada um (pockets, v174) */
   bolsos: BolsoCfg[];
+  /* o plano pessoal das dívidas e (lote 2) o check-up, só da própria pessoa (money_coach, v217) */
+  coach: Record<string, unknown> | null;
   aportes: Aporte[];
   /* as partes pagas das contas divididas, os acertos entre moradores, o carro (abastecimentos e gastos que se repetem) */
   partes: ParteConta[];
@@ -144,6 +146,7 @@ const VAZIO: TudoDaCasa = {
   gastos: [],
   rendas: [],
   bolsos: [],
+  coach: null,
   extras: [],
   aportes: [],
   partes: [],

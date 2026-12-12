@@ -57,17 +57,17 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7331 linhas)
+## Código (16 arquivos, 7390 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/banco.tipos.ts` | 5173 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 646 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
-| `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
+| `src/dados/banco.tipos.ts` | 5211 | Tipos do banco (Supabase homya-app), gerados. | Constants |
+| `src/dados/dados.tsx` | 649 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/partes.ts` | 414 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
-| `src/dados/regras/leitura.ts` | 147 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/regras/leitura.ts` | 148 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
 | `src/dados/fila-regras.ts` | 120 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
@@ -82,7 +82,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `app_config` (le), `bill_payments` (altera, exclui, insere, le), `bill_shares` (le), `bills` (insere, le), `car_items` (le), `cars` (le), `completions` (le), `duo_missions` (le), `events` (insere, le), `expenses` (insere, le), `fuel_logs` (insere, le), `goal_entries` (exclui, insere, le), `goals` (le), `house_contribs` (le), `house_posts` (le), `house_votes` (le), `house_weeks` (le), `households` (le), `income_extras` (le), `incomes` (le), `members` (le), `movie_people` (le), `movies` (le), `notes` (insere, le), `pockets` (le), `purchases` (le), `semanas_ia` (le), `settlements` (le), `shop_aisles` (le), `shop_eans` (le), `shop_lists` (le), `shop_others` (le), `shopping_items` (insere, le), `shopping_templates` (le), `store_prices` (le), `tasks` (altera, insere, le), `templates` (le), `user_plans` (le), `week_checks` (le).
+Tabelas: `app_config` (le), `bill_payments` (altera, exclui, insere, le), `bill_shares` (le), `bills` (insere, le), `car_items` (le), `cars` (le), `completions` (le), `duo_missions` (le), `events` (insere, le), `expenses` (insere, le), `fuel_logs` (insere, le), `goal_entries` (exclui, insere, le), `goals` (le), `house_contribs` (le), `house_posts` (le), `house_votes` (le), `house_weeks` (le), `households` (le), `income_extras` (le), `incomes` (le), `members` (le), `money_coach` (le), `movie_people` (le), `movies` (le), `notes` (insere, le), `pockets` (le), `purchases` (le), `semanas_ia` (le), `settlements` (le), `shop_aisles` (le), `shop_eans` (le), `shop_lists` (le), `shop_others` (le), `shopping_items` (insere, le), `shopping_templates` (le), `store_prices` (le), `tasks` (altera, insere, le), `templates` (le), `user_plans` (le), `week_checks` (le).
 
 Funções do banco: `complete_task`, `get_orders`, `get_prefs`, `gift_state`, `house_parados`, `house_revs`, `house_stats`, `personal_plan_compare_record`, `personal_plan_day_override`, `personal_plan_habit_link`, `personal_plan_mutate`, `personal_plan_set_favorites`, `personal_plan_set_reminders`, `personal_plan_set_skipped`, `set_completion_minutes`, `undo_complete`.
 
