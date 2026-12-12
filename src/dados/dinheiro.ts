@@ -27,6 +27,7 @@ import {
 } from './regras/dinheiro';
 import { inicioDaConta, type Conta, type Pagamento } from './regras/hoje';
 import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
+import { depoisDoPagou } from './pedirAvisos';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Finanças leem */
 export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk, previsaoMercado: !d.planoDinheiro?.sp });
@@ -64,6 +65,8 @@ export type FormConta = {
   codigo?: string | null;
   dividir?: Divisao | null;
   avisar?: string[] | null;
+  /* o dia em que a fatura do cartão fecha (v215, IA-021; null = 7 dias antes do vencimento). Sem o campo, fica como estava */
+  fecha?: number | null;
 };
 export type Divisao = { mode: 'eq' | 'val' | 'pct'; parts: { u: string; v: number | null }[] };
 
@@ -91,6 +94,7 @@ export function extrasDaConta(f: FormConta, antiga?: Conta | null) {
   if (f.dividir !== undefined || antiga?.split) o.split = f.soEu ? null : f.dividir !== undefined ? f.dividir : (antiga?.split ?? null);
   if (f.avisar !== undefined || antiga?.remind_also)
     o.remind_also = f.soEu || !(f.quemPaga ?? antiga?.assigned_to) ? null : f.avisar !== undefined ? (f.avisar?.length ? f.avisar : null) : (antiga?.remind_also ?? null);
+  if (f.fecha !== undefined) o.close_day = f.fecha;
   return o;
 }
 
@@ -103,6 +107,7 @@ export function useDinheiro() {
     /* quem: quem pagou e o dia (a janela de pagar); sem ele, fica o que estava, ou você e hoje */
     (c: Conta, k: string, valor: number, pago = true, quem?: { por?: string; dia?: string }) => {
       if (!eu || !casaId) return () => {};
+      if (pago && (quem?.por ?? eu) === eu) depoisDoPagou(c.title, valor); // o 1º "pagou" pede os avisos (print a1)
       const antes = pagamentoDe(c, k, dados.pagamentos);
       const row = {
         bill_id: c.id,
@@ -210,7 +215,8 @@ export function useDinheiro() {
         const patch = { ...row, ...(hist !== undefined ? { amount_hist: hist } : {}) };
         const volta = Object.fromEntries(Object.keys(patch).map(k => [k, (antiga as Record<string, unknown>)[k] ?? null]));
         mudar(d => ({ ...d, contas: d.contas.map(c => (c.id === antiga.id ? { ...c, ...patch } : c)) }));
-        gravarLinha('bills', { id: antiga.id }, { patch }, casaId);
+        // F-027: se outro morador mudou a conta antes, a dele fica e aparece o aviso, com "Usar a minha"
+        gravarLinha('bills', { id: antiga.id }, { patch, visto: (antiga as { updated_at?: string | null }).updated_at ?? null }, casaId);
         return {
           conta: { ...antiga, ...patch } as Conta,
           desfazer: () => {

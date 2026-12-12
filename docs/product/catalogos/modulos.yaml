@@ -73,7 +73,7 @@ modulos:
     nome: Hoje
     doc: docs/product/modulos/hoje.md
     termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido]
-    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
+    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/resumo.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
   - id: compras
     nome: Compras
     doc: docs/product/modulos/compras.md
@@ -123,22 +123,22 @@ modulos:
     nome: Boas-vindas, prévias e dicas
     doc: docs/product/modulos/onboarding.md
     termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
-    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passeios.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passeios.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
   - id: notificacoes
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md
     termos: [aviso, avisos, notificação, notificações, push, lembrete, sino, silêncio, alerta]
-    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
   - id: perfil
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
     termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
-    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
+    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/aceiteSaude.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
   - id: auth
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md
     termos: [entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa]
-    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
+    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/entrarWeb.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
   - id: busca
     nome: Criar (+) e busca
     doc: docs/product/modulos/busca.md

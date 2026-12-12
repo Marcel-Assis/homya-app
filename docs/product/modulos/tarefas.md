@@ -37,7 +37,10 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 ### Regras
 
-Estado das regras das 10 funcionalidades: 1 nos-filhos, 9 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 10 funcionalidades: 1 nos-filhos, 8 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Adiar ou mover a data de "a cada N dias contando da data" ou "a cada 2 semanas ou mais" guarda a âncora (opts.ac) com a data de antes: as próximas seguem o ritmo antigo, no app e no banco (private.task_next_due, v215). Salvar pelo formulário marca o ritmo de novo pela data escolhida (IA-024, 12/12/2026). (`tarefas.repetir`; evidência: `src/dados/regras/tarefas.ts#optsAoAdiar`)
+- A que repete "depois de feita" só aparece na data marcada no calendário: a próxima depende de quando for feita, então não há datas futuras para mostrar (IA-030, 12/12/2026). (`tarefas.repetir`; evidência: `src/dados/regras/tarefas.ts#caiNoDia`)
 
 ## Integrações (9)
 
@@ -53,16 +56,16 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 9 nao-verificado (crité
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (8 arquivos, 2445 linhas)
+## Código (8 arquivos, 2468 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/tarefas/JanelaTarefa.tsx` | 1136 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
-| `src/dados/regras/tarefas.ts` | 585 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formDe, colunasDe,… |
+| `src/dados/regras/tarefas.ts` | 602 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, optsAoAdiar, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formD… |
 | `src/app/(abas)/tarefas.tsx` | 312 | Tarefas: | Tarefas |
-| `src/dados/tarefas.ts` | 206 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
+| `src/dados/tarefas.ts` | 212 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
 | `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
 | `src/components/tarefas/acoes.ts` | 59 | As ações de deslizar uma tarefa (Hoje e Tarefas), como no Todoist, no Things e no Lembretes: | useAcoesDaTarefa |
 | `src/dados/regras/pilulasRapidas.ts` | 38 | As escolhas de um toque das janelas de criar (redesenho etapa 2, Gus 10/12/2026, print 20): | diasPerto, HORAS_RAPIDAS, horasRapidas, diasDeVencer |
@@ -76,7 +79,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/amanha.test.ts`, `__tests__/boasvindas.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/passo-tempo.test.ts`, `__tests__/pilulas-rapidas.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`. Rodar: `npx jest __tests__/amanha.test.ts __tests__/boasvindas.test.ts __tests__/montar-casa.test.ts __tests__/passo-tempo.test.ts __tests__/pilulas-rapidas.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts`.
+`__tests__/amanha.test.ts`, `__tests__/boasvindas.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/passo-tempo.test.ts`, `__tests__/pilulas-rapidas.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`. Rodar: `npx jest __tests__/amanha.test.ts __tests__/boasvindas.test.ts __tests__/montar-casa.test.ts __tests__/p1-somas.test.ts __tests__/passo-tempo.test.ts __tests__/pilulas-rapidas.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 
@@ -84,9 +87,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-024` | P1 | aberto | Pendente | **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 us… |
-| `F-018` | P2 | aberto | Pendente | Tarefas com três camadas de filtro |
-| `IA-030` | P2 | aberto | Pendente | **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo i… |
+| `IA-024` | P1 | corrigido | Pendente | **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 us… |
+| `F-018` | P2 | corrigido | Pendente | Tarefas com três camadas de filtro |
+| `IA-030` | P2 | corrigido | Pendente | **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo i… |
 
 ## Oportunidades de evolução (12)
 

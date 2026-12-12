@@ -4,6 +4,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
+import { entrarComAppleNaWeb, loginDiretoNaWeb } from './entrarWeb';
 import { supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -117,6 +118,11 @@ export const erroDeConfiguracaoDoGoogle = (e: unknown) => {
 export const appleNoAparelho = Platform.OS === 'ios';
 
 export async function entrarComApple(): Promise<Resultado> {
+  // no site, a janelinha da Apple aberta pelo homya.app (sem o endereço do Supabase); sem o script dela, o caminho antigo
+  if (Platform.OS === 'web' && loginDiretoNaWeb()) {
+    const r = await entrarComAppleNaWeb();
+    if (r) return r;
+  }
   if (!appleNoAparelho) return entrarPeloNavegador('apple');
   try {
     const c = await AppleAuthentication.signInAsync({

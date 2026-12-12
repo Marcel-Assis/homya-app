@@ -78,47 +78,48 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (114)
+## Janelas, páginas montadas e formulários (116)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:99` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:105` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
-| `FormHabito` | `src/components/eu/FormHabito.tsx:57` | `P-HABITO-COR`, `habitos.criar` |
+| `FormHabito` | `src/components/eu/FormHabito.tsx:58` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
 | `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:117` | sem uso (possível código morto) |
 | `Janela` | `src/components/ui/Janela.tsx:27` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:162` | `carro.abastecer` |
+| `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
-| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1605` | `carro.gastos` |
+| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1622` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
 | `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
 | `JanelaComida` | `src/components/eu/EspacoSeda.tsx:152` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:100` | `dinheiro.contas` |
-| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:10` | `casa.convidar` |
+| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:12` | `casa.convidar` |
 | `JanelaDivisao` | `src/components/dinheiro/Plano.tsx:65` | `dinheiro.plano` |
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
 | `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:137` | `perfil` |
 | `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:15` | `compras.lista.emcasa` |
-| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1455` | `dinheiro.renda` |
+| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1472` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:49` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
 | `JanelaFale` | `src/components/eu/Ajuda.tsx:204` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
-| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1021` | `dinheiro.gastos` |
-| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:808` | `dinheiro.gastos` |
+| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1038` | `dinheiro.gastos` |
+| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:825` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
 | `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:235` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
@@ -136,15 +137,16 @@
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:274` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:144` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
-| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:615` | `dinheiro.contas.pagar` |
+| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:632` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
-| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1554` | `dinheiro.contas.dividir` |
+| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
+| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1571` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:52` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
-| `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:41` | `remedios` |
-| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1314` | `dinheiro.renda` |
+| `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
+| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1331` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:181` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |

@@ -10,9 +10,9 @@ Palavras que levam aqui: boas-vindas, começo, primeiros passos, como funciona, 
 - Entrada na Seda (lote 8, Gus 04/12/2026): a tela inicial já mostra que a IA tira dúvidas e monta estratégias (`ExemploDaIa`); os exemplos nunca usam nome de pessoa.
 - Boas-vindas inspiradas no Bevel (Gus 05/12/2026, DEC-M-037): Abertura (5 cartões, uma vez por aparelho, `homya-abertura-vista`) → entrar com a promessa de privacidade → "Prazer, nome!" (nome da Apple/Google; sem ele, o apelido) → perguntas → "Montando a casa" (a casa nasce aqui) → avisos (pula se já ligados ou sem push) → convite (só quem mora junto) → "Como conheceu" (v197, opcional) → "Tudo pronto". A tela `casas` segura as boas-vindas abertas até o "Começar", mesmo se a lista de casas recarregar.
 - "Revezando entre vocês": quem cria ainda está sozinho(a) e o rodízio pede 2 pessoas; a tarefa nasce com `opts.rj` e o gatilho `members_revezar` (v197) põe quem entra no fim da vez. Desde a v199 (Gus 06/12), quem já saiu da casa deixa a vez quando alguém entra e não conta no limite de 6. As 3 tarefas prontas antigas (TRES) saíram: agora são as que a pessoa marca.
+- As boas-vindas não têm campo de frase: quem chega ainda não tem a IA liberada (flag `homya_2`). Com ela, a 1ª vez no Hoje abre "Peça ao Homya" (`PecaAoHomya`, guardado no aparelho).
 - Passeio de cada aba (Gus 12/12/2026, DEC-M-105): na 1ª visita a cada aba (só quem chegou depois da Seda; mesmas chaves `gs*` do guia antigo, então quem já viu não vê de novo), a aba escurece e só o ponto explicado acende. Hoje: o +, a Mya e a agenda. Casa: tarefas, Quem mora, Custos da casa (DEC-M-106). Compras: campo, lista, abas. Finanças: Montar o mês (ou o cartão), Casa/Pessoal/Tudo, setas. Pessoal: "Só você vê" e Criar um hábito. Ponto fora da tela = passo pulado; nenhum ponto = não abre (e a chave já ficou marcada). No Hoje, a janela "Peça ao Homya" espera o passeio fechar.
 - Aba vazia com um botão só (`VazioSeda`): Hoje sem nada criado e sem os Primeiros passos à vista ("Seu dia está livre", Criar a primeira tarefa); Pessoal sem hábito ("Comece com um hábito", pílulas Beber água/Ler/Treinar). Casa (Montar a casa), Finanças (Montar o seu mês) e Compras (itens comuns) já tinham o primeiro passo.
-- As boas-vindas não têm campo de frase: quem chega ainda não tem a IA liberada (flag `homya_2`). Com ela, a 1ª vez no Hoje abre "Peça ao Homya" (`PecaAoHomya`, guardado no aparelho).
 <!-- /manual -->
 
 ## Funcionalidades (6)
@@ -31,35 +31,40 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 ### O que cada uma faz
 
 - **O que mudou de lugar** (`hoje.oquemudou`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
-- **Boas-vindas e nova casa** (`onboarding`): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037). _Também: abertura, bevel, prazer, como conheceu, revezamento ao entrar._
+- **Boas-vindas e nova casa** (`onboarding`): Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104): (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (o código fica guardado para as boas-vindas); a Abertura de cinco cartões saiu; (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito pela leitura do Anotar ou tocado nas fichas) e Moro sozinho(a) · Moro com alguém; "Montar a casa" cria a casa com nome pronto, as contas sem dono, as tarefas ou os itens; (3) "A casa está pronta": quem paga cada conta (Eu pago; Meio a meio fica guardado no aparelho e vira divisão igual quando alguém entra, porque o banco pede 2 partes) e "Chamar quem mora comigo". Cor, avisos, presente e "Como conheceu" não estão mais nas boas-vindas. Antes (histórico): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037). _Também: abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio._
 
 ### Regras
 
 Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (13 arquivos, 2183 linhas)
+- As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor. (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#contasDaEntrada`)
+- Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check). (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#divisaoIgual`)
+
+## Código (15 arquivos, 2092 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/BoasVindas.tsx` | 671 | Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): | BoasVindas |
+| `src/components/eu/BoasVindas.tsx` | 388 | Boas-vindas de quem ainda não tem casa. | BoasVindas |
 | `src/components/entrada/Abertura.tsx` | 317 | A abertura antes de entrar, v2 (Gus, 10/12/2026, redesenho etapa 2, print 16-abertura-v2: | ABERTURA_VISTA, TELAS_DA_ABERTURA, MarcaHomya, PontosDaAbertura, Abertura |
+| `src/dados/regras/boasvindas.ts` | 306 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, FOCOS, passosDe, m… |
 | `src/components/previas/Previas.tsx` | 274 | As prévias de cada seção (a peça Previa, em components/ui): | PREVIAS, useComoFunciona, PreviaDaSecao |
-| `src/dados/regras/boasvindas.ts` | 260 | Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): | COM_QUEM, METAS, metasDe, metasNaPergunta, metasLigadas, PRIMEIRO_PASSO, ONDE_FICA, ondeFica, RESUMO, NOTA_PONTOS, resumoDe, ligadoNoResumo, passosDe, nomeDoCa… |
-| `src/dados/boasvindas.ts` | 137 | Boas-vindas: | chaveMetas, comecarCasa, gravarComoConheceu, abrirPresente, tentarPresentePendente, pedirPresente |
+| `src/dados/boasvindas.ts` | 178 | Boas-vindas: | chaveMetas, comecarCasa, ficarComAConta, gravarComoConheceu, abrirPresente, tentarPresentePendente, pedirPresente |
 | `src/components/eu/NovaCasa.tsx` | 131 | Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco q… | NovaCasa |
 | `src/dados/regras/passeios.ts` | 87 | Os textos e os pontos do passeio de cada aba, sem tela (a peça é ui/Passeio.tsx, a ligação com as abas é comp… | PASSEIOS |
 | `src/components/previas/GuiasSeda.tsx` | 70 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
 | `src/components/entrada/PecaAoHomya.tsx` | 66 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
+| `src/components/entrada/BotaoGoogleWeb.tsx` | 64 | O botão do Google no site (homya.app): | BotaoGoogleWeb |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
+| `src/dados/meioAMeio.ts` | 41 | "Meio a meio" escolhido na 3ª tela da entrada (Gus 12/12/2026, print e3): | guardarMeioAMeio, useMeioAMeioPendente |
 | `src/dados/regras/dicas.ts` | 33 | As dicas de uma vez (DicaUmaVez) e o "O que mudou" de quem vem do site (homya.app), sem tela e sem rede (test… | NOVATO, O_QUE_MUDOU, CHAVE_DICA, ehVeterano, mostraDica, juntarVistas, MUDOU_DE_LUGAR |
 | `src/dados/regras/guias.ts` | 9 | As regras do guia de uso das abas da Seda (components/previas/GuiasSeda.tsx), sem tela: | INICIO_DA_SEDA, jaUsava, CHAVES_DOS_GUIAS |
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `app_config` (le), `households` (altera), `shopping_items` (insere), `tasks` (insere).
+Tabelas: `app_config` (le), `bills` (altera, insere), `households` (altera), `shopping_items` (insere), `tasks` (insere).
 
 Funções do banco: `abrir_presente`, `create_household`, `get_orders`, `get_prefs`, `join_household`, `mark_guide_done`, `set_como_conheceu`, `set_hide`, `set_semana_ia`, `set_tela`.
 
@@ -84,11 +89,12 @@ Estados: em análise 2. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-FINALREPOR-008` [em análise] P-07 onboarding
 - `EVO-IA-103` [em análise; P2] Resolver IA-103: regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando…
 
-## Decisões do proprietário (4)
+## Decisões do proprietário (5)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-037` Gus, 05/12/2026: As boas-vindas seguem a ideia do começo do Bevel, trocando saúde pela casa: cinco cartões antes de entrar (tarefas primeiro, depois contas, compras, orçamento e a IA), a tela de entrar com a promessa "Os dados da casa são da casa", "Prazer… (thread "Criar boas-vindas inspiradas no Bevel" (projeto Homya), prints em project-files/boas-vindas-bevel e mensagem do Gus às 07:21Z ("perfeito, pode fazer a migração do banco também pra termos o dado de como conheceu"))
 - `DEC-M-040` Gus, 06/12/2026: Cada aba da Seda tem um guia de uso curto, em linguagem simples (frases curtas, sem termo técnico, dizendo onde tocar e o que acontece), que abre sozinho uma vez na primeira visita de quem chegou depois da Seda; o ? no alto da aba abre de … (thread "Ajustar visual, ícone e guia de uso" (projeto Homya), mensagens do Gus às 13:06Z ("o guia de uso está legal mas precisa explicar bem pra quem é leigo"; "o app todo precisa ter linguagem simples pros usuarios menos inteligentes conseguirem entender tudo") e 12:51Z ("o que mudou só continua pra quem tinha conta já"))
 - `DEC-M-068` Gus, 10/12/2026: O Criar abre com o campo da Mya ("Ex.: luz dia 10, metade cada") e 6 quadradinhos de mesma altura (Tarefa, Conta, Gasto, Compra, Anotação, Agenda), o resto em pílulas. Nova tarefa e Nova conta escolhem dia, hora, repete, vence e quem faz o… (thread "Redesenhar as telas do Homya" (projeto Homya), mensagens do Gus às 04:22Z ("o tema deve ser sugerido no começo do uso"), 04:26Z ("ficou perfeito") e 04:27Z ("bem melhor, pode aplicar"), prints em project-files/redesenho/etapa2 (20-criar-e-pagar, 21-vazio-erro-carregando, 22-escolher-cor-no-comeco))
+- `DEC-M-104` Gus, 12/12/2026: Entrada em 3 telas: (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (a Abertura de cinco cartões sai); (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito ou tocado) e se mora so… (thread "Resolver os P0 da avaliação" (projeto Homya): prints e1-e3, c1, a1 e s1 (project-files/p0-avaliacao/prints); Gus "no compartilhar nao coloque a conta" e depois "de resto ok, rodei o sql")
 - `DEC-M-105` Gus, 12/12/2026: Cada aba tem um passeio curto na primeira visita: a tela de verdade escurece, só o ponto explicado acende com um anel na cor da casa e um balão diz onde tocar e o que acontece (2 ou 3 passos, com Pular, Voltar, Próximo e Entendi). Entra no… (thread "Ambientar o usuário em cada aba" (projeto Homya), pedido do Gus às 10:45Z ("a ideia é ambientalizar o usuario no começo pra ele saber onde clicar e o que acontece") e ok aos prints às 10:56Z (project-files/ambientar-abas))

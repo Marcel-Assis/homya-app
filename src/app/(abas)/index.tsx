@@ -20,6 +20,7 @@ import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
+import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
@@ -41,6 +42,9 @@ import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
+import { abrirConvite } from '@/dados/convite';
+import { useMeioAMeioPendente } from '@/dados/meioAMeio';
+import { comArtigo } from '@/dados/regras/boasvindas';
 import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
 import { feitas as refeicoesFeitas } from '@/dados/regras/habitos/dieta';
@@ -103,6 +107,7 @@ export default function Hoje() {
   const nome = casa?.display_name ?? 'você';
   const eu1 = { iniciais: iniciais(nome), n: 1 as const };
   const comCasa = !dados.casa.sozinho;
+  useMeioAMeioPendente(); // o "Meio a meio" das boas-vindas vira divisão quando alguém entra
   /* o relógio do Hoje: redesenha a cada meio minuto, para a frase e a ordem da agenda seguirem a hora com a tela aberta */
   const agora = useAgora();
 
@@ -243,7 +248,10 @@ export default function Hoje() {
         : i.tipo === 'conta'
           ? [
               { titulo: 'Já paguei', principal: true, aoTocar: () => resolver(i), rotulo: `Já paguei ${i.titulo}` },
-              { titulo: 'Ver conta', aoTocar: () => abrirConta(i.c, i.mes), rotulo: `Ver a conta ${i.titulo}` },
+              /* a conta sem dono numa casa que ainda só tem você: chamar quem mora junto, com o motivo (Gus 12/12/2026, print c1) */
+              comCasa && dados.membros.length < 2 && !i.c.assigned_to && !i.c.split
+                ? { titulo: 'Chamar alguém', aoTocar: () => abrirConvite(comArtigo(i.titulo)), rotulo: `Chamar quem mora com você para dividir ${i.titulo}` }
+                : { titulo: 'Ver conta', aoTocar: () => abrirConta(i.c, i.mes), rotulo: `Ver a conta ${i.titulo}` },
             ]
           : i.tipo === 'atrasadas'
             ? [{ titulo: 'Ver contas', principal: true, aoTocar: () => router.navigate('/financas') }]
@@ -307,6 +315,9 @@ export default function Hoje() {
 
       {/* os 2 últimos dias do presente do Plus: a data, nada é cobrado e o que para (DEC-M-082) */}
       <AvisoDoPresente />
+
+      {/* o resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), por regra fixa (C-06; P2 da avaliação, 12/12/2026) */}
+      <CartaoDoResumo />
 
       {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
       {comIA && computador ? <CartaoSugestaoIA tela="hoje" /> : null}

@@ -42,6 +42,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - O reenvio de uma inserção pelo id que o aparelho criou (a resposta da 1ª vez se perdeu) vira "insere se ainda não existe": a conta paga ou o gasto não entram em dobro nem voltam como erro (IA-085, P0 da avaliação). Duas pessoas marcando a mesma conta no mesmo mês sem internet: vale a primeira, e a outra vê "Alguém da casa já marcou essa conta neste mês". (`sync`; evidência: `src/dados/fila.ts#reenvioSemDobro`)
 - Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Dois moradores mudando a mesma tarefa ou conta (F-027, P2 da avaliação): a mudança leva o updated_at que a tela tinha e só vale se ninguém mudou a linha depois. Se outra pessoa mudou antes, a dela fica, a tela relê e aparece "Outra pessoa da casa mudou esta tarefa antes de você. Ficou a versão dela.", com "Usar a minha". As próximas mudanças da mesma pessoa na mesma linha comparam com o updated_at novo, e o reenvio não compara (não é conflito consigo mesma). (`sync`; evidência: `src/dados/fila-regras.ts#conflitou`)
 - Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
 - Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
 - A cópia e os contadores da última leitura ficam em homya-dados-<pessoa>-<casa> e homya-revs-<pessoa>-<casa>; as chaves antigas (só com a casa) são apagadas ao abrir. (`sync.copia-por-pessoa`; evidência: `src/dados/copiaLocal.ts#chaveDados`)
@@ -56,24 +57,24 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7261 linhas)
+## Código (16 arquivos, 7331 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/banco.tipos.ts` | 5182 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 644 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/banco.tipos.ts` | 5173 | Tipos do banco (Supabase homya-app), gerados. | Constants |
+| `src/dados/dados.tsx` | 646 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
-| `src/dados/fila.ts` | 311 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, tirarTocadas, liberarFila, cham… |
-| `src/dados/regras/leitura.ts` | 146 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
+| `src/dados/regras/leitura.ts` | 147 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/fila-regras.ts` | 120 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
-| `src/dados/fila-regras.ts` | 85 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |
+| `src/components/SeloRede.tsx` | 42 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
-| `src/components/SeloRede.tsx` | 40 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
 | `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
 | `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
@@ -106,7 +107,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-084` | P1 | aberto | Pendente | IA-084 — P1 — dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos; 425–436 undo combina excl… |
 | `IA-085` | P1 | corrigido | Pendente | IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finis… |
 | `PRB-004` | P1 | corrigido |  | Sem internet e com o login vencido, o selo pedia "Entre de novo para enviar" em vez de dizer "Sem internet" |
-| `F-027` | P2 | aberto | Confirmado em parte | Conflito entre moradores: a última gravação vence sem aviso |
+| `F-027` | P2 | corrigido | Confirmado em parte | Conflito entre moradores: a última gravação vence sem aviso |
 
 ## Oportunidades de evolução (15)
 
@@ -126,8 +127,9 @@ Estados: em análise 14, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-085` [em análise; P1] Resolver IA-085: fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id…
 - … +3 (veja o arquivo)
 
-## Decisões do proprietário (1)
+## Decisões do proprietário (2)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-001` Gus, 24/11/2026: Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadad… (docs/product/decisoes/0003-backend-versionado.md)
+- `DEC-M-093` Gus, 12/12/2026: Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e … (thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco))

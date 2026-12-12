@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
 
-import { CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { AlvoPasseio, CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { View } from 'react-native';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural, usePode } from '@/dados/pontos';
@@ -35,8 +35,11 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
 /* as linhas logo abaixo de Compras e Tarefas, no alto da Casa (Gus 01/11: Anotações estava lá embaixo); editar: só o Editar casa,
    que é configuração e fica no fim */
 /* seda: no jeito da Homya Seda (a Casa nova, Gus 04/12/2026), um bloco "Mais da casa" com as linhas no cartão de vidro */
-/* semMuralENotas: a Casa Seda já mostra o Mural e as Anotações num bloco próprio (MuralNaCasa, Gus 05/12/2026) */
-export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean } = {}) {
+/* semMuralENotas: quando a tela mostra o Mural e as Anotações num bloco próprio (MuralNaCasa). Desde 12/12/2026 (DEC-M-099) a Casa
+   Seda leva o Mural e as Anotações para cá, e as contas do mês sobem no lugar deles */
+/* extras: linhas que a tela da Casa monta (a Divisão da semana, que abre numa janela), antes de Quem mora */
+type LinhaExtra = { k: string; icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void };
+export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras = [] }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void }; seda?: boolean; semMuralENotas?: boolean; extras?: LinhaExtra[] } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -60,14 +63,17 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas }: { soEd
   );
   const linhas = todas.filter(l => tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
   if (seda && !soEditar) {
-    const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
+    const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (
       <SecaoSeda titulo="Mais da casa">
         <CartaoVidro>
           {todasAsLinhas.map((l, i) => (
             <View key={l.k}>
               {i ? <DivisorSeda /> : null}
-              <LinhaSeda icone={l.icone} titulo={l.titulo} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
+              {/* Quem mora é um ponto do passeio da Casa (ui/Passeio.tsx) */}
+              <AlvoPasseio nome={l.k === 'moradores' ? 'casa.quemmora' : undefined}>
+                <LinhaSeda icone={l.icone} titulo={l.titulo} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
+              </AlvoPasseio>
             </View>
           ))}
         </CartaoVidro>

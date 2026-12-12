@@ -1711,6 +1711,84 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se o aceite atrapalhar quem já usa esses hábitos, ou se a orientação jurídica pedir outra forma.
+- id: DEC-M-092
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial)'
+  texto: 'O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cada tela. Fica no Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. Nada em reais nas telas que saem do app.'
+  modulos:
+  - hoje
+  estado: aprovada (Gus 12/12/2026 10:57Z, prints v2 no thread)
+  revisar_quando: Se a ideia por regra se repetir demais, ou se o resumo precisar do texto da Mya.
+- id: DEC-M-093
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco)'
+  texto: 'Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e plan_until (v218). O "a partir de R$ X" do botão do presente fica fixo em R$ 18,33 (Plus Casa no anual), revisado por teste. Planos e preços não mudam.'
+  modulos:
+  - sync
+  - plus
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aviso de conflito aparecer sem motivo, ou se o preço do Plus Casa mudar.
+- id: DEC-M-096
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): mensagem do Gus às 10:03Z ("testadores terão apenas durante o período de teste da play") e cartão "Até quando os testadores ficam com o Plus?", opção "Até 31/12/2026", às 10:05Z; SQL v214 colado por ele às 10:09Z'
+  texto: 'Os testadores ficam com o Plus só durante o teste da Play: as 43 contas que ganharam Plus Casa até 31/03/2027 passam a ter o Plus até o fim de 31/12/2026 (horário de Brasília). As contas vitalícias (a de revisão das lojas e as marcadas pelo admin) ficam como estão. A oferta Fundador (C-08), que era para esses testadores em março, precisa de data nova. Substitui a parte "as 46 contas existentes em 10/12 ganharam Plus Casa até 31/03/2027".'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o teste fechado da Play passar de dezembro.
+- id: DEC-M-097
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya): o Gus aceitou o P1 da avaliação crítica (artifact "Homya: avaliação crítica do produto") às 10:03Z ("o que eu nao questionei é porque aceitei pra seguir em frente e resolver")'
+  texto: 'A Mya ganha um teto de custo por casa no mês (US$ 2,50 por padrão, ajustável sem publicar), além do teto geral: uma casa que usa muito pausa só a ela, com aviso próprio, e não a Mya de todo mundo. O custo por pedido cai com o cache também nas voltas seguintes de cada pedido e com o contexto curto nos assuntos fora do pedido. As somas de dinheiro e as repetições corrigidas no mesmo lote: previsão do mercado na quantidade da lista, dia de fechamento por cartão, "Paguei" igual à parcela não conta duas vezes, adiar não empurra o ritmo e "depois de feita" não mostra datas futuras.'
+  modulos:
+  - assistente
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se casas pagantes baterem o teto da casa antes dos 300 pedidos, ou se o contexto curto deixar a Mya errando por falta de dado.
+- id: DEC-M-098
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus perguntou às 10:33Z se a Mya podia ser arrastada pela tela; escolheu "Sim, Mya arrastável" no cartão às 10:35Z e às 10:36Z pediu o lugar padrão em cima à direita e o + um pouco maior'
+  texto: 'A Mya flutuante das 5 abas é arrastável: começa em cima à direita, logo abaixo da linha do sino; a pessoa arrasta e, ao soltar, ela gruda no canto mais perto, na altura em que foi solta, e o lugar fica guardado no aparelho. O balão da ideia abre do outro lado, apontando para ela. O + fica embaixo à direita, logo acima do menu, um pouco maior (52 px). Substitui o lugar da Mya e do + da DEC-M-073 e da DEC-M-079.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem a Mya no alto, ou se ela cobrir botões importantes no lugar padrão.
+- id: DEC-M-099
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z e às 10:54Z ajustou: "nao quero que a casa seja uma central de contas, o financeiro é para isso; ela deverá mostrar apenas os custos dela (puxará do financeiro) pra manter a casa, etc e será a central de tarefas e organizacao dos familiares"'
+  texto: 'A Casa é a central das tarefas e da organização dos moradores, não de contas: logo abaixo do estado da casa fica só o custo de manter a casa no mês, puxado de Finanças, e o toque abre Finanças (pagar e o acerto ficam lá). O Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas.'
+  modulos:
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Mural perder uso depois de sair do alto da Casa.
+- id: DEC-M-104
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): prints e1-e3, c1, a1 e s1 (project-files/p0-avaliacao/prints); Gus "no compartilhar nao coloque a conta" e depois "de resto ok, rodei o sql"'
+  texto: 'Entrada em 3 telas: (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (a Abertura de cinco cartões sai); (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito ou tocado) e se mora sozinho(a), e "Montar a casa" cria a casa com um nome pronto; (3) "A casa está pronta", com quem paga cada conta (Eu pago, Meio a meio) e "Chamar quem mora comigo". Cor, avisos e o presente ficam para depois, no Hoje. O convite diz o motivo e a mensagem nunca leva nada das contas, só quem chama, o código e o link. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; nos primeiros 7 dias o aviso do alto do Hoje espera esse momento. Ciclo, humor e remédios pedem o aceite de dados de saúde antes do primeiro (v220); tirar o aceite em Seu perfil apaga esses dados.'
+  modulos:
+  - onboarding
+  - casa
+  - perfil
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
 - id: DEC-M-105
   quem: Gus
   datas:

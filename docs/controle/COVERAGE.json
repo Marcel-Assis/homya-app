@@ -433,6 +433,11 @@
     "carro.abastecer"
    ]
   },
+  "src/components/eu/AceiteSaude.tsx#JanelaAceiteSaude": {
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
   "src/components/dinheiro/Banco.tsx#JanelaBanco": {
    "funcionalidades": [
     "dinheiro.conferir"
@@ -647,6 +652,11 @@
   "src/components/dinheiro/Plano.tsx#JanelaParte": {
    "funcionalidades": [
     "dinheiro.plano"
+   ]
+  },
+  "src/components/hoje/PedirAvisos.tsx#JanelaPedirAvisos": {
+   "funcionalidades": [
+    "notificacoes"
    ]
   },
   "src/components/dinheiro/Janelas.tsx#JanelaPix": {
@@ -1031,6 +1041,7 @@
     "dinheiro.mercado",
     "dinheiro.plano",
     "dinheiro.renda",
+    "onboarding",
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
@@ -1717,6 +1728,12 @@
     "plus"
    ]
   },
+  "aceite_saude": {
+   "usadoPor": [
+    "src/dados/aceiteSaude.ts#lerAceiteSaude"
+   ],
+   "soPeloModulo": true
+  },
   "add_repeat_items": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -1805,9 +1822,6 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_support": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
-  "admin_support_plan": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_surface": {
@@ -1984,6 +1998,9 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "ensure_person_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "excluir_dados_da_conta": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "feedback_seen": {
@@ -2365,6 +2382,13 @@
   },
   "semana_ia_gravar": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_aceite_saude": {
+   "usadoPor": [
+    "src/dados/aceiteSaude.ts#aceitarSaude",
+    "src/dados/aceiteSaude.ts#tirarAceiteSaude"
+   ],
+   "soPeloModulo": true
   },
   "set_away": {
    "funcionalidades": [
@@ -2966,6 +2990,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-arrastavel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2983,6 +3011,10 @@
    "justificativa": "Teste"
   },
   "__tests__/notas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/p1-somas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3107,6 +3139,10 @@
    "justificativa": "Teste"
   },
   "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/resumo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3884,6 +3920,12 @@
     "casa.convidar"
    ]
   },
+  "src/components/casa/CustosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
+   ]
+  },
   "src/components/casa/EditarCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -4250,14 +4292,25 @@
   "src/components/entrada/Abertura.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
-    "auth",
-    "onboarding"
+    "auth"
+   ]
+  },
+  "src/components/entrada/BotaoGoogleWeb.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
    ]
   },
   "src/components/entrada/PecaAoHomya.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/AceiteSaude.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.conta"
    ]
   },
   "src/components/eu/Ajuda.tsx": {
@@ -4597,6 +4650,18 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/PedirAvisos.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "src/components/hoje/Resumo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
    ]
   },
   "src/components/hoje/useHojeDoDia.ts": {
@@ -4963,6 +5028,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/lugarDaMya.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5008,6 +5079,12 @@
   "src/dados/abertura.ts": {
    "modulo": "sync",
    "soPeloModulo": true
+  },
+  "src/dados/aceiteSaude.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.conta"
+   ]
   },
   "src/dados/adminDoApp.ts": {
    "modulo": "perfil",
@@ -5159,7 +5236,8 @@
   "src/dados/conviteLink.ts": {
    "modulo": "casa",
    "funcionalidades": [
-    "casa.convidar"
+    "casa.convidar",
+    "onboarding"
    ]
   },
   "src/dados/copiaLocal.ts": {
@@ -5227,6 +5305,12 @@
     "auth"
    ]
   },
+  "src/dados/entrarWeb.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
   "src/dados/equipe.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5254,7 +5338,9 @@
   },
   "src/dados/fila-regras.ts": {
    "modulo": "sync",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "sync"
+   ]
   },
   "src/dados/fila.ts": {
    "modulo": "sync",
@@ -5337,6 +5423,12 @@
     "perfil.admin"
    ]
   },
+  "src/dados/meioAMeio.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
   "src/dados/mercado.ts": {
    "modulo": "compras",
    "funcionalidades": [
@@ -5383,6 +5475,12 @@
   "src/dados/pedidos.ts": {
    "modulo": "casa",
    "soPeloModulo": true
+  },
+  "src/dados/pedirAvisos.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
   },
   "src/dados/perfil.ts": {
    "modulo": "perfil",
@@ -5488,11 +5586,14 @@
   },
   "src/dados/regras/avisos.ts": {
    "modulo": "notificacoes",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "notificacoes"
+   ]
   },
   "src/dados/regras/boasvindas.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
+    "casa.convidar",
     "hoje.primeirospassos",
     "onboarding",
     "perfil.admin"
@@ -6101,6 +6202,12 @@
     "plus"
    ]
   },
+  "src/dados/regras/resumo.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -6392,8 +6499,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 114,
-   "ligados": 97,
+   "total": 116,
+   "ligados": 99,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6406,17 +6513,17 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 190,
+   "total": 192,
    "ligados": 45,
    "justificados": 120,
-   "soPeloModulo": 25,
+   "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 693,
-   "ligados": 429,
-   "justificados": 189,
-   "soPeloModulo": 75,
+   "total": 707,
+   "ligados": 442,
+   "justificados": 192,
+   "soPeloModulo": 73,
    "semClassificacao": 0
   }
  }

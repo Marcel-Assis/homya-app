@@ -12,35 +12,30 @@
    compras, orçamento e a IA); o exemplo da IA foi para o último cartão, e aqui fica a promessa "Os dados da casa são da casa".
    Abertura v2 (Gus, 10/12/2026, print 16-abertura-v2): a primeira tela daqui é a 5ª da história, o fechamento: "homya.", "A casa em ordem.
    A cabeça mais leve.", o cartão do que a pessoa ganha (o básico de graça e 14 dias de Plus), Apple, Google e "Continuar com e-mail" e,
-   embaixo, as três promessas curtas (o seu fica com você, sem anúncios, leve ou apague tudo) e os termos. */
+   embaixo, as três promessas curtas (o seu fica com você, sem anúncios, leve ou apague tudo) e os termos.
+   Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, print e1-entrada-1, DEC-M-104): a Abertura de cinco cartões saiu; esta é a
+   1ª das 3 telas: "Adeus cobrança no grupo da casa", o que o Homya faz numa frase, Apple, Google, e-mail e "Entrar com o código"
+   (o código fica guardado até as boas-vindas, que já abrem em "entrar na casa"). */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LARGURA_DA_ENTRADA, useComputador } from '@/tema/largura';
-import { Check, Download, EyeOff, Gift, Lock, Mail, type LucideIcon } from 'lucide-react-native';
+import { KeyRound, Mail } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
-import { AbasSeda, Botao, Campo, FundoLuz, Icone, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
-import { Abertura, ABERTURA_VISTA, MarcaHomya } from '@/components/entrada/Abertura';
+import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
+import { MarcaHomya } from '@/components/entrada/Abertura';
+import { guardarConvite } from '@/dados/conviteLink';
+import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
+import { loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
-import { gravar, ler } from '@/lib/guardado';
+import { ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
-import { useSeda, useTema } from '@/tema/TemaProvider';
-
-/* o que a pessoa ganha (a 5ª tela da abertura): o básico de graça e o presente de 14 dias do Plus */
-const GANHOS: [LucideIcon, string, string][] = [
-  [Check, 'Contas, tarefas e compras da casa', 'O básico é de graça, para todos que moram junto'],
-  [Gift, 'A Mya e as análises, de presente', '14 dias de Plus para testar, sem cartão'],
-];
-const PROMESSAS: [LucideIcon, string][] = [
-  [Lock, 'O seu fica só com você'],
-  [EyeOff, 'Sem anúncios'],
-  [Download, 'Leve ou apague tudo'],
-];
+import { useTema } from '@/tema/TemaProvider';
 
 type Modo = 'entrar' | 'criar';
 const emailOk = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim());
@@ -59,7 +54,6 @@ export default function Entrar() {
   const computador = useComputador();
   const { width: janela } = useWindowDimensions();
   const { modo: tema, corDaCasa } = useTema();
-  const { cores } = useSeda();
   /* a primeira tela só tem os botões de um toque; o e-mail abre o formulário (volta com Voltar) */
   const [comEmail, setComEmail] = useState(false);
   const [modo, setModoBruto] = useState<Modo>(() => (jaEntrouNaWeb() ? 'entrar' : 'criar'));
@@ -84,21 +78,19 @@ export default function Entrar() {
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState<'' | 'senha' | 'apple' | 'google' | 'esqueci'>('');
   const senhaRef = useRef<CampoRef>(null);
-  /* a Abertura: só para quem nunca entrou neste aparelho e ainda não a viu (null = ainda lendo) */
-  const [abertura, setAbertura] = useState<boolean | null>(() => (jaEntrouNaWeb() ? false : null));
+  /* quem já entrou neste aparelho abre em "Já tenho cadastro" */
   useEffect(() => {
-    Promise.all([ler(JA_ENTROU, 0), ler(ABERTURA_VISTA, false)]).then(([ja, vista]) => {
+    ler(JA_ENTROU, 0).then(ja => {
       if (ja && Platform.OS !== 'web' && !escolheu.current) setModoBruto('entrar');
-      setAbertura(a => (a === false ? false : !ja && !vista));
     });
   }, []);
-  const fecharAbertura = (jaTemConta: boolean) => {
-    gravar(ABERTURA_VISTA, true);
-    if (jaTemConta) {
-      escolheu.current = true;
-      setModoBruto('entrar');
-    }
-    setAbertura(false);
+  /* "Entrar com o código" (print e1): o código fica guardado e as boas-vindas abrem na casa dele */
+  const [comCodigo, setComCodigo] = useState(false);
+  const [codigo, setCodigo] = useState('');
+  const mudarCodigo = (t: string) => {
+    const c = t.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 9);
+    setCodigo(c);
+    void guardarConvite(c.length >= 4 ? c : null);
   };
   /* trocar de caminho guarda o e-mail e a senha e limpa os erros */
   const setModo = (m: Modo) => {
@@ -156,6 +148,11 @@ export default function Entrar() {
     else setAviso('Se houver um cadastro com esse e-mail, você receberá um link. Abra no mesmo aparelho e navegador para criar uma nova senha.');
   };
 
+  // a janelinha da Apple só abre no mesmo toque: o script e o nonce ficam prontos assim que a tela abre
+  useEffect(() => {
+    if (Platform.OS === 'web' && loginDiretoNaWeb()) prepararAppleNaWeb().catch(() => {});
+  }, []);
+
   const umToque = async (qual: 'apple' | 'google') => {
     setErro({});
     setAviso('');
@@ -164,14 +161,6 @@ export default function Entrar() {
     setEnviando('');
     if (r.erro) setErro({ social: r.erro });
   };
-
-  if (abertura !== false)
-    return (
-      <View className="flex-1 bg-background">
-        <FundoLuz modo={tema} cor={corDaCasa} />
-        {abertura ? <Abertura aoTerminar={fecharAbertura} /> : null}
-      </View>
-    );
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
@@ -187,24 +176,13 @@ export default function Entrar() {
         {!confirmar && !comEmail ? (
           <View className="mb-6">
             <MarcaHomya />
-            {/* o fechamento da abertura (5ª tela, Gus 10/12/2026, print 16-abertura-v2): a marca repetida e o que a pessoa ganha */}
+            {/* a 1ª das 3 telas da entrada (print e1-entrada-1): a dor que o Homya resolve, numa frase */}
             <Texto estilo="chamada" className="mt-6" accessibilityRole="header">
-              A casa em ordem.
-              <Texto estilo="chamada" tom="suave">{'\nA cabeça mais leve.'}</Texto>
+              Adeus cobrança no grupo da casa
             </Texto>
-            <View className="mt-6 border px-4 py-1" style={{ backgroundColor: cores.superficie, borderColor: cores.borda, borderRadius: 24 }}>
-              {GANHOS.map(([I, titulo, detalhe], k) => (
-                <View key={titulo} className="flex-row gap-3 py-3" style={k ? { borderTopWidth: 1, borderTopColor: cores.linha } : undefined}>
-                  <I color={cores.ok} size={20} strokeWidth={2} />
-                  <View className="flex-1">
-                    <Texto className="font-media">{titulo}</Texto>
-                    <Texto estilo="detalhe" tom="suave" className="mt-0.5">
-                      {detalhe}
-                    </Texto>
-                  </View>
-                </View>
-              ))}
-            </View>
+            <Texto estilo="corpo" tom="suave" className="mt-3">
+              Contas, tarefas e compras de quem mora junto. Quando alguém paga, a casa toda fica sabendo.
+            </Texto>
           </View>
         ) : (
           <View className="mb-8">
@@ -282,25 +260,51 @@ export default function Entrar() {
                 className="mb-3"
               />
             )}
-            <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+            {Platform.OS === 'web' && loginDiretoNaWeb() ? (
+              /* no site, o botão oficial do Google, que entra sem passar pelo endereço do Supabase (Gus 12/12/2026) */
+              <BotaoGoogleWeb
+                escuro={tema === 'escuro'}
+                aoComecar={() => {
+                  setErro({});
+                  setEnviando('google');
+                }}
+                aoTerminar={r => {
+                  setEnviando('');
+                  if (r.erro) setErro({ social: r.erro });
+                }}
+                reserva={<Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />}
+              />
+            ) : (
+              <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+            )}
             {erro.social ? (
               <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
                 {erro.social}
               </Texto>
             ) : null}
             <Botao titulo="Continuar com e-mail" tipo="suave" icone={Mail} onPress={() => setComEmail(true)} className="mt-3" />
-            {/* as promessas de privacidade, curtas, perto do polegar (eram a primeira tela; Gus 10/12/2026) */}
-            <View className="min-h-8 flex-1" />
-            <View className="flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
-              {PROMESSAS.map(([icone, t]) => (
-                <View key={t} className="flex-1 items-center gap-1.5">
-                  <Icone icone={icone} tamanho={20} cor="muted-foreground" />
-                  <Texto estilo="detalhe" tom="suave" className="text-center">
-                    {t}
+            <View className="mt-4 items-center">
+              {comCodigo ? (
+                <View className="w-full">
+                  <Campo
+                    rotulo="Código do convite"
+                    placeholder="ABC123"
+                    value={codigo}
+                    onChangeText={mudarCodigo}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    maxLength={9}
+                    autoFocus
+                  />
+                  <Texto estilo="detalhe" tom="suave" className="-mt-2">
+                    Agora entre com a Apple, o Google ou o e-mail: você já cai na casa de quem te chamou.
                   </Texto>
                 </View>
-              ))}
+              ) : (
+                <Botao titulo="Recebeu um convite? Entrar com o código" tipo="texto" icone={KeyRound} onPress={() => setComCodigo(true)} />
+              )}
             </View>
+            <View className="min-h-8 flex-1" />
             </>
             ) : (
             <View className="mb-6">

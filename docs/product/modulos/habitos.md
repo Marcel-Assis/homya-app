@@ -85,14 +85,14 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (40 arquivos, 8007 linhas)
+## Código (40 arquivos, 8011 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1549 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
-| `src/components/eu/FormHabito.tsx` | 899 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
+| `src/components/eu/FormHabito.tsx` | 903 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
 | `src/app/(abas)/habito/[id]/index.tsx` | 405 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/components/eu/JanelaHabito.tsx` | 375 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
@@ -151,7 +151,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `IA-050` | P0 | corrigido | Bloqueado no backend | IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilh… |
-| `F-011` | P1 | aberto | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
+| `F-011` | P1 | corrigido | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
 | `IA-040` | P1 | aberto | Pendente | IA-040 P1 (integridade): Registrar.tsx 1033–1043 busca por livro+dia mas chama definirDia; habitos.ts 97–105 busca primeiro registro por goal/user/dia sem note… |
 | `IA-043` | P1 | aberto | Pendente | IA-043 P1 (extensão IA-023): habitos/tarefas.ts 75–84 filtra todas as tarefas abertas com título correspondente; habitos.ts 66–73 conclui todas. Pode marcar at… |
 | `IA-044` | P1 | aberto | Pendente | IA-044 P1 (validação): treino.ts 153–163 usa num(ler(...)); base.ts 77–85 lerNumero inválido retorna NaN, num(NaN) vira 0. Carga malformada pode ser interpreta… |
@@ -160,7 +160,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-047` | P2 | aberto | Pendente | IA-047 P2 (estratégia de produto): base.ts 68 MAX_ATIVOS=10 e FormHabito.tsx 120–121 rejeita novos ativos mesmo antes de avaliar Plus no trecho; plano gratuito… |
 | `IA-054` | P2 | aberto | Pendente | IA-054 — P2, alta — form.ts 163–172 rejeita to<=from, portanto janela água cruzando meia-noite não configurável. agua.ts 28 estima por peso e limita 6L; não tr… |
 | `F-029` | P3 | aberto | Pendente | "Meta" na Dieta, contra o glossário |
-| `F-037` | P3 | aberto | Pendente | Sono "0 de 7 noites" ambíguo |
+| `F-037` | P3 | corrigido | Pendente | Sono "0 de 7 noites" ambíguo |
 | `F-040` | P4 | aberto | Pendente | Dia livre da sequência no app novo |
 
 ## Oportunidades de evolução (31)

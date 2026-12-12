@@ -99,6 +99,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - Só conta como atrasada o que já venceu, depois de a conta ser cadastrada, e só nos meses em que a casa já marcava contas no Homya (o mês atual sempre). (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#atrasadas`)
 - Deixar o mês cria ou marca o lançamento como não pago e deixado (left_unpaid); deixar de novo como falso volta a lembrar. (`dinheiro.contas.atrasadas`; evidência: `src/dados/dinheiro.ts#useDinheiro.deixarMes`)
 - O gasto pago com um cartão soma na fatura do mês que fecha 7 dias antes do vencimento (olha até 3 meses à frente). (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#faturaDe`)
+- O cartão pode ter o dia em que a fatura fecha (bills.close_day, v215, campo "A fatura fecha no dia" na conta do tipo Cartão): fecha nesse dia, no mesmo mês do vencimento quando vem antes dele, senão no mês anterior; o gasto do dia do fechamento ainda entra. Sem o dia, 7 dias antes do vencimento (IA-021, 12/12/2026). (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#faturaFecha`)
 - Só entram cartões (tipo Cartão) que repetem, não parcelados, ativos, e os "só eu" de quem anota. (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#cartoesDaFatura`)
 - O gasto no cartão não conta de novo no que já saiu (entra pela fatura). (`dinheiro.contas.cartao`; evidência: `src/dados/regras/analises.ts#saiuAte`)
 - Os acertos olham os últimos 12 meses: contas divididas cobertas, gastos divididos e, se a casa ligou, o mercado dividido entre os responsáveis, menos o que já foi acertado. (`dinheiro.contas.dividir`; evidência: `src/dados/regras/dinheiro.ts#quemDeve`)
@@ -118,6 +119,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - No Grátis, até 60 gastos por mês. (`dinheiro.gastos`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
 - A busca da página de gastos ignora acento e maiúscula (comentário do Extrato; não lido o filtro). (`dinheiro.gastos`; sem evidência)
 - O progresso soma os lançamentos (e as parcelas pagas da conta ligada); "quitada!" na dívida e "batido!" no juntar quando chega ao alvo; dívida parcelada diz quantas parcelas faltam. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#progresso`)
+- O mesmo pagamento anotado nos dois lugares conta uma vez (IA-064, 12/12/2026): um "Paguei" no objetivo com o mesmo valor de uma parcela paga da conta ligada, no mesmo mês, fica no histórico ("igual à parcela paga, não soma de novo", dá para desfazer) e sai da soma. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#historico`)
 - Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#ritmo`)
 - A dívida no cartão do topo de Finanças (Gus 10/12/2026, EST-27, DEC-M-060): só com dívida ativa, uma linha fina com o nome, a barrinha, "6 de 12" (parcelas pagas da conta parcelada; sem ela, a porcentagem) e "faltam R$ X"; com mais de uma, a mais perto de acabar e "+N dívidas". Tocar abre a dívida. (`dinheiro.guardar`; evidência: `src/dados/regras/guardar.ts#dividaDoTopo`)
 - A IA cria a dívida por frase (EST-28): criar_meta com tipo divida, alvo = quanto ainda deve; com por_mes cria a conta da parcela que se repete (parcelada até acabar, de 2 a 120 vezes; fora disso, sem fim) ligada à dívida, e cada pagamento abate; com conta_id liga a uma conta que já existe. O Desfazer apaga a dívida e a conta criada, se ela ainda não tem pagamento. (`dinheiro.guardar`; evidência: `supabase/functions/homya-mcp/blocos.ts#lerNovaMeta`)
@@ -171,16 +173,16 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (42 arquivos, 10399 linhas)
+## Código (42 arquivos, 10436 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Janelas.tsx` | 1692 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/components/dinheiro/Janelas.tsx` | 1709 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/app/(abas)/financas.tsx` | 944 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
-| `src/dados/dinheiro.ts` | 915 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/dados/regras/dinheiro.ts` | 633 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
+| `src/dados/dinheiro.ts` | 921 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
+| `src/dados/regras/dinheiro.ts` | 640 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
@@ -194,7 +196,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/dinheiroSeda.ts` | 196 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
-| `src/dados/regras/guardar.ts` | 153 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam, dividaDoTopo |
+| `src/dados/regras/guardar.ts` | 160 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam, dividaDoTopo |
 | `src/app/(abas)/financas/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
 | `src/dados/regras/plano.ts` | 146 | O Plano do mês (js/plano.js do PWA), sem tela e sem rede (testado em __tests__/plano-pwa.test.ts): | semPlano, PARTES, DIVISOES, PADRAO, TIPOS_CONTA, tipoDaConta, divisaoOk, divisaoTxt, configDoPlano, parteDoTipo, limitesDoPlano, planoDoMes, fraseDoPlano, limi… |
 | `src/app/(abas)/financas/bolsos.tsx` | 145 | Bolsos (Finanças › Bolsos, Gus 02/11): | PaginaBolsos |
@@ -229,7 +231,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/redesenho-etapa1.test.ts __tests__/revisao.test.ts`.
+`__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-seda.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-seda.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/p1-somas.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/redesenho-etapa1.test.ts __tests__/revisao.test.ts`.
 
 ## Problemas conhecidos (8, das auditorias de 24/11)
 
@@ -239,10 +241,10 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `F-006` | P1 | aberto | Pendente | Números de Dinheiro mudam de uma página para outra sem dizer o filtro |
 | `IA-015` | P1 | aberto | Pendente | IA-015 P1, extensão de F-006: gastos.tsx 26–53 não recebe bolso, usa vista (ou tudo) e calcula limites com 'tudo'; categoria/[k].tsx 23–47 idem; Banco.tsx 34–4… |
-| `IA-064` | P1 | aberto | Pendente | IA-064 — P1, alta na regra, fluxo pendente — regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe; Guard… |
+| `IA-064` | P1 | corrigido | Pendente | IA-064 — P1, alta na regra, fluxo pendente — regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe; Guard… |
 | `F-014` | P2 | aberto | Bloqueado no backend | Dependente não consegue excluir o próprio gasto |
 | `F-021` | P2 | aberto | Pendente | Análises inteiras borradas no Grátis: a pessoa não vê nem o próprio mês |
-| `IA-021` | P2 | aberto | Pendente | IA-021 — P2 (P1 se cálculo incorreto no uso) — regras/dinheiro.ts 135–142 fixa fechamento cartão em 7 dias antes do vencimento; não localizado campo de fechame… |
+| `IA-021` | P2 | corrigido | Pendente | IA-021 — P2 (P1 se cálculo incorreto no uso) — regras/dinheiro.ts 135–142 fixa fechamento cartão em 7 dias antes do vencimento; não localizado campo de fechame… |
 | `F-032` | P3 | aberto | Pendente | Página Bolsos não cria bolso |
 | `F-036` | P3 | aberto | Pendente | Análises vazias pedem "use a seta" |
 

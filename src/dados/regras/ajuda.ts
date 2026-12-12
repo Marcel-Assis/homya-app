@@ -161,7 +161,7 @@ export const FAQ: Assunto[] = [
   {
     t: 'Casa e pessoas',
     qs: [
-      ['Como convido alguém para a minha casa?', 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com um link: a pessoa abre, faz o cadastro e entra direto. Também dá para mandar o Código da casa, que ela usa em Entrar com código.'],
+      ['Como convido alguém para a minha casa?', 'Toque na sua foto, no alto, e em Chamar alguém para a casa. Mande pelo WhatsApp ou copie o convite: a mensagem leva só o seu nome, o código e o link, nada das suas contas. A pessoa abre o link, faz o cadastro e entra direto; ou usa o código em Entrar com o código.'],
       ['Posso estar em mais de uma casa?', 'Pode, em até 3, com o mesmo cadastro. Em Seu perfil › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.'],
       ['O que acontece se eu sair da casa?', 'Você deixa de ver as tarefas, compras e contas dela; para voltar, precisa de um novo convite. Se você é a única pessoa da casa, ela é apagada com tudo dentro.'],
       ['O que é o cadeado?', 'Mostra o que é só seu: ninguém da casa vê. O que é da casa é o normal e não leva marca.'],
@@ -257,6 +257,8 @@ export const NOVIDADES: Versao[] = [
     titulo: 'Dezembro de 2026',
     itens: [
       'Peça à Mya: toque nela, no canto de baixo de qualquer aba, acima do +, e escreva. Ela tira dúvidas, monta rotinas e cria contas, tarefas e compras.',
+      'Resumo da semana no domingo e do mês no dia 1: quem fez o quê, as contas pagas e o mercado, para ver e compartilhar.',
+      'Se duas pessoas da casa mudarem a mesma tarefa ou conta, o Homya avisa e você escolhe se fica a sua.',
       'Visual novo: fundo escuro com luz, cartões de vidro e a cor da casa em Aparência.',
       'Anel de luz: o seu perfil ganha um anel que muda de tom com o nível.',
       'Tudo mais confortável: letras e caixas no tamanho dos outros apps.',

@@ -39,7 +39,7 @@ export const PASSEIOS: Record<AbaDoPasseio, { chave: string; nome: string; passo
       {
         alvo: 'casa.quemmora',
         titulo: 'Chame quem mora com você',
-        texto: 'Toque em Chamar alguém e mande o convite pelo WhatsApp. Quem entrar vê as mesmas tarefas e recebe aviso quando chegar a vez de cada um.',
+        texto: 'Toque em Quem mora e mande o convite pelo WhatsApp. Quem entrar vê as mesmas tarefas e recebe aviso quando chegar a vez de cada um.',
       },
       { alvo: 'casa.custos', titulo: 'Quanto custa a casa', texto: 'Aluguel, luz, mercado: o total do mês vem sozinho de Finanças. Toque para ver as contas lá.' },
     ],

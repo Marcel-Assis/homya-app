@@ -95,6 +95,7 @@ Estado das regras das 23 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 2 nao
 - Juntar troca o nome antigo pelo que fica no histórico, na lista e nos frequentes pela função merge_item_titles do banco. (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - Os códigos de barras e os alimentos das suas dietas que apontavam para o nome antigo passam para o que fica (a dieta de outra pessoa não muda: só quem criou pode). (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#previsao`)
+- O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. O Registrar compra sugere o preço do mesmo jeito (IA-018, P1 da avaliação, 12/12/2026). (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#precoNaQtd`)
 - O último preço é o da compra mais recente do produto (pelo nome normalizado). (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#ultimosPrecos`)
 - A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#sobraDaVerba`)
 - O limite só desta ida soma à verba no período em que foi dado e acaba ao finalizar a compra. (`compras.lista.previsao`; evidência: `src/dados/compras.ts#useCompras.finalizar`)
@@ -158,13 +159,13 @@ Estado das regras das 23 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (37 arquivos, 7040 linhas)
+## Código (37 arquivos, 7052 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1250 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
+| `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
 | `src/app/(abas)/compras.tsx` | 553 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 428 | Modo mercado: | Mercado |
@@ -173,7 +174,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/app/(abas)/historico.tsx` | 275 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/NotaFiscal.tsx` | 275 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
-| `src/components/compras/Registrar.tsx` | 268 | Registrar compra (Gus 01/11): | JanelaRegistrar |
+| `src/components/compras/Registrar.tsx` | 269 | Registrar compra (Gus 01/11): | JanelaRegistrar |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
@@ -212,7 +213,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
+`__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -222,16 +223,16 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `F-001` | P0 | corrigido | Reproduzido em componente · P0 | Abrir um item das Compras sem preço por mercado quebra a tela (em produção desde 02/11) |
 | `IA-001` | P0 | corrigido | Reproduzido em componente · P0 | IA-001 — P0 — Confirmado no código; F-001 — src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Te… |
-| `F-005` | P1 | aberto | Pendente | Barra que passa de 100% fica verde (verba estourada parece "tudo certo") |
+| `F-005` | P1 | parcial | Pendente | Barra que passa de 100% fica verde (verba estourada parece "tudo certo") |
 | `IA-010` | P1 | aberto | Pendente | IA-010 P1, risco de produto comprovado no desenho: mercado.tsx 232–290 avisa preço ausente fora do total e permite finalizar; compras.ts 130–161 persiste soma … |
 | `IA-014` | P1 | aberto | Pendente | IA-014 P1 hipótese de precisão: regras/compras.ts 672–683 compara totais com fallback de preço geral e sem usar quantidade nessa função; compras.tsx 140–142 el… |
 | `IA-016` | P1 | aberto | Pendente | IA-016 — P1 — idas.ts 136–148: registrarNota retira todos checked, mesmo não correspondendo a nota; UI avisa e undo devolve apenas carrinho. Comportamento inte… |
 | `IA-017` | P1 | aberto | Pendente | IA-017 — P1 — idas.ts 117–146 não recebe bolso; compra manual compras.ts 132–186 aceita. NotaFiscal.tsx 128–144 só encaminha nota, lida e loja. Risco de classi… |
-| `IA-018` | P1 | aberto | Pendente | IA-018 — P1 — regras/compras.ts 92–116: último preço contém qtd mas previsao soma preco sem ajustar. Registrar.tsx 55–81 preenche preço histórico sem ajustar q… |
+| `IA-018` | P1 | corrigido | Pendente | IA-018 — P1 — regras/compras.ts 92–116: último preço contém qtd mas previsao soma preco sem ajustar. Registrar.tsx 55–81 preenche preço histórico sem ajustar q… |
 | `IA-019` | P1 | aberto | Reproduzido na regra · P1 | IA-019 — P1 — compras.ts 270–328/331–343 e regras/compras.ts 1140–1151: outra lista cria expense sem referência ao item; ao desmarcar procura primeiro gasto co… |
 | `IA-022` | P1 | aberto | Reproduzido com nota sintética · P1 investigação | IA-022 — P1 investigação — NotaFiscal.tsx 153 usa pagoNaNota (regras/compras.ts 736 prioriza paid); idas.ts 130–134 persiste soma itens menos desconto. Se valo… |
 | `IA-083` | P1 | aberto | Confirmado em parte · P1 | IA-083 — P1 — compras.ts 130–158 e 166–186 finish_purchase seguido de patch bolso em operação separada; idas.ts 119–148 nota+desconto+remoção carrinho em opera… |
-| `F-030` | P3 | aberto | Pendente | Rodapé translúcido do Mercado sobre a lista |
+| `F-030` | P3 | corrigido | Pendente | Rodapé translúcido do Mercado sobre a lista |
 
 ## Oportunidades de evolução (49)
 

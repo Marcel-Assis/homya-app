@@ -6,7 +6,9 @@ import type { Funcao, Tabela } from './supabase';
 
 export type Linha = Record<string, unknown>;
 type Base = { casa: string | null; em: string; tentada?: true };
-export type OpLinha = Base & { t: Tabela; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string };
+/* visto: o updated_at da linha que o aparelho tinha quando a pessoa mudou (F-027). Com ele, a mudança só vale se ninguém mudou a linha
+   depois; se outra pessoa mudou, a dela fica e a pessoa é avisada, com "Usar a minha" (conflitou) */
+export type OpLinha = Base & { t: Tabela; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string; visto?: string | null };
 /* cid: o id da conclusão criada no aparelho (o banco devolve outro); min: o tempo anotado antes de ela chegar */
 export type OpRpc = Base & { rpc: Funcao; args: Linha; cid?: string; min?: number };
 export type Op = OpLinha | OpRpc;
@@ -39,6 +41,38 @@ export function enfileirar(fila: readonly Op[], op: Op, protegerPrimeira = false
     }
   }
   return [...nova, op];
+}
+
+/* F-027, dois moradores mudando a mesma coisa: a mudança com "visto" que voltou sem nenhuma linha (sem erro) achou a linha já mudada
+   (ou apagada) por outra pessoa depois que o aparelho a leu */
+export const conflitou = (op: Op, data: unknown) => !ehRpc(op) && !!op.patch && op.visto !== undefined && Array.isArray(data) && data.length === 0;
+/* depois que uma mudança passa, o banco dá um updated_at novo à linha: as próximas mudanças da MESMA linha que ainda esperam na fila
+   passam a comparar com ele (senão a pessoa entraria em conflito com ela mesma) */
+export function novoVisto(fila: readonly Op[], feita: Op, updatedAt: string | null | undefined): Op[] {
+  if (ehRpc(feita) || !updatedAt) return fila.slice();
+  const k = chave(feita);
+  return fila.map(o => (!ehRpc(o) && o.visto !== undefined && chave(o) === k ? { ...o, visto: updatedAt } : o));
+}
+/* reenvio que voltou sem linha: a 1ª tentativa pode ter chegado ao banco (resposta perdida). Se a linha já tem tudo o que a mudança
+   pede, foi esta própria pessoa, não conflito. Números e datas podem voltar noutro formato, por isso a comparação é por valor */
+const mesmoValor = (a: unknown, b: unknown): boolean => {
+  if (JSON.stringify(a) === JSON.stringify(b)) return true;
+  if (typeof a === 'number' || typeof b === 'number') return a != null && b != null && Number(a) === Number(b);
+  if (typeof a === 'string' && typeof b === 'string') { const x = Date.parse(a), y = Date.parse(b); return !isNaN(x) && x === y; }
+  return false;
+};
+export const jaTemAMudanca = (patch: Linha | undefined, linha: Record<string, unknown> | null | undefined) =>
+  !!patch && !!linha && Object.entries(patch).every(([c, v]) => mesmoValor(v, linha[c]));
+/* a mesma mudança, agora sem comparar (a pessoa escolheu "Usar a minha") */
+export const semComparar = (op: OpLinha): OpLinha => {
+  const { visto: _, tentada: __, ...resto } = op;
+  return { ...resto, em: new Date().toISOString() };
+};
+
+/* a frase do aviso do conflito (F-027), em linguagem simples */
+export function fraseDoConflito(op: OpLinha): string {
+  const oque = op.t === 'tasks' ? 'esta tarefa' : op.t === 'bills' ? 'esta conta' : 'isto';
+  return `Outra pessoa da casa mudou ${oque} antes de você. Ficou a versão dela.`;
 }
 
 /* o que fazer com a resposta do servidor */
@@ -74,6 +108,7 @@ const DO_BANCO = /[ãõçáéíóúâêô]|\b(ainda|não|só|escolha|limite|prec
 const RECUSAS_CONHECIDAS: [RegExp, string][] = [
   /* duas pessoas marcaram a mesma conta no mesmo mês sem internet: vale a primeira que chegou (P0 da avaliação, 12/12/2026) */
   [/bill_payments_bill_id_month_key/, 'Alguém da casa já marcou essa conta neste mês. A tela agora mostra o que vale.'],
+  [/sem aceite de dados de saude/, 'Falta o seu aceite para guardar dados de saúde. Abra de novo e toque em Concordo.'],
 ];
 export function fraseDaRecusa(msg: string): string {
   const conhecida = RECUSAS_CONHECIDAS.find(([r]) => r.test(msg));
