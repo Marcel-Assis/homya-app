@@ -359,7 +359,7 @@ describe('conflito entre moradores', () => {
     expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:00:00.1+00:00');
   });
   test('"Usar a minha" grava sem comparar, e o aviso fala simples', () => {
-    const s = semComparar({ ...tarefa(), tentada: true } as never);
+    const s = semComparar(Object.assign({}, tarefa() as object, { tentada: true }) as never);
     expect(s.visto).toBeUndefined();
     expect(s.tentada).toBeUndefined();
     expect(s.patch).toEqual({ title: 'Lixo' });

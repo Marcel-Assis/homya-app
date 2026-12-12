@@ -46,12 +46,13 @@ export const chaveDoResumo = (p: Periodo) => `${p.tipo}-${p.de}`;
 const dentro = (dia: string, p: Periodo) => dia >= p.de && dia <= p.ate;
 const diaDe = (s: string | null | undefined) => (s ? ymd(new Date(s)) : '');
 
-export type EmDia = { pct: number | null; feitas: number; noPrazo: number; atrasadas: number; destaque: string | null };
-export type Pessoa = { id: string; nome: string; n: number };
-export type QuemFez = { total: number; pessoas: Pessoa[]; frase: string; maisFeita: { titulo: string; n: number } | null };
-export type ContasDoPeriodo = { total: number; noPrazo: number; pagas: number; frase: string };
-export type Mercado = { idas: number; itens: number; frase: string | null };
-export type LigaDoResumo = { nome: string; pos: number | null; faltam: number | null; frase: string } | null;
+export type EmDia = { pct: number | null; feitas: number; noPrazo: number; atrasadas: number; destaque: string | null; antes: number; diaForte: string | null; barras: { rotulo: string; n: number }[] };
+export type Pessoa = { id: string; nome: string; n: number; noPrazo: number; top: string | null; pagou: number };
+export type QuemFez = { total: number; pessoas: Pessoa[]; frase: string; maisFeita: { titulo: string; n: number } | null; top3: { titulo: string; n: number }[] };
+export type LinhaConta = { titulo: string; dia: number; paga: boolean; noPrazo: boolean; quem: string | null };
+export type ContasDoPeriodo = { total: number; noPrazo: number; pagas: number; frase: string; lista: LinhaConta[] };
+export type Mercado = { idas: number; itens: number; frase: string | null; lojas: string[]; maisComprados: string[] };
+export type LigaDoResumo = { nome: string; pos: number | null; faltam: number | null; frase: string; pts: number | null; casas: number; vizinhas: { pos: number; nome: string; pts: number; eu: boolean }[] } | null;
 export type Ideia = { texto: string; acao: { tipo: 'mudarDia'; tarefa: string; para: string } | { tipo: 'conta'; conta: string } | { tipo: 'revezar'; tarefa: string } | null };
 
 export type DadosDoResumo = {
@@ -61,7 +62,17 @@ export type DadosDoResumo = {
   pagamentos: Pagamento[];
   idas: Compra[];
   membros: Membro[];
+  itensIdas?: { purchase_id: string; title: string }[];
 };
+
+/* o período de antes, do mesmo tamanho (para comparar: "4 a mais que na semana passada") */
+export function periodoAnterior(p: Periodo): Periodo {
+  if (p.tipo === 'mes') {
+    const de = somarMeses(p.de, -1);
+    return { tipo: 'mes', de, ate: somarDias(p.de, -1) };
+  }
+  return { tipo: 'semana', de: somarDias(p.de, -7), ate: somarDias(p.ate, -7) };
+}
 
 /* 1) a semana em dia: das tarefas da casa do período, quantas foram feitas no prazo, contando as que ficaram para trás */
 export function emDiaNoPeriodo(d: DadosDoResumo, p: Periodo, hoje: string): EmDia {
@@ -82,7 +93,29 @@ export function emDiaNoPeriodo(d: DadosDoResumo, p: Periodo, hoje: string): EmDi
   }
   const fiel = [...por.values()].filter(x => x.n >= 2 && !x.atraso && !d.tarefas.some(t => t.status === 'open' && t.title === x.titulo && dentro(t.due_date, p) && t.due_date < hoje)).sort((a, b) => b.n - a.n)[0];
   const destaque = fiel ? `${fiel.titulo} nunca esquecido.` : pct === 100 ? 'Nada ficou para trás.' : null;
-  return { pct, feitas: feitas.length, noPrazo, atrasadas, destaque };
+  const ant = periodoAnterior(p);
+  const antes = d.conclusoes.filter(c => !c.private && dentro(diaDe(c.completed_at), ant)).length;
+  // o dia da semana com mais tarefas feitas
+  const porDia = new Map<number, number>();
+  for (const c of feitas) {
+    const w = deYmd(diaDe(c.completed_at)).getDay();
+    porDia.set(w, (porDia.get(w) ?? 0) + 1);
+  }
+  const forte = [...porDia.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  // as barras: tarefas feitas por dia (semana) ou por semana do mês (S1, S2…)
+  const barras: { rotulo: string; n: number }[] = [];
+  if (p.tipo === 'semana') {
+    for (let i = 0; i < 7; i++) {
+      const dia = somarDias(p.de, i);
+      barras.push({ rotulo: DIAS[deYmd(dia).getDay()].slice(0, 3), n: feitas.filter(c => diaDe(c.completed_at) === dia).length });
+    }
+  } else {
+    for (let ini = p.de, k = 1; ini <= p.ate; ini = somarDias(ini, 7), k++) {
+      const fim = somarDias(ini, 6) < p.ate ? somarDias(ini, 6) : p.ate;
+      barras.push({ rotulo: `S${k}`, n: feitas.filter(c => diaDe(c.completed_at) >= ini && diaDe(c.completed_at) <= fim).length });
+    }
+  }
+  return { pct, feitas: feitas.length, noPrazo, atrasadas, destaque, antes, diaForte: forte && forte[1] >= 2 ? DIAS[forte[0]] : null, barras };
 }
 
 /* 2) quem fez o quê: as tarefas da casa feitas por pessoa (o "só eu" fica de fora) e a mais feita */
@@ -91,7 +124,16 @@ export function quemFezNoPeriodo(d: DadosDoResumo, p: Periodo): QuemFez {
   const nomes = new Map(d.membros.map(m => [m.user_id, m.display_name || 'Alguém']));
   const conta = new Map<string, number>();
   for (const c of feitas) if (nomes.has(c.user_id)) conta.set(c.user_id, (conta.get(c.user_id) ?? 0) + 1);
-  const pessoas = d.membros.map(m => ({ id: m.user_id, nome: nomes.get(m.user_id)!, n: conta.get(m.user_id) ?? 0 })).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome));
+  const pagou = new Map<string, number>();
+  for (const pg of d.pagamentos) if (pg.paid && pg.paid_by && pg.paid_on && dentro(String(pg.paid_on).slice(0, 10), p) && !d.contas.find(c => c.id === pg.bill_id)?.private) pagou.set(pg.paid_by, (pagou.get(pg.paid_by) ?? 0) + 1);
+  const topDe = (u: string) => {
+    const t = new Map<string, number>();
+    for (const c of feitas) if (c.user_id === u) t.set(c.title, (t.get(c.title) ?? 0) + 1);
+    return [...t.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+  };
+  const pessoas = d.membros
+    .map(m => ({ id: m.user_id, nome: nomes.get(m.user_id)!, n: conta.get(m.user_id) ?? 0, noPrazo: feitas.filter(c => c.user_id === m.user_id && c.on_time !== false).length, top: topDe(m.user_id), pagou: pagou.get(m.user_id) ?? 0 }))
+    .sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome));
   const total = pessoas.reduce((s, x) => s + x.n, 0);
   const tit = new Map<string, number>();
   for (const c of feitas) tit.set(c.title, (tit.get(c.title) ?? 0) + 1);
@@ -105,13 +147,16 @@ export function quemFezNoPeriodo(d: DadosDoResumo, p: Periodo): QuemFez {
     const dif = pessoas[0].n - pessoas[pessoas.length - 1].n;
     frase = ativos.length >= 2 && dif <= Math.max(1, Math.round(total * 0.2)) ? `${total} ${plural}, quase meio a meio.` : `${total} ${plural}. ${pessoas[0].nome} puxou a fila.`;
   }
-  return { total, pessoas, frase, maisFeita: mt && mn >= 2 ? { titulo: mt, n: mn } : null };
+  const top3 = [...tit.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([titulo, n]) => ({ titulo, n }));
+  return { total, pessoas, frase, maisFeita: mt && mn >= 2 ? { titulo: mt, n: mn } : null, top3 };
 }
 
 /* 3) as contas da casa que venceram no período: quantas foram pagas até o vencimento */
 export function contasNoPeriodo(d: DadosDoResumo, p: Periodo): ContasDoPeriodo {
   const meses = new Set([mesChave(deYmd(p.de)), mesChave(deYmd(p.ate))]);
   let total = 0, noPrazo = 0, pagas = 0;
+  const lista: LinhaConta[] = [];
+  const nome = (u: string | null | undefined) => (u ? d.membros.find(m => m.user_id === u)?.display_name ?? null : null);
   for (const k of meses) {
     const ult = deYmd(somarDias(somarMeses(k, 1), -1)).getDate();
     for (const c of d.contas) {
@@ -121,14 +166,15 @@ export function contasNoPeriodo(d: DadosDoResumo, p: Periodo): ContasDoPeriodo {
       const pg = d.pagamentos.find(x => x.bill_id === c.id && String(x.month).slice(0, 10) === k);
       if (pg?.left_unpaid) continue;
       total++;
-      if (pg?.paid) {
-        pagas++;
-        if (!pg.paid_on || String(pg.paid_on).slice(0, 10) <= vence) noPrazo++;
-      }
+      const ok = !!pg?.paid && (!pg.paid_on || String(pg.paid_on).slice(0, 10) <= vence);
+      if (pg?.paid) pagas++;
+      if (ok) noPrazo++;
+      lista.push({ titulo: c.title, dia: Number(vence.slice(8, 10)), paga: !!pg?.paid, noPrazo: ok, quem: pg?.paid ? nome(pg.paid_by) : null });
     }
   }
   const frase = !total ? 'Nenhuma conta venceu.' : noPrazo === total ? `${total === 1 ? 'conta paga' : 'contas pagas'} no prazo.` : `${total === 1 ? 'conta paga' : 'contas pagas'} no prazo. ${total - pagas ? `${total - pagas} ainda em aberto.` : ''}`.trim();
-  return { total, noPrazo, pagas, frase };
+  lista.sort((a, b) => a.dia - b.dia || a.titulo.localeCompare(b.titulo));
+  return { total, noPrazo, pagas, frase, lista };
 }
 
 /* 3b) o mercado: quantas idas e quantos itens (sem reais: é o que sai do app) */
@@ -136,17 +182,24 @@ export function mercadoNoPeriodo(d: DadosDoResumo, p: Periodo): Mercado {
   const idas = d.idas.filter(x => !x.private && dentro(String(x.purchased_on).slice(0, 10), p));
   const itens = idas.reduce((s, x) => s + (x.item_count || 0), 0);
   const frase = !idas.length ? null : idas.length === 1 ? `1 ida ao mercado${itens ? `, ${itens} ${itens === 1 ? 'item' : 'itens'}` : ''}.` : `${idas.length} idas ao mercado${itens ? `, ${itens} itens` : ''}.`;
-  return { idas: idas.length, itens, frase };
+  const lojas = [...new Set(idas.map(x => (x.store ?? '').trim()).filter(Boolean))].slice(0, 3);
+  const ids = new Set(idas.map(x => x.id));
+  const cont = new Map<string, number>();
+  for (const it of d.itensIdas ?? []) if (ids.has(it.purchase_id)) cont.set(it.title, (cont.get(it.title) ?? 0) + 1);
+  const maisComprados = [...cont.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([t]) => t);
+  return { idas: idas.length, itens, frase, lojas, maisComprados };
 }
 
 /* 4) a Liga: o lugar no grupo e quanto falta para passar a casa de cima (os pontos são do mês, como na página da Liga) */
 export function ligaNoResumo(o: { nome: string; rows: { pos: number; pts: number; me: boolean; name: string }[]; publica: boolean } | null): LigaDoResumo {
   if (!o) return null;
   const eu = o.publica ? o.rows.find(r => r.me) : null;
-  if (!eu || eu.pts <= 0 || o.rows.length < 2) return { nome: o.nome, pos: null, faltam: null, frase: 'Marquem tarefas para subir no grupo.' };
+  if (!eu || eu.pts <= 0 || o.rows.length < 2) return { nome: o.nome, pos: null, faltam: null, frase: 'Marquem tarefas para subir no grupo.', pts: eu?.pts ?? null, casas: o.rows.length, vizinhas: [] };
   const cima = o.rows.filter(r => r.pos < eu.pos).sort((a, b) => b.pos - a.pos)[0];
   const faltam = cima ? Math.max(1, cima.pts - eu.pts + 1) : null;
-  return { nome: o.nome, pos: eu.pos, faltam, frase: cima ? `Faltam ${faltam} pts para o ${cima.pos}º.` : 'Vocês estão em 1º no grupo.' };
+  // a casa de cima, a sua e a de baixo (nomes das casas públicas, como na página da Liga)
+  const vizinhas = [...o.rows].sort((a, b) => a.pos - b.pos).filter(r => Math.abs(r.pos - eu.pos) <= 1).map(r => ({ pos: r.pos, nome: r.name, pts: r.pts, eu: r.me }));
+  return { nome: o.nome, pos: eu.pos, faltam, frase: cima ? `Faltam ${faltam} pts para o ${cima.pos}º.` : 'Vocês estão em 1º no grupo.', pts: eu.pts, casas: o.rows.length, vizinhas };
 }
 
 /* 5) a ideia da Mya para o próximo período, por regra (só a pessoa vê): a tarefa que mais atrasou no mesmo dia da semana; a conta
@@ -211,10 +264,19 @@ export type Resumo = {
   mercado: Mercado;
   ideia: Ideia | null;
   vazio: boolean;
+  /* só na tela da ideia, que não sai do app: quanto saiu em contas pagas e no mercado da casa no período */
+  reais: { contas: number; mercado: number; mercadoAntes: number };
 };
 export function montarResumo(d: DadosDoResumo, p: Periodo, hoje: string): Resumo {
   const emDia = emDiaNoPeriodo(d, p, hoje), quem = quemFezNoPeriodo(d, p), contas = contasNoPeriodo(d, p), mercado = mercadoNoPeriodo(d, p);
-  return { periodo: p, rotulo: rotuloDoPeriodo(p), emDia, quem, contas, mercado, ideia: ideiaDoResumo(d, p, hoje), vazio: !emDia.feitas && !emDia.atrasadas && !contas.total && !mercado.idas };
+  const casa = (id: string) => !d.contas.find(c => c.id === id)?.private;
+  const reaisContas = d.pagamentos.filter(x => x.paid && x.paid_on && dentro(String(x.paid_on).slice(0, 10), p) && casa(x.bill_id)).reduce((s2, x) => s2 + (Number(x.amount) || 0), 0);
+  const noMercado = (q: Periodo) => d.idas.filter(x => !x.private && dentro(String(x.purchased_on).slice(0, 10), q)).reduce((s2, x) => s2 + (Number(x.total) || 0), 0);
+  return {
+    periodo: p, rotulo: rotuloDoPeriodo(p), emDia, quem, contas, mercado, ideia: ideiaDoResumo(d, p, hoje),
+    vazio: !emDia.feitas && !emDia.atrasadas && !contas.total && !mercado.idas,
+    reais: { contas: Math.round(reaisContas * 100) / 100, mercado: Math.round(noMercado(p) * 100) / 100, mercadoAntes: Math.round(noMercado(periodoAnterior(p)) * 100) / 100 },
+  };
 }
 
 /* a fala da Mya no alto da primeira tela */

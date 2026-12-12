@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode
 import { Modal, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Share2, X } from 'lucide-react-native';
+import { Check, Circle, Share2, X } from 'lucide-react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 
@@ -24,7 +24,7 @@ import {
   type LigaDoResumo, type Resumo, type TipoResumo,
 } from '@/dados/regras/resumo';
 import { gravar, ler } from '@/lib/guardado';
-import { hojeStr } from '@/lib/datas';
+import { brl, hojeStr } from '@/lib/datas';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -129,6 +129,17 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
   );
   const quem = resumo.quem;
   const maxN = Math.max(1, ...quem.pessoas.map(p => p.n));
+  const em = resumo.emDia;
+  const dif = em.feitas - em.antes;
+  const quando = resumo.periodo.tipo === 'semana' ? 'na semana passada' : 'no mês passado';
+  const ladrilho = (rotulo: string, valor: string, sub?: string | null) => (
+    <View style={[s.ladrilho, { backgroundColor: cores.vidro, borderColor: cores.borda }]}>
+      <Text style={[s.nota, { color: cores['texto-suave'] }]}>{rotulo}</Text>
+      <Text style={[s.ladrilhoValor, { color: cores.texto }]} numberOfLines={1}>{valor}</Text>
+      {sub ? <Text style={[s.nota, { color: cores['texto-suave'] }]} numberOfLines={2}>{sub}</Text> : null}
+    </View>
+  );
+  const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
   const telas: Tela[] = [
     {
       id: 'em-dia',
@@ -146,6 +157,13 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
           ) : (
             T('Uma casa em ordem.', s.frase)
           )}
+          <View style={s.grade}>
+            {ladrilho('Tarefas feitas', String(em.feitas), em.antes ? (dif > 0 ? `${dif} a mais que ${quando}` : dif < 0 ? `${-dif} a menos que ${quando}` : `o mesmo que ${quando}`) : null)}
+            {ladrilho('No prazo', String(em.noPrazo), em.atrasadas ? `${plural(em.atrasadas, 'ficou', 'ficaram')} para trás` : 'nada ficou para trás')}
+            {resumo.contas.total ? ladrilho('Contas pagas', `${resumo.contas.pagas} de ${resumo.contas.total}`, null) : null}
+            {resumo.mercado.idas ? ladrilho('Mercado', plural(resumo.mercado.idas, 'ida', 'idas'), resumo.mercado.itens ? plural(resumo.mercado.itens, 'item', 'itens') : null) : null}
+            {em.diaForte ? ladrilho('Dia mais cheio', em.diaForte, null) : null}
+          </View>
         </>
       ),
     },
@@ -166,14 +184,36 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
                   <View style={[s.trilho, { backgroundColor: cores.barra }]}>
                     <View style={[s.preenche, { width: `${(p.n / maxN) * 100}%`, backgroundColor: cores['cat-limpeza'] }]} />
                   </View>
+                  <Text style={[s.nota, { color: cores['texto-suave'], marginTop: tam(4) }]} numberOfLines={1}>
+                    {[`${p.noPrazo} no prazo`, p.pagou ? plural(p.pagou, 'conta paga', 'contas pagas') : null, p.top ? `mais: ${p.top}` : null].filter(Boolean).join(' · ')}
+                  </Text>
                 </View>
               ))}
             </CartaoVidro>
           ) : null}
-          {quem.maisFeita ? (
+          {em.feitas ? (
             <CartaoVidro>
-              {suave('Mais feita')}
-              {T(`${quem.maisFeita.titulo} · ${quem.maisFeita.n} vezes`, s.linha)}
+              {suave(resumo.periodo.tipo === 'semana' ? 'Tarefas por dia' : 'Tarefas por semana')}
+              <View style={s.barrasDia} accessibilityLabel={em.barras.map(b => `${b.rotulo}: ${b.n}`).join(', ')}>
+                {em.barras.map((b, k) => (
+                  <View key={k} style={s.colBarra}>
+                    <Text style={[s.nota, { color: cores['texto-suave'] }]}>{b.n || ''}</Text>
+                    <View style={[s.barraDia, { height: tam(6) + (tam(64) * b.n) / Math.max(1, ...em.barras.map(x => x.n)), backgroundColor: b.n ? cores['cat-limpeza'] : cores.barra }]} />
+                    <Text style={[s.nota, { color: cores['texto-suave'] }]}>{b.rotulo}</Text>
+                  </View>
+                ))}
+              </View>
+            </CartaoVidro>
+          ) : null}
+          {quem.top3.length ? (
+            <CartaoVidro>
+              {suave('As mais feitas')}
+              {quem.top3.map((x, k) => (
+                <View key={x.titulo} style={s.lista}>
+                  <Text style={[s.linha, { color: cores.texto, flex: 1 }]} numberOfLines={1}>{`${k + 1}. ${x.titulo}`}</Text>
+                  <Text style={[s.linha, { color: cores['texto-suave'] }]}>{`${x.n}×`}</Text>
+                </View>
+              ))}
             </CartaoVidro>
           ) : null}
         </>
@@ -192,10 +232,24 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
           ) : (
             T(resumo.contas.frase, s.titulo)
           )}
+          {resumo.contas.lista.length ? (
+            <CartaoVidro>
+              {resumo.contas.lista.slice(0, 6).map(c => (
+                <View key={`${c.titulo}-${c.dia}`} style={s.lista}>
+                  {c.noPrazo ? <Check color={cores.ok} size={tam(18)} strokeWidth={2} /> : <Circle color={c.paga ? cores.alerta : cores['texto-suave']} size={tam(16)} strokeWidth={2} />}
+                  <Text style={[s.linha, { color: cores.texto, flex: 1 }]} numberOfLines={1}>{c.titulo}</Text>
+                  <Text style={[s.nota, { color: cores['texto-suave'] }]}>{c.paga ? `${c.quem ?? ''}${c.quem ? ' · ' : ''}dia ${c.dia}` : `vence dia ${c.dia}`}</Text>
+                </View>
+              ))}
+              {resumo.contas.lista.length > 6 ? suave(`e mais ${resumo.contas.lista.length - 6}`) : null}
+            </CartaoVidro>
+          ) : null}
           {resumo.mercado.frase ? (
             <CartaoVidro>
               {suave('Mercado')}
               {T(resumo.mercado.frase, s.linha)}
+              {resumo.mercado.lojas.length ? suave(`Em ${resumo.mercado.lojas.join(', ')}`) : null}
+              {resumo.mercado.maisComprados.length ? suave(`Mais comprados: ${resumo.mercado.maisComprados.join(', ').toLowerCase()}`) : null}
             </CartaoVidro>
           ) : null}
           {suave('Sem valores em reais no que sai do app.')}
@@ -210,13 +264,28 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
               <>
                 {cabeca('A Liga')}
                 {T(liga.pos ? `${liga.nome} · ${liga.pos}º do grupo` : `Liga ${liga.nome}`, s.titulo)}
+                <View style={s.grade}>
+                  {liga.pts != null ? ladrilho('Pontos no mês', String(liga.pts), null) : null}
+                  {ladrilho('Casas no grupo', String(liga.casas), null)}
+                </View>
+                {liga.vizinhas.length ? (
+                  <CartaoVidro>
+                    {liga.vizinhas.map(v => (
+                      <View key={v.pos} style={s.lista}>
+                        <Text style={[s.linha, { color: v.eu ? cores.texto : cores['texto-suave'], width: tam(36) }]}>{`${v.pos}º`}</Text>
+                        <Text style={[s.linha, { color: v.eu ? cores.texto : cores['texto-suave'], flex: 1, fontFamily: v.eu ? FONTE.media : FONTE.regular }]} numberOfLines={1}>{v.eu ? 'Vocês' : v.nome}</Text>
+                        <Text style={[s.linha, { color: cores['texto-suave'] }]}>{`${v.pts} pts`}</Text>
+                      </View>
+                    ))}
+                  </CartaoVidro>
+                ) : null}
                 {suave(liga.frase)}
               </>
             ),
           },
         ]
       : []),
-    ...(resumo.ideia
+    ...(resumo.ideia || resumo.reais.contas || resumo.reais.mercado
       ? [
           {
             id: 'ideia' as const,
@@ -226,7 +295,18 @@ export function TelasDoResumo({ dados: r, aoFechar }: { dados: ReturnType<typeof
                 <View style={{ alignItems: 'center', marginVertical: ESPACO_SEDA[6] }}>
                   <Mya tamanho={tam(88)} momento={aplicada ? 'pronto' : undefined} />
                 </View>
-                {T(`“${resumo.ideia.texto}”`, s.ideia)}
+                {resumo.ideia ? T(`“${resumo.ideia.texto}”`, s.ideia) : T(resumo.periodo.tipo === 'semana' ? 'Uma semana sem nada para mudar.' : 'Um mês sem nada para mudar.', s.ideia)}
+                {resumo.reais.contas || resumo.reais.mercado ? (
+                  <View style={{ marginTop: ESPACO_SEDA[6] }}>
+                    <Text style={[s.rotuloIdeia, { color: cores['texto-suave'], marginBottom: ESPACO_SEDA[2] }]}>SÓ PARA VOCÊ</Text>
+                    <View style={s.grade}>
+                      {resumo.reais.contas ? ladrilho('Contas pagas', brl(resumo.reais.contas), null) : null}
+                      {resumo.reais.mercado
+                        ? ladrilho('Mercado', brl(resumo.reais.mercado), resumo.reais.mercadoAntes ? `${brl(resumo.reais.mercadoAntes)} ${quando}` : null)
+                        : null}
+                    </View>
+                  </View>
+                ) : null}
               </>
             ),
           },
@@ -334,12 +414,12 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: ESPACO_SEDA[5], paddingRight: ESPACO_SEDA.toque },
   marca: { fontSize: tam(20), fontFamily: FONTE.media },
   periodo: { fontSize: tam(13), letterSpacing: 2, fontFamily: FONTE.regular },
-  corpo: { flex: 1, marginTop: ESPACO_SEDA[8], gap: ESPACO_SEDA[4] },
-  cabeca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[4] },
+  corpo: { flex: 1, marginTop: ESPACO_SEDA[6], gap: ESPACO_SEDA[3] },
+  cabeca: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[2] },
   cabecaTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
   fala: { flex: 1, fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
-  numero: { fontSize: tam(64), lineHeight: tam(70), fontFamily: FONTE.media, letterSpacing: -1 },
-  frase: { fontSize: tam(24), lineHeight: tam(32), fontFamily: FONTE.regular },
+  numero: { fontSize: tam(56), lineHeight: tam(62), fontFamily: FONTE.media, letterSpacing: -1 },
+  frase: { fontSize: tam(22), lineHeight: tam(30), fontFamily: FONTE.regular },
   titulo: { fontSize: tam(26), lineHeight: tam(34), fontFamily: FONTE.regular },
   linha: { fontSize: tam(18), lineHeight: tam(26), fontFamily: FONTE.regular, marginTop: tam(2) },
   nota: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },
@@ -356,6 +436,13 @@ const s = StyleSheet.create({
   acoes: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3], minHeight: tam(52), justifyContent: 'center' },
   compartilhar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: ESPACO_SEDA[2], minHeight: tam(52), borderRadius: tam(26) },
   compartilharTexto: { fontSize: tam(17), fontFamily: FONTE.media },
+  barrasDia: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: ESPACO_SEDA[2], gap: tam(6) },
+  colBarra: { flex: 1, alignItems: 'center', gap: tam(4) },
+  barraDia: { width: '70%', borderRadius: tam(4) },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO_SEDA[3] },
+  ladrilho: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: tam(16), padding: ESPACO_SEDA[3], gap: tam(2) },
+  ladrilhoValor: { fontSize: tam(26), lineHeight: tam(32), fontFamily: FONTE.media },
+  lista: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: tam(32) },
   desfazer: { minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   x: { position: 'absolute', right: ESPACO_SEDA[6], minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
 });

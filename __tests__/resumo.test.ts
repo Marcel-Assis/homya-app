@@ -64,6 +64,8 @@ describe('resumo: as telas', () => {
     expect(r.atrasadas).toBe(1);
     expect(r.pct).toBe(67);
     expect(r.destaque).toBe('Lixo nunca esquecido.');
+    expect(r.antes).toBe(1); // a semana de antes teve 1
+    expect(r.diaForte).toBeNull(); // nenhum dia com 2 ou mais
   });
   it('quem fez o quê: por pessoa, quase meio a meio, e a mais feita', () => {
     const r = quemFezNoPeriodo(base(), p);
@@ -71,6 +73,8 @@ describe('resumo: as telas', () => {
     expect(r.pessoas.map(x => [x.nome, x.n])).toEqual([['Bia', 3], ['Rafa', 2]]);
     expect(r.frase).toBe('5 tarefas, quase meio a meio.');
     expect(r.maisFeita).toEqual({ titulo: 'Lavar a louça', n: 3 });
+    expect(r.pessoas[0]).toMatchObject({ nome: 'Bia', noPrazo: 2, top: 'Lavar a louça', pagou: 1 });
+    expect(r.top3.map(x => x.titulo)).toEqual(['Lavar a louça', 'Lixo']);
     const d = base();
     d.conclusoes = d.conclusoes.map(c => ({ ...(c as object), user_id: 'a' }) as never);
     expect(quemFezNoPeriodo(d, p).frase).toBe('5 tarefas. Bia puxou a fila.');
@@ -82,14 +86,22 @@ describe('resumo: as telas', () => {
     expect(r.total).toBe(2); // Luz (10) e Internet (13); Água vence dia 20
     expect(r.pagas).toBe(2);
     expect(r.noPrazo).toBe(1); // a Internet foi paga dia 14
+    expect(r.lista).toEqual([
+      { titulo: 'Luz', dia: 10, paga: true, noPrazo: true, quem: 'Bia' },
+      { titulo: 'Internet', dia: 13, paga: true, noPrazo: false, quem: 'Rafa' },
+    ]);
   });
   it('mercado: idas e itens, sem reais', () => {
     const r = mercadoNoPeriodo(base(), p);
-    expect(r).toEqual({ idas: 1, itens: 12, frase: '1 ida ao mercado, 12 itens.' });
+    expect(r).toMatchObject({ idas: 1, itens: 12, frase: '1 ida ao mercado, 12 itens.', lojas: ['X'] });
+    const d = { ...base(), itensIdas: [{ purchase_id: 'i1', title: 'Leite' }, { purchase_id: 'i1', title: 'Leite' }, { purchase_id: 'i1', title: 'Pão' }, { purchase_id: 'i2', title: 'Café' }] };
+    expect(mercadoNoPeriodo(d, p).maisComprados).toEqual(['Leite', 'Pão']);
   });
   it('liga: lugar e quanto falta para a casa de cima', () => {
     const rows = [{ pos: 1, pts: 90, me: false, name: 'A' }, { pos: 2, pts: 60, me: false, name: 'B' }, { pos: 3, pts: 42, me: true, name: 'Nós' }];
-    expect(ligaNoResumo({ nome: 'Safira', rows, publica: true })).toEqual({ nome: 'Safira', pos: 3, faltam: 19, frase: 'Faltam 19 pts para o 2º.' });
+    const l = ligaNoResumo({ nome: 'Safira', rows, publica: true });
+    expect(l).toMatchObject({ nome: 'Safira', pos: 3, faltam: 19, frase: 'Faltam 19 pts para o 2º.', pts: 42, casas: 3 });
+    expect(l?.vizinhas.map(v => v.pos)).toEqual([2, 3]);
     expect(ligaNoResumo({ nome: 'Safira', rows, publica: false })?.pos).toBeNull();
     expect(ligaNoResumo(null)).toBeNull();
   });
@@ -116,5 +128,18 @@ describe('resumo: as telas', () => {
     expect(t).not.toMatch(/R\$/);
     const vazio = montarResumo({ ...base(), conclusoes: [], contas: [], idas: [] }, p, '2026-12-13');
     expect(vazio.vazio).toBe(true);
+  });
+});
+
+describe('resumo: barras e reais', () => {
+  it('as barras da semana têm 7 dias; as do mês, as semanas; os reais ficam só para a tela privada', () => {
+    const p = periodoDoResumo('2026-12-13', 'semana');
+    const r = montarResumo(base(), p, '2026-12-13');
+    expect(r.emDia.barras).toHaveLength(7);
+    expect(r.emDia.barras[0]).toEqual({ rotulo: 'seg', n: 0 });
+    expect(r.emDia.barras[1]).toEqual({ rotulo: 'ter', n: 1 });
+    const m = montarResumo(base(), periodoDoResumo('2026-12-01', 'mes'), '2026-12-01');
+    expect(m.emDia.barras.map(b => b.rotulo)).toEqual(['S1', 'S2', 'S3', 'S4', 'S5']);
+    expect(r.reais).toEqual({ contas: 100, mercado: 200, mercadoAntes: 90 }); // a Internet foi paga dia 14, fora da semana
   });
 });
