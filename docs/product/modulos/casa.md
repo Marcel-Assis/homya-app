@@ -57,6 +57,8 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 12 nao-verificado, 2 lid
 - Sem fileira de atalhos nem + flutuante; o resumo antigo e a liga saem do alto (a liga segue em Pontos e prêmios). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 - Cômodos mostra só os que pedem limpeza (a linha com cor) e uma linha que abre todos ("4 cômodos em dia, 1 sem tarefas · ver todos"); o que os outros fizeram saiu da Casa e fica no sino (Avisos › Na casa hoje e "Tudo o que aconteceu na casa"); a votação que espera o seu voto segue na Casa, em "Para votar" (DEC-M-079). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
 - Contas a pagar conta também o gasto do carro que vence no mês, o mesmo número de Finanças (DEC-M-079). (`casa.seda`; evidência: `src/app/(abas)/casa.tsx#Casa`)
+- Logo abaixo do estado da casa, as contas do mês (até 3, a que vence antes primeiro, com quem paga; o check abre a janela de pagar) e, morando junto e no Plus, o acerto do mês com Acertar (abre Finanças). Sem nada a pagar nem acerto, o cartão some (DEC-M-099). (`casa.seda`; evidência: `src/components/casa/ContasNaCasa.tsx#ContasNaCasa`)
+- O Mural, as Anotações e a Divisão da semana ficam em "Mais da casa"; a Divisão abre numa janela com a parte de cada um. A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099). (`casa.seda`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 
 ## Personalizações (3)
 
@@ -75,7 +77,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 12 nao-verificado, 2 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (47 arquivos, 5834 linhas)
+## Código (48 arquivos, 5972 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -83,7 +85,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/casa.ts` | 581 | A Casa, sem tela e sem rede (testado em __tests__/casa-pwa.test.ts, conferido com o PWA): | INFO_VAZIA, infoDe, inicioDaSemana, pontosValidos, semana, porSemana, metaAutomatica, metaViva, metaDa, metaParaGuardar, placar, jogoComecou, tarefasQueFaltam,… |
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
-| `src/app/(abas)/casa.tsx` | 433 | Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): | Casa |
+| `src/app/(abas)/casa.tsx` | 439 | Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): | Casa |
 | `src/components/casa/QuemFez.tsx` | 355 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
 | `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
@@ -96,11 +98,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Pedido.tsx` | 158 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla), como o… | LinhaPedido |
 | `src/dados/regras/casaSeda.ts` | 156 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempoDaTarefa |
 | `src/components/casa/AtalhosDaCasa.tsx` | 133 | Os atalhos do alto da Casa (Compras, Tarefas, Faxina; Gus 01/11): | AtalhosDaCasa, EscolherAtalhos |
+| `src/components/casa/ContasNaCasa.tsx` | 129 | As contas do mês e o acerto no alto da Casa (Gus 12/12/2026, DEC-M-099, P1 da avaliação crítica, print casa-c… | ContasNaCasa |
 | `src/components/casa/EditarCasa.tsx` | 121 | Editar casa, como houseRankSheetHtml do PWA (js/ranking.js) e no mesmo jeito do Editar perfil: | JanelaEditarCasa |
 | `src/components/casa/LevarParaCasa.tsx` | 121 | Levar para outra casa (Gus 10/12/2026, retornos do teste da Mya; print 5-6-listas-e-mudar-de-casa): | BotaoLevarParaCasa |
 | `src/components/casa/CapaDaSemana.tsx` | 119 | A capa da semana, na Casa e em Pontos e prêmios: | CapaDaSemana |
 | `src/components/casa/MuralNaCasa.tsx` | 119 | O Mural e as Anotações da casa à vista na Casa (Gus, 05/12/2026: | MuralNaCasa |
-| `src/components/casa/Mais.tsx` | 114 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
+| `src/components/casa/Mais.tsx` | 117 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
 | `src/dados/regras/editarCasa.ts` | 110 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, titulosDaLista, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji… |
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
 | `src/components/casa/CartaoDaCasa.tsx` | 83 | O cartão da casa no alto da Casa (Gus, 01/11: | CartaoDaCasa |
@@ -120,8 +123,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/levarParaCasa.ts` | 24 | Os textos de Levar para outra casa (v209, Gus 10/12/2026), sem tela, testados em __tests__/levar-para-casa.te… | textoDoLevar, fraseDeTirar |
 | `src/dados/aprovar.ts` | 23 | Os pontos que esperam o ok (approveDone do PWA, js/tasks.js): | useAprovarPontos |
 | `src/dados/conviteLink.ts` | 22 | O convite que chegou por link (homya.app/?convite=CÓDIGO ou homya://?convite=): | conviteGuardado, esquecerConvite, useConviteDoLink |
-| `src/dados/morador.ts` | 19 | O perfil de outro morador (SHEETS.member do PWA): | useMudarAcesso |
-| … | | +7 arquivos | |
+| … | | +8 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -169,9 +171,10 @@ Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-F-009` [em análise; P1] Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (2)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-070` Gus, 26/10/2026: Plus e abrem o convite (Gus, 26/10). (main:LEIA-ME.md#L299)
 - `DEC-075` Gus, 02/11/2026: Casa: a capa é o resumo (`ResumoDaCasa`, Gus 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a (main:LEIA-ME.md#L516)
+- `DEC-M-099` Gus, 12/12/2026: Na Casa, as contas do mês e o acerto sobem para logo abaixo do estado da casa; o Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas. (thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z (print casa-contas-no-alto))

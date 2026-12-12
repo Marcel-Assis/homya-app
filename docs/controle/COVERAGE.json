@@ -2956,6 +2956,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-arrastavel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3866,6 +3870,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "gamificacao.liga"
+   ]
+  },
+  "src/components/casa/ContasNaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
    ]
   },
   "src/components/casa/ConvidarAgora.tsx": {
@@ -4940,6 +4950,12 @@
   "src/components/ui/index.ts": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/lugarDaMya.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
   },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
@@ -6385,9 +6401,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 689,
-   "ligados": 426,
-   "justificados": 188,
+   "total": 692,
+   "ligados": 428,
+   "justificados": 189,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

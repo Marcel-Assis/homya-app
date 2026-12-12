@@ -1710,3 +1710,24 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se casas pagantes baterem o teto da casa antes dos 300 pedidos, ou se o contexto curto deixar a Mya errando por falta de dado.
+- id: DEC-M-098
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus perguntou às 10:33Z se a Mya podia ser arrastada pela tela; escolheu "Sim, Mya arrastável" no cartão às 10:35Z e às 10:36Z pediu o lugar padrão em cima à direita e o + um pouco maior'
+  texto: 'A Mya flutuante das 5 abas é arrastável: começa em cima à direita, logo abaixo da linha do sino; a pessoa arrasta e, ao soltar, ela gruda no canto mais perto, na altura em que foi solta, e o lugar fica guardado no aparelho. O balão da ideia abre do outro lado, apontando para ela. O + fica embaixo à direita, logo acima do menu, um pouco maior (52 px). Substitui o lugar da Mya e do + da DEC-M-073 e da DEC-M-079.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem a Mya no alto, ou se ela cobrir botões importantes no lugar padrão.
+- id: DEC-M-099
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z (print casa-contas-no-alto)'
+  texto: 'Na Casa, as contas do mês e o acerto sobem para logo abaixo do estado da casa; o Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas.'
+  modulos:
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Mural perder uso depois de sair do alto da Casa.
