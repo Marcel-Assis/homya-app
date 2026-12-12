@@ -56,7 +56,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 8 nao-verificado, 1 lido
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (8 arquivos, 2466 linhas)
+## Código (8 arquivos, 2468 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -65,7 +65,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/tarefas/JanelaTarefa.tsx` | 1136 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
 | `src/dados/regras/tarefas.ts` | 602 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, optsAoAdiar, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formD… |
 | `src/app/(abas)/tarefas.tsx` | 312 | Tarefas: | Tarefas |
-| `src/dados/tarefas.ts` | 210 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
+| `src/dados/tarefas.ts` | 212 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
 | `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
 | `src/components/tarefas/acoes.ts` | 59 | As ações de deslizar uma tarefa (Hoje e Tarefas), como no Todoist, no Things e no Lembretes: | useAcoesDaTarefa |
 | `src/dados/regras/pilulasRapidas.ts` | 38 | As escolhas de um toque das janelas de criar (redesenho etapa 2, Gus 10/12/2026, print 20): | diasPerto, HORAS_RAPIDAS, horasRapidas, diasDeVencer |

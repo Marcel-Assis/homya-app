@@ -1824,9 +1824,6 @@
   "admin_support": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
-  "admin_support_plan": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
   "admin_surface": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2001,6 +1998,9 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "ensure_person_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "excluir_dados_da_conta": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "feedback_seen": {
@@ -3135,6 +3135,10 @@
    "justificativa": "Teste"
   },
   "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/resumo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4644,6 +4648,12 @@
     "notificacoes"
    ]
   },
+  "src/components/hoje/Resumo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
+   ]
+  },
   "src/components/hoje/useHojeDoDia.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -5300,7 +5310,9 @@
   },
   "src/dados/fila-regras.ts": {
    "modulo": "sync",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "sync"
+   ]
   },
   "src/dados/fila.ts": {
    "modulo": "sync",
@@ -6156,6 +6168,12 @@
     "plus"
    ]
   },
+  "src/dados/regras/resumo.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -6468,10 +6486,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 698,
-   "ligados": 434,
-   "justificados": 190,
-   "soPeloModulo": 74,
+   "total": 701,
+   "ligados": 437,
+   "justificados": 191,
+   "soPeloModulo": 73,
    "semClassificacao": 0
   }
  }

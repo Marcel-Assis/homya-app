@@ -215,7 +215,8 @@ export function useDinheiro() {
         const patch = { ...row, ...(hist !== undefined ? { amount_hist: hist } : {}) };
         const volta = Object.fromEntries(Object.keys(patch).map(k => [k, (antiga as Record<string, unknown>)[k] ?? null]));
         mudar(d => ({ ...d, contas: d.contas.map(c => (c.id === antiga.id ? { ...c, ...patch } : c)) }));
-        gravarLinha('bills', { id: antiga.id }, { patch }, casaId);
+        // F-027: se outro morador mudou a conta antes, a dele fica e aparece o aviso, com "Usar a minha"
+        gravarLinha('bills', { id: antiga.id }, { patch, visto: (antiga as { updated_at?: string | null }).updated_at ?? null }, casaId);
         return {
           conta: { ...antiga, ...patch } as Conta,
           desfazer: () => {
