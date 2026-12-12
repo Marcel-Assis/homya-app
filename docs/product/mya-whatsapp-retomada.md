@@ -19,7 +19,7 @@
    - `conexao.ts`: rotas do app (criar código, estado, confirmar, listar, desconectar, casa de sempre) e a volta do OAuth.
    - `index.ts`: rotas HTTP, envio à Meta, montagem das dependências reais.
 3. **Banco (proposta):** `supabase/migrations/20261212030000_v213_whatsapp_piloto.sql` + `supabase/tests/46_whatsapp_piloto.test.sql`. Reversão comentada no fim da migração.
-4. **App:** `src/dados/whatsapp.ts` e o cartão `src/components/eu/MyaNoWhatsApp.tsx` em Sua Mya (só com `homya_2`). **Layout ainda sem prints nem ok do Gus.**
+4. **App:** `src/dados/whatsapp.ts` e o cartão `src/components/eu/MyaNoWhatsApp.tsx` em Sua Mya (só com `homya_2`). **Layout aprovado pelo Gus em 12/12/2026 09:21Z** (print `project-files/mya-whatsapp/cartao-sua-mya.png`).
 5. **Configuração:** `supabase/config.toml` (`verify_jwt = false`), workflow `Publicar função` com a opção `homya-whatsapp` e conferência pós-publicação, tipos `wa_*` em `banco.tipos.ts` (à mão, iguais à migração).
 6. **Catálogos:** funcionalidade `assistente.whatsapp`, integração I44, decisão DEC-M-086, módulo `assistente` com os arquivos novos, nota manual em `modulos/assistente.md`.
 
@@ -41,11 +41,10 @@
 Não testado: Meta de teste, produção, a tela no aparelho, o OAuth real do Supabase (o retorno do `/auth/v1/oauth/token` foi simulado conforme a documentação de 12/12/2026).
 
 ## Pendências (em ordem)
-1. Prints do cartão "Mya no WhatsApp" em Sua Mya e ok do layout.
-2. Gus colar a migração v213 no SQL Editor (SQL pronto em `project-files/mya-whatsapp/`); conferir no banco e gerar os tipos de novo.
-3. Criar o app OAuth "Homya no WhatsApp" no Supabase Auth e conferir na prática o fluxo `authorize → token → refresh` (a rotação do refresh e o `DELETE /auth/v1/user/oauth/grants` precisam ser vistos de verdade).
-4. App da Meta + número de teste; cadastrar segredos (nomes no guia); publicar com `HOMYA_WA_SIMULAR=sim`; depois sem.
-5. Teste de ponta a ponta do guia (seção 5) com testadores; só então número real.
+1. Gus colar a migração v213 no SQL Editor (SQL pronto em `project-files/mya-whatsapp/`); conferir no banco e gerar os tipos de novo.
+2. Criar o app OAuth "Homya no WhatsApp" no Supabase Auth e conferir na prática o fluxo `authorize → token → refresh` (a rotação do refresh e o `DELETE /auth/v1/user/oauth/grants` precisam ser vistos de verdade).
+3. App da Meta + número de teste; cadastrar segredos (nomes no guia); publicar com `HOMYA_WA_SIMULAR=sim`; depois sem.
+4. Teste de ponta a ponta do guia (seção 5) com testadores; só então número real.
 
 ## Riscos
 - **OAuth do Supabase é novo (beta):** a rotação do refresh pode mudar; se o refresh falhar, a pessoa precisa conectar de novo (o código já trata como "revogado").
@@ -56,4 +55,4 @@ Não testado: Meta de teste, produção, a tela no aparelho, o OAuth real do Sup
 - O teste do banco rodou num Postgres simplificado, não no esquema real.
 
 ## Próximo passo
-Fazer os prints do cartão, mandar o SQL da v213 e o passo a passo da Meta de teste (seção 4 do guia). Nada de merge, publicação ou mensagem real sem o ok dele.
+Mandar o SQL da v213 e o passo a passo da Meta de teste (seção 4 do guia). Nada de merge, publicação ou mensagem real sem o ok dele.
