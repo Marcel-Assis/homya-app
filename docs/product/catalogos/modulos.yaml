@@ -128,7 +128,7 @@ modulos:
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md
     termos: [aviso, avisos, notificação, notificações, push, lembrete, sino, silêncio, alerta]
-    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/dados/regras/myaAvisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
   - id: perfil
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
