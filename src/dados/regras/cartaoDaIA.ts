@@ -988,6 +988,14 @@ export function esconder(escondidos: Record<string, string>, id: string, hoje: s
   return { ...vivos, [id]: somarDias(hoje, 30) };
 }
 
+/** Ideia usada (tocada para conversar com a Mya, DEC-M-118): o caso sai por 30 dias, como no "Agora não", e o balão daquela tela
+ *  descansa até amanhã, para não aparecer outra ideia no lugar quando a pessoa volta do chat. */
+export function usarIdeia(escondidos: Record<string, string>, id: string, tela: TelaDoCartao, hoje: string): Record<string, string> {
+  return { ...esconder(escondidos, id, hoje), [`usada-${tela}`]: somarDias(hoje, 1) };
+}
+/** O balão da tela está descansando (já usaram uma ideia dela hoje)? */
+export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) => (escondidos[`usada-${tela}`] ?? '') > hoje;
+
 /** Grátis: a IA é só do Plus (DEC-M-062), então o cartão vira o convite do Plus com o que se perde. Se a pessoa ainda tem pedidos
  *  (os de boas-vindas antigos), a pílula diz quantos restam; quem já usou alguns ouve que eles já foram. */
 export function textoDoGratis(c: CartaoDaIA, restam: number, limite: number): { pilula: string; frase: string; botao: string; plus: boolean } {
