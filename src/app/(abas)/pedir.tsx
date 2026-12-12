@@ -662,8 +662,9 @@ export default function Pedir() {
     const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes, controle.signal);
     pararRef.current = null;
     setPensando(false);
-    /* parou: o pedido não conta (o servidor viu o app desligar); o uso do mês é lido de novo */
-    if (resposta.parada) void buscarUso().then(u => u && setUso(u));
+    /* parou: o pedido não conta, mas o servidor só devolve o pedido quando a volta com a IA que já ia termina (até uns 45 s);
+       o uso do mês é lido de novo agora e depois disso, para o campo não ficar travado no último pedido (Codex #472) */
+    if (resposta.parada) [0, 15000, 50000].forEach(ms_ => setTimeout(() => buscarUso().then(u => u && setUso(u)), ms_));
     setParcial('');
     if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
     if (resposta.texto && !resposta.falha) setEscrevendo(resposta.id);
