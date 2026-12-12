@@ -143,7 +143,7 @@ export const FAQ: Assunto[] = [
       ['Mudou tudo de lugar. Onde ficou cada coisa?', 'Tarefas: no Hoje, em Suas tarefas, e na Casa. Compras: na aba Compras, no menu (o Hoje também tem a linha). Hábitos: em Pessoal. Criar: o botão +. Perfil, ajustes e ajuda: na sua foto, no alto. Tudo o que você tinha no site continua aqui.'],
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras, logo no alto. O Hoje também tem a linha da lista, mesmo vazia.'],
       ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
-      ['Já comprei e sei quanto foi. Preciso passar pelo Ir ao mercado?', 'Não. Em Compras, toque em Registrar compra, logo abaixo do campo Anotar item. Em Item por item, marque o que comprou na lista (o preço vem do último daquele mercado; toque no nome para mudar) e escreva o que veio fora dela. Em Só o total, escreva quanto foi e, se quiser, tire os itens da lista. O aviso tem Desfazer.'],
+      ['Já comprei e sei quanto foi. Preciso passar pelo Ir ao mercado?', 'Não. Em Compras, toque em Registrar compra, logo abaixo do campo Anotar item, e escreva quanto foi. O dia, o mercado e o bolso já vêm escolhidos: toque numa pílula para mudar. Se quiser, toque em Marcar o que comprou da lista. Para anotar o preço de cada item, toque em Anotar o preço de cada item. O aviso tem Desfazer.'],
       ['Compro em dois mercados. Dá para saber onde cada item sai mais barato?', 'Dá, pelo que vocês já compraram. Com dois mercados ou mais com preços, a capa de Compras troca entre eles e mostra o previsto em cada um; a linha do item diz o preço naquele mercado ou onde está mais barato; a janela do item mostra o último preço em cada mercado. No Ir ao mercado, escolha o mercado no alto: os preços seguem ele. A comparação é pela mesma medida (o litro, o kg).'],
       ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
       ['Dá para separar uma lista por cômodo?', 'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.'],
@@ -256,6 +256,7 @@ export const NOVIDADES: Versao[] = [
     dia: '2026-12-04',
     titulo: 'Dezembro de 2026',
     itens: [
+      'Janelas mais leves: ao criar uma tarefa, conta, gasto ou hábito, só o nome e o valor ficam à vista. O resto já vem escolhido em pílulas: toque numa para mudar. O que pouca gente usa fica em Mais detalhes.',
       'Peça à Mya: toque nela, no canto de baixo de qualquer aba, acima do +, e escreva. Ela tira dúvidas, monta rotinas e cria contas, tarefas e compras.',
       'Resumo da semana no domingo e do mês no dia 1: quem fez o quê, as contas pagas e o mercado, para ver e compartilhar.',
       'Se duas pessoas da casa mudarem a mesma tarefa ou conta, o Homya avisa e você escolhe se fica a sua.',

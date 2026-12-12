@@ -34,6 +34,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + e a Mya flutuantes não aparecem. (`design-system.computador`; evidência: `src/components/ui/TelaSeda.tsx#TelaSeda`)
 - As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
+- Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
 - A luz do fundo não usa filtro de desfoque: brilho e sombra são traços empilhados, e uma vela do fundo esconde a luz antes da lista. (`design-system.seda`; evidência: `src/components/ui/FundoLuz.tsx#FundoLuz`)
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
 - As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CampoIA`)
@@ -59,7 +60,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (58 arquivos, 7116 linhas)
+## Código (59 arquivos, 7200 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -93,6 +94,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/rolagem.ts` | 104 | A Mya flutuante e o + ficam sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: | VOLTA_AO_PARAR_MS, aoRolar, mostrarMais, aoDigitar, maisEscondido, useMaisEscondido, rolandoParaBaixo, useRolandoParaBaixo, irAoTopoDaAba, aoPedirTopo, recolhe… |
 | `src/components/ui/Vazio.tsx` | 90 | Lista vazia que ensina (Gus 10/12/2026, redesenho etapa 2, print 21): | Vazio |
 | `src/components/ui/FundoLuz.tsx` | 86 | O fundo da identidade Homya Seda. | FundoLuz |
+| `src/components/ui/PilulasProntas.tsx` | 83 | As pílulas prontas (formulários simples, Gus 12/12/2026, DEC-M-116): | PilulasProntas |
 | `src/components/ui/Botao.tsx` | 72 | Botão em pílula, como na Ticto: | Botao |
 | `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
 | `src/components/ui/mya/aparencia.ts` | 71 | A aparência que a pessoa escolheu em Sua Mya (Pessoal › Aparência › Sua Mya), guardada neste aparelho como o … | useAparenciaMya, jeitoDeFalarDaMya, trocarAparenciaMya, definirMyaAcesa, useMyaAcesa |
@@ -104,8 +106,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
 | `src/components/ui/CarregandoSeda.tsx` | 61 | Carregando com a forma da tela (Gus 10/12/2026, redesenho etapa 2, print 21): | CarregandoSeda |
 | `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
-| `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
-| … | | +18 arquivos | |
+| … | | +19 arquivos | |
 
 ## Testes
 
@@ -151,7 +152,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (17)
+## Decisões do proprietário (18)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -172,3 +173,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-033` Gus, 05/12/2026: O topo das cinco abas (Pessoal, Casa, Hoje, Compras, Dinheiro) fica enxuto: o "homya." com o sino e a foto, a linha pequena, o título menor e as abas; logo depois, o cartão principal. O campo da IA sai do alto e fica parado logo acima do m… (thread "Enxugar o topo das telas principais" (projeto Homya), pedido do Gus "muita informação em cima, antes do card principal", ideia dele do campo flutuante acima do menu ("pode subir o botão do +") e escolha da opção C às 07:37Z (prints em project-files/topo-enxuto))
 - `DEC-M-077` Gus, 10/12/2026: O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das… (thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador))
 - `DEC-M-079` Gus, 11/12/2026: Varredura de UX pelas heurísticas. Nas 5 abas, a Mya flutuante fica no canto do polegar, logo acima do menu (o lugar de antes do +), e o + fica menor (44 px), de vidro com contorno, logo acima dela, para dar ênfase à Mya sem perder o atalh… (thread "Varrer a experiência do usuário com heurísticas" (projeto Homya): "pode realizar as alterações menos de mudar a Mya flutuante de lugar, pode colocar ela na direita embaixo do + e o + menorzinho meio discreto" (00:49Z), sobre os prints em project-files/varredura-ux-heuristicas)
+- `DEC-M-116` Gus, 12/12/2026: Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um … (thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok"))

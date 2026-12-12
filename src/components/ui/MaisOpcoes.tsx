@@ -24,14 +24,14 @@ export function MaisOpcoes({ resumo, valor, aberta: inicio = false, children }: 
   if (!aberta)
     return (
       <Grupo>
-        <Linha titulo="Mais opções" icone={SlidersHorizontal} detalhe={resumo} valor={valor} aoTocar={() => setAberta(true)} />
+        <Linha titulo="Mais detalhes" icone={SlidersHorizontal} detalhe={resumo} valor={valor} aoTocar={() => setAberta(true)} />
       </Grupo>
     );
   return (
     <Abre>
       <View accessibilityRole="header">
         <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-          Mais opções
+          Mais detalhes
         </Texto>
       </View>
       {children}

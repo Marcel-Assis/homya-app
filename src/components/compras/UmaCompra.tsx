@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Calendar, Plus, Receipt } from 'lucide-react-native';
 
-import { Botao, Campo, Capa, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Capa, Fichas, Grupo, Janela, Linha, MaisOpcoes, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIdas } from '@/dados/idas';
@@ -71,7 +71,7 @@ function Inicio({ ida, abrir, aoFechar }: { ida: Compra; abrir: (p: Pag) => void
         ))}
         <Linha icone={Plus} titulo="Incluir item esquecido" aoTocar={() => abrir({ p: 'item', it: null })} />
       </Grupo>
-      <Rotulo>Mais opções</Rotulo>
+      <Rotulo>Mais detalhes</Rotulo>
       <Grupo>
         <Linha icone={Calendar} titulo="Data e mercado" valor={`${curto(ida.purchased_on)}${ida.store ? ` · ${ida.store}` : ''}`} aoTocar={() => abrir({ p: 'meta' })} />
         <Linha icone={Receipt} titulo="Desconto" valor={desc > 0 ? brl(desc) : 'Nenhum'} aoTocar={() => abrir({ p: 'desconto' })} />
@@ -131,10 +131,13 @@ function ItemDaCompra({ ida, it, pronto }: { ida: Compra; it: ItemCompra | null;
           </Texto>
         </>
       ) : null}
-      <Campo rotulo="Quantidade (opcional)" value={qtd} onChangeText={setQtd} maxLength={20} placeholder="2 un, 1 kg, 500 g" />
       <CampoDinheiro rotulo="Valor pago (opcional)" valor={preco} aoMudar={x => (setPreco(x), setErro({}))} erro={erro.preco} />
-      <Campo rotulo="Marca (opcional)" value={marca} onChangeText={setMarca} maxLength={40} placeholder="Tio João" autoCapitalize="words" />
-      {marcas.length ? <Fichas rotulo="Marcas" opcoes={marcas.map(b => [b, b] as [string, string])} valor={marcas.find(b => b.toLowerCase() === marca.trim().toLowerCase()) ?? null} aoTocar={b => setMarca(marca === b ? '' : b)} className="-mt-1 mb-4" /> : null}
+      {/* formulários simples (DEC-M-116): nome e valor à vista; quantidade e marca em Mais detalhes, com o que já tem à direita */}
+      <MaisOpcoes resumo="Quantidade e marca" valor={[qtd.trim(), marca.trim()].filter(Boolean).join(' · ') || undefined}>
+        <Campo rotulo="Quantidade (opcional)" value={qtd} onChangeText={setQtd} maxLength={20} placeholder="2 un, 1 kg, 500 g" />
+        <Campo rotulo="Marca (opcional)" value={marca} onChangeText={setMarca} maxLength={40} placeholder="Tio João" autoCapitalize="words" />
+        {marcas.length ? <Fichas rotulo="Marcas" opcoes={marcas.map(b => [b, b] as [string, string])} valor={marcas.find(b => b.toLowerCase() === marca.trim().toLowerCase()) ?? null} aoTocar={b => setMarca(marca === b ? '' : b)} className="-mt-1 mb-4" /> : null}
+      </MaisOpcoes>
       <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
         O total da compra se ajusta sozinho.
       </Texto>

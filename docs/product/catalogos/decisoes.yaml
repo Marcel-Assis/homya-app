@@ -1747,3 +1747,17 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
+- id: DEC-M-116
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok")'
+  texto: 'Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um passo por vez com o valor pronto (hábito: tipo e depois só o essencial; Registrar compra: só "Quanto foi"). Escrever numa frase preenche as pílulas. Quem vê continua à vista (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar uma opção que ficou em Mais detalhes, ou se uma pílula pronta errar o padrão com frequência.

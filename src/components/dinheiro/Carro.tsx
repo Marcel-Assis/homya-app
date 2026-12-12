@@ -3,9 +3,9 @@
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer. */
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Calendar, Repeat, Undo2, User } from 'lucide-react-native';
+import { Bell, Calendar, Fuel, Gauge, Repeat, Undo2, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Icone, Janela, LinhaChave, QuemVe, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Icone, Janela, MaisOpcoes, PilulasEscolha, PilulasProntas, QuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -13,6 +13,7 @@ import { avisoPouco } from '@/dados/regras/dinheiro';
 import { SUGESTOES_VERBA } from '@/dados/regras/cadastrarCarro';
 import {
   COMBUSTIVEIS,
+  nomeCombustivel,
   combustivel,
   PERIODOS,
   avisoDoKm,
@@ -182,7 +183,6 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
   const [km, setKm] = useState(l?.km != null ? String(l.km) : '');
   const [dia, setDia] = useState(l?.on_day ?? inicial?.dia ?? hoje);
   const [quem, setQuem] = useState(l?.paid_by ?? l?.created_by ?? eu ?? '');
-  const ab = useAberta();
   const [erro, setErro] = useState<{ campo: 'valor' | 'litros' | 'km'; frase: string } | null>(null);
   const f = fuel,
     eletrico = f === 'k',
@@ -231,9 +231,6 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
   const membros = dados.membros;
   return (
     <View>
-      <View className="mb-5">
-        <Segmentado rotulo="Combustível" opcoes={COMBUSTIVEIS} valor={f} aoMudar={setFuel} />
-      </View>
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Campo
@@ -263,9 +260,71 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
           {linhaPreco}
         </Texto>
       ) : null}
-      <View className="mb-4 overflow-hidden rounded-[20px] bg-card">
-        <LinhaChave titulo={eletrico ? 'Carregou até 100%' : 'Encheu o tanque'} ligado={cheio} aoMudar={setCheio} />
-      </View>
+      {/* formulários simples (DEC-M-116): valor e litros à vista; combustível, tanque cheio, dia e quem pagou já vêm escolhidos em
+          pílulas; o km do painel fica em Mais detalhes (o resumo lembra que, com o tanque cheio, ele mede o consumo) */}
+      <PilulasProntas
+        itens={[
+          {
+            id: 'comb',
+            rotulo: 'Combustível',
+            icone: Fuel,
+            valor: nomeCombustivel(f),
+            conteudo: fechar => <PilulasEscolha rotulo="Combustível" opcoes={COMBUSTIVEIS.map(([v, titulo]) => ({ v, titulo }))} valor={f} aoEscolher={v => (fechar(), setFuel(v))} />,
+          },
+          {
+            id: 'cheio',
+            rotulo: eletrico ? 'Carregou até 100%' : 'Encheu o tanque',
+            icone: Gauge,
+            valor: cheio ? (eletrico ? 'Carga completa' : 'Tanque cheio') : eletrico ? 'Carga parcial' : 'Não encheu',
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo={eletrico ? 'Carregou até 100%' : 'Encheu o tanque'}
+                opcoes={[
+                  { v: 's', titulo: 'Sim' },
+                  { v: 'n', titulo: 'Não' },
+                ]}
+                valor={cheio ? 's' : 'n'}
+                aoEscolher={v => (fechar(), setCheio(v === 's'))}
+              />
+            ),
+          },
+          {
+            id: 'quando',
+            rotulo: 'Quando',
+            icone: Calendar,
+            valor: (dias(hoje).find(x => x[0] === dia)?.[1] ?? curto(dia)),
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Quando"
+                opcoes={(dias(hoje).some(x => x[0] === dia) ? dias(hoje) : [...dias(hoje).slice(0, 2), [dia, curto(dia)] as [string, string]]).map(([v, titulo]) => ({ v, titulo }))}
+                valor={dia}
+                aoEscolher={v => (fechar(), setDia(v))}
+              />
+            ),
+          },
+          membros.length > 1
+            ? {
+                id: 'quem',
+                rotulo: 'Quem pagou',
+                icone: User,
+                valor: quem === eu ? 'Você pagou' : `${membros.find(m => m.user_id === quem)?.display_name.split(' ')[0] ?? 'Alguém'} pagou`,
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem pagou"
+                    opcoes={membros.map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : m.display_name.split(' ')[0], rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } }))}
+                    valor={quem}
+                    aoEscolher={v => (fechar(), setQuem(v))}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
+      <MaisOpcoes
+        key={erro?.campo === 'km' ? 'aberta' : 'fechada'}
+        resumo={cheio ? `Km do painel, para medir o km por ${uw}` : 'Km do painel'}
+        valor={km.trim() ? `${km} km` : undefined}
+        aberta={erro?.campo === 'km'}>
       <Campo
         rotulo={cheio ? 'Km do painel' : 'Km do painel (opcional)'}
         value={km}
@@ -282,29 +341,8 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
             : `Para medir o km por ${uw}, anote o km do painel.`
           : `O km por ${uw} é medido de ${eletrico ? 'uma carga completa à outra' : 'um tanque cheio ao outro'}.`}
       </Nota>
-      {/* quando e quem pagou: escolhas em linhas, como nas outras janelas */}
-      <Grupo className="mb-6">
-        <Escolha
-          titulo="Quando"
-          icone={Calendar}
-          opcoes={dias(hoje).some(x => x[0] === dia) ? dias(hoje) : [...dias(hoje).slice(0, 2), [dia, curto(dia)]]}
-          valor={dia}
-          aoEscolher={v => (setDia(v), ab.fechar())}
-          aberta={ab.aberta === 'quando'}
-          aoAbrir={() => ab.abrir('quando')}
-        />
-        {membros.length > 1 ? (
-          <Escolha
-            titulo="Quem pagou"
-            icone={User}
-            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])}
-            valor={quem}
-            aoEscolher={v => (setQuem(v), ab.fechar())}
-            aberta={ab.aberta === 'quem'}
-            aoAbrir={() => ab.abrir('quem')}
-          />
-        ) : null}
-      </Grupo>
+      </MaisOpcoes>
+      <View className="h-2" />
       <Botao titulo={l ? 'Salvar' : eletrico ? 'Salvar recarga' : 'Salvar abastecimento'} onPress={salvar} />
       {l ? (
         <Botao
@@ -541,15 +579,45 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
           }}
         />
       ) : null}
-      <Rotulo>A cada</Rotulo>
-      <View className="mb-4">
-        <Segmentado
-          rotulo="A cada quantos meses"
-          opcoes={MESES.some(x => x[0] === meses) || !meses ? MESES : [...MESES.slice(0, 3), [meses, `${meses} meses`]]}
-          valor={meses}
-          aoMudar={setMeses}
-        />
-      </View>
+      {/* formulários simples (DEC-M-116): a cada quantos meses e o aviso já vêm escolhidos em pílulas; km e a última vez em Mais detalhes */}
+      <PilulasProntas
+        nota="O que vier primeiro: a data ou o km (pela média de km por dia)."
+        itens={[
+          {
+            id: 'meses',
+            rotulo: 'A cada quantos meses',
+            icone: Repeat,
+            valor: meses ? `A cada ${MESES.find(x => x[0] === meses)?.[1] ?? `${meses} meses`}` : 'Só pelo km',
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="A cada quantos meses"
+                opcoes={(MESES.some(x => x[0] === meses) || !meses ? MESES : [...MESES.slice(0, 3), [meses, `${meses} meses`] as [string, string]]).map(([v, titulo]) => ({ v, titulo }))}
+                valor={meses}
+                aoEscolher={v => (fechar(), setMeses(v))}
+              />
+            ),
+          },
+          {
+            id: 'avisar',
+            rotulo: 'Avisar com quanto tempo',
+            icone: Bell,
+            valor: avisar === '0' ? 'Avisar no dia' : `Avisar ${(AVISAR.find(x => x[0] === avisar)?.[1] ?? `${avisar} dias`).toLowerCase()} antes`,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Avisar com quanto tempo"
+                opcoes={(AVISAR.some(x => x[0] === avisar) ? AVISAR : [...AVISAR.slice(0, 2), [avisar, `${avisar} dias`] as [string, string]]).map(([v, titulo]) => ({ v, titulo }))}
+                valor={avisar}
+                aoEscolher={v => (fechar(), setAvisar(v))}
+              />
+            ),
+          },
+        ]}
+      />
+      <MaisOpcoes
+        key={erros.km || erros.data || erros.valor ? 'com-erro' : 'detalhes'}
+        resumo={it ? 'A cada quantos km' : 'Km, última vez e quanto custou'}
+        valor={km.trim() ? `${km} km` : undefined}
+        aberta={!!(erros.km || erros.data || erros.valor)}>
       <Campo
         rotulo="Ou a cada (km, opcional)"
         value={km}
@@ -558,11 +626,6 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
         placeholder="Ex.: 10000"
         erro={erros.km}
       />
-      <Rotulo>Avisar com quanto tempo</Rotulo>
-      <View className="mb-2">
-        <Segmentado rotulo="Avisar" opcoes={AVISAR.some(x => x[0] === avisar) ? AVISAR : [...AVISAR.slice(0, 2), [avisar, `${avisar} dias`]]} valor={avisar} aoMudar={setAvisar} />
-      </View>
-      <Nota>O que vier primeiro: a data ou o km (pela média de km por dia).</Nota>
 
       {!it ? (
         <>
@@ -590,8 +653,12 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
             </View>
           </View>
           <Nota>Com a última vez, o Homya já sabe quando vence a próxima.</Nota>
-          <Botao titulo="Salvar" onPress={salvar} />
         </>
+      ) : null}
+      </MaisOpcoes>
+
+      {!it ? (
+        <Botao titulo="Salvar" onPress={salvar} />
       ) : (
         <>
           <Grupo rotulo="Quanto custou" nota={vezes.length ? undefined : 'Marque como feita para guardar quanto custou.'}>

@@ -286,7 +286,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
           ))}
         </Grupo>
       ) : (
-        <Vazio icone={Sparkles} titulo="Nenhuma tarefa aqui" texto="Escolha este cômodo na tarefa, em Mais opções, e ela aparece aqui." />
+        <Vazio icone={Sparkles} titulo="Nenhuma tarefa aqui" texto="Escolha este cômodo na tarefa, em Mais detalhes, e ela aparece aqui." />
       )}
       <Nota>A barra enche com as tarefas feitas no prazo nos últimos 30 dias e esvazia com as atrasadas.</Nota>
       {podeCasa ? (

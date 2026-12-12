@@ -121,8 +121,18 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Janela em dois níveis** (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),
-  uma linha com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo e começa aberta ao mudar um item.
-  Hoje: Nova tarefa, Nova conta, Novo gasto e Novo compromisso. Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
+  uma linha ("Mais detalhes") com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo.
+  Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
+- **Formulários simples** (Gus 12/12/2026, DEC-M-116: "formulário com vários campos à vista dá gasto mental", no app inteiro):
+  1. À vista, **só 1 ou 2 campos** (o quê; o valor quando houver).
+  2. O resto **vem pronto numa fileira de pílulas** (`PilulasProntas`, `ui/PilulasProntas.tsx`): cada pílula diz o que acontece se a pessoa só
+     salvar ("Hoje", "Não repete", "Você paga", "Casa"); tocar numa abre só aquela escolha, ali embaixo, numa linha (`PilulasEscolha`), e
+     escolher fecha. A pílula que o texto escrito mudou ("lavar o carro sexta 18h") acende com o contorno da cor da casa.
+  3. O raro mora em **Mais detalhes** (`MaisOpcoes`), **fechado também ao abrir um item para mudar**; abre sozinho só quando o erro é de um campo dali.
+  4. Fluxo longo **um passo por vez**, com o valor pronto: o hábito escolhe o tipo e depois mostra só o essencial dele; Registrar compra pergunta só
+     "Quanto foi" (o preço de cada item é opcional). Quem vê fica à vista (DEC-M-039), como pílula ou linha.
+  Hoje: Nova tarefa, Nova conta, Novo gasto, Sua renda, Nova entrada, Novo hábito, Registrar compra, item da compra, Abastecer e o gasto do carro;
+  Remédio e Compromisso com Mais detalhes fechado. A dívida da Finanças segue a mesma regra na thread dela.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
   acompanha e a que volta (um hábito, um projeto, uma conta, Pontos, Para assistir) é uma página, rota própria em `src/app/(abas)` com a
   `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com
