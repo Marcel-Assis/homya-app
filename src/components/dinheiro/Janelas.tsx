@@ -25,11 +25,10 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
-import { EscolhaBolso, notaDoBolso, useMeusBolsos } from './Bolso';
+import { ChaveBolso, notaDoBolso, paraOBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
   bolsoDe,
-  nomeDoBolso,
   marcaDoBolso,
   bolsoParaGravar,
   bolsoSugerido,
@@ -338,6 +337,8 @@ function FormDaConta({
   return (
     <View>
       {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu, bolso })} /> : null}
+      {/* De quem é no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era uma pílula no fim da fileira */}
+      {!conta || conta.created_by === eu || !conta.created_by ? <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, !outros, 'conta')} /> : null}
       {conta && aoPagar ? (
         <View className="flex-row items-center gap-3">
           <CirculoDoItem
@@ -431,22 +432,6 @@ function FormDaConta({
                       if (div.modo === 'eq' && div.quem.length === dados.membros.length) setDiv({ modo: '', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
                     }}
                   />
-                ),
-              }
-            : null,
-          !conta || conta.created_by === eu || !conta.created_by
-            ? {
-                id: 'bolso',
-                rotulo: 'Bolso',
-                icone: Wallet,
-                valor: nomeDoBolso(bolso),
-                conteudo: fechar => (
-                  <View className="pb-3">
-                    <Grupo>
-                      <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta aoAbrir={fechar} aoFechar={fechar} />
-                    </Grupo>
-                    <Nota>{notaDoBolso(bolso, !outros, 'conta')}</Nota>
-                  </View>
                 ),
               }
             : null,
@@ -666,7 +651,7 @@ function FormDaConta({
           />
         </>
       ) : (
-        <Botao titulo="Adicionar conta" onPress={() => salvar() && aoFechar()} />
+        <Botao titulo={`Criar ${paraOBolso(bolso)}`} onPress={() => salvar() && aoFechar()} />
       )}
     </View>
   );
@@ -1234,6 +1219,8 @@ function FormGasto({
   return (
     <View>
       {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
+      {/* De quem é no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
+      <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, sozinho)} />
       <Campo
         rotulo="Quanto (R$)"
         value={valor}
@@ -1344,7 +1331,7 @@ function FormGasto({
         />
       ) : null}
       {/* projeto de UX (Gus 12/11): tipo, cartão, bolso e dividir em Mais detalhes, fechado também no gasto aberto (DEC-M-116) */}
-      <MaisOpcoes resumo="Tipo, cartão, bolso e dividir" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={verDiv}>
+      <MaisOpcoes resumo="Tipo, cartão e dividir" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={verDiv}>
       <Grupo>
         {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
         <Escolha
@@ -1369,7 +1356,6 @@ function FormGasto({
             aoAbrir={() => lin.abrir('cartao')}
           />
         ) : null}
-        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
         <Escolha
           titulo="Dividir a conta"
           icone={Users}
@@ -1406,9 +1392,7 @@ function FormGasto({
         </View>
       ) : (
         <Nota>
-          {lin.aberta === 've'
-            ? notaDoBolso(bolso, sozinho)
-            : doCartao
+          {doCartao
             ? `Entra na fatura de ${nomeMes(faturaDe(doCartao, dia))} do ${doCartao.title}, não no dia.`
             : div.modo
               ? soEu || dados.membros.length < 2
@@ -1417,7 +1401,7 @@ function FormGasto({
               : 'Pagou por todos, no bar ou na pizza? Divida: o Homya calcula a parte de cada um.'}
         </Nota>
       )}
-      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : 'Adicionar gasto'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : `Anotar ${paraOBolso(bolso)}`} onPress={salvar} />
       {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (
         <Botao
@@ -1631,6 +1615,8 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   };
   return (
     <View>
+      {/* De quem é no alto (DEC-M-124) */}
+      <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, dados.membros.length < 2, 'entrada')} />
       <Campo
         rotulo="O que entrou"
         value={titulo}
@@ -1669,20 +1655,6 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
             ),
           },
           {
-            id: 'bolso',
-            rotulo: 'Bolso',
-            icone: Wallet,
-            valor: nomeDoBolso(bolso),
-            conteudo: fechar => (
-              <View className="pb-3">
-                <Grupo>
-                  <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta aoAbrir={fechar} aoFechar={fechar} />
-                </Grupo>
-                <Nota>{notaDoBolso(bolso, dados.membros.length < 2, 'entrada')}</Nota>
-              </View>
-            ),
-          },
-          {
             id: 'moeda',
             rotulo: 'Moeda',
             icone: Coins,
@@ -1693,7 +1665,7 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
           },
         ]}
       />
-      <Botao titulo={x ? 'Salvar' : 'Adicionar entrada'} onPress={salvar} />
+      <Botao titulo={x ? 'Salvar' : `Anotar ${paraOBolso(bolso)}`} onPress={salvar} />
       {x ? (
         <Botao
           titulo="Excluir"

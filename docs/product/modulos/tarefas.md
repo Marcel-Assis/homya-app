@@ -31,7 +31,7 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 - **Tarefas** (`tarefas`): As tarefas da pessoa e da casa nas abas Hoje · Todas · Semana · Mês (Homya Seda); morando junto, "de quem" à direita troca Só as suas › As da casa › De todos. Abre pela ficha Tarefas do Hoje. _Também: afazeres, to-do, todo, lista de tarefas._
 - **Concluir tarefa** (`tarefas.concluir`): O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta. _Também: marcar feito, feito._
-- **Nova tarefa** (`tarefas.criar`): O quê, dia (calendário) e hora (campo 00:00), quem vê (à vista; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
+- **Nova tarefa** (`tarefas.criar`): O quê, dia (calendário) e hora (campo 00:00), quem vê (chave A casa \| Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
 - **Passos e tarefas dentro de tarefas** (`tarefas.passos`): Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
 - **Tarefa que se repete** (`tarefas.repetir`): Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
 
@@ -56,13 +56,13 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 8 nao-verificado, 1 lido
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (8 arquivos, 2527 linhas)
+## Código (8 arquivos, 2509 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/tarefas/JanelaTarefa.tsx` | 1195 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
+| `src/components/tarefas/JanelaTarefa.tsx` | 1177 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
 | `src/dados/regras/tarefas.ts` | 602 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, optsAoAdiar, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formD… |
 | `src/app/(abas)/tarefas.tsx` | 312 | Tarefas: | Tarefas |
 | `src/dados/tarefas.ts` | 212 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |

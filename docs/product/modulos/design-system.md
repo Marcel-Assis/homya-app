@@ -35,6 +35,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora. (`design-system.computador`; evidência: `src/components/ui/NoMeio.tsx#JanelaNoMeio`)
 - Texto e texto suave passam 4,5:1 sobre o fundo, o cartão sólido e o vidro, nos dois temas e nas quatro cores da casa; pílula 4,5:1 sobre o fundo dela; faixa, check e barra 3:1. (`design-system.seda`; evidência: `__tests__/seda.test.ts`)
 - Formulários simples (DEC-M-116): à vista só 1 ou 2 campos; o resto vem pronto em PilulasProntas (cada pílula abre só a sua escolha e fecha ao escolher; a que o texto mudou acende) e o raro fica em Mais detalhes (MaisOpcoes), fechado também ao mudar um item. (`design-system.seda`; evidência: `src/components/ui/PilulasProntas.tsx#PilulasProntas`)
+- Quem vê no alto de todo formulário de criar, antes do nome (DEC-M-124): a chave ChaveQuemVe ("A casa \| Só eu") com a frase do que acontece embaixo, nunca numa pílula nem em Mais detalhes; o botão de criar repete a escolha ("Criar só para mim"). Conta, gasto e entrada usam a ChaveBolso ("De quem é": Casa, Pessoal, os bolsos criados), também morando sozinho; nas outras, morando sozinho, a chave some. (`design-system.seda`; evidência: `src/components/ui/ChaveQuemVe.tsx#ChaveQuemVe`)
 - A luz do fundo não usa filtro de desfoque: brilho e sombra são traços empilhados, e uma vela do fundo esconde a luz antes da lista. (`design-system.seda`; evidência: `src/components/ui/FundoLuz.tsx#FundoLuz`)
 - No Android o vidro vira cartão sólido (superficie), porque o desfoque é caro e falha em aparelhos antigos. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CartaoVidro`)
 - As sugestões do campo da IA trocam a cada 1,5 s e param com reduzir movimento. (`design-system.seda`; evidência: `src/components/ui/Seda.tsx#CampoIA`)
@@ -60,7 +61,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (63 arquivos, 7900 linhas)
+## Código (64 arquivos, 8025 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -89,6 +90,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Ordenar.tsx` | 126 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
 | `src/components/ui/Teclado.tsx` | 126 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara, SobeComTeclado, topoNoAndroid |
 | `src/components/ui/mya/partes.ts` | 126 | A Mya é feita de partes trocáveis (Gus, 10/12/2026: | MYA_PADRAO, PARTES_MYA, GRUPOS_MYA, GRUPOS_SO_DO_PLUS, DICA_DO_MEXER, EXEMPLO_DA_FALA, PRONTAS_MYA, aplicarPronta, prontaDaAparencia, parteLiberada, parteDoPlu… |
+| `src/components/ui/ChaveQuemVe.tsx` | 124 | A chave do Quem vê no alto do formulário de criar (Gus, 12/12/2026, DEC-M-124): | EscolhaChave, ChaveQuemVe, paraQuem |
 | `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
 | `src/components/ui/GuiaSeda.tsx` | 121 | O guia de uso na Homya Seda (Gus 06/12/2026): | GuiaSeda, BotaoGuia |
 | `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
@@ -105,8 +107,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
 | `src/components/ui/Seletores.tsx` | 68 | Escolher qualquer dia (Gus, 06/12/2026: | CalendarioDia |
 | `src/components/ui/PilulasEscolha.tsx` | 67 | As pílulas de escolher com um toque (redesenho etapa 2, Gus 10/12/2026, print 20): | PilulasEscolha |
-| `src/components/ui/Campo.tsx` | 66 | Campo de texto: | Campo |
-| … | | +23 arquivos | |
+| … | | +24 arquivos | |
 
 ## Testes
 
@@ -152,7 +153,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (18)
+## Decisões do proprietário (19)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -174,3 +175,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-077` Gus, 10/12/2026: O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das… (thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador))
 - `DEC-M-079` Gus, 11/12/2026: Varredura de UX pelas heurísticas. Nas 5 abas, a Mya flutuante fica no canto do polegar, logo acima do menu (o lugar de antes do +), e o + fica menor (44 px), de vidro com contorno, logo acima dela, para dar ênfase à Mya sem perder o atalh… (thread "Varrer a experiência do usuário com heurísticas" (projeto Homya): "pode realizar as alterações menos de mudar a Mya flutuante de lugar, pode colocar ela na direita embaixo do + e o + menorzinho meio discreto" (00:49Z), sobre os prints em project-files/varredura-ux-heuristicas)
 - `DEC-M-116` Gus, 12/12/2026: Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um … (thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok"))
+- `DEC-M-124` Gus, 12/12/2026: Quem vê no alto de todo formulário de criar, antes do nome: uma chave grande "A casa \| Só eu" (ChaveQuemVe, ui/ChaveQuemVe.tsx) de um toque, com uma frase embaixo do que acontece; sai da fileira de pílulas e de Mais detalhes. O botão de cr… (thread "Deixar o Quem vê à mão ao criar" (projeto Homya): pedido do Gus às 19:09Z ("o Quem vê está meio distante e apagado... eu queria criar coisas pessoais mas automaticamente ia pra casa"); prints em project-files/quem-ve-a-mao/ aprovados às 19:13Z ("bem melhor, obrigado, pode aplicar"))

@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, BellPlus, Calendar, CalendarX, Check, Clock, Eye, History, ListTree, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, Users, X } from 'lucide-react-native';
+import { Bell, BellPlus, Calendar, CalendarX, Check, Clock, History, ListTree, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, Users, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
@@ -26,7 +26,8 @@ import {
   Linha,
   LinhaChave,
   PilulasProntas,
-  QuemVe,
+  ChaveQuemVe,
+  paraQuem,
   Segmentado,
   SetaQueGira,
   Texto,
@@ -140,7 +141,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
-  /* o resto (termina, avisos, quem vê, cômodo, passos) fica no "Mais detalhes", fechado também na tarefa aberta (DEC-M-116) */
+  /* o resto (termina, avisos, cômodo, passos; o Quem vê está na chave do alto, DEC-M-124) fica no "Mais detalhes", fechado também na tarefa aberta (DEC-M-116) */
   const [mais, setMais] = useState(false);
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
@@ -248,6 +249,10 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const comodos = comodosDe(dados.casa);
   const corpo = (
     <>
+      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era a 4ª pílula, cortada fora da tela */}
+      {junto ? (
+        <ChaveQuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
+      ) : null}
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
         {t ? (
@@ -348,27 +353,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
               />
             ),
           },
-          /* Quem vê à vista (DEC-M-039), agora como pílula */
-          junto
-            ? {
-                id: 've',
-                rotulo: 'Quem vê',
-                icone: Eye,
-                valor: f.soEu ? 'Só eu vejo' : 'A casa vê',
-                conteudo: fechar => (
-                  <PilulasEscolha
-                    rotulo="Quem vê"
-                    opcoes={[
-                      { v: 'casa', titulo: 'A casa' },
-                      { v: 'eu', titulo: 'Só eu' },
-                    ]}
-                    valor={f.soEu ? 'eu' : 'casa'}
-                    aoEscolher={v => (fechar(), consumir(), mudar({ soEu: v === 'eu' }))}
-                    nota="Só eu: só você vê e não conta pontos para a casa."
-                  />
-                ),
-              }
-            : null,
           junto && !f.soEu
             ? {
                 id: 'quem',
@@ -622,8 +606,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
-      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026: "tive que achar o menu de quem vê em mais opções") */}
-      {/* Quem vê à vista (Gus, 06/12/2026); Quem faz e Cômodo logo embaixo, só quando a casa vê */}
+      {/* o Quem vê mora na chave do alto (DEC-M-124); Quem faz e Cômodo aqui, só quando a casa vê */}
       {!mais ? (
         <LinhaMais
           resumo={junto ? 'Cômodo, avisos, até quando, passos' : 'Avisos, até quando, passos'}
@@ -631,8 +614,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         />
       ) : null}
       {mais ? (
-      <Grupo nota={f.soEu ? 'Só você vê. Não conta pontos para a casa.' : f.comodos.length > 1 ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.' : undefined}>
-        {junto ? <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} /> : null}
+      <Grupo nota={!f.soEu && f.comodos.length > 1 ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.' : undefined}>
         {junto && !f.soEu ? (
           <Escolha
             titulo="Quem faz"
@@ -712,7 +694,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : junto ? `Criar ${paraQuem(f.soEu)}` : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />

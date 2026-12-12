@@ -132,7 +132,11 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
      escolher fecha. A pílula que o texto escrito mudou ("lavar o carro sexta 18h") acende com o contorno da cor da casa.
   3. O raro mora em **Mais detalhes** (`MaisOpcoes`), **fechado também ao abrir um item para mudar**; abre sozinho só quando o erro é de um campo dali.
   4. Fluxo longo **um passo por vez**, com o valor pronto: o hábito escolhe o tipo e depois mostra só o essencial dele; Registrar compra pergunta só
-     "Quanto foi" (o preço de cada item é opcional). Quem vê fica à vista (DEC-M-039), como pílula ou linha.
+     "Quanto foi" (o preço de cada item é opcional).
+  5. **Quem vê no alto, antes do nome** (Gus 12/12/2026, DEC-M-124): a chave `ChaveQuemVe` ("A casa | Só eu", `ui/ChaveQuemVe.tsx`) com a
+     frase do que acontece embaixo; nunca numa pílula nem em Mais detalhes. O botão de criar repete a escolha (`paraQuem`: "Criar só para mim").
+     Conta, gasto e entrada usam `ChaveBolso` ("De quem é": Casa · Pessoal · bolsos criados, `dinheiro/Bolso.tsx`, botão com `paraOBolso`),
+     também morando sozinho; nas outras, morando sozinho, a chave some. Até 3 opções dividem a largura; mais que isso, a fileira rola.
   Hoje: Nova tarefa, Nova conta, Novo gasto, Sua renda, Nova entrada, Novo hábito, Registrar compra, item da compra, Abastecer e o gasto do carro;
   Remédio e Compromisso com Mais detalhes fechado. A dívida da Finanças segue a mesma regra na thread dela.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
