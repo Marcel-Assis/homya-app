@@ -1,6 +1,6 @@
 /* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): os casos por regra, o mais urgente primeiro, o "Agora não"
    de 30 dias e o Grátis (quantos pedidos restam; sem nenhum, o convite do Plus com o que perde). */
-import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
 import type { Conclusao, Membro, Tarefa } from '../src/dados/regras/hoje';
 
 const HOJE = '2026-12-10';
@@ -74,6 +74,13 @@ describe('um por tela, Agora não e Grátis', () => {
     expect(fora).toEqual({ 'f-divida': '2027-01-09' });
     expect(cartaoDaTela(casos, fora, HOJE)?.id).toBe('f-sem-contas');
     expect(cartaoDaTela(casos, fora, '2027-01-09')?.id).toBe('f-divida');
+  });
+  it('a ideia usada sai por 30 dias e o balão da tela descansa até amanhã (DEC-M-118)', () => {
+    const usada = usarIdeia({}, 'f-divida', 'financas', HOJE);
+    expect(cartaoDaTela(casos, usada, HOJE)?.id).toBe('f-sem-contas');
+    expect(balaoDescansa(usada, 'financas', HOJE)).toBe(true);
+    expect(balaoDescansa(usada, 'hoje', HOJE)).toBe(false);
+    expect(balaoDescansa(usada, 'financas', '2026-12-11')).toBe(false);
   });
   it('no Grátis, quantos restam; sem nenhum, o convite do Plus com a perda', () => {
     // IA só no Plus (DEC-M-062): Grátis sem pedidos, o convite sem falar de pedidos gastos
