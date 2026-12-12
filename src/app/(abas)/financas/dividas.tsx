@@ -30,6 +30,7 @@ const ORDENS: { v: Ordem; titulo: string }[] = [
 ];
 const mesCurto = (k: string) => nomeMes(k).slice(0, 3);
 const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFixed(2).replace('.', ','));
+const redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function PaginaDividas() {
@@ -121,17 +122,21 @@ export default function PaginaDividas() {
     <Tela titulo="Dívidas" voltar={['Finanças', '/financas']} aba="financas">
       <View style={s.blocos}>
         <View>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês'}</Text>
-          <Text style={[s.grande, { color: cores.texto }]} accessibilityLiveRegion="polite">
-            {rota.meses != null ? nomeDoMesLivre(k, rota.meses + (pausado ? 1 : 0)).replace(' de ', '\nde ') : 'as dívidas\nnão acabam'}
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês, as dívidas'}</Text>
+          {/* o mês numa linha só (Gus 12/12 14:14Z: "arruma esse layout"): a letra encolhe se o nome do mês for longo */}
+          <Text style={[s.grande, { color: cores.texto }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} accessibilityLiveRegion="polite">
+            {rota.meses != null ? nomeDoMesLivre(k, rota.meses + (pausado ? 1 : 0)) : 'não acabam'}
           </Text>
-          {rota.meses == null ? (
-            <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
-          ) : ganho && (ganho.meses || ganho.juros) ? (
-            <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${brl(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
-          ) : ganho && ganho.meses == null ? (
-            <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
-          ) : null}
+          {/* a pílula à esquerda, alinhada ao texto, com valores redondos */}
+          <View style={s.linhaPilula}>
+            {rota.meses == null ? (
+              <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
+            ) : ganho && (ganho.meses || ganho.juros) ? (
+              <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${redondo(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
+            ) : ganho && ganho.meses == null ? (
+              <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
+            ) : null}
+          </View>
           {pausado ? (
             <View style={s.pausa}>
               <Text style={[s.pequeno, s.flex, { color: cores['texto-suave'] }]}>{`Extra pausado em ${nomeMes(k)} por um imprevisto.`}</Text>
@@ -353,7 +358,8 @@ const s = StyleSheet.create({
   flex: { flex: 1 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
-  grande: { fontSize: tam(52), lineHeight: tam(58), letterSpacing: -tam(1.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[3] },
+  grande: { fontSize: tam(44), lineHeight: tam(52), letterSpacing: -tam(1.2), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[1], marginBottom: ESPACO_SEDA[3] },
+  linhaPilula: { flexDirection: 'row' },
   valorGrande: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   pequeno: { fontSize: tam(13), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   titulo: { fontSize: tam(18), fontFamily: FONTE.media },
