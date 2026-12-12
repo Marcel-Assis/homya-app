@@ -152,7 +152,7 @@ Estados: em análise 18, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
 - … +7 (veja o arquivo)
 
-## Decisões do proprietário (18)
+## Decisões do proprietário (19)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -174,3 +174,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-077` Gus, 10/12/2026: O homya.app no computador: na web, a partir de 1024 px de largura, o menu de baixo vira um menu na lateral esquerda com o "homya.", o Criar (o +), o Falar com a Mya e as abas com o Hoje primeiro; o + e a Mya flutuantes saem. O conteúdo das… (thread "Adaptar o homya.app para computador" (projeto Homya), "ok siga" do Gus às 14:55Z aos prints (project-files/homya-computador))
 - `DEC-M-079` Gus, 11/12/2026: Varredura de UX pelas heurísticas. Nas 5 abas, a Mya flutuante fica no canto do polegar, logo acima do menu (o lugar de antes do +), e o + fica menor (44 px), de vidro com contorno, logo acima dela, para dar ênfase à Mya sem perder o atalh… (thread "Varrer a experiência do usuário com heurísticas" (projeto Homya): "pode realizar as alterações menos de mudar a Mya flutuante de lugar, pode colocar ela na direita embaixo do + e o + menorzinho meio discreto" (00:49Z), sobre os prints em project-files/varredura-ux-heuristicas)
 - `DEC-M-116` Gus, 12/12/2026: Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um … (thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok"))
+- `DEC-M-120` Gus, 12/12/2026: Telas enxutas nas 5 abas: o cartão principal reúne o que importa com 1 ou 2 números e as barras alternadas (uma por tarefa ou conta); o atrasado entra no Seu dia; a Casa mostra Tarefas da semana e o custo numa linha, sem filtro de pessoa n… (thread "Deixar as telas mais simples e enxutas" (projeto Homya): pedido do Gus às 18:19Z ("excesso de informacoes e carga cognitiva necessaria pro uso diario"); às 18:37Z pediu manter o cartão principal e as barras alternadas; prints v3 aprovados às 18:56Z ("ok pode seguir"); louros sem a parte apagada pedidos às 18:57Z)
