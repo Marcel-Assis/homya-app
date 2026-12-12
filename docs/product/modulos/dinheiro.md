@@ -114,7 +114,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 - A pergunta do rotativo só aparece se há dívida com juros de 8% ao mês ou mais; com rotativo, a ordem é juros mais altos primeiro e o 1º passo é perguntar o juro de parcelar a fatura e comparar o total. Os valores por mês em um toque partem das mínimas (1,2x, 1,5x, 2x, de 50 em 50) e do valor já salvo. (`dinheiro.coach-negociar`; evidência: `src/dados/regras/coach.ts#rotaDaMya`)
 - "Usar esta rota" grava porMes e ordem no money_coach com Desfazer; "Mudar algo" refaz as perguntas. A Mya só conversa por regra (sem pedido à IA) e nunca indica banco, empréstimo ou investimento. No Grátis, um exemplo da conversa e o convite do Plus. (`dinheiro.coach-negociar`; evidência: `src/app/(abas)/financas/coach.tsx#PaginaCoach`)
 - Proposta em vezes cabe se a parcela for até a parcela de hoje mais a sobra do mês (com sinal: no vermelho, a folga encolhe); à vista cabe se a reserva (em que a pessoa pode lançar) cobre. A melhor é a de menor total entre as que cabem; a mais cara, a de maior total entre as outras que cabem. (`dinheiro.coach-negociar`; evidência: `src/dados/regras/coach.ts#avaliarPropostas`)
-- As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer. Dívida ligada a uma conta: a tela avisa para mudar também a conta em Finanças (a conta tem histórico e pagamentos). Na Mya, "Outro valor" deixa escrever quanto por mês (a partir da soma das mínimas). (`dinheiro.coach-negociar`; evidência: `src/app/(abas)/financas/negociar.tsx#PaginaNegociar`)
+- As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer. Dívida ligada a uma conta (Gus 12/12 14:37Z): a conta muda junto - a antiga encerra (os meses pagos ficam no histórico) e nasce a do acordo no primeiro mês sem pagamento (em vezes ou uma vez); a dívida passa a contar a conta nova, com o alvo = o pago fora da conta + o total; o Desfazer volta as duas. Na Mya, "Outro valor" deixa escrever quanto por mês (a partir da soma das mínimas). (`dinheiro.coach-negociar`; evidência: `src/app/(abas)/financas/negociar.tsx#PaginaNegociar`)
 - O Homya espera ter o saldo do começo do mês mais o que entrou menos o que já saiu; a diferença com o banco vira um gasto (banco com menos) ou uma entrada (banco com mais); abaixo de 1 centavo é igual. (`dinheiro.conferir`; evidência: `src/dados/regras/dinheiro.ts#conferirBanco`)
 - As contas do mês vêm ordenadas pelo dia do vencimento; a "só eu" de outra pessoa o banco já não entrega. (`dinheiro.contas`; evidência: `src/dados/regras/dinheiro.ts#contasDoMes`)
 - A linha da conta mostra o estado (atrasada, vence hoje ou amanhã, vence dia N, paga) e uma coisa só: quem paga, dividida, a parcela ou o valor que falta anotar. (`dinheiro.contas`; evidência: `src/dados/regras/dinheiro.ts#linhaDaConta`)
@@ -221,7 +221,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (63 arquivos, 14392 linhas)
+## Código (63 arquivos, 14416 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -229,22 +229,22 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1774 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/app/(abas)/financas.tsx` | 985 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
-| `src/dados/dinheiro.ts` | 924 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
+| `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/dados/regras/dinheiro.ts` | 642 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
-| `src/app/(abas)/financas/dividas.tsx` | 377 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
+| `src/app/(abas)/financas/dividas.tsx` | 383 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
 | `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
-| `src/dados/financas.ts` | 330 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas, useCalendario |
+| `src/dados/financas.ts` | 331 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas, useCalendario |
 | `src/app/(abas)/financas/renda.tsx` | 329 | Sua renda (Finanças completa, lote 1, Gus 12/12/2026: | PaginaRenda |
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 328 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/app/(abas)/financas/coach.tsx` | 298 | Sair das dívidas com a Mya (Finanças completa, lote 4; telas m1 e m2 aprovadas pelo Gus em 12/12/2026 09:50Z). | PaginaCoach |
 | `src/app/(abas)/financas/checkup.tsx` | 281 | O check-up do dinheiro (Finanças completa, lote 2; telas v2-1, v2-2 e v3-2 aprovadas pelo Gus em 12/12/2026). | PaginaCheckup |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
+| `src/app/(abas)/financas/negociar.tsx` | 258 | Negociar uma dívida (Finanças completa, lote 4; tela n4 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaNegociar |
 | `src/components/dinheiro/MontarLimites.tsx` | 249 | Montar os limites (Gus 12/12/2026 13:15Z a 13:19Z: | MontarLimites |
-| `src/app/(abas)/financas/negociar.tsx` | 243 | Negociar uma dívida (Finanças completa, lote 4; tela n4 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaNegociar |
 | `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 219 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
 | `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
