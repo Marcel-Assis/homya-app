@@ -42,5 +42,8 @@ export const temTeste = (p: PacoteLoja | null) => !!p && (p.product.introPrice?.
 /* o preço que a loja mostra (com o imposto e a moeda dela), senão o da tabela */
 export const precoDaLoja = (p: PacoteLoja | null, tabela: string) => p?.product.priceString || tabela;
 
-/* o plano que a loja liberou agora, pelo direito ativo (entitlement "plus" no RevenueCat) */
-export const nivelDaLoja = (ativos: Record<string, unknown> | null | undefined): Nivel => (ativos?.plus ? 'plus' : 'free');
+/* o plano que a loja liberou agora: o direito ativo (entitlement "plus" ou "plus_casa" no RevenueCat) ou qualquer assinatura ativa.
+   A assinatura conta sozinha porque um produto sem o direito ligado no RevenueCat deixava a compra de teste sem aviso nenhum (12/12/2026);
+   o pacote de pedidos é compra avulsa e não entra nas assinaturas */
+export const nivelDaLoja = (ativos: Record<string, unknown> | null | undefined, assinaturas: readonly string[] = []): Nivel =>
+  ativos?.plus || ativos?.plus_casa || assinaturas.length > 0 ? 'plus' : 'free';
