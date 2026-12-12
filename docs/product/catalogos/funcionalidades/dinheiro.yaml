@@ -352,3 +352,88 @@ funcionalidades:
       evidencia: src/dados/regras/extrato.ts#lerExtrato
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.renda-fontes
+    nome: Sua renda em fontes e partes
+    aliases: [renda em partes, salário em partes, fontes de renda, freela, caiu quanto, recebo duas vezes]
+    descricao: 'A renda em várias fontes (Salário, Aluguel do quarto, Freelas), cada uma recebida uma vez, em partes (dois ou mais dias com o valor de cada um) ou quando cair; a que varia prevê pela média dos últimos 3 meses e pergunta "caiu quanto?" (Gus 12/12/2026, DEC-M-086).'
+    onde: Finanças › Mais de Finanças › Entradas › Sua renda (/financas/renda)
+    simbolos: ["src/app/(abas)/financas/renda.tsx#PaginaRenda", src/dados/financas.ts#useFontes, src/dados/regras/renda.ts#previsaoDaFonte, src/dados/regras/renda.ts#rendaCerta, src/dados/regras/renda.ts#diaDaParte, src/dados/regras/renda.ts#perguntaDoCaiu, src/dados/regras/renda.ts#mediaDe3Meses]
+    regras:
+    - regra: As fontes moram em incomes.sources (v217); incomes.amount guarda só a soma das fontes de valor certo, e o que cai de uma fonte que varia vira uma entrada com source (aparece no extrato), para não contar duas vezes.
+      evidencia: src/dados/regras/renda.ts#rendaCerta
+    - regra: A previsão da fonte que varia é a média dos 3 meses antes em que caiu algo; sem histórico, o valor escrito.
+      evidencia: src/dados/regras/renda.ts#mediaDe3Meses
+    - regra: Com "Dia útil", o dia que cai no sábado ou no domingo conta na sexta antes; o dia 31 num mês curto vira o último dia.
+      evidencia: src/dados/regras/renda.ts#diaDaParte
+    - regra: '"Freelas caiu?" aparece para a fonte que varia e ainda não caiu no mês, depois do dia dela; "Ainda não" esconde no mês (no aparelho).'
+      evidencia: src/dados/regras/renda.ts#perguntaDoCaiu
+    - regra: Escrever outro total na janela antiga da renda (ou no Montar o mês) tira as fontes; só mudar quem vê ou o que põe na casa as mantém.
+      evidencia: src/dados/dinheiro.ts#useDinheiro
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.dividas-rota
+    nome: Dívidas com juros, ordem e data de ficar livre
+    aliases: [sair das dívidas, quitar dívidas, juros mais altos primeiro, menor primeiro, bola de neve, avalanche, livre das dívidas]
+    descricao: 'Cada dívida com quanto falta, juros por mês, parcela mínima e dia; o controle deslizante de quanto dá para pagar por mês muda ao vivo o mês em que a pessoa fica livre, quanto adianta e quanto economiza de juros contra pagar só as mínimas. Tudo por conta, sem a Mya e sem indicar banco, empréstimo ou investimento (DEC-M-086).'
+    onde: Finanças › Dívidas (/financas/dividas)
+    simbolos: ["src/app/(abas)/financas/dividas.tsx#PaginaDividas", src/dados/financas.ts#useDividas, src/dados/financas.ts#useCoach, src/dados/regras/dividas.ts#simular, src/dados/regras/dividas.ts#ganhoSobreAMinima, src/dados/regras/dividas.ts#nuncaAcaba, src/dados/regras/dividas.ts#faixaDoDeslizar]
+    regras:
+    - regra: Mês a mês, cada dívida cresce pelos juros; pagam-se as mínimas de todas e o resto do valor por mês vai para a primeira da ordem (juros mais altos ou a menor); quando uma acaba, o dela passa para a próxima.
+      evidencia: src/dados/regras/dividas.ts#simular
+    - regra: Sem mínima escrita, conta 3% do saldo (pelo menos R$ 20); o deslizar começa na soma das mínimas.
+      evidencia: src/dados/regras/dividas.ts#minimaDe
+    - regra: Quando os juros do mês são do tamanho da mínima, a dívida "nunca acaba" pagando só ela, e a página avisa com o porquê.
+      evidencia: src/dados/regras/dividas.ts#nuncaAcaba
+    - regra: Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v217, só a própria pessoa lê). A dívida nova nasce Só eu.
+      evidencia: src/dados/financas.ts#useDividas
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.caminho
+    nome: Seu caminho e as portas de Finanças
+    aliases: [seu caminho, etapa, portas, o mês, pra onde foi, objetivos, reserva de emergência]
+    descricao: 'No alto de Finanças, a etapa (sair do vermelho, montar a reserva de 3 meses, planejar o mês, juntar para um objetivo) com o próximo passo numa frase; abaixo, as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app, com faixa de cor, número e seta (opção A, Gus 12/12/2026 09:56Z, DEC-M-086).'
+    onde: aba Finanças; Finanças › Objetivos (/financas/objetivos)
+    simbolos: [src/dados/regras/caminho.ts#caminho, src/dados/regras/caminho.ts#ehReserva, "src/app/(abas)/financas/objetivos.tsx#PaginaObjetivos", src/components/ui/PortasSeda.tsx#LinhaPorta]
+    regras:
+    - regra: Com dívida com saldo, a etapa é 1 e o passo é a parcela do mês da primeira da ordem; sem dívida, a reserva até cobrir 3 meses das contas; depois os limites do Plano; depois um objetivo.
+      evidencia: src/dados/regras/caminho.ts#caminho
+    - regra: '"Para onde foi" e "Guardar e quitar" saíram do meio da aba e viraram as portas Pra onde foi (Análises), Dívidas e Objetivos; as dívidas saíram de dentro do cartão do mês.'
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.checkup
+    nome: Check-up do dinheiro, trilha e o momento quitei
+    aliases: [check-up, checkup, onboarding de finanças, objetivo, trilha, quitei, dívida quitada, só eu, compromisso pessoal]
+    descricao: 'Só no Plus (Gus 12/12/2026 10:43Z): 5 perguntas de um toque (o objetivo, como fecha o mês, dívida com juros, imprevisto, se anota) e o resultado com o anel do estado (no vermelho, apertado, no controle), a frase grande e os 3 próximos passos; sem dívida, a trilha (sair do vermelho, reserva, planejar o mês). A dívida tem Quem vê (Só eu ou A casa) e "Quitei esta dívida"; quando uma dívida sua chega a zero, abre uma vez a tela "<nome> quitado!" com para onde vai o dinheiro dela (telas v2-1, v2-2, v3-1, v3-2 e v3-3, DEC-M-088).'
+    onde: Finanças › Seu caminho › Check-up (/financas/checkup); Finanças › Dívidas › (dívida) e /financas/quitei
+    simbolos: ["src/app/(abas)/financas/checkup.tsx#PaginaCheckup", "src/app/(abas)/financas/quitei.tsx#PaginaQuitei", src/dados/regras/checkup.ts#estadoDe, src/dados/regras/checkup.ts#passosDe, src/dados/regras/checkup.ts#fraseDoResultado, src/dados/regras/checkup.ts#lerCheckup]
+    regras:
+    - regra: As respostas ficam no plano pessoal (money_coach.data.checkup), só a pessoa lê; "Refazer o check-up" muda tudo, com Desfazer.
+      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
+    - regra: Estado - usar cartão ou cheque no fim do mês, ou ter dívida e não aguentar um imprevisto, é no vermelho; qualquer dívida, mês no zero ou sem reserva é apertado; o resto, no controle.
+      evidencia: src/dados/regras/checkup.ts#estadoDe
+    - regra: No Grátis a página mostra o que o check-up faria e o convite do Plus; o Seu caminho segue só pelos dados.
+      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
+    - regra: O quitei abre só para dívidas que a página Dívidas já viu com saldo (money_coach.data.abertas), uma vez; as quitadas de antes não pulam na tela.
+      evidencia: "src/app/(abas)/financas/dividas.tsx#PaginaDividas"
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.parcelas-cartao
+    nome: Compras parceladas e Parcelas no cartão
+    aliases: [parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono]
+    descricao: 'Ao anotar um gasto, Como pagou (Pix, Débito ou Cartão); no Cartão, as vezes são livres (− e + ou escrever, até 120) e o valor de cada parcela pode ser escrito para quem paga com juros. Antes de anotar, o efeito: o mês que vem passa a ter quanto de parcelas. A página Parcelas no cartão mostra quanto dos próximos meses já tem dono, as barras mês a mês, o aviso do mês mais pesado e cada compra com quanto falta (tela n1/n2, Gus 12/12/2026 10:15Z, DEC-M-087).'
+    onde: Novo gasto (Finanças, o +); Finanças › Dívidas › Parcelas no cartão (/financas/parcelas)
+    simbolos: ["src/app/(abas)/financas/parcelas.tsx#PaginaParcelas", src/dados/financas.ts#useParcelas, src/dados/regras/parcelas.ts#valoresDasParcelas, src/dados/regras/parcelas.ts#gruposDeParcelas, src/dados/regras/parcelas.ts#parcelasPorMes, src/dados/regras/parcelas.ts#efeitoDaCompra, src/components/ui/PortasSeda.tsx#VezesSeda]
+    regras:
+    - regra: 'A compra em n vezes vira n gastos, um por mês no dia da compra (o último dia no mês mais curto), com expenses.parcela = {g, i, n} (v217) e o nome com "(i/n)"; pago com o cartão, cada parcela entra na fatura do mês dela.'
+      evidencia: src/dados/financas.ts#useParcelas
+    - regra: No cartão, cada parcela pesa no mês da fatura dela (a compra depois do fechamento cai na fatura seguinte), nas barras, no aviso e no efeito antes de anotar.
+      evidencia: src/dados/regras/parcelas.ts#mesDaFatura
+    - regra: Sem valor de parcela escrito, o total é dividido e os centavos que sobram vão na primeira; com valor escrito (juros), todas têm esse valor e a janela mostra o total e quanto passa do à vista.
+      evidencia: src/dados/regras/parcelas.ts#valoresDasParcelas
+    - regra: Tudo pode ser mudado depois (DEC-M-086) - cada parcela abre como qualquer gasto; a compra muda o nome de todas e o valor das que faltam, ou apaga as que faltam, com Desfazer. Compra parcelada não se divide na janela (para dividir, anota à vista).
+      evidencia: "src/app/(abas)/financas/parcelas.tsx#PaginaParcelas"
+    - regra: Pix e Débito gravam igual (na hora); só o Cartão guarda o cartão e as vezes.
+      evidencia: src/components/dinheiro/Janelas.tsx#FormGasto
+    regras_estado: lido-no-codigo
+    estado: implementada
