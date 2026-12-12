@@ -4,12 +4,13 @@ import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
 import type { Database } from './banco.tipos';
-import { desfecho, ehRpc, enfileirar, esperaDaFila, sessaoSemRede, type Linha, type Op } from './fila-regras';
+import { conflitou, desfecho, ehRpc, enfileirar, esperaDaFila, novoVisto, semComparar, sessaoSemRede, type Linha, type Op, type OpLinha } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean; semArmazenamento: boolean };
 type Ouvinte = (e: Estado) => void;
 type AoRecusar = (op: Op, msg: string) => void;
+type AoConflitar = (op: OpLinha) => void;
 type Fila = {
   uid: string; log: Op[]; pronta: boolean; lendo: Promise<boolean> | null;
   versao: number; salva: number; escrevendo: Promise<boolean> | null;
@@ -22,6 +23,9 @@ let enviando: Fila | null = null;
 let espera: ReturnType<typeof setTimeout> | null = null;
 const ouvintes = new Set<Ouvinte>();
 let aoRecusar: AoRecusar = () => {};
+let aoConflitar: AoConflitar = () => {};
+/* o updated_at que o banco devolveu na última mudança com visto de cada linha (F-027), até a tela reler */
+const ultimoVisto = new Map<string, string>();
 
 const chave = (f: Fila) => 'homya-fila-' + f.uid;
 const estado = (): Estado => ({
@@ -111,6 +115,8 @@ export function ouvirFila(f: Ouvinte) {
   return () => void ouvintes.delete(f);
 }
 export const quandoRecusar = (f: AoRecusar) => { aoRecusar = f; };
+/* F-027: outra pessoa mudou a mesma linha antes (a dela ficou); o aviso oferece "Usar a minha" (usarAMinha) */
+export const quandoConflitar = (f: AoConflitar) => { aoConflitar = f; };
 
 /* A troca é síncrona antes da primeira espera. A leitura tardia pertence à conta
    anterior e não pode substituir a atual. */
@@ -142,9 +148,19 @@ function adicionar(op: Op) {
   agendar();
 }
 
-/* up: a inserção que troca a linha que já existe. */
-export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
-  adicionar({ t, m, ...op, casa, em: new Date().toISOString() });
+/* up: a inserção que troca a linha que já existe. visto: o updated_at que a tela tinha (F-027: avisa se outra pessoa mudou antes). */
+export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string; visto?: string | null }, casa: string | null) {
+  const { visto: v, ...resto } = op;
+  // a última gravação desta pessoa nesta linha já passou e a tela ainda não releu: compara com o updated_at que o banco devolveu
+  // (fica com o mais novo: se a tela já releu uma mudança de outra pessoa, vale a dela). Os dois vêm do banco, no mesmo formato
+  const u = ultimoVisto.get(JSON.stringify([t, m]));
+  const visto = v && u && new Date(u).getTime() > new Date(v).getTime() ? u : v;
+  adicionar({ t, m, ...resto, ...(resto.patch && visto ? { visto } : {}), casa, em: new Date().toISOString() });
+}
+
+/* "Usar a minha" no aviso do conflito: grava de novo a mesma mudança, sem comparar */
+export function usarAMinha(op: OpLinha) {
+  adicionar(semComparar(op));
 }
 
 export function chamarFuncao(rpc: Funcao, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
@@ -196,6 +212,7 @@ async function mandar(op: Op, token: string, repetida = false) {
   if (op.ins && reenvioSemDobro(op, repetida)) q = tab.upsert({ ...op.ins, ...op.m }, { onConflict: 'id', ignoreDuplicates: true });
   else if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
+  else if (op.visto) q = tab.update(op.patch ?? {}).match(op.m).eq('updated_at', op.visto).select('updated_at'); // F-027
   else q = tab.update(op.patch ?? {}).match(op.m);
   if (op.casa) q.setHeader('x-casa', op.casa);
   return q.setHeader('Authorization', 'Bearer ' + token);
@@ -245,6 +262,14 @@ export async function enviar() {
         f.idReal.set(op.cid, id);
         if (op.min != null) f.log = [{ rpc: 'set_completion_minutes', args: { p_completion_id: id, p_minutes: op.min }, casa: op.casa, em: op.em }, ...f.log];
         f.log = f.log.map(o => ehRpc(o) && o.rpc === 'set_completion_minutes' && o.args.p_completion_id === op.cid ? { ...o, args: { ...o.args, p_completion_id: id } } : o);
+      }
+      // F-027: a linha mudou depois que o aparelho a leu: a mudança de quem gravou antes fica; a releitura traz a versão dela
+      if (d === 'ok' && conflitou(op, r.data)) {
+        if (atual === f && !ehRpc(op)) aoConflitar(op);
+      } else if (d === 'ok' && !ehRpc(op) && op.visto) {
+        const novo = (r.data as { updated_at?: string }[] | null)?.[0]?.updated_at;
+        f.log = novoVisto(f.log, op, novo);
+        if (novo) ultimoVisto.set(JSON.stringify([op.t, op.m]), novo);
       }
       // Nunca exibir mensagem de erro de outra conta na sessão atual.
       if (d === 'recusada' && atual === f) aoRecusar(op, r.error?.message ?? '');

@@ -1505,8 +1505,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -1552,8 +1550,6 @@ export type Database = {
           market_time?: string | null
           money_plan?: Json | null
           name: string
-          plan?: string
-          plan_until?: string | null
           prize_mode?: string
           rank_public?: boolean
           rooms?: Json | null
@@ -1599,8 +1595,6 @@ export type Database = {
           market_time?: string | null
           money_plan?: Json | null
           name?: string
-          plan?: string
-          plan_until?: string | null
           prize_mode?: string
           rank_public?: boolean
           rooms?: Json | null
@@ -3903,10 +3897,6 @@ export type Database = {
       }
       admin_stats: { Args: { p_days?: number }; Returns: Json }
       admin_support: { Args: { p_code: string }; Returns: Json }
-      admin_support_plan: {
-        Args: { p_code: string; p_days?: number; p_plan: string }
-        Returns: undefined
-      }
       admin_surface: { Args: { p: Json }; Returns: string }
       admin_surfaces: { Args: { p_days?: number }; Returns: Json }
       admin_test_gift: { Args: { p_action: string }; Returns: Json }
@@ -4162,8 +4152,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -4341,6 +4329,7 @@ export type Database = {
       }
       ensure_league_group: { Args: { p_hid: string }; Returns: number }
       ensure_person_group: { Args: { p_uid: string }; Returns: number }
+      excluir_dados_da_conta: { Args: { p_user: string }; Returns: number }
       feedback_seen: { Args: { p_ids: string[] }; Returns: undefined }
       finish_purchase: {
         Args: {
@@ -4479,8 +4468,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -5004,8 +4991,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null

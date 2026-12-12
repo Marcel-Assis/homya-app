@@ -334,3 +334,35 @@ describe('R2: fila, sessão e persistência', () => {
     expect(reenvioSemDobro({ ...base, rpc: 'complete_task', args: {} } as Op, true)).toBe(false);
   });
 });
+
+/* F-027: dois moradores mudando a mesma coisa (P2 da avaliação crítica, 12/12/2026) */
+describe('conflito entre moradores', () => {
+  const { conflitou, novoVisto, semComparar, fraseDoConflito } = jest.requireActual('../src/dados/fila-regras');
+  const tarefa = (o: Record<string, unknown> = {}) => ({ t: 'tasks', m: { id: 't1' }, casa: 'c', em, patch: { title: 'Lixo' }, visto: '2026-12-12T10:00:00.1+00:00', ...o }) as never;
+  test('a mudança com visto que volta sem linha conflitou; sem visto, ou com a linha, não', () => {
+    expect(conflitou(tarefa(), [])).toBe(true);
+    expect(conflitou(tarefa(), [{ updated_at: 'x' }])).toBe(false);
+    expect(conflitou(tarefa({ visto: undefined }), [])).toBe(false);
+    expect(conflitou(tarefa({ patch: undefined, del: true }), [])).toBe(false);
+    expect(conflitou({ rpc: 'x', args: {}, casa: 'c', em } as never, [])).toBe(false);
+  });
+  test('as próximas mudanças da mesma linha passam a comparar com o updated_at novo; as de outra linha, não', () => {
+    const outra = tarefa({ m: { id: 't2' } });
+    const f = novoVisto([tarefa(), outra], tarefa(), '2026-12-12T10:05:00+00:00');
+    expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:05:00+00:00');
+    expect((f[1] as { visto: string }).visto).toBe('2026-12-12T10:00:00.1+00:00');
+  });
+  test('duas mudanças da mesma linha juntas ficam com o visto da primeira', () => {
+    let f = enfileirar([], tarefa());
+    f = enfileirar(f, tarefa({ patch: { due_date: '2026-12-13' }, visto: '2026-12-12T11:00:00+00:00' }));
+    expect(f).toHaveLength(1);
+    expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:00:00.1+00:00');
+  });
+  test('"Usar a minha" grava sem comparar, e o aviso fala simples', () => {
+    const s = semComparar({ ...tarefa(), tentada: true } as never);
+    expect(s.visto).toBeUndefined();
+    expect(s.tentada).toBeUndefined();
+    expect(s.patch).toEqual({ title: 'Lixo' });
+    expect(fraseDoConflito(tarefa())).toBe('Outra pessoa da casa mudou esta tarefa antes de você. Ficou a versão dela.');
+  });
+});
