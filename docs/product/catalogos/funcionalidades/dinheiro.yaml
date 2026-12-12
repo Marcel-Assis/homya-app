@@ -437,3 +437,37 @@ funcionalidades:
       evidencia: src/components/dinheiro/Janelas.tsx#FormGasto
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.limites-por-area
+    nome: Limites do mês por área e Seu plano
+    aliases: [limites, verbas, verba por área, 50/30/20, 60/30/10, 70/20/10, divisão da renda, seu plano, remanejar]
+    descricao: 'A renda dividida (50/30/20, 60/30/10 ou 70/20/10, cada uma com o porquê; a sugerida pelo peso das contas fixas) e um limite para cada área do dia a dia (comer fora, lazer, transporte…), começando pela média dos últimos 3 meses. Mexeu numa parte ou área, em valor ou em %, as outras se ajustam. Aparece em /financas/limites, como último passo do check-up e, no início de Finanças, como "Seu plano" (as 3 partes e as áreas com quanto ainda dá). Só Plus, como toda Finanças (Gus 12/12/2026 13:15Z a 13:20Z).'
+    onde: Finanças › Seu plano › ajustar (/financas/limites); Check-up › Seus limites
+    simbolos: [src/components/dinheiro/MontarLimites.tsx#MontarLimites, "src/app/(abas)/financas/limites.tsx#PaginaLimites", src/dados/regras/mesFlexivel.ts#limitesParaAreas, src/dados/regras/mesFlexivel.ts#rebalancear, src/dados/regras/mesFlexivel.ts#divisaoSugerida]
+    regras:
+    - regra: As áreas são os tipos de gasto do dia a dia; contas fixas, Outros, Guardar, mercado (verba em Compras) e carro ficam fora. Com gastos, a média dos meses fechados com gasto (de 50 em 50); sem, um ponto de partida pela renda.
+      evidencia: src/dados/regras/mesFlexivel.ts#limitesParaAreas
+    - regra: Mexeu num valor, os outros da mesma soma se ajustam na proporção (a soma não muda); mudar a divisão leva as áreas junto, na proporção do que sobra para elas.
+      evidencia: src/dados/regras/mesFlexivel.ts#rebalancear
+    - regra: '"Usar estes limites" grava a divisão e os limites no Plano (money_plan), com Desfazer; tudo pode ser mudado depois.'
+      evidencia: src/components/dinheiro/MontarLimites.tsx#MontarLimites
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.mes-flexivel
+    nome: Imprevisto, Calendário do dinheiro e Virada do mês
+    aliases: [imprevisto, aconteceu um imprevisto, ajustar o mês, calendário do dinheiro, dia que aperta, vencimento, virada do mês, mês fechou, limites sugeridos, pausar o extra]
+    descricao: 'O mês flexível (telas c2, c3 e c4, Gus 12/12/2026, DEC-M-089). Imprevisto - o que foi e quanto; de onde tirar na ordem que menos dói (cortar os limites dos desejos, usar a reserva, pausar o extra da dívida só neste mês), cada um com uma chave, e "Ajustar o mês" faz tudo com um Desfazer. Calendário - o saldo do mês dia a dia com as partes da renda e as contas no vencimento, o dia que aperta e a ideia de mudar o vencimento. Virada - do dia 1 ao 3, pelo resumo do mês que fechou, como cada limite fechou e os limites sugeridos para o mês novo, sem mudar o total.'
+    onde: Finanças › Aconteceu um imprevisto (/financas/imprevisto); Finanças › Calendário do dinheiro (/financas/calendario); Finanças › (mês fechou) › Preparar <mês> (/financas/virada)
+    simbolos: ["src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto", "src/app/(abas)/financas/calendario.tsx#PaginaCalendario", "src/app/(abas)/financas/virada.tsx#PaginaVirada", src/dados/financas.ts#useCalendario, src/dados/regras/mesFlexivel.ts#deOndeTirar, src/dados/regras/mesFlexivel.ts#ligadasAteCobrir, src/dados/regras/mesFlexivel.ts#diaQueAperta, src/dados/regras/mesFlexivel.ts#limitesSugeridos]
+    regras:
+    - regra: 'Imprevisto - cada limite dos desejos pode perder até metade do que ainda sobra nele (de 10 em 10), do maior para o menor; depois a reserva; depois o extra da dívida (o que passa das mínimas). As chaves começam ligadas só até cobrir, e a última usa só o que falta.'
+      evidencia: src/dados/regras/mesFlexivel.ts#deOndeTirar
+    - regra: '"Ajustar o mês" anota o gasto (Casa, hoje), baixa os limites ligados, tira da reserva e pausa o extra (money_coach.data.pausa = o mês); um Desfazer volta tudo. Com o extra pausado, a data de ficar livre anda 1 mês e Dívidas mostra "Voltar o extra".'
+      evidencia: "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto"
+    - regra: Calendário - o saldo começa em zero no dia 1 (o que já tinha na conta não entra); a fonte que cai quando cai fica fora (não tem dia); entra o que falta da sua parte e o que você já pagou (na dividida, as suas partes); a parte dos outros moradores nunca entra. No imprevisto, só a reserva em que a pessoa pode lançar.
+      evidencia: src/dados/financas.ts#useCalendario
+    - regra: O dia que aperta é o primeiro com o saldo abaixo de zero; a ideia aparece quando há uma entrada depois dele (mudar o vencimento para esse dia ou depois).
+      evidencia: src/dados/regras/mesFlexivel.ts#diaQueAperta
+    - regra: Virada - o limite que passou sobe para perto do real (de 50 em 50, até 1,5 vez o limite) e os que sobraram cobrem a diferença; o total nunca muda e, sem de onde cobrir, sobe só o que dá. "Usar estes limites" grava todos com Desfazer.
+      evidencia: src/dados/regras/mesFlexivel.ts#limitesSugeridos
+    regras_estado: lido-no-codigo
+    estado: implementada
