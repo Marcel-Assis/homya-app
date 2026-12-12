@@ -129,28 +129,36 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;
   const G = semPlus ? textoDoGratis(c, restam, limite) : null;
   const frase = G?.frase ?? `${c.fato} ${c.oferta}`;
+  /* cada aba tem a sua cópia (as abas ficam montadas): a mudança vale na hora na tela e é gravada sobre o que está guardado agora,
+     para não apagar o que outra aba escondeu (Codex #465) */
+  const mudarEscondidos = (mudar: (e: Record<string, string>) => Record<string, string>) => {
+    setEscondidos(e => mudar(e ?? {}));
+    ler<Record<string, string>>(chave, {}).then(atual => {
+      const novo = mudar(atual);
+      setEscondidos(novo);
+      gravar(chave, novo);
+    });
+  };
   const tocar = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: G?.plus ? 'plus' : 'pedir' });
     if (G?.plus) return setPlanos(true);
     /* usada, a ideia sai (Gus 12/12/2026: ao voltar do chat o balão seguia lá): fecha o balão, esconde o caso por 30 dias e o balão
        da aba descansa até amanhã (para não surgir outra ideia no lugar ao voltar) */
     balao.fechar();
-    const novo = usarIdeia(escondidos ?? {}, c.id, tela, hoje);
-    setEscondidos(novo);
-    gravar(chave, novo);
+    mudarEscondidos(e => usarIdeia(e, c.id, tela, hoje));
     router.push({ pathname: '/pedir', params: { pedido: c.pedido, vez: String(Date.now()), ...(tela === 'pessoal' ? { de: 'eu' } : {}) } });
   };
   const agoraNao = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: 'agora_nao' });
-    const antes = escondidos ?? {};
-    const novo = esconder(antes, c.id, hoje);
-    setEscondidos(novo);
-    gravar(chave, novo);
+    const id = c.id;
+    const tinha = escondidos?.[id];
+    mudarEscondidos(e => esconder(e, id, hoje));
     aviso('Sugestão escondida', {
-      desfazer: () => {
-        setEscondidos(antes);
-        gravar(chave, antes);
-      },
+      desfazer: () =>
+        mudarEscondidos(e => {
+          const { [id]: _fora, ...resto } = e;
+          return tinha ? { ...resto, [id]: tinha } : resto;
+        }),
     });
   };
   const corpo = (
