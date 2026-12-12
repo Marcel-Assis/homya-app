@@ -115,7 +115,7 @@
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1764` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
 | `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
-| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:152` | `habitos.seda` |
+| `JanelaComida` | `src/components/eu/EspacoSeda.tsx:153` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:104` | `dinheiro.contas` |
@@ -134,13 +134,13 @@
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1087` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:874` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
-| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:235` | `habitos.seda` |
+| `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:236` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
 | `JanelaItem` | `src/components/dinheiro/Carro.tsx:505` | `carro.gastos` |
 | `JanelaKm` | `src/components/dinheiro/Carro.tsx:456` | `carro.km` |
 | `JanelaLancar` | `src/components/dinheiro/Guardar.tsx:242` | `dinheiro.guardar` |
-| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:184` | `habitos.seda` |
+| `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:185` | `habitos.seda` |
 | `JanelaLimite` | `src/components/dinheiro/Plano.tsx:196` | `dinheiro.plano` |
 | `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |
@@ -157,7 +157,7 @@
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
-| `JanelaRegistrar` | `src/components/compras/Registrar.tsx:27` | `compras.registrar` |
+| `JanelaRegistrar` | `src/components/compras/Registrar.tsx:28` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1446` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:181` | `dinheiro.bolsos` |

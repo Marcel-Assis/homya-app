@@ -53,7 +53,7 @@ import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { montarAmanha } from '@/dados/regras/amanha';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { feitosDoHoje } from '@/dados/regras/linhaDoTempo';
-import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, ordemDaAgenda, resumoDaFrase, rotuloDasFeitas, segmentos, separarDoDia, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
+import { cartaoSeuDia, categoriaDoItem, colunaDaHora, corDoTipo, nomesJuntos, ordemDaAgenda, rotuloDasFeitas, segmentos, separarDoDia, sugestoesDoHoje } from '@/dados/regras/hojeSeda';
 import { useTarefas } from '@/dados/tarefas';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
@@ -187,7 +187,6 @@ export default function Hoje() {
   const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
-  const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
   /* as frases do campo da IA seguem o que já existe: o lixo já anotado vira "de quem é", a faxina só quando ela é hoje */
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const lixo = dados.tarefas.some(t => t.status === 'open' && /lixo/.test(semAcento(t.title)));
@@ -204,7 +203,7 @@ export default function Hoje() {
       /* a hora já está na coluna da esquerda: sai do detalhe */
       /* o remédio mostra a dose e como tomar, antes de marcar que tomou */
       i.tipo === 'tarefa' && ehRemedio(i.t) ? detalheDoRemedio(i.t) : null,
-      ...i.detalhe.filter(d => !i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))),
+      ...i.detalhe.filter(d => (!i.hora || (d !== i.hora && d !== hora(i.hora.slice(0, 5)))) && !(i.tipo === 'compromisso' && d === 'compromisso')),
     ].filter(Boolean);
     return (
       <LinhaAgenda
@@ -293,7 +292,8 @@ export default function Hoje() {
       {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
-      {/* Seu dia (Gus 04/12): simples, só o progresso e o resumo numa frase; as coisas para marcar ficam na agenda logo abaixo */}
+      {/* Seu dia (Gus 04/12): o progresso em barras alternadas e, dentro do cartão, o que venceu, com a ação na linha (DEC-M-120,
+          Gus 12/12/2026: o cartão principal reúne o que importa; saíram a frase do dia e o título "Precisa da sua atenção") */}
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Seu dia</Text>
@@ -306,7 +306,16 @@ export default function Hoje() {
             ))}
           </View>
         ) : null}
-        <Text style={[s.fraseTexto, { color: cores.texto }]}>{frase}</Text>
+        {dia_.atencao.length ? (
+          <View style={s.atencao} accessibilityLabel={`Precisa da sua atenção: ${dia_.atencao.length}`}>
+            {dia_.atencao.map(i => (
+              <View key={i.id}>
+                <DivisorSeda />
+                {linhaAtencao(i)}
+              </View>
+            ))}
+          </View>
+        ) : null}
       </CartaoVidro>
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
@@ -327,27 +336,6 @@ export default function Hoje() {
         <CartaoVidro solido>
           <LinhaPedido p={P.alto} />
         </CartaoVidro>
-      ) : null}
-
-      {/* Precisa da sua atenção: só quando há algo; a ação na própria linha */}
-      {dia_.atencao.length ? (
-        <View>
-          <View style={s.cabecalho}>
-            <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
-              Precisa da sua atenção <Text style={{ color: cores['texto-suave'] }}>{dia_.atencao.length}</Text>
-            </Text>
-          </View>
-          <CartaoVidro>
-            <View style={s.atencao}>
-              {dia_.atencao.map((i, k) => (
-                <View key={i.id}>
-                  {k ? <DivisorSeda /> : null}
-                  {linhaAtencao(i)}
-                </View>
-              ))}
-            </View>
-          </CartaoVidro>
-        </View>
       ) : null}
 
       {/* a agenda de hoje (o último ponto do passeio do Hoje) */}
@@ -400,17 +388,12 @@ export default function Hoje() {
       </View>
       </AlvoPasseio>
 
-      {/* amanhã: os nomes numa linha que abre */}
+      {/* amanhã: uma linha só, "Amanhã: os nomes", que abre (DEC-M-120) */}
       {amanha?.itens.length ? (
         <View>
-          <View style={s.cabecalho}>
-            <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
-              Amanhã <Text style={{ color: cores['texto-suave'] }}>· {amanha.itens.length}</Text>
-            </Text>
-          </View>
           {verAmanha ? null : (
             <LinhaRecolhida
-              titulo={nomesJuntos(amanha.itens.map(a => a.titulo))}
+              titulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}`}
               aberta={false}
               aoTocar={() => setVerAmanha(true)}
               rotulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}. Mostrar`}
@@ -462,12 +445,11 @@ const s = StyleSheet.create({
   contagem: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
-  fraseTexto: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[4] },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
   link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   linkTexto: { fontSize: tam(15), fontFamily: FONTE.regular },
   agendaLink: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque },
-  atencao: { marginVertical: -ESPACO_SEDA[2] },
+  atencao: { marginTop: ESPACO_SEDA[3], marginBottom: -ESPACO_SEDA[2] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
 });

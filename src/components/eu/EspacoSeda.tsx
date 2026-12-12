@@ -78,7 +78,8 @@ export function LinhaDoEspaco({
   const tocar = (r: { texto: string; desfazer?: () => void }) => r.texto && aviso(r.texto, r.desfazer ? { desfazer: r.desfazer } : undefined);
   const dietaHoje = g.kind === 'diet' ? diaDeDieta(cfgDieta(g), c.hoje) : true;
   const toque = toqueDoEspaco(g.kind, dietaHoje);
-  let detalhe = [P.val, P.de ? `de ${P.de}` : ''].filter(Boolean).join(' ');
+  /* sem o "hoje" repetido no fim: a lista já é a de hoje (DEC-M-120) */
+  let detalhe = [P.val, P.de ? `de ${P.de}` : ''].filter(Boolean).join(' ').replace(/ hoje$/, '');
   let acao: Acao | null = null;
 
   if (g.kind === 'water') {
