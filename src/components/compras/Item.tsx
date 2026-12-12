@@ -179,7 +179,7 @@ function Item({
           <Linha icone={Plus} titulo="Anotar um preço que você viu" aoTocar={() => setPg('preco')} />
         </Grupo>
       ) : null}
-      <Rotulo>Mais opções</Rotulo>
+      <Rotulo>Mais detalhes</Rotulo>
       <Grupo>
         <Linha icone={Repeat} titulo="Repetir na lista" valor={outro.trim() ? nomeRepetirLista(parseInt(outro, 10) || null) : nomeRepetirLista(rep)} aoTocar={() => setPg('repetir')} />
         <Linha icone={Store} titulo="Seção do mercado" valor={s.nome} aoTocar={() => setPg('secao')} />

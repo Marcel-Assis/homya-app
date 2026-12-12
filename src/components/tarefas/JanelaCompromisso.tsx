@@ -93,7 +93,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
       <MaisOpcoes
         resumo="Vários dias e todo ano"
         valor={[f.ate ? `Até ${curto(f.ate)}` : '', f.todoAno ? 'Todo ano' : ''].filter(Boolean).join(' · ') || undefined}
-        aberta={!!e}>
+        aberta={false}>
       <Grupo>
         {!f.todoAno ? (
           <Escolha

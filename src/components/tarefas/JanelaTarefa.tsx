@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, Calendar, CalendarX, Check, Clock, Eye, History, ListTree, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, Users, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
@@ -25,6 +25,7 @@ import {
   Janela,
   Linha,
   LinhaChave,
+  PilulasProntas,
   QuemVe,
   Segmentado,
   SetaQueGira,
@@ -139,8 +140,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
-  /* o resto (termina, avisos, quem vê, cômodo, passos) fica no "Mais" (redesenho etapa 2); a tarefa aberta já abre com ele à vista */
-  const [mais, setMais] = useState(!!t);
+  /* o resto (termina, avisos, quem vê, cômodo, passos) fica no "Mais detalhes", fechado também na tarefa aberta (DEC-M-116) */
+  const [mais, setMais] = useState(false);
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
   /* no Grátis, até 3 tarefas se repetem (Gus, 02/11): passado o limite, tocar em repetir abre o Plus e a nova entra uma vez.
@@ -163,6 +164,12 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
     ...(w.quem ? { quem: w.quem, soEu: false } : {}),
   });
+  /* como vai ficar ao salvar: o form com o que foi escrito no nome (as pílulas mostram isso) */
+  const vf = escrita ? comEscrita(f, escrita) : f;
+  /* escolher numa pílula usa antes o que foi escrito (limpa o nome, como o antigo "Usar"), e a escolha vale por cima dele */
+  const consumir = () => {
+    if (escrita) setF(x => comEscrita(x, escrita));
+  };
   const gravar = () => {
     if (escrita) {
       const g = comEscrita(f, escrita);
@@ -256,20 +263,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         ) : null}
         <View className="flex-1">
           <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
-          {escrita ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Usar: ${escrita.partes.join(', ')}`}
-              onPress={() => setF(x => comEscrita(x, escrita))}
-              className="mt-2 min-h-toque flex-row items-center gap-2 px-2">
-              <Icone icone={Sparkles} tamanho={16} cor="destaque" />
-              <Texto estilo="detalhe" className="flex-1" numberOfLines={2}>
-                {`Entendi: ${escrita.partes.join(' · ')}`}
-              </Texto>
-              <Texto estilo="botao" tom="destaque">
-                Usar
-              </Texto>
-            </Pressable>
+          {/* sem o "Entendi… Usar": o que foi escrito acende as pílulas embaixo e vale ao salvar (DEC-M-116) */}
+          {!t && !f.titulo.trim() ? (
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+              Pode escrever tudo: “lavar o carro sexta 18h”
+            </Texto>
           ) : null}
           {/* o banco de tarefas: as que a casa mais usa, enquanto escreve (só na nova) */}
           {!t && sugestoesDeTarefa(dados.modelosTarefa, f.titulo).length ? (
@@ -290,51 +288,112 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       {t ? <DoHabito t={t} /> : null}
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
-      {/* Redesenho etapa 2 (Gus, 10/12/2026, print 20): quando, hora, repete e quem faz em pílulas de um toque, na própria janela */}
-      <View className="mt-5">
-        <PilulasEscolha
-          rotulo="Quando"
-          opcoes={[
-            ...diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo })),
-            ...(diasPerto(hoje).some(d => d.dia === f.dia) ? [] : [{ v: f.dia, titulo: curto(f.dia) }]),
-            { v: 'escolher', titulo: 'Escolher dia' },
-          ]}
-          valor={f.dia}
-          aoEscolher={v => (v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
-        />
-        <PilulasEscolha
-          rotulo="Hora"
-          opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
-          valor={lerHora(f.hora) || 'sem'}
-          aoEscolher={v => (v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
-        />
-        <PilulasEscolha
-          rotulo="Repete"
-          opcoes={[
-            { v: '', titulo: 'Não' },
-            { v: 'd1', titulo: 'Todo dia' },
-            { v: 'w', titulo: 'Toda semana' },
-            { v: 'm', titulo: 'Todo mês' },
-            { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
-          ]}
-          valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
-          aoEscolher={escolherRepete}
-        />
-        {junto && !f.soEu ? (
-          <PilulasEscolha
-            rotulo="Quem faz"
-            opcoes={[
-              ...(f.repete ? [{ v: 'rev', titulo: 'Revezar' }] : []),
-              ...[...dados.membros]
-                .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
-                .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : nomeCurto(m.display_name), rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
-              { v: '', titulo: 'Qualquer um' },
-            ]}
-            valor={revezando && f.repete ? 'rev' : f.quem}
-            aoEscolher={escolherQuem}
-          />
-        ) : null}
-      </View>
+      {/* Formulários simples (Gus 12/12/2026, DEC-M-116): quando, hora, repete e quem faz já vêm escolhidos numa fileira de pílulas;
+          tocar numa abre só aquela escolha. O que a pessoa escreveu no nome ("sexta 18h") acende a pílula que mudou */}
+      <PilulasProntas
+        nota={!t ? 'Toque numa pílula para mudar.' : undefined}
+        itens={[
+          {
+            id: 'dia',
+            rotulo: 'Quando',
+            icone: Calendar,
+            valor: diaFalado(vf.dia, hoje).replace(/^./, c => c.toUpperCase()),
+            acende: vf.dia !== f.dia,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Quando"
+                opcoes={[
+                  ...diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo })),
+                  ...(diasPerto(hoje).some(d => d.dia === f.dia) ? [] : [{ v: f.dia, titulo: curto(f.dia) }]),
+                  { v: 'escolher', titulo: 'Escolher dia' },
+                ]}
+                valor={f.dia}
+                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
+              />
+            ),
+          },
+          {
+            id: 'hora',
+            rotulo: 'Hora',
+            icone: Clock,
+            valor: lerHora(vf.hora) ? `Às ${lerHora(vf.hora)}` : 'Sem hora',
+            acende: vf.hora !== f.hora,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Hora"
+                opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
+                valor={lerHora(f.hora) || 'sem'}
+                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
+              />
+            ),
+          },
+          {
+            id: 'repete',
+            rotulo: 'Repete',
+            icone: Repeat,
+            valor: rotuloRepetir(colunasDe(vf).recurrence_days, regraDe(colunasDe(vf))),
+            acende: vf.repete !== f.repete || vf.cada !== f.cada,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Repete"
+                opcoes={[
+                  { v: '', titulo: 'Não' },
+                  { v: 'd1', titulo: 'Todo dia' },
+                  { v: 'w', titulo: 'Toda semana' },
+                  { v: 'm', titulo: 'Todo mês' },
+                  { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
+                ]}
+                valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
+                aoEscolher={v => (fechar(), consumir(), escolherRepete(v))}
+              />
+            ),
+          },
+          /* Quem vê à vista (DEC-M-039), agora como pílula */
+          junto
+            ? {
+                id: 've',
+                rotulo: 'Quem vê',
+                icone: Eye,
+                valor: f.soEu ? 'Só eu vejo' : 'A casa vê',
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem vê"
+                    opcoes={[
+                      { v: 'casa', titulo: 'A casa' },
+                      { v: 'eu', titulo: 'Só eu' },
+                    ]}
+                    valor={f.soEu ? 'eu' : 'casa'}
+                    aoEscolher={v => (fechar(), consumir(), mudar({ soEu: v === 'eu' }))}
+                    nota="Só eu: só você vê e não conta pontos para a casa."
+                  />
+                ),
+              }
+            : null,
+          junto && !f.soEu
+            ? {
+                id: 'quem',
+                rotulo: 'Quem faz',
+                icone: Users,
+                valor: revezando && f.repete ? 'Revezar' : vf.quem ? (vf.quem === eu ? 'Você faz' : `${nomeCurto(dados.membros.find(m => m.user_id === vf.quem)?.display_name ?? '')} faz`) : 'Qualquer um',
+                acende: vf.quem !== f.quem,
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem faz"
+                    opcoes={[
+                      ...(f.repete ? [{ v: 'rev', titulo: 'Revezar' }] : []),
+                      ...[...dados.membros]
+                        .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
+                        .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : nomeCurto(m.display_name), rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
+                      { v: '', titulo: 'Qualquer um' },
+                    ]}
+                    valor={revezando && f.repete ? 'rev' : f.quem}
+                    aoEscolher={v => (fechar(), consumir(), escolherQuem(v))}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo.
           Desde o redesenho etapa 2 moram no "Mais", com o detalhe (dia no calendário, outra hora, termina e os avisos) */}
@@ -567,7 +626,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       {/* Quem vê à vista (Gus, 06/12/2026); Quem faz e Cômodo logo embaixo, só quando a casa vê */}
       {!mais ? (
         <LinhaMais
-          titulo={junto ? 'Mais: quem vê, cômodo, passos' : 'Mais: termina, avisos, passos'}
+          resumo={junto ? 'Cômodo, avisos, até quando, passos' : 'Avisos, até quando, passos'}
           aoTocar={() => setMais(true)}
         />
       ) : null}

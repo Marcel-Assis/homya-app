@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
 import { useTema } from '@/tema/TemaProvider';
@@ -161,6 +161,32 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
     aviso(`${r.row.title} começou${r.tarefa || A.n ? ' · as tarefas estão em Tarefas' : ''}`, { desfazer: () => (A.desfazer(), desfazer()) });
   };
 
+  /* o que fica em Mais detalhes (DEC-M-116): o nome dos prontos e os ajustes de cada tipo */
+  const pronto = !!TIPOS[kind]?.pronto;
+  const CAMPOS_DETALHE: Record<string, string[]> = {
+    habit: ['newTask'],
+    count: ['start'],
+    water: ['cup', 'from', 'to', 'every'],
+    study: ['focus', 'pause', 'exam'],
+    read: ['bn', 'ba'],
+    cycle: ['clast', 'bch'],
+    quit: ['qcost'],
+  };
+  const erroOculto = !!erro && ((pronto && erro.campo === 'title') || (CAMPOS_DETALHE[kind] ?? []).includes(erro.campo));
+  const resumoDetalhes =
+    ({
+      habit: 'Tarefa ligada, por que importa e cor',
+      count: 'Unidade, quanto já tem e cor',
+      water: 'Peso, copo, lembrete e cor',
+      study: 'Foco, pausa, prova e cor',
+      calm: 'Quantas vezes e cor',
+      fight: 'Descanso, aviso de som e cor',
+      read: 'Livro, por que importa e cor',
+      quit: 'Quanto gastava, por que importa e cor',
+      cycle: 'Último ciclo, anticoncepcional e cor',
+      mood: 'Nome e cor',
+    } as Record<string, string>)[kind] ?? (pronto ? 'Nome, por que importa e cor' : 'Por que importa e cor');
+
   const nomeCampo = (
     <Campo
       rotulo="Nome"
@@ -174,7 +200,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
   return (
     <View>
-      {nomeCampo}
+      {pronto ? null : nomeCampo}
 
       {kind === 'habit' ? (
         <>
@@ -194,41 +220,12 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               aoAbrir={() => lin.abrir('s1')}
             />
           </Grupo>
-          {g ? null : (
-            <>
-              <Grupo nota="Com uma tarefa ligada, concluir em Tarefas já marca o hábito.">
-                <Escolha
-                  titulo="Tarefa ligada"
-                  icone={Link2}
-                  opcoes={[['', 'Nenhuma'] as [string, string], ['@nova', 'Nova tarefa'] as [string, string], ...tarefas.map(t => [t, t] as [string, string])]}
-                  valor={f.taskTitle ?? ''}
-                  aoEscolher={v => (mudar('taskTitle', v || null), lin.fechar())}
-                  aberta={lin.aberta === 'tarefa'}
-                  aoAbrir={() => lin.abrir('tarefa')}
-                />
-              </Grupo>
-              {f.taskTitle === '@nova' ? (
-                <>
-                  <Campo rotulo="Nome da tarefa" value={f.newTask ?? f.title} onChangeText={t => mudar('newTask', t)} maxLength={80} erro={e('newTask')} />
-                  <Campo
-                    rotulo="Horário (opcional)"
-                    value={f.newTime ?? ''}
-                    onChangeText={t => mudar('newTime', t)}
-                    placeholder="07:30"
-                    mascara="hora"
-                  />
-                </>
-              ) : null}
-            </>
-          )}
         </>
       ) : null}
 
       {kind === 'count' ? (
         <>
           {num('target', 'Aonde quer chegar', { placeholder: '12' })}
-          <Campo rotulo="Unidade (opcional)" value={f.unit ?? ''} onChangeText={t => mudar('unit', t)} placeholder="livros" maxLength={20} />
-          {num('start', 'Já tem quantos (opcional)', { placeholder: '0' })}
         </>
       ) : null}
 
@@ -288,18 +285,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
       {kind === 'water' ? (
         <>
-          <Campo
-            rotulo="Seu peso (kg), para calcular"
-            placeholder="Ex.: 70"
-            value={peso}
-            onChangeText={t => {
-              setPeso(t);
-              const s = sugestaoAgua(lerNumero(t));
-              if (s) (mudar('ml', String(s)), setAguaLivre(''));
-            }}
-            keyboardType="decimal-pad"
-            dica={pelaConta ? `Com ${peso} kg, o certo é cerca de ${emLitros(pelaConta)} por dia (35 ml por kg). Já escolhemos abaixo.` : 'Escreva seu peso e o app calcula quanta água beber.'}
-          />
           <Rotulo>Quanto por dia</Rotulo>
           <Fichas
             rotulo="Quanto por dia"
@@ -324,42 +309,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           ) : (
             <Erro frase={e('ml')} />
           )}
-          <Rotulo>Tamanho do copo</Rotulo>
-          <Fichas
-            rotulo="Tamanho do copo"
-            className="mb-2"
-            opcoes={[...COPOS.map(c => [c, `${c} ml`] as [string, string]), ['outro', 'Outro']]}
-            valor={copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? 'outro' : f.cup}
-            aoTocar={v => (v === 'outro' ? (setCopoLivre(true), mudar('cup', '')) : (setCopoLivre(false), mudar('cup', v)))}
-          />
-          {copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? (
-            num('cup', 'Tamanho do copo (ml)', { placeholder: 'Ex.: 350', keyboardType: 'number-pad', dica: 'Quanto cabe no seu copo ou garrafa, em ml.' })
-          ) : (
-            <Erro frase={e('cup')} />
-          )}
-          <View className="h-4" />
-          <Grupo>
-            <Escolha
-              titulo="Lembrete"
-              icone={Bell}
-              opcoes={[
-                ['0', 'Sem lembrete'],
-                ['60', 'A cada 1 h'],
-                ['120', 'A cada 2 h'],
-                ['180', 'A cada 3 h'],
-              ]}
-              valor={f.every || '0'}
-              aoEscolher={v => (mudar('every', v), lin.fechar())}
-              aberta={lin.aberta === 'lembrete'}
-              aoAbrir={() => lin.abrir('lembrete')}
-            />
-          </Grupo>
-          {f.every && f.every !== '0' ? (
-            <View className="flex-row gap-3">
-              <View className="flex-1">{num('from', 'Das', { mascara: 'hora' })}</View>
-              <View className="flex-1">{num('to', 'Até', { mascara: 'hora' })}</View>
-            </View>
-          ) : null}
         </>
       ) : null}
 
@@ -453,32 +402,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           <Rotulo>Quanto por dia</Rotulo>
           <Fichas rotulo="Horas por dia" className="mb-2" opcoes={HORAS_ESTUDO} valor={String(f.sh).replace(',', '.')} aoTocar={v => mudar('sh', v)} />
           <Erro frase={e('sh')} />
-          <View className="mt-3 flex-row gap-3">
-            <View className="flex-1">{num('focus', 'Foco (min)', { keyboardType: 'number-pad' })}</View>
-            <View className="flex-1">{num('pause', 'Pausa (min)', { keyboardType: 'number-pad' })}</View>
-          </View>
-          <Grupo>
-            <Escolha
-              titulo="Ordem"
-              icone={ListOrdered}
-              opcoes={[
-                ['wd', 'Por dia da semana'],
-                ['cycle', 'Ciclo'],
-              ]}
-              valor={f.smode === 'cycle' ? 'cycle' : 'wd'}
-              aoEscolher={v => (mudar('smode', v), lin.fechar())}
-              aberta={lin.aberta === 's6'}
-              aoAbrir={() => lin.abrir('s6')}
-            />
-          </Grupo>
-          <Campo
-            rotulo="Data da prova (opcional)"
-            value={prova}
-            onChangeText={t => (setProva(t), erro?.campo === 'exam' && setErro(null))}
-            placeholder="20/11"
-            mascara="data"
-            erro={e('exam')}
-          />
         </>
       ) : null}
 
@@ -512,21 +435,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             aoTocar={v => mudar('cmin', v)}
           />
           <Erro frase={e('cmin')} />
-          <Grupo>
-            <Escolha
-              titulo="Quantas vezes"
-              icone={Repeat}
-              opcoes={[
-                ['1d', '1 por dia'],
-                ['2d', '2 por dia'],
-                ['5w', '5 na semana'],
-              ]}
-              valor={(f.cfreq as '1d') || '1d'}
-              aoEscolher={v => (mudar('cfreq', v), lin.fechar())}
-              aberta={lin.aberta === 's8'}
-              aoAbrir={() => lin.abrir('s8')}
-            />
-          </Grupo>
         </>
       ) : null}
 
@@ -551,21 +459,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               <View className="flex-1">{num('fmin', 'Minutos cada', {})}</View>
             </View>
           ) : null}
-          <Grupo>
-            <Escolha
-              titulo="Descanso"
-              icone={Timer}
-              opcoes={[
-                ['30', '30 s'],
-                ['60', '1 min'],
-                ['120', '2 min'],
-              ]}
-              valor={(f.frest as '60') || '60'}
-              aoEscolher={v => (mudar('frest', v), lin.fechar())}
-              aberta={lin.aberta === 's9'}
-              aoAbrir={() => lin.abrir('s9')}
-            />
-          </Grupo>
           <Rotulo>Em que dias</Rotulo>
           <Fichas rotulo="Dias de treino" className="mb-4" opcoes={DIAS_FICHAS} valores={f.fwd || []} aoTocar={d => mudar('fwd', alternar(f.fwd, d))} />
           {(f.fwd || []).length ? null : (
@@ -584,9 +477,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               />
             </>
           )}
-          <Grupo nota="Toca o aviso no começo e no fim de cada round, com a tela bloqueada.">
-            <LinhaChave titulo="Aviso de som" ligado={f.fwarn !== false} aoMudar={v => mudar('fwarn', v)} />
-          </Grupo>
         </>
       ) : null}
 
@@ -606,17 +496,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             aoTocar={v => mudar('pages', v)}
           />
           <Erro frase={e('pages')} />
-          {g ? null : (
-            <>
-              <Campo rotulo="Livro que está lendo (opcional)" value={f.bt ?? ''} onChangeText={t => mudar('bt', t)} maxLength={80} placeholder="Dom Casmurro" />
-              {f.bt?.trim() ? (
-                <View className="flex-row gap-3">
-                  <View className="flex-1">{num('bn', 'Páginas do livro', { keyboardType: 'number-pad', placeholder: '256' })}</View>
-                  <View className="flex-1">{num('ba', 'Está na página', { keyboardType: 'number-pad', placeholder: '0' })}</View>
-                </View>
-              ) : null}
-            </>
-          )}
         </>
       ) : null}
 
@@ -680,7 +559,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             />
           </Grupo>
           <Erro frase={e('qsince')} />
-          {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: '12,00', mascara: 'decimal' })}
           <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Finanças.</Nota>
         </>
       ) : null}
@@ -691,28 +569,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             <View className="flex-1">{num('clen', 'Ciclo (dias)', { keyboardType: 'number-pad' })}</View>
             <View className="flex-1">{num('cdur', 'Menstruação (dias)', { keyboardType: 'number-pad' })}</View>
           </View>
-          {g ? null : (
-            <Campo
-              rotulo="Começou por último em (opcional)"
-              value={ultima}
-              onChangeText={t => (setUltima(t), erro?.campo === 'clast' && setErro(null))}
-              placeholder="02/10"
-              mascara="data"
-              erro={e('clast')}
-            />
-          )}
-          <Grupo>
-            <Escolha
-              titulo="Anticoncepcional"
-              icone={Pill}
-              opcoes={[['', 'Nenhum'] as [string, string], ...Object.entries(CONTRACEPTIVOS).map(([k, v]) => [k, v[0]] as [string, string])]}
-              valor={f.bct ?? ''}
-              aoEscolher={v => (mudar('bct', v), lin.fechar())}
-              aberta={lin.aberta === 'bct'}
-              aoAbrir={() => lin.abrir('bct')}
-            />
-          </Grupo>
-          {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
           <Nota>Só você vê. A previsão é aproximada e não serve para evitar gravidez.</Nota>
         </>
       ) : null}
@@ -750,6 +606,216 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
         </>
       ) : null}
 
+      {/* formulários simples (Gus 12/12/2026, DEC-M-116): à vista só o essencial do tipo; o nome pronto, os ajustes do tipo, o porquê,
+          a cor e quem vê ficam em Mais detalhes (abre sozinho quando o erro é de um campo dali) */}
+      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto}>
+      {pronto ? nomeCampo : null}
+      {kind === 'habit' ? (
+        <>
+          {g ? null : (
+            <>
+              <Grupo nota="Com uma tarefa ligada, concluir em Tarefas já marca o hábito.">
+                <Escolha
+                  titulo="Tarefa ligada"
+                  icone={Link2}
+                  opcoes={[['', 'Nenhuma'] as [string, string], ['@nova', 'Nova tarefa'] as [string, string], ...tarefas.map(t => [t, t] as [string, string])]}
+                  valor={f.taskTitle ?? ''}
+                  aoEscolher={v => (mudar('taskTitle', v || null), lin.fechar())}
+                  aberta={lin.aberta === 'tarefa'}
+                  aoAbrir={() => lin.abrir('tarefa')}
+                />
+              </Grupo>
+              {f.taskTitle === '@nova' ? (
+                <>
+                  <Campo rotulo="Nome da tarefa" value={f.newTask ?? f.title} onChangeText={t => mudar('newTask', t)} maxLength={80} erro={e('newTask')} />
+                  <Campo
+                    rotulo="Horário (opcional)"
+                    value={f.newTime ?? ''}
+                    onChangeText={t => mudar('newTime', t)}
+                    placeholder="07:30"
+                    mascara="hora"
+                  />
+                </>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+      {kind === 'count' ? (
+        <>
+          <Campo rotulo="Unidade (opcional)" value={f.unit ?? ''} onChangeText={t => mudar('unit', t)} placeholder="livros" maxLength={20} />
+          {num('start', 'Já tem quantos (opcional)', { placeholder: '0' })}
+        </>
+      ) : null}
+      {kind === 'water' ? (
+        <>
+          <Campo
+            rotulo="Seu peso (kg), para calcular"
+            placeholder="Ex.: 70"
+            value={peso}
+            onChangeText={t => {
+              setPeso(t);
+              const s = sugestaoAgua(lerNumero(t));
+              if (s) (mudar('ml', String(s)), setAguaLivre(''));
+            }}
+            keyboardType="decimal-pad"
+            dica={pelaConta ? `Com ${peso} kg, o certo é cerca de ${emLitros(pelaConta)} por dia (35 ml por kg). Já mudamos o "Quanto por dia".` : 'Escreva seu peso e o app calcula quanta água beber.'}
+          />
+          <Rotulo>Tamanho do copo</Rotulo>
+          <Fichas
+            rotulo="Tamanho do copo"
+            className="mb-2"
+            opcoes={[...COPOS.map(c => [c, `${c} ml`] as [string, string]), ['outro', 'Outro']]}
+            valor={copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? 'outro' : f.cup}
+            aoTocar={v => (v === 'outro' ? (setCopoLivre(true), mudar('cup', '')) : (setCopoLivre(false), mudar('cup', v)))}
+          />
+          {copoLivre || (f.cup && !COPOS.includes(String(f.cup))) ? (
+            num('cup', 'Tamanho do copo (ml)', { placeholder: 'Ex.: 350', keyboardType: 'number-pad', dica: 'Quanto cabe no seu copo ou garrafa, em ml.' })
+          ) : (
+            <Erro frase={e('cup')} />
+          )}
+          <View className="h-4" />
+          <Grupo>
+            <Escolha
+              titulo="Lembrete"
+              icone={Bell}
+              opcoes={[
+                ['0', 'Sem lembrete'],
+                ['60', 'A cada 1 h'],
+                ['120', 'A cada 2 h'],
+                ['180', 'A cada 3 h'],
+              ]}
+              valor={f.every || '0'}
+              aoEscolher={v => (mudar('every', v), lin.fechar())}
+              aberta={lin.aberta === 'lembrete'}
+              aoAbrir={() => lin.abrir('lembrete')}
+            />
+          </Grupo>
+          {f.every && f.every !== '0' ? (
+            <View className="flex-row gap-3">
+              <View className="flex-1">{num('from', 'Das', { mascara: 'hora' })}</View>
+              <View className="flex-1">{num('to', 'Até', { mascara: 'hora' })}</View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
+      {kind === 'study' ? (
+        <>
+          <View className="mt-3 flex-row gap-3">
+            <View className="flex-1">{num('focus', 'Foco (min)', { keyboardType: 'number-pad' })}</View>
+            <View className="flex-1">{num('pause', 'Pausa (min)', { keyboardType: 'number-pad' })}</View>
+          </View>
+          <Grupo>
+            <Escolha
+              titulo="Ordem"
+              icone={ListOrdered}
+              opcoes={[
+                ['wd', 'Por dia da semana'],
+                ['cycle', 'Ciclo'],
+              ]}
+              valor={f.smode === 'cycle' ? 'cycle' : 'wd'}
+              aoEscolher={v => (mudar('smode', v), lin.fechar())}
+              aberta={lin.aberta === 's6'}
+              aoAbrir={() => lin.abrir('s6')}
+            />
+          </Grupo>
+          <Campo
+            rotulo="Data da prova (opcional)"
+            value={prova}
+            onChangeText={t => (setProva(t), erro?.campo === 'exam' && setErro(null))}
+            placeholder="20/11"
+            mascara="data"
+            erro={e('exam')}
+          />
+        </>
+      ) : null}
+      {kind === 'calm' ? (
+        <>
+          <Grupo>
+            <Escolha
+              titulo="Quantas vezes"
+              icone={Repeat}
+              opcoes={[
+                ['1d', '1 por dia'],
+                ['2d', '2 por dia'],
+                ['5w', '5 na semana'],
+              ]}
+              valor={(f.cfreq as '1d') || '1d'}
+              aoEscolher={v => (mudar('cfreq', v), lin.fechar())}
+              aberta={lin.aberta === 's8'}
+              aoAbrir={() => lin.abrir('s8')}
+            />
+          </Grupo>
+        </>
+      ) : null}
+      {kind === 'fight' ? (
+        <>
+          <Grupo>
+            <Escolha
+              titulo="Descanso"
+              icone={Timer}
+              opcoes={[
+                ['30', '30 s'],
+                ['60', '1 min'],
+                ['120', '2 min'],
+              ]}
+              valor={(f.frest as '60') || '60'}
+              aoEscolher={v => (mudar('frest', v), lin.fechar())}
+              aberta={lin.aberta === 's9'}
+              aoAbrir={() => lin.abrir('s9')}
+            />
+          </Grupo>
+          <Grupo nota="Toca o aviso no começo e no fim de cada round, com a tela bloqueada.">
+            <LinhaChave titulo="Aviso de som" ligado={f.fwarn !== false} aoMudar={v => mudar('fwarn', v)} />
+          </Grupo>
+        </>
+      ) : null}
+      {kind === 'read' ? (
+        <>
+          {g ? null : (
+            <>
+              <Campo rotulo="Livro que está lendo (opcional)" value={f.bt ?? ''} onChangeText={t => mudar('bt', t)} maxLength={80} placeholder="Dom Casmurro" />
+              {f.bt?.trim() ? (
+                <View className="flex-row gap-3">
+                  <View className="flex-1">{num('bn', 'Páginas do livro', { keyboardType: 'number-pad', placeholder: '256' })}</View>
+                  <View className="flex-1">{num('ba', 'Está na página', { keyboardType: 'number-pad', placeholder: '0' })}</View>
+                </View>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+      {kind === 'quit' ? (
+        <>
+          {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: '12,00', mascara: 'decimal' })}
+        </>
+      ) : null}
+      {kind === 'cycle' ? (
+        <>
+          {g ? null : (
+            <Campo
+              rotulo="Começou por último em (opcional)"
+              value={ultima}
+              onChangeText={t => (setUltima(t), erro?.campo === 'clast' && setErro(null))}
+              placeholder="02/10"
+              mascara="data"
+              erro={e('clast')}
+            />
+          )}
+          <Grupo>
+            <Escolha
+              titulo="Anticoncepcional"
+              icone={Pill}
+              opcoes={[['', 'Nenhum'] as [string, string], ...Object.entries(CONTRACEPTIVOS).map(([k, v]) => [k, v[0]] as [string, string])]}
+              valor={f.bct ?? ''}
+              aoEscolher={v => (mudar('bct', v), lin.fechar())}
+              aberta={lin.aberta === 'bct'}
+              aoAbrir={() => lin.abrir('bct')}
+            />
+          </Grupo>
+          {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
+        </>
+      ) : null}
       {kind === 'mood' || kind === 'cycle' ? null : (
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
@@ -777,6 +843,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
         })}
       </View>
 
+      </MaisOpcoes>
+      {/* Quem vê fica à vista (DEC-M-039), fora do Mais detalhes */}
       {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
         <>
           <Grupo>
