@@ -28,7 +28,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
 | **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 21 | 0 |
-| **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
+| **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 13 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 59 | 0 |
@@ -47,7 +47,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | notificacoes | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| onboarding | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
+| onboarding | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 2 | 0 |
 | perfil | 6 | 2 | 1 | 0 | 1 | 0 | 1 | 4 | 1 | 7 | 0 |
 | personalizacao | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 175 | 119 | 60 | 14 | 12 | 63 | 12 | 87 | 13 | 316 | 13 |
+| **Total** | 175 | 119 | 60 | 14 | 12 | 63 | 12 | 87 | 13 | 319 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
