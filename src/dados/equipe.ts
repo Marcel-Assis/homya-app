@@ -157,6 +157,8 @@ export const CATEGORIAS_AVISO: [string, string, string][] = [
   ['contas', 'Contas', 'conta vencendo e conta paga'],
   ['metas', 'Desafio da semana', 'resumo de segunda, ranking e desafio cumprido'],
   ['lembretes', 'Lembretes', 'prazo acabando, documento vencendo, sequência em risco e incentivos'],
+  /* as ideias da Mya do dia no celular (Gus 12/12/2026, DEC-M-108): no máximo 1 por dia; no Grátis, 1 por semana com o que se perde */
+  ['mya', 'Ideias da Mya', 'no máximo 1 por dia, quando a Mya vê algo que dá para resolver'],
 ];
 export const SILENCIOS: [number, number][] = [
   [22, 7],

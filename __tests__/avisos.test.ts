@@ -21,6 +21,13 @@ describe('destino do aviso', () => {
     expect(destinoDoAviso(`./?casa=${CASA}`)).toEqual({ rota: '/', casa: CASA });
     expect(destinoDoAviso('./?casa=nao-e-casa').casa).toBeNull();
   });
+  it('a ideia da Mya abre a conversa com o pedido pronto; no Grátis, o Plus (DEC-M-108)', () => {
+    const url = `./?aba=mya&pedido=${encodeURIComponent('Reorganiza minhas tarefas atrasadas')}&casa=${CASA}`;
+    expect(destinoDoAviso(url, '7')).toEqual({ rota: '/pedir?pedido=Reorganiza%20minhas%20tarefas%20atrasadas&vez=7', casa: CASA });
+    expect(destinoDoAviso(`./?aba=mya&pedido=Ler&de=eu`, '8').rota).toBe('/pedir?pedido=Ler&vez=8&de=eu');
+    expect(destinoDoAviso('./?aba=mya').rota).toBe('/pedir');
+    expect(destinoDoAviso('./?aba=plus').rota).toBe('/eu/plus');
+  });
 });
 
 describe('código do aparelho', () => {

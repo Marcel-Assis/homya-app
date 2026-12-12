@@ -9,7 +9,7 @@ on:
       funcao:
         description: Qual função
         type: choice
-        options: [homya-mcp, semana-ia, revenuecat, account]
+        options: [homya-mcp, semana-ia, revenuecat, account, push]
         default: homya-mcp
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta o segredo SUPABASE_ACCESS_TOKEN"; exit 1; }
-          # homya-mcp, semana-ia e revenuecat respondem sem o JWT do Supabase (a descoberta do OAuth, o cron e o webhook da RevenueCat,
+          # homya-mcp, semana-ia, revenuecat e push respondem sem o JWT do Supabase (a descoberta do OAuth, o cron, o webhook da RevenueCat e o push,
           # cada um com segredo próprio); a account (exclusão de conta) exige o login (verify_jwt em funcoes.json)
           if [ "${{ inputs.funcao }}" = account ]; then jwt=""; else jwt="--no-verify-jwt"; fi
           supabase functions deploy "${{ inputs.funcao }}" --project-ref "$PROJETO" $jwt --use-api
