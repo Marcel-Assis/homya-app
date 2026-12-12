@@ -1987,3 +1987,14 @@ decisoes:
   - habitos
   estado: aprovada pelo proprietário
   revisar_quando: Se um dia entrar desafio de casa com placar (aí precisa de um ok novo).
+- id: DEC-M-123
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Tirar a IA do + e pôr botão de parar" (projeto Homya): mensagem do Gus às 19:12Z ("não gostei do campo da IA estar no +, eu confundi na hora de criar uma tarefa e abriu a IA e gastou meus tokens, deveria tirar de lá e também ter a opção de parar a resposta da IA com um botão de stop embaixo, no campo onde escreve e envia")'
+  texto: 'O Criar (o +) perde o campo da Mya e só cria coisas; a Mya fica na Mya flutuante (e no Falar com a Mya do computador). No chat, enquanto a Mya responde, o botão de enviar vira o quadrado de parar; o que já foi escrito fica, e o pedido parado não conta no uso do mês (o custo segue nos tetos da casa e geral). Substitui a parte da DEC-M-068 que punha o campo da Mya no alto do Criar.'
+  modulos:
+  - assistente
+  - busca
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente parar respostas de propósito (o custo da casa sobe sem pedidos contados), ou se alguém sentir falta de pedir à Mya pelo +.

@@ -147,6 +147,8 @@ funcionalidades:
         evidencia: src/dados/focoDoChat.ts#pedirFocoNoChat
       - regra: 'O alto do chat (Hoje, Conversas, Nova conversa) fica parado acima da rolagem: a conversa abre no fim e o menu continua à vista (retorno de teste 06/12/2026).'
         evidencia: "src/app/(abas)/pedir.tsx#Pedir"
+      - regra: 'Botão de parar (Gus 12/12/2026, DEC-M-123): enquanto a Mya responde, o botão de enviar vira o quadrado de parar (o mesmo do microfone). O toque corta a ligação: o que ela já tinha escrito fica na conversa com "Você parou a resposta aqui."; sem nada escrito, fica "Você parou a resposta." com Tentar de novo. O servidor percebe o app desligar, não começa outra volta com a IA e grava o pedido como falha, que não conta no uso do mês; o custo continua no livro e nos tetos da casa e geral (é o que segura quem tentasse parar de propósito).'
+        evidencia: supabase/functions/homya-mcp/index.ts#rotaChat
       - regra: 'O texto do cartão é montado pelo código (e o nome da coisa vem do banco, com o RLS da pessoa), nunca pela IA.'
         evidencia: supabase/functions/homya-mcp/chat.ts#resumoDaProposta
       - regra: 'Cada mudança aplicada devolve o caminho de volta (apagar o que nasceu, voltar os campos de antes, recriar o apagado); concluir tarefa não tem desfazer pelo chat.'
