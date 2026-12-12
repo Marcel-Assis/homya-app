@@ -1,6 +1,7 @@
 /* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/2026) (Gus 10/12/2026, EST-31; prints em project-files/estrategia/prints-gpt-seda/ia-*.png).
    As regras e os textos ficam em src/dados/regras/cartaoDaIA.ts: aparecer não gasta pedido; o toque abre o chat com o pedido já
-   enviado. "Agora não" esconde aquele caso por 30 dias, só neste aparelho. No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
+   enviado e a ideia sai (não volta por 30 dias; no balão, nenhuma outra aparece na aba até amanhã). "Agora não" esconde aquele caso por 30 dias, só neste aparelho, sem dizer o prazo na tela
+   (Gus 12/12/2026: "volta daqui a 30 dias" não fazia sentido para a pessoa). No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
    do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +22,7 @@ import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
-import { cartaoDaTela, casosDaTela, esconder, textoDoGratis, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from '@/dados/fila';
 import { financasParaAviso } from '@/dados/regras/myaAvisos';
@@ -114,7 +115,8 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
       chamarFuncao('mya_guardar_financas', { p_dados: JSON.parse(finTexto) }, null);
     });
   }, [eu, finTexto]);
-  const c = escondidos ? cartaoDaTela(casos, escondidos, hoje) : null;
+  /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
+  const c = escondidos && !(jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)) ? cartaoDaTela(casos, escondidos, hoje) : null;
   /* no balão, a Mya olha para ele só quando há uma ideia */
   const avisar = balao.avisar;
   const tem = jeito === 'balao' && !!c;
@@ -127,22 +129,36 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;
   const G = semPlus ? textoDoGratis(c, restam, limite) : null;
   const frase = G?.frase ?? `${c.fato} ${c.oferta}`;
+  /* cada aba tem a sua cópia (as abas ficam montadas): a mudança vale na hora na tela e é gravada sobre o que está guardado agora,
+     para não apagar o que outra aba escondeu (Codex #465) */
+  const mudarEscondidos = (mudar: (e: Record<string, string>) => Record<string, string>) => {
+    setEscondidos(e => mudar(e ?? {}));
+    ler<Record<string, string>>(chave, {}).then(atual => {
+      const novo = mudar(atual);
+      setEscondidos(novo);
+      gravar(chave, novo);
+    });
+  };
   const tocar = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: G?.plus ? 'plus' : 'pedir' });
     if (G?.plus) return setPlanos(true);
+    /* usada, a ideia sai (Gus 12/12/2026: ao voltar do chat o balão seguia lá): fecha o balão, esconde o caso por 30 dias e o balão
+       da aba descansa até amanhã (para não surgir outra ideia no lugar ao voltar) */
+    balao.fechar();
+    mudarEscondidos(e => usarIdeia(e, c.id, tela, hoje));
     router.push({ pathname: '/pedir', params: { pedido: c.pedido, vez: String(Date.now()), ...(tela === 'pessoal' ? { de: 'eu' } : {}) } });
   };
   const agoraNao = () => {
     medir('ia_cartao', { tela, caso: tipoDoCaso(c.id), acao: 'agora_nao' });
-    const antes = escondidos ?? {};
-    const novo = esconder(antes, c.id, hoje);
-    setEscondidos(novo);
-    gravar(chave, novo);
-    aviso('Esta sugestão volta daqui a 30 dias', {
-      desfazer: () => {
-        setEscondidos(antes);
-        gravar(chave, antes);
-      },
+    const id = c.id;
+    const tinha = escondidos?.[id];
+    mudarEscondidos(e => esconder(e, id, hoje));
+    aviso('Sugestão escondida', {
+      desfazer: () =>
+        mudarEscondidos(e => {
+          const { [id]: _fora, ...resto } = e;
+          return tinha ? { ...resto, [id]: tinha } : resto;
+        }),
     });
   };
   const corpo = (
@@ -150,7 +166,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
       <Text style={[s.frase, { color: cores.texto }]}>{frase}</Text>
       <View style={s.botoes}>
         <BotaoSeda titulo={G?.botao ?? c.botao} contorno onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a Mya`} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
           <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
         </Pressable>
       </View>
@@ -172,7 +188,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
       </View>
       <View style={s.folhaBotoes}>
         <BotaoSeda titulo={G?.botao ?? c.botao} onPress={() => (setAberto(false), tocar())} rotulo={G?.plus ? 'Ver o que o Plus faz' : `${c.botao} com a Mya`} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão" onPress={() => (setAberto(false), agoraNao())} style={s.agoraNao}>
           <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
         </Pressable>
       </View>
@@ -207,7 +223,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
                   style={[s.linhaBotao, { backgroundColor: cores.acao }]}>
                   <Text style={[s.linhaBotaoTexto, { color: cores['acao-texto'] }]}>{curto ? c.botao : 'Ver'}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={s.linhaFechar}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão" onPress={agoraNao} style={s.linhaFechar}>
                   <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
                 </Pressable>
               </View>
@@ -244,7 +260,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
                 style={[s.balaoBotao, { backgroundColor: cores.acao }]}>
                 <Text style={[s.balaoBotaoTexto, { color: cores['acao-texto'] }]}>{G?.plus ? G.botao : curto ? c.botao : 'Ver'}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão por 30 dias" onPress={agoraNao} style={[s.balaoBotao, s.balaoContorno, { borderColor: cores.borda }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Agora não. Esconder esta sugestão" onPress={agoraNao} style={[s.balaoBotao, s.balaoContorno, { borderColor: cores.borda }]}>
                 <Text style={[s.balaoBotaoTexto, { color: cores.texto }]}>Agora não</Text>
               </Pressable>
             </View>

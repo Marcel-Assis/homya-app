@@ -8,6 +8,7 @@ import { CriarProvider } from '@/components/CriarJanela';
 import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
 import { JanelaPedirAvisos } from '@/components/hoje/PedirAvisos';
 import { JanelaAceiteSaude } from '@/components/eu/AceiteSaude';
+import { JanelaBemVindoPlus } from '@/components/eu/BemVindoPlus';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
@@ -128,6 +129,7 @@ export default function Abas() {
           <JanelaConvidarAgora />
           <JanelaPedirAvisos />
           <JanelaAceiteSaude />
+          <JanelaBemVindoPlus />
           <Widgets />
         </SinoProvider>
       </CriarProvider>
