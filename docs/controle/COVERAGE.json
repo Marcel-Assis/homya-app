@@ -1943,6 +1943,18 @@
   "admin_k3": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "admin_liga": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_liga_mudar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_liga_pontos": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_liga_zerar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "admin_marcar_teste": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -7036,9 +7048,9 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 204,
+   "total": 208,
    "ligados": 55,
-   "justificados": 122,
+   "justificados": 126,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },

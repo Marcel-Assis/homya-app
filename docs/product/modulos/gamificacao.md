@@ -133,7 +133,7 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -144,3 +144,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-034` Gus, 05/12/2026: A Harmonia sai de vista: some de Quem fez o quê (linha e janela), da página da casa na Liga e do texto de Nova casa; na lista de Título da casa, os 9 títulos da harmonia que a casa ainda não ganhou somem (os já ganhos e o em uso ficam). Se… (thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "Tirar a Harmonia do app?", opção "Tirar a Harmonia de vista" às 07:44Z)
 - `DEC-M-035` Gus, 05/12/2026: O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" n… (thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z)
 - `DEC-M-084` Gus, 11/12/2026: A Liga passa a ser em grupos: no mês, cada casa pública disputa num grupo de até 20 casas da mesma liga; a liga não muda durante o mês; no fechamento, as 5 primeiras do grupo (com ponto) sobem uma liga e as 5 últimas descem uma, nunca abai… (thread "Definir a estratégia comercial do Plus" (projeto Homya): cartão "Mudar a Liga para dar vontade de subir?" (recomendação "Grupos de 20, sobe e desce") aceito pelo "finalize sozinho o q ta em andamento" do Gus às 01:29Z; elos "B" do Gus às 01:00Z sobre project-files/estrategia-comercial/v2/elos-B-mesmo-cristal.png)
+- `DEC-M-129` Gus, 12/12/2026: O painel do admin ganha a aba Testar a Liga: o admin dá ou tira pontos de Liga do mês, põe a casa noutra liga na hora e apaga os pontos de teste, sempre só na casa dele. O banco confere que é admin (is_app_admin) e grava tudo no admin_log;… (thread "Dar pontos de Liga a mim mesmo pelo painel" (projeto Homya): pedido do Gus às 20:46Z ("coloque uma opcao no painel adm no pwa pra eu me dar pontos de ranking das ligas pra poder testar"))
