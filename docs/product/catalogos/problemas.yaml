@@ -168,9 +168,9 @@ problemas:
   - plus
   validacao_codex: Confirmado no plano efetivo · decisão de produto
   validacao_evidencia: '[planoNoAparelho] força plus na web e esconde oferta; isso não demonstra entitlement no backend.'
-  estado_na_main: aberto
-  revalidado_em: '2026-12-12'
-  verificado_em: 35ebd24
+  estado_na_main: corrigido
+  nota: 'Decisão do Gus (12/12/2026, P0 da avaliação, DEC-M-090): o site valida o Plus pelo login, como o celular. planoNoAparelho saiu; perfil.ts e Criar.tsx leem planosLigados e planoDe direto. No site, o botão de assinar leva ao app do celular (FRASE_ASSINAR_NO_APP). Teste em __tests__/pwa.test.ts.'
+  verificado_em: db9b2e8
   oportunidade: EVO-F-008
 - id: F-009
   origem: Claude (auditoria de lançamento)
@@ -2238,9 +2238,8 @@ problemas:
   validacao_codex: Reproduzido na fila · P1
   validacao_evidencia: V01–V04. Operação perdida, persistência em namespace errado, recusa ignorada e falha de armazenamento não diferenciada sob mocks. Nenhuma escrita entre contas comprovada.
   estado_na_main: corrigido
-  revalidado_em: '2026-12-12'
-  revalidacao: 'fila.ts:19 filas por pessoa (Map); carregar/enviar/persistir conferem a fila de origem'
-  verificado_em: 35ebd24
+  nota: 'Revalidado em 12/12/2026 (P0 da avaliação): a fila já é uma por conta (filas por uid), o ACK e a gravação ficam com a fila que os originou e a leitura tardia não substitui a conta atual. Regressões V02 e ''leitura tardia de A não substitui B'' em __tests__/fila.test.ts.'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-078
 - id: IA-079
   origem: ChatGPT (auditoria independente)
@@ -2257,9 +2256,8 @@ problemas:
   validacao_codex: Reproduzido na fila · P1
   validacao_evidencia: V01–V04. Operação perdida, persistência em namespace errado, recusa ignorada e falha de armazenamento não diferenciada sob mocks. Nenhuma escrita entre contas comprovada.
   estado_na_main: corrigido
-  revalidado_em: '2026-12-12'
-  revalidacao: 'fila.ts:206 marca a primeira como tentada; fila-regras.ts:31 não junta na posição protegida'
-  verificado_em: 35ebd24
+  nota: 'Revalidado em 12/12/2026 (P0 da avaliação): a operação tentada fica imutável (tentada/proteger) e os patches seguintes se juntam depois dela. Regressões IA-079 e V01 em __tests__/fila.test.ts.'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-079
 - id: IA-080
   origem: ChatGPT (auditoria independente)
@@ -2275,9 +2273,8 @@ problemas:
   validacao_codex: Reproduzido na fila · P1
   validacao_evidencia: V01–V04. Operação perdida, persistência em namespace errado, recusa ignorada e falha de armazenamento não diferenciada sob mocks. Nenhuma escrita entre contas comprovada.
   estado_na_main: corrigido
-  revalidado_em: '2026-12-12'
-  revalidacao: 'fila.ts:229-230 o 409 vira recusada ("409 não é ACK")'
-  verificado_em: 35ebd24
+  nota: 'Revalidado em 12/12/2026 (P0 da avaliação): o 409 já é recusa (desfecho), não ACK. O reenvio de inserção pelo id usa ON CONFLICT (id) DO NOTHING (reenvioSemDobro), então o ''já existe'' de um reenvio não aparece mais como erro, e outra regra única continua sendo recusa.'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-080
 - id: IA-081
   origem: ChatGPT (auditoria independente)
@@ -2294,9 +2291,8 @@ problemas:
   validacao_codex: Reproduzido na fila · P1
   validacao_evidencia: V01–V04. Operação perdida, persistência em namespace errado, recusa ignorada e falha de armazenamento não diferenciada sob mocks. Nenhuma escrita entre contas comprovada.
   estado_na_main: corrigido
-  revalidado_em: '2026-12-12'
-  revalidacao: 'fila.ts:45-60 aguarda gravar e marca semArmazenamento; guardado.ts lê estrito; SeloRede avisa'
-  verificado_em: 35ebd24
+  nota: 'Revalidado em 12/12/2026 (P0 da avaliação): falha de armazenamento marca semArmazenamento, mantém a fila em memória, avisa no selo e bloqueia a rede até recuperar. Regressão V04 e ''leitura corrompida não sobrescreve'' em __tests__/fila.test.ts.'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-081
 - id: IA-082
   origem: ChatGPT (auditoria independente)
@@ -2360,9 +2356,9 @@ problemas:
   - sync
   validacao_codex: Pendente
   validacao_evidencia: Demais cenários de disputa, retry, persistência e entrega pendentes.
-  estado_na_main: aberto
-  revalidado_em: '2026-12-12'
-  verificado_em: 35ebd24
+  estado_na_main: corrigido
+  nota: 'Corrigido em 12/12/2026 (P0 da avaliação): o reenvio de uma inserção pelo id (conta paga, gasto e as outras linhas com id do aparelho) vira ON CONFLICT (id) DO NOTHING (reenvioSemDobro em fila.ts), sem gravar em dobro nem mostrar ''não deu para salvar''. As funções do banco conferidas: goal_day_add (p_op) e finish_purchase (p_id) já não somam duas vezes; complete_task recusa a tarefa já concluída. bill_payments tem a regra única (bill_id, month): duas pessoas marcando a mesma conta no mesmo mês sem internet viram uma frase simples (fraseDaRecusa). Testes em __tests__/fila.test.ts.'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-085
 - id: IA-086
   origem: ChatGPT (auditoria independente)
@@ -2733,8 +2729,8 @@ problemas:
   validacao_codex: Confirmado no plano efetivo · decisão de produto
   validacao_evidencia: '[planoNoAparelho] força plus na web e esconde oferta; isso não demonstra entitlement no backend.'
   estado_na_main: aberto
-  revalidado_em: '2026-12-12'
-  verificado_em: 35ebd24
+  nota: 'A parte do site (planoNoAparelho, web tudo Plus) foi resolvida em 12/12/2026 (DEC-M-090): o site valida o Plus pelo login. Os limites do Grátis seguem como hipótese comercial (o Gus manteve os planos e preços em 12/12/2026).'
+  verificado_em: db9b2e8
   oportunidade: EVO-IA-106
 - id: PRB-001
   origem: Claude (varredura do app instalado, 05/12/2026)

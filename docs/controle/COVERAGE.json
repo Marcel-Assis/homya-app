@@ -1726,6 +1726,9 @@
   "admin_canal": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "admin_contas_teste": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "admin_dar_pedidos": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -1769,6 +1772,9 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_k3": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_marcar_teste": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "admin_message": {
@@ -2825,6 +2831,10 @@
    "justificativa": "Teste"
   },
   "__tests__/exportar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/ficha-lojas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -6394,16 +6404,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 188,
+   "total": 190,
    "ligados": 45,
-   "justificados": 118,
+   "justificados": 120,
    "soPeloModulo": 25,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 692,
+   "total": 693,
    "ligados": 428,
-   "justificados": 189,
+   "justificados": 190,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

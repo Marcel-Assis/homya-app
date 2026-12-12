@@ -27,6 +27,7 @@ import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
 import {
   aPartirDe,
+  FRASE_ASSINAR_NO_APP,
   mesesGratisNoAnual,
   NOME_DO_TIPO,
   PLAN_FAQ,
@@ -400,7 +401,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     const p = pacoteDe(pacotes, per, tipo);
     if (!loja || !p) {
       aoFim();
-      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : `Anotamos que você quer o ${PLAN_NAME.plus}. Avisamos quando a assinatura abrir no app.`);
+      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : Platform.OS === 'web' ? FRASE_ASSINAR_NO_APP : `Anotamos que você quer o ${PLAN_NAME.plus}. Avisamos quando a assinatura abrir no app.`);
       return;
     }
     setEnviando('plus');
@@ -579,6 +580,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
               {plano !== 'free' ? <LinkSeda titulo="Gerenciar assinatura" onPress={lojaGerenciar} /> : null}
             </View>
           </>
+        ) : Platform.OS === 'web' ? (
+          /* no site não se compra: a assinatura é feita no celular e vale aqui pelo login (P0 da avaliação, 12/12/2026) */
+          <Text style={[s.renova, { color: cores['texto-suave'] }]}>{FRASE_ASSINAR_NO_APP}</Text>
         ) : null}
         <View style={s.links}>
           <LinkSeda titulo="Termos" onPress={abrirTermos} />

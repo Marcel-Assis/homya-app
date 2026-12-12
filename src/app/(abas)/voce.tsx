@@ -79,7 +79,7 @@ function Cabecalho() {
       <Text style={[s.casa, { color: cores['texto-suave'] }]} numberOfLines={1}>
         {casa.name}
       </Text>
-      {/* sem planos (a web, enquanto o Plus fica escondido e liberado para todos), sem selo */}
+      {/* sem os planos ligados no painel, sem selo */}
       {ligados ? (
       <Pressable
         accessibilityRole="button"
