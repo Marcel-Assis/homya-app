@@ -1,6 +1,5 @@
 /* Compras parceladas e "pode gastar hoje" (Finanças completa, lote 1b, Gus 12/12/2026). Hoje: 12/12/2026. */
-import { avisoDasParcelas, diaDaParcela, efeitoDaCompra, gruposDeParcelas, lerParcela, nomeDaParcela, parcelasPorMes, podeGastarHoje, semParcela, valoresDasParcelas } from '../src/dados/regras/parcelas';
-import type { Fonte } from '../src/dados/regras/renda';
+import { avisoDasParcelas, diaDaParcela, efeitoDaCompra, gruposDeParcelas, lerParcela, nomeDaParcela, parcelasPorMes, semParcela, valoresDasParcelas } from '../src/dados/regras/parcelas';
 
 const brl = (v: number) => `R$ ${v}`;
 const EU = 'eu';
@@ -37,16 +36,5 @@ describe('compras parceladas', () => {
     expect(avisoDasParcelas(m, brl)).toBe('Janeiro já tem R$ 300 de parcelas, antes de qualquer compra nova.');
     expect(efeitoDaCompra(gastos, EU, '2026-12-01', 120, 10, brl)).toBe('Janeiro passa a ter R$ 420 de parcelas.');
     expect(efeitoDaCompra(gastos, EU, '2026-12-01', 120, 1, brl)).toBeNull();
-  });
-});
-
-describe('pode gastar hoje', () => {
-  const salario: Fonte = { id: 's', nome: 'Salário', jeito: 'partes', partes: [{ dia: 5, v: 2000 }, { dia: 20, v: 1100 }] };
-  it('a sobra pelos dias que faltam, dita até o próximo salário', () => {
-    expect(podeGastarHoje(800, '2026-12-12', [salario])).toEqual({ porDia: 40, dias: 8, total: 320, ate: 'o salário do dia 20' });
-  });
-  it('sem entrada até o fim do mês, até o fim do mês; sem sobra, zero', () => {
-    expect(podeGastarHoje(200, '2026-12-22', [salario])).toEqual({ porDia: 20, dias: 10, total: 200, ate: 'o fim do mês' });
-    expect(podeGastarHoje(-50, '2026-12-22', []).porDia).toBe(0);
   });
 });

@@ -22,8 +22,7 @@ import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, EtapasSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
-import { useCoach, useDividas, useFontes } from '@/dados/financas';
-import { podeGastarHoje } from '@/dados/regras/parcelas';
+import { useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -377,8 +376,6 @@ export default function Financas() {
   const [grupoMais, setGrupoMais] = useState<null | 'extrato' | 'entradas' | 'banco'>(null);
   /* fecha a janela do grupo e abre o que foi tocado */
   const doGrupo = (f: () => void) => () => (setGrupoMais(null), f());
-  const { fontes } = useFontes();
-  const posso = k === agora && !dep && !passou && !abrindoContas && M.renda > 0 && T.sobra > 0 ? podeGastarHoje(T.sobra, hoje, fontes) : null;
   /* Finanças completa (Gus 12/12/2026): as dívidas com juros e a rota, a reserva e os objetivos viram portas; "Seu caminho" diz a etapa */
   const { dividas: dividasRota } = useDividas();
   const { coach } = useCoach();
@@ -476,27 +473,6 @@ export default function Financas() {
           {/* 1. O cartão do mês (redesenho aprovado pelo Gus em 10/12/2026, print 4-financas-v3): "Falta pagar" é o número principal
               (vira "Vai sobrar" quando tudo está pago), a barra do que já foi pago, Já pago e Vai sobrar logo abaixo e, dentro do
               cartão, até 3 dívidas com a parcela, quanto falta e a barrinha */}
-          {posso ? (
-            /* 1. "Pode gastar hoje" (lote 1b, tela n3 aprovada pelo Gus em 12/12/2026 10:15Z): o que vai sobrar no mês dividido pelos
-               dias que faltam, até a próxima entrada de renda. "Falta pagar" mora na porta O mês, logo abaixo */
-            <CartaoVidro>
-              <View style={s.linhaTopo}>
-                <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>Pode gastar hoje</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Como o Homya calcula" onPress={() => setSobra(true)} hitSlop={12}>
-                  <Text style={[s.rotulo, { color: cores.ok }]}>como calculo</Text>
-                </Pressable>
-              </View>
-              <Text style={[s.numero, { color: cores.texto }]} accessibilityLiveRegion="polite">
-                {brl(posso.porDia)}
-              </Text>
-              <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`por dia até ${posso.ate} · ${brl(posso.total)} em ${posso.dias} ${posso.dias === 1 ? 'dia' : 'dias'}`}</Text>
-              {pilula ? (
-                <View style={s.pilulaAbaixo}>
-                  <Pilula tom={pilula.tom}>{pilula.texto}</Pilula>
-                </View>
-              ) : null}
-            </CartaoVidro>
-          ) : (
           <CartaoVidro>
             <View style={s.linhaTopo}>
               <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>{abrindoContas ? 'Abrindo as contas…' : destaque.rotulo}</Text>
@@ -559,7 +535,6 @@ export default function Financas() {
               </View>
             ) : null}
           </CartaoVidro>
-          )}
 
           {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
           {comIA && computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
@@ -921,7 +896,6 @@ const s = StyleSheet.create({
   valorLista: { fontSize: tam(16), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barraFundo: { height: tam(6), borderRadius: tam(3), overflow: 'hidden' },
   barraCheia: { height: tam(6), borderRadius: tam(3) },
-  pilulaAbaixo: { flexDirection: 'row', marginTop: ESPACO_SEDA[3] },
   caminhoTitulo: { fontSize: tam(17), fontFamily: FONTE.media, marginTop: ESPACO_SEDA[3] },
   caminhoDetalhe: { fontSize: tam(15), fontFamily: FONTE.regular },
   naoE: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -tam(10) },

@@ -249,7 +249,6 @@
   "/financas": {
    "funcionalidades": [
     "dinheiro",
-    "dinheiro.pode-gastar-hoje",
     "dinheiro.seda"
    ]
   },
@@ -3636,7 +3635,6 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro",
-    "dinheiro.pode-gastar-hoje",
     "dinheiro.seda"
    ]
   },
@@ -6087,8 +6085,7 @@
   "src/dados/regras/parcelas.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
-    "dinheiro.parcelas-cartao",
-    "dinheiro.pode-gastar-hoje"
+    "dinheiro.parcelas-cartao"
    ]
   },
   "src/dados/regras/partes.ts": {

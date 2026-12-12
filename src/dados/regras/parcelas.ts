@@ -1,13 +1,11 @@
-/* Compras parceladas e "pode gastar hoje" (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z).
+/* Compras parceladas (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z).
    Regras sem tela, testadas em __tests__/parcelas.test.ts.
    - A compra parcelada vira um gasto por mês (expenses.parcela = {g: o grupo, i: a parcela, n: quantas}, v217), no dia da compra de
      cada mês (o último dia quando o mês é mais curto). Pago com o cartão, cada parcela entra na fatura do mês dela, como qualquer
      gasto do cartão. O nome leva "(3/10)" para aparecer igual em toda lista.
-   - "Já tem dono nos próximos meses": a soma das parcelas dos meses seguintes, mês a mês.
-   - "Pode gastar hoje": o que vai sobrar no mês dividido pelos dias que faltam (hoje incluído), dito até a próxima entrada de renda. */
+   - "Já tem dono nos próximos meses": a soma das parcelas dos meses seguintes, mês a mês. */
 import { centavos } from './partes';
-import { diaDaParte, type Fonte } from './renda';
-import { deYmd, diasNoMes, nomeMes, somarMeses } from '@/lib/datas';
+import { diasNoMes, nomeMes, somarMeses } from '@/lib/datas';
 
 export type Parcela = { g: string; i: number; n: number };
 export type ComParcela = { id: string; user_id: string; title: string; amount: number; day: string; bill_id?: string | null; parcela?: unknown };
@@ -87,22 +85,4 @@ export function efeitoDaCompra(gastos: ComParcela[], eu: string, k: string, parc
   if (n < 2 || !(parcela > 0)) return null;
   const prox = parcelasPorMes(gastos, eu, k, 1)[0];
   return `${Maiuscula(nomeMes(prox.k))} passa a ter ${brl(centavos(prox.v + parcela))} de parcelas.`;
-}
-
-/* "Pode gastar hoje": a sobra do mês pelos dias que faltam (hoje incluído), até a próxima entrada de renda de dia certo */
-export function podeGastarHoje(sobra: number, hoje: string, fontes: Fonte[]): { porDia: number; dias: number; total: number; ate: string } {
-  const k = `${hoje.slice(0, 8)}01`;
-  const fim = diasNoMes(k),
-    d = +hoje.slice(8, 10);
-  const restantes = fim - d + 1;
-  const proximas = fontes
-    .filter(f => f.jeito !== 'cai')
-    .flatMap(f => f.partes.map(p => ({ f, dia: diaDaParte(f, p, k) })))
-    .filter(x => x.dia > hoje)
-    .sort((a, b) => a.dia.localeCompare(b.dia));
-  const prox = proximas[0];
-  const dias = prox ? Math.round((deYmd(prox.dia).getTime() - deYmd(hoje).getTime()) / 864e5) : restantes;
-  const porDia = sobra > 0 ? Math.floor((sobra / restantes) * 100) / 100 : 0;
-  const nome = prox ? (/sal[aá]rio/i.test(prox.f.nome) ? 'o salário' : prox.f.nome.toLowerCase()) : null;
-  return { porDia, dias, total: centavos(porDia * dias), ate: prox ? `${nome} do dia ${+prox.dia.slice(8, 10)}` : 'o fim do mês' };
 }

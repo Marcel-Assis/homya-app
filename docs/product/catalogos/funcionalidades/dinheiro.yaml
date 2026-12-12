@@ -414,16 +414,3 @@ funcionalidades:
       evidencia: src/components/dinheiro/Janelas.tsx#FormGasto
     regras_estado: lido-no-codigo
     estado: implementada
-  - id: dinheiro.pode-gastar-hoje
-    nome: Pode gastar hoje
-    aliases: [pode gastar hoje, quanto posso gastar, por dia, até o salário]
-    descricao: 'No mês atual, com renda e sobra prevista, o número principal de Finanças é quanto dá para gastar por dia até a próxima entrada de renda de dia certo (ou o fim do mês), com o total desses dias; "como calculo" abre a conta da sobra; "Falta pagar" fica na porta O mês (tela n3, Gus 12/12/2026 10:15Z, DEC-M-087).'
-    onde: aba Finanças, cartão do alto
-    simbolos: [src/dados/regras/parcelas.ts#podeGastarHoje, "src/app/(abas)/financas.tsx#Financas"]
-    regras:
-    - regra: Por dia = o que vai sobrar no fim do mês dividido pelos dias que faltam, hoje incluído (arredondado para baixo no centavo); "até" = a próxima parte de uma fonte de dia certo depois de hoje (o dia útil já ajustado).
-      evidencia: src/dados/regras/parcelas.ts#podeGastarHoje
-    - regra: Sem renda, com a sobra zerada ou negativa, num mês que passou ou na vista de dependente, volta o cartão de antes (Falta pagar / Vai faltar).
-      evidencia: "src/app/(abas)/financas.tsx#Financas"
-    regras_estado: lido-no-codigo
-    estado: implementada
