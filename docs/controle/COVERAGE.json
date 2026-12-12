@@ -4277,6 +4277,12 @@
     "auth"
    ]
   },
+  "src/components/entrada/BotaoGoogleWeb.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
   "src/components/entrada/PecaAoHomya.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -5258,6 +5264,12 @@
    ]
   },
   "src/dados/entrar.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/dados/entrarWeb.ts": {
    "modulo": "auth",
    "funcionalidades": [
     "auth"
@@ -6466,8 +6478,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 697,
-   "ligados": 435,
+   "total": 699,
+   "ligados": 437,
    "justificados": 189,
    "soPeloModulo": 73,
    "semClassificacao": 0
