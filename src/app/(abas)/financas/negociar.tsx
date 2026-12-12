@@ -41,13 +41,16 @@ export default function PaginaNegociar() {
   const { dividas, salvarDivida, mudarCfg } = useDividas();
   const { lista, prog } = useGuardar('tudo');
   const d = dividas.find(x => x.id === id) ?? null;
+  /* a dívida ligada a uma conta de Finanças: a conta tem o valor e as vezes dela, que a pessoa muda lá (a conta tem histórico e pagamentos) */
+  const conta = d?.g.bill_id ? (dados.contas.find(c => c.id === d.g.bill_id) ?? null) : null;
   const neg = useMemo(() => lerNegocia(d?.g.cfg?.neg), [d?.g.cfg?.neg]);
   const [janela, setJanela] = useState<{ i: number | null } | null>(null);
 
   /* o que dá por mês para esta dívida: a parcela de hoje mais o que sobra no mês; à vista, o que tem na reserva */
   const k = mesChave(),
     hoje = hojeStr();
-  const sobra = useMemo(() => Math.max(0, totalDoMes(d0, k, eu ?? '', hoje, 'tudo').sobra), [d0, k, eu, hoje]);
+  /* com sinal: no vermelho, a folga encolhe (a parcela nova só cabe se cobrir também o que falta no mês) */
+  const sobra = useMemo(() => totalDoMes(d0, k, eu ?? '', hoje, 'tudo').sobra, [d0, k, eu, hoje]);
   const reserva = lista.find(g => g.kind === 'save' && ehReserva(g.title) && podeLancar(g, eu ?? '', dados.membros));
   const naReserva = reserva ? prog(reserva).tem : 0;
   const folga = d ? minimaDe(d) + sobra : 0;
@@ -71,7 +74,7 @@ export default function PaginaNegociar() {
     const total = av.lista[i].total;
     const desfazer = salvarDivida({ nome: d.nome, falta: total, juros: 0, minimo: p.v, dia: d.dia, cfg: { neg: undefined } }, d);
     aviso(p.av ? `${d.nome}: à vista de ${real(p.v)}` : `${d.nome}: ${p.n}x de ${real(p.v)}`, { desfazer });
-    router.replace('/financas/dividas');
+    router.replace(conta ? '/financas' : '/financas/dividas');
   };
 
   return (
@@ -126,6 +129,9 @@ export default function PaginaNegociar() {
           </CartaoVidro>
         ) : null}
 
+        {av.melhor >= 0 && conta ? (
+          <Text style={[s.nota, { color: cores['texto-suave'] }]}>{`Depois de aceitar, mude também a conta “${conta.title}” em Finanças para o valor e as vezes novos.`}</Text>
+        ) : null}
         {av.melhor >= 0 ? <BotaoSeda titulo={`Aceitei a ${LETRA(av.melhor)}`} onPress={() => aceitar(av.melhor)} /> : null}
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>O Homya compara as propostas que você escreveu. Não indica banco nem empréstimo.</Text>
       </View>

@@ -50,6 +50,8 @@ export default function PaginaCoach() {
   const [porMes, setPorMes] = useState<number | null>(null);
   const [extra, setExtra] = useState<number | null>(null);
   const [outroExtra, setOutroExtra] = useState<string | null>(null);
+  const [outroPorMes, setOutroPorMes] = useState<string | null>(null);
+  const [erroPorMes, setErroPorMes] = useState<string | undefined>();
   const [erroExtra, setErroExtra] = useState<string | undefined>();
   const [montando, setMontando] = useState(false);
   const [verPorque, setVerPorque] = useState(false);
@@ -73,7 +75,7 @@ export default function PaginaCoach() {
     [pronta, k, dividas, porMes, ordem, rotativo, parcelar, extra],
   );
 
-  const recomecar = () => (setRotativo(null), setParcelar(null), setPorMes(null), setExtra(null), setOutroExtra(null), setVerPorque(false));
+  const recomecar = () => (setRotativo(null), setParcelar(null), setPorMes(null), setExtra(null), setOutroExtra(null), setOutroPorMes(null), setVerPorque(false));
   const escrever = () => (pedirFocoNoChat(), router.push('/pedir'));
 
   if (gratis)
@@ -136,7 +138,23 @@ export default function PaginaCoach() {
         {parcelar ? <Resposta>{PARCELAR.find(p => p.v === parcelar)!.titulo}</Resposta> : null}
 
         {vezDoPorMes ? <Fala>{`Quanto dá para pagar por mês, somando todas? Só as parcelas mínimas dão ${real(minimas)}.`}</Fala> : null}
-        {vezDoPorMes && porMes == null ? <Escolhas opcoes={opcoesPorMes.map(v => ({ titulo: real(v), aoTocar: () => setPorMes(v) }))} /> : null}
+        {vezDoPorMes && porMes == null ? (
+          outroPorMes == null ? (
+            <Escolhas opcoes={[...opcoesPorMes.map(v => ({ titulo: real(v), aoTocar: () => setPorMes(v) })), { titulo: 'Outro valor', aoTocar: () => setOutroPorMes('') }]} />
+          ) : (
+            <View>
+              <Campo rotulo="Quanto por mês (R$)" value={outroPorMes} onChangeText={t => (setOutroPorMes(t), setErroPorMes(undefined))} mascara="decimal" placeholder="0,00" erro={erroPorMes} autoFocus />
+              <BotaoSeda
+                titulo="Pronto"
+                onPress={() => {
+                  const v = lerValor(outroPorMes);
+                  if (v == null || Number.isNaN(v) || v < minimas) return setErroPorMes(`Escreva ${real(minimas)} ou mais (a soma das mínimas).`);
+                  setPorMes(v);
+                }}
+              />
+            </View>
+          )
+        ) : null}
         {porMes != null ? <Resposta>{real(porMes)}</Resposta> : null}
 
         {porMes != null ? <Fala>Vai entrar algum dinheiro extra, como 13º, férias ou restituição?</Fala> : null}
