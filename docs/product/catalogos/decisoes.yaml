@@ -1736,7 +1736,7 @@ decisoes:
   - perfil
   estado: aprovada pelo proprietário
   revisar_quando: Se assinar durante o presente gerar reclamação de cobrança antes da hora.
-- id: DEC-M-110
+- id: DEC-M-115
   quem: Gus
   datas:
   - 12/12/2026
