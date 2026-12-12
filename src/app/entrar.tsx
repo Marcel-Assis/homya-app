@@ -15,7 +15,9 @@
    embaixo, as três promessas curtas (o seu fica com você, sem anúncios, leve ou apague tudo) e os termos.
    Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, print e1-entrada-1, DEC-M-104): a Abertura de cinco cartões saiu; esta é a
    1ª das 3 telas: "Adeus cobrança no grupo da casa", o que o Homya faz numa frase, Apple, Google, e-mail e "Entrar com o código"
-   (o código fica guardado até as boas-vindas, que já abrem em "entrar na casa"). */
+   (o código fica guardado até as boas-vindas, que já abrem em "entrar na casa").
+   Vender o Plus com a Finanças (Gus 12/12/2026 11:42, print v1-abertura): no alto, dois cartões de exemplo (a luz paga e o Seu plano com o
+   mês livre das dívidas, marcado Plus; CartoesDaEntrada) e, na frase de baixo, o dinheiro do mês com um plano. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
@@ -29,6 +31,7 @@ import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { AbasSeda, Botao, Campo, FundoLuz, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
 import { MarcaHomya } from '@/components/entrada/Abertura';
+import { CartoesDaEntrada } from '@/components/entrada/CartoesDaEntrada';
 import { guardarConvite } from '@/dados/conviteLink';
 import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
 import { loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
@@ -174,14 +177,18 @@ export default function Entrar() {
           flexGrow: 1,
         }}>
         {!confirmar && !comEmail ? (
-          <View className="mb-6">
+          <View className="mb-6 flex-1">
+            <View className="mt-6">
+              <CartoesDaEntrada />
+            </View>
+            <View className="min-h-8 flex-1" />
             <MarcaHomya />
             {/* a 1ª das 3 telas da entrada (print e1-entrada-1): a dor que o Homya resolve, numa frase */}
             <Texto estilo="chamada" className="mt-6" accessibilityRole="header">
               Adeus cobrança no grupo da casa
             </Texto>
             <Texto estilo="corpo" tom="suave" className="mt-3">
-              Contas, tarefas e compras de quem mora junto. Quando alguém paga, a casa toda fica sabendo.
+              Contas, tarefas e compras de quem mora junto. E o dinheiro do mês com um plano, até sair das dívidas.
             </Texto>
           </View>
         ) : (
@@ -304,7 +311,6 @@ export default function Entrar() {
                 <Botao titulo="Recebeu um convite? Entrar com o código" tipo="texto" icone={KeyRound} onPress={() => setComCodigo(true)} />
               )}
             </View>
-            <View className="min-h-8 flex-1" />
             </>
             ) : (
             <View className="mb-6">

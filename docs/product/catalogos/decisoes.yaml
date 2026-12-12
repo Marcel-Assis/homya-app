@@ -1904,6 +1904,18 @@ decisoes:
   - perfil
   estado: aprovada pelo proprietário
   revisar_quando: Se o webhook da loja passar a demorar mais de 1 minuto com frequência.
+- id: DEC-M-117
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Vender o Plus com a Finanças" (projeto Homya): pedido do Gus às 13:50Z ("finanças está com uma base muito forte pra vender o plus") e "ok" às 14:42Z aos prints project-files/plus-com-financas/v1 (v1 a v5)'
+  texto: 'A Finanças vende o Plus: a 1ª tela da entrada mostra dois cartões de exemplo (a luz paga e o Seu plano com o mês livre das dívidas, marcado Plus); as boas-vindas ganham "O dinheiro do mês", com o objetivo do check-up em pílulas, e a 3ª tela mostra o presente com a data e leva ao check-up já com o objetivo; a página do Plus começa pelo dinheiro com os números da pessoa (mês livre das dívidas, juros que deixa de pagar, Seu plano) e o que ela perde no Grátis; a Finanças no Grátis, depois do presente, mostra "O seu plano está guardado" com "Voltar ao Plus". Sem número, um exemplo marcado como exemplo. Planos e preços não mudam.'
+  modulos:
+  - onboarding
+  - plus
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a aba Funil mostrar que quem escolhe "O dinheiro do mês" não faz o check-up, ou que a página do Plus converte menos que antes.
 - id: DEC-M-118
   quem: Gus
   datas:
@@ -1914,3 +1926,17 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se a pessoa sentir falta de uma ideia que usou e quiser vê-la de novo antes.
+- id: DEC-M-116
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok")'
+  texto: 'Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um passo por vez com o valor pronto (hábito: tipo e depois só o essencial; Registrar compra: só "Quanto foi"). Escrever numa frase preenche as pílulas. Quem vê continua à vista (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar uma opção que ficou em Mais detalhes, ou se uma pílula pronta errar o padrão com frequência.

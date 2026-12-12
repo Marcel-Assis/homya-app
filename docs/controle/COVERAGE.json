@@ -4524,6 +4524,13 @@
     "dinheiro.plano"
    ]
   },
+  "src/components/dinheiro/ResumoDoPlus.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plus",
+    "plus"
+   ]
+  },
   "src/components/dinheiro/Revisao.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4551,6 +4558,12 @@
    ]
   },
   "src/components/entrada/BotaoGoogleWeb.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/CartoesDaEntrada.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -4698,6 +4711,12 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
+   ]
+  },
+  "src/components/eu/DestinoDepois.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
    ]
   },
   "src/components/eu/EscolherFundo.tsx": {
@@ -4895,6 +4914,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil.ajuda"
+   ]
+  },
+  "src/components/eu/blocoDoDinheiro.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/campos.tsx": {
@@ -5186,7 +5211,9 @@
   },
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/MarcaIA.tsx": {
    "modulo": "design-system",
@@ -5219,6 +5246,12 @@
    ]
   },
   "src/components/ui/PilulasEscolha.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
+  "src/components/ui/PilulasProntas.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.seda"
@@ -5545,6 +5578,12 @@
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
+   ]
+  },
+  "src/dados/destinoDepois.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
    ]
   },
   "src/dados/diaDois.ts": {
@@ -6860,10 +6899,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 741,
-   "ligados": 468,
+   "total": 747,
+   "ligados": 475,
    "justificados": 200,
-   "soPeloModulo": 73,
+   "soPeloModulo": 72,
    "semClassificacao": 0
   }
  }

@@ -314,9 +314,9 @@ funcionalidades:
   - id: dinheiro.plus
     nome: Finanças no Plus (prévia do módulo no Grátis)
     aliases: [finanças no plus, prévia de finanças, trava de finanças]
-    descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043).
+    descricao: No Grátis a aba mostra a prévia do módulo inteiro, com os dados da casa quando há e exemplo quando não há, e o convite do teste; contas e gastos saem do Hoje, do +, das compras e dos pedidos. Nada é apagado (DEC-M-043); depois do presente, quem montou dívidas ou o plano vê no alto "O seu plano está guardado" com o mês livre das dívidas (ou o Seu plano) e "Voltar ao Plus" (DEC-M-117).
     onde: aba Dinheiro no Grátis
-    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas, src/dados/regras/resultadoPlus.ts#textoGuardados, src/dados/regras/resultadoPlus.ts#guardadoDaCasa, src/dados/regras/resultadoPlus.ts#quemPagouNoMes]
+    simbolos: [src/components/dinheiro/FinancasNoPlus.tsx#FinancasNoPlus, src/components/dinheiro/ResumoDoPlus.tsx#CartaoSeuPlano, src/dados/perfil.ts#useFinancas, src/dados/regras/planos.ts#financasLiberadas, src/dados/regras/resultadoPlus.ts#textoGuardados, src/dados/regras/resultadoPlus.ts#guardadoDaCasa, src/dados/regras/resultadoPlus.ts#quemPagouNoMes]
     regras:
     - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
       evidencia: src/dados/regras/planos.ts#financasLiberadas

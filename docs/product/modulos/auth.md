@@ -29,13 +29,13 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (9 arquivos, 1132 linhas)
+## Código (9 arquivos, 1138 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/entrar.tsx` | 395 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
+| `src/app/entrar.tsx` | 401 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
 | `src/dados/sessao.tsx` | 255 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 186 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle, appleNoAparelho, … |
 | `src/dados/entrarWeb.ts` | 106 | Entrar com Google e Apple no site (homya.app) sem passar pela página do Supabase (Gus 12/12/2026: | GOOGLE_ID_WEB, APPLE_ID_WEB, loginDiretoNaWeb, carregarScript, novoNonce, entrarComTokenDoGoogle, prepararAppleNaWeb, entrarComAppleNaWeb |
