@@ -15,6 +15,7 @@ import type { NotaSemana } from './regras/habitos/mes';
 import type { Presente, Stats } from './regras/perfil';
 import { infoDe, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
+import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
 import type { ModeloTarefa } from './regras/tarefas';
@@ -306,6 +307,11 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('duo_missions').select('*').gte('ws', somarDias(hojeStr(), -14)),
     m => ({ missoes: m.map(x => ({ ...x, ws: dia(x.ws) })) }),
   ),
+  /* as duplas de hábito (v224): o RLS já traz só as da pessoa; as que acabaram há mais de 30 dias ficam fora */
+  duplas: uma<Dupla[]>(
+    () => supabase.from('habit_duos').select('*').or(`status.in.(open,active),updated_at.gte.${somarDias(hojeStr(), -30)}`).limit(200),
+    d => ({ duplas: d }),
+  ),
   notas: uma<Nota[]>(
     () => supabase.from('notes').select('*').order('created_at').limit(1000),
     n => ({ notas: n.map(x => ({ ...x, due_on: x.due_on ? dia(x.due_on) : null })) }),
@@ -412,6 +418,7 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   house_votes: d => d.votos,
   house_posts: d => d.recados,
   duo_missions: d => d.missoes,
+  habit_duos: d => d.duplas,
   notes: d => d.notas,
   movies: d => d.filmes,
 };

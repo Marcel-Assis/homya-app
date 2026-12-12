@@ -1117,6 +1117,25 @@ async function onFeedbackReply(r: any) {
   return { sent: await sendTo([r.user_id], { title: r.kind === "equipe" ? "Mensagem da equipe Homya" : "Resposta da equipe Homya", body, tag: "resposta-" + r.id, url: "./?resposta=1", renotify: true }) };
 }
 
+// fazer um hábito junto (v224): convite e aceite são diretos; a força entra em "metas" (respeita o que a pessoa desligou e o silêncio).
+// Confere tudo pela linha do banco: quem manda é da dupla, quem recebe é o outro, e o estado bate com o tipo.
+async function onDupla(r: any, actor: string | null) {
+  if (!r?.id || !actor) return { sent: 0 };
+  const { data: d } = await sb.from("habit_duos").select("id, household_id, created_by, partner, title, status, cheer_a, cheer_b").eq("id", r.id).maybeSingle();
+  if (!d || ![d.created_by, d.partner].includes(actor)) return { sent: 0, ignored: "autor não é da dupla" };
+  const h = await houseOf(d.household_id); if (!h) return { sent: 0 };
+  const mem = await membersOf(h.id), outro = actor === d.created_by ? d.partner : d.created_by;
+  if (!mem.some((m) => m.user_id === outro)) return { sent: 0, ignored: "destinatário saiu da casa" };
+  const who = nameOf(mem.find((m) => m.user_id === actor)?.display_name);
+  if (r.tipo === "convite" && d.status === "open" && actor === d.created_by)
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaConvite(who, d.title), tag: `dupla-${d.id}`, url: "./?aba=goals" }, null, `dupla-${d.id}`) };
+  if (r.tipo === "aceite" && d.status === "active" && actor === d.partner)
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaAceite(who, d.title), tag: `dupla-${d.id}`, url: "./?aba=goals" }, null, `dupla-${d.id}`) };
+  if (r.tipo === "forca" && d.status === "active" && (actor === d.created_by ? d.cheer_a : d.cheer_b) === dayIn())
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaForca(who, d.title), tag: `forca-${d.id}`, url: "./?aba=goals" }, "metas", `forca-${d.id}`) };
+  return { sent: 0, ignored: "estado não bate" };
+}
+
 async function onTest(req: Request) {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data, error } = await sb.auth.getUser(token);
@@ -1144,6 +1163,7 @@ Deno.serve(async (req) => {
     if (body.type === "post") return json(await onPost(body.record));
     if (body.type === "feedback") return json(await onFeedback(body.record));
     if (body.type === "feedback_reply") return json(await onFeedbackReply(body.record));
+    if (body.type === "dupla") return json(await onDupla(body.record, body.actor ?? null));
     if (body.type === "billpaid") return json(await onBillPaid(body.record, body.actor ?? null));
     if (body.type === "weekresult") return json({ sent: 0, moved: "resumo de segunda" }); // agendamento antigo, até a migração v49
     if (body.type === "evening") return json(await evening(String(body.slot ?? "")));

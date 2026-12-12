@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (183 arquivos, 17347 linhas)
+## Código (184 arquivos, 17511 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -27,8 +27,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/mcp-pessoal.test.ts` | 473 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
+| `__tests__/h2-chat.test.ts` | 386 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
-| `__tests__/h2-chat.test.ts` | 374 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
@@ -41,12 +41,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/p1-somas.test.ts` | 174 | P1 da avaliação (Gus 12/12/2026): |  |
 | `__tests__/cartao-da-ia.test.ts` | 172 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/boasvindas.test.ts` | 168 | Boas-vindas: |  |
+| `testes-web/dados.js` | 166 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
-| `testes-web/dados.js` | 159 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
+| `__tests__/dupla.test.ts` | 145 | Fazer um hábito junto (Gus 12/12/2026, DEC-M-121 e DEC-M-122): |  |
 | `__tests__/plus-dois-planos.test.ts` | 143 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/liga-mensal.test.ts` | 121 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/redesenho-etapa1.test.ts` | 118 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
-| `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
-| … | | +143 arquivos | |
+| … | | +144 arquivos | |
 
 ## Testes
 

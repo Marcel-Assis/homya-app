@@ -25,6 +25,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
 import { FraseDaEvolucao, SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
+import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
@@ -175,6 +176,9 @@ export default function Eu() {
         ) : null}
         </AlvoPasseio>
         <SuaEvolucao itens={evo} />
+
+        {/* o convite para fazer um hábito junto (DEC-M-121), numa linha só, logo abaixo do cartão dos hábitos */}
+        {ctx ? <ConvitesDaDupla c={ctx} /> : null}
 
         {comIA && computador ? <CartaoSugestaoIA tela="pessoal" /> : null}
 

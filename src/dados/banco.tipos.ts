@@ -1176,6 +1176,85 @@ export type Database = {
         }
         Relationships: []
       }
+      habit_duos: {
+        Row: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          cheer_a?: string | null
+          cheer_b?: string | null
+          created_at?: string
+          created_by: string
+          goal_a: string
+          goal_b?: string | null
+          household_id: string
+          id?: string
+          kind: string
+          partner: string
+          status?: string
+          title: string
+          updated_at?: string | null
+          view_a?: Json | null
+          view_b?: Json | null
+        }
+        Update: {
+          accepted_at?: string | null
+          cheer_a?: string | null
+          cheer_b?: string | null
+          created_at?: string
+          created_by?: string
+          goal_a?: string
+          goal_b?: string | null
+          household_id?: string
+          id?: string
+          kind?: string
+          partner?: string
+          status?: string
+          title?: string
+          updated_at?: string | null
+          view_a?: Json | null
+          view_b?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habit_duos_goal_a_fkey"
+            columns: ["goal_a"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "habit_duos_goal_b_fkey"
+            columns: ["goal_b"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "habit_duos_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       house_contribs: {
         Row: {
           amount: number
@@ -4407,6 +4486,92 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "duo_missions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dupla_convidar: {
+        Args: { p_goal: string; p_id?: string; p_partner: string }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dupla_forca: { Args: { p_id: string }; Returns: boolean }
+      dupla_mostrar: {
+        Args: { p_id: string; p_resumo: Json }
+        Returns: undefined
+      }
+      dupla_responder: {
+        Args: { p_goal?: string; p_id: string; p_sim: boolean }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dupla_sair: {
+        Args: { p_id: string }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
           isOneToOne: true
           isSetofReturn: false
         }

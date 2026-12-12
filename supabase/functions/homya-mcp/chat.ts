@@ -507,7 +507,7 @@ export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknow
 export type Executar = (bloco: string, args: Json) => Promise<{ text: string; isError: boolean }>;
 
 /** aoTexto recebe a volta e o pedaço: cada volta com a IA escreve do zero, e o app mostra a última que tem texto (a mesma regra do texto final). */
-export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void }): Promise<Resultado> {
+export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void; parou?: () => boolean }): Promise<Resultado> {
   const system = [
     { type: 'text', text: INSTRUCOES, cache_control: { type: 'ephemeral' } },
     /* de onde a pessoa abriu o chat vem do app, não do contexto: por isso é instrução, fora do <contexto> (que é só dado) */
@@ -524,6 +524,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   let fontes: Fonte[] = [], achadas: Fonte[] = [];
   let cobrou = false;
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
+    if (o.parou?.()) break; // a pessoa tocou em parar: nenhuma volta nova com a IA (a que já ia termina e é paga)
     const r = await o.ia({ system, messages: comCacheNoFim(messages), tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
     /* o lido do cache custa 1/10 (preço da Anthropic); a escrita no cache custa 1,25x e entra como entrada normal (a conta fica do lado seguro) */
     tin += r.usage.input_tokens + (r.usage.cache_creation_input_tokens ?? 0);
