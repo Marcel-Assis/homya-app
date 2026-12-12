@@ -54,22 +54,41 @@ type AppleJS = {
   };
 };
 
-/* Apple: a janelinha da Apple aberta pelo homya.app (usePopup), com o nosso botão de sempre */
+/* Apple: a janelinha da Apple aberta pelo homya.app (usePopup), com o nosso botão de sempre.
+   O navegador só deixa abrir a janelinha logo depois do toque: por isso o script, o nonce e o init ficam prontos antes
+   (prepararAppleNaWeb, chamado ao abrir a tela), e o toque chama o signIn sem esperar nada. Janelinha bloqueada: caminho antigo. */
+const SCRIPT_APPLE = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_BR/appleid.auth.js';
+let appleNaMao: { AppleID: AppleJS; cru: string } | null = null;
+let preparando: Promise<void> | null = null;
+
+export function prepararAppleNaWeb(): Promise<void> {
+  if (appleNaMao) return Promise.resolve();
+  preparando ??= (async () => {
+    await carregarScript(SCRIPT_APPLE);
+    const AppleID = (window as unknown as { AppleID?: AppleJS }).AppleID;
+    if (!AppleID) throw new Error('sem AppleID');
+    const n = await novoNonce();
+    AppleID.auth.init({ clientId: APPLE_ID_WEB, scope: 'name email', redirectURI: window.location.origin, usePopup: true, nonce: n.resumo });
+    appleNaMao = { AppleID, cru: n.cru };
+  })().finally(() => {
+    preparando = null;
+  });
+  return preparando;
+}
+
 export async function entrarComAppleNaWeb(): Promise<Resultado | null> {
-  try {
-    await carregarScript('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_BR/appleid.auth.js');
-  } catch {
-    return null; // sem o script da Apple, a tela segue pelo caminho antigo
+  const pronto = appleNaMao;
+  if (!pronto) {
+    // ainda não ficou pronto (internet lenta, script bloqueado): segue pelo caminho antigo e deixa pronto para a próxima
+    prepararAppleNaWeb().catch(() => {});
+    return null;
   }
-  const AppleID = (window as unknown as { AppleID?: AppleJS }).AppleID;
-  if (!AppleID) return null;
-  const n = await novoNonce();
-  AppleID.auth.init({ clientId: APPLE_ID_WEB, scope: 'name email', redirectURI: window.location.origin, usePopup: true, nonce: n.resumo });
+  appleNaMao = null; // cada nonce vale uma vez
   try {
-    const r = await AppleID.auth.signIn();
+    const r = await pronto.AppleID.auth.signIn(); // sem nenhum await antes: a janelinha abre no mesmo toque
     const token = r.authorization?.id_token;
     if (!token) return { erro: 'A Apple não confirmou a entrada. Tente de novo.' };
-    const s = await supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce: n.cru });
+    const s = await supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce: pronto.cru });
     if (s.error) return errou('Apple');
     // a Apple só manda o nome na primeira vez: ele vai para o cadastro, como no iPhone
     const nome = [r.user?.name?.firstName, r.user?.name?.lastName].filter(Boolean).join(' ');
@@ -77,6 +96,10 @@ export async function entrarComAppleNaWeb(): Promise<Resultado | null> {
     return {};
   } catch (e) {
     const c = String((e as { error?: string })?.error ?? '');
-    return c === 'popup_closed_by_user' || c === 'user_cancelled_authorize' ? {} : errou('Apple');
+    if (c === 'popup_closed_by_user' || c === 'user_cancelled_authorize') return {};
+    if (c === 'popup_blocked_by_browser') return null; // o navegador barrou a janelinha: caminho antigo
+    return errou('Apple');
+  } finally {
+    prepararAppleNaWeb().catch(() => {}); // nonce novo para a próxima tentativa
   }
 }

@@ -762,6 +762,7 @@
   "src/dados/entrar.ts#entrarComSenha": ["src/app/entrar.tsx#Entrar","src/app/entrar.tsx#Entrar.enviar"],
   "src/dados/entrar.ts#esqueciSenha": ["src/app/entrar.tsx#Entrar","src/app/entrar.tsx#Entrar.esqueci"],
   "src/dados/entrarWeb.ts#loginDiretoNaWeb": ["src/app/entrar.tsx#Entrar","src/dados/entrar.ts#entrarComApple"],
+  "src/dados/entrarWeb.ts#prepararAppleNaWeb": ["src/app/entrar.tsx#Entrar"],
   "src/dados/supabase.ts#configurado": ["src/app/entrar.tsx#Entrar","src/dados/sessao.tsx#SessaoProvider"],
   "src/tema/largura.ts#LARGURA_DA_ENTRADA": ["src/app/entrar.tsx#Entrar","src/components/entrada/Abertura.tsx#Abertura"],
   "src/dados/homya2.ts#esquecerConsentimento": ["src/app/oauth/consent.tsx#Consentimento"],

@@ -27,7 +27,7 @@ import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { AbasSeda, Botao, Campo, FundoLuz, Icone, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
 import { Abertura, ABERTURA_VISTA, MarcaHomya } from '@/components/entrada/Abertura';
 import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
-import { loginDiretoNaWeb } from '@/dados/entrarWeb';
+import { loginDiretoNaWeb, prepararAppleNaWeb } from '@/dados/entrarWeb';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { gravar, ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
@@ -161,6 +161,11 @@ export default function Entrar() {
     if (r.erro) setErro({ geral: r.erro });
     else setAviso('Se houver um cadastro com esse e-mail, você receberá um link. Abra no mesmo aparelho e navegador para criar uma nova senha.');
   };
+
+  // a janelinha da Apple só abre no mesmo toque: o script e o nonce ficam prontos assim que a tela abre
+  useEffect(() => {
+    if (Platform.OS === 'web' && loginDiretoNaWeb()) prepararAppleNaWeb().catch(() => {});
+  }, []);
 
   const umToque = async (qual: 'apple' | 'google') => {
     setErro({});
