@@ -1850,3 +1850,14 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se muita gente desligar a chave "Ideias da Mya", ou se os avisos da Mya tocados converterem pouco para o Plus.
+- id: DEC-M-110
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 13:51Z: "sim" para começar o lote 4; telas m1 e m2 aprovadas às 09:50Z ("os prints ficaram muito bons"), n4 às 10:15Z ("de resto ok") e a proposta às 09:53Z'
+  texto: 'A Mya como coach das dívidas (só no Plus): uma conversa de toques (rotativo, parcelar a fatura, quanto por mês, dinheiro extra) monta a rota mês a mês até o mês de ficar livre; "Usar esta rota" grava o valor por mês e a ordem. Negociar dívida: as 3 perguntas antes de aceitar e até 4 propostas comparadas pelo total e pelo que cabe no mês ou na reserva; "Aceitei" muda a dívida com Desfazer. Tudo por regra, sem gastar pedidos; a Mya nunca indica banco, empréstimo ou investimento.'
+  modulos:
+  - dinheiro
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas quiserem conversar de verdade com a Mya sobre as dívidas (aí a rota passa a ser um bloco do chat), ou se o "Aceitei" levar a dívidas mal anotadas.

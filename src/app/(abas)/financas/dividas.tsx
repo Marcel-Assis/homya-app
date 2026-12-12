@@ -9,7 +9,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { BotaoSeda, Campo, CartaoVidro, DeslizarSeda, DivisorSeda, JanelaSeda, LinhaPorta, LinhaSeda, Pilula, PilulasEscolha, SecaoSeda, useAviso } from '@/components/ui';
+import { Mya } from '@/components/ui/mya';
 import { Tela } from '@/components/ui/Tela';
+import { ChevronRight } from 'lucide-react-native';
 import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
 import { useDados } from '@/dados/dados';
 import { gruposDeParcelas, mesDaFatura, parcelasPorMes } from '@/dados/regras/parcelas';
@@ -139,6 +141,18 @@ export default function PaginaDividas() {
             </View>
           ) : null}
         </View>
+
+        {/* a ideia da Mya numa linha (DEC-M-066): a conversa que monta a rota (lote 4, telas m1/m2; Plus) */}
+        <CartaoVidro>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/financas/coach')} style={({ pressed }) => [s.mya, pressed && { opacity: 0.6 }]}>
+            <Mya tamanho={36} parada />
+            <View style={s.flex}>
+              <Text style={[s.myaTitulo, { color: cores.texto }]}>Sair das dívidas com a Mya</Text>
+              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>ela monta a sua rota em poucas perguntas</Text>
+            </View>
+            <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+          </Pressable>
+        </CartaoVidro>
 
         <CartaoVidro>
           <View style={s.linhaTopo}>
@@ -324,6 +338,9 @@ function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar
         <BotaoSeda titulo="Salvar" onPress={salvar} />
         {d ? <BotaoSeda titulo="Quitei esta dívida" contorno onPress={quitei} /> : null}
         {d ? (
+          <LinhaSeda titulo="Negociar esta dívida" detalhe="comparar as propostas do banco ou da loja" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/negociar', params: { id: d.id } }))} />
+        ) : null}
+        {d ? (
           <LinhaSeda titulo="Pagamentos e histórico" detalhe="anotar um pagamento, excluir a dívida" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/objetivo/[id]', params: { id: d.id } }))} />
         ) : null}
       </View>
@@ -351,6 +368,8 @@ const s = StyleSheet.create({
   aviso: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   pausa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[2] },
   exclamacao: { fontSize: tam(22), fontFamily: FONTE.media },
+  mya: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 52 },
+  myaTitulo: { fontSize: tam(17), fontFamily: FONTE.media },
   porque: { minHeight: 44, justifyContent: 'center' },
   porqueTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   porqueAberto: { marginTop: ESPACO_SEDA[3] },

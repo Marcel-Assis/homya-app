@@ -471,3 +471,20 @@ funcionalidades:
       evidencia: src/dados/regras/mesFlexivel.ts#limitesSugeridos
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.coach-negociar
+    nome: Sair das dívidas com a Mya e Negociar dívida
+    aliases: [coach, mya coach, rota das dívidas, sair das dívidas, negociar, negociar dívida, propostas, rotativo, parcelar a fatura, aceitei a proposta]
+    descricao: 'Lote 4 da Finanças completa (telas m1, m2 e n4, Gus 12/12/2026, DEC-M-110). Sair das dívidas com a Mya (Plus) - conversa de toques que pergunta do rotativo (e mostra quanto custam R$ 100 em 1 ano), se o banco ofereceu parcelar a fatura, quanto dá por mês e se entra dinheiro extra; depois mostra a rota mês a mês com "livres em" e o efeito do extra. Negociar - as 3 perguntas antes de aceitar e até 4 propostas (em vezes ou à vista), com os selos melhor, mais cara e não dá e a frase da diferença.'
+    onde: Finanças › Dívidas › Sair das dívidas com a Mya (/financas/coach); Finanças › Dívidas › (dívida) › Negociar esta dívida (/financas/negociar?id=)
+    simbolos: ["src/app/(abas)/financas/coach.tsx#PaginaCoach", "src/app/(abas)/financas/negociar.tsx#PaginaNegociar", src/dados/regras/coach.ts#rotaDaMya, src/dados/regras/coach.ts#avaliarPropostas, src/dados/regras/coach.ts#custoDoRotativo, src/dados/financas.ts#useDividas]
+    regras:
+    - regra: 'A pergunta do rotativo só aparece se há dívida com juros de 8% ao mês ou mais; com rotativo, a ordem é juros mais altos primeiro e o 1º passo é perguntar o juro de parcelar a fatura e comparar o total. Os valores por mês em um toque partem das mínimas (1,2x, 1,5x, 2x, de 50 em 50) e do valor já salvo.'
+      evidencia: src/dados/regras/coach.ts#rotaDaMya
+    - regra: '"Usar esta rota" grava porMes e ordem no money_coach com Desfazer; "Mudar algo" refaz as perguntas. A Mya só conversa por regra (sem pedido à IA) e nunca indica banco, empréstimo ou investimento. No Grátis, um exemplo da conversa e o convite do Plus.'
+      evidencia: "src/app/(abas)/financas/coach.tsx#PaginaCoach"
+    - regra: 'Proposta em vezes cabe se a parcela for até a parcela de hoje mais o que sobra no mês; à vista cabe se a reserva (em que a pessoa pode lançar) cobre. A melhor é a de menor total entre as que cabem; a mais cara, a de maior total entre as outras que cabem.'
+      evidencia: src/dados/regras/coach.ts#avaliarPropostas
+    - regra: 'As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer.'
+      evidencia: "src/app/(abas)/financas/negociar.tsx#PaginaNegociar"
+    regras_estado: lido-no-codigo
+    estado: implementada
