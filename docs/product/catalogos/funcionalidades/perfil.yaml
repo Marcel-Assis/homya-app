@@ -39,6 +39,8 @@ funcionalidades:
     regras:
     - regra: 'Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho.'
       evidencia: src/dados/conta.ts#excluirCadastro
+    - regra: 'Sair das casas, avisos e preferências vai numa transação só no banco (excluir_dados_da_conta, v218; IA-006, P2 da avaliação): ou vai tudo, ou nada, e quem está em várias casas nunca fica com a exclusão pela metade. O login é apagado depois; repetir a exclusão termina o que faltou.'
+      evidencia: supabase/functions/account/index.ts
     - regra: Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra.
       evidencia: src/dados/regras/exportar.ts#meusDados
     - regra: 'Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. O banco recusa criar ciclo, humor ou remédio sem o aceite (gatilhos da v220), venha da Mya ou do conector; o aceite do aparelho é conferido com o banco quando há internet. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação.'
@@ -280,7 +282,7 @@ funcionalidades:
     nome: Funciona sem internet (fila e leitura por partes)
     aliases: [offline, sincronização, fila, sem internet]
     descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida.
-    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
+    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/fila.ts#usarAMinha, src/dados/fila-regras.ts#novoVisto, src/components/SeloRede.tsx#AvisoDaRecusa, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
     regras:
@@ -296,6 +298,8 @@ funcionalidades:
       evidencia: src/dados/fila.ts#reenvioSemDobro
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar
+    - regra: 'Dois moradores mudando a mesma tarefa ou conta (F-027, P2 da avaliação): a mudança leva o updated_at que a tela tinha e só vale se ninguém mudou a linha depois. Se outra pessoa mudou antes, a dela fica, a tela relê e aparece "Outra pessoa da casa mudou esta tarefa antes de você. Ficou a versão dela.", com "Usar a minha". As próximas mudanças da mesma pessoa na mesma linha comparam com o updated_at novo, e o reenvio não compara (não é conflito consigo mesma).'
+      evidencia: src/dados/fila-regras.ts#conflitou
     - regra: Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário.
       evidencia: src/dados/fila.ts#tirarDaFila
     - regra: Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo.

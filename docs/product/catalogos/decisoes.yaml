@@ -1711,6 +1711,28 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se o aceite atrapalhar quem já usa esses hábitos, ou se a orientação jurídica pedir outra forma.
+- id: DEC-M-092
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial)'
+  texto: 'O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cada tela. Fica no Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. Nada em reais nas telas que saem do app.'
+  modulos:
+  - hoje
+  estado: aprovada (Gus 12/12/2026 10:57Z, prints v2 no thread)
+  revisar_quando: Se a ideia por regra se repetir demais, ou se o resumo precisar do texto da Mya.
+- id: DEC-M-093
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco)'
+  texto: 'Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e plan_until (v218). O "a partir de R$ X" do botão do presente fica fixo em R$ 18,33 (Plus Casa no anual), revisado por teste. Planos e preços não mudam.'
+  modulos:
+  - sync
+  - plus
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aviso de conflito aparecer sem motivo, ou se o preço do Plus Casa mudar.
 - id: DEC-M-104
   quem: Gus
   datas:

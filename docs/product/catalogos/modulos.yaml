@@ -73,7 +73,7 @@ modulos:
     nome: Hoje
     doc: docs/product/modulos/hoje.md
     termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido]
-    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
+    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/resumo.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
   - id: compras
     nome: Compras
     doc: docs/product/modulos/compras.md
