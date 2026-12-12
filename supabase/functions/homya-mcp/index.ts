@@ -13,7 +13,7 @@ import {
 import { chamar, texto, type Ctx } from "./executar.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -56,6 +56,17 @@ const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome própri
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
 // teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
+/* o teto de cada casa no mês (P1 da avaliação, Gus 12/12/2026): uma casa que usa muito pausa só a ela, e não a Mya de todo mundo.
+   US$ 2,50 cobre com folga os 300 pedidos do Plus Casa (perto de US$ 0,007 cada); o teto geral fica só como freio de segurança */
+const TETO_CASA = Number(Deno.env.get("HOMYA_CHAT_TETO_CASA_MICRO") ?? 2_500_000);
+/** A reserva de um pedido com o teto da casa (v215). Antes de a v215 entrar no banco, a função antiga não conhece p_teto_casa:
+    aí reserva sem ele, para a Mya não parar entre a publicação e a migração. */
+// deno-lint-ignore no-explicit-any
+async function reservarPedido(admin: any, args: Record<string, unknown>) {
+  const r = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA });
+  if (r.error && (r.error.code === "PGRST202" || /p_teto_casa/.test(r.error.message ?? ""))) return await admin.rpc("assistente_ia_reservar_pedido", args);
+  return r;
+}
 const RESERVA_CHAT = 100_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando alto, contexto maior e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
@@ -497,7 +508,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!resumo) return resp({ error: "resumo inválido" }, 400);
     if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
     const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
+    const { data: cotaS, error: eS } = await reservarPedido(adminS, {
       p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
     });
     if (eS || !cotaS) return resp({ error: "A Mya está fora do ar agora." }, 503);
@@ -536,7 +547,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
-  const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
+  const { data: cota, error: eRes } = await reservarPedido(admin, {
     p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
@@ -569,14 +580,19 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       ]);
       // do mês passado só o total e o total por tipo (as duas primeiras linhas): o bastante para comparar
       const resumoDoMesPassado = gastosAntes.split("\n").slice(0, 2).join("\n");
-      const contexto = blocoDeContexto(c.hoje, agora || "?", [
+      // menos dados por pedido (P1, 12/12/2026): o que é de outro assunto vai curto, com a dica do bloco que lê o resto
+      const foco = assuntosDoPedido(mensagens[mensagens.length - 1]?.texto ?? "", typeof corpo.de === "string" ? corpo.de : null);
+      const contexto = blocoDeContexto(c.hoje, agora || "?", partesNoAssunto([
         ["O que a pessoa pediu para lembrar", memoria], ["Conversas recentes com você (do aparelho dela)", recentes, 2500],
-        ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia, 6000, "ver_dia"],
-        ["Feito nos últimos 7 dias", feitas, 5000, "ver_tarefas (situacao feitas)"], ["Próximos 7 dias", proximos, 6000, "ver_periodo"],
-        ["Tarefas abertas", abertas, 14000, "ver_tarefas com busca"], ["Quem faz o quê na casa (30 dias)", divisao, 3000, "ver_divisao"],
-        ["Contas do mês", contas, 6000, "ver_contas"], ["Gastos do mês", gastos, 6000, "ver_gastos com busca"], ["Gastos do mês passado", resumoDoMesPassado],
-        ["Renda do mês", renda], ["Plano do mês da casa", plano], ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca"],
-      ]);
+        ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina, undefined, "ver_rotina", "pessoal"], ["Hábitos", habitos, undefined, "ver_habitos", "pessoal"],
+        ["Metas", metas, undefined, "ver_metas", "pessoal"], ["O dia", dia, 6000, "ver_dia"],
+        ["Feito nos últimos 7 dias", feitas, 5000, "ver_tarefas (situacao feitas)", "tarefas"], ["Próximos 7 dias", proximos, 6000, "ver_periodo"],
+        ["Tarefas abertas", abertas, 14000, "ver_tarefas com busca", "tarefas"], ["Quem faz o quê na casa (30 dias)", divisao, 3000, "ver_divisao", "tarefas"],
+        ["Contas do mês", contas, 6000, "ver_contas", "dinheiro"], ["Gastos do mês", gastos, 6000, "ver_gastos com busca", "dinheiro"],
+        ["Gastos do mês passado", resumoDoMesPassado, undefined, "ver_gastos com mes", "dinheiro"],
+        ["Renda do mês", renda, undefined, "ver_renda", "dinheiro"], ["Plano do mês da casa", plano, undefined, "ver_plano", "dinheiro"],
+        ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca", "compras"],
+      ], foco));
       const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }); // 45 s: pensando mais, a volta longa passava de 30
       const ia: ChamarIa = async (p, aoPedaco) => {
         const params = {

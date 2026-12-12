@@ -110,12 +110,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-003` | P0 | aberto | Confirmado em parte · P0 condicional | IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.t… |
-| `IA-098` | P0 | aberto | Confirmado no predicado/consumidor · P0 condicional | IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; P… |
+| `IA-003` | P0 | corrigido | Confirmado em parte · P0 condicional | IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.t… |
+| `IA-098` | P0 | parcial | Confirmado no predicado/consumidor · P0 condicional | IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; P… |
 | `F-004` | P1 | corrigido | Confirmado na configuração · Android | Android com o ID de exemplo do AdMob na configuração |
-| `F-007` | P1 | aberto | Confirmado em parte · P1 | Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site) |
+| `F-007` | P1 | corrigido | Confirmado em parte · P1 | Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site) |
 | `F-008` | P1 | corrigido | Confirmado no plano efetivo · decisão de produto | Na web todo mundo é Plus de graça; precisa de decisão para o lançamento |
-| `IA-004` | P1 | aberto | Confirmado em parte · P1 | IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de… |
+| `IA-004` | P1 | parcial | Confirmado em parte · P1 | IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de… |
 | `IA-007` | P1 | corrigido | Limitado ao código · P1 | IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; re… |
 | `IA-008` | P1 | aberto | Pendente | IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com 'Nada foi cobrado'; falha de rede após… |
 | `IA-099` | P1 | aberto | Confirmado no consumidor · P1 | IA-099 — P1 — Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode misturar preços e moeda. Calcula… |
@@ -142,7 +142,7 @@ Estados: em análise 16, rejeitada 4, planejada 1. Nada aqui está aprovado só 
 - `EVO-IA-007` [rejeitada; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -158,3 +158,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-064` Gus, 10/12/2026: A tela do Plus vira a página principal do Plus, e todo convite leva a ela: abre com o resultado, mostra um exemplo real para cada recurso (nunca mais de um), a tabela Grátis ou Plus em linguagem de leigo, sem número de pedidos, e os preços… (thread da estratégia (projeto Homya), "ficou bom" às 02:34Z (tela de comparação), "ok" às 04:00Z (botão flutuante e a contagem do dia); thread das métricas às 02:50Z (toda análise só no Plus))
 - `DEC-M-082` Gus, 11/12/2026: Aviso honesto antes do fim do presente (C-03): nos 2 últimos dias do presente de 14 dias, o Hoje mostra a data em que volta ao Grátis, que nada é cobrado e o que para, com "Escolher um plano" e "Deixar acabar" (fecha até o fim). Só para qu… (thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1)
 - `DEC-M-090` Gus, 12/12/2026: O site (homya.app) valida o Plus pelo login, como o celular: vale o plano gravado no cadastro, e quem quer assinar no site é levado ao app do celular. A ficha das lojas passa a dizer o que o app faz: Plus Casa R$ 24,90 por mês ou R$ 219,90… (thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagem do Gus às 10:00Z ("pode fazer uma thread pra resolver todo o P0, exceto a parte de esconder o Pessoal"); avaliação em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE; planos e preços mantidos pelo Gus às 09:32Z)
+- `DEC-M-096` Gus, 12/12/2026: Os testadores ficam com o Plus só durante o teste da Play: as 43 contas que ganharam Plus Casa até 31/03/2027 passam a ter o Plus até o fim de 31/12/2026 (horário de Brasília). As contas vitalícias (a de revisão das lojas e as marcadas pel… (thread "Resolver os P1 da avaliação" (projeto Homya): mensagem do Gus às 10:03Z ("testadores terão apenas durante o período de teste da play") e cartão "Até quando os testadores ficam com o Plus?", opção "Até 31/12/2026", às 10:05Z; SQL v214 colado por ele às 10:09Z)

@@ -3067,6 +3067,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-arrastavel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3084,6 +3088,10 @@
    "justificativa": "Teste"
   },
   "__tests__/notas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/p1-somas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4029,6 +4037,12 @@
     "casa.convidar"
    ]
   },
+  "src/components/casa/CustosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
+   ]
+  },
   "src/components/casa/EditarCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -4393,6 +4407,12 @@
    "soPeloModulo": true
   },
   "src/components/entrada/Abertura.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/BotaoGoogleWeb.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -5121,6 +5141,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/lugarDaMya.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5387,6 +5413,12 @@
    ]
   },
   "src/dados/entrar.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/dados/entrarWeb.ts": {
    "modulo": "auth",
    "funcionalidades": [
     "auth"
@@ -6633,9 +6665,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 714,
-   "ligados": 448,
-   "justificados": 193,
+   "total": 720,
+   "ligados": 452,
+   "justificados": 195,
    "soPeloModulo": 73,
    "semClassificacao": 0
   }

@@ -31,8 +31,13 @@ funcionalidades:
   - id: tarefas.repetir
     nome: Tarefa que se repete
     descricao: Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
-    simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes]
-    regras_estado: nao-verificado
+    simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes, src/dados/regras/tarefas.ts#optsAoAdiar, src/dados/regras/tarefas.ts#caiNoDia]
+    regras:
+    - regra: 'Adiar ou mover a data de "a cada N dias contando da data" ou "a cada 2 semanas ou mais" guarda a âncora (opts.ac) com a data de antes: as próximas seguem o ritmo antigo, no app e no banco (private.task_next_due, v215). Salvar pelo formulário marca o ritmo de novo pela data escolhida (IA-024, 12/12/2026).'
+      evidencia: src/dados/regras/tarefas.ts#optsAoAdiar
+    - regra: 'A que repete "depois de feita" só aparece na data marcada no calendário: a próxima depende de quando for feita, então não há datas futuras para mostrar (IA-030, 12/12/2026).'
+      evidencia: src/dados/regras/tarefas.ts#caiNoDia
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: tarefas.adiar
     nome: Pular, adiar e mover atrasadas

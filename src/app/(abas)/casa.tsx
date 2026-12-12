@@ -8,24 +8,21 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus, Scale } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
-import { LinhaDaLiga } from '@/components/casa/CartaoDaLiga';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
-import { useDadosDinheiro } from '@/dados/dinheiro';
-import { aPagarDoMes, totalDoMes } from '@/dados/regras/dinheiro';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
-import { MuralNaCasa } from '@/components/casa/MuralNaCasa';
+import { CustosDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { useTravas } from '@/components/eu/Plus';
@@ -38,7 +35,7 @@ import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dad
 import { cartaoDaSemana, divisaoDaSemana, fraseDoEstado, iniciais, linhaDoComodo, quandoDaTarefa, sugestoesDaCasa, tarefasDaSemana, tempoDaTarefa, type QuemNaCasa } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
-import { hojeStr, mesChave } from '@/lib/datas';
+import { mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -64,6 +61,7 @@ export default function Casa() {
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
+  const [verDivisao, setVerDivisao] = useState(false);
   const [quem, setQuem] = useState<QuemNaCasa>('todos');
   const [comodo, setComodo] = useState<string | null>(null);
   const [todosComodos, setTodosComodos] = useState(false);
@@ -93,15 +91,6 @@ export default function Casa() {
   const semanaTodos = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
   /* o cartão do alto é sempre da casa toda; o filtro de pessoa mora nas Próximas */
   const cartao = useMemo(() => (ctx ? cartaoDaSemana(ctx, 'todos') : null), [ctx]);
-  /* as contas a pagar do mês na Casa (as mesmas de Finanças › Casa) */
-  const dinheiro = useDadosDinheiro();
-  const contasAPagar = useMemo(() => {
-    if (!eu || !dinheiro.contas.length) return null;
-    const hoje = hojeStr();
-    const M = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'casa' : 'tudo').M;
-    // o gasto do carro que vence no mês conta também, como em Finanças (varredura de UX, Gus 11/12/2026)
-    return aPagarDoMes(dinheiro, M, eu, hoje).length + M.carroVenc.length;
-  }, [dinheiro, eu, dados.membros.length]);
   if (!casa || !ctx || !eu || !cartao) return null;
 
   const nome = dados.casa.nome || casa.name;
@@ -178,7 +167,8 @@ export default function Casa() {
       <GuiaDaAba aba="casa" controle={guia} />
 
       <View style={s.blocos}>
-        {/* 1. O estado da casa: a frase, as tarefas da semana, as contas a pagar e a liga numa linha */}
+        {/* 1. O estado da casa: a frase, as tarefas da semana e as de hoje (a Liga saiu daqui para o troféu ao lado do sino,
+            Gus 12/12/2026, DEC-M-099) */}
         <CartaoVidro>
           <View style={s.linhaTopo}>
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
@@ -205,48 +195,22 @@ export default function Casa() {
                   <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Tarefas da semana</Text>
                   <Text style={[s.numeroMedio, { color: cores.texto }]}>{cartao.total ? `${cartao.feitas} de ${cartao.total}` : '0'}</Text>
                 </Pressable>
-                {contasAPagar != null ? (
-                  <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Contas a pagar: ${contasAPagar}. Abrir Finanças`} onPress={() => router.navigate('/financas')}>
-                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Contas a pagar</Text>
-                    <Text style={[s.numeroMedio, { color: cores.texto }]}>{contasAPagar}</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-              <View style={[s.divisor, { backgroundColor: cores.linha }]} />
-              <View style={s.liga}>
-                <LinhaDaLiga />
+                {/* a Casa é a central das tarefas, não de contas (Gus 12/12/2026, DEC-M-099): no lugar de "Contas a pagar", as de hoje */}
+                <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Hoje: ${cartao.hoje.feitas} de ${cartao.hoje.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
+                  <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Hoje</Text>
+                  <Text style={[s.numeroMedio, { color: cores.texto }]}>{cartao.hoje.total ? `${cartao.hoje.feitas} de ${cartao.hoje.total}` : '0'}</Text>
+                </Pressable>
               </View>
             </>
           )}
         </CartaoVidro>
 
-        {/* 2. O Mural logo abaixo do cartão (Gus 10/12/2026), com Novo recado e Anotações da casa */}
-        {nova ? null : <MuralNaCasa />}
+        {/* 2. O custo de manter a casa no mês, puxado de Finanças, só para ler (Gus 12/12/2026, DEC-M-099: a Casa não é central de
+            contas; pagar e o acerto ficam em Finanças). O Mural e a Divisão da semana foram para "Mais da casa" */}
+        <CustosDaCasa eu={eu} varios={varias} />
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
         {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
-
-        {/* 4. A divisão da semana: a parte de cada um, pelo tempo das tarefas (ou pelo número, sem tempo) */}
-        {divisao ? (
-          <SecaoSeda titulo="Divisão da semana" acao={{ titulo: divisao.por === 'tempo' ? 'pelo tempo' : 'pelas tarefas', aoTocar: () => router.push('/casa/quem-fez'), rotulo: 'Ver quem fez o quê' }}>
-            <CartaoVidro>
-              {divisao.linhas.map((l, i) => (
-                <View key={l.u} style={i ? s.comodoMais : undefined} accessible accessibilityLabel={`${nomeDe(l.u)}: ${Math.round(l.parte * 100)}%${divisao.por === 'tempo' ? `, ${l.min} minutos` : `, ${l.n} tarefas`}`}>
-                  <View style={s.linhaTopo}>
-                    <Text style={[s.comodoNome, { color: cores.texto }]}>{nomeDe(l.u)}</Text>
-                    <Text style={[s.mini, { color: cores['texto-suave'] }]}>{`${Math.round(l.parte * 100)}% · ${divisao.por === 'tempo' ? `${l.min} min` : `${l.n} ${l.n === 1 ? 'tarefa' : 'tarefas'}`}`}</Text>
-                  </View>
-                  <View style={[s.trilho, { backgroundColor: cores.barra }]}>
-                    <View style={[s.cheio, { width: `${Math.max(3, l.parte * 100)}%`, backgroundColor: cores[l.u === eu ? 'ok' : i % 2 ? 'cat-servicos' : 'cat-limpeza'] }]} />
-                  </View>
-                </View>
-              ))}
-              <Text style={[s.mini, s.notaDivisao, { color: cores['texto-suave'] }]}>
-                {divisao.por === 'tempo' ? 'Conta o tempo de cada tarefa, não só quantas.' : 'Conta quantas tarefas cada um fez. Com o cronômetro, conta o tempo.'}
-              </Text>
-            </CartaoVidro>
-          </SecaoSeda>
-        ) : null}
 
         {/* 5. Próximas: o que vence até domingo, as atrasadas primeiro, com o filtro de pessoa em fichas e o check à direita */}
         {semanaTodos.length ? (
@@ -370,7 +334,14 @@ export default function Casa() {
         ) : null}
 
         {/* 8. As páginas da Casa e quem mora */}
-        <MaisDaCasa seda semMuralENotas={!nova} moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa
+          seda
+          extras={
+            divisao && divisao.linhas.length
+              ? [{ k: 'divisao', icone: Scale, titulo: 'Divisão da semana', valor: `${primeiro(divisao.linhas[0]!.u)} ${Math.round(divisao.linhas[0]!.parte * 100)}%`, aoTocar: () => setVerDivisao(true) }]
+              : []
+          }
+          moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
 
       </View>
 
@@ -379,6 +350,29 @@ export default function Casa() {
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
+      {/* a divisão da semana abre aqui, pela linha de "Mais da casa" (Gus 12/12/2026, DEC-M-099): a parte de cada um, pelo tempo das
+          tarefas (ou pelo número, sem tempo) */}
+      {divisao ? (
+        <JanelaSeda aberta={verDivisao} titulo="Divisão da semana" aoFechar={() => setVerDivisao(false)}>
+              {divisao.linhas.map((l, i) => (
+                <View key={l.u} style={i ? s.comodoMais : undefined} accessible accessibilityLabel={`${nomeDe(l.u)}: ${Math.round(l.parte * 100)}%${divisao.por === 'tempo' ? `, ${l.min} minutos` : `, ${l.n} tarefas`}`}>
+                  <View style={s.linhaTopo}>
+                    <Text style={[s.comodoNome, { color: cores.texto }]}>{nomeDe(l.u)}</Text>
+                    <Text style={[s.mini, { color: cores['texto-suave'] }]}>{`${Math.round(l.parte * 100)}% · ${divisao.por === 'tempo' ? `${l.min} min` : `${l.n} ${l.n === 1 ? 'tarefa' : 'tarefas'}`}`}</Text>
+                  </View>
+                  <View style={[s.trilho, { backgroundColor: cores.barra }]}>
+                    <View style={[s.cheio, { width: `${Math.max(3, l.parte * 100)}%`, backgroundColor: cores[l.u === eu ? 'ok' : i % 2 ? 'cat-servicos' : 'cat-limpeza'] }]} />
+                  </View>
+                </View>
+              ))}
+              <Text style={[s.mini, s.notaDivisao, { color: cores['texto-suave'] }]}>
+                {divisao.por === 'tempo' ? 'Conta o tempo de cada tarefa, não só quantas.' : 'Conta quantas tarefas cada um fez. Com o cronômetro, conta o tempo.'}
+              </Text>
+          <View style={s.botoes}>
+            <BotaoSeda titulo="Ver quem fez o quê" contorno onPress={() => (setVerDivisao(false), router.push('/casa/quem-fez'))} />
+          </View>
+        </JanelaSeda>
+      ) : null}
     </TelaSeda>
   );
 }

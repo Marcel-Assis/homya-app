@@ -25,7 +25,7 @@ export type Objetivo = {
 };
 export type Lancamento = { id: string; goal_id: string; user_id: string; amount: number; note: string | null; on_day: string; created_at: string };
 /* uma linha do histórico: o lançamento à mão (entrada) ou o pagamento da conta ligada */
-export type Vez = { id: string; uid: string | null; v: number; dia: string; em: string; conta: boolean };
+export type Vez = { id: string; uid: string | null; v: number; dia: string; em: string; conta: boolean; repetida?: boolean };
 
 export const ehGuardar = (g: Objetivo) => (g.kind === 'save' || g.kind === 'debt') && g.status === 'active';
 const dono = (g: Objetivo, eu: string) => g.created_by === eu;
@@ -45,14 +45,21 @@ export function historico(g: Objetivo, lancs: Lancamento[], pagamentos: Pagament
   if (g.bill_id)
     pagamentos
       .filter(p => p.bill_id === g.bill_id && paga(p))
-      .forEach(p => l.push({ id: 'p' + p.id, uid: p.paid_by, v: Number(p.amount), dia: p.paid_on || p.month.slice(0, 10), em: p.paid_on ?? '', conta: true }));
+      .forEach(p => {
+        const v = Number(p.amount), dia = p.paid_on || p.month.slice(0, 10);
+        /* o mesmo pagamento anotado nos dois lugares (IA-064): "Paguei" no objetivo e a conta ligada paga, com o mesmo valor no
+           mesmo mês e pela mesma pessoa, é uma vez só (outra pessoa com o mesmo valor é outra contribuição). Fica o da conta, e o "Paguei" repetido fica no histórico (dá para desfazer) mas sai da soma */
+        const e = l.find(x => !x.conta && !x.repetida && !!p.paid_by && x.uid === p.paid_by && x.v > 0 && centavos(x.v) === centavos(v) && x.dia.slice(0, 7) === dia.slice(0, 7));
+        if (e) e.repetida = true;
+        l.push({ id: 'p' + p.id, uid: p.paid_by, v, dia, em: p.paid_on ?? '', conta: true });
+      });
   return l.sort((a, b) => b.dia.localeCompare(a.dia) || b.em.localeCompare(a.em));
 }
 
 /* quanto já tem, quanto falta e quanto cada um pôs (goalProgress, save e debt) */
 export function progresso(g: Objetivo, lancs: Lancamento[], pagamentos: Pagamento[], contas: Conta[]) {
   const log = historico(g, lancs, pagamentos),
-    tem = centavos(log.reduce((s, r) => s + r.v, 0)),
+    tem = centavos(log.reduce((s, r) => s + (r.repetida ? 0 : r.v), 0)),
     alvo = Number(g.target) || 0;
   const b = g.bill_id ? contas.find(c => c.id === g.bill_id) : null;
   const pagas = b?.installments ? pagamentos.filter(p => p.bill_id === b.id && paga(p)).length : 0;
@@ -66,7 +73,7 @@ export function progresso(g: Objetivo, lancs: Lancamento[], pagamentos: Pagament
         ? `faltam ${Math.max(0, b.installments - pagas)} parcelas`
         : `faltam ${brl(resta)}`;
   const por: Record<string, number> = {};
-  log.forEach(r => r.uid && (por[r.uid] = centavos((por[r.uid] || 0) + r.v)));
+  log.forEach(r => r.uid && !r.repetida && (por[r.uid] = centavos((por[r.uid] || 0) + r.v)));
   return {
     log,
     tem,

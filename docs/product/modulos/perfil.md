@@ -129,9 +129,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-003` | P0 | aberto | Confirmado em parte · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
-| `IA-068` | P1 | aberto | Confirmado no seletor · P1 | IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configura… |
-| `F-016` | P2 | aberto | Pendente | Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10 |
+| `F-003` | P0 | corrigido | Confirmado em parte · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
+| `IA-068` | P1 | parcial | Confirmado no seletor · P1 | IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configura… |
+| `F-016` | P2 | parcial | Pendente | Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10 |
 | `F-022` | P2 | corrigido | Bloqueado no backend | Compartilhar preços das notas vem ligado |
 | `IA-073` | P2 | aberto | Pendente | IA-073 — P2 — regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo 60/dia a partir da função); … |
 | `IA-075` | P2 | aberto | Pendente | IA-075 — P2 — dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco last-write-wins com aparel… |

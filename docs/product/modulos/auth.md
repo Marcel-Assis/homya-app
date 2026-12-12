@@ -25,18 +25,20 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
+- No site (homya.app), Google e Apple abrem a janela deles a partir do próprio homya.app e o token vai ao Supabase por signInWithIdToken, com nonce; o Google mostra "continuar para homya.app" e não o endereço do Supabase (Gus 12/12/2026). O Google usa o botão oficial dele; sem o script do Google ou da Apple, ou fora de homya.app, a entrada segue pelo redirecionamento antigo. Depende de homya.app nas origens JavaScript do cliente web do Google e nas Return URLs do Services ID da Apple. (`auth`; evidência: `src/dados/entrarWeb.ts#entrarComAppleNaWeb`)
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (8 arquivos, 997 linhas)
+## Código (9 arquivos, 1132 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/entrar.tsx` | 372 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
+| `src/app/entrar.tsx` | 395 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
 | `src/dados/sessao.tsx` | 255 | Sessão: | SessaoProvider, useSessao |
-| `src/dados/entrar.ts` | 180 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle, appleNoAparelho, … |
+| `src/dados/entrar.ts` | 186 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle, appleNoAparelho, … |
+| `src/dados/entrarWeb.ts` | 106 | Entrar com Google e Apple no site (homya.app) sem passar pela página do Supabase (Gus 12/12/2026: | GOOGLE_ID_WEB, APPLE_ID_WEB, loginDiretoNaWeb, carregarScript, novoNonce, entrarComTokenDoGoogle, prepararAppleNaWeb, entrarComAppleNaWeb |
 | `src/components/RecuperarSenha.tsx` | 59 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
@@ -61,12 +63,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-002` | P0 | aberto | Confirmado em parte · P0 gate | "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha |
-| `IA-002` | P0 | aberto | Confirmado em parte · P0 gate | IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVER… |
+| `F-002` | P0 | corrigido | Confirmado em parte · P0 gate | "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha |
+| `IA-002` | P0 | corrigido | Confirmado em parte · P0 gate | IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVER… |
 | `IA-005` | P0 | aberto | Bloqueado | IA-005 — P0 se ausência confirmada — Novo: risco de revogação Sign in with Apple — src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; im… |
 | `PRB-003` | P0 | corrigido |  | Abrir o app sem internet depois de uma hora caía em Entrar, em vez de abrir com a cópia do aparelho |
 | `PRB-005` | P1 | corrigido |  | No Android, o Google com a assinatura fora do Google Cloud (código 10) travava a entrada |
-| `F-015` | P2 | aberto | Relacionado, pendente | Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho |
+| `F-015` | P2 | parcial | Relacionado, pendente | Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho |
 
 ## Oportunidades de evolução (13)
 

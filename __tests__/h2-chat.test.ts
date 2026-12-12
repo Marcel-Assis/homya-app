@@ -318,7 +318,8 @@ describe('cartão prometido', () => {
       fala('Pronto: é só tocar em "Aplicar".\n» Ver tarefas da semana'),
     );
     const r = await conversar({ ia, executar, mensagens: [{ papel: 'pessoa', texto: 'Deixar limpeza visível para a casa' }], contexto: '' });
-    expect(pedidos[1].messages.at(-1)).toEqual({ role: 'user', content: COBRAR_BLOCOS });
+    // a última mensagem vai com a marca de cache (P1, 12/12/2026), o texto é o mesmo
+    expect(pedidos[1].messages.at(-1)).toEqual({ role: 'user', content: [{ type: 'text', text: COBRAR_BLOCOS, cache_control: { type: 'ephemeral' } }] });
     expect(r.propostas).toEqual([{ bloco: 'editar_tarefa', args: { tarefa_id: ID, so_minha: false, quem_faz: 'Luiners' }, resumo: 'Mudar a tarefa, quem faz: Luiners' }]);
     expect(r.acoes).toEqual(['Ver tarefas da semana']);
   });
