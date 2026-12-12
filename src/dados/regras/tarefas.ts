@@ -96,13 +96,24 @@ export const ateDomingo = (hoje: string) => somarDias(hoje, (7 - new Date(`${hoj
 /* ---------- repetição (recOpts, nextDue, occursOn e recLabel em js/tasks.js do PWA; igual a private.task_next_due no banco) ----------
    recurrence_days diz que repete (e o ritmo aproximado); opts guarda a regra: w = dias da semana (0 = domingo) e n = a cada n
    semanas; m = dia do mês (-1 = o último); fix = "a cada N dias" contando da data marcada; ad = depois de feita. */
-export type Regra = { w?: number[]; n?: number; m?: number; fix?: boolean; ad?: boolean; [k: string]: unknown };
+export type Regra = { w?: number[]; n?: number; m?: number; fix?: boolean; ad?: boolean; ac?: string; [k: string]: unknown };
+/* a âncora do ritmo (opts.ac, IA-024): adiar muda a data marcada, mas "a cada 15 dias" e "a cada 2 semanas" seguem contando da data
+   de antes. Sem âncora, a data marcada. O banco faz a mesma conta (private.task_next_due, v215) */
+const ancora = (due: string, o: Regra) => (typeof o.ac === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.ac) ? o.ac : due);
+/* adiar ou mover a data: as regras que contam da data marcada ganham a âncora (uma vez só: a primeira data é a que vale);
+   as outras (dia da semana, dia do mês, depois de feita) não dependem da data marcada e ficam como estão */
+export function optsAoAdiar(t: { due_date: string; recurrence_days: number | null; opts?: Record<string, unknown> | null }): Record<string, unknown> | null {
+  const o = regraDe(t);
+  if (!t.recurrence_days || o.ac || o.ad) return null;
+  if (!(o.fix || (o.w?.length && (o.n || 1) > 1))) return null;
+  return { ...(t.opts ?? {}), ac: t.due_date };
+}
 const dow = (d: string) => new Date(`${d}T12:00:00`).getDay();
 export const regraDe = (t: { opts?: Record<string, unknown> | null }): Regra => (t.opts && typeof t.opts === 'object' ? (t.opts as Regra) : {});
 
 export function proximaData(due: string, base: string, dias: number, o: Regra = {}): string {
   if (o.w?.length) {
-    const n = o.n || 1, ws = somarDias(due, -dow(due));
+    const a = ancora(due, o), n = o.n || 1, ws = somarDias(a, -dow(a));
     for (let i = 1, d = somarDias(base, 1); i <= 7 * n + 7; i++, d = somarDias(d, 1)) if (o.w.includes(dow(d)) && Math.floor(diasEntre(ws, d) / 7) % n === 0) return d;
     return somarDias(base, 7 * n);
   }
@@ -116,7 +127,10 @@ export function proximaData(due: string, base: string, dias: number, o: Regra = 
     }
     return somarDias(base, 30);
   }
-  if (o.fix) return somarDias(due, (Math.floor(diasEntre(due, base) / dias) + 1) * dias);
+  if (o.fix) {
+    const a = ancora(due, o);
+    return somarDias(a, (Math.floor(diasEntre(a, base) / dias) + 1) * dias);
+  }
   return somarDias(base, dias);
 }
 /* quando a que se repete volta depois de feita hoje, para o aviso de feita em Tarefas (Gus 02/11: a próxima aparecia na lista e
@@ -132,15 +146,17 @@ export function caiNoDia(t: { due_date: string; recurrence_days: number | null; 
   if (d === t.due_date) return true;
   if (!t.recurrence_days || d < t.due_date) return false;
   const o = regraDe(t);
+  /* depois de feita (IA-030): a próxima depende de quando for feita, então não há data certa para mostrar além da marcada */
+  if (o.ad) return false;
   if (o.w?.length) {
-    const n = o.n || 1, ws = somarDias(t.due_date, -dow(t.due_date));
+    const a = ancora(t.due_date, o), n = o.n || 1, ws = somarDias(a, -dow(a));
     return o.w.includes(dow(d)) && Math.floor(diasEntre(ws, d) / 7) % n === 0;
   }
   if (o.m) {
     const x = new Date(`${d}T12:00:00`), ult = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
     return x.getDate() === (o.m === -1 ? ult : Math.min(o.m, ult));
   }
-  return diasEntre(t.due_date, d) % t.recurrence_days === 0;
+  return diasEntre(o.fix ? ancora(t.due_date, o) : t.due_date, d) % t.recurrence_days === 0;
 }
 
 const SEMANA = [1, 2, 3, 4, 5, 6, 0]; // a semana começa na segunda, como no calendário do iPhone
@@ -222,7 +238,8 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
 /* do formulário para as colunas: recurrence_days e opts (o resto da regra antiga fica: rodízio, avisos, mãe…) */
 export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null = null) {
   const A = (antes ?? {}) as Regra;
-  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, rj: _rj, ...resto } = A;
+  /* salvar pelo formulário marca o ritmo de novo pela data escolhida: a âncora de quem adiou (ac) sai */
+  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, rj: _rj, ac: _ac, ...resto } = A;
   const o: Regra = { ...resto };
   let rec: number | null = null;
   if (f.repete === 'w') {

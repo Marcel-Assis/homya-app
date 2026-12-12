@@ -20,7 +20,7 @@
 
 ## Regras de uso
 
-- A Mya aparece **sempre que a IA aparece**: no botão flutuante das abas (acima do +, DEC-M-073), nos cartões de sugestão (no lugar da faísca), no alto do chat,
+- A Mya aparece **sempre que a IA aparece**: no botão flutuante das abas (arrastável, começa em cima à direita, DEC-M-098), nos cartões de sugestão (no lugar da faísca), no alto do chat,
   ao lado de cada resposta, nas sugestões do chat, no botão de enviar e enquanto a pessoa fala. Nunca use a faísca (`Sparkles`) para a IA.
 - É **uma peça só** (`<Mya tamanho momento />`). Em cada lugar muda só o tamanho e o momento; a aparência vem da escolha da pessoa.
 - O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
@@ -76,7 +76,7 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 
 | Lugar | Tamanho | Momento |
 |---|---|---|
-| Botão flutuante das abas, acima do + (DEC-M-073) | corpo de 56 px, o do + (`TAMANHO_DA_MYA` 100) | Esperando, com o jeito de se mexer de Sua Mya; atrás dela, um brilho suave na cor da casa (`BrilhoDaMya` em `TelaSeda.tsx`, força `MYA.brilhoFlutuante`): manchas em degradê radial, sem filtro de desfoque, girando devagar e paradas com menos movimento; some no Grátis (Gus 11/12/2026); os olhos dela olham para a página e seguem a rolagem, piscando (`olhar.ts`, prop `olhar` da Mya); a ideia da aba sai dela num balão de fala (`CartaoSugestaoIA` jeito `balao`, prop `balao` da `TelaSeda`; DEC-M-078) |
+| Botão flutuante das abas, arrastável, começa em cima à direita (DEC-M-098) | corpo de 56 px, o do + (`TAMANHO_DA_MYA` 100) | Esperando, com o jeito de se mexer de Sua Mya; atrás dela, um brilho suave na cor da casa (`BrilhoDaMya` em `TelaSeda.tsx`, força `MYA.brilhoFlutuante`): manchas em degradê radial, sem filtro de desfoque, girando devagar e paradas com menos movimento; some no Grátis (Gus 11/12/2026); os olhos dela olham para a página e seguem a rolagem, piscando (`olhar.ts`, prop `olhar` da Mya); a ideia da aba sai dela num balão de fala (`CartaoSugestaoIA` jeito `balao`, prop `balao` da `TelaSeda`; DEC-M-078) |
 | Campo da IA (Criar, guias e prévias) | 30 a 38 px | Esperando |
 | Botão de enviar do chat | 40 px (toque de 44) | vazio: Esperando; com texto: vidro claro e setinha; enviando: Pensando; falando: Ouvindo |
 | Cartão de sugestão das abas | 56 px, por cima da borda de cima à esquerda (centro a 46 px, 58% acima da borda), cartão inteiro, sem recorte (Gus 10/12, print 23b) | Esperando |

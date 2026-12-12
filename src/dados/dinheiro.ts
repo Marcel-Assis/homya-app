@@ -65,6 +65,8 @@ export type FormConta = {
   codigo?: string | null;
   dividir?: Divisao | null;
   avisar?: string[] | null;
+  /* o dia em que a fatura do cartão fecha (v215, IA-021; null = 7 dias antes do vencimento). Sem o campo, fica como estava */
+  fecha?: number | null;
 };
 export type Divisao = { mode: 'eq' | 'val' | 'pct'; parts: { u: string; v: number | null }[] };
 
@@ -92,6 +94,7 @@ export function extrasDaConta(f: FormConta, antiga?: Conta | null) {
   if (f.dividir !== undefined || antiga?.split) o.split = f.soEu ? null : f.dividir !== undefined ? f.dividir : (antiga?.split ?? null);
   if (f.avisar !== undefined || antiga?.remind_also)
     o.remind_also = f.soEu || !(f.quemPaga ?? antiga?.assigned_to) ? null : f.avisar !== undefined ? (f.avisar?.length ? f.avisar : null) : (antiga?.remind_also ?? null);
+  if (f.fecha !== undefined) o.close_day = f.fecha;
   return o;
 }
 

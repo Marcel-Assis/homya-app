@@ -23,18 +23,18 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | `lido-no-codigo` | `parcial` | `nao-verificado` | `nos-filhos` | Regras com evidência | Regras sem evidência |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **auth** | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 5 | 1 |
-| **compras** | 23 | 23 | 14 | 4 | 2 | 18 | 2 | 2 | 1 | 65 | 2 |
-| **dinheiro** | 24 | 24 | 13 | 4 | 0 | 17 | 6 | 0 | 1 | 68 | 5 |
+| **compras** | 23 | 23 | 14 | 4 | 2 | 18 | 2 | 2 | 1 | 66 | 2 |
+| **dinheiro** | 24 | 24 | 13 | 4 | 0 | 17 | 6 | 0 | 1 | 70 | 5 |
 | **habitos.dieta** | 5 | 1 | 1 | 0 | 0 | 3 | 2 | 0 | 0 | 9 | 2 |
 | **habitos.saude** | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 12 | 0 |
 | **plus** | 4 | 4 | 1 | 0 | 3 | 2 | 0 | 2 | 0 | 21 | 0 |
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 59 | 0 |
+| assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 60 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
-| casa | 15 | 9 | 3 | 0 | 0 | 2 | 0 | 12 | 1 | 9 | 0 |
+| casa | 15 | 9 | 3 | 0 | 0 | 2 | 0 | 12 | 1 | 10 | 0 |
 | design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 30 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 2 | 0 |
@@ -54,9 +54,9 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | remedios | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | rotina | 7 | 2 | 1 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 1 |
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
+| tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 176 | 120 | 61 | 14 | 12 | 64 | 12 | 87 | 13 | 327 | 13 |
+| **Total** | 176 | 120 | 61 | 14 | 12 | 65 | 12 | 86 | 13 | 334 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
