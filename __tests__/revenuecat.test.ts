@@ -1,4 +1,4 @@
-import { autorizado, decidir, linhaDoEvento } from '../supabase/functions/revenuecat/regras';
+import { autorizado, decidir, linhaDoEvento, protegido } from '../supabase/functions/revenuecat/regras';
 
 const UID = '00000000-0000-4000-a000-00000000000a';
 const compra = { type: 'INITIAL_PURCHASE', app_user_id: UID, entitlement_ids: ['plus'], store: 'APP_STORE', expiration_at_ms: Date.UTC(2027, 0, 1) };
@@ -75,6 +75,17 @@ describe('compra, renovação, cancelamento, restauração e expiração', () =>
     expect(decidir(t, null)).toEqual({ acao: 'mover', de: [UID], para: OUTRO });
     expect(decidir({ ...t, transferred_from: ['$RCAnonymousID:x'] }, null).acao).toBe('nada');
     expect(decidir({ ...t, transferred_to: [UID], transferred_from: [UID] }, null).acao).toBe('nada');
+  });
+  it('na transferência, o plano vitalício ou do admin de quem recebe não é trocado (achado do Codex no #453)', () => {
+    const fs = jest.requireActual('fs') as { readFileSync: (p: string, e: 'utf8') => string };
+    const idx = fs.readFileSync(process.cwd() + '/supabase/functions/revenuecat/index.ts', 'utf8');
+    expect(idx).toMatch(/eq\("user_id", d\.para\)/);
+    expect(idx).toMatch(/!protegido\(dele\)/);
+    expect(protegido({ source: 'apple', lifetime: true })).toBe(true);
+    expect(protegido({ source: 'admin', lifetime: false, until: null })).toBe(true);
+    expect(protegido({ source: 'admin', lifetime: false, until: '2026-01-01T00:00:00.000Z' }, Date.UTC(2026, 11, 12))).toBe(false);
+    expect(protegido({ source: 'play', lifetime: false, until: '2099-01-01T00:00:00.000Z' })).toBe(false);
+    expect(protegido(null)).toBe(false);
   });
   it('voltar a renovar (desfazer o cancelamento) grava de novo até o vencimento', () => {
     expect(decidir({ ...compra, type: 'UNCANCELLATION' }, { source: 'apple', lifetime: false })).toMatchObject({ acao: 'gravar' });

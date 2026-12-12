@@ -38,6 +38,8 @@ export type Decisao =
 
 /* o plano do admin ainda vale (sem data = sem fim) */
 const adminVale = (p: NonNullable<PlanoAtual>, agora: number) => !p.until || Date.parse(p.until) > agora;
+/* a loja não mexe neste plano: vitalício, ou dado pelo admin e ainda valendo (usado também na transferência, com o plano de quem recebe) */
+export const protegido = (p: PlanoAtual | undefined, agora = Date.now()) => !!p && (p.lifetime || (p.source === 'admin' && adminVale(p, agora)));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBERA = new Set([
@@ -65,7 +67,7 @@ export function decidir(ev: EventoRC, atual: PlanoAtual, aceitaSandbox = false):
   }
   // Plano dado pelo admin (ou vitalício) manda enquanto vale: a loja não tira nem encurta. Vencido, a loja volta a mandar
   // (antes, uma linha do admin vencida travava a compra para sempre; P0 da avaliação, 12/12/2026)
-  if (atual && (atual.lifetime || (atual.source === 'admin' && adminVale(atual, ev.event_timestamp_ms ?? Date.now())))) {
+  if (protegido(atual, ev.event_timestamp_ms ?? Date.now())) {
     return { acao: 'nada', motivo: 'plano dado pelo admin' };
   }
   const source = LOJA[ev.store || ''];

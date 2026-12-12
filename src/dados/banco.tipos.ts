@@ -3827,6 +3827,7 @@ export type Database = {
         Args: { p_l: string; p_r: string; p_s: string }
         Returns: string
       }
+      admin_contas_teste: { Args: never; Returns: Json }
       admin_dar_pedidos: {
         Args: { p_note?: string; p_quantidade: number; p_user: string }
         Returns: undefined
@@ -3861,8 +3862,10 @@ export type Database = {
         Args: { p_done: boolean; p_id: string }
         Returns: undefined
       }
-      admin_contas_teste: { Args: never; Returns: Json }
-      admin_funil: { Args: { p_com_teste?: boolean; p_days?: number }; Returns: Json }
+      admin_funil: {
+        Args: { p_com_teste?: boolean; p_days?: number }
+        Returns: Json
+      }
       admin_growth: { Args: { p_days?: number }; Returns: Json }
       admin_h3: { Args: { n: number }; Returns: number }
       admin_households: {

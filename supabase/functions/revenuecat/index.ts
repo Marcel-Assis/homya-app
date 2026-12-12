@@ -3,7 +3,7 @@
 // Publicar = ok do Gus + segredo REVENUECAT_WEBHOOK_SECRET no projeto + URL e o mesmo segredo no painel do RevenueCat.
 // verify_jwt = false (supabase/config.toml): quem chama é o RevenueCat, que se identifica pelo segredo.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { autorizado, decidir, linhaDoEvento, type EventoRC } from "./regras.ts";
+import { autorizado, decidir, linhaDoEvento, protegido, type EventoRC } from "./regras.ts";
 
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
@@ -51,7 +51,10 @@ Deno.serve(async (req) => {
     const { data: velhas, error: e1 } = await db.from("user_plans").select("until, teste, casa, source").in("user_id", d.de).in("source", ["apple", "play"]);
     if (e1) return json({ error: "ler" }, 500);
     const v = (velhas ?? []).sort((a, b) => Date.parse(b.until ?? "9999") - Date.parse(a.until ?? "9999"))[0];
-    if (v && !(atual && (atual.lifetime || (atual.source === "admin" && (!atual.until || Date.parse(atual.until) > Date.now()))))) {
+    // o plano de quem recebe (o evento não traz app_user_id: o "atual" lido acima não é dele). Vitalício ou do admin que vale manda
+    const { data: dele, error: e0 } = await db.from("user_plans").select("source, lifetime, until").eq("user_id", d.para).maybeSingle();
+    if (e0) return json({ error: "ler" }, 500);
+    if (v && !protegido(dele)) {
       const { error } = await db.from("user_plans").upsert({
         user_id: d.para, tier: "plus", until: v.until, lifetime: false, source: v.source, teste: v.teste, casa: v.casa,
         note: "revenuecat TRANSFER", updated_at: new Date().toISOString(),
