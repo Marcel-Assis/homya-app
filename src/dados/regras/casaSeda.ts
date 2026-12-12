@@ -153,3 +153,19 @@ export function tempoDaTarefa(c: CtxCasa, titulo: string): number | null {
   const xs = c.conclusoes.filter(x => x.minutes && x.title.trim().toLowerCase() === k).slice(0, 10);
   return xs.length ? Math.round(xs.reduce((s, x) => s + (x.minutes ?? 0), 0) / xs.length) : null;
 }
+
+/* o custo de manter a casa no mês, no alto da Casa (DEC-M-099, CustosDaCasa.tsx) */
+const MAX_TIPOS = 4;
+
+/* os maiores tipos do mês, do maior ao menor; o resto junta em "Outros" */
+export function custosDaCasa(tipos: Record<string, number>, max = MAX_TIPOS) {
+  const l = Object.entries(tipos)
+    .filter(([, v]) => v > 0.004)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const total = Math.round(l.reduce((s, [, v]) => s + v, 0) * 100) / 100;
+  /* o tipo "Outros" que já existe entra no resto, para não aparecer duas vezes */
+  const nomeados = l.filter(([t]) => t !== 'Outros');
+  const maiores = nomeados.slice(0, max).map(([t, v]) => ({ t, v }));
+  const resto = Math.round([...nomeados.slice(max), ...l.filter(([t]) => t === 'Outros')].reduce((s, [, v]) => s + v, 0) * 100) / 100;
+  return { total, linhas: resto > 0 ? [...maiores, { t: 'Outros', v: resto }] : maiores };
+}

@@ -134,10 +134,12 @@ funcionalidades:
   - id: dinheiro.contas.cartao
     nome: Fatura do cartão
     descricao: Gastos no cartão somam na fatura do mês de fechamento.
-    simbolos: [src/dados/regras/dinheiro.ts#faturaDe, src/dados/regras/dinheiro.ts#cartoesDaFatura, src/dados/regras/dinheiro.ts#gastoNoCartao]
+    simbolos: [src/dados/regras/dinheiro.ts#faturaDe, src/dados/regras/dinheiro.ts#faturaFecha, src/dados/regras/dinheiro.ts#cartoesDaFatura, src/dados/regras/dinheiro.ts#gastoNoCartao]
     regras:
     - regra: O gasto pago com um cartão soma na fatura do mês que fecha 7 dias antes do vencimento (olha até 3 meses à frente).
       evidencia: src/dados/regras/dinheiro.ts#faturaDe
+    - regra: 'O cartão pode ter o dia em que a fatura fecha (bills.close_day, v215, campo "A fatura fecha no dia" na conta do tipo Cartão): fecha nesse dia, no mesmo mês do vencimento quando vem antes dele, senão no mês anterior; o gasto do dia do fechamento ainda entra. Sem o dia, 7 dias antes do vencimento (IA-021, 12/12/2026).'
+      evidencia: src/dados/regras/dinheiro.ts#faturaFecha
     - regra: Só entram cartões (tipo Cartão) que repetem, não parcelados, ativos, e os "só eu" de quem anota.
       evidencia: src/dados/regras/dinheiro.ts#cartoesDaFatura
     - regra: O gasto no cartão não conta de novo no que já saiu (entra pela fatura).
@@ -228,6 +230,8 @@ funcionalidades:
     regras:
     - regra: O progresso soma os lançamentos (e as parcelas pagas da conta ligada); "quitada!" na dívida e "batido!" no juntar quando chega ao alvo; dívida parcelada diz quantas parcelas faltam.
       evidencia: src/dados/regras/guardar.ts#progresso
+    - regra: 'O mesmo pagamento anotado nos dois lugares conta uma vez (IA-064, 12/12/2026): um "Paguei" no objetivo com o mesmo valor de uma parcela paga da conta ligada, no mesmo mês, fica no histórico ("igual à parcela paga, não soma de novo", dá para desfazer) e sai da soma.'
+      evidencia: src/dados/regras/guardar.ts#historico
     - regra: Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado.
       evidencia: src/dados/regras/guardar.ts#ritmo
     - regra: 'A dívida no cartão do topo de Finanças (Gus 10/12/2026, EST-27, DEC-M-060): só com dívida ativa, uma linha fina com o nome, a barrinha, "6 de 12" (parcelas pagas da conta parcelada; sem ela, a porcentagem) e "faltam R$ X"; com mais de uma, a mais perto de acabar e "+N dívidas". Tocar abre a dívida.'
