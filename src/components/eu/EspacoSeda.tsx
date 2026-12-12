@@ -27,6 +27,9 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { ICONE_HUMOR, iconeDo } from './IconeHabito';
 import { ForaDoPlano } from './Registrar';
+import { RostosDaDupla } from './Dupla';
+import { useDuplas } from '@/dados/duplas';
+import { duplaDoHabito, fraseDoOutro, lados, vistaValida } from '@/dados/regras/habitos/dupla';
 
 /* o traço do Lucide fica com 2 px na tela, seja qual for o tamanho do ícone (como em SedaLista) */
 const traco = (t: number) => (2 * 24) / t;
@@ -72,6 +75,7 @@ export function LinhaDoEspaco({
 }) {
   const { cores } = useSeda();
   const { marcar, definirDia } = useHabitos();
+  const { duplas } = useDuplas();
   const aviso = useAviso();
   const P = progresso(g, c);
   const pode = podeMarcar(g, c);
@@ -115,6 +119,14 @@ export function LinhaDoEspaco({
       acao = { icone: Plus, rot: `Anotar o de hoje: ${g.title}`, fn: aoAbrir };
   }
 
+  /* feito junto com alguém da casa (DEC-M-121): os dois rostos ao lado do nome e se o outro já fez hoje, nunca um placar */
+  const D = duplaDoHabito(g, duplas);
+  const outroId = D?.status === 'active' ? lados(D, c.eu).outro : null;
+  const outro = outroId ? c.membros.find(m => m.user_id === outroId) : null;
+  /* a frase do outro entra no lugar do fim "na semana"/"hoje", para caber numa linha */
+  if (D && outro) detalhe = [detalhe?.replace(/ (na|nesta) semana$| hoje$/, ''), fraseDoOutro(outro.display_name.trim().split(/\s+/)[0], g.kind, vistaValida(lados(D, c.eu).vistaDoOutro, c.hoje))].filter(Boolean).join(' · ');
+  const eu = c.membros.find(m => m.user_id === c.eu)?.display_name ?? 'Você';
+
   const I = iconeDo(g.kind);
   return (
     <View style={e.linha}>
@@ -123,9 +135,12 @@ export function LinhaDoEspaco({
           <I color={cores.texto} size={tam(20)} strokeWidth={traco(tam(20))} />
         </View>
         <View style={e.texto}>
-          <Text style={[e.nome, { color: cores.texto }]} numberOfLines={1}>
-            {g.title}
-          </Text>
+          <View style={e.nomeLinha}>
+            <Text style={[e.nome, { color: cores.texto, flexShrink: 1 }]} numberOfLines={1}>
+              {g.title}
+            </Text>
+            {D && outro ? <RostosDaDupla eu={eu} outro={outro.display_name} tamanho={20} /> : null}
+          </View>
           {detalhe ? (
             <Text style={[e.detalhe, { color: cores['texto-suave'] }]} numberOfLines={1}>
               {detalhe}
@@ -273,6 +288,7 @@ const e = StyleSheet.create({
   caixa: { width: 44, height: 44, borderRadius: tam(14), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   texto: { flex: 1 },
   nome: { fontSize: tam(17), fontFamily: FONTE.media },
+  nomeLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: tam(2) },
   acaoToque: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -tam(4), marginLeft: ESPACO_SEDA[2] },
   acao: { width: tam(38), height: tam(38), borderRadius: tam(19), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

@@ -85,6 +85,25 @@ funcionalidades:
       evidencia: src/components/eu/SemanaComIA.tsx#SemanaComIA
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: habitos.dupla
+    nome: Fazer um hábito junto com alguém da casa
+    aliases: [fazer junto, dupla, hábito em dupla, correr junto, academia junto, dieta junto, dar força, convite de hábito]
+    descricao: 'Um hábito do Pessoal vira dupla com alguém da casa: cada um com o próprio hábito e o próprio alvo, os dois veem no mesmo cartão o caminho de cada um até o próprio alvo e a evolução de cada um comparada com ela mesma, o dia a dia com um ponto de cada um e o "Dar força". O convite chega numa linha no Pessoal de quem foi chamado.'
+    onde: 'Pessoal › hábito › Fazer junto com alguém da casa (/habito/[id]); o convite no Pessoal (/eu)'
+    arquivos: [src/dados/regras/habitos/dupla.ts, src/dados/duplas.ts, src/components/eu/Dupla.tsx, supabase/migrations/20261212210000_v224_habitos_em_dupla.sql, supabase/functions/push/index.ts]
+    simbolos: [src/dados/regras/habitos/dupla.ts#resumoParaDupla, src/dados/regras/habitos/dupla.ts#evolucao, src/dados/regras/habitos/dupla.ts#vistaValida, src/dados/regras/habitos/dupla.ts#desdeADupla, src/dados/duplas.ts#useDuplas, src/dados/duplas.ts#useResumosDaDupla, src/components/eu/Dupla.tsx#CartaoDupla, src/components/eu/Dupla.tsx#ConvitesDaDupla, src/components/eu/Dupla.tsx#LinhaFazerJunto]
+    regras:
+    - regra: 'Privacidade (Gus 12/12/2026, DEC-M-121): cada um continua dono do próprio hábito, que segue Só eu. O banco nunca abre os registros de uma pessoa para a outra: cada aparelho manda só um resumo curto (quanto do alvo, a frase do progresso, a evolução, os dias da semana, se fez hoje) e o banco aceita só essas chaves. Peso, dieta, sono e jejum mostram só os dias, nunca o número; ciclo e humor não entram.'
+      evidencia: src/dados/regras/habitos/dupla.ts#resumoParaDupla
+    - regra: 'Sem competição (Gus 12/12/2026 19:10, DEC-M-122): cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem", "1 dia a mais que na semana passada"); os dois veem juntos a evolução de cada um. Nada de quem fez mais.'
+      evidencia: src/dados/regras/habitos/dupla.ts#evolucao
+    - regra: 'O resumo do outro de outra semana não vale (a pessoa não abriu o app): a barra dele fica zerada; de outro dia, perde o "fez hoje".'
+      evidencia: src/dados/regras/habitos/dupla.ts#vistaValida
+    - regra: 'Grátis: 1 dupla (PLAN_LIMITS duplas); Plus sem limite. "Como vocês estão" (a pessoa contra ela mesma antes da dupla, só com 2 semanas) é análise, do Plus; no Grátis aparece apagado com a perda. Dar força: uma vez por dia por pessoa (o banco confere); recusar o convite não avisa ninguém.'
+      evidencia: src/dados/regras/habitos/dupla.ts#desdeADupla
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: [__tests__/dupla.test.ts, supabase/tests/47_habitos_em_dupla.test.sql]
   - id: habitos.analise
     nome: Análise de cada hábito e painel da semana
     aliases: [como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade]

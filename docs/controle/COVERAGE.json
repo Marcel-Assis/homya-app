@@ -1353,6 +1353,12 @@
   "h2_registro": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
+  "habit_duos": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
   "house_contribs": {
    "funcionalidades": [
     "dinheiro",
@@ -2116,6 +2122,31 @@
     "src/dados/pontos.ts#useDupla.propor"
    ],
    "soPeloModulo": true
+  },
+  "dupla_convidar": {
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
+  "dupla_forca": {
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
+  "dupla_mostrar": {
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
+  "dupla_responder": {
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
+  "dupla_sair": {
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
   },
   "ean_nome": {
    "funcionalidades": [
@@ -2977,6 +3008,10 @@
    "justificativa": "Teste"
   },
   "__tests__/dividas-rota.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dupla.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4740,6 +4775,12 @@
     "onboarding"
    ]
   },
+  "src/components/eu/Dupla.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
   "src/components/eu/EscolherFundo.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
@@ -5634,6 +5675,12 @@
     "dinheiro.renda"
    ]
   },
+  "src/dados/duplas.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.dupla"
+   ]
+  },
   "src/dados/editarCasa.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -6233,6 +6280,12 @@
     "habitos.dieta.custo",
     "habitos.dieta.energia",
     "habitos.dieta.refeicoes"
+   ]
+  },
+  "src/dados/regras/habitos/dupla.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.dupla"
    ]
   },
   "src/dados/regras/habitos/energia.ts": {
@@ -6906,23 +6959,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 88,
+   "total": 89,
    "ligados": 44,
    "justificados": 32,
-   "soPeloModulo": 12,
+   "soPeloModulo": 13,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 195,
-   "ligados": 46,
+   "total": 200,
+   "ligados": 51,
    "justificados": 122,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 750,
-   "ligados": 475,
-   "justificados": 203,
+   "total": 754,
+   "ligados": 478,
+   "justificados": 204,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }
