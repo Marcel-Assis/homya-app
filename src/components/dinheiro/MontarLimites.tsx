@@ -68,7 +68,15 @@ export function MontarLimites({ aoUsar, aoPular }: { aoUsar?: () => void; aoPula
         const i = iDaParte(a.g),
           antes = disp(i),
           depois = disp(i, novo);
-        return antes > 0 && depois !== antes ? { ...a, v: piso10((a.v * depois) / antes) } : a;
+        if (antes > 0 && depois !== antes) return { ...a, v: piso10((a.v * depois) / antes) };
+        /* a parte estava zerada e voltou: as áreas voltam na proporção da sugestão (senão, por igual) */
+        if (antes <= 0 && depois > 0 && as.filter(x => x.g === a.g).every(x => !x.v)) {
+          const daParte = sugestoes.filter(x => parteDoTipo(plano, x.c) === a.g);
+          const soma = daParte.reduce((t, x) => t + x.v, 0);
+          const meu = daParte.find(x => x.c === a.c)?.v ?? 0;
+          return { ...a, v: piso10(soma > 0 ? (depois * meu) / soma : depois / Math.max(1, daParte.length)) };
+        }
+        return a;
       }),
     );
     setP(novo);
@@ -77,6 +85,8 @@ export function MontarLimites({ aoUsar, aoPular }: { aoUsar?: () => void; aoPula
     setAreas(as => {
       const g = as.find(a => a.c === c)!.g;
       const daParte = as.filter(a => a.g === g);
+      // soma zero: não há o que trocar, muda só esta
+      if (!daParte.some(a => a.v > 0)) return as.map(a => (a.c === c ? { ...a, v: piso10(v) } : a));
       const novos = rebalancear(
         daParte.map(a => a.v),
         daParte.findIndex(a => a.c === c),
@@ -120,6 +130,11 @@ export function MontarLimites({ aoUsar, aoPular }: { aoUsar?: () => void; aoPula
     return (
       <CartaoVidro>
         <Text style={[s.texto, { color: cores.texto }]}>Diga quanto entra por mês em Sua renda. Aí o Homya divide a renda e sugere um limite para cada área.</Text>
+        {aoPular ? (
+          <View style={s.botoesSemRenda}>
+            <BotaoSeda titulo="Agora não" contorno onPress={aoPular} />
+          </View>
+        ) : null}
       </CartaoVidro>
     );
 
@@ -229,4 +244,5 @@ const s = StyleSheet.create({
   pilula: { marginTop: ESPACO_SEDA[3], alignItems: 'flex-start' },
   nota: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular, paddingHorizontal: ESPACO_SEDA[2] },
   botoes: { gap: ESPACO_SEDA[3] },
+  botoesSemRenda: { marginTop: ESPACO_SEDA[5] },
 });

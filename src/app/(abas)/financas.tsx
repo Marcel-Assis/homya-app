@@ -593,7 +593,8 @@ export default function Financas() {
           {/* 1c'. Seu plano (Gus 12/12/2026 13:19Z: "uma estrutura de finanças pra eu seguir e ver pra onde está indo cada área com o
               salário atual"; 13:20Z: reformular o início "pra deixar mais segmentado com o plano"): as 3 partes da renda com o que já
               vai em cada uma e as áreas com quanto ainda dá; sem limites, o convite para montar */}
-          {!dep && k === agora && planoMes && M.renda > 0 ? (
+          {/* num bolso criado (Empresa…), o plano dele segue em Plano do mês: aqui só o da casa, que é o que a tela de limites grava */}
+          {!dep && !doBolso && k === agora && planoMes && M.renda > 0 ? (
             lims.length ? (
               <CartaoVidro>
                 <Pressable accessibilityRole="button" accessibilityLabel="Seu plano do mês. Ajustar os limites" onPress={() => router.push('/financas/limites')}>
