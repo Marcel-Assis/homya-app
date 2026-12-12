@@ -249,9 +249,10 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const comodos = comodosDe(dados.casa);
   const corpo = (
     <>
-      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era a 4ª pílula, cortada fora da tela */}
+      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era a 4ª pílula, cortada fora da tela.
+          Usa antes o que foi escrito (consumir), senão "com Ana" no nome voltaria a tarefa para a casa ao salvar */}
       {junto ? (
-        <ChaveQuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
+        <ChaveQuemVe soEu={vf.soEu} aoMudar={v => (consumir(), mudar({ soEu: v }))} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
       ) : null}
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
@@ -694,7 +695,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo={rascunho ? 'Pronto' : junto ? `Criar ${paraQuem(f.soEu)}` : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : junto ? `Criar ${paraQuem(vf.soEu)}` : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />
