@@ -79,10 +79,20 @@ export function pedidoDeAvisos(p: {
   /* quando tocou no X do Hoje, em ms */
   dispensado?: number | null;
   agora: number;
+  /* a conta é nova e ainda não viu o pedido depois do 1º "pagou" (cedoParaPedir): o Hoje não pede ainda */
+  cedo?: boolean;
 }): PedidoDeAvisos {
+  if (p.lugar === 'hoje' && p.cedo) return null;
   if (p.lugar === 'hoje' && p.dispensado && p.agora - p.dispensado < DIAS_SEM_PEDIR_AVISOS * 864e5) return null;
   if (p.estado === 'bloqueado') return 'liberar';
   if (p.estado === 'instalar') return p.lugar === 'perfil' ? 'instalar' : null;
   if (p.estado === 'desligado') return p.escolheuDesligar ? null : 'ligar';
   return null;
 }
+
+/* Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1): quem acabou de chegar não recebe o pedido de avisos de
+   cara. O pedido vem quando a pessoa marca a primeira conta como paga, com o exemplo do aviso que a casa recebe. Nos primeiros 7 dias
+   da conta, o aviso do alto do Hoje espera esse momento; depois disso (ou depois do pedido), volta a valer como antes */
+export const DIAS_ATE_PEDIR_NO_HOJE = 7;
+export const cedoParaPedir = (criadaEm: string | null | undefined, jaPedido: boolean, agora: number) =>
+  !jaPedido && !!criadaEm && agora - Date.parse(criadaEm) < DIAS_ATE_PEDIR_NO_HOJE * 864e5;
