@@ -178,7 +178,14 @@ export const novoId = () =>
   globalThis.crypto?.randomUUID?.() ??
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (Number(c) ^ ((Math.random() * 16) >> (Number(c) / 4))).toString(16));
 
-async function mandar(op: Op, token: string) {
+/* a mesma linha mandada de novo (a resposta da 1ª vez se perdeu): a inserção pelo id que o aparelho criou vira "insere se ainda não
+   existe" (ON CONFLICT (id) DO NOTHING). Sem isso, o reenvio de uma conta paga ou de um gasto voltava com "já existe" e a tela
+   avisava "não deu para salvar", e a pessoa marcava de novo (IA-085; P0 da avaliação, 12/12/2026). Outra regra única (a mesma
+   conta no mesmo mês, por exemplo) continua sendo recusa de verdade. Só no reenvio: na 1ª vez, "já existe" é sempre informação. */
+export const reenvioSemDobro = (op: Op, repetida: boolean) =>
+  repetida && !ehRpc(op) && !!op.ins && !op.up && Object.keys(op.m).length === 1 && typeof op.m.id === 'string';
+
+async function mandar(op: Op, token: string, repetida = false) {
   if (ehRpc(op)) {
     const q = solto.rpc(op.rpc, op.args);
     if (op.casa) q.setHeader('x-casa', op.casa);
@@ -186,7 +193,8 @@ async function mandar(op: Op, token: string) {
   }
   const tab = solto.from(op.t);
   let q;
-  if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
+  if (op.ins && reenvioSemDobro(op, repetida)) q = tab.upsert({ ...op.ins, ...op.m }, { onConflict: 'id', ignoreDuplicates: true });
+  else if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
   else q = tab.update(op.patch ?? {}).match(op.m);
   if (op.casa) q.setHeader('x-casa', op.casa);
@@ -203,7 +211,9 @@ export async function enviar() {
     if (!await persistir(f)) return;
     while (atual === f && f.log.length && !f.semLogin) {
       // Marca antes da rede; após resposta perdida, não compactar nem desfazer como se nunca tivesse saído.
-      if (!f.log[0].tentada) { f.log[0] = { ...f.log[0], tentada: true }; mudou(f); }
+      // Já marcada antes desta volta = a operação pode ter chegado ao servidor: o reenvio não pode gravar em dobro.
+      const repetida = !!f.log[0].tentada;
+      if (!repetida) { f.log[0] = { ...f.log[0], tentada: true }; mudou(f); }
       if (!await persistir(f) || atual !== f) return;
       const op = f.log[0];
       let r: { error: { message: string } | null; status: number; data?: unknown };
@@ -215,7 +225,7 @@ export async function enviar() {
           f.semLogin = true; avisarDa(f); return;
         }
         // Não deixar o cliente escolher um token de outra conta após a troca de sessão.
-        r = await mandar(op, data.session.access_token);
+        r = await mandar(op, data.session.access_token, repetida);
       } catch {
         r = { error: { message: 'sem rede' }, status: 0 };
       }

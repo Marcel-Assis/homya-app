@@ -1,7 +1,6 @@
 /* O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). O apelido, o título e a borda vão
    pela fila (members); abrir a surpresa precisa do banco (o sorteio é lá), então espera a resposta. */
 import { useCallback, useMemo } from 'react';
-import { Platform } from 'react-native';
 
 import { hojeStr } from '@/lib/datas';
 import { useLiberarTudo } from './chavesDoAdmin';
@@ -10,7 +9,7 @@ import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
 import { novaPausa } from './regras/pontos';
 import { barraDaSurpresa, GIFT_GOAL, nivel, nivelDe, usosDe, type CtxPerfil } from './regras/perfil';
-import { financasLiberadas, limite, planoDe, planoNoAparelho, planosLigados, usado } from './regras/planos';
+import { financasLiberadas, limite, planoDe, planosLigados, usado } from './regras/planos';
 import { supabase } from './supabase';
 
 /* o nível de um morador, para o anel de luz do avatar (Homya Seda, Gus 04/12/2026: o tom segue o nível). null com Pontos
@@ -35,7 +34,9 @@ export function useEscolhaDoAnel(uid: string | null | undefined): number | null 
 /* Finanças liberada para esta pessoa (no Plus, ou com os planos desligados) e ligada em Personalizar; leve, para o Hoje, o + e as compras */
 export function useFinancas() {
   const { dados, eu } = useDados();
-  const { ligados, plano } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), eu ? planoDe(eu, dados.perfil.planos) : 'free');
+  /* o plano vale pelo login em todo aparelho, site incluído (DEC-M-052; P0 da avaliação, Gus 12/12/2026) */
+  const ligados = planosLigados(dados.perfil.flags),
+    plano = eu ? planoDe(eu, dados.perfil.planos) : 'free';
   return financasLiberadas(dados.perfil.ocultos, ligados, plano);
 }
 
@@ -61,7 +62,9 @@ export function usePerfil() {
     };
   }, [eu, hoje, dados, tudo]);
 
-  const { ligados, plano } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), eu ? planoDe(eu, dados.perfil.planos) : 'free');
+  /* o plano vale pelo login em todo aparelho, site incluído (DEC-M-052; P0 da avaliação, Gus 12/12/2026) */
+  const ligados = planosLigados(dados.perfil.flags),
+    plano = eu ? planoDe(eu, dados.perfil.planos) : 'free';
   /* o limite já chegou? (só com os planos ligados) */
   const cheio = useCallback((k: string) => !!eu && usado(k, eu, dados, hoje) >= limite(k, ligados, plano), [eu, dados, hoje, ligados, plano]);
   /* "Pontos e ranking" desligado em Ajustes esconde nível, títulos, bordas e a surpresa */

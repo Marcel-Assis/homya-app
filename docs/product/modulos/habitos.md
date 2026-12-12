@@ -181,7 +181,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -193,3 +193,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-064` Gus, 31/10/2026: As listas Só eu moram também em Pessoal, em Minhas listas (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em (main:LEIA-ME.md#L80)
 - `DEC-M-063` Gus, 10/12/2026: Cada página de hábito responde a como você está, o que a gente percebeu (padrões por regras, sem IA) e uma sugestão para a semana, que vem da IA de domingo quando existe. A Sua semana vira o painel de produtividade (semana em dia, seu ritm… (thread "Melhorar as métricas das páginas internas" (projeto Homya), mensagens do Gus às 02:50Z ("mesmo no gratis nao deverá ter nada de análise, tudo o que for análise será trancado pro plus"; "a IA sugere melhorias nas analises tambem?"), 02:52Z ("perfeito") e 02:56Z ("ok", lote 1 com os dados que já existem))
 - `DEC-M-065` Gus, 10/12/2026: O app passa a guardar 4 detalhes para as análises dos hábitos: a hora de cada copo de água, como a pessoa acordou (um toque opcional ao anotar a noite), o esforço de cada exercício (um toque opcional) com o tempo do treino calculado sozinh… (thread "Melhorar as métricas das páginas internas" (projeto Homya), "ok" do Gus às 02:56Z (lote 2 com 4 dados novos) e às 04:03Z (lista dos pontos do lote 2))
+- `DEC-M-087` Gus, 12/12/2026: A aba Pessoal nunca fica escondida por padrão, nem para contas novas (a proposta da avaliação crítica foi recusada). Os dados de saúde (ciclo, humor e remédios) passam a pedir um aceite próprio antes do primeiro registro, como pede a LGPD;… (thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagens do Gus às 10:00Z ("exceto a parte de esconder o Pessoal, isso eu nao quero que aconteça") e 10:00:37Z ("mas o aceite da lgdp pode fazer"))
