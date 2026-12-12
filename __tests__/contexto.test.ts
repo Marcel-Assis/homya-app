@@ -243,7 +243,7 @@ describe('reconhecimento cego (textos sorteados, não escolhidos à mão; sement
 
   test('modo compacto para um ponto já localizado (arquivo:linha)', () => {
     // uma linha dentro de enviar(), achada no arquivo (fixar o número quebrava a cada mudança na fila)
-    const linhaDoEnviar = fs.readFileSync('src/dados/fila.ts', 'utf8').split('\n').findIndex(l => l.startsWith('export async function enviar')) + 5;
+    const linhaDoEnviar = fs.readFileSync('src/dados/fila.ts', 'utf8').split('\n').findIndex((l: string) => l.startsWith('export async function enviar')) + 5;
     const saida = execFileSync(process.execPath, ['scripts/contexto/contexto.js', `src/dados/fila.ts:${linhaDoEnviar}`], { encoding: 'utf8' }).toString();
     expect(saida).toMatch(/\(compacto\)/);
     expect(saida).toMatch(/Leia: src\/dados\/fila\.ts:\d+-\d+ \(enviar/);
