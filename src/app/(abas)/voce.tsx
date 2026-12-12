@@ -33,6 +33,7 @@ import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, useBaixarDad
 import { useAceiteSaude } from '@/dados/aceiteSaude';
 import { Avatar } from '@/components/Avatar';
 import { CartaoSuaMya } from '@/components/eu/CartaoSuaMya';
+import { CartaoDoPlus } from '@/components/eu/CartaoDoPlus';
 import { abrirConvite } from '@/dados/convite';
 import { usePrefsAvisos } from '@/dados/equipe';
 import { nomeDoLimite, quemMora, seloDoPlano } from '@/dados/regras/perfilSeda';
@@ -131,7 +132,17 @@ export default function SeuPerfil() {
   return (
     <Tela titulo="Seu perfil" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
       {/* no alto, a Mya (Plus) ou o seu plano com o que já usou do Grátis (Gus, 10/12/2026, print 17-perfil) */}
-      <View style={s.plano}>{plano === 'plus' && comIA ? <CartaoSuaMya /> : <CartaoSeuPlano />}</View>
+      {/* no Plus, o cartão do plano (de onde veio, até quando, quem tem) e a Mya logo abaixo (Gus 12/12/2026, print k3) */}
+      <View style={s.plano}>
+        {plano === 'plus' ? (
+          <>
+            <CartaoDoPlus />
+            {comIA ? <CartaoSuaMya /> : null}
+          </>
+        ) : (
+          <CartaoSeuPlano />
+        )}
+      </View>
 
       <View style={s.secoes}>
       {/* a casa primeiro, com o convite à vista (o que faz o Homya crescer, antes escondido na Casa) */}
@@ -299,7 +310,7 @@ const s = StyleSheet.create({
   casa: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, minHeight: 32, marginTop: ESPACO_SEDA[3] },
   seloTexto: { fontFamily: FONTE.media, fontSize: tam(14) },
-  plano: { marginTop: ESPACO_SEDA[4] },
+  plano: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
   secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
