@@ -55,6 +55,7 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - O site valida o Plus pelo login, como o celular (DEC-M-090): vale o plano do cadastro. No site não se compra: o botão de assinar e o rodapé da tela do Plus dizem que a assinatura é feita no app do celular e vale no site pelo mesmo login. (`plus`; evidência: `src/dados/regras/planos.ts#FRASE_ASSINAR_NO_APP`)
 - "Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja. (`plus`; evidência: `src/dados/loja.ts#lojaRestaurar`)
 - Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido. (`plus`; evidência: `src/dados/regras/planos.ts#PLAN_MONEY`)
+- A tela do Plus começa pela Finanças (DEC-M-117): "O dinheiro com plano. A casa no automático.", com os números da pessoa (o mês livre das dívidas pela rota das Dívidas, os juros que deixa de pagar contra só a mínima e o Seu plano com as 3 partes da renda) e o que ela perde no Grátis; sem dívida nem renda, um exemplo marcado "Exemplo". O resto vem em "E a casa no automático". Na tabela, as linhas da Finanças vêm primeiro entre as só do Plus. (`plus`; evidência: `src/components/dinheiro/ResumoDoPlus.tsx#useResumoDoDinheiro`)
 - A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos. (`plus`; evidência: `src/components/eu/Planos.tsx#usePlanos`)
 - A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa. A página não tem o menu de baixo. (`plus`; evidência: `src/dados/regras/planos.ts#presenteLivre`)
 - Todo botão de convite do Plus diz "Começar 14 dias de presente" (ou "Ver o Homya Plus" depois do presente); sai o "Experimentar 7 dias grátis" (DEC-M-064). (`plus`; evidência: `src/dados/regras/planos.ts#textoDoConvite`)
@@ -79,14 +80,14 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (14 arquivos, 2093 linhas)
+## Código (15 arquivos, 2117 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 691 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 272 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/components/eu/Planos.tsx` | 705 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/dados/regras/planos.ts` | 276 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 225 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, guardadoDaCasa, quemPagouNoMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, p… |
 | `src/components/eu/Plus.tsx` | 156 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
@@ -99,6 +100,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/app/(abas)/eu/plus.tsx` | 30 | Seu perfil › Homya Plus: | Rota |
 | `src/dados/loja.web.ts` | 27 | Na web não há loja (a assinatura é feita no celular e vale no site pelo login): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
+| `src/components/eu/blocoDoDinheiro.ts` | 6 | O bloco do dinheiro no alto da página do Plus (DEC-M-117) chega por aqui, e não por import: | BlocoDoDinheiro |
 
 ## Testes
 

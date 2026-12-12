@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (178 arquivos, 15676 linhas)
+## Código (178 arquivos, 15696 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -36,15 +36,15 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/resultado-plus.test.ts` | 183 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/mya.test.ts` | 182 | A Mya (docs/product/mya/README.md): |  |
 | `__tests__/p1-somas.test.ts` | 174 | P1 da avaliação (Gus 12/12/2026): |  |
+| `__tests__/boasvindas.test.ts` | 168 | Boas-vindas: |  |
 | `__tests__/cartao-da-ia.test.ts` | 165 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `testes-web/dados.js` | 159 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
-| `__tests__/boasvindas.test.ts` | 151 | Boas-vindas: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
-| `__tests__/plus-dois-planos.test.ts` | 140 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
+| `__tests__/plus-dois-planos.test.ts` | 143 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |

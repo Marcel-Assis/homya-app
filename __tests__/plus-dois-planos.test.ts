@@ -78,8 +78,11 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     expect(tudo).not.toMatch(/pedido|\b7 dias|300|100 por/i);
     const cancelar = PLAN_FAQ.find(([q]: [string]) => q === 'Como cancelo?')[1];
     expect(cancelar).not.toMatch(/site/);
-    expect(TABELA_PLANOS).toHaveLength(13);
+    expect(TABELA_PLANOS).toHaveLength(16);
     expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado e contas', '✓', '✓']);
+    /* a Finanças primeiro entre o que é só do Plus (vender o Plus com a Finanças, Gus 12/12/2026) */
+    const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
+    expect(soPlus[0][0]).toBe('Seu plano do mês e limites por área');
   });
   it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
     const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');

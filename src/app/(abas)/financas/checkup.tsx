@@ -29,7 +29,9 @@ import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 export default function PaginaCheckup() {
-  const { refazer } = useLocalSearchParams<{ refazer?: string }>();
+  /* objetivo: vem das boas-vindas ("O dinheiro do mês", Gus 12/12/2026 11:42), já respondido: o check-up começa na 2ª pergunta */
+  const { refazer, objetivo } = useLocalSearchParams<{ refazer?: string; objetivo?: string }>();
+  const objetivoOk = PERGUNTAS[0].opcoes.some(o => o.v === objetivo) ? objetivo : undefined;
   const router = useRouter();
   const { cores } = useSeda();
   const aviso = useAviso();
@@ -41,8 +43,8 @@ export default function PaginaCheckup() {
   const { dividas } = useDividas();
   const guardar = useGuardar('tudo');
   const salvo = lerCheckup(coach.checkup);
-  const [r, setR] = useState<Respostas>(() => (refazer ? {} : (salvo?.r ?? {})));
-  const [passo, setPasso] = useState(() => (salvo && !refazer && completo(salvo.r) ? PERGUNTAS.length : 0));
+  const [r, setR] = useState<Respostas>(() => (objetivoOk && !(salvo && completo(salvo.r)) ? { objetivo: objetivoOk } : refazer ? {} : (salvo?.r ?? {})));
+  const [passo, setPasso] = useState(() => (salvo && !refazer && completo(salvo.r) ? PERGUNTAS.length : objetivoOk ? 1 : 0));
   /* depois das perguntas, sem limites ainda: o passo dos limites por área (Gus 12/12 13:15Z, "já no onboarding") */
   const [limites, setLimites] = useState(false);
 

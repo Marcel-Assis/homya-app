@@ -1861,3 +1861,15 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas quiserem conversar de verdade com a Mya sobre as dívidas (aí a rota passa a ser um bloco do chat), ou se o "Aceitei" levar a dívidas mal anotadas.
+- id: DEC-M-117
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Vender o Plus com a Finanças" (projeto Homya): pedido do Gus às 13:50Z ("finanças está com uma base muito forte pra vender o plus") e "ok" às 14:42Z aos prints project-files/plus-com-financas/v1 (v1 a v5)'
+  texto: 'A Finanças vende o Plus: a 1ª tela da entrada mostra dois cartões de exemplo (a luz paga e o Seu plano com o mês livre das dívidas, marcado Plus); as boas-vindas ganham "O dinheiro do mês", com o objetivo do check-up em pílulas, e a 3ª tela mostra o presente com a data e leva ao check-up já com o objetivo; a página do Plus começa pelo dinheiro com os números da pessoa (mês livre das dívidas, juros que deixa de pagar, Seu plano) e o que ela perde no Grátis; a Finanças no Grátis, depois do presente, mostra "O seu plano está guardado" com "Voltar ao Plus". Sem número, um exemplo marcado como exemplo. Planos e preços não mudam.'
+  modulos:
+  - onboarding
+  - plus
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a aba Funil mostrar que quem escolhe "O dinheiro do mês" não faz o check-up, ou que a página do Plus converte menos que antes.

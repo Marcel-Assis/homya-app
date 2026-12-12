@@ -113,7 +113,7 @@ modulos:
     nome: Homya Plus, planos e anúncios
     doc: docs/product/modulos/plus.md
     termos: [plus, assinatura, assinar, plano, planos, grátis, limite, premium, anúncio, anúncios, admob, vídeo premiado, revenuecat, trial, teste grátis, restaurar compra]
-    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/eu/CartaoDoResultado.tsx, src/components/eu/PreviaDaCasa.tsx, src/components/eu/Previas.tsx, src/dados/regras/resultadoPlus.ts, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, src/dados/regras/myaBasica.ts, src/components/eu/AvisoDoPresente.tsx, "src/app/(abas)/eu/plus.tsx"]
+    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/eu/CartaoDoResultado.tsx, src/components/eu/PreviaDaCasa.tsx, src/components/eu/Previas.tsx, src/dados/regras/resultadoPlus.ts, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, src/dados/regras/myaBasica.ts, src/components/eu/AvisoDoPresente.tsx, src/components/eu/blocoDoDinheiro.ts, src/components/dinheiro/ResumoDoPlus.tsx, "src/app/(abas)/eu/plus.tsx"]
   - id: personalizacao
     nome: Personalizar e aparência
     doc: docs/product/modulos/personalizacao.md
@@ -123,7 +123,7 @@ modulos:
     nome: Boas-vindas, prévias e dicas
     doc: docs/product/modulos/onboarding.md
     termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
-    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx, src/dados/destinoDepois.ts, src/components/eu/DestinoDepois.tsx]
   - id: notificacoes
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md

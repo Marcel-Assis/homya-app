@@ -153,7 +153,7 @@
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1636` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:52` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:56` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
@@ -193,7 +193,7 @@
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
-| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:35` | `dinheiro.dividas-rota` |
+| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:36` | `dinheiro.dividas-rota` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |

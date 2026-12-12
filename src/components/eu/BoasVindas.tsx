@@ -11,18 +11,22 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, ChevronLeft, ListChecks, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronLeft, ListChecks, PiggyBank, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { Campo, Fichas, FundoLuz, Icone, IconeTile, Segmentado, Texto } from '@/components/ui';
 import { BotaoSeda, CartaoVidro, LinhaAgenda } from '@/components/ui/Seda';
 import { useSeda, useTema } from '@/tema/TemaProvider';
 import { tam } from '@/tema/escala';
 import { abrirPresente, comecarCasa, ficarComAConta, type CasaCriada } from '@/dados/boasvindas';
-import { brl } from '@/lib/datas';
+import { brl, deYmd, diaLocal, nomeMes } from '@/lib/datas';
+import { guardarDestino } from '@/dados/destinoDepois';
+import { PERGUNTAS } from '@/dados/regras/checkup';
+import { PRESENTE_DIAS } from '@/dados/regras/planos';
 import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
 import { guardarMeioAMeio } from '@/dados/meioAMeio';
 import { conviteDoLink } from '@/dados/regras/link';
 import {
+  checkupComObjetivo,
   CINCO,
   comArtigo,
   comprasDaEntrada,
@@ -45,9 +49,16 @@ import { tipoDaConta } from '@/dados/regras/plano';
 import { useSessao } from '@/dados/sessao';
 import { medir } from '@/dados/uso';
 
-const IC_FOCO: Record<Foco, LucideIcon> = { contas: Wallet, tarefas: ListChecks, compras: ShoppingCart };
+const IC_FOCO: Record<Foco, LucideIcon> = { contas: Wallet, dinheiro: PiggyBank, tarefas: ListChecks, compras: ShoppingCart };
+/* o objetivo do dinheiro: as opções da 1ª pergunta do check-up, em pílulas de um toque numa linha só */
+const OBJETIVOS = PERGUNTAS[0].opcoes;
 type Fase = 'perguntas' | 'montando' | 'pronto';
 type Dono = 'eu' | 'meio';
+/* "26 de dezembro": até quando vai o presente */
+const diaDoMes = (iso: string) => {
+  const d = diaLocal(iso);
+  return `${deYmd(d).getDate()} de ${nomeMes(d)}`;
+};
 
 /* as 3 telas da entrada: a barra de cima mostra em qual a pessoa está (a 1ª foi entrar) */
 function Pontos({ atual }: { atual: 2 | 3 }) {
@@ -103,6 +114,9 @@ export function BoasVindas() {
   const [fase, setFase] = useState<Fase>('perguntas');
   const [criada, setCriada] = useState<CasaCriada | null>(null);
   const [donos, setDonos] = useState<Record<string, Dono>>({});
+  const [objetivo, setObjetivo] = useState(OBJETIVOS[0].v);
+  /* até quando vai o presente que abriu no "Montar a casa" (null: não abriu, como no site) */
+  const [presente, setPresente] = useState<string | null>(null);
 
   /* chegou por um link de convite (ou digitou o código na tela de entrar): abre em "entrar na casa", já com o código */
   const doLink = conviteDoLink(Linking.useLinkingURL());
@@ -156,12 +170,14 @@ export function BoasVindas() {
       return void recarregar();
     }
     /* o presente de 14 dias (v202) abre aqui, como antes; ele aparece depois, no Hoje e no Plus */
-    void abrirPresente(Platform.OS === 'web');
+    const p = abrirPresente(Platform.OS === 'web');
+    if (foco === 'dinheiro') setPresente((await p)?.ate ?? null);
     setCriada(r);
     setFase('pronto');
   };
-  const terminar = async () => {
+  const terminar = async (checkup = false) => {
     if (!criada) return;
+    guardarDestino(checkup ? checkupComObjetivo(objetivo) : null);
     escolherCasa(criada.id);
     await recarregar();
   };
@@ -194,9 +210,32 @@ export function BoasVindas() {
     const tarefas = TAREFAS_PRONTAS.filter(t => fichasTarefas.includes(t.id));
     const compras = comprasDaEntrada(textoCompras, fichasCompras);
     titulo = 'A casa está pronta';
-    sub = criada.contas.length && !sozinho ? 'Falta só uma coisa: quem paga cada conta.' : 'Dá para mudar tudo depois.';
+    sub =
+      foco === 'dinheiro'
+        ? presente
+          ? `E ${sozinho ? 'você ganhou' : 'vocês ganharam'} ${PRESENTE_DIAS} dias de Plus, até ${diaDoMes(presente)}. Sem cartão.`
+          : 'Dá para mudar tudo depois.'
+        : criada.contas.length && !sozinho
+          ? 'Falta só uma coisa: quem paga cada conta.'
+          : 'Dá para mudar tudo depois.';
     corpo = (
       <View className="gap-3">
+        {foco === 'dinheiro' ? (
+          /* o próximo passo de quem escolheu o dinheiro (print v3): o check-up, já com o objetivo respondido; sem o presente (no
+             site), o mesmo cartão leva ao check-up, que mostra no Grátis o que ele faria e o convite do Plus */
+          <CartaoVidro>
+            <View className="gap-3">
+              <Texto estilo="rotulo" tom="suave">
+                Próximo passo
+              </Texto>
+              <Texto estilo="titulo" accessibilityRole="header">
+                Seu check-up do dinheiro
+              </Texto>
+              <Texto tom="suave">{`Mais ${PERGUNTAS.length - 1} perguntas de um toque. No fim, você vê como está e o que fazer primeiro.`}</Texto>
+              <BotaoSeda titulo="Fazer o check-up" onPress={() => void terminar(true)} />
+            </View>
+          </CartaoVidro>
+        ) : null}
         {foco === 'contas' && criada.contas.length ? (
           <CartaoVidro>
             {criada.contas.map(c => (
@@ -240,9 +279,13 @@ export function BoasVindas() {
                   </View>
                 </>
               ) : null}
-              <BotaoSeda titulo="Chamar quem mora comigo" onPress={() => void chamar()} disabled={!link} />
+              <BotaoSeda titulo="Chamar quem mora comigo" contorno={foco === 'dinheiro'} onPress={() => void chamar()} disabled={!link} />
               <Texto estilo="detalhe" tom="suave">
-                {foco === 'contas' && criada.contas.length ? 'A outra pessoa entra já vendo as contas da casa.' : 'A outra pessoa entra já vendo o que vocês combinaram.'}
+                {foco === 'dinheiro'
+                  ? 'A outra pessoa entra na casa. O seu check-up e as suas dívidas ficam só com você.'
+                  : foco === 'contas' && criada.contas.length
+                    ? 'A outra pessoa entra já vendo as contas da casa.'
+                    : 'A outra pessoa entra já vendo o que vocês combinaram.'}
               </Texto>
             </View>
           </CartaoVidro>
@@ -251,10 +294,12 @@ export function BoasVindas() {
     );
     rodape = (
       <>
-        <BotaoSeda titulo="Ir para o Hoje" contorno={!sozinho} onPress={() => void terminar()} />
-        <Texto estilo="detalhe" tom="suave" className="mt-3 text-center">
-          Cor, avisos e o presente de 14 dias aparecem depois, no Hoje.
-        </Texto>
+        <BotaoSeda titulo="Ir para o Hoje" contorno={!sozinho || foco === 'dinheiro'} onPress={() => void terminar()} />
+        {foco === 'dinheiro' ? null : (
+          <Texto estilo="detalhe" tom="suave" className="mt-3 text-center">
+            Cor, avisos e o presente de 14 dias aparecem depois, no Hoje.
+          </Texto>
+        )}
       </>
     );
   } else if (caminho === 'entrar') {
@@ -302,6 +347,14 @@ export function BoasVindas() {
             <Texto className="mb-2 mt-2 font-semi">{sozinho ? 'Quais contas você tem?' : 'Quais contas a casa tem?'}</Texto>
             <Campo rotulo="Escreva do seu jeito, ou toque abaixo" value={textoContas} onChangeText={setTextoContas} placeholder="luz 180 dia 10, internet 120 dia 15" />
             <Fichas rotulo="Contas comuns" opcoes={CONTAS_PRONTAS.map(c => [c, c] as [string, string])} valores={fichasContas} aoTocar={c => setFichasContas(L => alternar(L, c))} />
+          </View>
+        ) : foco === 'dinheiro' ? (
+          <View>
+            <Texto className="mb-2 mt-2 font-semi">{PERGUNTAS[0].titulo}</Texto>
+            <Fichas rotulo="O que você mais quer agora" opcoes={OBJETIVOS.map(o => [o.v, o.titulo] as [string, string])} valor={objetivo} aoTocar={setObjetivo} />
+            <Texto estilo="detalhe" tom="suave" className="mt-2">
+              {`Com os ${PRESENTE_DIAS} dias de Plus de presente, o Homya monta o seu plano a partir disso.`}
+            </Texto>
           </View>
         ) : foco === 'tarefas' ? (
           <View>

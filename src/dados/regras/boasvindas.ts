@@ -102,16 +102,22 @@ export const ligadoNoResumo = (res: Partial<Record<ItemResumo, boolean>>, k: Ite
    1ª tela: entrar (src/app/entrar.tsx). 2ª: o que resolver primeiro, o que a casa já tem e se mora sozinho(a): "Montar a casa"
    cria a casa com um nome pronto. 3ª: "A casa está pronta", com quem paga cada conta e o convite. Cor, avisos e o presente ficam
    para depois, no Hoje (os avisos aparecem depois do 1º "pagou"). Quem tem convite: o código e o apelido numa tela só. */
-export type Foco = 'contas' | 'tarefas' | 'compras';
-/* [valor, rótulo, a frase de quem mora junto, a frase de quem mora sozinho(a)] */
+export type Foco = 'contas' | 'dinheiro' | 'tarefas' | 'compras';
+/* [valor, rótulo, a frase de quem mora junto, a frase de quem mora sozinho(a)]. "O dinheiro do mês" (Gus 12/12/2026 11:42, print
+   v2-boas-vindas-dinheiro): a Finanças é a base do Plus, e o presente de 14 dias abre no "Montar a casa"; por isso o objetivo do
+   check-up (só do Plus, Gus 10:43Z) pode ser perguntado aqui e a 3ª tela leva ao check-up já com ele respondido. */
 export const FOCOS: [Foco, string, string, string][] = [
   ['contas', 'Contas da casa', 'quem paga cada uma, e o aviso quando alguém pagou', 'o que vence e quando, sem susto'],
+  ['dinheiro', 'O dinheiro do mês', 'quanto pode gastar, quanto sobra e as dívidas', 'quanto pode gastar, quanto sobra e as dívidas'],
   ['tarefas', 'Tarefas', 'de quem é a vez da louça', 'o que fazer em casa, sem esquecer'],
   ['compras', 'Compras', 'a lista do mercado de todos', 'a lista do mercado sempre à mão'],
 ];
 export const passosDe = (c: Caminho): Passo[] => (c === 'entrar' ? ['codigo'] : ['entrada']);
 /* as necessidades que o foco liga (o Hoje mostra os primeiros passos por elas) */
-export const metasDoFoco = (f: Foco, sozinho: boolean): Meta[] => (f === 'contas' ? ['contas'] : f === 'tarefas' ? [sozinho ? 'lembrar' : 'dividir'] : ['mercado']);
+export const metasDoFoco = (f: Foco, sozinho: boolean): Meta[] =>
+  f === 'contas' ? ['contas'] : f === 'dinheiro' ? ['gastos'] : f === 'tarefas' ? [sozinho ? 'lembrar' : 'dividir'] : ['mercado'];
+/* o endereço do check-up já com o objetivo das boas-vindas (a 1ª pergunta do check-up: regras/checkup.ts) */
+export const checkupComObjetivo = (objetivo: string) => `/financas/checkup?objetivo=${encodeURIComponent(objetivo)}`;
 
 /* as contas tocadas nas fichas, quando não vieram escritas: vencem no dia 10, sem valor (a pessoa ajusta depois) */
 export const CONTAS_PRONTAS = ['Luz', 'Internet', 'Água', 'Aluguel', 'Gás'];

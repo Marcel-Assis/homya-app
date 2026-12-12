@@ -6,14 +6,18 @@
    Textos sem termos técnicos: nada de "pedidos" nem de cotas. O exemplo dos hábitos usa o desenho da análise nova (DEC-M-063).
    O presente (abrir_presente) vale uma vez por pessoa e por casa; quem já usou vê "Assinar o Plus Casa", que compra pela loja
    (src/dados/loja.ts): o preço vem da loja, e embaixo ficam a frase da renovação, Restaurar compras e Gerenciar assinatura, como a Apple
-   e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse. */
-import { useEffect, useState, type ReactNode } from 'react';
+   e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse.
+   Vender o Plus com a Finanças (Gus 12/12/2026 11:42, print v4-pagina-do-plus): a página começa pelo dinheiro, com os números da pessoa
+   (o mês livre das dívidas, os juros que deixa de pagar e o Seu plano; components/dinheiro/ResumoDoPlus, entregue pelo layout das abas)
+   e o que ela perde no Grátis; o resto do Plus vem depois, em "E a casa no automático". Sem números, um exemplo marcado como exemplo. */
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Mya } from '@/components/ui/mya';
 import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
+import { BlocoDoDinheiro } from '@/components/eu/blocoDoDinheiro';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, BarraSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -159,6 +163,11 @@ function Exemplos({ a, b }: { a: string; b: string }) {
   ];
   return (
     <>
+      <View style={s.alto}>
+        <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
+          E a casa no automático
+        </Text>
+      </View>
       <Exemplo titulo="Ele percebe e resolve num toque" texto="O Homya olha a casa todo dia e avisa o que dá para melhorar. Você toca e está feito.">
         <CartaoVidro>
           <View style={s.miolo} accessible accessibilityLabel={`Exemplo de sugestão: ${sugestao}`}>
@@ -445,8 +454,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   /* os exemplos com os nomes da casa quando são dois; sozinho ou com mais, a Bia e o Rafa dos prints */
   const [a, b] = nomes.length === 2 ? nomes : ['Bia', 'Rafa'];
   /* o título com a casa da pessoa (plano do Plus, 06/12/2026): o resultado é dela, não de um app qualquer */
-  const titulo =
-    nomes.length === 2 ? `A casa de ${nomes[0]} e ${nomes[1]} no automático` : nomes.length > 2 ? 'A casa de vocês no automático' : 'A sua vida no automático';
+  /* o título começa pelo dinheiro (print v4): a Finanças é a base do Plus */
+  const titulo = 'O dinheiro com plano. A casa no automático.';
+  const Dinheiro = useContext(BlocoDoDinheiro);
 
   const conteudo = (
     <View style={s.tudo}>
@@ -459,9 +469,12 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
           {atual
             ? `Você está no ${PLAN_NAME.plus}. Tudo isto já é da sua casa:`
-            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}. Veja como fica na sua casa:`}
+            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya monta o plano do dinheiro e faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}:`}
         </Text>
       </View>
+
+      {/* o dinheiro primeiro, com os números da pessoa (ou o exemplo), e o que ela perde no Grátis */}
+      {Dinheiro ? <Dinheiro atual={atual} /> : null}
 
       <Exemplos a={a} b={b} />
 
@@ -621,6 +634,7 @@ export function FaixaFixa({ children }: { children: ReactNode }) {
 
 const s = StyleSheet.create({
   tudo: { gap: ESPACO_SEDA[8], paddingBottom: ESPACO_SEDA[4] },
+  secao: { fontSize: tam(22), lineHeight: tam(28), fontFamily: FONTE.semi },
   alto: { gap: ESPACO_SEDA[3], paddingTop: ESPACO_SEDA[2] },
   chamada: { fontSize: tam(32), lineHeight: tam(38), letterSpacing: -tam(0.9), fontFamily: FONTE.leve },
   motivo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },

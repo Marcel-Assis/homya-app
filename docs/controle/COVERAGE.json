@@ -4515,6 +4515,13 @@
     "dinheiro.plano"
    ]
   },
+  "src/components/dinheiro/ResumoDoPlus.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plus",
+    "plus"
+   ]
+  },
   "src/components/dinheiro/Revisao.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4542,6 +4549,12 @@
    ]
   },
   "src/components/entrada/BotaoGoogleWeb.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/CartoesDaEntrada.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -4677,6 +4690,12 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.pagina"
+   ]
+  },
+  "src/components/eu/DestinoDepois.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
    ]
   },
   "src/components/eu/EscolherFundo.tsx": {
@@ -4874,6 +4893,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "perfil.ajuda"
+   ]
+  },
+  "src/components/eu/blocoDoDinheiro.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/campos.tsx": {
@@ -5506,6 +5531,12 @@
     "sync",
     "sync.copia-por-pessoa",
     "tarefas.concluir"
+   ]
+  },
+  "src/dados/destinoDepois.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
    ]
   },
   "src/dados/diaDois.ts": {
@@ -6815,8 +6846,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 734,
-   "ligados": 462,
+   "total": 739,
+   "ligados": 467,
    "justificados": 199,
    "soPeloModulo": 73,
    "semClassificacao": 0
