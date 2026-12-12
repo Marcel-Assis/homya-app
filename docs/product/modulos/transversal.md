@@ -17,7 +17,7 @@ _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das r
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
-| `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-086); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
+| `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |

@@ -852,7 +852,7 @@ decisoes:
   modulos:
   - compras
   - plus
-  estado: substituída pela DEC-M-086 (Gus, 12/12/2026)
+  estado: substituída pela DEC-M-090 (Gus, 12/12/2026)
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-078
   quem: Gus
@@ -1689,7 +1689,7 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.
-- id: DEC-M-086
+- id: DEC-M-090
   quem: Gus
   datas:
   - 12/12/2026
@@ -1700,7 +1700,7 @@ decisoes:
   - sync
   estado: aprovada pelo proprietário
   revisar_quando: Se as lojas recusarem a ficha, ou se o site precisar vender o Plus por conta própria.
-- id: DEC-M-087
+- id: DEC-M-091
   quem: Gus
   datas:
   - 12/12/2026

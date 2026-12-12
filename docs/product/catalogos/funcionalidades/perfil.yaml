@@ -87,7 +87,7 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#presenteAcabando
     - regra: 'Mya básica no Grátis (DEC-M-080): no chat, a frase passa pelo leitor do + e é anotada sem IA, dentro dos limites do Grátis e com Desfazer; pedido para pensar mostra "Essa eu monto no Plus" com um modelo fixo (tarefas, cardápio, dinheiro ou geral) e o convite.'
       evidencia: src/dados/regras/myaBasica.ts#responderBasica
-    - regra: 'O site valida o Plus pelo login, como o celular (DEC-M-086): vale o plano do cadastro. No site não se compra: o botão de assinar e o rodapé da tela do Plus dizem que a assinatura é feita no app do celular e vale no site pelo mesmo login.'
+    - regra: 'O site valida o Plus pelo login, como o celular (DEC-M-090): vale o plano do cadastro. No site não se compra: o botão de assinar e o rodapé da tela do Plus dizem que a assinatura é feita no app do celular e vale no site pelo mesmo login.'
       evidencia: src/dados/regras/planos.ts#FRASE_ASSINAR_NO_APP
     - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
       evidencia: src/dados/loja.ts#lojaRestaurar

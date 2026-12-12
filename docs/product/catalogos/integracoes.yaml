@@ -284,7 +284,7 @@ integracoes:
     origem: plus
     destino: transversal
     estado: existente
-    como: PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-086); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events.
+    como: PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#limite, src/components/eu/Plus.tsx#useTravas, src/dados/loja.ts#lojaComprar]
     invariante: rebaixar conserva os dados; limites coerentes e no servidor

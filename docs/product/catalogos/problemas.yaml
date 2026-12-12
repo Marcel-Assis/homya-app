@@ -160,7 +160,7 @@ problemas:
   validacao_codex: Confirmado no plano efetivo · decisão de produto
   validacao_evidencia: '[planoNoAparelho] força plus na web e esconde oferta; isso não demonstra entitlement no backend.'
   estado_na_main: corrigido
-  nota: 'Decisão do Gus (12/12/2026, P0 da avaliação, DEC-M-086): o site valida o Plus pelo login, como o celular. planoNoAparelho saiu; perfil.ts e Criar.tsx leem planosLigados e planoDe direto. No site, o botão de assinar leva ao app do celular (FRASE_ASSINAR_NO_APP). Teste em __tests__/pwa.test.ts.'
+  nota: 'Decisão do Gus (12/12/2026, P0 da avaliação, DEC-M-090): o site valida o Plus pelo login, como o celular. planoNoAparelho saiu; perfil.ts e Criar.tsx leem planosLigados e planoDe direto. No site, o botão de assinar leva ao app do celular (FRASE_ASSINAR_NO_APP). Teste em __tests__/pwa.test.ts.'
   verificado_em: db9b2e8
   oportunidade: EVO-F-008
 - id: F-009
@@ -2579,7 +2579,7 @@ problemas:
   validacao_codex: Confirmado no plano efetivo · decisão de produto
   validacao_evidencia: '[planoNoAparelho] força plus na web e esconde oferta; isso não demonstra entitlement no backend.'
   estado_na_main: aberto
-  nota: 'A parte do site (planoNoAparelho, web tudo Plus) foi resolvida em 12/12/2026 (DEC-M-086): o site valida o Plus pelo login. Os limites do Grátis seguem como hipótese comercial (o Gus manteve os planos e preços em 12/12/2026).'
+  nota: 'A parte do site (planoNoAparelho, web tudo Plus) foi resolvida em 12/12/2026 (DEC-M-090): o site valida o Plus pelo login. Os limites do Grátis seguem como hipótese comercial (o Gus manteve os planos e preços em 12/12/2026).'
   verificado_em: db9b2e8
   oportunidade: EVO-IA-106
 - id: PRB-001
