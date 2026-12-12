@@ -40,8 +40,9 @@ import { useLiberadoSaude } from '@/dados/aceiteSaude';
 export type AlvoRemedio = { hs: Tarefa[] } | null;
 
 export function JanelaRemedio({ alvo, aoFechar }: { alvo: AlvoRemedio; aoFechar: () => void }) {
-  /* remédio novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" fecha */
-  const liberado = useLiberadoSaude(alvo && !alvo.hs.length ? 'remedios' : null, aoFechar);
+  /* antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" fecha. Também ao mudar um remédio: mudar horários grava
+     tarefas novas, e o banco recusa sem o aceite (v220) */
+  const liberado = useLiberadoSaude(alvo ? 'remedios' : null, aoFechar);
   if (!alvo || !liberado) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
   return <Form key={alvo.hs[0]?.id ?? 'novo'} hs={alvo.hs} aoFechar={aoFechar} />;
 }

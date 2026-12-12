@@ -56,7 +56,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7266 linhas)
+## Código (16 arquivos, 7267 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -68,7 +68,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/fila.ts` | 311 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, tirarTocadas, liberarFila, cham… |
 | `src/dados/regras/leitura.ts` | 147 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
-| `src/dados/fila-regras.ts` | 85 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
+| `src/dados/fila-regras.ts` | 86 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |

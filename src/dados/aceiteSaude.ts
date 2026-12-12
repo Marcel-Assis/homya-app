@@ -1,6 +1,7 @@
 /* Aceite de dados de saúde (LGPD art. 11; Gus 12/12/2026, P0 da avaliação, F-011, print s1, DEC-M-104, v220): antes de anotar
    o ciclo, o humor ou um remédio pela primeira vez, a janela JanelaAceiteSaude explica que são dados de saúde e pede o aceite.
-   O aceite fica no banco com a data (set_aceite_saude, pela fila) e guardado neste aparelho para não perguntar de novo.
+   O aceite fica no banco com a data (set_aceite_saude, pela fila; o banco recusa criar ciclo, humor ou remédio sem ele) e guardado
+   neste aparelho para funcionar sem internet.
    Tirar o aceite (Seu perfil › Sua conta) apaga os hábitos de ciclo e humor e os remédios da pessoa, no banco. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -16,18 +17,22 @@ async function quem() {
   const s = await supabase.auth.getSession().catch(() => null);
   return s?.data.session?.user.id ?? null;
 }
-/* o aceite: o guardado neste aparelho ou, sem ele, o do banco (null: não deu para saber) */
+/* o aceite: o do banco quando há internet (o aceite pode ter sido tirado em outro aparelho: achado do Codex no #457); sem internet,
+   o guardado neste aparelho. O aceite feito aqui há pouco vale enquanto a fila não o leva ao banco (null: não deu para saber) */
+const PENDENTE_MS = 10 * 60 * 1000;
 export async function lerAceiteSaude(): Promise<boolean | null> {
   const u = await quem();
   if (!u) return null;
-  if (await ler<boolean>(chave(u), false)) return true;
+  const local = await ler<number | boolean>(chave(u), false);
   const { data, error } = await supabase.rpc('aceite_saude').then(
     r => r,
     () => ({ data: null, error: true }),
   );
-  if (error) return null;
+  if (error) return local ? true : null;
   const ok = !!(data as { aceito?: boolean } | null)?.aceito;
-  if (ok) await gravar(chave(u), true);
+  if (ok) await gravar(chave(u), Date.now());
+  else if (typeof local === 'number' && Date.now() - local < PENDENTE_MS) return true;
+  else if (local) await gravar(chave(u), false);
   return ok;
 }
 
@@ -42,7 +47,7 @@ export async function comAceiteSaude(assunto: AssuntoSaude): Promise<boolean> {
 export async function aceitarSaude() {
   const u = await quem();
   if (!u) return;
-  await gravar(chave(u), true);
+  await gravar(chave(u), Date.now());
   chamarFuncao('set_aceite_saude', { p_aceito: true }, null);
 }
 /* tirar o aceite: o banco apaga os dados de saúde; a leitura relê hábitos e tarefas (RPC_TABELAS) */

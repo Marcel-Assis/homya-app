@@ -41,7 +41,7 @@ funcionalidades:
       evidencia: src/dados/conta.ts#excluirCadastro
     - regra: Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra.
       evidencia: src/dados/regras/exportar.ts#meusDados
-    - regra: 'Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação.'
+    - regra: 'Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. O banco recusa criar ciclo, humor ou remédio sem o aceite (gatilhos da v220), venha da Mya ou do conector; o aceite do aparelho é conferido com o banco quando há internet. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação.'
       evidencia: src/dados/aceiteSaude.ts#comAceiteSaude
     regras_estado: lido-no-codigo
     estado: implementada

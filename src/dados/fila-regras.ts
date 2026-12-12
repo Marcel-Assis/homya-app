@@ -74,6 +74,7 @@ const DO_BANCO = /[ãõçáéíóúâêô]|\b(ainda|não|só|escolha|limite|prec
 const RECUSAS_CONHECIDAS: [RegExp, string][] = [
   /* duas pessoas marcaram a mesma conta no mesmo mês sem internet: vale a primeira que chegou (P0 da avaliação, 12/12/2026) */
   [/bill_payments_bill_id_month_key/, 'Alguém da casa já marcou essa conta neste mês. A tela agora mostra o que vale.'],
+  [/sem aceite de dados de saude/, 'Falta o seu aceite para guardar dados de saúde. Abra de novo e toque em Concordo.'],
 ];
 export function fraseDaRecusa(msg: string): string {
   const conhecida = RECUSAS_CONHECIDAS.find(([r]) => r.test(msg));
