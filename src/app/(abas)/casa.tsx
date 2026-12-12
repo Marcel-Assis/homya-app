@@ -22,7 +22,7 @@ import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, JanelaSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { useTravas } from '@/components/eu/Plus';
@@ -168,7 +168,8 @@ export default function Casa() {
 
       <View style={s.blocos}>
         {/* 1. O estado da casa: a frase, as tarefas da semana e as de hoje (a Liga saiu daqui para o troféu ao lado do sino,
-            Gus 12/12/2026, DEC-M-099) */}
+            Gus 12/12/2026, DEC-M-099); o 1º ponto do passeio da Casa */}
+        <AlvoPasseio nome="casa.tarefas">
         <CartaoVidro>
           <View style={s.linhaTopo}>
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
@@ -204,10 +205,13 @@ export default function Casa() {
             </>
           )}
         </CartaoVidro>
+        </AlvoPasseio>
 
         {/* 2. O custo de manter a casa no mês, puxado de Finanças, só para ler (Gus 12/12/2026, DEC-M-099: a Casa não é central de
             contas; pagar e o acerto ficam em Finanças). O Mural e a Divisão da semana foram para "Mais da casa" */}
-        <CustosDaCasa eu={eu} varios={varias} />
+        <AlvoPasseio nome="casa.custos">
+          <CustosDaCasa eu={eu} varios={varias} />
+        </AlvoPasseio>
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
         {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
