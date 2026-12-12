@@ -60,7 +60,7 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - A liga das casas fica em destaque na Casa, logo abaixo de "A casa na semana": liga do mês, lugar, barra até a próxima liga, quem passar e as três casas em volta (DEC-M-029). (`design-system.seda`; evidência: `src/components/casa/CartaoDaLiga.tsx#CartaoDaLiga`)
 - O anel de luz tem dez cores para escolher desde o começo e Cobre, Prata e Ouro pelo nível; sem escolha, segue o tom do nível (DEC-M-029). (`design-system.seda`; evidência: `src/components/bordas/anel.ts#anelDe`)
 
-## Código (60 arquivos, 7392 linhas)
+## Código (61 arquivos, 7578 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -78,6 +78,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
 | `src/tema/seda.ts` | 189 | Homya Seda: | COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, MODO_SEDA_PADRAO, CORES_SEDA, CORES_DA_CASA, paletaDaCor, corDaPaleta, coresSeda, DOBRA_PRINCIPAL, DOBRA_DE… |
+| `src/components/ui/PortasSeda.tsx` | 185 | Peças da Finanças completa (Gus, 12/12/2026), na Homya Seda: | LinhaPorta, EtapasSeda, DeslizarSeda, VezesSeda |
 | `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
 | `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
 | `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
@@ -105,8 +106,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Campo.tsx` | 66 | Campo de texto: | Campo |
 | `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
 | `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
-| `src/components/ui/CarregandoSeda.tsx` | 61 | Carregando com a forma da tela (Gus 10/12/2026, redesenho etapa 2, print 21): | CarregandoSeda |
-| … | | +20 arquivos | |
+| … | | +21 arquivos | |
 
 ## Testes
 

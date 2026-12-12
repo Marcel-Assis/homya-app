@@ -8,6 +8,9 @@ import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, Users, Wallet } from 'lucide-react-native';
 
 import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
+import { VezesSeda } from '@/components/ui/PortasSeda';
+import { useParcelas } from '@/dados/financas';
+import { efeitoDaCompra, lerParcela, MAX_VEZES, mesDaFatura, valoresDasParcelas } from '@/dados/regras/parcelas';
 import { AbasSeda } from '@/components/ui/SedaLista';
 import { diasDeVencer } from '@/dados/regras/pilulasRapidas';
 import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, PilulasProntas, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
@@ -1115,6 +1118,7 @@ function FormGasto({
   const lin = useAberta();
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
+  const { anotarParcelado } = useParcelas();
   const aviso = useAviso();
   const hoje = hojeStr();
   const responsaveis = dados.membros.filter(m => m.role !== 'dependent').map(m => m.user_id);
@@ -1129,6 +1133,10 @@ function FormGasto({
   const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
   const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
+  /* como pagou (lote 1b, Gus 12/12 10:15Z): Pix e Débito são na hora; Cartão leva o cartão e as vezes (número livre) */
+  const [jeito, setJeito] = useState<'pix' | 'debito' | 'cartao'>(() => (cartao ? 'cartao' : 'pix'));
+  const [vezes, setVezes] = useState(1);
+  const [parcelaTxt, setParcelaTxt] = useState('');
   const [div, setDiv] = useState<FormDivGasto>(() => divGastoDoForm(g, eu ?? '', responsaveis));
   const [erroDiv, setErroDiv] = useState<string | null>(null);
   const [verDiv, setVerDiv] = useState(false);
@@ -1151,6 +1159,12 @@ function FormGasto({
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;
   const doCartao = cartoes.find(c => c.id === cartao);
   const v0 = valorDe(valor);
+  const jeitoV = cartao ? 'cartao' : jeito === 'cartao' && cartoes.length ? 'pix' : jeito;
+  const nVezes = !g && jeitoV === 'cartao' ? vezes : 1;
+  const pDigitada = valorDe(parcelaTxt);
+  const valoresDe = (total: number | null | undefined) =>
+    nVezes < 2 || !(total && total > 0) ? [] : pDigitada && pDigitada > 0 ? Array.from({ length: nVezes }, () => centavos(pDigitada)) : valoresDasParcelas(total, nVezes);
+  const parcelas = valoresDe(v0);
   const ehCarro = !g && !!carro && !!aoAbastecer && GASTO_CARRO.test(titulo);
   const rasc = (): Rascunho => ({ titulo, valor, soEu, bolso });
 
@@ -1168,8 +1182,14 @@ function FormGasto({
     else if (v >= GASTO_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
     if (!t) e.titulo = 'Escreva em quê, como Padaria.';
     if (outro && !lerDia(outroTxt, hoje)) e.dia = 'Escreva o dia, como 15/10.';
-    else if (dia > hoje) e.dia = 'Escolha um dia até hoje.';
+    /* a parcela de uma compra parcelada pode estar num mês que ainda vem: muda o valor ou o nome sem trazer o dia para hoje */
+    else if (dia > hoje && !(g && lerParcela(g.parcela))) e.dia = 'Escolha um dia até hoje.';
     setErros(e);
+    if (!g && nVezes >= 2 && div.modo) {
+      setErroDiv('Compra parcelada não se divide aqui. Para dividir, anote à vista.');
+      setVerDiv(true);
+      return;
+    }
     if (Object.keys(e).length) return;
     const bill_id = doCartao ? doCartao.id : null;
     const dividiu = !!div.modo || !!g?.split || !!g?.split_parts; // só quando há divisão: o gasto comum grava igual a antes
@@ -1184,6 +1204,12 @@ function FormGasto({
       if (dividiu && JSON.stringify(dv.split_parts) !== JSON.stringify(g.split_parts ?? null)) Object.assign(patch, { split: dv.split, split_parts: dv.split_parts });
       if (Object.keys(patch).length) aviso('Gasto salvo', { desfazer: mudarGasto(g, patch) });
       return aoFim();
+    }
+    const vs = valoresDe(v);
+    if (vs.length >= 2) {
+      const desf = anotarParcelado({ title: t.slice(0, 40), category: tipoVale, day: dia, ...bolsoParaGravar(bolso), bill_id }, vs);
+      aoFim();
+      return aviso(`Compra anotada: ${vs.length}x de ${brl(vs[vs.length - 1])}`, { desfazer: desf });
     }
     const desfazer = anotarGasto({
       title: t,
@@ -1228,6 +1254,45 @@ function FormGasto({
         erro={erros.titulo}
       />
       {lim ? <Nota>{`${semEmoji(tipoVale)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : <View className="mb-4" />}
+      {!g ? (
+        <View className="mb-2">
+          <PilulasEscolha
+            rotulo="Como pagou"
+            opcoes={[
+              { v: 'pix', titulo: 'Pix' },
+              { v: 'debito', titulo: 'Débito' },
+              { v: 'cartao', titulo: 'Cartão' },
+            ]}
+            valor={jeitoV}
+            aoEscolher={x => {
+              setJeito(x);
+              setCartao(x === 'cartao' ? cartao || cartoes[0]?.id || '' : '');
+            }}
+          />
+          {jeitoV === 'cartao' ? (
+            <View className="gap-3">
+              <VezesSeda valor={vezes} aoMudar={setVezes} max={MAX_VEZES} />
+              {nVezes >= 2 ? (
+                <>
+                  <Campo
+                    rotulo="Cada parcela (R$)"
+                    value={parcelaTxt}
+                    onChangeText={setParcelaTxt}
+                    mascara="decimal"
+                    placeholder={parcelas.length ? escrito(parcelas[parcelas.length - 1]) : '0,00'}
+                  />
+                  <Nota>
+                    {pDigitada && pDigitada > 0 && v0
+                      ? `Total com juros: ${brl(centavos(pDigitada * nVezes))}${pDigitada * nVezes > v0 ? `, ${brl(centavos(pDigitada * nVezes - v0))} a mais que à vista` : ''}.`
+                      : `Com juros? Escreva o valor da parcela e eu calculo o total.${v0 ? ` ${brl(v0)} sem juros.` : ''}`}
+                  </Nota>
+                  {parcelas.length ? <Nota>{efeitoDaCompra(dados.gastos, eu ?? '', doCartao ? faturaDe(doCartao, dia) : kDia, parcelas[1], nVezes, brl, mesDaFatura(dados.contas)) ?? ''}</Nota> : null}
+                </>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {ehCarro ? (
         <Botao
           titulo={`Registrar como abastecimento${carro?.name ? ` do ${carro.name}` : ''}`}
@@ -1352,7 +1417,7 @@ function FormGasto({
               : 'Pagou por todos, no bar ou na pizza? Divida: o Homya calcula a parte de cada um.'}
         </Nota>
       )}
-      <Botao titulo={g ? 'Salvar' : 'Adicionar gasto'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : 'Adicionar gasto'} onPress={salvar} />
       {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (
         <Botao

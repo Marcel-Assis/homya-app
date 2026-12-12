@@ -11,12 +11,14 @@ import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from
 
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
 
-export type Renda = { user_id: string; amount: number; shared: boolean; currency: string | null; months: Record<string, number> | null };
-export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean; pocket?: string | null; created_at?: string };
+export type Renda = { user_id: string; amount: number; shared: boolean; currency: string | null; months: Record<string, number> | null; sources?: unknown };
+export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean; pocket?: string | null; created_at?: string; source?: string | null };
 export type Gasto = {
   id: string; user_id: string; title: string; amount: number; category: string | null; day: string; private: boolean; pocket?: string | null; bill_id: string | null; created_at?: string;
   split?: boolean | null; split_parts?: { m?: string; t?: number; p?: { u?: string | null; n?: string; v: number }[] } | null;
   review?: Revisao | null;
+  /* a parcela de uma compra parcelada (v217): {g: o grupo, i, n} */
+  parcela?: unknown;
 };
 /* o pedido para outra pessoa ver um gasto ou uma conta (money_review, v143): quem pediu, para quem, quando, e a resposta */
 export type Revisao = { by: string; to: string; at: string; st: 'ask' | 'ok' | 'note'; m?: string; note?: string; ans_at?: string };
