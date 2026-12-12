@@ -48,7 +48,7 @@ import { useIALiberada } from '@/dados/homya2';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
-import { planoDoMes } from '@/dados/regras/plano';
+import { limiteTxt, planoDoMes, semPlano } from '@/dados/regras/plano';
 import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { corDoTipo, mesNumaTela, mesQueFechou, cartaoDoMes, colunaDaConta, destaqueDoMes, fraseDasPagas, fraseDoAcerto, paraOndeFoiDoMes, pilulaDoMes, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -158,7 +158,8 @@ export default function Financas() {
   // num bolso criado, os limites são os do plano do bolso (pockets.plan, v174)
   const { cfg: cfgBolso } = useBolsos();
   const planoAt = doBolso ? (cfgBolso(bolso)?.plan ?? null) : dados.planoDinheiro;
-  const lims = useMemo(() => (k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo').lims : []), [d, planoAt, k, agora, euU, hoje]);
+  const planoMes = useMemo(() => (k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo') : null), [d, planoAt, k, agora, euU, hoje]);
+  const lims = useMemo(() => planoMes?.lims ?? [], [planoMes]);
   const levarParaPlanilha = useLevarParaPlanilha(d, k, vista);
   /* o mês que fechou (dia 1 a 3): o que saiu, a renda, o mês antes dele e os limites que passaram */
   const antes = somarMeses(agora, -1);
@@ -589,6 +590,57 @@ export default function Financas() {
               />
             </CartaoVidro>
           ) : null}
+          {/* 1c'. Seu plano (Gus 12/12/2026 13:19Z: "uma estrutura de finanças pra eu seguir e ver pra onde está indo cada área com o
+              salário atual"; 13:20Z: reformular o início "pra deixar mais segmentado com o plano"): as 3 partes da renda com o que já
+              vai em cada uma e as áreas com quanto ainda dá; sem limites, o convite para montar */}
+          {/* num bolso criado (Empresa…), o plano dele segue em Plano do mês: aqui só o da casa, que é o que a tela de limites grava */}
+          {!dep && !doBolso && k === agora && planoMes && M.renda > 0 ? (
+            lims.length ? (
+              <CartaoVidro>
+                <Pressable accessibilityRole="button" accessibilityLabel="Seu plano do mês. Ajustar os limites" onPress={() => router.push('/financas/limites')}>
+                  <View style={s.linhaTopo}>
+                    <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>{semPlano(planoAt) ? 'Seus limites' : `Seu plano · ${planoMes.cfg.p.join('/')}`}</Text>
+                    <Text style={[s.verTodasTexto, { color: cores.texto }]}>ajustar ›</Text>
+                  </View>
+                </Pressable>
+                {!semPlano(planoAt) ? (
+                  <View style={s.partes}>
+                    {planoMes.gs.map(g => (
+                      <View key={g.g} style={s.parte}>
+                        <Text style={[s.detalhe, { color: cores['texto-suave'] }]} numberOfLines={1}>
+                          {g.nome}
+                        </Text>
+                        <BarraSeda parte={g.alvo > 0 ? g.v / g.alvo : 0} tom={g.g === 's' ? 'ok' : g.v > g.alvo ? 'erro' : g.v > g.alvo * 0.85 ? 'alerta' : 'ok'} rotulo={`${g.nome}: ${brl(g.v)} de ${brl(g.alvo)}`} />
+                        <Text style={[s.parteValor, { color: cores.texto }]} numberOfLines={1}>
+                          {brl(g.v).replace(/,\d\d$/, '')}
+                        </Text>
+                        <Text style={[s.parteDe, { color: cores['texto-suave'] }]} numberOfLines={1}>{`de ${brl(g.alvo).replace(/,\d\d$/, '')}`}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+                {[...lims]
+                  .sort((a, b) => a.sobra / a.L - b.sobra / b.L)
+                  .slice(0, 4)
+                  .map(x => (
+                    <View key={x.c}>
+                      <DivisorSeda />
+                      <LinhaSeda
+                        titulo={Maiuscula(nomeNoPlano(x.c))}
+                        detalhe={`limite de ${brl(x.L)}`}
+                        valor={limiteTxt(x, brl)}
+                        tomValor={x.sobra < 0 ? 'erro' : x.sobra < x.L * 0.2 ? 'alerta' : undefined}
+                        aoTocar={() => router.push('/financas/limites')}
+                      />
+                    </View>
+                  ))}
+              </CartaoVidro>
+            ) : (
+              <CartaoVidro>
+                <LinhaSeda icone={Target} titulo="Montar os limites do mês" detalhe="a renda dividida e um limite para cada área" aoTocar={() => router.push('/financas/limites')} />
+              </CartaoVidro>
+            )
+          ) : null}
           {!dep ? (
             <CartaoVidro>
               <LinhaPorta faixa="cat-compras" titulo="O mês" detalhe={cm.total ? fraseDasPagas(cm.pagas, cm.total, null) : 'o plano e os limites'} valor={falta.v ? brl(falta.v) : undefined} abaixo={falta.v ? 'falta' : undefined} aoTocar={abrirPlano} />
@@ -872,6 +924,10 @@ const s = StyleSheet.create({
   seta: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   cadeado: { position: 'absolute', right: -tam(2), top: -tam(2), width: tam(18), height: tam(18), borderRadius: tam(9), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  partes: { flexDirection: 'row', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3], marginBottom: ESPACO_SEDA[2] },
+  parte: { flex: 1, gap: ESPACO_SEDA[1] },
+  parteValor: { fontSize: tam(15), fontFamily: FONTE.media },
+  parteDe: { fontSize: tam(13), fontFamily: FONTE.regular },
   rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
   barraInteira: { marginTop: ESPACO_SEDA[4] },
   resumo: { marginTop: ESPACO_SEDA[3] },

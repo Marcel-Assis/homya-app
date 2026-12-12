@@ -9,25 +9,29 @@
 import { centavos } from './partes';
 
 /* ---------- imprevisto ---------- */
-export type Corte = { id: string; titulo: string; detalhe: string; v: number; tipo: 'limite' | 'reserva' | 'pausa'; c?: string; novo?: number };
+export type Corte = { id: string; titulo: string; detalhe: string; v: number; tipo: 'limite' | 'reserva' | 'pausa'; c?: string; novo?: number; essencial?: boolean };
 
 export function deOndeTirar(o: {
   valor: number;
-  limites: { c: string; nome: string; L: number; gasto: number }[];
+  limites: { c: string; nome: string; L: number; gasto: number; essencial?: boolean }[];
   reserva: { tem: number } | null;
   extraDivida: number;
   brl: (v: number) => string;
 }): Corte[] {
-  const l: Corte[] = [];
-  for (const x of o.limites) {
+  const corte = (x: (typeof o.limites)[number]): Corte | null => {
     const sobra = centavos(x.L - x.gasto);
-    const v = Math.floor(Math.max(0, sobra) / 2 / 10) * 10;
-    if (v >= 10) l.push({ id: `l:${x.c}`, titulo: `Cortar ${x.nome.toLowerCase()}`, detalhe: `limite de ${o.brl(x.L)} para ${o.brl(centavos(x.L - v))}`, v, tipo: 'limite', c: x.c, novo: centavos(x.L - v) });
-  }
-  l.sort((a, b) => b.v - a.v);
-  if (o.reserva && o.reserva.tem > 0) l.push({ id: 'reserva', titulo: 'Usar a reserva', detalhe: '', v: centavos(o.reserva.tem), tipo: 'reserva' });
-  if (o.extraDivida > 0) l.push({ id: 'pausa', titulo: 'Pausar o extra da dívida', detalhe: 'só neste mês', v: centavos(o.extraDivida), tipo: 'pausa' });
-  return l;
+    const v = Math.floor(Math.max(0, sobra) / (x.essencial ? 3 : 2) / 10) * 10;
+    if (v < 10) return null;
+    return { id: `l:${x.c}`, titulo: `Tirar de ${x.nome.toLowerCase()}`, detalhe: x.essencial ? 'aperta o mês' : `limite de ${o.brl(x.L)} para ${o.brl(centavos(x.L - v))}`, v, tipo: 'limite', c: x.c, novo: centavos(x.L - v), essencial: !!x.essencial };
+  };
+  const porValor = (a: Corte, b: Corte) => b.v - a.v;
+  const desejos = o.limites.filter(x => !x.essencial).map(corte).filter((x): x is Corte => !!x).sort(porValor);
+  const essenciais = o.limites.filter(x => x.essencial).map(corte).filter((x): x is Corte => !!x).sort(porValor);
+  const reserva: Corte[] = o.reserva && o.reserva.tem > 0 ? [{ id: 'reserva', titulo: 'Usar a reserva', detalhe: '', v: centavos(o.reserva.tem), tipo: 'reserva' }] : [];
+  const pausa: Corte[] = o.extraDivida > 0 ? [{ id: 'pausa', titulo: 'Pausar o extra da dívida', detalhe: 'só neste mês', v: centavos(o.extraDivida), tipo: 'pausa' }] : [];
+  /* o imprevisto grande (maior que tudo o que dá para remanejar das áreas) é para a reserva: ela vem primeiro */
+  const dasAreas = [...desejos, ...essenciais].reduce((t, c) => t + c.v, 0);
+  return o.valor > dasAreas && reserva.length ? [...reserva, ...desejos, ...essenciais, ...pausa] : [...desejos, ...essenciais, ...reserva, ...pausa];
 }
 
 /* as chaves que começam ligadas: na ordem, até cobrir; a última usa só o que falta (no limite, arredondado de 10 em 10) */
@@ -105,4 +109,72 @@ export function limitesSugeridos(fechou: Fechou[]): { c: string; nome: string; d
     }
   }
   return [...subir, ...descer].filter(f => f.para !== f.L).map(f => ({ c: f.c, nome: f.nome, de: f.L, para: f.para }));
+}
+
+/* ---------- limites por área (Gus 12/12/2026 13:15Z: "ajudar o usuário a definir verbas para cada área" já no começo) ----------
+   As áreas são os tipos de gasto do dia a dia (comer fora, lazer, transporte…): as contas fixas, o "Outros" (não diz o que é), o Guardar, o mercado (tem a verba
+   dele em Compras) e o carro (verba própria) ficam fora. Com gastos anotados, o limite sugerido é a média dos meses fechados que
+   tiveram gasto, arredondada para cima de 50 em 50; sem histórico, um ponto de partida pela renda. */
+export const FORA_DAS_AREAS = new Set(['Outros', 'Moradia', 'Energia', 'Água', 'Internet', 'Celular', 'Streaming', 'Cartão', 'Impostos', 'Educação', 'Guardar', 'Mercado', 'Carro', 'Sua parte da casa']);
+export const PONTO_DE_PARTIDA: [string, number][] = [
+  ['Transporte', 0.08],
+  ['🍽️ Comer fora', 0.05],
+  ['🎉 Lazer', 0.05],
+  ['🛍️ Compras', 0.04],
+];
+export const MAX_AREAS = 6;
+export type AreaSugerida = { c: string; v: number; de: 'media' | 'renda'; atual: number | null };
+
+export function limitesParaAreas(o: { meses: Record<string, number>[]; renda: number; atuais: Record<string, number> }): AreaSugerida[] {
+  const soma: Record<string, number> = {},
+    vezes: Record<string, number> = {};
+  for (const m of o.meses)
+    for (const [c, v] of Object.entries(m))
+      if (!FORA_DAS_AREAS.has(c) && v > 0) {
+        soma[c] = (soma[c] || 0) + v;
+        vezes[c] = (vezes[c] || 0) + 1;
+      }
+  const mesesComGasto = o.meses.filter(m => Object.entries(m).some(([c, v]) => !FORA_DAS_AREAS.has(c) && v > 0)).length;
+  const atual = (c: string) => (Number(o.atuais[c]) > 0 ? Number(o.atuais[c]) : null);
+  if (mesesComGasto)
+    return Object.keys(soma)
+      .map(c => ({ c, v: arred50(soma[c] / mesesComGasto), de: 'media' as const, atual: atual(c) }))
+      .sort((a, b) => b.v - a.v)
+      .slice(0, MAX_AREAS);
+  if (!(o.renda > 0)) return [];
+  return PONTO_DE_PARTIDA.map(([c, p]) => ({ c, v: Math.max(50, Math.floor((o.renda * p) / 50) * 50), de: 'renda' as const, atual: atual(c) }));
+}
+
+/* ---------- limites dinâmicos (Gus 12/12/2026 13:18Z: "ajusta de um lado, seja valor ou porcentagem, e automaticamente já ajusta
+   o restante; mostre sugestões que funcionam, como a 50/30/20, e explique o porquê") ---------- */
+/* mexeu num, os outros se ajustam para a soma continuar a mesma: a diferença sai (ou entra) dos outros na proporção do que cada um
+   tem (todos zerados: por igual), de passo em passo; o que sobra do arredondamento vai para o maior dos outros */
+export function rebalancear(valores: number[], i: number, novo: number, passo = 1): number[] {
+  const total = valores.reduce((t, v) => t + v, 0);
+  const v = Math.max(0, Math.min(total, Math.round(novo / passo) * passo));
+  const outros = valores.map((x, j) => (j === i ? 0 : x));
+  const base = outros.reduce((t, x) => t + x, 0);
+  const n = valores.length - 1;
+  if (n <= 0) return [total];
+  const resto = total - v;
+  const r = valores.map((x, j) => (j === i ? v : Math.floor((base > 0 ? (x / base) * resto : resto / n) / passo) * passo));
+  const falta = Math.round((total - r.reduce((t, x) => t + x, 0)) * 100) / 100;
+  if (falta) {
+    const k = r.reduce((m, x, j) => (j !== i && (m < 0 || x > r[m]) ? j : m), -1);
+    r[k] = Math.round((r[k] + falta) * 100) / 100;
+  }
+  return r;
+}
+
+/* as divisões prontas e o porquê de cada uma, em linguagem simples */
+export const DIVISOES_EXPLICADAS: { p: [number, number, number]; nome: string; porque: string }[] = [
+  { p: [50, 30, 20], nome: '50/30/20', porque: 'A mais usada no mundo. Metade para o que não dá para cortar, 30% para viver bem e 20% para o futuro: reserva, objetivos ou dívidas.' },
+  { p: [60, 30, 10], nome: '60/30/10', porque: 'Para quando o aluguel e as contas pesam mais. Guarda menos, mas guarda todo mês, que é o que cria o hábito.' },
+  { p: [70, 20, 10], nome: '70/20/10', porque: 'Para apertar e sair do vermelho. O essencial cabe, os desejos ficam enxutos e os 10% vão para a dívida ou a reserva.' },
+];
+/* a sugerida: pelo peso das contas fixas na renda (o essencial precisa caber) */
+export function divisaoSugerida(fixas: number, renda: number): number {
+  if (!(renda > 0)) return 0;
+  const peso = fixas / renda;
+  return peso > 0.55 ? 2 : peso > 0.45 ? 1 : 0;
 }

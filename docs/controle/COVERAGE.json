@@ -287,6 +287,11 @@
     "dinheiro.mes-flexivel"
    ]
   },
+  "/financas/limites": {
+   "funcionalidades": [
+    "dinheiro.limites-por-area"
+   ]
+  },
   "/financas/objetivo/[id]": {
    "funcionalidades": [
     "dinheiro.guardar"
@@ -789,6 +794,11 @@
     "casa.montar"
    ]
   },
+  "src/components/dinheiro/MontarLimites.tsx#MontarLimites": {
+   "funcionalidades": [
+    "dinheiro.limites-por-area"
+   ]
+  },
   "src/components/dinheiro/MontarMes.tsx#MontarMes": {
    "funcionalidades": [
     "dinheiro.montarmes"
@@ -951,6 +961,11 @@
   "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto": {
    "funcionalidades": [
     "dinheiro.mes-flexivel"
+   ]
+  },
+  "src/app/(abas)/financas/limites.tsx#PaginaLimites": {
+   "funcionalidades": [
+    "dinheiro.limites-por-area"
    ]
   },
   "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
@@ -3797,6 +3812,12 @@
     "dinheiro.mes-flexivel"
    ]
   },
+  "src/app/(abas)/financas/limites.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.limites-por-area"
+   ]
+  },
   "src/app/(abas)/financas/objetivo/[id].tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4427,6 +4448,12 @@
     "dinheiro.contas.pagar",
     "dinheiro.gastos",
     "dinheiro.renda"
+   ]
+  },
+  "src/components/dinheiro/MontarLimites.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.limites-por-area"
    ]
   },
   "src/components/dinheiro/MontarMes.tsx": {
@@ -6257,6 +6284,7 @@
   "src/dados/regras/mesFlexivel.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
+    "dinheiro.limites-por-area",
     "dinheiro.mes-flexivel"
    ]
   },
@@ -6715,15 +6743,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 80,
-   "ligados": 80,
+   "total": 81,
+   "ligados": 81,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 125,
-   "ligados": 108,
+   "total": 127,
+   "ligados": 110,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6743,8 +6771,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 728,
-   "ligados": 457,
+   "total": 730,
+   "ligados": 459,
    "justificados": 198,
    "soPeloModulo": 73,
    "semClassificacao": 0
