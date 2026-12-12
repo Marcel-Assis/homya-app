@@ -484,7 +484,7 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas/coach.tsx#PaginaCoach"
     - regra: 'Proposta em vezes cabe se a parcela for até a parcela de hoje mais a sobra do mês (com sinal: no vermelho, a folga encolhe); à vista cabe se a reserva (em que a pessoa pode lançar) cobre. A melhor é a de menor total entre as que cabem; a mais cara, a de maior total entre as outras que cabem.'
       evidencia: src/dados/regras/coach.ts#avaliarPropostas
-    - regra: 'As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer. Dívida ligada a uma conta: a tela avisa para mudar também a conta em Finanças (a conta tem histórico e pagamentos). Na Mya, "Outro valor" deixa escrever quanto por mês (a partir da soma das mínimas).'
+    - regra: 'As perguntas marcadas e as propostas ficam em goals.cfg.neg da dívida (sem migração). "Aceitei a X" muda a dívida para quanto falta = o total da proposta, parcela = a da proposta (à vista: o valor), sem juros, e limpa as propostas, com Desfazer. Dívida ligada a uma conta (Gus 12/12 14:37Z): a conta muda junto - a antiga encerra (os meses pagos ficam no histórico) e nasce a do acordo no primeiro mês sem pagamento (em vezes ou uma vez); a dívida passa a contar a conta nova, com o alvo = o pago fora da conta + o total; o Desfazer volta as duas. Na Mya, "Outro valor" deixa escrever quanto por mês (a partir da soma das mínimas).'
       evidencia: "src/app/(abas)/financas/negociar.tsx#PaginaNegociar"
     regras_estado: lido-no-codigo
     estado: implementada

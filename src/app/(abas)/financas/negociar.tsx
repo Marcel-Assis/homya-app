@@ -13,15 +13,16 @@ import { useGuardar } from '@/components/dinheiro/Guardar';
 import { BotaoSeda, Campo, CartaoVidro, DivisorSeda, JanelaSeda, Pilula, PilulasEscolha, SecaoSeda, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
-import { useDadosDinheiro } from '@/dados/dinheiro';
+import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDividas } from '@/dados/financas';
 import { ehReserva } from '@/dados/regras/caminho';
 import { avaliarPropostas, LETRA, lerNegocia, MAX_PROPOSTAS, PERGUNTAS_ANTES, type Avaliada, type Proposta } from '@/dados/regras/coach';
 import { lerValor } from '@/dados/regras/compras';
-import { totalDoMes } from '@/dados/regras/dinheiro';
+import { pagamentoDe, totalDoMes } from '@/dados/regras/dinheiro';
 import { minimaDe } from '@/dados/regras/dividas';
+import { centavos } from '@/dados/regras/partes';
 import { podeLancar } from '@/dados/regras/guardar';
-import { brl, hojeStr, mesChave } from '@/lib/datas';
+import { brl, hojeStr, mesChave, somarMeses } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -38,10 +39,11 @@ export default function PaginaNegociar() {
   const { cores } = useSeda();
   const { dados, eu } = useDados();
   const d0 = useDadosDinheiro();
-  const { dividas, salvarDivida, mudarCfg } = useDividas();
+  const { dividas, salvarDivida, mudarCfg, mudarLinha } = useDividas();
+  const { mudarRepeticao } = useDinheiro();
   const { lista, prog } = useGuardar('tudo');
   const d = dividas.find(x => x.id === id) ?? null;
-  /* a dívida ligada a uma conta de Finanças: a conta tem o valor e as vezes dela, que a pessoa muda lá (a conta tem histórico e pagamentos) */
+  /* a dívida ligada a uma conta de Finanças: ao aceitar, a conta muda junto (Gus 12/12 14:37Z) */
   const conta = d?.g.bill_id ? (dados.contas.find(c => c.id === d.g.bill_id) ?? null) : null;
   const neg = useMemo(() => lerNegocia(d?.g.cfg?.neg), [d?.g.cfg?.neg]);
   const [janela, setJanela] = useState<{ i: number | null } | null>(null);
@@ -72,9 +74,42 @@ export default function PaginaNegociar() {
   const aceitar = (i: number) => {
     const p = neg.p[i];
     const total = av.lista[i].total;
-    const desfazer = salvarDivida({ nome: d.nome, falta: total, juros: 0, minimo: p.v, dia: d.dia, cfg: { neg: undefined } }, d);
-    aviso(p.av ? `${d.nome}: à vista de ${real(p.v)}` : `${d.nome}: ${p.n}x de ${real(p.v)}`, { desfazer });
-    router.replace(conta ? '/financas' : '/financas/dividas');
+    const msg = p.av ? `${d.nome}: à vista de ${real(p.v)}` : `${d.nome}: ${p.n}x de ${real(p.v)}`;
+    const cfg = { ...(d.g.cfg ?? {}), juros: undefined, minimo: p.v, neg: undefined };
+    const semConta = () => salvarDivida({ nome: d.nome, falta: total, juros: 0, minimo: p.v, dia: d.dia, cfg: { neg: undefined } }, d);
+    if (conta) {
+      /* a conta ligada vira a do acordo: a antiga encerra (os meses pagos ficam no histórico) e a nova começa no primeiro mês sem
+         registro (pago ou "deixar neste mês"; à vista: uma vez só), em reais (o valor da proposta é em reais) e no mesmo bolso; a
+         dívida passa a contar só a conta nova, então o alvo = o que já foi pago fora dela + o total */
+      const temRegistro = !!pagamentoDe(conta, k, dados.pagamentos);
+      const r = mudarRepeticao(
+        {
+          titulo: conta.title,
+          valor: p.v,
+          varia: false,
+          dia: conta.due_day ?? d.dia ?? 10,
+          repete: p.av ? '0' : 'p',
+          parcelas: p.av ? null : (p.n ?? 1),
+          mes: temRegistro ? somarMeses(k, 1) : k,
+          soEu: !!conta.private,
+          bolso: conta.pocket ?? null,
+          moeda: null,
+          quemPaga: conta.assigned_to ?? null,
+        },
+        conta,
+        k,
+      );
+      if (r.id) {
+        const pagoFora = prog({ ...d.g, bill_id: null }).tem;
+        const volta = mudarLinha(d, { bill_id: r.id, target: centavos(pagoFora + total), cfg });
+        aviso(msg, { desfazer: () => (volta(), r.desfazer()) });
+      } else {
+        /* não deu para criar a conta do acordo: a antiga volta como estava e só a dívida muda */
+        r.desfazer();
+        aviso(msg, { desfazer: semConta() });
+      }
+    } else aviso(msg, { desfazer: semConta() });
+    router.replace('/financas/dividas');
   };
 
   return (
@@ -130,7 +165,7 @@ export default function PaginaNegociar() {
         ) : null}
 
         {av.melhor >= 0 && conta ? (
-          <Text style={[s.nota, { color: cores['texto-suave'] }]}>{`Depois de aceitar, mude também a conta “${conta.title}” em Finanças para o valor e as vezes novos.`}</Text>
+          <Text style={[s.nota, { color: cores['texto-suave'] }]}>{`Ao aceitar, a conta “${conta.title}” em Finanças muda junto para o valor e as vezes novos. Os meses já pagos ficam no histórico.`}</Text>
         ) : null}
         {av.melhor >= 0 ? <BotaoSeda titulo={`Aceitei a ${LETRA(av.melhor)}`} onPress={() => aceitar(av.melhor)} /> : null}
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>O Homya compara as propostas que você escreveu. Não indica banco nem empréstimo.</Text>
