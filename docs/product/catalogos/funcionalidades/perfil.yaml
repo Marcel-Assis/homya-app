@@ -230,7 +230,7 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/Abertura.tsx#Abertura, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/components/entrada/Abertura.tsx#Abertura, src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrarWeb.ts#entrarComAppleNaWeb, src/components/entrada/BotaoGoogleWeb.tsx#BotaoGoogleWeb, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
@@ -239,6 +239,8 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
+    - regra: 'No site (homya.app), Google e Apple abrem a janela deles a partir do próprio homya.app e o token vai ao Supabase por signInWithIdToken, com nonce; o Google mostra "continuar para homya.app" e não o endereço do Supabase (Gus 12/12/2026). O Google usa o botão oficial dele; sem o script do Google ou da Apple, ou fora de homya.app, a entrada segue pelo redirecionamento antigo. Depende de homya.app nas origens JavaScript do cliente web do Google e nas Return URLs do Services ID da Apple.'
+      evidencia: src/dados/entrarWeb.ts#entrarComAppleNaWeb
     - regra: A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar.
       evidencia: src/dados/entrar.ts#salvarSenhaRecuperada
     - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).

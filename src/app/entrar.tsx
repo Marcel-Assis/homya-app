@@ -26,6 +26,8 @@ import { Logo } from '@/components/Logo';
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { AbasSeda, Botao, Campo, FundoLuz, Icone, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
 import { Abertura, ABERTURA_VISTA, MarcaHomya } from '@/components/entrada/Abertura';
+import { BotaoGoogleWeb } from '@/components/entrada/BotaoGoogleWeb';
+import { loginDiretoNaWeb } from '@/dados/entrarWeb';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha, JA_ENTROU, type Desvio } from '@/dados/entrar';
 import { gravar, ler } from '@/lib/guardado';
 import { configurado } from '@/dados/supabase';
@@ -282,7 +284,23 @@ export default function Entrar() {
                 className="mb-3"
               />
             )}
-            <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+            {Platform.OS === 'web' && loginDiretoNaWeb() ? (
+              /* no site, o botão oficial do Google, que entra sem passar pelo endereço do Supabase (Gus 12/12/2026) */
+              <BotaoGoogleWeb
+                escuro={tema === 'escuro'}
+                aoComecar={() => {
+                  setErro({});
+                  setEnviando('google');
+                }}
+                aoTerminar={r => {
+                  setEnviando('');
+                  if (r.erro) setErro({ social: r.erro });
+                }}
+                reserva={<Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />}
+              />
+            ) : (
+              <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+            )}
             {erro.social ? (
               <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
                 {erro.social}
