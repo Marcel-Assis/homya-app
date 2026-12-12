@@ -221,14 +221,14 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (63 arquivos, 14416 linhas)
+## Código (63 arquivos, 14444 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1774 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/app/(abas)/financas.tsx` | 985 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 993 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/dados/regras/dinheiro.ts` | 642 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
@@ -241,9 +241,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 328 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/app/(abas)/financas/coach.tsx` | 298 | Sair das dívidas com a Mya (Finanças completa, lote 4; telas m1 e m2 aprovadas pelo Gus em 12/12/2026 09:50Z). | PaginaCoach |
 | `src/app/(abas)/financas/checkup.tsx` | 281 | O check-up do dinheiro (Finanças completa, lote 2; telas v2-1, v2-2 e v3-2 aprovadas pelo Gus em 12/12/2026). | PaginaCheckup |
+| `src/app/(abas)/financas/negociar.tsx` | 278 | Negociar uma dívida (Finanças completa, lote 4; tela n4 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaNegociar |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
-| `src/app/(abas)/financas/negociar.tsx` | 258 | Negociar uma dívida (Finanças completa, lote 4; tela n4 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaNegociar |
 | `src/components/dinheiro/MontarLimites.tsx` | 249 | Montar os limites (Gus 12/12/2026 13:15Z a 13:19Z: | MontarLimites |
 | `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 219 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |

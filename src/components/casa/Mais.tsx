@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
 
-import { CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { AlvoPasseio, CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { View } from 'react-native';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural, usePode } from '@/dados/pontos';
@@ -70,7 +70,10 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras =
           {todasAsLinhas.map((l, i) => (
             <View key={l.k}>
               {i ? <DivisorSeda /> : null}
-              <LinhaSeda icone={l.icone} titulo={l.titulo} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
+              {/* Quem mora é um ponto do passeio da Casa (ui/Passeio.tsx) */}
+              <AlvoPasseio nome={l.k === 'moradores' ? 'casa.quemmora' : undefined}>
+                <LinhaSeda icone={l.icone} titulo={l.titulo} valor={l.valor} tomValor="texto-suave" aoTocar={l.aoTocar} />
+              </AlvoPasseio>
             </View>
           ))}
         </CartaoVidro>

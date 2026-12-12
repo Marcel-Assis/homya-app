@@ -21,7 +21,7 @@ import { ArrowUpDown, ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Calen
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, EtapasSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, EtapasSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { useCalendario, useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
@@ -433,6 +433,7 @@ export default function Financas() {
       /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
       abas={
         filtros.length > 2 ? (
+          <AlvoPasseio nome="financas.abas">
           <AbasSeda
             rotulo="O que mostrar"
             opcoes={filtros}
@@ -441,9 +442,11 @@ export default function Financas() {
             mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovoBolso(true)) }}
             acao={bolsos.length ? { titulo: 'Bolsos', aoTocar: () => router.navigate('/financas/bolsos'), rotulo: 'Cuidar dos bolsos' } : undefined}
           />
+          </AlvoPasseio>
         ) : undefined
       }
       aoLadoDoTitulo={
+        <AlvoPasseio nome="financas.setas">
         <View style={s.setas}>
           <Pressable
             accessibilityRole="button"
@@ -467,6 +470,7 @@ export default function Financas() {
             <ChevronRight color={cores.texto} size={tam(20)} strokeWidth={2} />
           </Pressable>
         </View>
+        </AlvoPasseio>
       }>
       <GuiaDaAba aba="dinheiro" controle={guia} />
 
@@ -476,6 +480,7 @@ export default function Financas() {
           {/* 1. O cartão do mês (redesenho aprovado pelo Gus em 10/12/2026, print 4-financas-v3): "Falta pagar" é o número principal
               (vira "Vai sobrar" quando tudo está pago), a barra do que já foi pago, Já pago e Vai sobrar logo abaixo e, dentro do
               cartão, até 3 dívidas com a parcela, quanto falta e a barrinha */}
+          <AlvoPasseio nome="financas.principal">
           <CartaoVidro>
             <View style={s.linhaTopo}>
               <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>{abrindoContas ? 'Abrindo as contas…' : destaque.rotulo}</Text>
@@ -529,15 +534,18 @@ export default function Financas() {
                       ? `Preencha ${mes}: o que entrou, os gastos e as contas ficam nesse mês, para comparar nas Análises.`
                       : 'Com a renda, o Homya mostra quanto vai sobrar no fim do mês.'}
                 </Text>
+                <AlvoPasseio nome={comecar ? 'financas.montar' : undefined}>
                 <View style={s.botoes}>
                   <BotaoSeda
                     titulo={comecar ? 'Montar o seu mês' : passou ? `Quanto entrou em ${mes}` : doBolso ? 'Informar a renda do bolso' : 'Informar a renda'}
                     onPress={() => (comecar ? setMontar(true) : abrirRenda())}
                   />
                 </View>
+                </AlvoPasseio>
               </View>
             ) : null}
           </CartaoVidro>
+          </AlvoPasseio>
 
           {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
           {comIA && computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
