@@ -59,7 +59,6 @@
   "arquivo-sem-funcionalidade src/dados/ligaCasa.ts",
   "arquivo-sem-funcionalidade src/dados/loja.web.ts",
   "arquivo-sem-funcionalidade src/dados/pedidos.ts",
-  "arquivo-sem-funcionalidade src/dados/regras/avisos.ts",
   "arquivo-sem-funcionalidade src/dados/regras/bolinhas.ts",
   "arquivo-sem-funcionalidade src/dados/regras/habitos/index.ts",
   "arquivo-sem-funcionalidade src/dados/regras/paginasDinheiro.ts",

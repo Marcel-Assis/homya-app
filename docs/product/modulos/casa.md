@@ -36,7 +36,7 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml), [hoje.yaml](../c
 
 - **Casa** (`casa`): A semana da casa (cartão A casa na semana, agenda até domingo), cômodos, Na casa e as páginas da Casa; até 6 pessoas; morando sozinho(a) continua com liga. _Também: lar, família, moradores, república._
 - **Cômodos** (`casa.comodos`): Os cômodos da casa, o que está em dia em cada um e o mais esquecido.
-- **Convidar para a casa** (`casa.convidar`): O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026). _Também: convite, link de convite._
+- **Convidar para a casa** (`casa.convidar`): Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026). _Também: convite, link de convite._
 - **Levar para outra casa e tirar da casa** (`casa.levar-e-tirar`): Pedido do teste da Mya (Gus 10/12/2026, v209): tarefa, conta, hábito e lista vão para outra casa onde a pessoa também mora (Mover leva o histórico; Copiar começa do zero), e um responsável tira outra pessoa da casa. _Também: mover de casa, copiar para outra casa, transferir, remover morador, expulsar, tirar morador._
 - **Quem mora e acesso do morador** (`casa.moradores`): Moradores, responsáveis e dependentes com permissões (PERMISSOES); quem está parado há 2 dias sai do revezamento.
 - **Mural e regras da casa** (`casa.mural`): Recados da casa (30 dias) e regras. Na Casa, um bloco "Mural" abaixo de "Na semana" mostra os 2 últimos recados e a linha das Anotações da casa; "Escrever" abre o mural já na janela de escrever (/casa/mural?abrir=escrever). Sozinho, o bloco mostra só as Anotações.
@@ -75,7 +75,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 12 nao-verificado, 2 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (47 arquivos, 5834 linhas)
+## Código (47 arquivos, 5853 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -103,10 +103,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Mais.tsx` | 114 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
 | `src/dados/regras/editarCasa.ts` | 110 | Editar casa, sem tela e sem rede (testado em __tests__/editar-casa.test.ts), como houseRankSheetHtml, FRAMES … | NOME_CASA_MAX, ETAPAS, TITULOS, nomeDoTitulo, MOLDURAS, nomeDaMoldura, tituloLiberado, titulosDaLista, molduraLiberada, EMOJIS_CASA, emojiDaCasa, primeiroEmoji… |
 | `src/components/casa/IconeComodo.tsx` | 90 | O ícone de traço de um cômodo (no lugar do emoji do PWA): | ICONES_COMODO, iconeDoComodo, chaveDoIcone, IconeComodo, EscolhaDoIcone |
+| `src/dados/convite.ts` | 88 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
 | `src/components/casa/CartaoDaCasa.tsx` | 83 | O cartão da casa no alto da Casa (Gus, 01/11: | CartaoDaCasa |
 | `src/components/casa/Quando.tsx` | 79 | Escolher o dia e a hora sem a roda do iPhone: | lerHora, LinhasDiaHora |
 | `src/components/casa/NaCasa.tsx` | 78 | O "Na casa": | useEventosDaCasa, PaginaNaCasa, LinhaEvento |
-| `src/dados/convite.ts` | 74 | O convite para a casa: | pedirConvite, abrirConvite, useConvite, useConvidarAgora |
 | `src/dados/regras/atalhosDaCasa.ts` | 74 | Os atalhos do alto da Casa (as pílulas Compras, Tarefas, Faxina; Gus 01/11): | ATALHOS_DA_CASA, PREFIXO_ATALHO, chaveNaTela, atalhosQueExistem, atalhoLigado, atalhosNaOrdem, atalhosAVista, comOrdemDosAtalhos, LINHA_DO_ATALHO |
 | `src/dados/regras/montarCasa.ts` | 74 | "Montar a casa" (Gus, 31/10): | ETAPAS_DA_CASA, etapasDaCasa, PREMIOS_SUGERIDOS, ideiaComum, ideiasDoComodo, ideiasIniciais, chaveDaIdeia, comodoNovo, diasDaSemana, tarefasDaCasa, cabemTarefa… |
 | `src/dados/pedidos.ts` | 67 | Os pedidos que esperam a sua resposta (regras em regras/pedidos.ts), com os dados de todas as áreas já carreg… | useSemanaParaMarcar, usePedidos |
@@ -116,10 +116,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/parado.ts` | 54 | Quem não abre o app há 2 dias (house_parados, v153): | useParados, useDeixadas |
 | `src/dados/regras/acesso.ts` | 38 | O nível de acesso de cada morador, sem tela e sem rede (testado em __tests__/morador.test.ts), como PERMS, pe… | PERMISSOES, PADRAO, ehResponsavel, permDe, podeMudarAcesso, erroDoAcesso, pontosEsperam, pontosDeCada, textoDeFeita |
 | `src/dados/regras/comodo.ts` | 36 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): | feitasDoComodo, ultimaDaTarefa, divisaoDoComodo, maisEsquecido |
-| `src/components/casa/ConvidarAgora.tsx` | 28 | Casa criada! Logo depois de criar a casa, uma vez: | JanelaConvidarAgora |
+| `src/components/casa/ConvidarAgora.tsx` | 31 | Chamar quem mora com você (Gus 12/12/2026, P0 da avaliação, print c1, na Homya Seda): | JanelaConvidarAgora |
+| `src/dados/conviteLink.ts` | 24 | O convite que chegou por link (homya.app/?convite=CÓDIGO ou homya://?convite=): | conviteGuardado, esquecerConvite, guardarConvite, useConviteDoLink |
 | `src/dados/regras/levarParaCasa.ts` | 24 | Os textos de Levar para outra casa (v209, Gus 10/12/2026), sem tela, testados em __tests__/levar-para-casa.te… | textoDoLevar, fraseDeTirar |
 | `src/dados/aprovar.ts` | 23 | Os pontos que esperam o ok (approveDone do PWA, js/tasks.js): | useAprovarPontos |
-| `src/dados/conviteLink.ts` | 22 | O convite que chegou por link (homya.app/?convite=CÓDIGO ou homya://?convite=): | conviteGuardado, esquecerConvite, useConviteDoLink |
 | `src/dados/morador.ts` | 19 | O perfil de outro morador (SHEETS.member do PWA): | useMudarAcesso |
 | … | | +7 arquivos | |
 

@@ -62,6 +62,7 @@ describe('fraseDaRecusa', () => {
   });
   it('duas pessoas marcando a mesma conta no mesmo mês: frase simples, sem "não deu para salvar"', () => {
     expect(fraseDaRecusa('duplicate key value violates unique constraint "bill_payments_bill_id_month_key"')).toBe('Alguém da casa já marcou essa conta neste mês. A tela agora mostra o que vale.');
+    expect(fraseDaRecusa('sem aceite de dados de saude')).toMatch(/Falta o seu aceite/); // v220: o banco recusa ciclo, humor e remédio sem o aceite
   });
   it('o erro técnico vira uma frase sem termos internos', () => {
     expect(fraseDaRecusa('new row violates row-level security policy for table "households"')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');

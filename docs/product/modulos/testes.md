@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (168 arquivos, 14855 linhas)
+## Código (168 arquivos, 14903 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,7 +24,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
-| `__tests__/fila.test.ts` | 380 | Regras da fila de gravação: |  |
+| `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
 | `__tests__/h2-chat.test.ts` | 373 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
@@ -39,6 +39,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
+| `__tests__/boasvindas.test.ts` | 151 | Boas-vindas: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
 | `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
-| `__tests__/tokens.test.ts` | 110 | Tokens: |  |
 | … | | +128 arquivos | |
 
 ## Testes
