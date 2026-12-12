@@ -5,6 +5,8 @@
    As respostas ficam só para a pessoa (money_coach) e "Refazer o check-up" muda tudo depois. No Grátis, a página mostra o que
    o check-up faria (a perda, regra do Plus) e o convite. */
 import { useMemo, useState } from 'react';
+
+import { MontarLimites } from '@/components/dinheiro/MontarLimites';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
@@ -41,6 +43,8 @@ export default function PaginaCheckup() {
   const salvo = lerCheckup(coach.checkup);
   const [r, setR] = useState<Respostas>(() => (refazer ? {} : (salvo?.r ?? {})));
   const [passo, setPasso] = useState(() => (salvo && !refazer && completo(salvo.r) ? PERGUNTAS.length : 0));
+  /* depois das perguntas, sem limites ainda: o passo dos limites por área (Gus 12/12 13:15Z, "já no onboarding") */
+  const [limites, setLimites] = useState(false);
 
   const reserva = guardar.lista.find(g => g.kind === 'save' && ehReserva(g.title));
   const pr = reserva ? guardar.prog(reserva) : null;
@@ -106,7 +110,10 @@ export default function PaginaCheckup() {
               titulo={passo === PERGUNTAS.length - 1 ? 'Ver o resultado' : 'Continuar'}
               disabled={!r[p.id]}
               onPress={() => {
-                if (passo === PERGUNTAS.length - 1) salvar(r);
+                if (passo === PERGUNTAS.length - 1) {
+                  salvar(r);
+                  if (!temPlano) setLimites(true);
+                }
                 setPasso(passo + 1);
               }}
             />
@@ -116,6 +123,16 @@ export default function PaginaCheckup() {
       </Tela>
     );
   }
+
+  if (limites)
+    return (
+      <Tela titulo="Seus limites" voltar={['Finanças', '/financas']} aba="financas">
+        <View style={s.blocos}>
+          <Text style={[s.nota, { color: cores['texto-suave'] }]}>Um limite para cada área deixa claro quanto ainda dá no mês e de onde tirar num imprevisto.</Text>
+          <MontarLimites aoUsar={() => setLimites(false)} aoPular={() => setLimites(false)} />
+        </View>
+      </Tela>
+    );
 
   /* o resultado */
   const e = estadoDe(r, dividas.length > 0);
@@ -130,7 +147,7 @@ export default function PaginaCheckup() {
         : x === 'objetivos'
           ? router.push('/financas/objetivos')
           : x === 'plano'
-            ? router.navigate({ pathname: '/plano', params: { k } })
+            ? router.push('/financas/limites')
             : router.navigate('/financas');
   const semDivida = !dividas.length && r.dividas === 'nao';
   return (

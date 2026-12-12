@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (77)
+## Rotas (81)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -56,15 +56,19 @@
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
 | `/financas` | `src/app/(abas)/financas.tsx` | dinheiro | `dinheiro`, `dinheiro.seda` |
 | `/financas/bolsos` | `src/app/(abas)/financas/bolsos.tsx` | dinheiro | `dinheiro.bolsos` |
+| `/financas/calendario` | `src/app/(abas)/financas/calendario.tsx` | dinheiro | `dinheiro.mes-flexivel` |
 | `/financas/categoria/[k]` | `src/app/(abas)/financas/categoria/[k].tsx` | dinheiro | `dinheiro.gastos` |
 | `/financas/checkup` | `src/app/(abas)/financas/checkup.tsx` | dinheiro | `dinheiro.checkup` |
 | `/financas/dividas` | `src/app/(abas)/financas/dividas.tsx` | dinheiro | `dinheiro.dividas-rota` |
 | `/financas/gastos` | `src/app/(abas)/financas/gastos.tsx` | dinheiro | `dinheiro.gastos` |
+| `/financas/imprevisto` | `src/app/(abas)/financas/imprevisto.tsx` | dinheiro | `dinheiro.mes-flexivel` |
+| `/financas/limites` | `src/app/(abas)/financas/limites.tsx` | dinheiro | `dinheiro.limites-por-area` |
 | `/financas/objetivo/[id]` | `src/app/(abas)/financas/objetivo/[id].tsx` | dinheiro | `dinheiro.guardar` |
 | `/financas/objetivos` | `src/app/(abas)/financas/objetivos.tsx` | dinheiro | `dinheiro.caminho` |
 | `/financas/parcelas` | `src/app/(abas)/financas/parcelas.tsx` | dinheiro | `dinheiro.parcelas-cartao` |
 | `/financas/quitei` | `src/app/(abas)/financas/quitei.tsx` | dinheiro | `dinheiro.checkup` |
 | `/financas/renda` | `src/app/(abas)/financas/renda.tsx` | dinheiro | `dinheiro.renda-fontes` |
+| `/financas/virada` | `src/app/(abas)/financas/virada.tsx` | dinheiro | `dinheiro.mes-flexivel` |
 | `/habito/[id]` | `src/app/(abas)/habito/[id]/index.tsx` | habitos | `habitos.dieta`, `habitos.pagina` |
 | `/habito/[id]/[ex]` | `src/app/(abas)/habito/[id]/[ex].tsx` | habitos.treino | `habitos.treino` |
 | `/habito/[id]/corrida/[dia]` | `src/app/(abas)/habito/[id]/corrida/[dia].tsx` | habitos.corrida | `habitos.corrida` |
@@ -84,7 +88,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (122)
+## Janelas, páginas montadas e formulários (127)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -163,6 +167,7 @@
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:325` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarCasa` | `src/components/casa/MontarCasa.tsx:32` | `casa.montar` |
+| `MontarLimites` | `src/components/dinheiro/MontarLimites.tsx:29` | `dinheiro.limites-por-area` |
 | `MontarMes` | `src/components/dinheiro/MontarMes.tsx:33` | `dinheiro.montarmes` |
 | `MontarRotina` | `src/components/rotina/MontarRotina.tsx:70` | `rotina.montar` |
 | `Pagina` | `src/app/(abas)/eu/ajuda.tsx:5` | corpo da rota (perfil.ajuda) |
@@ -180,7 +185,8 @@
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
-| `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:29` | `dinheiro.checkup` |
+| `PaginaCalendario` | `src/app/(abas)/financas/calendario.tsx:22` | `dinheiro.mes-flexivel` |
+| `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:31` | `dinheiro.checkup` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
@@ -191,6 +197,8 @@
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
 | `PaginaGastos` | `src/app/(abas)/financas/gastos.tsx:26` | `dinheiro.gastos` |
 | `PaginaHomya2` | `src/app/(abas)/eu/homya2.tsx:26` | `assistente.area-h2` |
+| `PaginaImprevisto` | `src/app/(abas)/financas/imprevisto.tsx:29` | `dinheiro.mes-flexivel` |
+| `PaginaLimites` | `src/app/(abas)/financas/limites.tsx:8` | `dinheiro.limites-por-area` |
 | `PaginaMercadoDaCasa` | `src/components/compras/MercadoDaCasa.tsx:19` | `compras.precos` |
 | `PaginaMorador` | `src/components/casa/Morador.tsx:27` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
@@ -210,3 +218,4 @@
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
+| `PaginaVirada` | `src/app/(abas)/financas/virada.tsx:28` | `dinheiro.mes-flexivel` |
