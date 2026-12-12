@@ -1829,6 +1829,28 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
+- id: DEC-M-105
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ambientar o usuário em cada aba" (projeto Homya), pedido do Gus às 10:45Z ("a ideia é ambientalizar o usuario no começo pra ele saber onde clicar e o que acontece") e ok aos prints às 10:56Z (project-files/ambientar-abas)'
+  texto: 'Cada aba tem um passeio curto na primeira visita: a tela de verdade escurece, só o ponto explicado acende com um anel na cor da casa e um balão diz onde tocar e o que acontece (2 ou 3 passos, com Pular, Voltar, Próximo e Entendi). Entra no lugar da folha do guia de cada aba e usa as mesmas chaves, então quem já viu o guia não vê de novo. O passo cujo ponto não está na tela é pulado. Depois do passeio, a aba vazia ensina o primeiro passo com um botão só e lembra que dá para pedir à Mya.'
+  modulos:
+  - onboarding
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pularem o passeio logo no primeiro passo, ou se uma aba mudar de lugar o ponto que ele mostra.
+- id: DEC-M-106
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ambientar o usuário em cada aba" (projeto Homya), mensagem do Gus às 10:54Z ("nao quero que a casa seja uma central de contas, o financeiro é para isso / ela deverá mostrar apenas os custos dela (puxará do financeiro) pra manter a casa, etc e será a central de tarefas e organizacao dos familiares")'
+  texto: 'A Casa é a central das tarefas e da organização de quem mora junto. De dinheiro, ela só mostra os custos da casa (o que custa manter a casa no mês), puxados de Finanças, e o toque leva para lá. As contas, quem paga e o acerto ficam em Finanças. O desenho da nova Casa está na DEC-M-099; esta decisão é a regra que ele segue.'
+  modulos:
+  - casa
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem mora junto sentir falta de ver as contas da casa sem sair da Casa.
 - id: DEC-M-107
   quem: Gus
   datas:

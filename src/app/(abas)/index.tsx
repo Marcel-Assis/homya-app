@@ -12,9 +12,9 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Sun } from 'lucide-react-native';
 
-import { useAbrirCriar } from '@/components/CriarJanela';
+import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
@@ -31,7 +31,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -84,6 +84,7 @@ export default function Hoje() {
   const guia = useGuiaDaAba('hoje'); // abre sozinho na primeira vez
   const comemorar = useComemorar();
   const abrirCriar = useAbrirCriar();
+  const criarDireto = useCriarDireto();
   const router = useRouter();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar */
   const comIA = useIALiberada();
@@ -182,6 +183,8 @@ export default function Hoje() {
   const dia_ = separarDoDia(ordemDaAgenda([...itens, ...feitos], agora));
   const agenda = dia_.agenda;
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
+  /* casa nova, sem nada criado: a agenda vira o primeiro passo (com os Primeiros passos à vista, eles já dão o rumo e não há dois botões) */
+  const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
   const frase = resumoDaFrase({ itens, feitas: cartao.feitas, total: cartao.total, agoraMin: agora, mercado, amanha: amanha?.itens.length ?? 0 });
@@ -279,6 +282,7 @@ export default function Hoje() {
       rolagem={rolagem}
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
+      alvoDaMya="hoje.mya"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))) }}>
       {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
       {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
@@ -346,7 +350,8 @@ export default function Hoje() {
         </View>
       ) : null}
 
-      {/* a agenda de hoje */}
+      {/* a agenda de hoje (o último ponto do passeio do Hoje) */}
+      <AlvoPasseio nome="hoje.lista">
       <View>
         <View style={s.cabecalho}>
           <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
@@ -364,6 +369,17 @@ export default function Hoje() {
         </View>
         {agenda.length ? (
           visiveis.map(linha)
+        ) : casaNova ? (
+          /* casa nova: o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas); some ao criar a primeira coisa */
+          <CartaoVidro>
+            <VazioSeda
+              icone={Sun}
+              titulo="Seu dia está livre"
+              texto="Aqui aparecem as tarefas e as contas de hoje e de amanhã, na ordem do relógio."
+              botao={{ titulo: 'Criar a primeira tarefa', aoTocar: () => criarDireto('tarefa') }}
+              pedido="tirar o lixo toda terça"
+            />
+          </CartaoVidro>
         ) : (
           <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
             {carregando ? 'Abrindo o seu dia…' : dia_.atencao.length || dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
@@ -382,6 +398,7 @@ export default function Hoje() {
           </>
         ) : null}
       </View>
+      </AlvoPasseio>
 
       {/* amanhã: os nomes numa linha que abre */}
       {amanha?.itens.length ? (
