@@ -62,14 +62,14 @@ Tema claro e escuro e quatro cores para a casa.
 Seus dados são da sua casa: sem anúncios, e não vendemos nem compartilhamos nada para propaganda.
 ```
 
-- **Parágrafo da IA** (a IA abre para todos na 1.0; entra depois de "HOJE"):
+- **Parágrafo da Mya e do Plus** (entra depois de "HOJE"; os números batem com `src/dados/regras/planos.ts`, conferidos em `__tests__/ficha-lojas.test.ts`):
 
 ```
 PEÇA EM UMA FRASE
-Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a Mya, a IA do Homya, monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. Todo mundo tem 5 pedidos por mês; no Plus, a casa tem 500.
+Escreva "luz de 180 reais dia 10, dividida entre nós dois" e a Mya, a IA do Homya, monta a conta, a divisão e o lembrete. Você vê a proposta e só muda alguma coisa quando tocar em Aplicar. No Grátis, a Mya anota frases simples ("leite, pão, luz dia 10"); montar e organizar a casa por você é do Homya Plus.
 
 HOMYA PLUS
-Uma assinatura vale para a casa toda, até 6 moradores: o mês do Dinheiro completo, as análises, quem fez cada parte na Casa e 500 pedidos à Mya por mês. R$ 19,90 por mês ou R$ 179,90 por ano, com 7 dias grátis para experimentar.
+Dois planos. Plus Casa: vale para todos que moram na casa, até 6 pessoas, com Finanças completa, as análises, quem fez cada parte na Casa e a Mya (300 pedidos por mês para a casa). R$ 24,90 por mês ou R$ 219,90 por ano. Plus Só Eu: só para você, com a Mya (100 pedidos por mês). R$ 14,90 por mês ou R$ 129,90 por ano. Para experimentar, 14 dias de presente para a casa toda, sem cartão, que não viram assinatura. O plano vale pelo login no celular e no site homya.app.
 ```
 
 ## Privacidade (o questionário de cada loja)
@@ -99,20 +99,24 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Para a revisão da Apple e do Google
 
 - **Conta de teste** (as duas lojas pedem para entrar): um cadastro só para a revisão, com e-mail e senha (sem verificação em duas etapas),
-  numa casa de exemplo com dois moradores (contas divididas, uma paga com aviso, tarefas que se revezam, lista de compras e o mês no Dinheiro).
+  numa casa de exemplo com dois moradores (contas divididas, uma paga com aviso, tarefas que se revezam, lista de compras e o mês em Finanças).
   Criar no banco de produção só com o ok do Gus ou do Marcel; o e-mail e a senha ficam só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Pessoal › Seu perfil › Sua conta › Excluir cadastro. O Homya Plus é uma assinatura da casa (R$ 19,90 por mês ou R$ 179,90 por ano, 7 dias grátis): quem assina libera o Plus para todos da mesma casa, até 6 moradores. Fica em Pessoal › Seu perfil › Homya Plus e no fim das abas Dinheiro, Casa, Compras e Pessoal. A IA do Homya envia o pedido à Anthropic só depois do ok da pessoa na janela Antes de começar.`
+  `O Homya organiza a casa de quem mora junto: contas e quem paga cada uma, o orçamento do mês, tarefas que se revezam e a lista de compras. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Pessoal › Seu perfil › Sua conta › Excluir cadastro. O Homya Plus tem dois planos: Plus Casa (R$ 24,90 por mês ou R$ 219,90 por ano), em que quem assina libera o Plus para todos da mesma casa, até 6 moradores, e Plus Só Eu (R$ 14,90 por mês ou R$ 129,90 por ano), só para quem assina. Não há período grátis na loja: o app oferece 14 dias de presente sem cartão, que acabam sozinhos e não viram assinatura. Fica em Pessoal › Seu perfil › Homya Plus e em cada convite do Plus nas abas Finanças, Casa, Compras e Pessoal. No Grátis, a Mya só anota frases simples, sem IA; o resto da Mya é do Plus. A IA do Homya envia o pedido à Anthropic só depois do ok da pessoa na janela Antes de começar.`
   Conferir o caminho do excluir cadastro no build final (as telas estão passando para a Homya Seda).
 - **Homya Plus** (na 1.0): a venda no app é pela compra dentro do app (RevenueCat sobre o StoreKit e o Play Billing; passos no
-  `LEIA-ME.md`, "Assinatura pelas lojas"). Produtos: mensal R$ 19,90 e anual R$ 179,90, os dois com 7 dias grátis, num grupo de
-  assinatura só. Na Apple as assinaturas sobem junto com o primeiro build, cada uma com um print da tela do Plus. Antes do envio:
-  publicar a função `revenuecat` no Supabase e ligar `flags.planos`.
+  `LEIA-ME.md`, "Assinatura pelas lojas"). Produtos (os mesmos números de `PLAN_MONEY` em `src/dados/regras/planos.ts`;
+  mudou lá, muda aqui): Plus Casa mensal R$ 24,90 (pacote `plus_mes`) e anual R$ 219,90 (`plus_ano`), com os direitos `plus` e `plus_casa`;
+  Plus Só Eu mensal R$ 14,90 (`eu_mes`) e anual R$ 129,90 (`eu_ano`), só com o direito `plus`; e o pacote avulso +50 pedidos à Mya,
+  R$ 4,90 (`pedidos_50`, consumível). Sem período grátis na loja (DEC-M-064: o teste é o presente de 14 dias do app). As quatro
+  assinaturas num grupo de assinatura só. Na Apple as assinaturas sobem junto com o primeiro build, cada uma com um print da tela do Plus. Antes do envio:
+  publicar a função `revenuecat` no Supabase (já publicada em 11/12/2026; publicar de novo em Actions › Publicar função)
+  e ligar `flags.planos` no painel (Ajustes › Planos). Testes da cobrança: [docs/product/testar-compras.md](../docs/product/testar-compras.md).
 
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
 - **Prints**: iPhone 6,9" (1320 × 2868) e Android (1080 × 1920 ou maior), de 3 a 8 cada, na Homya Seda (escuro, a cor verde), na ordem:
-  Hoje, Dinheiro (o mês e quem paga), Casa (tarefas que se revezam), Compras, Pessoal. Tirar depois que a Seda chegar a todas as telas,
+  Hoje, Finanças (o mês e quem paga), Casa (tarefas que se revezam), Compras, Pessoal. Tirar depois que a Seda chegar a todas as telas,
   com uma frase curta no alto de cada um, e só com o ok do Gus ou do Marcel.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).

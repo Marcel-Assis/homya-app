@@ -16,19 +16,19 @@ import { useFinancas } from '@/dados/perfil';
 import { useNasceSoMeu } from '@/dados/origem';
 import { BOLSO_PESSOAL } from '@/dados/regras/dinheiro';
 import { carroDe } from '@/dados/regras/carro';
-import { planoNoAparelho, planosLigados } from '@/dados/regras/planos';
+import { planosLigados } from '@/dados/regras/planos';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
 import { hojeStr } from '@/lib/datas';
 
 /* o que aparece para esta pessoa: some o que ela desligou (Ajustes › O que você usa), o abastecer sem carro e, sem os planos
-   (na web o Plus fica escondido), o Plus e as Recompensas */
+   ligados no painel, o Plus e as Recompensas */
 export function useMostrar() {
   const { dados, eu } = useDados();
   const ocultos = useMemo(() => dados.perfil.ocultos || [], [dados.perfil.ocultos]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const fin = useFinancas();
   const carro = carroDe(dados.carros);
-  const { ligados } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), 'free');
+  const ligados = planosLigados(dados.perfil.flags);
   return useCallback(
     (f: { parte?: Funcao['parte'] }) =>
       f.parte === 'bills'

@@ -139,7 +139,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:615` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1554` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:51` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:52` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |

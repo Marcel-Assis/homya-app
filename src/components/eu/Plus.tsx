@@ -24,8 +24,8 @@ import { JanelaPlanos } from './Planos';
 /* criar além do limite de hábitos (que conta também os projetos e o juntar dinheiro), em qualquer porta: o Eu, o + e a Busca */
 export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O que já existe continua igual.';
 
-/* as páginas do Plus (planos, Recompensas, Como ganhar moedas) só existem com os planos ligados: na web o Plus fica escondido e
-   liberado para todos (planoNoAparelho), e o endereço aberto direto ou pela busca volta para o Seu perfil */
+/* as páginas do Plus (planos, Recompensas, Como ganhar moedas) só existem com os planos ligados no painel (no site também,
+   pelo login, desde 12/12/2026), e o endereço aberto direto ou pela busca volta para o Seu perfil */
 export function SoComPlanos({ children }: { children: ReactNode }) {
   const { ligados } = usePerfil();
   return ligados ? <>{children}</> : <Redirect href="/voce" />;

@@ -49,10 +49,17 @@ describe('web instalável', () => {
 });
 
 describe('Plus na web', () => {
-  it('no navegador fica escondido e liberado para todos; no celular, como o banco diz', () => {
-    const { planoNoAparelho } = jest.requireActual('@/dados/regras/planos') as typeof import('@/dados/regras/planos');
-    expect(planoNoAparelho(true, true, 'free')).toEqual({ ligados: false, plano: 'plus' });
-    expect(planoNoAparelho(false, true, 'free')).toEqual({ ligados: true, plano: 'free' });
-    expect(planoNoAparelho(false, false, 'plus')).toEqual({ ligados: false, plano: 'plus' });
+  /* P0 da avaliação (Gus 12/12/2026): o site valida o Plus pelo login, como o celular; antes liberava para todos */
+  it('o plano vem do banco em qualquer aparelho: o site não libera o Plus para todos', () => {
+    const P = jest.requireActual('@/dados/regras/planos') as typeof import('@/dados/regras/planos');
+    expect('planoNoAparelho' in P).toBe(false);
+    expect(P.planoDe('a', [])).toBe('free');
+    expect(P.planoDe('a', [{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin', teste: false, casa: true } as never])).toBe('plus');
+  });
+  it('no site, quem quer assinar é levado ao app do celular, e o plano vale pelo login', () => {
+    const web = fs.readFileSync(path.join(__dirname, '..', 'src/dados/loja.web.ts'), 'utf8');
+    expect(web).toContain('FRASE_ASSINAR_NO_APP');
+    const { FRASE_ASSINAR_NO_APP } = jest.requireActual('@/dados/regras/planos') as typeof import('@/dados/regras/planos');
+    expect(FRASE_ASSINAR_NO_APP).toMatch(/celular/);
   });
 });

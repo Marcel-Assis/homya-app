@@ -70,7 +70,14 @@ export function esperaDaFila(falhas: number, status: number, sorte = Math.random
    por quê). As regras do banco falam em português ("borda ainda não conquistada"): essas vão como estão, depois de
    "Não foi salvo:". O resto (erro técnico, em inglês) vira uma frase só, sem termos internos. */
 const DO_BANCO = /[ãõçáéíóúâêô]|\b(ainda|não|só|escolha|limite|precisa)\b/i;
+/* recusas que têm explicação simples para a pessoa (a regra única do banco que já diz o que aconteceu) */
+const RECUSAS_CONHECIDAS: [RegExp, string][] = [
+  /* duas pessoas marcaram a mesma conta no mesmo mês sem internet: vale a primeira que chegou (P0 da avaliação, 12/12/2026) */
+  [/bill_payments_bill_id_month_key/, 'Alguém da casa já marcou essa conta neste mês. A tela agora mostra o que vale.'],
+];
 export function fraseDaRecusa(msg: string): string {
+  const conhecida = RECUSAS_CONHECIDAS.find(([r]) => r.test(msg));
+  if (conhecida) return conhecida[1];
   const m = msg.trim().replace(/\.$/, '');
   if (m && m.length <= 120 && DO_BANCO.test(m) && !/violates|duplicate|syntax|column|relation/i.test(m)) return `Não foi salvo: ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
   return 'Não deu para salvar uma mudança. Ela voltou ao que estava.';
