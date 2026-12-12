@@ -57,7 +57,7 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7299 linhas)
+## Código (16 arquivos, 7321 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -66,10 +66,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/banco.tipos.ts` | 5167 | Tipos do banco (Supabase homya-app), gerados. | Constants |
 | `src/dados/dados.tsx` | 644 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
-| `src/dados/fila.ts` | 338 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
+| `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
 | `src/dados/regras/leitura.ts` | 146 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/fila-regras.ts` | 119 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
-| `src/dados/fila-regras.ts` | 109 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |

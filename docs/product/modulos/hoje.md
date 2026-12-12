@@ -82,14 +82,14 @@ Estado das regras das 9 funcionalidades: 1 nos-filhos, 7 nao-verificado, 1 lido-
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (12 arquivos, 2542 linhas)
+## Código (12 arquivos, 2544 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
 | `src/app/(abas)/index.tsx` | 450 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
-| `src/components/hoje/Resumo.tsx` | 449 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
 | `src/dados/regras/hoje.ts` | 448 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
 | `src/components/hoje/LigarAvisos.tsx` | 177 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |

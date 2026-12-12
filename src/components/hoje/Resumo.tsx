@@ -50,23 +50,25 @@ export function useResumo(tipoPedido?: TipoResumo): { resumo: Resumo; liga: Liga
   }, [tipo, hoje, dados, eu, ligaOn, D]);
 }
 
-/* o cartão no Hoje: "O resumo da semana está pronto"; some depois de visto ou dispensado (por período, no aparelho) */
+/* o cartão no Hoje: "O resumo da semana está pronto"; some depois de visto ou dispensado (por período, pessoa e casa, no aparelho) */
 export function CartaoDoResumo() {
   const r = useResumo();
   const { cores } = useSeda();
   const { gratis } = useTravas();
   const router = useRouter();
   const convite = useTextoDoConvite();
+  const { eu, casaId } = useDados();
   const [vistos, setVistos] = useState<string[] | null>(null);
   const [aberto, setAberto] = useState(false);
   useEffect(() => {
     void ler<string[]>(CHAVE_VISTOS, []).then(v => setVistos(Array.isArray(v) ? v : []));
   }, []);
   if (!r || !vistos) return null;
-  const k = chaveDoResumo(r.resumo.periodo);
+  // por pessoa e casa: quem mora em duas casas (ou troca de conta no aparelho) vê o resumo de cada uma
+  const k = `${eu ?? ''}-${casaId ?? ''}-${chaveDoResumo(r.resumo.periodo)}`;
   if (vistos.includes(k) && !aberto) return null;
   const marcarVisto = () => {
-    const novo = [...vistos.filter(x => x !== k), k].slice(-12);
+    const novo = [...vistos.filter(x => x !== k), k].slice(-30);
     setVistos(novo);
     void gravar(CHAVE_VISTOS, novo);
   };

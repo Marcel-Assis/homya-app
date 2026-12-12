@@ -4,7 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
 import type { Database } from './banco.tipos';
-import { conflitou, desfecho, ehRpc, enfileirar, esperaDaFila, novoVisto, semComparar, sessaoSemRede, type Linha, type Op, type OpLinha } from './fila-regras';
+import { conflitou, desfecho, ehRpc, enfileirar, esperaDaFila, jaTemAMudanca, novoVisto, semComparar, sessaoSemRede, type Linha, type Op, type OpLinha } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean; semArmazenamento: boolean };
@@ -154,8 +154,9 @@ export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linh
   // a última gravação desta pessoa nesta linha já passou e a tela ainda não releu: compara com o updated_at que o banco devolveu
   // (fica com o mais novo: se a tela já releu uma mudança de outra pessoa, vale a dela). Os dois vêm do banco, no mesmo formato
   const u = ultimoVisto.get(JSON.stringify([t, m]));
-  const visto = v && u && new Date(u).getTime() > new Date(v).getTime() ? u : v;
-  adicionar({ t, m, ...resto, ...(resto.patch && visto ? { visto } : {}), casa, em: new Date().toISOString() });
+  // visto null = a tela viu a linha sem updated_at (nunca editada): também compara (IS NULL); undefined = sem comparar
+  const visto = v !== undefined && u && (v === null || new Date(u).getTime() > new Date(v).getTime()) ? u : v;
+  adicionar({ t, m, ...resto, ...(resto.patch && visto !== undefined ? { visto } : {}), casa, em: new Date().toISOString() });
 }
 
 /* "Usar a minha" no aviso do conflito: grava de novo a mesma mudança, sem comparar */
@@ -212,9 +213,11 @@ async function mandar(op: Op, token: string, repetida = false) {
   if (op.ins && reenvioSemDobro(op, repetida)) q = tab.upsert({ ...op.ins, ...op.m }, { onConflict: 'id', ignoreDuplicates: true });
   else if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
-  // F-027: compara com o updated_at que a tela tinha. No reenvio (a resposta da 1ª tentativa se perdeu), não compara: a linha pode já
-  // ter a mudança desta própria pessoa, e isso não é conflito
-  else if (op.visto && !repetida) q = tab.update(op.patch ?? {}).match(op.m).eq('updated_at', op.visto).select('updated_at');
+  // F-027: compara com o updated_at que a tela tinha (também no reenvio: se voltar sem linha, enviar() confere se a mudança já está lá)
+  else if (op.visto !== undefined) {
+    const b = tab.update(op.patch ?? {}).match(op.m);
+    q = (op.visto === null ? b.is('updated_at', null) : b.eq('updated_at', op.visto)).select('updated_at');
+  }
   else q = tab.update(op.patch ?? {}).match(op.m);
   if (op.casa) q.setHeader('x-casa', op.casa);
   return q.setHeader('Authorization', 'Bearer ' + token);
@@ -245,6 +248,15 @@ export async function enviar() {
         }
         // Não deixar o cliente escolher um token de outra conta após a troca de sessão.
         r = await mandar(op, data.session.access_token, repetida);
+        // reenvio sem linha: a 1ª tentativa pode ter gravado (resposta perdida). Se a linha já tem a mudança, não é conflito
+        if (repetida && !r.error && conflitou(op, r.data) && !ehRpc(op)) {
+          const cols = [...new Set([...Object.keys(op.patch ?? {}), 'updated_at'])].join(',');
+          const ql = solto.from(op.t).select(cols).match(op.m).maybeSingle();
+          if (op.casa) ql.setHeader('x-casa', op.casa);
+          const lida = await ql.setHeader('Authorization', 'Bearer ' + data.session.access_token);
+          const linha = lida.data as Record<string, unknown> | null;
+          if (!lida.error && jaTemAMudanca(op.patch, linha)) r = { ...r, data: [{ updated_at: linha?.updated_at ?? null }] };
+        }
       } catch {
         r = { error: { message: 'sem rede' }, status: 0 };
       }
@@ -268,7 +280,7 @@ export async function enviar() {
       // F-027: a linha mudou depois que o aparelho a leu: a mudança de quem gravou antes fica; a releitura traz a versão dela
       if (d === 'ok' && conflitou(op, r.data)) {
         if (atual === f && !ehRpc(op)) aoConflitar(op);
-      } else if (d === 'ok' && !ehRpc(op) && op.visto) {
+      } else if (d === 'ok' && !ehRpc(op) && op.visto !== undefined) {
         const novo = (r.data as { updated_at?: string }[] | null)?.[0]?.updated_at;
         f.log = novoVisto(f.log, op, novo);
         if (novo) ultimoVisto.set(JSON.stringify([op.t, op.m]), novo);
