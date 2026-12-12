@@ -21,7 +21,7 @@ import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
+import { AlvoPasseio, Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
 import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA, TAMANHO_DO_MAIS } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
@@ -142,6 +142,8 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
   return (
     <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: 16, bottom: baixo }, anim]}>
       {discreto ? (
+        /* o + das abas é o primeiro ponto do passeio do Hoje (ui/Passeio.tsx) */
+        <AlvoPasseio nome="plus">
         <Apertavel
           quanto={0.92}
           accessibilityRole="button"
@@ -150,6 +152,7 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
           style={{ width: TAMANHO_DO_MAIS, height: TAMANHO_DO_MAIS, borderRadius: TAMANHO_DO_MAIS / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sc.superficie, borderWidth: 1, borderColor: sc.borda }}>
           <Icone icone={icone} cor="foreground" tamanho={24} corSeda={sc.texto} />
         </Apertavel>
+        </AlvoPasseio>
       ) : (
       <Apertavel
         quanto={0.92}

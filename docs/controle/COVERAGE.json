@@ -503,6 +503,11 @@
     "dinheiro.conferir"
    ]
   },
+  "src/components/eu/BemVindoPlus.tsx#JanelaBemVindoPlus": {
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/rotina/JanelaBloco.tsx#JanelaBloco": {
    "funcionalidades": [
     "rotina.blocos"
@@ -3194,6 +3199,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/passeio.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/passo-tempo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4615,6 +4624,12 @@
     "notificacoes"
    ]
   },
+  "src/components/eu/BemVindoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4643,6 +4658,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/CartaoDoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/CartaoDoResultado.tsx": {
@@ -5216,6 +5237,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/Passeio.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/components/ui/PilulasEscolha.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5289,6 +5316,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.seda"
+   ]
+  },
+  "src/components/ui/VazioSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "onboarding.guias-seda"
    ]
   },
   "src/components/ui/index.ts": {
@@ -5399,6 +5432,12 @@
   "src/dados/banco.tipos.ts": {
    "modulo": "sync",
    "justificativa": "Tipos gerados do banco"
+  },
+  "src/dados/bemVindoPlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
   },
   "src/dados/boasvindas.ts": {
    "modulo": "onboarding",
@@ -6428,6 +6467,12 @@
     "dinheiro.cotacoes"
    ]
   },
+  "src/dados/regras/passeios.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/dados/regras/passo.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6825,8 +6870,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 129,
-   "ligados": 112,
+   "total": 130,
+   "ligados": 113,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6846,9 +6891,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 739,
-   "ligados": 467,
-   "justificados": 199,
+   "total": 746,
+   "ligados": 473,
+   "justificados": 200,
    "soPeloModulo": 73,
    "semClassificacao": 0
   }

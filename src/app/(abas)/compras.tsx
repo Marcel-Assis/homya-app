@@ -29,7 +29,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
@@ -84,6 +84,7 @@ export default function Compras() {
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))) }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
+        <AlvoPasseio nome="compras.abas">
         <AbasSeda
           rotulo="Listas"
           opcoes={abas}
@@ -91,6 +92,7 @@ export default function Compras() {
           aoMudar={v => (v.startsWith('l:') ? abrir(v.slice(2)) : undefined)}
           mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
         />
+        </AlvoPasseio>
       }>
       <GuiaDaAba aba="compras" controle={guia} />
       <ListaMercado comIA={comIA} />
@@ -323,6 +325,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
+        <AlvoPasseio nome="compras.campo">
         <CampoAnotar
           seda
           placeholder="Anotar item: leite, arroz…"
@@ -336,6 +339,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </Pressable>
           }
         />
+        </AlvoPasseio>
         {/* Pode estar acabando, logo abaixo do campo (onde a pessoa está pensando no que pôr): pelo ritmo das compras e o que a
             casa mais compra, num toque; numa linha só */}
         {acabar.length ? (
@@ -361,6 +365,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         ) : null}
       </View>
       <SecaoSeda titulo={lista.length ? `Na lista ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
+        <AlvoPasseio nome="compras.lista">
         <View style={s.lista}>
           {grupos
             ? grupos.flatMap(g => [
@@ -393,6 +398,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </View>
           ) : null}
         </View>
+        </AlvoPasseio>
       </SecaoSeda>
 
       {/* 2b. No Plus: os preços que mudaram desde a última vez, numa linha que abre o Histórico de preços (Gus 05/12/2026) */}
