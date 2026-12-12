@@ -180,7 +180,8 @@ export function usado(
   if (k === 'others') return new Set(d.outros.filter(o => o.created_by === eu && !o.done).map(o => o.list)).size;
   if (k === 'gastos') return d.gastos.filter(x => x.user_id === eu && String(x.day).slice(0, 7) === mk).length;
   if (k === 'bolsos') return (d.bolsos ?? []).filter(b => b.user_id === eu).length;
-  if (k === 'duplas') return (d.duplas ?? []).filter(x => (x.status === 'open' || x.status === 'active') && (x.created_by === eu || x.partner === eu)).length;
+  /* contam as duplas ativas e os convites que a pessoa mandou; o convite recebido não ocupa a vaga até ser aceito */
+  if (k === 'duplas') return (d.duplas ?? []).filter(x => (x.status === 'active' && (x.created_by === eu || x.partner === eu)) || (x.status === 'open' && x.created_by === eu)).length;
   if (k === 'events') return d.compromissos.filter(e => e.created_by === eu && (e.yearly || (e.end_day || e.on_day) >= hoje)).length;
   return 0;
 }

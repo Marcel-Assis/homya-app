@@ -82,14 +82,14 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (18 arquivos, 2402 linhas)
+## Código (18 arquivos, 2403 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Planos.tsx` | 701 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 315 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/dados/regras/planos.ts` | 316 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 225 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, guardadoDaCasa, quemPagouNoMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, p… |
 | `src/components/eu/Plus.tsx` | 156 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
 | `src/components/eu/BemVindoPlus.tsx` | 150 | "Pronto, a casa é Plus!" (Gus 12/12/2026, prints k1 e k2 em project-files/p0-avaliacao/plus-compra, ok "ok" à… | JanelaBemVindoPlus |

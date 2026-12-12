@@ -94,7 +94,7 @@ Estado das regras das 14 funcionalidades: 1 nos-filhos, 9 nao-verificado, 4 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (43 arquivos, 8822 linhas)
+## Código (43 arquivos, 8839 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -103,7 +103,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/Registrar.tsx` | 1549 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
 | `src/components/eu/FormHabito.tsx` | 971 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
 | `src/app/(abas)/habito/[id]/index.tsx` | 422 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
-| `src/components/eu/Dupla.tsx` | 416 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints aprovados em project-files/habitos-juntos, D… | Rosto, RostosDaDupla, CartaoDupla, DiaADia, ComoVocesEstao, SairDaDupla, LinhaFazerJunto, ConvitesDaDupla |
+| `src/components/eu/Dupla.tsx` | 421 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints aprovados em project-files/habitos-juntos, D… | Rosto, RostosDaDupla, CartaoDupla, DiaADia, ComoVocesEstao, SairDaDupla, LinhaFazerJunto, ConvitesDaDupla |
 | `src/components/eu/JanelaHabito.tsx` | 375 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
@@ -114,7 +114,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
-| `src/dados/regras/habitos/dupla.ts` | 210 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
+| `src/dados/regras/habitos/dupla.ts` | 222 | Fazer um hábito junto com alguém da casa (Gus 12/12/2026, prints em project-files/habitos-juntos, DEC-M-121 e… | FORA_DA_DUPLA, podeFazerJunto, viva, naDupla, duplaDoHabito, contarDuplas, convitesParaMim, lados, evolucao, diasDaSemana, resumoParaDupla, mesmoResumo, partes… |
 | `src/dados/regras/habitos/detalhes.ts` | 205 | O lote 2 das análises (Gus, 10/12/2026, DEC-M-065): | minutoDoRegistro, PERIODOS, periodoDe, MIN_COPOS, MIN_NOITES, MIN_ESFORCOS, MIN_MARCADOS, descobertasDosDetalhes |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |

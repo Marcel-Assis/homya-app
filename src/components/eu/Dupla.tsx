@@ -3,7 +3,7 @@
    (padrão das telas enxutas) com a folha do próprio alvo, o cartão da dupla (as barras de cada um até o próprio alvo e a evolução
    de cada um comparada com ela mesma, nunca um contra o outro, Gus 19:10), o dia a dia e o "Como vocês estão" do Plus.
    Cores só por token da Seda: a pessoa em verde (ok) e a outra na cor de morador. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight, Eye, HandHeart, Lock, UserMinus, Users } from 'lucide-react-native';
 
@@ -102,7 +102,7 @@ export function CartaoDupla({ g, c, d, aoAnotar }: { g: Habito; c: Ctx; d: Dupla
   const outro = nomeDe(c, L.outro);
   const eu = nomeDe(c, c.eu);
   const meu = resumoParaDupla(g, c);
-  const dele = vistaValida(L.vistaDoOutro, c.hoje);
+  const dele = vistaValida(L.vistaDoOutro, c.hoje, g.period);
   const deu = L.minhaForca === c.hoje;
   const per = g.period === 'day' ? 'Hoje' : g.period === 'month' ? 'Este mês' : 'Esta semana';
   return (
@@ -147,7 +147,7 @@ export function DiaADia({ g, c, d }: { g: Habito; c: Ctx; d: Dupla }) {
   const L = lados(d, c.eu);
   const outro = nomeDe(c, L.outro);
   const meu = resumoParaDupla(g, c).d ?? '-------';
-  const dele = vistaValida(L.vistaDoOutro, c.hoje)?.d ?? '-------';
+  const dele = vistaValida(L.vistaDoOutro, c.hoje, g.period)?.d ?? '-------';
   const seg = inicio('week', c.hoje);
   return (
     <SecaoSeda titulo="Dia a dia" nota={`Você e ${outro}: um ponto de cada um quando fez.`}>
@@ -325,10 +325,15 @@ function FolhaConvite({ d, c, aoFechar }: { d: Dupla | null; c: Ctx; aoFechar: (
   const [alvo, setAlvo] = useState<string | null>(null);
   const [usar, setUsar] = useState<string | null>(null);
   const [form, setForm] = useState<AlvoHabito>(null);
+  /* outro convite: a escolha do anterior não vale (outro tipo de hábito) */
+  useEffect(() => {
+    setAlvo(null);
+    setUsar(null);
+  }, [d?.id]);
   const meus = d ? c.habitos.filter(g => g.created_by === c.eu && g.status === 'active' && g.kind === d.kind && !duplaDoHabito(g, duplas)) : [];
   const A = d ? ALVOS_DO_CONVITE[d.kind] : undefined;
   const quem = d ? nomeDe(c, d.created_by) : '';
-  const escolhido = usar ?? (meus.length === 1 ? meus[0].id : null);
+  const escolhido = (usar && meus.some(g => g.id === usar) ? usar : null) ?? (meus.length === 1 ? meus[0].id : null);
   const v = alvo ?? (A ? String(A.valores[1] ?? A.valores[0]) : null);
   const limite = () => (aoFechar(), planos.abrir(fraseDoLimite('duplas')));
   const aceitar = () => {

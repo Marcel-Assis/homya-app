@@ -90,6 +90,8 @@ test('o resumo da outra pessoa de outra semana zera; de outro dia, perde o "fez 
   expect(vistaValida({ p: 0.8, t: '12 de 15 km', h: 1, q: '2026-12-05' }, HOJE)).toEqual({ p: 0, d: '0000---', h: 0 });
   expect(vistaValida({ p: 0.4, h: 1, q: '2026-12-09' }, HOJE)?.h).toBe(0);
   expect(vistaValida({ p: 0.4, h: 1, q: HOJE }, HOJE)?.h).toBe(1);
+  // hábito diário de outro dia: o progresso e a frase eram daquele dia e zeram; os dias da semana ficam
+  expect(vistaValida({ p: 0.9, t: '7 de 8 copos', e: 'mais hidratado que ontem', d: '11-----', h: 1, q: '2026-12-09' }, HOJE, 'day')).toEqual({ p: 0, d: '1100---', h: 0 });
 });
 
 test('a frase do outro diz se fez hoje, sem número', () => {
@@ -118,7 +120,7 @@ test('ciclo e humor ficam fora; a dupla viva, os lados e os convites', () => {
   expect(lados(ds[0], 'ana')).toMatchObject({ outro: 'eu', meuGoal: 'rb' });
   expect(convitesParaMim(ds, 'eu', [{ user_id: 'ana' }]).map(d => d.id)).toEqual(['conv']);
   expect(convitesParaMim(ds, 'eu', [])).toEqual([]); // quem chamou saiu da casa
-  expect(contarDuplas(ds, 'eu')).toBe(2);
+  expect(contarDuplas(ds, 'eu')).toBe(1); // o convite recebido não ocupa a vaga até ser aceito
 });
 
 test('no Grátis, uma dupla; no Plus, quantas quiser', () => {

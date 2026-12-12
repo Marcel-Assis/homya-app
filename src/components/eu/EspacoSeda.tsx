@@ -124,7 +124,7 @@ export function LinhaDoEspaco({
   const outroId = D?.status === 'active' ? lados(D, c.eu).outro : null;
   const outro = outroId ? c.membros.find(m => m.user_id === outroId) : null;
   /* a frase do outro entra no lugar do fim "na semana"/"hoje", para caber numa linha */
-  if (D && outro) detalhe = [detalhe?.replace(/ (na|nesta) semana$| hoje$/, ''), fraseDoOutro(outro.display_name.trim().split(/\s+/)[0], g.kind, vistaValida(lados(D, c.eu).vistaDoOutro, c.hoje))].filter(Boolean).join(' · ');
+  if (D && outro) detalhe = [detalhe?.replace(/ (na|nesta) semana$| hoje$/, ''), fraseDoOutro(outro.display_name.trim().split(/\s+/)[0], g.kind, vistaValida(lados(D, c.eu).vistaDoOutro, c.hoje, g.period))].filter(Boolean).join(' · ');
   const eu = c.membros.find(m => m.user_id === c.eu)?.display_name ?? 'Você';
 
   const I = iconeDo(g.kind);

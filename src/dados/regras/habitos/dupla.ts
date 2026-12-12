@@ -5,7 +5,7 @@
    Sem competição (Gus 12/12/2026 19:10): cada pessoa é comparada só consigo mesma ("12% mais que na semana passada"); os dois
    veem juntos a evolução de cada um. Regras sem tela e sem rede, testadas em __tests__/dupla.test.ts. */
 import { diasEntre, somarDias } from '@/lib/datas';
-import { inicio, type Ctx, type Habito } from './base';
+import { inicio, logDoPeriodo, type Ctx, type Habito } from './base';
 import { balancoDoDia } from './energia';
 import { progresso } from './progresso';
 
@@ -41,7 +41,7 @@ export const naDupla = (d: Dupla, u: string) => d.created_by === u || d.partner 
 export const duplaDoHabito = (g: Pick<Habito, 'id'>, ds: Dupla[]) => ds.find(d => viva(d) && (d.goal_a === g.id || d.goal_b === g.id)) ?? null;
 /* quantas duplas vivas a pessoa tem (o limite do Grátis, PLAN_LIMITS 'duplas') */
 export const contarDuplas = (ds: { created_by: string; partner: string; status: string }[], eu: string) =>
-  ds.filter(d => (d.status === 'open' || d.status === 'active') && (d.created_by === eu || d.partner === eu)).length;
+  ds.filter(d => (d.status === 'active' && (d.created_by === eu || d.partner === eu)) || (d.status === 'open' && d.created_by === eu)).length;
 /* os convites que esperam a minha resposta, só de quem ainda mora na casa */
 export const convitesParaMim = (ds: Dupla[], eu: string, membros: { user_id: string }[]) =>
   ds.filter(d => d.status === 'open' && d.partner === eu && membros.some(m => m.user_id === d.created_by));
@@ -73,9 +73,18 @@ function feitoNoDia(g: Habito, c: Ctx, dia: string) {
     const B = balancoDoDia(g, c, dia);
     return B.comeu > 0 && (B.resta == null || B.resta >= 0);
   }
-  return c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia);
+  return vezesDoDia(g, c, dia).length > 0;
 }
-const somaNoDia = (g: Habito, c: Ctx, dia: string) => c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia).reduce((t, e) => t + Number(e.amount || 0), 0);
+/* o que a pessoa fez no dia, das mesmas fontes da barra do hábito: tarefas concluídas (tipo tarefas ou hábito ligado a uma tarefa)
+   e o que foi anotado no hábito */
+function vezesDoDia(g: Habito, c: Ctx, dia: string): number[] {
+  if (g.kind === 'tasks' || g.kind === 'habit' || g.task_title)
+    return logDoPeriodo(g, dia, somarDias(dia, 1), c)
+      .filter(v => v.uid === c.eu)
+      .map(v => Number(v.v || 0));
+  return c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia).map(e => Number(e.amount || 0));
+}
+const somaNoDia = (g: Habito, c: Ctx, dia: string) => vezesDoDia(g, c, dia).reduce((t, v) => t + v, 0);
 function medida(g: Habito, c: Ctx, de: string, n: number) {
   let v = 0;
   for (let i = 0; i < n; i++) {
@@ -150,10 +159,13 @@ export function partesDaBarra(kind: string, r: ResumoDupla | null): boolean[] {
 }
 
 /* o resumo do outro ainda vale? o de outra semana não conta (a pessoa não abriu o app desde então): fica zerado */
-export function vistaValida(v: ResumoDupla | null | undefined, hoje: string): ResumoDupla | null {
+export function vistaValida(v: ResumoDupla | null | undefined, hoje: string, periodo?: string | null): ResumoDupla | null {
   if (!v) return null;
-  if (!v.q || v.q < inicio('week', hoje)) return { p: 0, d: '-------'.split('').map((_, i) => (somarDias(inicio('week', hoje), i) > hoje ? '-' : '0')).join(''), h: 0 };
-  return v.q === hoje ? v : { ...v, h: 0 };
+  const dias = (d?: string) => '-------'.split('').map((_, i) => (somarDias(inicio('week', hoje), i) > hoje ? '-' : d?.[i] === '1' ? '1' : '0')).join('');
+  if (!v.q || v.q < inicio('week', hoje)) return { p: 0, d: dias(), h: 0 };
+  if (v.q === hoje) return v;
+  /* de outro dia: no hábito diário o progresso e a evolução eram daquele dia, então zeram; os dias da semana continuam valendo */
+  return periodo === 'day' ? { p: 0, d: dias(v.d), h: 0 } : { ...v, h: 0 };
 }
 
 /* o verbo do hábito, para "Ana correu hoje" / "Ana ainda não correu hoje" */
