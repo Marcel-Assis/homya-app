@@ -68,9 +68,16 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
+- **Telas enxutas para o uso diário** (Gus 12/12/2026 18:56Z, DEC-M-120: menos informação e carga mental, sem perder o importante):
+  1. O **cartão principal fica** e reúne o que importa da aba, com **1 ou 2 números** e as **barras alternadas** (`segmentos`, uma por tarefa/conta): Hoje = Seu dia
+     (o atrasado entra no cartão); Casa = Tarefas da semana (custo da casa numa linha, `CustoNaLinha`); Finanças = Falta pagar (uma barra por conta) com
+     "Contas a pagar" logo abaixo; Compras e Pessoal no mesmo jeito.
+  2. Linha sem frase de baixo quando o título já diz; o feito e o pago recolhem (`LinhaRecolhida`); o que é raro vai para "Mais de <aba>" ou para dentro da
+     tela onde se usa (Nota fiscal em Registrar compra, check-up/imprevisto/calendário em Mais de Finanças, os acertos dos outros em "Ver todos os acertos").
+  3. Nada de frase repetindo o número, filtro de pessoa na Casa ou "Personalizar esta tela" no corpo da aba.
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
   principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
-  atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças ficam nas fichas "A pagar N · Pagas N" no alto da lista (Gus 10/12/2026). A ação da
+  atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da
   linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya arrastável começa em cima à direita (DEC-M-098); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
   Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`, `JanelaHumor`); Compras abre o modo

@@ -5,7 +5,7 @@
    Grava pela finish_purchase (useCompras().registrar) e avisa com Desfazer. */
 import { GrupoBolso } from '@/components/dinheiro/Bolso';
 import { BOLSO_CASA, nomeDoBolso } from '@/dados/regras/dinheiro';
-import { Calendar, ListChecks, Store, Wallet } from 'lucide-react-native';
+import { Calendar, ListChecks, Receipt, Store, Wallet } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -24,7 +24,8 @@ type Modo = 'itens' | 'total';
 /* o que entra na compra: da lista (sid) ou de fora dela; "mexido" = a pessoa escreveu o preço (trocar o mercado não muda) */
 type Marcado = { id: string; sid?: string; title: string; quantity: string | null; price: number | null; mexido?: boolean };
 
-export function JanelaRegistrar({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+/* aoNota: a nota fiscal mora aqui dentro desde DEC-M-120 (Gus 12/12/2026), numa linha no alto; a linha de Compras saiu */
+export function JanelaRegistrar({ aberta, aoFechar, aoNota }: { aberta: boolean; aoFechar: () => void; aoNota?: () => void }) {
   const [preco, setPreco] = useState<Marcado | null>(null);
   const [chave, setChave] = useState(0);
   const fechar = () => {
@@ -34,6 +35,7 @@ export function JanelaRegistrar({ aberta, aoFechar }: { aberta: boolean; aoFecha
   };
   return (
     <Janela aberta={aberta} titulo={preco ? preco.title : 'Registrar compra'} aoFechar={fechar} aoVoltar={preco ? () => setPreco(null) : undefined}>
+      {aberta && aoNota && !preco ? <View className="mb-3"><Linha icone={Receipt} titulo="Pela nota fiscal" detalhe="ler o QR Code da nota" aoTocar={() => (fechar(), aoNota())} /></View> : null}
       {aberta ? <Registrar key={chave} preco={preco} setPreco={setPreco} aoFechar={fechar} /> : null}
     </Janela>
   );

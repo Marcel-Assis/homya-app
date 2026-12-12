@@ -1950,3 +1950,19 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se o ChatGPT ou o Claude errarem por causa do tamanho da lista de blocos, ou se a Mya precisar dos blocos novos.
+- id: DEC-M-120
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Deixar as telas mais simples e enxutas" (projeto Homya): pedido do Gus às 18:19Z ("excesso de informacoes e carga cognitiva necessaria pro uso diario"); às 18:37Z pediu manter o cartão principal e as barras alternadas; prints v3 aprovados às 18:56Z ("ok pode seguir"); louros sem a parte apagada pedidos às 18:57Z'
+  texto: 'Telas enxutas nas 5 abas: o cartão principal reúne o que importa com 1 ou 2 números e as barras alternadas (uma por tarefa ou conta); o atrasado entra no Seu dia; a Casa mostra Tarefas da semana e o custo numa linha, sem filtro de pessoa nem Divisão à vista; em Finanças "Contas a pagar" vem logo abaixo do cartão, pagas recolhidas, só o seu acerto à vista e check-up, imprevisto e calendário em Mais de Finanças; Compras sem "Sobram" e com Preços e histórico numa linha e a nota fiscal dentro de Registrar compra; Pessoal com os feitos recolhidos. Personalizar esta tela sai do corpo das abas. Os louros da Liga mostram só a parte já alcançada.'
+  modulos:
+  - design-system
+  - hoje
+  - casa
+  - compras
+  - dinheiro
+  - habitos
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar algo que saiu da tela (Divisão, nota fiscal, check-up, acertos dos outros) ou sentir falta do filtro de pessoa na Casa.

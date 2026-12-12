@@ -56,4 +56,29 @@ const s = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3], minHeight: tam(30) },
   tipo: { flex: 1, fontSize: tam(15), fontFamily: FONTE.regular },
   valor: { fontSize: tam(15), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  naLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque, marginTop: ESPACO_SEDA[4], borderTopWidth: StyleSheet.hairlineWidth },
 });
+
+/* o custo do mês numa linha, dentro do cartão principal da Casa (DEC-M-120, Gus 12/12/2026): o total e a seta; o detalhe mora em
+   Finanças, aberta pelo toque. Sem custo no mês, a linha some */
+export function CustoNaLinha({ eu, varios }: { eu: string; varios: boolean }) {
+  const d = useDadosDinheiro();
+  const { cores } = useSeda();
+  const router = useRouter();
+  const k = mesChave();
+  const hoje = hojeStr();
+  const c = useMemo(() => custosDaCasa(totalDoMes(d, k, eu, hoje, varios ? 'casa' : 'tudo').tipos), [d, k, eu, hoje, varios]);
+  if (!c.total) return null;
+  const mes = nomeMes(k).toLowerCase();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Custo da casa em ${mes}: ${brl(c.total)}. ${c.linhas.map(l => `${l.t} ${brl(l.v)}`).join(', ')}. Ver em Finanças`}
+      onPress={() => router.navigate('/financas')}
+      style={({ pressed }) => [s.naLinha, { borderTopColor: cores.linha }, pressed && { opacity: 0.7 }]}>
+      <Text style={[s.tipo, { color: cores['texto-suave'] }]} numberOfLines={1}>{`Custo da casa em ${mes}`}</Text>
+      <Text style={[s.valor, { color: cores.texto }]}>{brl(c.total)}</Text>
+      <ChevronRight color={cores['texto-suave']} size={tam(16)} strokeWidth={2} />
+    </Pressable>
+  );
+}
