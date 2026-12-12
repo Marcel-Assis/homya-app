@@ -1,7 +1,7 @@
 # Problemas conhecidos: os 106 registros IA (auditoria independente) e os 44 F (auditoria do Claude), com o resultado da
 # validação do Codex e o estado na main. Catálogo vivo: mude o estado (corrigido, aceito, refutado) aqui mesmo.
 # A importação (scripts/contexto/importacao/auditorias.py) só acrescenta registros novos; problema novo à mão: PRB-nnn.
-# Main conferida: 35ebd247863ca21dfb2acd26e37479aede6a43ea. "aberto" = nada na main mudou o trecho citado desde a auditoria (base 35ebd24 = main).
+# Main conferida: 35ebd247863ca21dfb2acd26e37479aede6a43ea; revalidada em 12/12/2026 (P1 da avaliação, main db9b2e8): "revalidacao" diz o que mudou. Estados: aberto, parcial, corrigido, obsoleto, refutado. "aberto" = nada na main mudou o trecho citado desde a auditoria (base 35ebd24 = main).
 problemas:
 - id: F-001
   origem: Claude (auditoria de lançamento)
@@ -37,7 +37,9 @@ problemas:
   - auth
   validacao_codex: Confirmado em parte · P0 gate
   validacao_evidencia: V08 confirma destino fixo e erro de rede tratado; [sessão L58] sem ramo recovery. E-mail, redirecionamento e sessão reais bloqueados.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'entrar.ts:57 redirectTo com ?recuperar=1; sessao.tsx trata PASSWORD_RECOVERY; tela RecuperarSenha.tsx'
   verificado_em: 35ebd24
   oportunidade: EVO-F-002
   equivale_a: IA-002
@@ -59,7 +61,9 @@ problemas:
   - plus
   validacao_codex: Confirmado em parte · P0 condicional
   validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'anuncios.ts e AdMob saíram; lojas/ficha.md diz compras no app e sem SDK de propaganda'
   verificado_em: 35ebd24
   oportunidade: EVO-F-003
   equivale_a: IA-003
@@ -104,7 +108,9 @@ problemas:
   - rotina
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'Compras usa tom de erro acima de 100%, mas a Barra genérica fica verde (Graficos.tsx:301, limite da dieta)'
   verificado_em: 35ebd24
   oportunidade: EVO-F-005
 - id: F-006
@@ -123,6 +129,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-006
   equivale_a: IA-015
@@ -140,7 +147,9 @@ problemas:
   - plus
   validacao_codex: Confirmado em parte · P1
   validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'planos.ts:82-96 sem aviso de 2 dias, sem cancelar no site, sem 7 dias grátis'
   verificado_em: 35ebd24
   oportunidade: EVO-F-007
   equivale_a: IA-004
@@ -180,6 +189,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Permissões e confirmação do gesto requerem UI por papel; V10 não demonstra rebaixamento.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-009
   equivale_a: IA-036
@@ -196,6 +206,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-010
   equivale_a: IA-094
@@ -238,6 +249,7 @@ problemas:
   validacao_codex: Limitado ao cliente · bloqueado externamente
   validacao_evidencia: '[erros.ts] inicializa SDK com filtro. Sem telemetria de teste para confirmar entrega ou descarte; ausência de captura aqui não prova falha do Sentry.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-012
 - id: F-013
@@ -255,6 +267,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-013
 - id: F-014
@@ -270,6 +283,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-014
 - id: F-015
@@ -288,7 +302,9 @@ problemas:
   - perfil
   validacao_codex: Relacionado, pendente
   validacao_evidencia: V02 comprova falha da fila ao trocar conta; falta reproduzir gesto de sair, aviso e ciclo da cópia local.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'sair apaga a cópia local; ainda é um toque sem avisar da fila pendente'
   verificado_em: 35ebd24
   oportunidade: EVO-F-015
   equivale_a: IA-078
@@ -307,7 +323,9 @@ problemas:
   - perfil
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'Novidades atualizadas; caminhos antigos na Ajuda ("Casa › Lista de compras")'
   verificado_em: 35ebd24
   oportunidade: EVO-F-016
 - id: F-017
@@ -325,6 +343,8 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
+  revalidacao: 'F-017 nos prints dos P1 (12/12): a Mya e o + cobrem ações nas 5 abas; em financas/categoria/[k] o + duplica "Novo gasto". Proposta em prints aguardando o Gus'
   verificado_em: 35ebd24
   oportunidade: EVO-F-017
 - id: F-018
@@ -342,7 +362,9 @@ problemas:
   - tarefas
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'tarefas.tsx virou uma fileira só (Hoje/Todas/Semana/Mês) com "de quem" à direita'
   verificado_em: 35ebd24
   oportunidade: EVO-F-018
 - id: F-019
@@ -359,7 +381,9 @@ problemas:
   - casa
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'a Casa mostra "X de Y" e Mais.tsx usa o mesmo useEmDia de QuemFez'
   verificado_em: 35ebd24
   oportunidade: EVO-F-019
 - id: F-020
@@ -381,6 +405,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-020
 - id: F-021
@@ -399,6 +424,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-021
   equivale_a: IA-106
@@ -488,7 +514,9 @@ problemas:
   - casa
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'convite medido no Funil; convite com recompensa não existe'
   verificado_em: 35ebd24
   oportunidade: EVO-F-026
   equivale_a: IA-104
@@ -507,10 +535,11 @@ problemas:
   - sync
   validacao_codex: Confirmado em parte
   validacao_evidencia: V01 confirma perda local na fila; concorrência entre moradores e last-write-wins do backend pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
   verificado_em: 35ebd24
   oportunidade: EVO-F-027
   equivale_a: IA-079
+  nota_correcao: 'P2 da avaliação (12/12/2026): tarefas e contas comparam o updated_at e avisam com "Usar a minha" (fila-regras.ts#conflitou).'
 - id: F-028
   origem: Claude (auditoria de lançamento)
   fonte: main:docs/audit/FINDINGS.md
@@ -523,7 +552,9 @@ problemas:
   - filmes
   validacao_codex: Pendente
   validacao_evidencia: Validação de histórico, grande volume e export por conta pendente.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'Notas diz "excluída ou você não vê mais"; conta, objetivo e filme ainda afirmam exclusão'
   verificado_em: 35ebd24
   oportunidade: EVO-F-028
 - id: F-029
@@ -543,6 +574,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-029
 - id: F-030
@@ -559,7 +591,9 @@ problemas:
   - compras
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'mercado.tsx:196 barra de baixo opaca (cores.superficie)'
   verificado_em: 35ebd24
   oportunidade: EVO-F-030
 - id: F-031
@@ -576,7 +610,9 @@ problemas:
   - personalizacao
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'personalizar/[secao].tsx só com casa, rotina e compras, uma lista cada'
   verificado_em: 35ebd24
   oportunidade: EVO-F-031
 - id: F-032
@@ -594,6 +630,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-032
 - id: F-033
@@ -610,7 +647,9 @@ problemas:
   - personalizacao
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
-  estado_na_main: aberto
+  estado_na_main: obsoleto
+  revalidado_em: '2026-12-12'
+  revalidacao: 'a opção "O Homya mostra primeiro" saiu da interface; useFocoEu não é usado'
   verificado_em: 35ebd24
   oportunidade: EVO-F-033
 - id: F-034
@@ -628,6 +667,7 @@ problemas:
   validacao_codex: Duplicação confirmada; crash não reproduzido
   validacao_evidencia: '[Layout]/_layout.tsx#L36) contém duplicação; [alias web] chega a /rotina. Impacto nativo pendente.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-034
   equivale_a: IA-087
@@ -646,6 +686,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-035
 - id: F-036
@@ -663,6 +704,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-036
 - id: F-037
@@ -677,7 +719,9 @@ problemas:
   - habitos
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'habito/[id]: média contra o alvo e "noites no alvo: X de Y até agora" (DEC-M-063)'
   verificado_em: 35ebd24
   oportunidade: EVO-F-037
 - id: F-038
@@ -715,6 +759,7 @@ problemas:
   validacao_codex: Confirmado estático e no manifesto
   validacao_evidencia: '[telas.js] exclui seis templates sem fixture, entre eles nota canônica e alias. O smoke não validou esses templates.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-039
 - id: F-040
@@ -730,6 +775,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Contratos de backend, permissões e limites da gamificação pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-040
 - id: F-041
@@ -747,6 +793,7 @@ problemas:
   validacao_codex: Confirmado em parte
   validacao_evidencia: V09 cobre plano e incompatibilidade no consumo dieta→compras. Fluxo inverso e proposta com Rotina pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-041
   equivale_a: IA-009
@@ -767,6 +814,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-042
 - id: F-043
@@ -783,7 +831,9 @@ problemas:
   - hoje
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'o shadowColor fixo do Hoje saiu; nenhum hex fixo em sombra'
   verificado_em: 35ebd24
   oportunidade: EVO-F-043
 - id: F-044
@@ -801,6 +851,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-F-044
 - id: IA-001
@@ -834,7 +885,9 @@ problemas:
   - auth
   validacao_codex: Confirmado em parte · P0 gate
   validacao_evidencia: V08 confirma destino fixo e erro de rede tratado; [sessão L58] sem ramo recovery. E-mail, redirecionamento e sessão reais bloqueados.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'Mesma correção do F-002; falta prova em aparelho'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-002
 - id: IA-003
@@ -851,7 +904,9 @@ problemas:
   - plus
   validacao_codex: Confirmado em parte · P0 condicional
   validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'AdMob removido; a ficha publicada nas lojas não foi conferida daqui'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-003
 - id: IA-004
@@ -867,7 +922,9 @@ problemas:
   - plus
   validacao_codex: Confirmado em parte · P1
   validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'textos do app corrigidos; lojas/ficha.md:105 ainda diz "7 dias grátis" (P0)'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-004
 - id: IA-005
@@ -886,6 +943,7 @@ problemas:
   validacao_codex: Bloqueado
   validacao_evidencia: V12. O cliente não permite verificar versão do endpoint, revogação Apple e atomicidade do servidor.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-005
 - id: IA-006
@@ -899,9 +957,10 @@ problemas:
   - casa
   validacao_codex: Bloqueado
   validacao_evidencia: V12. O cliente não permite verificar versão do endpoint, revogação Apple e atomicidade do servidor.
-  estado_na_main: aberto
+  estado_na_main: corrigido
   verificado_em: 35ebd24
   oportunidade: EVO-IA-006
+  nota_correcao: 'P2 da avaliação (12/12/2026): a exclusão sai das casas numa transação só (excluir_dados_da_conta, v218).'
 - id: IA-007
   origem: ChatGPT (auditoria independente)
   fonte: audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
@@ -934,6 +993,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: StoreKit/RevenueCat sandbox, webhooks e metadados do build pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-008
 - id: IA-009
@@ -950,6 +1010,7 @@ problemas:
   validacao_codex: Confirmado no consumidor · P1
   validacao_evidencia: V09 comprova P.up e aviso no planejador; [Registrar L1158] só aplica P.add. Clique, undo e persistência pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-009
 - id: IA-010
@@ -966,6 +1027,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-010
 - id: IA-011
@@ -982,6 +1044,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-011
 - id: IA-012
@@ -999,6 +1062,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-012
 - id: IA-013
@@ -1015,6 +1079,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-013
 - id: IA-014
@@ -1032,6 +1097,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-014
 - id: IA-015
@@ -1050,6 +1116,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-015
 - id: IA-016
@@ -1066,6 +1133,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-016
 - id: IA-017
@@ -1083,6 +1151,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-017
 - id: IA-018
@@ -1098,7 +1167,9 @@ problemas:
   - compras
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'PR dos P1 (12/12): precoNaQtd leva o último preço para a quantidade da lista na previsão e no Registrar; testes em __tests__/p1-somas.test.ts'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-018
 - id: IA-019
@@ -1115,6 +1186,7 @@ problemas:
   validacao_codex: Reproduzido na regra · P1
   validacao_evidencia: V09 seleciona gasto manual coincidente; [compras.ts] usa o ID encontrado para excluir. Nenhuma exclusão remota.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-019
 - id: IA-020
@@ -1148,7 +1220,9 @@ problemas:
   - dinheiro
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'PR dos P1 (12/12): bills.close_day (v215) e campo "A fatura fecha no dia" no cartão; sem o dia, 7 dias antes; testes em p1-somas'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-021
 - id: IA-022
@@ -1166,6 +1240,7 @@ problemas:
   validacao_codex: Reproduzido com nota sintética · P1 investigação
   validacao_evidencia: V09 compara total mostrado de 11 e retorno local de 10; frequência, contrato do parser e persistência pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-022
 - id: IA-023
@@ -1182,6 +1257,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de vínculo e persistência com contrato de backend pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-023
 - id: IA-024
@@ -1198,7 +1274,9 @@ problemas:
   - tarefas
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'PR dos P1 (12/12): adiar grava a âncora opts.ac e proximaData/task_next_due (v215) contam dela; testes em p1-somas'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-024
 - id: IA-025
@@ -1217,6 +1295,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-025
 - id: IA-026
@@ -1235,6 +1314,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-026
 - id: IA-027
@@ -1252,6 +1332,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Contratos de backend, permissões e limites da gamificação pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-027
 - id: IA-028
@@ -1269,6 +1350,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-028
 - id: IA-029
@@ -1288,6 +1370,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-029
 - id: IA-030
@@ -1303,7 +1386,9 @@ problemas:
   - tarefas
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'PR dos P1 (12/12): "depois de feita" só aparece na data marcada, sem datas futuras inventadas (caiNoDia); testes em p1-somas'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-030
 - id: IA-031
@@ -1321,6 +1406,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-031
 - id: IA-032
@@ -1338,6 +1424,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-032
 - id: IA-033
@@ -1354,7 +1441,9 @@ problemas:
   - hoje
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'useHojeDoDia.ts:44-56 tira os hábitos e só soma contas pagas com a mesma condição da lista (PR #402)'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-033
 - id: IA-034
@@ -1371,6 +1460,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-034
 - id: IA-035
@@ -1405,6 +1495,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-036
 - id: IA-037
@@ -1422,6 +1513,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de vínculo e persistência com contrato de backend pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-037
 - id: IA-038
@@ -1439,6 +1531,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-038
 - id: IA-039
@@ -1453,6 +1546,7 @@ problemas:
   validacao_codex: Reproduzido na regra · P1
   validacao_evidencia: V05 conserva 37 de 70 metadados com esta fixture; não mediu registros históricos do banco.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-039
 - id: IA-040
@@ -1469,6 +1563,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de histórico, grande volume e export por conta pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-040
 - id: IA-041
@@ -1485,6 +1580,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-041
 - id: IA-042
@@ -1503,6 +1599,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-042
 - id: IA-043
@@ -1520,6 +1617,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de vínculo e persistência com contrato de backend pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-043
 - id: IA-044
@@ -1538,6 +1636,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-044
 - id: IA-045
@@ -1554,6 +1653,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-045
 - id: IA-046
@@ -1570,6 +1670,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-046
 - id: IA-047
@@ -1587,6 +1688,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-047
 - id: IA-048
@@ -1605,6 +1707,7 @@ problemas:
   validacao_codex: Confirmado com ressalva · P1
   validacao_evidencia: V11 confirma transição por relógio. [UI] explicita que são estimativas, mas mostra etapa atual/horário. Revisão clínica e interação pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-048
 - id: IA-049
@@ -1622,6 +1725,7 @@ problemas:
   validacao_codex: Reproduzido no cliente · P1
   validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-049
 - id: IA-050
@@ -1655,6 +1759,7 @@ problemas:
   validacao_codex: Reproduzido no cliente · P1
   validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-051
 - id: IA-052
@@ -1672,6 +1777,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-052
 - id: IA-053
@@ -1688,6 +1794,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-053
 - id: IA-054
@@ -1706,6 +1813,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação, recorrência e permissões de notificações pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-054
 - id: IA-055
@@ -1722,6 +1830,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-055
 - id: IA-056
@@ -1738,6 +1847,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-056
 - id: IA-057
@@ -1754,6 +1864,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação por domínio, histórico, UX e revisão especializada pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-057
 - id: IA-058
@@ -1770,6 +1881,7 @@ problemas:
   validacao_codex: Limitado ao algoritmo · investigação
   validacao_evidencia: '[kmPorLitro] usa volume final; efeito depende de qual combustível foi consumido e da mistura residual. Sem ground truth de tanque.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-058
 - id: IA-059
@@ -1789,6 +1901,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de histórico, grande volume e export por conta pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-059
 - id: IA-060
@@ -1806,6 +1919,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Casos de domínio e validação com dados sintéticos pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-060
 - id: IA-061
@@ -1839,6 +1953,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de histórico, grande volume e export por conta pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-062
 - id: IA-063
@@ -1856,6 +1971,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Casos de domínio e validação com dados sintéticos pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-063
 - id: IA-064
@@ -1872,7 +1988,9 @@ problemas:
   - dinheiro
   validacao_codex: Pendente
   validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  revalidado_em: '2026-12-12'
+  revalidacao: 'PR dos P1 (12/12): "Paguei" igual à parcela paga no mesmo mês fica no histórico marcado e sai da soma; testes em p1-somas'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-064
 - id: IA-065
@@ -1908,6 +2026,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Casos de domínio e validação com dados sintéticos pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-066
 - id: IA-067
@@ -1924,6 +2043,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de vínculo e persistência com contrato de backend pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-067
 - id: IA-068
@@ -1940,7 +2060,9 @@ problemas:
   - perfil
   validacao_codex: Confirmado no seletor · P1
   validacao_evidencia: '[meusDados] enumera subconjunto do cache. Export existe; teste de restauração e múltiplas casas pendente.'
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'exporta planos_pessoais; faltam notas, filmes, carro, pagamentos e outras casas'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-068
 - id: IA-069
@@ -2027,6 +2149,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Contratos de backend, permissões e limites da gamificação pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-073
 - id: IA-074
@@ -2043,6 +2166,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Contratos de backend, permissões e limites da gamificação pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-074
 - id: IA-075
@@ -2061,6 +2185,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Demais cenários de disputa, retry, persistência e entrega pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-075
 - id: IA-076
@@ -2179,6 +2304,7 @@ problemas:
   validacao_codex: Confirmado no seletor · P1
   validacao_evidencia: '[partes.ts] aplica limites. A cobertura do cache não implica exclusão no banco.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-082
 - id: IA-083
@@ -2195,6 +2321,7 @@ problemas:
   validacao_codex: Confirmado em parte · P1
   validacao_evidencia: V09 registra RPC e patch separados; ACK/503/403 simulados distinguem retry transitório e recusa do patch. Commit, atomicidade e idempotência do servidor continuam pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-083
 - id: IA-084
@@ -2211,6 +2338,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Validação de vínculo e persistência com contrato de backend pendente.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-084
 - id: IA-085
@@ -2261,6 +2389,7 @@ problemas:
   validacao_codex: Duplicação confirmada; crash não reproduzido
   validacao_evidencia: '[Layout]/_layout.tsx#L36) contém duplicação; [alias web] chega a /rotina. Impacto nativo pendente.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-087
 - id: IA-088
@@ -2278,6 +2407,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-088
 - id: IA-089
@@ -2294,6 +2424,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-089
 - id: IA-090
@@ -2310,6 +2441,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-090
 - id: IA-091
@@ -2326,6 +2458,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-091
 - id: IA-092
@@ -2342,6 +2475,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-092
 - id: IA-093
@@ -2358,6 +2492,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-093
 - id: IA-094
@@ -2376,6 +2511,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-094
 - id: IA-095
@@ -2392,6 +2528,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-095
 - id: IA-096
@@ -2409,6 +2546,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-096
 - id: IA-097
@@ -2425,7 +2563,9 @@ problemas:
   - busca
   validacao_codex: Pendente
   validacao_evidencia: Interação e acessibilidade por estado em web/iOS pendentes.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'o campo voltou só quando a Mya está liberada'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-097
 - id: IA-098
@@ -2442,7 +2582,9 @@ problemas:
   - plus
   validacao_codex: Confirmado no predicado/consumidor · P0 condicional
   validacao_evidencia: V06 temTeste verifica oferta, não usuário; [Planos.tsx] tem fallback e texto fixo. Sandbox bloqueado.
-  estado_na_main: aberto
+  estado_na_main: parcial
+  revalidado_em: '2026-12-12'
+  revalidacao: 'Planos.tsx sem "7 dias" fixo; loja.ts temTeste ainda olha a oferta, não a elegibilidade'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-098
 - id: IA-099
@@ -2459,6 +2601,7 @@ problemas:
   validacao_codex: Confirmado no consumidor · P1
   validacao_evidencia: '[Planos.tsx] exibe preço da loja no total e tabela no equivalente/economia. Storefront e oferta reais pendentes.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-099
 - id: IA-100
@@ -2493,6 +2636,7 @@ problemas:
   validacao_codex: Risco condicional · P1
   validacao_evidencia: '[Planos.tsx] reconsulta e [perfil] lê user_plans. Não houve medição de latência do webhook.'
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-101
 - id: IA-102
@@ -2511,6 +2655,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-102
 - id: IA-103
@@ -2529,6 +2674,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-103
 - id: IA-104
@@ -2547,6 +2693,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-104
 - id: IA-105
@@ -2563,6 +2710,7 @@ problemas:
   validacao_codex: Pendente
   validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
   estado_na_main: aberto
+  revalidado_em: '2026-12-12'
   verificado_em: 35ebd24
   oportunidade: EVO-IA-105
 - id: IA-106

@@ -3,20 +3,23 @@
    letras pequenas, a saudação grande e fina, e o conteúdo com margem de 16 px. Embaixo, espaço para o menu de vidro.
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
-import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
-import { Bell } from 'lucide-react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Bell, Trophy } from 'lucide-react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedRef, withSpring, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { useNavigation } from 'expo-router';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useNavigation, useRouter } from 'expo-router';
+import { useJogo } from '@/dados/pontos';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, MYA, TAMANHO_DO_FLUTUANTE } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, MYA, TAMANHO_DO_FLUTUANTE, TAMANHO_DO_MAIS } from '@/tema/seda';
+import { MARGEM_DA_MYA, faixaDaMya, guardarLugarDaMya, lugarAoSoltar, posicaoDaMya, useLugarDaMya, type FaixaDaMya, type LugarDaMya } from './lugarDaMya';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
@@ -55,14 +58,15 @@ type Props = {
 };
 
 /* O balão da Mya: aberto = à vista; fechar = o X (só até voltar à aba); tem = a peça avisa que achou uma ideia (a Mya olha para ela) */
-type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void };
-const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {} });
+/* lado e alinhamento dizem para onde a ponta aponta: a Mya arrastável pode estar em qualquer canto (DEC-M-098) */
+type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void; lado: 'dir' | 'esq'; alinha: 'cima' | 'baixo' };
+const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {}, lado: 'dir', alinha: 'baixo' });
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
 export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, balao }: Props) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
   const nav = useNavigation();
   /* no computador (src/tema/largura.ts): o "homya." e a Mya moram no menu da lateral, e o conteúdo fica numa coluna no meio */
@@ -82,7 +86,30 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
   /* com um campo em foco (o "Anotar item" de Compras) o balão também sai da frente, como a Mya e o +, e volta ao sair do campo */
   const digitando = useMaisEscondido();
   const balaoAVista = balaoAberto && !rolando && !digitando;
-  const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAVista, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAVista]);
+  /* a Mya arrastável (DEC-M-098): a faixa livre vai de baixo da linha do sino até acima do + */
+  const lugar = useLugarDaMya();
+  const faixa = faixaDaMya(
+    height,
+    insets.top + ESPACO_SEDA[2] * 2 + 48 + ESPACO_SEDA[4],
+    insets.bottom + ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_MAIS + ESPACO_SEDA[4],
+    TAMANHO_DO_FLUTUANTE,
+  );
+  const altoDaMya = posicaoDaMya(lugar, width, faixa, TAMANHO_DO_FLUTUANTE).y;
+  /* o balão fica ao lado da Mya, do outro lado da tela: com ela na metade de cima, alinhado pelo alto; na de baixo, pelo pé */
+  const alinha: 'cima' | 'baixo' = lugar.alto <= 0.5 ? 'cima' : 'baixo';
+  const contextoDoBalao = useMemo<BalaoDaMya>(
+    () => ({ aberto: balaoAVista, fechar: () => setBalaoAberto(false), avisar: setTemBalao, lado: lugar.lado, alinha }),
+    [balaoAVista, lugar.lado, alinha],
+  );
+  /* com a Mya no alto à direita (o lugar padrão), a linha do título abre espaço para ela não cobrir o que fica ao lado do título (as
+     setas do mês em Finanças, os rostos de quem mora na Casa) */
+  const myaNoTitulo = !!ia && !computador && lugar.lado === 'dir' && altoDaMya < faixa.min + 120;
+  const vaoDaMya = MARGEM_DA_MYA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3];
+  const lugarDoBalao = {
+    left: lugar.lado === 'esq' ? vaoDaMya : ESPACO_SEDA[4],
+    right: lugar.lado === 'esq' ? ESPACO_SEDA[4] : vaoDaMya,
+    ...(alinha === 'cima' ? { top: altoDaMya } : { bottom: height - altoDaMya - TAMANHO_DO_FLUTUANTE }),
+  };
   useEffect(() => {
     const aoEntrar = () => (mostrarMais(), olharNaPagina(), setBalaoAberto(true));
     if (nav.isFocused()) aoEntrar();
@@ -125,6 +152,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             </Text>
           )}
           <View style={s.botoes}>
+            <TrofeuDaLiga />
             <SinoSeda />
             <VoceTopo />
           </View>
@@ -132,7 +160,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         <Text style={[s.contexto, { color: cores['texto-suave'] }]} numberOfLines={1}>
           {contexto}
         </Text>
-        <View style={s.tituloLinha}>
+        <View style={[s.tituloLinha, myaNoTitulo && { paddingRight: TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[2] }]}>
           <Pressable
             disabled={!aoTocarTitulo}
             onPress={aoTocarTitulo?.aoTocar}
@@ -151,14 +179,14 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* a Mya flutuante fica no canto do polegar, logo acima do menu, e o + menor fica logo acima dela (Gus 11/12/2026; antes, DEC-M-073,
-          a Mya ficava acima do +) */}
+      {/* a Mya flutuante é arrastável e começa em cima à direita; o + fica embaixo à direita (Gus 12/12/2026, DEC-M-098; antes,
+          DEC-M-073 e DEC-M-079, ela ficava no canto do polegar junto do +) */}
       {ia && !computador ? (
         <>
-          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} />
+          <MyaFlutuante lugar={lugar} faixa={faixa} largura={width} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} />
           {balao ? (
             <ContextoDoBalao.Provider value={contextoDoBalao}>
-              <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA }]}>
+              <View pointerEvents="box-none" style={[s.balao, lugarDoBalao]}>
                 {balao}
               </View>
             </ContextoDoBalao.Provider>
@@ -188,34 +216,90 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   );
 }
 
-/* A Mya flutuante (Gus 10/12/2026, prints mya-e-mais/mya-tamanho-do-mais, opção 1A): o campo da Mya saiu de baixo e a própria Mya
-   virou um botão redondo de vidro do tamanho do +, logo acima dele, no canto do polegar. Tem as animações e a aparência que a
-   pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Fica sempre à vista ao rolar (Gus 11/12/2026); só sai, com o +, enquanto um campo tem o foco.
-   O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
+/* A Mya flutuante (Gus 10/12/2026, prints mya-e-mais/mya-tamanho-do-mais): o campo da Mya saiu de baixo e a própria Mya virou um
+   botão redondo do tamanho do +. Tem as animações e a aparência que a pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho
+   segue o plano, como em todo lugar). Fica sempre à vista ao rolar (Gus 11/12/2026); só sai, com o +, enquanto um campo tem o foco.
+   É arrastável (Gus 12/12/2026, DEC-M-098): ao soltar, gruda no canto mais perto, na altura em que foi solta (lugarDaMya.ts); o leitor
+   de tela tem a ação "Mudar a Mya de lado". O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
 const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
-function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean }) {
+type PropsDaMya = { lugar: LugarDaMya; faixa: FaixaDaMya; largura: number; aoTocar: () => void; olhaOBalao: boolean };
+function MyaFlutuante({ lugar, faixa, largura, aoTocar, olhaOBalao }: PropsDaMya) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
     v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
   }, [escondido, v]);
-  const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
+  const p = posicaoDaMya(lugar, largura, faixa, TAMANHO_DO_FLUTUANTE);
+  const x = useSharedValue(p.x);
+  const y = useSharedValue(p.y);
+  const arrastando = useSharedValue(0);
+  /* o lugar guardado (de outra aba, ou lido do aparelho) e a tela girando levam a Mya junto, sem pulo no meio de um arrasto */
+  useEffect(() => {
+    if (arrastando.value) return;
+    x.value = withTiming(p.x, { duration: MOV.normal, easing: MOV.saida });
+    y.value = withTiming(p.y, { duration: MOV.normal, easing: MOV.saida });
+  }, [p.x, p.y, x, y, arrastando]);
+  /* depois de um arrasto, o toque que termina nele não abre o chat */
+  const acabouDeArrastar = useRef(false);
+  const marcarArrasto = (sim: boolean) => {
+    acabouDeArrastar.current = sim;
+  };
+  const soltarAqui = (l: LugarDaMya) => {
+    guardarLugarDaMya(l);
+    setTimeout(() => marcarArrasto(false), 250);
+  };
+  const inicio = useSharedValue({ x: 0, y: 0 });
+  const arrasto = usePanGesture({
+    activeOffsetX: [-8, 8],
+    activeOffsetY: [-8, 8],
+    onActivate: () => {
+      'worklet';
+      arrastando.value = 1;
+      inicio.value = { x: x.value, y: y.value };
+      scheduleOnRN(marcarArrasto, true);
+    },
+    onUpdate: e => {
+      'worklet';
+      x.value = Math.min(largura - TAMANHO_DO_FLUTUANTE, Math.max(0, inicio.value.x + e.translationX));
+      y.value = Math.min(faixa.max, Math.max(faixa.min, inicio.value.y + e.translationY));
+    },
+    onDeactivate: () => {
+      'worklet';
+      arrastando.value = 0;
+      const l = lugarAoSoltar(x.value, y.value, largura, faixa, TAMANHO_DO_FLUTUANTE);
+      x.value = withSpring(l.lado === 'esq' ? MARGEM_DA_MYA : largura - MARGEM_DA_MYA - TAMANHO_DO_FLUTUANTE, { damping: 18, stiffness: 180 });
+      scheduleOnRN(soltarAqui, l);
+    },
+  });
+  const anim = useAnimatedStyle(() => ({
+    opacity: v.value,
+    transform: [{ translateX: x.value }, { translateY: y.value + (1 - v.value) * 24 }, { scale: (0.8 + 0.2 * v.value) * (arrastando.value ? 1.08 : 1) }],
+  }));
   /* ela olha para a página e segue a rolagem com os olhos (Gus 11/12/2026, olhar.ts) */
   const daRolagem = useOlharDaRolagem();
   const olhar = olhaOBalao ? OLHAR_NO_BALAO : daRolagem;
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
-      <Pressable
-        onPress={aoTocar}
-        accessibilityRole="button"
-        accessibilityLabel="Falar com a Mya"
-        style={({ pressed }) => [s.myaBotao, { transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
-        <BrilhoDaMya />
-        {/* solta, sem fundo (Gus 10/12/2026 12:59Z), com o corpo da largura do + (o corpo ocupa 112 de 200 do desenho) */}
-        <View pointerEvents="none" style={s.myaDesenho}>
-          <Mya tamanho={TAMANHO_DA_MYA} olhar={olhar} />
-        </View>
-      </Pressable>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, anim]}>
+      <GestureDetector gesture={arrasto}>
+        <Pressable
+          onPress={() => {
+            if (!acabouDeArrastar.current) aoTocar();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Falar com a Mya"
+          accessibilityHint="Para mudar a Mya de lugar, segure e arraste"
+          accessibilityActions={[{ name: 'mudarDeLado', label: 'Mudar a Mya de lado' }]}
+          onAccessibilityAction={e => {
+            if (e.nativeEvent.actionName === 'mudarDeLado') guardarLugarDaMya({ ...lugar, lado: lugar.lado === 'dir' ? 'esq' : 'dir' });
+          }}
+          style={({ pressed }) => [s.myaBotao, { transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
+          <BrilhoDaMya />
+          {/* solta, sem fundo (Gus 10/12/2026 12:59Z), com o corpo da largura do + (o corpo ocupa 112 de 200 do desenho) */}
+          <View pointerEvents="none" style={s.myaDesenho}>
+            <Mya tamanho={TAMANHO_DA_MYA} olhar={olhar} />
+          </View>
+        </Pressable>
+      </GestureDetector>
     </Animated.View>
   );
 }
@@ -266,6 +350,20 @@ function BrilhoDaMya() {
   );
 }
 
+/* o troféu ao lado do sino abre a Liga das casas (Gus 12/12/2026 10:05Z: "a Liga não pode sair, seria interessante ter um ícone de
+   troféu no alto do app, do lado de notificações, pra ficar mais visível"; DEC-M-099). Some com a liga desligada */
+function TrofeuDaLiga() {
+  const { liga } = useJogo();
+  const { cores } = useSeda();
+  const router = useRouter();
+  if (!liga) return null;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Liga das casas" onPress={() => router.push('/casa/liga')} style={[s.redondo, { borderColor: cores.borda }]}>
+      <Trophy color={cores.texto} size={tam(20)} strokeWidth={2.4} />
+    </Pressable>
+  );
+}
+
 /* o sino num botão redondo de contorno fino; o número do que espera resposta no canto, invertido */
 function SinoSeda() {
   const { abrir, novo, n } = useSino();
@@ -294,9 +392,10 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
   topoComputador: { justifyContent: 'flex-end' },
   coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
-  myaFlutuante: { position: 'absolute', right: 16 },
-  /* o balão fica à esquerda da Mya, com a ponta apontando para ela (a margem da direita = a Mya e um respiro) */
-  balao: { position: 'absolute', left: ESPACO_SEDA[4], right: 16 + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] },
+  /* a Mya arrastável anda por translate a partir do canto de cima à esquerda (lugarDaMya.ts) */
+  myaFlutuante: { position: 'absolute', left: 0, top: 0 },
+  /* o balão fica do outro lado da Mya, com a ponta apontando para ela (o lugar sai de lugarDoBalao) */
+  balao: { position: 'absolute' },
   myaBotao: { width: TAMANHO_DO_FLUTUANTE, height: TAMANHO_DO_FLUTUANTE, borderRadius: TAMANHO_DO_FLUTUANTE / 2, overflow: 'visible' },
   /* o desenho é maior que o corpo (estrela e brilho em volta): o corpo (x 44 a 156, y 62 a 154 em 200) cai em cima do botão */
   brilho: { position: 'absolute', left: -ALCANCE_DO_BRILHO, top: -ALCANCE_DO_BRILHO, width: LADO_DO_BRILHO, height: LADO_DO_BRILHO },

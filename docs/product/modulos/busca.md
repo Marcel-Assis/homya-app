@@ -54,7 +54,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-097` | P2 | aberto | Pendente | IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva … |
+| `IA-097` | P2 | parcial | Pendente | IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva … |
 
 ## Oportunidades de evolução (10)
 

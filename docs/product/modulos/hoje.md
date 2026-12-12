@@ -36,7 +36,7 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 - **Lote 4 (primeira parte)**: filtros locais para reduzir distração, sem ocultação definitiva nem mudanças em métricas, widgets ou registros. Foco inclui pendências acionáveis, flexíveis e próximas em até 60 min. Tudo restaura a visão completa. Cronômetro e incrementos rápidos continuam planejados.
 <!-- /manual -->
 
-## Funcionalidades (8)
+## Funcionalidades (9)
 
 Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -50,6 +50,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 | · `hoje.pilulas` | Pílulas do Hoje (surpresa e avisos de uma vez) | — | removida | todos |
 | · `hoje.proxima` | Capa Próxima | — | removida | todos |
 | · `hoje.resumo` | Resumo do Hoje | — | removida | todos |
+| · `hoje.resumodasemana` | Resumo da semana e do mês | cartão no Hoje (/), abre as telas por cima | implementada | todos |
 
 ### O que cada uma faz
 
@@ -60,10 +61,18 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Pílulas do Hoje (surpresa e avisos de uma vez)** (`hoje.pilulas`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
 - **Capa Próxima** (`hoje.proxima`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza). As regras da próxima seguem em linhaDoTempo.ts.
 - **Resumo do Hoje** (`hoje.resumo`): Saiu na limpeza do layout novo (Gus, 04/12/2026: aprovou a lista da limpeza).
+- **Resumo da semana e do mês** (`hoje.resumodasemana`): O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). O cartão aparece no Hoje no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. _Também: recap, retrospectiva, resumo do mês, resumo semanal._
 
 ### Regras
 
-Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 9 funcionalidades: 1 nos-filhos, 7 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#periodoDoResumo`)
+- Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês). (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#emDiaNoPeriodo`)
+- Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#quemFezNoPeriodo`)
+- Contas: as da casa que venceram no período, uma a uma, com quem pagou e se foi até o vencimento. Mercado: idas, itens, mercados e os mais comprados. Nada em reais nas telas que saem do app. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#contasNoPeriodo`)
+- A ideia (só a pessoa vê): a tarefa semanal que atrasou 2 vezes passa para o dia seguinte da semana (Aplicar, com Desfazer); senão a conta sem dono; senão a tarefa sempre com a mesma pessoa. Na mesma tela, quanto saiu em contas e no mercado, em reais. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#ideiaDoResumo`)
+- Compartilhar esta tela: a imagem da tela no celular (react-native-view-shot e expo-sharing); sem a imagem, vai o texto. (`hoje.resumodasemana`; evidência: `src/components/hoje/Resumo.tsx#TelasDoResumo`)
 
 ## Integrações (3)
 
@@ -73,14 +82,16 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (11 arquivos, 1867 linhas)
+## Código (13 arquivos, 2624 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 453 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
-| `src/dados/regras/hoje.ts` | 448 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
+| `src/app/(abas)/index.tsx` | 457 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
+| `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
+| `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
 | `src/components/hoje/LigarAvisos.tsx` | 185 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
@@ -93,7 +104,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/conta-editar-mes.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/remedios.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartao-da-ia.test.ts __tests__/cartaoTarefas.test.ts __tests__/conta-editar-mes.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/redesenho-etapa1.test.ts __tests__/remedios.test.ts __tests__/sugestoes-ia.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/conta-editar-mes.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resumo.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartao-da-ia.test.ts __tests__/cartaoTarefas.test.ts __tests__/conta-editar-mes.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/p1-somas.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/redesenho-etapa1.test.ts __tests__/remedios.test.ts __tests__/resumo.test.ts __tests__/sugestoes-ia.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (4, das auditorias de 24/11)
 
@@ -101,10 +112,10 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-033` | P1 | aberto | Pendente | IA-033 P1, consistência de resumo — useHojeDoDia.ts 33–57 remove hábitos/contas da lista mas chama habitosFeitosHoje e contasPagasHoje sem mesma condição; hoje… |
+| `IA-033` | P1 | corrigido | Pendente | IA-033 P1, consistência de resumo — useHojeDoDia.ts 33–57 remove hábitos/contas da lista mas chama habitosFeitosHoje e contasPagasHoje sem mesma condição; hoje… |
 | `IA-102` | P2 | aberto | Pendente | IA-102 — P2 — Blocos.tsx 87–128: chaves de boas-vindas por casa; tarefas, compras, contas, gastos e agenda avaliam existência da casa, não ação do novo usuário… |
 | `F-041` | P4 | aberto | Confirmado em parte | Lista de compras a partir da Dieta e da Rotina no Hoje |
-| `F-043` | P4 | aberto | Pendente | Sombra com cor fixa na semana do Hoje |
+| `F-043` | P4 | corrigido | Pendente | Sombra com cor fixa na semana do Hoje |
 
 ## Oportunidades de evolução (12)
 
@@ -123,7 +134,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (10)
+## Decisões do proprietário (11)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -137,3 +148,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-004` Gus, 30/11/2026: O Homya 2.0 mora dentro do app atual, liberado por flag por conta (deny by default, verificada no servidor), sem shell, abas ou tema próprios; reaproveita do Homya Lab só o portão, a privacidade da telemetria e o orçamento de IA. O restant… (docs/product/decisoes/0005-homya-2-hospedeiro.md)
 - `DEC-M-056` Gus, 07/12/2026: O Hoje ganha um botão redondo de calendário no alto, entre o ? e o sino, no mesmo estilo deles. Ele abre Tarefas no Mês (com a Semana ao lado). O link "Ver agenda" do título Hoje sai. Nada de faixa de dias nem texto de plantão no Hoje: o r… (thread "Fazer a IA mexer em tudo do app" (projeto Homya), mensagens do Gus às 10:42Z ("nao quero a faixa"), 10:44Z ("deixa o botao num lugar que harmonize com o resto do Hoje") e cartão das 10:52Z ("Ícone redondo no alto"))
 - `DEC-M-066` Gus, 10/12/2026: Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fic… (thread "Redesenhar as telas do Homya" (projeto Homya), mensagem do Gus às 03:37Z ("todas as telas aprovadas"), prints em project-files/redesenho/etapa1 (1-hoje, 2-casa-v3, 3-compras, 4-financas-v3, 5-pessoal-v2, 5b-pessoal-registrar, 6-ia))
+- `DEC-M-092` Gus, 12/12/2026: O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cad… (thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial))

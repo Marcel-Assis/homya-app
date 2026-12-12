@@ -81,15 +81,17 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     expect(TABELA_PLANOS).toHaveLength(13);
     expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado e contas', '✓', '✓']);
   });
-  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é o menor anual por mês à venda', () => {
-    const { presenteLivre, textoDoConvite, aPartirDe, PLAN_MONEY, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
+  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
+    const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
     expect(presenteLivre(null)).toBe(true);
     expect(presenteLivre([{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin' }])).toBe(true);
     expect(presenteLivre([{ user_id: 'b', tier: 'plus', until: '2026-01-01', lifetime: false, source: 'presente' }])).toBe(false);
     expect(textoDoConvite(true)).toBe('Começar 14 dias de presente');
     expect(textoDoConvite(false)).toBe('Ver o Homya Plus');
-    const menor = Math.min(...TIPOS_A_VENDA.map((t: 'plus' | 'eu') => PLAN_MONEY[t].ano / 12));
-    expect(aPartirDe()).toBeCloseTo(menor, 2);
+    // fixo: não muda quando o Só Eu entra ou sai da venda; mudou o preço do Casa, este teste obriga a revisar o texto do botão
+    expect(aPartirDe()).toBe(A_PARTIR_DE);
+    expect(A_PARTIR_DE).toBeCloseTo(PLAN_MONEY.plus.ano / 12, 2);
+    expect(typeof SO_EU_A_VENDA).toBe('boolean');
   });
   it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
     const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');

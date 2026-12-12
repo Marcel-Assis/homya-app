@@ -84,15 +84,15 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 
 | de \ para | design-system | habitos | sync | perfil | casa | dinheiro | plus | compras | hoje | assistente | gamificacao | tarefas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 | 3 |  |  |  |  | 1 | 1 |  | 1 |
+| **design-system** | · |  | 4 | 3 |  |  |  |  | 1 | 1 | 1 | 1 |
 | **habitos** | 77 | · | 12 | 7 | 2 | 2 | 19 | 7 | 9 | 3 |  |  |
 | **sync** | 5 | 5 | · | 3 | 3 | 8 |  | 2 | 3 |  | 2 | 2 |
 | **perfil** | 113 | 11 | 27 | · | 7 | 4 | 10 | 3 | 2 | 7 | 9 |  |
-| **casa** | 75 | 3 | 41 | 16 | · | 5 | 7 | 1 | 7 | 3 | 22 | 6 |
+| **casa** | 81 | 3 | 41 | 16 | · | 5 | 7 | 1 | 7 | 3 | 22 | 6 |
 | **dinheiro** | 88 |  | 38 | 10 | 1 | · | 22 | 12 | 12 | 4 |  | 1 |
 | **plus** | 57 |  | 9 | 5 |  | 6 | · | 1 | 1 |  |  |  |
 | **compras** | 73 |  | 27 | 2 | 5 | 5 | 11 | · | 1 | 3 | 1 |  |
-| **hoje** | 20 | 7 | 10 | 3 | 5 | 3 | 1 | 2 | · | 3 | 2 | 3 |
+| **hoje** | 29 | 7 | 12 | 3 | 6 | 3 | 2 | 3 | · | 3 | 3 | 4 |
 | **assistente** | 41 | 1 | 9 | 2 | 2 | 4 | 8 | 1 | 2 | · |  |  |
 | **gamificacao** | 16 |  | 9 | 7 | 12 |  | 2 |  | 1 |  | · |  |
 | **tarefas** | 17 | 4 | 6 | 3 | 5 |  | 4 | 2 | 7 |  |  | · |

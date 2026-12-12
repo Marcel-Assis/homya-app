@@ -119,8 +119,12 @@ export const SO_EU_A_VENDA = true;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 /* as perguntas: a do Só Eu só quando ele estiver à venda */
 export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));
-/* o menor preço por mês, no anual, do que está à venda ("depois, a partir de R$ 18,33 por mês") */
-export const aPartirDe = () => Math.min(...TIPOS_A_VENDA.map(t => Math.round((PLAN_MONEY[t].ano / 12) * 100) / 100));
+/* o preço do botão do presente ("depois, a partir de R$ 18,33 por mês"), FIXO e revisado (avaliação crítica P2, 12/12/2026): antes era o
+   menor preço do que estava à venda e mudou sozinho para R$ 10,83 quando o Só Eu entrou à venda (SO_EU_A_VENDA), sem ninguém revisar.
+   O presente é da casa toda, então o "depois" é o Plus Casa no anual (R$ 219,90 / 12). Mudou o preço do Casa, o teste
+   (__tests__/plus-dois-planos.test.ts) falha e obriga a revisar esta linha */
+export const A_PARTIR_DE = 18.33;
+export const aPartirDe = () => A_PARTIR_DE;
 /* o presente ainda está livre: ninguém da casa usou (o plano dele fica com source 'presente'). É só para o texto do botão: quem
    decide é o banco (abrir_presente, uma vez por pessoa e por casa) */
 export const presenteLivre = (planos: Plano[] | null | undefined) => !(planos || []).some(p => p.source === 'presente');

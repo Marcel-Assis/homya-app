@@ -139,10 +139,12 @@ funcionalidades:
     nome: Previsão e verba do mercado
     aliases: [verba do mercado, quanto vou gastar]
     descricao: Soma os últimos preços dos itens da lista e compara com a verba do período.
-    simbolos: [src/dados/regras/compras.ts#previsao, src/dados/regras/compras.ts#sobraDaVerba, src/dados/regras/compras.ts#fraseVerba, src/dados/regras/compras.ts#ultimosPrecos]
+    simbolos: [src/dados/regras/compras.ts#previsao, src/dados/regras/compras.ts#precoNaQtd, src/dados/regras/compras.ts#sobraDaVerba, src/dados/regras/compras.ts#fraseVerba, src/dados/regras/compras.ts#ultimosPrecos]
     regras:
     - regra: A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço.
       evidencia: src/dados/regras/compras.ts#previsao
+    - regra: 'O último preço vai para a quantidade da lista quando as medidas se comparam (1 kg por R$ 10 e a lista pede 2 kg: R$ 20; kg com g, litro com ml, unidade com unidade). Sem quantidade, ou com medidas que não se comparam, fica o preço da última vez. O Registrar compra sugere o preço do mesmo jeito (IA-018, P1 da avaliação, 12/12/2026).'
+      evidencia: src/dados/regras/compras.ts#precoNaQtd
     - regra: O último preço é o da compra mais recente do produto (pelo nome normalizado).
       evidencia: src/dados/regras/compras.ts#ultimosPrecos
     - regra: A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado.

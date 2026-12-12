@@ -8,7 +8,7 @@ import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
 import { segundosNaTarefa } from './cronometro';
 import { CAMPOS_DA_AGENDA } from './regras/habitos/agenda';
-import { colunasDe, marcarComTempo, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
+import { colunasDe, marcarComTempo, optsAoAdiar, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
@@ -19,10 +19,12 @@ export function useTarefas() {
   const trocar = useCallback((id: string, p: Partial<Tarefa>) => mudar(d => ({ ...d, tarefas: d.tarefas.map(t => (t.id === id ? { ...t, ...p } : t)) })), [mudar]);
   const patch = useCallback(
     (id: string, p: Partial<Tarefa>) => {
+      // F-027: leva o updated_at que a tela tinha; se outro morador mudou a tarefa antes, a dele fica e aparece o aviso
+      const visto = (dados.tarefas.find(t => t.id === id) as { updated_at?: string | null } | undefined)?.updated_at ?? null;
       trocar(id, p);
-      gravarLinha('tasks', { id }, { patch: p }, casaId);
+      gravarLinha('tasks', { id }, { patch: p, visto }, casaId);
     },
-    [trocar, casaId],
+    [trocar, casaId, dados.tarefas],
   );
 
   /* nova: toda tarefa vale 10 pontos (X9 do PWA); a só sua não tem "com quem" */
@@ -124,10 +126,11 @@ export function useTarefas() {
   /* adiar para amanhã (deslizar a linha, como o "Amanhã" do Todoist e do Things): só a data muda, a regra de repetir fica */
   const adiar = useCallback(
     (t: Tarefa) => {
-      const antes = t.due_date;
+      const antes = { due_date: t.due_date, opts: t.opts ?? null };
       const amanha = somarDias(hojeStr(), 1);
-      patch(t.id, { due_date: amanha });
-      return () => patch(t.id, { due_date: antes });
+      const opts = optsAoAdiar(t); // "a cada 15 dias" segue contando da data de antes (IA-024)
+      patch(t.id, opts ? { due_date: amanha, opts } : { due_date: amanha });
+      return () => patch(t.id, opts ? antes : { due_date: antes.due_date });
     },
     [patch],
   );
@@ -135,9 +138,12 @@ export function useTarefas() {
   /* as atrasadas de uma vez para hoje ou amanhã (moveLate do PWA): só a data muda, com um Desfazer só */
   const moverAtrasadas = useCallback(
     (ts: Tarefa[], dia: string) => {
-      const antes = ts.map(t => [t.id, t.due_date] as const);
-      ts.forEach(t => patch(t.id, { due_date: dia }));
-      return () => antes.forEach(([id, d]) => patch(id, { due_date: d }));
+      const antes = ts.map(t => [t.id, { due_date: t.due_date, opts: t.opts ?? null }] as const);
+      ts.forEach(t => {
+        const opts = optsAoAdiar(t);
+        patch(t.id, opts ? { due_date: dia, opts } : { due_date: dia });
+      });
+      return () => antes.forEach(([id, a]) => patch(id, a));
     },
     [patch],
   );

@@ -1829,9 +1829,6 @@
   "admin_support": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
-  "admin_support_plan": {
-   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
-  },
   "admin_surface": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2006,6 +2003,9 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "ensure_person_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "excluir_dados_da_conta": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "feedback_seen": {
@@ -2995,6 +2995,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-arrastavel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3012,6 +3016,10 @@
    "justificativa": "Teste"
   },
   "__tests__/notas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/p1-somas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3132,6 +3140,10 @@
    "justificativa": "Teste"
   },
   "__tests__/resultado-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/resumo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3909,6 +3921,12 @@
     "casa.convidar"
    ]
   },
+  "src/components/casa/CustosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
+   ]
+  },
   "src/components/casa/EditarCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
@@ -4273,6 +4291,12 @@
    "soPeloModulo": true
   },
   "src/components/entrada/Abertura.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/entrada/BotaoGoogleWeb.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
     "auth"
@@ -4647,6 +4671,12 @@
     "notificacoes"
    ]
   },
+  "src/components/hoje/Resumo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
+   ]
+  },
   "src/components/hoje/useHojeDoDia.ts": {
    "modulo": "hoje",
    "funcionalidades": [
@@ -4999,6 +5029,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/lugarDaMya.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -5276,6 +5312,12 @@
     "auth"
    ]
   },
+  "src/dados/entrarWeb.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
   "src/dados/equipe.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -5303,7 +5345,9 @@
   },
   "src/dados/fila-regras.ts": {
    "modulo": "sync",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "sync"
+   ]
   },
   "src/dados/fila.ts": {
    "modulo": "sync",
@@ -6159,6 +6203,12 @@
     "plus"
    ]
   },
+  "src/dados/regras/resumo.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumodasemana"
+   ]
+  },
   "src/dados/regras/revisao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -6471,10 +6521,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 697,
-   "ligados": 435,
-   "justificados": 188,
-   "soPeloModulo": 74,
+   "total": 706,
+   "ligados": 442,
+   "justificados": 191,
+   "soPeloModulo": 73,
    "semClassificacao": 0
   }
  }
