@@ -272,6 +272,11 @@
     "dinheiro.checkup"
    ]
   },
+  "/financas/coach": {
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
+   ]
+  },
   "/financas/dividas": {
    "funcionalidades": [
     "dinheiro.dividas-rota"
@@ -290,6 +295,11 @@
   "/financas/limites": {
    "funcionalidades": [
     "dinheiro.limites-por-area"
+   ]
+  },
+  "/financas/negociar": {
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
    ]
   },
   "/financas/objetivo/[id]": {
@@ -908,6 +918,11 @@
     "dinheiro.checkup"
    ]
   },
+  "src/app/(abas)/financas/coach.tsx#PaginaCoach": {
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
+   ]
+  },
   "src/components/compras/UmaCompra.tsx#PaginaCompra": {
    "funcionalidades": [
     "compras.historico"
@@ -991,6 +1006,11 @@
   "src/components/casa/NaCasa.tsx#PaginaNaCasa": {
    "funcionalidades": [
     "casa.nacasa"
+   ]
+  },
+  "src/app/(abas)/financas/negociar.tsx#PaginaNegociar": {
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
    ]
   },
   "src/components/casa/Notas.tsx#PaginaNotas": {
@@ -1302,6 +1322,7 @@
     "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
+    "dinheiro.coach-negociar",
     "dinheiro.contas",
     "dinheiro.contas.atrasadas",
     "dinheiro.contas.dividir",
@@ -2837,6 +2858,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/coach.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/comodo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3794,6 +3819,12 @@
     "dinheiro.checkup"
    ]
   },
+  "src/app/(abas)/financas/coach.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
+   ]
+  },
   "src/app/(abas)/financas/dividas.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3816,6 +3847,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.limites-por-area"
+   ]
+  },
+  "src/app/(abas)/financas/negociar.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
    ]
   },
   "src/app/(abas)/financas/objetivo/[id].tsx": {
@@ -5571,6 +5608,7 @@
   "src/dados/financas.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
+    "dinheiro.coach-negociar",
     "dinheiro.dividas-rota",
     "dinheiro.mes-flexivel",
     "dinheiro.parcelas-cartao",
@@ -5883,6 +5921,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.checkup"
+   ]
+  },
+  "src/dados/regras/coach.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.coach-negociar"
    ]
   },
   "src/dados/regras/comodo.ts": {
@@ -6751,15 +6795,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 81,
-   "ligados": 81,
+   "total": 83,
+   "ligados": 83,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 127,
-   "ligados": 110,
+   "total": 129,
+   "ligados": 112,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6779,9 +6823,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 731,
-   "ligados": 461,
-   "justificados": 198,
+   "total": 735,
+   "ligados": 464,
+   "justificados": 199,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }
