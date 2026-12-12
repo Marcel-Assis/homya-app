@@ -84,7 +84,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 
 | de \ para | design-system | habitos | sync | perfil | casa | dinheiro | compras | plus | hoje | assistente | gamificacao | tarefas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 | 3 |  |  |  |  | 1 | 1 |  | 1 |
+| **design-system** | · |  | 4 | 3 |  |  |  |  | 1 | 2 |  | 1 |
 | **habitos** | 77 | · | 12 | 6 | 2 | 2 | 7 | 19 | 9 | 3 |  |  |
 | **sync** | 5 | 5 | · | 3 | 3 | 8 | 2 |  | 3 |  | 2 | 2 |
 | **perfil** | 107 | 11 | 24 | · | 7 | 4 | 3 | 9 | 2 | 7 | 9 |  |
@@ -101,5 +101,5 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 
 Entre arquivos (imports de valor, sem tipos): nenhum.
 
-Entre módulos: 1 ciclo(s); o maior junta 33 módulos (agenda, assistente, auth, busca, carro, casa, compras, design-system, dinheiro, filmes, gamificacao, habitos, habitos.corrida, habitos.dieta, habitos.estudo, habitos.leitura, habitos.saude, habitos.treino, hoje, notas, notificacoes, observabilidade, onboarding, perfil, personalizacao, plus, projetos, remedios, rotina, shell, sync, tarefas, widgets). Motivo principal: `src/dados/dados.tsx` (o provedor de dados de todas as telas) importa regras de quase todos os módulos e quase todos importam ele. Veja [arquitetura/diagnostico.md](arquitetura/diagnostico.md).
+Entre módulos: 1 ciclo(s); o maior junta 34 módulos (?, agenda, assistente, auth, busca, carro, casa, compras, design-system, dinheiro, filmes, gamificacao, habitos, habitos.corrida, habitos.dieta, habitos.estudo, habitos.leitura, habitos.saude, habitos.treino, hoje, notas, notificacoes, observabilidade, onboarding, perfil, personalizacao, plus, projetos, remedios, rotina, shell, sync, tarefas, widgets). Motivo principal: `src/dados/dados.tsx` (o provedor de dados de todas as telas) importa regras de quase todos os módulos e quase todos importam ele. Veja [arquitetura/diagnostico.md](arquitetura/diagnostico.md).
 

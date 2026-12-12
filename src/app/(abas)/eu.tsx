@@ -11,10 +11,13 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, CalendarRange, Compass, ListChecks, ListTodo, NotebookPen, Plus, Smile, Wind } from 'lucide-react-native';
+import { Archive, CalendarDays, CalendarRange, Compass, ListChecks, ListTodo, Lock, NotebookPen, Plus, Smile, Sprout, Wind } from 'lucide-react-native';
+
+/* as pílulas do Pessoal vazio: cada uma abre o hábito daquele tipo já escolhido */
+const EXEMPLOS_DE_HABITO: Record<string, string> = { 'Beber água': 'water', Ler: 'read', Treinar: 'gym' };
 
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { BotaoSeda, CartaoVidro, DivisorSeda, JanelaSeda, LinhaSeda, SecaoSeda } from '@/components/ui';
+import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -142,16 +145,31 @@ export default function Eu() {
       {/* o redesenho aprovado pelo Gus em 10/12/2026 (print 5-pessoal-v2): o cartão dos hábitos de hoje, a ideia da IA numa linha,
           "O que você acompanha" com o registro rápido na própria linha e, embaixo, as linhas que abrem o resto */}
       <View style={s.blocos}>
+        {/* "Só você vê" logo abaixo do título (Gus 12/12/2026, prints ambientar-abas): o primeiro ponto do passeio do Pessoal */}
+        <View style={s.soVoceLinha}>
+          <AlvoPasseio nome="eu.sovoce">
+            <View style={[s.soVoce, { borderColor: cores.borda }]} accessible accessibilityLabel="Só você vê o que está aqui">
+              <Lock color={cores.texto} size={tam(14)} strokeWidth={2} />
+              <Text style={[s.soVoceTexto, { color: cores.texto }]}>Só você vê</Text>
+            </View>
+          </AlvoPasseio>
+        </View>
         {A && ctx && A.aneis.length ? (
           <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
         ) : A ? (
+          /* nada acompanhado: o primeiro passo com um botão só (prints ambientar-abas); some ao criar o primeiro hábito */
           <CartaoVidro>
-            <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
-            <Text style={[s.numeroMenor, { color: cores.texto }]}>Nada acompanhado ainda</Text>
-            <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>Água, leitura, sono, treino: o Homya anota e mostra como você está indo.</Text>
-            <View style={s.botoes}>
-              <BotaoSeda titulo="Acompanhar algo" onPress={() => novo()} />
-            </View>
+            <VazioSeda
+              icone={Sprout}
+              titulo="Comece com um hábito"
+              texto="Escolha um fácil. Depois, é só tocar no + do lado dele para anotar o dia."
+              exemplos={Object.keys(EXEMPLOS_DE_HABITO)}
+              aoExemplo={e => novo({ novo: true, kind: EXEMPLOS_DE_HABITO[e] })}
+              botao={{ titulo: 'Criar um hábito', aoTocar: () => novo() }}
+              pedido="beber 2 litros de água por dia"
+              pedidoDe="eu"
+              alvo="eu.criar"
+            />
           </CartaoVidro>
         ) : null}
 
@@ -174,7 +192,11 @@ export default function Eu() {
         ) : null}
 
         <View>
-          {A ? <LinhaSeda icone={Plus} titulo="Acompanhar outra coisa" aoTocar={() => novo()} /> : null}
+          {A ? (
+            <AlvoPasseio nome="eu.outra">
+              <LinhaSeda icone={Plus} titulo="Acompanhar outra coisa" aoTocar={() => novo()} />
+            </AlvoPasseio>
+          ) : null}
           {A ? <DivisorSeda /> : null}
           {A ? (
             <LinhaSeda
@@ -228,10 +250,10 @@ export default function Eu() {
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
-  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  soVoceLinha: { flexDirection: 'row', marginTop: -ESPACO_SEDA[2], marginBottom: -ESPACO_SEDA[2] },
+  soVoce: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[1] + 2, borderWidth: 1, borderRadius: 999, paddingHorizontal: ESPACO_SEDA[3], paddingVertical: ESPACO_SEDA[1] + 2 },
+  soVoceTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
   nota: { fontSize: tam(13), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   notaJanela: { marginTop: 0, marginBottom: ESPACO_SEDA[4] },
-  numeroMenor: { fontSize: tam(26), lineHeight: tam(32), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
-  botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },
 });

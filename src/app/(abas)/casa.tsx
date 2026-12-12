@@ -25,7 +25,7 @@ import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, FichasSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { useTravas } from '@/components/eu/Plus';
@@ -178,7 +178,8 @@ export default function Casa() {
       <GuiaDaAba aba="casa" controle={guia} />
 
       <View style={s.blocos}>
-        {/* 1. O estado da casa: a frase, as tarefas da semana, as contas a pagar e a liga numa linha */}
+        {/* 1. O estado da casa: a frase, as tarefas da semana, as contas a pagar e a liga numa linha (o 1º ponto do passeio da Casa) */}
+        <AlvoPasseio nome="casa.tarefas">
         <CartaoVidro>
           <View style={s.linhaTopo}>
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]} numberOfLines={1}>
@@ -219,6 +220,7 @@ export default function Casa() {
             </>
           )}
         </CartaoVidro>
+        </AlvoPasseio>
 
         {/* 2. O Mural logo abaixo do cartão (Gus 10/12/2026), com Novo recado e Anotações da casa */}
         {nova ? null : <MuralNaCasa />}

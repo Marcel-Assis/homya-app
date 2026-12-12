@@ -1,0 +1,194 @@
+/* O passeio da aba (Gus 12/12/2026, prints ambientar-abas: "ambientar o usuário no começo pra ele saber onde clicar e o que acontece").
+   Na primeira vez numa aba, a tela de verdade escurece e só o ponto explicado acende, com um anel na cor da casa; um balão ao lado
+   diz, em linguagem simples, onde tocar e o que acontece. Poucos passos ("CASA · 1 DE 3"), X, Pular/Voltar e Próximo; o último diz
+   "Entendi". Substitui a folha do GuiaSeda nas 5 abas.
+   Cada ponto que o passeio mostra fica embrulhado em <AlvoPasseio nome="…">, que guarda onde ele está. O passo cujo ponto não está
+   na tela agora (outra versão da tela, o computador sem a Mya flutuante, fora da rolagem) é pulado sozinho; sem nenhum, nada abre. */
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { X } from 'lucide-react-native';
+
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
+import { BotaoSeda } from './Seda';
+
+/* alvo: o nome do ponto, ou uma lista (vale o primeiro à vista: o botão da tela vazia e, sem ele, o cartão) */
+export type PassoDoPasseio = { alvo: string | string[]; titulo: string; texto: string; exemplo?: ReactNode };
+type Caixa = { x: number; y: number; w: number; h: number };
+type Vista = ComponentRef<typeof View>;
+
+/* onde estão os pontos: um nome pode ter mais de um dono (as abas ficam montadas); vale o que está à vista */
+const ALVOS = new Map<string, Set<Vista>>();
+
+export function AlvoPasseio({ nome, children }: { nome?: string; children: ReactNode }) {
+  const ref = useRef<Vista>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!nome || !v) return;
+    const lista = ALVOS.get(nome) ?? new Set<Vista>();
+    lista.add(v);
+    ALVOS.set(nome, lista);
+    return () => {
+      lista.delete(v);
+    };
+  }, [nome]);
+  if (!nome) return <>{children}</>;
+  return (
+    <View ref={ref} collapsable={false}>
+      {children}
+    </View>
+  );
+}
+
+const medir = (v: Vista) => new Promise<Caixa | null>(ok => v.measureInWindow((x, y, w, h) => ok(w > 0 && h > 0 ? { x, y, w, h } : null)));
+
+/* a caixa do ponto à vista, ou null. Uma lista comprida acende só o começo (até um terço da tela), para sobrar lugar ao balão */
+export async function ondeEsta(nome: string, largura: number, altura: number): Promise<Caixa | null> {
+  for (const v of ALVOS.get(nome) ?? []) {
+    const c = await medir(v);
+    if (!c || c.x < -1 || c.x + c.w > largura + 1 || c.y < 0) continue;
+    const h = Math.min(c.h, altura / 3);
+    if (c.y + h <= altura + 1) return { ...c, h };
+  }
+  return null;
+}
+
+/* o retângulo de cantos redondos do furo, para o véu (svg: a tela inteira menos o furo) */
+function furo(c: Caixa, r: number) {
+  const { x, y, w, h } = c;
+  return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+}
+
+const FOLGA = 7; // o anel fica um pouco para fora do ponto
+const VAO = 16; // entre o anel e o balão
+const LARGURA_MAX = 420;
+
+type Props = { aberto: boolean; secao: string; passos: PassoDoPasseio[]; aoFechar: () => void };
+
+export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
+  const { cores } = useSeda();
+  const { width: W, height: H } = useWindowDimensions();
+  /* os passos que têm o ponto à vista, com a caixa de cada um (medidos ao abrir e quando a tela muda de tamanho) */
+  const [vistos, setVistos] = useState<{ p: PassoDoPasseio; c: Caixa }[] | null>(null);
+  const [i, setI] = useState(0);
+  const [alturaBalao, setAlturaBalao] = useState(0);
+  useEffect(() => {
+    if (!aberto) {
+      setVistos(null);
+      setI(0);
+      return;
+    }
+    let vivo = true;
+    /* espera a aba assentar (a primeira leitura e as animações de entrada) antes de medir */
+    const t = setTimeout(async () => {
+      const lista: { p: PassoDoPasseio; c: Caixa }[] = [];
+      for (const p of passos) {
+        for (const nome of typeof p.alvo === 'string' ? [p.alvo] : p.alvo) {
+          const c = await ondeEsta(nome, W, H);
+          if (c) {
+            lista.push({ p, c });
+            break;
+          }
+        }
+      }
+      if (!vivo) return;
+      if (!lista.length) aoFechar();
+      else setVistos(lista);
+    }, 450);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [aberto, passos, W, H, aoFechar]);
+
+  if (!aberto || !vistos?.length) return null;
+  const n = vistos.length;
+  const k = Math.min(i, n - 1);
+  const { p, c: c0 } = vistos[k]!;
+  const ultimo = k >= n - 1;
+  const fechar = () => aoFechar();
+  /* o anel em volta do ponto, sem sair da tela */
+  const c = { x: Math.max(4, c0.x - FOLGA), y: Math.max(4, c0.y - FOLGA), w: 0, h: 0 };
+  c.w = Math.min(W - 4, c0.x + c0.w + FOLGA) - c.x;
+  c.h = Math.min(H - 4, c0.y + c0.h + FOLGA) - c.y;
+  const raio = c.h < 72 ? c.h / 2 : 24;
+  /* o balão vai embaixo do ponto se ele está na metade de cima, em cima se está na de baixo */
+  const embaixo = c.y + c.h / 2 < H / 2;
+  const largura = Math.min(W - 2 * ESPACO_SEDA[4], LARGURA_MAX);
+  const esquerda = Math.min(Math.max(ESPACO_SEDA[4], c.x + c.w / 2 - largura / 2), W - ESPACO_SEDA[4] - largura);
+  const topo = embaixo ? c.y + c.h + VAO : c.y - VAO - alturaBalao;
+  const ponta = Math.min(Math.max(24, c.x + c.w / 2 - esquerda), largura - 24);
+  const rotulo = n > 1 ? `${secao} · ${k + 1} de ${n}` : secao;
+  return (
+    <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={fechar}>
+      <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+        {/* o véu com o furo no ponto; tocar no véu não fecha (o passeio é curto e fecha no X ou no Pular) */}
+        <Svg width={W} height={H} style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Path d={`M0 0H${W}V${H}H0Z${furo(c, raio)}`} fill={cores.veu} fillRule="evenodd" />
+        </Svg>
+        <View pointerEvents="none" style={[s.anelFora, { left: c.x - 5, top: c.y - 5, width: c.w + 10, height: c.h + 10, borderRadius: raio + 5, borderColor: cores.marca }]} />
+        <View pointerEvents="none" style={[s.anel, { left: c.x, top: c.y, width: c.w, height: c.h, borderRadius: raio, borderColor: cores.marca }]} />
+        <View
+          onLayout={(e: LayoutChangeEvent) => setAlturaBalao(e.nativeEvent.layout.height)}
+          style={[s.balao, { left: esquerda, top: Math.max(ESPACO_SEDA[4], topo), width: largura, backgroundColor: cores.superficie, borderColor: cores.borda, opacity: alturaBalao || embaixo ? 1 : 0 }]}>
+          <View pointerEvents="none" style={[s.ponta, embaixo ? s.pontaCima : s.pontaBaixo, { left: ponta - 8, backgroundColor: cores.superficie, borderColor: cores.borda }]} />
+          <View style={s.topo}>
+            <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityLabel={n > 1 ? `${secao}, passo ${k + 1} de ${n}` : secao}>
+              {rotulo.toUpperCase()}
+            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Fechar o passeio" onPress={fechar} hitSlop={8} style={s.fechar}>
+              <X color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+            </Pressable>
+          </View>
+          <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
+            {p.titulo}
+          </Text>
+          <Text style={[s.texto, { color: cores['texto-suave'] }]}>{p.texto}</Text>
+          {p.exemplo ? (
+            <View style={[s.exemplo, { backgroundColor: cores['superficie-2'] }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {p.exemplo}
+            </View>
+          ) : null}
+          <View style={s.pe}>
+            {n > 1 ? (
+              <View style={s.pontos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {vistos.map((x, j) => (
+                  <View key={x.p.titulo} style={[s.bolinha, { backgroundColor: j === k ? cores.texto : cores.borda, width: j === k ? tam(18) : tam(6) }]} />
+                ))}
+              </View>
+            ) : (
+              <View />
+            )}
+            <View style={s.botoes}>
+              {k > 0 ? <BotaoSeda titulo="Voltar" contorno onPress={() => setI(k - 1)} /> : !ultimo ? <BotaoSeda titulo="Pular" contorno onPress={fechar} /> : null}
+              <BotaoSeda titulo={ultimo ? 'Entendi' : 'Próximo'} onPress={ultimo ? fechar : () => setI(k + 1)} />
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({
+  anel: { position: 'absolute', borderWidth: 2 },
+  anelFora: { position: 'absolute', borderWidth: 4, opacity: 0.25 },
+  balao: { position: 'absolute', borderWidth: 1, borderRadius: tam(22), paddingHorizontal: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[3], paddingBottom: ESPACO_SEDA[4] },
+  ponta: { position: 'absolute', width: 16, height: 16, transform: [{ rotate: '45deg' }] },
+  pontaCima: { top: -9, borderLeftWidth: 1, borderTopWidth: 1 },
+  pontaBaixo: { bottom: -9, borderRightWidth: 1, borderBottomWidth: 1 },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rotulo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular },
+  fechar: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center', marginVertical: -ESPACO_SEDA[2] },
+  titulo: { fontSize: tam(21), lineHeight: tam(26), fontFamily: FONTE.semi, marginTop: ESPACO_SEDA[1], marginBottom: ESPACO_SEDA[1] },
+  /* a explicação em letra de leitura (17): é para ler com calma */
+  texto: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular },
+  exemplo: { borderRadius: tam(14), paddingHorizontal: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3] },
+  pe: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
+  pontos: { flexDirection: 'row', gap: tam(5), alignItems: 'center' },
+  bolinha: { height: tam(6), borderRadius: 3 },
+  botoes: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: ESPACO_SEDA[2] },
+});

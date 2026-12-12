@@ -21,6 +21,7 @@ import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
 import { MOV, useMenosMovimento } from './Movimento';
+import { AlvoPasseio } from './Passeio';
 import { Mya, OLHAR_NO_BALAO, olharAoRolar, olharNaPagina, useMyaAcesa, useOlharDaRolagem } from './mya';
 import { SobeComTeclado } from './Teclado';
 import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido, useRolandoParaBaixo } from './rolagem';
@@ -40,6 +41,8 @@ type Props = {
   /* a Mya flutuante de toda aba (Gus 10/12/2026: o campo da Mya de baixo saiu, a Mya virou botão acima do +). aoTocar abre o chat;
      sugestoes, aoMais e dica ficaram de quando era campo e não aparecem mais */
   ia?: { sugestoes: string[]; aoTocar: () => void; aoMais?: () => void; dica?: string };
+  /* o nome da Mya flutuante no passeio da aba (ui/Passeio.tsx), quando ele a mostra (o Hoje: "hoje.mya") */
+  alvoDaMya?: string;
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
   /* (o ? e o calendário saíram do alto no redesenho de 10/12/2026: ficam só o sino e a foto, iguais em todas as abas; a Ajuda
@@ -60,7 +63,7 @@ const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () =>
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, balao }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, balao, alvoDaMya }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
@@ -155,7 +158,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           a Mya ficava acima do +) */}
       {ia && !computador ? (
         <>
-          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} />
+          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} alvo={alvoDaMya} />
           {balao ? (
             <ContextoDoBalao.Provider value={contextoDoBalao}>
               <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA }]}>
@@ -193,7 +196,7 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
    pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Fica sempre à vista ao rolar (Gus 11/12/2026); só sai, com o +, enquanto um campo tem o foco.
    O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
 const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
-function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean }) {
+function MyaFlutuante({ baixo, aoTocar, olhaOBalao, alvo }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean; alvo?: string }) {
   const escondido = useMaisEscondido();
   const v = useSharedValue(1);
   useEffect(() => {
@@ -205,6 +208,7 @@ function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: 
   const olhar = olhaOBalao ? OLHAR_NO_BALAO : daRolagem;
   return (
     <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
+      <AlvoPasseio nome={alvo}>
       <Pressable
         onPress={aoTocar}
         accessibilityRole="button"
@@ -216,6 +220,7 @@ function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: 
           <Mya tamanho={TAMANHO_DA_MYA} olhar={olhar} />
         </View>
       </Pressable>
+      </AlvoPasseio>
     </Animated.View>
   );
 }

@@ -3002,6 +3002,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/passeio.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/passo-tempo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4876,6 +4880,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/Passeio.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/components/ui/PilulasEscolha.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
@@ -4941,6 +4951,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.seda"
+   ]
+  },
+  "src/components/ui/VazioSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "onboarding.guias-seda"
    ]
   },
   "src/components/ui/index.ts": {
@@ -5985,6 +6001,12 @@
     "dinheiro.cotacoes"
    ]
   },
+  "src/dados/regras/passeios.ts": {
+   "modulo": null,
+   "funcionalidades": [
+    "onboarding.guias-seda"
+   ]
+  },
   "src/dados/regras/passo.ts": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -6391,9 +6413,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 689,
-   "ligados": 426,
-   "justificados": 188,
+   "total": 693,
+   "ligados": 429,
+   "justificados": 189,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }
