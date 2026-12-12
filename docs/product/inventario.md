@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (81)
+## Rotas (83)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -59,10 +59,12 @@
 | `/financas/calendario` | `src/app/(abas)/financas/calendario.tsx` | dinheiro | `dinheiro.mes-flexivel` |
 | `/financas/categoria/[k]` | `src/app/(abas)/financas/categoria/[k].tsx` | dinheiro | `dinheiro.gastos` |
 | `/financas/checkup` | `src/app/(abas)/financas/checkup.tsx` | dinheiro | `dinheiro.checkup` |
+| `/financas/coach` | `src/app/(abas)/financas/coach.tsx` | dinheiro | `dinheiro.coach-negociar` |
 | `/financas/dividas` | `src/app/(abas)/financas/dividas.tsx` | dinheiro | `dinheiro.dividas-rota` |
 | `/financas/gastos` | `src/app/(abas)/financas/gastos.tsx` | dinheiro | `dinheiro.gastos` |
 | `/financas/imprevisto` | `src/app/(abas)/financas/imprevisto.tsx` | dinheiro | `dinheiro.mes-flexivel` |
 | `/financas/limites` | `src/app/(abas)/financas/limites.tsx` | dinheiro | `dinheiro.limites-por-area` |
+| `/financas/negociar` | `src/app/(abas)/financas/negociar.tsx` | dinheiro | `dinheiro.coach-negociar` |
 | `/financas/objetivo/[id]` | `src/app/(abas)/financas/objetivo/[id].tsx` | dinheiro | `dinheiro.guardar` |
 | `/financas/objetivos` | `src/app/(abas)/financas/objetivos.tsx` | dinheiro | `dinheiro.caminho` |
 | `/financas/parcelas` | `src/app/(abas)/financas/parcelas.tsx` | dinheiro | `dinheiro.parcelas-cartao` |
@@ -88,7 +90,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (127)
+## Janelas, páginas montadas e formulários (129)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -187,10 +189,11 @@
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
 | `PaginaCalendario` | `src/app/(abas)/financas/calendario.tsx:22` | `dinheiro.mes-flexivel` |
 | `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:31` | `dinheiro.checkup` |
+| `PaginaCoach` | `src/app/(abas)/financas/coach.tsx:36` | `dinheiro.coach-negociar` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
-| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:33` | `dinheiro.dividas-rota` |
+| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:36` | `dinheiro.dividas-rota` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
@@ -204,6 +207,7 @@
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
 | `PaginaMural` | `src/components/casa/Mural.tsx:54` | `casa.mural` |
 | `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:23` | `casa.nacasa` |
+| `PaginaNegociar` | `src/app/(abas)/financas/negociar.tsx:34` | `dinheiro.coach-negociar` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
 | `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
