@@ -3872,16 +3872,16 @@
     "gamificacao.liga"
    ]
   },
-  "src/components/casa/ContasNaCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.seda"
-   ]
-  },
   "src/components/casa/ConvidarAgora.tsx": {
    "modulo": "casa",
    "funcionalidades": [
     "casa.convidar"
+   ]
+  },
+  "src/components/casa/CustosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
    ]
   },
   "src/components/casa/EditarCasa.tsx": {

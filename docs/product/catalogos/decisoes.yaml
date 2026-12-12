@@ -1725,8 +1725,8 @@ decisoes:
   quem: Gus
   datas:
   - 12/12/2026
-  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z (print casa-contas-no-alto)'
-  texto: 'Na Casa, as contas do mês e o acerto sobem para logo abaixo do estado da casa; o Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas.'
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z e às 10:54Z ajustou: "nao quero que a casa seja uma central de contas, o financeiro é para isso; ela deverá mostrar apenas os custos dela (puxará do financeiro) pra manter a casa, etc e será a central de tarefas e organizacao dos familiares"'
+  texto: 'A Casa é a central das tarefas e da organização dos moradores, não de contas: logo abaixo do estado da casa fica só o custo de manter a casa no mês, puxado de Finanças, e o toque abre Finanças (pagar e o acerto ficam lá). O Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas.'
   modulos:
   - casa
   estado: aprovada pelo proprietário

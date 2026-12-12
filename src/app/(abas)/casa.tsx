@@ -13,12 +13,10 @@ import { Plus, Scale } from 'lucide-react-native';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaComodo, JanelaFaxina } from '@/components/casa/Janelas';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
-import { useDadosDinheiro } from '@/dados/dinheiro';
-import { aPagarDoMes, totalDoMes } from '@/dados/regras/dinheiro';
 import { CartaoDoResultado, CORES_DA_PREVIA, PreviaDivisao, PreviaNumero } from '@/components/eu/CartaoDoResultado';
 import { semanaDaCasa } from '@/dados/regras/resultadoPlus';
 import { MaisDaCasa } from '@/components/casa/Mais';
-import { ContasNaCasa } from '@/components/casa/ContasNaCasa';
+import { CustosDaCasa } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
@@ -37,7 +35,7 @@ import { comodosDe, ehDependente, metaParaGuardar, tarefasDoComodo } from '@/dad
 import { cartaoDaSemana, divisaoDaSemana, fraseDoEstado, iniciais, linhaDoComodo, quandoDaTarefa, sugestoesDaCasa, tarefasDaSemana, tempoDaTarefa, type QuemNaCasa } from '@/dados/regras/casaSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { useSessao } from '@/dados/sessao';
-import { hojeStr, mesChave } from '@/lib/datas';
+import { mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -93,15 +91,6 @@ export default function Casa() {
   const semanaTodos = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
   /* o cartão do alto é sempre da casa toda; o filtro de pessoa mora nas Próximas */
   const cartao = useMemo(() => (ctx ? cartaoDaSemana(ctx, 'todos') : null), [ctx]);
-  /* as contas a pagar do mês na Casa (as mesmas de Finanças › Casa) */
-  const dinheiro = useDadosDinheiro();
-  const contasAPagar = useMemo(() => {
-    if (!eu || !dinheiro.contas.length) return null;
-    const hoje = hojeStr();
-    const M = totalDoMes(dinheiro, mesChave(), eu, hoje, dados.membros.length > 1 ? 'casa' : 'tudo').M;
-    // o gasto do carro que vence no mês conta também, como em Finanças (varredura de UX, Gus 11/12/2026)
-    return aPagarDoMes(dinheiro, M, eu, hoje).length + M.carroVenc.length;
-  }, [dinheiro, eu, dados.membros.length]);
   if (!casa || !ctx || !eu || !cartao) return null;
 
   const nome = dados.casa.nome || casa.name;
@@ -178,7 +167,7 @@ export default function Casa() {
       <GuiaDaAba aba="casa" controle={guia} />
 
       <View style={s.blocos}>
-        {/* 1. O estado da casa: a frase, as tarefas da semana e as contas a pagar (a Liga saiu daqui para o troféu ao lado do sino,
+        {/* 1. O estado da casa: a frase, as tarefas da semana e as de hoje (a Liga saiu daqui para o troféu ao lado do sino,
             Gus 12/12/2026, DEC-M-099) */}
         <CartaoVidro>
           <View style={s.linhaTopo}>
@@ -206,20 +195,19 @@ export default function Casa() {
                   <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Tarefas da semana</Text>
                   <Text style={[s.numeroMedio, { color: cores.texto }]}>{cartao.total ? `${cartao.feitas} de ${cartao.total}` : '0'}</Text>
                 </Pressable>
-                {contasAPagar != null ? (
-                  <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Contas a pagar: ${contasAPagar}. Abrir Finanças`} onPress={() => router.navigate('/financas')}>
-                    <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Contas a pagar</Text>
-                    <Text style={[s.numeroMedio, { color: cores.texto }]}>{contasAPagar}</Text>
-                  </Pressable>
-                ) : null}
+                {/* a Casa é a central das tarefas, não de contas (Gus 12/12/2026, DEC-M-099): no lugar de "Contas a pagar", as de hoje */}
+                <Pressable style={s.coluna} accessibilityRole="button" accessibilityLabel={`Hoje: ${cartao.hoje.feitas} de ${cartao.hoje.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
+                  <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Hoje</Text>
+                  <Text style={[s.numeroMedio, { color: cores.texto }]}>{cartao.hoje.total ? `${cartao.hoje.feitas} de ${cartao.hoje.total}` : '0'}</Text>
+                </Pressable>
               </View>
             </>
           )}
         </CartaoVidro>
 
-        {/* 2. As contas do mês e o acerto logo abaixo do cartão (Gus 12/12/2026, DEC-M-099); o Mural e a Divisão da semana foram para
-            "Mais da casa" */}
-        <ContasNaCasa eu={eu} membros={dados.membros} gratis={travas.gratis} />
+        {/* 2. O custo de manter a casa no mês, puxado de Finanças, só para ler (Gus 12/12/2026, DEC-M-099: a Casa não é central de
+            contas; pagar e o acerto ficam em Finanças). O Mural e a Divisão da semana foram para "Mais da casa" */}
+        <CustosDaCasa eu={eu} varios={varias} />
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
         {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}

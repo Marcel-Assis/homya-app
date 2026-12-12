@@ -16,7 +16,7 @@ funcionalidades:
     aliases: [esta semana, casa na semana, casa seda, agenda da semana]
     descricao: 'A aba na identidade Seda (DEC-M-020 e DEC-M-022; mockup v19 aprovado pelo Gus em 04/12/2026): "Esta semana" no título, os moradores em abas sublinhadas, o campo da IA, o cartão A casa na semana (quanto já foi feito, feitas de seg a dom, hoje, quem mais fez), a agenda até domingo com o check à direita, os cômodos com barra (Faxina no título), Na casa com a votação na linha e Mais da casa.'
     onde: aba Casa (/casa)
-    arquivos: [src/components/casa/ContasNaCasa.tsx]
+    arquivos: [src/components/casa/CustosDaCasa.tsx]
     simbolos: ["src/app/(abas)/casa.tsx#Casa", src/dados/regras/casaSeda.ts#cartaoDaSemana, src/dados/regras/casaSeda.ts#tarefasDaSemana, src/dados/regras/casaSeda.ts#linhaDoComodo, src/dados/regras/casaSeda.ts#sugestoesDaCasa, src/components/casa/Pedido.tsx#LinhaPedido]
     regras:
     - regra: A agenda da semana mostra as tarefas abertas da casa (sem as "só eu") que vencem até domingo, as atrasadas primeiro, sem as de dentro de um bloco aberto; a aba de um morador mostra só as dele.
@@ -29,10 +29,8 @@ funcionalidades:
       evidencia: "src/app/(abas)/casa.tsx#Casa"
     - regra: 'Cômodos mostra só os que pedem limpeza (a linha com cor) e uma linha que abre todos ("4 cômodos em dia, 1 sem tarefas · ver todos"); o que os outros fizeram saiu da Casa e fica no sino (Avisos › Na casa hoje e "Tudo o que aconteceu na casa"); a votação que espera o seu voto segue na Casa, em "Para votar" (DEC-M-079).'
       evidencia: "src/app/(abas)/casa.tsx#Casa"
-    - regra: 'Contas a pagar conta também o gasto do carro que vence no mês, o mesmo número de Finanças (DEC-M-079).'
-      evidencia: "src/app/(abas)/casa.tsx#Casa"
-    - regra: 'Logo abaixo do estado da casa, as contas do mês (até 3, a que vence antes primeiro, com quem paga; o check abre a janela de pagar) e, morando junto e no Plus, o acerto do mês com Acertar (abre Finanças). Sem nada a pagar nem acerto, o cartão some (DEC-M-099).'
-      evidencia: src/components/casa/ContasNaCasa.tsx#ContasNaCasa
+    - regra: 'A Casa não é central de contas (DEC-M-099): logo abaixo do estado da casa, só o custo de manter a casa no mês, puxado de Finanças (as contas da casa, os gastos divididos, o mercado e o carro), com os 4 maiores tipos; o toque abre Finanças, onde ficam pagar e o acerto. No cartão do alto, "Contas a pagar" deu lugar às tarefas de hoje.'
+      evidencia: src/dados/regras/casaSeda.ts#custosDaCasa
     - regra: 'O Mural, as Anotações e a Divisão da semana ficam em "Mais da casa"; a Divisão abre numa janela com a parte de cada um. A Liga saiu do cartão do alto e abre pelo troféu ao lado do sino, no alto das 5 abas (só com a liga ligada) (DEC-M-099).'
       evidencia: src/components/ui/TelaSeda.tsx#TelaSeda
     regras_estado: lido-no-codigo

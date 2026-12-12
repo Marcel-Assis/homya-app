@@ -35,3 +35,21 @@ describe('Mya arrastável', () => {
     expect(lugarGuardado('{"lado":"esq","alto":7}')).toEqual({ lado: 'esq', alto: 1 });
   });
 });
+
+/* o custo da casa no alto da Casa (DEC-M-099): só leitura, os maiores tipos e o resto em Outros */
+import { custosDaCasa } from '@/dados/regras/casaSeda';
+describe('Custo da casa', () => {
+  it('soma os tipos e junta o resto em Outros', () => {
+    const c = custosDaCasa({ Moradia: 1800, Energia: 210, Internet: 120, Mercado: 900, Água: 80, Streaming: 40, Zero: 0 });
+    expect(c.total).toBe(3150);
+    expect(c.linhas).toEqual([{ t: 'Moradia', v: 1800 }, { t: 'Mercado', v: 900 }, { t: 'Energia', v: 210 }, { t: 'Internet', v: 120 }, { t: 'Outros', v: 120 }]);
+  });
+  it('o tipo Outros que já existe junta com o resto, sem repetir', () => {
+    const c = custosDaCasa({ Carro: 470, Mercado: 412, Outros: 100, Lazer: 80, Água: 50, Luz: 40 });
+    expect(c.linhas.map(l => l.t)).toEqual(['Carro', 'Mercado', 'Lazer', 'Água', 'Outros']);
+    expect(c.linhas.at(-1)).toEqual({ t: 'Outros', v: 140 });
+  });
+  it('sem custo, total zero', () => {
+    expect(custosDaCasa({}).total).toBe(0);
+  });
+});
