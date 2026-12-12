@@ -145,6 +145,7 @@ Estado das regras das 28 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 6 par
 - As contas começam no mês que está sendo montado, mesmo com o dia já passado (antes iam para o mês seguinte e o Dinheiro pulava para ele; Marcel 07/12/2026). A que já venceu se resolve com "Já paguei". (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#formDaConta`)
 - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida). (`dinheiro.montarmes`; sem evidência)
 - A compra em n vezes vira n gastos, um por mês no dia da compra (o último dia no mês mais curto), com expenses.parcela = {g, i, n} (v217) e o nome com "(i/n)"; pago com o cartão, cada parcela entra na fatura do mês dela. (`dinheiro.parcelas-cartao`; evidência: `src/dados/financas.ts#useParcelas`)
+- No cartão, cada parcela pesa no mês da fatura dela (a compra depois do fechamento cai na fatura seguinte), nas barras, no aviso e no efeito antes de anotar. (`dinheiro.parcelas-cartao`; evidência: `src/dados/regras/parcelas.ts#mesDaFatura`)
 - Sem valor de parcela escrito, o total é dividido e os centavos que sobram vão na primeira; com valor escrito (juros), todas têm esse valor e a janela mostra o total e quanto passa do à vista. (`dinheiro.parcelas-cartao`; evidência: `src/dados/regras/parcelas.ts#valoresDasParcelas`)
 - Tudo pode ser mudado depois (DEC-M-086) - cada parcela abre como qualquer gasto; a compra muda o nome de todas e o valor das que faltam, ou apaga as que faltam, com Desfazer. Compra parcelada não se divide na janela (para dividir, anota à vista). (`dinheiro.parcelas-cartao`; evidência: `src/app/(abas)/financas/parcelas.tsx#PaginaParcelas`)
 - Pix e Débito gravam igual (na hora); só o Cartão guarda o cartão e as vezes. (`dinheiro.parcelas-cartao`; evidência: `src/components/dinheiro/Janelas.tsx#FormGasto`)
@@ -195,13 +196,13 @@ Estado das regras das 28 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (51 arquivos, 11984 linhas)
+## Código (51 arquivos, 12004 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Janelas.tsx` | 1756 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
+| `src/components/dinheiro/Janelas.tsx` | 1757 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
 | `src/dados/dinheiro.ts` | 918 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/app/(abas)/financas.tsx` | 903 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/regras/dinheiro.ts` | 635 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
@@ -211,9 +212,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
 | `src/app/(abas)/financas/renda.tsx` | 329 | Sua renda (Finanças completa, lote 1, Gus 12/12/2026: | PaginaRenda |
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 328 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
-| `src/app/(abas)/financas/dividas.tsx` | 291 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
+| `src/app/(abas)/financas/dividas.tsx` | 292 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
-| `src/dados/financas.ts` | 270 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas |
+| `src/dados/financas.ts` | 274 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
 | `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
 | `src/components/dinheiro/Bolso.tsx` | 219 | De qual bolso é o gasto, a conta ou a entrada (v172): | useMeusBolsos, EscolhaBolso, notaDoBolso, useFiltroDeBolso, GrupoBolso, JanelaNovoBolso, JanelaRendaDoBolso |
@@ -221,7 +222,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/dinheiroSeda.ts` | 196 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
-| `src/app/(abas)/financas/parcelas.tsx` | 162 | Parcelas no cartão (Finanças completa, lote 1b, tela n1 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaParcelas |
+| `src/app/(abas)/financas/parcelas.tsx` | 163 | Parcelas no cartão (Finanças completa, lote 1b, tela n1 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaParcelas |
 | `src/dados/regras/guardar.ts` | 155 | Guardar e quitar, sem tela (js/goals.js e caixinhasHtml em js/bills.js do PWA): | ehGuardar, guardarDaVista, quemPoe, podeLancar, historico, progresso, ritmo, prazos, guardarPorMes, pagamentosQueContam, dividaDoTopo |
 | `src/dados/regras/renda.ts` | 151 | A renda em fontes e partes (Finanças completa, lote 1, Gus 12/12/2026: | MAX_FONTES, MAX_PARTES, lerFontes, fontesDaRendaAntiga, variavel, somaDasPartes, mediaDe3Meses, previsaoDaFonte, caiuNoMes, deveEntrar, rendaCerta, diaDaParte,… |
 | `src/app/(abas)/financas/gastos.tsx` | 147 | Gastos do mês, página dedicada (Gus, 25/10; Mobills e YNAB): | PaginaGastos |
@@ -234,10 +235,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/Paginas.tsx` | 118 | Peças das páginas dedicadas de Finanças (Gus, 25/10): | Maiuscula, mesCurto, MESES_DOS_GASTOS, CapaNumero, MesDaPagina, useDesdeDosGastos, EvolucaoDosGastos, CampoBusca |
 | `src/dados/regras/paginasDinheiro.ts` | 110 | As páginas dedicadas de Finanças (Gus, 25/10), sem tela e sem rede (testado em __tests__/paginas-dinheiro.tes… | MESES_LIVRES, historicoDaConta, anoDaConta, saiuDoMes, linhasDaCategoria, diasContados, evolucaoDosGastos, saldoPorMes, quandoChega |
 | `src/dados/cotacao.ts` | 107 | Dólar e euro em real (js/moedas.js do PWA): | juntarCotacao, useCotacao, PAINEL, lerPainel, usePainelCotacoes |
+| `src/dados/regras/parcelas.ts` | 102 | Compras parceladas (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z). | MAX_VEZES, mesDaFatura, lerParcela, diaDaParcela, nomeDaParcela, semParcela, valoresDasParcelas, gruposDeParcelas, parcelasPorMes, avisoDasParcelas, efeitoDaCo… |
 | `src/components/dinheiro/Banco.tsx` | 100 | Conferir com o banco (Gus 10/11): | JanelaBanco |
 | `src/dados/bolsos.ts` | 98 | Os bolsos que a pessoa criou (pockets, v174, Gus 02/11): | useBolsos |
 | `src/app/(abas)/financas/objetivos.tsx` | 89 | Objetivos (Finanças completa, lote 1, Gus 12/12/2026): | PaginaObjetivos |
-| `src/dados/regras/parcelas.ts` | 89 | Compras parceladas (Finanças completa, lote 1b, telas aprovadas pelo Gus em 12/12/2026 10:15Z). | MAX_VEZES, lerParcela, diaDaParcela, nomeDaParcela, semParcela, valoresDasParcelas, gruposDeParcelas, parcelasPorMes, avisoDasParcelas, efeitoDaCompra |
 | `src/dados/regras/dividirGasto.ts` | 85 | Dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, js/gastos.js, como o Splitwise e o Tricount). | FORA_MAX, idCurto, divGastoDoForm, calcDivGasto, divGastoValor, divGastoParaGravar, pctPelaRenda |
 | `src/dados/regras/montarMes.ts` | 85 | "Montar o seu mês" (Gus, 31/10): | CONTAS_FIXAS, ETAPAS_DO_MES, contaDaFicha, lerReais, erroDaConta, formDaConta, verbaNoMes, sobraDoMes, outraEtapa |
 | `src/components/dinheiro/Cotacoes.tsx` | 64 | O painel de Cotações (fxBoxHtml do PWA), no fim das Análises: | PainelCotacoes |

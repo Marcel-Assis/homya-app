@@ -28,7 +28,7 @@ describe('compras parceladas', () => {
   });
   it('os grupos, só os seus, do mês em diante', () => {
     const gs = gruposDeParcelas(gastos, EU, '2027-01-01');
-    expect(gs.map(g => [g.titulo, g.faltam, g.resta, g.ate])).toEqual([['TV', 2, 300, '2027-02-05'], ['Tênis', 1, 150, '2027-01-20']]);
+    expect(gs.map(g => [g.titulo, g.faltam, g.resta, g.ate])).toEqual([['TV', 2, 300, '2027-02-01'], ['Tênis', 1, 150, '2027-01-01']]);
   });
   it('o que já tem dono nos próximos meses e o aviso', () => {
     const m = parcelasPorMes(gastos, EU, '2026-12-01', 3);
@@ -36,5 +36,14 @@ describe('compras parceladas', () => {
     expect(avisoDasParcelas(m, brl)).toBe('Janeiro já tem R$ 300 de parcelas, antes de qualquer compra nova.');
     expect(efeitoDaCompra(gastos, EU, '2026-12-01', 120, 10, brl)).toBe('Janeiro passa a ter R$ 420 de parcelas.');
     expect(efeitoDaCompra(gastos, EU, '2026-12-01', 120, 1, brl)).toBeNull();
+  });
+});
+
+describe('o mês da fatura', () => {
+  it('a parcela pesa no mês que o resolvedor diz (a fatura do cartão), não no do dia', () => {
+    const x = { id: 'a', user_id: 'eu', title: 'TV (2/3)', amount: 100, day: '2027-01-12', bill_id: 'c', parcela: { g: 'g', i: 2, n: 3 } };
+    const fatura = () => '2027-02-01';
+    expect(parcelasPorMes([x], 'eu', '2026-12-01', 3, fatura).map(m => m.v)).toEqual([0, 100, 0]);
+    expect(parcelasPorMes([x], 'eu', '2026-12-01', 3).map(m => m.v)).toEqual([100, 0, 0]);
   });
 });

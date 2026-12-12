@@ -10,7 +10,6 @@
 -- Os juros e a parcela mínima de cada dívida moram em goals.cfg (já existe, objeto até o limite de goals_cfg_check): sem coluna nova.
 -- Desfazer: drop table public.money_coach; alter table public.expenses drop column parcela; alter table public.income_extras drop column source; alter table public.incomes drop column sources.
 
-begin;
 
 alter table public.incomes add column if not exists sources jsonb;
 alter table public.incomes drop constraint if exists incomes_sources_chk;
@@ -45,9 +44,3 @@ create policy money_coach_own on public.money_coach as permissive for all to aut
 revoke all on table public.money_coach from public, anon;
 grant select, insert, update, delete on table public.money_coach to authenticated;
 grant all on table public.money_coach to service_role;
-
-insert into supabase_migrations.schema_migrations (version, name)
-values ('20261212120000', 'v217_renda_em_partes_e_dividas')
-on conflict (version) do nothing;
-
-commit;

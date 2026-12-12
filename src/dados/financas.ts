@@ -5,6 +5,7 @@ import { useCallback, useMemo } from 'react';
 
 import { useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from './dados';
+import { mesChave } from '@/lib/datas';
 import { gravarLinha, novoId } from './fila';
 import { centavos } from './regras/partes';
 import { fontesDaRendaAntiga, lerFontes, rendaCerta, type Fonte } from './regras/renda';
@@ -31,7 +32,10 @@ export function useFontes() {
       const me = { household_id: casaId, user_id: eu },
         oc = 'household_id,user_id';
       const antiga = minha;
-      const months = antiga?.months ?? {};
+      /* o valor escrito para um mês na janela antiga venceria as fontes (rendaDoMes usa months[k] antes de amount): do mês atual em
+         diante ele sai; os meses que já passaram ficam como estavam (o histórico não muda) */
+      const agora = mesChave();
+      const months = Object.fromEntries(Object.entries(antiga?.months ?? {}).filter(([m]) => m < agora));
       const amount = rendaCerta(fs);
       const r = { user_id: eu, amount, shared, currency: null, months, sources: fs };
       mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), r] }));

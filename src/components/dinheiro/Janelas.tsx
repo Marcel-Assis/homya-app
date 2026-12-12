@@ -10,7 +10,7 @@ import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, P
 import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
 import { VezesSeda } from '@/components/ui/PortasSeda';
 import { useParcelas } from '@/dados/financas';
-import { efeitoDaCompra, MAX_VEZES, valoresDasParcelas } from '@/dados/regras/parcelas';
+import { efeitoDaCompra, lerParcela, MAX_VEZES, mesDaFatura, valoresDasParcelas } from '@/dados/regras/parcelas';
 import { AbasSeda } from '@/components/ui/SedaLista';
 import { diasDeVencer } from '@/dados/regras/pilulasRapidas';
 import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
@@ -1119,7 +1119,8 @@ function FormGasto({
     else if (v >= GASTO_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
     if (!t) e.titulo = 'Escreva em quê, como Padaria.';
     if (outro && !lerDia(outroTxt, hoje)) e.dia = 'Escreva o dia, como 15/10.';
-    else if (dia > hoje) e.dia = 'Escolha um dia até hoje.';
+    /* a parcela de uma compra parcelada pode estar num mês que ainda vem: muda o valor ou o nome sem trazer o dia para hoje */
+    else if (dia > hoje && !(g && lerParcela(g.parcela))) e.dia = 'Escolha um dia até hoje.';
     setErros(e);
     if (!g && nVezes >= 2 && div.modo) {
       setErroDiv('Compra parcelada não se divide aqui. Para dividir, anote à vista.');
@@ -1222,7 +1223,7 @@ function FormGasto({
                       ? `Total com juros: ${brl(centavos(pDigitada * nVezes))}${pDigitada * nVezes > v0 ? `, ${brl(centavos(pDigitada * nVezes - v0))} a mais que à vista` : ''}.`
                       : `Com juros? Escreva o valor da parcela e eu calculo o total.${v0 ? ` ${brl(v0)} sem juros.` : ''}`}
                   </Nota>
-                  {parcelas.length ? <Nota>{efeitoDaCompra(dados.gastos, eu ?? '', kDia, parcelas[1], nVezes, brl) ?? ''}</Nota> : null}
+                  {parcelas.length ? <Nota>{efeitoDaCompra(dados.gastos, eu ?? '', doCartao ? faturaDe(doCartao, dia) : kDia, parcelas[1], nVezes, brl, mesDaFatura(dados.contas)) ?? ''}</Nota> : null}
                 </>
               ) : null}
             </View>

@@ -5,12 +5,24 @@
      gasto do cartão. O nome leva "(3/10)" para aparecer igual em toda lista.
    - "Já tem dono nos próximos meses": a soma das parcelas dos meses seguintes, mês a mês. */
 import { centavos } from './partes';
+import { faturaDe } from './dinheiro';
+import type { Conta } from './hoje';
 import { diasNoMes, nomeMes, somarMeses } from '@/lib/datas';
 
 export type Parcela = { g: string; i: number; n: number };
 export type ComParcela = { id: string; user_id: string; title: string; amount: number; day: string; bill_id?: string | null; parcela?: unknown };
 
 export const MAX_VEZES = 120;
+
+/* o mês em que a parcela pesa: no cartão, o mês da fatura dela (a compra depois do fechamento cai na fatura seguinte); sem cartão, o mês do dia */
+export type MesDe = (x: ComParcela) => string;
+const mesDoDia: MesDe = x => `${x.day.slice(0, 8)}01`;
+export function mesDaFatura(contas: Conta[]): MesDe {
+  return x => {
+    const c = x.bill_id ? contas.find(b => b.id === x.bill_id) : undefined;
+    return c ? faturaDe(c, x.day) : mesDoDia(x);
+  };
+}
 
 export function lerParcela(x: unknown): Parcela | null {
   if (!x || typeof x !== 'object') return null;
@@ -43,27 +55,28 @@ export function valoresDasParcelas(total: number, n: number): number[] {
 export type Grupo = { g: string; titulo: string; n: number; valor: number; faltam: number; resta: number; ate: string; bill_id: string | null; ids: string[] };
 
 /* as compras parceladas que ainda têm parcela do mês k em diante (as suas), da que acaba por último à que acaba antes */
-export function gruposDeParcelas(gastos: ComParcela[], eu: string, k: string): Grupo[] {
+export function gruposDeParcelas(gastos: ComParcela[], eu: string, k: string, mesDe: MesDe = mesDoDia): Grupo[] {
   const t: Record<string, Grupo> = {};
   for (const x of gastos) {
     const p = lerParcela(x.parcela);
-    if (!p || x.user_id !== eu || x.day < k) continue;
-    const gr = (t[p.g] ??= { g: p.g, titulo: semParcela(x.title), n: p.n, valor: 0, faltam: 0, resta: 0, ate: x.day, bill_id: x.bill_id ?? null, ids: [] });
+    const m = mesDe(x);
+    if (!p || x.user_id !== eu || m < k) continue;
+    const gr = (t[p.g] ??= { g: p.g, titulo: semParcela(x.title), n: p.n, valor: 0, faltam: 0, resta: 0, ate: m, bill_id: x.bill_id ?? null, ids: [] });
     gr.faltam++;
     gr.resta = centavos(gr.resta + Number(x.amount));
     gr.valor = Math.max(gr.valor, Number(x.amount));
-    if (x.day > gr.ate) gr.ate = x.day;
+    if (m > gr.ate) gr.ate = m;
     gr.ids.push(x.id);
   }
   return Object.values(t).sort((a, b) => b.ate.localeCompare(a.ate) || b.resta - a.resta);
 }
 
 /* quanto já tem dono em cada um dos próximos meses (a partir do mês depois de k) */
-export function parcelasPorMes(gastos: ComParcela[], eu: string, k: string, meses = 8): { k: string; v: number }[] {
+export function parcelasPorMes(gastos: ComParcela[], eu: string, k: string, meses = 8, mesDe: MesDe = mesDoDia): { k: string; v: number }[] {
   const lista = Array.from({ length: meses }, (_, i) => ({ k: somarMeses(k, i + 1), v: 0 }));
   for (const x of gastos) {
     if (!lerParcela(x.parcela) || x.user_id !== eu) continue;
-    const m = lista.find(l => l.k === `${x.day.slice(0, 8)}01`);
+    const m = lista.find(l => l.k === mesDe(x));
     if (m) m.v = centavos(m.v + Number(x.amount));
   }
   return lista;
@@ -81,8 +94,8 @@ export function avisoDasParcelas(meses: { k: string; v: number }[], brl: (v: num
 }
 
 /* o efeito da compra nova antes de anotar: o mês que vem passa a ter quanto de parcelas */
-export function efeitoDaCompra(gastos: ComParcela[], eu: string, k: string, parcela: number, n: number, brl: (v: number) => string): string | null {
+export function efeitoDaCompra(gastos: ComParcela[], eu: string, k: string, parcela: number, n: number, brl: (v: number) => string, mesDe: MesDe = mesDoDia): string | null {
   if (n < 2 || !(parcela > 0)) return null;
-  const prox = parcelasPorMes(gastos, eu, k, 1)[0];
+  const prox = parcelasPorMes(gastos, eu, k, 1, mesDe)[0];
   return `${Maiuscula(nomeMes(prox.k))} passa a ter ${brl(centavos(prox.v + parcela))} de parcelas.`;
 }

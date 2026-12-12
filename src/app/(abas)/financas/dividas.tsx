@@ -12,7 +12,7 @@ import { BotaoSeda, Campo, CartaoVidro, DeslizarSeda, DivisorSeda, JanelaSeda, L
 import { Tela } from '@/components/ui/Tela';
 import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
 import { useDados } from '@/dados/dados';
-import { gruposDeParcelas, parcelasPorMes } from '@/dados/regras/parcelas';
+import { gruposDeParcelas, mesDaFatura, parcelasPorMes } from '@/dados/regras/parcelas';
 import { lerValor } from '@/dados/regras/compras';
 import { faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, nomeDoMesLivre, nuncaAcaba, simular, somaDasMinimas, tomDaOrdem, type Ordem } from '@/dados/regras/dividas';
 import { brl, mesChave, nomeMes, somarMeses } from '@/lib/datas';
@@ -38,8 +38,9 @@ export default function PaginaDividas() {
   const { dados, eu } = useDados();
   const k = mesChave();
   /* as compras parceladas no cartão (lote 1b): a porta para a página delas */
-  const nParc = useMemo(() => gruposDeParcelas(dados.gastos, eu ?? '', k).length, [dados.gastos, eu, k]);
-  const proxParc = useMemo(() => parcelasPorMes(dados.gastos, eu ?? '', k, 1)[0], [dados.gastos, eu, k]);
+  const mesDe = useMemo(() => mesDaFatura(dados.contas), [dados.contas]);
+  const nParc = useMemo(() => gruposDeParcelas(dados.gastos, eu ?? '', k, mesDe).length, [dados.gastos, eu, k, mesDe]);
+  const proxParc = useMemo(() => parcelasPorMes(dados.gastos, eu ?? '', k, 1, mesDe)[0], [dados.gastos, eu, k, mesDe]);
   const portaParcelas = (
     <CartaoVidro>
       <LinhaPorta

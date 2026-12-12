@@ -406,6 +406,8 @@ funcionalidades:
     regras:
     - regra: 'A compra em n vezes vira n gastos, um por mês no dia da compra (o último dia no mês mais curto), com expenses.parcela = {g, i, n} (v217) e o nome com "(i/n)"; pago com o cartão, cada parcela entra na fatura do mês dela.'
       evidencia: src/dados/financas.ts#useParcelas
+    - regra: No cartão, cada parcela pesa no mês da fatura dela (a compra depois do fechamento cai na fatura seguinte), nas barras, no aviso e no efeito antes de anotar.
+      evidencia: src/dados/regras/parcelas.ts#mesDaFatura
     - regra: Sem valor de parcela escrito, o total é dividido e os centavos que sobram vão na primeira; com valor escrito (juros), todas têm esse valor e a janela mostra o total e quanto passa do à vista.
       evidencia: src/dados/regras/parcelas.ts#valoresDasParcelas
     - regra: Tudo pode ser mudado depois (DEC-M-086) - cada parcela abre como qualquer gasto; a compra muda o nome de todas e o valor das que faltam, ou apaga as que faltam, com Desfazer. Compra parcelada não se divide na janela (para dividir, anota à vista).
