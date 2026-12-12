@@ -397,7 +397,7 @@ export function useDinheiro() {
         if (doMes.v == null || doMes.v === valor) delete months[doMes.k];
         else months[doMes.k] = doMes.v;
       }
-      /* com as fontes de renda (Sua renda, v213): escrever outro total aqui (a janela antiga, o Montar o mês) vale mais que as fontes,
+      /* com as fontes de renda (Sua renda, v217): escrever outro total aqui (a janela antiga, o Montar o mês) vale mais que as fontes,
          que saem; só mudar quem vê ou o que põe na casa mantém as fontes */
       const tiraFontes = !!antiga?.sources && valor !== antiga.amount;
       const r = { user_id: eu, amount: valor, shared: casaVe, currency: moeda, months, ...(antiga?.sources && !tiraFontes ? { sources: antiga.sources } : {}) };

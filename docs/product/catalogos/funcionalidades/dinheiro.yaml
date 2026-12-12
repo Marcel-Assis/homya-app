@@ -355,7 +355,7 @@ funcionalidades:
     onde: Finanças › Mais de Finanças › Entradas › Sua renda (/financas/renda)
     simbolos: ["src/app/(abas)/financas/renda.tsx#PaginaRenda", src/dados/financas.ts#useFontes, src/dados/regras/renda.ts#previsaoDaFonte, src/dados/regras/renda.ts#rendaCerta, src/dados/regras/renda.ts#diaDaParte, src/dados/regras/renda.ts#perguntaDoCaiu, src/dados/regras/renda.ts#mediaDe3Meses]
     regras:
-    - regra: As fontes moram em incomes.sources (v213); incomes.amount guarda só a soma das fontes de valor certo, e o que cai de uma fonte que varia vira uma entrada com source (aparece no extrato), para não contar duas vezes.
+    - regra: As fontes moram em incomes.sources (v217); incomes.amount guarda só a soma das fontes de valor certo, e o que cai de uma fonte que varia vira uma entrada com source (aparece no extrato), para não contar duas vezes.
       evidencia: src/dados/regras/renda.ts#rendaCerta
     - regra: A previsão da fonte que varia é a média dos 3 meses antes em que caiu algo; sem histórico, o valor escrito.
       evidencia: src/dados/regras/renda.ts#mediaDe3Meses
@@ -380,7 +380,7 @@ funcionalidades:
       evidencia: src/dados/regras/dividas.ts#minimaDe
     - regra: Quando os juros do mês são do tamanho da mínima, a dívida "nunca acaba" pagando só ela, e a página avisa com o porquê.
       evidencia: src/dados/regras/dividas.ts#nuncaAcaba
-    - regra: Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v213, só a própria pessoa lê). A dívida nova nasce Só eu.
+    - regra: Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v217, só a própria pessoa lê). A dívida nova nasce Só eu.
       evidencia: src/dados/financas.ts#useDividas
     regras_estado: lido-no-codigo
     estado: implementada

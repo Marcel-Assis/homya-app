@@ -4,7 +4,7 @@
      mais dias, cada um com o valor dele) ou quando cair (sem dia certo: o valor varia).
    - "O valor muda de mês a mês" (varia): a previsão é a média dos últimos 3 meses que caíram; sem histórico, o valor escrito.
    - "Dia útil": se o dia cai no sábado ou no domingo, conta na sexta antes.
-   - Moram em incomes.sources (v213). incomes.amount continua sendo o total do mês que entra certo (as fontes de uma vez ou em
+   - Moram em incomes.sources (v217). incomes.amount continua sendo o total do mês que entra certo (as fontes de uma vez ou em
      partes; as que variam entram pela previsão), para tudo o que já lê a renda seguir igual. O que caiu de uma fonte que varia
      vira uma entrada (income_extras.source = id da fonte), que aparece no extrato e conta no mês.
    Tudo pode ser mudado depois (regra do Gus): a fonte, os dias, os valores, o jeito de receber e o que caiu. */

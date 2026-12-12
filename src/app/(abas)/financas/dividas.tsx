@@ -3,7 +3,7 @@
    por mês (o controle deslizante muda a data ao vivo), a ordem mês a mês, o aviso de quem paga só o mínimo do cartão e a escolha
    da ordem (juros mais altos primeiro ou a menor primeiro). Cada dívida abre a janela dela, onde tudo pode ser mudado depois
    (o nome, quanto falta, os juros, a mínima e o dia). Tudo por conta (regras/dividas.ts): sem a Mya e sem indicar banco,
-   empréstimo ou investimento. O valor por mês e a ordem ficam no plano pessoal (money_coach, v213). */
+   empréstimo ou investimento. O valor por mês e a ordem ficam no plano pessoal (money_coach, v217). */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';

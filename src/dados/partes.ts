@@ -217,7 +217,7 @@ export const PARTES: Record<string, Parte> = {
         .limit(3000),
     g => ({ gastos: g.map(x => ({ ...x, amount: Number(x.amount), day: dia(x.day) })) }),
   ),
-  /* com as fontes de renda (v213); antes da v213 no banco, sem elas (a coluna não existe e a leitura não pode falhar) */
+  /* com as fontes de renda (v217); antes da v217 no banco, sem elas (a coluna não existe e a leitura não pode falhar) */
   rendas: async () => {
     const ler = (cols: string) => Promise.resolve(supabase.from('incomes').select(cols)).then(x => x, () => null);
     let r = await ler('user_id,amount,shared,currency,months,sources');
@@ -225,7 +225,7 @@ export const PARTES: Record<string, Parte> = {
     if (!r || r.error) return null;
     return { rendas: ((r.data ?? []) as unknown as Renda[]).map(x => ({ ...x, amount: Number(x.amount) })) };
   },
-  /* o plano das dívidas da pessoa (money_coach, v213; sem a tabela, fica vazio) */
+  /* o plano das dívidas da pessoa (money_coach, v217; sem a tabela, fica vazio) */
   coach: async () => {
     const r = await Promise.resolve(supabase.from('money_coach').select('user_id,data').limit(1)).then(x => x, () => null);
     const row = r && !r.error ? ((r.data ?? [])[0] as { data?: Record<string, unknown> } | undefined) : undefined;
@@ -240,7 +240,7 @@ export const PARTES: Record<string, Parte> = {
     const rows = (r && !r.error ? r.data : []) as BolsoCfg[];
     return { bolsos: rows.map(x => ({ ...x, income: x.income == null ? null : Number(x.income) })) };
   },
-  /* com a fonte de renda de onde caiu (v213); antes da v213, sem ela */
+  /* com a fonte de renda de onde caiu (v217); antes da v217, sem ela */
   extras: async () => {
     const ler = (cols: string) =>
       Promise.resolve(supabase.from('income_extras').select(cols).order('created_at', { ascending: false }).limit(2000)).then(x => x, () => null);

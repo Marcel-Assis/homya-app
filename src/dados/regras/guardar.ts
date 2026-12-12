@@ -20,7 +20,7 @@ export type Objetivo = {
   status: string;
   created_by: string;
   created_at: string;
-  /* na dívida: os juros (% ao mês), a parcela mínima e o dia (Finanças completa, v213 não muda o banco: goals.cfg já existe) */
+  /* na dívida: os juros (% ao mês), a parcela mínima e o dia (Finanças completa, v217 não muda o banco: goals.cfg já existe) */
   cfg?: Record<string, unknown> | null;
 };
 export type Lancamento = { id: string; goal_id: string; user_id: string; amount: number; note: string | null; on_day: string; created_at: string };
