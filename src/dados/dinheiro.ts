@@ -245,7 +245,7 @@ export function useDinheiro() {
      sem pagamento dela, do mês aberto (K) em diante. Devolve o mês em que a regra nova começa (ou, na "Uma vez" já paga, null) */
   const mudarRepeticao = useCallback(
     (f: FormConta, antiga: Conta, K: string) => {
-      if (!eu || !casaId) return { m: K, criou: false, desfazer: () => {} };
+      if (!eu || !casaId) return { m: K, criou: false, id: null as string | null, desfazer: () => {} };
       const row = {
         title: f.titulo,
         private: f.soEu,
@@ -274,6 +274,8 @@ export function useDinheiro() {
       return {
         m,
         criou: !!nova,
+        /* o id da conta nova (o negociar religa a dívida a ela, lote 4) */
+        id: nova ? id : null,
         desfazer: () => {
           mudar(d => ({ ...d, contas: d.contas.filter(c => c.id !== id).map(c => (c.id === antiga.id ? { ...c, active: true } : c)) }));
           if (nova) gravarLinha('bills', { id }, { del: true }, casaId);

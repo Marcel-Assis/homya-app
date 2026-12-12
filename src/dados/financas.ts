@@ -160,21 +160,22 @@ export function useDividas() {
     },
     [eu, casaId, mudar],
   );
-  /* só uma parte do cfg da dívida (as propostas do negociar, lote 4): o resto fica como está; volta com o Desfazer */
-  const mudarCfg = useCallback(
-    (d: DividaComObjetivo, patch: Record<string, unknown>) => {
+  /* parte da linha da dívida (o cfg das propostas do negociar; ao aceitar, também a conta ligada e o alvo, lote 4); volta com o Desfazer */
+  const mudarLinha = useCallback(
+    (d: DividaComObjetivo, patch: Partial<Pick<Objetivo, 'target' | 'bill_id' | 'cfg'>>) => {
       if (!casaId) return () => {};
-      const cfg = { ...(d.g.cfg ?? {}), ...patch };
-      mudar(x => ({ ...x, objetivos: x.objetivos.map(g => (g.id === d.id ? { ...g, cfg } : g)) }));
-      gravarLinha('goals', { id: d.id }, { patch: { cfg } }, casaId);
+      const volta = Object.fromEntries(Object.keys(patch).map(k => [k, (d.g as Record<string, unknown>)[k] ?? null]));
+      mudar(x => ({ ...x, objetivos: x.objetivos.map(g => (g.id === d.id ? { ...g, ...patch } : g)) }));
+      gravarLinha('goals', { id: d.id }, { patch }, casaId);
       return () => {
         mudar(x => ({ ...x, objetivos: x.objetivos.map(g => (g.id === d.id ? d.g : g)) }));
-        gravarLinha('goals', { id: d.id }, { patch: { cfg: d.g.cfg ?? null } }, casaId);
+        gravarLinha('goals', { id: d.id }, { patch: volta }, casaId);
       };
     },
     [casaId, mudar],
   );
-  return { dividas, quitadas, salvarDivida, mudarCfg, prog };
+  const mudarCfg = useCallback((d: DividaComObjetivo, patch: Record<string, unknown>) => mudarLinha(d, { cfg: { ...(d.g.cfg ?? {}), ...patch } }), [mudarLinha]);
+  return { dividas, quitadas, salvarDivida, mudarCfg, mudarLinha, prog };
 }
 
 /* ---------- as compras parceladas (lote 1b, Gus 12/12/2026 10:15Z) ----------
