@@ -242,7 +242,8 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
             .filter(Boolean)
             .join(' · ') || undefined
         }
-        aberta={!!f.como}>
+        /* fechado também ao mudar o remédio (DEC-M-116): o que foi escolhido aparece à direita */
+        aberta={false}>
         <Grupo>
           <Escolha
             titulo="Como tomar"

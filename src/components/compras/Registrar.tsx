@@ -1,13 +1,15 @@
-/* Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem o modo mercado. Uma janela, um passo:
-   "Item por item" marca o que comprou na lista (o preço vem do último daquele mercado, e o toque muda) e põe o que veio
-   fora dela; "Só o total" grava quanto foi e, se quiser, tira itens da lista. Onde e quando como no Finalizar.
+/* Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem o modo mercado. Uma janela, um passo.
+   Formulários simples (Gus 12/12/2026, DEC-M-116): a pergunta é uma, "Quanto foi"; dia, mercado e bolso vêm prontos em pílulas e
+   marcar o que comprou da lista é opcional, num toque. "Anotar o preço de cada item" leva ao item por item (o preço vem do último
+   daquele mercado, e o toque muda; dá para pôr o que veio fora da lista).
    Grava pela finish_purchase (useCompras().registrar) e avisa com Desfazer. */
 import { GrupoBolso } from '@/components/dinheiro/Bolso';
-import { BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { BOLSO_CASA, nomeDoBolso } from '@/dados/regras/dinheiro';
+import { Calendar, ListChecks, Store, Wallet } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Botao, Campo, Divisoria, Fichas, Grupo, Janela, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaItem, PilulasEscolha, PilulasProntas, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
@@ -43,7 +45,9 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   const [bolso, setBolso] = useState<string>(BOLSO_CASA);
   const { registrar } = useCompras();
   const aviso = useAviso();
-  const [modo, setModo] = useState<Modo>('itens');
+  /* formulários simples (DEC-M-116): começa só pelo total; o preço de cada item é opcional */
+  const [modo, setModo] = useState<Modo>('total');
+  const [verLista, setVerLista] = useState(false);
   const [loja, setLoja] = useState(dados.mercado.loja ?? dados.idas.find(c => c.store)?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
   const [marcados, setMarcados] = useState<Marcado[]>([]);
@@ -110,58 +114,86 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   /* a página do preço de um item, dentro da janela */
   if (preco) return <PaginaPreco m={todos.find(x => x.id === preco.id) ?? preco} aoSalvar={salvarPreco} />;
 
+  /* o dia, o mercado e o bolso já vêm escolhidos em pílulas (hoje, o último mercado, Casa); tocar numa abre só aquela escolha */
   const ondeEQuando = (
-    <>
-      <Campo rotulo="Onde" value={loja} onChangeText={mudarLoja} placeholder="Nome do mercado" returnKeyType="done" />
-      {lojas.length ? <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={mudarLoja} className="-mt-1 mb-4" /> : null}
-      <View className="mb-6">
-        <Segmentado
-          rotulo="Quando"
-          opcoes={[
-            ['hoje', 'Hoje'],
-            ['ontem', 'Ontem'],
-          ]}
-          valor={quando}
-          aoMudar={setQuando}
-        />
-      </View>
-      <GrupoBolso valor={bolso} aoMudar={setBolso} className="-mt-2 mb-6" />
-    </>
+    <PilulasProntas
+      itens={[
+        {
+          id: 'quando',
+          rotulo: 'Quando',
+          icone: Calendar,
+          valor: quando === 'hoje' ? 'Hoje' : 'Ontem',
+          conteudo: fechar => (
+            <PilulasEscolha
+              rotulo="Quando"
+              opcoes={[
+                { v: 'hoje', titulo: 'Hoje' },
+                { v: 'ontem', titulo: 'Ontem' },
+              ]}
+              valor={quando}
+              aoEscolher={v => (fechar(), setQuando(v as 'hoje' | 'ontem'))}
+            />
+          ),
+        },
+        {
+          id: 'loja',
+          rotulo: 'Mercado',
+          icone: Store,
+          valor: loja.trim() || 'Qual mercado?',
+          conteudo: fechar => (
+            <View className="pb-2">
+              <Campo rotulo="Onde" value={loja} onChangeText={mudarLoja} placeholder="Nome do mercado" returnKeyType="done" onSubmitEditing={fechar} />
+              {lojas.length ? (
+                <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={l => (mudarLoja(l), fechar())} className="-mt-1 mb-2" />
+              ) : null}
+            </View>
+          ),
+        },
+        {
+          id: 'bolso',
+          rotulo: 'Bolso',
+          icone: Wallet,
+          valor: nomeDoBolso(bolso),
+          conteudo: fechar => <GrupoBolso valor={bolso} aoMudar={b => (setBolso(b), fechar())} className="mb-3" />,
+        },
+      ]}
+    />
   );
 
   return (
     <>
-      <View className="mb-6">
-        <Segmentado
-          rotulo="Como registrar"
-          opcoes={[
-            ['itens', 'Item por item'],
-            ['total', 'Só o total'],
-          ]}
-          valor={modo}
-          aoMudar={m => (setModo(m), setErro({}))}
-        />
-      </View>
-
       {modo === 'total' ? (
         <>
           <CampoDinheiro rotulo="Quanto foi" valor={total} aoMudar={v => (setTotal(v), setErro({}))} erro={erro.total} aoEnviar={terminar} />
           {ondeEQuando}
           {lista.length ? (
-            <View className="mb-6">
-              <Divisoria titulo="Tirar da lista (opcional)" />
-              <Fichas<string>
-                rotulo="Itens comprados"
-                opcoes={lista.map(i => [i.id, i.title] as [string, string])}
-                valores={tirar}
-                aoTocar={id => setTirar(t => (t.includes(id) ? t.filter(x => x !== id) : [...t, id]))}
-              />
-              <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-                Sem o preço de cada item, a compra entra no Histórico e em Finanças pelo total.
-              </Texto>
-            </View>
+            verLista ? (
+              <Grupo rotulo="O que comprou da lista" nota="Os marcados saem da lista. Sem o preço de cada item, a compra entra em Finanças pelo total.">
+                {lista.map(i => (
+                  <LinhaItem
+                    key={i.id}
+                    titulo={i.title}
+                    detalhe={i.quantity ? [i.quantity] : []}
+                    feito={tirar.includes(i.id)}
+                    rotuloConcluir={`Marcar ${i.title} como comprado`}
+                    aoConcluir={() => setTirar(t => [...t, i.id])}
+                    aoDesmarcar={() => setTirar(t => t.filter(x => x !== i.id))}
+                  />
+                ))}
+              </Grupo>
+            ) : (
+              <Grupo>
+                <Linha
+                  titulo="Marcar o que comprou da lista"
+                  icone={ListChecks}
+                  detalhe={`Opcional · ${lista.length === 1 ? '1 item' : `${lista.length} itens`} na lista`}
+                  aoTocar={() => setVerLista(true)}
+                />
+              </Grupo>
+            )
           ) : null}
           <Botao titulo={lerValor(total) ? `Registrar ${brl(lerValor(total)!)}` : 'Registrar compra'} onPress={terminar} />
+          <Botao titulo="Anotar o preço de cada item" tipo="texto" className="mt-2" onPress={() => (setModo('itens'), setErro({}))} />
         </>
       ) : (
         <>
@@ -229,6 +261,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
           <Texto estilo="detalhe" tom="suave" className="mt-2 px-2 text-center">
             Os marcados saem da lista e vão para o Histórico.
           </Texto>
+          <Botao titulo="Só o total" tipo="texto" className="mt-2" onPress={() => (setModo('total'), setErro({}))} />
         </>
       )}
     </>

@@ -5169,7 +5169,9 @@
   },
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
-   "soPeloModulo": true
+   "funcionalidades": [
+    "design-system.seda"
+   ]
   },
   "src/components/ui/MarcaIA.tsx": {
    "modulo": "design-system",
@@ -5202,6 +5204,12 @@
    ]
   },
   "src/components/ui/PilulasEscolha.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
+   ]
+  },
+  "src/components/ui/PilulasProntas.tsx": {
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.seda"
@@ -6837,10 +6845,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 738,
-   "ligados": 465,
+   "total": 739,
+   "ligados": 467,
    "justificados": 200,
-   "soPeloModulo": 73,
+   "soPeloModulo": 72,
    "semClassificacao": 0
   }
  }

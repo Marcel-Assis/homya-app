@@ -14,24 +14,26 @@ type Props = {
   resumo: string;
   /* o que já está escolhido fora do padrão, à direita (some quando é tudo o padrão) */
   valor?: string;
-  /* começa aberta (a pessoa mudou algo dali, ou a janela é do item aberto para mudar) */
+  /* abre (e fica aberta até a janela fechar): começou assim, ou passou a ser pedida, como no erro de um campo daqui */
   aberta?: boolean;
   children: ReactNode;
 };
 
 export function MaisOpcoes({ resumo, valor, aberta: inicio = false, children }: Props) {
   const [aberta, setAberta] = useState(inicio);
+  /* pedida aberta depois (o erro é de um campo daqui): abre e fica aberta, mesmo quando o erro some ao corrigir */
+  if (inicio && !aberta) setAberta(true);
   if (!aberta)
     return (
       <Grupo>
-        <Linha titulo="Mais opções" icone={SlidersHorizontal} detalhe={resumo} valor={valor} aoTocar={() => setAberta(true)} />
+        <Linha titulo="Mais detalhes" icone={SlidersHorizontal} detalhe={resumo} valor={valor} aoTocar={() => setAberta(true)} />
       </Grupo>
     );
   return (
     <Abre>
       <View accessibilityRole="header">
         <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-          Mais opções
+          Mais detalhes
         </Texto>
       </View>
       {children}
