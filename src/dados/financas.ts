@@ -118,9 +118,10 @@ export function useDividas() {
 
   /* criar ou mudar a dívida: o nome, quanto falta hoje, os juros, a mínima e o dia. Quanto falta muda o alvo (o que já foi pago fica) */
   const salvarDivida = useCallback(
-    (f: { nome: string; falta: number; juros: number; minimo: number; dia: number | null; soEu?: boolean }, antiga?: DividaComObjetivo | null) => {
+    (f: { nome: string; falta: number; juros: number; minimo: number; dia: number | null; soEu?: boolean; cfg?: Record<string, unknown> }, antiga?: DividaComObjetivo | null) => {
       if (!eu || !casaId) return () => {};
-      const cfg = { ...(antiga?.g.cfg ?? {}), juros: f.juros || undefined, minimo: f.minimo || undefined, dia: f.dia || undefined };
+      /* f.cfg: o resto do cfg que muda junto (o negociar limpa as propostas ao aceitar uma, lote 4) */
+      const cfg = { ...(antiga?.g.cfg ?? {}), juros: f.juros || undefined, minimo: f.minimo || undefined, dia: f.dia || undefined, ...(f.cfg ?? {}) };
       if (antiga) {
         /* falta 0 = quitei: o alvo vira o que já foi pago; Quem vê muda quando a pessoa escolhe (lote 2) */
         const row = { title: f.nome, target: centavos(antiga.tem + f.falta), cfg, ...(f.soEu != null ? { private: f.soEu } : {}) };
@@ -159,7 +160,21 @@ export function useDividas() {
     },
     [eu, casaId, mudar],
   );
-  return { dividas, quitadas, salvarDivida, prog };
+  /* só uma parte do cfg da dívida (as propostas do negociar, lote 4): o resto fica como está; volta com o Desfazer */
+  const mudarCfg = useCallback(
+    (d: DividaComObjetivo, patch: Record<string, unknown>) => {
+      if (!casaId) return () => {};
+      const cfg = { ...(d.g.cfg ?? {}), ...patch };
+      mudar(x => ({ ...x, objetivos: x.objetivos.map(g => (g.id === d.id ? { ...g, cfg } : g)) }));
+      gravarLinha('goals', { id: d.id }, { patch: { cfg } }, casaId);
+      return () => {
+        mudar(x => ({ ...x, objetivos: x.objetivos.map(g => (g.id === d.id ? d.g : g)) }));
+        gravarLinha('goals', { id: d.id }, { patch: { cfg: d.g.cfg ?? null } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+  return { dividas, quitadas, salvarDivida, mudarCfg, prog };
 }
 
 /* ---------- as compras parceladas (lote 1b, Gus 12/12/2026 10:15Z) ----------
