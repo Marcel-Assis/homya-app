@@ -188,8 +188,10 @@ function FormDaConta({
   const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
   /* o dia fora das pílulas (5, 10, 15, 20, 25): o campo de escrever */
   const [outroDia, setOutroDia] = useState(false);
+  /* o dia em que a fatura do cartão fecha (IA-021): cada banco fecha num dia; vazio = 7 dias antes do vencimento */
+  const [fecha, setFecha] = useState(conta?.close_day ? String(conta.close_day) : '');
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
-  const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
+  const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas' | 'fecha', string>>>({});
   const usada = !!conta && dados.pagamentos.some(p => p.bill_id === conta.id);
   const outros = dados.membros.length > 1;
   const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
@@ -226,6 +228,8 @@ function FormDaConta({
     const np = parseInt(parcelas, 10);
     if (repete === 'p' && !(np >= 2 && np <= 120)) e.parcelas = 'Escreva quantas parcelas são, de 2 a 120.';
     if (repete === 'p' && v == null && !e.valor) e.valor = 'Escreva o valor de cada parcela, como 150,00.';
+    const nf = parseInt(fecha, 10), comFecha = tipoVale === 'Cartão' && repete !== '0' && repete !== 'p';
+    if (comFecha && fecha && !(nf >= 1 && nf <= 31)) e.fecha = 'Escreva o dia em que a fatura fecha, de 1 a 31, ou deixe vazio.';
     if (mesPassado && jaPaga && v == null && !e.valor) e.valor = `Escreva quanto foi em ${nomeMes(mes)}, como 150,00.`;
     setErros(e);
     if (Object.keys(e).length) return false;
@@ -252,6 +256,8 @@ function FormDaConta({
       codigo: codigo.trim() || null,
       dividir: dv,
       avisar: quem && comQuem ? avisar : null,
+      // só vai quando há dia (ou já havia): a conta que não é cartão não grava nada novo
+      ...(comFecha && (fecha || conta?.close_day) ? { fecha: fecha ? nf : null } : {}),
     };
     if (conta && usada && f.repete !== repeteDe(conta)) {
       // mudou a repetição de uma conta já paga: os meses pagos ficam como estavam; a regra nova vale deste mês em diante
@@ -451,6 +457,17 @@ function FormDaConta({
           keyboardType="number-pad"
           placeholder="10"
           erro={erros.dia}
+        />
+      ) : null}
+      {tipoVale === 'Cartão' && repete !== '0' && repete !== 'p' ? (
+        <Campo
+          rotulo="A fatura fecha no dia (se souber)"
+          value={fecha}
+          onChangeText={v => (setFecha(v.replace(/\D/g, '').slice(0, 2)), setErros(x => ({ ...x, fecha: undefined })))}
+          keyboardType="number-pad"
+          placeholder={d >= 1 && d <= 31 ? String(d > 7 ? d - 7 : d + 23) : '3'}
+          erro={erros.fecha}
+          dica="Está na fatura do banco. O gasto até esse dia entra na fatura deste mês. Sem o dia, o Homya conta 7 dias antes do vencimento."
         />
       ) : null}
       {mesPassado ? (

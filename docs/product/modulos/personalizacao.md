@@ -94,8 +94,8 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-031` | P3 | aberto | Pendente | Personalizar repete a lista (ordem e chaves) |
-| `F-033` | P3 | aberto | Pendente | "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro" |
+| `F-031` | P3 | corrigido | Pendente | Personalizar repete a lista (ordem e chaves) |
+| `F-033` | P3 | obsoleto | Pendente | "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro" |
 
 ## Oportunidades de evolução (9)
 

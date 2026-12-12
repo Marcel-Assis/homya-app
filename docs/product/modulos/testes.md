@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (168 arquivos, 14903 linhas)
+## Código (170 arquivos, 15134 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -25,7 +25,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
-| `__tests__/h2-chat.test.ts` | 373 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
+| `__tests__/h2-chat.test.ts` | 374 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
@@ -35,6 +35,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/resultado-plus.test.ts` | 183 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
 | `__tests__/mya.test.ts` | 182 | A Mya (docs/product/mya/README.md): |  |
+| `__tests__/p1-somas.test.ts` | 174 | P1 da avaliação (Gus 12/12/2026): |  |
 | `__tests__/cartao-da-ia.test.ts` | 165 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
@@ -59,8 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
 | `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
-| `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
-| … | | +128 arquivos | |
+| … | | +130 arquivos | |
 
 ## Testes
 

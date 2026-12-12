@@ -333,6 +333,7 @@ export type Database = {
           amount_hist: Json | null
           assigned_to: string | null
           category: string | null
+          close_day: number | null
           created_at: string
           created_by: string | null
           currency: string | null
@@ -361,6 +362,7 @@ export type Database = {
           amount_hist?: Json | null
           assigned_to?: string | null
           category?: string | null
+          close_day?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -389,6 +391,7 @@ export type Database = {
           amount_hist?: Json | null
           assigned_to?: string | null
           category?: string | null
+          close_day?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -3982,6 +3985,7 @@ export type Database = {
           p_owner: string
           p_plus: number
           p_teste?: number
+          p_teto_casa?: number
           p_teto_global: number
         }
         Returns: Json

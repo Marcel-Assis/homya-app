@@ -2990,6 +2990,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mya-arrastavel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3007,6 +3011,10 @@
    "justificativa": "Teste"
   },
   "__tests__/notas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/p1-somas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3906,6 +3914,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "casa.convidar"
+   ]
+  },
+  "src/components/casa/CustosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.seda"
    ]
   },
   "src/components/casa/EditarCasa.tsx": {
@@ -5005,6 +5019,12 @@
   "src/components/ui/index.ts": {
    "modulo": "design-system",
    "soPeloModulo": true
+  },
+  "src/components/ui/lugarDaMya.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
   },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
@@ -6486,9 +6506,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 700,
-   "ligados": 439,
-   "justificados": 189,
+   "total": 704,
+   "ligados": 441,
+   "justificados": 191,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

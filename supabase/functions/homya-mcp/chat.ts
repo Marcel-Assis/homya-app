@@ -38,9 +38,10 @@ export const PEDIDOS_EU = 100;
 export const PEDIDOS_DA_BUSCA = 3;
 /** quantos pedidos uma resposta vale: 1, ou 3 quando a IA pesquisou na web */
 export const pedidosDaResposta = (buscas: number) => (buscas > 0 ? PEDIDOS_DA_BUSCA : 1);
-export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'geral' | null };
+export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'casa' | 'geral' | null };
 export function avisoDeLimite(c: Cota): string {
   if (c.motivo === 'geral') return 'A Mya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  if (c.motivo === 'casa') return 'A sua casa já usou bastante a Mya neste mês, e ela pausou por aqui. O resto do Homya segue normal, e a Mya volta no dia 1.';
   if (c.teste) return `Os ${c.limite} pedidos à Mya do presente acabaram. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
   if (c.plus) return `Os ${c.limite} pedidos à Mya deste mês acabaram. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
   if (!c.limite) return `A Mya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
@@ -246,6 +247,43 @@ export function cortarPorLinha(texto: string, max = LETRAS_POR_PARTE, dica?: str
   const fora = linhas.length - fica.length;
   return fora ? `${fica.join('\n')}\n(+${fora} linhas que não couberam aqui${dica ? `: leia com ${dica}` : ''})` : fica.join('\n');
 }
+/* menos dados por pedido (P1 da avaliação, 12/12/2026): quando a pessoa fala claramente de um assunto (ou abriu a Mya numa aba), as partes
+   dos outros assuntos vão curtas, com a dica do bloco que lê o resto. Pergunta solta ("oi", "o que tenho hoje") leva tudo, como antes */
+export type Assunto = 'dinheiro' | 'compras' | 'tarefas' | 'pessoal';
+const PALAVRAS: Record<Assunto, RegExp> = {
+  dinheiro: /\b(conta|contas|pag|gast|dinheiro|r\$|reais|renda|sal[aá]rio|fatura|cart[aã]o|boleto|pix|or[cç]amento|plano do m[eê]s|d[ií]vida|guardar|acerto|financ)/i,
+  compras: /\b(compra|mercado|lista|pre[cç]o|item|itens|feira|supermercado|carrinho)/i,
+  tarefas: /\b(tarefa|faxina|limp|lavar|louça|lou[cç]a|roupa|revez|quem faz|vez de|rotina da casa|lixo|arrumar)/i,
+  pessoal: /\b(h[aá]bito|meta|treino|[aá]gua|sono|dormir|acordar|rotina|leitura|ler|dieta|peso|corrida|medita)/i,
+};
+const DA_ABA: Record<string, Assunto> = { financas: 'dinheiro', dinheiro: 'dinheiro', compras: 'compras', casa: 'tarefas', eu: 'pessoal' };
+export function assuntosDoPedido(texto: string, aba?: string | null): Set<Assunto> {
+  const s = new Set<Assunto>((Object.keys(PALAVRAS) as Assunto[]).filter(a => PALAVRAS[a].test(texto)));
+  if (!s.size && aba && DA_ABA[aba]) s.add(DA_ABA[aba]);
+  return s;
+}
+export const LETRAS_FORA_DO_ASSUNTO = 1200;
+/** As partes de outro assunto encurtam (com a dica do bloco); as sem assunto (perfil, dia, memória…) ficam inteiras. */
+export type ParteComAssunto = [titulo: string, texto: string, max?: number, dica?: string, assunto?: Assunto];
+export function partesNoAssunto(partes: ParteComAssunto[], foco: Set<Assunto>): ParteDoContexto[] {
+  return partes.map(([t, v, max, dica, assunto]) =>
+    !foco.size || !assunto || foco.has(assunto) ? [t, v, max, dica] : [t, v, Math.min(max ?? LETRAS_POR_PARTE, LETRAS_FORA_DO_ASSUNTO), dica]);
+}
+
+/* o cache da conversa (P1 da avaliação): a marca de cache vai no fim da última mensagem, então cada volta seguinte do mesmo pedido lê
+   as anteriores (com os resultados dos blocos) por 1/10 do preço. São 3 marcas no total (as 2 do system e esta), dentro do limite de 4 */
+export function comCacheNoFim<T extends { role: string; content: unknown }>(messages: T[]): T[] {
+  if (!messages.length) return messages;
+  const ult = messages[messages.length - 1];
+  const blocos = typeof ult.content === 'string' ? [{ type: 'text', text: ult.content }] : Array.isArray(ult.content) ? [...ult.content] : null;
+  if (!blocos?.length) return messages;
+  const i = blocos.length - 1, b = blocos[i] as Record<string, unknown>;
+  // o pensamento não aceita marca de cache: só texto e resultado de bloco
+  if (b.type !== 'text' && b.type !== 'tool_result') return messages;
+  blocos[i] = { ...b, cache_control: { type: 'ephemeral' } };
+  return [...messages.slice(0, -1), { ...ult, content: blocos }];
+}
+
 export function blocoDeContexto(hoje: string, agora: string, partes: ParteDoContexto[]) {
   const corpo = partes.filter(([, v]) => v.trim()).map(([t, v, max, dica]) => `## ${t}\n${cortarPorLinha(v, max, dica)}`).join('\n\n');
   return `<contexto>\nHoje: ${hoje}, agora: ${agora}.\n\n${corpo}\n</contexto>`;
@@ -486,7 +524,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
   let fontes: Fonte[] = [], achadas: Fonte[] = [];
   let cobrou = false;
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-    const r = await o.ia({ system, messages, tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
+    const r = await o.ia({ system, messages: comCacheNoFim(messages), tools }, o.aoTexto ? pedaco => o.aoTexto!(volta, pedaco) : undefined);
     /* o lido do cache custa 1/10 (preço da Anthropic); a escrita no cache custa 1,25x e entra como entrada normal (a conta fica do lado seguro) */
     tin += r.usage.input_tokens + (r.usage.cache_creation_input_tokens ?? 0);
     tcache += r.usage.cache_read_input_tokens ?? 0;

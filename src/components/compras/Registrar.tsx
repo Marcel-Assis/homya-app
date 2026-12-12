@@ -14,7 +14,7 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import {
-  chaveLoja, contaPacotes, ehEmbalagem, lerValor, nomesDasLojas, porSecao, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, textoDaMedida, textoDosPacotes, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
+  chaveLoja, contaPacotes, ehEmbalagem, lerValor, nomesDasLojas, porSecao, precoNaQtd, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, textoDaMedida, textoDosPacotes, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
 } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { CampoAnotar } from './CampoAnotar';
@@ -59,10 +59,10 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   const lojas = [...nomesDasLojas(dados.idas, dados.precosVistos).values()].slice(0, 5);
   const geral = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas, dados.precosVistos), [dados.itensIdas, dados.idas, dados.precosVistos]);
-  /* o preço que vem sozinho: o daquele mercado; sem ele, o da última vez em qualquer lugar */
-  const sugerido = (titulo: string, l = loja) => {
-    const p = chaveProduto(titulo);
-    return (porLoja.get(chaveLoja(l))?.get(p) ?? geral.get(p))?.preco ?? null;
+  /* o preço que vem sozinho: o daquele mercado; sem ele, o da última vez em qualquer lugar, na quantidade de agora (IA-018) */
+  const sugerido = (titulo: string, qtd: string | null, l = loja) => {
+    const p = chaveProduto(titulo), u = porLoja.get(chaveLoja(l))?.get(p) ?? geral.get(p);
+    return u ? precoNaQtd(u, qtd) : null;
   };
   const lista = useMemo(() => porSecao(dados.compras, dados.secoes).flatMap(g => g.itens), [dados.compras, dados.secoes]);
   const todos = [...marcados, ...fora];
@@ -72,17 +72,17 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   /* trocar o mercado refaz os preços que vieram sozinhos */
   const mudarLoja = (l: string) => {
     setLoja(l);
-    const refaz = (ms: Marcado[]) => ms.map(m => (m.mexido ? m : { ...m, price: sugerido(m.title, l) }));
+    const refaz = (ms: Marcado[]) => ms.map(m => (m.mexido ? m : { ...m, price: sugerido(m.title, m.quantity, l) }));
     setMarcados(refaz);
     setFora(refaz);
   };
   const marcar = (i: ItemLista) => {
     setErro({});
-    setMarcados(ms => (ms.some(m => m.sid === i.id) ? ms.filter(m => m.sid !== i.id) : [...ms, { id: i.id, sid: i.id, title: i.title, quantity: i.quantity, price: i.price ?? sugerido(i.title) }]));
+    setMarcados(ms => (ms.some(m => m.sid === i.id) ? ms.filter(m => m.sid !== i.id) : [...ms, { id: i.id, sid: i.id, title: i.title, quantity: i.quantity, price: i.price ?? sugerido(i.title, i.quantity) }]));
   };
   const abrirPreco = (i: ItemLista) => {
     const ja = marcados.find(m => m.sid === i.id);
-    const m = ja ?? { id: i.id, sid: i.id, title: i.title, quantity: i.quantity, price: i.price ?? sugerido(i.title) };
+    const m = ja ?? { id: i.id, sid: i.id, title: i.title, quantity: i.quantity, price: i.price ?? sugerido(i.title, i.quantity) };
     if (!ja) setMarcados(ms => [...ms, m]);
     setPreco(m);
   };
@@ -201,7 +201,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
           {lista.length ? (
             <Grupo rotulo="O que você comprou" nota={loja.trim() ? `O preço vem do ${loja.trim()} da última vez. Toque no nome para mudar.` : 'O preço vem da última vez. Toque no nome para mudar.'}>
               {lista.map(i => {
-                const m = marcados.find(x => x.sid === i.id), s = m ? m.price : sugerido(i.title);
+                const m = marcados.find(x => x.sid === i.id), s = m ? m.price : sugerido(i.title, i.quantity);
                 return (
                   <LinhaItem
                     key={i.id}
@@ -244,7 +244,8 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
               const lido = lerQtd(t), titulo = lido.titulo.trim().slice(0, 80);
               if (!titulo) return;
               setErro({});
-              const m: Marcado = { id: 'f' + Date.now(), title: titulo, quantity: (q ?? lido.qtd) || null, price: sugerido(titulo) };
+              const quantity = (q ?? lido.qtd) || null;
+              const m: Marcado = { id: 'f' + Date.now(), title: titulo, quantity, price: sugerido(titulo, quantity) };
               setFora(f => [...f, m]);
               if (m.price == null) setPreco(m);
             }}

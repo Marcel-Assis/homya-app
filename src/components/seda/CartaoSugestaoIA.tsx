@@ -211,7 +211,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     return (
       <>
         {balao.aberto ? (
-          <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={[s.balao, { backgroundColor: cores.superficie, borderColor: cores['mya-1'], shadowColor: modo === 'escuro' ? cores.fundo : cores.texto, shadowOpacity: modo === 'escuro' ? 0.6 : 0.12 }]}>
+          <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={[s.balao, cantoDoBalao(balao.lado, balao.alinha), { backgroundColor: cores.superficie, borderColor: cores['mya-1'], shadowColor: modo === 'escuro' ? cores.fundo : cores.texto, shadowOpacity: modo === 'escuro' ? 0.6 : 0.12 }]}>
             <View style={s.balaoTopo}>
               <Text style={[s.balaoRotulo, { color: cores['texto-suave'] }]}>{c.titulo}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar o balão da Mya" onPress={balao.fechar} hitSlop={8} style={s.balaoFechar}>
@@ -232,7 +232,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
               </Pressable>
             </View>
             {/* a pontinha do balão, apontando para a Mya */}
-            <View style={[s.balaoPonta, { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]} />
+            <View style={[s.balaoPonta, pontaDoBalao(balao.lado, balao.alinha), { backgroundColor: cores.superficie, borderColor: cores['mya-1'] }]} />
           </Animated.View>
         ) : null}
         {janela}
@@ -301,6 +301,19 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   );
 }
 
+/* a Mya é arrastável (DEC-M-098): o balão aponta para o lado dela e se alinha pelo alto ou pelo pé, conforme a altura em que ela está */
+function cantoDoBalao(lado: 'dir' | 'esq', alinha: 'cima' | 'baixo') {
+  const r = tam(8);
+  if (lado === 'dir') return alinha === 'cima' ? { borderTopRightRadius: r } : { borderBottomRightRadius: r };
+  return alinha === 'cima' ? { borderTopLeftRadius: r } : { borderBottomLeftRadius: r };
+}
+function pontaDoBalao(lado: 'dir' | 'esq', alinha: 'cima' | 'baixo') {
+  const altura = alinha === 'cima' ? { top: tam(18) } : { bottom: tam(18) };
+  return lado === 'dir'
+    ? { ...altura, right: -tam(7), transform: [{ rotate: '45deg' }] }
+    : { ...altura, left: -tam(7), transform: [{ rotate: '-135deg' }] };
+}
+
 const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   titulo: { flex: 1, fontSize: tam(18), fontFamily: FONTE.media },
@@ -341,11 +354,11 @@ const s = StyleSheet.create({
   linhaBotao: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
   linhaBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
   linhaFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
-  /* o balão: opaco (o texto de trás não aparece), contorno fino na cor da Mya e uma sombra curta; a ponta embaixo, à direita */
+  /* o balão: opaco (o texto de trás não aparece), contorno fino na cor da Mya e uma sombra curta; a ponta e o canto mais fechado ficam
+     do lado da Mya (cantoDoBalao e pontaDoBalao) */
   balao: {
     borderWidth: 1,
     borderRadius: RAIO_SEDA.cartao,
-    borderBottomRightRadius: tam(8),
     padding: ESPACO_SEDA[6],
     paddingTop: ESPACO_SEDA[5],
     shadowRadius: 18,
@@ -361,6 +374,6 @@ const s = StyleSheet.create({
   balaoBotao: { flexGrow: 1, minHeight: ESPACO_SEDA.toque, paddingHorizontal: ESPACO_SEDA[4], borderRadius: RAIO_SEDA.pilula, alignItems: 'center', justifyContent: 'center' },
   balaoContorno: { borderWidth: 1 },
   balaoBotaoTexto: { fontSize: tam(15), fontFamily: FONTE.semi },
-  balaoPonta: { position: 'absolute', right: -tam(7), bottom: tam(18), width: tam(12), height: tam(12), borderTopWidth: 1, borderRightWidth: 1, borderTopRightRadius: tam(3), transform: [{ rotate: '45deg' }] },
+  balaoPonta: { position: 'absolute', width: tam(12), height: tam(12), borderTopWidth: 1, borderRightWidth: 1, borderTopRightRadius: tam(3) },
   bolhaTexto: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.media },
 });
