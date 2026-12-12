@@ -9,7 +9,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { BotaoSeda, Campo, CartaoVidro, DeslizarSeda, DivisorSeda, JanelaSeda, LinhaPorta, LinhaSeda, Pilula, PilulasEscolha, SecaoSeda, useAviso } from '@/components/ui';
+import { Mya } from '@/components/ui/mya';
 import { Tela } from '@/components/ui/Tela';
+import { ChevronRight } from 'lucide-react-native';
 import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
 import { useDados } from '@/dados/dados';
 import { gruposDeParcelas, mesDaFatura, parcelasPorMes } from '@/dados/regras/parcelas';
@@ -28,6 +30,7 @@ const ORDENS: { v: Ordem; titulo: string }[] = [
 ];
 const mesCurto = (k: string) => nomeMes(k).slice(0, 3);
 const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFixed(2).replace('.', ','));
+const redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function PaginaDividas() {
@@ -119,17 +122,21 @@ export default function PaginaDividas() {
     <Tela titulo="Dívidas" voltar={['Finanças', '/financas']} aba="financas">
       <View style={s.blocos}>
         <View>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês'}</Text>
-          <Text style={[s.grande, { color: cores.texto }]} accessibilityLiveRegion="polite">
-            {rota.meses != null ? nomeDoMesLivre(k, rota.meses + (pausado ? 1 : 0)).replace(' de ', '\nde ') : 'as dívidas\nnão acabam'}
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês, as dívidas'}</Text>
+          {/* o mês numa linha só (Gus 12/12 14:14Z: "arruma esse layout"): a letra encolhe se o nome do mês for longo */}
+          <Text style={[s.grande, { color: cores.texto }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} accessibilityLiveRegion="polite">
+            {rota.meses != null ? nomeDoMesLivre(k, rota.meses + (pausado ? 1 : 0)) : 'não acabam'}
           </Text>
-          {rota.meses == null ? (
-            <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
-          ) : ganho && (ganho.meses || ganho.juros) ? (
-            <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${brl(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
-          ) : ganho && ganho.meses == null ? (
-            <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
-          ) : null}
+          {/* a pílula à esquerda, alinhada ao texto, com valores redondos */}
+          <View style={s.linhaPilula}>
+            {rota.meses == null ? (
+              <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
+            ) : ganho && (ganho.meses || ganho.juros) ? (
+              <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${redondo(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
+            ) : ganho && ganho.meses == null ? (
+              <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
+            ) : null}
+          </View>
           {pausado ? (
             <View style={s.pausa}>
               <Text style={[s.pequeno, s.flex, { color: cores['texto-suave'] }]}>{`Extra pausado em ${nomeMes(k)} por um imprevisto.`}</Text>
@@ -139,6 +146,18 @@ export default function PaginaDividas() {
             </View>
           ) : null}
         </View>
+
+        {/* a ideia da Mya numa linha (DEC-M-066): a conversa que monta a rota (lote 4, telas m1/m2; Plus) */}
+        <CartaoVidro>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/financas/coach')} style={({ pressed }) => [s.mya, pressed && { opacity: 0.6 }]}>
+            <Mya tamanho={36} parada />
+            <View style={s.flex}>
+              <Text style={[s.myaTitulo, { color: cores.texto }]}>Sair das dívidas com a Mya</Text>
+              <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>ela monta a sua rota em poucas perguntas</Text>
+            </View>
+            <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+          </Pressable>
+        </CartaoVidro>
 
         <CartaoVidro>
           <View style={s.linhaTopo}>
@@ -324,6 +343,9 @@ function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar
         <BotaoSeda titulo="Salvar" onPress={salvar} />
         {d ? <BotaoSeda titulo="Quitei esta dívida" contorno onPress={quitei} /> : null}
         {d ? (
+          <LinhaSeda titulo="Negociar esta dívida" detalhe="comparar as propostas do banco ou da loja" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/negociar', params: { id: d.id } }))} />
+        ) : null}
+        {d ? (
           <LinhaSeda titulo="Pagamentos e histórico" detalhe="anotar um pagamento, excluir a dívida" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/objetivo/[id]', params: { id: d.id } }))} />
         ) : null}
       </View>
@@ -336,7 +358,8 @@ const s = StyleSheet.create({
   flex: { flex: 1 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
-  grande: { fontSize: tam(52), lineHeight: tam(58), letterSpacing: -tam(1.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[3] },
+  grande: { fontSize: tam(44), lineHeight: tam(52), letterSpacing: -tam(1.2), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[1], marginBottom: ESPACO_SEDA[3] },
+  linhaPilula: { flexDirection: 'row' },
   valorGrande: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
   pequeno: { fontSize: tam(13), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   titulo: { fontSize: tam(18), fontFamily: FONTE.media },
@@ -351,6 +374,8 @@ const s = StyleSheet.create({
   aviso: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   pausa: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[2] },
   exclamacao: { fontSize: tam(22), fontFamily: FONTE.media },
+  mya: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 52 },
+  myaTitulo: { fontSize: tam(17), fontFamily: FONTE.media },
   porque: { minHeight: 44, justifyContent: 'center' },
   porqueTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
   porqueAberto: { marginTop: ESPACO_SEDA[3] },

@@ -70,6 +70,8 @@ export default function Abas() {
             <Tabs.Screen name="financas/parcelas" options={{ title: 'Parcelas no cartão' }} />
             <Tabs.Screen name="financas/checkup" options={{ title: 'Check-up do dinheiro' }} />
             <Tabs.Screen name="financas/quitei" options={{ title: 'Dívida quitada' }} />
+            <Tabs.Screen name="financas/negociar" options={{ title: 'Negociar dívida' }} />
+            <Tabs.Screen name="financas/coach" options={{ title: 'Sair das dívidas com a Mya' }} />
             <Tabs.Screen name="financas/imprevisto" options={{ title: 'Aconteceu um imprevisto' }} />
             <Tabs.Screen name="financas/calendario" options={{ title: 'Calendário do dinheiro' }} />
             <Tabs.Screen name="financas/virada" options={{ title: 'Virada do mês' }} />
