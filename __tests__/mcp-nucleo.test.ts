@@ -115,6 +115,17 @@ describe('páginas e filtros (puro)', () => {
     expect(p3.structuredContent.itens).toHaveLength(20);
     expect(p3.content[0].text).not.toContain('pagina=4');
   });
+  test('pagina o campo do bloco (ver_gastos: gastos, não por_tipo) e refaz o texto quando ele não tem uma linha por item', () => {
+    const gastos = Array.from({ length: 60 }, (_, i) => ({ id: `g${i + 1}`, titulo: `Gasto ${i + 1}`, valor: i + 1 }));
+    const r = { content: [{ type: 'text', text: 'Gastos de dezembro:\n- Mercado: R$ 1.830\n(os 40 primeiros)' }], structuredContent: { por_tipo: [{ tipo: 'Mercado' }], gastos }, isError: false };
+    const p2 = N.paginar(r, 2, 10, 'gastos');
+    expect(p2.structuredContent).toMatchObject({ pagina: 2, paginas: 6, total: 60 });
+    expect(p2.structuredContent.gastos.map((g: any) => g.id)).toEqual(['g11', 'g12', 'g13', 'g14', 'g15', 'g16', 'g17', 'g18', 'g19', 'g20']);
+    expect(p2.structuredContent.por_tipo).toHaveLength(1);
+    expect(p2.content[0].text).toContain('Gasto 11');
+    expect(p2.content[0].text).not.toContain('Gasto 21');
+    expect(N.CAMPO_DA_PAGINA.ver_gastos).toBe('gastos');
+  });
   test('lista curta não muda (só ganha pagina/total)', () => {
     const r = N.paginar(lista(3), undefined, undefined);
     expect(r.content[0].text).toBe(lista(3).content[0].text);
@@ -390,6 +401,18 @@ describe('executar: chave_pedido (idempotência)', () => {
     expect(e.isError).toBe(true);
     expect(b.tabelas.h2_pedidos).toHaveLength(0);
   });
+  test('a prévia não fecha a chave: o mesmo pedido com o código faz de verdade', async () => {
+    const b = bancoFalso(base({ tasks: [tarefa(T1, 'A'), tarefa(T2, 'B'), tarefa(T3, 'C')], h2_pedidos: [] }));
+    const acoes = [T1, T2, T3].map(id => ({ ferramenta: 'apagar_tarefa', argumentos: { tarefa_id: id } }));
+    const p = await N.executar(ctx(b), 'fazer_varios', { acoes, chave_pedido: 'lote-0001' });
+    expect(p.structuredContent.previa).toBe(true);
+    expect(b.tabelas.h2_pedidos).toHaveLength(0);
+    const r = await N.executar(ctx(b), 'fazer_varios', { acoes, chave_pedido: 'lote-0001', codigo_confirmacao: p.structuredContent.codigo });
+    expect(r.structuredContent.previa).toBe(false);
+    expect(b.tabelas.tasks).toHaveLength(0);
+    const de = await N.executar(ctx(b), 'fazer_varios', { acoes, chave_pedido: 'lote-0001', codigo_confirmacao: p.structuredContent.codigo });
+    expect(textoDe(de)).toContain('Já feito antes');
+  });
   test('pedido em andamento (sem resposta ainda) não roda de novo', async () => {
     const b = bancoFalso(base({ tasks: [], h2_pedidos: [{ owner_id: EU, chave: 'pedido-999', bloco: 'criar_tarefa', resposta: null }] }));
     const r = await N.executar(ctx(b), 'criar_tarefa', { titulo: 'Y', chave_pedido: 'pedido-999' });
@@ -404,7 +427,7 @@ describe('executar: desfazer', () => {
     const b = bancoFalso(base({ tasks: [] }));
     await N.executar(ctx(b), 'criar_tarefa', { titulo: 'Regar' });
     expect(b.tabelas.tasks).toHaveLength(1);
-    expect(b.tabelas.h2_registro[0].desfazer).toMatchObject({ bloco: 'apagar_tarefa' });
+    expect(b.tabelas.h2_registro[0].desfazer).toMatchObject({ bloco: 'apagar_tarefa', casa: CASA });
     const v = await N.executar(ctx(b), 'ver_registro', {});
     expect(v.structuredContent.registro[0].pode_desfazer).toBe(true);
     expect((await N.executar(ctx(b), 'desfazer', {})).isError).toBe(true); // sem confirmado
@@ -415,6 +438,15 @@ describe('executar: desfazer', () => {
     const de = await N.executar(ctx(b), 'desfazer', { registro_id: '00000000-0000-4000-8000-000000000000', confirmado: true });
     expect(de.isError).toBe(true);
     expect(b.tabelas.h2_registro.find(x => x.id === id)!.desfeito_em).toBeTruthy();
+  });
+  test('o desfazer só roda na casa da mudança', async () => {
+    const b = bancoFalso(base({ tasks: [tarefa(T1, 'A')], h2_registro: [{ id: T4, owner_id: EU, resumo: 'Mudou o plano', desfazer: { bloco: 'apagar_tarefa', args: { tarefa_id: T1 }, casa: OUTRA }, desfeito_em: null }] }));
+    const c = { ...ctx(b), casas: [{ id: CASA, name: 'Casa' }, { id: OUTRA, name: 'Praia' }] };
+    const r = await N.executar(c, 'desfazer', { confirmado: true });
+    expect(r.isError).toBe(true);
+    expect(textoDe(r)).toContain('Praia');
+    expect(b.tabelas.tasks).toHaveLength(1);
+    expect(b.tabelas.h2_registro[0].desfeito_em).toBeNull();
   });
   test('o desfazer só roda bloco do conector', () => {
     expect(N.voltaValida({ bloco: 'apagar_tarefa', args: {} })).toBe(true);

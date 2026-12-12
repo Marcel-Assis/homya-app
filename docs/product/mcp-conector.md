@@ -32,6 +32,7 @@ Ordem de cada chamada: login → flag → freio (120/min) → casa → `executar
 - **Confirmação:** editar, apagar, pagar e concluir pedem `confirmado=true` depois do sim. Em massa (3 ou mais mudanças numa chamada,
   ou tirar 3 ou mais itens de uma lista) a primeira chamada só devolve a **prévia e um código**; o código muda se a lista mudar e vale
   de 15 a 30 minutos. Não é senha: prova que a pessoa viu aquela lista.
+- **Desfazer:** só volta na mesma casa da mudança (com duas casas, nunca volta o plano de uma na outra) e nunca duas vezes.
 - **Registro (auditoria):** toda gravação vai para `h2_registro` (sem o texto da conversa; guarda as 200 mais recentes). `ver_registro` mostra.
 - **Idempotência:** `chave_pedido` repetida devolve a resposta guardada (24 h). Sem chave, o aviso de duplicado evita a maioria dos repetidos.
 - **Freio:** 120 chamadas por minuto por pessoa (`h2_ritmo`).

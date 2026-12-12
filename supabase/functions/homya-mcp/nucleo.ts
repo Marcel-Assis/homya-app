@@ -121,8 +121,12 @@ const DUPLICAVEIS = ["criar_tarefa", "criar_compromisso", "criar_conta", "anotar
 /** Os que anunciam a chave do pedido (aceita em qualquer mudança; anunciar em todas custaria tokens). */
 const COM_CHAVE = [...DUPLICAVEIS, "fazer_varios", "trocar_lista", "pagar_conta", "registrar_compra", "abastecer"];
 const CHAVE = { type: "string", maxLength: 80, description: "id único deste pedido (8 a 80 letras): repetido, devolve a mesma resposta sem fazer de novo" };
-/** As leituras com lista que ganham páginas. */
-const PAGINAVEIS = ["ver_tarefas", "ver_anotacoes", "buscar", "ver_gastos", "ver_contas", "ver_mural", "ver_filmes", "ver_registro", "ver_em_casa"];
+/** As leituras com lista que ganham páginas, e o campo da lista que pagina (escolhido por bloco: ver_gastos tem por_tipo antes de gastos). */
+export const CAMPO_DA_PAGINA: Record<string, string> = {
+  ver_tarefas: "tarefas", ver_anotacoes: "anotacoes", buscar: "achados", ver_gastos: "gastos", ver_contas: "contas",
+  ver_mural: "recados", ver_filmes: "para_ver", ver_registro: "registro", ver_em_casa: "produtos",
+};
+const PAGINAVEIS = Object.keys(CAMPO_DA_PAGINA);
 
 /** Todos os blocos do conector: os de sempre (blocos.ts), os da camada comum e os dos módulos novos. Cópia: o chat da Mya segue com FERRAMENTAS. */
 export const FERRAMENTAS_MCP: Ferramenta[] = [...FERRAMENTAS, ...FERRAMENTAS_NUCLEO, ...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA].map(f => {
@@ -247,11 +251,11 @@ async function jaExiste(c: Ctx, bloco: string, a: Json): Promise<{ id: string; r
 /* ---------------- páginas e filtros ---------------- */
 
 /** A lista da resposta: o 1º campo lista do structuredContent e as linhas "- " do texto, quando batem um a um. */
-function partesDaLista(r: Resultado): { campo: string; itens: unknown[]; cabeca: string[]; linhas: string[]; pe: string[] } | null {
+function partesDaLista(r: Resultado, pedido?: string): { campo: string; itens: unknown[]; cabeca: string[]; linhas: string[]; pe: string[] } | null {
   const s = r.structuredContent as Json | undefined;
   if (!s || typeof s !== "object") return null;
-  const campo = Object.keys(s).find(k => Array.isArray(s[k]));
-  if (!campo) return null;
+  const campo = pedido ?? Object.keys(s).find(k => Array.isArray(s[k]));
+  if (!campo || !Array.isArray(s[campo])) return null;
   const todas = (r.content[0]?.text ?? "").split("\n");
   const primeira = todas.findIndex(l => l.startsWith("- "));
   let ultima = primeira;
@@ -261,14 +265,21 @@ function partesDaLista(r: Resultado): { campo: string; itens: unknown[]; cabeca:
   if (linhas.length !== itens.length) return { campo, itens, cabeca: todas, linhas: [], pe: [] };
   return { campo, itens, cabeca: todas.slice(0, Math.max(primeira, 0)), linhas, pe: primeira < 0 ? [] : todas.slice(ultima + 1) };
 }
+/** Uma linha curta com os valores simples do item (para a página quando o texto do bloco não serve). */
+export const linhaDoItem = (x: unknown) => (x && typeof x === "object"
+  ? Object.entries(x as Json).filter(([, v]) => v !== null && v !== "" && ["string", "number", "boolean"].includes(typeof v)).map(([k, v]) => (k === "id" ? `id ${v}` : String(v))).join(" · ")
+  : String(x));
 function remontar(r: Resultado, p: NonNullable<ReturnType<typeof partesDaLista>>, idx: number[], extra: Json, nota: string): Resultado {
   const s = { ...(r.structuredContent as Json), [p.campo]: idx.map(i => p.itens[i]), ...extra };
-  const corpo = p.linhas.length ? [...p.cabeca, ...idx.map(i => p.linhas[i]), ...p.pe].join("\n") : p.cabeca.join("\n");
+  // quando o texto do bloco não tem uma linha por item (ex.: ver_gastos corta em 40), o texto da página sai dos próprios itens
+  const corpo = p.linhas.length
+    ? [...p.cabeca, ...idx.map(i => p.linhas[i]), ...p.pe].join("\n")
+    : [p.cabeca[0] ?? "", ...idx.map(i => `- ${linhaDoItem(p.itens[i])}`)].join("\n");
   return { ...r, content: [{ type: "text", text: corpo + (nota ? `\n${nota}` : "") }], structuredContent: s };
 }
 /** ver_tarefas: quem faz e prazo, nas abertas (sobre o que o bloco já leu). */
 export function filtrarTarefas(r: Resultado, quem: unknown, prazoAte: unknown): Resultado {
-  const p = partesDaLista(r);
+  const p = partesDaLista(r, "tarefas");
   if (!p || (quem === undefined && prazoAte === undefined)) return r;
   const q = typeof quem === "string" && quem.trim() ? normalizar(quem) : null;
   const ate = typeof prazoAte === "string" && /^\d{4}-\d{2}-\d{2}$/.test(prazoAte) ? prazoAte : null;
@@ -279,9 +290,9 @@ export function filtrarTarefas(r: Resultado, quem: unknown, prazoAte: unknown): 
   }).map(([, i]) => i);
   return remontar(r, p, idx, {}, `(${idx.length} com o filtro)`);
 }
-export function paginar(r: Resultado, pagina: unknown, porPagina: unknown): Resultado {
+export function paginar(r: Resultado, pagina: unknown, porPagina: unknown, campo?: string): Resultado {
   if (r.isError) return r;
-  const p = partesDaLista(r);
+  const p = partesDaLista(r, campo);
   if (!p) return r;
   const por = Number.isInteger(porPagina) && (porPagina as number) >= 1 && (porPagina as number) <= 100 ? (porPagina as number) : POR_PAGINA_PADRAO;
   const total = p.itens.length, paginas = Math.max(1, Math.ceil(total / por));
@@ -336,7 +347,9 @@ export async function executar(c: Ctx, nome: string, args: Json, topo = true): P
   // sem a v223 (ou outro erro na tabela), segue sem a chave: o aviso de duplicado ainda protege
   const r = await executarSemChave(c, nome, sem, topo);
   if (!error) {
-    if (r.isError) await c.db.from("h2_pedidos").delete().eq("owner_id", c.eu).eq("chave", chave_pedido); // errou: pode tentar de novo
+    // errou, ou só devolveu a prévia (falta o sim com o código): a chave fica livre para o pedido de verdade
+    const previa = (r.structuredContent as { previa?: unknown } | undefined)?.previa === true;
+    if (r.isError || previa) await c.db.from("h2_pedidos").delete().eq("owner_id", c.eu).eq("chave", chave_pedido);
     else await c.db.from("h2_pedidos").update({ resposta: { content: [{ type: "text", text: (r.content[0]?.text ?? "").slice(0, 4000) }], isError: false } }).eq("owner_id", c.eu).eq("chave", chave_pedido);
   }
   return r;
@@ -347,7 +360,7 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   let a: Json = resto;
   if (nome === "fazer_varios") return topo ? await fazerVarios(c, a) : texto("fazer_varios não entra dentro de outro fazer_varios.", true) as Resultado;
   if (nome === "trocar_lista") return await trocarLista(c, a);
-  if (nome === "ver_registro") return paginar(await verRegistro(c, a), pagina, por_pagina);
+  if (nome === "ver_registro") return paginar(await verRegistro(c, a), pagina, por_pagina, "registro");
   if (nome === "desfazer") return await desfazer(c, a);
   if (!NOMES_MCP.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
   const achado = await resolverNomes(c, nome, a);
@@ -367,11 +380,12 @@ async function executarSemChave(c: Ctx, nome: string, args: Json, topo: boolean)
   if (muda && !r.isError && linha && volta) {
     try {
       const v = typeof volta === "function" ? await volta() : volta;
-      if (v) await c.db.from("h2_registro").update({ desfazer: v }).eq("id", linha).eq("owner_id", c.eu);
+      // a casa vai junto: o desfazer só roda na mesma casa (com duas casas, nunca volta o plano da A na B)
+      if (v) await c.db.from("h2_registro").update({ desfazer: { ...v, casa: c.casa } }).eq("id", linha).eq("owner_id", c.eu);
     } catch { /* sem a v223, a mudança vale sem o Desfazer */ }
   }
   if (nome === "ver_tarefas") r = filtrarTarefas(r, quem, prazo_ate);
-  if (PAGINAVEIS.includes(nome)) r = paginar(r, pagina, por_pagina);
+  if (PAGINAVEIS.includes(nome)) r = paginar(r, pagina, por_pagina, CAMPO_DA_PAGINA[nome]);
   return r;
 }
 
@@ -557,7 +571,11 @@ async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
   if (!linha) return texto("Não achei nada para desfazer.", true) as Resultado;
   if (linha.desfeito_em) return texto(`"${linha.resumo}" já foi desfeito.`, true) as Resultado;
   if (!voltaValida(linha.desfazer)) return texto(`"${linha.resumo}" não tem como desfazer por aqui.`, true) as Resultado;
-  const v = linha.desfazer as { bloco: string; args: Json };
+  const v = linha.desfazer as { bloco: string; args: Json; casa?: unknown };
+  if (v.casa !== c.casa) {
+    const nome = c.casas.find(x => x.id === v.casa)?.name;
+    return texto(nome ? `"${linha.resumo}" foi na casa "${nome}": peça o desfazer com casa="${nome}".` : `"${linha.resumo}" não foi nesta casa: não dá para desfazer daqui.`, true) as Resultado;
+  }
   // marca antes de voltar: duas chamadas juntas não desfazem duas vezes
   const { data: marcada } = await c.db.from("h2_registro").update({ desfeito_em: new Date().toISOString() }).eq("id", linha.id).eq("owner_id", c.eu).is("desfeito_em", null).select("id");
   if (!marcada?.length) return texto(`"${linha.resumo}" já foi desfeito.`, true) as Resultado;
