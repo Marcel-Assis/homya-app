@@ -78,7 +78,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (114)
+## Janelas, páginas montadas e formulários (116)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -90,11 +90,12 @@
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
-| `FormHabito` | `src/components/eu/FormHabito.tsx:57` | `P-HABITO-COR`, `habitos.criar` |
+| `FormHabito` | `src/components/eu/FormHabito.tsx:58` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
 | `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:117` | sem uso (possível código morto) |
 | `Janela` | `src/components/ui/Janela.tsx:27` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:162` | `carro.abastecer` |
+| `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
@@ -105,7 +106,7 @@
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
 | `JanelaConta` | `src/components/dinheiro/Janelas.tsx:100` | `dinheiro.contas` |
-| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:10` | `casa.convidar` |
+| `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:12` | `casa.convidar` |
 | `JanelaDivisao` | `src/components/dinheiro/Plano.tsx:65` | `dinheiro.plano` |
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
@@ -138,12 +139,13 @@
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:632` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
+| `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1571` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:52` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
-| `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:41` | `remedios` |
+| `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1331` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:181` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |

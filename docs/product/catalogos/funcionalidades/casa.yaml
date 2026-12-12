@@ -49,9 +49,9 @@ funcionalidades:
   - id: casa.convidar
     nome: Convidar para a casa
     aliases: [convite, link de convite]
-    descricao: O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026).
+    descricao: 'Convite com motivo (Gus 12/12/2026, print c1, DEC-M-104): a conta sem dono no Hoje, numa casa que ainda só tem você, oferece "Chamar alguém" ("para dividir a luz"); a mensagem nunca leva nada das contas, só quem chama, o código e o link (mensagemDoConvite), e sai pelo WhatsApp ou copiada. O link https://homya.app/?convite= abre o app instalado (iPhone pelo apple-app-site-association; Android pelo assetlinks.json com a SHA-256 da chave de assinatura da Play e o intentFilters do app.json, desde 07/12/2026).'
     arquivos: [public/.well-known/apple-app-site-association, public/.well-known/assetlinks.json]
-    simbolos: [src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora, src/dados/convite.ts#pedirConvite, src/dados/convite.ts#abrirConvite, src/dados/conviteLink.ts#useConviteDoLink, src/dados/regras/link.ts#conviteDoLink]
+    simbolos: [src/dados/regras/boasvindas.ts#mensagemDoConvite, src/dados/regras/boasvindas.ts#comArtigo, src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora, src/dados/convite.ts#pedirConvite, src/dados/convite.ts#abrirConvite, src/dados/conviteLink.ts#useConviteDoLink, src/dados/regras/link.ts#conviteDoLink]
     regras_estado: nao-verificado
     estado: implementada
   - id: casa.moradores

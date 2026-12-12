@@ -1753,3 +1753,17 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se o Mural perder uso depois de sair do alto da Casa.
+- id: DEC-M-104
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): prints e1-e3, c1, a1 e s1 (project-files/p0-avaliacao/prints); Gus "no compartilhar nao coloque a conta" e depois "de resto ok, rodei o sql"'
+  texto: 'Entrada em 3 telas: (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (a Abertura de cinco cartões sai); (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito ou tocado) e se mora sozinho(a), e "Montar a casa" cria a casa com um nome pronto; (3) "A casa está pronta", com quem paga cada conta (Eu pago, Meio a meio) e "Chamar quem mora comigo". Cor, avisos e o presente ficam para depois, no Hoje. O convite diz o motivo e a mensagem nunca leva nada das contas, só quem chama, o código e o link. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; nos primeiros 7 dias o aviso do alto do Hoje espera esse momento. Ciclo, humor e remédios pedem o aceite de dados de saúde antes do primeiro (v220); tirar o aceite em Seu perfil apaga esses dados.'
+  modulos:
+  - onboarding
+  - casa
+  - perfil
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.

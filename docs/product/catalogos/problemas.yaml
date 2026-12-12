@@ -226,10 +226,9 @@ problemas:
   - remedios
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
-  revalidado_em: '2026-12-12'
-  nota: "R1 (24/11): a parte técnica (dieta e hábitos de saúde nascendo \"Só eu\") foi corrigida com IA-020 e IA-050. O consentimento próprio para dado sensível (LGPD art. 11) é decisão de produto e jurídica: continua aberto."
-  verificado_em: 35ebd24
+  estado_na_main: corrigido
+  nota: "R1 (24/11): a parte técnica (dieta e hábitos de saúde nascendo \"Só eu\") foi corrigida com IA-020 e IA-050. 12/12/2026 (P0 da avaliação, DEC-M-104, print s1): ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (useLiberadoSaude em src/dados/aceiteSaude.ts); o aceite fica no banco com a data (private.aceites, set_aceite_saude, v220) e tirar o aceite em Seu perfil apaga esses dados. O banco também recusa criar ciclo, humor ou remédio sem o aceite (gatilhos em goals e tasks, v220), venha do app, da Mya ou do conector; o aceite guardado no aparelho é conferido com o banco quando há internet. Falta: quem já tinha esses dados antes de 12/12 só vê o pedido ao criar outro ou mudar um remédio."
+  verificado_em: 248753d
   oportunidade: EVO-F-011
   equivale_a: IA-020
 - id: F-012

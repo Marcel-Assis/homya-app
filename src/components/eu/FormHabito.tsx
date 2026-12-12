@@ -1,6 +1,7 @@
 /* O formulário do hábito (objSheet e o form de cada pronto no PWA): o quê → quanto → quando → quem vê → por quê. As regras e as
    frases de erro moram em montarHabito (sem tela); aqui só os campos, na ordem certa, e a frase embaixo do campo que errou.
    Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
+import { useLiberadoSaude } from '@/dados/aceiteSaude';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
@@ -55,6 +56,9 @@ export type RascunhoHabito = { aoPronto: (f: Form, agenda: boolean) => void; age
 type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void; rascunho?: RascunhoHabito };
 
 export function FormHabito(p: Props) {
+  /* ciclo ou humor novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" volta */
+  const liberado = useLiberadoSaude(!p.g && (p.kind === 'cycle' || p.kind === 'mood') ? (p.kind === 'cycle' ? 'ciclo' : 'humor') : null, () => p.aoFim(null));
+  if (!liberado) return null;
   if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} rascunho={p.rascunho?.dieta} />;
   return <FormComum {...p} />;
 }

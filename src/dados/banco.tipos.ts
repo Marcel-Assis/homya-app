@@ -3824,6 +3824,7 @@ export type Database = {
     }
     Functions: {
       abrir_presente: { Args: never; Returns: Json }
+      aceite_saude: { Args: never; Returns: Json }
       add_repeat_items: { Args: never; Returns: undefined }
       add_repeat_others: { Args: never; Returns: undefined }
       admin_canal: {
@@ -4844,6 +4845,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_aceite_saude: { Args: { p_aceito: boolean }; Returns: number }
       set_away: { Args: { p_until: string }; Returns: Json }
       set_como_conheceu: { Args: { p_resposta: string }; Returns: undefined }
       set_completion_minutes: {

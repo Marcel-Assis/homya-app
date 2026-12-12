@@ -28,13 +28,13 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (8 arquivos, 1016 linhas)
+## Código (8 arquivos, 997 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/entrar.tsx` | 391 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
+| `src/app/entrar.tsx` | 372 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
 | `src/dados/sessao.tsx` | 255 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 180 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, erroDeConfiguracaoDoGoogle, appleNoAparelho, … |
 | `src/components/RecuperarSenha.tsx` | 59 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |

@@ -194,6 +194,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   (a `Tela` e a `TelaSeda` já passam). Todo `Modal` leva `statusBarTranslucent` e `navigationBarTranslucent`, e a folha cheia desce o topo com `topoNoAndroid(insets.top)`.
 
 ## Movimento, gestos e avisos
+- **Pedir na hora em que faz sentido** (Gus 12/12/2026, DEC-M-104): permissão e aceite não aparecem na entrada. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; o aceite de dados de saúde, ao abrir o primeiro ciclo, humor ou remédio. A entrada tem 3 telas (entrar · o que resolver e o que a casa tem · a casa pronta); cor, avisos e o presente ficam para depois.
+- **Convite com motivo e sem dados** (Gus 12/12/2026): "Chamar alguém" diz por quê ("para dividir a luz"); a mensagem leva só quem chama, o código e o link, nunca valores ou contas.
 
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,
