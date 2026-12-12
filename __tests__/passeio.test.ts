@@ -6,7 +6,7 @@ const abas = Object.keys(PASSEIOS) as (keyof typeof PASSEIOS)[];
 
 describe('passeio das abas', () => {
   it('as 5 abas têm passeio, cada um com 2 ou 3 passos', () => {
-    expect(abas.sort()).toEqual(['casa', 'compras', 'dinheiro', 'eu', 'hoje']);
+    expect([...abas].sort((a, b) => a.localeCompare(b))).toEqual(['casa', 'compras', 'dinheiro', 'eu', 'hoje']);
     for (const a of abas) expect(PASSEIOS[a].passos.length).toBeGreaterThanOrEqual(2), expect(PASSEIOS[a].passos.length).toBeLessThanOrEqual(3);
   });
 

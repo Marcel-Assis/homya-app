@@ -6002,7 +6002,7 @@
    ]
   },
   "src/dados/regras/passeios.ts": {
-   "modulo": null,
+   "modulo": "onboarding",
    "funcionalidades": [
     "onboarding.guias-seda"
    ]
