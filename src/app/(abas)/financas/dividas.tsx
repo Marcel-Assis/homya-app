@@ -11,6 +11,8 @@ import { useRouter } from 'expo-router';
 import { BotaoSeda, Campo, CartaoVidro, DeslizarSeda, DivisorSeda, JanelaSeda, LinhaPorta, LinhaSeda, Pilula, PilulasEscolha, SecaoSeda, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
+import { useDados } from '@/dados/dados';
+import { gruposDeParcelas, parcelasPorMes } from '@/dados/regras/parcelas';
 import { lerValor } from '@/dados/regras/compras';
 import { faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, nomeDoMesLivre, nuncaAcaba, simular, somaDasMinimas, tomDaOrdem, type Ordem } from '@/dados/regras/dividas';
 import { brl, mesChave, nomeMes, somarMeses } from '@/lib/datas';
@@ -32,7 +34,24 @@ export default function PaginaDividas() {
   const { coach, mudarCoach } = useCoach();
   const { cores } = useSeda();
   const aviso = useAviso();
+  const router = useRouter();
+  const { dados, eu } = useDados();
   const k = mesChave();
+  /* as compras parceladas no cartão (lote 1b): a porta para a página delas */
+  const nParc = useMemo(() => gruposDeParcelas(dados.gastos, eu ?? '', k).length, [dados.gastos, eu, k]);
+  const proxParc = useMemo(() => parcelasPorMes(dados.gastos, eu ?? '', k, 1)[0], [dados.gastos, eu, k]);
+  const portaParcelas = (
+    <CartaoVidro>
+      <LinhaPorta
+        faixa="alerta"
+        titulo="Parcelas no cartão"
+        detalhe={nParc ? `${nParc} ${nParc === 1 ? 'compra parcelada' : 'compras parceladas'}` : 'compras em vezes'}
+        valor={proxParc.v ? brl(proxParc.v) : undefined}
+        abaixo={proxParc.v ? `em ${nomeMes(proxParc.k).slice(0, 3)}` : undefined}
+        aoTocar={() => router.push('/financas/parcelas')}
+      />
+    </CartaoVidro>
+  );
   const ordem: Ordem = coach.ordem === 'menor' ? 'menor' : 'juros';
   const faixa = useMemo(() => faixaDoDeslizar(dividas), [dividas]);
   const salvo = Number(coach.porMes) || 0;
@@ -73,6 +92,7 @@ export default function PaginaDividas() {
               <BotaoSeda titulo="Anotar uma dívida" onPress={() => setAberta({ d: null })} />
             </View>
           </CartaoVidro>
+          {nParc ? portaParcelas : null}
         </View>
         <JanelaDivida alvo={aberta} aoFechar={() => setAberta(null)} aoSalvar={(f, d) => (setAberta(null), aviso(d ? `${f.nome} salva` : `${f.nome} anotada`, { desfazer: salvarDivida(f, d) }))} />
       </Tela>
@@ -180,6 +200,7 @@ export default function PaginaDividas() {
             })}
           </CartaoVidro>
         </SecaoSeda>
+        {portaParcelas}
         <Text style={[s.nota, { color: cores['texto-suave'] }]}>
           O Homya faz as contas com os juros que você escreveu. É uma ajuda para se organizar, não uma orientação financeira.
         </Text>

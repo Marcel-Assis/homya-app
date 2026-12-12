@@ -397,3 +397,33 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.parcelas-cartao
+    nome: Compras parceladas e Parcelas no cartão
+    aliases: [parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono]
+    descricao: 'Ao anotar um gasto, Como pagou (Pix, Débito ou Cartão); no Cartão, as vezes são livres (− e + ou escrever, até 120) e o valor de cada parcela pode ser escrito para quem paga com juros. Antes de anotar, o efeito: o mês que vem passa a ter quanto de parcelas. A página Parcelas no cartão mostra quanto dos próximos meses já tem dono, as barras mês a mês, o aviso do mês mais pesado e cada compra com quanto falta (tela n1/n2, Gus 12/12/2026 10:15Z, DEC-M-087).'
+    onde: Novo gasto (Finanças, o +); Finanças › Dívidas › Parcelas no cartão (/financas/parcelas)
+    simbolos: ["src/app/(abas)/financas/parcelas.tsx#PaginaParcelas", src/dados/financas.ts#useParcelas, src/dados/regras/parcelas.ts#valoresDasParcelas, src/dados/regras/parcelas.ts#gruposDeParcelas, src/dados/regras/parcelas.ts#parcelasPorMes, src/dados/regras/parcelas.ts#efeitoDaCompra, src/components/ui/PortasSeda.tsx#VezesSeda]
+    regras:
+    - regra: 'A compra em n vezes vira n gastos, um por mês no dia da compra (o último dia no mês mais curto), com expenses.parcela = {g, i, n} (v217) e o nome com "(i/n)"; pago com o cartão, cada parcela entra na fatura do mês dela.'
+      evidencia: src/dados/financas.ts#useParcelas
+    - regra: Sem valor de parcela escrito, o total é dividido e os centavos que sobram vão na primeira; com valor escrito (juros), todas têm esse valor e a janela mostra o total e quanto passa do à vista.
+      evidencia: src/dados/regras/parcelas.ts#valoresDasParcelas
+    - regra: Tudo pode ser mudado depois (DEC-M-086) - cada parcela abre como qualquer gasto; a compra muda o nome de todas e o valor das que faltam, ou apaga as que faltam, com Desfazer. Compra parcelada não se divide na janela (para dividir, anota à vista).
+      evidencia: "src/app/(abas)/financas/parcelas.tsx#PaginaParcelas"
+    - regra: Pix e Débito gravam igual (na hora); só o Cartão guarda o cartão e as vezes.
+      evidencia: src/components/dinheiro/Janelas.tsx#FormGasto
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.pode-gastar-hoje
+    nome: Pode gastar hoje
+    aliases: [pode gastar hoje, quanto posso gastar, por dia, até o salário]
+    descricao: 'No mês atual, com renda e sobra prevista, o número principal de Finanças é quanto dá para gastar por dia até a próxima entrada de renda de dia certo (ou o fim do mês), com o total desses dias; "como calculo" abre a conta da sobra; "Falta pagar" fica na porta O mês (tela n3, Gus 12/12/2026 10:15Z, DEC-M-087).'
+    onde: aba Finanças, cartão do alto
+    simbolos: [src/dados/regras/parcelas.ts#podeGastarHoje, "src/app/(abas)/financas.tsx#Financas"]
+    regras:
+    - regra: Por dia = o que vai sobrar no fim do mês dividido pelos dias que faltam, hoje incluído (arredondado para baixo no centavo); "até" = a próxima parte de uma fonte de dia certo depois de hoje (o dia útil já ajustado).
+      evidencia: src/dados/regras/parcelas.ts#podeGastarHoje
+    - regra: Sem renda, com a sobra zerada ou negativa, num mês que passou ou na vista de dependente, volta o cartão de antes (Falta pagar / Vai faltar).
+      evidencia: "src/app/(abas)/financas.tsx#Financas"
+    regras_estado: lido-no-codigo
+    estado: implementada

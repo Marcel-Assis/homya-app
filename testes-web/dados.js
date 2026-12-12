@@ -50,6 +50,9 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         dados.extras = [[1, 700], [2, 900], [3, 800]].map(([n, amount]) => ({ id: 'x' + n, user_id: uid, title: 'Freelas', amount, currency: null, month: mk(-n), recurring: false, private: false, source: 's3', created_at: mk(-n) + 'T12:00:00Z' })); dados.aportes = [];
         dados.partes = [{ id: 'sh1', bill_id: 'a2', month: mes, user_id: 'ma', amount: 325, paid_on: mes.slice(0, 8) + '09' }, { id: 'sh2', bill_id: 'a2', month: ant, user_id: uid, amount: 650, paid_on: ant.slice(0, 8) + '10' }];
         dados.gastos[3] = { ...dados.gastos[3], split: true };
+        /* compras parceladas no cartão (Finanças completa, lote 1b): TV 10x com 7 faltando, Celular 6x com 2 faltando */
+        const parc = (gid, nome, n, i0, v) => Array.from({ length: n }, (_, j) => j + 1).filter(i => i >= i0 - 2).map(i => { const m = mk(i - i0); return { id: `${gid}${i}`, user_id: uid, title: `${nome} (${i}/${n})`, amount: v, category: 'Casa', day: m.slice(0, 8) + '08', private: true, bill_id: null, created_at: at(9), parcela: { g: gid, i, n } }; });
+        dados.gastos.push(...parc('tv', 'TV', 10, 4, 150), ...parc('ce', 'Celular', 6, 5, 150), ...parc('ge', 'Geladeira', 12, 6, 170));
         dados.acertos = [];
         dados.membros = [{ user_id: uid, display_name: 'Gus', avatar: null, role: 'adult', pix: 'gus@exemplo.com' }, { user_id: 'ma', display_name: 'Marcel', avatar: null, role: 'adult', pix: '11999990000' }];
         dados.carros = [{ id: 'car', name: 'Gol', active: true, private: false, kind: 'car', budget: 40, budget_unit: 'l', budget_period: 'week', created_by: uid }];

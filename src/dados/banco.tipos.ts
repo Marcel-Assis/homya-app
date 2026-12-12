@@ -757,6 +757,7 @@ export type Database = {
           day: string
           household_id: string
           id: string
+          parcela: Json | null
           pocket: string | null
           private: boolean
           review: Json | null
@@ -776,6 +777,7 @@ export type Database = {
           day: string
           household_id: string
           id?: string
+          parcela?: Json | null
           pocket?: string | null
           private?: boolean
           review?: Json | null
@@ -795,6 +797,7 @@ export type Database = {
           day?: string
           household_id?: string
           id?: string
+          parcela?: Json | null
           pocket?: string | null
           private?: boolean
           review?: Json | null

@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (74)
+## Rotas (75)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -54,13 +54,14 @@
 | `/eu/plus` | `src/app/(abas)/eu/plus.tsx` | plus | `plus` |
 | `/eu/rotina` | `src/app/(abas)/eu/rotina/index.tsx` | rotina | `rotina` |
 | `/eu/semana` | `src/app/(abas)/eu/semana.tsx` | habitos | `habitos.semana` |
-| `/financas` | `src/app/(abas)/financas.tsx` | dinheiro | `dinheiro`, `dinheiro.seda` |
+| `/financas` | `src/app/(abas)/financas.tsx` | dinheiro | `dinheiro`, `dinheiro.pode-gastar-hoje`, `dinheiro.seda` |
 | `/financas/bolsos` | `src/app/(abas)/financas/bolsos.tsx` | dinheiro | `dinheiro.bolsos` |
 | `/financas/categoria/[k]` | `src/app/(abas)/financas/categoria/[k].tsx` | dinheiro | `dinheiro.gastos` |
 | `/financas/dividas` | `src/app/(abas)/financas/dividas.tsx` | dinheiro | `dinheiro.dividas-rota` |
 | `/financas/gastos` | `src/app/(abas)/financas/gastos.tsx` | dinheiro | `dinheiro.gastos` |
 | `/financas/objetivo/[id]` | `src/app/(abas)/financas/objetivo/[id].tsx` | dinheiro | `dinheiro.guardar` |
 | `/financas/objetivos` | `src/app/(abas)/financas/objetivos.tsx` | dinheiro | `dinheiro.caminho` |
+| `/financas/parcelas` | `src/app/(abas)/financas/parcelas.tsx` | dinheiro | `dinheiro.parcelas-cartao` |
 | `/financas/renda` | `src/app/(abas)/financas/renda.tsx` | dinheiro | `dinheiro.renda-fontes` |
 | `/habito/[id]` | `src/app/(abas)/habito/[id]/index.tsx` | habitos | `habitos.dieta`, `habitos.pagina` |
 | `/habito/[id]/[ex]` | `src/app/(abas)/habito/[id]/[ex].tsx` | habitos.treino | `habitos.treino` |
@@ -81,7 +82,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (117)
+## Janelas, páginas montadas e formulários (118)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -101,27 +102,27 @@
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
-| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1605` | `carro.gastos` |
+| `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1669` | `carro.gastos` |
 | `JanelaCodigo` | `src/components/compras/CodigoDeBarras.tsx:16` | `compras.codigodebarras` |
 | `JanelaColarExtrato` | `src/components/dinheiro/Planilha.tsx:49` | `dinheiro.planilha` |
 | `JanelaComida` | `src/components/eu/EspacoSeda.tsx:152` | `habitos.seda` |
 | `JanelaComodo` | `src/components/casa/Janelas.tsx:214` | `casa.comodos` |
 | `JanelaCompromisso` | `src/components/tarefas/JanelaCompromisso.tsx:19` | `agenda` |
-| `JanelaConta` | `src/components/dinheiro/Janelas.tsx:100` | `dinheiro.contas` |
+| `JanelaConta` | `src/components/dinheiro/Janelas.tsx:103` | `dinheiro.contas` |
 | `JanelaConvidarAgora` | `src/components/casa/ConvidarAgora.tsx:10` | `casa.convidar` |
 | `JanelaDivisao` | `src/components/dinheiro/Plano.tsx:65` | `dinheiro.plano` |
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
 | `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:137` | `perfil` |
 | `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:15` | `compras.lista.emcasa` |
-| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1455` | `dinheiro.renda` |
+| `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1519` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:49` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
 | `JanelaFale` | `src/components/eu/Ajuda.tsx:204` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
-| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1021` | `dinheiro.gastos` |
-| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:808` | `dinheiro.gastos` |
+| `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1024` | `dinheiro.gastos` |
+| `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:811` | `dinheiro.gastos` |
 | `JanelaHabito` | `src/components/eu/JanelaHabito.tsx:38` | `habitos.criar` |
 | `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:235` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
@@ -139,15 +140,15 @@
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:274` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:144` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
-| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:615` | `dinheiro.contas.pagar` |
+| `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:618` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
-| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1554` | `dinheiro.contas.dividir` |
+| `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1618` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:51` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:41` | `remedios` |
-| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1314` | `dinheiro.renda` |
+| `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1378` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:181` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |
@@ -178,7 +179,7 @@
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
-| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:30` | `dinheiro.dividas-rota` |
+| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:32` | `dinheiro.dividas-rota` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |
@@ -192,6 +193,7 @@
 | `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:23` | `casa.nacasa` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
+| `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:79` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |

@@ -9,7 +9,8 @@ import { gravarLinha, novoId } from './fila';
 import { centavos } from './regras/partes';
 import { fontesDaRendaAntiga, lerFontes, rendaCerta, type Fonte } from './regras/renda';
 import { cfgDaDivida, type Divida, type Ordem } from './regras/dividas';
-import type { Extra } from './regras/dinheiro';
+import type { Extra, Gasto } from './regras/dinheiro';
+import { diaDaParcela, lerParcela, nomeDaParcela } from './regras/parcelas';
 import type { Objetivo } from './regras/guardar';
 
 /* ---------- as fontes de renda ---------- */
@@ -150,4 +151,119 @@ export function useDividas() {
     [eu, casaId, mudar],
   );
   return { dividas, quitadas, salvarDivida, prog };
+}
+
+/* ---------- as compras parceladas (lote 1b, Gus 12/12/2026 10:15Z) ----------
+   Uma compra em n vezes vira n gastos, um por mês, com expenses.parcela = {g, i, n} (v217). Pago com o cartão, cada parcela
+   cai na fatura do mês dela. Tudo pode ser mudado depois: cada parcela abre como qualquer gasto, e o grupo muda inteiro
+   (nome, valor das que faltam) ou apaga as que faltam, sempre com o Desfazer. */
+export type NovaParcelada = Pick<Gasto, 'title' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'pocket' | 'bill_id'>>;
+
+export function useParcelas() {
+  const { dados, eu, casaId, mudar } = useDados();
+
+  const voltarLinhas = useCallback(
+    (antes: Gasto[]) => {
+      if (!casaId) return;
+      const ids = new Set(antes.map(x => x.id));
+      mudar(d => ({ ...d, gastos: [...antes, ...d.gastos.filter(x => !ids.has(x.id))] }));
+      for (const x of antes) {
+        const { id, title, amount, day, bill_id } = x;
+        gravarLinha('expenses', { id }, { patch: { title, amount, day, bill_id: bill_id ?? null } }, casaId);
+      }
+    },
+    [casaId, mudar],
+  );
+
+  /* anota as n parcelas de uma vez (valores[i] é a parcela i+1) */
+  const anotarParcelado = useCallback(
+    (base: NovaParcelada, valores: number[]) => {
+      if (!eu || !casaId || valores.length < 2) return () => {};
+      const g = novoId(),
+        n = valores.length,
+        agora = new Date().toISOString();
+      const linhas: Gasto[] = valores.map((v, k) => ({
+        bill_id: null,
+        ...base,
+        id: novoId(),
+        user_id: eu,
+        title: nomeDaParcela(base.title, k + 1, n),
+        amount: centavos(v),
+        day: diaDaParcela(base.day, k + 1),
+        created_at: agora,
+        parcela: { g, i: k + 1, n },
+      }));
+      mudar(d => ({ ...d, gastos: [...linhas, ...d.gastos] }));
+      for (const x of linhas)
+        gravarLinha(
+          'expenses',
+          { id: x.id },
+          {
+            ins: {
+              household_id: casaId,
+              user_id: eu,
+              title: x.title,
+              amount: x.amount,
+              category: x.category,
+              day: x.day,
+              private: x.private,
+              ...(x.pocket ? { pocket: x.pocket } : {}),
+              bill_id: x.bill_id ?? null,
+              parcela: x.parcela as { g: string; i: number; n: number },
+            },
+          },
+          casaId,
+        );
+      return () => {
+        const ids = new Set(linhas.map(x => x.id));
+        mudar(d => ({ ...d, gastos: d.gastos.filter(x => !ids.has(x.id)) }));
+        for (const x of linhas) gravarLinha('expenses', { id: x.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* as parcelas de um grupo do mês k em diante (só as suas) */
+  const doGrupo = useCallback(
+    (g: string, k: string) => dados.gastos.filter(x => x.user_id === eu && x.day >= k && lerParcela(x.parcela)?.g === g),
+    [dados.gastos, eu],
+  );
+
+  /* muda o nome de todas e o valor das que faltam (do mês k em diante) */
+  const mudarGrupo = useCallback(
+    (g: string, k: string, o: { titulo: string; valor: number | null }) => {
+      if (!casaId) return () => {};
+      const antes = dados.gastos.filter(x => x.user_id === eu && lerParcela(x.parcela)?.g === g);
+      const novos = antes.map(x => {
+        const p = lerParcela(x.parcela)!;
+        return { ...x, title: nomeDaParcela(o.titulo, p.i, p.n), amount: o.valor && x.day >= k ? centavos(o.valor) : x.amount };
+      });
+      const porId = new Map(novos.map(x => [x.id, x]));
+      mudar(d => ({ ...d, gastos: d.gastos.map(x => porId.get(x.id) ?? x) }));
+      for (const x of novos) gravarLinha('expenses', { id: x.id }, { patch: { title: x.title, amount: x.amount } }, casaId);
+      return () => voltarLinhas(antes);
+    },
+    [casaId, dados.gastos, eu, mudar, voltarLinhas],
+  );
+
+  /* apaga as parcelas que faltam (do mês k em diante): a compra foi devolvida ou quitada antes */
+  const apagarRestantes = useCallback(
+    (g: string, k: string) => {
+      if (!casaId) return () => {};
+      const antes = doGrupo(g, k);
+      const ids = new Set(antes.map(x => x.id));
+      mudar(d => ({ ...d, gastos: d.gastos.filter(x => !ids.has(x.id)) }));
+      for (const x of antes) gravarLinha('expenses', { id: x.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, gastos: [...antes, ...d.gastos] }));
+        for (const x of antes) {
+          const { id, created_at: _c, review: _r, split: _s, split_parts: _sp, parcela, ...row } = x;
+          gravarLinha('expenses', { id }, { ins: { household_id: casaId, ...row, parcela: parcela as { g: string; i: number; n: number } } }, casaId);
+        }
+      };
+    },
+    [casaId, doGrupo, mudar],
+  );
+
+  return { anotarParcelado, mudarGrupo, apagarRestantes, doGrupo };
 }

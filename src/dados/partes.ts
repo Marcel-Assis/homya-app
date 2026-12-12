@@ -211,7 +211,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('expenses')
-        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review')
+        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review,parcela')
         .gte('day', somarMeses(mesChave(), -4))
         .order('day', { ascending: false })
         .limit(3000),

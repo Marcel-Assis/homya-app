@@ -1699,3 +1699,13 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se as pessoas não preencherem os juros (a rota fica sem sentido) ou se o alto da aba ficar longo demais.
+- id: DEC-M-087
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Montar estratégia comercial independente do Homya" (projeto Homya), 10:15Z: aprovou as telas n1 a n4 ("de resto ok"), com o número de vezes livre (− e + e digitar, sem opções prontas)'
+  texto: 'Finanças ganha compras parceladas no cartão (cada parcela um gasto no mês dela, a página Parcelas no cartão com o que já tem dono nos próximos meses), o anotar com Pix, Débito ou Cartão (vezes livres, valor da parcela editável para juros, o efeito antes de anotar) e "Pode gastar hoje R$ X por dia até o salário" como número principal da aba, com Falta pagar na porta O mês. Negociar dívida (n4) vai com a Mya coach, no lote 4.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas acharem o "por dia" confuso ou se as parcelas futuras atrapalharem as listas do mês.

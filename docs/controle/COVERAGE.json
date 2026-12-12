@@ -249,6 +249,7 @@
   "/financas": {
    "funcionalidades": [
     "dinheiro",
+    "dinheiro.pode-gastar-hoje",
     "dinheiro.seda"
    ]
   },
@@ -280,6 +281,11 @@
   "/financas/objetivos": {
    "funcionalidades": [
     "dinheiro.caminho"
+   ]
+  },
+  "/financas/parcelas": {
+   "funcionalidades": [
+    "dinheiro.parcelas-cartao"
    ]
   },
   "/financas/renda": {
@@ -933,6 +939,11 @@
     "dinheiro.caminho"
    ]
   },
+  "src/app/(abas)/financas/parcelas.tsx#PaginaParcelas": {
+   "funcionalidades": [
+    "dinheiro.parcelas-cartao"
+   ]
+  },
   "src/components/eu/Perfil.tsx#PaginaPerfil": {
    "funcionalidades": [
     "perfil"
@@ -1147,6 +1158,7 @@
     "dinheiro.gastos",
     "dinheiro.guardar",
     "dinheiro.mercado",
+    "dinheiro.parcelas-cartao",
     "dinheiro.plano",
     "dinheiro.renda",
     "sync",
@@ -3034,6 +3046,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/parcelas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/passo-tempo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3620,6 +3636,7 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro",
+    "dinheiro.pode-gastar-hoje",
     "dinheiro.seda"
    ]
   },
@@ -3657,6 +3674,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.caminho"
+   ]
+  },
+  "src/app/(abas)/financas/parcelas.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.parcelas-cartao"
    ]
   },
   "src/app/(abas)/financas/renda.tsx": {
@@ -4940,7 +4963,8 @@
    "modulo": "design-system",
    "funcionalidades": [
     "design-system.seda",
-    "dinheiro.caminho"
+    "dinheiro.caminho",
+    "dinheiro.parcelas-cartao"
    ]
   },
   "src/components/ui/Previa.tsx": {
@@ -5318,6 +5342,7 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.dividas-rota",
+    "dinheiro.parcelas-cartao",
     "dinheiro.renda-fontes"
    ]
   },
@@ -6059,6 +6084,13 @@
    "modulo": "dinheiro",
    "soPeloModulo": true
   },
+  "src/dados/regras/parcelas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.parcelas-cartao",
+    "dinheiro.pode-gastar-hoje"
+   ]
+  },
   "src/dados/regras/partes.ts": {
    "modulo": "sync",
    "funcionalidades": [
@@ -6449,15 +6481,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 74,
-   "ligados": 74,
+   "total": 75,
+   "ligados": 75,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 117,
-   "ligados": 100,
+   "total": 118,
+   "ligados": 101,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6477,9 +6509,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 698,
-   "ligados": 434,
-   "justificados": 189,
+   "total": 701,
+   "ligados": 436,
+   "justificados": 190,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

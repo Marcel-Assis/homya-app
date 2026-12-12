@@ -4,11 +4,12 @@
      09:56Z) no lugar dos quadrados 2×2, que não combinavam com o resto do app;
    - DeslizarSeda: o controle deslizante (quanto dá para pagar por mês nas dívidas), com o número mudando ao vivo. Arrastar ou
      tocar na trilha muda o valor; o leitor de tela usa "aumentar" e "diminuir" (o passo);
-   - EtapasSeda: os 4 traços do "Seu caminho" (o feito em alerta, o resto apagado).
+   - EtapasSeda: os 4 traços do "Seu caminho" (o feito em alerta, o resto apagado);
+   - VezesSeda: quantas vezes (compra parcelada, lote 1b, Gus 12/12 10:15Z): número livre, com − e + e dá para escrever.
    Cores só de useSeda(); toque com 44 px. */
 import { useRef, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { PanResponder, Pressable, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { ChevronRight, Minus, Plus } from 'lucide-react-native';
 
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA, type CorSeda } from '@/tema/seda';
@@ -115,7 +116,58 @@ export function DeslizarSeda({ valor, min, max, passo, aoMudar, aoSoltar, rotulo
 }
 const BOLA = 28;
 
+export function VezesSeda({ valor, aoMudar, min = 1, max, rotulo = 'Vezes' }: { valor: number; aoMudar: (n: number) => void; min?: number; max: number; rotulo?: string }) {
+  const { cores } = useSeda();
+  const [txt, setTxt] = useState<string | null>(null);
+  const muda = (n: number) => aoMudar(Math.max(min, Math.min(max, Math.round(n) || min)));
+  const botao = (sinal: -1 | 1) => {
+    const Ic = sinal < 0 ? Minus : Plus;
+    const fora = sinal < 0 ? valor <= min : valor >= max;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={sinal < 0 ? 'Menos uma vez' : 'Mais uma vez'}
+        accessibilityState={{ disabled: fora }}
+        disabled={fora}
+        onPress={() => (setTxt(null), muda(valor + sinal))}
+        style={({ pressed }) => [s.vezBotao, { borderColor: cores['texto-suave'] }, (pressed || fora) && { opacity: fora ? 0.35 : 0.6 }]}>
+        <Ic size={20} strokeWidth={2} color={cores.texto} />
+      </Pressable>
+    );
+  };
+  return (
+    <View style={[s.vezes, { borderColor: cores.borda, backgroundColor: cores['superficie-2'] }]}>
+      {botao(-1)}
+      <View style={s.vezMeio}>
+        <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{rotulo}</Text>
+        <View style={s.vezLinha}>
+          <TextInput
+            accessibilityLabel={`${rotulo}: ${valor}`}
+            value={txt ?? String(valor)}
+            onChangeText={x => {
+              const so = x.replace(/\D/g, '').slice(0, 3);
+              setTxt(so);
+              if (so) muda(+so);
+            }}
+            onBlur={() => setTxt(null)}
+            keyboardType="number-pad"
+            selectTextOnFocus
+            style={[s.vezNum, { color: cores.texto, width: tam(16) * Math.max(1, (txt ?? String(valor)).length) + tam(4) }]}
+          />
+          <Text style={[s.vezNum, { color: cores.texto }]}>x</Text>
+        </View>
+      </View>
+      {botao(1)}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  vezes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: RAIO_SEDA.cartao, padding: ESPACO_SEDA[3] },
+  vezBotao: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  vezMeio: { flex: 1, alignItems: 'center' },
+  vezLinha: { flexDirection: 'row', alignItems: 'baseline' },
+  vezNum: { fontSize: tam(26), fontFamily: FONTE.media, fontVariant: ['tabular-nums'], padding: 0, textAlign: 'center' },
   porta: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: tam(64), paddingVertical: ESPACO_SEDA[3] },
   faixa: { width: tam(3), alignSelf: 'stretch', borderRadius: RAIO_SEDA.faixa },
   corpo: { flex: 1, gap: tam(2) },
