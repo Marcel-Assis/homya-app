@@ -316,7 +316,7 @@ funcionalidades:
     regras:
     - regra: Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado).
       evidencia: src/dados/regras/planos.ts#financasLiberadas
-    - regra: 'No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053).'
+    - regra: 'No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053). A prévia com os gráficos vem primeiro e o cartão "O que o Homya faz sozinho" logo depois (DEC-M-105).'
       evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
     - regra: 'Depois do presente, com algo anotado, a aba mostra o dinheiro da casa guardado e inteiro: contas guardadas, valor anotado, contas pagas e um exemplo real de quem pagou o quê no mês (até 3 pessoas) (DEC-M-081).'
       evidencia: src/dados/regras/resultadoPlus.ts#guardadoDaCasa

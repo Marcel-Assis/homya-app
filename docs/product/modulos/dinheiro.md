@@ -136,7 +136,7 @@ Estado das regras das 24 funcionalidades: 1 nos-filhos, 17 lido-no-codigo, 6 par
 - A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - Tipo sem parte escolhida usa a do padrão; tipo criado pela pessoa vai para Desejos. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#parteDoTipo`)
 - Finanças fica liberada quando a pessoa não escondeu as contas e a casa não está no Grátis com os planos ligados (na web, tudo liberado). (`dinheiro.plus`; evidência: `src/dados/regras/planos.ts#financasLiberadas`)
-- No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053). (`dinheiro.plus`; evidência: `src/dados/regras/resultadoPlus.ts#textoGuardados`)
+- No Grátis, a aba explica em linguagem simples o que o Homya faz sozinho (contas que se repetem, aviso de quem pagou, quem deve para quem, o mês que fecha), compara com a planilha e diz quantas contas e gastos já estão guardados (DEC-M-053). A prévia com os gráficos vem primeiro e o cartão "O que o Homya faz sozinho" logo depois (DEC-M-105). (`dinheiro.plus`; evidência: `src/dados/regras/resultadoPlus.ts#textoGuardados`)
 - Depois do presente, com algo anotado, a aba mostra o dinheiro da casa guardado e inteiro: contas guardadas, valor anotado, contas pagas e um exemplo real de quem pagou o quê no mês (até 3 pessoas) (DEC-M-081). (`dinheiro.plus`; evidência: `src/dados/regras/resultadoPlus.ts#guardadoDaCasa`)
 - A renda do mês usa o valor daquele mês quando foi mudado só nele; senão, o valor de sempre, convertido pela cotação quando é em outra moeda. (`dinheiro.renda`; evidência: `src/dados/regras/dinheiro.ts#rendaDoMes`)
 - Falta pagar soma as contas do mês sem pagamento (na dividida, o que falta dela), as atrasadas de meses anteriores e o gasto do carro que vence. (`dinheiro.resumo`; evidência: `src/dados/regras/dinheiro.ts#faltaPagar`)
@@ -264,7 +264,7 @@ Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
 - … +24 (veja o arquivo)
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -276,3 +276,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-060` Gus, 10/12/2026: Com dívida ativa, o cartão do topo de Finanças ganha uma linha fina com a dívida mais perto de acabar ("Cartão · faltam R$ 2.300 · 6 de 12", com a barrinha) e "+N" quando há mais; tocar abre a dívida. Não vai para o Hoje. A IA cria "quitar… (thread da estratégia (projeto Homya), mensagem do Gus às 01:18Z ("aprovo"), respondendo à sugestão da linha fina da dívida no topo de Finanças e da IA criando dívida por frase)
 - `DEC-M-070` Gus, 10/12/2026: No cartão do mês de Finanças, o número grande é sempre "Falta pagar" no mês aberto e nos que vêm, mesmo com todas as contas pagas (fica R$ 0,00 com a pílula "tudo pago"); "Vai sobrar no fim do mês" fica sempre na segunda linha. Corrige a p… (thread "Pôr o Falta pagar em destaque em Finanças" (projeto Homya), cartão de decisão respondido às 11:24Z ("Sempre Falta pagar"))
 - `DEC-M-081` Gus, 11/12/2026: Finanças guardada depois do presente (C-02): no Grátis, com algo anotado, a aba diz que o dinheiro da casa continua lá, fechado e inteiro ("Nada foi apagado"), com três números da casa (contas guardadas, valor anotado, contas pagas) e um e… (thread "Definir a estratégia comercial do Plus" (projeto Homya), cartão "Aprovar tudo (C-01 a C-08)" do Gus às 00:43Z, sobre o doc "Homya Plus: estratégia comercial" e os prints em project-files/estrategia-comercial/v1)
+- `DEC-M-105` Gus, 12/12/2026: Finanças no Grátis mostra primeiro a prévia com os gráficos e depois o cartão "O que o Homya faz sozinho". Quem está só no presente de 14 dias pode assinar o Plus pela tela do Plus, sem esperar o presente acabar. (thread "Resolver os P0 da avaliação" (projeto Homya): print da tela de Finanças no Grátis ("Quero esse card do que o homya faz sozinho mais pra baixo, deixe os gráficos do financeiro como primeiro") e "nao tem essa opcao" (assinar com o presente aberto))

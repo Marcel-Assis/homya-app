@@ -97,7 +97,7 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#PLAN_MONEY
     - regra: 'A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos.'
       evidencia: src/components/eu/Planos.tsx#usePlanos
-    - regra: 'A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa. A página não tem o menu de baixo.'
+    - regra: 'A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa, menos quem está só no presente de 14 dias: esse vê "Assinar o Plus" e a pílula "Você está no presente de 14 dias" (DEC-M-105). A página não tem o menu de baixo.'
       evidencia: src/dados/regras/planos.ts#presenteLivre
     - regra: 'Todo botão de convite do Plus diz "Começar 14 dias de presente" (ou "Ver o Homya Plus" depois do presente); sai o "Experimentar 7 dias grátis" (DEC-M-064).'
       evidencia: src/dados/regras/planos.ts#textoDoConvite

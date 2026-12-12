@@ -1725,3 +1725,14 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
+- id: DEC-M-105
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): print da tela de Finanças no Grátis ("Quero esse card do que o homya faz sozinho mais pra baixo, deixe os gráficos do financeiro como primeiro") e "nao tem essa opcao" (assinar com o presente aberto)'
+  texto: 'Finanças no Grátis mostra primeiro a prévia com os gráficos e depois o cartão "O que o Homya faz sozinho". Quem está só no presente de 14 dias pode assinar o Plus pela tela do Plus, sem esperar o presente acabar.'
+  modulos:
+  - dinheiro
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se assinar durante o presente gerar reclamação de cobrança antes da hora.
