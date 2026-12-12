@@ -1719,6 +1719,16 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se poucas pessoas do Plus fizerem o check-up ou se o Grátis pedir um caminho com o objetivo.
+- id: DEC-M-089
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 12:44Z: "sim" a seguir para o lote 3; telas c2, c3 e c4 aprovadas às 09:50Z ("os prints ficaram muito bons") e a proposta às 09:53Z'
+  texto: 'O mês flexível de Finanças: "Aconteceu um imprevisto" tira o valor dos limites dos desejos, da reserva ou pausando o extra da dívida só no mês (chaves, um Desfazer); o Calendário do dinheiro mostra o saldo do mês dia a dia e o dia que aperta; a Virada do mês (do dia 1 ao 3) sugere limites novos sem mudar o total. Tudo por regra, sem a Mya.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas desligarem quase sempre as mesmas chaves no imprevisto ou recusarem os limites sugeridos.
 - id: DEC-M-090
   quem: Gus
   datas:
