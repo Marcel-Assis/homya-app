@@ -125,6 +125,10 @@ export type Perfil = {
   telas?: Record<string, Tela> | null;
   /* quem da casa não abre o app há 2 dias (house_parados, v153): só a lista, sem a data; volta a contar quando a pessoa abre */
   parados?: string[] | null;
+  /* os dias fechados dos últimos 62 dias ([dia, feitas, para amanhã], get_prefs.closed, v225): o Fechar o dia e a Sua evolução */
+  fechados?: [string, number, number][] | null;
+  /* o que a casa faz (get_prefs.house_feed, v225): 'meu' (padrão), 'tudo' ou 'nada'; vale para a linha do Hoje e para os avisos */
+  casaFaz?: 'meu' | 'tudo' | 'nada' | null;
 };
 export type { Tela };
 const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };

@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (183 arquivos, 17402 linhas)
+## Código (184 arquivos, 17511 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/liga-mensal.test.ts` | 121 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
 | `__tests__/redesenho-etapa1.test.ts` | 118 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
-| … | | +143 arquivos | |
+| … | | +144 arquivos | |
 
 ## Testes
 

@@ -2,7 +2,7 @@
    "Seus hábitos hoje" só com a barra do dia, a linha de cada coisa que a pessoa acompanha com o registro rápido à direita e as folhas
    curtas da comida ("O que você comeu?") e da leitura ("Quantas páginas hoje?"). A água soma um copo na hora, com Desfazer; o treino e
    o sono abrem a página. Nenhuma regra mudou: as gravações são as mesmas da página do hábito (useHabitos, pela fila). */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
@@ -35,7 +35,7 @@ import { duplaDoHabito, fraseDoOutro, lados, vistaValida } from '@/dados/regras/
 const traco = (t: number) => (2 * 24) / t;
 
 /* o cartão do alto: "Seus hábitos hoje", quantos em dia e a barra do dia, sem números espalhados */
-export function CartaoHabitosHoje({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
+export function CartaoHabitosHoje({ ativos, c, frase }: { ativos: Habito[]; c: Ctx; frase?: ReactNode }) {
   const { cores } = useSeda();
   const V = voceHoje(ativos, c);
   return (
@@ -49,6 +49,8 @@ export function CartaoHabitosHoje({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
           <View key={i} style={[e.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
         ))}
       </View>
+      {/* a sua evolução numa frase: você contra você mesmo (DEC-M-126) */}
+      {frase}
     </CartaoVidro>
   );
 }

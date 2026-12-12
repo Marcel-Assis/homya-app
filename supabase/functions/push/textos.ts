@@ -54,7 +54,8 @@ export function tarefaParaVoce(quem: string, titulo: string, quando: string): Te
 }
 
 /** o que a casa concluiu (o resumo de 15 em 15 min); pts = "" quando a pessoa não usa os pontos */
-export function feitoPor(quem: string, titulos: string[], pts: string): Texto {
+export function feitoPor(quem: string, titulos: string[], pts: string, suaVez = false): Texto {
+  if (suaVez && titulos.length === 1) return { title: `${quem} fez ${limpo(titulos[0])}`, body: `Era a sua vez. Uma coisa a menos para você${pts}.` };
   return titulos.length === 1
     ? { title: `Feito por ${quem}`, body: `${limpo(titulos[0])}. Uma coisa a menos na casa${pts}.` }
     : { title: `Feito por ${quem}`, body: `${titulos.length} tarefas: ${lista(titulos)}${pts}.` };
@@ -69,9 +70,25 @@ export function contaVencendo(contas: { titulo: string; hoje: boolean; valor: st
   return { title: `${contas.length} contas vencem até amanhã`, body: `${lista(contas.map((c) => c.titulo))}. Toque para ver quem paga cada uma.` };
 }
 
-/** alguém pagou uma conta da casa */
-export function contaPaga(quem: string, titulo: string, valor: number): Texto {
-  return { title: `${quem} pagou: ${limpo(titulo)}`, body: `${valor > 0 ? `${reais(valor)}. ` : ""}Uma conta a menos este mês.` };
+/** alguém pagou uma conta da casa; suaVez = a conta era de quem recebe o aviso (DEC-M-127: dizer por que importa) */
+export function contaPaga(quem: string, titulo: string, valor: number, suaVez = false): Texto {
+  const v = valor > 0 ? `${reais(valor)}. ` : "";
+  return suaVez
+    ? { title: `${quem} pagou ${limpo(titulo)}`, body: `${v}Era a sua vez: não precisa fazer nada.` }
+    : { title: `${quem} pagou: ${limpo(titulo)}`, body: `${v}Uma conta a menos este mês.` };
+}
+
+/** alguém comprou o que você pôs na lista (DEC-M-127) */
+export function comprouOSeu(quem: string, itens: string[]): Texto {
+  return itens.length === 1
+    ? { title: `${quem} comprou ${limpo(itens[0])}`, body: "O que você pôs na lista. Um item a menos." }
+    : { title: `${quem} comprou o que você pôs na lista`, body: `${lista(itens, 4)}.` };
+}
+
+/** fechar o dia (DEC-M-128): só quando sobrou algo de hoje */
+export function fecharODia(titulos: string[]): Texto {
+  const n = titulos.length;
+  return { title: "Fechar o dia?", body: n === 1 ? `Falta ${limpo(titulos[0])}. Marque o que fez, o resto vai para amanhã.` : `Faltam ${n} coisas: ${lista(titulos, 2)}. Leva uns segundos.` };
 }
 
 /** itens novos na lista de compras */

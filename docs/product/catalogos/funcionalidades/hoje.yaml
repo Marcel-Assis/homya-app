@@ -12,6 +12,23 @@ funcionalidades:
     integracoes: [I34]
     regras_estado: nos-filhos
     estado: implementada
+  - id: hoje.voltartododia
+    nome: Desde ontem na casa e Fechar o dia
+    aliases: [a casa se mexendo, fechar o dia, novidades da casa, dia fechado, voltar todo dia]
+    descricao: 'Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-127 e DEC-M-128). Abaixo do cartão Seu dia, uma linha só com o que a casa fez desde a última vez que a pessoa viu ("Ana pagou Luz e Léo comprou leite"); o toque abre a lista e, ao fechar, a linha some até ter novidade. Depois das 20h, quando sobrou algo, o cartão ganha o botão Fechar o dia: a folha mostra o que sobrou com o check e "Amanhã"; fechar passa as tarefas que ficaram para amanhã e o cartão vira "Dia fechado" com as barras completas e a frase da evolução. O que é de amanhã não se marca no Hoje (Gus, 12/12/2026), só abre.'
+    onde: aba Hoje (/), abaixo do cartão Seu dia; o aviso da noite abre a folha (/?fechar=…)
+    arquivos: [src/components/hoje/VoltarTodoDia.tsx, src/dados/regras/voltar.ts, supabase/migrations/20261212220000_v225_voltar_todo_dia.sql]
+    simbolos: [src/components/hoje/VoltarTodoDia.tsx#LinhaDaCasa, src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia, src/dados/regras/voltar.ts#novidadesDaCasa, src/dados/regras/voltar.ts#linhaDasNovidades, src/dados/regras/voltar.ts#contaDaPessoa, src/dados/regras/voltar.ts#sobrouDoDia, src/dados/regras/voltar.ts#mostrarFechar, src/dados/regras/voltar.ts#diaFechado, src/dados/regras/voltar.ts#hojeContraSemanaPassada]
+    testes: [__tests__/voltar.test.ts]
+    regras:
+    - regra: 'A linha mostra o que os outros moradores fizeram depois da última vez vista (guardada no aparelho; a primeira vez, as últimas 24 horas). Com "O que a casa faz" em "Só o que tem a ver comigo" (o padrão): a conta que a pessoa vê (a mesma regra dos avisos), a compra com item que ela pôs na lista e a tarefa dela ou que ela criou; "Tudo" mostra tudo; "Nada" esconde a linha.'
+      evidencia: src/dados/regras/voltar.ts#novidadesDaCasa
+    - regra: 'O botão Fechar o dia aparece das 20h ao fim do dia, quando sobrou algo para marcar e o dia ainda não foi fechado. O que sobra: tarefa, tarefa com tarefas dentro, conta, etapa e refeição (compromisso e hábito não).'
+      evidencia: src/dados/regras/voltar.ts#mostrarFechar
+    - regra: 'Fechar grava o dia (close_day, v225: feitas e quantas foram para amanhã), passa as tarefas sem marcar para amanhã (a repetição fica) e deixa contas, etapas e refeições como estão.'
+      evidencia: src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: hoje.resumodasemana
     nome: Resumo da semana e do mês
     aliases: [recap, retrospectiva, resumo do mês, resumo semanal]

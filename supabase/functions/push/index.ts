@@ -124,16 +124,25 @@ type Cat = "tarefas" | "compras" | "contas" | "metas" | "lembretes" | "resumo" |
 const CAP_DAY = 4; // avisos por pessoa por dia, sem contar os diretos (tarefa para você, horário marcado, mural)
 const NUDGE_MAX = 3; // lembretes (os de "lembretes") por dia, nunca o mesmo duas vezes
 const NUDGE = new Set(["nudge", "deadline", "streak", "goalclose", "rank", "plan", "first"]);
-let PREF = new Map<string, { nudges: boolean; off: string[]; cap: number; qf: number; qt: number; hide: string[]; morning: boolean }>(); // zerado a cada chamada
+// v225 (DEC-M-125 a 128): o resumo da manhã e o fechar o dia vêm ligados (null = ligado), cada um na hora escolhida, e
+// "o que a casa faz" (feed): 'meu' (padrão, só o que tem a ver com a pessoa), 'tudo' ou 'nada'
+type Feed = "meu" | "tudo" | "nada";
+type Pref = { nudges: boolean; off: string[]; cap: number; qf: number; qt: number; hide: string[]; morning: boolean; mAt: number | null; evening: boolean; eAt: number; feed: Feed };
+let PREF = new Map<string, Pref>(); // zerado a cada chamada
 async function prefOf(uid: string) {
   if (!PREF.has(uid)) {
-    let { data, error } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning").eq("user_id", uid).maybeSingle();
-    if (error) ({ data } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide").eq("user_id", uid).maybeSingle()); // antes da v141 (sem "morning")
+    let { data, error } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning, morning_at, evening, evening_at, house_feed").eq("user_id", uid).maybeSingle();
+    if (error) ({ data } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning").eq("user_id", uid).maybeSingle()); // antes da v225
+    const v225 = !error;
     PREF.set(uid, { nudges: data?.nudges !== false, off: data?.push_off ?? [], cap: data?.push_cap ?? CAP_DAY, qf: data?.quiet_from ?? 22, qt: data?.quiet_to ?? 7,
-      hide: data?.hide ?? [], morning: data?.morning === true });
+      hide: data?.hide ?? [], morning: v225 ? data?.morning !== false : data?.morning === true, mAt: data?.morning_at ?? null,
+      evening: v225 && data?.evening !== false, eAt: data?.evening_at ?? 21 * 60,
+      feed: v225 && (data?.house_feed === "tudo" || data?.house_feed === "nada") ? data.house_feed : v225 ? "meu" : "tudo" });
   }
   return PREF.get(uid)!;
 }
+// o resumo da manhã e o fechar o dia saem na hora que a pessoa escolheu, mesmo dentro do silêncio dela (foi ela que marcou)
+const CHOSEN = new Set(["morning", "evening"]);
 // "O que você usa" (user_state.hide, v107): quem desligou "Pontos e ranking" não recebe meta, ranking, liga nem sequência; quem desligou
 // Dinheiro não recebe conta; quem desligou Hábitos não recebe os lembretes dos hábitos (água, dieta, ciclo)
 const GAME_KINDS = new Set(["week", "goal", "goalclose", "rank", "streak"]);
@@ -150,7 +159,7 @@ async function allowed(uid: string, cat: Cat, kind: string, day: string, house?:
   if (cat === "lembretes" ? !p.nudges : p.off.includes(cat)) return false;
   if (hidOff(p, cat, kind)) return false; // parte desligada em "O que você usa"
   if ((await offIn(house?.id, uid)).includes(cat)) return false; // desligado só nesta casa (v99)
-  if (quietFor(p, house?.tz)) return false;
+  if (!CHOSEN.has(kind) && quietFor(p, house?.tz)) return false;
   const { data } = await sb.from("push_log").select("kind").eq("user_id", uid).eq("day", day);
   const kinds = (data ?? []).map((r) => String(r.kind)).filter((k) => !k.startsWith("w:"))
     .filter((k) => !k.includes("#") || !tag || k.endsWith(tag)).map((k) => k.replace(/#.*$/, "")); // só os desta casa (e os antigos, sem casa) // lembretes de água não contam no limite do dia (a pessoa escolheu o ritmo)
@@ -334,6 +343,7 @@ async function shopDigest() {
     const mem = await membersOf(hid), ids = new Set(mem.map((m) => m.user_id));
     const real = items.filter((i: any) => ids.has(i.added_by)); if (!real.length) continue;
     for (const m of mem) {
+      if ((await prefOf(m.user_id)).feed !== "tudo") continue; // item novo na lista não é "seu" (v225): só quem escolheu ver tudo
       const theirs = real.filter((i: any) => i.added_by !== m.user_id); if (!theirs.length) continue;
       const by = [...new Set(theirs.map((i: any) => i.added_by))].map((u) => nameOf(mem.find((x) => x.user_id === u)?.display_name));
       const who = by.length === 1 ? by[0] : by.length === 2 ? `${by[0]} e ${by[1]}` : "A casa";
@@ -350,7 +360,19 @@ async function onPurchase(r: any) {
   if (!mem.some((m) => m.user_id === r.created_by)) return { sent: 0, ignored: "autor não é da casa" };
   const who = nameOf(mem.find((m) => m.user_id === r.created_by)?.display_name);
   const n = Number(r.item_count ?? 0), tot = Number(r.total ?? 0);
-  return { sent: await sendOrHold(h.id, mem.filter((m) => m.user_id !== r.created_by).map((m) => m.user_id), h, { ...X.compraFeita(who, n, String(r.store ?? ""), tot), tag: `purchase-${h.id}`, url: "./?aba=compras" }, "compras", "purchase") };
+  // o que a casa faz (v225): quem pôs o item na lista lê "Léo comprou o leite"; com 'meu', quem não pôs nada não recebe
+  const { data: its } = await sb.from("purchase_items").select("title, added_by").eq("purchase_id", r.id).limit(300);
+  const base = { tag: `purchase-${h.id}`, url: "./?aba=compras" };
+  let sent = 0;
+  const geral: string[] = [];
+  for (const m of mem) {
+    if (m.user_id === r.created_by) continue;
+    const f = (await prefOf(m.user_id)).feed; if (f === "nada") continue;
+    const seus = (its ?? []).filter((i: any) => i.added_by === m.user_id).map((i: any) => String(i.title).trim().toLowerCase());
+    if (seus.length) sent += await sendOrHold(h.id, [m.user_id], h, { ...X.comprouOSeu(who, seus), ...base }, "compras", "purchase");
+    else if (f === "tudo") geral.push(m.user_id);
+  }
+  return { sent: sent + (await sendOrHold(h.id, geral, h, { ...X.compraFeita(who, n, String(r.store ?? ""), tot), ...base }, "compras", "purchase")) };
 }
 
 // comunicado da casa (mural): avisa os outros moradores, só dentro da casa
@@ -388,7 +410,7 @@ async function doneDigest() {
   for (const hid of [...new Set((fresh ?? []).map((x: any) => x.household_id as string))]) {
     const h = await houseOf(hid); if (!h) continue;
     const from = h.done_digest_at ?? new Date(Date.now() - 30 * 60 * 1000).toISOString();
-    const { data: rows } = await sb.from("completions").select("title, user_id, points, completed_at").eq("household_id", hid).eq("private", false).gt("completed_at", from).lte("completed_at", new Date().toISOString()).order("completed_at");
+    const { data: rows } = await sb.from("completions").select("title, user_id, points, completed_at, task_id").eq("household_id", hid).eq("private", false).gt("completed_at", from).lte("completed_at", new Date().toISOString()).order("completed_at");
     if (!rows?.length) continue;
     const last = rows[rows.length - 1].completed_at;
     if (Date.now() - Date.parse(last) < DONE_QUIET_MS) continue; // ainda concluindo
@@ -401,12 +423,19 @@ async function doneDigest() {
     const { data: st } = await sb.from("user_state").select("user_id, notify_done").in("user_id", authors.length ? authors : ["00000000-0000-0000-0000-000000000000"]);
     const mute = new Set((st ?? []).filter((x: any) => x.notify_done === false).map((x: any) => x.user_id));
     const real = rows.filter((c: any) => ids.has(c.user_id) && !mute.has(c.user_id)); if (!real.length) continue;
+    // o que a casa faz (v225): com 'meu', só a tarefa da pessoa (era a vez dela) ou que ela criou
+    const tids = [...new Set(real.map((c: any) => c.task_id).filter(Boolean))];
+    const { data: tks } = tids.length ? await sb.from("tasks").select("id, assigned_to, created_by").in("id", tids) : { data: [] as any[] };
+    const tk = new Map((tks ?? []).map((t: any) => [t.id, t]));
     for (const m of mem) {
-      const theirs = real.filter((c: any) => c.user_id !== m.user_id); if (!theirs.length) continue;
+      const f = (await prefOf(m.user_id)).feed; if (f === "nada") continue;
+      const dela = (c: any) => { const t = tk.get(c.task_id); return !!t && (t.assigned_to === m.user_id || t.created_by === m.user_id); };
+      const theirs = real.filter((c: any) => c.user_id !== m.user_id && (f === "tudo" || dela(c))); if (!theirs.length) continue;
+      const suaVez = theirs.length === 1 && tk.get(theirs[0].task_id)?.assigned_to === m.user_id;
       const by = [...new Set(theirs.map((c: any) => c.user_id))].map((u) => nameOf(mem.find((x) => x.user_id === u)?.display_name));
       const who = by.length === 1 ? by[0] : by.length === 2 ? `${by[0]} e ${by[1]}` : "A casa";
       const pts = theirs.reduce((s: number, c: any) => s + c.points, 0), pt = (await gameOff(m.user_id)) ? "" : ` (+${pts} pts)`;
-      sent += await sendGated([m.user_id], h, { ...X.feitoPor(who, theirs.map((c: any) => c.title), pt), tag: `done-${hid}`, url: "./" }, "tarefas", "done", true);
+      sent += await sendGated([m.user_id], h, { ...X.feitoPor(who, theirs.map((c: any) => c.title), pt, suaVez), tag: `done-${hid}`, url: "./" }, "tarefas", "done", true);
     }
   }
   return sent;
@@ -618,6 +647,7 @@ async function remind() {
   sent += await eventRemind();
   if (now >= "09:00" && now < "21:00") sent += await noteDueRemind(); // documento vencendo: de dia, uma vez por limite
   sent += await morningDigest();
+  sent += await eveningClose();
   sent += await waterRemind();
   sent += await myaIdeias();
   sent += await myaPrecos();
@@ -632,17 +662,19 @@ async function remind() {
   return { sent };
 }
 
-// ---------- resumo da manhã (v141, ideia 10 da curadoria): opcional (Ajustes › Notificações), um por dia, para quem ligou.
-// Sai meia hora depois do fim do silêncio da pessoa (7h30 no padrão), no fuso da casa, pelo sendGated (limite, silêncio, casa
-// desligada). "3 tarefas, 1 conta vence hoje, mercado amanhã"; sem nada para o dia, não manda. Abre o Hoje. ----------
+// ---------- resumo da manhã (v141; v225, DEC-M-125): ligado por padrão (Seu perfil › Avisos desliga), um por dia, na hora escolhida
+// (morning_at) ou meia hora depois do fim do silêncio (7h30 no padrão), no fuso da casa, pelo sendGated (limite, casa desligada).
+// "2 tarefas, a luz vence amanhã, faltam leite e café no mercado, Dentista às 15h"; sem nada para o dia, não manda. Abre o Hoje. ----------
 async function morningDigest() {
-  const { data: st } = await sb.from("user_state").select("user_id").eq("morning", true).limit(2000);
+  const { data: st, error } = await sb.from("user_state").select("user_id").or("morning.is.null,morning.eq.true").limit(5000);
+  if (error) return 0;
   let sent = 0;
   for (const { user_id: u } of st ?? []) {
     const p = await prefOf(u);
+    if (!p.morning) continue;
     const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u);
     for (const { household_id: hid } of ms ?? []) {
-      const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz)), at = p.qt * 60 + 30;
+      const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz)), at = p.mAt ?? p.qt * 60 + 30;
       if (nm < at || nm >= at + 15) continue; // janela de 15 min (o agendamento roda a cada 5)
       const h = await houseOf(hid); if (!h) continue;
       const today = dayTz(tz), mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
@@ -651,16 +683,54 @@ async function morningDigest() {
       const parts: string[] = [];
       if (tasks.length) parts.push(`${plural(tasks.length, "tarefa", "tarefas")}${late ? ` (${late} de antes)` : ""}`);
       if (!p.hide.includes("bills")) {
-        const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today).length, bm = bills.length - bt;
-        if (bt) parts.push(`${plural(bt, "conta vence", "contas vencem")} hoje`);
-        else if (bm) parts.push(`${plural(bm, "conta vence", "contas vencem")} amanhã`);
+        const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today), bm = bills.filter((x) => x.d !== today);
+        if (bt.length === 1) parts.push(`${String(bt[0].b.title).trim()} vence hoje`);
+        else if (bt.length) parts.push(`${plural(bt.length, "conta vence", "contas vencem")} hoje`);
+        else if (bm.length === 1) parts.push(`${String(bm[0].b.title).trim()} vence amanhã`);
+        else if (bm.length) parts.push(`${plural(bm.length, "conta vence", "contas vencem")} amanhã`);
       }
-      if (h.market_day === today) parts.push(`hoje é dia de mercado${h.market_time ? `, às ${X.hora(h.market_time)}` : ""}`);
+      // o que falta no mercado (os 3 primeiros nomes) e se é dia de ir
+      const { data: falta } = await sb.from("shopping_items").select("title").eq("household_id", hid).eq("checked", false).order("created_at").limit(40);
+      const nomes = (falta ?? []).map((i: any) => String(i.title).trim().toLowerCase()).filter(Boolean);
+      if (h.market_day === today) parts.push(`hoje é dia de mercado${h.market_time ? `, às ${X.hora(h.market_time)}` : ""}${nomes.length ? ` (${plural(nomes.length, "item", "itens")})` : ""}`);
+      else if (nomes.length) parts.push(`${nomes.length === 1 ? "falta" : "faltam"} ${X.lista(nomes, 3)} no mercado`);
       else if (h.market_day === addDays(today, 1)) parts.push("amanhã é dia de mercado");
+      // o compromisso de hoje (o primeiro), de quem pode ver
+      const { data: evs } = await sb.from("events").select("title, at_time, private, created_by, on_day, yearly").eq("household_id", hid).or(`on_day.eq.${today},yearly.eq.true`).limit(200);
+      const ev = (evs ?? []).filter((e: any) => (e.yearly ? String(e.on_day).slice(5) === today.slice(5) : true) && (!e.private || e.created_by === u))
+        .sort((x: any, y: any) => String(x.at_time ?? "99").localeCompare(String(y.at_time ?? "99")))[0];
+      if (ev) parts.push(`${String(ev.title).trim().slice(0, 40)}${ev.at_time ? ` às ${X.hora(ev.at_time)}` : ""}`);
       if (!parts.length) continue;
       const { data: eu } = await sb.from("members").select("display_name").eq("user_id", u).eq("household_id", hid).maybeSingle();
       sent += await sendGated([u], h, { ...X.resumoDaManha(eu?.display_name, parts), tag: `morning-${hid}`, url: "./?aba=hoje" }, "resumo", "morning");
     }
+  }
+  return sent;
+}
+
+// ---------- fechar o dia (v225, DEC-M-128): ligado por padrão, às 21h ou na hora escolhida (evening_at), só para quem ainda não
+// fechou e só quando sobrou algo de hoje que é seu (tarefa aberta de hoje, conta que vence hoje). Um por pessoa (a primeira casa). ----------
+async function eveningClose() {
+  const { data: st, error } = await sb.from("user_state").select("user_id").or("evening.is.null,evening.eq.true").limit(5000);
+  if (error) return 0;
+  let sent = 0;
+  for (const { user_id: u } of st ?? []) {
+    const p = await prefOf(u);
+    if (!p.evening) continue;
+    const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u).order("created_at").limit(1);
+    const hid = ms?.[0]?.household_id; if (!hid) continue;
+    const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz));
+    if (nm < p.eAt || nm >= p.eAt + 15) continue;
+    const today = dayTz(tz);
+    const { data: fechou } = await sb.from("day_closes").select("day").eq("user_id", u).eq("day", today).maybeSingle();
+    if (fechou) continue;
+    const h = await houseOf(hid); if (!h) continue;
+    const mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
+    const { data: open0 } = await sb.from("tasks").select("title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").eq("due_date", today);
+    const titulos = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)).map((t: any) => String(t.title));
+    if (!p.hide.includes("bills")) for (const x of (await billsDue(h, today)).filter((x) => x.d === today && billSees(x.b, u, mem))) titulos.push(String(x.b.title));
+    if (!titulos.length) continue;
+    sent += await sendGated([u], h, { ...X.fecharODia(titulos), tag: `evening-${u.slice(0, 8)}`, url: "./?aba=hoje&fechar=1" }, "resumo", "evening");
   }
   return sent;
 }
@@ -985,14 +1055,23 @@ async function onBillPaid(r: any, actor: string | null) {
   const h = await houseOf(r?.household_id); if (!h) return { sent: 0 };
   const mem = await membersOf(h.id);
   if (!actor || !mem.some((m) => m.user_id === actor)) return { sent: 0, ignored: "autor não é da casa" };
-  const { data: b } = await sb.from("bills").select("title, private").eq("id", r.bill_id).maybeSingle();
+  const { data: b } = await sb.from("bills").select("title, private, assigned_to, remind_also, created_by").eq("id", r.bill_id).maybeSingle();
   if (!b || b.private) return { sent: 0 };
   const payer = mem.some((m) => m.user_id === r.paid_by) ? r.paid_by : actor;
   const who = nameOf(mem.find((m) => m.user_id === payer)?.display_name);
   const v = Number(r.amount ?? 0);
-  const to = mem.filter((m) => m.user_id !== actor).map((m) => m.user_id);
+  // o que a casa faz (v225): 'nada' não recebe; 'meu' só a conta que a pessoa vê; a dona da vez lê "era a sua vez"
+  const to: string[] = [];
+  for (const m of mem) {
+    if (m.user_id === actor) continue;
+    const f = (await prefOf(m.user_id)).feed;
+    if (f === "nada" || (f === "meu" && !billSees(b, m.user_id, mem))) continue;
+    to.push(m.user_id);
+  }
+  const vez = to.filter((u) => b.assigned_to === u && u !== payer), resto = to.filter((u) => !vez.includes(u));
   // desfazer e marcar de novo no mesmo dia não repete o aviso
-  return { sent: await sendOrHold(h.id, to, h, { ...X.contaPaga(who, b.title, v), tag: `billpaid-${r.bill_id}`, url: "./?aba=contas" }, "contas", `billpaid-${r.bill_id}-${String(r.month).slice(0, 7)}`) };
+  const kind = `billpaid-${r.bill_id}-${String(r.month).slice(0, 7)}`, base = { tag: `billpaid-${r.bill_id}`, url: "./?aba=contas" };
+  return { sent: (await sendOrHold(h.id, vez, h, { ...X.contaPaga(who, b.title, v, true), ...base }, "contas", kind)) + (await sendOrHold(h.id, resto, h, { ...X.contaPaga(who, b.title, v), ...base }, "contas", kind)) };
 }
 
 // aviso da equipe (tabela announcements): só quem está em app_admins publica; "me" = teste só para o autor.

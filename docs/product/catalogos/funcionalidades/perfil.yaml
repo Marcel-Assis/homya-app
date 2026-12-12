@@ -248,6 +248,23 @@ funcionalidades:
     regras_estado: nao-verificado
     estado: implementada
 
+  - id: notificacoes.seudia
+    modulo: notificacoes
+    nome: Resumo da manhã, Fechar o dia e O que a casa faz
+    aliases: [resumo da manhã, bom dia, fechar o dia, o que a casa faz, a casa se mexendo, avisos da casa]
+    descricao: 'Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-125, DEC-M-127, DEC-M-128). Em Seu perfil › Avisos, a seção Seu dia: o resumo da manhã vem ligado, na hora escolhida (6h a 10h), com tarefas, contas, o que falta no mercado e o compromisso do dia; o Fechar o dia vem ligado às 21h (20h a 21h30) e só avisa quando sobrou algo de hoje. A seção O que a casa faz (só com mais gente na casa): "Só o que tem a ver comigo" (padrão), "Tudo" ou "Nada"; os avisos da casa dizem por que importam ("Era a sua vez: não precisa fazer nada", "Léo comprou leite").'
+    onde: Seu perfil › Avisos; função push do Supabase
+    arquivos: [src/components/eu/AvisosSeda.tsx, src/dados/equipe.ts, supabase/functions/push/index.ts, supabase/functions/push/textos.ts, supabase/migrations/20261212220000_v225_voltar_todo_dia.sql]
+    simbolos: [src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/equipe.ts#usePrefsAvisos, src/dados/equipe.ts#HORAS_DA_MANHA, src/dados/equipe.ts#HORAS_DA_NOITE, supabase/functions/push/textos.ts#contaPaga, supabase/functions/push/textos.ts#comprouOSeu, supabase/functions/push/textos.ts#fecharODia, supabase/functions/push/textos.ts#feitoPor]
+    testes: [__tests__/push-textos.test.ts, __tests__/voltar.test.ts]
+    regras:
+    - regra: 'user_state.morning e evening: null = ligado (o padrão); quem estava com o resumo desligado sem nunca ter escolhido volta ao padrão (v225, como a v182). As horas ficam em minutos do dia (morning_at 6h a 10h, evening_at 20h a 22h, de meia em meia hora). O resumo e o fechar saem na hora escolhida mesmo dentro do silêncio da pessoa, e contam no limite do dia.'
+      evidencia: supabase/migrations/20261212220000_v225_voltar_todo_dia.sql
+    - regra: 'Com "Só o que tem a ver comigo": a conta paga chega a quem vê a conta (billSees); a compra feita, só a quem pôs algum item dela na lista; a tarefa feita, só a quem era a vez ou a quem criou; item novo na lista não avisa. "Nada" não recebe nenhum desses; o que é direto (tarefa para você, horário, mural) segue igual.'
+      evidencia: supabase/functions/push/index.ts
+    regras_estado: lido-no-codigo
+    estado: implementada
+
   - id: auth
     modulo: auth
     nome: Entrar (e-mail e senha, Google, Apple, captcha)

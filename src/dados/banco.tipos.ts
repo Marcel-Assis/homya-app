@@ -630,6 +630,30 @@ export type Database = {
           },
         ]
       }
+      day_closes: {
+        Row: {
+          closed_at: string
+          day: string
+          done: number
+          moved: number
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string
+          day: string
+          done?: number
+          moved?: number
+          user_id: string
+        }
+        Update: {
+          closed_at?: string
+          day?: string
+          done?: number
+          moved?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       duo_missions: {
         Row: {
           accepted_at: string | null
@@ -3807,15 +3831,19 @@ export type Database = {
       user_state: {
         Row: {
           away: Json
+          evening: boolean | null
+          evening_at: number | null
           gift_carry: number
           gift_from: string | null
           gift_videos: number
           gift_videos_on: string | null
           guide_done: string[]
           hide: string[]
+          house_feed: string | null
           household_id: string | null
           last_seen: string | null
-          morning: boolean
+          morning: boolean | null
+          morning_at: number | null
           mya_fin: Json | null
           notify_done: boolean
           nudges: boolean
@@ -3832,15 +3860,19 @@ export type Database = {
         }
         Insert: {
           away?: Json
+          evening?: boolean | null
+          evening_at?: number | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
           gift_videos_on?: string | null
           guide_done?: string[]
           hide?: string[]
+          house_feed?: string | null
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
           mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
@@ -3857,15 +3889,19 @@ export type Database = {
         }
         Update: {
           away?: Json
+          evening?: boolean | null
+          evening_at?: number | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
           gift_videos_on?: string | null
           guide_done?: string[]
           hide?: string[]
+          house_feed?: string | null
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
           mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
@@ -4240,6 +4276,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      close_day: {
+        Args: { p_day: string; p_done: number; p_moved: number }
+        Returns: undefined
       }
       close_house_month: { Args: { p_month?: string }; Returns: number }
       close_house_week: { Args: { p_ws?: string }; Returns: number }
@@ -5088,7 +5128,12 @@ export type Database = {
         Args: { p_completion_id: string; p_minutes: number }
         Returns: undefined
       }
+      set_evening: {
+        Args: { p_min: number; p_on: boolean }
+        Returns: undefined
+      }
       set_hide: { Args: { p_hide: string[] }; Returns: undefined }
+      set_house_feed: { Args: { p_mode: string }; Returns: undefined }
       set_house_fx: { Args: { p_eur: number; p_usd: number }; Returns: Json }
       set_house_notify: {
         Args: { p_household: string; p_on: boolean }
@@ -5104,6 +5149,7 @@ export type Database = {
         Returns: undefined
       }
       set_morning: { Args: { p_on: boolean }; Returns: undefined }
+      set_morning_at: { Args: { p_min: number }; Returns: undefined }
       set_notify_done: { Args: { p_on: boolean }; Returns: undefined }
       set_nudges: { Args: { p_on: boolean }; Returns: undefined }
       set_order: {

@@ -104,6 +104,8 @@ const destino = u => {
       q.set('vez', String(Date.now()));
       if (p.get('de') === 'eu') q.set('de', 'eu');
     }
+    /* fechar o dia (DEC-M-128): o Hoje abre a folha */
+    if (rota === '/' && p.get('fechar') === '1') q.set('fechar', String(Date.now()));
     const s = q.toString();
     return rota + (s ? '?' + s : '');
   } catch (_) {

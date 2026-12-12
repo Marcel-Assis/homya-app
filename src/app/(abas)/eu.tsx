@@ -24,6 +24,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
+import { FraseDaEvolucao, SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
 import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
@@ -79,6 +80,8 @@ export default function Eu() {
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
   const guia = useGuiaDaAba('eu'); // o ? do alto abre o guia da aba de novo
+  /* a sua evolução: você contra você mesmo (DEC-M-126); uma frase no cartão e a lista abaixo dele */
+  const evo = useEvolucao();
   if (!casa) return null;
 
   const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
@@ -154,7 +157,7 @@ export default function Eu() {
             passeio ("Aqui nasce só seu") aponta para o cartão principal */}
         <AlvoPasseio nome="eu.sovoce">
         {A && ctx && A.aneis.length ? (
-          <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
+          <CartaoHabitosHoje ativos={A.aneis} c={ctx} frase={evo[0] ? <FraseDaEvolucao frase={evo[0].frase} /> : undefined} />
         ) : A ? (
           /* nada acompanhado: o primeiro passo com um botão só (prints ambientar-abas); some ao criar o primeiro hábito */
           <CartaoVidro>
@@ -172,6 +175,7 @@ export default function Eu() {
           </CartaoVidro>
         ) : null}
         </AlvoPasseio>
+        <SuaEvolucao itens={evo} />
 
         {/* o convite para fazer um hábito junto (DEC-M-121), numa linha só, logo abaixo do cartão dos hábitos */}
         {ctx ? <ConvitesDaDupla c={ctx} /> : null}

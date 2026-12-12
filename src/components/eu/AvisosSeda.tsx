@@ -6,15 +6,15 @@
    - cada chave ganha uma linha curta que diz o que avisa (no lugar do parágrafo longo);
    - Quantos avisos e Silêncio em pílulas, numa linha só. */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Bell, CalendarDays, Check, Clock, CreditCard, ShoppingBasket, Smartphone, Target, Users, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Bell, CalendarDays, Check, Clock, CreditCard, House, Moon, ShoppingBasket, Smartphone, Target, Users, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVidro } from '@/components/ui/Seda';
 import { Mya } from '@/components/ui/mya';
 import { ChaveSeda, DivisorSeda, FichasSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useAvisos } from '@/dados/avisos';
 import { useDados } from '@/dados/dados';
-import { CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos } from '@/dados/equipe';
+import { CATEGORIAS_AVISO, HORAS_DA_MANHA, HORAS_DA_NOITE, SILENCIOS, usePrefsAvisos, type CasaFaz } from '@/dados/equipe';
 import { QUANTOS_AVISOS } from '@/dados/regras/perfilSeda';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -97,9 +97,26 @@ function Previa() {
   );
 }
 
+/* "7h30", "21h" */
+const horaDe = (m: number) => `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
+const CASA_FAZ: [CasaFaz, string, string][] = [
+  ['meu', 'Só o que tem a ver comigo', 'Sua conta, seu item da lista, sua tarefa'],
+  ['tudo', 'Tudo o que a casa faz', 'Cada conta paga, compra feita e tarefa feita'],
+  ['nada', 'Nada', 'Você vê no app quando abrir'],
+];
+/* o círculo de escolha única (rádio), com 44 px de toque */
+function Escolha({ marcada, rotulo, aoTocar }: { marcada: boolean; rotulo: string; aoTocar: () => void }) {
+  const { cores } = useSeda();
+  return (
+    <Pressable accessibilityRole="radio" accessibilityState={{ checked: marcada }} accessibilityLabel={rotulo} onPress={aoTocar} hitSlop={10} style={s.escolhaToque}>
+      <View style={[s.escolha, { borderColor: marcada ? cores.texto : cores['texto-suave'], borderWidth: marcada ? tam(7) : 2 }]} />
+    </Pressable>
+  );
+}
+
 export function AvisosSeda() {
   const { dados } = useDados();
-  const { p, ligada, categoria, limites, manha, concluir } = usePrefsAvisos();
+  const { p, ligada, categoria, limites, manha, manhaAs, noite, casaFaz, concluir } = usePrefsAvisos();
   const cats = ORDEM.map(k => CATEGORIAS_AVISO.find(c => c[0] === k)).filter((c): c is [string, string, string] => !!c);
   return (
     <View style={s.pagina}>
@@ -112,6 +129,66 @@ export function AvisosSeda() {
             <Nota>{`${QUANTOS_AVISOS.find(([n]) => Number(n) === p.cap)?.[1] ?? 'Hoje'}: até ${p.cap} por dia. O que é direto para você e os lembretes que você ligou (água, pomodoro) não contam.`}</Nota>
           </SecaoSeda>
 
+          {/* o seu dia: o resumo da manhã e o fechar o dia, ligados por padrão, cada um na hora escolhida (DEC-M-125, DEC-M-128) */}
+          <SecaoSeda titulo="Seu dia">
+            <CartaoVidro>
+              <LinhaSeda
+                icone={CalendarDays}
+                titulo="Resumo da manhã"
+                detalhe="Um aviso com o seu dia: tarefas, contas, mercado e compromissos"
+                fim={<ChaveSeda ligado={p.manha} aoMudar={manha} rotulo="Resumo da manhã" />}
+              />
+              {p.manha ? (
+                <View style={s.fichas}>
+                  <FichasSeda
+                    rotulo="Hora do resumo da manhã"
+                    opcoes={HORAS_DA_MANHA.map(m => [String(m), horaDe(m)] as [string, string])}
+                    valor={String(p.manhaAs ?? p.ate * 60 + 30)}
+                    aoMudar={v => manhaAs(Number(v))}
+                  />
+                </View>
+              ) : null}
+              <DivisorSeda />
+              <LinhaSeda
+                icone={Moon}
+                titulo="Fechar o dia"
+                detalhe="À noite, só quando sobrou algo de hoje"
+                fim={<ChaveSeda ligado={p.noite} aoMudar={v => noite(v)} rotulo="Fechar o dia" />}
+              />
+              {p.noite ? (
+                <View style={s.fichas}>
+                  <FichasSeda
+                    rotulo="Hora do fechar o dia"
+                    opcoes={HORAS_DA_NOITE.map(m => [String(m), horaDe(m)] as [string, string])}
+                    valor={String(p.noiteAs)}
+                    aoMudar={v => noite(true, Number(v))}
+                  />
+                </View>
+              ) : null}
+            </CartaoVidro>
+          </SecaoSeda>
+
+          {/* a casa se mexendo (DEC-M-127): só o que tem a ver com você (padrão), tudo ou nada */}
+          {dados.membros.length > 1 ? (
+            <SecaoSeda titulo="O que a casa faz">
+              <CartaoVidro>
+                {CASA_FAZ.map(([k, titulo, detalhe], i) => (
+                  <View key={k}>
+                    {i ? <DivisorSeda /> : null}
+                    <LinhaSeda
+                      icone={k === 'meu' ? House : k === 'tudo' ? Users : Bell}
+                      titulo={titulo}
+                      detalhe={detalhe}
+                      aoTocar={() => casaFaz(k)}
+                      rotulo={`${titulo}${p.casaFaz === k ? ', escolhido' : ''}`}
+                      fim={<Escolha marcada={p.casaFaz === k} rotulo={titulo} aoTocar={() => casaFaz(k)} />}
+                    />
+                  </View>
+                ))}
+              </CartaoVidro>
+            </SecaoSeda>
+          ) : null}
+
           <SecaoSeda titulo="O que avisar">
             <CartaoVidro>
               {cats.map(([k, nome], i) => {
@@ -123,13 +200,6 @@ export function AvisosSeda() {
                   </View>
                 );
               })}
-              <DivisorSeda />
-              <LinhaSeda
-                icone={CalendarDays}
-                titulo="Resumo da manhã"
-                detalhe={p.manha ? `Às ${p.ate}h30, com o que tem para hoje` : 'Um aviso de manhã com o seu dia'}
-                fim={<ChaveSeda ligado={p.manha} aoMudar={manha} rotulo="Resumo da manhã" />}
-              />
               {dados.membros.length > 1 ? (
                 <>
                   <DivisorSeda />
@@ -165,6 +235,9 @@ export function AvisosSeda() {
 
 const s = StyleSheet.create({
   pagina: { gap: ESPACO_SEDA[6] },
+  fichas: { paddingBottom: ESPACO_SEDA[3] },
+  escolhaToque: { minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
+  escolha: { width: tam(22), height: tam(22), borderRadius: tam(11) },
   nota: { fontFamily: FONTE.regular, fontSize: tam(14), lineHeight: tam(20), marginTop: ESPACO_SEDA[2], paddingHorizontal: 2 },
   faixa: { borderWidth: 1, borderRadius: RAIO_SEDA.cartao, paddingHorizontal: ESPACO_SEDA[4] },
   previa: { borderWidth: 1, borderRadius: RAIO_SEDA.cartao, padding: ESPACO_SEDA[4] },
