@@ -760,6 +760,7 @@ export type Database = {
           day: string
           household_id: string
           id: string
+          parcela: Json | null
           pocket: string | null
           private: boolean
           review: Json | null
@@ -779,6 +780,7 @@ export type Database = {
           day: string
           household_id: string
           id?: string
+          parcela?: Json | null
           pocket?: string | null
           private?: boolean
           review?: Json | null
@@ -798,6 +800,7 @@ export type Database = {
           day?: string
           household_id?: string
           id?: string
+          parcela?: Json | null
           pocket?: string | null
           private?: boolean
           review?: Json | null
@@ -1625,6 +1628,7 @@ export type Database = {
           pocket: string | null
           private: boolean
           recurring: boolean
+          source: string | null
           title: string
           updated_at: string | null
           user_id: string
@@ -1639,6 +1643,7 @@ export type Database = {
           pocket?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title: string
           updated_at?: string | null
           user_id?: string
@@ -1653,6 +1658,7 @@ export type Database = {
           pocket?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title?: string
           updated_at?: string | null
           user_id?: string
@@ -1674,6 +1680,7 @@ export type Database = {
           household_id: string
           months: Json
           shared: boolean
+          sources: Json | null
           updated_at: string
           user_id: string
         }
@@ -1683,6 +1690,7 @@ export type Database = {
           household_id: string
           months?: Json
           shared?: boolean
+          sources?: Json | null
           updated_at?: string
           user_id?: string
         }
@@ -1692,6 +1700,7 @@ export type Database = {
           household_id?: string
           months?: Json
           shared?: boolean
+          sources?: Json | null
           updated_at?: string
           user_id?: string
         }
@@ -1852,6 +1861,35 @@ export type Database = {
           versao?: number
         }
         Relationships: []
+      }
+      money_coach: {
+        Row: {
+          data: Json
+          household_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          household_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          household_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_coach_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       movie_people: {
         Row: {
