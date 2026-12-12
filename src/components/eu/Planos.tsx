@@ -14,6 +14,7 @@ import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
+import { abrirBemVindoPlus, type OrigemDoPlus } from '@/dados/bemVindoPlus';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, BarraSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -38,10 +39,9 @@ import {
   soNoPresente,
   TABELA_PLANOS,
   TIPOS_A_VENDA,
-  type Nivel,
   type TipoPlus,
 } from '@/dados/regras/planos';
-import { brl, curto } from '@/lib/datas';
+import { brl } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -388,14 +388,11 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   useEffect(() => {
     if (ativo) medir('planos', { k: portaDoPlus(motivo) });
   }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
-  const pronto = (n: Nivel) => {
+  /* a loja confirmou: a janela fecha e a tela "Pronto, a casa é Plus!" espera o plano chegar do servidor (BemVindoPlus.tsx, Gus 12/12/2026) */
+  const pronto = (o: OrigemDoPlus) => {
     recarregar(['perfil']);
-    setTimeout(() => recarregar(['perfil']), 4000);
-    if (n !== 'free') {
-      aoFim();
-      aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
-    }
+    aoFim();
+    abrirBemVindoPlus(o);
   };
   const assinar = async () => {
     medir('plan_want', { v: tipo === 'eu' ? 'eu' : 'plus', per });
@@ -408,7 +405,8 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     setEnviando('plus');
     const r = await lojaComprar(p);
     setEnviando(null);
-    if (r.ok) pronto(nivelDaLoja(r.ativos));
+    /* a compra passou na loja: o servidor é quem liga o Plus (o webhook), então não depende do nome do direito no RevenueCat */
+    if (r.ok) pronto('loja');
     else if (r.erro) aviso(r.erro);
   };
   const presente = async () => {
@@ -416,12 +414,8 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     setEnviando('presente');
     const r = await pedirPresente();
     setEnviando(null);
-    if ('ate' in r) {
-      recarregar(['perfil']);
-      aoFim();
-      aviso(`Pronto: ${PRESENTE_DIAS} dias de Homya Plus para a casa toda, até ${curto(r.ate.slice(0, 10))}.`);
-    } else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
-    else if (r.motivo === 'ja_tem_plus') pronto('plus');
+    if ('ate' in r) pronto('presente'); else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
+    else if (r.motivo === 'ja_tem_plus') pronto('presente');
     else {
       setSemPresente(true);
       aviso('O presente desta casa já foi usado. Dá para assinar aqui embaixo.');
@@ -432,8 +426,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     const r = await lojaRestaurar();
     setEnviando(null);
     if (!r.ok) return aviso(r.erro || 'Não deu para falar com a loja.');
-    const n = nivelDaLoja(r.ativos);
-    n === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto(n);
+    nivelDaLoja(r.ativos, r.assinaturas) === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto('restaurar');
   };
   const moradores = dados.membros.length;
   const nomes = dados.membros.map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);

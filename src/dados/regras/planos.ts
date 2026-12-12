@@ -224,6 +224,34 @@ export function soNoPresente(eu: string, planos: Plano[] | null, agora = new Dat
   const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
   return ativos.length > 0 && ativos.every(x => x.source === 'presente');
 }
+/* o resumo do Plus que vale agora, para a tela "Pronto, a casa é Plus!" e o cartão do plano em Pessoal (Gus 12/12/2026, prints
+   k2 e k3): o plano da pessoa ou o Plus Casa de alguém da casa; de onde veio (loja, presente, admin), até quando, e quem mais da
+   casa tem por ele (o Só Eu não passa para ninguém) */
+export type ResumoDoPlus = { tipo: TipoPlus; fonte: 'apple' | 'play' | 'presente' | 'outro'; ate: string | null; renova: boolean; dono: string; comigo: string[] };
+export function resumoDoPlus(eu: string, planos: Plano[] | null, membros: string[], agora = new Date()): ResumoDoPlus | null {
+  const ativos = (planos || []).filter(x => x.tier === 'plus' && planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
+  if (!ativos.length) return null;
+  /* a loja manda (é o que renova), depois o vitalício ou o mais longo */
+  const peso = (x: Plano) => (x.source === 'apple' || x.source === 'play' ? 2 : 0) + (x.user_id === eu ? 1 : 0);
+  const p = [...ativos].sort((a, b) => peso(b) - peso(a) || (b.lifetime ? 1 : 0) - (a.lifetime ? 1 : 0) || Date.parse(b.until ?? '9999') - Date.parse(a.until ?? '9999'))[0];
+  const fonte = p.source === 'apple' || p.source === 'play' || p.source === 'presente' ? p.source : 'outro';
+  const tipo: TipoPlus = p.casa === false ? 'eu' : 'plus';
+  return {
+    tipo,
+    fonte,
+    ate: p.lifetime || !p.until ? null : p.until.slice(0, 10),
+    renova: fonte === 'apple' || fonte === 'play',
+    dono: p.user_id,
+    comigo: tipo === 'eu' ? [] : membros.filter(m => m !== eu),
+  };
+}
+/* a frase do plano, de um jeito só (tela do Pronto e Pessoal) */
+export function fraseDoPlano(r: ResumoDoPlus, dataCurta: (ymd: string) => string): string {
+  const nome = `Plus ${NOME_DO_TIPO[r.tipo]}`;
+  if (r.fonte === 'presente') return r.ate ? `Presente de ${PRESENTE_DIAS} dias · até ${dataCurta(r.ate)}` : `Presente de ${PRESENTE_DIAS} dias`;
+  if (r.renova) return `${nome} · renova em ${r.ate ? dataCurta(r.ate) : 'breve'} pela ${r.fonte === 'apple' ? 'Apple' : 'Google Play'}`;
+  return r.ate ? `${nome} · até ${dataCurta(r.ate)}` : nome;
+}
 export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new Date()): { ate: string; dias: number } | null {
   const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
   if (!ativos.length || ativos.some(x => x.source !== 'presente' || !x.until)) return null;

@@ -443,6 +443,11 @@
     "dinheiro.conferir"
    ]
   },
+  "src/components/eu/BemVindoPlus.tsx#JanelaBemVindoPlus": {
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/rotina/JanelaBloco.tsx#JanelaBloco": {
    "funcionalidades": [
     "rotina.blocos"
@@ -4328,6 +4333,12 @@
     "notificacoes"
    ]
   },
+  "src/components/eu/BemVindoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4356,6 +4367,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "onboarding"
+   ]
+  },
+  "src/components/eu/CartaoDoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/CartaoDoResultado.tsx": {
@@ -5080,6 +5097,12 @@
   "src/dados/banco.tipos.ts": {
    "modulo": "sync",
    "justificativa": "Tipos gerados do banco"
+  },
+  "src/dados/bemVindoPlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
   },
   "src/dados/boasvindas.ts": {
    "modulo": "onboarding",
@@ -6427,8 +6450,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 116,
-   "ligados": 99,
+   "total": 117,
+   "ligados": 100,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6448,8 +6471,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 694,
-   "ligados": 432,
+   "total": 697,
+   "ligados": 435,
    "justificados": 188,
    "soPeloModulo": 74,
    "semClassificacao": 0

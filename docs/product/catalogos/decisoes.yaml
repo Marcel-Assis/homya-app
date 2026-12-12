@@ -1736,3 +1736,13 @@ decisoes:
   - perfil
   estado: aprovada pelo proprietário
   revisar_quando: Se assinar durante o presente gerar reclamação de cobrança antes da hora.
+- id: DEC-M-110
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z'
+  texto: 'Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil mostra o cartão do plano com "Gerenciar assinatura".'
+  modulos:
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o webhook da loja passar a demorar mais de 1 minuto com frequência.

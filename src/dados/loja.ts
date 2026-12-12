@@ -54,16 +54,18 @@ export async function lojaPacotes(): Promise<Pacote[]> {
   }
 }
 
-export type Resultado = { ok: true; ativos: Record<string, unknown> } | { ok: false; cancelou: boolean; erro?: string };
+export type Resultado = { ok: true; ativos: Record<string, unknown>; assinaturas: string[] } | { ok: false; cancelou: boolean; erro?: string };
 
-const ativos = (c: { entitlements: { active: Record<string, unknown> } }) => c.entitlements.active;
+type Cliente = { entitlements: { active: Record<string, unknown> }; activeSubscriptions?: string[] };
+/* os direitos ativos e as assinaturas ativas (os produtos): o Plus vale por qualquer um dos dois (nivelDaLoja) */
+const doCliente = (c: Cliente) => ({ ativos: c.entitlements.active, assinaturas: c.activeSubscriptions ?? [] });
 
 export async function lojaComprar(p: PacoteLoja): Promise<Resultado> {
   const P = carregar();
   if (!P || !ligado) return { ok: false, cancelou: false, erro: 'A loja não respondeu. Confira a internet e tente de novo.' };
   try {
     const r = await P.purchasePackage(p as Pacote);
-    return { ok: true, ativos: ativos(r.customerInfo) };
+    return { ok: true, ...doCliente(r.customerInfo) };
   } catch (e) {
     const x = e as { userCancelled?: boolean | null; message?: string };
     return x.userCancelled ? { ok: false, cancelou: true } : { ok: false, cancelou: false, erro: 'A compra não foi concluída. Nada foi cobrado; tente de novo.' };
@@ -75,7 +77,7 @@ export async function lojaRestaurar(): Promise<Resultado> {
   const P = carregar();
   if (!P || !ligado) return { ok: false, cancelou: false, erro: 'A loja não respondeu. Confira a internet e tente de novo.' };
   try {
-    return { ok: true, ativos: ativos(await P.restorePurchases()) };
+    return { ok: true, ...doCliente(await P.restorePurchases()) };
   } catch {
     return { ok: false, cancelou: false, erro: 'Não deu para falar com a loja. Tente de novo em instantes.' };
   }

@@ -57,6 +57,8 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 - Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido. (`plus`; evidência: `src/dados/regras/planos.ts#PLAN_MONEY`)
 - A tela do Plus é a página principal do Plus (DEC-M-064): todo convite leva a ela. Abre com o resultado ("A casa de Bia e Rafa no automático"), mostra um exemplo por recurso (percebe e resolve, você pede e ele monta, o que se repete, o dinheiro da casa, resumo da semana, preço do mercado, meses anteriores, quem fez o quê, bolsos e hábitos, este no desenho da análise do hábito da DEC-M-063), a tabela Grátis ou Plus, as perguntas e os preços, sem número de pedidos. (`plus`; evidência: `src/components/eu/Planos.tsx#usePlanos`)
 - A faixa fixa embaixo, desde o topo (DEC-M-064): "Começar 14 dias de presente" e "Sem cartão · depois, a partir de R$ X por mês" (o menor anual por mês à venda) enquanto ninguém da casa usou o presente; depois, "Assinar o Plus Casa" pela loja. Quem já tem o Plus não vê faixa, menos quem está só no presente de 14 dias: esse vê "Assinar o Plus" e a pílula "Você está no presente de 14 dias" (DEC-M-109). A página não tem o menu de baixo. (`plus`; evidência: `src/dados/regras/planos.ts#presenteLivre`)
+- Depois de assinar, abrir o presente ou restaurar, a janela do Plus fecha e abre "Confirmando com a Apple…" (a Mya apagada, pagamento aceito, ligando o Plus), relendo o plano do servidor a cada 2,5 s; quando o plano desta compra chega (da loja, ou do presente), a Mya acende em "Pronto, a casa é Plus!" (ou "você é Plus", no Só Eu ou sozinho), com o plano e a data, o que abriu, quem da casa também ganhou, "Abrir Finanças" e "Ir para o Hoje". Passou de 1 minuto: diz que o Plus liga sozinho e nada é cobrado de novo (DEC-M-110). A compra conta pela loja ter passado, não pelo nome do direito no RevenueCat; restaurar aceita o direito plus/plus_casa ou qualquer assinatura ativa. (`plus`; evidência: `src/components/eu/BemVindoPlus.tsx#JanelaBemVindoPlus`)
+- No Plus, o alto de Seu perfil mostra o cartão do plano: Plus Casa/Só Eu ou Presente do Plus, de onde veio e até quando (renova pela loja, presente até, até a data), quem tem, e "Gerenciar assinatura" para quem assinou pela loja (senão "Ver o Plus"); a Mya logo abaixo (DEC-M-110). (`plus`; evidência: `src/components/eu/CartaoDoPlus.tsx#CartaoDoPlus`)
 - Todo botão de convite do Plus diz "Começar 14 dias de presente" (ou "Ver o Homya Plus" depois do presente); sai o "Experimentar 7 dias grátis" (DEC-M-064). (`plus`; evidência: `src/dados/regras/planos.ts#textoDoConvite`)
 - O Só Eu compra os pacotes eu_mes e eu_ano; o Casa, os pacotes padrão da oferta. (`plus`; evidência: `src/dados/regras/loja.ts#pacoteDe`)
 - O Só Eu está à venda (SO_EU_A_VENDA, Gus 10/12/2026): a tela mostra Só Eu e Casa lado a lado, e a pergunta sobre os dois aparece. Compra de verdade depende dos pacotes eu_mes/eu_ano e do direito plus_casa só no Casa na RevenueCat. (`plus`; evidência: `src/dados/regras/planos.ts#TIPOS_A_VENDA`)
@@ -79,24 +81,27 @@ Estado das regras das 4 funcionalidades: 2 lido-no-codigo, 2 nao-verificado (cri
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I32` | gamificacao → plus | removida | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; a tela e o código do app saíram na limpeza de 04/12/2026 (Gus); o banco fica até o ok do Gus o… |
 
-## Código (14 arquivos, 2098 linhas)
+## Código (17 arquivos, 2369 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 694 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
-| `src/dados/regras/planos.ts` | 274 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
+| `src/components/eu/Planos.tsx` | 687 | Homya Plus: | JanelaPlanos, usePlanos, FaixaFixa |
+| `src/dados/regras/planos.ts` | 302 | Planos: | PLAN_NAME, PLAN_MONEY, NOME_DO_TIPO, PLAN_PITCH, PRESENTE_DIAS, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_IA, TABELA_PLANOS, linhaDoPr… |
 | `src/dados/regras/resultadoPlus.ts` | 225 | A prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026: | PROMESSA_DO_PLUS, textoDoCartao, precoEnquadrado, diasParaFecharOMes, textoGuardados, guardadoDaCasa, quemPagouNoMes, RISCO_ZERO, semanaDaCasa, mercadoDoMes, p… |
 | `src/components/eu/Plus.tsx` | 156 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, BrilhoPeloPlano, useTravas, useTextoDoConvite, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, ALTURA_DA_PREVIA, PreviaPlus |
+| `src/components/eu/BemVindoPlus.tsx` | 150 | "Pronto, a casa é Plus!" (Gus 12/12/2026, prints k1 e k2 em project-files/p0-avaliacao/plus-compra, ok "ok" à… | JanelaBemVindoPlus |
 | `src/components/eu/Previas.tsx` | 144 | As peças da prévia do Plus (o resultado de verdade, com os nomes e sem borrar; Gus 05/12/2026, DEC-M-036): | CORES_DA_PREVIA, PreviaNumero, PreviaBarras, PreviaDivisao, PreviaAcerto, PreviaVariacoes |
 | `src/components/eu/CartaoDoResultado.tsx` | 113 | A prévia do Plus no fim de cada aba (estratégia do Plus, Gus 05/12/2026): | CartaoDoResultado |
-| `src/dados/loja.ts` | 95 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
+| `src/dados/loja.ts` | 97 | A compra dentro do app (RevenueCat, sobre o StoreKit e o Play Billing). | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/dados/regras/myaBasica.ts` | 91 | A Mya básica do Grátis (Gus, 11/12/2026, C-01 da estratégia comercial, DEC-M-080), sem tela, sem rede e sem I… | pedeOPlus, modeloDoPedido, responderBasica, textoDoAnotado, textoDoForaDoLimite |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
 | `src/components/eu/AvisoDoPresente.tsx` | 70 | O aviso honesto antes do fim do presente (Gus 11/12/2026, C-03 da estratégia comercial, DEC-M-082, print 3): | AvisoDoPresente |
-| `src/dados/regras/loja.ts` | 47 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, PACOTE_PEDIDOS, pacoteDe, pacoteDePedidos, mostraMaisPedidos, temTeste, precoDaLoja, nivelDaLoja |
+| `src/components/eu/CartaoDoPlus.tsx` | 59 | Seu perfil › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avalia… | CartaoDoPlus |
+| `src/dados/regras/loja.ts` | 50 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, PACOTE_PEDIDOS, pacoteDe, pacoteDePedidos, mostraMaisPedidos, temTeste, precoDaLoja, nivelDaLoja |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
+| `src/dados/bemVindoPlus.ts` | 36 | Depois de assinar, abrir o presente ou restaurar (Gus 12/12/2026: | abrirBemVindoPlus, useBemVindoPlus, ESPERA_DO_PLUS_MS, RELER_O_PLUS_MS, chegouOPlus |
 | `src/app/(abas)/eu/plus.tsx` | 30 | Seu perfil › Homya Plus: | Rota |
 | `src/dados/loja.web.ts` | 27 | Na web não há loja (a assinatura é feita no celular e vale no site pelo login): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 

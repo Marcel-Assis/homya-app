@@ -78,7 +78,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (116)
+## Janelas, páginas montadas e formulários (117)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -97,6 +97,7 @@
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:162` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
+| `JanelaBemVindoPlus` | `src/components/eu/BemVindoPlus.tsx:28` | `plus` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1605` | `carro.gastos` |

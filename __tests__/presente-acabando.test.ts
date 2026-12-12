@@ -1,6 +1,7 @@
 /* O aviso antes do fim do presente (DEC-M-082): só nos 2 últimos dias e só para quem está no presente. */
-import { oQueParaNoGratis, presenteAcabando, soNoPresente } from '../src/dados/regras/planos';
+import { fraseDoPlano, oQueParaNoGratis, presenteAcabando, resumoDoPlus, soNoPresente } from '../src/dados/regras/planos';
 import type { Plano } from '../src/dados/dados';
+import { chegouOPlus } from '../src/dados/bemVindoPlus';
 
 const agora = new Date('2026-12-16T22:00:00Z');
 const presente = (until: string) => ({ user_id: 'eu', source: 'presente', until, lifetime: false, casa: true }) as unknown as Plano;
@@ -32,4 +33,24 @@ test('no presente dá para assinar; com loja ou admin, não', () => {
   expect(soNoPresente('eu', [presente('2026-12-26T22:00:00Z'), pago], agora)).toBe(false);
   expect(soNoPresente('eu', [presente('2026-12-15T22:00:00Z')], agora)).toBe(false);
   expect(soNoPresente('eu', [], agora)).toBe(false);
+});
+
+test('resumo do Plus: a loja manda, o Só Eu não passa para a casa e a frase diz até quando', () => {
+  const loja = { user_id: 'eu', tier: 'plus', source: 'apple', until: '2027-01-13T11:00:00Z', lifetime: false, casa: true } as unknown as Plano;
+  const p = { ...presente('2026-12-26T22:00:00Z'), tier: 'plus' } as Plano;
+  const r = resumoDoPlus('eu', [p, loja], ['eu', 'rafa'], agora);
+  expect(r).toMatchObject({ tipo: 'plus', fonte: 'apple', ate: '2027-01-13', renova: true, comigo: ['rafa'] });
+  expect(fraseDoPlano(r!, ymd => ymd.slice(8) + '/' + ymd.slice(5, 7))).toBe('Plus Casa · renova em 13/01 pela Apple');
+  const so = resumoDoPlus('eu', [{ ...loja, casa: false } as Plano], ['eu', 'rafa'], agora);
+  expect(so).toMatchObject({ tipo: 'eu', comigo: [] });
+  expect(fraseDoPlano(resumoDoPlus('eu', [p], ['eu'], agora)!, x => x)).toBe('Presente de 14 dias · até 2026-12-26');
+  expect(resumoDoPlus('eu', [], ['eu'], agora)).toBeNull();
+});
+
+test('a tela do Pronto espera o plano desta compra', () => {
+  expect(chegouOPlus('loja', 'presente')).toBe(false);
+  expect(chegouOPlus('loja', 'apple')).toBe(true);
+  expect(chegouOPlus('restaurar', 'play')).toBe(true);
+  expect(chegouOPlus('presente', 'presente')).toBe(true);
+  expect(chegouOPlus('loja', null)).toBe(false);
 });

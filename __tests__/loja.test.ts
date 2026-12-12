@@ -35,6 +35,8 @@ test('o plano liberado vem do direito ativo plus', () => {
   expect(nivelDaLoja({ plus: {} })).toBe('plus');
   expect(nivelDaLoja({})).toBe('free');
   expect(nivelDaLoja(null)).toBe('free');
+  expect(nivelDaLoja({}, ['plus_eu_mes'])).toBe('plus'); // produto sem o direito ligado no RevenueCat (12/12/2026)
+  expect(nivelDaLoja({ plus_casa: {} })).toBe('plus');
 });
 
 test('+50 pedidos: acha o pacote e só aparece no Plus pago a partir de 80% do mês', () => {
