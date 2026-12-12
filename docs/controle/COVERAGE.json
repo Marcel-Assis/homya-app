@@ -4498,6 +4498,7 @@
   "src/components/dinheiro/Bolso.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
+    "design-system.seda",
     "dinheiro.bolsos"
    ]
   },
@@ -5206,6 +5207,12 @@
    "modulo": "design-system",
    "funcionalidades": [
     "assistente.chat-h2"
+   ]
+  },
+  "src/components/ui/ChaveQuemVe.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda"
    ]
   },
   "src/components/ui/Comemorar.tsx": {
@@ -6973,8 +6980,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 754,
-   "ligados": 478,
+   "total": 755,
+   "ligados": 479,
    "justificados": 204,
    "soPeloModulo": 72,
    "semClassificacao": 0

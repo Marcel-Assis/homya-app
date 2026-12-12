@@ -31,11 +31,11 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 14 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 67 | 0 |
+| assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 68 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 15 | 9 | 3 | 0 | 0 | 2 | 0 | 12 | 1 | 10 | 0 |
-| design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 31 | 0 |
+| design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 32 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 2 | 0 |
 | habitos | 14 | 8 | 7 | 2 | 0 | 4 | 0 | 9 | 1 | 18 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 185 | 129 | 70 | 14 | 12 | 74 | 12 | 86 | 13 | 382 | 13 |
+| **Total** | 185 | 129 | 70 | 14 | 12 | 74 | 12 | 86 | 13 | 384 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
