@@ -7,7 +7,7 @@ import { useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from './dados';
 import { diasNoMes, hojeStr, mesChave } from '@/lib/datas';
 import { useDadosDinheiro } from './dinheiro';
-import { aPagarDoMes, mesDinheiro, pagasDoMes } from './regras/dinheiro';
+import { aPagarDoMes, mesDinheiro, paga } from './regras/dinheiro';
 import { vencimento } from './regras/hoje';
 import { diaADia, diaQueAperta, type Movimento } from './regras/mesFlexivel';
 import { gravarLinha, novoId } from './fila';
@@ -291,9 +291,23 @@ export function useCalendario() {
   return useMemo(() => {
     const movs: Movimento[] = [];
     for (const f of fontes) if (f.jeito !== 'cai') for (const p of f.partes) if (p.v > 0) movs.push({ dia: diaDaParte(f, p, k), nome: f.nome, v: p.v });
+    /* o que falta (na dividida, só a sua parte que falta) e o que você já pagou (na dividida, as suas partes; senão, a conta paga
+       por você): a parte dos outros moradores nunca entra */
     const M = mesDinheiro(d, k, eu ?? '', hoje, false, varios ? 'eu' : 'tudo');
-    for (const x of aPagarDoMes(d, M, eu ?? '', hoje)) if (x.falta > 0) movs.push({ dia: vencimento(x.c, k), nome: x.c.title, v: -x.falta });
-    for (const x of pagasDoMes(d, M, eu ?? '', hoje)) if (Number(x.p?.amount) > 0) movs.push({ dia: vencimento(x.c, k), nome: x.c.title, v: -Number(x.p!.amount) });
+    const saida = new Map<string, Movimento>();
+    const somar = (c: { id: string; title: string; due_day: number }, v: number) => {
+      if (!(v > 0)) return;
+      const x = saida.get(c.id);
+      if (x) x.v = centavos(x.v - v);
+      else saida.set(c.id, { dia: vencimento(c as Parameters<typeof vencimento>[0], k), nome: c.title, v: -v });
+    };
+    for (const x of aPagarDoMes(d, M, eu ?? '', hoje)) somar(x.c, x.falta);
+    const T = mesDinheiro(d, k, eu ?? '', hoje, false, 'tudo');
+    T.lista.forEach((c, i) => {
+      const P = T.partes[i], p = T.pgs[i];
+      somar(c, P && P.soma ? P.por[eu ?? ''] || 0 : paga(p) && p!.paid_by === eu ? Number(p!.amount) : 0);
+    });
+    movs.push(...saida.values());
     const dias = diaADia(k, movs, diasNoMes(k));
     return { k, dias, aperta: diaQueAperta(dias), temEntrada: movs.some(m => m.v > 0) };
   }, [fontes, d, k, eu, hoje, varios]);

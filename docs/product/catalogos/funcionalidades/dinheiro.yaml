@@ -448,7 +448,7 @@ funcionalidades:
       evidencia: src/dados/regras/mesFlexivel.ts#deOndeTirar
     - regra: '"Ajustar o mês" anota o gasto (Casa, hoje), baixa os limites ligados, tira da reserva e pausa o extra (money_coach.data.pausa = o mês); um Desfazer volta tudo. Com o extra pausado, a data de ficar livre anda 1 mês e Dívidas mostra "Voltar o extra".'
       evidencia: "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto"
-    - regra: Calendário - o saldo começa em zero no dia 1 (o que já tinha na conta não entra); a fonte que cai quando cai fica fora (não tem dia); morando junto, entram as suas contas e a sua parte das da casa.
+    - regra: Calendário - o saldo começa em zero no dia 1 (o que já tinha na conta não entra); a fonte que cai quando cai fica fora (não tem dia); entra o que falta da sua parte e o que você já pagou (na dividida, as suas partes); a parte dos outros moradores nunca entra. No imprevisto, só a reserva em que a pessoa pode lançar.
       evidencia: src/dados/financas.ts#useCalendario
     - regra: O dia que aperta é o primeiro com o saldo abaixo de zero; a ideia aparece quando há uma entrada depois dele (mudar o vencimento para esse dia ou depois).
       evidencia: src/dados/regras/mesFlexivel.ts#diaQueAperta

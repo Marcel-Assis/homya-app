@@ -195,7 +195,7 @@
 | `PaginaFilmes` | `src/components/casa/Filmes.tsx:42` | `filmes` |
 | `PaginaGastos` | `src/app/(abas)/financas/gastos.tsx:26` | `dinheiro.gastos` |
 | `PaginaHomya2` | `src/app/(abas)/eu/homya2.tsx:26` | `assistente.area-h2` |
-| `PaginaImprevisto` | `src/app/(abas)/financas/imprevisto.tsx:28` | `dinheiro.mes-flexivel` |
+| `PaginaImprevisto` | `src/app/(abas)/financas/imprevisto.tsx:29` | `dinheiro.mes-flexivel` |
 | `PaginaMercadoDaCasa` | `src/components/compras/MercadoDaCasa.tsx:19` | `compras.precos` |
 | `PaginaMorador` | `src/components/casa/Morador.tsx:27` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |

@@ -15,6 +15,7 @@ import { useDados } from '@/dados/dados';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useCoach, useDividas } from '@/dados/financas';
 import { ehReserva } from '@/dados/regras/caminho';
+import { podeLancar } from '@/dados/regras/guardar';
 import { lerValor } from '@/dados/regras/compras';
 import { nomeDoMesLivre, simular, somaDasMinimas } from '@/dados/regras/dividas';
 import { coberto, deOndeTirar, ligadasAteCobrir, usoAoLigar } from '@/dados/regras/mesFlexivel';
@@ -49,7 +50,8 @@ export default function PaginaImprevisto() {
     () => planoDoMes(d, plano, k, eu ?? '', hoje, 'tudo').lims.filter(x => parteDoTipo(plano, x.c) === 'w').map(x => ({ c: x.c, nome: nomeNoPlano(x.c), L: x.L, gasto: x.v })),
     [d, plano, k, eu, hoje],
   );
-  const reserva = lista.find(g => g.kind === 'save' && ehReserva(g.title)) ?? null;
+  /* só a reserva em que a pessoa pode lançar (o banco recusa o Tirei de quem não põe nela: goal_can_add) */
+  const reserva = lista.find(g => g.kind === 'save' && ehReserva(g.title) && podeLancar(g, eu ?? '', dados.membros)) ?? null;
   const naReserva = reserva ? prog(reserva).tem : 0;
   const pausado = coach.pausa === k;
   const porMes = Number(coach.porMes) || 0;
