@@ -1623,9 +1623,9 @@ export type Database = {
           id: string
           month: string
           pocket: string | null
-          source: string | null
           private: boolean
           recurring: boolean
+          source: string | null
           title: string
           updated_at: string | null
           user_id: string
@@ -1638,9 +1638,9 @@ export type Database = {
           id?: string
           month: string
           pocket?: string | null
-          source?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title: string
           updated_at?: string | null
           user_id?: string
@@ -1653,9 +1653,9 @@ export type Database = {
           id?: string
           month?: string
           pocket?: string | null
-          source?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title?: string
           updated_at?: string | null
           user_id?: string
@@ -1858,6 +1858,35 @@ export type Database = {
           versao?: number
         }
         Relationships: []
+      }
+      money_coach: {
+        Row: {
+          data: Json
+          household_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          household_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          household_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_coach_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       movie_people: {
         Row: {
@@ -2510,35 +2539,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "personal_plan_revisions"
             referencedColumns: ["plan_id", "owner_id", "revision"]
-          },
-        ]
-      }
-      money_coach: {
-        Row: {
-          data: Json
-          household_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          data?: Json
-          household_id: string
-          updated_at?: string
-          user_id?: string
-        }
-        Update: {
-          data?: Json
-          household_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "money_coach_household_id_fkey"
-            columns: ["household_id"]
-            isOneToOne: false
-            referencedRelation: "households"
-            referencedColumns: ["id"]
           },
         ]
       }
