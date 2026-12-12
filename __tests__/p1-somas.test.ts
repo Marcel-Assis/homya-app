@@ -89,6 +89,11 @@ test('IA-064: valores diferentes, outro mês ou dois pagamentos seguem somando',
   expect(progresso(obj(), [lanc('e1', 200, '2026-11-12')], [pago('p1', 200, '2026-12-01')], []).tem).toBe(400);
   // dois "Paguei" de 200 e uma parcela de 200: só um "Paguei" é a mesma
   expect(progresso(obj(), [lanc('e1', 200, '2026-12-02'), lanc('e2', 200, '2026-12-20')], [pago('p1', 200, '2026-12-01')], []).tem).toBe(400);
+  // outra pessoa guardando o mesmo valor no mesmo mês é outra contribuição (revisão do Codex no PR #455)
+  const deB = { ...lanc('e1', 200, '2026-12-12'), user_id: 'b' };
+  const P = progresso(obj(), [deB], [pago('p1', 200, '2026-12-01')], []);
+  expect(P.tem).toBe(400);
+  expect(P.por).toEqual(expect.arrayContaining([{ uid: 'eu', v: 200 }, { uid: 'b', v: 200 }]));
   // sem conta ligada, nada muda
   expect(progresso(obj({ bill_id: null }), [lanc('e1', 200, '2026-12-12')], [pago('p1', 200, '2026-12-01')], []).tem).toBe(200);
 });

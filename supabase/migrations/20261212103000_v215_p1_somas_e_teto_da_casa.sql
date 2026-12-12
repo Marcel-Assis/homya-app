@@ -79,8 +79,6 @@ end $$;
 revoke all on function public.assistente_ia_reservar_pedido(uuid, bigint, bigint, integer, integer, text, integer, integer, bigint) from public, anon, authenticated;
 grant execute on function public.assistente_ia_reservar_pedido(uuid, bigint, bigint, integer, integer, text, integer, integer, bigint) to service_role;
 
-insert into supabase_migrations.schema_migrations (version, name)
-values ('20261212103000', 'v215_p1_somas_e_teto_da_casa')
-on conflict (version) do nothing;
+-- (a linha em supabase_migrations.schema_migrations vai só na cópia para colar no SQL Editor: aqui o CLI do Supabase grava sozinho)
 
 commit;

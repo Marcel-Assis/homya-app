@@ -46,8 +46,8 @@ export function historico(g: Objetivo, lancs: Lancamento[], pagamentos: Pagament
       .forEach(p => {
         const v = Number(p.amount), dia = p.paid_on || p.month.slice(0, 10);
         /* o mesmo pagamento anotado nos dois lugares (IA-064): "Paguei" no objetivo e a conta ligada paga, com o mesmo valor no
-           mesmo mês, é uma vez só. Fica o da conta, e o "Paguei" repetido fica no histórico (dá para desfazer) mas sai da soma */
-        const e = l.find(x => !x.conta && !x.repetida && x.v > 0 && centavos(x.v) === centavos(v) && x.dia.slice(0, 7) === dia.slice(0, 7));
+           mesmo mês e pela mesma pessoa, é uma vez só (outra pessoa com o mesmo valor é outra contribuição). Fica o da conta, e o "Paguei" repetido fica no histórico (dá para desfazer) mas sai da soma */
+        const e = l.find(x => !x.conta && !x.repetida && !!p.paid_by && x.uid === p.paid_by && x.v > 0 && centavos(x.v) === centavos(v) && x.dia.slice(0, 7) === dia.slice(0, 7));
         if (e) e.repetida = true;
         l.push({ id: 'p' + p.id, uid: p.paid_by, v, dia, em: p.paid_on ?? '', conta: true });
       });

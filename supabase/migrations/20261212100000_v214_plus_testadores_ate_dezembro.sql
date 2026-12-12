@@ -13,8 +13,6 @@ update public.user_plans
    and lifetime = false
    and until >= timestamptz '2027-03-01';
 
-insert into supabase_migrations.schema_migrations (version, name)
-values ('20261212100000', 'v214_plus_testadores_ate_dezembro')
-on conflict (version) do nothing;
+-- (a linha em supabase_migrations.schema_migrations vai só na cópia para colar no SQL Editor: aqui o CLI do Supabase grava sozinho)
 
 commit;
