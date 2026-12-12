@@ -1,5 +1,5 @@
 /* O aviso antes do fim do presente (DEC-M-082): só nos 2 últimos dias e só para quem está no presente. */
-import { oQueParaNoGratis, presenteAcabando } from '../src/dados/regras/planos';
+import { oQueParaNoGratis, presenteAcabando, soNoPresente } from '../src/dados/regras/planos';
 import type { Plano } from '../src/dados/dados';
 
 const agora = new Date('2026-12-16T22:00:00Z');
@@ -24,4 +24,12 @@ test('o que para no Grátis usa os números da casa', () => {
   const l = oQueParaNoGratis({ contas, tarefas });
   expect(l[0]).toBe('9 contas que voltam sozinhas todo mês (no Grátis, só 3)');
   expect(l).toHaveLength(3);
+});
+
+test('no presente dá para assinar; com loja ou admin, não', () => {
+  const pago = { user_id: 'eu', source: 'apple', until: '2027-12-01T00:00:00Z', lifetime: false, casa: true } as unknown as Plano;
+  expect(soNoPresente('eu', [presente('2026-12-26T22:00:00Z')], agora)).toBe(true);
+  expect(soNoPresente('eu', [presente('2026-12-26T22:00:00Z'), pago], agora)).toBe(false);
+  expect(soNoPresente('eu', [presente('2026-12-15T22:00:00Z')], agora)).toBe(false);
+  expect(soNoPresente('eu', [], agora)).toBe(false);
 });

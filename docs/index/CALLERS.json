@@ -1444,6 +1444,7 @@
   "src/dados/regras/planos.ts#TIPOS_A_VENDA": ["src/components/eu/Planos.tsx#usePlanos"],
   "src/dados/regras/planos.ts#aPartirDe": ["src/components/eu/Planos.tsx#usePlanos"],
   "src/dados/regras/planos.ts#mesesGratisNoAnual": ["src/components/eu/Planos.tsx#usePlanos"],
+  "src/dados/regras/planos.ts#soNoPresente": ["src/components/eu/Planos.tsx#usePlanos"],
   "src/dados/uso-regras.ts#portaDoPlus": ["src/components/eu/Planos.tsx#usePlanos"],
   "src/components/ui/mya/index.ts#definirMyaAcesa": ["src/components/eu/Plus.tsx#BrilhoPeloPlano"],
   "src/dados/regras/planos.ts#PLAN_HIST_MESES": ["src/components/eu/Plus.tsx#useTravas"],

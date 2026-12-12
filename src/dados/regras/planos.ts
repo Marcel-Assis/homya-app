@@ -218,6 +218,12 @@ export function resumoDoPlano(a: {
 /* o aviso honesto antes do fim do presente (Gus 11/12/2026, C-03, DEC-M-082, print 3): nos 2 últimos dias, no Hoje, a data em que
    volta ao Grátis, "nada é cobrado" e o que deixa de ser automático, com os números da casa. Só quando o Plus de quem vê é o presente
    (assinante não vê); dias = quantos faltam, contando o de hoje (1 = acaba amanhã) */
+/* o Plus de agora vem só do presente de 14 dias (nenhuma loja, admin ou vitalício): dá para assinar antes de acabar (Gus 12/12/2026:
+   com o presente aberto, a tela do Plus não tinha como assinar) */
+export function soNoPresente(eu: string, planos: Plano[] | null, agora = new Date()): boolean {
+  const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
+  return ativos.length > 0 && ativos.every(x => x.source === 'presente');
+}
 export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new Date()): { ate: string; dias: number } | null {
   const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
   if (!ativos.length || ativos.some(x => x.source !== 'presente' || !x.until)) return null;

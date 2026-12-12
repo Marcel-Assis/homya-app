@@ -35,6 +35,7 @@ import {
   PLAN_NAME,
   PRESENTE_DIAS,
   presenteLivre,
+  soNoPresente,
   TABELA_PLANOS,
   TIPOS_A_VENDA,
   type Nivel,
@@ -372,7 +373,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   /* o Anual já escolhido: o valor por mês dele faz do Mensal a âncora (estratégia do Plus, Gus 05/12/2026) */
   const [per, setPer] = useState<Periodo>('ano');
   const [faq, setFaq] = useState<number | null>(null);
-  const { recarregar, dados } = useDados();
+  const { recarregar, dados, eu } = useDados();
   /* o plano já escolhido: o Casa para quem mora com alguém, o Só Eu para quem mora sozinho (prints v1, ok do Gus 06/12/2026) */
   const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 || !TIPOS_A_VENDA.includes('eu') ? 'plus' : 'eu');
   const loja = lojaDisponivel();
@@ -437,6 +438,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   const moradores = dados.membros.length;
   const nomes = dados.membros.map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
   const atual = plano === 'plus',
+    noPresente = atual && soNoPresente(eu ?? '', dados.perfil.planos),
     p = pacoteDe(pacotes, per, tipo),
     /* o produto da loja com dias grátis próprios (a loja decide): só muda a frase da renovação */
     testeDaLoja = !!loja && !!p && temTeste(p),
@@ -564,7 +566,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
         </View>
         {atual ? (
           <View style={s.ja}>
-            <Pilula tom="ok">Você já tem o Plus</Pilula>
+            <Pilula tom="ok">{noPresente ? 'Você está no presente de 14 dias' : 'Você já tem o Plus'}</Pilula>
           </View>
         ) : null}
       </View>
@@ -592,8 +594,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     </View>
   );
 
-  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa */
-  const barra = atual ? null : (
+  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa, menos quem está
+     no presente: esse já pode assinar (Gus 12/12/2026) */
+  const barra = atual && !noPresente ? null : (
     <View style={s.barra}>
       <BotaoSeda
         titulo={livre ? `Começar ${PRESENTE_DIAS} dias de presente` : `Assinar o Plus ${NOME_DO_TIPO[tipo]}`}
@@ -604,7 +607,7 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
       <Text style={[s.barraNota, { color: cores['texto-suave'] }]}>
         {livre
           ? `Sem cartão · depois, a partir de ${brl(aPartirDe())} por mês`
-          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · cancele quando quiser`}
+          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · ${noPresente ? 'começa já, no lugar do presente' : 'cancele quando quiser'}`}
       </Text>
     </View>
   );
