@@ -21,8 +21,9 @@ import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
+/* livre: null quando o valor por mês não cobre os juros (a rota não acaba), como em Dívidas */
 export type ResumoDividas = {
-  livre: string;
+  livre: string | null;
   n: number;
   total: number;
   porMes: number;
@@ -75,15 +76,14 @@ export function useResumoDoDinheiro(): ResumoDoDinheiro {
       const rota = simular(dividas, porMes, ordem);
       const total = dividas.reduce((t, x) => t + x.saldo, 0);
       const alvo = dividas.reduce((t, x) => t + Math.max(x.alvo, x.saldo), 0);
-      if (rota.meses)
-        dv = {
-          livre: nomeDoMesLivre(k, rota.meses + (coach.pausa === k ? 1 : 0)),
-          n: dividas.length,
-          total,
-          porMes,
-          pago: alvo > 0 ? 1 - total / alvo : 0,
-          juros: ganhoSobreAMinima(dividas, porMes, ordem)?.juros ?? 0,
-        };
+      dv = {
+        livre: rota.meses ? nomeDoMesLivre(k, rota.meses + (coach.pausa === k ? 1 : 0)) : null,
+        n: dividas.length,
+        total,
+        porMes,
+        pago: alvo > 0 ? 1 - total / alvo : 0,
+        juros: rota.meses ? (ganhoSobreAMinima(dividas, porMes, ordem)?.juros ?? 0) : 0,
+      };
     }
     let pl: ResumoPlano | null = null;
     const pm = planoDoMes(d, dados.planoDinheiro, k, eu ?? '', hojeStr(), 'tudo');
@@ -115,7 +115,7 @@ export function CartaoLivreDasDividas({ r, detalhe, rotulo, children }: { r: Res
       <View style={s.linha}>
         <Anel pct={r.pago} meio={`${pct}%`} rotulo={`${pct}% das dívidas pagas`} />
         <View style={s.flex}>
-          <Text style={[s.grande, { color: cores.texto }]}>{`Livre das dívidas em ${r.livre}`}</Text>
+          <Text style={[s.grande, { color: cores.texto }]}>{r.livre ? `Livre das dívidas em ${r.livre}` : 'Com o valor de hoje, as dívidas não acabam'}</Text>
           <Text style={[s.sub, { color: cores['texto-suave'] }]}>
             {detalhe ?? `${r.n === 1 ? 'sua dívida' : `suas ${r.n} dívidas`} · ${semCentavos(r.total)} · ${semCentavos(r.porMes)} por mês`}
           </Text>
