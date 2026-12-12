@@ -18,7 +18,7 @@ import { useDividas } from '@/dados/financas';
 import { ehReserva } from '@/dados/regras/caminho';
 import { avaliarPropostas, LETRA, lerNegocia, MAX_PROPOSTAS, PERGUNTAS_ANTES, type Avaliada, type Proposta } from '@/dados/regras/coach';
 import { lerValor } from '@/dados/regras/compras';
-import { pagamentoDe, paga, totalDoMes } from '@/dados/regras/dinheiro';
+import { pagamentoDe, totalDoMes } from '@/dados/regras/dinheiro';
 import { minimaDe } from '@/dados/regras/dividas';
 import { centavos } from '@/dados/regras/partes';
 import { podeLancar } from '@/dados/regras/guardar';
@@ -76,19 +76,39 @@ export default function PaginaNegociar() {
     const total = av.lista[i].total;
     const msg = p.av ? `${d.nome}: à vista de ${real(p.v)}` : `${d.nome}: ${p.n}x de ${real(p.v)}`;
     const cfg = { ...(d.g.cfg ?? {}), juros: undefined, minimo: p.v, neg: undefined };
+    const semConta = () => salvarDivida({ nome: d.nome, falta: total, juros: 0, minimo: p.v, dia: d.dia, cfg: { neg: undefined } }, d);
     if (conta) {
       /* a conta ligada vira a do acordo: a antiga encerra (os meses pagos ficam no histórico) e a nova começa no primeiro mês sem
-         pagamento (à vista: uma vez só); a dívida passa a contar só a conta nova, então o alvo = o que já foi pago fora dela + o total */
-      const mesPago = paga(pagamentoDe(conta, k, dados.pagamentos));
+         registro (pago ou "deixar neste mês"; à vista: uma vez só), em reais (o valor da proposta é em reais) e no mesmo bolso; a
+         dívida passa a contar só a conta nova, então o alvo = o que já foi pago fora dela + o total */
+      const temRegistro = !!pagamentoDe(conta, k, dados.pagamentos);
       const r = mudarRepeticao(
-        { titulo: conta.title, valor: p.v, varia: false, dia: conta.due_day ?? d.dia ?? 10, repete: p.av ? '0' : 'p', parcelas: p.av ? null : (p.n ?? 1), mes: mesPago ? somarMeses(k, 1) : k, soEu: !!conta.private, quemPaga: conta.assigned_to ?? null },
+        {
+          titulo: conta.title,
+          valor: p.v,
+          varia: false,
+          dia: conta.due_day ?? d.dia ?? 10,
+          repete: p.av ? '0' : 'p',
+          parcelas: p.av ? null : (p.n ?? 1),
+          mes: temRegistro ? somarMeses(k, 1) : k,
+          soEu: !!conta.private,
+          bolso: conta.pocket ?? null,
+          moeda: null,
+          quemPaga: conta.assigned_to ?? null,
+        },
         conta,
         k,
       );
-      const semConta = prog({ ...d.g, bill_id: null }).tem;
-      const volta = mudarLinha(d, { bill_id: r.id, target: centavos(semConta + total), cfg });
-      aviso(msg, { desfazer: () => (volta(), r.desfazer()) });
-    } else aviso(msg, { desfazer: salvarDivida({ nome: d.nome, falta: total, juros: 0, minimo: p.v, dia: d.dia, cfg: { neg: undefined } }, d) });
+      if (r.id) {
+        const pagoFora = prog({ ...d.g, bill_id: null }).tem;
+        const volta = mudarLinha(d, { bill_id: r.id, target: centavos(pagoFora + total), cfg });
+        aviso(msg, { desfazer: () => (volta(), r.desfazer()) });
+      } else {
+        /* não deu para criar a conta do acordo: a antiga volta como estava e só a dívida muda */
+        r.desfazer();
+        aviso(msg, { desfazer: semConta() });
+      }
+    } else aviso(msg, { desfazer: semConta() });
     router.replace('/financas/dividas');
   };
 
