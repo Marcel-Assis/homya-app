@@ -4058,6 +4058,13 @@ export type Database = {
       }
       admin_inbox: { Args: never; Returns: number }
       admin_k3: { Args: { n: number }; Returns: number }
+      admin_liga: { Args: never; Returns: Json }
+      admin_liga_mudar: { Args: { p_liga: number }; Returns: undefined }
+      admin_liga_pontos: {
+        Args: { p_motivo?: string; p_pts: number }
+        Returns: undefined
+      }
+      admin_liga_zerar: { Args: never; Returns: number }
       admin_marcar_teste: {
         Args: { p_teste: boolean; p_user: string }
         Returns: boolean

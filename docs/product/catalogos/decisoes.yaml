@@ -2059,3 +2059,14 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se a chave no alto atrapalhar quem só quer escrever o nome, ou se alguém ainda criar algo pessoal para a casa sem querer.
+- id: DEC-M-129
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar pontos de Liga a mim mesmo pelo painel" (projeto Homya): pedido do Gus às 20:46Z ("coloque uma opcao no painel adm no pwa pra eu me dar pontos de ranking das ligas pra poder testar")'
+  texto: 'O painel do admin ganha a aba Testar a Liga: o admin dá ou tira pontos de Liga do mês, põe a casa noutra liga na hora e apaga os pontos de teste, sempre só na casa dele. O banco confere que é admin (is_app_admin) e grava tudo no admin_log; os pontos de teste entram só na conta da Liga, não em prêmios, moedas nem ranking de pessoas (v227).'
+  modulos:
+  - gamificacao
+  - operacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se outros admins precisarem testar a Liga na casa de outra pessoa, ou se os pontos de teste atrapalharem o grupo de casas de verdade.

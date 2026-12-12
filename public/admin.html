@@ -227,9 +227,9 @@ const IC = {
   casas: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>', uso: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
   erros: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', versoes: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   planos: '<path d="M12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5z"/>', sugestoes: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  suporte: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
+  suporte: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', liga: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.5-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
 };
-const TABS = [["geral", "Visão geral"], ["funil", "Funil"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["ajustes", "Ajustes"]];
+const TABS = [["geral", "Visão geral"], ["funil", "Funil"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["liga", "Testar a Liga"], ["ajustes", "Ajustes"]];
 const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="currentColor"/><path d="M22 22H37V44.75H63V22H78V78H63V65L72.75 55.25H37V78H22Z" fill="var(--bg)"/></svg>';
 function menu() {
   const cnt = k => { const n = k === "sugestoes" ? inbox : k === "erros" ? (ov?.errors_new || 0) : 0; return n ? `<span class="cnt" aria-label="${n} ${k === "erros" ? "novos" : "sem resposta"}">${n > 9 ? "9+" : n}</span>` : ""; };
@@ -808,6 +808,44 @@ async function setCfg(key, value) {
   cfg[key] = value; toast("Salvo"); viewAj();
 }
 
+/* ---------- Testar a Liga: pontos e liga só na casa do admin (v227, DEC-M-129) ---------- */
+const LIGAS = ["Bronze", "Prata", "Ouro", "Esmeralda", "Safira", "Rubi", "Ametista", "Diamante", "Obsidiana", "Lenda"];
+let liga = { data: null, err: null, motivo: "", alvo: null };
+async function loadLiga() {
+  const r = await sb.rpc("admin_liga");
+  liga.data = r.error ? null : r.data; liga.err = r.error ? r.error.message : null;
+  if (liga.data && liga.alvo == null) liga.alvo = liga.data.league;
+  if (tab === "liga") viewLiga();
+}
+function viewLiga() {
+  const d = liga.data, top = topo("Só na sua casa, para testar", "Testar a Liga", "");
+  if (!d) return shell(top + (liga.err ? (/admin_liga|function/i.test(liga.err) ? precisa("v227") : `<div class="msg">${esc(liga.err)}</div>`) : `<div class="msg">Carregando…</div>`));
+  const prox = d.league < 9 ? `${LIGAS[d.league + 1]} com ${d.marks[d.league + 1]} pontos` : "já está na última liga";
+  const ACOES = { liga_pontos: x => `${x.pts > 0 ? "Deu" : "Tirou"} ${Math.abs(x.pts)} pontos${x.motivo ? ` (${esc(x.motivo)})` : ""}`,
+    liga_mudar: x => `Mudou de ${LIGAS[x.de] || x.de} para ${LIGAS[x.para] || x.para}`, liga_zerar: x => `Desfez os pontos de teste (${x.apagados ?? 0})` };
+  // há o que desfazer quando o último lançamento do mês é de pontos (dar +100 e tirar 100 soma zero, mas os dois ficam guardados)
+  const ultimo = (d.hist || []).find(h => h.acao === "liga_pontos" || h.acao === "liga_zerar"), mes = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 7);
+  const temTeste = !!d.teste || (ultimo?.acao === "liga_pontos" && new Date(ultimo.em).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 7) === mes);
+  const hist = (d.hist || []).map(h => `<div class="fb">${ACOES[h.acao] ? ACOES[h.acao](h.d || {}) : esc(h.acao)}<small>${fmtDT(h.em)}</small></div>`).join("");
+  shell(top + `<div class="grid2" style="margin-top:0">
+    ${card("Sua casa agora", `<div class="kv"><span>Casa</span><b>${esc(d.casa)}</b><span>Liga</span><b>${LIGAS[d.league] || d.league}</b>
+      <span>Pontos do mês</span><b>${num(d.pts ?? 0)}</b><span>Lugar no grupo</span><b>${d.pos ? `${d.pos}º de ${d.casas}` : "—"}</b>
+      <span>Pontos de teste no mês</span><b>${d.teste > 0 ? "+" : ""}${num(d.teste)}</b><span>Próxima liga</span><b>${prox}</b></div>`,
+      `${d.publica ? `No fim do mês, sobem as ${d.up} primeiras do grupo e descem as ${d.down} últimas.` : "Sua casa está fora do ranking público: no fim do mês, ela sobe se fizer os pontos da próxima liga."} A liga só muda no dia 1. Para ver a subida ou a descida agora, use "Mudar a liga agora".`)}
+    ${card("Dar ou tirar pontos", `<div class="acts" style="margin:0">${[50, 100, 300].map(n => `<button class="btn soft" data-act="lpts" data-n="${n}" ${busy ? "disabled" : ""}>+${n}</button>`).join("")}${[-50, -100].map(n => `<button class="btn soft" data-act="lpts" data-n="${n}" ${busy ? "disabled" : ""}>${n}</button>`).join("")}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="liga-n" type="number" min="-1000" max="1000" step="1" placeholder="Outro número" style="max-width:150px;min-width:120px" aria-label="Quantos pontos"><input id="liga-motivo" value="${esc(liga.motivo)}" maxlength="200" placeholder="Motivo" style="flex:1;min-width:120px" aria-label="Motivo (se quiser)"><button class="btn" data-act="lptsn" ${busy ? "disabled" : ""}>Dar</button></div>`,
+      "Os pontos entram só na Liga deste mês, na sua casa. Não viram pontos de prêmios nem moedas. Número negativo tira.")}
+    ${card("Mudar a liga agora", `<div class="row" style="gap:8px;flex-wrap:wrap"><select id="liga-alvo" aria-label="Liga" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:transparent">${LIGAS.map((l, i) => `<option value="${i}" ${+liga.alvo === i ? "selected" : ""}>${l}</option>`).join("")}</select><button class="btn" data-act="lmudar" ${busy || +liga.alvo === d.league ? "disabled" : ""}>Pôr nesta liga</button></div>`,
+      "Sua casa vai na hora para a liga escolhida e entra num grupo dela. Subindo, o app mostra a liga nova como conquistada.")}
+    ${card("Desfazer", `<button class="btn soft" data-act="lzerar" ${busy || !temTeste ? "disabled" : ""}>Apagar os pontos de teste do mês</button>`, "A liga escolhida não volta sozinha: para voltar, use \"Mudar a liga agora\".")}
+  </div>${hist ? `<div class="card" style="margin-top:12px"><h2>O que você já testou</h2>${hist}</div>` : ""}`);
+}
+async function ligaRpc(fn, args, ok) {
+  busy = true; viewLiga(); const r = await sb.rpc(fn, args); busy = false;
+  if (r.error) { toast(r.error.message); return viewLiga(); }
+  toast(ok); return loadLiga();
+}
+
 function toast(m) { let t = $("adm-toast"); if (!t) { t = document.createElement("div"); t.id = "adm-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => t.remove(), 2600); }
 function show() {
   if (tab === "pessoas") { viewPpl(); if (!ppl.data) loadPpl(); } else if (tab === "sugestoes") { viewSug(); if (fb.list == null) loadFb(); } else if (tab === "suporte") viewSup();
@@ -816,6 +854,7 @@ function show() {
   else if (tab === "marketing") { viewMkt(); if (!mkt.data && !mkt.err) loadMkt(); }
   else if (tab === "funil") { viewFun(); if (!fun.data && !fun.err) loadFun(); }
   else if (tab === "erros") { viewErros(); if (!errs.data && !errs.err) loadErrs(); } else if (tab === "versoes") { viewVersoes(); if (!surf && !surfErr) loadSurf(); }
+  else if (tab === "liga") { viewLiga(); if (!liga.data && !liga.err) loadLiga(); }
   else if (tab === "planos") { viewPlanos(); if (!ppl.plansOk) loadPlans(); } else { tab = "geral"; viewGeral(); }
 }
 async function loadStats() {
@@ -901,14 +940,21 @@ document.addEventListener("click", async e => {
     return setCfg("min_version", v);
   }
   if (d.act === "clearmin") return setCfg("min_version", null);
+  if (d.act === "lpts" || d.act === "lptsn") {
+    const n = d.act === "lpts" ? +d.n : Math.trunc(+($("liga-n")?.value || 0));
+    if (!n || n < -1000 || n > 1000) return toast("Use um número de -1000 a 1000, sem o zero");
+    return ligaRpc("admin_liga_pontos", { p_pts: n, p_motivo: liga.motivo.trim() || null }, n > 0 ? `+${n} pontos na Liga` : `${n} pontos na Liga`);
+  }
+  if (d.act === "lmudar") return ligaRpc("admin_liga_mudar", { p_liga: +liga.alvo }, `Sua casa foi para ${LIGAS[+liga.alvo]}`);
+  if (d.act === "lzerar") return ligaRpc("admin_liga_zerar", {}, "Pontos de teste apagados");
 });
-document.addEventListener("change", e => { const f = e.target.dataset?.flag; if (!f || !cfg) return; setCfg("flags", { ...(cfg.flags || {}), [f]: e.target.checked }); });
+document.addEventListener("change", e => { if (e.target.id === "liga-alvo") { liga.alvo = +e.target.value; const b = document.querySelector("[data-act=lmudar]"); if (b && !busy) b.disabled = liga.alvo === liga.data?.league; return; } const f = e.target.dataset?.flag; if (!f || !cfg) return; setCfg("flags", { ...(cfg.flags || {}), [f]: e.target.checked }); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && FICHA.id) return fecharFicha();
   if (e.key === "Enter" && e.target.id === "pl-q") return buscarPlano();
   if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("tr.clica")) { e.preventDefault(); return abrirFicha(e.target.dataset.id); }
   if (e.key === "Enter" && e.target.id === "sup-code") findSup(); if (e.key === "Enter" && e.target.id === "casa-q") { casas.q = e.target.value.trim(); loadCasas(); } if (e.key === "Enter" && e.target.id === "ppl-q") { ppl.q = e.target.value.trim(); ppl.data = null; viewPpl(); loadPpl(); } });
-document.addEventListener("input", e => { if (e.target.id === "f-nota") FICHA.nota = e.target.value; if (e.target.id === "f-ate") { FICHA.ate = e.target.value; const b = document.querySelector("[data-act=fdar]"); if (b && !busy) b.textContent = textoDoBotao(); } if (e.target.id === "fb-draft") fb.draft = e.target.value; if (e.target.id === "sup-code") sup.code = e.target.value; });
+document.addEventListener("input", e => { if (e.target.id === "liga-motivo") liga.motivo = e.target.value; if (e.target.id === "f-nota") FICHA.nota = e.target.value; if (e.target.id === "f-ate") { FICHA.ate = e.target.value; const b = document.querySelector("[data-act=fdar]"); if (b && !busy) b.textContent = textoDoBotao(); } if (e.target.id === "fb-draft") fb.draft = e.target.value; if (e.target.id === "sup-code") sup.code = e.target.value; });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; show(); } });
 (async () => {
   if (!CFG.SUPABASE_URL || CFG.SUPABASE_URL.startsWith("COLE")) { $("adm").innerHTML = `<div class="msg">O painel precisa do Supabase configurado.</div>`; return; }
