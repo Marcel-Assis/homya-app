@@ -257,6 +257,11 @@
     "dinheiro.bolsos"
    ]
   },
+  "/financas/calendario": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
+   ]
+  },
   "/financas/categoria/[k]": {
    "funcionalidades": [
     "dinheiro.gastos"
@@ -275,6 +280,11 @@
   "/financas/gastos": {
    "funcionalidades": [
     "dinheiro.gastos"
+   ]
+  },
+  "/financas/imprevisto": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   },
   "/financas/objetivo/[id]": {
@@ -300,6 +310,11 @@
   "/financas/renda": {
    "funcionalidades": [
     "dinheiro.renda-fontes"
+   ]
+  },
+  "/financas/virada": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   },
   "/habito/[id]": {
@@ -873,6 +888,11 @@
     "gamificacao.bordas"
    ]
   },
+  "src/app/(abas)/financas/calendario.tsx#PaginaCalendario": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
+   ]
+  },
   "src/app/(abas)/financas/checkup.tsx#PaginaCheckup": {
    "funcionalidades": [
     "dinheiro.checkup"
@@ -926,6 +946,11 @@
   "src/app/(abas)/eu/homya2.tsx#PaginaHomya2": {
    "funcionalidades": [
     "assistente.area-h2"
+   ]
+  },
+  "src/app/(abas)/financas/imprevisto.tsx#PaginaImprevisto": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   },
   "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
@@ -1021,6 +1046,11 @@
   "src/components/eu/Perfil.tsx#PaginaTitulo": {
    "funcionalidades": [
     "gamificacao.bordas"
+   ]
+  },
+  "src/app/(abas)/financas/virada.tsx#PaginaVirada": {
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   }
  },
@@ -3051,6 +3081,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mes-flexivel.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/metricas-do-assunto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3714,6 +3748,12 @@
     "dinheiro.bolsos"
    ]
   },
+  "src/app/(abas)/financas/calendario.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
+   ]
+  },
   "src/app/(abas)/financas/categoria/[k].tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3736,6 +3776,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/financas/imprevisto.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   },
   "src/app/(abas)/financas/objetivo/[id].tsx": {
@@ -3766,6 +3812,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.renda-fontes"
+   ]
+  },
+  "src/app/(abas)/financas/virada.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
    ]
   },
   "src/app/(abas)/habito/[id]/[ex].tsx": {
@@ -5472,6 +5524,7 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.dividas-rota",
+    "dinheiro.mes-flexivel",
     "dinheiro.parcelas-cartao",
     "dinheiro.renda-fontes"
    ]
@@ -6188,6 +6241,12 @@
     "compras.lista.anotar"
    ]
   },
+  "src/dados/regras/mesFlexivel.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.mes-flexivel"
+   ]
+  },
   "src/dados/regras/modelosProgramas.ts": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -6637,15 +6696,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 77,
-   "ligados": 77,
+   "total": 80,
+   "ligados": 80,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 122,
-   "ligados": 105,
+   "total": 125,
+   "ligados": 108,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6665,9 +6724,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 720,
-   "ligados": 452,
-   "justificados": 195,
+   "total": 725,
+   "ligados": 456,
+   "justificados": 196,
    "soPeloModulo": 73,
    "semClassificacao": 0
   }

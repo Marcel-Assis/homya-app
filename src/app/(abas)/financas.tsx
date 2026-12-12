@@ -16,13 +16,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpDown, ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, Coins, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Target, Users, Wallet, X } from 'lucide-react-native';
+import { ArrowUpDown, ChartPie, ChevronLeft, ChevronRight, ClipboardPaste, CalendarDays, Coins, FileSpreadsheet, Landmark, Lock, Plus as Mais, ReceiptText, Repeat, ShoppingCart, Target, Users, Wallet, X, Zap } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, EtapasSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
-import { useCoach, useDividas } from '@/dados/financas';
+import { useCalendario, useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
 import { lerCheckup } from '@/dados/regras/checkup';
@@ -380,13 +380,14 @@ export default function Financas() {
   /* Finanças completa (Gus 12/12/2026): as dívidas com juros e a rota, a reserva e os objetivos viram portas; "Seu caminho" diz a etapa */
   const { dividas: dividasRota } = useDividas();
   const { coach } = useCoach();
+  const calendario = useCalendario();
   const rota = useMemo(() => {
     if (!dividasRota.length) return null;
     const minimas = dividasRota.reduce((t, x) => t + (x.minimo || Math.max(20, x.saldo * 0.03)), 0);
     return simular(dividasRota, Math.max(Number(coach.porMes) || 0, Math.ceil(minimas)), coach.ordem === 'menor' ? 'menor' : 'juros');
   }, [dividasRota, coach.porMes, coach.ordem]);
   const totalDividas = dividasRota.reduce((t, x) => t + x.saldo, 0);
-  const livre = rota?.meses ? mesLivreCurto(agora, rota.meses) : null;
+  const livre = rota?.meses ? mesLivreCurto(agora, rota.meses + (coach.pausa === agora ? 1 : 0)) : null;
   const juntar = guardar.lista.filter(g => g.kind === 'save');
   const reserva = juntar.find(g => ehReserva(g.title));
   const outroObjetivo = juntar.map(g => ({ g, P: guardar.prog(g) })).filter(x => x !== null && !ehReserva(x.g.title) && x.P.resta > 0).sort((a, b) => b.P.pct - a.P.pct)[0];
@@ -557,6 +558,8 @@ export default function Financas() {
                 </Text>
               ))}
               <View style={s.botoes}>
+                {/* a virada do mês (lote 3, tela c4): como os limites fecharam e os sugeridos para o mês novo */}
+                {lims.length ? <BotaoSeda titulo={`Preparar ${nomeMes(agora)}`} onPress={() => router.push('/financas/virada')} /> : null}
                 <BotaoSeda titulo={`Ver ${nomeMes(somarMeses(agora, -1))}`} contorno onPress={() => setK(somarMeses(agora, -1))} />
               </View>
             </CartaoVidro>
@@ -615,6 +618,21 @@ export default function Financas() {
                 valor={portaObjetivo ? `${portaObjetivo.pct}%` : undefined}
                 abaixo={portaObjetivo?.nome}
                 aoTocar={() => router.push('/financas/objetivos')}
+              />
+            </CartaoVidro>
+          ) : null}
+          {/* 1d. O mês flexível (lote 3, telas c1 a c3): o imprevisto e o calendário do dinheiro, no mês aberto */}
+          {!dep && k === agora && (M.lista.length || M.renda) ? (
+            <CartaoVidro>
+              <LinhaSeda icone={Zap} titulo="Aconteceu um imprevisto" detalhe="ajustar o mês sem bagunçar o resto" aoTocar={() => router.push('/financas/imprevisto')} />
+              <DivisorSeda />
+              <LinhaSeda
+                icone={CalendarDays}
+                titulo="Calendário do dinheiro"
+                detalhe={calendario.aperta ? `dia ${+calendario.aperta.dia.slice(8)} aperta` : calendario.temEntrada ? 'o dinheiro chega antes das contas' : 'o mês dia a dia'}
+                tomValor={calendario.aperta ? 'alerta' : undefined}
+                valor={calendario.aperta ? 'atenção' : undefined}
+                aoTocar={() => router.push('/financas/calendario')}
               />
             </CartaoVidro>
           ) : null}
