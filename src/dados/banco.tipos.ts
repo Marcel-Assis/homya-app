@@ -3994,6 +3994,7 @@ export type Database = {
           p_owner: string
           p_plus: number
           p_teste?: number
+          p_teto_casa?: number
           p_teto_global: number
         }
         Returns: Json
