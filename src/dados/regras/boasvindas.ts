@@ -4,11 +4,13 @@
    A pessoa diz a necessidade, não a aba: cada resposta liga o que ajuda nela e nada some (todas as abas continuam no menu).
    As chaves são as do PWA, para a escolha valer nos dois apps. */
 
+import { dobrar, lerConta, MAX_PARTES, separar } from './anotar';
 import { colunasDe, formDe, type FormTarefa } from './tarefas';
+import { hojeStr } from '@/lib/datas';
 
 export type Caminho = 'criar' | 'entrar';
 export type ComQuem = 'alone' | 'couple' | 'family' | 'shared';
-export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'cor' | 'tarefas' | 'metas';
+export type Passo = 'entrada' | 'codigo' | 'apelido' | 'quem' | 'casa' | 'cor' | 'tarefas' | 'metas';
 
 /* [valor, rótulo, a frase de baixo] */
 export const COM_QUEM: [ComQuem, string, string][] = [
@@ -96,13 +98,46 @@ export const resumoDe = (metas: Meta[], sozinho: boolean) => {
 /* sem mexer, tudo vem ligado; sozinho(a), os pontos começam desligados ("lista calma, sem ranking"), e dá para ligar ali mesmo */
 export const ligadoNoResumo = (res: Partial<Record<ItemResumo, boolean>>, k: ItemResumo, sozinho: boolean) => res[k] ?? !(k === 'game' && sozinho);
 
-/* boas-vindas novas (Gus, 05/12/2026, inspiradas no Bevel): com o nome que veio da Apple ou do Google, o apelido não é perguntado
-   ("Prazer, Bia!"); as tarefas da casa têm a pergunta delas; o resumo virou o "Tudo pronto" (depois de criar) */
-export const passosDe = (c: Caminho, sozinho: boolean, temNome = false): Passo[] => {
-  const apelido: Passo[] = temNome ? [] : ['apelido'];
-  /* 'cor': "Deixe com a cara da casa", a cor e o tema logo no começo (Gus 10/12/2026, redesenho etapa 2, print 22) */
-  return c === 'entrar' ? ['codigo', ...apelido, 'cor'] : [...apelido, 'quem', ...(sozinho ? [] : ['casa' as const]), 'cor', 'tarefas', 'metas'];
-};
+/* ---------- entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104) ----------
+   1ª tela: entrar (src/app/entrar.tsx). 2ª: o que resolver primeiro, o que a casa já tem e se mora sozinho(a): "Montar a casa"
+   cria a casa com um nome pronto. 3ª: "A casa está pronta", com quem paga cada conta e o convite. Cor, avisos e o presente ficam
+   para depois, no Hoje (os avisos aparecem depois do 1º "pagou"). Quem tem convite: o código e o apelido numa tela só. */
+export type Foco = 'contas' | 'tarefas' | 'compras';
+/* [valor, rótulo, a frase de quem mora junto, a frase de quem mora sozinho(a)] */
+export const FOCOS: [Foco, string, string, string][] = [
+  ['contas', 'Contas da casa', 'quem paga cada uma, e o aviso quando alguém pagou', 'o que vence e quando, sem susto'],
+  ['tarefas', 'Tarefas', 'de quem é a vez da louça', 'o que fazer em casa, sem esquecer'],
+  ['compras', 'Compras', 'a lista do mercado de todos', 'a lista do mercado sempre à mão'],
+];
+export const passosDe = (c: Caminho): Passo[] => (c === 'entrar' ? ['codigo'] : ['entrada']);
+/* as necessidades que o foco liga (o Hoje mostra os primeiros passos por elas) */
+export const metasDoFoco = (f: Foco, sozinho: boolean): Meta[] => (f === 'contas' ? ['contas'] : f === 'tarefas' ? [sozinho ? 'lembrar' : 'dividir'] : ['mercado']);
+
+/* as contas tocadas nas fichas, quando não vieram escritas: vencem no dia 10, sem valor (a pessoa ajusta depois) */
+export const CONTAS_PRONTAS = ['Luz', 'Internet', 'Água', 'Aluguel', 'Gás'];
+export const DIA_DA_FICHA = 10;
+export type ContaNova = { titulo: string; valor: number | null; diaVence: number; inicio: string };
+/* "luz 180 dia 10, internet 120 dia 15" pela mesma leitura do Anotar, mais as fichas que não estão no texto */
+export function contasDaEntrada(texto: string, fichas: string[], hoje = hojeStr()): ContaNova[] {
+  const lidas = separar(texto)
+    .map(b => lerConta(b, hoje))
+    .filter(c => c.titulo.trim());
+  const tem = new Set(lidas.map(c => dobrar(c.titulo)));
+  const dasFichas = fichas.filter(f => !tem.has(dobrar(f))).map(f => lerConta(`${f} dia ${DIA_DA_FICHA}`, hoje));
+  return [...lidas, ...dasFichas].slice(0, MAX_PARTES).map(c => ({ titulo: c.titulo.slice(0, 60), valor: c.valor, diaVence: c.diaVence, inicio: c.inicio }));
+}
+/* o que falta comprar: o texto separado por vírgula e as fichas, sem repetir */
+export function comprasDaEntrada(texto: string, fichas: string[]): string[] {
+  const out: string[] = [];
+  for (const t of [...separar(texto), ...fichas]) {
+    const x = t.trim().slice(0, 80);
+    if (x && !out.some(o => dobrar(o) === dobrar(x))) out.push(x.charAt(0).toUpperCase() + x.slice(1));
+  }
+  return out.slice(0, MAX_PARTES);
+}
+/* o convite (Gus 12/12/2026: "no compartilhar não coloque a conta"): só quem chama, o código e o link */
+export const mensagemDoConvite = (quem: string, codigo: string, link: string) =>
+  `${quem.trim() ? `${quem.trim()} te chamou` : 'Você foi chamado(a)'} para a casa no Homya. Entre com o código ${codigo}: ${link}`;
 
 /* o primeiro nome do cadastro da Apple ou do Google (user_metadata), para chamar a pessoa pelo nome; sem ele, o apelido é perguntado */
 export function nomeDoCadastro(meta: Record<string, unknown> | null | undefined): string {
@@ -257,3 +292,14 @@ export function avisoDoDia2(cinco: boolean, agora = new Date()) {
 /* a etapa das boas-vindas para o painel (evento "bv", aba Funil): a tela de escolha, cada passo das perguntas e cada fase depois */
 export const etapaDasBoasVindas = (fase: string, caminho: Caminho | null, passo: Passo | undefined): string =>
   fase !== 'perguntas' ? fase : !caminho ? 'inicio' : passo ?? 'inicio';
+
+/* "Meio a meio" na 3ª tela (12/12/2026): o banco só aceita a divisão com 2 a 6 partes (bills_split_check). Com uma pessoa só na
+   casa, a escolha fica guardada no aparelho e vira a divisão igual entre todos quando alguém entra (useMeioAMeioPendente) */
+export const divisaoIgual = (membros: string[]) => (membros.length < 2 ? null : { mode: 'eq' as const, parts: membros.slice(0, 6).map(u => ({ u, v: null })) });
+
+/* "para dividir a luz", "para dividir o aluguel": o motivo do convite que vem de uma conta sem dono (print c1) */
+export function comArtigo(titulo: string) {
+  const t = titulo.trim().toLowerCase();
+  const a = /^(luz|internet|água|agua|energia|conta|fatura|parcela|mensalidade|academia|tv|net|feira|faxina)/.test(dobrar(t)) || (/a$/.test(t) && !/(dia|sistema|problema|tema|clima)$/.test(t)) ? 'a' : 'o';
+  return `${a} ${t}`;
+}

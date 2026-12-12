@@ -14,15 +14,62 @@ import {
   NOMES_SOZINHO,
   passosDe,
   resumoDe,
+  comArtigo,
+  comprasDaEntrada,
+  contasDaEntrada,
+  divisaoIgual,
+  mensagemDoConvite,
+  metasDoFoco,
 } from '../src/dados/regras/boasvindas';
 import { colunasDe, formDe } from '../src/dados/regras/tarefas';
 
-test('criar tem 5 passos (com as tarefas da casa); sozinho(a) pula o nome da casa; com o nome da Apple ou do Google, o apelido sai', () => {
-  expect(passosDe('criar', false)).toEqual(['apelido', 'quem', 'casa', 'cor', 'tarefas', 'metas']);
-  expect(passosDe('criar', true)).toEqual(['apelido', 'quem', 'cor', 'tarefas', 'metas']);
-  expect(passosDe('criar', false, true)).toEqual(['quem', 'casa', 'cor', 'tarefas', 'metas']);
-  expect(passosDe('entrar', false)).toEqual(['codigo', 'apelido', 'cor']);
-  expect(passosDe('entrar', false, true)).toEqual(['codigo', 'cor']);
+test('entrada em 3 telas (12/12/2026): criar é uma tela só; o convite também', () => {
+  expect(passosDe('criar')).toEqual(['entrada']);
+  expect(passosDe('entrar')).toEqual(['codigo']);
+});
+
+test('as contas da entrada: o texto pela leitura do Anotar e as fichas que não estão no texto (dia 10, sem valor)', () => {
+  const c = contasDaEntrada('luz 180 dia 10, internet 120 dia 15', ['Luz', 'Água'], '2026-12-12');
+  expect(c.map(x => [x.titulo, x.valor, x.diaVence])).toEqual([
+    ['Luz', 180, 10],
+    ['Internet', 120, 15],
+    ['Água', null, 10],
+  ]);
+  expect(c[0].inicio).toBe('2027-01-01'); // o dia 10 já passou em 12/12: a primeira é a de janeiro
+  expect(contasDaEntrada('', [], '2026-12-12')).toEqual([]);
+  expect(contasDaEntrada('', ['Gás'], '2026-12-05')[0]).toMatchObject({ titulo: 'Gás', diaVence: 10, inicio: '2026-12-01' });
+});
+
+test('as compras da entrada: sem repetir, com a primeira letra maiúscula', () => {
+  expect(comprasDaEntrada('leite, pão e café', ['Leite', 'Ovos'])).toEqual(['Leite', 'Pão', 'Café', 'Ovos']);
+});
+
+test('o foco liga a necessidade certa', () => {
+  expect(metasDoFoco('contas', false)).toEqual(['contas']);
+  expect(metasDoFoco('tarefas', false)).toEqual(['dividir']);
+  expect(metasDoFoco('tarefas', true)).toEqual(['lembrar']);
+  expect(metasDoFoco('compras', true)).toEqual(['mercado']);
+});
+
+test('o convite não leva nada das contas (Gus 12/12/2026), só quem chama, o código e o link', () => {
+  const m = mensagemDoConvite('Gus', 'K7Q2MX', 'https://homya.app/?convite=K7Q2MX');
+  expect(m).toBe('Gus te chamou para a casa no Homya. Entre com o código K7Q2MX: https://homya.app/?convite=K7Q2MX');
+  expect(m).not.toMatch(/R\$|luz|conta/i);
+  expect(mensagemDoConvite(' ', 'AB12', 'x')).toMatch(/^Você foi chamado/);
+});
+
+test('o motivo do convite com o artigo certo', () => {
+  expect(comArtigo('Luz')).toBe('a luz');
+  expect(comArtigo('Internet')).toBe('a internet');
+  expect(comArtigo('Aluguel')).toBe('o aluguel');
+  expect(comArtigo('Gás')).toBe('o gás');
+  expect(comArtigo('Faxina')).toBe('a faxina');
+});
+
+test('meio a meio: só vira divisão com 2 pessoas ou mais (o banco pede 2 a 6 partes)', () => {
+  expect(divisaoIgual(['a'])).toBeNull();
+  expect(divisaoIgual(['a', 'b'])).toEqual({ mode: 'eq', parts: [{ u: 'a', v: null }, { u: 'b', v: null }] });
+  expect(divisaoIgual(['1', '2', '3', '4', '5', '6', '7'])!.parts).toHaveLength(6);
 });
 
 test('o nome do cadastro: o primeiro nome, nunca o e-mail', () => {
