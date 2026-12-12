@@ -201,7 +201,7 @@ export function Lancamentos({ g, log, rotulo, nota }: { g: Objetivo; log: Vez[];
           <View className="flex-1">
             <Texto>{o}</Texto>
             <Texto estilo="detalhe" tom="suave">
-              {[nome(x.uid), curto(x.dia)].filter(Boolean).join(' · ')}
+              {[nome(x.uid), curto(x.dia), x.repetida ? 'igual à parcela paga, não soma de novo' : ''].filter(Boolean).join(' · ')}
             </Texto>
           </View>
           <Texto estilo="detalhe" tom={x.v < 0 ? 'suave' : 'normal'}>{`${x.v < 0 ? '− ' : '+ '}${brl(Math.abs(x.v))}`}</Texto>

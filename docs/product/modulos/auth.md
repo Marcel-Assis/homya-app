@@ -61,12 +61,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-002` | P0 | aberto | Confirmado em parte · P0 gate | "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha |
-| `IA-002` | P0 | aberto | Confirmado em parte · P0 gate | IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVER… |
+| `F-002` | P0 | corrigido | Confirmado em parte · P0 gate | "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha |
+| `IA-002` | P0 | corrigido | Confirmado em parte · P0 gate | IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVER… |
 | `IA-005` | P0 | aberto | Bloqueado | IA-005 — P0 se ausência confirmada — Novo: risco de revogação Sign in with Apple — src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; im… |
 | `PRB-003` | P0 | corrigido |  | Abrir o app sem internet depois de uma hora caía em Entrar, em vez de abrir com a cópia do aparelho |
 | `PRB-005` | P1 | corrigido |  | No Android, o Google com a assinatura fora do Google Cloud (código 10) travava a entrada |
-| `F-015` | P2 | aberto | Relacionado, pendente | Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho |
+| `F-015` | P2 | parcial | Relacionado, pendente | Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho |
 
 ## Oportunidades de evolução (13)
 

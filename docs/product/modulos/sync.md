@@ -55,13 +55,13 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7236 linhas)
+## Código (16 arquivos, 7239 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/banco.tipos.ts` | 5174 | Tipos do banco (Supabase homya-app), gerados. | Constants |
+| `src/dados/banco.tipos.ts` | 5177 | Tipos do banco (Supabase homya-app), gerados. | Constants |
 | `src/dados/dados.tsx` | 644 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 301 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
@@ -97,10 +97,10 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `IA-077` | P0 | corrigido | Bloqueado no backend | IA-077 — P0 condicional — dados.tsx 190–212,219–234,278–294: cache/revs por casa, leitura e descarte de resposta por casa, sem uid/sessão no escopo. Perfil e d… |
-| `IA-078` | P1 | aberto | Reproduzido na fila · P1 | IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salv… |
-| `IA-079` | P1 | aberto | Reproduzido na fila · P1 | IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove p… |
-| `IA-080` | P1 | aberto | Reproduzido na fila · P1 | IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra cons… |
-| `IA-081` | P1 | aberto | Reproduzido na fila · P1 | IA-081 — P1 — guardado.ts 5–22 retorna default/false em erro de storage, fila.ts 29–36 não aguarda/inspeciona gravar; UI otimista pode indicar sucesso apesar d… |
+| `IA-078` | P1 | corrigido | Reproduzido na fila · P1 | IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salv… |
+| `IA-079` | P1 | corrigido | Reproduzido na fila · P1 | IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove p… |
+| `IA-080` | P1 | corrigido | Reproduzido na fila · P1 | IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra cons… |
+| `IA-081` | P1 | corrigido | Reproduzido na fila · P1 | IA-081 — P1 — guardado.ts 5–22 retorna default/false em erro de storage, fila.ts 29–36 não aguarda/inspeciona gravar; UI otimista pode indicar sucesso apesar d… |
 | `IA-082` | P1 | aberto | Confirmado no seletor · P1 | IA-082 — P1 — partes.ts 29–37 todas limita 20 mil sem indicar truncamento e metas ordenadas ascendente; 95–115 tarefas feitas 90d, conclusões 120d, pagamentos … |
 | `IA-084` | P1 | aberto | Pendente | IA-084 — P1 — dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos; 425–436 undo combina excl… |
 | `IA-085` | P1 | aberto | Pendente | IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finis… |

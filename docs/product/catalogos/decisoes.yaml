@@ -1689,3 +1689,24 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.
+- id: DEC-M-096
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): mensagem do Gus às 10:03Z ("testadores terão apenas durante o período de teste da play") e cartão "Até quando os testadores ficam com o Plus?", opção "Até 31/12/2026", às 10:05Z; SQL v214 colado por ele às 10:09Z'
+  texto: 'Os testadores ficam com o Plus só durante o teste da Play: as 43 contas que ganharam Plus Casa até 31/03/2027 passam a ter o Plus até o fim de 31/12/2026 (horário de Brasília). As contas vitalícias (a de revisão das lojas e as marcadas pelo admin) ficam como estão. A oferta Fundador (C-08), que era para esses testadores em março, precisa de data nova. Substitui a parte "as 46 contas existentes em 10/12 ganharam Plus Casa até 31/03/2027".'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o teste fechado da Play passar de dezembro.
+- id: DEC-M-097
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya): o Gus aceitou o P1 da avaliação crítica (artifact "Homya: avaliação crítica do produto") às 10:03Z ("o que eu nao questionei é porque aceitei pra seguir em frente e resolver")'
+  texto: 'A Mya ganha um teto de custo por casa no mês (US$ 2,50 por padrão, ajustável sem publicar), além do teto geral: uma casa que usa muito pausa só a ela, com aviso próprio, e não a Mya de todo mundo. O custo por pedido cai com o cache também nas voltas seguintes de cada pedido e com o contexto curto nos assuntos fora do pedido. As somas de dinheiro e as repetições corrigidas no mesmo lote: previsão do mercado na quantidade da lista, dia de fechamento por cartão, "Paguei" igual à parcela não conta duas vezes, adiar não empurra o ritmo e "depois de feita" não mostra datas futuras.'
+  modulos:
+  - assistente
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se casas pagantes baterem o teto da casa antes dos 300 pedidos, ou se o contexto curto deixar a Mya errando por falta de dado.

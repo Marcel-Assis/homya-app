@@ -2976,6 +2976,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/p1-somas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/paginaDaNota.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6381,9 +6385,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 688,
+   "total": 689,
    "ligados": 426,
-   "justificados": 187,
+   "justificados": 188,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

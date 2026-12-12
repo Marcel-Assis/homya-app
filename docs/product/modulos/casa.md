@@ -142,13 +142,13 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `F-009` | P1 | aberto | Pendente | Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer |
-| `IA-006` | P1 | aberto | Bloqueado | IA-006 — P1 — Novo: exclusão parcial possível — Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors n… |
+| `IA-006` | P1 | parcial | Bloqueado | IA-006 — P1 — Novo: exclusão parcial possível — Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors n… |
 | `IA-029` | P1 | aberto | Bloqueado no backend | **IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para tempoGasto; regras/tarefas.ts 373–398 soma registro… |
 | `IA-036` | P1 | aberto | Bloqueado no backend | IA-036 P1, extensão do F-009 — morador.ts 8–18 otimista antes de set_member_access; comentário afirma leitura corrige recusa; regras/acesso.ts 23–29 impede últ… |
 | `IA-037` | P1 | aberto | Pendente | IA-037 P1, integridade relacional — comodo/[id].tsx 211–220 exclui apenas cômodo da lista; dados/casa.ts 151–161 grava JSON de cômodos, sem migração explícita … |
 | `IA-038` | P1 | aberto | Bloqueado no backend | IA-038 P1 investigação, não defeito confirmado — convite.ts 26–45 compartilha link baseado no invite_code corrente; Moradores.tsx 45 impede convite pela UI dep… |
-| `F-019` | P2 | aberto | Pendente | "Em dia" mostra 88% na Casa e 96% em Quem fez o quê |
-| `F-026` | P2 | aberto | Pendente | Sem convite com recompensa nem medição do funil |
+| `F-019` | P2 | corrigido | Pendente | "Em dia" mostra 88% na Casa e 96% em Quem fez o quê |
+| `F-026` | P2 | parcial | Pendente | Sem convite com recompensa nem medição do funil |
 | `IA-027` | P2 | aberto | Pendente | **IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual; regras/casa.ts 159–183 estima meta de pontos… |
 
 ## Oportunidades de evolução (21)

@@ -132,8 +132,15 @@ export function fixoEm(c: ContaDin, k: string) {
   return h ? Number(h.v) : Number(c.amount);
 }
 
-/* fatura do cartão: o gasto "pago com" a conta do tipo Cartão soma na fatura, que fecha 7 dias antes do vencimento */
-const faturaFecha = (c: Conta, k: string) => somarDias(vencimento(c, k), -7);
+/* fatura do cartão: o gasto "pago com" a conta do tipo Cartão soma na fatura. Ela fecha no dia escrito no cartão (close_day, IA-021:
+   cada banco fecha num dia); sem ele, 7 dias antes do vencimento. Fecha no mesmo mês do vencimento quando o dia vem antes dele
+   (fecha 3, vence 10), senão no mês anterior (fecha 28, vence 5). O gasto do dia do fechamento ainda entra na fatura que fecha */
+export function faturaFecha(c: Conta, k: string) {
+  const f = Number(c.close_day);
+  if (!Number.isInteger(f) || f < 1 || f > 31) return somarDias(vencimento(c, k), -7);
+  const mes = f < c.due_day ? k.slice(0, 8) + '01' : somarMeses(k.slice(0, 8) + '01', -1);
+  return `${mes.slice(0, 8)}${String(Math.min(f, diasNoMes(mes))).padStart(2, '0')}`;
+}
 export function faturaDe(c: Conta, dia: string) {
   let k = dia.slice(0, 8) + '01';
   for (let i = 0; i < 3 && dia > faturaFecha(c, k); i++) k = somarMeses(k, 1);

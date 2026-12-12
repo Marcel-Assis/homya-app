@@ -73,13 +73,13 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (10 arquivos, 1789 linhas)
+## Código (10 arquivos, 1791 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/hoje.ts` | 448 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
+| `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/app/(abas)/index.tsx` | 446 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/LigarAvisos.tsx` | 177 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
@@ -92,7 +92,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/conta-editar-mes.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/remedios.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartao-da-ia.test.ts __tests__/cartaoTarefas.test.ts __tests__/conta-editar-mes.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/redesenho-etapa1.test.ts __tests__/remedios.test.ts __tests__/sugestoes-ia.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-detalhe.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartao-da-ia.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/conta-editar-mes.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje-seda.test.ts`, `__tests__/hoje.test.ts`, `__tests__/homya2-blocos.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/redesenho-etapa1.test.ts`, `__tests__/remedios.test.ts`, `__tests__/sugestoes-ia.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-detalhe.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartao-da-ia.test.ts __tests__/cartaoTarefas.test.ts __tests__/conta-editar-mes.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje-seda.test.ts __tests__/hoje.test.ts __tests__/homya2-blocos.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/p1-somas.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/redesenho-etapa1.test.ts __tests__/remedios.test.ts __tests__/sugestoes-ia.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (4, das auditorias de 24/11)
 
@@ -100,10 +100,10 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-033` | P1 | aberto | Pendente | IA-033 P1, consistência de resumo — useHojeDoDia.ts 33–57 remove hábitos/contas da lista mas chama habitosFeitosHoje e contasPagasHoje sem mesma condição; hoje… |
+| `IA-033` | P1 | corrigido | Pendente | IA-033 P1, consistência de resumo — useHojeDoDia.ts 33–57 remove hábitos/contas da lista mas chama habitosFeitosHoje e contasPagasHoje sem mesma condição; hoje… |
 | `IA-102` | P2 | aberto | Pendente | IA-102 — P2 — Blocos.tsx 87–128: chaves de boas-vindas por casa; tarefas, compras, contas, gastos e agenda avaliam existência da casa, não ação do novo usuário… |
 | `F-041` | P4 | aberto | Confirmado em parte | Lista de compras a partir da Dieta e da Rotina no Hoje |
-| `F-043` | P4 | aberto | Pendente | Sombra com cor fixa na semana do Hoje |
+| `F-043` | P4 | corrigido | Pendente | Sombra com cor fixa na semana do Hoje |
 
 ## Oportunidades de evolução (12)
 

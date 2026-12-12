@@ -160,7 +160,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-047` | P2 | aberto | Pendente | IA-047 P2 (estratégia de produto): base.ts 68 MAX_ATIVOS=10 e FormHabito.tsx 120–121 rejeita novos ativos mesmo antes de avaliar Plus no trecho; plano gratuito… |
 | `IA-054` | P2 | aberto | Pendente | IA-054 — P2, alta — form.ts 163–172 rejeita to<=from, portanto janela água cruzando meia-noite não configurável. agua.ts 28 estima por peso e limita 6L; não tr… |
 | `F-029` | P3 | aberto | Pendente | "Meta" na Dieta, contra o glossário |
-| `F-037` | P3 | aberto | Pendente | Sono "0 de 7 noites" ambíguo |
+| `F-037` | P3 | corrigido | Pendente | Sono "0 de 7 noites" ambíguo |
 | `F-040` | P4 | aberto | Pendente | Dia livre da sequência no app novo |
 
 ## Oportunidades de evolução (31)

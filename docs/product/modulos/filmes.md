@@ -61,7 +61,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-028` | P2 | aberto | Pendente | Página de item que não existe diz "foi excluído" |
+| `F-028` | P2 | parcial | Pendente | Página de item que não existe diz "foi excluído" |
 | `IA-060` | P2 | aberto | Pendente | IA-060 — P2, alta — regras/filmes.ts 154–160 marcarVisto presume que quem confirmou going assistiu; dados/filmes.ts 83–98. Confirmar presentes efetivos e horár… |
 | `IA-063` | P2 | aberto | Pendente | IA-063 — P2, alta — dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48 quemViu inclui qualqu… |
 | `F-044` | P4 | aberto | Pendente | Estrela como caractere nas notas de filmes, não ícone |
