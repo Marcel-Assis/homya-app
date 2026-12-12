@@ -1709,6 +1709,16 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se as parcelas futuras atrapalharem as listas do mês.
+- id: DEC-M-088
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 10:43Z: "nas finanças terá um onboarding pra sabermos o objetivo do usuário? apenas quando tiver o plus habilitado"; 10:41Z: "não quero o pode gastar hoje, quero o quanto falta pagar"'
+  texto: 'O check-up do dinheiro (o onboarding de Finanças, que pergunta o objetivo) é só do Plus; no Grátis, o Seu caminho segue pelos dados, sem perguntas, e o convite mostra o que se perde. Falta pagar continua como o número principal de Finanças ("Pode gastar hoje" recusado).'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se poucas pessoas do Plus fizerem o check-up ou se o Grátis pedir um caminho com o objetivo.
 - id: DEC-M-090
   quem: Gus
   datas:

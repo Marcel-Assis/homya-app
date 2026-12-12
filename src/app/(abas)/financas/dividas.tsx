@@ -21,6 +21,7 @@ import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
+const TIPOS_DIVIDA = ['Cartão', 'Empréstimo', 'Crediário', 'Cheque especial'];
 const ORDENS: { v: Ordem; titulo: string }[] = [
   { v: 'juros', titulo: 'Juros mais altos primeiro' },
   { v: 'menor', titulo: 'Menor primeiro' },
@@ -30,7 +31,7 @@ const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFi
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function PaginaDividas() {
-  const { dividas, salvarDivida } = useDividas();
+  const { dividas, quitadas, salvarDivida } = useDividas();
   const { coach, mudarCoach } = useCoach();
   const { cores } = useSeda();
   const aviso = useAviso();
@@ -60,6 +61,19 @@ export default function PaginaDividas() {
   // as dívidas mudaram (outra mínima): o valor volta para dentro da faixa
   useEffect(() => setPorMes(v => Math.min(faixa.max, Math.max(faixa.min, v))), [faixa.min, faixa.max]);
   const [verPorque, setVerPorque] = useState(false);
+  /* o momento "quitei" (lote 2, tela v3-3): a dívida sua que acabou e ainda não foi comemorada abre a tela dela, uma vez só
+     (só as que a página já viu com saldo, guardadas em coach.abertas: as quitadas de antes não pulam na tela) */
+  const abertas = useMemo(() => (Array.isArray(coach.abertas) ? (coach.abertas as string[]) : []), [coach.abertas]);
+  const paraComemorar = quitadas.find(g => g.created_by === eu && abertas.includes(g.id));
+  const idsAbertos = dividas.filter(x => x.g.created_by === eu).map(x => x.id).sort().join(',');
+  useEffect(() => {
+    if (paraComemorar) router.push({ pathname: '/financas/quitei', params: { id: paraComemorar.id } });
+    else {
+      /* só acrescenta (enquanto os dados carregam a lista vem vazia e não pode apagar o que já foi visto); sai ao comemorar */
+      const novas = idsAbertos ? idsAbertos.split(',').filter(id => !abertas.includes(id)) : [];
+      if (novas.length) mudarCoach({ abertas: [...abertas, ...novas] });
+    }
+  }, [paraComemorar, router, idsAbertos, abertas, mudarCoach]);
   const [aberta, setAberta] = useState<{ d: DividaComObjetivo | null } | null>(null);
 
   const rota = useMemo(() => simular(dividas, porMes, ordem), [dividas, porMes, ordem]);
@@ -211,7 +225,7 @@ export default function PaginaDividas() {
   );
 }
 
-type FormDivida = { nome: string; falta: number; juros: number; minimo: number; dia: number | null };
+type FormDivida = { nome: string; falta: number; juros: number; minimo: number; dia: number | null; soEu?: boolean };
 function JanelaDivida({ alvo, aoFechar, aoSalvar }: { alvo: { d: DividaComObjetivo | null } | null; aoFechar: () => void; aoSalvar: (f: FormDivida, d: DividaComObjetivo | null) => void }) {
   return (
     <JanelaSeda aberta={!!alvo} titulo={alvo?.d ? alvo.d.nome : 'Nova dívida'} aoFechar={aoFechar}>
@@ -222,11 +236,19 @@ function JanelaDivida({ alvo, aoFechar, aoSalvar }: { alvo: { d: DividaComObjeti
 
 function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar: (f: FormDivida) => void; aoFechar: () => void }) {
   const router = useRouter();
+  const { cores } = useSeda();
   const [nome, setNome] = useState(d?.nome ?? '');
   const [falta, setFalta] = useState(escrito(d?.saldo));
   const [juros, setJuros] = useState(d?.juros ? String(d.juros).replace('.', ',') : '');
   const [minimo, setMinimo] = useState(escrito(d?.minimo));
   const [dia, setDia] = useState(d?.dia ? String(d.dia) : '');
+  /* Quem vê (lote 2, tela v3-1): a dívida nasce Só eu; dá para mudar quando quiser */
+  const [soEu, setSoEu] = useState(d ? d.g.private !== false : true);
+  /* menos campos à vista (Gus 12/12 12:01Z: "gasto mental de ver vários campos"): o tipo num toque e quanto falta; juros, parcela e
+     dia ficam recolhidos e são opcionais (sem juros escritos, a conta usa 3% de parcela) */
+  const tipoInicial = d ? (TIPOS_DIVIDA.includes(d.nome) ? d.nome : 'outra') : null;
+  const [tipo, setTipo] = useState<string | null>(tipoInicial);
+  const [verMais, setVerMais] = useState(false);
   const [e, setE] = useState<Partial<Record<'nome' | 'falta' | 'juros' | 'minimo' | 'dia', string>>>({});
   const salvar = () => {
     const f = lerValor(falta),
@@ -234,32 +256,63 @@ function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar
       m = minimo.trim() ? lerValor(minimo) : 0,
       di = dia.trim() ? Number(dia) : null;
     const x: typeof e = {};
-    if (!nome.trim()) x.nome = 'Dê um nome, como Cartão ou Empréstimo.';
+    const n = tipo && tipo !== 'outra' ? tipo : nome.trim();
+    if (!n) x.nome = tipo === 'outra' ? 'Dê um nome, como Cartão da loja.' : 'Escolha o que é.';
     if (f == null || Number.isNaN(f) || f <= 0) x.falta = 'Escreva quanto falta pagar, como 4.000,00.';
     if (Number.isNaN(j) || j < 0 || j > 30) x.juros = 'Escreva os juros do mês, de 0 a 30, como 12 ou 2,5.';
     if (m == null || Number.isNaN(m) || m < 0) x.minimo = 'Escreva só o número, ou deixe vazio.';
     if (di != null && (!Number.isInteger(di) || di < 1 || di > 31)) x.dia = 'De 1 a 31.';
     setE(x);
+    if (x.juros || x.minimo || x.dia) setVerMais(true);
     if (Object.keys(x).length) return;
-    aoSalvar({ nome: nome.trim().slice(0, 60), falta: f as number, juros: j, minimo: (m as number) || 0, dia: di });
+    aoSalvar({ nome: n.slice(0, 60), falta: f as number, juros: j, minimo: (m as number) || 0, dia: di, soEu });
   };
+  const quitei = () => d && aoSalvar({ nome: d.nome, falta: 0, juros: d.juros, minimo: d.minimo, dia: d.dia, soEu });
   return (
     <View>
-      <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setE({}))} placeholder="Cartão, Empréstimo, Crediário" maxLength={60} erro={e.nome} />
-      <Campo rotulo="Quanto falta pagar hoje (R$)" value={falta} onChangeText={v => (setFalta(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.falta} />
-      <Campo
-        rotulo="Juros por mês (%)"
-        value={juros}
-        onChangeText={v => (setJuros(v.replace(/[^\d,]/g, '').slice(0, 5)), setE({}))}
-        keyboardType="decimal-pad"
-        placeholder="0"
-        erro={e.juros}
-        dica="Está na fatura ou no contrato. Cartão costuma ser de 10% a 15%."
+      <PilulasEscolha
+        rotulo="O que é"
+        opcoes={[...TIPOS_DIVIDA.map(t => ({ v: t, titulo: t })), { v: 'outra', titulo: 'Outra' }]}
+        valor={tipo}
+        aoEscolher={v => (setTipo(v), setE({}))}
       />
-      <Campo rotulo="Parcela mínima por mês (R$)" value={minimo} onChangeText={v => (setMinimo(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.minimo} dica="Vazio: o Homya conta 3% do que falta." />
-      <Campo rotulo="Dia do vencimento" value={dia} onChangeText={v => (setDia(v.replace(/\D/g, '').slice(0, 2)), setE({}))} keyboardType="number-pad" maxLength={2} erro={e.dia} />
+      {e.nome && tipo !== 'outra' ? <Text style={[s.erro, { color: cores.erro }]}>{e.nome}</Text> : null}
+      {tipo === 'outra' ? <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setE({}))} placeholder="Cartão da loja, consignado" maxLength={60} erro={e.nome} autoFocus={!d} /> : null}
+      <Campo rotulo="Quanto falta pagar hoje (R$)" value={falta} onChangeText={v => (setFalta(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.falta} />
+      <LinhaSeda
+        titulo="Juros, parcela e dia"
+        detalhe={verMais ? 'opcional' : [juros ? `${juros}% ao mês` : null, minimo ? `parcela ${minimo}` : null, dia ? `dia ${dia}` : null].filter(Boolean).join(' · ') || 'opcional: deixa a data de ficar livre mais certa'}
+        aoTocar={() => setVerMais(v => !v)}
+      />
+      {verMais ? (
+        <View>
+          <Campo
+            rotulo="Juros por mês (%)"
+            value={juros}
+            onChangeText={v => (setJuros(v.replace(/[^\d,]/g, '').slice(0, 5)), setE({}))}
+            keyboardType="decimal-pad"
+            placeholder="0"
+            erro={e.juros}
+            dica="Está na fatura ou no contrato. Cartão costuma ser de 10% a 15%."
+          />
+          <Campo rotulo="Parcela mínima por mês (R$)" value={minimo} onChangeText={v => (setMinimo(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.minimo} dica="Vazio: o Homya conta 3% do que falta." />
+          <Campo rotulo="Dia do vencimento" value={dia} onChangeText={v => (setDia(v.replace(/\D/g, '').slice(0, 2)), setE({}))} keyboardType="number-pad" maxLength={2} erro={e.dia} />
+        </View>
+      ) : null}
+      <View style={s.vao} />
+      <PilulasEscolha
+        rotulo="Quem vê"
+        opcoes={[
+          { v: 'eu', titulo: 'Só eu' },
+          { v: 'casa', titulo: 'A casa' },
+        ]}
+        valor={soEu ? 'eu' : 'casa'}
+        aoEscolher={v => setSoEu(v === 'eu')}
+        nota={soEu ? 'Fica no seu plano. Quem mora com você não vê.' : 'Entra no plano da casa: quem mora com você vê a dívida e a rota.'}
+      />
       <View style={s.botoes}>
         <BotaoSeda titulo="Salvar" onPress={salvar} />
+        {d ? <BotaoSeda titulo="Quitei esta dívida" contorno onPress={quitei} /> : null}
         {d ? (
           <LinhaSeda titulo="Pagamentos e histórico" detalhe="anotar um pagamento, excluir a dívida" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/objetivo/[id]', params: { id: d.id } }))} />
         ) : null}
@@ -279,6 +332,8 @@ const s = StyleSheet.create({
   titulo: { fontSize: tam(18), fontFamily: FONTE.media },
   texto: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   nota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
+  vao: { height: ESPACO_SEDA[3] },
+  erro: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[3] },
   botoes: { gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
   tempo: { flexDirection: 'row', gap: tam(3), marginBottom: ESPACO_SEDA[2] },
   segmento: { height: tam(36), borderRadius: RAIO_SEDA.faixa * 3, justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[2], minWidth: tam(28) },

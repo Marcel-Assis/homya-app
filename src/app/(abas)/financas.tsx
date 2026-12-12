@@ -25,6 +25,7 @@ import { AbasSeda, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, Et
 import { useCoach, useDividas } from '@/dados/financas';
 import { mesLivreCurto, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
+import { lerCheckup } from '@/dados/regras/checkup';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -576,6 +577,13 @@ export default function Financas() {
                 </Text>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{caminho.passo}</Text>
               </Pressable>
+              {/* o check-up do dinheiro (lote 2): só no Plus (Gus 10:43Z); no Grátis a página mostra o que ele faria e o convite */}
+              <DivisorSeda />
+              <LinhaSeda
+                titulo={lerCheckup(coach.checkup) ? 'Seu check-up' : 'Fazer o check-up do dinheiro'}
+                detalhe={lerCheckup(coach.checkup) ? 'ver o resultado ou refazer' : gratis ? '5 perguntas · Plus' : '5 perguntas, 2 minutos'}
+                aoTocar={() => router.push('/financas/checkup')}
+              />
             </CartaoVidro>
           ) : null}
           {!dep ? (

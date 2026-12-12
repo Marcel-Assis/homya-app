@@ -262,6 +262,11 @@
     "dinheiro.gastos"
    ]
   },
+  "/financas/checkup": {
+   "funcionalidades": [
+    "dinheiro.checkup"
+   ]
+  },
   "/financas/dividas": {
    "funcionalidades": [
     "dinheiro.dividas-rota"
@@ -285,6 +290,11 @@
   "/financas/parcelas": {
    "funcionalidades": [
     "dinheiro.parcelas-cartao"
+   ]
+  },
+  "/financas/quitei": {
+   "funcionalidades": [
+    "dinheiro.checkup"
    ]
   },
   "/financas/renda": {
@@ -863,6 +873,11 @@
     "gamificacao.bordas"
    ]
   },
+  "src/app/(abas)/financas/checkup.tsx#PaginaCheckup": {
+   "funcionalidades": [
+    "dinheiro.checkup"
+   ]
+  },
   "src/components/compras/UmaCompra.tsx#PaginaCompra": {
    "funcionalidades": [
     "compras.historico"
@@ -971,6 +986,11 @@
   "src/components/casa/QuemFez.tsx#PaginaQuemFez": {
    "funcionalidades": [
     "casa.quemfez"
+   ]
+  },
+  "src/app/(abas)/financas/quitei.tsx#PaginaQuitei": {
+   "funcionalidades": [
+    "dinheiro.checkup"
    ]
   },
   "src/app/(abas)/financas/renda.tsx#PaginaRenda": {
@@ -2763,6 +2783,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/checkup.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/comodo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3688,6 +3712,12 @@
     "dinheiro.gastos"
    ]
   },
+  "src/app/(abas)/financas/checkup.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.checkup"
+   ]
+  },
   "src/app/(abas)/financas/dividas.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3716,6 +3746,12 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.parcelas-cartao"
+   ]
+  },
+  "src/app/(abas)/financas/quitei.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.checkup"
    ]
   },
   "src/app/(abas)/financas/renda.tsx": {
@@ -5710,6 +5746,12 @@
     "casa.seda"
    ]
   },
+  "src/dados/regras/checkup.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.checkup"
+   ]
+  },
   "src/dados/regras/comodo.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -6563,15 +6605,15 @@
  },
  "totais": {
   "rotas": {
-   "total": 75,
-   "ligados": 75,
+   "total": 77,
+   "ligados": 77,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 120,
-   "ligados": 103,
+   "total": 122,
+   "ligados": 105,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6591,9 +6633,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 710,
-   "ligados": 445,
-   "justificados": 192,
+   "total": 714,
+   "ligados": 448,
+   "justificados": 193,
    "soPeloModulo": 73,
    "semClassificacao": 0
   }

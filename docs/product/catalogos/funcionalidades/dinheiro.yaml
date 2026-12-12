@@ -397,6 +397,23 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: dinheiro.checkup
+    nome: Check-up do dinheiro, trilha e o momento quitei
+    aliases: [check-up, checkup, onboarding de finanças, objetivo, trilha, quitei, dívida quitada, só eu, compromisso pessoal]
+    descricao: 'Só no Plus (Gus 12/12/2026 10:43Z): 5 perguntas de um toque (o objetivo, como fecha o mês, dívida com juros, imprevisto, se anota) e o resultado com o anel do estado (no vermelho, apertado, no controle), a frase grande e os 3 próximos passos; sem dívida, a trilha (sair do vermelho, reserva, planejar o mês). A dívida tem Quem vê (Só eu ou A casa) e "Quitei esta dívida"; quando uma dívida sua chega a zero, abre uma vez a tela "<nome> quitado!" com para onde vai o dinheiro dela (telas v2-1, v2-2, v3-1, v3-2 e v3-3, DEC-M-088).'
+    onde: Finanças › Seu caminho › Check-up (/financas/checkup); Finanças › Dívidas › (dívida) e /financas/quitei
+    simbolos: ["src/app/(abas)/financas/checkup.tsx#PaginaCheckup", "src/app/(abas)/financas/quitei.tsx#PaginaQuitei", src/dados/regras/checkup.ts#estadoDe, src/dados/regras/checkup.ts#passosDe, src/dados/regras/checkup.ts#fraseDoResultado, src/dados/regras/checkup.ts#lerCheckup]
+    regras:
+    - regra: As respostas ficam no plano pessoal (money_coach.data.checkup), só a pessoa lê; "Refazer o check-up" muda tudo, com Desfazer.
+      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
+    - regra: Estado - usar cartão ou cheque no fim do mês, ou ter dívida e não aguentar um imprevisto, é no vermelho; qualquer dívida, mês no zero ou sem reserva é apertado; o resto, no controle.
+      evidencia: src/dados/regras/checkup.ts#estadoDe
+    - regra: No Grátis a página mostra o que o check-up faria e o convite do Plus; o Seu caminho segue só pelos dados.
+      evidencia: "src/app/(abas)/financas/checkup.tsx#PaginaCheckup"
+    - regra: O quitei abre só para dívidas que a página Dívidas já viu com saldo (money_coach.data.abertas), uma vez; as quitadas de antes não pulam na tela.
+      evidencia: "src/app/(abas)/financas/dividas.tsx#PaginaDividas"
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: dinheiro.parcelas-cartao
     nome: Compras parceladas e Parcelas no cartão
     aliases: [parcelado, parcelas, compra em vezes, 10x, cartão parcelado, pix, débito, cartão, já tem dono]

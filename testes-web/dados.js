@@ -64,8 +64,8 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         const ob = (id, title, kind, target, o = {}) => ({ id, title, emoji: null, kind, target, due: null, private: false, contrib: 'all', contributors: [], bill_id: null, status: 'active', created_by: uid, created_at: dd(70) + 'T10:00:00Z', ...o });
         dados.objetivos = [ob('o1', 'Viagem para o Nordeste', 'save', 8000, { due: ymd(new Date(H.getFullYear() + 1, 6, 31)), bill_id: 'gv' }), ob('o2', 'Reserva de emergência', 'save', 15000, { private: true, contrib: 'me' }), ob('o3', 'Cartão Nubank', 'debt', 3200, { cfg: { juros: 12, minimo: 380, dia: 15 } }),
           ob('o4', 'Empréstimo', 'debt', 2400, { private: true, contrib: 'me', cfg: { juros: 3, minimo: 150, dia: 10 } }), ob('o5', 'Crediário da loja', 'debt', 600, { private: true, contrib: 'me', cfg: { minimo: 100 } })];
-        // Finanças completa: o plano das dívidas (money_coach, v213)
-        dados.coach = { porMes: 1000, ordem: 'juros' };
+        // Finanças completa: o plano das dívidas (money_coach, v217)
+        dados.coach = { porMes: 1000, ordem: 'juros', checkup: { r: { objetivo: 'dividas', fim: 'cartao', dividas: 'cartao', imprevisto: 'parcelo', anota: 'as-vezes' }, em: '2026-12-12T10:00:00Z' } };
         dados.contas.push(c('gv', 'Guardar: Viagem para o Nordeste', { amount: 600, due_day: 15, category: 'Guardar', start_month: ant }));
         dados.pagamentosGuardar = [pg('gp1', 'gv', ant, 600, uid, ant.slice(0, 8) + '15')]; dados.pagamentos.push(dados.pagamentosGuardar[0]);
         const le = (id, goal_id, user_id, amount, n) => ({ id, goal_id, user_id, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z' });

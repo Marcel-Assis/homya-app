@@ -114,12 +114,13 @@ export function useDividas() {
 
   /* criar ou mudar a dívida: o nome, quanto falta hoje, os juros, a mínima e o dia. Quanto falta muda o alvo (o que já foi pago fica) */
   const salvarDivida = useCallback(
-    (f: { nome: string; falta: number; juros: number; minimo: number; dia: number | null }, antiga?: DividaComObjetivo | null) => {
+    (f: { nome: string; falta: number; juros: number; minimo: number; dia: number | null; soEu?: boolean }, antiga?: DividaComObjetivo | null) => {
       if (!eu || !casaId) return () => {};
       const cfg = { ...(antiga?.g.cfg ?? {}), juros: f.juros || undefined, minimo: f.minimo || undefined, dia: f.dia || undefined };
       if (antiga) {
-        const row = { title: f.nome, target: centavos(antiga.tem + f.falta), cfg };
-        const volta = { title: antiga.g.title, target: antiga.g.target, cfg: antiga.g.cfg ?? null };
+        /* falta 0 = quitei: o alvo vira o que já foi pago; Quem vê muda quando a pessoa escolhe (lote 2) */
+        const row = { title: f.nome, target: centavos(antiga.tem + f.falta), cfg, ...(f.soEu != null ? { private: f.soEu } : {}) };
+        const volta = { title: antiga.g.title, target: antiga.g.target, cfg: antiga.g.cfg ?? null, private: antiga.g.private };
         mudar(d => ({ ...d, objetivos: d.objetivos.map(g => (g.id === antiga.id ? { ...g, ...row } : g)) }));
         gravarLinha('goals', { id: antiga.id }, { patch: row }, casaId);
         return () => {
@@ -135,7 +136,7 @@ export function useDividas() {
         kind: 'debt',
         target: centavos(f.falta),
         due: null,
-        private: true,
+        private: f.soEu ?? true,
         contrib: 'me',
         contributors: [],
         bill_id: null,
