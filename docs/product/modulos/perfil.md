@@ -63,19 +63,19 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (42 arquivos, 4141 linhas)
+## Código (42 arquivos, 4135 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Perfil.tsx` | 394 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
-| `src/dados/regras/ajuda.ts` | 322 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
-| `src/app/(abas)/voce.tsx` | 318 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/dados/regras/ajuda.ts` | 324 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
+| `src/app/(abas)/voce.tsx` | 307 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/dados/regras/perfil.ts` | 301 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
 | `src/components/eu/EspacoSeda.tsx` | 291 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura, JanelaHumor |
 | `src/components/eu/Ajuda.tsx` | 274 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
-| `src/components/eu/AvisosSeda.tsx` | 176 | Seu perfil › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
+| `src/components/eu/AvisosSeda.tsx` | 179 | Seu perfil › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
 | `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/dados/perfil.ts` | 152 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
 | `src/components/eu/Conta.tsx` | 136 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
@@ -150,7 +150,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-IA-073` [em análise; P2] Resolver IA-073: regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo…
 - `EVO-IA-075` [em análise; P2] Resolver IA-075: dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco…
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -160,4 +160,3 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-065` Gus, 01/11/2026: Avaliar o Homya (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701) (main:LEIA-ME.md#L177)
 - `DEC-066` Gus, 12/11/2026: Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque (main:LEIA-ME.md#L207)
 - `DEC-M-067` Gus, 10/12/2026: A abertura antes de entrar vira uma história em 5 telas com a mesma casa de exemplo: a cobrança no grupo da casa, contas (Falta pagar), tarefas (divisão pelo tempo), a Mya (Quero testar e o presente de 14 dias) e o fechamento com a marca, … (thread "Redesenhar as telas do Homya" (projeto Homya), mensagens do Gus às 04:11Z ("perfil ok", "personalizacao ok") e 04:15Z ("bem melhor, perfeito", sobre a abertura v2), prints em project-files/redesenho/etapa2 (16-abertura-v2, 17-perfil, 18-aparencia-avisos))
-- `DEC-M-115` Gus, 12/12/2026: Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil … (thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z)

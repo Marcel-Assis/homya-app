@@ -473,11 +473,6 @@
     "dinheiro.conferir"
    ]
   },
-  "src/components/eu/BemVindoPlus.tsx#JanelaBemVindoPlus": {
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/components/rotina/JanelaBloco.tsx#JanelaBloco": {
    "funcionalidades": [
     "rotina.blocos"
@@ -2301,6 +2296,11 @@
   "my_support_code": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "mya_guardar_financas": {
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "new_invite_code": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -3197,6 +3197,14 @@
    "justificativa": "Teste"
   },
   "__tests__/projetos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/push-mya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/push-textos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4478,12 +4486,6 @@
     "notificacoes"
    ]
   },
-  "src/components/eu/BemVindoPlus.tsx": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
-   ]
-  },
   "src/components/eu/BoasVindas.tsx": {
    "modulo": "onboarding",
    "funcionalidades": [
@@ -4512,12 +4514,6 @@
    "modulo": "perfil",
    "funcionalidades": [
     "onboarding"
-   ]
-  },
-  "src/components/eu/CartaoDoPlus.tsx": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
    ]
   },
   "src/components/eu/CartaoDoResultado.tsx": {
@@ -5262,12 +5258,6 @@
   "src/dados/banco.tipos.ts": {
    "modulo": "sync",
    "justificativa": "Tipos gerados do banco"
-  },
-  "src/dados/bemVindoPlus.ts": {
-   "modulo": "plus",
-   "funcionalidades": [
-    "plus"
-   ]
   },
   "src/dados/boasvindas.ts": {
    "modulo": "onboarding",
@@ -6229,6 +6219,12 @@
     "dinheiro.montarmes"
    ]
   },
+  "src/dados/regras/myaAvisos.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
   "src/dados/regras/myaBasica.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -6667,8 +6663,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 123,
-   "ligados": 106,
+   "total": 122,
+   "ligados": 105,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -6681,16 +6677,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 192,
-   "ligados": 45,
+   "total": 193,
+   "ligados": 46,
    "justificados": 120,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
    "total": 723,
-   "ligados": 455,
-   "justificados": 195,
+   "ligados": 453,
+   "justificados": 197,
    "soPeloModulo": 73,
    "semClassificacao": 0
   }

@@ -84,7 +84,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (123)
+## Janelas, páginas montadas e formulários (122)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -103,7 +103,6 @@
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:162` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
-| `JanelaBemVindoPlus` | `src/components/eu/BemVindoPlus.tsx:28` | `plus` |
 | `JanelaBloco` | `src/components/rotina/JanelaBloco.tsx:25` | `rotina.blocos` |
 | `JanelaCadastro` | `src/components/dinheiro/Carro.tsx:90` | `carro.cadastrar` |
 | `JanelaCarroFeito` | `src/components/dinheiro/Janelas.tsx:1687` | `carro.gastos` |
@@ -148,7 +147,7 @@
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1636` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:53` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:52` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:25` | `compras.registrar` |

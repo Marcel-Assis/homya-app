@@ -87,6 +87,7 @@ export const RPC_TABELAS: Record<string, string[]> = {
   set_notify_done: [],
   set_nudges: [],
   set_push_cat: [],
+  mya_guardar_financas: [], // só o aviso da Mya lê (user_state.mya_fin, v221): nada na tela muda
   set_push_prefs: [],
   set_share_prices: [],
 };
