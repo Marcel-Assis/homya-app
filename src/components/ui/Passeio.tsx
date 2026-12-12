@@ -5,7 +5,7 @@
    Cada ponto que o passeio mostra fica embrulhado em <AlvoPasseio nome="…">, que guarda onde ele está. O passo cujo ponto não está
    na tela agora (outra versão da tela, o computador sem a Mya flutuante, fora da rolagem) é pulado sozinho; sem nenhum, nada abre. */
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { X } from 'lucide-react-native';
 
@@ -135,8 +135,12 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
   c.w = Math.min(W - 4, c0.x + c0.w + FOLGA) - c.x;
   c.h = Math.min(H - 4, c0.y + c0.h + FOLGA) - c.y;
   const raio = c.h < 72 ? c.h / 2 : 24;
-  /* o balão vai embaixo do ponto se ele está na metade de cima, em cima se está na de baixo */
-  const embaixo = c.y + c.h / 2 < H / 2;
+  /* o balão vai do lado que tem espaço para ele (antes de medir, o lado da metade da tela); se não cabe em nenhum, vai no maior
+     e fica preso dentro da tela, com o texto rolando, para Próximo/Entendi nunca saírem da vista (tela deitada, letra grande) */
+  const M = ESPACO_SEDA[4];
+  const abaixo = H - M - (c.y + c.h + VAO);
+  const acima = c.y - VAO - M;
+  const embaixo = !alturaBalao ? c.y + c.h / 2 < H / 2 : abaixo >= alturaBalao || (acima < alturaBalao && abaixo >= acima);
   const largura = Math.min(W - 2 * ESPACO_SEDA[4], LARGURA_MAX);
   const esquerda = Math.min(Math.max(ESPACO_SEDA[4], c.x + c.w / 2 - largura / 2), W - ESPACO_SEDA[4] - largura);
   const topo = embaixo ? c.y + c.h + VAO : c.y - VAO - alturaBalao;
@@ -153,7 +157,7 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
         <View pointerEvents="none" style={[s.anel, { left: c.x, top: c.y, width: c.w, height: c.h, borderRadius: raio, borderColor: cores.marca }]} />
         <View
           onLayout={(e: LayoutChangeEvent) => setAlturaBalao(e.nativeEvent.layout.height)}
-          style={[s.balao, { left: esquerda, top: Math.max(ESPACO_SEDA[4], topo), width: largura, backgroundColor: cores.superficie, borderColor: cores.borda, opacity: alturaBalao || embaixo ? 1 : 0 }]}>
+          style={[s.balao, { left: esquerda, top: Math.max(M, Math.min(topo, H - M - alturaBalao)), maxHeight: H - 2 * M, width: largura, backgroundColor: cores.superficie, borderColor: cores.borda, opacity: alturaBalao ? 1 : 0 }]}>
           <View pointerEvents="none" style={[s.ponta, embaixo ? s.pontaCima : s.pontaBaixo, { left: ponta - 8, backgroundColor: cores.superficie, borderColor: cores.borda }]} />
           <View style={s.topo}>
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityLabel={n > 1 ? `${secao}, passo ${k + 1} de ${n}` : secao}>
@@ -165,6 +169,7 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
               <X color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
             </Pressable>
           </View>
+          <ScrollView style={s.corpo} bounces={false}>
           <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header">
             {p.titulo}
           </Text>
@@ -174,6 +179,7 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
               {p.exemplo}
             </View>
           ) : null}
+          </ScrollView>
           <View style={s.pe}>
             {n > 1 ? (
               <View style={s.pontos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -197,6 +203,7 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
 
 const s = StyleSheet.create({
   anel: { position: 'absolute', borderWidth: 2 },
+  corpo: { flexGrow: 0, flexShrink: 1 },
   anelFora: { position: 'absolute', borderWidth: 4, opacity: 0.25 },
   balao: { position: 'absolute', borderWidth: 1, borderRadius: tam(22), paddingHorizontal: ESPACO_SEDA[4], paddingTop: ESPACO_SEDA[3], paddingBottom: ESPACO_SEDA[4] },
   ponta: { position: 'absolute', width: 16, height: 16, transform: [{ rotate: '45deg' }] },

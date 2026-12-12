@@ -313,6 +313,7 @@
   "src/dados/regras/habitos/mes.ts#notaDa": ["src/app/(abas)/eu.tsx#Eu","src/dados/habitos.ts#useHabitos","src/dados/habitos.ts#useHabitos.etiquetaDaSemana","src/dados/habitos.ts#useHabitos.notaDaSemana"],
   "src/dados/regras/habitos/mes.ts#resumoDoMes": ["src/app/(abas)/eu.tsx#Eu"],
   "src/dados/regras/habitos/progresso.ts#aba": ["src/app/(abas)/eu.tsx#Eu"],
+  "src/dados/regras/habitos/progresso.ts#vistos": ["src/app/(abas)/eu.tsx#Eu"],
   "src/dados/regras/hoje.ts#ehMinha": ["src/app/(abas)/eu.tsx#Eu","src/components/eu/CartaoTarefas.tsx#CartaoTarefas","src/components/hoje/useHojeDoDia.ts#useHojeDoDia","src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia","src/dados/regras/amanha.ts#montarAmanha","src/dados/regras/tarefas.ts#filtrar"],
   "src/dados/regras/hoje.ts#tarefasDeHoje": ["src/app/(abas)/eu.tsx#Eu","src/components/eu/CartaoTarefas.tsx#CartaoTarefas"],
   "src/dados/regras/notas.ts#notasDoHoje": ["src/app/(abas)/eu.tsx#Eu","src/components/eu/CartaoNotas.tsx#CartaoNotas"],

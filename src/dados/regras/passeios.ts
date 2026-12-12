@@ -75,7 +75,7 @@ export const PASSEIOS: Record<AbaDoPasseio, { chave: string; nome: string; passo
     chave: K.eu,
     nome: 'Pessoal',
     passos: [
-      { alvo: 'eu.sovoce', titulo: 'Aqui é só seu', texto: 'Hábitos, remédios e anotações deste espaço ninguém da casa vê.' },
+      { alvo: 'eu.sovoce', titulo: 'Aqui nasce só seu', texto: 'O que você cria aqui nasce em Só eu: ninguém da casa vê. Para mostrar algo à casa, mude em Quem vê.' },
       {
         alvo: ['eu.criar', 'eu.outra'],
         titulo: 'Comece com um hábito',

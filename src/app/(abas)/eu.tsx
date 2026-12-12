@@ -31,7 +31,7 @@ import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
-import { aba } from '@/dados/regras/habitos/progresso';
+import { aba, vistos } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
@@ -80,6 +80,8 @@ export default function Eu() {
   if (!casa) return null;
 
   const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
+  /* "Só você vê" só quando é verdade: com um hábito mostrado à casa (Quem vê), a pílula diz que a pessoa escolhe */
+  const mostraACasa = !!A && !!ctx && vistos(ctx).some(g => !g.private);
   /* no limite do plano, criar abre o Homya Plus */
   const novo = (x: Exclude<AlvoHabito, null | { id: string }> = { novo: true }) =>
     cheio('goals') ? setPlanos(`Você chegou ao limite de hábitos do ${PLAN_NAME[plano]}. O que já existe continua igual.`) : setHabito(x);
@@ -148,9 +150,9 @@ export default function Eu() {
         {/* "Só você vê" logo abaixo do título (Gus 12/12/2026, prints ambientar-abas): o primeiro ponto do passeio do Pessoal */}
         <View style={s.soVoceLinha}>
           <AlvoPasseio nome="eu.sovoce">
-            <View style={[s.soVoce, { borderColor: cores.borda }]} accessible accessibilityLabel="Só você vê o que está aqui">
+            <View style={[s.soVoce, { borderColor: cores.borda }]} accessible accessibilityLabel={mostraACasa ? 'Você escolhe quem vê cada coisa' : 'Só você vê o que está aqui'}>
               <Lock color={cores.texto} size={tam(14)} strokeWidth={2} />
-              <Text style={[s.soVoceTexto, { color: cores.texto }]}>Só você vê</Text>
+              <Text style={[s.soVoceTexto, { color: cores.texto }]}>{mostraACasa ? 'Você escolhe quem vê' : 'Só você vê'}</Text>
             </View>
           </AlvoPasseio>
         </View>
