@@ -1719,7 +1719,7 @@ decisoes:
   texto: 'O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cada tela. Fica no Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. Nada em reais nas telas que saem do app.'
   modulos:
   - hoje
-  estado: aguardando o ok dos prints
+  estado: aprovada (Gus 12/12/2026 10:57Z, prints v2 no thread)
   revisar_quando: Se a ideia por regra se repetir demais, ou se o resumo precisar do texto da Mya.
 - id: DEC-M-093
   quem: Gus
