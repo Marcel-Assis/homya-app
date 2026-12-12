@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Bell, Calendar, Fuel, Gauge, Repeat, Undo2, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Icone, Janela, MaisOpcoes, PilulasEscolha, PilulasProntas, QuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Icone, Janela, MaisOpcoes, PilulasEscolha, PilulasProntas, ChaveQuemVe, paraQuem, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -102,7 +102,6 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
   const [tipo, setTipo] = useState<'car' | 'moto'>(carro?.kind === 'moto' ? 'moto' : 'car');
   const [nome, setNome] = useState(carro?.name ?? '');
   const [soEu, setSoEu] = useState(!!carro?.private);
-  const [quemAberta, setQuemAberta] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const V = veiculo({ kind: tipo } as Carro),
     casa = dados.membros.length > 1;
@@ -123,6 +122,10 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
   };
   return (
     <View>
+      {/* Quem vê no alto (DEC-M-124) */}
+      {casa ? (
+        <ChaveQuemVe soEu={soEu} aoMudar={setSoEu} notaCasa="Todos da casa veem e anotam os abastecimentos." notaEu={`Só você vê ${V.o}, os abastecimentos e os gastos.`} />
+      ) : null}
       <View className="mb-5">
         <Segmentado
           rotulo="Tipo"
@@ -135,15 +138,7 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
         />
       </View>
       <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} erro={erro} />
-      {casa ? (
-        <>
-          <Grupo className="mb-2">
-            <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={quemAberta} aoAbrir={() => setQuemAberta(x => !x)} />
-          </Grupo>
-          <Nota>{soEu ? `Só você vê ${V.o}, os abastecimentos e os gastos.` : 'Todos da casa veem e anotam os abastecimentos.'}</Nota>
-        </>
-      ) : null}
-      <Botao titulo={carro ? 'Salvar' : 'Cadastrar'} onPress={salvar} />
+      <Botao titulo={carro ? 'Salvar' : casa ? `Cadastrar ${paraQuem(soEu)}` : 'Cadastrar'} onPress={salvar} />
       {carro ? (
         <Botao
           titulo={`Excluir ${V.o}`}

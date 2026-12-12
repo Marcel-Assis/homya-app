@@ -3,8 +3,8 @@
    "Novo bolso…" abre o nome na própria linha, como o "Novo tipo…". */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Wallet } from 'lucide-react-native';
-import { Botao, Campo, Escolha, Grupo, Janela, Texto, useAviso } from '@/components/ui';
+import { Briefcase, House, Lock, Plus, Wallet } from 'lucide-react-native';
+import { Botao, Campo, EscolhaChave, Escolha, Grupo, Janela, Texto, useAviso } from '@/components/ui';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useBolsos } from '@/dados/bolsos';
@@ -80,6 +80,54 @@ export function EscolhaBolso({
       {planos.janela}
     </>
   );
+}
+
+/* A chave "De quem é" no alto da conta, do gasto e da entrada (Gus 12/12/2026, DEC-M-124): Casa · Pessoal · os bolsos criados,
+   de um toque, com a frase de quem vê embaixo. No Plus, "Novo" abre o nome ali mesmo; no Grátis não aparece (bolso extra é do Plus).
+   Diferente do Quem vê das tarefas, aparece também para quem mora sozinho: o bolso separa a casa do pessoal mesmo assim. */
+export function ChaveBolso({ valor, bolsos, aoMudar, nota }: { valor: string; bolsos: string[]; aoMudar: (b: string) => void; nota: string }) {
+  const [novo, setNovo] = useState(false);
+  const [nome, setNome] = useState('');
+  const { cheio } = usePerfil();
+  const { criar: guardar } = useBolsos();
+  const todos = [...new Set([...bolsos, ...(valor && valor !== BOLSO_CASA ? [valor] : [])])].sort((a, b) => a.localeCompare(b));
+  const criar = () => {
+    const n = nome.replace(/\s+/g, ' ').trim();
+    if (!n) return;
+    const b = `${n[0].toUpperCase()}${n.slice(1)}`.slice(0, 30);
+    if (!/^(casa|pessoal)$/i.test(b) && !todos.includes(b)) guardar(b);
+    aoMudar(/^casa$/i.test(b) ? BOLSO_CASA : /^pessoal$/i.test(b) ? '' : b);
+    setNovo(false);
+    setNome('');
+  };
+  return (
+    <>
+      <EscolhaChave<string>
+        rotulo="De quem é"
+        opcoes={[
+          { v: BOLSO_CASA, titulo: 'Casa', icone: House },
+          { v: '', titulo: 'Pessoal', icone: Lock },
+          ...todos.map(b => ({ v: b, titulo: b, icone: Briefcase })),
+          ...(cheio('bolsos') ? [] : [{ v: NOVO, titulo: 'Novo', icone: Plus }]),
+        ]}
+        valor={novo ? NOVO : valor}
+        aoMudar={b => (b === NOVO ? setNovo(true) : (setNovo(false), aoMudar(b)))}
+        nota={novo ? undefined : nota}
+        notaIcone={valor === BOLSO_CASA ? House : Lock}
+      />
+      {novo ? (
+        <View className="-mt-2 mb-4">
+          <Campo rotulo="Nome do bolso" value={nome} onChangeText={setNome} placeholder="Empresa, Viagem, Freela" maxLength={30} autoFocus onSubmitEditing={criar} />
+          <Botao titulo="Criar bolso" tipo="contorno" pequeno onPress={criar} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+/* o fim do botão de criar repete o bolso: "Criar para a casa", "Anotar só para mim", "Criar no bolso Empresa" */
+export function paraOBolso(b: string) {
+  return b === BOLSO_CASA ? 'para a casa' : b ? `no bolso ${b}` : 'só para mim';
 }
 
 /* a frase embaixo do grupo: quem vê e onde soma */

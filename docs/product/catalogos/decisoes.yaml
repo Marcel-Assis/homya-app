@@ -1998,3 +1998,17 @@ decisoes:
   - busca
   estado: aprovada pelo proprietário
   revisar_quando: Se muita gente parar respostas de propósito (o custo da casa sobe sem pedidos contados), ou se alguém sentir falta de pedir à Mya pelo +.
+- id: DEC-M-124
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Deixar o Quem vê à mão ao criar" (projeto Homya): pedido do Gus às 19:09Z ("o Quem vê está meio distante e apagado... eu queria criar coisas pessoais mas automaticamente ia pra casa"); prints em project-files/quem-ve-a-mao/ aprovados às 19:13Z ("bem melhor, obrigado, pode aplicar")'
+  texto: 'Quem vê no alto de todo formulário de criar, antes do nome: uma chave grande "A casa | Só eu" (ChaveQuemVe, ui/ChaveQuemVe.tsx) de um toque, com uma frase embaixo do que acontece; sai da fileira de pílulas e de Mais detalhes. O botão de criar repete a escolha ("Criar só para mim", "Criar para a casa"). Conta, gasto e entrada usam a mesma chave com os bolsos ("De quem é": Casa, Pessoal, os criados e Novo no Plus; ChaveBolso), também para quem mora sozinho; nas outras, quem mora sozinho não vê a chave. Criado pelo Pessoal segue nascendo Só eu (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a chave no alto atrapalhar quem só quer escrever o nome, ou se alguém ainda criar algo pessoal para a casa sem querer.
