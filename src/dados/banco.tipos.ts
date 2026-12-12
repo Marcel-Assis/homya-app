@@ -4540,10 +4540,6 @@ export type Database = {
       }
       my_house_titles: { Args: never; Returns: string[] }
       my_household: { Args: never; Returns: string }
-      mya_guardar_financas: {
-        Args: { p_dados: Json }
-        Returns: undefined
-      }
       my_households: {
         Args: never
         Returns: {
@@ -4562,6 +4558,7 @@ export type Database = {
       }
       my_perm: { Args: { p_key: string }; Returns: boolean }
       my_support_code: { Args: never; Returns: Json }
+      mya_guardar_financas: { Args: { p_dados: Json }; Returns: undefined }
       new_invite_code: { Args: never; Returns: string }
       next_market_day: {
         Args: { p_from: string; p_rep: string; p_val: number }
