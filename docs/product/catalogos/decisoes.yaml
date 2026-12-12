@@ -1689,3 +1689,13 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.
+- id: DEC-M-086
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Pilotar a Mya no WhatsApp" (projeto Homya), pedido do Gus às 02:23Z: "quero seguir um caminho pra mya do homya" com o prompt do piloto'
+  texto: 'Piloto privado da Mya por texto na WhatsApp Cloud API oficial: um número só, do Homya, sem BSP, sem WhatsApp Web e sem empresas terceiras; só conversa individual iniciada pela pessoa e só testadores (flag homya_2). Consulta hoje/amanhã, compromissos e compras; cria tarefa, compromisso, nota e itens de compras sempre com prévia e Confirmar/Cancelar (tarefa, compromisso e nota privados por padrão; compras da casa). Finanças, mídia, mensagens proativas e grupos ficam fora. Reaproveita o motor da Mya sem mudar o contrato do MCP. Sem publicar, sem mensagem real, sem migração remota, sem cobrança e sem merge até o Gus autorizar. Autorização (cartão às 02:56Z, "Permissão própria do WhatsApp"): o WhatsApp age pela pessoa com uma permissão delegada e revogável do OAuth do Supabase Auth (app "Homya no WhatsApp"), refresh token cifrado e trocado a cada uso; nada de chave mestra para os dados da pessoa.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Depois do teste com a Meta de teste (número de teste e testadores), ou se o custo por conversa passar do da Mya no app.

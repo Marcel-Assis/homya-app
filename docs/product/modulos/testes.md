@@ -14,13 +14,14 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (166 arquivos, 14552 linhas)
+## Código (169 arquivos, 15466 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `__tests__/homya2-blocos.test.ts` | 1097 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/whatsapp-piloto.test.ts` | 506 | Piloto da Mya no WhatsApp (supabase/functions/homya-whatsapp): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
@@ -29,6 +30,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/fila.test.ts` | 309 | Regras da fila de gravação: |  |
 | `__tests__/contexto.test.ts` | 294 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
+| `__tests__/apoio/whatsapp.ts` | 247 | Apoio dos testes do piloto da Mya no WhatsApp: | SEGREDO_APP, WABA, NUMERO_ID, NUMERO_HOMYA, assinar, mensagem, lote, armazemEmMemoria, authSimulado, motorSimulado |
 | `__tests__/chat-pedido.test.ts` | 245 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
@@ -38,6 +40,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/cartao-da-ia.test.ts` | 165 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
+| `__tests__/whatsapp-motor.test.ts` | 161 | Piloto da Mya no WhatsApp: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
@@ -57,10 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
 | `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
-| `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
-| `__tests__/tokens.test.ts` | 110 | Tokens: |  |
-| `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
-| … | | +126 arquivos | |
+| … | | +129 arquivos | |
 
 ## Testes
 

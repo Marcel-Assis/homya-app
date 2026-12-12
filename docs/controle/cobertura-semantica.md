@@ -31,7 +31,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | **privacidade** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
 | **sync** | 3 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 12 | 0 |
 | agenda | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| assistente | 5 | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 1 | 59 | 0 |
+| assistente | 6 | 6 | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 66 | 0 |
 | busca | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
 | carro | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 0 |
 | casa | 15 | 9 | 3 | 0 | 0 | 2 | 0 | 12 | 1 | 9 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 175 | 119 | 60 | 14 | 12 | 63 | 12 | 87 | 13 | 311 | 13 |
+| **Total** | 176 | 120 | 61 | 14 | 12 | 64 | 12 | 87 | 13 | 318 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 
@@ -65,15 +65,15 @@ Nos módulos priorizados: 53 de 68 funcionalidades com regras lidas no código (
 
 ## Integrações (existentes)
 
-36 integrações existentes de 43 (as outras são propostas).
+37 integrações existentes de 44 (as outras são propostas).
 
 | Campo | `lido` | `parcial` | `nao-verificado` | `nao-se-aplica` |
 |---|---|---|---|---|
-| como | 36 | 0 | 0 | 0 |
-| gatilho | 2 | 0 | 34 | 0 |
-| falha | 6 | 0 | 26 | 4 |
-| offline | 6 | 0 | 26 | 4 |
-| desfazer | 3 | 2 | 27 | 4 |
+| como | 37 | 0 | 0 | 0 |
+| gatilho | 3 | 0 | 34 | 0 |
+| falha | 7 | 0 | 26 | 4 |
+| offline | 7 | 0 | 26 | 4 |
+| desfazer | 4 | 2 | 27 | 4 |
 
-Lidas em falha, offline e desfazer: `I03`, `I04`, `I05`, `I14`, `I22`, `I23`, `I29`.
+Lidas em falha, offline e desfazer: `I03`, `I04`, `I05`, `I14`, `I22`, `I23`, `I29`, `I44`.
 

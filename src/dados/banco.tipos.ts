@@ -5037,6 +5037,98 @@ export type Database = {
         Args: { p_points: number; p_task_id: string }
         Returns: number
       }
+      wa_contar: {
+        Args: { p_chave: string; p_janela: number; p_maximo: number }
+        Returns: boolean
+      }
+      wa_desafio_criar: {
+        Args: {
+          p_codigo: string
+          p_expira: string
+          p_user: string
+          p_verificador: string
+        }
+        Returns: Json
+      }
+      wa_desafio_ler: { Args: { p_id: string; p_user: string }; Returns: Json }
+      wa_desafio_receber: {
+        Args: {
+          p_chave_b: string
+          p_chave_t: string
+          p_codigo: string
+          p_destino: string
+          p_rotulo: string
+        }
+        Returns: Json
+      }
+      wa_entrada_fechar: {
+        Args: { p_id: string; p_ok: boolean }
+        Returns: undefined
+      }
+      wa_entrada_guardar: {
+        Args: {
+          p_conteudo: string
+          p_fila: string
+          p_id: string
+          p_quando: number
+        }
+        Returns: boolean
+      }
+      wa_entrada_pegar: { Args: { p_fila: string }; Returns: Json }
+      wa_limpar: { Args: never; Returns: undefined }
+      wa_proposta_criar: {
+        Args: {
+          p_casa: string
+          p_expira: string
+          p_itens: Json
+          p_marca: string
+          p_user: string
+          p_vinculo: string
+        }
+        Returns: string
+      }
+      wa_proposta_fechar: {
+        Args: {
+          p_desfazer: Json
+          p_desfazer_ate: string
+          p_estado: string
+          p_id: string
+        }
+        Returns: undefined
+      }
+      wa_proposta_tomar: {
+        Args: {
+          p_agora: string
+          p_de: string[]
+          p_id: string
+          p_marca: string
+          p_para: string
+          p_prazo: string
+          p_vinculo: string
+        }
+        Returns: Json
+      }
+      wa_vinculo_achar: {
+        Args: { p_chave_b: string; p_chave_t: string }
+        Returns: Json
+      }
+      wa_vinculo_ativar: {
+        Args: { p_desafio: string; p_refresh: string; p_user: string }
+        Returns: Json
+      }
+      wa_vinculo_atualizar: {
+        Args: { p_id: string; p_mudar: Json }
+        Returns: undefined
+      }
+      wa_vinculo_revogar: {
+        Args: { p_id: string; p_user: string }
+        Returns: boolean
+      }
+      wa_vinculo_trocar_refresh: {
+        Args: { p_id: string; p_refresh: string; p_versao: number }
+        Returns: boolean
+      }
+      wa_vinculos_de: { Args: { p_user: string }; Returns: Json }
       week_start_sp: { Args: { p_at?: string }; Returns: string }
     }
     Enums: {

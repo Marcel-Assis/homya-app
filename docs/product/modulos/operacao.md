@@ -10,12 +10,13 @@ Palavras que levam aqui: ci, deploy, cloudflare, workers, eas, testflight, play,
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Integrações (2)
+## Integrações (3)
 
 | ID | De → para | Estado | Como |
 |---|---|---|---|
 | `I40` | filmes → operacao | existente | A busca de filmes e séries chama a função filmes no banco (Edge Function), que fala com o TMDB. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
+| `I44` | assistente → operacao | existente | A Edge Function homya-whatsapp recebe o webhook assinado da Meta, guarda na fila, trata com o motor da Mya (homya-mcp) usando o token delegado da pessoa e responde pela Cloud API (graph.facebook.com,… |
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

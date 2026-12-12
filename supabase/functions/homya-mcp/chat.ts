@@ -128,8 +128,9 @@ export const SO_DO_DESFAZER = new Set(['restaurar_rotina']);
 export const aplicavelNoServidor = (nome: string) => SO_DO_DESFAZER.has(nome) || (ehBloco(nome) && !ehLeitura(nome) && nome !== 'criar_habito');
 
 /** As ferramentas no formato da API da Anthropic (o "confirmado" das destrutivas some: quem confirma é o cartão no app). */
-export const ferramentasDaIa = () =>
-  BLOCOS.map(f => {
+/* o piloto da Mya no WhatsApp (12/12/2026) passa só os blocos dele (`so`); sem `so`, todos, como sempre no app */
+export const ferramentasDaIa = (so?: ReadonlySet<string>) =>
+  BLOCOS.filter(f => !so || so.has(f.name)).map(f => {
     const s = structuredClone(f.inputSchema) as { properties?: Record<string, unknown>; required?: string[] };
     if (s.properties) delete s.properties.confirmado;
     if (s.required) s.required = s.required.filter(r => r !== 'confirmado');
@@ -469,17 +470,19 @@ export type ChamarIa = (p: { system: unknown; messages: unknown[]; tools: unknow
 export type Executar = (bloco: string, args: Json) => Promise<{ text: string; isError: boolean }>;
 
 /** aoTexto recebe a volta e o pedaço: cada volta com a IA escreve do zero, e o app mostra a última que tem texto (a mesma regra do texto final). */
-export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void }): Promise<Resultado> {
+/** `so` e `canal` (piloto do WhatsApp, 12/12/2026): só esses blocos chegam à IA e são aceitos, e o canal entra como instrução curta. Sem eles, o chat do app de sempre. */
+export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens: Mensagem[]; contexto: string; buscar?: boolean; doPessoal?: boolean; jeito?: string | null; aoTexto?: (volta: number, pedaco: string) => void; so?: ReadonlySet<string>; canal?: string }): Promise<Resultado> {
   const system = [
     { type: 'text', text: INSTRUCOES, cache_control: { type: 'ephemeral' } },
     /* de onde a pessoa abriu o chat vem do app, não do contexto: por isso é instrução, fora do <contexto> (que é só dado) */
     ...(o.doPessoal ? [{ type: 'text', text: DO_PESSOAL }] : []),
     /* o jeito de falar também vem do app (Sua Mya): instrução curta, fora do cache das instruções fixas */
     ...(o.jeito ? [{ type: 'text', text: o.jeito }] : []),
+    ...(o.canal ? [{ type: 'text', text: o.canal }] : []),
     /* o contexto também fica no cache: as voltas seguintes do mesmo pedido o leem por 1/10 do preço */
     { type: 'text', text: o.contexto, cache_control: { type: 'ephemeral' } },
   ];
-  const tools = o.buscar === false ? ferramentasDaIa() : [...ferramentasDaIa(), BUSCA];
+  const tools = o.buscar === false ? ferramentasDaIa(o.so) : [...ferramentasDaIa(o.so), BUSCA];
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = o.mensagens.map(m => ({ role: m.papel === 'pessoa' ? 'user' : 'assistant', content: m.texto }));
   const propostas: Proposta[] = [];
   let tin = 0, tcache = 0, tout = 0, texto = '', buscas = 0;
@@ -516,7 +519,7 @@ export async function conversar(o: { ia: ChamarIa; executar: Executar; mensagens
     for (const u of usos) {
       const nome = u.name!, args = (typeof u.input === 'object' && u.input !== null ? u.input : {}) as Json;
       let conteudo: string, erro = false;
-      if (!ehBloco(nome)) { conteudo = 'Bloco desconhecido.'; erro = true; }
+      if (!ehBloco(nome) || (o.so && !o.so.has(nome))) { conteudo = 'Bloco desconhecido.'; erro = true; }
       else if (ehLeitura(nome)) {
         const x = await o.executar(nome, args);
         conteudo = x.text.slice(0, 6000); erro = x.isError;

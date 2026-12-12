@@ -380,3 +380,8 @@ verify_jwt = false
 [functions.semana-ia]
 verify_jwt = false
 
+# homya-whatsapp (piloto da Mya no WhatsApp, 12/12/2026): a Meta não manda o JWT do Supabase; o POST é conferido pela assinatura
+# X-Hub-Signature-256 e as rotas do app pelo login da pessoa (supabase/functions/homya-whatsapp/index.ts).
+[functions.homya-whatsapp]
+verify_jwt = false
+
