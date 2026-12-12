@@ -1,0 +1,269 @@
+/* Dívidas (Finanças completa, lote 1, Gus 12/12/2026: "ajudar a sair das dívidas de verdade"). No alto, o mês em que a pessoa fica
+   livre, em letras grandes, e quanto isso adianta e economiza de juros contra pagar só as mínimas. Embaixo, quanto dá para pagar
+   por mês (o controle deslizante muda a data ao vivo), a ordem mês a mês, o aviso de quem paga só o mínimo do cartão e a escolha
+   da ordem (juros mais altos primeiro ou a menor primeiro). Cada dívida abre a janela dela, onde tudo pode ser mudado depois
+   (o nome, quanto falta, os juros, a mínima e o dia). Tudo por conta (regras/dividas.ts): sem a Mya e sem indicar banco,
+   empréstimo ou investimento. O valor por mês e a ordem ficam no plano pessoal (money_coach, v213). */
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+
+import { BotaoSeda, Campo, CartaoVidro, DeslizarSeda, DivisorSeda, JanelaSeda, LinhaPorta, LinhaSeda, Pilula, PilulasEscolha, SecaoSeda, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
+import { lerValor } from '@/dados/regras/compras';
+import { faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, nomeDoMesLivre, nuncaAcaba, simular, somaDasMinimas, tomDaOrdem, type Ordem } from '@/dados/regras/dividas';
+import { brl, mesChave, nomeMes, somarMeses } from '@/lib/datas';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
+
+const ORDENS: { v: Ordem; titulo: string }[] = [
+  { v: 'juros', titulo: 'Juros mais altos primeiro' },
+  { v: 'menor', titulo: 'Menor primeiro' },
+];
+const mesCurto = (k: string) => nomeMes(k).slice(0, 3);
+const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFixed(2).replace('.', ','));
+const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
+
+export default function PaginaDividas() {
+  const { dividas, salvarDivida } = useDividas();
+  const { coach, mudarCoach } = useCoach();
+  const { cores } = useSeda();
+  const aviso = useAviso();
+  const k = mesChave();
+  const ordem: Ordem = coach.ordem === 'menor' ? 'menor' : 'juros';
+  const faixa = useMemo(() => faixaDoDeslizar(dividas), [dividas]);
+  const salvo = Number(coach.porMes) || 0;
+  const [porMes, setPorMes] = useState(() => Math.min(faixa.max, Math.max(faixa.min, salvo || Math.ceil((faixa.min * 1.3) / faixa.passo) * faixa.passo)));
+  // as dívidas mudaram (outra mínima): o valor volta para dentro da faixa
+  useEffect(() => setPorMes(v => Math.min(faixa.max, Math.max(faixa.min, v))), [faixa.min, faixa.max]);
+  const [verPorque, setVerPorque] = useState(false);
+  const [aberta, setAberta] = useState<{ d: DividaComObjetivo | null } | null>(null);
+
+  const rota = useMemo(() => simular(dividas, porMes, ordem), [dividas, porMes, ordem]);
+  const ganho = useMemo(() => ganhoSobreAMinima(dividas, porMes, ordem), [dividas, porMes, ordem]);
+  const semFim = dividas.filter(nuncaAcaba);
+  const primeiroFoco = rota.ordem[0];
+
+  /* a linha do tempo: cada dívida ocupa os meses em que ela é a que recebe o extra (até acabar) */
+  const segmentos = useMemo(() => {
+    if (rota.meses == null) return [];
+    let antes = 0;
+    return rota.fim.map((f, i) => {
+      const seg = { id: f.id, nome: f.nome, de: antes, ate: f.mes, i };
+      antes = f.mes;
+      return seg;
+    });
+  }, [rota]);
+  /* as dívidas que acabam só com a parcela, antes de virar a vez delas */
+  const soParcela = rota.fim.filter((f, i) => i < rota.ordem.indexOf(f.id));
+
+  if (!dividas.length)
+    return (
+      <Tela titulo="Dívidas" voltar={['Finanças', '/financas']} aba="financas">
+        <View style={s.blocos}>
+          <CartaoVidro>
+            <Text style={[s.titulo, { color: cores.texto }]}>Nenhuma dívida anotada</Text>
+            <Text style={[s.texto, { color: cores['texto-suave'] }]}>
+              Anote cartão, empréstimo ou crediário com quanto falta e os juros. O Homya mostra em que mês você fica livre e qual pagar primeiro.
+            </Text>
+            <View style={s.botoes}>
+              <BotaoSeda titulo="Anotar uma dívida" onPress={() => setAberta({ d: null })} />
+            </View>
+          </CartaoVidro>
+        </View>
+        <JanelaDivida alvo={aberta} aoFechar={() => setAberta(null)} aoSalvar={(f, d) => (setAberta(null), aviso(d ? `${f.nome} salva` : `${f.nome} anotada`, { desfazer: salvarDivida(f, d) }))} />
+      </Tela>
+    );
+
+  return (
+    <Tela titulo="Dívidas" voltar={['Finanças', '/financas']} aba="financas">
+      <View style={s.blocos}>
+        <View>
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{rota.meses != null ? 'Você fica livre das dívidas em' : 'Com esse valor por mês'}</Text>
+          <Text style={[s.grande, { color: cores.texto }]} accessibilityLiveRegion="polite">
+            {rota.meses != null ? nomeDoMesLivre(k, rota.meses).replace(' de ', '\nde ') : 'as dívidas\nnão acabam'}
+          </Text>
+          {rota.meses == null ? (
+            <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
+          ) : ganho && (ganho.meses || ganho.juros) ? (
+            <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${brl(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
+          ) : ganho && ganho.meses == null ? (
+            <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
+          ) : null}
+        </View>
+
+        <CartaoVidro>
+          <View style={s.linhaTopo}>
+            <Text style={[s.rotulo, s.flex, { color: cores['texto-suave'] }]}>Quanto dá para pagar por mês</Text>
+            <Text style={[s.valorGrande, { color: cores.texto }]}>{brl(porMes)}</Text>
+          </View>
+          <DeslizarSeda
+            valor={porMes}
+            min={faixa.min}
+            max={faixa.max}
+            passo={faixa.passo}
+            aoMudar={setPorMes}
+            aoSoltar={v => mudarCoach({ porMes: v })}
+            rotulo="Quanto dá para pagar por mês"
+            texto={brl}
+          />
+          <View style={s.linhaTopo}>
+            <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{`${brl(somaDasMinimas(dividas))} (mínimo)`}</Text>
+            <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{brl(faixa.max)}</Text>
+          </View>
+        </CartaoVidro>
+
+        {segmentos.length ? (
+          <SecaoSeda titulo="A ordem, mês a mês">
+            <View style={s.tempo}>
+              {segmentos.map(g => (
+                <View key={g.id} style={[s.segmento, { flex: Math.max(1, g.ate - g.de), backgroundColor: cores[tomDaOrdem(g.i)] }]}>
+                  <Text style={[s.segmentoTexto, { color: cores.fundo }]} numberOfLines={1}>
+                    {`${g.i + 1} · ${g.nome}`}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <View style={s.linhaTopo}>
+              {[0, ...segmentos.map(g => g.ate - 1)].filter((x, i, a) => a.indexOf(x) === i).map(m => (
+                <Text key={m} style={[s.pequeno, { color: cores['texto-suave'] }]}>
+                  {mesCurto(somarMeses(k, m))}
+                </Text>
+              ))}
+            </View>
+            {soParcela.map(f => (
+              <Text key={f.id} style={[s.texto, { color: cores['texto-suave'] }]}>{`${f.nome} acaba em ${nomeMes(somarMeses(k, f.mes - 1))}, pagando só a parcela.`}</Text>
+            ))}
+          </SecaoSeda>
+        ) : null}
+
+        {semFim.length ? (
+          <CartaoVidro>
+            <View style={s.aviso}>
+              <Text style={[s.exclamacao, { color: cores.alerta }]}>!</Text>
+              <Text style={[s.texto, s.flex, { color: cores.texto }]}>{`Só o mínimo ${semFim.length === 1 ? `de ${semFim[0].nome}` : 'dessas dívidas'}? ${semFim.length === 1 ? 'Ela nunca acaba.' : 'Elas nunca acabam.'}`}</Text>
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded: verPorque }} onPress={() => setVerPorque(v => !v)} style={s.porque}>
+                <Text style={[s.porqueTexto, { color: cores.texto }]}>Por quê?</Text>
+              </Pressable>
+            </View>
+            {verPorque ? (
+              <Text style={[s.texto, s.porqueAberto, { color: cores['texto-suave'] }]}>
+                {`Os juros de um mês (${semFim.map(d => `${d.juros}% de ${brl(d.saldo)}`).join(', ')}) já são do tamanho da parcela mínima. Você paga e a dívida não diminui. Pagar um pouco a mais todo mês é o que faz ela acabar.`}
+              </Text>
+            ) : null}
+          </CartaoVidro>
+        ) : null}
+
+        <PilulasEscolha rotulo="Qual pagar primeiro" opcoes={ORDENS} valor={ordem} aoEscolher={o => aviso(o === 'juros' ? 'Juros mais altos primeiro: paga menos juros no fim' : 'Menor primeiro: uma dívida acaba antes', { desfazer: mudarCoach({ ordem: o }) })} />
+
+        <SecaoSeda titulo="Suas dívidas" acao={{ titulo: 'Nova ›', aoTocar: () => setAberta({ d: null }), rotulo: 'Anotar uma dívida' }}>
+          <CartaoVidro>
+            {rota.ordem.map((id, i) => {
+              const d = dividas.find(x => x.id === id)!;
+              const fim = rota.fim.find(f => f.id === id);
+              return (
+                <View key={id}>
+                  {i ? <DivisorSeda /> : null}
+                  <LinhaPorta
+                    faixa={tomDaOrdem(i)}
+                    titulo={`${i + 1} · ${d.nome}`}
+                    detalhe={[d.juros ? `${String(d.juros).replace('.', ',')}% ao mês` : 'sem juros', fim ? `acaba ${mesLivreCurto(k, fim.mes)}` : null].filter(Boolean).join(' · ')}
+                    valor={brl(d.saldo)}
+                    abaixo={id === primeiroFoco && rota.primeiro[id] ? `pagar ${brl(rota.primeiro[id])}` : rota.primeiro[id] ? `parcela ${brl(rota.primeiro[id])}` : undefined}
+                    aoTocar={() => setAberta({ d })}
+                  />
+                </View>
+              );
+            })}
+          </CartaoVidro>
+        </SecaoSeda>
+        <Text style={[s.nota, { color: cores['texto-suave'] }]}>
+          O Homya faz as contas com os juros que você escreveu. É uma ajuda para se organizar, não uma orientação financeira.
+        </Text>
+      </View>
+      <JanelaDivida alvo={aberta} aoFechar={() => setAberta(null)} aoSalvar={(f, d) => (setAberta(null), aviso(d ? `${f.nome} salva` : `${f.nome} anotada`, { desfazer: salvarDivida(f, d) }))} />
+    </Tela>
+  );
+}
+
+type FormDivida = { nome: string; falta: number; juros: number; minimo: number; dia: number | null };
+function JanelaDivida({ alvo, aoFechar, aoSalvar }: { alvo: { d: DividaComObjetivo | null } | null; aoFechar: () => void; aoSalvar: (f: FormDivida, d: DividaComObjetivo | null) => void }) {
+  return (
+    <JanelaSeda aberta={!!alvo} titulo={alvo?.d ? alvo.d.nome : 'Nova dívida'} aoFechar={aoFechar}>
+      {alvo ? <Form key={alvo.d?.id ?? 'nova'} d={alvo.d} aoSalvar={f => aoSalvar(f, alvo.d)} aoFechar={aoFechar} /> : null}
+    </JanelaSeda>
+  );
+}
+
+function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar: (f: FormDivida) => void; aoFechar: () => void }) {
+  const router = useRouter();
+  const [nome, setNome] = useState(d?.nome ?? '');
+  const [falta, setFalta] = useState(escrito(d?.saldo));
+  const [juros, setJuros] = useState(d?.juros ? String(d.juros).replace('.', ',') : '');
+  const [minimo, setMinimo] = useState(escrito(d?.minimo));
+  const [dia, setDia] = useState(d?.dia ? String(d.dia) : '');
+  const [e, setE] = useState<Partial<Record<'nome' | 'falta' | 'juros' | 'minimo' | 'dia', string>>>({});
+  const salvar = () => {
+    const f = lerValor(falta),
+      j = juros.trim() ? Number(juros.replace(',', '.')) : 0,
+      m = minimo.trim() ? lerValor(minimo) : 0,
+      di = dia.trim() ? Number(dia) : null;
+    const x: typeof e = {};
+    if (!nome.trim()) x.nome = 'Dê um nome, como Cartão ou Empréstimo.';
+    if (f == null || Number.isNaN(f) || f <= 0) x.falta = 'Escreva quanto falta pagar, como 4.000,00.';
+    if (Number.isNaN(j) || j < 0 || j > 30) x.juros = 'Escreva os juros do mês, de 0 a 30, como 12 ou 2,5.';
+    if (m == null || Number.isNaN(m) || m < 0) x.minimo = 'Escreva só o número, ou deixe vazio.';
+    if (di != null && (!Number.isInteger(di) || di < 1 || di > 31)) x.dia = 'De 1 a 31.';
+    setE(x);
+    if (Object.keys(x).length) return;
+    aoSalvar({ nome: nome.trim().slice(0, 60), falta: f as number, juros: j, minimo: (m as number) || 0, dia: di });
+  };
+  return (
+    <View>
+      <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setE({}))} placeholder="Cartão, Empréstimo, Crediário" maxLength={60} erro={e.nome} />
+      <Campo rotulo="Quanto falta pagar hoje (R$)" value={falta} onChangeText={v => (setFalta(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.falta} />
+      <Campo
+        rotulo="Juros por mês (%)"
+        value={juros}
+        onChangeText={v => (setJuros(v.replace(/[^\d,]/g, '').slice(0, 5)), setE({}))}
+        keyboardType="decimal-pad"
+        placeholder="0"
+        erro={e.juros}
+        dica="Está na fatura ou no contrato. Cartão costuma ser de 10% a 15%."
+      />
+      <Campo rotulo="Parcela mínima por mês (R$)" value={minimo} onChangeText={v => (setMinimo(v), setE({}))} mascara="decimal" placeholder="0,00" erro={e.minimo} dica="Vazio: o Homya conta 3% do que falta." />
+      <Campo rotulo="Dia do vencimento" value={dia} onChangeText={v => (setDia(v.replace(/\D/g, '').slice(0, 2)), setE({}))} keyboardType="number-pad" maxLength={2} erro={e.dia} />
+      <View style={s.botoes}>
+        <BotaoSeda titulo="Salvar" onPress={salvar} />
+        {d ? (
+          <LinhaSeda titulo="Pagamentos e histórico" detalhe="anotar um pagamento, excluir a dívida" aoTocar={() => (aoFechar(), router.push({ pathname: '/financas/objetivo/[id]', params: { id: d.id } }))} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  blocos: { gap: ESPACO_SEDA[6] },
+  flex: { flex: 1 },
+  linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
+  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  grande: { fontSize: tam(52), lineHeight: tam(58), letterSpacing: -tam(1.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[3] },
+  valorGrande: { fontSize: tam(20), fontFamily: FONTE.media, fontVariant: ['tabular-nums'] },
+  pequeno: { fontSize: tam(13), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
+  titulo: { fontSize: tam(18), fontFamily: FONTE.media },
+  texto: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
+  nota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular },
+  botoes: { gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[3] },
+  tempo: { flexDirection: 'row', gap: tam(3), marginBottom: ESPACO_SEDA[2] },
+  segmento: { height: tam(36), borderRadius: RAIO_SEDA.faixa * 3, justifyContent: 'center', paddingHorizontal: ESPACO_SEDA[2], minWidth: tam(28) },
+  segmentoTexto: { fontSize: tam(13), fontFamily: FONTE.media },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
+  exclamacao: { fontSize: tam(22), fontFamily: FONTE.media },
+  porque: { minHeight: 44, justifyContent: 'center' },
+  porqueTexto: { fontSize: tam(15), fontFamily: FONTE.media, textDecorationLine: 'underline' },
+  porqueAberto: { marginTop: ESPACO_SEDA[3] },
+});

@@ -217,10 +217,20 @@ export const PARTES: Record<string, Parte> = {
         .limit(3000),
     g => ({ gastos: g.map(x => ({ ...x, amount: Number(x.amount), day: dia(x.day) })) }),
   ),
-  rendas: uma<Renda[]>(
-    () => supabase.from('incomes').select('user_id,amount,shared,currency,months'),
-    r => ({ rendas: r.map(x => ({ ...x, amount: Number(x.amount) })) }),
-  ),
+  /* com as fontes de renda (v213); antes da v213 no banco, sem elas (a coluna não existe e a leitura não pode falhar) */
+  rendas: async () => {
+    const ler = (cols: string) => Promise.resolve(supabase.from('incomes').select(cols)).then(x => x, () => null);
+    let r = await ler('user_id,amount,shared,currency,months,sources');
+    if (!r || r.error) r = await ler('user_id,amount,shared,currency,months');
+    if (!r || r.error) return null;
+    return { rendas: ((r.data ?? []) as unknown as Renda[]).map(x => ({ ...x, amount: Number(x.amount) })) };
+  },
+  /* o plano das dívidas da pessoa (money_coach, v213; sem a tabela, fica vazio) */
+  coach: async () => {
+    const r = await Promise.resolve(supabase.from('money_coach').select('user_id,data').limit(1)).then(x => x, () => null);
+    const row = r && !r.error ? ((r.data ?? [])[0] as { data?: Record<string, unknown> } | undefined) : undefined;
+    return { coach: row?.data ?? null };
+  },
   /* sem a tabela (antes da v174) ou com erro, a lista fica vazia: os bolsos continuam saindo dos itens */
   bolsos: async () => {
     const r = await Promise.resolve(supabase.from('pockets').select('id,user_id,name,income,currency,plan').order('name')).then(
@@ -230,10 +240,16 @@ export const PARTES: Record<string, Parte> = {
     const rows = (r && !r.error ? r.data : []) as BolsoCfg[];
     return { bolsos: rows.map(x => ({ ...x, income: x.income == null ? null : Number(x.income) })) };
   },
-  extras: uma<Extra[]>(
-    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,pocket,created_at').order('created_at', { ascending: false }).limit(2000),
-    e => ({ extras: e.map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) }),
-  ),
+  /* com a fonte de renda de onde caiu (v213); antes da v213, sem ela */
+  extras: async () => {
+    const ler = (cols: string) =>
+      Promise.resolve(supabase.from('income_extras').select(cols).order('created_at', { ascending: false }).limit(2000)).then(x => x, () => null);
+    const base = 'id,user_id,title,amount,currency,month,recurring,private,pocket,created_at';
+    let r = await ler(`${base},source`);
+    if (!r || r.error) r = await ler(base);
+    if (!r || r.error) return null;
+    return { extras: ((r.data ?? []) as unknown as Extra[]).map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) };
+  },
   aportes: uma<Aporte[]>(
     () => supabase.from('house_contribs').select('user_id,amount'),
     a => ({ aportes: a.map(x => ({ ...x, amount: Number(x.amount) })) }),
@@ -381,6 +397,7 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   expenses: d => d.gastos,
   income_extras: d => d.extras,
   pockets: d => d.bolsos,
+  money_coach: d => (d.coach ? [d.coach] : []),
   bill_shares: d => d.partes,
   settlements: d => d.acertos,
   cars: d => d.carros,

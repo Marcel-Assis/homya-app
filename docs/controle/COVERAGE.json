@@ -262,6 +262,11 @@
     "dinheiro.gastos"
    ]
   },
+  "/financas/dividas": {
+   "funcionalidades": [
+    "dinheiro.dividas-rota"
+   ]
+  },
   "/financas/gastos": {
    "funcionalidades": [
     "dinheiro.gastos"
@@ -270,6 +275,16 @@
   "/financas/objetivo/[id]": {
    "funcionalidades": [
     "dinheiro.guardar"
+   ]
+  },
+  "/financas/objetivos": {
+   "funcionalidades": [
+    "dinheiro.caminho"
+   ]
+  },
+  "/financas/renda": {
+   "funcionalidades": [
+    "dinheiro.renda-fontes"
    ]
   },
   "/habito/[id]": {
@@ -848,6 +863,11 @@
     "notas"
    ]
   },
+  "src/app/(abas)/financas/dividas.tsx#PaginaDividas": {
+   "funcionalidades": [
+    "dinheiro.dividas-rota"
+   ]
+  },
   "src/components/dinheiro/Dividir.tsx#PaginaDividir": {
    "funcionalidades": [
     "dinheiro.contas.dividir"
@@ -908,6 +928,11 @@
     "notas"
    ]
   },
+  "src/app/(abas)/financas/objetivos.tsx#PaginaObjetivos": {
+   "funcionalidades": [
+    "dinheiro.caminho"
+   ]
+  },
   "src/components/eu/Perfil.tsx#PaginaPerfil": {
    "funcionalidades": [
     "perfil"
@@ -926,6 +951,11 @@
   "src/components/casa/QuemFez.tsx#PaginaQuemFez": {
    "funcionalidades": [
     "casa.quemfez"
+   ]
+  },
+  "src/app/(abas)/financas/renda.tsx#PaginaRenda": {
+   "funcionalidades": [
+    "dinheiro.renda-fontes"
    ]
   },
   "src/components/compras/Ritmo.tsx#PaginaRitmo": {
@@ -1190,6 +1220,7 @@
     "dinheiro.contas.dividir",
     "dinheiro.contas.pagar",
     "dinheiro.contas.repetir",
+    "dinheiro.dividas-rota",
     "dinheiro.gastos",
     "dinheiro.guardar",
     "dinheiro.mercado",
@@ -1302,7 +1333,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "incomes": {
@@ -1318,7 +1350,8 @@
     "dinheiro.guardar",
     "dinheiro.mercado",
     "dinheiro.plano",
-    "dinheiro.renda"
+    "dinheiro.renda",
+    "dinheiro.renda-fontes"
    ]
   },
   "join_attempts": {
@@ -1355,6 +1388,11 @@
     "src/dados/homya2.ts#lerMemoria"
    ],
    "soPeloModulo": true
+  },
+  "money_coach": {
+   "funcionalidades": [
+    "dinheiro.dividas-rota"
+   ]
   },
   "movie_people": {
    "funcionalidades": [
@@ -2784,6 +2822,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/dividas-rota.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/editar-casa.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3089,6 +3131,10 @@
    "justificativa": "Teste"
   },
   "__tests__/remedios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/renda-fontes.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3589,6 +3635,12 @@
     "dinheiro.gastos"
    ]
   },
+  "src/app/(abas)/financas/dividas.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.dividas-rota"
+   ]
+  },
   "src/app/(abas)/financas/gastos.tsx": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -3599,6 +3651,18 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.guardar"
+   ]
+  },
+  "src/app/(abas)/financas/objetivos.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.caminho"
+   ]
+  },
+  "src/app/(abas)/financas/renda.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.renda-fontes"
    ]
   },
   "src/app/(abas)/habito/[id]/[ex].tsx": {
@@ -4872,6 +4936,13 @@
     "design-system.seda"
    ]
   },
+  "src/components/ui/PortasSeda.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "design-system.seda",
+    "dinheiro.caminho"
+   ]
+  },
   "src/components/ui/Previa.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5243,6 +5314,13 @@
     "filmes"
    ]
   },
+  "src/dados/financas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.dividas-rota",
+    "dinheiro.renda-fontes"
+   ]
+  },
   "src/dados/focoDoChat.ts": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -5490,6 +5568,12 @@
     "carro.gastos"
    ]
   },
+  "src/dados/regras/caminho.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.caminho"
+   ]
+  },
   "src/dados/regras/carro.ts": {
    "modulo": "carro",
    "funcionalidades": [
@@ -5581,6 +5665,12 @@
    "funcionalidades": [
     "dinheiro.mes",
     "dinheiro.seda"
+   ]
+  },
+  "src/dados/regras/dividas.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.dividas-rota"
    ]
   },
   "src/dados/regras/dividirGasto.ts": {
@@ -6062,6 +6152,12 @@
     "remedios"
    ]
   },
+  "src/dados/regras/renda.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.renda-fontes"
+   ]
+  },
   "src/dados/regras/resultadoPlus.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -6353,22 +6449,22 @@
  },
  "totais": {
   "rotas": {
-   "total": 71,
-   "ligados": 71,
+   "total": 74,
+   "ligados": 74,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 114,
-   "ligados": 97,
+   "total": 117,
+   "ligados": 100,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 86,
-   "ligados": 43,
+   "total": 87,
+   "ligados": 44,
    "justificados": 31,
    "soPeloModulo": 12,
    "semClassificacao": 0
@@ -6381,9 +6477,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 688,
-   "ligados": 426,
-   "justificados": 187,
+   "total": 698,
+   "ligados": 434,
+   "justificados": 189,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }

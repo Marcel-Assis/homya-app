@@ -1689,3 +1689,13 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.
+- id: DEC-M-086
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Montar estratégia comercial independente do Homya" (projeto Homya), 09:35Z a 09:56Z: "queria que a sessão de finanças fosse bastante completa, interativa e fácil"; "eu recebo 2x no mês, e ainda tenho outras fontes de renda"; "ficou bom, isso aí, não esquece de deixar disponível pro usuário alterar depois qualquer coisa errada que ele colocar"; escolheu a opção A dos cartões às 09:56Z'
+  texto: 'Finanças completa, em 4 lotes: (1) a renda em fontes e partes (uma vez, em partes ou quando cair; a que varia pela média de 3 meses e "caiu quanto?"), as dívidas com juros, ordem (juros mais altos ou a menor primeiro), data de ficar livre e controle deslizante, e o alto da aba com "Seu caminho" e as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app (faixa, número e seta; não em quadrados 2×2); (2) check-up de 5 perguntas, trilha, dívida nasce Só eu, momento "quitei"; (3) imprevisto, calendário do dinheiro, virada do mês; (4) a Mya coach das dívidas no Plus. As contas são por regra; a Mya só conversa; nunca indicar banco, empréstimo ou investimento. Tudo o que a pessoa põe (renda, partes, dívidas, juros, respostas, rota) pode ser mudado depois. Planos e preços não mudam.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não preencherem os juros (a rota fica sem sentido) ou se o alto da aba ficar longo demais.

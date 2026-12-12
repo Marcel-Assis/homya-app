@@ -1,0 +1,153 @@
+/* Finanças completa (lote 1, Gus 12/12/2026): a renda em fontes e partes, o que caiu de uma fonte que varia, as dívidas com
+   juros e o plano pessoal das dívidas (quanto dá por mês e a ordem). Toda gravação passa pela fila e devolve o Desfazer;
+   tudo pode ser mudado depois (regra do Gus). As contas sem tela moram em regras/renda.ts e regras/dividas.ts. */
+import { useCallback, useMemo } from 'react';
+
+import { useGuardar } from '@/components/dinheiro/Guardar';
+import { useDados } from './dados';
+import { gravarLinha, novoId } from './fila';
+import { centavos } from './regras/partes';
+import { fontesDaRendaAntiga, lerFontes, rendaCerta, type Fonte } from './regras/renda';
+import { cfgDaDivida, type Divida, type Ordem } from './regras/dividas';
+import type { Extra } from './regras/dinheiro';
+import type { Objetivo } from './regras/guardar';
+
+/* ---------- as fontes de renda ---------- */
+export function useFontes() {
+  const { dados, eu, casaId, mudar } = useDados();
+  const minha = dados.rendas.find(r => r.user_id === eu) ?? null;
+  const guardadas = useMemo(() => lerFontes(minha?.sources), [minha?.sources]);
+  /* sem fontes guardadas, a renda de antes vira a fonte "Salário" (só na tela, até a pessoa salvar) */
+  const fontes = useMemo(() => (guardadas.length || minha?.sources ? guardadas : fontesDaRendaAntiga(minha?.currency ? 0 : minha?.amount)), [guardadas, minha]);
+  const implicitas = !guardadas.length && !minha?.sources && fontes.length > 0;
+  const caiu = useMemo(() => dados.extras.filter(x => x.user_id === eu && x.source), [dados.extras, eu]);
+  const casaVe = minha ? minha.shared : true;
+
+  /* grava as fontes e o total certo do mês (incomes.amount); a renda em dólar ou euro passa a ser em reais */
+  const salvarFontes = useCallback(
+    (fs: Fonte[], shared = casaVe) => {
+      if (!eu || !casaId) return () => {};
+      const me = { household_id: casaId, user_id: eu },
+        oc = 'household_id,user_id';
+      const antiga = minha;
+      const months = antiga?.months ?? {};
+      const amount = rendaCerta(fs);
+      const r = { user_id: eu, amount, shared, currency: null, months, sources: fs };
+      mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), r] }));
+      gravarLinha('incomes', me, { ins: { amount, shared, months, currency: null, sources: fs, updated_at: new Date().toISOString() }, up: oc }, casaId);
+      return () => {
+        mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), ...(antiga ? [antiga] : [])] }));
+        if (antiga)
+          gravarLinha(
+            'incomes',
+            me,
+            { ins: { amount: antiga.amount, shared: antiga.shared, months: antiga.months ?? {}, currency: antiga.currency ?? null, sources: antiga.sources ?? null, updated_at: new Date().toISOString() }, up: oc },
+            casaId,
+          );
+        else gravarLinha('incomes', me, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar, minha, casaVe],
+  );
+
+  /* "Caiu R$ 650": a entrada do mês, ligada à fonte (aparece no extrato e conta no mês). Só a pessoa vê quando a renda é só dela */
+  const anotarCaiu = useCallback(
+    (f: Fonte, valor: number, k: string) => {
+      if (!eu || !casaId || !(valor > 0)) return () => {};
+      const nova: Extra = { id: novoId(), user_id: eu, title: f.nome.slice(0, 40), amount: centavos(valor), currency: null, month: k, recurring: false, private: !casaVe, source: f.id, created_at: new Date().toISOString() };
+      mudar(d => ({ ...d, extras: [nova, ...d.extras] }));
+      const { id: _, created_at: __, ...row } = nova;
+      gravarLinha('income_extras', { id: nova.id }, { ins: { household_id: casaId, ...row } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, extras: d.extras.filter(e => e.id !== nova.id) }));
+        gravarLinha('income_extras', { id: nova.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar, casaVe],
+  );
+
+  return { minha, fontes, implicitas, caiu, casaVe, salvarFontes, anotarCaiu };
+}
+
+/* ---------- o plano pessoal das dívidas (money_coach, só da pessoa) ---------- */
+export type DadosDoCoach = { porMes?: number; ordem?: Ordem; [k: string]: unknown };
+export function useCoach() {
+  const { dados, eu, casaId, mudar } = useDados();
+  const coach = (dados.coach ?? {}) as DadosDoCoach;
+  const mudarCoach = useCallback(
+    (patch: Partial<DadosDoCoach>) => {
+      if (!eu || !casaId) return () => {};
+      const antes = dados.coach;
+      const novo = { ...(antes ?? {}), ...patch };
+      mudar(d => ({ ...d, coach: novo }));
+      gravarLinha('money_coach', { household_id: casaId, user_id: eu }, { ins: { data: novo, updated_at: new Date().toISOString() }, up: 'household_id,user_id' }, casaId);
+      return () => {
+        mudar(d => ({ ...d, coach: antes }));
+        gravarLinha('money_coach', { household_id: casaId, user_id: eu }, { ins: { data: antes ?? {}, updated_at: new Date().toISOString() }, up: 'household_id,user_id' }, casaId);
+      };
+    },
+    [eu, casaId, mudar, dados.coach],
+  );
+  return { coach, mudarCoach };
+}
+
+/* ---------- as dívidas, com juros e mínima ---------- */
+export type DividaComObjetivo = Divida & { g: Objetivo; alvo: number; tem: number; dia: number | null };
+export function useDividas() {
+  const { eu, casaId, mudar } = useDados();
+  const { lista, prog } = useGuardar('tudo');
+  /* as dívidas que você vê e ainda têm saldo (a de outra pessoa da casa só aparece se for da casa) */
+  const dividas: DividaComObjetivo[] = lista
+        .filter(g => g.kind === 'debt')
+        .map(g => {
+          const P = prog(g);
+          const c = cfgDaDivida(g.cfg);
+          return { id: g.id, nome: g.title, saldo: P.resta, juros: c.juros, minimo: c.minimo || P.conta?.amount || 0, dia: c.dia ?? P.conta?.due_day ?? null, g, alvo: P.alvo, tem: P.tem };
+        })
+        .filter(d => d.saldo > 0);
+  const quitadas = lista.filter(g => g.kind === 'debt' && prog(g).resta <= 0 && prog(g).alvo > 0);
+
+  /* criar ou mudar a dívida: o nome, quanto falta hoje, os juros, a mínima e o dia. Quanto falta muda o alvo (o que já foi pago fica) */
+  const salvarDivida = useCallback(
+    (f: { nome: string; falta: number; juros: number; minimo: number; dia: number | null }, antiga?: DividaComObjetivo | null) => {
+      if (!eu || !casaId) return () => {};
+      const cfg = { ...(antiga?.g.cfg ?? {}), juros: f.juros || undefined, minimo: f.minimo || undefined, dia: f.dia || undefined };
+      if (antiga) {
+        const row = { title: f.nome, target: centavos(antiga.tem + f.falta), cfg };
+        const volta = { title: antiga.g.title, target: antiga.g.target, cfg: antiga.g.cfg ?? null };
+        mudar(d => ({ ...d, objetivos: d.objetivos.map(g => (g.id === antiga.id ? { ...g, ...row } : g)) }));
+        gravarLinha('goals', { id: antiga.id }, { patch: row }, casaId);
+        return () => {
+          mudar(d => ({ ...d, objetivos: d.objetivos.map(g => (g.id === antiga.id ? antiga.g : g)) }));
+          gravarLinha('goals', { id: antiga.id }, { patch: volta }, casaId);
+        };
+      }
+      /* a dívida nasce "Só eu" (lote 2 da proposta aprovada: para a casa, aparece só como compromisso pessoal) */
+      const g: Objetivo = {
+        id: novoId(),
+        title: f.nome,
+        emoji: '💳',
+        kind: 'debt',
+        target: centavos(f.falta),
+        due: null,
+        private: true,
+        contrib: 'me',
+        contributors: [],
+        bill_id: null,
+        status: 'active',
+        created_by: eu,
+        created_at: new Date().toISOString(),
+        cfg,
+      };
+      mudar(d => ({ ...d, objetivos: [...d.objetivos, g] }));
+      const { id: _, created_at: __, ...ins } = g;
+      gravarLinha('goals', { id: g.id }, { ins: { household_id: casaId, ...ins } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, objetivos: d.objetivos.filter(x => x.id !== g.id) }));
+        gravarLinha('goals', { id: g.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+  return { dividas, quitadas, salvarDivida, prog };
+}

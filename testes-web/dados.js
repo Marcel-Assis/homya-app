@@ -43,8 +43,11 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
           pg('q4', 'a4', ant, 96.3, 'ma', ant.slice(0, 8) + '27'), pg('q5', 'b1', ant, 119.9, uid, ant.slice(0, 8) + '21'), pg('q6', 'a5', ant, 55.9, uid, ant.slice(0, 8) + '25'), pg('q7', 'a6', ant, 189.9, uid, ant.slice(0, 8) + '28')];
         const g = (id, title, amount, dias, category, user_id = uid) => ({ id, user_id, title, amount, category, day: ymd(new Date(H.getFullYear(), H.getMonth(), H.getDate() - dias)), private: false, bill_id: null, created_at: at(9) });
         dados.gastos = [g('g1', 'Padaria', 18.5, 0, '🍽️ Comer fora'), g('g2', 'Uber', 32.4, 1, 'Transporte', 'ma'), g('g3', 'Farmácia', 47.9, 3, 'Saúde'), g('g4', 'iFood', 64, 6, '🍽️ Comer fora', 'ma'), g('g5', 'Cinema', 58, 9, '🎉 Lazer')];
-        dados.rendas = dinheiro === 'semrenda' ? [] : [{ user_id: uid, amount: 6500, shared: true, currency: null, months: {} }, { user_id: 'ma', amount: 5800, shared: true, currency: null, months: {} }];
-        dados.extras = []; dados.aportes = [];
+        dados.rendas = dinheiro === 'semrenda' ? [] : [{ user_id: uid, amount: 3500, shared: true, currency: null, months: {}, sources: [
+          { id: 's1', nome: 'Salário', jeito: 'partes', partes: [{ dia: 5, v: 2000 }, { dia: 20, v: 1100 }], util: true },
+          { id: 's2', nome: 'Aluguel do quarto', jeito: 'uma', partes: [{ dia: 10, v: 400 }] },
+          { id: 's3', nome: 'Freelas', jeito: 'cai', partes: [{ dia: 1, v: 500 }] }] }, { user_id: 'ma', amount: 5800, shared: true, currency: null, months: {} }];
+        dados.extras = [[1, 700], [2, 900], [3, 800]].map(([n, amount]) => ({ id: 'x' + n, user_id: uid, title: 'Freelas', amount, currency: null, month: mk(-n), recurring: false, private: false, source: 's3', created_at: mk(-n) + 'T12:00:00Z' })); dados.aportes = [];
         dados.partes = [{ id: 'sh1', bill_id: 'a2', month: mes, user_id: 'ma', amount: 325, paid_on: mes.slice(0, 8) + '09' }, { id: 'sh2', bill_id: 'a2', month: ant, user_id: uid, amount: 650, paid_on: ant.slice(0, 8) + '10' }];
         dados.gastos[3] = { ...dados.gastos[3], split: true };
         dados.acertos = [];
@@ -56,7 +59,10 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         dados.itensCarro.push({ id: 'pneu', car_id: 'car', title: 'Alinhamento e balanceamento', active: true, every_months: 6, every_km: 10000, warn_days: 7, hist: [{ d: dd(60), v: 160 }] });
         dados.cotacaoCasa = null; dados.planoDinheiro = null;
         const ob = (id, title, kind, target, o = {}) => ({ id, title, emoji: null, kind, target, due: null, private: false, contrib: 'all', contributors: [], bill_id: null, status: 'active', created_by: uid, created_at: dd(70) + 'T10:00:00Z', ...o });
-        dados.objetivos = [ob('o1', 'Viagem para o Nordeste', 'save', 8000, { due: ymd(new Date(H.getFullYear() + 1, 6, 31)), bill_id: 'gv' }), ob('o2', 'Reserva de emergência', 'save', 15000, { private: true, contrib: 'me' }), ob('o3', 'Cartão Nubank', 'debt', 3200)];
+        dados.objetivos = [ob('o1', 'Viagem para o Nordeste', 'save', 8000, { due: ymd(new Date(H.getFullYear() + 1, 6, 31)), bill_id: 'gv' }), ob('o2', 'Reserva de emergência', 'save', 15000, { private: true, contrib: 'me' }), ob('o3', 'Cartão Nubank', 'debt', 3200, { cfg: { juros: 12, minimo: 380, dia: 15 } }),
+          ob('o4', 'Empréstimo', 'debt', 2400, { private: true, contrib: 'me', cfg: { juros: 3, minimo: 150, dia: 10 } }), ob('o5', 'Crediário da loja', 'debt', 600, { private: true, contrib: 'me', cfg: { minimo: 100 } })];
+        // Finanças completa: o plano das dívidas (money_coach, v213)
+        dados.coach = { porMes: 1000, ordem: 'juros' };
         dados.contas.push(c('gv', 'Guardar: Viagem para o Nordeste', { amount: 600, due_day: 15, category: 'Guardar', start_month: ant }));
         dados.pagamentosGuardar = [pg('gp1', 'gv', ant, 600, uid, ant.slice(0, 8) + '15')]; dados.pagamentos.push(dados.pagamentosGuardar[0]);
         const le = (id, goal_id, user_id, amount, n) => ({ id, goal_id, user_id, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z' });
