@@ -218,8 +218,8 @@ funcionalidades:
     estado: implementada
   - id: onboarding.guias-seda
     modulo: onboarding
-    nome: Guia de uso das abas da Seda e a novidade para quem já usava
-    simbolos: [src/components/previas/GuiasSeda.tsx#GUIAS, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
+    nome: Passeio de cada aba (o ponto de verdade aceso, uma vez) e a novidade para quem já usava
+    simbolos: [src/dados/regras/passeios.ts#PASSEIOS, src/components/ui/Passeio.tsx#Passeio, src/components/ui/Passeio.tsx#AlvoPasseio, src/components/ui/Passeio.tsx#ondeEsta, src/components/ui/VazioSeda.tsx#VazioSeda, src/components/previas/GuiasSeda.tsx#useGuiaDaAba, src/components/previas/GuiasSeda.tsx#GuiaDaAba, src/components/previas/GuiasSeda.tsx#OQueMudou, src/components/ui/GuiaSeda.tsx#GuiaSeda, src/components/ui/GuiaSeda.tsx#BotaoGuia, src/dados/regras/guias.ts#jaUsava, src/dados/regras/guias.ts#CHAVES_DOS_GUIAS]
     regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.dicas
