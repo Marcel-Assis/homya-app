@@ -56,6 +56,7 @@ export const RPC_TABELAS: Record<string, string[]> = {
   remover_morador: ['members', 'tasks', 'bills'], // tirar alguém da casa (v209)
   set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
   set_semana_ia: [], // o ok e os objetivos da semana com a IA (v203): o app não lê de volta
+  set_aceite_saude: ['goals', 'goal_entries', 'tasks', 'completions'], // o aceite de dados de saúde (v220): tirar apaga ciclo, humor e remédios
   finish_purchase: ['shopping_items', 'shopping_templates', 'purchases', 'purchase_items', 'completions', 'tasks'],
   undo_complete: ['tasks', 'completions'],
   approve_completion: ['tasks', 'completions'],

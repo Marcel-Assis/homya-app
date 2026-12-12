@@ -6,6 +6,8 @@ import { Tabs } from 'expo-router';
 
 import { CriarProvider } from '@/components/CriarJanela';
 import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
+import { JanelaPedirAvisos } from '@/components/hoje/PedirAvisos';
+import { JanelaAceiteSaude } from '@/components/eu/AceiteSaude';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
@@ -116,6 +118,8 @@ export default function Abas() {
             <Tabs.Screen name="habito/[id]/materia/[sid]" options={{ title: 'Matéria' }} />
           </Tabs>
           <JanelaConvidarAgora />
+          <JanelaPedirAvisos />
+          <JanelaAceiteSaude />
           <Widgets />
         </SinoProvider>
       </CriarProvider>

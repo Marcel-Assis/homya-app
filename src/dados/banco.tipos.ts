@@ -3859,12 +3859,14 @@ export type Database = {
     }
     Functions: {
       abrir_presente: { Args: never; Returns: Json }
+      aceite_saude: { Args: never; Returns: Json }
       add_repeat_items: { Args: never; Returns: undefined }
       add_repeat_others: { Args: never; Returns: undefined }
       admin_canal: {
         Args: { p_l: string; p_r: string; p_s: string }
         Returns: string
       }
+      admin_contas_teste: { Args: never; Returns: Json }
       admin_dar_pedidos: {
         Args: { p_note?: string; p_quantidade: number; p_user: string }
         Returns: undefined
@@ -3899,7 +3901,10 @@ export type Database = {
         Args: { p_done: boolean; p_id: string }
         Returns: undefined
       }
-      admin_funil: { Args: { p_days?: number }; Returns: Json }
+      admin_funil: {
+        Args: { p_com_teste?: boolean; p_days?: number }
+        Returns: Json
+      }
       admin_growth: { Args: { p_days?: number }; Returns: Json }
       admin_h3: { Args: { n: number }; Returns: number }
       admin_households: {
@@ -3908,6 +3913,10 @@ export type Database = {
       }
       admin_inbox: { Args: never; Returns: number }
       admin_k3: { Args: { n: number }; Returns: number }
+      admin_marcar_teste: {
+        Args: { p_teste: boolean; p_user: string }
+        Returns: boolean
+      }
       admin_message: {
         Args: { p_text: string; p_user: string }
         Returns: undefined
@@ -4870,6 +4879,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_aceite_saude: { Args: { p_aceito: boolean }; Returns: number }
       set_away: { Args: { p_until: string }; Returns: Json }
       set_como_conheceu: { Args: { p_resposta: string }; Returns: undefined }
       set_completion_minutes: {

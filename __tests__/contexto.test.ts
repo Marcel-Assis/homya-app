@@ -242,7 +242,7 @@ describe('reconhecimento cego (textos sorteados, não escolhidos à mão; sement
   });
 
   test('modo compacto para um ponto já localizado (arquivo:linha)', () => {
-    const saida = execFileSync(process.execPath, ['scripts/contexto/contexto.js', 'src/dados/fila.ts:200'], { encoding: 'utf8' }).toString();
+    const saida = execFileSync(process.execPath, ['scripts/contexto/contexto.js', 'src/dados/fila.ts:212'], { encoding: 'utf8' }).toString();
     expect(saida).toMatch(/\(compacto\)/);
     expect(saida).toMatch(/Leia: src\/dados\/fila\.ts:\d+-\d+ \(enviar/);
     expect(saida.length).toBeLessThan(2500);

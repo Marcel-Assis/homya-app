@@ -33,14 +33,16 @@ funcionalidades:
   - id: perfil.conta
     modulo: privacidade
     nome: Conta (senha, baixar dados, excluir cadastro, termos)
-    aliases: [lgpd, exportar dados, excluir conta, apagar conta]
-    simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/dados/compartilharArquivo.ts#compartilharArquivo, src/components/eu/Conta.tsx#abrirPrivacidade]
+    aliases: [lgpd, exportar dados, excluir conta, apagar conta, aceite de saúde, dados de saúde]
+    simbolos: [src/dados/aceiteSaude.ts#comAceiteSaude, src/dados/aceiteSaude.ts#useLiberadoSaude, src/dados/aceiteSaude.ts#useAceiteSaude, src/components/eu/AceiteSaude.tsx#JanelaAceiteSaude, src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/dados/compartilharArquivo.ts#compartilharArquivo, src/components/eu/Conta.tsx#abrirPrivacidade]
     integracoes: [I31]
     regras:
     - regra: 'Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho.'
       evidencia: src/dados/conta.ts#excluirCadastro
     - regra: Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra.
       evidencia: src/dados/regras/exportar.ts#meusDados
+    - regra: 'Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. O banco recusa criar ciclo, humor ou remédio sem o aceite (gatilhos da v220), venha da Mya ou do conector; o aceite do aparelho é conferido com o banco quando há internet. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação.'
+      evidencia: src/dados/aceiteSaude.ts#comAceiteSaude
     regras_estado: lido-no-codigo
     estado: implementada
   - id: perfil.avaliar
@@ -53,7 +55,7 @@ funcionalidades:
   - id: perfil.admin
     nome: Só para o admin (chaves de teste e painel)
     simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#ehAdminDeTeste, src/dados/adminDoApp.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel, src/dados/uso.ts#medirIA, src/dados/uso-regras.ts#porBloco, src/dados/uso-regras.ts#avisoTocadoNaWeb, src/dados/regras/boasvindas.ts#etapaDasBoasVindas]
-    arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql, supabase/migrations/20261210030000_v207_funil_sem_teste.sql]
+    arquivos: [public/admin.html, public/sw.js, src/dados/medicao.ts, supabase/migrations/20261207140000_v205_painel_plus.sql, supabase/migrations/20261210020000_v206_painel_funil.sql, supabase/migrations/20261210030000_v207_funil_sem_teste.sql, supabase/migrations/20261212110000_v216_medicao_sem_teste.sql, supabase/functions/revenuecat/index.ts]
     regras_estado: parcial
     estado: implementada
     regras:
@@ -63,6 +65,12 @@ funcionalidades:
       evidencia: supabase/migrations/20261207140000_v205_painel_plus.sql
     - regra: 'Aba Funil (Gus, 10/12/2026, EST-03): necessidades resolvidas por casa ativa por semana (conta paga, tarefa da casa feita, compra, proposta da IA aplicada), o caminho da casa nova (1º resultado em 24 h e 7 dias, convite, 2ª pessoa, 2ª semana, presente, assinatura), boas-vindas por etapa, propostas da IA (mostradas, aplicadas, mudadas, desfeitas, dispensadas), custo da IA pelo plano de hoje, presente de 14 dias até a assinatura, receita por plano da loja e avisos (ligados, enviados, tocados). Só contagens; 1 ou 2 viram "<3".'
       evidencia: supabase/migrations/20261210020000_v206_painel_funil.sql
+    - regra: 'Contas de teste (v216, P0 da avaliação, 12/12/2026): em Pessoas, o admin marca ou desmarca "conta de teste"; os admins já contam como teste. O Funil sai sem elas (casa de teste = todos os moradores são de teste), com a chave "Com elas" para ver tudo.'
+      evidencia: supabase/migrations/20261212110000_v216_medicao_sem_teste.sql
+    - regra: 'Indicador principal no Funil (v216): por semana, casas com 2 ou mais moradores que marcaram conta paga, em quantas os dois usaram o app e em quantas as duas coisas.'
+      evidencia: supabase/migrations/20261212110000_v216_medicao_sem_teste.sql
+    - regra: 'O webhook da RevenueCat grava cada aviso da loja em store_events (compra, renovação, cancelamento, expiração, transferência, sandbox à parte), que alimenta a receita e o "pago" do Funil.'
+      evidencia: supabase/functions/revenuecat/index.ts
     - regra: 'O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa.'
       evidencia: src/dados/uso-regras.ts#porBloco
 
@@ -70,19 +78,19 @@ funcionalidades:
     modulo: plus
     nome: Homya Plus (assinatura)
     aliases: [assinatura, premium, plano pago, revenuecat]
-    descricao: Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos.
+    descricao: Planos Grátis e Plus pelas lojas (RevenueCat); vale pelo login no celular e no site (no site não se compra).
     onde: Seu perfil › Homya Plus (/eu/plus)
     arquivos: ["src/app/(abas)/eu/plus.tsx"]
-    simbolos: [src/components/eu/Planos.tsx#usePlanos, src/components/eu/Planos.tsx#JanelaPlanos, src/components/eu/Planos.tsx#FaixaFixa, src/dados/regras/planos.ts#TABELA_PLANOS, src/dados/regras/planos.ts#presenteLivre, src/dados/boasvindas.ts#pedirPresente, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/components/eu/AvisoDoPresente.tsx#AvisoDoPresente, src/dados/regras/planos.ts#presenteAcabando, src/dados/regras/planos.ts#oQueParaNoGratis, src/dados/regras/myaBasica.ts#responderBasica, src/dados/regras/myaBasica.ts#pedeOPlus, src/dados/regras/myaBasica.ts#modeloDoPedido, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda, src/components/eu/BotaoMaisPedidos.tsx#BotaoMaisPedidos, src/dados/regras/loja.ts#mostraMaisPedidos]
-    plataforma: "celular com flags.planos; web: Plus para todos"
+    simbolos: [src/components/eu/Planos.tsx#usePlanos, src/components/eu/Planos.tsx#JanelaPlanos, src/components/eu/Planos.tsx#FaixaFixa, src/dados/regras/planos.ts#TABELA_PLANOS, src/dados/regras/planos.ts#presenteLivre, src/dados/boasvindas.ts#pedirPresente, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#FRASE_ASSINAR_NO_APP, src/dados/regras/loja.ts#PACOTE_RC, src/dados/regras/loja.ts#pacoteDe, src/dados/regras/planos.ts#PLAN_IA, src/dados/regras/planos.ts#PLAN_MONEY, src/dados/regras/planos.ts#resumoDoPlano, src/components/eu/SeuPlano.tsx#CartaoSeuPlano, src/components/eu/FimDoPresente.tsx#FimDoPresente, src/components/eu/AvisoDoPresente.tsx#AvisoDoPresente, src/dados/regras/planos.ts#presenteAcabando, src/dados/regras/planos.ts#oQueParaNoGratis, src/dados/regras/myaBasica.ts#responderBasica, src/dados/regras/myaBasica.ts#pedeOPlus, src/dados/regras/myaBasica.ts#modeloDoPedido, src/dados/boasvindas.ts#abrirPresente, src/dados/regras/resultadoPlus.ts#RESULTADO_DO_PLUS, src/components/eu/CartaoDoResultado.tsx#CartaoDoResultado, src/components/eu/PreviaDaCasa.tsx#PreviaDaCasa, src/components/eu/Previas.tsx#PreviaBarras, src/dados/regras/resultadoPlus.ts#perdasDoGratis, src/components/eu/CaixaDaPerda.tsx#CaixaDaPerda, src/components/eu/BotaoMaisPedidos.tsx#BotaoMaisPedidos, src/dados/regras/loja.ts#mostraMaisPedidos]
+    plataforma: "celular e web com flags.planos; compra só no celular"
     integracoes: [I28]
     regras:
     - regra: 'Nos 2 últimos dias do presente, o Hoje avisa a data em que volta ao Grátis, que nada é cobrado e o que para (contas e tarefas acima de 3, Finanças guardada, a Mya montando), com "Escolher um plano" e "Deixar acabar" (DEC-M-082). Só quem está só no presente vê.'
       evidencia: src/dados/regras/planos.ts#presenteAcabando
     - regra: 'Mya básica no Grátis (DEC-M-080): no chat, a frase passa pelo leitor do + e é anotada sem IA, dentro dos limites do Grátis e com Desfazer; pedido para pensar mostra "Essa eu monto no Plus" com um modelo fixo (tarefas, cardápio, dinheiro ou geral) e o convite.'
       evidencia: src/dados/regras/myaBasica.ts#responderBasica
-    - regra: Na web, o Plus fica escondido e liberado para todos (sem compra pelo navegador).
-      evidencia: src/dados/regras/planos.ts#planoNoAparelho
+    - regra: 'O site valida o Plus pelo login, como o celular (DEC-M-090): vale o plano do cadastro. No site não se compra: o botão de assinar e o rodapé da tela do Plus dizem que a assinatura é feita no app do celular e vale no site pelo mesmo login.'
+      evidencia: src/dados/regras/planos.ts#FRASE_ASSINAR_NO_APP
     - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
       evidencia: src/dados/loja.ts#lojaRestaurar
     - regra: 'Dois planos (DEC-M-052): Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano, com 300 pedidos à IA para a casa; Plus Só Eu R$ 14,90 ou R$ 129,90, com 100 pedidos só da pessoa. Com mais de uma pessoa na casa, o Casa vem escolhido.'
@@ -190,9 +198,14 @@ funcionalidades:
   - id: onboarding
     modulo: onboarding
     nome: Boas-vindas e nova casa
-    aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar]
-    descricao: 'Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
-    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
+    aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio]
+    descricao: 'Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104): (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (o código fica guardado para as boas-vindas); a Abertura de cinco cartões saiu; (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito pela leitura do Anotar ou tocado nas fichas) e Moro sozinho(a) · Moro com alguém; "Montar a casa" cria a casa com nome pronto, as contas sem dono, as tarefas ou os itens; (3) "A casa está pronta": quem paga cada conta (Eu pago; Meio a meio fica guardado no aparelho e vira divisão igual quando alguém entra, porque o banco pede 2 partes) e "Chamar quem mora comigo". Cor, avisos, presente e "Como conheceu" não estão mais nas boas-vindas. Antes (histórico): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
+    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/dados/regras/boasvindas.ts#contasDaEntrada, src/dados/regras/boasvindas.ts#comprasDaEntrada, src/dados/regras/boasvindas.ts#metasDoFoco, src/dados/regras/boasvindas.ts#divisaoIgual, src/dados/meioAMeio.ts#useMeioAMeioPendente, src/dados/boasvindas.ts#ficarComAConta, src/dados/conviteLink.ts#guardarConvite, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
+    regras:
+    - regra: 'As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor.'
+      evidencia: src/dados/regras/boasvindas.ts#contasDaEntrada
+    - regra: 'Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check).'
+      evidencia: src/dados/regras/boasvindas.ts#divisaoIgual
     regras_estado: nos-filhos
     estado: implementada
   - id: onboarding.previas
@@ -218,9 +231,9 @@ funcionalidades:
     modulo: notificacoes
     nome: Sino e avisos (push)
     aliases: [notificação, push, lembrete, sino]
-    descricao: 'O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram.'
+    descricao: 'Avisos depois do 1º "pagou" (Gus 12/12/2026, print a1, DEC-M-104): a primeira conta marcada como paga abre o pedido dos avisos com o exemplo "Gus pagou a luz"; nos primeiros 7 dias da conta o aviso do alto do Hoje espera esse momento. O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram.'
     arquivos: ["src/app/(abas)/eu/ajustes/avisos.tsx"]
-    simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
+    simbolos: [src/components/hoje/PedirAvisos.tsx#JanelaPedirAvisos, src/dados/pedirAvisos.ts#depoisDoPagou, src/dados/regras/avisos.ts#cedoParaPedir, src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
     integracoes: [I30]
     regras_estado: nao-verificado
     estado: implementada
@@ -279,6 +292,8 @@ funcionalidades:
       evidencia: src/dados/fila.ts#enviar
     - regra: Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco.
       evidencia: src/dados/fila.ts#enviar
+    - regra: 'O reenvio de uma inserção pelo id que o aparelho criou (a resposta da 1ª vez se perdeu) vira "insere se ainda não existe": a conta paga ou o gasto não entram em dobro nem voltam como erro (IA-085, P0 da avaliação). Duas pessoas marcando a mesma conta no mesmo mês sem internet: vale a primeira, e a outra vê "Alguém da casa já marcou essa conta neste mês".'
+      evidencia: src/dados/fila.ts#reenvioSemDobro
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar
     - regra: Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário.

@@ -284,7 +284,7 @@ integracoes:
     origem: plus
     destino: transversal
     estado: existente
-    como: PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans).
+    como: PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#limite, src/components/eu/Plus.tsx#useTravas, src/dados/loja.ts#lojaComprar]
     invariante: rebaixar conserva os dados; limites coerentes e no servidor
@@ -295,7 +295,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler.
-    falha: login vencido para a fila até entrar de novo; recusa sai da fila e avisa; 409 em inserção conta como feito
+    falha: login vencido para a fila até entrar de novo; recusa (inclusive 409) sai da fila, avisa e relê; o reenvio de inserção pelo id vira ON CONFLICT (id) DO NOTHING (sem dobro)
     offline: guarda no aparelho por conta e envia em ordem; espera crescente a cada falha; a volta da internet envia
     desfazer: antes do envio, tira da fila; depois, manda o contrário
     verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: lido}

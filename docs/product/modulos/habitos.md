@@ -85,14 +85,14 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (40 arquivos, 7985 linhas)
+## Código (40 arquivos, 7989 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/eu/Registrar.tsx` | 1549 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio, ForaDoPlano |
-| `src/components/eu/FormHabito.tsx` | 899 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
+| `src/components/eu/FormHabito.tsx` | 903 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
 | `src/app/(abas)/habito/[id]/index.tsx` | 405 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/components/eu/JanelaHabito.tsx` | 375 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/habitos.ts` | 372 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
@@ -151,7 +151,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `IA-050` | P0 | corrigido | Bloqueado no backend | IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilh… |
-| `F-011` | P1 | aberto | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
+| `F-011` | P1 | corrigido | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
 | `IA-040` | P1 | aberto | Pendente | IA-040 P1 (integridade): Registrar.tsx 1033–1043 busca por livro+dia mas chama definirDia; habitos.ts 97–105 busca primeiro registro por goal/user/dia sem note… |
 | `IA-043` | P1 | aberto | Pendente | IA-043 P1 (extensão IA-023): habitos/tarefas.ts 75–84 filtra todas as tarefas abertas com título correspondente; habitos.ts 66–73 conclui todas. Pode marcar at… |
 | `IA-044` | P1 | aberto | Pendente | IA-044 P1 (validação): treino.ts 153–163 usa num(ler(...)); base.ts 77–85 lerNumero inválido retorna NaN, num(NaN) vira 0. Carga malformada pode ser interpreta… |
@@ -181,7 +181,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -193,3 +193,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-064` Gus, 31/10/2026: As listas Só eu moram também em Pessoal, em Minhas listas (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em (main:LEIA-ME.md#L80)
 - `DEC-M-063` Gus, 10/12/2026: Cada página de hábito responde a como você está, o que a gente percebeu (padrões por regras, sem IA) e uma sugestão para a semana, que vem da IA de domingo quando existe. A Sua semana vira o painel de produtividade (semana em dia, seu ritm… (thread "Melhorar as métricas das páginas internas" (projeto Homya), mensagens do Gus às 02:50Z ("mesmo no gratis nao deverá ter nada de análise, tudo o que for análise será trancado pro plus"; "a IA sugere melhorias nas analises tambem?"), 02:52Z ("perfeito") e 02:56Z ("ok", lote 1 com os dados que já existem))
 - `DEC-M-065` Gus, 10/12/2026: O app passa a guardar 4 detalhes para as análises dos hábitos: a hora de cada copo de água, como a pessoa acordou (um toque opcional ao anotar a noite), o esforço de cada exercício (um toque opcional) com o tempo do treino calculado sozinh… (thread "Melhorar as métricas das páginas internas" (projeto Homya), "ok" do Gus às 02:56Z (lote 2 com 4 dados novos) e às 04:03Z (lista dos pontos do lote 2))
+- `DEC-M-091` Gus, 12/12/2026: A aba Pessoal nunca fica escondida por padrão, nem para contas novas (a proposta da avaliação crítica foi recusada). Os dados de saúde (ciclo, humor e remédios) passam a pedir um aceite próprio antes do primeiro registro, como pede a LGPD;… (thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagens do Gus às 10:00Z ("exceto a parte de esconder o Pessoal, isso eu nao quero que aconteça") e 10:00:37Z ("mas o aceite da lgdp pode fazer"))

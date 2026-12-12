@@ -172,11 +172,10 @@ export function usado(
   return 0;
 }
 
-/* na web (o app no navegador, no lugar do PWA, até sair nas lojas; Gus, 01/11): o Plus fica escondido e liberado para todos,
-   porque não há compra pelo navegador, e o site serve de teste do Plus (sem limites, sem travas, sem a linha nem o convite) */
-export function planoNoAparelho(web: boolean, ligados: boolean, plano: Nivel): { ligados: boolean; plano: Nivel } {
-  return web ? { ligados: false, plano: 'plus' } : { ligados, plano };
-}
+/* o site valida o Plus pelo login, como o celular (DEC-M-052, 06/12/2026; P0 da avaliação crítica, Gus 12/12/2026): o que vale é o
+   plano gravado no banco (user_plans), em qualquer aparelho. No site não se compra (não há loja): a assinatura é feita no app do
+   celular e passa a valer no site pelo mesmo login. Antes (DEC-077, 01/11) o site liberava o Plus para todos */
+export const FRASE_ASSINAR_NO_APP = 'A assinatura é feita no app do Homya, no celular. Depois, o Plus vale aqui também, com o mesmo login.';
 
 /* o cartão "Seu plano" no alto de Seu perfil (Gus, 06/12/2026, plano de vender o Plus, print 4): em que plano a pessoa está, quantos
    pedidos à IA já usou no mês e, no Grátis, o quanto já usou dos limites que mais pesam. Linguagem simples: "3 de 3", sem sigla */

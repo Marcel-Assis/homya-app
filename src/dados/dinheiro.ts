@@ -27,6 +27,7 @@ import {
 } from './regras/dinheiro';
 import { inicioDaConta, type Conta, type Pagamento } from './regras/hoje';
 import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
+import { depoisDoPagou } from './pedirAvisos';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Finanças leem */
 export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk, previsaoMercado: !d.planoDinheiro?.sp });
@@ -103,6 +104,7 @@ export function useDinheiro() {
     /* quem: quem pagou e o dia (a janela de pagar); sem ele, fica o que estava, ou você e hoje */
     (c: Conta, k: string, valor: number, pago = true, quem?: { por?: string; dia?: string }) => {
       if (!eu || !casaId) return () => {};
+      if (pago && (quem?.por ?? eu) === eu) depoisDoPagou(c.title, valor); // o 1º "pagou" pede os avisos (print a1)
       const antes = pagamentoDe(c, k, dados.pagamentos);
       const row = {
         bill_id: c.id,

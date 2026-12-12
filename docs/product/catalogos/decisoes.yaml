@@ -852,7 +852,7 @@ decisoes:
   modulos:
   - compras
   - plus
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-090 (Gus, 12/12/2026)
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-078
   quem: Gus
@@ -1709,3 +1709,39 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se as parcelas futuras atrapalharem as listas do mês.
+- id: DEC-M-090
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagem do Gus às 10:00Z ("pode fazer uma thread pra resolver todo o P0, exceto a parte de esconder o Pessoal"); avaliação em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE; planos e preços mantidos pelo Gus às 09:32Z'
+  texto: 'O site (homya.app) valida o Plus pelo login, como o celular: vale o plano gravado no cadastro, e quem quer assinar no site é levado ao app do celular. A ficha das lojas passa a dizer o que o app faz: Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano (300 pedidos à Mya por mês para a casa), Plus Só Eu R$ 14,90 por mês ou R$ 129,90 por ano (100 pedidos), a Mya só no Plus, sem dias grátis na loja e com o presente de 14 dias. A fila de gravações não grava em dobro no reenvio, os avisos da loja ficam registrados para o painel e as métricas do painel saem sem as contas de teste e de admin. Substitui a DEC-077.'
+  modulos:
+  - plus
+  - sync
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as lojas recusarem a ficha, ou se o site precisar vender o Plus por conta própria.
+- id: DEC-M-091
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagens do Gus às 10:00Z ("exceto a parte de esconder o Pessoal, isso eu nao quero que aconteça") e 10:00:37Z ("mas o aceite da lgdp pode fazer")'
+  texto: 'A aba Pessoal nunca fica escondida por padrão, nem para contas novas (a proposta da avaliação crítica foi recusada). Os dados de saúde (ciclo, humor e remédios) passam a pedir um aceite próprio antes do primeiro registro, como pede a LGPD; o desenho desse aceite vai em prints antes de entrar no app.'
+  modulos:
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aceite atrapalhar quem já usa esses hábitos, ou se a orientação jurídica pedir outra forma.
+- id: DEC-M-104
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): prints e1-e3, c1, a1 e s1 (project-files/p0-avaliacao/prints); Gus "no compartilhar nao coloque a conta" e depois "de resto ok, rodei o sql"'
+  texto: 'Entrada em 3 telas: (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (a Abertura de cinco cartões sai); (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito ou tocado) e se mora sozinho(a), e "Montar a casa" cria a casa com um nome pronto; (3) "A casa está pronta", com quem paga cada conta (Eu pago, Meio a meio) e "Chamar quem mora comigo". Cor, avisos e o presente ficam para depois, no Hoje. O convite diz o motivo e a mensagem nunca leva nada das contas, só quem chama, o código e o link. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; nos primeiros 7 dias o aviso do alto do Hoje espera esse momento. Ciclo, humor e remédios pedem o aceite de dados de saúde antes do primeiro (v220); tirar o aceite em Seu perfil apaga esses dados.'
+  modulos:
+  - onboarding
+  - casa
+  - perfil
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.

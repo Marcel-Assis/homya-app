@@ -13,6 +13,7 @@ import { useCotacao } from './cotacao';
 import { tarefaFeita } from './avaliar';
 import { ehRpc } from './fila-regras';
 import { enviarAbertura, marcar } from './abertura';
+import { depoisDoPagou } from './pedirAvisos';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
@@ -495,6 +496,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const pagar = useCallback(
     (i: Extract<ItemHoje, { tipo: 'conta' }>) => {
       if (!eu || !casaId || i.valor == null) return () => {};
+      depoisDoPagou(i.titulo, i.valor); // o 1º "pagou" pede os avisos (print a1)
       /* o mês já tem um lançamento sem pagar (o valor anotado, ou deixado no mês): ele vira o pago (bill_id e month são únicos) */
       const antes = dados.pagamentos.find(x => x.bill_id === i.c.id && String(x.month).slice(0, 10) === i.mes);
       if (antes) {
