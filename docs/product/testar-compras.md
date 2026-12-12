@@ -31,9 +31,9 @@ poucos minutos.
 | # | O que fazer | O que tem de acontecer |
 |---|---|---|
 | 1 | **Comprar**: Seu perfil › Homya Plus › Plus Casa, mensal › assinar | Aparece "Pronto, você está no Homya Plus". Quem mora na mesma casa também fica no Plus (feche e abra o app dele). No site homya.app, com o mesmo login, o Plus também aparece. |
-| 2 | **Renovar**: só esperar uns 5 a 10 minutos | Nada muda no app (continua no Plus). |
+| 2 | **Renovar**: só esperar. Android (teste de licença): uns 5 minutos. iPhone pelo TestFlight: 1 dia (a renovação é diária) | Nada muda no app (continua no Plus). |
 | 3 | **Cancelar**: iPhone: Ajustes › seu nome › Assinaturas › Homya › Cancelar. Android: Play Store › foto › Pagamentos e assinaturas › Assinaturas › Homya › Cancelar | O app continua no Plus até o fim do período pago. |
-| 4 | **Expirar**: depois de cancelar, esperar o período acabar (alguns minutos) e abrir o app de novo | O app volta ao Grátis. Nada some: contas, tarefas e o que foi criado continuam lá. |
+| 4 | **Expirar**: depois de cancelar, esperar o período acabar (Android: alguns minutos; iPhone pelo TestFlight: até 1 dia) e abrir o app de novo | O app volta ao Grátis. Nada some: contas, tarefas e o que foi criado continuam lá. |
 | 5 | **Restaurar**: assine de novo (teste 1), apague o app, instale de novo, entre com o mesmo login e toque em Seu perfil › Homya Plus › Restaurar compras | Aparece "Pronto, você está no Homya Plus". |
 | 6 | **Restaurar em outro login** (opcional): no mesmo celular, entre com outra conta do Homya e toque em Restaurar compras | O Plus passa para a conta nova, e a de antes volta ao Grátis. |
 | 7 | **Plus Só Eu**: numa casa com 2 pessoas, assine o Só Eu | Só quem assinou fica no Plus; a outra pessoa continua no Grátis. |
