@@ -193,7 +193,7 @@
   "src/components/ui/JanelaSeda.tsx": [[37,"Fechar"],[83,"Fechar"],[97,"Fechar"]],
   "src/components/ui/MaisOpcoes.tsx": [[27,"Mais opções"],[34,"Mais opções"]],
   "src/components/ui/NoMeio.tsx": [[16,"Fechar"]],
-  "src/components/ui/Passeio.tsx": [[142,"Fechar o passeio"],[166,"Voltar"],[166,"Pular"]],
+  "src/components/ui/Passeio.tsx": [[164,"Fechar o passeio"],[188,"Voltar"],[188,"Pular"]],
   "src/components/ui/Previa.tsx": [[63,"Fechar o Como funciona"],[89,"Como funciona"],[95,"Fechar"],[149,"Voltar"],[150,"Próximo"],[168,"Exemplo"],[197,"Como funciona esta seção"]],
   "src/components/ui/Seda.tsx": [[175,"Criar: anotar à mão"]],
   "src/components/ui/Teclado.tsx": [[37,"Guardar o teclado"],[39,"Concluir"],[70,"Guardar o teclado"],[72,"Concluir"]],

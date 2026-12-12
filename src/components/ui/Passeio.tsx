@@ -71,10 +71,13 @@ type Props = { aberto: boolean; secao: string; passos: PassoDoPasseio[]; aoFecha
 export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
   const { cores } = useSeda();
   const { width: W, height: H } = useWindowDimensions();
-  /* os passos que têm o ponto à vista, com a caixa de cada um (medidos ao abrir e quando a tela muda de tamanho) */
-  const [vistos, setVistos] = useState<{ p: PassoDoPasseio; c: Caixa }[] | null>(null);
+  /* os passos que têm o ponto à vista (medidos ao abrir e quando a tela muda de tamanho), com o nome do ponto achado */
+  const [vistos, setVistos] = useState<{ p: PassoDoPasseio; nome: string; c: Caixa }[] | null>(null);
   const [i, setI] = useState(0);
   const [alturaBalao, setAlturaBalao] = useState(0);
+  /* a caixa do passo à vista, medida de novo enquanto ele está aberto: a aba ainda se ajeita depois de abrir (avisos que entram,
+     cartões que crescem) e a Mya pode ter outro lugar; sem isso, o recorte ficava fora do ponto */
+  const [agora, setAgora] = useState<Caixa | null>(null);
   useEffect(() => {
     if (!aberto) {
       setVistos(null);
@@ -84,12 +87,12 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
     let vivo = true;
     /* espera a aba assentar (a primeira leitura e as animações de entrada) antes de medir */
     const t = setTimeout(async () => {
-      const lista: { p: PassoDoPasseio; c: Caixa }[] = [];
+      const lista: { p: PassoDoPasseio; nome: string; c: Caixa }[] = [];
       for (const p of passos) {
         for (const nome of typeof p.alvo === 'string' ? [p.alvo] : p.alvo) {
           const c = await ondeEsta(nome, W, H);
           if (c) {
-            lista.push({ p, c });
+            lista.push({ p, nome, c });
             break;
           }
         }
@@ -103,11 +106,28 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
       clearTimeout(t);
     };
   }, [aberto, passos, W, H, aoFechar]);
+  const nomeAgora = vistos?.[Math.min(i, vistos.length - 1)]?.nome;
+  useEffect(() => {
+    setAgora(null);
+    if (!nomeAgora) return;
+    let vivo = true;
+    const medirAgora = () =>
+      ondeEsta(nomeAgora, W, H).then(c => {
+        if (vivo && c) setAgora(a => (a && Math.abs(a.x - c.x) < 1 && Math.abs(a.y - c.y) < 1 && Math.abs(a.w - c.w) < 1 && Math.abs(a.h - c.h) < 1 ? a : c));
+      });
+    void medirAgora();
+    const t = setInterval(medirAgora, 400);
+    return () => {
+      vivo = false;
+      clearInterval(t);
+    };
+  }, [nomeAgora, W, H]);
 
   if (!aberto || !vistos?.length) return null;
   const n = vistos.length;
   const k = Math.min(i, n - 1);
-  const { p, c: c0 } = vistos[k]!;
+  const { p } = vistos[k]!;
+  const c0 = agora ?? vistos[k]!.c;
   const ultimo = k >= n - 1;
   const fechar = () => aoFechar();
   /* o anel em volta do ponto, sem sair da tela */
@@ -139,7 +159,9 @@ export function Passeio({ aberto, secao, passos, aoFechar }: Props) {
             <Text style={[s.rotulo, { color: cores['texto-suave'] }]} accessibilityLabel={n > 1 ? `${secao}, passo ${k + 1} de ${n}` : secao}>
               {rotulo.toUpperCase()}
             </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fechar o passeio" onPress={fechar} hitSlop={8} style={s.fechar}>
+            {/* o navegador põe o foco no X ao abrir a janela e desenhava um quadrado em volta dele: o X sai da ordem do Tab e fica sem esse
+                contorno (o Esc, o Pular e o Entendi também fecham) */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Fechar o passeio" onPress={fechar} hitSlop={8} focusable={false} style={[s.fechar, s.semContorno]}>
               <X color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
             </Pressable>
           </View>
@@ -182,6 +204,7 @@ const s = StyleSheet.create({
   pontaBaixo: { bottom: -9, borderRightWidth: 1, borderBottomWidth: 1 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: { fontSize: tam(12), letterSpacing: tam(1.6), fontFamily: FONTE.regular },
+  semContorno: { outlineStyle: 'none' } as object,
   fechar: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center', marginVertical: -ESPACO_SEDA[2] },
   titulo: { fontSize: tam(21), lineHeight: tam(26), fontFamily: FONTE.semi, marginTop: ESPACO_SEDA[1], marginBottom: ESPACO_SEDA[1] },
   /* a explicação em letra de leitura (17): é para ler com calma */
