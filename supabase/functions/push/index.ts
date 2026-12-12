@@ -474,12 +474,17 @@ async function personalPlanRemind() {
 // Plus: a ideia do horário (9h, sábado 10h, 18h, domingo 18h, 19h, domingo 19h), no máximo 1 por dia (o tipo "mya" no limite do dia)
 // e a mesma ideia não volta por 7 dias (as do mês, no mês: o tipo "w:mya-<chave>", que não conta no limite).
 // Grátis: domingo 19h, uma vez por semana, o que a Mya teria feito. Desliga em Notificações › Ideias da Mya (push_off "mya", v221).
-// Plus como private.plus_de: o plano da pessoa ou o Plus Casa de alguém da casa
+// Plus como private.plus_de: o plano da pessoa, ou o Plus Casa de alguém de QUALQUER casa dela (Codex #461)
 async function plusDaCasa(ids: string[]) {
-  const { data } = await sb.from("user_plans").select("user_id, tier, until, lifetime, casa").in("user_id", ids);
+  const { data: minhas } = await sb.from("members").select("user_id, household_id").in("user_id", ids);
+  const casas = [...new Set((minhas ?? []).map((m: any) => m.household_id as string))];
+  const { data: todos } = casas.length ? await sb.from("members").select("user_id, household_id").in("household_id", casas) : { data: [] };
+  const gente = [...new Set([...ids, ...(todos ?? []).map((m: any) => m.user_id as string)])];
+  const { data } = await sb.from("user_plans").select("user_id, tier, until, lifetime, casa").in("user_id", gente);
   const ativos = (data ?? []).filter((p: any) => ["plus", "max"].includes(p.tier) && (p.lifetime || !p.until || Date.parse(p.until) > Date.now()));
-  const casa = ativos.some((p: any) => p.casa);
-  return new Set(ids.filter((u) => casa || ativos.some((p: any) => p.user_id === u)));
+  const casasDe = (u: string) => new Set((minhas ?? []).filter((m: any) => m.user_id === u).map((m: any) => m.household_id as string));
+  const cobre = (dono: string, u: string) => { const cs = casasDe(u); return (todos ?? []).some((m: any) => m.user_id === dono && cs.has(m.household_id)); };
+  return new Set(ids.filter((u) => ativos.some((p: any) => p.user_id === u || (p.casa && cobre(p.user_id, u)))));
 }
 async function jaSaiu(uid: string, chave: string, desde: string) {
   const { data } = await sb.from("push_log").select("day").eq("user_id", uid).eq("kind", `w:mya-${chave}`).gte("day", desde).limit(1);
@@ -489,8 +494,8 @@ const urlDaMya = (i: Mya.IdeiaMya) => `./?aba=mya&pedido=${encodeURIComponent(i.
 async function comprasDaCasa(hid: string, hoje: string) {
   const { data: ps } = await sb.from("purchases").select("id, purchased_on").eq("household_id", hid).eq("private", false).gte("purchased_on", addDays(hoje, -120)).limit(300);
   const dia = new Map((ps ?? []).map((p: any) => [p.id as string, String(p.purchased_on)]));
-  const { data: its } = dia.size ? await sb.from("purchase_items").select("purchase_id, title, price").in("purchase_id", [...dia.keys()]).limit(5000) : { data: [] };
-  return (its ?? []).map((i: any) => ({ purchase_id: i.purchase_id as string, title: String(i.title ?? ""), price: i.price == null ? null : Number(i.price), dia: dia.get(i.purchase_id) ?? "" }));
+  const { data: its } = dia.size ? await sb.from("purchase_items").select("purchase_id, title, quantity, price").in("purchase_id", [...dia.keys()]).limit(5000) : { data: [] };
+  return (its ?? []).map((i: any) => ({ purchase_id: i.purchase_id as string, title: String(i.title ?? ""), quantity: i.quantity as string | null, price: i.price == null ? null : Number(i.price), dia: dia.get(i.purchase_id) ?? "" }));
 }
 async function myaIdeias() {
   const { data: houses } = await sb.from("households").select("*");
@@ -520,7 +525,7 @@ async function myaIdeias() {
     for (const u of ativos) {
       const d: Mya.DadosMya = {
         hoje, eu: u, membros: mem, sozinho: !!h.lives_alone || mem.length < 2, tarefas: (tarefas ?? []) as Mya.TarefaMya[], feitas: (feitas ?? []) as Mya.FeitaMya[], compras,
-        financas: ((fin ?? []).find((x: any) => x.user_id === u)?.mya_fin ?? null) as Mya.FinancasMya | null,
+        financas: ((f) => (f && f.casa === h.id ? f : null))(((fin ?? []).find((x: any) => x.user_id === u)?.mya_fin ?? null) as Mya.FinancasMya | null), // só o número desta casa
       };
       if (horario === "18" || horario === "18-dom") {
         const { data: hs } = await sb.from("goals").select("id, title, created_at").eq("household_id", h.id).eq("created_by", u).eq("kind", "habit").eq("status", "active");

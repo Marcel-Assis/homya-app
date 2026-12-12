@@ -54,7 +54,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const aviso = useAviso();
   const { cores, modo } = useSeda();
   const balao = useBalaoDaMya();
-  const { dados, eu, carregando } = useDados();
+  const { dados, eu, carregando, casaId } = useDados();
   const { gratis } = useTravas();
   const uso = useUsoGuardado();
   const guardar = useGuardar('tudo');
@@ -99,10 +99,10 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     return {
       casos: casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours()),
       /* o que o aviso da Mya das 19h usa (limite e mês apertado), com o número desta tela */
-      fin: tela === 'financas' ? financasParaAviso(entrada.limites, entrada.mes, hoje) : null,
+      fin: tela === 'financas' ? financasParaAviso(entrada.limites, entrada.mes, hoje, casaId) : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
-  }, [tela, dados, dinheiro, eu, carregando, hoje, mes]);
+  }, [tela, dados, dinheiro, eu, carregando, hoje, mes, casaId]);
   /* guarda no banco só quando muda (no máximo uma gravação por mudança, por aparelho) */
   const finTexto = fin ? JSON.stringify(fin) : '';
   useEffect(() => {

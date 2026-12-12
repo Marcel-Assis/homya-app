@@ -14,7 +14,7 @@ export type FeitaMya = { user_id: string; completed_at: string; private?: boolea
 export type ComprasMya = { itens: { title: string; dia: string }[]; naLista: string[] };
 export type HabitoMya = { id: string; title: string; created_at: string; ultimo: string | null };
 /* o que Finanças calculou no aparelho (o mesmo número da tela): o tipo de gasto mais perto do limite e quanto falta no mês */
-export type FinancasMya = { mes: string; limite?: { cat: string; gasto: number; limite: number } | null; falta?: number | null };
+export type FinancasMya = { mes: string; casa?: string | null; limite?: { cat: string; gasto: number; limite: number } | null; falta?: number | null };
 export type DadosMya = {
   hoje: string; // AAAA-MM-DD no fuso da casa
   eu: string;
@@ -155,16 +155,19 @@ export function ideiasDoHorario(h: Horario, d: DadosMya): IdeiaMya[] {
 }
 
 /** depois de uma compra: o item que mais subiu (15% ou mais) desde a compra anterior dele */
-export function precoQueSubiu(agora: { title: string; price: number | null }[], antes: { title: string; price: number | null; dia: string }[], compra: string): IdeiaMya | null {
+/* price é o total da linha: só compara a mesma quantidade ("2" com "2", "1 kg" com "1 kg"; vazio = 1), para não chamar de alta o dobro levado (Codex #461) */
+const qtd = (q?: string | null) => norm(String(q ?? "")).replace(/\s+/g, " ").replace(/^1( un| unidade)?$/, "") || "1";
+export function precoQueSubiu(agora: { title: string; price: number | null; quantity?: string | null }[], antes: { title: string; price: number | null; quantity?: string | null; dia: string }[], compra: string): IdeiaMya | null {
+  const chave = (i: { title: string; quantity?: string | null }) => `${norm(i.title)}|${qtd(i.quantity)}`;
   const ant = new Map<string, { p: number; dia: string }>();
   for (const i of antes) {
     if (!i.price || i.price <= 0) continue;
-    const k = norm(i.title), x = ant.get(k);
+    const k = chave(i), x = ant.get(k);
     if (!x || i.dia > x.dia) ant.set(k, { p: Number(i.price), dia: i.dia });
   }
   const sub = agora
-    .filter((i) => i.price && i.price > 0 && ant.has(norm(i.title)))
-    .map((i) => ({ nome: i.title.trim(), de: ant.get(norm(i.title))!.p, para: Number(i.price) }))
+    .filter((i) => i.price && i.price > 0 && ant.has(chave(i)))
+    .map((i) => ({ nome: i.title.trim(), de: ant.get(chave(i))!.p, para: Number(i.price) }))
     .map((x) => ({ ...x, p: x.para / x.de - 1 }))
     .filter((x) => x.p >= 0.15 && x.p <= 3)
     .sort((a, b) => b.p - a.p)[0];

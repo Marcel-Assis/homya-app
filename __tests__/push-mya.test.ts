@@ -83,6 +83,9 @@ describe('as ideias da Mya no celular (DEC-M-108)', () => {
     );
     expect(i).toMatchObject({ chave: 'co-preco-p1', title: 'Café subiu 20%', body: 'Antes R$ 15,70, agora R$ 18,90. A Mya compara os mercados onde vocês compram.' });
     expect(precoQueSubiu([{ title: 'Arroz', price: 25 }], [{ title: 'Arroz', price: 24, dia: '2026-12-01' }], 'p2')).toBeNull();
+    // o dobro levado não é alta (price é o total da linha)
+    expect(precoQueSubiu([{ title: 'Leite', price: 10, quantity: '2' }], [{ title: 'Leite', price: 5, quantity: '1', dia: '2026-12-01' }], 'p3')).toBeNull();
+    expect(precoQueSubiu([{ title: 'Leite', price: 12, quantity: '2' }], [{ title: 'Leite', price: 10, quantity: '2', dia: '2026-12-01' }], 'p4')?.title).toBe('Leite subiu 20%');
   });
 
   it('Grátis: só com ideia de verdade, mostrando o que a Mya teria feito', () => {
@@ -97,8 +100,9 @@ describe('as ideias da Mya no celular (DEC-M-108)', () => {
 
   it('o app guarda o tipo mais perto do limite e quanto falta, só no mês de hoje', () => {
     const mes = { renda: 5000, sobra: -180.4, tipos: { Mercado: 520.3, Lazer: 100 } };
-    expect(financasParaAviso({ Mercado: 600, Lazer: 400 }, mes, '2026-12-12')).toEqual({ mes: '2026-12', limite: { cat: 'Mercado', gasto: 520, limite: 600 }, falta: 180 });
-    expect(financasParaAviso({}, { ...mes, sobra: 10 }, '2026-12-12')).toEqual({ mes: '2026-12', limite: null, falta: null });
+    expect(financasParaAviso({ Mercado: 600, Lazer: 400 }, mes, '2026-12-12')).toEqual({ mes: '2026-12', casa: null, limite: { cat: 'Mercado', gasto: 520, limite: 600 }, falta: 180 });
+    expect(financasParaAviso({}, { ...mes, sobra: 10 }, '2026-12-12')).toEqual({ mes: '2026-12', casa: null, limite: null, falta: null });
     expect(financasParaAviso({ Mercado: 600 }, { ...mes, nome: 'janeiro' }, '2026-12-12')).toBeNull();
+    expect(financasParaAviso({}, mes, '2026-12-12', 'c1')?.casa).toBe('c1');
   });
 });

@@ -43,7 +43,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (10 arquivos, 711 linhas)
+## Código (10 arquivos, 713 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -55,8 +55,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |
 | `src/dados/pedirAvisos.ts` | 34 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1): | avisosJaPedidos, marcarAvisosPedidos, depoisDoPagou, usePedirAvisos |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
+| `src/dados/regras/myaAvisos.ts` | 22 | As ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; a função push decide quando e o texto, em supabase/fu… | financasParaAviso |
 | `src/app/(abas)/eu/mensagens.tsx` | 20 | Seu perfil › Mensagens da equipe: | Pagina |
-| `src/dados/regras/myaAvisos.ts` | 20 | As ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; a função push decide quando e o texto, em supabase/fu… | financasParaAviso |
 | `src/components/SinoCtx.ts` | 13 | O contexto do sino, num arquivo à parte: | CtxDoSino, useSino |
 | `src/app/(abas)/eu/ajustes/avisos.tsx` | 12 | Seu perfil › Avisos (Homya Seda, redesenho etapa 2): | Pagina |
 
