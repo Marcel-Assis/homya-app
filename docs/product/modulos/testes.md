@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (167 arquivos, 14651 linhas)
+## Código (167 arquivos, 14709 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -39,6 +39,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
+| `__tests__/boasvindas.test.ts` | 151 | Boas-vindas: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
 | `__tests__/plus-dois-planos.test.ts` | 138 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
 | `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
 | `__tests__/tokens.test.ts` | 110 | Tokens: |  |
-| `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
 | … | | +127 arquivos | |
 
 ## Testes

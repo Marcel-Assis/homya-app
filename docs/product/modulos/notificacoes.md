@@ -20,7 +20,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Sino e avisos (push)** (`notificacoes`): O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram. _Também: notificação, push, lembrete, sino._
+- **Sino e avisos (push)** (`notificacoes`): Avisos depois do 1º "pagou" (Gus 12/12/2026, print a1, DEC-M-104): a primeira conta marcada como paga abre o pedido dos avisos com o exemplo "Gus pagou a luz"; nos primeiros 7 dias da conta o aviso do alto do Hoje espera esse momento. O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram. _Também: notificação, push, lembrete, sino._
 
 ### Regras
 
@@ -40,7 +40,7 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (8 arquivos, 641 linhas)
+## Código (9 arquivos, 685 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -48,8 +48,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/avisos.ts` | 233 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
 | `src/components/Sino.tsx` | 186 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
-| `src/dados/regras/avisos.ts` | 89 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos |
+| `src/dados/regras/avisos.ts` | 99 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos, DIAS_ATE_PEDIR_NO_HOJE, cedoParaP… |
 | `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |
+| `src/dados/pedirAvisos.ts` | 34 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1): | avisosJaPedidos, marcarAvisosPedidos, depoisDoPagou, usePedirAvisos |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
 | `src/app/(abas)/eu/mensagens.tsx` | 20 | Seu perfil › Mensagens da equipe: | Pagina |
 | `src/components/SinoCtx.ts` | 13 | O contexto do sino, num arquivo à parte: | CtxDoSino, useSino |

@@ -33,14 +33,16 @@ funcionalidades:
   - id: perfil.conta
     modulo: privacidade
     nome: Conta (senha, baixar dados, excluir cadastro, termos)
-    aliases: [lgpd, exportar dados, excluir conta, apagar conta]
-    simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/dados/compartilharArquivo.ts#compartilharArquivo, src/components/eu/Conta.tsx#abrirPrivacidade]
+    aliases: [lgpd, exportar dados, excluir conta, apagar conta, aceite de saúde, dados de saúde]
+    simbolos: [src/dados/aceiteSaude.ts#comAceiteSaude, src/dados/aceiteSaude.ts#useLiberadoSaude, src/dados/aceiteSaude.ts#useAceiteSaude, src/components/eu/AceiteSaude.tsx#JanelaAceiteSaude, src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/dados/compartilharArquivo.ts#compartilharArquivo, src/components/eu/Conta.tsx#abrirPrivacidade]
     integracoes: [I31]
     regras:
     - regra: 'Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho.'
       evidencia: src/dados/conta.ts#excluirCadastro
     - regra: Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra.
       evidencia: src/dados/regras/exportar.ts#meusDados
+    - regra: 'Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação.'
+      evidencia: src/dados/aceiteSaude.ts#comAceiteSaude
     regras_estado: lido-no-codigo
     estado: implementada
   - id: perfil.avaliar
@@ -196,9 +198,14 @@ funcionalidades:
   - id: onboarding
     modulo: onboarding
     nome: Boas-vindas e nova casa
-    aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar]
-    descricao: 'Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
-    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/Abertura.tsx#Abertura, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
+    aliases: [abertura, bevel, prazer, como conheceu, revezamento ao entrar, entrada em 3 telas, montar a casa, meio a meio]
+    descricao: 'Entrada em 3 telas (Gus 12/12/2026, P0 da avaliação, prints e1-e3, DEC-M-104): (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (o código fica guardado para as boas-vindas); a Abertura de cinco cartões saiu; (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito pela leitura do Anotar ou tocado nas fichas) e Moro sozinho(a) · Moro com alguém; "Montar a casa" cria a casa com nome pronto, as contas sem dono, as tarefas ou os itens; (3) "A casa está pronta": quem paga cada conta (Eu pago; Meio a meio fica guardado no aparelho e vira divisão igual quando alguém entra, porque o banco pede 2 partes) e "Chamar quem mora comigo". Cor, avisos, presente e "Como conheceu" não estão mais nas boas-vindas. Antes (histórico): Abertura v2 antes de entrar (Gus, 10/12/2026, print 16-abertura-v2): uma história em 5 telas com a mesma casa de exemplo, a dor do grupo da casa, contas, tarefas, a Mya (com Quero testar e o presente de 14 dias) e o fechamento com a marca e os botões de entrar (a 5ª é a primeira tela do Entrar); depois de dar nome à casa, o passo "Deixe com a cara da casa" (print 22, DEC-M-068) sugere a cor da casa e o tema (Escuro, Claro, Igual ao celular) com a prévia da Mya na cor; cartões sólidos, sem o acerto nem os 7 dias grátis; "Prazer, nome!", as perguntas (com quem mora, nome da casa, as tarefas da casa com dias, horário e revezamento, o que resolver primeiro), "Montando a casa", avisos explicados antes do pedido do celular, convite, "Como conheceu" (opcional) e "Tudo pronto" (DEC-M-037).'
+    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/dados/regras/boasvindas.ts#contasDaEntrada, src/dados/regras/boasvindas.ts#comprasDaEntrada, src/dados/regras/boasvindas.ts#metasDoFoco, src/dados/regras/boasvindas.ts#divisaoIgual, src/dados/meioAMeio.ts#useMeioAMeioPendente, src/dados/boasvindas.ts#ficarComAConta, src/dados/conviteLink.ts#guardarConvite, src/components/eu/CaraDaCasa.tsx#CaraDaCasa, src/dados/regras/boasvindas.ts#passosDe, src/components/entrada/PecaAoHomya.tsx#PecaAoHomya, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/regras/boasvindas.ts#TAREFAS_PRONTAS, src/dados/regras/boasvindas.ts#colunasDaTarefaPronta, src/dados/boasvindas.ts#comecarCasa, src/dados/boasvindas.ts#gravarComoConheceu]
+    regras:
+    - regra: 'As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor.'
+      evidencia: src/dados/regras/boasvindas.ts#contasDaEntrada
+    - regra: 'Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check).'
+      evidencia: src/dados/regras/boasvindas.ts#divisaoIgual
     regras_estado: nos-filhos
     estado: implementada
   - id: onboarding.previas
@@ -224,9 +231,9 @@ funcionalidades:
     modulo: notificacoes
     nome: Sino e avisos (push)
     aliases: [notificação, push, lembrete, sino]
-    descricao: 'O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram.'
+    descricao: 'Avisos depois do 1º "pagou" (Gus 12/12/2026, print a1, DEC-M-104): a primeira conta marcada como paga abre o pedido dos avisos com o exemplo "Gus pagou a luz"; nos primeiros 7 dias da conta o aviso do alto do Hoje espera esse momento. O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. Avisos na Seda (Gus, 10/12/2026, print 18): faixa curta quando os avisos não chegam neste aparelho, a prévia de um aviso, cada chave com uma linha que diz o que avisa, Quantos avisos e Silêncio em pílulas; as regras não mudaram.'
     arquivos: ["src/app/(abas)/eu/ajustes/avisos.tsx"]
-    simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
+    simbolos: [src/components/hoje/PedirAvisos.tsx#JanelaPedirAvisos, src/dados/pedirAvisos.ts#depoisDoPagou, src/dados/regras/avisos.ts#cedoParaPedir, src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/AvisosSeda.tsx#AvisosSeda, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
     integracoes: [I30]
     regras_estado: nao-verificado
     estado: implementada

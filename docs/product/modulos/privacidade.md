@@ -24,6 +24,7 @@ Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobert
 
 - Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho. (`perfil.conta`; evidência: `src/dados/conta.ts#excluirCadastro`)
 - Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra. (`perfil.conta`; evidência: `src/dados/regras/exportar.ts#meusDados`)
+- Ciclo, humor e remédio novos pedem o aceite de dados de saúde antes (LGPD art. 11, F-011, DEC-M-104); o aceite fica no banco com a data (set_aceite_saude, v220) e no aparelho. Tirar o aceite em Seu perfil apaga, no banco, os hábitos de ciclo e humor e os remédios da pessoa; por não ter volta, pede confirmação. (`perfil.conta`; evidência: `src/dados/aceiteSaude.ts#comAceiteSaude`)
 
 ## Integrações (1)
 

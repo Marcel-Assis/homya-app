@@ -39,13 +39,13 @@ Estado das regras das 2 funcionalidades: 2 nao-verificado (critérios em [cobert
 | `I12` | remedios → tarefas | existente | Cada horário do remédio é uma tarefa com opts.rem; a linha no Hoje é LinhaRemedio. |
 | `I13` | remedios → compras | proposta | reposição só se a pessoa quiser; despesa só com compra real; nome privado |
 
-## Código (4 arquivos, 687 linhas)
+## Código (4 arquivos, 690 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/tarefas/JanelaRemedio.tsx` | 304 | A janela do remédio (Gus, 15/11: | JanelaRemedio, lerData |
+| `src/components/tarefas/JanelaRemedio.tsx` | 307 | A janela do remédio (Gus, 15/11: | JanelaRemedio, lerData |
 | `src/dados/regras/remedios.ts` | 238 | Remédio com horário e prazo (Gus, 15/11: | doseDe, remedioDe, ehRemedio, horariosDoRemedio, MODOS, CADA, INTERVALOS, MAX_HORARIOS, COMO_TOMAR, textoComoTomar, lerHorario, horariosAPartir, intervaloDe, p… |
 | `src/dados/remedios.ts` | 120 | As gravações do remédio: | useRemedios |
 | `src/components/tarefas/LinhaRemedio.tsx` | 25 | A linha do remédio no Hoje (e na linha do tempo, que desenha pela mesma linha(i)): | LinhaRemedio |
