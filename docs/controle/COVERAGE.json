@@ -2227,6 +2227,11 @@
   "my_support_code": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "mya_guardar_financas": {
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "new_invite_code": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -3103,6 +3108,14 @@
    "justificativa": "Teste"
   },
   "__tests__/projetos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/push-mya.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/push-textos.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -6007,6 +6020,12 @@
     "dinheiro.montarmes"
    ]
   },
+  "src/dados/regras/myaAvisos.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
   "src/dados/regras/myaBasica.ts": {
    "modulo": "plus",
    "funcionalidades": [
@@ -6441,16 +6460,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 192,
-   "ligados": 45,
+   "total": 193,
+   "ligados": 46,
    "justificados": 120,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 694,
-   "ligados": 432,
-   "justificados": 188,
+   "total": 697,
+   "ligados": 433,
+   "justificados": 190,
    "soPeloModulo": 74,
    "semClassificacao": 0
   }

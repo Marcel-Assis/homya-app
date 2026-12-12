@@ -3672,6 +3672,7 @@ export type Database = {
           household_id: string | null
           last_seen: string | null
           morning: boolean
+          mya_fin: Json | null
           notify_done: boolean
           nudges: boolean
           orders: Json | null
@@ -3696,6 +3697,7 @@ export type Database = {
           household_id?: string | null
           last_seen?: string | null
           morning?: boolean
+          mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
           orders?: Json | null
@@ -3720,6 +3722,7 @@ export type Database = {
           household_id?: string | null
           last_seen?: string | null
           morning?: boolean
+          mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
           orders?: Json | null
@@ -4550,6 +4553,10 @@ export type Database = {
       }
       my_house_titles: { Args: never; Returns: string[] }
       my_household: { Args: never; Returns: string }
+      mya_guardar_financas: {
+        Args: { p_dados: Json }
+        Returns: undefined
+      }
       my_households: {
         Args: never
         Returns: {

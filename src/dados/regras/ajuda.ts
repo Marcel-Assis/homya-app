@@ -262,6 +262,8 @@ export const NOVIDADES: Versao[] = [
       'Tudo mais confortável: letras e caixas no tamanho dos outros apps.',
       'Widgets novos na tela do celular: o seu dia, as contas da casa com quem já pagou, o mercado e os hábitos.',
       'Dinheiro agora se chama Finanças: o mês numa tela, o que saiu contra o previsto, e a sobra.',
+      'Avisos mais claros no celular: o título já diz o que aconteceu, como "Luz vence hoje" ou "Ana pagou: Luz".',
+      'Ideias da Mya no celular (Plus): no máximo uma por dia, quando ela vê algo que dá para resolver. Toque e ela já começa. Dá para desligar em Seu perfil › Avisos.',
       'Em Finanças: leve o mês para a planilha, cole o extrato do banco para anotar vários gastos de uma vez e divida uma conta pela renda de cada um.',
     ],
   },
