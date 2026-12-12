@@ -165,7 +165,16 @@ export const SILENCIOS: [number, number][] = [
   [21, 8],
   [20, 9],
 ];
-export type PrefsAvisos = { nudges: boolean; notifyDone: boolean; pushOff: string[]; cap: number; de: number; ate: number; manha: boolean };
+/* v225 (DEC-M-125 a 128): o resumo da manhã e o fechar o dia vêm ligados, cada um na hora escolhida (minutos do dia; null no
+   resumo = meia hora depois do silêncio), e "o que a casa faz": 'meu' (padrão), 'tudo' ou 'nada' */
+export type CasaFaz = 'meu' | 'tudo' | 'nada';
+export type PrefsAvisos = {
+  nudges: boolean; notifyDone: boolean; pushOff: string[]; cap: number; de: number; ate: number; manha: boolean;
+  manhaAs: number | null; noite: boolean; noiteAs: number; casaFaz: CasaFaz;
+};
+export const HORAS_DA_MANHA = [360, 420, 450, 480, 540, 600];
+export const HORAS_DA_NOITE = [1200, 1230, 1260, 1290];
+const PADRAO_AVISOS: PrefsAvisos = { nudges: true, notifyDone: true, pushOff: [], cap: 4, de: 22, ate: 7, manha: true, manhaAs: null, noite: true, noiteAs: 1260, casaFaz: 'meu' };
 
 export function usePrefsAvisos() {
   const [p, setP] = useState<PrefsAvisos | null>(null);
@@ -173,11 +182,18 @@ export function usePrefsAvisos() {
     let vivo = true;
     supabase.rpc('get_prefs').then(
       r => {
-        const d = (r.data ?? {}) as { nudges?: boolean; notify_done?: boolean; push_off?: string[]; push_cap?: number; quiet_from?: number; quiet_to?: number; morning?: boolean };
+        const d = (r.data ?? {}) as {
+          nudges?: boolean; notify_done?: boolean; push_off?: string[]; push_cap?: number; quiet_from?: number; quiet_to?: number; morning?: boolean;
+          morning_at?: number | null; evening?: boolean; evening_at?: number | null; house_feed?: string;
+        };
+        const casaFaz: CasaFaz = d.house_feed === 'tudo' || d.house_feed === 'nada' ? d.house_feed : 'meu';
         if (vivo)
-          setP({ nudges: d.nudges !== false, notifyDone: d.notify_done !== false, pushOff: d.push_off ?? [], cap: d.push_cap ?? 4, de: d.quiet_from ?? 22, ate: d.quiet_to ?? 7, manha: !!d.morning });
+          setP({
+            nudges: d.nudges !== false, notifyDone: d.notify_done !== false, pushOff: d.push_off ?? [], cap: d.push_cap ?? 4, de: d.quiet_from ?? 22, ate: d.quiet_to ?? 7,
+            manha: d.morning !== false, manhaAs: d.morning_at ?? null, noite: d.evening !== false, noiteAs: d.evening_at ?? 1260, casaFaz,
+          });
       },
-      () => vivo && setP({ nudges: true, notifyDone: true, pushOff: [], cap: 4, de: 22, ate: 7, manha: false }),
+      () => vivo && setP(PADRAO_AVISOS),
     );
     return () => {
       vivo = false;
@@ -204,10 +220,25 @@ export function usePrefsAvisos() {
     setP({ ...p, manha: on });
     chamarFuncao('set_morning', { p_on: on }, null);
   };
+  const manhaAs = (min: number) => {
+    if (!p) return;
+    setP({ ...p, manhaAs: min });
+    chamarFuncao('set_morning_at', { p_min: min }, null);
+  };
+  const noite = (on: boolean, min = p?.noiteAs ?? 1260) => {
+    if (!p) return;
+    setP({ ...p, noite: on, noiteAs: min });
+    chamarFuncao('set_evening', { p_on: on, p_min: min }, null);
+  };
+  const casaFaz = (modo: CasaFaz) => {
+    if (!p) return;
+    setP({ ...p, casaFaz: modo });
+    chamarFuncao('set_house_feed', { p_mode: modo }, null);
+  };
   const concluir = (on: boolean) => {
     if (!p) return;
     setP({ ...p, notifyDone: on });
     chamarFuncao('set_notify_done', { p_on: on }, null);
   };
-  return { p, ligada, categoria, limites, manha, concluir };
+  return { p, ligada, categoria, limites, manha, manhaAs, noite, casaFaz, concluir };
 }

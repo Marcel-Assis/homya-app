@@ -36,6 +36,8 @@ export function destinoDoAviso(url: unknown, vez = 'aviso'): Destino {
   const pedido = (p.get('pedido') ?? '').trim().slice(0, 300);
   if (p.get('aba') === 'mya' && pedido)
     return { rota: `/pedir?pedido=${encodeURIComponent(pedido)}&vez=${encodeURIComponent(vez)}${p.get('de') === 'eu' ? '&de=eu' : ''}`, casa };
+  /* fechar o dia (DEC-M-128): o Hoje abre a folha (vez: cada toque abre de novo) */
+  if ((p.get('aba') ?? 'hoje') === 'hoje' && p.get('fechar') === '1') return { rota: `/?fechar=${encodeURIComponent(vez)}`, casa };
   return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa };
 }
 

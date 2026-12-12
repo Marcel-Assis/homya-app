@@ -7,6 +7,7 @@ Palavras que levam aqui: hábito, hábitos, pessoal, eu, objetivo do dia, alvo, 
 ## Notas (escritas à mão)
 
 <!-- manual -->
+- **Sua evolução** (Gus, 12/12/2026, DEC-M-126): você contra você mesmo, nunca contra outro morador. Uma frase no cartão Seus hábitos hoje e a lista abaixo dele (`SuaEvolucao`, regras em `evolucao`, `src/dados/regras/voltar.ts`). Só o que melhorou ou ficou igual. Lista completa do Plus; no Grátis, a 1ª linha à vista e as outras apagadas. A dupla de hábitos pode reaproveitar `evolucao` para mostrar a de cada um.
 **Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
 
 - **Sem Metas** (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.
@@ -21,7 +22,7 @@ Palavras que levam aqui: hábito, hábitos, pessoal, eu, objetivo do dia, alvo, 
   (`created_at` só quando marcado no próprio dia). Toques sempre opcionais; as descobertas ficam em `regras/habitos/detalhes.ts`.
 <!-- /manual -->
 
-## Funcionalidades (13)
+## Funcionalidades (14)
 
 Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -32,6 +33,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 | · `habitos.analise` | Análise de cada hábito e painel da semana | Pessoal › hábito › Evolução (/habito/[id]); Pessoal › Sua semana (/eu/semana) | implementada (__tests__/analise-habito.test.ts; __tests__/analise-detalhes.test.ts; supabase/tests/41_a…) | todos |
 | · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
 | · `habitos.criar` | Novo hábito | + › Hábito | implementada | todos |
+| · `habitos.evolucao` | Sua evolução | aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje | implementada | todos |
 | · `habitos.ideias` | Ideias de hábitos (com a fonte) | — | removida | todos |
 | · `habitos.numero` | Peso e medidas | — | implementada | todos |
 | · `habitos.pagina` | Página do hábito | /habito/[id] | implementada | Gráficos e meses anteriores no Plus |
@@ -46,6 +48,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 - **Hábitos (aba Pessoal)** (`habitos`): O que se repete ou se acompanha; o cartão Você hoje, um hábito por linha com o toque do dia e Também seu (Sua semana, Minhas listas, Anotações). _Também: pessoal, eu, objetivos, rotina pessoal, metas pessoais._
 - **Análise de cada hábito e painel da semana** (`habitos.analise`): A Evolução de cada hábito responde em linguagem simples a "como você está" (a frase com a comparação e o gráfico), "o que a gente percebeu" (padrões dos registros) e "uma ideia para esta semana" (ou a sugestão da IA de domingo). A Sua semana vira o painel de produtividade (a semana em dia, o seu ritmo e o que se liga com o quê) e o Seu mês ganha o mês em dia. _Também: como você está, o que a gente percebeu, descobertas, semana em dia, seu ritmo, o que se liga com o quê, produtividade._
 - **Novo hábito** (`habitos.criar`): Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
+- **Sua evolução** (`habitos.evolucao`): Cada pessoa comparada só com ela mesma (Gus, 12/12/2026: sem competição entre moradores; prints aprovados em project-files/voltar-todo-dia, DEC-M-126). Uma frase no cartão principal do Pessoal ("12% mais água que na semana passada") e no Dia fechado do Hoje ("2 a mais que no sábado passado"); abaixo do cartão do Pessoal, a lista Sua evolução (Só você vê). A frase é do Grátis; a lista completa é do Plus: no Grátis a primeira linha à vista, as outras apagadas e "Ver as outras no Plus". _Também: evolução pessoal, você contra você, melhor que a semana passada, progresso pessoal._
 - **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
 - **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
 - **Seu espaço (Pessoal na Homya Seda)** (`habitos.seda`): A aba Pessoal no redesenho aprovado pelo Gus em 10/12/2026 (DEC-M-066, prints 5-pessoal-v2 e 5b-pessoal-registrar): o título Seu espaço, o cartão Seus hábitos hoje (só a barra do dia), a ideia da IA numa linha, O que você acompanha (cada coisa com ícone, como está agora e o registro rápido à direita) e as linhas Acompanhar outra coisa, Como você está hoje?, Sua semana e seu mês e Explorar ferramentas (anotações, tarefas só suas, minhas listas, respirar, pausados e conquistados). _Também: seu espaço, pessoal seda, o que você acompanha, explorar ferramentas, você hoje, também seu._
@@ -53,7 +56,7 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 
 ### Regras
 
-Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 14 funcionalidades: 1 nos-filhos, 9 nao-verificado, 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Tudo o que é análise é do Plus (Gus 10/12/2026, DEC-M-063): no Grátis a página do hábito mostra o que a pessoa fez (o progresso de hoje, o calendário e o Histórico) e a análise de verdade fica apagada embaixo, com a faixa dizendo quantas descobertas já estão prontas com os dados dela. (`habitos.analise`; evidência: `src/dados/regras/habitos/analise.ts#fraseDaPerda`)
 - As descobertas são regras, sem IA: fim de semana contra os outros dias, o melhor e o pior dia da semana, a tendência de 4 semanas e o que anda junto com outro hábito ou com as noites de 7h. Só com 14 dias de registro, dias suficientes dos dois lados e uma diferença que se nota (menor no sono e no humor); no máximo 3. (`habitos.analise`; evidência: `src/dados/regras/habitos/analise.ts#descobertas`)
@@ -62,6 +65,8 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 - O calendário pinta cheio o dia que bateu o alvo do dia e só com o anel o dia anotado que ficou abaixo; o sono mostra a média da semana contra o alvo e as noites no alvo entre as que já passaram; a sequência zerada vira o que falta para começar. (`habitos.analise`; evidência: `src/components/eu/Calendario.tsx#CalendarioHabito`)
 - Os detalhes do lote 2 (Gus 10/12/2026, DEC-M-065) viram descobertas com mínimos próprios: a hora de cada copo de água (info.h, v208; 30 copos em 4 semanas), como acordou (info.a, um toque opcional ao anotar a noite; 8 noites), o esforço de cada exercício (info.e, um toque opcional; 6 exercícios) e o tempo do treino (da 1ª série marcada, info.i, até o último exercício salvo; 3 treinos), e a hora do hábito comum (created_at, só quando marcado no próprio dia; 6 vezes). (`habitos.analise`; evidência: `src/dados/regras/habitos/detalhes.ts#descobertasDosDetalhes`)
 - A água guarda o minuto de cada copo de hoje pela goal_day_add (p_min, opcional, v208): tirar um copo apaga a última hora e ficam no máximo as 30 mais novas, no app e no banco igual. (`habitos.analise`; evidência: `src/dados/regras/habitos/agua.ts#comHora`)
+- Só entra o que melhorou ou ficou igual; o que piorou não aparece. Água: % a mais que a semana passada até o mesmo dia (5% ou mais). Corrida, leitura, estudo e contador: o que cresceu da semana passada. Contas: meses seguidos, para trás a partir do mês passado, com tudo o que a pessoa pagou até o vencimento (2 ou mais). Tarefas da semana contra a passada. Dias fechados no mês. (`habitos.evolucao`; evidência: `src/dados/regras/voltar.ts#evolucao`)
+- Ninguém da casa vê a evolução de outra pessoa; na dupla de hábitos, os dois veem a de cada um (thread "Fazer hábitos junto com alguém da casa"). (`habitos.evolucao`; evidência: `src/components/eu/SuaEvolucao.tsx#SuaEvolucao`)
 - O toque da direita registra sem abrir a página. A água soma um copo na hora, com Desfazer; a comida abre a folha "O que você comeu?" (refeições de hoje e o que comeu fora do plano); a leitura abre "Quantas páginas hoje?" (− e +, 5, 10, 20 e Terminei o livro); o hábito simples marca o dia; o contador soma 1; respirar e luta começam; treino, sono e o resto abrem a página. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#toqueDoEspaco`)
 - O humor sai da lista e vira a linha "Como você está hoje?", que abre as cinco carinhas; sem o hábito do humor, ela cria um. (`habitos.seda`; evidência: `src/dados/regras/pessoalSeda.ts#naListaDoEspaco`)
 - Editar abre a lista do que a pessoa acompanha; cada coisa abre a página dela, onde ficam Editar, Pausar e Apagar. Nada saiu do app: o que era Também seu está em Explorar ferramentas. (`habitos.seda`; evidência: `src/app/(abas)/eu.tsx#Eu`)
@@ -85,7 +90,7 @@ Estado das regras das 13 funcionalidades: 1 nos-filhos, 9 nao-verificado, 3 lido
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (40 arquivos, 8084 linhas)
+## Código (40 arquivos, 8088 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -100,7 +105,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/habitos/form.ts` | 351 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
-| `src/app/(abas)/eu.tsx` | 265 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
+| `src/app/(abas)/eu.tsx` | 269 | Pessoal na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | Eu |
 | `src/dados/regras/habitos/analise.ts` | 263 | A análise de cada hábito (Gus, 10/12/2026, DEC-M-063): | fonteDe, SEM_PADRAO, DIAS_ANALISE, MINIMO_DE_DIAS, diasDe, comoEsta, diasDeRegistro, descobertas, ideiaDaSemana, fraseDaPerda, diasAteDescobrir |
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/components/eu/SuaSemana.tsx` | 255 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
@@ -181,7 +186,7 @@ Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
 - … +19 (veja o arquivo)
 
-## Decisões do proprietário (9)
+## Decisões do proprietário (10)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -194,3 +199,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-063` Gus, 10/12/2026: Cada página de hábito responde a como você está, o que a gente percebeu (padrões por regras, sem IA) e uma sugestão para a semana, que vem da IA de domingo quando existe. A Sua semana vira o painel de produtividade (semana em dia, seu ritm… (thread "Melhorar as métricas das páginas internas" (projeto Homya), mensagens do Gus às 02:50Z ("mesmo no gratis nao deverá ter nada de análise, tudo o que for análise será trancado pro plus"; "a IA sugere melhorias nas analises tambem?"), 02:52Z ("perfeito") e 02:56Z ("ok", lote 1 com os dados que já existem))
 - `DEC-M-065` Gus, 10/12/2026: O app passa a guardar 4 detalhes para as análises dos hábitos: a hora de cada copo de água, como a pessoa acordou (um toque opcional ao anotar a noite), o esforço de cada exercício (um toque opcional) com o tempo do treino calculado sozinh… (thread "Melhorar as métricas das páginas internas" (projeto Homya), "ok" do Gus às 02:56Z (lote 2 com 4 dados novos) e às 04:03Z (lista dos pontos do lote 2))
 - `DEC-M-091` Gus, 12/12/2026: A aba Pessoal nunca fica escondida por padrão, nem para contas novas (a proposta da avaliação crítica foi recusada). Os dados de saúde (ciclo, humor e remédios) passam a pedir um aceite próprio antes do primeiro registro, como pede a LGPD;… (thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagens do Gus às 10:00Z ("exceto a parte de esconder o Pessoal, isso eu nao quero que aconteça") e 10:00:37Z ("mas o aceite da lgdp pode fazer"))
+- `DEC-M-126` Gus, 12/12/2026: Sua evolução: cada pessoa comparada só com ela mesma, uma frase por vez no cartão principal (Pessoal e Dia fechado do Hoje) e a lista "Sua evolução" abaixo do cartão do Pessoal. Só aparece o que melhorou ou ficou igual; ninguém da casa vê.… (thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã)

@@ -11,7 +11,7 @@ export type Frequente = {
   repeat_days?: number | null; repeat_next?: string | null; repeat_ask?: boolean | null; stock?: number | null; stock_at?: string | null;
 };
 export type Compra = { id: string; private?: boolean | null; pocket?: string | null; purchased_on: string; store: string | null; total: number; item_count: number; priced_count: number; created_by: string | null; created_at?: string; discount?: number | null; cnpj?: string | null };
-export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null; code?: string | null };
+export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null; code?: string | null; added_by?: string | null };
 /* outras listas (shop_others): Farmácia, Livros… sem carrinho nem verba; o comprado com repetir volta sozinho (add_repeat_others) */
 export type OutroItem = {
   id: string; list: string; title: string; price: number | null; link: string | null; done: boolean; done_at: string | null; created_by: string | null;

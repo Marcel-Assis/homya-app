@@ -11,7 +11,7 @@
    no campo da IA; o ? e o calendário saíram do alto (a agenda abre pelo "Agenda" da lista); Amanhã numa linha que abre. */
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight, Sun } from 'lucide-react-native';
 
 import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
@@ -21,6 +21,8 @@ import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { CartaoDoResumo } from '@/components/hoje/Resumo';
+import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
+import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
@@ -31,7 +33,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -101,6 +103,14 @@ export default function Hoje() {
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
   const [verAmanha, setVerAmanha] = useState(false);
+  /* fechar o dia (DEC-M-128): a folha abre pelo botão do cartão (depois das 20h) ou pelo aviso da noite (?fechar=1) */
+  const params = useLocalSearchParams<{ fechar?: string }>();
+  const [fecharAberta, setFecharAberta] = useState(false);
+  const [fecharVisto, setFecharVisto] = useState<string | null>(null);
+  if (params.fechar && params.fechar !== fecharVisto) {
+    setFecharVisto(params.fechar);
+    setFecharAberta(true);
+  }
   const { adiar } = useTarefas();
   const { definirDia, registrar } = useHabitos();
   const { h, R, ctxH, habitosFeitos } = useHojeDoDia();
@@ -187,6 +197,13 @@ export default function Hoje() {
   const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
   const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
+  const sobrou = sobrouDoDia(itens);
+  const fechado = diaFechado(dados.perfil.fechados, hojeStr());
+  /* a frase do dia fechado: você contra você mesmo (DEC-M-126); só o que melhorou ou ficou igual */
+  const fraseDoFechado = fechado
+    ? (eu && (hojeContraSemanaPassada(dados.conclusoes, eu, hojeStr()) ??
+        evolucao({ eu, hoje: hojeStr(), conclusoes: dados.conclusoes, habitos: dados.habitos, entradas: dados.entradas, contas: dados.contas, pagamentos: dados.pagamentosHarmonia, fechados: dados.perfil.fechados })[0]?.frase)) || null
+    : null;
   /* as frases do campo da IA seguem o que já existe: o lixo já anotado vira "de quem é", a faxina só quando ela é hoje */
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const lixo = dados.tarefas.some(t => t.status === 'open' && /lixo/.test(semAcento(t.title)));
@@ -296,10 +313,20 @@ export default function Hoje() {
           Gus 12/12/2026: o cartão principal reúne o que importa; saíram a frase do dia e o título "Precisa da sua atenção") */}
       <CartaoVidro>
         <View style={s.linhaTopo}>
-          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>Seu dia</Text>
-          <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{carregando && !cartao.total ? 'Abrindo…' : cartao.rotulo}</Text>
+          <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{fechado ? 'Dia fechado' : 'Seu dia'}</Text>
+          <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{fechado ? rotuloDoFechado(fechado[1], fechado[2]) : carregando && !cartao.total ? 'Abrindo…' : cartao.rotulo}</Text>
         </View>
-        {cartao.total ? (
+        {fechado ? (
+          /* o dia fechado: as barras completas (o que foi para amanhã sai das de hoje) e a frase da evolução */
+          <>
+            <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 1, now: 1 }}>
+              {segmentos(Math.max(1, Math.min(fechado[1], 12)), Math.max(1, Math.min(fechado[1], 12))).map((_, k) => (
+                <View key={k} style={[s.segmento, { backgroundColor: cores.ok }]} />
+              ))}
+            </View>
+            {fraseDoFechado ? <Text style={[s.frase, { color: cores.texto }]}>{`↑ ${fraseDoFechado}`}</Text> : null}
+          </>
+        ) : cartao.total ? (
           <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
             {segmentos(cartao.feitas, cartao.total).map((cheio, k) => (
               <View key={k} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
@@ -316,7 +343,15 @@ export default function Hoje() {
             ))}
           </View>
         ) : null}
+        {mostrarFechar(agora, sobrou.length, !!fechado) ? (
+          <View style={s.fechar}>
+            <BotaoPilula titulo="Fechar o dia" principal aoTocar={() => setFecharAberta(true)} rotulo={`Fechar o dia: faltam ${sobrou.length}`} />
+          </View>
+        ) : null}
       </CartaoVidro>
+
+      {/* o que a casa fez desde a última vez que você viu, numa linha só (DEC-M-127) */}
+      {comCasa ? <LinhaDaCasa /> : null}
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
           saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}
@@ -416,7 +451,8 @@ export default function Hoje() {
                     detalhe={[minha && comCasa ? 'sua vez' : null, a.tipo === 'conta' ? a.detalhe : a.repete ? 'repete' : null].filter(Boolean).join(' · ') || undefined}
                     morador={minha && comCasa ? eu1 : undefined}
                     feito={false}
-                    aoMarcar={t ? () => aviso(feita(t), { desfazer: concluir(t) }) : undefined}
+                    /* o que é de amanhã não se marca no Hoje (Gus 12/12/2026: "estar disponível para marcar mesmo sendo de amanhã
+                       me confunde"): só abre */
                     aoTocar={t ? () => setAlvo({ t }) : c ? () => abrirConta(c) : e ? () => setComp({ e }) : () => router.navigate('/tarefas')}
                   />
                 );
@@ -432,6 +468,17 @@ export default function Hoje() {
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
+      <FolhaFecharODia
+        aberta={fecharAberta}
+        itens={sobrou}
+        feitas={R?.feitas ?? 0}
+        aoFechar={() => {
+          setFecharAberta(false);
+          if (params.fechar) router.setParams({ fechar: undefined });
+        }}
+        aoMarcar={resolver}
+        aoAdiar={adiar}
+      />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
       {/* o fim do presente de 14 dias, uma vez (DEC-M-052) */}
       <FimDoPresente />
@@ -452,4 +499,6 @@ const s = StyleSheet.create({
   agendaLink: { flexDirection: 'row', alignItems: 'center', gap: tam(2), minHeight: ESPACO_SEDA.toque },
   atencao: { marginTop: ESPACO_SEDA[3], marginBottom: -ESPACO_SEDA[2] },
   vazio: { fontSize: tam(15), fontFamily: FONTE.regular, paddingVertical: ESPACO_SEDA[3] },
+  frase: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
+  fechar: { marginTop: ESPACO_SEDA[3], alignItems: 'flex-start' },
 });

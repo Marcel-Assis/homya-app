@@ -31,6 +31,21 @@ funcionalidades:
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: "__tests__/pessoal-seda.test.ts; prints 5-pessoal-v2 e 5b-pessoal-registrar (aprovados pelo Gus em 10/12/2026 às 03:37Z)"
+  - id: habitos.evolucao
+    nome: Sua evolução
+    aliases: [evolução pessoal, você contra você, melhor que a semana passada, progresso pessoal]
+    descricao: 'Cada pessoa comparada só com ela mesma (Gus, 12/12/2026: sem competição entre moradores; prints aprovados em project-files/voltar-todo-dia, DEC-M-126). Uma frase no cartão principal do Pessoal ("12% mais água que na semana passada") e no Dia fechado do Hoje ("2 a mais que no sábado passado"); abaixo do cartão do Pessoal, a lista Sua evolução (Só você vê). A frase é do Grátis; a lista completa é do Plus: no Grátis a primeira linha à vista, as outras apagadas e "Ver as outras no Plus".'
+    onde: aba Pessoal (/eu), cartão e "Sua evolução"; cartão Dia fechado do Hoje
+    arquivos: [src/components/eu/SuaEvolucao.tsx, src/dados/regras/voltar.ts]
+    simbolos: [src/components/eu/SuaEvolucao.tsx#SuaEvolucao, src/components/eu/SuaEvolucao.tsx#useEvolucao, src/components/eu/SuaEvolucao.tsx#FraseDaEvolucao, src/dados/regras/voltar.ts#evolucao, src/dados/regras/voltar.ts#hojeContraSemanaPassada]
+    testes: [__tests__/voltar.test.ts]
+    regras:
+    - regra: 'Só entra o que melhorou ou ficou igual; o que piorou não aparece. Água: % a mais que a semana passada até o mesmo dia (5% ou mais). Corrida, leitura, estudo e contador: o que cresceu da semana passada. Contas: meses seguidos, para trás a partir do mês passado, com tudo o que a pessoa pagou até o vencimento (2 ou mais). Tarefas da semana contra a passada. Dias fechados no mês.'
+      evidencia: src/dados/regras/voltar.ts#evolucao
+    - regra: 'Ninguém da casa vê a evolução de outra pessoa; na dupla de hábitos, os dois veem a de cada um (thread "Fazer hábitos junto com alguém da casa").'
+      evidencia: src/components/eu/SuaEvolucao.tsx#SuaEvolucao
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: habitos.criar
     nome: Novo hábito
     descricao: Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.

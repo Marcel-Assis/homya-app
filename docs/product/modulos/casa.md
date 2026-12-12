@@ -76,7 +76,7 @@ Estado das regras das 15 funcionalidades: 1 nos-filhos, 12 nao-verificado, 2 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (48 arquivos, 5911 linhas)
+## Código (48 arquivos, 5942 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -86,12 +86,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
 | `src/app/(abas)/casa.tsx` | 382 | Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): | Casa |
 | `src/components/casa/QuemFez.tsx` | 355 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
+| `src/dados/equipe.ts` | 245 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
 | `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
 | `src/app/(abas)/comodo/[id].tsx` | 228 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/dados/regras/pedidos.ts` | 219 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
-| `src/dados/equipe.ts` | 214 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, usePrefsAvisos |
 | `src/components/casa/Morador.tsx` | 191 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
 | `src/components/casa/CartaoDaLiga.tsx` | 174 | A liga das casas em destaque na Casa (Gus 04/12/2026: | CartaoDaLiga, LinhaDaLiga |
 | `src/dados/regras/casaSeda.ts` | 172 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempoDaTarefa, custosDaCasa |
@@ -128,7 +128,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 Tabelas: `announcements` (le), `feedback` (insere, le), `house_unlocks` (le), `house_weeks` (insere), `households` (altera), `tasks` (altera, exclui, insere).
 
-Funções do banco: `approve_completion`, `cancel_vote`, `cast_vote`, `feedback_seen`, `get_prefs`, `leave_household`, `mudar_de_casa`, `my_house_titles`, `remover_morador`, `seen_announcements`, `set_member_access`, `set_morning`, `set_notify_done`, `set_nudges`, `set_push_cat`, `set_push_prefs`, `set_share_prices`, `start_vote`.
+Funções do banco: `approve_completion`, `cancel_vote`, `cast_vote`, `feedback_seen`, `get_prefs`, `leave_household`, `mudar_de_casa`, `my_house_titles`, `remover_morador`, `seen_announcements`, `set_evening`, `set_house_feed`, `set_member_access`, `set_morning`, `set_morning_at`, `set_notify_done`, `set_nudges`, `set_push_cat`, `set_push_prefs`, `set_share_prices`, `start_vote`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 

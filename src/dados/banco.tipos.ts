@@ -630,6 +630,30 @@ export type Database = {
           },
         ]
       }
+      day_closes: {
+        Row: {
+          closed_at: string
+          day: string
+          done: number
+          moved: number
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string
+          day: string
+          done?: number
+          moved?: number
+          user_id: string
+        }
+        Update: {
+          closed_at?: string
+          day?: string
+          done?: number
+          moved?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       duo_missions: {
         Row: {
           accepted_at: string | null
@@ -3736,7 +3760,11 @@ export type Database = {
           hide: string[]
           household_id: string | null
           last_seen: string | null
-          morning: boolean
+          morning: boolean | null
+          morning_at: number | null
+          evening: boolean | null
+          evening_at: number | null
+          house_feed: string | null
           mya_fin: Json | null
           notify_done: boolean
           nudges: boolean
@@ -3761,7 +3789,11 @@ export type Database = {
           hide?: string[]
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
+          evening?: boolean | null
+          evening_at?: number | null
+          house_feed?: string | null
           mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
@@ -3786,7 +3818,11 @@ export type Database = {
           hide?: string[]
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
+          evening?: boolean | null
+          evening_at?: number | null
+          house_feed?: string | null
           mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
@@ -4165,6 +4201,10 @@ export type Database = {
       close_house_month: { Args: { p_month?: string }; Returns: number }
       close_house_week: { Args: { p_ws?: string }; Returns: number }
       close_person_week: { Args: { p_ws?: string }; Returns: number }
+      close_day: {
+        Args: { p_day: string; p_done: number; p_moved: number }
+        Returns: undefined
+      }
       complete_task: {
         Args: {
           p_by?: string[]
@@ -4939,6 +4979,9 @@ export type Database = {
         Returns: undefined
       }
       set_morning: { Args: { p_on: boolean }; Returns: undefined }
+      set_morning_at: { Args: { p_min: number }; Returns: undefined }
+      set_evening: { Args: { p_on: boolean; p_min: number }; Returns: undefined }
+      set_house_feed: { Args: { p_mode: string }; Returns: undefined }
       set_notify_done: { Args: { p_on: boolean }; Returns: undefined }
       set_nudges: { Args: { p_on: boolean }; Returns: undefined }
       set_order: {

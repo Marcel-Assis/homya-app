@@ -45,6 +45,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   templates: ['modelosTarefa'],
   /* não é tabela: preferências da pessoa (get_prefs, get_orders, o plano) */
   perfil: ['perfil'],
+  day_closes: ['perfil'], // os dias fechados (v225) vêm em get_prefs
 };
 export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())];
 
@@ -84,6 +85,10 @@ export const RPC_TABELAS: Record<string, string[]> = {
   save_push_subscription: [],
   remove_app_push: [],
   set_morning: [],
+  set_morning_at: [], // a hora do resumo da manhã (v225): o app não lê de volta
+  set_evening: [], // fechar o dia: ligado e a hora (v225)
+  set_house_feed: ['perfil'], // o que a casa faz: meu, tudo ou nada (v225): a linha do Hoje relê
+  close_day: ['perfil'], // fechar o dia (v225): os dias fechados voltam em get_prefs
   set_notify_done: [],
   set_nudges: [],
   set_push_cat: [],

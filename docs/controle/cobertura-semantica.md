@@ -38,14 +38,14 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | design-system | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 31 | 0 |
 | filmes | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | gamificacao | 5 | 5 | 3 | 1 | 1 | 1 | 0 | 3 | 1 | 2 | 0 |
-| habitos | 13 | 7 | 6 | 2 | 0 | 3 | 0 | 9 | 1 | 14 | 0 |
+| habitos | 14 | 8 | 7 | 2 | 0 | 4 | 0 | 9 | 1 | 16 | 0 |
 | habitos.corrida | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.estudo | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.leitura | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.treino | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
-| hoje | 9 | 8 | 2 | 0 | 1 | 1 | 0 | 7 | 1 | 6 | 0 |
+| hoje | 10 | 9 | 3 | 0 | 1 | 2 | 0 | 7 | 1 | 9 | 0 |
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| notificacoes | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | onboarding | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 3 | 0 |
 | perfil | 6 | 2 | 1 | 0 | 1 | 0 | 1 | 4 | 1 | 7 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 184 | 128 | 69 | 14 | 12 | 73 | 12 | 86 | 13 | 378 | 13 |
+| **Total** | 187 | 131 | 72 | 14 | 12 | 76 | 12 | 86 | 13 | 385 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

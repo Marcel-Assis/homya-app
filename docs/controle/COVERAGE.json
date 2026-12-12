@@ -1219,6 +1219,9 @@
    ],
    "soPeloModulo": true
   },
+  "day_closes": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
   "duo_missions": {
    "usadoPor": [
     "src/dados/partes.ts#PARTES"
@@ -2056,6 +2059,11 @@
   "claim_reward": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "close_day": {
+   "funcionalidades": [
+    "hoje.voltartododia"
+   ]
+  },
   "close_house_month": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2187,7 +2195,8 @@
     "P-AVISOS-EXTRAS",
     "P-COMPARTILHAR-PRECOS",
     "compras.precos.compartilhar",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "gift_state": {
@@ -2565,6 +2574,14 @@
    ],
    "soPeloModulo": true
   },
+  "set_evening": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes",
+    "notificacoes.seudia"
+   ]
+  },
   "set_hide": {
    "funcionalidades": [
     "P-PARTES",
@@ -2573,6 +2590,14 @@
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
+   ]
+  },
+  "set_house_feed": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_house_fx": {
@@ -2598,21 +2623,32 @@
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
+   ]
+  },
+  "set_morning_at": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_notify_done": {
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_nudges": {
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_order": {
@@ -2648,14 +2684,16 @@
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_push_prefs": {
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "set_rank_profile": {
@@ -3433,6 +3471,10 @@
    "justificativa": "Teste"
   },
   "__tests__/voltar-e-versao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/voltar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4642,7 +4684,8 @@
   "src/components/eu/AvisosSeda.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "src/components/eu/BemVindoPlus.tsx": {
@@ -4918,6 +4961,12 @@
     "plus"
    ]
   },
+  "src/components/eu/SuaEvolucao.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "habitos.evolucao"
+   ]
+  },
   "src/components/eu/SuaMya.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -4975,6 +5024,12 @@
    "modulo": "hoje",
    "funcionalidades": [
     "hoje.resumodasemana"
+   ]
+  },
+  "src/components/hoje/VoltarTodoDia.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.voltartododia"
    ]
   },
   "src/components/hoje/useHojeDoDia.ts": {
@@ -5662,7 +5717,8 @@
     "casa.levar-e-tirar",
     "casa.trocar",
     "compras.precos.compartilhar",
-    "notificacoes"
+    "notificacoes",
+    "notificacoes.seudia"
    ]
   },
   "src/dados/erros.ts": {
@@ -6687,6 +6743,13 @@
     "tarefas.criar"
    ]
   },
+  "src/dados/regras/voltar.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "habitos.evolucao",
+    "hoje.voltartododia"
+   ]
+  },
   "src/dados/remedios.ts": {
    "modulo": "remedios",
    "funcionalidades": [
@@ -6906,23 +6969,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 88,
+   "total": 89,
    "ligados": 44,
-   "justificados": 32,
+   "justificados": 33,
    "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 195,
-   "ligados": 46,
+   "total": 199,
+   "ligados": 50,
    "justificados": 122,
    "soPeloModulo": 27,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 750,
-   "ligados": 475,
-   "justificados": 203,
+   "total": 754,
+   "ligados": 478,
+   "justificados": 204,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

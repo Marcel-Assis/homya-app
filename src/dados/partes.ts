@@ -145,7 +145,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('purchases')
-        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
+        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code,added_by)')
         .order('purchased_on', { ascending: false })
         .limit(80),
     brutas => ({
@@ -351,6 +351,10 @@ export async function lerPerfil(): Promise<Partial<Perfil>> {
     o.pausas = Array.isArray((p as { away?: unknown }).away) ? (p as { away: [string, string][] }).away : [];
     const gd = (p as { guide_done?: unknown }).guide_done;
     o.guias = Array.isArray(gd) ? gd.map(String) : [];
+    const hf = (p as { house_feed?: unknown }).house_feed;
+    o.casaFaz = hf === 'tudo' || hf === 'nada' ? hf : 'meu';
+    const fc = (p as { closed?: unknown }).closed;
+    o.fechados = Array.isArray(fc) ? fc.filter(Array.isArray).map(x => [String(x[0]).slice(0, 10), Number(x[1]) || 0, Number(x[2]) || 0] as [string, number, number]) : [];
   }
   if (od && !od.error && od.data) {
     const t = (od.data as { telas?: Record<string, Tela> }).telas;

@@ -21,6 +21,10 @@ describe('os textos dos avisos, mais amigáveis (DEC-M-107)', () => {
       X.feitoPor('Ana', ['Lavar louça'], ' (+10 pts)'),
       X.contaVencendo([{ titulo: 'Luz', hoje: true, valor: 'R$ 180,00' }]),
       X.contaPaga('Ana', 'Luz', 180),
+      X.contaPaga('Ana', 'Luz', 180, true),
+      X.comprouOSeu('Léo', ['leite']),
+      X.fecharODia(['Lavar a louça', 'Regar as plantas']),
+      X.feitoPor('Ana', ['Lavar louça'], '', true),
       X.itensNaLista('Ana', ['Leite', 'Café', 'Pão', 'Ovos']),
       X.diaDeMercado(12),
       X.compraFeita('Ana', 12, 'Extra', 230),
@@ -50,5 +54,14 @@ describe('os textos dos avisos, mais amigáveis (DEC-M-107)', () => {
     expect(X.semanaDaCasa(120, 100, [{ nome: 'Ana', pts: 60 }, { nome: 'Beto', pts: 60 }])).toEqual({ title: 'A casa bateu a meta!', body: '120 de 100 pontos. Ana fez 60 e Beto 60.' });
     expect(X.sumiu(7, 4)).toEqual({ title: 'Faz uma semana', body: 'Tem 4 tarefas esperando. Uma rapidinha já ajuda.' });
     expect(X.diaDeMercado(0).body).toBe('A lista está vazia. Que tal montar agora?');
+  });
+
+  it('a casa se mexendo diz por que importa e o fechar o dia (DEC-M-127, DEC-M-128)', () => {
+    expect(X.contaPaga('Ana', 'Luz', 182.4, true)).toEqual({ title: 'Ana pagou Luz', body: 'R$ 182,40. Era a sua vez: não precisa fazer nada.' });
+    expect(X.comprouOSeu('Léo', ['leite'])).toEqual({ title: 'Léo comprou leite', body: 'O que você pôs na lista. Um item a menos.' });
+    expect(X.comprouOSeu('Léo', ['leite', 'café']).body).toBe('leite e café.');
+    expect(X.feitoPor('Ana', ['Lavar a louça'], '', true)).toEqual({ title: 'Ana fez Lavar a louça', body: 'Era a sua vez. Uma coisa a menos para você.' });
+    expect(X.fecharODia(['Lavar a louça']).body).toBe('Falta Lavar a louça. Marque o que fez, o resto vai para amanhã.');
+    expect(X.fecharODia(['A', 'B', 'C'])).toEqual({ title: 'Fechar o dia?', body: 'Faltam 3 coisas: A, B e mais 1. Leva uns segundos.' });
   });
 });

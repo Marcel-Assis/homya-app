@@ -1966,3 +1966,50 @@ decisoes:
   - gamificacao
   estado: aprovada pelo proprietário
   revisar_quando: Se alguém não achar algo que saiu da tela (Divisão, nota fiscal, check-up, acertos dos outros) ou sentir falta do filtro de pessoa na Casa.
+- id: DEC-M-125
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'O resumo da manhã vem ligado (quem nunca escolheu volta ao padrão), na hora que a pessoa escolhe (6h a 10h) em Seu perfil › Avisos › Seu dia, e conta também o que falta no mercado e o compromisso do dia. Um aviso só; sem nada no dia, não manda.'
+  modulos:
+  - notificacoes
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas desligarem o resumo em massa ou reclamarem de aviso cedo demais.
+- id: DEC-M-126
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'Sua evolução: cada pessoa comparada só com ela mesma, uma frase por vez no cartão principal (Pessoal e Dia fechado do Hoje) e a lista "Sua evolução" abaixo do cartão do Pessoal. Só aparece o que melhorou ou ficou igual; ninguém da casa vê. A frase é do Grátis; a lista completa é do Plus, com as outras linhas apagadas no Grátis.'
+  modulos:
+  - habitos
+  - hoje
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a frase repetir demais ou se alguém se sentir cobrado por ela.
+- id: DEC-M-127
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'A casa se mexendo: os avisos de conta paga, compra e tarefa feita dizem por que importam ("Era a sua vez", "o que você pôs na lista") e, por padrão, só chega o que tem a ver com a pessoa (O que a casa faz: Só o que tem a ver comigo, Tudo ou Nada). No Hoje, uma linha só abaixo do cartão com o que a casa fez desde a última vez vista; some depois de vista.'
+  modulos:
+  - notificacoes
+  - hoje
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta dos avisos de item novo na lista ou das tarefas dos outros.
+- id: DEC-M-128
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'Fechar o dia: às 21h (20h a 21h30, escolhível), só quando sobrou algo de hoje, um aviso abre a folha com o que sobrou (check e Amanhã); fechar passa as tarefas sem marcar para amanhã e o cartão vira Dia fechado com as barras completas. Depois das 20h o botão fica no cartão Seu dia. O que é de amanhã não se marca no Hoje, só abre.'
+  modulos:
+  - hoje
+  - notificacoes
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas fecharem o dia sem olhar (e perderem tarefas) ou acharem o aviso da noite insistente.
