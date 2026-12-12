@@ -24,6 +24,8 @@ import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
 import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
+import { chamarFuncao } from '@/dados/fila';
+import { financasParaAviso } from '@/dados/regras/myaAvisos';
 import { hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -53,7 +55,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const aviso = useAviso();
   const { cores, modo } = useSeda();
   const balao = useBalaoDaMya();
-  const { dados, eu, carregando } = useDados();
+  const { dados, eu, carregando, casaId } = useDados();
   const { gratis } = useTravas();
   const uso = useUsoGuardado();
   const guardar = useGuardar('tudo');
@@ -67,8 +69,8 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   }, [eu, chave]);
 
   const hoje = hojeStr();
-  const casos = useMemo(() => {
-    if (!eu || carregando) return [];
+  const { casos, fin } = useMemo(() => {
+    if (!eu || carregando) return { casos: [], fin: null };
     const dividas = guardar.lista.filter(g => g.kind === 'debt').map(g => ({ titulo: g.title, resta: guardar.prog(g).resta })).filter(x => x.resta > 0);
     const guardarAtrasado = guardar.lista
       .filter(g => g.kind === 'save' && g.created_by === eu)
@@ -95,9 +97,24 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
           })()
         : {}),
     };
-    return casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours());
+    return {
+      casos: casosDaTela(tela, entrada, eu, hoje, dados.casa.sozinho, new Date().getHours()),
+      /* o que o aviso da Mya das 19h usa (limite e mês apertado), com o número desta tela */
+      fin: tela === 'financas' ? financasParaAviso(entrada.limites, entrada.mes, hoje, casaId) : null,
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardar muda a cada render; os dados de que ele depende já estão aqui
-  }, [tela, dados, dinheiro, eu, carregando, hoje, mes]);
+  }, [tela, dados, dinheiro, eu, carregando, hoje, mes, casaId]);
+  /* guarda no banco só quando muda (no máximo uma gravação por mudança, por aparelho) */
+  const finTexto = fin ? JSON.stringify(fin) : '';
+  useEffect(() => {
+    if (!eu || !finTexto) return;
+    const k = `homya-mya-fin-${eu}`;
+    ler<string>(k, '').then(antes => {
+      if (antes === finTexto) return;
+      gravar(k, finTexto);
+      chamarFuncao('mya_guardar_financas', { p_dados: JSON.parse(finTexto) }, null);
+    });
+  }, [eu, finTexto]);
   /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
   const c = escondidos && !(jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)) ? cartaoDaTela(casos, escondidos, hoje) : null;
   /* no balão, a Mya olha para ele só quando há uma ideia */

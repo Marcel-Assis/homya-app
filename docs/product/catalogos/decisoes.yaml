@@ -1819,6 +1819,27 @@ decisoes:
   - remedios
   estado: aprovada pelo proprietário
   revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
+- id: DEC-M-107
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Melhorar as notificações no celular" (projeto Homya): Gus "vale a pena termos notificacoes mais amigaveis do que tecnicas?" e o cartão "Trocar todos" (print project-files/notificacoes-mya/3-avisos-mais-amigaveis.png)'
+  texto: 'Os avisos no celular falam como gente: o título já diz o que aconteceu ("Luz vence hoje", "Ana pagou: Luz", "Bom dia, Ana") e o texto é curto, leve e sem emoji nem termo técnico; nenhum aviso sai com o título "Homya". Quando cada aviso chega não mudou. O "from Homya" é a linha que o iPhone põe em todo aviso do homya.app aberto pela Tela de Início (a Apple não deixa tirar); quem tem o app instalado no celular recebe só por ele (o navegador do computador continua recebendo).'
+  modulos:
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição dos avisos tocados (aba Funil) cair, ou se a Apple passar a deixar tirar o "from" dos avisos da Tela de Início.
+- id: DEC-M-108
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Melhorar as notificações no celular" (projeto Homya): pedido do Gus ("acrescente mais sugestoes de notificacoes baseado nas sugestoes da mya durante o dia") e o cartão "Aprovar as 10 e o aviso do Grátis" (prints project-files/notificacoes-mya/1-notificacoes-da-mya.png e 2-gratis.png)'
+  texto: 'As ideias da Mya viram aviso no celular, só quando o caso acontece: 9h (3 atrasadas ou mais; dia com 6 tarefas ou mais), sábado 10h (tarefa fixa parada há 2 semanas; o que a casa costuma comprar e já passou do tempo), 18h (hábito parado há 7 dias), domingo 18h (a casa dividiu diferente), 19h (um limite passou de 80%, uma vez no mês; do dia 20, o mês fecha no vermelho), domingo 19h (a semana da pessoa) e logo depois de uma compra (um item subiu 15% ou mais). O toque abre a Mya com o pedido pronto. No máximo 1 por dia, dentro do limite de avisos; nada no silêncio; a mesma ideia não volta por 7 dias; chave própria "Ideias da Mya" em Avisos. No Grátis, um aviso por semana (domingo 19h) com o que a Mya teria feito, que abre o Plus.'
+  modulos:
+  - notificacoes
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente desligar a chave "Ideias da Mya", ou se os avisos da Mya tocados converterem pouco para o Plus.
 - id: DEC-M-118
   quem: Gus
   datas:

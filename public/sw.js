@@ -89,13 +89,23 @@ self.addEventListener('fetch', e => {
 });
 
 /* avisos (Web Push): as abas do PWA e onde elas moram no app novo (o mesmo que destinoDoAviso, em src/dados/regras/avisos.ts) */
-const ABAS = { hoje: '/', tarefas: '/', compras: '/compras', contas: '/financas', bills: '/financas', objetivos: '/eu', goals: '/eu', placar: '/casa', anotacoes: '/casa' };
+const ABAS = { hoje: '/', tarefas: '/', compras: '/compras', contas: '/financas', bills: '/financas', objetivos: '/eu', goals: '/eu', placar: '/casa', anotacoes: '/casa', mya: '/pedir', plus: '/eu/plus' };
 const destino = u => {
   try {
     const p = new URL(u || '/', self.registration.scope).searchParams;
     const rota = ABAS[p.get('aba') || ''] || '/';
     const casa = p.get('casa');
-    return rota + (casa && /^[0-9a-f-]{36}$/i.test(casa) ? '?casa=' + casa : '');
+    const q = new URLSearchParams();
+    if (casa && /^[0-9a-f-]{36}$/i.test(casa)) q.set('casa', casa);
+    /* a ideia da Mya abre a conversa com o pedido pronto (DEC-M-108); de=eu: nasce só da pessoa */
+    const pedido = (p.get('pedido') || '').trim().slice(0, 300);
+    if (p.get('aba') === 'mya' && pedido) {
+      q.set('pedido', pedido);
+      q.set('vez', String(Date.now()));
+      if (p.get('de') === 'eu') q.set('de', 'eu');
+    }
+    const s = q.toString();
+    return rota + (s ? '?' + s : '');
   } catch (_) {
     return '/';
   }
@@ -109,7 +119,7 @@ self.addEventListener('push', e => {
     d = { body: e.data && e.data.text() };
   }
   e.waitUntil(
-    self.registration.showNotification(d.title || 'Homya', {
+    self.registration.showNotification(d.title || 'Aviso da casa', {
       body: d.body || '',
       tag: d.tag,
       renotify: !!d.renotify,
@@ -123,7 +133,9 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const u = new URL((e.notification.data && e.notification.data.url) || '/', self.registration.scope);
-  u.searchParams.set('de', 'aviso'); // o app conta o aviso tocado (aba Funil do painel) e tira a marca do endereço
+  // o app conta o aviso tocado (aba Funil do painel) e tira a marca do endereço; com de=eu (ideia da Mya do Pessoal), a marca vai em aviso=1
+  if (u.searchParams.get('de') === 'eu') u.searchParams.set('aviso', '1');
+  else u.searchParams.set('de', 'aviso');
   const url = u.href;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
