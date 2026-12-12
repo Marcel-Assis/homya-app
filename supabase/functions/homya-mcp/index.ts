@@ -11,6 +11,7 @@ import {
   FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
+import { executar, ferramentasDoConjunto, NOMES_MCP, usarDesfazer } from "./nucleo.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
@@ -442,6 +443,9 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
   }
 }
 
+// o conector usa o mesmo caminho de volta do chat para o bloco desfazer (v223)
+usarDesfazer(antesDeAplicar);
+
 const propostaValida = (v: unknown) => {
   const { bloco, args } = (typeof v === "object" && v !== null ? v : {}) as { bloco?: unknown; args?: unknown };
   return typeof bloco === "string" && aplicavelNoServidor(bloco) && typeof args === "object" && args !== null && !Array.isArray(args);
@@ -710,20 +714,28 @@ Deno.serve(async req => {
     return ok(id, {
       protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "homya", title: "Homya", version: "0.1.0" },
+      serverInfo: { name: "homya", title: "Homya", version: "0.2.0" },
       instructions:
-        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, gastos, plano do mês, renda, hábitos, metas e rotina. " +
-        "Comece por ver_perfil e ver_dia. Crie as coisas como 'só minha' a menos que a pessoa peça para a casa ver. " +
-        "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela (pagar avisa a casa; o plano vale para a casa toda). Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
-        "da pessoa e só então mande confirmado=true. Responda em português.",
+        "Homya organiza a casa e o dia de quem mora junto: tarefas (com passos), agenda, compras e outras listas, Em casa, anotações, contas, gastos, plano do mês, " +
+        "renda, bolsos, hábitos, metas, treino e dieta, rotina, remédios, carro, filmes, mural, votações, cômodos, avisos, planos pessoais e resumos. " +
+        "Comece por ver_perfil e ver_dia. Crie como 'só minha' a menos que a pessoa peça para a casa ver. Todo campo *_id aceita o id ou o nome; " +
+        "com mais de um parecido, o Homya devolve as opções: pergunte qual. Criar o que já existe igual não duplica (repetir=true força). " +
+        "Para várias coisas, use fazer_varios (até 20) em vez de muitas chamadas; listas longas têm pagina. " +
+        "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela. Editar e apagar: descreva o que vai mudar, espere o sim " +
+        "e só então mande confirmado=true. Em massa (3 ou mais), o Homya devolve uma prévia com código: mostre, espere o sim e mande o código. " +
+        "Ciclo, humor e remédio exigem o aceite de saúde feito no app. Responda em português.",
     });
   }
   if (method === "ping") return ok(id, {});
-  if (method === "tools/list") return ok(id, { tools: FERRAMENTAS });
+  // ?conjunto=essencial ou casa,financas,pessoal manda só parte dos blocos (menos tokens); sem ele, todos (o de sempre)
+  if (method === "tools/list") return ok(id, { tools: ferramentasDoConjunto(new URL(req.url).searchParams.get("conjunto")) });
   if (method !== "tools/call") return falha(id, -32601, "método desconhecido");
 
   const nome = typeof params?.name === "string" ? params.name : "";
-  if (!NOMES.has(nome)) return falha(id, -32602, "bloco desconhecido");
+  if (!NOMES_MCP.has(nome)) return falha(id, -32602, "bloco desconhecido");
+  // freio contra uma IA presa num laço (v223): até 120 chamadas por minuto; sem a função no banco, segue
+  const { data: livre, error: eRitmo } = await db.rpc("h2_ritmo", { p_max: 120 });
+  if (!eRitmo && livre === false) return ok(id, texto("Muitos pedidos ao Homya em 1 minuto. Espere um pouco e junte as ações em fazer_varios.", true));
   const args = (typeof params?.arguments === "object" && params.arguments !== null ? params.arguments : {}) as Json;
 
   // a casa: a única, ou a que a IA nomeou (com duas ou mais, nunca adivinha). O banco decide a casa pelo cabeçalho x-casa, como no app.
@@ -737,7 +749,7 @@ Deno.serve(async req => {
   const { data: h } = await naCasa.from("households").select("tz").eq("id", casa.id).maybeSingle();
   try {
     const tz = h?.tz || "America/Sao_Paulo";
-    return ok(id, await chamar({ db: naCasa, eu: user.id, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: clienteDo(token) }, nome, args));
+    return ok(id, await executar({ db: naCasa, eu: user.id, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: clienteDo(token) }, nome, args));
   } catch {
     return ok(id, texto("Algo falhou no Homya. Tente de novo em instantes.", true));
   }

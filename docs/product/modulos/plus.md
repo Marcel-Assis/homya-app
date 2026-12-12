@@ -109,7 +109,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/assinaturas.test.ts`, `__tests__/ficha-lojas.test.ts`, `__tests__/loja.test.ts`, `__tests__/mya-basica.test.ts`, `__tests__/perfil.test.ts`, `__tests__/plus-dois-planos.test.ts`, `__tests__/presente-acabando.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resultado-plus.test.ts`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/assinaturas.test.ts __tests__/ficha-lojas.test.ts __tests__/loja.test.ts __tests__/mya-basica.test.ts __tests__/perfil.test.ts __tests__/plus-dois-planos.test.ts __tests__/presente-acabando.test.ts __tests__/remedios.test.ts __tests__/resultado-plus.test.ts __tests__/uso.test.ts`.
+`__tests__/assinaturas.test.ts`, `__tests__/ficha-lojas.test.ts`, `__tests__/loja.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mya-basica.test.ts`, `__tests__/perfil.test.ts`, `__tests__/plus-dois-planos.test.ts`, `__tests__/presente-acabando.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resultado-plus.test.ts`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/assinaturas.test.ts __tests__/ficha-lojas.test.ts __tests__/loja.test.ts __tests__/mcp-casa.test.ts __tests__/mya-basica.test.ts __tests__/perfil.test.ts __tests__/plus-dois-planos.test.ts __tests__/presente-acabando.test.ts __tests__/remedios.test.ts __tests__/resultado-plus.test.ts __tests__/uso.test.ts`.
 
 ## Problemas conhecidos (13, das auditorias de 24/11)
 

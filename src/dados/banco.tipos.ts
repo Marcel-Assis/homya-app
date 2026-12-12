@@ -1089,6 +1089,30 @@ export type Database = {
           },
         ]
       }
+      h2_pedidos: {
+        Row: {
+          bloco: string
+          chave: string
+          created_at: string
+          owner_id: string
+          resposta: Json | null
+        }
+        Insert: {
+          bloco: string
+          chave: string
+          created_at?: string
+          owner_id?: string
+          resposta?: Json | null
+        }
+        Update: {
+          bloco?: string
+          chave?: string
+          created_at?: string
+          owner_id?: string
+          resposta?: Json | null
+        }
+        Relationships: []
+      }
       h2_registro: {
         Row: {
           alvo: string | null
@@ -1096,6 +1120,8 @@ export type Database = {
           bloco: string
           cliente: string
           created_at: string
+          desfazer: Json | null
+          desfeito_em: string | null
           id: string
           owner_id: string
           resumo: string
@@ -1106,6 +1132,8 @@ export type Database = {
           bloco: string
           cliente: string
           created_at?: string
+          desfazer?: Json | null
+          desfeito_em?: string | null
           id?: string
           owner_id?: string
           resumo: string
@@ -1116,6 +1144,8 @@ export type Database = {
           bloco?: string
           cliente?: string
           created_at?: string
+          desfazer?: Json | null
+          desfeito_em?: string | null
           id?: string
           owner_id?: string
           resumo?: string
@@ -4445,6 +4475,18 @@ export type Database = {
       }
       goal_owner: { Args: { p_goal: string }; Returns: boolean }
       goal_visible: { Args: { p_goal: string }; Returns: boolean }
+      h2_ritmo: { Args: { p_max?: number }; Returns: boolean }
+      h2_trocar_lista: {
+        Args: {
+          p_casa: string
+          p_entra: Json
+          p_lista: string
+          p_muda?: Json
+          p_privada?: boolean
+          p_sai: string[]
+        }
+        Returns: Json
+      }
       house_bills_due: {
         Args: { p_from: string; p_household: string; p_to: string }
         Returns: {

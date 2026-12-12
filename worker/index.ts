@@ -45,6 +45,7 @@ export default {
     }
     const destino = destinoDe(caminho);
     if (!destino) return env.ASSETS.fetch(req);
-    return fetch(await repassar(req, destino));
+    // o conector leva junto a consulta (?conjunto=essencial manda só parte dos blocos)
+    return fetch(await repassar(req, destino === MCP_SUPABASE ? destino + new URL(req.url).search : destino));
   },
 };
