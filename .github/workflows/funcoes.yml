@@ -1,7 +1,8 @@
 # Publica uma função do Supabase pelo GitHub (o merge NÃO publica as funções; a ferramenta do MCP não aguenta o homya-mcp inteiro).
 # Uso: Actions › Publicar função › Run workflow, só depois do ok do Gus ou do Marcel (publicar = produção).
 # Precisa do segredo SUPABASE_ACCESS_TOKEN (supabase.com › Account › Access tokens) em Settings › Secrets and variables › Actions.
-# Roda sempre a partir da main. Depois de publicar o homya-mcp, confere a descoberta (200) e o /chat sem login (401).
+# Roda sempre a partir da main. Depois de publicar o homya-mcp, confere a descoberta (200) e o /chat sem login (401); o homya-whatsapp
+# (piloto da Mya no WhatsApp), que a verificação sem token dá 403 e o POST sem assinatura dá 401.
 name: Publicar função
 on:
   workflow_dispatch:
@@ -9,7 +10,7 @@ on:
       funcao:
         description: Qual função
         type: choice
-        options: [homya-mcp, semana-ia]
+        options: [homya-mcp, semana-ia, homya-whatsapp]
         default: homya-mcp
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta o segredo SUPABASE_ACCESS_TOKEN"; exit 1; }
-          # as duas respondem sem o JWT do Supabase (a descoberta do OAuth e o chamado do cron com segredo próprio)
+          # as três respondem sem o JWT do Supabase (a descoberta do OAuth, o chamado do cron com segredo próprio e o webhook assinado da Meta)
           supabase functions deploy "${{ inputs.funcao }}" --project-ref "$PROJETO" --no-verify-jwt --use-api
       - name: Conferir o homya-mcp
         if: inputs.funcao == 'homya-mcp'
@@ -45,3 +46,11 @@ jobs:
           b=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' "$base/chat")
           echo "descoberta=$a chat sem login=$b"
           test "$a" = 200 && test "$b" = 401
+      - name: Conferir o homya-whatsapp
+        if: inputs.funcao == 'homya-whatsapp'
+        run: |
+          base="https://$PROJETO.supabase.co/functions/v1/homya-whatsapp"
+          a=$(curl -s -o /dev/null -w '%{http_code}' "$base/webhook?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=1")
+          b=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' "$base/webhook")
+          echo "verificação com token errado=$a post sem assinatura=$b"
+          test "$a" = 403 && test "$b" = 401

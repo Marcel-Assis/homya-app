@@ -8,6 +8,7 @@ Linha cheia: existe no código. Pontilhada: proposta. O rótulo é o ID em [inte
 
 ```mermaid
 flowchart LR
+  assistente["Mya, a IA do Homya (blocos, conector e chat)"]
   habitos_dieta["Dieta"]
   habitos_treino["Treino e luta"]
   habitos_estudo["Estudo e pomodoro"]
@@ -76,6 +77,7 @@ flowchart LR
   compras -->|I41| operacao
   agenda -->|I42| plataforma
   tarefas -->|I43| perfil
+  assistente -->|I44| operacao
 ```
 
 ## Imports entre módulos (estático)
@@ -93,7 +95,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **compras** | 73 |  | 27 | 2 | 5 | 5 | · | 11 | 1 | 3 | 1 |  |
 | **plus** | 43 |  | 7 | 4 |  | 6 | 1 | · | 1 |  |  |  |
 | **hoje** | 16 | 7 | 9 | 3 | 4 | 3 | 2 | 1 | · | 3 | 2 | 3 |
-| **assistente** | 41 | 1 | 9 | 2 | 2 | 4 | 1 | 8 | 2 | · |  |  |
+| **assistente** | 46 | 1 | 10 | 2 | 2 | 4 | 1 | 8 | 2 | · |  |  |
 | **gamificacao** | 16 |  | 9 | 7 | 12 |  |  | 2 | 1 |  | · |  |
 | **tarefas** | 17 | 4 | 6 | 3 | 5 |  | 2 | 4 | 7 |  |  | · |
 

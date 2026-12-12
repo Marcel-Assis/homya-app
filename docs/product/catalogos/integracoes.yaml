@@ -424,3 +424,15 @@ integracoes:
     como: tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema.
     verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]
+  - id: I44
+    nome: Mya no WhatsApp (piloto) fala com a WhatsApp Cloud API da Meta
+    origem: assistente
+    destino: operacao
+    estado: existente
+    como: 'A Edge Function homya-whatsapp recebe o webhook assinado da Meta, guarda na fila, trata com o motor da Mya (homya-mcp) usando o token delegado da pessoa e responde pela Cloud API (graph.facebook.com, /{phone-number-id}/messages). Piloto: só local, não publicado.'
+    falha: 'Meta fora ou recusou (fora da janela de 24 h, limite): a resposta não sai e o log guarda só o código; a mensagem da pessoa já foi tratada (sem repetir gravação).'
+    gatilho: 'Mensagem de texto ou toque em botão que a pessoa manda ao número do Homya (só conversa individual, dentro da janela de 24 h).'
+    offline: 'Sem a Meta, nada chega; o resto do app segue igual.'
+    desfazer: 'Depois de gravar, a resposta traz o botão Desfazer por 10 minutos (apaga o que foi criado, pelos blocos do motor).'
+    verificacao: {como: lido, gatilho: lido, falha: lido, offline: lido, desfazer: lido}
+    simbolos: [supabase/functions/homya-whatsapp/conversa.ts#receberWebhook, supabase/functions/homya-whatsapp/meta.ts#mensagemComBotoes]

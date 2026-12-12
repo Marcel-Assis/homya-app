@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/mya';
 import { useSeda } from '@/tema/TemaProvider';
 import { useJanelaPlanos, useTravas } from './Plus';
+import { MyaNoWhatsApp } from './MyaNoWhatsApp';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
@@ -274,6 +275,7 @@ export function SuaMya() {
       ) : (
         <BotaoSeda titulo="Usar esta Mya" onPress={usar} disabled={!mudou} />
       )}
+      <MyaNoWhatsApp />
       {planos.janela}
     </View>
   );

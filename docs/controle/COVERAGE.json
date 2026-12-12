@@ -2539,6 +2539,57 @@
   "vote_task_points": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "wa_contar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_desafio_criar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_desafio_ler": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_desafio_receber": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_entrada_fechar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_entrada_guardar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_entrada_pegar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_limpar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_proposta_criar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_proposta_fechar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_proposta_tomar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculo_achar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculo_ativar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculo_atualizar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculo_revogar": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculo_trocar_refresh": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "wa_vinculos_de": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
   "week_start_sp": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   }
@@ -2605,6 +2656,10 @@
    "justificativa": "Teste"
   },
   "__tests__/apoio/sentry.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apoio/whatsapp.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -3185,6 +3240,14 @@
    "justificativa": "Teste"
   },
   "__tests__/voltar-e-versao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/whatsapp-motor.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/whatsapp-piloto.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4431,6 +4494,12 @@
    "modulo": "habitos.treino",
    "funcionalidades": [
     "habitos.treino.luta"
+   ]
+  },
+  "src/components/eu/MyaNoWhatsApp.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.whatsapp"
    ]
   },
   "src/components/eu/NovaCasa.tsx": {
@@ -6225,6 +6294,12 @@
     "sync.versao"
    ]
   },
+  "src/dados/whatsapp.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.whatsapp"
+   ]
+  },
   "src/lib/caminho.ts": {
    "modulo": "shell",
    "funcionalidades": [
@@ -6374,16 +6449,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 188,
+   "total": 205,
    "ligados": 45,
-   "justificados": 118,
+   "justificados": 135,
    "soPeloModulo": 25,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 688,
-   "ligados": 426,
-   "justificados": 187,
+   "total": 693,
+   "ligados": 428,
+   "justificados": 190,
    "soPeloModulo": 75,
    "semClassificacao": 0
   }
