@@ -10,6 +10,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Bell, CalendarDays, Check, Clock, CreditCard, ShoppingBasket, Smartphone, Target, Users, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVidro } from '@/components/ui/Seda';
+import { Mya } from '@/components/ui/mya';
 import { ChaveSeda, DivisorSeda, FichasSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useAvisos } from '@/dados/avisos';
 import { useDados } from '@/dados/dados';
@@ -27,9 +28,11 @@ const DA_CATEGORIA: Record<string, [LucideIcon, string]> = {
   compras: [ShoppingBasket, 'Itens novos e compra feita'],
   metas: [Target, 'Resumo de segunda e desafio cumprido'],
   lembretes: [Clock, 'Prazos, documentos e sequência em risco'],
+  /* onde a IA aparece, a Mya (DEC-M-069), parada como nas listas */
+  mya: [(({ size }: { size?: number }) => <Mya tamanho={Number(size) || tam(20)} parada />) as unknown as LucideIcon, 'Uma ideia por dia, quando dá para resolver'],
 };
 /* a ordem da tela: tarefas e contas primeiro (o foco na casa) */
-const ORDEM = ['tarefas', 'contas', 'compras', 'metas', 'lembretes'];
+const ORDEM = ['tarefas', 'contas', 'compras', 'metas', 'lembretes', 'mya'];
 
 function Nota({ children }: { children: string }) {
   const { cores } = useSeda();

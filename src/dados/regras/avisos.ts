@@ -13,11 +13,13 @@ export const ABAS: Record<string, string> = {
   goals: '/eu',
   placar: '/casa',
   anotacoes: '/casa',
+  mya: '/pedir',
+  plus: '/eu/plus',
 };
 
 export type Destino = { rota: string; casa: string | null };
 
-export function destinoDoAviso(url: unknown): Destino {
+export function destinoDoAviso(url: unknown, vez = 'aviso'): Destino {
   if (typeof url !== 'string' || !url) return { rota: '/', casa: null };
   const q = url.includes('?') ? url.slice(url.indexOf('?') + 1).split('#')[0] : '';
   const p = new Map(
@@ -29,8 +31,12 @@ export function destinoDoAviso(url: unknown): Destino {
         return [decodeURIComponent(k), decodeURIComponent(v)] as [string, string];
       }),
   );
-  const casa = p.get('casa') || null;
-  return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa: casa && /^[0-9a-f-]{36}$/i.test(casa) ? casa : null };
+  const c = p.get('casa') || null, casa = c && /^[0-9a-f-]{36}$/i.test(c) ? c : null;
+  /* as ideias da Mya (DEC-M-108): abrem a conversa com o pedido pronto (vez: cada toque é um envio novo); no Grátis, o Plus */
+  const pedido = (p.get('pedido') ?? '').trim().slice(0, 300);
+  if (p.get('aba') === 'mya' && pedido)
+    return { rota: `/pedir?pedido=${encodeURIComponent(pedido)}&vez=${encodeURIComponent(vez)}${p.get('de') === 'eu' ? '&de=eu' : ''}`, casa };
+  return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa };
 }
 
 /* o código do aparelho que o serviço de avisos da Expo dá (o banco confere o mesmo formato em save_app_push) */
