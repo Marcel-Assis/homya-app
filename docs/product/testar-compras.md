@@ -17,8 +17,9 @@ poucos minutos.
 3. **Deixar o teste valer** só durante os testes: crie o segredo `REVENUECAT_ACEITA_SANDBOX` com o valor `1`. Sem ele, a compra de
    teste aparece no painel, mas não libera o Plus. **Apague esse segredo quando terminar.**
 4. **Contas de teste das lojas:**
-   - iPhone: App Store Connect › Usuários e acesso › Sandbox › criar um testador (um e-mail que não seja Apple ID). No iPhone:
-     Ajustes › App Store › Conta Sandbox › entrar com ele.
+   - iPhone pelo **TestFlight** (o jeito mais fácil): não precisa de conta Sandbox. Compre com o seu Apple ID de sempre: o TestFlight
+     já usa o ambiente de teste, não cobra nada e a assinatura se renova sozinha mais rápido (cerca de 1 vez por dia, por até 6 vezes).
+     A opção "Conta Sandbox" em Ajustes › App Store só aparece em iPhone ligado a um Mac com Xcode (modo desenvolvedor); não use.
    - Android: Play Console › Configuração › Teste de licença › pôr o e-mail do Google do celular de teste. O app precisa vir da
      Play (teste fechado ou interno), não de um arquivo instalado à mão.
 5. Entre no Homya com uma conta que **não** tenha Plus dado pelo painel (o Plus do painel, enquanto vale, manda mais que a loja).
