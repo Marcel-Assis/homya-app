@@ -43,13 +43,13 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 nao-verificado (critér
 | `I17` | carro → dinheiro | existente | Abastecimentos e gastos do carro entram no mês (carroNoMes); o gasto vencido aparece no Hoje e "feito" grava pelo carroFeito. |
 | `I18` | carro → tarefas | existente | proximaVez e carroVence calculam o próximo gasto por data ou km estimado; o Hoje mostra o que venceu (carroNoHoje). Não cria tarefa sozinho. |
 
-## Código (6 arquivos, 1734 linhas)
+## Código (6 arquivos, 1732 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/dinheiro/Carro.tsx` | 702 | As janelas do carro (js/carro.js do PWA): | JanelaCadastro, JanelaAbastecer, Abastecer, JanelaVerba, JanelaKm, JanelaItem |
+| `src/components/dinheiro/Carro.tsx` | 700 | As janelas do carro (js/carro.js do PWA): | JanelaCadastro, JanelaAbastecer, Abastecer, JanelaVerba, JanelaKm, JanelaItem |
 | `src/dados/regras/carro.ts` | 312 | O carro em Finanças, sem tela (js/carro.js do PWA): | carroDe, logs, historico, itensDo, valorDoItem, kmAgora, proximaVez, carroVence, carroNoMes, COMBUSTIVEIS, unidade, palavraUnidade, nomeCombustivel, PERIODOS, … |
 | `src/app/(abas)/carro.tsx` | 275 | O carro (ou a moto), aberto pelo atalho Carro de Finanças (a janela do carro em js/carro.js do PWA). | CarroTela |
 | `src/components/dinheiro/CadastrarCarro.tsx` | 234 | "Cadastrar o carro" (Gus, 31/10): | CadastrarCarro |

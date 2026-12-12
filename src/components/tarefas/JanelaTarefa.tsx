@@ -166,6 +166,10 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   });
   /* como vai ficar ao salvar: o form com o que foi escrito no nome (as pílulas mostram isso) */
   const vf = escrita ? comEscrita(f, escrita) : f;
+  /* escolher numa pílula usa antes o que foi escrito (limpa o nome, como o antigo "Usar"), e a escolha vale por cima dele */
+  const consumir = () => {
+    if (escrita) setF(x => comEscrita(x, escrita));
+  };
   const gravar = () => {
     if (escrita) {
       const g = comEscrita(f, escrita);
@@ -304,7 +308,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                   { v: 'escolher', titulo: 'Escolher dia' },
                 ]}
                 valor={f.dia}
-                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
+                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
               />
             ),
           },
@@ -319,7 +323,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                 rotulo="Hora"
                 opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
                 valor={lerHora(f.hora) || 'sem'}
-                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
+                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
               />
             ),
           },
@@ -340,7 +344,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                   { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
                 ]}
                 valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
-                aoEscolher={v => (fechar(), escolherRepete(v))}
+                aoEscolher={v => (fechar(), consumir(), escolherRepete(v))}
               />
             ),
           },
@@ -359,7 +363,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                       { v: 'eu', titulo: 'Só eu' },
                     ]}
                     valor={f.soEu ? 'eu' : 'casa'}
-                    aoEscolher={v => (fechar(), mudar({ soEu: v === 'eu' }))}
+                    aoEscolher={v => (fechar(), consumir(), mudar({ soEu: v === 'eu' }))}
                     nota="Só eu: só você vê e não conta pontos para a casa."
                   />
                 ),
@@ -383,7 +387,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                       { v: '', titulo: 'Qualquer um' },
                     ]}
                     valor={revezando && f.repete ? 'rev' : f.quem}
-                    aoEscolher={v => (fechar(), escolherQuem(v))}
+                    aoEscolher={v => (fechar(), consumir(), escolherQuem(v))}
                   />
                 ),
               }

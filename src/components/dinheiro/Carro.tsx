@@ -321,7 +321,6 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
         ]}
       />
       <MaisOpcoes
-        key={erro?.campo === 'km' ? 'aberta' : 'fechada'}
         resumo={cheio ? `Km do painel, para medir o km por ${uw}` : 'Km do painel'}
         valor={km.trim() ? `${km} km` : undefined}
         aberta={erro?.campo === 'km'}>
@@ -614,7 +613,6 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
         ]}
       />
       <MaisOpcoes
-        key={erros.km || erros.data || erros.valor ? 'com-erro' : 'detalhes'}
         resumo={it ? 'A cada quantos km' : 'Km, última vez e quanto custou'}
         valor={km.trim() ? `${km} km` : undefined}
         aberta={!!(erros.km || erros.data || erros.valor)}>

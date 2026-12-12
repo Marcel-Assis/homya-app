@@ -608,7 +608,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
 
       {/* formulários simples (Gus 12/12/2026, DEC-M-116): à vista só o essencial do tipo; o nome pronto, os ajustes do tipo, o porquê,
           a cor e quem vê ficam em Mais detalhes (abre sozinho quando o erro é de um campo dali) */}
-      <MaisOpcoes key={erroOculto ? 'com-erro' : 'detalhes'} resumo={resumoDetalhes} aberta={erroOculto}>
+      <MaisOpcoes resumo={resumoDetalhes} aberta={erroOculto}>
       {pronto ? nomeCampo : null}
       {kind === 'habit' ? (
         <>

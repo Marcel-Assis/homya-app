@@ -124,8 +124,8 @@
 | `JanelaHumor` | `src/components/eu/EspacoSeda.tsx:235` | `habitos.seda` |
 | `JanelaInstalar` | `src/components/hoje/Instalar.tsx:69` | `hoje.instalar` |
 | `JanelaItem` | `src/components/compras/Item.tsx:19` | `compras.lista.item` |
-| `JanelaItem` | `src/components/dinheiro/Carro.tsx:506` | `carro.gastos` |
-| `JanelaKm` | `src/components/dinheiro/Carro.tsx:457` | `carro.km` |
+| `JanelaItem` | `src/components/dinheiro/Carro.tsx:505` | `carro.gastos` |
+| `JanelaKm` | `src/components/dinheiro/Carro.tsx:456` | `carro.km` |
 | `JanelaLancar` | `src/components/dinheiro/Guardar.tsx:242` | `dinheiro.guardar` |
 | `JanelaLeitura` | `src/components/eu/EspacoSeda.tsx:184` | `habitos.seda` |
 | `JanelaLimite` | `src/components/dinheiro/Plano.tsx:196` | `dinheiro.plano` |
@@ -154,7 +154,7 @@
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
 | `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:83` | `tarefas.criar` |
-| `JanelaVerba` | `src/components/dinheiro/Carro.tsx:363` | `carro.verba` |
+| `JanelaVerba` | `src/components/dinheiro/Carro.tsx:362` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarCasa` | `src/components/casa/MontarCasa.tsx:32` | `casa.montar` |
 | `MontarMes` | `src/components/dinheiro/MontarMes.tsx:33` | `dinheiro.montarmes` |
