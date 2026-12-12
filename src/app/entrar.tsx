@@ -185,6 +185,8 @@ export default function Entrar() {
           paddingBottom: insets.bottom + 32,
           paddingHorizontal: computador ? Math.max(16, (janela - LARGURA_DA_ENTRADA) / 2) : 16,
           flexGrow: 1,
+          /* a primeira tela fica no meio, sem o vão entre os botões e as promessas (Gus 12/12/2026: "tem muito espaço vazio") */
+          justifyContent: !confirmar && !comEmail ? 'center' : undefined,
         }}>
         {!confirmar && !comEmail ? (
           <View className="mb-6">
@@ -307,9 +309,8 @@ export default function Entrar() {
               </Texto>
             ) : null}
             <Botao titulo="Continuar com e-mail" tipo="suave" icone={Mail} onPress={() => setComEmail(true)} className="mt-3" />
-            {/* as promessas de privacidade, curtas, perto do polegar (eram a primeira tela; Gus 10/12/2026) */}
-            <View className="min-h-8 flex-1" />
-            <View className="flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
+            {/* as promessas de privacidade, curtas, logo abaixo dos botões (eram a primeira tela; Gus 10/12/2026) */}
+            <View className="mt-8 flex-row gap-2" accessible accessibilityLabel="O seu fica só com você. Sem anúncios. Leve ou apague tudo.">
               {PROMESSAS.map(([icone, t]) => (
                 <View key={t} className="flex-1 items-center gap-1.5">
                   <Icone icone={icone} tamanho={20} cor="muted-foreground" />
