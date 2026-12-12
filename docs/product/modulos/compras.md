@@ -159,7 +159,7 @@ Estado das regras das 23 funcionalidades: 1 nos-filhos, 18 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (37 arquivos, 7065 linhas)
+## Código (37 arquivos, 7071 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -173,7 +173,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Outras.tsx` | 336 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Registrar.tsx` | 304 | Registrar compra (Gus 01/11): | JanelaRegistrar |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
-| `src/app/(abas)/historico.tsx` | 275 | Histórico (Compras › Histórico e preços): | Historico |
+| `src/app/(abas)/historico.tsx` | 281 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/NotaFiscal.tsx` | 275 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |

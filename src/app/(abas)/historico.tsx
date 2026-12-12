@@ -6,7 +6,7 @@
    comparação, a rosca, onde sai mais barato e o ↑/↓ ficam no Plus (Gus, 25/10), com a linha do Plus no lugar. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
+import { ChartLine, ChartPie, History, Search, Store } from 'lucide-react-native';
 
 import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, AbasSeda, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -172,6 +172,12 @@ export default function Historico() {
           )
         ) : (
           <>
+            {/* o ritmo de compra mora aqui desde que saiu da aba Compras (telas enxutas, DEC-M-120) */}
+            {!busca ? (
+              <Grupo>
+                <Linha icone={History} titulo="De quanto em quanto tempo" detalhe="quanto dura cada coisa" aoTocar={() => router.push('/compras/ritmo')} />
+              </Grupo>
+            ) : null}
             {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
             {!busca && lojas.linhas.length >= 2 ? (
               <PreviaPlus titulo="Veja onde sai mais barato com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">

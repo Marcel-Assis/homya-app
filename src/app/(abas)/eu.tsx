@@ -31,7 +31,7 @@ import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
-import { aba, emDia } from '@/dados/regras/habitos/progresso';
+import { aba, noAlvo } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
@@ -118,8 +118,9 @@ export default function Eu() {
   /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
   const humorAtivo = A?.aneis.find(g => g.kind === 'mood') ?? null;
   const lista = A ? naListaDoEspaco(A.aneis) : [];
-  const emDiaHoje = ctx ? lista.filter(g => emDia(g, ctx)) : [];
-  const faltam = ctx ? lista.filter(g => !emDia(g, ctx)) : lista;
+  /* recolhe só o que bateu a meta; o que está no ritmo mas não acabou segue à vista, com o registro rápido (DEC-M-120) */
+  const emDiaHoje = ctx ? lista.filter(g => noAlvo(g, ctx)) : [];
+  const faltam = ctx ? lista.filter(g => !noAlvo(g, ctx)) : lista;
   const linhaDoEspaco = (g: Habito, i: number) => (
     <View key={g.id}>
       {i ? <DivisorSeda /> : null}
@@ -173,7 +174,7 @@ export default function Eu() {
 
         {comIA && computador ? <CartaoSugestaoIA tela="pessoal" /> : null}
 
-        {/* só o que falta hoje à vista; o que já está em dia (feito hoje ou com a meta da semana batida) recolhe numa linha
+        {/* só o que falta hoje à vista; o que já bateu a meta (do dia, da semana ou do mês) recolhe numa linha
             embaixo (DEC-M-120, Gus 12/12/2026) */}
         {A && ctx && lista.length ? (
           <AlvoPasseio nome="eu.outra">
@@ -182,7 +183,7 @@ export default function Eu() {
             {faltam.length && emDiaHoje.length ? (
               <>
                 <LinhaRecolhida
-                  titulo={`${emDiaHoje.length === 1 ? '1 feito hoje' : `${emDiaHoje.length} feitos hoje`}: ${emDiaHoje.map(g => g.title).join(', ')}`}
+                  titulo={`${emDiaHoje.length === 1 ? '1 feito' : `${emDiaHoje.length} feitos`}: ${emDiaHoje.map(g => g.title).join(', ')}`}
                   aberta={verFeitos}
                   aoTocar={() => setVerFeitos(v => !v)}
                   rotulo={`${emDiaHoje.length} em dia hoje. ${verFeitos ? 'Esconder' : 'Mostrar'}`}

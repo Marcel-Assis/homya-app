@@ -755,7 +755,8 @@ export default function Financas() {
                   (verTodosAcertos ? dividas : minhasDividas).map(linhaDivida)
                 ) : (
                   <View style={s.valorLinha}>
-                    <Text style={[s.valor, { color: cores.texto }]}>Ninguém deve nada</Text>
+                    {/* sem acerto seu, mas com acerto entre outros moradores: não dizer que ninguém deve */}
+                    <Text style={[s.valor, { color: cores.texto }]}>{dividas.length ? 'Nada seu para acertar' : 'Ninguém deve nada'}</Text>
                     <Pilula tom="ok">em dia</Pilula>
                   </View>
                 )}
