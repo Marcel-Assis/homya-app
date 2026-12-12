@@ -131,15 +131,16 @@ export function FolhaFecharODia({
   }, [aberta]);
   const total = feitas + itens.length;
   const fechar = () => {
-    /* o que ficou sem marcar e é tarefa vai para amanhã; a conta, a etapa e a refeição ficam como estão */
-    const resto = itens.filter((i): i is Extract<ItemHoje, { tipo: 'tarefa' }> => i.tipo === 'tarefa');
-    resto.forEach(i => aoAdiar(i.t));
+    /* o que ficou sem marcar e é tarefa vai para amanhã, também as de dentro de um bloco que ainda estão abertas;
+       a conta, a etapa e a refeição ficam como estão */
+    const resto = itens.flatMap(i => (i.tipo === 'tarefa' ? [i.t] : i.tipo === 'bloco' ? i.dentro : []));
+    resto.forEach(t => aoAdiar(t));
     const dia = hojeStr(), n = movidas.length + resto.length;
     mudar(d => ({ ...d, perfil: { ...d.perfil, fechados: [...(d.perfil.fechados ?? []).filter(f => f[0] !== dia), [dia, feitas, n]] } }));
     chamarFuncao('close_day', { p_day: dia, p_done: feitas, p_moved: n }, null);
     aoFechar();
   };
-  const tarefasNoResto = itens.some(i => i.tipo === 'tarefa');
+  const tarefasNoResto = itens.some(i => i.tipo === 'tarefa' || (i.tipo === 'bloco' && i.dentro.length > 0));
   return (
     <FolhaSeda aberta={aberta} titulo="Fechar o dia" aoFechar={aoFechar}>
       <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
