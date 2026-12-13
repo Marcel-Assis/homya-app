@@ -200,7 +200,7 @@
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
 | `PaginaDaLiga` | `src/components/casa/Liga.tsx:32` | `gamificacao.liga` |
 | `PaginaDaNota` | `src/components/casa/Notas.tsx:112` | `notas` |
-| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:37` | `dinheiro.dividas-rota` |
+| `PaginaDividas` | `src/app/(abas)/financas/dividas.tsx:38` | `dinheiro.dividas-rota` |
 | `PaginaDividir` | `src/components/dinheiro/Dividir.tsx:115` | `dinheiro.contas.dividir` |
 | `PaginaDividirGasto` | `src/components/dinheiro/Dividir.tsx:432` | `dinheiro.contas.dividir` |
 | `PaginaDoFilme` | `src/components/casa/Filmes.tsx:52` | `filmes` |

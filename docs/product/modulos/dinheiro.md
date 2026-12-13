@@ -226,20 +226,20 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (64 arquivos, 14839 linhas)
+## Código (64 arquivos, 14852 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1823 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/app/(abas)/financas.tsx` | 1005 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 1006 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
 | `src/dados/regras/dinheiro.ts` | 646 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 505 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
-| `src/app/(abas)/financas/dividas.tsx` | 388 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
+| `src/app/(abas)/financas/dividas.tsx` | 391 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
 | `src/app/(abas)/plano.tsx` | 353 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 348 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/dados/financas.ts` | 342 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas, useCalendario |
@@ -252,7 +252,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
 | `src/components/dinheiro/MontarLimites.tsx` | 249 | Montar os limites (Gus 12/12/2026 13:15Z a 13:19Z: | MontarLimites |
 | `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
-| `src/components/dinheiro/ResumoDoPlus.tsx` | 224 | O dinheiro da pessoa como vitrine do Plus (Gus 12/12/2026 11:42, prints v4-pagina-do-plus e v5-financas-no-gr… | EXEMPLO_DO_DINHEIRO, useResumoDoDinheiro, CartaoLivreDasDividas, CartaoSeuPlano, BlocoDoDinheiroNoPlus, MarcaDeExemplo |
+| `src/components/dinheiro/ResumoDoPlus.tsx` | 230 | O dinheiro da pessoa como vitrine do Plus (Gus 12/12/2026 11:42, prints v4-pagina-do-plus e v5-financas-no-gr… | EXEMPLO_DO_DINHEIRO, useResumoDoDinheiro, CartaoLivreDasDividas, CartaoSeuPlano, BlocoDoDinheiroNoPlus, useLivreDasDividas, MarcaDeExemplo |
 | `src/dados/regras/dinheiroSeda.ts` | 197 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
 | `src/app/(abas)/financas/imprevisto.tsx` | 188 | Aconteceu um imprevisto (Finanças completa, lote 3, tela c2 aprovada pelo Gus em 12/12/2026). | PaginaImprevisto |
