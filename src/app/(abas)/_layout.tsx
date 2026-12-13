@@ -124,6 +124,9 @@ export default function Abas() {
             <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
             <Tabs.Screen name="compras/ritmo/index" options={{ title: 'De quanto em quanto tempo' }} />
             <Tabs.Screen name="compras/ritmo/[k]" options={{ title: 'De quanto em quanto tempo' }} />
+            <Tabs.Screen name="compras/cardapio/index" options={{ title: 'Cardápio da semana' }} />
+            <Tabs.Screen name="compras/cardapio/[id]" options={{ title: 'Receita' }} />
+            <Tabs.Screen name="compras/cardapio/passos/[id]" options={{ title: 'Passo a passo' }} />
             <Tabs.Screen name="eu/semana" options={{ title: 'Sua semana' }} />
             <Tabs.Screen name="eu/listas" options={{ title: 'Minhas listas' }} />
             <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} />

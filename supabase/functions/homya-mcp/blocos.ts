@@ -2421,6 +2421,64 @@ FERRAMENTAS.push(
     annotations: DESTRUTIVO,
   },
   {
+    name: 'ver_receitas',
+    title: 'Ver receitas e cardápio',
+    description: 'As receitas da casa (e as só da pessoa) e o cardápio dos próximos 7 dias (o prato de cada dia e refeição, quem cozinha, se já comeram).',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'salvar_receita',
+    title: 'Salvar receita',
+    description:
+      'Salva uma receita no Cardápio da semana (em Compras), ou muda uma que já existe (receita_id, de ver_receitas: só o que mandar muda). ' +
+      'itens: o que vai, um por linha, COM a quantidade na frente ("600 g de peito de frango", "1 creme de leite"), com o mesmo nome que a casa compra. ' +
+      'passos: o passo a passo, um passo curto por item, na ordem, com o tempo quando houver ("Refogue a cebola por 3 minutos"). ' +
+      'kcal: de UMA porção (estimativa). Para achar receitas, pode pesquisar; ao trocar um ingrediente, mande a lista de itens inteira de novo. ' +
+      'Por padrão é da casa; so_minha=true só a pessoa vê.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        receita_id: { type: 'string', description: 'para mudar uma receita que já existe' },
+        titulo: { type: 'string', maxLength: 80 },
+        itens: { type: 'array', items: { type: 'string', maxLength: 80 }, minItems: 1, maxItems: 40 },
+        porcoes: { type: 'integer', minimum: 1, maximum: 50 },
+        minutos: { type: 'integer', minimum: 1, maximum: 1440 },
+        kcal: { type: 'integer', minimum: 0, maximum: 5000, description: 'kcal de uma porção' },
+        passos: { type: 'array', items: { type: 'string', maxLength: 300 }, maxItems: 30 },
+        so_minha: SIM_NAO,
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'por_no_cardapio',
+    title: 'Pôr no cardápio',
+    description:
+      'Põe um prato num dia do cardápio (refeicao: jantar, almoco, cafe ou lanche; padrão jantar), pela receita (receita_id) ou só pelo nome (titulo). ' +
+      'Troca o que já estava naquele dia e refeição. Para montar a semana, use fazer_varios ou proponha um por dia.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        refeicao: { type: 'string', enum: ['jantar', 'almoco', 'cafe', 'lanche'] },
+        receita_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 80 },
+      },
+      required: ['dia'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_receita',
+    title: 'Apagar receita',
+    description: 'Apaga uma receita (os dias do cardápio com ela ficam só com o nome). Pegue o id em ver_receitas. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { receita_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['receita_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
     name: 'ver_remedios',
     title: 'Ver remédios',
     description: 'Mostra os remédios que a pessoa cadastrou: horários, dose e até quando.',
@@ -2515,6 +2573,7 @@ const saida6: Record<string, Json> = {
   ver_outras_listas: obj({ listas: lista(obj({ lista: S, itens: lista(S) }, ['lista', 'itens'])) }, ['listas']),
   ver_mural: obj({ recados: lista(obj({ id: S, de: S, texto: S, dia: S, seu: B }, ['id', 'texto'])) }, ['recados']),
   ver_filmes: obj({ para_ver: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])), vistos: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])) }, ['para_ver', 'vistos']),
+  ver_receitas: obj({ receitas: lista(obj({ id: S, nome: S, itens: lista(S), porcoes: NN, minutos: NN, kcal: NN, so_minha: B }, ['id', 'nome'])), cardapio: lista(obj({ dia: S, refeicao: S, prato: S, receita_id: SN, comeram: B }, ['dia', 'refeicao', 'prato'])) }, ['receitas', 'cardapio']),
   ver_remedios: obj({ remedios: lista(obj({ id: S, nome: S, dose: S, horarios: lista(S), dias_da_semana: { type: ['array', 'null'], items: N }, ate: SN, so_minha: B }, ['id', 'nome', 'horarios'])) }, ['remedios']),
   ver_carro: obj({ carros: lista(obj({ id: S, nome: S, abastecimentos: lista(obj({ id: S, dia: S, valor: N, preco_litro: N, combustivel: S, km: NN }, ['id', 'dia', 'valor'])) }, ['id', 'nome'])) }, ['carros']),
 };
@@ -2711,6 +2770,47 @@ export const linhaFilme = (f: { titulo: string; ano: number | null; jaVi: boolea
 /** Marcar visto (hoje, com a pessoa entre quem viu) ou voltar para "Para ver" (o naoVisto do app). */
 export const vistoDoFilme = (visto: boolean, watchedBy: string[] | null, eu: string, hoje: string) =>
   visto ? { watched_on: hoje, watched_by: [...new Set([...(watchedBy ?? []), eu])].slice(0, 12) } : { watched_on: null, watched_by: [], session_at: null };
+
+/* ---------- receita e cardápio (v228): as mesmas regras do app (src/dados/regras/cardapio.ts) ---------- */
+export type NovaReceita = { title?: string; items?: string[]; servings?: number | null; minutes?: number | null; kcal?: number | null; steps?: string | null; private?: boolean };
+const inteiroEntre = (v: unknown, a: number, b: number) => (Number.isInteger(v) && (v as number) >= a && (v as number) <= b ? (v as number) : null);
+/** salvar_receita: só o que veio (para mudar); novo = precisa de nome e do que vai. Os passos viram uma linha cada (o app numera). */
+export function lerReceita(a: Json, novo: boolean): NovaReceita | Erro {
+  const r: NovaReceita = {};
+  if (typeof a.titulo === 'string') {
+    const t = a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!t) return { erro: 'Dê o nome da receita.' };
+    r.title = t;
+  }
+  if (Array.isArray(a.itens)) {
+    const it = a.itens.filter((x): x is string => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean).slice(0, 40);
+    if (!it.length) return { erro: 'Escreva o que vai na receita, um por linha.' };
+    r.items = it;
+  }
+  if ('porcoes' in a) r.servings = inteiroEntre(a.porcoes, 1, 50);
+  if ('minutos' in a) r.minutes = inteiroEntre(a.minutos, 1, 1440);
+  if ('kcal' in a) r.kcal = inteiroEntre(a.kcal, 0, 5000);
+  if (Array.isArray(a.passos)) {
+    const ps = a.passos.filter((x): x is string => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').replace(/^\s*\d{1,2}\s*[.)\-–:]\s*/, '').trim().slice(0, 300)).filter(Boolean).slice(0, 30);
+    r.steps = ps.length ? ps.join('\n').slice(0, 4000) : null;
+  }
+  if (typeof a.so_minha === 'boolean') r.private = a.so_minha;
+  if (novo && (!r.title || !r.items)) return { erro: 'Para salvar uma receita nova, mande o nome (titulo) e o que vai (itens).' };
+  if (!novo && !Object.keys(r).length) return { erro: 'Diga o que mudar na receita.' };
+  return r;
+}
+export const REFEICOES_CARDAPIO = ['jantar', 'almoco', 'cafe', 'lanche'] as const;
+/** por_no_cardapio: o dia (de hoje a 60 dias), a refeição e a receita ou o nome. */
+export function lerPrato(a: Json, hoje: string): { dia: string; refeicao: string; receitaId: string | null; titulo: string | null } | Erro {
+  const dia = typeof a.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.dia) ? a.dia : '';
+  if (!dia) return { erro: 'Mande o dia em AAAA-MM-DD.' };
+  if (dia < somarDias(hoje, -7) || dia > somarDias(hoje, 60)) return { erro: 'O cardápio vai de uma semana atrás até 60 dias para frente.' };
+  const refeicao = typeof a.refeicao === 'string' && (REFEICOES_CARDAPIO as readonly string[]).includes(a.refeicao) ? a.refeicao : 'jantar';
+  const receitaId = lerId(a.receita_id);
+  const titulo = typeof a.titulo === 'string' ? a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80) || null : null;
+  if (!receitaId && !titulo) return { erro: 'Diga a receita (receita_id) ou o nome do prato (titulo).' };
+  return { dia, refeicao, receitaId, titulo };
+}
 
 /* ---------- remédio: as mesmas linhas do app (src/dados/regras/remedios.ts, linhasDoRemedio), uma tarefa por horário ---------- */
 export type NovoRemedio = { nome: string; dose: string; horarios: string[]; semana: number[] | null; inicio: string; ate: string | null; soMinha: boolean };

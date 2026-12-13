@@ -14,13 +14,13 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (184 arquivos, 17511 linhas)
+## Código (185 arquivos, 17637 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `__tests__/homya2-blocos.test.ts` | 1097 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/homya2-blocos.test.ts` | 1099 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
 | `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
 | `__tests__/mcp-nucleo.test.ts` | 486 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
@@ -54,13 +54,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
+| `__tests__/cardapio.test.ts` | 124 | O cardápio da semana (v228, Gus 13/12/2026): |  |
 | `testes-web/telas.js` | 123 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
 | `__tests__/analise-habito.test.ts` | 122 | A análise de cada hábito e o painel da semana (Gus 10/12/2026, DEC-M-063): |  |
 | `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
 | `__tests__/liga-mensal.test.ts` | 121 | A liga mensal (Gus, 01/11): |  |
 | `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
-| `__tests__/redesenho-etapa1.test.ts` | 118 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
-| … | | +144 arquivos | |
+| … | | +145 arquivos | |
 
 ## Testes
 

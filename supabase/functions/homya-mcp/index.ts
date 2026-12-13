@@ -416,6 +416,17 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if (nome === "marcar_filme_visto") return { bloco: "marcar_filme_visto", args: { filme_id: id, visto: !!m.watched_on } };
       return { bloco: "adicionar_filme", args: { titulo: m.title, ...(m.year ? { ano: m.year } : {}), ja_vi: !!m.watched_on } };
     }
+    case "salvar_receita": case "apagar_receita": {
+      const id = lerId(a.receita_id);
+      if (nome === "salvar_receita" && !id) return criado("apagar_receita", "receita_id");
+      const { data: r } = id ? await c.db.from("recipes").select("title,items,servings,minutes,kcal,steps,private").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!r) return null;
+      const tudo: Json = {
+        titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), ...(r.minutes ? { minutos: r.minutes } : {}),
+        ...(r.kcal != null ? { kcal: r.kcal } : {}), ...(r.steps ? { passos: String(r.steps).split("\n").filter(Boolean) } : {}), so_minha: !!r.private,
+      };
+      return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
+    }
     case "criar_remedio": return criado("apagar_remedio", "remedio_id");
     case "apagar_remedio": {
       const g = lerId(a.remedio_id);
@@ -637,7 +648,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
           : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"]
           : "habito_id" in p.args ? ["goals", "title", "habito_id"] : "entrada_id" in p.args ? ["income_extras", "title", "entrada_id"]
           : "recado_id" in p.args ? ["house_posts", "body", "recado_id"] : "filme_id" in p.args ? ["movies", "title", "filme_id"]
-          : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
+          : "receita_id" in p.args ? ["recipes", "title", "receita_id"] : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
         const id = campo ? lerId(p.args[campo]) : null;
         if (!tabela || !id) return p;
         // o remédio é o grupo dos horários (opts.rem.g), não o id de uma tarefa

@@ -42,6 +42,8 @@ export const TABELA_PARTES: Record<string, string[]> = {
   habit_duos: ['duplas'],
   notes: ['notas'],
   movies: ['filmes'],
+  recipes: ['cardapio'], // o cardápio da semana (v228)
+  meals: ['cardapio'],
   movie_people: ['pessoasFilmes'],
   templates: ['modelosTarefa'],
   /* não é tabela: preferências da pessoa (get_prefs, get_orders, o plano) */

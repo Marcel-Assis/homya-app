@@ -5,7 +5,7 @@ import {
   lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
   lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
-  lerRecado, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
+  lerRecado, lerReceita, lerPrato, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
   blocosDaRotina, comodosDaCasa, nomeDoComodo, type Comodo, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
@@ -1085,6 +1085,63 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("Filme não encontrado (só quem pôs tira): veja em ver_filmes.", true);
       await registrar(c, nome, `Tirou "${data[0].title}"`, "movies", id);
       return texto(`"${data[0].title}" saiu da lista.`);
+    }
+    case "ver_receitas": {
+      const [r, p] = await Promise.all([
+        c.db.from("recipes").select("id,title,items,servings,minutes,kcal,private").eq("household_id", c.casa).order("created_at").limit(300),
+        c.db.from("meals").select("day,meal,title,recipe_id,eaten").eq("household_id", c.casa).gte("day", c.hoje).lte("day", somarDias(c.hoje, 6)).order("day").limit(100),
+      ]);
+      if (r.error || p.error) return texto("Não deu para ler as receitas agora.", true);
+      const receitas = (r.data ?? []).map(x => ({ id: x.id, nome: x.title, itens: (x.items ?? []) as string[], porcoes: x.servings, minutos: x.minutes, kcal: x.kcal, so_minha: !!x.private }));
+      const cardapio = (p.data ?? []).map(x => ({ dia: String(x.day).slice(0, 10), refeicao: x.meal, prato: x.title, receita_id: x.recipe_id, comeram: !!x.eaten }));
+      const linhas = [
+        receitas.length ? `Receitas (${receitas.length}): ${receitas.map(x => `${x.nome} [${x.id}]`).join("; ")}` : "Nenhuma receita salva ainda.",
+        cardapio.length ? `Cardápio dos próximos 7 dias: ${cardapio.map(x => `${dm(x.dia)} ${x.refeicao}: ${x.prato}${x.comeram ? " (comeram)" : ""}`).join("; ")}` : "Nada no cardápio dos próximos 7 dias.",
+      ];
+      return dados(linhas.join("\n"), { receitas, cardapio });
+    }
+    case "salvar_receita": {
+      const id = a.receita_id === undefined ? null : lerId(a.receita_id);
+      if (a.receita_id !== undefined && !id) return texto("receita_id inválido: pegue o id em ver_receitas.", true);
+      const r = lerReceita(a, !id);
+      if ("erro" in r) return texto(r.erro, true);
+      if (id) {
+        const { data, error } = await c.db.from("recipes").update(r).eq("id", id).eq("household_id", c.casa).select("title");
+        if (error || !data?.length) return texto("Receita não encontrada (a só de outra pessoa não dá para mudar): veja em ver_receitas.", true);
+        await registrar(c, nome, `Mudou a receita "${data[0].title}"`, "recipes", id);
+        return texto(`Receita "${data[0].title}" mudada.`);
+      }
+      const { data, error } = await c.db.from("recipes").insert({ ...r, household_id: c.casa, created_by: c.eu }).select("id").single();
+      if (error) return texto("O Homya recusou a receita.", true);
+      await registrar(c, nome, `Salvou a receita "${r.title}"`, "recipes", data.id);
+      return texto(`Receita "${r.title}" salva no Cardápio da semana, em Compras.`);
+    }
+    case "por_no_cardapio": {
+      const p = lerPrato(a, c.hoje);
+      if ("erro" in p) return texto(p.erro, true);
+      let titulo = p.titulo, priv = false;
+      if (p.receitaId) {
+        const { data: r } = await c.db.from("recipes").select("title,private").eq("id", p.receitaId).eq("household_id", c.casa).maybeSingle();
+        if (!r) return texto("Receita não encontrada: veja em ver_receitas.", true);
+        titulo = r.title;
+        priv = !!r.private;
+      }
+      const linha = { title: titulo!, recipe_id: p.receitaId, private: priv, eaten: false };
+      const { data: ja } = await c.db.from("meals").select("id").eq("household_id", c.casa).eq("day", p.dia).eq("meal", p.refeicao).order("created_at").limit(1);
+      const r = ja?.length
+        ? await c.db.from("meals").update(linha).eq("id", ja[0].id).select("id").single()
+        : await c.db.from("meals").insert({ ...linha, household_id: c.casa, day: p.dia, meal: p.refeicao, cook: c.eu, created_by: c.eu }).select("id").single();
+      if (r.error) return texto("O Homya recusou o prato.", true);
+      await registrar(c, nome, `Pôs "${titulo}" no ${p.refeicao} de ${dm(p.dia)}`, "meals", ja?.length ? undefined : r.data.id);
+      return texto(`"${titulo}" no cardápio de ${dm(p.dia)}.`);
+    }
+    case "apagar_receita": {
+      const id = lerApagar(a, "receita_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("recipes").delete().eq("id", id).eq("household_id", c.casa).select("title");
+      if (error || !data?.length) return texto("Receita não encontrada: veja em ver_receitas.", true);
+      await registrar(c, nome, `Apagou a receita "${data[0].title}"`, "recipes", id);
+      return texto(`Receita "${data[0].title}" apagada.`);
     }
     case "ver_remedios": {
       const { data, error } = await c.db.from("tasks").select("id,title,due_date,due_time,recurrence_days,repeat_until,private,opts,created_by,status")
