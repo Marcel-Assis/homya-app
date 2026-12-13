@@ -20,7 +20,7 @@ export type PacoteLoja = {
   identifier: string;
   product: {
     priceString: string;
-    introPrice?: { price: number } | null;
+    introPrice?: { price: number; priceString?: string } | null;
     defaultOption?: { freePhase?: unknown | null } | null;
   };
 };
@@ -38,6 +38,10 @@ export const mostraMaisPedidos = (u: { usados: number; limite: number; plus: boo
 
 /* o pacote começa com dias grátis? (iPhone: oferta de entrada a R$ 0; Android: fase grátis na opção padrão) */
 export const temTeste = (p: PacoteLoja | null) => !!p && (p.product.introPrice?.price === 0 || !!p.product.defaultOption?.freePhase);
+
+/* o preço de entrada com desconto (C-04 da estratégia comercial, 11/12/2026; mostrado no fim do presente, DEC-M-163): só quando a loja
+   tem uma oferta de entrada paga (o 1º ano mais barato) para este pacote; a loja decide quem pode usar (quem nunca assinou) */
+export const precoDeEntrada = (p: PacoteLoja | null) => (p?.product.introPrice && p.product.introPrice.price > 0 && p.product.introPrice.priceString) || null;
 
 /* o preço que a loja mostra (com o imposto e a moeda dela), senão o da tabela */
 export const precoDaLoja = (p: PacoteLoja | null, tabela: string) => p?.product.priceString || tabela;

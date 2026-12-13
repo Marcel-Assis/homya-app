@@ -158,7 +158,7 @@
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
 | `JanelaPet` | `src/components/casa/Pets.tsx:704` | sem uso (possível código morto) |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1685` | `dinheiro.contas.dividir` |
-| `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
+| `JanelaPlanos` | `src/components/eu/Planos.tsx:60` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
 | `JanelaReceita` | `src/components/compras/Cardapio.tsx:315` | `compras.cardapio.receita` |

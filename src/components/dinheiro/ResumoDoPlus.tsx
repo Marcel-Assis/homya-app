@@ -188,6 +188,12 @@ export function BlocoDoDinheiroNoPlus({ atual }: { atual: boolean }) {
   );
 }
 
+/* o mês livre das dívidas, só com as dívidas da pessoa (o exemplo não conta), para o que o Plus fez no presente (DEC-M-163) */
+export function useLivreDasDividas(): string | null {
+  const r = useResumoDoDinheiro();
+  return r.exemplo ? null : (r.dividas?.livre ?? null);
+}
+
 /* a marca "Exemplo" no alto dos cartões de quem ainda não anotou nada */
 export function MarcaDeExemplo() {
   const { cores } = useSeda();
