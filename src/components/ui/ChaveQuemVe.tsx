@@ -103,11 +103,7 @@ export function ChaveQuemVe({
   );
 }
 
-/* o fim do botão de criar repete a escolha, para não ter surpresa: "Criar só para mim" / "Criar para a casa" */
-export function paraQuem(soEu: boolean) {
-  return soEu ? 'só para mim' : 'para a casa';
-}
-
+/* o botão de criar diz só "Criar": quem vê já está no alto da janela (pente fino de UX, Gus 13/12/2026) */
 const s = StyleSheet.create({
   bloco: { marginBottom: ESPACO_SEDA[4] },
   rotulo: { fontFamily: FONTE.media, fontSize: tam(14), marginBottom: ESPACO_SEDA[2], marginLeft: 2 },

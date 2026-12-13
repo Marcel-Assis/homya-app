@@ -49,7 +49,7 @@ describe('a rota das dívidas', () => {
   });
   it('o mês em que fica livre', () => {
     expect(nomeDoMesLivre('2027-01-01', 10)).toBe('outubro de 2027');
-    expect(mesLivreCurto('2027-01-01', 10)).toBe('out/27');
+    expect(mesLivreCurto('2027-01-01', 10)).toBe('outubro de 2027');
   });
   it('os juros e a mínima de goals.cfg', () => {
     expect(cfgDaDivida({ juros: '12', minimo: 480, dia: 15 })).toEqual({ juros: 12, minimo: 480, dia: 15 });

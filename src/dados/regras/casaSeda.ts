@@ -2,7 +2,7 @@
    domingo. Sem tela e sem rede: o cartão "A casa na semana", a agenda da semana (filtrada por morador nas abas sublinhadas), a linha de
    cada cômodo e as sugestões do campo da IA. Testado em __tests__/casa-seda.test.ts. */
 import { diaLocal, somarDias } from '@/lib/datas';
-import { ehBloco, emDia, inicioDaSemana, resumoDoComodo, type CtxCasa, type TarefaCasa } from './casa';
+import { comodosDaFeita, comodosDaTarefa, ehBloco, inicioDaSemana, resumoDoComodo, type CtxCasa, type TarefaCasa } from './casa';
 import type { TomSeda } from './hojeSeda';
 
 /* quem a aba mostra: a casa toda ou um morador */
@@ -70,13 +70,26 @@ export function cartaoDaSemana(c: CtxCasa, quem: QuemNaCasa = 'todos'): CartaoDa
 }
 
 /* a linha do cômodo: quanto está em dia (a barra), o texto curto e a cor só no que pede ação */
+/* a mesma medida do cartão da Casa, só do cômodo (Gus 13/12/2026, escolha A do pente fino: "em dia" é uma conta só em todo lugar):
+   as tarefas do cômodo feitas nesta semana, de quantas a semana tem. Sem tarefa da casa aberta no cômodo, não há o que medir (null) */
+export function semanaDoComodo(c: CtxCasa, id: string): { p: number; feitas: number; total: number } | null {
+  if (!c.tarefas.some(t => daCasa(t) && comodosDaTarefa(t).includes(id))) return null;
+  const ws = inicioDaSemana(c.hoje),
+    fim = somarDias(ws, 7);
+  const feitas = c.conclusoes.filter(x => !x.private && diaLocal(x.completed_at) >= ws && diaLocal(x.completed_at) < fim && comodosDaFeita(c, x).includes(id)).length;
+  const abertas = tarefasDaSemana(c).filter(t => comodosDaTarefa(t).includes(id)).length;
+  const total = feitas + abertas;
+  return total ? { p: feitas / total, feitas, total } : null;
+}
+export const textoDaSemana = (S: { feitas: number; total: number }) => `${S.feitas} de ${S.total} na semana`;
+
 export function linhaDoComodo(c: CtxCasa, id: string): { parte: number | null; texto: string; tom: TomSeda | null } {
-  const F = emDia(c, id),
+  const S = semanaDoComodo(c, id),
     R = resumoDoComodo(c, id);
-  const pct = F ? `${Math.round(F.p * 100)}%` : null;
-  if (R.estado === 'atrasado') return { parte: F?.p ?? 0, texto: [pct, R.texto.toLowerCase()].filter(Boolean).join(' · '), tom: 'erro' };
-  if (R.estado === 'hoje') return { parte: F?.p ?? null, texto: [pct, R.texto.toLowerCase()].filter(Boolean).join(' · '), tom: 'alerta' };
-  return { parte: F?.p ?? null, texto: pct ? `${pct} · em dia` : R.texto === 'Sem tarefas' ? 'sem tarefas' : R.texto.toLowerCase(), tom: null };
+  const conta = S ? textoDaSemana(S) : null;
+  if (R.estado === 'atrasado') return { parte: S?.p ?? 0, texto: [conta, R.texto.toLowerCase()].filter(Boolean).join(' · '), tom: 'erro' };
+  if (R.estado === 'hoje') return { parte: S?.p ?? null, texto: [conta, R.texto.toLowerCase()].filter(Boolean).join(' · '), tom: 'alerta' };
+  return { parte: S?.p ?? null, texto: conta ?? (R.texto === 'Sem tarefas' ? 'sem tarefas' : R.texto.toLowerCase()), tom: null };
 }
 
 /* o que o campo da IA sugere na Casa (troca a cada 1,5 s) */

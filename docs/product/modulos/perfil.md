@@ -70,18 +70,18 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Perfil.tsx` | 394 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
+| `src/components/eu/Perfil.tsx` | 395 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
 | `src/dados/regras/ajuda.ts` | 328 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
 | `src/app/(abas)/voce.tsx` | 318 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/components/eu/EspacoSeda.tsx` | 310 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura, JanelaHumor |
-| `src/dados/regras/perfil.ts` | 301 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/components/eu/Ajuda.tsx` | 274 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
-| `src/components/eu/AvisosSeda.tsx` | 252 | Seu perfil › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
-| `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
+| `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
+| `src/components/eu/Ajuda.tsx` | 274 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
+| `src/components/eu/AvisosSeda.tsx` | 251 | Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
+| `src/components/eu/Casas.tsx` | 159 | Ajustes › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/dados/perfil.ts` | 152 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
-| `src/components/eu/Conta.tsx` | 136 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
+| `src/components/eu/Conta.tsx` | 136 | Ajustes › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/components/eu/AnaliseHabito.tsx` | 123 | A análise da página do hábito (Gus, 10/12/2026, DEC-M-063; prints em project-files/metricas-paginas/v1): | useSugestaoDaIA, AnaliseHabito, LinhaDescoberta |
-| `src/components/eu/AparenciaSeda.tsx` | 117 | Seu perfil › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
+| `src/components/eu/AparenciaSeda.tsx` | 117 | Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
 | `src/components/eu/SemanaComIA.tsx` | 115 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
 | `src/dados/aceiteSaude.ts` | 108 | Aceite de dados de saúde (LGPD art. | lerAceiteSaude, comAceiteSaude, aceitarSaude, tirarAceiteSaude, usePedidoDeAceite, useAceiteSaude, useLiberadoSaude |
 | `src/components/eu/SuaEvolucao.tsx` | 100 | Sua evolução no Pessoal (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia, DEC-M-126): | useEvolucao, FraseDaEvolucao, SuaEvolucao |
@@ -89,7 +89,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CaraDaCasa.tsx` | 82 | Boas-vindas › "Deixe com a cara da casa" (Gus 10/12/2026, redesenho etapa 2, print 22: | CaraDaCasa |
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
 | `src/components/eu/FimDoPresente.tsx` | 73 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
-| `src/components/eu/SeuPlano.tsx` | 69 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
+| `src/components/eu/SeuPlano.tsx` | 69 | Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/components/eu/CartaoSuaMya.tsx` | 54 | O cartão "Sua Mya" do alto do Seu perfil (Gus, 10/12/2026, redesenho etapa 2, print 17-perfil): | CartaoSuaMya |
 | `src/components/eu/Ajustes.tsx` | 52 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias |
@@ -103,12 +103,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/chavesDoAdmin.ts` | 39 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | ADMINS_DE_TESTE, ehAdminDeTeste, useLiberarTudo |
 | `src/dados/regras/perfilSeda.ts` | 36 | As contas do Seu perfil na Seda (redesenho etapa 2, Gus 10/12/2026, print 17-perfil): | seloDoPlano, quemMora, QUANTOS_AVISOS, nomeDoLimite |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
-| `src/app/(abas)/eu/perfil/index.tsx` | 26 | Seu perfil › Perfil: | Pagina |
 | `src/components/VoceTopo.tsx` | 25 | Você, no alto de toda tela, ao lado do sino: | VoceTopo |
 | `src/dados/adminDoApp.ts` | 25 | É admin do app? (app_admins no banco, is_app_admin): | useAdminDoApp |
-| `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
+| `src/app/(abas)/eu/perfil/index.tsx` | 24 | Ajustes › Perfil: | Pagina |
+| `src/app/(abas)/eu/novidades.tsx` | 20 | Ajustes › Novidades: | Pagina |
 | `src/dados/compartilharArquivo.ts` | 17 | Compartilhar um texto grande como arquivo no celular (Baixar meus dados). | compartilharArquivo |
-| `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
+| `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Ajustes › Ajustes › Pausar por uns dias: | Pagina |
 | `src/components/eu/LinhaMais.tsx` | 14 | "Mais detalhes" nas janelas de criar e mudar (formulários simples, Gus 12/12/2026, DEC-M-116): | LinhaMais |
 | … | | +3 arquivos | |
 

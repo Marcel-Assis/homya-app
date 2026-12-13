@@ -63,7 +63,7 @@ import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compr
 import { brl, diaPorExtenso, hojeStr, hora, saudacao } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* o valor da conta: em real, ou em dólar e euro quando a conta é nessa moeda */
@@ -307,7 +307,6 @@ export default function Hoje() {
       <OQueMudou />
       {/* a janela da IA espera o guia fechar, para não abrir uma por cima da outra */}
       {guia.aberta ? null : <PecaAoHomya comIA={comIA} />}
-      {passos ? <PrimeirosPassos p={passos} /> : null}
 
       {/* Seu dia (Gus 04/12): o progresso em barras alternadas e, dentro do cartão, o que venceu, com a ação na linha (DEC-M-120,
           Gus 12/12/2026: o cartão principal reúne o que importa; saíram a frase do dia e o título "Precisa da sua atenção") */}
@@ -349,6 +348,9 @@ export default function Hoje() {
           </View>
         ) : null}
       </CartaoVidro>
+
+      {/* os primeiros passos vêm depois do cartão principal, como em toda aba (ordem da DEC-M-066; pente fino de UX, Gus 13/12/2026) */}
+      {passos ? <PrimeirosPassos p={passos} /> : null}
 
       {/* o que a casa fez desde a última vez que você viu, numa linha só (DEC-M-127) */}
       {comCasa ? <LinhaDaCasa /> : null}
@@ -488,7 +490,7 @@ export default function Hoje() {
 
 const s = StyleSheet.create({
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   contagem: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },

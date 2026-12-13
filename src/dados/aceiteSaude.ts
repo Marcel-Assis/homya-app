@@ -2,7 +2,7 @@
    o ciclo, o humor ou um remédio pela primeira vez, a janela JanelaAceiteSaude explica que são dados de saúde e pede o aceite.
    O aceite fica no banco com a data (set_aceite_saude, pela fila; o banco recusa criar ciclo, humor ou remédio sem ele) e guardado
    neste aparelho para funcionar sem internet.
-   Tirar o aceite (Seu perfil › Sua conta) apaga os hábitos de ciclo e humor e os remédios da pessoa, no banco. */
+   Tirar o aceite (Ajustes › Sua conta) apaga os hábitos de ciclo e humor e os remédios da pessoa, no banco. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { gravar, ler } from '@/lib/guardado';

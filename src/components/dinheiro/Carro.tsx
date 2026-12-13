@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Bell, Calendar, Fuel, Gauge, Repeat, Undo2, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Icone, Janela, MaisOpcoes, PilulasEscolha, PilulasProntas, ChaveQuemVe, paraQuem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Icone, Janela, MaisOpcoes, PilulasEscolha, PilulasProntas, ChaveQuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -138,7 +138,7 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
         />
       </View>
       <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} erro={erro} />
-      <Botao titulo={carro ? 'Salvar' : casa ? `Cadastrar ${paraQuem(soEu)}` : 'Cadastrar'} onPress={salvar} />
+      <Botao titulo={carro ? 'Salvar' : 'Criar'} onPress={salvar} />
       {carro ? (
         <Botao
           titulo={`Excluir ${V.o}`}
@@ -679,7 +679,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
           <Botao titulo="Marcar como feita" onPress={() => (aoFechar(), aoFeita(atual!))} />
           <Botao titulo="Salvar" tipo="contorno" className="mt-2" onPress={salvar} />
           <Botao
-            titulo="Excluir"
+            titulo="Excluir gasto"
             tipo="perigo"
             className="mt-2"
             onPress={() => {

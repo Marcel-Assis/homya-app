@@ -117,50 +117,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   if (preco) return <PaginaPreco m={todos.find(x => x.id === preco.id) ?? preco} aoSalvar={salvarPreco} />;
 
   /* o dia, o mercado e o bolso já vêm escolhidos em pílulas (hoje, o último mercado, Casa); tocar numa abre só aquela escolha */
-  const ondeEQuando = (
-    <PilulasProntas
-      itens={[
-        {
-          id: 'quando',
-          rotulo: 'Quando',
-          icone: Calendar,
-          valor: quando === 'hoje' ? 'Hoje' : 'Ontem',
-          conteudo: fechar => (
-            <PilulasEscolha
-              rotulo="Quando"
-              opcoes={[
-                { v: 'hoje', titulo: 'Hoje' },
-                { v: 'ontem', titulo: 'Ontem' },
-              ]}
-              valor={quando}
-              aoEscolher={v => (fechar(), setQuando(v as 'hoje' | 'ontem'))}
-            />
-          ),
-        },
-        {
-          id: 'loja',
-          rotulo: 'Mercado',
-          icone: Store,
-          valor: loja.trim() || 'Qual mercado?',
-          conteudo: fechar => (
-            <View className="pb-2">
-              <Campo rotulo="Onde" value={loja} onChangeText={mudarLoja} placeholder="Nome do mercado" returnKeyType="done" onSubmitEditing={fechar} />
-              {lojas.length ? (
-                <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={l => (mudarLoja(l), fechar())} className="-mt-1 mb-2" />
-              ) : null}
-            </View>
-          ),
-        },
-        {
-          id: 'bolso',
-          rotulo: 'Bolso',
-          icone: Wallet,
-          valor: nomeDoBolso(bolso),
-          conteudo: fechar => <GrupoBolso valor={bolso} aoMudar={b => (setBolso(b), fechar())} className="mb-3" />,
-        },
-      ]}
-    />
-  );
+  const ondeEQuando = <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={mudarLoja} lojas={lojas} bolso={bolso} aoBolso={setBolso} />;
 
   return (
     <>
@@ -299,5 +256,62 @@ function PaginaPreco({ m, aoSalvar }: { m: Marcado; aoSalvar: (m: Marcado, v: nu
       <Botao titulo="Pronto" onPress={salvar} />
       <Botao titulo="Sem preço" tipo="texto" className="mt-2" onPress={() => aoSalvar(m, null, qtd)} />
     </>
+  );
+}
+
+/* Quando, Mercado e Bolso da compra em pílulas prontas: as mesmas no Registrar compra e no Finalizar do modo mercado
+   (pente fino de UX, Gus 13/12/2026: as duas perguntavam o mesmo de dois jeitos) */
+export function PilulasDaCompra({ quando, aoQuando, loja, aoLoja, lojas, bolso, aoBolso }: {
+  quando: 'hoje' | 'ontem';
+  aoQuando: (v: 'hoje' | 'ontem') => void;
+  loja: string;
+  aoLoja: (v: string) => void;
+  lojas: string[];
+  bolso: string;
+  aoBolso: (b: string) => void;
+}) {
+  return (
+    <PilulasProntas
+      itens={[
+        {
+          id: 'quando',
+          rotulo: 'Quando',
+          icone: Calendar,
+          valor: quando === 'hoje' ? 'Hoje' : 'Ontem',
+          conteudo: fechar => (
+            <PilulasEscolha
+              rotulo="Quando"
+              opcoes={[
+                { v: 'hoje', titulo: 'Hoje' },
+                { v: 'ontem', titulo: 'Ontem' },
+              ]}
+              valor={quando}
+              aoEscolher={v => (fechar(), aoQuando(v as 'hoje' | 'ontem'))}
+            />
+          ),
+        },
+        {
+          id: 'loja',
+          rotulo: 'Mercado',
+          icone: Store,
+          valor: loja.trim() || 'Qual mercado?',
+          conteudo: fechar => (
+            <View className="pb-2">
+              <Campo rotulo="Onde" value={loja} onChangeText={aoLoja} placeholder="Nome do mercado" returnKeyType="done" onSubmitEditing={fechar} />
+              {lojas.length ? (
+                <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={l => (aoLoja(l), fechar())} className="-mt-1 mb-2" />
+              ) : null}
+            </View>
+          ),
+        },
+        {
+          id: 'bolso',
+          rotulo: 'Bolso',
+          icone: Wallet,
+          valor: nomeDoBolso(bolso),
+          conteudo: fechar => <GrupoBolso valor={bolso} aoMudar={b => (aoBolso(b), fechar())} className="mb-3" />,
+        },
+      ]}
+    />
   );
 }

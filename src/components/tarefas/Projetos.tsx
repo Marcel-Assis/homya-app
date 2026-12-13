@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ClipboardList, Plus, X } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, ChaveQuemVe, paraQuem, Texto, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
+import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, ChaveQuemVe, Texto, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
 import { novoId } from '@/dados/fila';
@@ -172,7 +172,7 @@ function Novo({ aoCriar, doPessoal }: { aoCriar: (id: string) => void; doPessoal
           {erro.t}
         </Texto>
       ) : null}
-      <Botao titulo={junto ? `Criar ${paraQuem(quem === 'eu')}` : 'Criar projeto'} onPress={salvar} />
+      <Botao titulo="Criar" onPress={salvar} />
     </>
   );
 }

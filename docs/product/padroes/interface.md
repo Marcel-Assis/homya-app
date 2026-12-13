@@ -91,6 +91,18 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   limita a largura com `LARGURA_DO_CONTEUDO` ou `margemDaColuna`; botão flutuante novo some no computador (o menu da lateral faz o papel dele).
   O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
 
+## Uma versão só de cada peça (Gus, 13/12/2026, DEC-M-158 a DEC-M-162)
+Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo". A mesma peça é igual no app todo; a mudança se faz na peça de `src/components/ui`, não tela por tela.
+- **Janela** (`Janela`, `JanelaSeda`): nome à esquerda, X redondo à direita, sem "Salvar" no alto (o `aoSalvar` vira o botão fixo embaixo). Quem vê logo abaixo, sempre "A casa | Só eu" (`ChaveQuemVe`; na conta, no gasto e na entrada, `ChaveBolso` com os bolsos depois). Um botão cheio: "Criar" no novo, "Salvar" ao mudar.
+- **Botões**: cheio (um por tela), contorno (só a borda, o mesmo canto do `BotaoSeda`) ou texto. Sem caixa cinza, tracejado ou texto verde. Adicionar é a última linha da lista, com o +. Excluir é "Excluir <coisa>" em `tipo="perigo"`: o `Botao` põe a lixeira sozinho.
+- **Alternar a vista**: `AbasSeda`. **Escolha única**: pílulas numa linha (`PilulasEscolha`; o `Segmentado` antigo já desenha pílulas).
+- **Cartão e seção**: rótulo do cartão principal em `ROTULO_DO_CARTAO` (maiúsculas pequenas, cinza). Título de seção em letra normal, quantidade depois de " · ", ação à direita cinza e com " ›". Ícone de linha sempre cinza (o `Icone` pinta "destaque" de cinza).
+- **Status**: atrasado sempre na cor de erro (`LinhaAgenda atrasado`); o check sempre à direita.
+- **Vazio**: título, uma frase e no máximo um botão; sem pílulas de exemplo embaixo.
+- **Abas**: título = nome do menu (o Hoje fica com a saudação); a linha de cima diz de quem é (a casa, "Só você vê", o mês). O fim é "Mais de <aba>" com as linhas à vista. Nada antes do cartão principal. O + só onde há o que criar (`SEM_MAIS` em MenuBrilho).
+- **Nomes e medidas**: Ajustes (a lista) e Seu perfil (nível, título, bordas); Para onde foi; Sua renda / Renda da casa; Gastos; Contas a pagar; recado; semana passada; 1ª aba do hábito = Registrar; "Ana fez: Lavar o box"; datas por extenso; água em copos; dieta em "restam X kcal"; peso em kg; o número uma vez por tela; Quando, Mercado e Bolso da compra em `PilulasDaCompra`.
+- **"Em dia" da Casa**: tarefas da casa feitas nesta semana sobre as da semana (`semanaDoComodo`, `cartaoDaSemana`).
+
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 
 - **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas

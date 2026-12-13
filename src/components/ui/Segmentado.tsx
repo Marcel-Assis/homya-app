@@ -1,13 +1,13 @@
-/* Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do botão principal). Mais que isso: uma linha que abre uma página.
-   A pílula escolhida desliza até a opção tocada, como no iPhone. */
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+/* Escolher uma opção (pente fino de consistência, Gus 13/12/2026): as mesmas pílulas da PilulasEscolha, numa linha só que rola,
+   com a escolhida cheia na cor do botão. Antes era o controle segmentado do iPhone (botões pretos lado a lado), um jeito a mais para a
+   mesma coisa. Trocar o que a página mostra não é escolha: é a AbasSeda (abas sublinhadas). O rótulo é só para o leitor de tela;
+   o nome visível da pergunta fica com quem chama. */
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { cn } from '@/lib/cn';
-import { useTema } from '@/tema/TemaProvider';
-import { MOV } from './Movimento';
-import { Texto } from './Texto';
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
 
 export function Segmentado<T extends string>({
   opcoes,
@@ -20,24 +20,9 @@ export function Segmentado<T extends string>({
   aoMudar: (v: T) => void;
   rotulo: string;
 }) {
-  const { cores } = useTema();
-  const [largura, setLargura] = useState(0);
-  const i = Math.max(0, opcoes.findIndex(o => o[0] === valor));
-  const cada = largura / (opcoes.length || 1);
-  const x = useSharedValue(0);
-  const medido = useRef(false);
-  useEffect(() => {
-    if (!cada) return;
-    /* na primeira medida, já no lugar; depois, desliza */
-    x.value = medido.current ? withSpring(i * cada, MOV.mola) : i * cada;
-    medido.current = true;
-  }, [i, cada, x, medido]);
-  const pilula = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const { cores } = useSeda();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row rounded-full bg-muted p-1">
-      <View pointerEvents="none" className="absolute bottom-1 left-1 right-1 top-1" onLayout={e => setLargura(e.nativeEvent.layout.width)}>
-        {cada ? <Animated.View style={[{ width: cada, height: '100%', borderRadius: 999, backgroundColor: cores.primary }, pilula]} /> : null}
-      </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.fileira} accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
       {opcoes.map(([v, nome]) => {
         const sel = v === valor;
         return (
@@ -45,14 +30,21 @@ export function Segmentado<T extends string>({
             key={v}
             accessibilityRole="radio"
             accessibilityState={{ selected: sel }}
+            accessibilityLabel={`${rotulo}: ${nome}`}
             onPress={() => aoMudar(v)}
-            className={cn('min-h-[40px] flex-1 items-center justify-center rounded-full px-2', sel && !cada && 'bg-primary')}>
-            <Texto estilo="detalhe" className={cn(sel && 'font-semi text-primary-foreground')}>
+            style={({ pressed }) => [s.pilula, { backgroundColor: sel ? cores.acao : cores.superficie, borderColor: sel ? cores.acao : cores.borda }, pressed && { opacity: 0.7 }]}>
+            <Text style={[s.texto, { color: sel ? cores['acao-texto'] : cores.texto }]} numberOfLines={1}>
               {nome}
-            </Texto>
+            </Text>
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
+
+const s = StyleSheet.create({
+  fileira: { gap: ESPACO_SEDA[2], paddingRight: ESPACO_SEDA[4] },
+  pilula: { flexDirection: 'row', alignItems: 'center', minHeight: 44, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, paddingHorizontal: 16 },
+  texto: { fontFamily: FONTE.media, fontSize: tam(15) },
+});

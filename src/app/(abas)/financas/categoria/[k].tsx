@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FileText, Fuel, Gauge, Plus, Receipt, ShoppingCart, Trash2 } from 'lucide-react-native';
 
-import { Botao, Grupo, Linha, LinhaItem, Segmentado, Troca, Vazio, useAviso } from '@/components/ui';
+import { AbasSeda, Botao, Grupo, Linha, LinhaItem, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { CapaNumero, EvolucaoDosGastos, MesDaPagina, useDesdeDosGastos } from '@/components/dinheiro/Paginas';
 import { JanelaGasto, JanelaGastos } from '@/components/dinheiro/Janelas';
@@ -59,7 +59,7 @@ function PaginaCategoria() {
         frase={L ? `${limiteTxt(L, brl).replace(/^./, s => s.toUpperCase())} do limite de ${brl(L.L)}` : `${linhas.length} ${linhas.length === 1 ? 'saída' : 'saídas'} · sem limite no Plano`}
       />
       <View className="mb-5">
-        <Segmentado<Secao>
+        <AbasSeda<Secao>
           rotulo="O que ver"
           opcoes={[
             ['lista', 'Lista'],

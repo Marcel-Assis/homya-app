@@ -121,6 +121,13 @@ const SEM_MAIS = new Set([
   'historico',
   'analises',
   'eu/semana',
+  /* páginas de Finanças que só mostram ou fazem uma conta (pente fino de UX, Gus 13/12/2026): o + fica só onde algo se cria */
+  'financas/quitei',
+  'financas/negociar',
+  'financas/imprevisto',
+  'financas/checkup',
+  'financas/virada',
+  'financas/coach',
 ]);
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.

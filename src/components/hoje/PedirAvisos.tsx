@@ -55,7 +55,7 @@ export function JanelaPedirAvisos() {
         <BotaoSeda titulo="Agora não" contorno onPress={fechar} />
       </View>
       <Texto estilo="detalhe" tom="suave" className="text-center">
-        Dá para mudar quando quiser em Seu perfil › Avisos.
+        Dá para mudar quando quiser em Ajustes › Avisos.
       </Texto>
     </JanelaSeda>
   );

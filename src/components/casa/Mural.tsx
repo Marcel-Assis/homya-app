@@ -91,7 +91,7 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
         <Linha icone={List} titulo="Regras da casa" valor={regras.length ? plural(regras.length, 'regra', 'regras') : pode('house') ? 'Escrever' : 'Nenhuma'} aoTocar={() => ir('regras')} />
       </Grupo>
       {recados.length ? (
-        <Grupo nota={`Os comunicados ficam ${DIAS_DO_RECADO} dias no mural e só quem mora na casa vê.`}>
+        <Grupo nota={`Os recados ficam ${DIAS_DO_RECADO} dias no mural e só quem mora na casa vê.`}>
           {recados.map(p => {
             const m = membro(p.user_id);
             return (
@@ -111,21 +111,21 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
                   <Texto>{p.body}</Texto>
                 </View>
                 {p.user_id === eu ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Excluir comunicado" onPress={() => tirar(p)} className="min-h-toque min-w-toque items-center justify-center">
+                  <Pressable accessibilityRole="button" accessibilityLabel="Excluir recado" onPress={() => tirar(p)} className="min-h-toque min-w-toque items-center justify-center">
                     <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
                   </Pressable>
                 ) : null}
               </View>
             );
           })}
-          {pode('mural') ? <Linha titulo="Escrever comunicado" icone={Plus} aoTocar={() => ir('escrever')} /> : null}
+          {pode('mural') ? <Linha titulo="Escrever recado" icone={Plus} aoTocar={() => ir('escrever')} /> : null}
         </Grupo>
       ) : (
         <Vazio
           icone={MessageSquare}
-          titulo="Nenhum comunicado"
-          texto={pode('mural') ? 'Escreva o primeiro: todos da casa veem.' : 'Quando alguém escrever um comunicado, ele aparece aqui.'}
-          botao={pode('mural') ? { titulo: 'Escrever comunicado', aoTocar: () => ir('escrever') } : undefined}
+          titulo="Nenhum recado ainda"
+          texto={pode('mural') ? 'Escreva o primeiro: todos da casa veem.' : 'Quando alguém escrever um recado, ele aparece aqui.'}
+          botao={pode('mural') ? { titulo: 'Escrever recado', aoTocar: () => ir('escrever') } : undefined}
         />
       )}
     </>
@@ -140,7 +140,7 @@ function Escrever({ aoPronto }: { aoPronto: () => void }) {
   const [erro, setErro] = useState<string | null>(null);
   const outros = dados.membros.filter(m => m.user_id !== eu).map(m => m.display_name);
   const enviar = () => {
-    if (!texto.trim()) return setErro('Escreva o comunicado para a casa.');
+    if (!texto.trim()) return setErro('Escreva o recado para a casa.');
     escrever(texto);
     aviso(outros.length ? 'Comunicado enviado para a casa' : 'Comunicado salvo no mural');
     aoPronto();

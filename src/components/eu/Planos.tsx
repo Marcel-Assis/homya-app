@@ -1,6 +1,6 @@
 /* Homya Plus: a página principal do Plus (Gus 10/12/2026, DEC-M-064; estrategia-experiencia.md, seções 6.3 e 6.4; prints
    project-files/estrategia/segunda-analise/plus-comparacao-1..4 e plus-botao-flutuante). Todo convite do app leva a ela: a janela dos
-   planos (para quem bate numa trava) e a página Seu perfil › Homya Plus. Abre com o resultado ("A casa da Bia e do Rafa no automático"),
+   planos (para quem bate numa trava) e a página Ajustes › Homya Plus. Abre com o resultado ("A casa da Bia e do Rafa no automático"),
    mostra um exemplo para cada recurso do Plus (nunca mais de um), a tabela Grátis ou Plus, as perguntas e os preços. Embaixo, fixa desde
    o topo, a faixa "Começar 14 dias de presente · Sem cartão": no fim da rolagem ela fica logo abaixo dos preços, sem um segundo botão.
    Textos sem termos técnicos: nada de "pedidos" nem de cotas. O exemplo dos hábitos usa o desenho da análise nova (DEC-M-063).
@@ -373,7 +373,7 @@ function Exemplos({ a, b }: { a: string; b: string }) {
 
 /* ---------- a página ---------- */
 
-/* o conteúdo (na janela e na página Seu perfil › Homya Plus, app/(abas)/eu/plus.tsx) e a faixa fixa do presente, que cada uma põe
+/* o conteúdo (na janela e na página Ajustes › Homya Plus, app/(abas)/eu/plus.tsx) e a faixa fixa do presente, que cada uma põe
    embaixo do seu jeito; aoFim sai depois de assinar ou de abrir o presente */
 export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }): { conteudo: ReactNode; barra: ReactNode } {
   const { plano } = usePerfil();

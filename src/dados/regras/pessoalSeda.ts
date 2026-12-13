@@ -68,7 +68,8 @@ export function detalheDoSono(h: number | null, alvo: number) {
 /* a linha da comida: as kcal do dia contra a meta, ou as refeições marcadas quando ainda não há meta */
 export function detalheDaComida(comeu: number, alvo: number | null, refeicoes: { feitas: number; total: number }) {
   const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
-  if (alvo && alvo > 0) return `${n(comeu)} de ${n(alvo)} kcal`;
+  /* "restam X kcal", como no anel da página da dieta (pente fino de UX, Gus 13/12/2026: o mesmo número nas duas telas) */
+  if (alvo && alvo > 0) return comeu <= alvo ? `restam ${n(alvo - comeu)} kcal` : `${n(comeu - alvo)} kcal acima`;
   return refeicoes.total ? `${refeicoes.feitas} de ${refeicoes.total} refeições` : `${n(comeu)} kcal hoje`;
 }
 

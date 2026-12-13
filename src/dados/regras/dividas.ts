@@ -93,10 +93,8 @@ export const nomeDoMesLivre = (k: string, meses: number) => {
   const f = mesLivre(k, meses);
   return `${nomeMes(f)} de ${f.slice(0, 4)}`;
 };
-export const mesLivreCurto = (k: string, meses: number) => {
-  const f = mesLivre(k, meses);
-  return `${nomeMes(f).slice(0, 3)}/${f.slice(2, 4)}`;
-};
+/* era "dez/28"; agora a data sai por extenso em todo lugar, como no resto do app (pente fino de UX, Gus 13/12/2026) */
+export const mesLivreCurto = nomeDoMesLivre;
 
 /* o controle deslizante vai da soma das mínimas até um teto que faça sentido (o dobro, ou o que acaba tudo em 3 meses) */
 export function faixaDoDeslizar(ds: Divida[]): { min: number; max: number; passo: number } {

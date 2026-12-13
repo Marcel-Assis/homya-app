@@ -14,7 +14,7 @@ import { custosDaCasa } from '@/dados/regras/casaSeda';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 export function CustosDaCasa({ eu, varios }: { eu: string; varios: boolean }) {
@@ -51,7 +51,7 @@ export function CustosDaCasa({ eu, varios }: { eu: string; varios: boolean }) {
 
 const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
-  rotulo: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   total: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4), marginBottom: ESPACO_SEDA[2] },
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3], minHeight: tam(30) },
   tipo: { flex: 1, fontSize: tam(15), fontFamily: FONTE.regular },

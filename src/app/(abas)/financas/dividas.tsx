@@ -132,7 +132,7 @@ export default function PaginaDividas() {
             {rota.meses == null ? (
               <Pilula tom="erro">Os juros crescem mais que o pagamento</Pilula>
             ) : ganho && (ganho.meses || ganho.juros) ? (
-              <Pilula tom="ok">{[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${redondo(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' · ')}</Pilula>
+              <Pilula tom="ok">{`${[ganho.meses ? `${n(ganho.meses, 'mês', 'meses')} antes` : null, ganho.juros ? `${redondo(ganho.juros)} a menos de juros` : null].filter(Boolean).join(' e ')} do que pagando só a mínima`}</Pilula>
             ) : ganho && ganho.meses == null ? (
               <Pilula tom="ok">Só com as mínimas, não acabaria</Pilula>
             ) : null}

@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, CreditCard, PiggyBank, Plus, Target } from 'lucide-react-native';
 
-import { Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Segmentado, Texto, Troca, Vazio } from '@/components/ui';
+import { AbasSeda, Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Texto, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -91,7 +91,7 @@ function PaginaObjetivo() {
         </View>
       ) : null}
       <View className="mb-5">
-        <Segmentado<Secao>
+        <AbasSeda<Secao>
           rotulo="O que ver"
           opcoes={[
             ['guardar', divida ? 'Pagar' : 'Guardar'],

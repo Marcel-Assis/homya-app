@@ -100,15 +100,15 @@
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
 | `EscolherCasa` | `src/components/casa/Mais.tsx:105` | `P-ATALHOS-CASA` |
-| `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
+| `EscolherCompras` | `src/components/comum/Personalizar.tsx:24` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:58` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
-| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:119` | sem uso (possível código morto) |
-| `Janela` | `src/components/ui/Janela.tsx:27` | peça do design system |
+| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:118` | sem uso (possível código morto) |
+| `Janela` | `src/components/ui/Janela.tsx:29` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:158` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
 | `JanelaBanco` | `src/components/dinheiro/Banco.tsx:15` | `dinheiro.conferir` |
@@ -127,7 +127,7 @@
 | `JanelaEditarCasa` | `src/components/casa/EditarCasa.tsx:16` | `P-CASA-VISUAL`, `casa.editar` |
 | `JanelaEditarObjetivo` | `src/components/dinheiro/Guardar.tsx:250` | `dinheiro.guardar` |
 | `JanelaEditarPerfil` | `src/components/eu/Perfil.tsx:137` | `perfil` |
-| `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:15` | `compras.lista.emcasa` |
+| `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:16` | `compras.lista.emcasa` |
 | `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1579` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:49` | `perfil.conta` |
@@ -151,7 +151,7 @@
 | `JanelaNoMeio` | `src/components/ui/NoMeio.tsx:11` | `design-system.computador` |
 | `JanelaNota` | `src/components/compras/NotaFiscal.tsx:26` | `compras.notafiscal`, `compras.precos.compartilhar` |
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:274` | `compras.outras` |
-| `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:192` | `dinheiro.bolsos` |
+| `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:187` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:666` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
@@ -160,17 +160,17 @@
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
-| `JanelaReceita` | `src/components/compras/Cardapio.tsx:310` | `compras.cardapio.receita` |
+| `JanelaReceita` | `src/components/compras/Cardapio.tsx:312` | `compras.cardapio.receita` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:28` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1430` | `dinheiro.renda` |
-| `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:229` | `dinheiro.bolsos` |
+| `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:224` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:65` | `busca` |
 | `JanelaSeda` | `src/components/ui/JanelaSeda.tsx:19` | `design-system.seda` |
 | `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
-| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:84` | `tarefas.criar` |
+| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:83` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarCasa` | `src/components/casa/MontarCasa.tsx:32` | `casa.montar` |
@@ -187,13 +187,13 @@
 | `Pagina` | `src/app/(abas)/eu/mya.tsx:5` | corpo da rota (assistente.mya) |
 | `Pagina` | `src/app/(abas)/eu/novidades.tsx:8` | corpo da rota (perfil.ajuda) |
 | `Pagina` | `src/app/(abas)/eu/perfil/bordas.tsx:5` | corpo da rota (gamificacao.bordas) |
-| `Pagina` | `src/app/(abas)/eu/perfil/index.tsx:10` | corpo da rota (perfil) |
+| `Pagina` | `src/app/(abas)/eu/perfil/index.tsx:9` | corpo da rota (perfil) |
 | `Pagina` | `src/app/(abas)/eu/perfil/titulo.tsx:5` | corpo da rota (gamificacao.bordas) |
 | `Pagina` | `src/app/(abas)/eu/personalizar/index.tsx:11` | corpo da rota (personalizacao) |
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
 | `PaginaCalendario` | `src/app/(abas)/financas/calendario.tsx:22` | `dinheiro.mes-flexivel` |
-| `PaginaCardapio` | `src/components/compras/Cardapio.tsx:122` | `compras.cardapio` |
+| `PaginaCardapio` | `src/components/compras/Cardapio.tsx:123` | `compras.cardapio` |
 | `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:31` | `dinheiro.checkup` |
 | `PaginaCoach` | `src/app/(abas)/financas/coach.tsx:36` | `dinheiro.coach-negociar` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
@@ -217,17 +217,17 @@
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
 | `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
-| `PaginaPassos` | `src/components/compras/Cardapio.tsx:666` | `compras.cardapio.passos` |
+| `PaginaPassos` | `src/components/compras/Cardapio.tsx:672` | `compras.cardapio.passos` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:79` | `perfil` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
-| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:43` | `casa.quemfez` |
+| `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:35` | `casa.quemfez` |
 | `PaginaQuitei` | `src/app/(abas)/financas/quitei.tsx:22` | `dinheiro.checkup` |
-| `PaginaReceita` | `src/components/compras/Cardapio.tsx:469` | `compras.cardapio.receita` |
+| `PaginaReceita` | `src/components/compras/Cardapio.tsx:474` | `compras.cardapio.receita` |
 | `PaginaRenda` | `src/app/(abas)/financas/renda.tsx:34` | `dinheiro.renda-fontes` |
 | `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
 | `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:241` | `compras.ritmo` |
-| `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
+| `PaginaRotina` | `src/app/(abas)/rotina.tsx:40` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
 | `PaginaVirada` | `src/app/(abas)/financas/virada.tsx:28` | `dinheiro.mes-flexivel` |

@@ -65,7 +65,7 @@ export function novidadesDaCasa(o: {
     const t = f.task_id ? o.tarefas.find(x => x.id === f.task_id) : undefined;
     if (o.modo === 'meu' && !(t && (t.assigned_to === o.eu || t.created_by === o.eu))) continue;
     const quem = casa.get(f.user_id)!;
-    out.push({ id: `f:${f.id}`, uid: f.user_id, quem, texto: `${quem} fez ${minusculo(f.title)}`, quando: f.completed_at, tipo: 'tarefa' });
+    out.push({ id: `f:${f.id}`, uid: f.user_id, quem, texto: `${quem} fez: ${f.title}`, quando: f.completed_at, tipo: 'tarefa' });
   }
   return out.sort((a, b) => b.quando.localeCompare(a.quando));
 }

@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, paraQuem, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo as FormObjetivoT, useDinheiro } from '@/dados/dinheiro';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { FRASE_HABITOS } from '@/components/eu/Plus';
@@ -486,7 +486,7 @@ export function FormObjetivo({
         </Grupo>
       ) : null}
 
-      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : casa ? `Criar ${paraQuem(soEu)}` : 'Criar objetivo'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Criar'} onPress={salvar} />
       {g ? (
         <Botao
           titulo="Excluir objetivo"

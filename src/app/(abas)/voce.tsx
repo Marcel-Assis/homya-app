@@ -130,7 +130,7 @@ export default function SeuPerfil() {
   const mensagens = naoVistas(equipe.respostas).length;
 
   return (
-    <Tela titulo="Seu perfil" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
+    <Tela titulo="Ajustes" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
       {/* no alto, a Mya (Plus) ou o seu plano com o que já usou do Grátis (Gus, 10/12/2026, print 17-perfil) */}
       {/* no Plus, o cartão do plano (de onde veio, até quando, quem tem) e a Mya logo abaixo (Gus 12/12/2026, print k3) */}
       <View style={s.plano}>

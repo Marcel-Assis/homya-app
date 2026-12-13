@@ -540,7 +540,7 @@ export function naCasa(c: CtxCasa, f: FontesNaCasa, jogo = true): Evento[] {
   const out: Evento[] = [];
   for (const x of c.conclusoes)
     if (!x.private && x.user_id !== c.eu && recente(x.completed_at))
-      out.push({ tipo: 'feita', id: 'c' + x.id, quando: x.completed_at, quem: x.user_id, texto: `${nome(x.user_id)} fez ${x.title}`, pts: jogo ? x.points || 0 : 0 });
+      out.push({ tipo: 'feita', id: 'c' + x.id, quando: x.completed_at, quem: x.user_id, texto: `${nome(x.user_id)} fez: ${x.title}`, pts: jogo ? x.points || 0 : 0 });
   /* os itens que a mesma pessoa pôs na lista na mesma hora viram uma linha só */
   const grupos = new Map<string, { quem: string; quando: string; n: number; titulo: string }>();
   for (const i of f.compras) {

@@ -20,7 +20,7 @@ import { planosLigados } from '@/dados/regras/planos';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
 import { hojeStr } from '@/lib/datas';
 
-/* o que aparece para esta pessoa: some o que ela desligou (Ajustes › O que você usa), o abastecer sem carro e, sem os planos
+/* o que aparece para esta pessoa: some o que ela desligou (Ajustes › O que aparece nas telas), o abastecer sem carro e, sem os planos
    ligados no painel, o Plus e as Recompensas */
 export function useMostrar() {
   const { dados, eu } = useDados();

@@ -41,7 +41,8 @@ import { porItem } from '@/lib/porItem';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const diaDe = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
-const peso = (kg: number) => (kg >= 1000 ? `${fmt(Math.round(kg / 100) / 10)} t` : `${fmt(Math.round(kg))} kg`);
+/* sempre em kg (era "3,4 t"; pente fino de UX, Gus 13/12/2026: a mesma medida em todo lugar) */
+const peso = (kg: number) => `${fmt(Math.round(kg))} kg`;
 const nf = (v: number) => Math.round(v).toLocaleString('pt-BR');
 
 type Secao = 'hoje' | 'meio' | 'evolucao';
@@ -125,7 +126,7 @@ function PaginaHabito() {
         <AbasSeda
           rotulo="Seções do hábito"
           opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Registrar'],
+            ['hoje', 'Registrar'],
             ['meio', meio],
             ['evolucao', 'Evolução'],
           ]}
@@ -276,7 +277,7 @@ function Sessoes({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
   T.filter(x => !desde || x.dia >= desde).forEach(x => porDia.set(x.dia, [...(porDia.get(x.dia) ?? []), x]));
   const dias = [...porDia.keys()].sort().reverse();
   const antigos = desde ? new Set(T.filter(x => x.dia < desde).map(x => x.dia)).size : 0;
-  if (!dias.length && !antigos) return <Vazio icone={Target} titulo="Nenhum treino ainda" texto="Anote as séries em Treino: cada dia aparece aqui." />;
+  if (!dias.length && !antigos) return <Vazio icone={Target} titulo="Nenhum treino ainda" texto="Anote as séries em Registrar: cada dia aparece aqui." />;
   return (
     <View>
       {dias.map(d => {

@@ -150,11 +150,11 @@ export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
   const dica = dicaDaSemana(notas, c.eu, w),
     frase = n
       ? ch && ch > 0
-        ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}, ${ch}% a mais que na semana anterior.`
+        ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}, ${ch}% a mais que na semana passada.`
         : `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.`
       : '',
     fraseLivre = n ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.` : '';
-  const linhas = linhasDosHabitos({ a: w, b, pa: somarDias(w, -7), pb, prev: 'a semana anterior', cur, pk: somarDias(w, -7) }, c);
+  const linhas = linhasDosHabitos({ a: w, b, pa: somarDias(w, -7), pb, prev: 'a semana passada', cur, pk: somarDias(w, -7) }, c);
   const semanas = Array.from({ length: 7 }, (_, i) => somarDias(w, -7 * (6 - i))).map(x => ({ w: x, nota: notaDa(notas, c.eu, x)?.rating || 0 }));
   let s = inicio('week', c.hoje);
   const bw: string[] = [];

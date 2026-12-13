@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, ChaveQuemVe, paraQuem, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, MaisOpcoes, ChaveQuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
 import { useTema } from '@/tema/TemaProvider';
@@ -893,7 +893,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
         </Grupo>
       ) : null}
-      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : temQuemVe ? `Começar ${paraQuem(!!f.priv)}` : 'Começar'} onPress={salvarForm} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Criar'} onPress={salvarForm} />
     </View>
   );
 }

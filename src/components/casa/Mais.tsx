@@ -58,14 +58,14 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras =
       pontos,
       mural: valorDoMural(M.novos, M.recados.length),
       filmes: valorDosFilmes(dados.filmes, dados.pessoasFilmes, eu ?? '') || undefined,
-      analises: E?.areas.length ? `Em dia ${E.pct}%` : undefined,
+      analises: E?.total ? `${E.feitas} de ${E.total} na semana` : undefined,
     },
   );
   const linhas = todas.filter(l => tela.ligado(l.k, true) && !(semMuralENotas && (l.k === 'mural' || l.k === 'notas')));
   if (seda && !soEditar) {
     const todasAsLinhas = [...linhas.map(l => ({ ...l, aoTocar: () => router.push(l.rota) })), ...extras, ...(moradores ? [{ k: 'moradores', icone: Users, titulo: 'Quem mora', valor: moradores.valor, aoTocar: moradores.aoTocar }] : [])];
     return todasAsLinhas.length ? (
-      <SecaoSeda titulo="Mais da casa">
+      <SecaoSeda titulo="Mais da Casa">
         <CartaoVidro>
           {todasAsLinhas.map((l, i) => (
             <View key={l.k}>

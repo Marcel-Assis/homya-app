@@ -56,7 +56,7 @@ import { secaoDaAba } from '@/dados/regras/busca';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const iniciais = (nome: string) =>
@@ -199,7 +199,7 @@ export default function Financas() {
   const meuAporte = Number(d0.aportes.find(a => a.user_id === eu)?.amount) || 0;
   // só você tem renda: a linha já é a sua, sem repetir "a sua" no detalhe
   const soMinhaRenda = !!minhaRenda && Math.abs(M.renda - M.extra - (emReal(minhaRenda.amount, minhaRenda.currency, d.cotacao) ?? -1)) < 0.01;
-  const tituloDaRenda = doBolso ? `Renda de ${bolso}` : varios && vista !== 'eu' ? 'Entra na casa' : 'Sua renda';
+  const tituloDaRenda = doBolso ? `Renda de ${bolso}` : varios && vista !== 'eu' ? 'Renda da casa' : 'Sua renda';
   const detalheDaRenda = [
                   doBolso
                     ? M.renda - M.extra
@@ -421,8 +421,8 @@ export default function Financas() {
   return (
     <TelaSeda
       balao={comIA && !computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="balao" /> : undefined}
-      contexto="Finanças"
-      titulo={titulo}
+      contexto={titulo}
+      titulo="Finanças"
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
       ia={{ sugestoes, dica: 'Peça ou anote um gasto…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('dinheiro'))) }}
       /* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo, em abas sublinhadas (o padrão de filtro da Seda, Gus 04/12/2026) */
@@ -582,7 +582,7 @@ export default function Financas() {
               </>
             </SecaoSeda>
           ) : !carregando ? (
-            <SecaoSeda titulo="A pagar" acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
+            <SecaoSeda titulo="Contas a pagar" acao={dep ? undefined : { titulo: 'Nova conta ›', aoTocar: () => setConta({ c: null }), rotulo: 'Nova conta' }}>
               <Text style={[s.vazio, { color: cores['texto-suave'] }]}>Nenhuma conta no mês. Toque numa para cadastrar: ela se repete todo mês e o Homya avisa antes de vencer.</Text>
               {!dep ? (
                 <FichasSeda rotulo="Contas mais comuns" opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])} icones={Object.fromEntries(CONTAS_COMECO.map(t => [t, Mais]))} valor={null} aoMudar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })} />
@@ -690,7 +690,7 @@ export default function Financas() {
               {/* "O mês" saiu (repetia o cartão e a lista de contas) e as frases de baixo também: nome e número (DEC-M-120) */}
               <LinhaPorta
                 faixa="cat-limpeza"
-                titulo="Pra onde foi"
+                titulo="Para onde foi"
                 detalhe={saiu ? undefined : 'os gastos por tipo'}
                 valor={saiu ? brl(saiu) : undefined}
                 aoTocar={abrirAnalises}
@@ -801,13 +801,13 @@ export default function Financas() {
             <CartaoVidro>
               {/* "Mais de Finanças" em 4 linhas (varredura de UX, Gus 11/12/2026: eram 8, com assuntos repetidos); as que juntam mais de
                   uma coisa abrem uma janela curta com as opções (grupoMais) */}
-              <LinhaSeda icone={ReceiptText} titulo="Extrato e análises" aoTocar={() => setGrupoMais('extrato')} />
+              <LinhaSeda icone={ReceiptText} titulo="Gastos e análises" aoTocar={() => setGrupoMais('extrato')} />
               <DivisorSeda />
               <LinhaSeda icone={Target} titulo="Plano do mês" aoTocar={abrirPlano} />
               <DivisorSeda />
               <LinhaSeda
                 icone={Wallet}
-                titulo="Entradas"
+                titulo={tituloDaRenda}
                 valor={M.renda ? brl(Math.round(M.renda * 100) / 100) : undefined}
                 aoTocar={() => (dep ? abrirRenda() : setGrupoMais('entradas'))}
               />
@@ -868,12 +868,12 @@ export default function Financas() {
       {/* as janelas curtas de "Mais de Finanças" (cada uma junta o que era 2 ou 3 linhas) */}
       <JanelaSeda
         aberta={!!grupoMais}
-        titulo={grupoMais === 'extrato' ? 'Extrato e análises' : grupoMais === 'entradas' ? 'Entradas' : 'Banco e planilha'}
+        titulo={grupoMais === 'extrato' ? 'Gastos e análises' : grupoMais === 'entradas' ? tituloDaRenda : 'Banco e planilha'}
         aoFechar={() => setGrupoMais(null)}>
         <CartaoVidro solido>
           {grupoMais === 'extrato' ? (
             <>
-              <LinhaSeda icone={ReceiptText} titulo="Extrato do mês" detalhe={ultimos[0] ? `último: ${ultimos[0].title}, ${quandoFoi(ultimos[0].day, hoje)}` : 'tudo o que entrou e saiu'} aoTocar={doGrupo(() => abrirGastos())} />
+              <LinhaSeda icone={ReceiptText} titulo="Gastos" detalhe={ultimos[0] ? `último: ${ultimos[0].title}, ${quandoFoi(ultimos[0].day, hoje)}` : 'tudo o que entrou e saiu'} aoTocar={doGrupo(() => abrirGastos())} />
               <DivisorSeda />
               <LinhaSeda icone={ChartPie} titulo="Análises" detalhe="os meses e o ano, comparados" aoTocar={doGrupo(abrirAnalises)} />
             </>
@@ -938,7 +938,7 @@ const s = StyleSheet.create({
   parte: { flex: 1, gap: ESPACO_SEDA[1] },
   parteValor: { fontSize: tam(15), fontFamily: FONTE.media },
   parteDe: { fontSize: tam(13), fontFamily: FONTE.regular },
-  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   barraSeg: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   barraInteira: { marginTop: ESPACO_SEDA[4] },
   resumo: { marginTop: ESPACO_SEDA[3] },

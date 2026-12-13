@@ -62,7 +62,7 @@ export function EscolhaBolso({
       <Escolha
         titulo="Bolso"
       icone={Wallet}
-      opcoes={[['', 'Pessoal'], [BOLSO_CASA, 'Casa'], ...todos.map(b => [b, b] as [string, string]), [NOVO, 'Novo bolso…']]}
+      opcoes={[[BOLSO_CASA, 'Casa'], ['', 'Pessoal'], ...todos.map(b => [b, b] as [string, string]), [NOVO, 'Novo bolso…']]}
       valor={novo ? NOVO : valor}
       mostra={nomeDoBolso(valor)}
       aoEscolher={b => (b === NOVO ? (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovo(true)) : (setNovo(false), aoMudar(b), aoFechar()))}
@@ -82,7 +82,7 @@ export function EscolhaBolso({
   );
 }
 
-/* A chave "De quem é" no alto da conta, do gasto e da entrada (Gus 12/12/2026, DEC-M-124): Casa · Pessoal · os bolsos criados,
+/* A chave "Quem vê" (era "De quem é"; agora com as mesmas palavras do Quem vê das tarefas, A casa | Só eu, pente fino de UX, Gus 13/12/2026) no alto da conta, do gasto e da entrada (Gus 12/12/2026, DEC-M-124): Casa · Pessoal · os bolsos criados,
    de um toque, com a frase de quem vê embaixo. No Plus, "Novo" abre o nome ali mesmo; no Grátis não aparece (bolso extra é do Plus).
    Diferente do Quem vê das tarefas, aparece também para quem mora sozinho: o bolso separa a casa do pessoal mesmo assim. */
 export function ChaveBolso({ valor, bolsos, aoMudar, nota }: { valor: string; bolsos: string[]; aoMudar: (b: string) => void; nota: string }) {
@@ -103,10 +103,10 @@ export function ChaveBolso({ valor, bolsos, aoMudar, nota }: { valor: string; bo
   return (
     <>
       <EscolhaChave<string>
-        rotulo="De quem é"
+        rotulo="Quem vê"
         opcoes={[
-          { v: BOLSO_CASA, titulo: 'Casa', icone: House },
-          { v: '', titulo: 'Pessoal', icone: Lock },
+          { v: BOLSO_CASA, titulo: 'A casa', icone: House },
+          { v: '', titulo: 'Só eu', icone: Lock },
           ...todos.map(b => ({ v: b, titulo: b, icone: Briefcase })),
           ...(cheio('bolsos') ? [] : [{ v: NOVO, titulo: 'Novo', icone: Plus }]),
         ]}
@@ -123,11 +123,6 @@ export function ChaveBolso({ valor, bolsos, aoMudar, nota }: { valor: string; bo
       ) : null}
     </>
   );
-}
-
-/* o fim do botão de criar repete o bolso: "Criar para a casa", "Anotar só para mim", "Criar no bolso Empresa" */
-export function paraOBolso(b: string) {
-  return b === BOLSO_CASA ? 'para a casa' : b ? `no bolso ${b}` : 'só para mim';
 }
 
 /* a frase embaixo do grupo: quem vê e onde soma */
