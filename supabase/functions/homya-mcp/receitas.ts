@@ -651,14 +651,14 @@ export function custoDaReceita(items: string[], precos: ItemPreco[]): { total: n
 /* ======================= só do conector e da Mya (DEC-M-170) ======================= */
 /* mudar as porções: o número da frente ("600 g", "2 dentes", "½ xícara", "uma cebola") ou o de trás ("arroz 5 kg") vezes a conta;
    linha sem quantidade ("sal a gosto", "Arroz") fica como está */
-const NUM_FRENTE = /^(\d+(?:[.,]\d+)?|½|¼|meia|meio|uma?)(?=\s|$)/i;
+const NUM_FRENTE = /^(?:\d+(?:[.,]\d+)?(?=[a-zà-ú\s]|$)|(?:½|¼|meia|meio|uma?)(?=\s|$))/i; // "600g" também (Codex #494)
 const valorDoNumero = (t: string) => ({ '½': 0.5, '¼': 0.25, meia: 0.5, meio: 0.5, um: 1, uma: 1 } as Record<string, number>)[t.toLowerCase()] ?? Number(t.replace(',', '.'));
 const numeroBr = (v: number) => String(v >= 10 ? Math.round(v) : Math.round(v * 100) / 100).replace('.', ',');
 export function escalarLinha(linha: string, fator: number): string {
   const t = String(linha).replace(/\s+/g, ' ').trim();
   if (!t || !(fator > 0) || fator === 1) return t;
   const m = t.match(NUM_FRENTE);
-  if (m) return numeroBr(valorDoNumero(m[1]) * fator) + t.slice(m[0].length);
+  if (m) return numeroBr(valorDoNumero(m[0]) * fator) + t.slice(m[0].length);
   const n = lerQtd(t).qtd ? t.match(/^(.*\s)(\d+(?:[.,]\d+)?)(\s*[a-zà-ú]+\.?)?$/i) : null;
   return n ? n[1] + numeroBr(Number(n[2].replace(',', '.')) * fator) + (n[3] ?? '') : t;
 }

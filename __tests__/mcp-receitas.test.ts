@@ -70,6 +70,9 @@ describe('porções e o detalhe da receita', () => {
     expect(M.escalarLinha('sal a gosto', 2)).toBe('sal a gosto');
     expect(M.escalarLinha('Arroz', 2)).toBe('Arroz');
     expect(M.escalarLinha('3 ovos', 1)).toBe('3 ovos');
+    expect(M.escalarLinha('600g de peito de frango', 2)).toBe('1200g de peito de frango');
+    expect(M.escalarLinha('1,5kg de batata', 2)).toBe('3kg de batata');
+    expect(M.escalarLinha('umas 3 batatas', 2)).toBe('umas 3 batatas');
   });
   test('detalhe: passos numerados, custo por porção, kcal pelos ingredientes e o que falta, nas porções pedidas', () => {
     const casa = M.sabeDaCasa([{ title: 'Milho', checked: false }], [{ chave: 'creme leite', nivel: 2 }], []);
