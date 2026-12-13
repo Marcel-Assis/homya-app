@@ -29,6 +29,8 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         outros: [['Farmácia', 'Protetor solar', 59.9, null, false], ['Farmácia', 'Dipirona', 12.5, 30, false], ['Farmácia', 'Fio dental', null, null, false], ['Farmácia', 'Vitamina D', 42, 30, true], ['Pet', 'Areia do gato', 34.9, 15, false], ['Presentes', 'Livro para a Ana', null, null, false]]
           .map(([list, title, price, repeat_days, done], k) => ({ id: 'o' + k, list, title, price, link: null, done, done_at: done ? at(9) : null, created_by: uid, repeat_days, repeat_until: null, private: list === 'Presentes', room: null })),
         eans: {},
+        receitas: [{ id: 'rc1', title: 'Strogonoff de frango', items: ['600 g de peito de frango', '1 creme de leite', '1 vidro de champignon', 'Arroz'], servings: 4, minutes: 35, kcal: 520, steps: 'Corte o frango em cubos.\nDoure o frango por 10 minutos.\nJunte o creme de leite e o champignon.', private: false, created_by: uid, created_at: at(8), updated_at: null }],
+        pratos: [{ id: 'pr1', day: hoje, meal: 'jantar', recipe_id: 'rc1', title: 'Strogonoff de frango', cook: uid, eaten: false, private: false, created_by: uid, created_at: at(8), updated_at: null }],
       };
       if (dinheiro) {
         const mk = n => { const d = new Date(H.getFullYear(), H.getMonth() + n, 1); return ymd(d); };
