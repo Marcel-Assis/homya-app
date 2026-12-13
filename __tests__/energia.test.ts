@@ -4,7 +4,7 @@ import '../src/dados/regras/habitos';
 import type { Ctx, Habito } from '../src/dados/regras/habitos';
 import { alvoCalculado, alvoKcal, corpoDe, gastoDoDia, mediasDoBalanco, proteina, somaProteina } from '../src/dados/regras/habitos/energia';
 import { montarDieta } from '../src/dados/regras/habitos/dieta';
-import { refeicoesNoHoje } from '../src/dados/regras/hoje-mais';
+import { refeicoesFeitasHoje, refeicoesNoHoje } from '../src/dados/regras/hoje-mais';
 
 test('alvo pelo corpo e alvo escrito', () => {
   const b = { kg: 70, cm: 170, age: 30, sex: 'm' as const, obj: 'manter' as const };
@@ -76,6 +76,9 @@ test('as refeições com horário que faltam entram no Hoje', () => {
   } as unknown as Habito;
   const c = { eu: 'eu', hoje: '2026-10-22', habitos: [g], membros: [{ user_id: 'eu' }], entradas: [{ id: 'e', goal_id: 'd', user_id: 'eu', amount: 1, on_day: '2026-10-22', info: { m: ['j'] } }] } as unknown as Ctx;
   expect(refeicoesNoHoje(c).map(i => [i.titulo, i.hora])).toEqual([['Almoço', '12:30']]);
+  // a que já foi marcada sai da lista e conta como feita no Seu dia (a barra não encolhe; a sem horário não conta)
+  expect(refeicoesFeitasHoje(c)).toBe(1);
+  expect(refeicoesFeitasHoje({ ...c, entradas: [] } as unknown as Ctx)).toBe(0);
 });
 
 test('macros da base de alimentos e o alvo de cada um', () => {

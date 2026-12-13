@@ -49,6 +49,7 @@ import { useMeioAMeioPendente } from '@/dados/meioAMeio';
 import { comArtigo } from '@/dados/regras/boasvindas';
 import { useIALiberada } from '@/dados/homya2';
 import { useHabitos } from '@/dados/habitos';
+import { useFinancas } from '@/dados/perfil';
 import { feitas as refeicoesFeitas } from '@/dados/regras/habitos/dieta';
 import { vencimento, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { linhaDoMercado } from '@/dados/regras/hoje-mais';
@@ -195,7 +196,9 @@ export default function Hoje() {
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
   /* casa nova, sem nada criado: a agenda vira o primeiro passo (com os Primeiros passos à vista, eles já dão o rumo e não há dois botões) */
   const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
-  const amanha = useMemo(() => (eu ? montarAmanha(dados, eu, hojeStr()) : null), [dados, eu]);
+  /* amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora, como no dia de hoje (pente fino, 13/12/2026) */
+  const comContas = useFinancas();
+  const amanha = useMemo(() => (eu ? montarAmanha(comContas ? dados : { ...dados, contas: [] }, eu, hojeStr()) : null), [dados, eu, comContas]);
   const cartao = cartaoSeuDia(itens, R?.feitas ?? 0, R?.total ?? 0);
   const sobrou = sobrouDoDia(itens);
   const fechado = diaFechado(dados.perfil.fechados, hojeStr());
@@ -426,14 +429,13 @@ export default function Hoje() {
       {/* amanhã: uma linha só, "Amanhã: os nomes", que abre (DEC-M-120) */}
       {amanha?.itens.length ? (
         <View>
-          {verAmanha ? null : (
-            <LinhaRecolhida
-              titulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}`}
-              aberta={false}
-              aoTocar={() => setVerAmanha(true)}
-              rotulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}. Mostrar`}
-            />
-          )}
+          {/* a linha fica no alto também aberta, como a das feitas: sem ela, o que é de amanhã parecia ser de hoje (pente fino, 13/12/2026) */}
+          <LinhaRecolhida
+            titulo={verAmanha ? 'Amanhã' : `Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}`}
+            aberta={verAmanha}
+            aoTocar={() => setVerAmanha(v => !v)}
+            rotulo={`Amanhã: ${nomesJuntos(amanha.itens.map(a => a.titulo))}. ${verAmanha ? 'Esconder' : 'Mostrar'}`}
+          />
           {verAmanha
             ? amanha.itens.map(a => {
                 const col = colunaDaHora(a.hora);
@@ -458,7 +460,6 @@ export default function Hoje() {
                 );
               })
             : null}
-          {verAmanha ? <LinhaRecolhida titulo="Esconder amanhã" aberta aoTocar={() => setVerAmanha(false)} /> : null}
         </View>
       ) : null}
       </>
@@ -476,7 +477,13 @@ export default function Hoje() {
           setFecharAberta(false);
           if (params.fechar) router.setParams({ fechar: undefined });
         }}
-        aoMarcar={resolver}
+        /* a conta que abre a janela de pagar: a folha fecha antes (uma janela de cada vez; no iPhone a segunda não abria por cima) */
+        aoMarcar={i => {
+          if (i.tipo === 'conta' && (!i.simples || i.valor == null)) {
+            setFecharAberta(false);
+            setTimeout(() => setPagarConta({ c: i.c, k: i.mes }), 350);
+          } else resolver(i);
+        }}
         aoAdiar={adiar}
       />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
