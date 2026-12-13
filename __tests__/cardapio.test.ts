@@ -157,3 +157,16 @@ describe('mais ingredientes contados', () => {
     expect(nutrientesDaReceita(['2 ovos'], 1).porcao.p).toBeGreaterThan(10);
   });
 });
+
+describe('peso da porção só com o peso de tudo', () => {
+  const { nutrientesDaReceita } = require('../src/dados/regras/cardapio');
+  it('ingrediente desconhecido sem peso tira o "Em gramas"; com peso conhecido, entra no peso', () => {
+    expect(nutrientesDaReceita(['200 g de peito de frango', 'um punhado de xyzabc'], 4).gramas).toBeNull();
+    expect(nutrientesDaReceita(['200 g de peito de frango', '800 g de xyzabc'], 4).gramas).toBe(250);
+    expect(nutrientesDaReceita(['600 g de peito de frango', '1 creme de leite', '1 vidro de champignon', 'Arroz'], 4).gramas).toBe(375);
+  });
+  it('pacote de alimento contado por unidade não vira uma unidade', () => {
+    const n = nutrientesDaReceita(['1 pacote de pão de forma'], 1);
+    expect(n).toBeNull();
+  });
+});

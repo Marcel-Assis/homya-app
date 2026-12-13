@@ -150,6 +150,18 @@ const PESO_DA_EMBALAGEM: [RegExp, number][] = [
 ];
 const UNIDADE_DE_EMBALAGEM = /^(?:vidros?|caixinhas?|caixas?|latas?|pacotes?|sach[eê]s?|potes?|tabletes?)$/;
 const pesoDaEmbalagem = (nome: string) => PESO_DA_EMBALAGEM.find(([r]) => r.test(nome.toLowerCase()))?.[1] ?? null;
+/* o peso de um ingrediente que a dieta não conhece, só para o peso da porção: "200 g", "1 kg" ou embalagem comum; null quando não dá */
+function pesoSemBase(titulo: string, qtd: string | null): number | null {
+  const m = qtd?.match(/^(\d+(?:[.,]\d+)?)\s*(\w+)?/);
+  if (!m) return null;
+  const v = Number(m[1].replace(',', '.')),
+    u = (m[2] || '').toLowerCase();
+  if (!(v > 0)) return null;
+  if (u === 'kg' || u === 'l') return v * 1000;
+  if (u === 'g' || u === 'ml') return v;
+  const e = pesoDaEmbalagem(titulo);
+  return e && (u === 'un' || UNIDADE_DE_EMBALAGEM.test(u)) ? v * e : null;
+}
 /* a quantidade na medida do alimento da base: "600 g" de frango = 600; "1 kg" = 1000; "2 un" de ovo = 2; "1 creme de leite" = 200 g;
    sem medida ("Arroz"), a porção comum de cada pessoa */
 function quantoNaBase(b: ItemBase, qtd: string | null, porcoes = 1): number | null {
@@ -161,7 +173,13 @@ function quantoNaBase(b: ItemBase, qtd: string | null, porcoes = 1): number | nu
   if (!(v > 0)) return null;
   if (u === 'kg' || u === 'l') return b.u === 'un' ? null : v * 1000;
   if (u === 'g' || u === 'ml') return b.u === 'un' ? (b.w ? v / b.w : null) : v;
-  if (u === 'un' || UNIDADE_DE_EMBALAGEM.test(u)) {
+  if (UNIDADE_DE_EMBALAGEM.test(u)) {
+    // "1 pacote de pão de forma" não é uma fatia: só conta com o peso comum da embalagem
+    const e = pesoDaEmbalagem(b.n);
+    if (!e) return null;
+    return b.u === 'un' ? (b.w ? (v * e) / b.w : null) : v * e;
+  }
+  if (u === 'un') {
     if (b.u === 'un') return v;
     if (b.w) return v * b.w;
     const e = pesoDaEmbalagem(b.n);
@@ -196,7 +214,13 @@ export function nutrientesDaReceita(
     const b = alimentoDaLinha(l);
     const q = b ? quantoNaBase(b, ing.qtd, porcoes ?? 1) : null;
     if (!b || q == null) {
-      if (!basico) fora.push(ing.titulo);
+      if (!basico) {
+        fora.push(ing.titulo);
+        // o peso da porção precisa do peso de tudo: sem ele, nada de "Em gramas" (senão 250 g contariam como várias porções)
+        const w = pesoSemBase(ing.titulo, ing.qtd);
+        if (w) peso += w;
+        else semPeso = true;
+      }
       continue;
     }
     const n = nutrientes(b, q);
