@@ -60,6 +60,8 @@ import {
   historicoDaTarefa,
   sugestoesDeTarefa,
   lerTarefaEscrita,
+  comEscrita,
+  comEscolha,
   type FormTarefa,
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
@@ -154,25 +156,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     setErros({});
   };
 
-  /* data e pessoa escritas no nome (só na nova): "Usar" põe nos campos; ao adicionar sem tocar, vale do mesmo jeito (nlpCommit do PWA) */
+  /* data e pessoa escritas no nome (só na nova): acendem as pílulas e valem ao salvar (nlpCommit do PWA); a escolha da pessoa vale por cima */
   const escrita = !t && eu ? lerTarefaEscrita(f.titulo, dados.membros, eu, hoje) : null;
-  const comEscrita = (x: FormTarefa, w: NonNullable<typeof escrita>): FormTarefa => ({
-    ...x,
-    titulo: w.titulo || x.titulo,
-    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
-    ...(w.hora ? { hora: w.hora } : {}),
-    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
-    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
-  });
   /* como vai ficar ao salvar: o form com o que foi escrito no nome (as pílulas mostram isso) */
-  const vf = escrita ? comEscrita(f, escrita) : f;
-  /* escolher numa pílula usa antes o que foi escrito (limpa o nome, como o antigo "Usar"), e a escolha vale por cima dele */
-  const consumir = () => {
-    if (escrita) setF(x => comEscrita(x, escrita));
+  const vf = escrita ? comEscrita(f, escrita, travaRepete) : f;
+  /* toda escolha (pílula, "Mais", Quem vê) usa antes o que foi escrito (limpa o nome) e vale por cima dele */
+  const escolha = (p: Partial<FormTarefa>) => {
+    setF(x => comEscolha(x, escrita, p, travaRepete));
+    setErros({});
   };
   const gravar = () => {
     if (escrita) {
-      const g = comEscrita(f, escrita);
+      const g = comEscrita(f, escrita, travaRepete);
       setF(g);
       return gravarCom(g);
     }
@@ -202,18 +197,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   };
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
 
-  /* as escolhas, iguais nas pílulas de um toque e nas linhas do "Mais" */
+  /* as escolhas, iguais nas pílulas de um toque e nas linhas do "Mais"; contam a partir de vf (com o que foi escrito no nome) */
   const escolherDia = (d: string) =>
-    mudar({
+    escolha({
       dia: d,
-      semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()],
+      semana: vf.repete === 'w' ? vf.semana : [new Date(`${d}T12:00:00`).getDay()],
       diaMes: Number(d.slice(8, 10)),
     });
   const escolherHora = (h: string) => {
     const nova = lerHora(h) ?? h;
     /* mudou a hora de começar: o fim anda junto, a duração fica (tTimeChanged do PWA) */
-    const dur = f.hora && f.fim && lerHora(f.fim) && lerHora(nova) ? minDaHora(f.fim) - minDaHora(f.hora) : 0;
-    mudar({
+    const dur = vf.hora && vf.fim && lerHora(vf.fim) && lerHora(nova) ? minDaHora(vf.fim) - minDaHora(vf.hora) : 0;
+    escolha({
       hora: nova,
       ...(!nova ? { fim: '', aviso: null, aviso2: null } : dur > 0 && lerHora(nova) ? { fim: somarMin(lerHora(nova)!, dur) } : {}),
     });
@@ -221,18 +216,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const escolherRepete = (v: string) => {
     setAberta(null);
     if (v && travaRepete) return planos.abrir(fraseDoLimite('rotinas'));
-    if (!v) return mudar({ repete: '', ate: '', freq: false });
-    if (v === 'd1') return mudar({ repete: 'd', cada: 1 });
-    if (v === 'd') return mudar({ repete: 'd', cada: f.cada > 1 ? f.cada : 2 });
-    mudar({ repete: v as TipoRepetir, ...(v === 'w' && !f.semana.length ? { semana: [new Date(`${f.dia}T12:00:00`).getDay()] } : {}) });
+    if (!v) return escolha({ repete: '', ate: '', freq: false });
+    if (v === 'd1') return escolha({ repete: 'd', cada: 1 });
+    if (v === 'd') return escolha({ repete: 'd', cada: vf.cada > 1 ? vf.cada : 2 });
+    escolha({ repete: v as TipoRepetir, ...(v === 'w' && !vf.semana.length ? { semana: [new Date(`${vf.dia}T12:00:00`).getDay()] } : {}) });
   };
   const escolherQuem = (v: string) => {
     if (v === 'rev') {
       setRevezando(true);
-      mudar({ revezar: f.quem ? [f.quem] : [] });
+      escolha({ revezar: vf.quem ? [vf.quem] : [] });
     } else {
       setRevezando(false);
-      mudar({ quem: v, revezar: [], revezarAoEntrar: false });
+      escolha({ quem: v, revezar: [], revezarAoEntrar: false });
     }
     setAberta(null);
   };
@@ -249,9 +244,9 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const corpo = (
     <>
       {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era a 4ª pílula, cortada fora da tela.
-          Usa antes o que foi escrito (consumir), senão "com Ana" no nome voltaria a tarefa para a casa ao salvar */}
+          Usa antes o que foi escrito (escolha), senão "com Ana" no nome voltaria a tarefa para a casa ao salvar */}
       {junto ? (
-        <ChaveQuemVe soEu={vf.soEu} aoMudar={v => (consumir(), mudar({ soEu: v }))} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
+        <ChaveQuemVe soEu={vf.soEu} aoMudar={v => escolha({ soEu: v })} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
       ) : null}
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
@@ -313,7 +308,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                   { v: 'escolher', titulo: 'Escolher dia' },
                 ]}
                 valor={f.dia}
-                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
+                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
               />
             ),
           },
@@ -328,7 +323,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                 rotulo="Hora"
                 opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
                 valor={lerHora(f.hora) || 'sem'}
-                aoEscolher={v => (fechar(), consumir(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
+                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
               />
             ),
           },
@@ -349,7 +344,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                   { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
                 ]}
                 valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
-                aoEscolher={v => (fechar(), consumir(), escolherRepete(v))}
+                aoEscolher={v => (fechar(), escolherRepete(v))}
               />
             ),
           },
@@ -371,7 +366,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                       { v: '', titulo: 'Qualquer um' },
                     ]}
                     valor={revezando && f.repete ? 'rev' : f.quem}
-                    aoEscolher={v => (fechar(), consumir(), escolherQuem(v))}
+                    aoEscolher={v => (fechar(), escolherQuem(v))}
                   />
                 ),
               }
