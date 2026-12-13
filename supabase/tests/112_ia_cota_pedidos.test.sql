@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-0000000000e1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'gratis@teste.invalid'),
@@ -36,8 +36,9 @@ select throws_ok($$ insert into private.ai_pedidos_extra (owner_id, mes, quantid
 select ok((pg_temp.pedir('00000000-0000-4000-a000-0000000000e2') ->> 'plus')::boolean, 'plus reconhecido');
 select is((pg_temp.pedir('00000000-0000-4000-a000-0000000000e2') ->> 'limite')::int, 5, 'plus usa o limite do Plus');
 
--- 5. O teto geral pausa para todo mundo, antes do limite da pessoa
-select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000e2', 1) ->> 'motivo', 'geral', 'teto geral pausa a IA');
+-- 5. O teto geral pausa o cofre do presente e do Grátis, antes do limite da pessoa; quem tem o Plus tem o cofre dele (v231)
+select is(pg_temp.pedir('00000000-0000-4000-a000-0000000000e1', 1) ->> 'motivo', 'geral', 'teto geral pausa a IA');
+select isnt(coalesce(pg_temp.pedir('00000000-0000-4000-a000-0000000000e2', 1) ->> 'motivo', ''), 'geral', 'teto geral não pausa quem tem o Plus');
 
 -- 6. A leitura do uso (v196) bate com a reserva e não gasta pedido
 select is(public.assistente_ia_uso('00000000-0000-4000-a000-0000000000e1', 3, 5) ->> 'limite', '5', 'uso: limite com o pacote extra');
