@@ -157,13 +157,13 @@ export function useCardapio() {
 
   /* "Comi isto": as kcal da porção vezes quantas porções, no "fora do plano" de hoje da dieta. null: sem dieta ou dia cheio */
   const comiIsto = useCallback(
-    (nome: string, kcal: number, porcoes: number): { desfazer: () => void } | { erro: 'sem-dieta' | 'cheio' } => {
+    (nome: string, m: { k: number; p: number; c: number; g: number }, q: number, u: 'un' | 'g'): { desfazer: () => void } | { erro: 'sem-dieta' | 'cheio' } => {
       if (!dieta || !eu) return { erro: 'sem-dieta' };
       const c = { eu, hoje: hojeStr(), entradas: dados.entradas } as unknown as Ctx;
       const L = extras(dieta, c),
         d = feitas(dieta, c);
       if (L.length >= EXTRAS_MAX) return { erro: 'cheio' };
-      const x: Extra = { id: Math.random().toString(36).slice(2, 7), n: nome.slice(0, 30), q: porcoes, u: 'un', k: Math.round(kcal * porcoes), p: 0, c: 0, g: 0 };
+      const x: Extra = { id: Math.random().toString(36).slice(2, 7), n: nome.slice(0, 30), q, u, k: m.k, p: m.p, c: m.c, g: m.g };
       return { desfazer: definirDia(dieta, d.length, c.hoje, null, infoDoDia(d, [...L, x])) };
     },
     [dieta, eu, dados.entradas, definirDia],

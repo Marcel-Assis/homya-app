@@ -7,7 +7,7 @@
    - o "como fazer" vira passos, um por linha, para o modo passo a passo. */
 import { somarDias } from '@/lib/datas';
 import { chaveProduto, lerQtd } from './anotar';
-import { buscarAlimentos, daBase, nutrientes, type ItemBase } from './habitos/alimentos';
+import { buscarAlimentos, daBase, gramas, nutrientes, type ItemBase } from './habitos/alimentos';
 import type { ItemLista } from './compras';
 import { lerMedida, type ItemPreco } from './medidas';
 
@@ -135,9 +135,37 @@ export function faltaDaSemana(pratos: Prato[], receitas: Receita[], hoje: string
 }
 
 /* ---------- kcal pelos alimentos que a dieta conhece ---------- */
-/* a quantidade na medida do alimento da base: "600 g" de frango = 600; "1 kg" = 1000; "2 un" de ovo = 2; sem medida, a porção comum */
-function quantoNaBase(b: ItemBase, qtd: string | null): number | null {
-  if (!qtd) return null;
+/* o peso comum de uma embalagem, para "1 creme de leite" ou "1 lata de milho" de um alimento que a base mede em gramas */
+const PESO_DA_EMBALAGEM: [RegExp, number][] = [
+  [/creme de leite/, 200],
+  [/leite condensado/, 395],
+  [/leite de coco/, 200],
+  [/requeij/, 200],
+  [/milho|ervilha/, 170],
+  [/atum/, 120],
+  [/sardinha/, 125],
+  [/extrato de tomate/, 140],
+  [/molho de tomate|passata/, 340],
+  [/champignon|cogumelo/, 100],
+];
+const UNIDADE_DE_EMBALAGEM = /^(?:vidros?|caixinhas?|caixas?|latas?|pacotes?|sach[eê]s?|potes?|tabletes?)$/;
+const pesoDaEmbalagem = (nome: string) => PESO_DA_EMBALAGEM.find(([r]) => r.test(nome.toLowerCase()))?.[1] ?? null;
+/* o peso de um ingrediente que a dieta não conhece, só para o peso da porção: "200 g", "1 kg" ou embalagem comum; null quando não dá */
+function pesoSemBase(titulo: string, qtd: string | null): number | null {
+  const m = qtd?.match(/^(\d+(?:[.,]\d+)?)\s*(\w+)?/);
+  if (!m) return null;
+  const v = Number(m[1].replace(',', '.')),
+    u = (m[2] || '').toLowerCase();
+  if (!(v > 0)) return null;
+  if (u === 'kg' || u === 'l') return v * 1000;
+  if (u === 'g' || u === 'ml') return v;
+  const e = pesoDaEmbalagem(titulo);
+  return e && (u === 'un' || UNIDADE_DE_EMBALAGEM.test(u)) ? v * e : null;
+}
+/* a quantidade na medida do alimento da base: "600 g" de frango = 600; "1 kg" = 1000; "2 un" de ovo = 2; "1 creme de leite" = 200 g;
+   sem medida ("Arroz"), a porção comum de cada pessoa */
+function quantoNaBase(b: ItemBase, qtd: string | null, porcoes = 1): number | null {
+  if (!qtd) return b.q * Math.max(1, porcoes);
   const m = qtd.match(/^(\d+(?:[.,]\d+)?)\s*(\w+)?/);
   if (!m) return null;
   const v = Number(m[1].replace(',', '.')),
@@ -145,28 +173,79 @@ function quantoNaBase(b: ItemBase, qtd: string | null): number | null {
   if (!(v > 0)) return null;
   if (u === 'kg' || u === 'l') return b.u === 'un' ? null : v * 1000;
   if (u === 'g' || u === 'ml') return b.u === 'un' ? (b.w ? v / b.w : null) : v;
-  if (u === 'un') return b.u === 'un' ? v : b.w ? v * b.w : null;
+  if (UNIDADE_DE_EMBALAGEM.test(u)) {
+    // "1 pacote de pão de forma" não é uma fatia: só conta com o peso comum da embalagem
+    const e = pesoDaEmbalagem(b.n);
+    if (!e) return null;
+    return b.u === 'un' ? (b.w ? (v * e) / b.w : null) : v * e;
+  }
+  if (u === 'un') {
+    if (b.u === 'un') return v;
+    if (b.w) return v * b.w;
+    const e = pesoDaEmbalagem(b.n);
+    return e ? v * e : null;
+  }
   return null;
 }
 export const alimentoDaLinha = (linha: string) => {
   const { titulo } = lerIngrediente(linha);
-  return daBase(titulo) ?? buscarAlimentos(titulo, 1)[0] ?? null;
+  const um = titulo.replace(/(?<=\S{3})(?:ões|ães)$/i, 'ão').replace(/(?<=\S{3})s$/i, ''); // "ovos" acha o ovo
+  return daBase(titulo) ?? daBase(um) ?? buscarAlimentos(titulo, 1)[0] ?? (um !== titulo ? buscarAlimentos(um, 1)[0] : null) ?? null;
 };
 /* as kcal de uma porção pelo que dá para contar; null quando nada do "o que vai" diz quanto de um alimento conhecido */
-export function kcalPelosIngredientes(items: string[], porcoes: number | null) {
-  let total = 0,
-    contados = 0;
+/** kcal, proteína, carboidrato e gordura de uma porção pelos alimentos que a dieta conhece (Gus 13/12: "Comi isto" com macros),
+    e quantos gramas tem a porção (só quando todo o que conta tem peso). `contados` de `linhas`: o resto (sal, temperos…) fica fora. */
+export type Macros = { k: number; p: number; c: number; g: number };
+export function nutrientesDaReceita(
+  items: string[],
+  porcoes: number | null,
+): { porcao: Macros; gramas: number | null; contados: number; linhas: number; fora: string[] } | null {
+  const t: Macros = { k: 0, p: 0, c: 0, g: 0 };
+  let contados = 0,
+    linhas = 0,
+    peso = 0,
+    semPeso = false;
+  const fora: string[] = [];
   for (const l of items) {
     if (!l.trim()) continue;
+    const ing = lerIngrediente(l),
+      basico = ehBasico(ing.titulo);
+    if (!basico) linhas++;
     const b = alimentoDaLinha(l);
-    if (!b) continue;
-    const q = quantoNaBase(b, lerIngrediente(l).qtd);
-    if (q == null) continue;
-    total += nutrientes(b, q).k;
+    const q = b ? quantoNaBase(b, ing.qtd, porcoes ?? 1) : null;
+    if (!b || q == null) {
+      if (!basico) {
+        fora.push(ing.titulo);
+        // o peso da porção precisa do peso de tudo: sem ele, nada de "Em gramas" (senão 250 g contariam como várias porções)
+        const w = pesoSemBase(ing.titulo, ing.qtd);
+        if (w) peso += w;
+        else semPeso = true;
+      }
+      continue;
+    }
+    const n = nutrientes(b, q);
+    t.k += n.k;
+    t.p += n.p;
+    t.c += n.c;
+    t.g += n.g;
+    const gr = gramas(b, q);
+    if (gr > 0) peso += gr;
+    else semPeso = true;
     contados++;
   }
   if (!contados) return null;
-  return { porcao: Math.round(total / Math.max(1, porcoes || 1)), contados };
+  const d = Math.max(1, porcoes || 1),
+    um = (v: number) => Math.round((v / d) * 10) / 10;
+  return { porcao: { k: Math.round(t.k / d), p: um(t.p), c: um(t.c), g: um(t.g) }, gramas: semPeso || !peso ? null : Math.round(peso / d), contados, linhas: Math.max(linhas, contados), fora };
+}
+export function kcalPelosIngredientes(items: string[], porcoes: number | null) {
+  const n = nutrientesDaReceita(items, porcoes);
+  return n ? { porcao: n.porcao.k, contados: n.contados } : null;
+}
+/** o que se anota no "Comi isto": a porção vezes o quanto comeu (em porções, ou em gramas sobre o peso da porção). */
+export function macrosDoQueComeu(porcao: Macros, vezes: number): Macros {
+  const um = (v: number) => Math.round(v * vezes * 10) / 10;
+  return { k: Math.round(porcao.k * vezes), p: um(porcao.p), c: um(porcao.c), g: um(porcao.g) };
 }
 
 /* ---------- passo a passo: um passo por linha, sem o número que a pessoa (ou a Mya) escreveu na frente ---------- */
