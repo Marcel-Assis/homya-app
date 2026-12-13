@@ -219,13 +219,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const linha = (i: ItemLista) => {
     /* o preço da última vez (no mercado escolhido, quando há mais de um); "mais barato no X" quando outro sai melhor */
     const u = precos.get(chaveProduto(i.title));
-    const preco = lojaSel
-      ? (p => (p.aqui ? brl(p.aqui.preco) : u ? brl(u.preco) : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
-      : u
-        ? i.quantity
-          ? brl(u.preco)
-          : `${brl(u.preco)} da última vez`
-        : '';
+    const valor = lojaSel
+      ? (p => (p.aqui ? p.aqui.preco : u ? u.preco : null))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
+      : (u?.preco ?? null);
+    /* sem quantidade, o preço é o da última compra inteira (a embalagem de 12): diz de quando é, com um mercado ou com dois */
+    const preco = valor == null ? '' : i.quantity ? brl(valor) : `${brl(valor)} da última vez`;
     return (
       <LinhaAgenda
         key={i.id}
@@ -251,11 +249,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const frase = [
-    verba && lista.length && prev.conhecidos
-      ? verba.sobra - prev.total >= 0
-        ? '' // o quanto sobra no mês é de Finanças; a barra já mostra que cabe (DEC-M-120)
-        : `Passa ${brl(prev.total - verba.sobra)} do limite`
-      : (fraseVerba(verba) ?? ''),
+    /* com a previsão, a pílula já diz se passa e quanto; o quanto sobra no mês é de Finanças, e a barra mostra que cabe (DEC-M-120) */
+    verba && lista.length && prev.conhecidos ? '' : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
     .filter(Boolean)
@@ -373,7 +368,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           {!lista.length && !(carregando && !dados.compras.length) ? (
             <View>
               <Text style={[s.vazia, { color: cores['texto-suave'] }]}>
-                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num item de "Pode estar acabando".' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
+                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num dos itens logo abaixo dele.' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
               </Text>
               {acabar.length ? null : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>

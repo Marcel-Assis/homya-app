@@ -113,6 +113,9 @@ const SEM_MAIS = new Set([
   'compras/mercado-da-casa',
   'compras/ritmo/index',
   'compras/ritmo/[k]',
+  /* o produto e uma compra (pente fino de Compras, 13/12/2026): o + cobria o preço à direita das linhas */
+  'compras/produto/[k]',
+  'compras/compra/[id]',
   /* o cardápio da semana: o que se cria ali (receita, prato) tem botão na própria página */
   'compras/cardapio/index',
   'compras/cardapio/[id]',

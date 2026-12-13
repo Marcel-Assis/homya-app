@@ -13,7 +13,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'mercado', titulo: 'Abrir o carrinho', onde: 'Compras', palavras: 'modo mercado carrinho finalizar compra', ir: { rota: '/mercado' } },
   { id: 'foradalista', titulo: 'Pôr no carrinho algo fora da lista', onde: 'Compras › carrinho', palavras: 'ir ao mercado esqueci peguei fora da lista adicionar item carrinho mercado', ir: { rota: '/mercado' } },
   { id: 'somar', titulo: 'Somar a quantidade de um item', onde: 'Lista de compras', palavras: 'somar juntar quantidade mais item repetido ja esta na lista', ir: { rota: '/compras' } },
-  { id: 'precos', titulo: 'Histórico e preços', onde: 'Compras', palavras: 'preco pago quanto paguei historico produto marca comparar ultimas compras', ir: { rota: '/historico' } },
+  { id: 'precos', titulo: 'Preços e histórico', onde: 'Compras', palavras: 'preco pago quanto paguei historico produto marca comparar ultimas compras', ir: { rota: '/historico' } },
   { id: 'comodolista', titulo: 'Item de outra lista por cômodo', onde: 'Compras › outra lista › item', palavras: 'comodo banheiro quarto sala cozinha decoracao separar por comodo', ir: { rota: '/compras' } },
   { id: 'juntar', titulo: 'Juntar nomes parecidos', onde: 'Compras › Histórico › Preços', palavras: 'juntar mesmo produto nome errado escrito diferente duplicado unir', ir: { rota: '/historico' } },
   { id: 'precotempo', titulo: 'Preço de um produto ao longo do tempo', onde: 'Compras › Histórico › Preços', palavras: 'grafico preco subiu caiu variacao menor maior media por kg litro', ir: { rota: '/historico' } },
