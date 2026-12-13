@@ -57,6 +57,15 @@ export function refeicaoDaHora(agora = new Date()): TipoRefeicao {
   return h < 10 ? 'cafe' : h < 15 ? 'almoco' : h < 17 ? 'lanche' : 'jantar';
 }
 
+/* a hora de cada refeição no Hoje, quando a dieta não diz outra (Gus 13/12/2026: "quero a hora" no lugar do chapéu) */
+export const HORA_DA_REFEICAO: Record<TipoRefeicao, string> = { cafe: '08:00', almoco: '12:00', lanche: '16:00', jantar: '20:00' };
+
+/* onde o prato entra na lista do dia: antes da primeira coisa com hora depois da dele (o atrasado fica no alto) */
+export function lugarNaLista(itens: { hora: string | null; estado: string }[], hora: string) {
+  const i = itens.findIndex(x => x.estado !== 'atrasado' && !!x.hora && x.hora.slice(0, 5) > hora);
+  return i < 0 ? itens.length : i;
+}
+
 /* os 7 dias a partir de hoje */
 export const diasDaSemana = (hoje: string) => Array.from({ length: 7 }, (_, i) => somarDias(hoje, i));
 const diaSemana = (d: string) => new Date(`${d}T12:00:00`).getDay();
@@ -72,6 +81,23 @@ export function textoDaSemana(hoje: string) {
 /* o prato de um dia numa refeição (o primeiro, se a casa pôs dois) */
 export const pratoDe = (pratos: Prato[], dia: string, meal: TipoRefeicao) =>
   pratos.filter(p => p.day === dia && p.meal === meal).sort((a, b) => a.created_at.localeCompare(b.created_at))[0] ?? null;
+
+/* os pratos de hoje que entram no Hoje (Gus 13/12/2026, DEC-M-169): um por refeição, na ordem do dia; o cardápio segue em Compras */
+export const pratosDeHoje = (pratos: Prato[], hoje: string) =>
+  REFEICOES.map(([meal]) => pratoDe(pratos, hoje, meal)).filter((p): p is Prato => !!p);
+
+/* a refeição da dieta com o mesmo nome do prato de hoje ("Jantar" às 20h e "Jantar: Strogonoff") vira uma linha só no Hoje (Gus
+   13/12/2026: "por que tem duas linhas? quero só uma"): devolve, para cada linha da dieta, o prato que se junta a ela */
+const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+export function juntarComADieta<T extends { id: string; titulo: string }>(pratos: Prato[], refeicoes: T[]): Map<string, Prato> {
+  const junto = new Map<string, Prato>(),
+    usados = new Set<string>();
+  for (const r of refeicoes) {
+    const p = pratos.find(x => !usados.has(x.id) && semAcento(NOME_REFEICAO[x.meal]) === semAcento(r.titulo));
+    if (p) junto.set(r.id, p), usados.add(p.id);
+  }
+  return junto;
+}
 
 /* ---------- o que vai: o nome do produto e a quantidade de cada linha ---------- */
 /* as medidas de cozinha e as embalagens que ficam na quantidade, não no nome: "1 vidro de champignon" é champignon, "2 dentes de alho" é alho */
