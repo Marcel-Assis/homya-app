@@ -2427,7 +2427,8 @@ FERRAMENTAS.push(
   {
     name: 'ver_receitas',
     title: 'Ver receitas e cardápio',
-    description: 'As receitas da casa (e as só da pessoa) e o cardápio dos próximos 7 dias (o prato de cada dia e refeição, quem cozinha, se já comeram).',
+    description: 'As receitas da casa (e as só da pessoa) e o cardápio dos próximos 7 dias (o prato de cada dia e refeição, quem cozinha, se já comeram). ' +
+      'A receita inteira (passo a passo, porções, custo, kcal e macros, o que falta): ver_receita.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: LEITURA,
   },
@@ -2577,7 +2578,7 @@ const saida6: Record<string, Json> = {
   ver_outras_listas: obj({ listas: lista(obj({ lista: S, itens: lista(S) }, ['lista', 'itens'])) }, ['listas']),
   ver_mural: obj({ recados: lista(obj({ id: S, de: S, texto: S, dia: S, seu: B }, ['id', 'texto'])) }, ['recados']),
   ver_filmes: obj({ para_ver: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])), vistos: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])) }, ['para_ver', 'vistos']),
-  ver_receitas: obj({ receitas: lista(obj({ id: S, nome: S, itens: lista(S), porcoes: NN, minutos: NN, kcal: NN, so_minha: B }, ['id', 'nome'])), cardapio: lista(obj({ dia: S, refeicao: S, prato: S, receita_id: SN, comeram: B }, ['dia', 'refeicao', 'prato'])) }, ['receitas', 'cardapio']),
+  ver_receitas: obj({ receitas: lista(obj({ id: S, nome: S, itens: lista(S), porcoes: NN, minutos: NN, kcal: NN, so_minha: B, passos: N }, ['id', 'nome'])), cardapio: lista(obj({ dia: S, refeicao: S, prato: S, receita_id: SN, comeram: B }, ['dia', 'refeicao', 'prato'])) }, ['receitas', 'cardapio']),
   ver_remedios: obj({ remedios: lista(obj({ id: S, nome: S, dose: S, horarios: lista(S), dias_da_semana: { type: ['array', 'null'], items: N }, ate: SN, so_minha: B }, ['id', 'nome', 'horarios'])) }, ['remedios']),
   ver_carro: obj({ carros: lista(obj({ id: S, nome: S, abastecimentos: lista(obj({ id: S, dia: S, valor: N, preco_litro: N, combustivel: S, km: NN }, ['id', 'dia', 'valor'])) }, ['id', 'nome'])) }, ['carros']),
 };
@@ -3670,6 +3671,7 @@ FERRAMENTAS.push(
     description:
       'Anota na dieta da pessoa o que ela comeu fora do plano (o "Comi isto" do cardápio e o "Fora do plano" da dieta): nome, quantidade com unidade (g, ml ou un) ' +
       'e as kcal, proteína, carboidrato e gordura do TOTAL que comeu (estime pela porção, ex.: 2 fatias de pizza ≈ 570 kcal, P 24, C 66, G 22). Até 10 por dia. ' +
+      'Comeu um prato de uma receita salva: mande receita_id e porcoes (padrão 1) ou gramas, sem kcal: o Homya conta pela receita. ' +
       'Para tirar um, mande tirar = o nome (sai o último com esse nome). Dia vazio = hoje; nunca no futuro. Precisa de uma dieta ativa (montar_dieta).',
     inputSchema: {
       type: 'object',
@@ -3683,6 +3685,9 @@ FERRAMENTAS.push(
         gordura: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
         dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
         tirar: { type: 'string', maxLength: 30, description: 'o nome do que sai do dia (no lugar de anotar)' },
+        receita_id: { type: 'string', description: 'comeu desta receita (ver_receitas): kcal e macros saem dela' },
+        porcoes: { type: 'number', minimum: 0.25, maximum: 20, description: 'com receita_id: quantas porções comeu (padrão 1)' },
+        gramas: { type: 'number', minimum: 1, maximum: 3000, description: 'com receita_id: quantos gramas comeu (no lugar de porcoes)' },
       },
       additionalProperties: false,
     },

@@ -236,7 +236,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
+`__tests__/cardapio.test.ts`, `__tests__/compras-registrar.test.ts`, `__tests__/compras-seda.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/mcp-casa.test.ts`, `__tests__/mcp-receitas.test.ts`, `__tests__/p1-somas.test.ts`, `__tests__/precos-perguntar.test.ts`, `__tests__/ritmo-compra.test.ts`. Rodar: `npx jest __tests__/cardapio.test.ts __tests__/compras-registrar.test.ts __tests__/compras-seda.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/mcp-casa.test.ts __tests__/mcp-receitas.test.ts __tests__/p1-somas.test.ts __tests__/precos-perguntar.test.ts __tests__/ritmo-compra.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
