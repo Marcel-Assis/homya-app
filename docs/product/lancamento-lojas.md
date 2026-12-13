@@ -30,7 +30,7 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
    produtos mensal e anual com 7 dias grátis e o entitlement `plus`. As chaves públicas vão para `EXPO_PUBLIC_REVENUECAT_IOS` e
    `EXPO_PUBLIC_REVENUECAT_ANDROID` no ambiente `production` do EAS; o segredo do webhook e a chave secreta, para os segredos da função
    `revenuecat` no Supabase (nunca no chat nem no repositório).
-6. **Teste no aparelho** (TestFlight e Play interno, uns 20 minutos), abaixo.
+6. **Teste no aparelho** (TestFlight e teste fechado da Play, uns 20 minutos), abaixo.
 7. **Ok nos prints** das lojas.
 
 ## Ordem até o envio
@@ -39,9 +39,12 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
    para o Plus. Antes do build: publicar a função `revenuecat` e ligar `flags.planos` (com ok).
 2. Varredura de bugs no app nativo com as telas finais.
 3. Build pelo GitHub (o Mac do Gus é antigo e não roda o `eas-cli`): Actions › **Build das lojas** › Run workflow
-   (`.github/workflows/lojas.yml`, segredo `EXPO_TOKEN`). Com "enviar", o iPhone vai ao TestFlight e o Android ao teste interno.
-   O **primeiro** envio do Android é manual: baixar o `.aab` no expo.dev e arrastar no Play Console › Teste interno (o Google não
-   aceita envio automático na primeira vez). Sem keystore do Android no EAS, gerar no expo.dev › Credentials › Android.
+   (`.github/workflows/lojas.yml`, segredo `EXPO_TOKEN`). Com "enviar", o iPhone vai ao TestFlight e o Android ao **teste fechado**
+   da Play (faixa `alpha`, `releaseStatus: completed` no `eas.json`: vai aos testadores depois da revisão do Google, sem passo manual).
+   O envio do Android precisa da chave JSON de uma conta de serviço do Google guardada no expo.dev › Credentials › Android ›
+   `app.homya` › Service credentials (nunca no repositório), com essa conta convidada no Play Console › Usuários e permissões com
+   acesso ao app para lançar em faixas de teste. Sem a chave, o build sai, mas o envio falha ("cannot be set up in --non-interactive").
+   O **primeiro** envio do Android foi manual (o Google não aceita envio automático na primeira vez): já feito em 07/12/2026.
 4. Teste no aparelho:
    1. Entrar com Apple, Google e e-mail; esqueci a senha e definir a nova.
    2. Criar casa, convidar pelo link num segundo aparelho e entrar.
