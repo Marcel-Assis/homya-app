@@ -2966,6 +2966,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/atualizar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/avaliar.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4259,6 +4263,7 @@
   "src/app/_layout.tsx": {
    "modulo": "shell",
    "funcionalidades": [
+    "perfil.atualizar",
     "shell"
    ]
   },
@@ -5292,6 +5297,12 @@
    "modulo": "rotina",
    "soPeloModulo": true
   },
+  "src/components/seda/AtualizeOHomya.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.atualizar"
+   ]
+  },
   "src/components/seda/CartaoSugestaoIA.tsx": {
    "modulo": "assistente",
    "funcionalidades": [
@@ -5695,6 +5706,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "gamificacao"
+   ]
+  },
+  "src/dados/atualizar.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.atualizar"
    ]
   },
   "src/dados/avaliar.ts": {
@@ -6216,6 +6233,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "personalizacao.atalhos"
+   ]
+  },
+  "src/dados/regras/atualizar.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.atualizar"
    ]
   },
   "src/dados/regras/avaliar.ts": {
@@ -7261,9 +7284,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 781,
-   "ligados": 497,
-   "justificados": 213,
+   "total": 785,
+   "ligados": 500,
+   "justificados": 214,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

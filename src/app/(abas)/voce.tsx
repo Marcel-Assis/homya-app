@@ -36,6 +36,7 @@ import { CartaoSuaMya } from '@/components/eu/CartaoSuaMya';
 import { CartaoDoPlus } from '@/components/eu/CartaoDoPlus';
 import { abrirConvite } from '@/dados/convite';
 import { usePrefsAvisos } from '@/dados/equipe';
+import { versaoComBuild } from '@/dados/atualizar';
 import { nomeDoLimite, quemMora, seloDoPlano } from '@/dados/regras/perfilSeda';
 import { escolhaDoAnelDe } from '@/dados/regras/perfil';
 import { emojiDe, fotoDe } from '@/components/eu/Perfil';
@@ -292,7 +293,7 @@ export default function SeuPerfil() {
             {sessao.user.email}
           </Text>
         ) : null}
-        <Text style={[s.rodapeTexto, { color: cores['texto-suave'] }]}>{`Homya · versão ${versaoDoApp()}`}</Text>
+        <Text style={[s.rodapeTexto, { color: cores['texto-suave'] }]}>{`Homya · versão ${versaoComBuild(versaoDoApp())}`}</Text>
       </View>
 
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />

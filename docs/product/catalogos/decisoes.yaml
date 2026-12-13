@@ -2375,3 +2375,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se entrarem partes novas da Mya só para prêmio.
+- id: DEC-M-175
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Bloquear Android desatualizado com tela de atualizar" (projeto Homya), pedido do Gus às 17:56Z ("uma tela apenas com o link de atualizacao e uma mensagem explicando que é pra atualizar")'
+  texto: 'Quem está num build antigo do app instalado vê só a tela "Atualize o Homya": a mensagem, o botão da loja e, no Android, o link do teste fechado. O mínimo é o número do build de cada aparelho (Android e iPhone), mudado pelo admin no painel, sem build novo; vazio, ninguém é bloqueado. A web nunca é bloqueada. Só os builds a partir da 1.0.1 têm a tela.'
+  modulos:
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Play passar a oferecer a atualização dentro do app (in-app updates) ou o app ganhar atualização pelo ar (expo-updates).
