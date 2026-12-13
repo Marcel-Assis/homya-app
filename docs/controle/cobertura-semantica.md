@@ -43,7 +43,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | habitos.estudo | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.leitura | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | habitos.treino | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
-| hoje | 10 | 9 | 3 | 0 | 1 | 2 | 0 | 7 | 1 | 9 | 0 |
+| hoje | 10 | 9 | 3 | 0 | 1 | 3 | 0 | 7 | 0 | 12 | 0 |
 | notas | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 191 | 135 | 76 | 15 | 12 | 80 | 12 | 86 | 13 | 405 | 13 |
+| **Total** | 191 | 135 | 76 | 15 | 12 | 81 | 12 | 86 | 12 | 408 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

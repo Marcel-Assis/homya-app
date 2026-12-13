@@ -126,10 +126,10 @@ export function FolhaFecharODia({
 }) {
   const { cores } = useSeda();
   const { mudar } = useDados();
-  const [movidas, setMovidas] = useState<string[]>([]);
-  useEffect(() => {
-    if (aberta) setMovidas([]);
-  }, [aberta]);
+  /* o que foi para amanhã nesta noite: fica guardado ao sair da folha para pagar uma conta e voltar (só zera no dia seguinte) */
+  const [mov, setMov] = useState<{ dia: string; ids: string[] }>({ dia: hojeStr(), ids: [] });
+  const movidas = mov.dia === hojeStr() ? mov.ids : [];
+  const setMovidas = (f: (m: string[]) => string[]) => setMov({ dia: hojeStr(), ids: f(movidas) });
   const total = feitas + itens.length;
   const fechar = () => {
     /* o que ficou sem marcar e é tarefa vai para amanhã, também as de dentro de um bloco que ainda estão abertas;
