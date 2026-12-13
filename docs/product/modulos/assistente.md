@@ -134,7 +134,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (27 arquivos, 5693 linhas)
+## Código (27 arquivos, 5744 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -146,12 +146,12 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/chatH2.ts` | 507 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 469 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, LinhaDaMya, CartaoSugestaoIA |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
+| `src/dados/regras/energiaMya.ts` | 157 | A energia da Mya (Gus aprovou em 13/12/2026, prints em project-files/energia-mya; DEC-M-172 a 174). | META_MAXIMA, HORA_DE_DORMIR, HORA_DE_ACORDAR, DIAS_POR_PREMIO, NOME_DO_HUMOR, metaDoDia, humorDoDia, humorAgora, diaCheio, feitasForaDoDia, energiaDeHoje, rotu… |
 | `src/dados/fala.ts` | 151 | Falar com a Mya (Gus 10/12/2026, print 15): | falaDisponivel, useFala |
 | `src/components/eu/EnergiaDaMya.tsx` | 148 | A energia da Mya (Gus 13/12/2026, DEC-M-172): | EnergiaDaMya, BarraDaEnergia, HORA_FIM_DA_MANHA, LinhaOntemDaMya, MyaNoFecharODia |
 | `src/app/(abas)/eu/homya2.tsx` | 147 | Homya 2 — a área fechada (só com a flag homya_2): | PaginaHomya2 |
-| `src/dados/regras/energiaMya.ts` | 137 | A energia da Mya (Gus aprovou em 13/12/2026, prints em project-files/energia-mya; DEC-M-172 a 174). | META_MAXIMA, HORA_DE_DORMIR, HORA_DE_ACORDAR, DIAS_POR_PREMIO, NOME_DO_HUMOR, metaDoDia, humorDoDia, humorAgora, diaCheio, feitasForaDoDia, energiaDeHoje, rotu… |
 | `src/dados/homya2.ts` | 127 | Homya 2 — a área fechada dentro do app (ADR 0005): | ENDERECO_CONECTOR, useHomya2Liberado, useIALiberada, lerAcessos, desconectar, lerRegistro, apagarRegistro, lerMemoria, esquecerMemoria, voltarMemoria, consenti… |
-| `src/dados/energiaMya.ts` | 95 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, cheiosComHoje, useEnergiaDaMya |
+| `src/dados/energiaMya.ts` | 126 | A energia da Mya no app (DEC-M-172 a 174; regras em src/dados/regras/energiaMya.ts). | carregarDiasDaMya, definirEnergiaDeHoje, useEnergiaDaMya |
 | `src/app/oauth/consent.tsx` | 81 | Homya 2 — a tela onde a pessoa permite (ou não) que a IA dela use o Homya. | Consentimento |
 | `src/dados/regras/sugestoesIA.ts` | 79 | Sugestões no Hoje (Gus 04/12, próximo lote da IA): | sugestoesDaIA, sugestoesDoChat, tipoDaSugestao |
 | `src/components/seda/EscolhasDaIA.tsx` | 76 | As peças do cartão da IA com escolhas (Gus 10/12/2026, print 8-ia-proposta): | useCasaDoCartao, useEscolhas, Escolhas, Marca |

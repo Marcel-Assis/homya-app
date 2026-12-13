@@ -53,7 +53,7 @@ export function EnergiaDaMya() {
   useEffect(() => {
     if (!eu || !tem) return;
     const e = energiaDeHoje(feitas, total, fora);
-    definirEnergiaDeHoje({ ...e, dia });
+    definirEnergiaDeHoje(eu, { ...e, dia });
     definirHumorMya(humorAgora(e.feitas, e.meta, hora));
   }, [eu, tem, feitas, total, fora, dia, hora]);
   useEffect(() => () => definirHumorMya(null), []);

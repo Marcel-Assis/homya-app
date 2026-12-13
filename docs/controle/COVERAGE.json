@@ -2751,7 +2751,7 @@
   },
   "set_mya_day": {
    "usadoPor": [
-    "src/dados/energiaMya.ts#definirEnergiaDeHoje"
+    "src/dados/energiaMya.ts#enviar"
    ],
    "soPeloModulo": true
   },

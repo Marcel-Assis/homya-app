@@ -110,6 +110,26 @@ export function semanaDaMya(dias: DiaMya[], hoje: string, hojeAoVivo: Pick<Energ
   return out;
 }
 
+/* os dias do banco com os deste aparelho por cima (o deste aparelho vale quando contou mais: ainda não chegou ao banco) */
+export function diasJuntos(s: { dias: DiaMya[]; locais: DiaMya[] }): DiaMya[] {
+  const m = new Map<string, DiaMya>(s.dias.map(d => [d[0], d]));
+  for (const d of s.locais) {
+    const b = m.get(d[0]);
+    if (!b || d[1] >= b[1]) m.set(d[0], d);
+  }
+  return [...m.values()].sort((x, y) => x[0].localeCompare(y[0]));
+}
+/* os dias cheios de verdade: o total do banco, corrigido pelos dias que este aparelho contou diferente (hoje ao vivo incluído) */
+export function cheiosComHoje(s: { dias: DiaMya[]; locais: DiaMya[]; cheios: number }): number {
+  let n = s.cheios;
+  const doBanco = new Map(s.dias.map(d => [d[0], d]));
+  for (const d of diasJuntos(s)) {
+    const b = doBanco.get(d[0]);
+    n += (diaCheio(d[1], d[2]) ? 1 : 0) - (b && diaCheio(b[1], b[2]) ? 1 : 0);
+  }
+  return Math.max(0, n);
+}
+
 /* ---------- os prêmios ---------- */
 /* a cada 5 dias cheios (seguidos ou não), uma parte nova. Ficaram de fora as partes das Prontas para usar (elas seguem livres) */
 export type PremioMya = { dias: number; grupo: 'forma' | 'olhos' | 'enfeite'; id: string; nome: string };

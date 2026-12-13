@@ -126,3 +126,18 @@ describe('o humor na pose', () => {
     expect(comHumor(r, 'sonolenta', 'respondendo')).toBe(r);
   });
 });
+
+describe('o que este aparelho contou e o banco ainda não sabe', () => {
+  const { diasJuntos, cheiosComHoje } = require('../src/dados/regras/energiaMya');
+  it('o dia cheio feito sem internet não some da semana nem dos prêmios', () => {
+    const s = { dias: [['2026-12-11', 1, 3]], locais: [['2026-12-11', 3, 3], ['2026-12-12', 2, 2]], cheios: 4 };
+    expect(diasJuntos(s)).toEqual([['2026-12-11', 3, 3], ['2026-12-12', 2, 2]]);
+    expect(cheiosComHoje(s)).toBe(6);
+  });
+  it('o dia que o banco já contou cheio não conta duas vezes', () => {
+    expect(cheiosComHoje({ dias: [['2026-12-12', 3, 3]], locais: [['2026-12-12', 3, 3]], cheios: 5 })).toBe(5);
+  });
+  it('se outro aparelho contou mais, fica o do banco', () => {
+    expect(diasJuntos({ dias: [['2026-12-12', 4, 5]], locais: [['2026-12-12', 2, 5]] })).toEqual([['2026-12-12', 4, 5]]);
+  });
+});
