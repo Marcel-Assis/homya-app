@@ -40,7 +40,7 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
 2. Varredura de bugs no app nativo com as telas finais.
 3. Build pelo GitHub (o Mac do Gus é antigo e não roda o `eas-cli`): Actions › **Build das lojas** › Run workflow
    (`.github/workflows/lojas.yml`, segredo `EXPO_TOKEN`). Com "enviar", o iPhone vai ao TestFlight e o Android ao **teste fechado**
-   da Play (faixa `alpha`, `releaseStatus: completed` no `eas.json`: vai aos testadores depois da revisão do Google, sem passo manual).
+   da Play (faixa própria "Homya Teste Fechado", o nome dela na Play, com `releaseStatus: completed` no `eas.json`; faixa criada à parte não é a `alpha`: vai aos testadores depois da revisão do Google, sem passo manual).
    O envio do Android precisa da chave JSON de uma conta de serviço do Google guardada no expo.dev › Credentials › Android ›
    `app.homya` › Service credentials (nunca no repositório), com essa conta convidada no Play Console › Usuários e permissões com
    acesso ao app para lançar em faixas de teste. Sem a chave, o build sai, mas o envio falha ("cannot be set up in --non-interactive").
