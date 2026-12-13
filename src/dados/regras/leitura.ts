@@ -20,7 +20,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   shop_aisles: ['secoes'],
   shop_eans: ['eans'],
   store_prices: ['vistos'],
-  expenses: ['gastos'],
+  expenses: ['gastos', 'pets'], // os gastos dos pets (v229) vêm junto com os pets
   incomes: ['rendas'],
   income_extras: ['extras'],
   pockets: ['bolsos'],
@@ -44,6 +44,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   movies: ['filmes'],
   recipes: ['cardapio'], // o cardápio da semana (v228)
   meals: ['cardapio'],
+  pets: ['pets'], // os pets da casa (v229)
   movie_people: ['pessoasFilmes'],
   templates: ['modelosTarefa'],
   /* não é tabela: preferências da pessoa (get_prefs, get_orders, o plano) */

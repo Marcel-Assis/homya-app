@@ -67,6 +67,11 @@
     "notas"
    ]
   },
+  "/casa/pets": {
+   "funcionalidades": [
+    "casa.pets"
+   ]
+  },
   "/casa/pontos": {
    "funcionalidades": [
     "gamificacao"
@@ -739,6 +744,9 @@
     "notificacoes"
    ]
   },
+  "src/components/casa/Pets.tsx#JanelaPet": {
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
+  },
   "src/components/dinheiro/Janelas.tsx#JanelaPix": {
    "funcionalidades": [
     "dinheiro.contas.dividir"
@@ -1068,6 +1076,11 @@
     "perfil"
    ]
   },
+  "src/components/casa/Pets.tsx#PaginaPets": {
+   "funcionalidades": [
+    "casa.pets"
+   ]
+  },
   "src/components/casa/Pontos.tsx#PaginaPontos": {
    "funcionalidades": [
     "gamificacao"
@@ -1273,6 +1286,7 @@
   },
   "expenses": {
    "funcionalidades": [
+    "casa.pets",
     "compras.codigodebarras",
     "compras.finalizar",
     "compras.lista.anotar",
@@ -1637,6 +1651,11 @@
     "rotina.validarplano"
    ]
   },
+  "pets": {
+   "funcionalidades": [
+    "casa.pets"
+   ]
+  },
   "pockets": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -1854,6 +1873,7 @@
     "casa",
     "casa.comodos",
     "casa.faxina",
+    "casa.pets",
     "casa.votos",
     "habitos",
     "habitos.agenda",
@@ -3388,6 +3408,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pets.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pilulas-rapidas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3754,6 +3778,12 @@
    "modulo": "notas",
    "funcionalidades": [
     "notas"
+   ]
+  },
+  "src/app/(abas)/casa/pets.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.pets"
    ]
   },
   "src/app/(abas)/casa/pontos.tsx": {
@@ -4457,6 +4487,13 @@
    "funcionalidades": [
     "casa.seda",
     "hoje.pedidos"
+   ]
+  },
+  "src/components/casa/Pets.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.pets",
+    "casa.pets.plus"
    ]
   },
   "src/components/casa/Pontos.tsx": {
@@ -5696,6 +5733,12 @@
     "carro.km"
    ]
   },
+  "src/dados/carteirinha.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.pets.plus"
+   ]
+  },
   "src/dados/casa.ts": {
    "modulo": "casa",
    "funcionalidades": [
@@ -6049,6 +6092,12 @@
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
+   ]
+  },
+  "src/dados/pets.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.pets"
    ]
   },
   "src/dados/planosPessoais.ts": {
@@ -6752,6 +6801,13 @@
     "habitos.seda"
    ]
   },
+  "src/dados/regras/pets.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.pets",
+    "casa.pets.plus"
+   ]
+  },
   "src/dados/regras/pilulasRapidas.ts": {
    "modulo": "tarefas",
    "funcionalidades": [
@@ -7119,22 +7175,22 @@
  },
  "totais": {
   "rotas": {
-   "total": 86,
-   "ligados": 86,
+   "total": 87,
+   "ligados": 87,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 134,
-   "ligados": 117,
-   "justificados": 17,
+   "total": 136,
+   "ligados": 118,
+   "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 92,
-   "ligados": 46,
+   "total": 93,
+   "ligados": 47,
    "justificados": 33,
    "soPeloModulo": 13,
    "semClassificacao": 0
@@ -7147,9 +7203,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 766,
-   "ligados": 488,
-   "justificados": 206,
+   "total": 772,
+   "ligados": 493,
+   "justificados": 207,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

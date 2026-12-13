@@ -14,6 +14,7 @@ import { chamar, texto, type Ctx } from "./executar.ts";
 import { executar, ferramentasDoConjunto, NOMES_MCP, usarDesfazer } from "./nucleo.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
+import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
 import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -428,6 +429,14 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       };
       return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
     }
+    /* os pets (v229): o pet novo volta apagando (os lembretes de sempre saem junto, pelo gatilho do banco); o cuidado novo, apagando a tarefa */
+    case "salvar_pet": {
+      const id = lerId(a.pet_id);
+      if (!id) return criado("apagar_pet", "pet_id");
+      const { data: p } = await c.db.from("pets").select("name,kind,birth,weight,breed").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      return p ? { bloco: "salvar_pet", args: { pet_id: id, nome: p.name, tipo: p.kind, ...(p.birth ? { nascimento: p.birth } : {}), ...(p.weight ? { peso_kg: Number(p.weight) } : {}), ...(p.breed ? { raca: p.breed } : {}) } } : null;
+    }
+    case "criar_cuidado_do_pet": return criado("apagar_tarefa", "tarefa_id");
     case "criar_remedio": return criado("apagar_remedio", "remedio_id");
     case "apagar_remedio": {
       const g = lerId(a.remedio_id);
@@ -555,6 +564,41 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     }
   }
 
+  // a carteirinha de vacina do pet por foto (Plus, Gus 13/12/2026, DEC-M-137, carteirinha.ts): 1 pedido da cota, sem ferramentas e sem gravar
+  if (corpo.carteirinha !== undefined) {
+    const ped = lerPedidoDaCarteirinha(corpo.carteirinha);
+    if (!ped) return resp({ error: "foto inválida" }, 400);
+    if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
+    const adminV = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: cotaV, error: eV } = await reservarPedido(adminV, {
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
+    });
+    if (eV || !cotaV) return resp({ error: "A Mya está fora do ar agora." }, 503);
+    const cv = cotaV as Cota;
+    const usoV = { usados: cv.usados, limite: cv.limite, plus: cv.plus };
+    if (cv.id === null) return resp({ limite: true, texto: avisoDeLimite(cv), ...(cv.motivo === "pessoa" ? { uso: usoV } : {}) });
+    const inicioV = Date.now();
+    let tinV = 0, toutV = 0, resultadoV = "falha";
+    try {
+      const r = await new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }).messages.create({
+        model: MODELO_CHAT, max_tokens: MAX_SAIDA_CARTEIRINHA, output_config: { effort: "low" }, system: sistemaDaCarteirinha(ped.especie, c.hoje),
+        messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: ped.tipo, data: ped.foto } }, { type: "text", text: "Leia as vacinas desta carteirinha." }] }],
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      tinV = r.usage.input_tokens; toutV = r.usage.output_tokens;
+      const vacinas = lerVacinasDaResposta(r.content.map(b => (b.type === "text" ? b.text : "")).join(""), c.hoje);
+      resultadoV = vacinas.length ? "ok" : "invalida";
+      return resp({ vacinas, uso: usoV });
+    } catch (e) {
+      console.error("homya-carteirinha: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
+      return resp({ error: "A Mya não respondeu agora." }, 503);
+    } finally {
+      await adminV.rpc("assistente_ia_reconciliar", {
+        p_id: cv.id, p_tokens_in: tinV, p_tokens_out: toutV, p_custo: tinV || toutV ? custoMicro(MODELO_CHAT, tinV, toutV, 0) : resultadoV === "falha" ? RESERVA_CHAT : 0,
+        p_latencia: Date.now() - inicioV, p_resultado: resultadoV,
+      });
+    }
+  }
+
   const mensagens = lerConversa(corpo.mensagens);
   const recentes = lerRecentes(corpo.recentes); // as últimas conversas, guardadas no aparelho: só para a IA não começar do zero
   const agora = typeof corpo.agora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corpo.agora) ? corpo.agora : "";
@@ -649,7 +693,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
           : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"]
           : "habito_id" in p.args ? ["goals", "title", "habito_id"] : "entrada_id" in p.args ? ["income_extras", "title", "entrada_id"]
           : "recado_id" in p.args ? ["house_posts", "body", "recado_id"] : "filme_id" in p.args ? ["movies", "title", "filme_id"]
-          : "receita_id" in p.args ? ["recipes", "title", "receita_id"] : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
+          : "receita_id" in p.args ? ["recipes", "title", "receita_id"] : "pet_id" in p.args ? ["pets", "name", "pet_id"] : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
         const id = campo ? lerId(p.args[campo]) : null;
         if (!tabela || !id) return p;
         // o remédio é o grupo dos horários (opts.rem.g), não o id de uma tarefa

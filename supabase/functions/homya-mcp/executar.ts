@@ -5,7 +5,7 @@ import {
   lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
   lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
-  lerRecado, lerReceita, lerPrato, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
+  lerRecado, lerReceita, lerPrato, lerPet, lerCuidadoDoPet, cuidadosDeSempreDoPet, tituloDoCuidadoDoPet, restaDaRacao, CATEGORIA_DO_PET, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
   blocosDaRotina, comodosDaCasa, nomeDoComodo, type Comodo, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
@@ -1144,6 +1144,123 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("Receita não encontrada: veja em ver_receitas.", true);
       await registrar(c, nome, `Apagou a receita "${data[0].title}"`, "recipes", id);
       return texto(`Receita "${data[0].title}" apagada.`);
+    }
+    case "ver_pets": {
+      const mes = c.hoje.slice(0, 7);
+      const [p, t, g] = await Promise.all([
+        c.db.from("pets").select("id,name,kind,private,food_days,food_since").eq("household_id", c.casa).order("created_at").limit(50),
+        c.db.from("tasks").select("id,title,due_date,recurrence_days,opts").eq("household_id", c.casa).eq("status", "open").not("opts->pet", "is", null).order("due_date").limit(300),
+        c.db.from("expenses").select("pet_id,amount").eq("household_id", c.casa).not("pet_id", "is", null).gte("day", `${mes}-01`).limit(500),
+      ]);
+      if (p.error || t.error || g.error) return texto("Não deu para ler os pets agora.", true);
+      const pets = (p.data ?? []).map(x => {
+        const cuidados = (t.data ?? []).filter(y => (y.opts as { pet?: { p?: string } } | null)?.pet?.p === x.id).map(y => ({
+          tarefa_id: y.id, cuidado: String(y.title).replace(new RegExp(` · ${x.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ""), tipo: String((y.opts as { pet?: { k?: string } }).pet?.k ?? "outro"),
+          dia: String(y.due_date).slice(0, 10), cada_dias: y.recurrence_days, atrasado: String(y.due_date).slice(0, 10) < c.hoje,
+        }));
+        const gasto = Math.round((g.data ?? []).filter(y => y.pet_id === x.id).reduce((soma, y) => soma + Number(y.amount), 0) * 100) / 100;
+        return { id: x.id, nome: x.name, tipo: x.kind, so_meu: !!x.private, racao_acaba_em_dias: restaDaRacao(x, c.hoje), gasto_no_mes: gasto, cuidados };
+      });
+      const linhas = pets.length
+        ? pets.map(x => `${x.nome} (${x.tipo}) [${x.id}]: ${x.cuidados.length ? x.cuidados.map(y => `${y.cuidado} em ${dm(y.dia)}${y.atrasado ? " (atrasado)" : ""} [${y.tarefa_id}]`).join("; ") : "sem cuidados"}` +
+          `${x.racao_acaba_em_dias != null ? `; ração acaba em ${x.racao_acaba_em_dias} dias` : ""}; gasto do mês R$ ${x.gasto_no_mes.toFixed(2)}`).join("\n")
+        : "Nenhum pet cadastrado.";
+      return dados(linhas, { pets });
+    }
+    case "salvar_pet": {
+      const id = a.pet_id === undefined ? null : lerId(a.pet_id);
+      if (a.pet_id !== undefined && !id) return texto("pet_id inválido: pegue o id em ver_pets.", true);
+      const p = lerPet(a, !id, c.hoje);
+      if ("erro" in p) return texto(p.erro, true);
+      if (id) {
+        if (a.so_meu !== undefined) return texto("Quem vê o pet fica como foi cadastrado: para mudar, apague e cadastre de novo.", true);
+        const { data, error } = await c.db.from("pets").update(p).eq("id", id).eq("household_id", c.casa).select("name");
+        if (error || !data?.length) return texto("Pet não encontrado (o só de outra pessoa não dá para mudar): veja em ver_pets.", true);
+        await registrar(c, nome, `Mudou o pet "${data[0].name}"`, "pets", id);
+        return texto(`${data[0].name}: mudado.`);
+      }
+      const kind = p.kind ?? "cao", priv = !!p.private;
+      const { data, error } = await c.db.from("pets").insert({ ...p, kind, private: priv, household_id: c.casa, created_by: c.eu }).select("id").single();
+      if (error) return texto("O Homya recusou o pet.", true);
+      await registrar(c, nome, `Cadastrou o pet "${p.name}"`, "pets", data.id);
+      const sempre = a.cuidados_de_sempre === false ? [] : cuidadosDeSempreDoPet(kind);
+      if (sempre.length) {
+        const { error: eT } = await c.db.from("tasks").insert(sempre.map(x => ({
+          household_id: c.casa, title: tituloDoCuidadoDoPet(x.titulo, p.name!), due_date: somarDias(c.hoje, x.primeiro), recurrence_days: x.cada, points: 10,
+          created_by: c.eu, assigned_to: priv ? null : c.eu, private: priv, opts: { pet: { p: data.id, k: x.k } },
+        })));
+        if (eT) return texto(`${p.name} cadastrado, mas os lembretes não foram criados.`, true);
+      }
+      return texto(`${p.name} cadastrado em Casa › Pets${sempre.length ? `, com ${sempre.length} lembretes (${sempre.map(x => x.titulo).join(", ")}). As datas dá para ajustar na página` : ""}.`);
+    }
+    case "criar_cuidado_do_pet": {
+      const pid = lerId(a.pet_id);
+      if (!pid) return texto("pet_id inválido: pegue o id em ver_pets.", true);
+      const k = lerCuidadoDoPet(a, c.hoje);
+      if ("erro" in k) return texto(k.erro, true);
+      const { data: p } = await c.db.from("pets").select("name,private").eq("id", pid).eq("household_id", c.casa).maybeSingle();
+      if (!p) return texto("Pet não encontrado: veja em ver_pets.", true);
+      const { data, error } = await c.db.from("tasks").insert({
+        household_id: c.casa, title: tituloDoCuidadoDoPet(k.titulo, p.name), due_date: k.dia, recurrence_days: k.cada, points: 10,
+        created_by: c.eu, assigned_to: p.private ? null : c.eu, private: !!p.private, opts: { pet: { p: pid, k: k.k } },
+      }).select("id").single();
+      if (error) return texto("O Homya recusou o cuidado.", true);
+      await registrar(c, nome, `Criou "${k.titulo}" de ${p.name}`, "tasks", data.id);
+      return texto(`${k.titulo} de ${p.name} em ${dm(k.dia)}${k.cada ? `, a cada ${k.cada} dias` : ""}.`);
+    }
+    case "cuidado_do_pet_feito": {
+      const tid = a.tarefa_id === undefined ? null : lerId(a.tarefa_id);
+      if (a.tarefa_id !== undefined && !tid) return texto("tarefa_id inválido: pegue o id em ver_pets.", true);
+      const valor = typeof a.valor === "number" && a.valor > 0 && a.valor <= 100000 ? Math.round(a.valor * 100) / 100 : null;
+      let t: { id: string; title: string; opts: unknown } | null = null;
+      if (tid) {
+        const { data } = await c.db.from("tasks").select("id,title,opts,status").eq("id", tid).eq("household_id", c.casa).eq("status", "open").maybeSingle();
+        if (!data || !(data.opts as { pet?: unknown } | null)?.pet) return texto("Cuidado não encontrado (ou já feito): veja em ver_pets.", true);
+        t = data;
+      } else {
+        const pid = lerId(a.pet_id);
+        if (!pid) return texto("Mande tarefa_id, ou pet_id e tipo.", true);
+        const { data } = await c.db.from("tasks").select("id,title,opts").eq("household_id", c.casa).eq("status", "open").eq("opts->pet->>p", pid).eq("opts->pet->>k", String(a.tipo ?? "outro")).order("due_date").limit(1);
+        t = data?.[0] ?? null;
+        if (!t && !valor) return texto("Não achei esse cuidado aberto: crie com criar_cuidado_do_pet ou mande o valor para anotar só o gasto.", true);
+      }
+      const pid = t ? String((t.opts as { pet: { p: string } }).pet.p) : lerId(a.pet_id)!;
+      const { data: p } = await c.db.from("pets").select("name,private").eq("id", pid).eq("household_id", c.casa).maybeSingle();
+      if (!p) return texto("Pet não encontrado: veja em ver_pets.", true);
+      if (t) {
+        const { error } = await c.db.rpc("complete_task", { p_task_id: t.id, p_today: c.hoje, p_done_at: new Date().toISOString() });
+        if (error) return texto("O Homya recusou marcar o cuidado.", true);
+        await registrar(c, nome, `Marcou "${t.title}" feito`, "tasks", t.id);
+      }
+      const titulo = t ? t.title : tituloDoCuidadoDoPet(({ vacina: "Vacina", vermifugo: "Vermífugo", banho: "Banho", pulga: "Antipulgas", consulta: "Consulta", unha: "Unhas" } as Record<string, string>)[String(a.tipo)] ?? "Gasto", p.name);
+      if (valor) {
+        const { error } = await c.db.from("expenses").insert({ household_id: c.casa, user_id: c.eu, title: titulo.slice(0, 80), amount: valor, category: CATEGORIA_DO_PET, day: c.hoje, private: !!p.private, bill_id: null, pet_id: pid });
+        if (error) return texto(`${t ? "Feito, mas o" : "O"} Homya recusou o gasto.`, true);
+      }
+      return texto(`${t ? `Feito: "${t.title}".` : ""}${valor ? ` R$ ${valor.toFixed(2).replace(".", ",")} na Finanças, em Pet.` : ""}`.trim());
+    }
+    case "comprei_racao": {
+      const pid = lerId(a.pet_id);
+      if (!pid) return texto("pet_id inválido: pegue o id em ver_pets.", true);
+      const { data: p } = await c.db.from("pets").select("name,private,food_days,food_price").eq("id", pid).eq("household_id", c.casa).maybeSingle();
+      if (!p) return texto("Pet não encontrado: veja em ver_pets.", true);
+      const valor = typeof a.valor === "number" && a.valor > 0 && a.valor <= 100000 ? Math.round(a.valor * 100) / 100 : null;
+      const dias = Number.isInteger(a.dias) && (a.dias as number) >= 1 && (a.dias as number) <= 365 ? (a.dias as number) : p.food_days ?? 30;
+      const patch: Json = { food_since: c.hoje, food_days: dias, ...(valor ? { food_price: valor } : {}), ...(typeof a.nome === "string" && a.nome.trim() ? { food_name: a.nome.replace(/\s+/g, " ").trim().slice(0, 60) } : {}) };
+      const { error } = await c.db.from("pets").update(patch).eq("id", pid).eq("household_id", c.casa);
+      if (error) return texto("O Homya recusou a ração.", true);
+      const { error: eG } = valor ? await c.db.from("expenses").insert({ household_id: c.casa, user_id: c.eu, title: tituloDoCuidadoDoPet("Ração", p.name), amount: valor, category: CATEGORIA_DO_PET, day: c.hoje, private: !!p.private, bill_id: null, pet_id: pid }) : { error: null };
+      await registrar(c, nome, `Ração nova de ${p.name}`, "pets", pid);
+      if (eG) return texto(`Ração de ${p.name} contada a partir de hoje (dura uns ${dias} dias), mas o Homya recusou o gasto: anote na Finanças.`, true);
+      return texto(`Ração de ${p.name} contada a partir de hoje: dura uns ${dias} dias.${valor ? ` R$ ${valor.toFixed(2).replace(".", ",")} na Finanças.` : ""}`);
+    }
+    case "apagar_pet": {
+      const id = lerApagar(a, "pet_id");
+      if (typeof id !== "string") return texto(id.erro, true);
+      const { data, error } = await c.db.from("pets").delete().eq("id", id).eq("household_id", c.casa).select("name");
+      if (error || !data?.length) return texto("Pet não encontrado: veja em ver_pets.", true);
+      await registrar(c, nome, `Apagou o pet "${data[0].name}"`, "pets", id);
+      return texto(`${data[0].name} saiu dos pets. Os gastos ficam na Finanças.`);
     }
     case "ver_remedios": {
       const { data, error } = await c.db.from("tasks").select("id,title,due_date,due_time,recurrence_days,repeat_until,private,opts,created_by,status")
