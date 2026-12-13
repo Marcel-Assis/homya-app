@@ -16,7 +16,7 @@ import { useCoach, useDividas, type DividaComObjetivo } from '@/dados/financas';
 import { useDados } from '@/dados/dados';
 import { gruposDeParcelas, mesDaFatura, parcelasPorMes } from '@/dados/regras/parcelas';
 import { lerValor } from '@/dados/regras/compras';
-import { faixaDoDeslizar, ganhoSobreAMinima, mesLivreCurto, nomeDoMesLivre, nuncaAcaba, simular, somaDasMinimas, tomDaOrdem, type Ordem } from '@/dados/regras/dividas';
+import { faixaDoDeslizar, ganhoSobreAMinima, porMesDaRota, mesLivreCurto, nomeDoMesLivre, nuncaAcaba, simular, somaDasMinimas, tomDaOrdem, type Ordem } from '@/dados/regras/dividas';
 import { brl, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -28,7 +28,8 @@ const ORDENS: { v: Ordem; titulo: string }[] = [
   { v: 'juros', titulo: 'Juros mais altos primeiro' },
   { v: 'menor', titulo: 'Menor primeiro' },
 ];
-const mesCurto = (k: string) => nomeMes(k).slice(0, 3);
+/* o mês na linha do tempo: "dez" neste ano, "dez/28" em outro (como o "acaba dez/28" da lista); sem o ano, a linha dizia "dez dez" */
+const mesCurto = (m: string, k: string) => `${nomeMes(m).slice(0, 3)}${m.slice(0, 4) === k.slice(0, 4) ? '' : `/${m.slice(2, 4)}`}`;
 const escrito = (v: number | null | undefined) => (v == null || !v ? '' : v.toFixed(2).replace('.', ','));
 const redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -62,7 +63,7 @@ export default function PaginaDividas() {
   const pausado = coach.pausa === k;
   const faixa = useMemo(() => faixaDoDeslizar(dividas), [dividas]);
   const salvo = Number(coach.porMes) || 0;
-  const [porMes, setPorMes] = useState(() => Math.min(faixa.max, Math.max(faixa.min, salvo || Math.ceil((faixa.min * 1.3) / faixa.passo) * faixa.passo)));
+  const [porMes, setPorMes] = useState(() => porMesDaRota(dividas, salvo));
   // as dívidas mudaram (outra mínima): o valor volta para dentro da faixa
   useEffect(() => setPorMes(v => Math.min(faixa.max, Math.max(faixa.min, v))), [faixa.min, faixa.max]);
   const [verPorque, setVerPorque] = useState(false);
@@ -194,7 +195,7 @@ export default function PaginaDividas() {
             <View style={s.linhaTopo}>
               {[0, ...segmentos.map(g => g.ate - 1)].filter((x, i, a) => a.indexOf(x) === i).map(m => (
                 <Text key={m} style={[s.pequeno, { color: cores['texto-suave'] }]}>
-                  {mesCurto(somarMeses(k, m))}
+                  {mesCurto(somarMeses(k, m), k)}
                 </Text>
               ))}
             </View>

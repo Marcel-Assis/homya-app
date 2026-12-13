@@ -13,7 +13,7 @@ import { BarraSeda, DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useCoach, useDividas } from '@/dados/financas';
-import { ganhoSobreAMinima, minimaDe, nomeDoMesLivre, simular } from '@/dados/regras/dividas';
+import { ganhoSobreAMinima, nomeDoMesLivre, porMesDaRota, simular } from '@/dados/regras/dividas';
 import { planoDoMes } from '@/dados/regras/plano';
 import { brl, hojeStr, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -72,7 +72,7 @@ export function useResumoDoDinheiro(): ResumoDoDinheiro {
     let dv: ResumoDividas | null = null;
     if (dividas.length) {
       const ordem = coach.ordem === 'menor' ? 'menor' : 'juros';
-      const porMes = Math.max(Number(coach.porMes) || 0, Math.ceil(dividas.reduce((t, x) => t + minimaDe(x), 0)));
+      const porMes = porMesDaRota(dividas, coach.porMes);
       const rota = simular(dividas, porMes, ordem);
       const total = dividas.reduce((t, x) => t + x.saldo, 0);
       const alvo = dividas.reduce((t, x) => t + Math.max(x.alvo, x.saldo), 0);

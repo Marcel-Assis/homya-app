@@ -205,7 +205,7 @@ export function MontarLimites({ aoUsar, aoPular }: { aoUsar?: () => void; aoPula
             ))}
             {passou ? (
               <View style={s.pilula}>
-                <Pilula tom="alerta">{`As áreas passam ${real(passou)} do ${nome.toLowerCase()}`}</Pilula>
+                <Pilula tom="alerta">{`As áreas passam ${real(passou)} do que cabe em ${nome}`}</Pilula>
               </View>
             ) : null}
           </CartaoVidro>
@@ -213,7 +213,7 @@ export function MontarLimites({ aoUsar, aoPular }: { aoUsar?: () => void; aoPula
       })}
 
       <Text style={[s.nota, { color: cores['texto-suave'] }]}>
-        {sugestoes.some(x => x.de === 'media') ? 'As áreas começam pela média do que a casa gastou nos últimos 3 meses.' : 'Sem gastos anotados ainda: as áreas começam por um ponto de partida pela renda.'} Mexeu em uma, as outras se ajustam. Dá para mudar depois no Plano.
+        {sugestoes.some(x => x.de === 'media') ? 'As áreas começam pela média do que a casa gastou nos últimos 3 meses.' : 'Sem gastos nos 3 meses anteriores: as áreas começam por um ponto de partida pela renda.'} Mexeu em uma, as outras se ajustam. Dá para mudar depois no Plano.
       </Text>
       <View style={s.botoes}>
         <BotaoSeda titulo="Usar estes limites" onPress={usar} />

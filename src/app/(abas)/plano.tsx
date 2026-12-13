@@ -24,9 +24,10 @@ import { brl, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
 
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
+/* na mesma ordem e com o mesmo começo de Finanças e das Análises: morando junto, a Casa primeiro (10/12/2026) */
 const VISTAS: [Vista, string][] = [
-  ['eu', 'Pessoal'],
   ['casa', 'Casa'],
+  ['eu', 'Pessoal'],
   ['tudo', 'Tudo'],
 ];
 const COR: Record<string, Cor> = {
@@ -83,7 +84,7 @@ export default function Plano() {
     euU = eu ?? '';
   const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
   const varios = dados.membros.length > 1;
-  const [vistaSel, setVista] = useState<Vista>(q.vista ?? 'eu');
+  const [vistaSel, setVista] = useState<Vista>(q.vista ?? 'casa');
   const vista: Vista = varios && !bolso ? vistaSel : 'tudo';
   const d = useMemo(() => (bolso ? dadosDoBolso(d0, bolso, eu ?? '', undefined, cfgBolso) : d0), [d0, bolso, eu, cfgBolso]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent',

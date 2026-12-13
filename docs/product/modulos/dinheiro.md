@@ -124,6 +124,8 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 - A atrasada acompanha a pessoa em todo mês, do atual em diante, até ser paga ou deixada no mês dela; olha até 12 meses para trás. (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#atrasadas`)
 - Só conta como atrasada o que já venceu, depois de a conta ser cadastrada, e só nos meses em que a casa já marcava contas no Homya (o mês atual sempre). (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#atrasadas`)
 - Deixar o mês cria ou marca o lançamento como não pago e deixado (left_unpaid); deixar de novo como falso volta a lembrar. (`dinheiro.contas.atrasadas`; evidência: `src/dados/dinheiro.ts#useDinheiro.deixarMes`)
+- A conta deixada sem pagar fica na lista do mês dela com "deixada sem pagar", sem faltar (fora do Falta pagar, da pílula e das barras) e sem atrasar, como no Hoje (pente fino, 13/12/2026). (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#aPagarDoMes`)
+- "Só o que saiu" (Pra onde foi, Análises, extrato) conta a conta só quando está paga: o lançamento só com o valor anotado ou deixado sem pagar (paid falso) não entra. (`dinheiro.contas.atrasadas`; evidência: `src/dados/regras/dinheiro.ts#mesDinheiro`)
 - O gasto pago com um cartão soma na fatura do mês que fecha 7 dias antes do vencimento (olha até 3 meses à frente). (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#faturaDe`)
 - O cartão pode ter o dia em que a fatura fecha (bills.close_day, v215, campo "A fatura fecha no dia" na conta do tipo Cartão): fecha nesse dia, no mesmo mês do vencimento quando vem antes dele, senão no mês anterior; o gasto do dia do fechamento ainda entra. Sem o dia, 7 dias antes do vencimento (IA-021, 12/12/2026). (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#faturaFecha`)
 - Só entram cartões (tipo Cartão) que repetem, não parcelados, ativos, e os "só eu" de quem anota. (`dinheiro.contas.cartao`; evidência: `src/dados/regras/dinheiro.ts#cartoesDaFatura`)
@@ -143,6 +145,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 - A cotação nova fica no aparelho e é oferecida à casa (set_house_fx; o banco só aceita a cada 6 horas). (`dinheiro.cotacoes`; evidência: `src/dados/cotacao.ts#useCotacao`)
 - Mês a mês, cada dívida cresce pelos juros; pagam-se as mínimas de todas e o resto do valor por mês vai para a primeira da ordem (juros mais altos ou a menor); quando uma acaba, o dela passa para a próxima. (`dinheiro.dividas-rota`; evidência: `src/dados/regras/dividas.ts#simular`)
 - Sem mínima escrita, conta 3% do saldo (pelo menos R$ 20); o deslizar começa na soma das mínimas. (`dinheiro.dividas-rota`; evidência: `src/dados/regras/dividas.ts#minimaDe`)
+- Quanto vai por mês é o mesmo em toda tela (Dívidas, Seu caminho, check-up, quitei, resumo do Plus) — o escolhido no deslizar ou, antes de escolher, o sugerido (30% acima das mínimas, no passo do deslizar). (`dinheiro.dividas-rota`; evidência: `src/dados/regras/dividas.ts#porMesDaRota`)
 - Quando os juros do mês são do tamanho da mínima, a dívida "nunca acaba" pagando só ela, e a página avisa com o porquê. (`dinheiro.dividas-rota`; evidência: `src/dados/regras/dividas.ts#nuncaAcaba`)
 - Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v217, só a própria pessoa lê). A dívida nova nasce Só eu. (`dinheiro.dividas-rota`; evidência: `src/dados/financas.ts#useDividas`)
 - O tipo do gasto vem do nome quando a pessoa não escolhe. (`dinheiro.gastos`; evidência: `src/dados/regras/dinheiro.ts#GASTO_TIPOS`)
@@ -221,21 +224,21 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (64 arquivos, 14788 linhas)
+## Código (64 arquivos, 14815 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Janelas.tsx` | 1823 | As janelas de Finanças: | JanelaConta, JanelaPagar, JanelaGastos, Extrato, JanelaGasto, JanelaRenda, JanelaEntrada, JanelaPix, JanelaCarroFeito |
-| `src/app/(abas)/financas.tsx` | 996 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
+| `src/app/(abas)/financas.tsx` | 1005 | Finanças, na Homya Seda (Gus, 04/12/2026, DEC-M-020: | Financas |
 | `src/dados/dinheiro.ts` | 926 | As gravações de Finanças: | paraDinheiro, useDadosDinheiro, CONTA_MAX, GASTO_MAX, repeteDe, extrasDaConta, useDinheiro |
-| `src/dados/regras/dinheiro.ts` | 642 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
+| `src/dados/regras/dinheiro.ts` | 646 | Finanças, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/app/(abas)/analises.tsx` | 608 | Análises (Finanças › Análises), na Homya Seda e mais completas (Gus 06/12/2026: | Analises |
 | `src/components/dinheiro/Dividir.tsx` | 599 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 505 | Guardar e quitar, em Finanças (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
-| `src/app/(abas)/financas/dividas.tsx` | 383 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
-| `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
+| `src/app/(abas)/financas/dividas.tsx` | 384 | Dívidas (Finanças completa, lote 1, Gus 12/12/2026: | PaginaDividas |
+| `src/app/(abas)/plano.tsx` | 353 | Plano do mês (Finanças › Plano, js/plano.js do PWA): | Plano |
 | `src/components/dinheiro/FinancasNoPlus.tsx` | 348 | Finanças no Grátis (Gus, 06/12/2026: | TelaFinancasNoPlus |
 | `src/dados/financas.ts` | 331 | Finanças completa (lote 1, Gus 12/12/2026): | useFontes, useCoach, useDividas, useParcelas, useCalendario |
 | `src/app/(abas)/financas/renda.tsx` | 329 | Sua renda (Finanças completa, lote 1, Gus 12/12/2026: | PaginaRenda |
@@ -251,7 +254,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
 | `src/dados/regras/dinheiroSeda.ts` | 196 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/app/(abas)/financas/imprevisto.tsx` | 188 | Aconteceu um imprevisto (Finanças completa, lote 3, tela c2 aprovada pelo Gus em 12/12/2026). | PaginaImprevisto |
-| `src/app/(abas)/financas/objetivo/[id].tsx` | 182 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
+| `src/app/(abas)/financas/objetivo/[id].tsx` | 183 | Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): |  |
 | `src/dados/regras/mesFlexivel.ts` | 181 | Finanças completa, lote 3 (telas c2, c3 e c4 aprovadas pelo Gus em 12/12/2026): | deOndeTirar, ligadasAteCobrir, usoAoLigar, coberto, diaADia, diaQueAperta, arred50, limitesSugeridos, FORA_DAS_AREAS, PONTO_DE_PARTIDA, MAX_AREAS, limitesParaA… |
 | `src/components/dinheiro/Sobra.tsx` | 167 | A sobra do mês aberta: | JanelaSobra |
 | `src/app/(abas)/financas/parcelas.tsx` | 163 | Parcelas no cartão (Finanças completa, lote 1b, tela n1 aprovada pelo Gus em 12/12/2026 10:15Z). | PaginaParcelas |
@@ -264,9 +267,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/financas/bolsos.tsx` | 145 | Bolsos (Finanças › Bolsos, Gus 02/11): | PaginaBolsos |
 | `src/components/dinheiro/Planilha.tsx` | 143 | O que a planilha fazia, dentro de Finanças (Gus, 06/12/2026, "Finanças à altura do nome"): | useLevarParaPlanilha, JanelaColarExtrato |
 | `src/dados/regras/analises.ts` | 139 | Análises de Finanças, sem tela (js/bills.js do PWA: | porcentagens, fatias, mesmoDiaAntes, saiuAte, analiseDoMes, porPessoa, anoDinheiro |
+| `src/dados/regras/dividas.ts` | 128 | O caminho para sair das dívidas (Finanças completa, lote 1, Gus 12/12/2026: | ordenar, minimaDe, somaDasMinimas, simular, ganhoSobreAMinima, nuncaAcaba, mesLivre, nomeDoMesLivre, mesLivreCurto, faixaDoDeslizar, porMesDaRota, cfgDaDivida,… |
 | `src/dados/regras/checkup.ts` | 126 | O check-up do dinheiro (Finanças completa, lote 2; telas v2-1, v2-2 e v3-2 aprovadas pelo Gus em 12/12/2026). | PERGUNTAS, lerCheckup, completo, ESTADOS, estadoDe, passosDe, fraseDoResultado, tempoAte |
 | `src/app/(abas)/financas/categoria/[k].tsx` | 122 | Uma categoria dos gastos, página dedicada (Gus, 25/10): |  |
-| `src/app/(abas)/financas/quitei.tsx` | 119 | O momento "quitei" (Finanças completa, lote 2, tela v3-3 aprovada pelo Gus em 12/12/2026). | PaginaQuitei |
 | … | | +24 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)

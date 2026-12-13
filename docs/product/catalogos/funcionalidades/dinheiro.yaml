@@ -116,6 +116,10 @@ funcionalidades:
       evidencia: src/dados/regras/dinheiro.ts#atrasadas
     - regra: Deixar o mês cria ou marca o lançamento como não pago e deixado (left_unpaid); deixar de novo como falso volta a lembrar.
       evidencia: src/dados/dinheiro.ts#useDinheiro.deixarMes
+    - regra: A conta deixada sem pagar fica na lista do mês dela com "deixada sem pagar", sem faltar (fora do Falta pagar, da pílula e das barras) e sem atrasar, como no Hoje (pente fino, 13/12/2026).
+      evidencia: src/dados/regras/dinheiro.ts#aPagarDoMes
+    - regra: '"Só o que saiu" (Pra onde foi, Análises, extrato) conta a conta só quando está paga: o lançamento só com o valor anotado ou deixado sem pagar (paid falso) não entra.'
+      evidencia: src/dados/regras/dinheiro.ts#mesDinheiro
     regras_estado: lido-no-codigo
     estado: implementada
   - id: dinheiro.contas.repetir
@@ -382,6 +386,8 @@ funcionalidades:
       evidencia: src/dados/regras/dividas.ts#simular
     - regra: Sem mínima escrita, conta 3% do saldo (pelo menos R$ 20); o deslizar começa na soma das mínimas.
       evidencia: src/dados/regras/dividas.ts#minimaDe
+    - regra: Quanto vai por mês é o mesmo em toda tela (Dívidas, Seu caminho, check-up, quitei, resumo do Plus) — o escolhido no deslizar ou, antes de escolher, o sugerido (30% acima das mínimas, no passo do deslizar).
+      evidencia: src/dados/regras/dividas.ts#porMesDaRota
     - regra: Quando os juros do mês são do tamanho da mínima, a dívida "nunca acaba" pagando só ela, e a página avisa com o porquê.
       evidencia: src/dados/regras/dividas.ts#nuncaAcaba
     - regra: Os juros, a mínima e o dia moram em goals.cfg; o valor por mês e a ordem, no plano pessoal (money_coach, v217, só a própria pessoa lê). A dívida nova nasce Só eu.
