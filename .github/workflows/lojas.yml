@@ -16,6 +16,10 @@ on:
         description: Enviar para o TestFlight e o teste fechado da Play quando terminar
         type: boolean
         default: true
+      so_enviar:
+        description: Só enviar o último build pronto (sem fazer outro), por exemplo quando o envio falhou
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -37,7 +41,16 @@ jobs:
         run: |
           if [ -z "$EXPO_TOKEN" ]; then echo "::error::Falta o segredo EXPO_TOKEN (Settings › Secrets and variables › Actions)."; exit 1; fi
       - run: npm ci --no-audit --no-fund
+      - name: Envia o último build pronto
+        if: ${{ inputs.so_enviar }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATAFORMA: ${{ inputs.plataforma }}
+        run: |
+          npx --yes eas-cli@latest submit --platform "$PLATAFORMA" --profile producao --latest --non-interactive --no-wait
+          echo "### Envio pedido. Acompanhe em https://expo.dev (Homya › Submissions)." >> "$GITHUB_STEP_SUMMARY"
       - name: Pede o build à Expo
+        if: ${{ !inputs.so_enviar }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           PLATAFORMA: ${{ inputs.plataforma }}
