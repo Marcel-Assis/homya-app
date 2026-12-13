@@ -46,7 +46,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/anotar-habitos.test.ts`, `__tests__/anotar.test.ts`, `__tests__/busca.test.ts`, `__tests__/criar-secao.test.ts`, `__tests__/icone.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/anotar-habitos.test.ts __tests__/anotar.test.ts __tests__/busca.test.ts __tests__/criar-secao.test.ts __tests__/icone.test.ts __tests__/ligacoes.test.tsx __tests__/paginas-casa.test.ts`.
+`__tests__/anotar-habitos.test.ts`, `__tests__/anotar.test.ts`, `__tests__/busca.test.ts`, `__tests__/criar-secao.test.ts`, `__tests__/icone.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mcp-receitas.test.ts`, `__tests__/paginas-casa.test.ts`. Rodar: `npx jest __tests__/anotar-habitos.test.ts __tests__/anotar.test.ts __tests__/busca.test.ts __tests__/criar-secao.test.ts __tests__/icone.test.ts __tests__/ligacoes.test.tsx __tests__/mcp-receitas.test.ts __tests__/paginas-casa.test.ts`.
 
 ## Problemas conhecidos (1, das auditorias de 24/11)
 

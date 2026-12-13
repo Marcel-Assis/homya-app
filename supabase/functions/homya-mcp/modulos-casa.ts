@@ -7,6 +7,8 @@
 import { chaveDoProduto, contaValeNoMes, diaNoFuso, dm, ehHabitoDoApp, lerId, meiaNoiteNoFuso, moeda, normalizar, somarDias, tipoDaConta, tipoDoGasto, type Ferramenta, type Json } from './blocos.ts';
 // @ts-ignore idem
 import { dados, quemDaCasa, registrar, texto, type Ctx } from './executar.ts';
+// @ts-ignore idem
+import { chaveProduto, detalheDaReceita, faltaDoCardapio, paraComparar, sabeDaCasa, textoDaReceita, type CasaDaReceita, type Receita } from './receitas.ts';
 
 type Erro = { erro: string };
 const ehErro = (x: unknown): x is Erro => typeof x === 'object' && x !== null && 'erro' in x;
@@ -144,6 +146,25 @@ export const FERRAMENTAS_CASA: Ferramenta[] = [
       },
       ['de', 'ate', 'tarefas', 'contas', 'gastos', 'mercado', 'habitos'],
     ),
+    annotations: LEITURA,
+  },
+  {
+    name: 'ver_receita',
+    title: 'Ver uma receita inteira',
+    description: 'A receita inteira: passos, quantidades nas porções pedidas, kcal e macros da porção, custo pelas compras e o que falta (vai para a lista com adicionar_compras).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        receita_id: { type: 'string', description: 'de ver_receitas (ou o nome da receita)' },
+        porcoes: { type: 'integer', minimum: 1, maximum: 50, description: 'para quantas porções; padrão o da receita' },
+        semana: { type: 'boolean', description: 'true (sem receita_id): o que falta para o cardápio dos próximos 7 dias' },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: obj({
+      receita: { type: ['object', 'null'] },
+      falta: lista(obj({ nome: S, quantidade: SN, receita: S }, ['nome'])),
+    }, ['receita', 'falta']),
     annotations: LEITURA,
   },
 ];
@@ -539,6 +560,31 @@ async function lerEmCasa(c: Ctx) {
   return emCasaDe((f.data ?? []) as Frequente[], (l.data ?? []) as ItemDaLista[], (it.data ?? []) as ItemComprado[], idas);
 }
 
+/** O que a casa sabe para uma receita (como useSabeDaCasa e os preços do app): a lista, Em casa, o comprado nos últimos 10 dias
+    e os preços das compras do último ano, da mais nova para a mais velha. */
+async function casaDaReceita(c: Ctx): Promise<CasaDaReceita | null> {
+  const desde = somarDias(c.hoje, -365), recente = somarDias(c.hoje, -10);
+  const [f, l, p] = await Promise.all([
+    c.db.from('shopping_templates').select('id,title,quantity,uses,repeat_days,repeat_next,repeat_ask,stock,stock_at').eq('household_id', c.casa).limit(1000),
+    c.db.from('shopping_items').select('title,checked').eq('household_id', c.casa).eq('checked', false).limit(500),
+    c.db.from('purchases').select('id,purchased_on').eq('household_id', c.casa).gte('purchased_on', desde).order('purchased_on', { ascending: false }).limit(500),
+  ]);
+  if (f.error || l.error || p.error) return null;
+  const idas = (p.data ?? []) as Ida[];
+  const it = idas.length ? await c.db.from('purchase_items').select('purchase_id,title,price,quantity').in('purchase_id', idas.map(x => x.id)).limit(5000) : { data: [], error: null };
+  if (it.error) return null;
+  const itens = (it.data ?? []) as (ItemComprado & { price: number | null; quantity: string | null })[], lista = (l.data ?? []) as ItemDaLista[];
+  const dia = new Map(idas.map(x => [x.id, String(x.purchased_on).slice(0, 10)]));
+  const emCasa = emCasaDe((f.data ?? []) as Frequente[], lista, itens, idas).map(x => ({ chave: chaveProduto(x.f.title), nivel: x.nivel }));
+  return {
+    casa: sabeDaCasa(lista, emCasa, itens.filter(i => (dia.get(i.purchase_id) ?? '') >= recente).map(i => i.title)),
+    precos: itens
+      .filter(i => dia.has(i.purchase_id))
+      .sort((a, b) => dia.get(b.purchase_id)!.localeCompare(dia.get(a.purchase_id)!))
+      .map(i => paraComparar(i, dia.get(i.purchase_id)!)),
+  };
+}
+
 async function meuMembro(c: Ctx): Promise<Membro | null> {
   const { data } = await c.db.from('members').select('user_id,role,perms').eq('household_id', c.casa).eq('user_id', c.eu).maybeSingle();
   return (data as Membro | null) ?? null;
@@ -573,6 +619,34 @@ async function limiteDoPlano(c: Ctx) {
 export async function chamarCasa(c: Ctx, nome: string, a: Json): Promise<Resultado | null> {
   if (!NOMES_CASA.has(nome)) return null;
   switch (nome) {
+    case 'ver_receita': {
+      const id = lerId(a.receita_id);
+      if (a.receita_id !== undefined && !id) return texto('receita_id inválido: pegue o id em ver_receitas.', true);
+      if (!id && a.semana !== true) return texto('Diga a receita (receita_id) ou mande semana=true.', true);
+      const porcoes = a.porcoes === undefined || a.porcoes === null ? null : Number(a.porcoes);
+      if (porcoes !== null && !(Number.isInteger(porcoes) && porcoes >= 1 && porcoes <= 50)) return texto('porcoes: de 1 a 50.', true);
+      const casa = await casaDaReceita(c);
+      if (!casa) return texto('Não deu para ler a casa agora.', true);
+      const COLS = 'id,title,items,servings,minutes,kcal,steps,private';
+      if (id) {
+        const { data: r } = await c.db.from('recipes').select(COLS).eq('id', id).eq('household_id', c.casa).maybeSingle();
+        if (!r) return texto('Receita não encontrada: veja em ver_receitas.', true);
+        const x = detalheDaReceita(r as Receita, porcoes, casa);
+        return dados(textoDaReceita(x), { receita: x, falta: x.falta.map(f => ({ ...f, receita: x.nome })) });
+      }
+      const [rs, ps] = await Promise.all([
+        c.db.from('recipes').select(COLS).eq('household_id', c.casa).limit(300),
+        c.db.from('meals').select('day,recipe_id,eaten').eq('household_id', c.casa).gte('day', c.hoje).lte('day', somarDias(c.hoje, 6)).limit(100),
+      ]);
+      if (rs.error || ps.error) return texto('Não deu para ler o cardápio agora.', true);
+      const falta = faltaDoCardapio((ps.data ?? []).map(p => ({ ...p, day: String(p.day).slice(0, 10) })) as { day: string; recipe_id: string | null; eaten: boolean }[], (rs.data ?? []) as Receita[], c.hoje, casa.casa);
+      return dados(
+        falta.length
+          ? `Falta comprar para o cardápio dos próximos 7 dias: ${falta.map(f => `${f.nome}${f.quantidade ? ` (${f.quantidade})` : ''} [${f.receita}]`).join(', ')}. Para pôr na lista, mande esses itens em adicionar_compras.`
+          : 'Nada falta para o cardápio dos próximos 7 dias (ou ele não tem receitas).',
+        { receita: null, falta },
+      );
+    }
     case 'ver_em_casa': {
       const linhas = await lerEmCasa(c);
       if (!linhas) return texto('Não deu para ler Em casa agora.', true);

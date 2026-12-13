@@ -3311,6 +3311,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mcp-receitas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mes-flexivel.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -7209,9 +7213,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 775,
+   "total": 776,
    "ligados": 493,
-   "justificados": 211,
+   "justificados": 212,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }
