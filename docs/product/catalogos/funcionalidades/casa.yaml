@@ -133,6 +133,8 @@ funcionalidades:
       evidencia: src/dados/pets.ts#usePets.anotarGastoDoPet
     - regra: 'A ração conta os dias desde o pacote aberto (food_since + food_days); faltando 5 dias ou menos, sobe para "Precisa de atenção" na Casa, com "Pôr na lista" (some quando já está na lista).'
       evidencia: src/dados/regras/pets.ts#racaoAcabando
+    - regra: 'Quem vê o pet fica como nasceu: mudar depois deixaria os cuidados (tarefas) à vista de quem não vê mais o pet; o banco recusa (pet_private_fixo, v229) e a janela de mudar não mostra a chave.'
+      evidencia: supabase/migrations/20261213020000_v229_pets_da_casa.sql
     - regra: Apagar o pet apaga os cuidados abertos dele (gatilho pet_delete_tasks, mesmo de quem não criou a tarefa) e deixa os gastos na Finanças, sem a ligação.
       evidencia: src/dados/pets.ts#usePets.excluirPet
     - regra: 'O banco não deixa o gasto ou a tarefa apontar para o pet de outra casa nem para o "só meu" de outra pessoa (pet_ok, v229).'
@@ -150,8 +152,8 @@ funcionalidades:
     regras:
     - regra: 'A foto é diminuída para 1.280 px no aparelho e vai para a rota /chat do homya-mcp com { carteirinha }; gasta 1 pedido da Mya; nada é gravado nem guardado no servidor.'
       evidencia: src/dados/carteirinha.ts#lerCarteirinha
-    - regra: A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para 1 ano depois da última.
-      evidencia: src/dados/regras/pets.ts#lembreteDaVacina
+    - regra: 'A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para depois da última pelo intervalo do cuidado: vacina 1 ano, vermífugo 3 meses, antipulgas 1 mês.'
+      evidencia: src/dados/regras/pets.ts#cuidadoDaCarteirinha
     regras_estado: lido-no-codigo
     estado: implementada
     validacao: __tests__/pets.test.ts

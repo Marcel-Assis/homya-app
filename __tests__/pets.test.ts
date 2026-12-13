@@ -172,3 +172,13 @@ describe('carteirinha de vacina por foto', () => {
     expect(lerVacinas(null)).toEqual([]);
   });
 });
+
+describe('carteirinha: o tipo de cada cuidado (revisão do Codex)', () => {
+  const { cuidadoDaCarteirinha, lembreteDaVacina } = require('../src/dados/regras/pets');
+  test('vermífugo a cada 3 meses, antipulgas todo mês, o resto vacina de todo ano', () => {
+    expect(cuidadoDaCarteirinha('Vermífugo')).toEqual({ k: 'vermifugo', cada: 90, titulo: 'Vermífugo' });
+    expect(cuidadoDaCarteirinha('antipulgas e carrapatos')).toEqual({ k: 'pulga', cada: 30, titulo: 'Antipulgas' });
+    expect(cuidadoDaCarteirinha('V10')).toEqual({ k: 'vacina', cada: 365, titulo: 'Vacina V10' });
+    expect(lembreteDaVacina({ ultima: '2026-12-01', proxima: null }, '2026-12-13', 30)).toBe('2026-12-31');
+  });
+});

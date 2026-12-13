@@ -274,8 +274,15 @@ export function proximaDoCuidado(t: Pick<Tarefa, 'due_date' | 'recurrence_days'>
 /* ---------- a carteirinha de vacina (Plus) ---------- */
 /* a data do lembrete de uma vacina lida: a próxima escrita na carteirinha; sem ela, um ano depois da última dose; sem nenhuma, daqui a
    uma semana (para a pessoa conferir). O que já passou fica para hoje: está atrasada */
-export function lembreteDaVacina(v: { ultima: string | null; proxima: string | null }, hoje: string): string {
-  const d = v.proxima ?? (v.ultima ? somarDias(v.ultima, 365) : somarDias(hoje, 7));
+/* o que a carteirinha trouxe vira o cuidado certo: vermífugo a cada 3 meses, antipulgas todo mês, o resto vacina de todo ano (revisão do Codex, 13/12) */
+export function cuidadoDaCarteirinha(nome: string): { k: TipoCuidado; cada: number; titulo: string } {
+  const n = nome.replace(/\s+/g, ' ').trim();
+  if (/verm[ií]fug/i.test(n)) return { k: 'vermifugo', cada: 90, titulo: 'Vermífugo' };
+  if (/pulga|carrapat|ectoparasit/i.test(n)) return { k: 'pulga', cada: 30, titulo: 'Antipulgas' };
+  return { k: 'vacina', cada: 365, titulo: tituloDaVacina(n) };
+}
+export function lembreteDaVacina(v: { ultima: string | null; proxima: string | null }, hoje: string, cada = 365): string {
+  const d = v.proxima ?? (v.ultima ? somarDias(v.ultima, cada) : somarDias(hoje, 7));
   return d < hoje ? hoje : d;
 }
 /* "Vacina V10" a partir do nome lido ("V10", "vacina antirrábica") */

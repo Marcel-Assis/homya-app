@@ -433,8 +433,8 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "salvar_pet": {
       const id = lerId(a.pet_id);
       if (!id) return criado("apagar_pet", "pet_id");
-      const { data: p } = await c.db.from("pets").select("name,kind,birth,weight,breed,private").eq("id", id).eq("household_id", c.casa).maybeSingle();
-      return p ? { bloco: "salvar_pet", args: { pet_id: id, nome: p.name, tipo: p.kind, ...(p.birth ? { nascimento: p.birth } : {}), ...(p.weight ? { peso_kg: Number(p.weight) } : {}), ...(p.breed ? { raca: p.breed } : {}), so_meu: !!p.private } } : null;
+      const { data: p } = await c.db.from("pets").select("name,kind,birth,weight,breed").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      return p ? { bloco: "salvar_pet", args: { pet_id: id, nome: p.name, tipo: p.kind, ...(p.birth ? { nascimento: p.birth } : {}), ...(p.weight ? { peso_kg: Number(p.weight) } : {}), ...(p.breed ? { raca: p.breed } : {}) } } : null;
     }
     case "criar_cuidado_do_pet": return criado("apagar_tarefa", "tarefa_id");
     case "criar_remedio": return criado("apagar_remedio", "remedio_id");

@@ -59,10 +59,11 @@ Estado das regras das 17 funcionalidades: 1 nos-filhos, 12 nao-verificado, 4 lid
 - Cada cuidado é uma tarefa que se repete (opts.pet = o pet e o tipo), com o título "Cuidado · Nome"; aparece no Hoje de quem cuida e reveza como as outras tarefas; a vacina de todo ano repete a cada 365 dias (v229 sobe o limite da repetição para 366). (`casa.pets`; evidência: `src/dados/regras/pets.ts#tarefaDoCuidado`)
 - Marcar feito pergunta o custo (opcional) e grava um gasto comum da Finanças na categoria Pet, ligado ao pet (expenses.pet_id), pago por quem marcou. (`casa.pets`; evidência: `src/dados/pets.ts#usePets.anotarGastoDoPet`)
 - A ração conta os dias desde o pacote aberto (food_since + food_days); faltando 5 dias ou menos, sobe para "Precisa de atenção" na Casa, com "Pôr na lista" (some quando já está na lista). (`casa.pets`; evidência: `src/dados/regras/pets.ts#racaoAcabando`)
+- Quem vê o pet fica como nasceu: mudar depois deixaria os cuidados (tarefas) à vista de quem não vê mais o pet; o banco recusa (pet_private_fixo, v229) e a janela de mudar não mostra a chave. (`casa.pets`; evidência: `supabase/migrations/20261213020000_v229_pets_da_casa.sql`)
 - Apagar o pet apaga os cuidados abertos dele (gatilho pet_delete_tasks, mesmo de quem não criou a tarefa) e deixa os gastos na Finanças, sem a ligação. (`casa.pets`; evidência: `src/dados/pets.ts#usePets.excluirPet`)
 - O banco não deixa o gasto ou a tarefa apontar para o pet de outra casa nem para o "só meu" de outra pessoa (pet_ok, v229). (`casa.pets`; evidência: `supabase/migrations/20261213020000_v229_pets_da_casa.sql`)
 - A foto é diminuída para 1.280 px no aparelho e vai para a rota /chat do homya-mcp com { carteirinha }; gasta 1 pedido da Mya; nada é gravado nem guardado no servidor. (`casa.pets.plus`; evidência: `src/dados/carteirinha.ts#lerCarteirinha`)
-- A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para 1 ano depois da última. (`casa.pets.plus`; evidência: `src/dados/regras/pets.ts#lembreteDaVacina`)
+- A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para depois da última pelo intervalo do cuidado: vacina 1 ano, vermífugo 3 meses, antipulgas 1 mês. (`casa.pets.plus`; evidência: `src/dados/regras/pets.ts#cuidadoDaCarteirinha`)
 - A agenda da semana mostra as tarefas abertas da casa (sem as "só eu") que vencem até domingo, as atrasadas primeiro, sem as de dentro de um bloco aberto; a aba de um morador mostra só as dele. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#tarefasDaSemana`)
 - O cartão conta as feitas de segunda a domingo mais o que falta até domingo; o número do alto é a parte já feita ("40% feito"; antes era "em dia" e a semana sem nada feito aparecia 100%, Marcel 07/12); quem mais fez só aparece na casa toda. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#cartaoDaSemana`)
 - Na linha do cômodo a cor fica só no que pede ação (atrasada em vermelho, hoje em âmbar); em dia e sem tarefas ficam cinza. (`casa.seda`; evidência: `src/dados/regras/casaSeda.ts#linhaDoComodo`)
@@ -88,18 +89,18 @@ Estado das regras das 17 funcionalidades: 1 nos-filhos, 12 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (53 arquivos, 7309 linhas)
+## Código (53 arquivos, 8136 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/casa/Pets.tsx` | 860 | Casa › Pets (Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138). | ICONE_PET, PaginaPets, PetsNaCasa, JanelaPet |
+| `src/components/casa/Pets.tsx` | 1680 | Casa › Pets (Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138). | ICONE_PET, PaginaPets, PetsNaCasa, JanelaPet |
 | `src/dados/regras/casa.ts` | 581 | A Casa, sem tela e sem rede (testado em __tests__/casa-pwa.test.ts, conferido com o PWA): | INFO_VAZIA, infoDe, inicioDaSemana, pontosValidos, semana, porSemana, metaAutomatica, metaViva, metaDa, metaParaGuardar, placar, jogoComecou, tarefasQueFaltam,… |
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
 | `src/app/(abas)/casa.tsx` | 386 | Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): | Casa |
 | `src/components/casa/QuemFez.tsx` | 355 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
-| `src/dados/regras/pets.ts` | 312 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
+| `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
 | `src/dados/equipe.ts` | 245 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
 | `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |

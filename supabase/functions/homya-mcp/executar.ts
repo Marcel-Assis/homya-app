@@ -1173,6 +1173,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const p = lerPet(a, !id, c.hoje);
       if ("erro" in p) return texto(p.erro, true);
       if (id) {
+        if (a.so_meu !== undefined) return texto("Quem vê o pet fica como foi cadastrado: para mudar, apague e cadastre de novo.", true);
         const { data, error } = await c.db.from("pets").update(p).eq("id", id).eq("household_id", c.casa).select("name");
         if (error || !data?.length) return texto("Pet não encontrado (o só de outra pessoa não dá para mudar): veja em ver_pets.", true);
         await registrar(c, nome, `Mudou o pet "${data[0].name}"`, "pets", id);
@@ -1248,8 +1249,9 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const patch: Json = { food_since: c.hoje, food_days: dias, ...(valor ? { food_price: valor } : {}), ...(typeof a.nome === "string" && a.nome.trim() ? { food_name: a.nome.replace(/\s+/g, " ").trim().slice(0, 60) } : {}) };
       const { error } = await c.db.from("pets").update(patch).eq("id", pid).eq("household_id", c.casa);
       if (error) return texto("O Homya recusou a ração.", true);
-      if (valor) await c.db.from("expenses").insert({ household_id: c.casa, user_id: c.eu, title: tituloDoCuidadoDoPet("Ração", p.name), amount: valor, category: CATEGORIA_DO_PET, day: c.hoje, private: !!p.private, bill_id: null, pet_id: pid });
+      const { error: eG } = valor ? await c.db.from("expenses").insert({ household_id: c.casa, user_id: c.eu, title: tituloDoCuidadoDoPet("Ração", p.name), amount: valor, category: CATEGORIA_DO_PET, day: c.hoje, private: !!p.private, bill_id: null, pet_id: pid }) : { error: null };
       await registrar(c, nome, `Ração nova de ${p.name}`, "pets", pid);
+      if (eG) return texto(`Ração de ${p.name} contada a partir de hoje (dura uns ${dias} dias), mas o Homya recusou o gasto: anote na Finanças.`, true);
       return texto(`Ração de ${p.name} contada a partir de hoje: dura uns ${dias} dias.${valor ? ` R$ ${valor.toFixed(2).replace(".", ",")} na Finanças.` : ""}`);
     }
     case "apagar_pet": {

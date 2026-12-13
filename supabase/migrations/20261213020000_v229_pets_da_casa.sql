@@ -71,6 +71,17 @@ create trigger rev_ins after insert on public.pets referencing new table as nt f
 create trigger rev_upd after update on public.pets referencing new table as nt for each statement execute function private.bump_rev();
 create trigger rev_del after delete on public.pets referencing old table as ot for each statement execute function private.bump_rev();
 create trigger zz_stamp_updated before update on public.pets for each row execute function private.stamp_updated();
+-- Quem vê fica como nasceu (revisão do Codex, 13/12): virar "só meu" deixaria os cuidados (tarefas da casa) à vista dos outros
+create or replace function private.pet_private_fixo() returns trigger language plpgsql set search_path to 'public' as $$
+begin
+  if new.private is distinct from old.private then
+    raise exception 'pet: quem vê não muda depois de criado' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+revoke all on function private.pet_private_fixo() from public, anon, authenticated;
+drop trigger if exists pet_private_fixo on public.pets;
+create trigger pet_private_fixo before update of private on public.pets for each row execute function private.pet_private_fixo();
 do $$ begin
   alter publication supabase_realtime add table only public.pets;
 exception when duplicate_object or undefined_object then null;

@@ -157,7 +157,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:666` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
-| `JanelaPet` | `src/components/casa/Pets.tsx:423` | sem uso (possível código morto) |
+| `JanelaPet` | `src/components/casa/Pets.tsx:704` | sem uso (possível código morto) |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1685` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:57` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
@@ -221,7 +221,7 @@
 | `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
 | `PaginaPassos` | `src/components/compras/Cardapio.tsx:672` | `compras.cardapio.passos` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:79` | `perfil` |
-| `PaginaPets` | `src/components/casa/Pets.tsx:164` | `casa.pets` |
+| `PaginaPets` | `src/components/casa/Pets.tsx:236` | `casa.pets` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:43` | `casa.quemfez` |

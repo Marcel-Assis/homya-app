@@ -3406,7 +3406,7 @@ FERRAMENTAS.push(
     description:
       'Cadastra um pet da casa (Casa › Pets) ou muda um que já existe (pet_id, de ver_pets: só o que mandar muda). tipo: cao, gato, passaro, peixe, roedor ou outro. ' +
       'No pet novo, cuidados_de_sempre=true (o padrão para cão e gato) já cria os lembretes comuns (vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e, no cão, banho a cada 15 dias), ' +
-      'que a pessoa ajusta depois. Por padrão é da casa; so_meu=true só a pessoa vê.',
+      'que a pessoa ajusta depois. Por padrão é da casa; so_meu=true só a pessoa vê (só no cadastro: depois não muda).',
     inputSchema: {
       type: 'object',
       properties: {

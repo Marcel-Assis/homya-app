@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a229-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','ana@teste.invalid'),
@@ -60,6 +60,9 @@ select pg_temp.entrar('00000000-0000-4000-a229-000000000002');
 select is((select count(*)::int from pets), 1, 'Bia vê só o pet da casa');
 select throws_ok($$insert into expenses (household_id, user_id, title, amount, day, pet_id) values (my_household(), auth.uid(), 'Areia', 30, current_date, '22900000-0000-4000-a229-000000000002')$$,
   '23503', null, 'não aponta gasto para o pet só de outra pessoa');
+
+select pg_temp.entrar('00000000-0000-4000-a229-000000000001');
+select throws_ok($$update pets set private = true where id = '22900000-0000-4000-a229-000000000001'$$, '23514', null, 'quem vê o pet não muda depois de criado');
 
 -- Caio, de outra casa, não vê nem aponta para a Mel
 select pg_temp.entrar('00000000-0000-4000-a229-000000000003');
