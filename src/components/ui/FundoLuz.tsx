@@ -1,14 +1,14 @@
-/* O fundo da identidade Homya Seda. No escuro, a pessoa pode trocar a Luz por um papel de parede "dobras" (Curva ou Dobra, Gus 06/12/2026,
-   imagens em src/tema/papeis.ts), escolhido em Aparência; desenho="luz" força a Luz (as prévias da cor da casa).
+/* O fundo da identidade Homya Seda. No escuro, o padrão é o papel de parede Vidro na cor da casa (Gus 13/12/2026, DEC-M-176, imagens em
+   src/tema/papeis.ts); a pessoa pode voltar à Luz em Aparência; desenho="luz" força a Luz (as prévias da cor da casa).
    A Luz: duas dobras grandes quase pretas e um trecho curto de brilho que vaza pela borda de um cartão,
    como uma luz que escapou sem querer (Gus, 04/12/2026). Fica atrás do conteúdo da aba, alinhado ao topo, e some antes da lista.
    Sem filtro de desfoque (o Android e o iOS não desenham igual): o brilho e a sombra são traços empilhados, cada vez mais largos e mais
    fracos, o que dá a mesma luz macia em todo aparelho e esconde as imperfeições do traço. As cores vêm de luzDoFundo (src/tema/seda.ts). */
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { papelDoFundo } from '@/tema/papeis';
+import { encaixeDoPapel, papelDoFundo } from '@/tema/papeis';
 import { useTemaOpcional } from '@/tema/TemaProvider';
 import { COR_DA_CASA_PADRAO, DOBRA_DE_CIMA, DOBRA_PRINCIPAL, MASCARA_DO_FUNDO, luzDoFundo, type CorDaCasa, type FundoSeda, type ModoSeda } from '@/tema/seda';
 
@@ -23,11 +23,18 @@ export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCa
   const l = useMemo(() => luzDoFundo(modo, cor), [modo, cor]);
   const fundo = useTemaOpcional()?.fundo ?? 'luz';
   const papel = papelDoFundo(desenho ?? fundo, modo, cor ?? COR_DA_CASA_PADRAO);
+  const [area, setArea] = useState({ l: 0, a: 0 });
   if (papel)
     return (
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: l.fundo }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {/* largura e altura explícitas: na web, sem elas a Image toma o tamanho da própria foto (1170 × 2532) */}
-        <Image source={papel} style={s.papel} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, s.papelArea, { backgroundColor: l.fundo }]}
+        onLayout={e => setArea({ l: e.nativeEvent.layout.width, a: e.nativeEvent.layout.height })}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants">
+        {/* tamanho e posição explícitos (na web, sem eles a Image toma o tamanho da própria foto): cobre a tela sem distorcer e, quando
+            precisa cortar, corta o alto, que é quase preto, e a luz de baixo fica sempre à vista */}
+        {area.l > 0 && <Image source={papel} style={[s.papel, encaixeDoPapel(area.l, area.a)]} resizeMode="stretch" accessibilityIgnoresInvertColors />}
       </View>
     );
   const b = l.brilho;
@@ -82,4 +89,4 @@ export function FundoLuz({ modo, cor, desenho }: { modo: ModoSeda; cor?: CorDaCa
   );
 }
 
-const s = StyleSheet.create({ papel: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } });
+const s = StyleSheet.create({ papelArea: { overflow: 'hidden' }, papel: { position: 'absolute' } });

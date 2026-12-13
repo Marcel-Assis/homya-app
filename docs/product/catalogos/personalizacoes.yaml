@@ -52,16 +52,16 @@ personalizacoes:
     simbolos: [src/components/eu/SuaMya.tsx#SuaMya, src/components/ui/mya/partes.ts#PARTES_MYA, src/components/ui/mya/partes.ts#PRONTAS_MYA, src/components/ui/mya/partes.ts#semPartesDoPlus, src/components/ui/mya/aparencia.ts#trocarAparenciaMya, supabase/functions/homya-mcp/chat.ts#JEITOS_DE_FALAR]
   - id: P-APARENCIA-FUNDO
     modulo: personalizacao
-    nome: Fundo (Luz, Curva ou Dobra; Homya Seda)
+    nome: Fundo (Vidro ou Luz; Homya Seda)
     onde: Seu perfil › Ajustes › Aparência
-    opcoes: [Luz, Curva, Dobra]
-    padrao: Luz
+    opcoes: [Vidro, Luz]
+    padrao: Vidro
     guardado: aparelho, chave homya-aparencia (campo fundo)
     escopo: aparelho
-    efeito: 'Troca a luz do fundo por um papel de parede "dobras" bem escuro, na cor da casa (DEC-M-044). Só no tema escuro; no claro fica a Luz. Os textos ficam nos mesmos cartões e linhas de sempre.'
+    efeito: 'O Vidro (padrão) põe atrás das telas um papel de parede de planos de vidro com luz embaixo, na cor da casa (DEC-M-176); a Luz volta à luz suave de antes. O Vidro vale só no tema escuro; no claro fica a Luz. Os textos ficam nos mesmos cartões e linhas de sempre.'
     plano: todos
     plataforma: todas
-    voltar: escolher Luz
+    voltar: escolher Vidro
     entre_aparelhos: não
     funcionalidades: [personalizacao.aparencia]
     simbolos: [src/components/eu/EscolherFundo.tsx#EscolherFundo, src/tema/papeis.ts#papelDoFundo, src/components/ui/FundoLuz.tsx#FundoLuz]

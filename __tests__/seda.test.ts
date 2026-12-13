@@ -1,8 +1,8 @@
 /* Homya Seda (DEC-M-020): todas as cores nos dois temas e nas quatro cores da casa, e o contraste AA de cada par que a tela usa:
    texto 4,5:1 sobre o fundo, o cartão sólido e o vidro (misturado sobre o fundo, que é o pior caso); pílula sobre o fundo dela;
    o que se toca ou desenha informação (check, faixa, barra cheia) 3:1. */
-import { papelDoFundo } from '../src/tema/papeis';
-import { CORES_DA_CASA, CORES_SEDA, coresSeda, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
+import { encaixeDoPapel, papelDoFundo, PROPORCAO_DO_PAPEL } from '../src/tema/papeis';
+import { CORES_DA_CASA, CORES_SEDA, coresSeda, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, luzDoFundo, MASCARA_DO_FUNDO, type ModoSeda } from '../src/tema/seda';
 
 const rgb = (hex: string) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
 const lum = (hex: string) => {
@@ -75,13 +75,27 @@ test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verd
   expect(corDaPaleta('violeta')).toBe('ametista');
 });
 
-/* os papéis de parede "dobras" (DEC-M-044): Curva e Dobra existem nas quatro cores, só no escuro; a Luz e o claro ficam no FundoLuz */
+/* o papel de parede Vidro (DEC-M-176): uma imagem por cor da casa, só no escuro; a Luz e o claro ficam no FundoLuz */
 describe('papéis de parede do fundo', () => {
-  it('Curva e Dobra têm imagem em cada cor da casa no escuro', () => {
-    for (const d of ['curva', 'dobra'] as const) for (const c of CORES_DA_CASA) expect(papelDoFundo(d, 'escuro', c.id)).toBeTruthy();
+  it('o Vidro tem imagem em cada cor da casa no escuro', () => {
+    for (const c of CORES_DA_CASA) expect(papelDoFundo('vidro', 'escuro', c.id)).toBeTruthy();
   });
   it('a Luz e o tema claro não usam imagem', () => {
     expect(papelDoFundo('luz', 'escuro', 'verde')).toBeNull();
-    expect(papelDoFundo('curva', 'claro', 'azul')).toBeNull();
+    expect(papelDoFundo('vidro', 'claro', 'azul')).toBeNull();
+  });
+  it('o Vidro é o padrão e a Curva e a Dobra saíram', () => {
+    expect(FUNDO_SEDA_PADRAO).toBe('vidro');
+    expect(FUNDOS_SEDA.map(f => f.id)).toEqual(['vidro', 'luz']);
+  });
+  it('cobre a tela sem distorcer e, quando corta, guarda a luz de baixo', () => {
+    const cel = encaixeDoPapel(390, 844); // mais alta que a imagem: corta os lados por igual
+    expect(cel.height).toBe(844);
+    expect(cel.width / cel.height).toBeCloseTo(PROPORCAO_DO_PAPEL);
+    expect(cel.left).toBeCloseTo((390 - cel.width) / 2);
+    const pc = encaixeDoPapel(1440, 900); // mais larga: corta o alto, o pé da imagem fica no pé da tela
+    expect(pc.width).toBe(1440);
+    expect(pc.top + pc.height).toBeCloseTo(900);
+    expect(pc.width / pc.height).toBeCloseTo(PROPORCAO_DO_PAPEL);
   });
 });

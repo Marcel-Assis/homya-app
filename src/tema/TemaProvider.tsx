@@ -8,7 +8,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, paletaDaCor, type CorDaCasa, type FundoSeda } from './seda';
+import { coresSeda, corDaPaleta, CORES_DA_CASA, COR_DA_CASA_PADRAO, FUNDO_SEDA_PADRAO, FUNDOS_SEDA, paletaDaCor, VERSAO_DO_FUNDO, type CorDaCasa, type FundoSeda } from './seda';
 import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
@@ -24,7 +24,7 @@ type Tema = {
   /* a cor da casa (Seda), escolhida em Aparência */
   corDaCasa: CorDaCasa;
   setCorDaCasa: (c: CorDaCasa) => void;
-  /* o desenho do fundo (Luz, Curva ou Dobra, Gus 06/12/2026), escolhido em Aparência */
+  /* o desenho do fundo (Vidro ou Luz, Gus 13/12/2026), escolhido em Aparência */
   fundo: FundoSeda;
   setFundo: (f: FundoSeda) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
@@ -44,17 +44,18 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, fundo: FUNDO_SEDA_PADRAO as FundoSeda, cvd: 'off' as Daltonismo }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cor: undefined as CorDaCasa | undefined, fundo: FUNDO_SEDA_PADRAO as FundoSeda, fundoV: 0, cvd: 'off' as Daltonismo }).then(p => {
       setPrefModo(p.modo);
       setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
       /* quem já tinha escolhido uma cor de destaque no Suave começa na cor da casa mais perto dela */
       setCorDaCasa(CORES_DA_CASA.some(x => x.id === p.cor) ? (p.cor as CorDaCasa) : corDaPaleta(p.paleta));
-      setFundo(FUNDOS_SEDA.some(x => x.id === p.fundo) ? p.fundo : FUNDO_SEDA_PADRAO);
+      /* Curva e Dobra saíram, e quem estava na Luz antes do Vidro passa a ele uma vez (DEC-M-176) */
+      setFundo((p.fundoV ?? 0) >= VERSAO_DO_FUNDO && FUNDOS_SEDA.some(x => x.id === p.fundo) ? p.fundo : FUNDO_SEDA_PADRAO);
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, fundo, cvd });
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cor: corDaCasa, fundo, fundoV: VERSAO_DO_FUNDO, cvd });
   }, [pronto, prefModo, paleta, corDaCasa, fundo, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;

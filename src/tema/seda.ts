@@ -11,16 +11,17 @@ import type { Paleta } from './tokens';
 export type ModoSeda = 'escuro' | 'claro';
 export type CorDaCasa = 'verde' | 'azul' | 'ambar' | 'ametista';
 export const COR_DA_CASA_PADRAO: CorDaCasa = 'verde';
-/* o desenho do fundo (Gus, 06/12/2026): a Luz de sempre, ou um dos papéis de parede "dobras" bem escuros (Curva e Dobra), na cor da casa.
-   Os papéis são imagens prontas (assets/images/fundos, gerador em project-files/papeis-de-parede-dobras/gerador) e valem só no escuro;
-   no claro fica a Luz */
-export type FundoSeda = 'luz' | 'curva' | 'dobra';
-export const FUNDO_SEDA_PADRAO: FundoSeda = 'luz';
+/* o desenho do fundo: o papel de parede Vidro na cor da casa (Gus, 13/12/2026, DEC-M-176, no lugar da Curva e da Dobra) ou a Luz de sempre.
+   O Vidro é uma imagem pronta (assets/images/fundos, src/tema/papeis.ts) e vale só no escuro; no claro fica a Luz */
+export type FundoSeda = 'luz' | 'vidro';
+export const FUNDO_SEDA_PADRAO: FundoSeda = 'vidro';
 export const FUNDOS_SEDA: { id: FundoSeda; nome: string }[] = [
+  { id: 'vidro', nome: 'Vidro' },
   { id: 'luz', nome: 'Luz' },
-  { id: 'curva', nome: 'Curva' },
-  { id: 'dobra', nome: 'Dobra' },
 ];
+/* a versão da escolha do fundo guardada no aparelho: abaixo dela, a pessoa passa uma vez para o Vidro (DEC-M-176), porque a Luz era
+   gravada mesmo sem ninguém escolher; depois disso, o que ela escolher fica */
+export const VERSAO_DO_FUNDO = 2;
 /* o tema escuro é o padrão da Seda (Gus, 04/12) */
 export const MODO_SEDA_PADRAO: ModoSeda = 'escuro';
 
