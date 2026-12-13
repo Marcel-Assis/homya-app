@@ -184,6 +184,8 @@ describe('trocar_lista (puro)', () => {
 type Linha = Record<string, unknown>;
 type Filtro = (r: Linha) => boolean;
 const comoIlike = (p: string) => new RegExp('^' + p.replace(/\\([\\%_])|([%_])|([.*+?^${}()|[\]])/g, (_m, esc, cur, re) => (esc ? esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : cur === '%' ? '.*' : cur === '_' ? '.' : '\\' + re)) + '$', 'i');
+/* "opts->pet->>p" lê dentro do JSON, como o PostgREST */
+const campo = (r: Linha, c: string): unknown => c.split(/->>?/).reduce<unknown>((v, k) => (v == null ? v : (v as Linha)[k]), r);
 function bancoFalso(tabelas: Record<string, Linha[]>, rpcs: Record<string, (a: Linha) => { data: unknown; error: unknown }> = {}) {
   const log: { tabela: string; op: string; valor?: unknown }[] = [];
   let seq = 0;
@@ -197,10 +199,10 @@ function bancoFalso(tabelas: Record<string, Linha[]>, rpcs: Record<string, (a: L
     insert(v: unknown) { this.op = 'insert'; this.valor = v; return this; }
     update(v: unknown) { this.op = 'update'; this.valor = v; return this; }
     delete() { this.op = 'delete'; return this; }
-    eq(c: string, v: unknown) { this.fs.push(r => r[c] === v); return this; }
+    eq(c: string, v: unknown) { this.fs.push(r => campo(r, c) === v); return this; }
     neq(c: string, v: unknown) { this.fs.push(r => r[c] !== v); return this; }
     is(c: string, _v: null) { this.fs.push(r => r[c] == null); return this; }
-    not(c: string, _op: string, _v: null) { this.fs.push(r => r[c] != null); return this; }
+    not(c: string, _op: string, _v: null) { this.fs.push(r => campo(r, c) != null); return this; }
     in(c: string, v: unknown[]) { this.fs.push(r => v.includes(r[c])); return this; }
     ilike(c: string, p: string) { const re = comoIlike(p); this.fs.push(r => re.test(String(r[c] ?? ''))); return this; }
     gte(c: string, v: string) { this.fs.push(r => String(r[c]) >= v); return this; }
@@ -481,5 +483,49 @@ describe('executar: ver_registro e segurança', () => {
   test('bloco desconhecido', async () => {
     const r = await N.executar(ctx(bancoFalso({})), 'executar_sql', { sql: 'select 1' });
     expect(r.isError).toBe(true);
+  });
+});
+
+/* ---------------- os pets da casa (v229, DEC-M-138) ---------------- */
+describe('executar: pets', () => {
+  const P1 = 'cccccccc-0000-4000-8000-000000000001';
+  const mel = (mais: Linha = {}) => ({ id: P1, household_id: CASA, name: 'Mel', kind: 'cao', private: false, food_days: 30, food_since: '2026-12-01', created_by: EU, ...mais });
+  test('pet novo já vem com os lembretes de sempre, ligados a ele', async () => {
+    const b = bancoFalso(base({ pets: [], tasks: [] }));
+    const r = await N.executar(ctx(b), 'salvar_pet', { nome: 'Mel', tipo: 'cao' });
+    expect(r.isError).toBe(false);
+    expect(b.tabelas.pets).toHaveLength(1);
+    const id = b.tabelas.pets[0].id;
+    expect(b.tabelas.tasks.length).toBeGreaterThanOrEqual(4);
+    expect(b.tabelas.tasks.every(t => (t.opts as any).pet.p === id && String(t.title).endsWith(' · Mel'))).toBe(true);
+    expect(b.tabelas.tasks.some(t => t.recurrence_days === 365)).toBe(true);
+  });
+  test('peixe não ganha lembrete; sem nome é recusado', async () => {
+    const b = bancoFalso(base({ pets: [], tasks: [] }));
+    await N.executar(ctx(b), 'salvar_pet', { nome: 'Nemo', tipo: 'peixe' });
+    expect(b.tabelas.tasks).toHaveLength(0);
+    expect((await N.executar(ctx(b), 'salvar_pet', { tipo: 'gato' })).isError).toBe(true);
+  });
+  test('"dei banho na Mel, 60 reais": marca o banho e anota o gasto em Pet, ligado ao pet', async () => {
+    const b = bancoFalso(base({ pets: [mel()], tasks: [tarefa(T1, 'Banho · Mel', { opts: { pet: { p: P1, k: 'banho' } }, recurrence_days: 15 })], expenses: [] }), { complete_task: () => ({ data: null, error: null }) });
+    const r = await N.executar(ctx(b), 'cuidado_do_pet_feito', { pet_id: 'mel', tipo: 'banho', valor: 60 });
+    expect(r.isError).toBe(false);
+    expect(textoDe(r)).toContain('Banho · Mel');
+    expect(b.tabelas.expenses).toEqual([expect.objectContaining({ pet_id: P1, amount: 60, category: '🐶 Pet', user_id: EU, day: HOJE })]);
+  });
+  test('ver_pets mostra o cuidado, a ração e o gasto do mês', async () => {
+    const b = bancoFalso(base({ pets: [mel()], tasks: [tarefa(T1, 'Vacina V10 · Mel', { opts: { pet: { p: P1, k: 'vacina' } }, due_date: '2026-12-10', recurrence_days: 365 })], expenses: [{ id: T2, household_id: CASA, pet_id: P1, amount: 60, day: HOJE }] }));
+    const r = await N.executar(ctx(b), 'ver_pets', {});
+    const [p] = r.structuredContent.pets;
+    expect(p.cuidados[0]).toEqual(expect.objectContaining({ tarefa_id: T1, cuidado: 'Vacina V10', atrasado: true }));
+    expect(p.racao_acaba_em_dias).toBe(19);
+    expect(p.gasto_no_mes).toBe(60);
+  });
+  test('comprei ração: conta de hoje e o pet de outra casa não aparece', async () => {
+    const b = bancoFalso(base({ pets: [mel(), mel({ id: T9, household_id: OUTRA })], expenses: [] }));
+    await N.executar(ctx(b), 'comprei_racao', { pet_id: P1, valor: 189.9, dias: 40 });
+    expect(b.tabelas.pets[0]).toEqual(expect.objectContaining({ food_since: HOJE, food_days: 40, food_price: 189.9 }));
+    expect(b.tabelas.expenses).toHaveLength(1);
+    expect((await N.executar(ctx(b), 'comprei_racao', { pet_id: T9 })).isError).toBe(true);
   });
 });

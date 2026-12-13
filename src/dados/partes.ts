@@ -19,6 +19,7 @@ import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
 import type { Prato, Receita } from './regras/cardapio';
+import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
@@ -339,6 +340,24 @@ export const PARTES: Record<string, Parte> = {
       pratos: (p.data ?? []).map(x => ({ ...x, day: dia(x.day) })) as Prato[],
     };
   },
+  /* os pets da casa (v229): os pets e os gastos de cada um no último ano (a Finanças lê só 4 meses). Sem a tabela no banco (antes de
+     colar a v229) fica vazio em vez de falhar, como o cardápio */
+  pets: async () => {
+    const [p, g] = await Promise.all([
+      Promise.resolve(supabase.from('pets').select('id,name,kind,birth,weight,breed,vet,food_name,food_days,food_since,food_price,private,created_by,created_at,updated_at').order('created_at').limit(100)),
+      Promise.resolve(supabase.from('expenses').select('id,pet_id,user_id,title,amount,day,private').not('pet_id', 'is', null).gte('day', somarDias(hojeStr(), -400)).order('day', { ascending: false }).limit(2000)),
+    ]).then(
+      x => x,
+      () => [null, null] as const,
+    );
+    const semTabela = (x: typeof p | typeof g) => !!x && !!x.error && /PGRST205|42P01|42703|PGRST204/.test(String(x.error.code));
+    if (semTabela(p) || semTabela(g)) return { pets: [], gastosPets: [] };
+    if (!p || p.error || !g || g.error) return null;
+    return {
+      pets: (p.data ?? []).map(x => ({ ...x, weight: x.weight == null ? null : Number(x.weight), food_price: x.food_price == null ? null : Number(x.food_price), birth: x.birth ? dia(x.birth) : null, food_since: x.food_since ? dia(x.food_since) : null })) as Pet[],
+      gastosPets: (g.data ?? []).map(x => ({ ...x, amount: Number(x.amount), day: dia(x.day) })) as GastoPet[],
+    };
+  },
   pessoasFilmes: uma<ParteDoFilme[]>(
     () => supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
     p => ({ pessoasFilmes: p }),
@@ -441,5 +460,6 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   notes: d => d.notas,
   movies: d => d.filmes,
   recipes: d => d.receitas,
+  pets: d => d.pets,
   meals: d => d.pratos,
 };
