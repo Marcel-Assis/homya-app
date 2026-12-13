@@ -1,0 +1,65 @@
+/* Os exemplos do campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171: "consegue colocar nessas telas também? E cada seção e
+   tela ter um exemplo pertinente ao contexto, começando com 'Mya, ...'"). O campo (ui/CampoMya.tsx) mostra "Mya, " + o exemplo, um
+   de cada vez. Só as páginas daqui ganham o campo; ajustes, perfil, formulários, entrar, o chat e o modo mercado ficam sem ele.
+   O caminho chega sem os ids (o [id] vira qualquer pedaço). Escreva o exemplo como a pessoa falaria, curto e em linguagem simples. */
+
+type Pagina = { caminho: RegExp; exemplos: string[] };
+
+const PAGINAS: Pagina[] = [
+  /* Hoje e rotina */
+  { caminho: /^\/tarefas$/, exemplos: ['divide as tarefas da semana entre a gente', 'o que está atrasado?', 'passa a faxina para sábado'] },
+  { caminho: /^\/historico$/, exemplos: ['quem fez mais coisas esta semana?', 'o que eu terminei ontem?'] },
+  { caminho: /^\/rotina(\/[^/]+)?$/, exemplos: ['monta minha rotina de dia de trabalho', 'muda a hora de acordar para 6h30'] },
+  { caminho: /^\/notas$/, exemplos: ['anota a senha do wi-fi da casa', 'o que eu anotei sobre a reforma?'] },
+  /* Casa */
+  { caminho: /^\/casa\/(atividade|quem-fez)$/, exemplos: ['quem fez mais na casa este mês?', 'o que a casa fez hoje?'] },
+  { caminho: /^\/casa\/moradores$/, exemplos: ['reveza a louça entre todo mundo', 'o que cada um tem para fazer hoje?'] },
+  { caminho: /^\/casa\/morador\/[^/]+$/, exemplos: ['passa as tarefas dele de hoje para mim', 'o que ele fez esta semana?'] },
+  { caminho: /^\/casa\/mural$/, exemplos: ['deixa um recado para a casa', 'avisa que a faxina é sábado'] },
+  { caminho: /^\/casa\/(filmes|filme\/[^/]+)$/, exemplos: ['põe um filme de comédia na lista', 'o que a gente ainda não assistiu?'] },
+  { caminho: /^\/casa\/pets$/, exemplos: ['lembra da vacina do cachorro', 'quando acaba a ração?'] },
+  { caminho: /^\/casa\/(pontos|liga)$/, exemplos: ['como a casa está na liga?', 'o que dá mais pontos esta semana?'] },
+  { caminho: /^\/casa\/notas$/, exemplos: ['anota o telefone do encanador', 'o que a casa anotou sobre o condomínio?'] },
+  { caminho: /^\/comodo\/[^/]+$/, exemplos: ['monta a limpeza deste cômodo', 'o que falta fazer aqui?'] },
+  /* Compras */
+  { caminho: /^\/compras\/cardapio$/, exemplos: ['monta o cardápio da semana', 'sugere um jantar rápido'] },
+  { caminho: /^\/compras\/cardapio\/(passos\/)?[^/]+$/, exemplos: ['põe os ingredientes na lista', 'troca o frango por peixe'] },
+  { caminho: /^\/compras\/compra\/[^/]+$/, exemplos: ['quanto gastei nesta compra?', 'o que ficou mais caro?'] },
+  { caminho: /^\/compras\/lista\/[^/]+$/, exemplos: ['põe protetor solar nesta lista', 'o que falta comprar aqui?'] },
+  { caminho: /^\/compras\/mercado-da-casa$/, exemplos: ['onde o leite sai mais barato?', 'quanto a gente gasta por mês no mercado?'] },
+  { caminho: /^\/compras\/(produto|ritmo)\/[^/]+$/, exemplos: ['quando eu compro isto de novo?', 'onde isto sai mais barato?'] },
+  { caminho: /^\/compras\/ritmo$/, exemplos: ['o que deve acabar esta semana?', 'põe na lista o que está acabando'] },
+  /* Finanças */
+  { caminho: /^\/financas\/dividas$/, exemplos: ['qual dívida eu pago primeiro?', 'anota o empréstimo de R$ 2.000 em 10 vezes'] },
+  { caminho: /^\/financas\/limites$/, exemplos: ['põe limite de R$ 800 no mercado', 'onde eu passei do limite?'] },
+  { caminho: /^\/financas\/gastos$/, exemplos: ['anota R$ 45 de farmácia', 'quanto foi de delivery este mês?'] },
+  { caminho: /^\/financas\/categoria\/[^/]+$/, exemplos: ['por que esta parte subiu?', 'põe um limite aqui'] },
+  { caminho: /^\/financas\/(objetivos|objetivo\/[^/]+)$/, exemplos: ['quero juntar R$ 5.000 até julho', 'quanto falta para o objetivo?'] },
+  { caminho: /^\/financas\/parcelas$/, exemplos: ['quando acaba o parcelamento da TV?', 'quanto eu pago de parcelas por mês?'] },
+  { caminho: /^\/financas\/renda$/, exemplos: ['minha renda é R$ 4.500 por mês', 'quanto sobra depois das contas?'] },
+  { caminho: /^\/financas\/bolsos$/, exemplos: ['separa as contas da casa das minhas', 'quanto tem em cada bolso?'] },
+  { caminho: /^\/financas\/calendario$/, exemplos: ['o que vence esta semana?', 'muda a internet para o dia 15'] },
+  { caminho: /^\/financas\/(checkup|coach|negociar|imprevisto|quitei|virada)$/, exemplos: ['por onde eu começo a arrumar as contas?', 'como eu sobro mais no mês?'] },
+  { caminho: /^\/conta\/[^/]+$/, exemplos: ['divide esta conta por dois', 'quem pagou esta conta no mês passado?'] },
+  { caminho: /^\/(analises|plano|metas)$/, exemplos: ['onde a gente mais gastou este mês?', 'quanto sobra até o fim do mês?'] },
+  { caminho: /^\/carro$/, exemplos: ['anota R$ 200 de gasolina', 'quando é a próxima troca de óleo?'] },
+  /* Pessoal */
+  { caminho: /^\/habito\/[^/]+(\/.*)?$/, exemplos: ['anota que eu fiz hoje', 'como estou esta semana?', 'muda a meta para 4 vezes por semana'] },
+  { caminho: /^\/eu\/semana$/, exemplos: ['como foi minha semana?', 'o que eu posso melhorar?'] },
+  { caminho: /^\/eu\/listas$/, exemplos: ['cria uma lista de presentes', 'põe um livro na minha lista'] },
+  { caminho: /^\/eu\/rotina$/, exemplos: ['monta minha rotina de dia de folga', 'muda a hora de dormir para 23h'] },
+];
+
+/** Os exemplos da Mya para a página aberta, ou null quando a página fica sem o campo. */
+export function exemplosDaPagina(caminho: string): string[] | null {
+  const limpo = caminho.split('?')[0].replace(/\/+$/, '') || '/';
+  return PAGINAS.find(p => p.caminho.test(limpo))?.exemplos ?? null;
+}
+
+/** O exemplo como chamado: "Mya, " e o pedido (a 1ª letra minúscula, menos numa sigla como "TV"). */
+export function chamandoAMya(exemplo: string): string {
+  const t = exemplo.trim();
+  if (!t) return 'Mya';
+  const minuscula = t.length > 1 && t[1] === t[1].toUpperCase() && /[A-Z]/.test(t[1]) ? t : t[0].toLowerCase() + t.slice(1);
+  return `Mya, ${minuscula}`;
+}

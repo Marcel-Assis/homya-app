@@ -1,4 +1,4 @@
-/* Seu perfil › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): o que você usa e a página
+/* Ajustes › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): o que você usa e a página
    de cada seção; a Aparência mora em Seu perfil. O "Personalizar esta tela" do fim de cada seção abre direto a página dela. */
 import { useRouter } from 'expo-router';
 import { ChartColumn, Trophy, Wallet } from 'lucide-react-native';
@@ -13,7 +13,7 @@ export default function Pagina() {
   const { ocultos, ocultar } = usePerfil();
   const on = (k: string) => !ocultos.includes(k);
   return (
-    <Tela titulo="O que aparece nas telas" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="O que aparece nas telas" voltar={['Ajustes', '/voce']}>
       <Grupo junto rotulo="Cada tela" nota="O que aparece em cada seção e em que ordem. Só muda para você, em todos os seus aparelhos.">
         {SECOES_PERSONALIZAR.filter(s => !s.parte || on(s.parte)).map(s => (
           <Linha key={s.k} titulo={s.titulo} icone={s.icone} aoTocar={() => router.push(`/eu/personalizar/${s.k}`)} />

@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, Calendar, CalendarX, Check, Clock, History, ListTree, Circle, Hourglass, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, Users, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
@@ -25,7 +25,8 @@ import {
   Janela,
   Linha,
   LinhaChave,
-  QuemVe,
+  PilulasProntas,
+  ChaveQuemVe,
   Segmentado,
   SetaQueGira,
   Texto,
@@ -59,6 +60,8 @@ import {
   historicoDaTarefa,
   sugestoesDeTarefa,
   lerTarefaEscrita,
+  comEscrita,
+  comEscolha,
   type FormTarefa,
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
@@ -139,8 +142,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
-  /* o resto (termina, avisos, quem vê, cômodo, passos) fica no "Mais" (redesenho etapa 2); a tarefa aberta já abre com ele à vista */
-  const [mais, setMais] = useState(!!t);
+  /* o resto (termina, avisos, cômodo, passos; o Quem vê está na chave do alto, DEC-M-124) fica no "Mais detalhes", fechado também na tarefa aberta (DEC-M-116) */
+  const [mais, setMais] = useState(false);
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
   /* no Grátis, até 3 tarefas se repetem (Gus, 02/11): passado o limite, tocar em repetir abre o Plus e a nova entra uma vez.
@@ -153,19 +156,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     setErros({});
   };
 
-  /* data e pessoa escritas no nome (só na nova): "Usar" põe nos campos; ao adicionar sem tocar, vale do mesmo jeito (nlpCommit do PWA) */
+  /* data e pessoa escritas no nome (só na nova): acendem as pílulas e valem ao salvar (nlpCommit do PWA); a escolha da pessoa vale por cima */
   const escrita = !t && eu ? lerTarefaEscrita(f.titulo, dados.membros, eu, hoje) : null;
-  const comEscrita = (x: FormTarefa, w: NonNullable<typeof escrita>): FormTarefa => ({
-    ...x,
-    titulo: w.titulo || x.titulo,
-    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
-    ...(w.hora ? { hora: w.hora } : {}),
-    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
-    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
-  });
+  /* como vai ficar ao salvar: o form com o que foi escrito no nome (as pílulas mostram isso) */
+  const vf = escrita ? comEscrita(f, escrita, travaRepete) : f;
+  /* toda escolha (pílula, "Mais", Quem vê) usa antes o que foi escrito (limpa o nome) e vale por cima dele */
+  const escolha = (p: Partial<FormTarefa>) => {
+    setF(x => comEscolha(x, escrita, p, travaRepete));
+    setErros({});
+  };
   const gravar = () => {
     if (escrita) {
-      const g = comEscrita(f, escrita);
+      const g = comEscrita(f, escrita, travaRepete);
       setF(g);
       return gravarCom(g);
     }
@@ -195,18 +197,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   };
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
 
-  /* as escolhas, iguais nas pílulas de um toque e nas linhas do "Mais" */
+  /* as escolhas, iguais nas pílulas de um toque e nas linhas do "Mais"; contam a partir de vf (com o que foi escrito no nome) */
   const escolherDia = (d: string) =>
-    mudar({
+    escolha({
       dia: d,
-      semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()],
+      semana: vf.repete === 'w' ? vf.semana : [new Date(`${d}T12:00:00`).getDay()],
       diaMes: Number(d.slice(8, 10)),
     });
   const escolherHora = (h: string) => {
     const nova = lerHora(h) ?? h;
     /* mudou a hora de começar: o fim anda junto, a duração fica (tTimeChanged do PWA) */
-    const dur = f.hora && f.fim && lerHora(f.fim) && lerHora(nova) ? minDaHora(f.fim) - minDaHora(f.hora) : 0;
-    mudar({
+    const dur = vf.hora && vf.fim && lerHora(vf.fim) && lerHora(nova) ? minDaHora(vf.fim) - minDaHora(vf.hora) : 0;
+    escolha({
       hora: nova,
       ...(!nova ? { fim: '', aviso: null, aviso2: null } : dur > 0 && lerHora(nova) ? { fim: somarMin(lerHora(nova)!, dur) } : {}),
     });
@@ -214,18 +216,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const escolherRepete = (v: string) => {
     setAberta(null);
     if (v && travaRepete) return planos.abrir(fraseDoLimite('rotinas'));
-    if (!v) return mudar({ repete: '', ate: '', freq: false });
-    if (v === 'd1') return mudar({ repete: 'd', cada: 1 });
-    if (v === 'd') return mudar({ repete: 'd', cada: f.cada > 1 ? f.cada : 2 });
-    mudar({ repete: v as TipoRepetir, ...(v === 'w' && !f.semana.length ? { semana: [new Date(`${f.dia}T12:00:00`).getDay()] } : {}) });
+    if (!v) return escolha({ repete: '', ate: '', freq: false });
+    if (v === 'd1') return escolha({ repete: 'd', cada: 1 });
+    if (v === 'd') return escolha({ repete: 'd', cada: vf.cada > 1 ? vf.cada : 2 });
+    escolha({ repete: v as TipoRepetir, ...(v === 'w' && !vf.semana.length ? { semana: [new Date(`${vf.dia}T12:00:00`).getDay()] } : {}) });
   };
   const escolherQuem = (v: string) => {
     if (v === 'rev') {
       setRevezando(true);
-      mudar({ revezar: f.quem ? [f.quem] : [] });
+      escolha({ revezar: vf.quem ? [vf.quem] : [] });
     } else {
       setRevezando(false);
-      mudar({ quem: v, revezar: [], revezarAoEntrar: false });
+      escolha({ quem: v, revezar: [], revezarAoEntrar: false });
     }
     setAberta(null);
   };
@@ -241,6 +243,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const comodos = comodosDe(dados.casa);
   const corpo = (
     <>
+      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era a 4ª pílula, cortada fora da tela.
+          Usa antes o que foi escrito (escolha), senão "com Ana" no nome voltaria a tarefa para a casa ao salvar */}
+      {junto ? (
+        <ChaveQuemVe soEu={vf.soEu} aoMudar={v => escolha({ soEu: v })} notaCasa="Todos da casa veem e podem marcar como feita." notaEu="Só você vê. Não conta pontos para a casa." />
+      ) : null}
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
         {t ? (
@@ -256,20 +263,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         ) : null}
         <View className="flex-1">
           <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
-          {escrita ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Usar: ${escrita.partes.join(', ')}`}
-              onPress={() => setF(x => comEscrita(x, escrita))}
-              className="mt-2 min-h-toque flex-row items-center gap-2 px-2">
-              <Icone icone={Sparkles} tamanho={16} cor="destaque" />
-              <Texto estilo="detalhe" className="flex-1" numberOfLines={2}>
-                {`Entendi: ${escrita.partes.join(' · ')}`}
-              </Texto>
-              <Texto estilo="botao" tom="destaque">
-                Usar
-              </Texto>
-            </Pressable>
+          {/* sem o "Entendi… Usar": o que foi escrito acende as pílulas embaixo e vale ao salvar (DEC-M-116) */}
+          {!t && !f.titulo.trim() ? (
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+              Pode escrever tudo: “lavar o carro sexta 18h”
+            </Texto>
           ) : null}
           {/* o banco de tarefas: as que a casa mais usa, enquanto escreve (só na nova) */}
           {!t && sugestoesDeTarefa(dados.modelosTarefa, f.titulo).length ? (
@@ -290,51 +288,91 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       {t ? <DoHabito t={t} /> : null}
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
-      {/* Redesenho etapa 2 (Gus, 10/12/2026, print 20): quando, hora, repete e quem faz em pílulas de um toque, na própria janela */}
-      <View className="mt-5">
-        <PilulasEscolha
-          rotulo="Quando"
-          opcoes={[
-            ...diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo })),
-            ...(diasPerto(hoje).some(d => d.dia === f.dia) ? [] : [{ v: f.dia, titulo: curto(f.dia) }]),
-            { v: 'escolher', titulo: 'Escolher dia' },
-          ]}
-          valor={f.dia}
-          aoEscolher={v => (v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
-        />
-        <PilulasEscolha
-          rotulo="Hora"
-          opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
-          valor={lerHora(f.hora) || 'sem'}
-          aoEscolher={v => (v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
-        />
-        <PilulasEscolha
-          rotulo="Repete"
-          opcoes={[
-            { v: '', titulo: 'Não' },
-            { v: 'd1', titulo: 'Todo dia' },
-            { v: 'w', titulo: 'Toda semana' },
-            { v: 'm', titulo: 'Todo mês' },
-            { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
-          ]}
-          valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
-          aoEscolher={escolherRepete}
-        />
-        {junto && !f.soEu ? (
-          <PilulasEscolha
-            rotulo="Quem faz"
-            opcoes={[
-              ...(f.repete ? [{ v: 'rev', titulo: 'Revezar' }] : []),
-              ...[...dados.membros]
-                .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
-                .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : nomeCurto(m.display_name), rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
-              { v: '', titulo: 'Qualquer um' },
-            ]}
-            valor={revezando && f.repete ? 'rev' : f.quem}
-            aoEscolher={escolherQuem}
-          />
-        ) : null}
-      </View>
+      {/* Formulários simples (Gus 12/12/2026, DEC-M-116): quando, hora, repete e quem faz já vêm escolhidos numa fileira de pílulas;
+          tocar numa abre só aquela escolha. O que a pessoa escreveu no nome ("sexta 18h") acende a pílula que mudou */}
+      <PilulasProntas
+        nota={!t ? 'Toque numa pílula para mudar.' : undefined}
+        itens={[
+          {
+            id: 'dia',
+            rotulo: 'Quando',
+            icone: Calendar,
+            valor: diaFalado(vf.dia, hoje).replace(/^./, c => c.toUpperCase()),
+            acende: vf.dia !== f.dia,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Quando"
+                opcoes={[
+                  ...diasPerto(hoje).map(d => ({ v: d.dia, titulo: d.titulo })),
+                  ...(diasPerto(hoje).some(d => d.dia === f.dia) ? [] : [{ v: f.dia, titulo: curto(f.dia) }]),
+                  { v: 'escolher', titulo: 'Escolher dia' },
+                ]}
+                valor={f.dia}
+                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('dia') : escolherDia(v))}
+              />
+            ),
+          },
+          {
+            id: 'hora',
+            rotulo: 'Hora',
+            icone: Clock,
+            valor: lerHora(vf.hora) ? `Às ${lerHora(vf.hora)}` : 'Sem hora',
+            acende: vf.hora !== f.hora,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Hora"
+                opcoes={[...horasRapidas(lerHora(f.hora) ?? '').map(([v, titulo]) => ({ v: v || 'sem', titulo })), { v: 'escolher', titulo: 'Outra hora' }]}
+                valor={lerHora(f.hora) || 'sem'}
+                aoEscolher={v => (fechar(), v === 'escolher' ? abrirNoMais('hora') : escolherHora(v === 'sem' ? '' : v))}
+              />
+            ),
+          },
+          {
+            id: 'repete',
+            rotulo: 'Repete',
+            icone: Repeat,
+            valor: rotuloRepetir(colunasDe(vf).recurrence_days, regraDe(colunasDe(vf))),
+            acende: vf.repete !== f.repete || vf.cada !== f.cada,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Repete"
+                opcoes={[
+                  { v: '', titulo: 'Não' },
+                  { v: 'd1', titulo: 'Todo dia' },
+                  { v: 'w', titulo: 'Toda semana' },
+                  { v: 'm', titulo: 'Todo mês' },
+                  { v: 'd', titulo: f.repete === 'd' && f.cada > 1 ? `A cada ${f.cada} dias` : 'A cada alguns dias' },
+                ]}
+                valor={f.repete === 'd' && f.cada === 1 ? 'd1' : f.repete}
+                aoEscolher={v => (fechar(), escolherRepete(v))}
+              />
+            ),
+          },
+          junto && !f.soEu
+            ? {
+                id: 'quem',
+                rotulo: 'Quem faz',
+                icone: Users,
+                valor: revezando && f.repete ? 'Revezar' : vf.quem ? (vf.quem === eu ? 'Você faz' : `${nomeCurto(dados.membros.find(m => m.user_id === vf.quem)?.display_name ?? '')} faz`) : 'Qualquer um',
+                acende: vf.quem !== f.quem,
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem faz"
+                    opcoes={[
+                      ...(f.repete ? [{ v: 'rev', titulo: 'Revezar' }] : []),
+                      ...[...dados.membros]
+                        .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
+                        .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : nomeCurto(m.display_name), rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
+                      { v: '', titulo: 'Qualquer um' },
+                    ]}
+                    valor={revezando && f.repete ? 'rev' : f.quem}
+                    aoEscolher={v => (fechar(), escolherQuem(v))}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo.
           Desde o redesenho etapa 2 moram no "Mais", com o detalhe (dia no calendário, outra hora, termina e os avisos) */}
@@ -563,17 +601,15 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
-      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026: "tive que achar o menu de quem vê em mais opções") */}
-      {/* Quem vê à vista (Gus, 06/12/2026); Quem faz e Cômodo logo embaixo, só quando a casa vê */}
+      {/* o Quem vê mora na chave do alto (DEC-M-124); Quem faz e Cômodo aqui, só quando a casa vê */}
       {!mais ? (
         <LinhaMais
-          titulo={junto ? 'Mais: quem vê, cômodo, passos' : 'Mais: termina, avisos, passos'}
+          resumo={junto ? 'Cômodo, avisos, até quando, passos' : 'Avisos, até quando, passos'}
           aoTocar={() => setMais(true)}
         />
       ) : null}
       {mais ? (
-      <Grupo nota={f.soEu ? 'Só você vê. Não conta pontos para a casa.' : f.comodos.length > 1 ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.' : undefined}>
-        {junto ? <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} /> : null}
+      <Grupo nota={!f.soEu && f.comodos.length > 1 ? 'Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último.' : undefined}>
         {junto && !f.soEu ? (
           <Escolha
             titulo="Quem faz"
@@ -653,7 +689,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Criar'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />

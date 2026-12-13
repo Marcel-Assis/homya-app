@@ -42,7 +42,7 @@ export function PaginaMoradores() {
             <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
           </Pressable>
         ))}
-        {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? <Linha icone={UserPlus} titulo="Convidar para a casa" aoTocar={convidar} /> : null}
+        {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? <Linha icone={UserPlus} titulo="Chamar alguém para a casa" aoTocar={convidar} /> : null}
         {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? (
           <Linha
             icone={Copy}

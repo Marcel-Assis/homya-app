@@ -3,10 +3,10 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
+import { continuaAConversa, soltarCampoDePassagem, tomarFalaDoChat, tomarFocoDoChat } from '@/dados/focoDoChat';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
@@ -51,6 +51,7 @@ import {
   type PropostaNaConversa,
 } from '@/dados/chatH2';
 import { guardarUso, useUsoGuardado } from '@/dados/usoIA';
+import { abrirLink } from '@/lib/abrirLink';
 import { mesChave } from '@/lib/datas';
 import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
@@ -139,17 +140,17 @@ function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; ao
 const EXEMPLO: { pedido: string; resposta: string; destaque: DadosDoDestaque; itens: string[]; botao: string }[] = [
   {
     pedido: 'Monta uma rotina de limpeza para a casa, dividindo entre os moradores',
-    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar tudo.',
+    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar.',
     destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '4 tarefas', pilula: 'revezando', tom: 'ok', detalhe: 'Banheiro, lixo, aspirar e roupa de cama.' },
-    itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
-    botao: 'Aplicar tudo',
+    itens: ['Lavar o banheiro, todo sábado às 10h', 'Tirar o lixo, todo dia às 21h, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
+    botao: 'Aplicar',
   },
   {
     pedido: 'Monta o cardápio da semana e põe na lista o que falta',
     resposta: 'Montei 5 jantares simples, sem repetir, e separei o que falta comprar. Vai tudo para a lista da casa.',
     destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '5 jantares', pilula: '6 na lista', tom: 'ok', detalhe: 'De segunda a sexta, sem repetir.' },
-    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8:00'],
-    botao: 'Aplicar tudo',
+    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8h'],
+    botao: 'Aplicar',
   },
 ];
 /* a resposta da Mya: ela grande (56 px) na coluna da esquerda e a resposta alinhada a ela, como numa conversa
@@ -599,6 +600,7 @@ export default function Pedir() {
       const ultima = msAgora.current[msAgora.current.length - 1];
       if (ultima && !pensandoAgora.current && !continuaAConversa(ultima.em)) novaConversaRef.current();
       if (tomarFocoDoChat()) setQuerFoco(true);
+      if (tomarFalaDoChat()) setQuerFala(true);
       if (eu) lerConsentimentoIA(eu).then(setAceito);
       return () => setEmFoco(false);
     }, [eu]),
@@ -628,6 +630,18 @@ export default function Pedir() {
     );
     return () => clearTimeout(t);
   }, [querFoco, aceito, liberado, semIA, linhaUso?.acabou]);
+  /* veio do microfone do campo da Mya de uma aba (DEC-M-171): o chat abre já ouvindo. Sem a fala no aparelho, sem o ok da IA ou sem
+     pedidos, cai no cursor no campo (como o toque no campo) ou só abre */
+  const [querFala, setQuerFala] = useState(false);
+  const comecarFala = useRef(fala.comecar);
+  comecarFala.current = fala.comecar;
+  useEffect(() => {
+    if (!querFala || aceito === null) return;
+    setQuerFala(false);
+    const podeFalar = liberado && !semIA && aceito && !linhaUso?.acabou;
+    if (podeFalar && fala.disponivel) void comecarFala.current();
+    else setQuerFoco(true);
+  }, [querFala, aceito, liberado, semIA, linhaUso?.acabou, fala.disponivel]);
   const aceitar = async () => {
     if (eu) await aceitarConsentimentoIA(eu);
     setAceito(true);
@@ -645,6 +659,10 @@ export default function Pedir() {
 
   /* de=eu: a pessoa abriu pelo Pessoal, e o que a IA propõe criar nasce só dela (Gus, 06/12/2026) */
   const { pedido, vez, de } = useLocalSearchParams<{ pedido?: string; vez?: string; de?: string }>();
+  /* o botão de parar (Gus 12/12/2026, DEC-M-123): enquanto a Mya responde, o enviar vira o quadrado de parar */
+  const pararRef = useRef<AbortController | null>(null);
+  const pararResposta = () => pararRef.current?.abort();
+  useEffect(() => () => pararRef.current?.abort(), []);
   const responder = async (conversa: MensagemChat[]) => {
     if (!aceito) return;
     setPensando(true);
@@ -653,8 +671,14 @@ export default function Pedir() {
     mostrado.current = 0;
     // as últimas conversas guardadas no aparelho vão junto, para a IA não começar do zero (Gus 10/12/2026)
     const recentes = eu ? await recentesParaEnviar(eu, conversaId.current).catch(() => []) : [];
-    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes);
+    const controle = new AbortController();
+    pararRef.current = controle;
+    const resposta = await perguntar(conversa, casaId ?? null, setParcial, setUso, de === 'eu' ? 'eu' : undefined, recentes, controle.signal);
+    pararRef.current = null;
     setPensando(false);
+    /* parou: o pedido não conta, mas o servidor só devolve o pedido quando a volta com a IA que já ia termina (até uns 45 s);
+       o uso do mês é lido de novo agora e depois disso, para o campo não ficar travado no último pedido (Codex #472) */
+    if (resposta.parada) [0, 15000, 50000].forEach(ms_ => setTimeout(() => buscarUso().then(u => u && setUso(u)), ms_));
     setParcial('');
     if (resposta.propostas?.length) medirIA('mostrou', resposta.propostas);
     if (resposta.texto && !resposta.falha) setEscrevendo(resposta.id);
@@ -1036,6 +1060,7 @@ export default function Pedir() {
                 ) : m.texto ? (
                   <Text style={[s.p, { color: m.falha ? cores['texto-suave'] : cores.texto }]}>{semIds(m.texto)}</Text>
                 ) : null}
+                {m.parada && !m.falha ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Você parou a resposta aqui.</Text> : null}
                 {/* os cartões entram depois que o texto terminou de aparecer */}
                 {m.id === escrevendo ? null : (
                   <>
@@ -1046,7 +1071,7 @@ export default function Pedir() {
                   <View style={s.fontes}>
                     <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>FONTES</Text>
                     {m.fontes.map(f => (
-                      <Pressable key={f.url} accessibilityRole="link" accessibilityLabel={`Abrir a fonte: ${f.titulo}`} onPress={() => Linking.openURL(f.url)} style={s.fonte}>
+                      <Pressable key={f.url} accessibilityRole="link" accessibilityLabel={`Abrir a fonte: ${f.titulo}`} onPress={() => void abrirLink(f.url)} style={s.fonte}>
                         <Text numberOfLines={1} style={[s.fonteTexto, { color: cores.texto }]}>{f.titulo}</Text>
                       </Pressable>
                     ))}
@@ -1171,21 +1196,30 @@ export default function Pedir() {
                     </Pressable>
                   )
                 ) : null}
-                {/* a Mya é o botão de enviar (print 14): vazia, respira; com texto, acorda no vidro claro com a setinha; enviando, pensa */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Enviar"
-                  accessibilityState={{ disabled: !pode, busy: pensando }}
-                  disabled={!pode}
-                  onPress={() => (semIA ? enviarBasica() : enviar())}
-                  style={s.enviar}>
-                  <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
-                  {pode ? (
-                    <View style={[s.seta, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
-                      <ArrowUp color={cores['acao-texto']} size={tam(11)} strokeWidth={3} />
+                {/* a Mya é o botão de enviar (print 14): vazia, respira; com texto, acorda no vidro claro com a setinha.
+                    Enquanto ela responde, vira o quadrado de parar, o mesmo do microfone (Gus 12/12/2026, DEC-M-123) */}
+                {pensando && !semIA ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Parar a resposta" onPress={pararResposta} style={s.enviar} hitSlop={4}>
+                    <View style={[s.pararGrande, { backgroundColor: cores.acao }]}>
+                      <Square color={cores['acao-texto']} fill={cores['acao-texto']} size={tam(14)} strokeWidth={2} />
                     </View>
-                  ) : null}
-                </Pressable>
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Enviar"
+                    accessibilityState={{ disabled: !pode }}
+                    disabled={!pode}
+                    onPress={() => (semIA ? enviarBasica() : enviar())}
+                    style={s.enviar}>
+                    <Mya tamanho={tam(40)} momento={momentoDoEnviar} clara={pode} />
+                    {pode ? (
+                      <View style={[s.seta, { backgroundColor: cores.acao, borderColor: cores.fundo }]}>
+                        <ArrowUp color={cores['acao-texto']} size={tam(11)} strokeWidth={3} />
+                      </View>
+                    ) : null}
+                  </Pressable>
+                )}
               </View>
             </CartaoVidro>
           </ContornoNeon>
@@ -1219,7 +1253,7 @@ export default function Pedir() {
                   <Text numberOfLines={1} style={[s.conversaTitulo, { color: cores.texto, fontFamily: aberta ? FONTE.media : FONTE.regular }]}>{c.titulo}</Text>
                   <Text style={[s.conversaQuando, { color: cores['texto-suave'] }]}>{aberta ? 'aberta agora' : quandoDaConversa(c.em)}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Apagar a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Excluir a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
                   <Trash2 color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
                 </Pressable>
               </View>
@@ -1266,6 +1300,7 @@ const s = StyleSheet.create({
   usoBarra: { width: tam(72) },
   maisPedidos: { alignItems: 'center', marginTop: ESPACO_SEDA[2] },
   parar: { width: tam(30), height: tam(30), borderRadius: tam(15), alignItems: 'center', justifyContent: 'center' },
+  pararGrande: { width: tam(36), height: tam(36), borderRadius: tam(18), alignItems: 'center', justifyContent: 'center' },
   seta: { position: 'absolute', right: tam(1), bottom: tam(1), width: tam(17), height: tam(17), borderRadius: tam(9), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   proposta: { marginTop: 0 },
   itemExemplo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO_SEDA[2] },

@@ -58,6 +58,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, file: name, kb: Math.round(bytes.length / 1024), counts, removed: old.length });
   } catch (e: any) {
     console.error(e);
-    return json({ error: String(e?.message ?? e) }, 500);
+    return json({ error: "falha interna" }, 500);
   }
 });

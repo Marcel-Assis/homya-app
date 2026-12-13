@@ -14,9 +14,9 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Ra
 
 import { useSeda } from '@/tema/TemaProvider';
 import { MYA_CORPO, type CoresSeda } from '@/tema/seda';
-import { comJeito, DURACAO_DO_PRONTO_S, pose as poseDe, type MomentoMya, type Pose } from './pose';
+import { comHumor, comJeito, DURACAO_DO_PRONTO_S, pose as poseDe, type HumorMya, type MomentoMya, type Pose } from './pose';
 import { semPartesDoPlus, type AparenciaMya, type CorMya } from './partes';
-import { useAparenciaMya, useMyaAcesa } from './aparencia';
+import { useAparenciaMya, useHumorMya, useMyaAcesa, usePulosMya } from './aparencia';
 
 const SEM_LEITOR = { accessible: false, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true };
 /* ~30 quadros por segundo bastam para o movimento ficar fluido e poupar a bateria */
@@ -122,6 +122,9 @@ export type MyaProps = {
      Os olhos vão até lá devagar; com menos movimento, vão direto */
   olhar?: { x: number; y: number };
   estilo?: StyleProp<ViewStyle>;
+  /* a cara do dia (a energia da Mya, DEC-M-172): sem a prop, a de hoje, mas só quando ela se mexe (parada, nas peças de escolher,
+     ela fica sem humor); null = sem humor */
+  humor?: HumorMya | null;
 };
 
 /* quanto os olhos andam (no desenho de 200) quando olham para um lado */
@@ -153,11 +156,31 @@ function useAcendeu(acesa: boolean) {
   return festa;
 }
 
-export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada, clara, acesa: acesaProp, instante, olhar, estilo }: MyaProps) {
+/* ganhou energia agora (pularMya): a Mya que se mexe dá o pulinho do Pronto por DURACAO_DO_PRONTO_S */
+function usePulou(ativa: boolean) {
+  const pulos = usePulosMya();
+  const antes = useRef(pulos);
+  const [pulo, setPulo] = useState(false);
+  useEffect(() => {
+    if (pulos === antes.current) return;
+    antes.current = pulos;
+    if (!ativa) return;
+    setPulo(true);
+    const t = setTimeout(() => setPulo(false), DURACAO_DO_PRONTO_S * 1000);
+    return () => clearTimeout(t);
+  }, [pulos, ativa]);
+  return pulo;
+}
+
+export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada, clara, acesa: acesaProp, instante, olhar, estilo, humor: humorProp }: MyaProps) {
+  const humorDoDia = useHumorMya();
+  const humor = humorProp !== undefined ? humorProp : parada ? null : humorDoDia;
   const escolhida = useAparenciaMya();
   const peloPlano = useMyaAcesa();
   const acesa = acesaProp ?? peloPlano;
-  const festa = useAcendeu(acesa);
+  const acendeu = useAcendeu(acesa);
+  const pulou = usePulou(!parada && pedido === 'esperando' && humorProp === undefined);
+  const festa = acendeu || pulou;
   const momento: MomentoMya = festa ? 'pronto' : pedido;
   /* no Grátis (apagada), as partes do Plus que ficaram guardadas (quem cancelou o Plus) voltam às da marca */
   const a = aparencia ?? (acesa ? escolhida : semPartesDoPlus(escolhida));
@@ -167,7 +190,7 @@ export function Mya({ tamanho, momento: pedido = 'esperando', aparencia, parada,
   const { t, antes } = useRelogio(momento, ativo);
   /* parada no Pronto, ela fica com a cara do Pronto já pousado */
   const tp = ativo ? t : (instante ?? (momento === 'pronto' ? 1.2 : 1));
-  const bruta = comJeito(poseDe(momento, tp, antes), a.mexer, momento, tp);
+  const bruta = comHumor(comJeito(poseDe(momento, tp, antes), a.mexer, momento, tp), humor, momento);
   const o = useOlharSuave(olhar, ativo);
   const p = olhar ? { ...bruta, lx: bruta.lx + o.x * OLHAR_X, ly: bruta.ly + o.y * OLHAR_Y } : bruta;
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');

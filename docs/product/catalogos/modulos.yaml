@@ -7,8 +7,8 @@ modulos:
   - id: assistente
     nome: Mya, a IA do Homya (blocos, conector e chat)
     doc: docs/product/modulos/assistente.md
-    termos: [assistente, mya, sua mya, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase]
-    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, src/dados/focoDoChat.ts, src/dados/usoIA.ts, src/dados/regras/usoIA.ts, src/dados/consentimentoIA.ts, src/components/seda/ConsentimentoIA.tsx, src/dados/regras/sugestoesIA.ts, src/dados/regras/cartaoDaIA.ts, src/dados/regras/escolhasDoCartao.ts, src/components/seda/CartaoSugestaoIA.tsx, src/components/seda/EscolhasDaIA.tsx, src/dados/regras/rodapeDoChat.ts, src/dados/regras/esperaDoChat.ts, src/dados/fala.ts, src/dados/regras/fala.ts, src/dados/regras/escritaDaMya.ts, src/components/eu/SuaMya.tsx, "src/app/(abas)/eu/mya.tsx", "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
+    termos: [assistente, mya, sua mya, homya 2, homya core, ia, inteligência, conversa, chat, mcp, conector, oauth, chatgpt, claude, gemini, blocos, criar por frase, energia da mya, fome da mya, humor da mya, prêmios da mya]
+    padroes: [supabase/functions/homya-mcp/**, src/dados/homya2.ts, src/dados/chatH2.ts, src/dados/focoDoChat.ts, src/dados/regras/myaDasPaginas.ts, src/dados/usoIA.ts, src/dados/regras/usoIA.ts, src/dados/consentimentoIA.ts, src/components/seda/ConsentimentoIA.tsx, src/dados/regras/sugestoesIA.ts, src/dados/regras/cartaoDaIA.ts, src/dados/regras/escolhasDoCartao.ts, src/components/seda/CartaoSugestaoIA.tsx, src/components/seda/EscolhasDaIA.tsx, src/dados/regras/rodapeDoChat.ts, src/dados/regras/esperaDoChat.ts, src/dados/fala.ts, src/dados/regras/fala.ts, src/dados/regras/escritaDaMya.ts, src/components/eu/SuaMya.tsx, src/components/eu/EnergiaDaMya.tsx, src/components/eu/CartaoSuaMya.tsx, src/dados/energiaMya.ts, src/dados/regras/energiaMya.ts, "src/app/(abas)/eu/mya.tsx", "src/app/(abas)/eu/homya2.tsx", "src/app/(abas)/pedir.tsx", src/app/oauth/**, worker/**]
   - id: habitos.dieta
     nome: Dieta
     doc: docs/product/modulos/habitos-dieta.md
@@ -43,7 +43,7 @@ modulos:
     nome: Hábitos (Pessoal)
     doc: docs/product/modulos/habitos.md
     termos: [hábito, hábitos, pessoal, eu, objetivo do dia, alvo, sequência, constância, contar vezes, número, kit, pronto, registrar, goals]
-    padroes: [src/dados/regras/habitos/**, src/dados/regras/pessoalSeda.ts, src/dados/habitos.ts, src/dados/anotarHabitos.ts, src/dados/agendaHabito.ts, src/components/eu/FormHabito.tsx, src/components/eu/JanelaHabito.tsx, src/components/eu/LinhaHabito.tsx, src/components/eu/IconeHabito.tsx, src/components/eu/Registrar.tsx, src/components/eu/Constancia.tsx, src/components/eu/Desempenho.tsx, src/components/eu/Calendario.tsx, src/components/eu/PaginaNumero.tsx, src/components/eu/PaginaOutros.tsx, src/components/eu/PainelEu.tsx, src/components/eu/SuaSemana.tsx, src/components/eu/JanelaIdeias.tsx, src/components/eu/CartaoTarefas.tsx, src/components/eu/CartaoNotas.tsx, src/components/eu/campos.tsx, src/components/tarefas/DoHabito.tsx, src/dados/regras/tarefaHabito.ts, "src/app/(abas)/eu.tsx", "src/app/(abas)/habito/**", "src/app/(abas)/eu/semana.tsx", "src/app/(abas)/eu/listas.tsx", "src/app/(abas)/metas.tsx"]
+    padroes: [src/dados/regras/habitos/**, src/dados/regras/pessoalSeda.ts, src/dados/habitos.ts, src/dados/anotarHabitos.ts, src/dados/duplas.ts, src/components/eu/Dupla.tsx, src/dados/agendaHabito.ts, src/components/eu/FormHabito.tsx, src/components/eu/JanelaHabito.tsx, src/components/eu/LinhaHabito.tsx, src/components/eu/IconeHabito.tsx, src/components/eu/Registrar.tsx, src/components/eu/Constancia.tsx, src/components/eu/Desempenho.tsx, src/components/eu/Calendario.tsx, src/components/eu/PaginaNumero.tsx, src/components/eu/PaginaOutros.tsx, src/components/eu/PainelEu.tsx, src/components/eu/SuaSemana.tsx, src/components/eu/JanelaIdeias.tsx, src/components/eu/CartaoTarefas.tsx, src/components/eu/CartaoNotas.tsx, src/components/eu/campos.tsx, src/components/tarefas/DoHabito.tsx, src/dados/regras/tarefaHabito.ts, "src/app/(abas)/eu.tsx", "src/app/(abas)/habito/**", "src/app/(abas)/eu/semana.tsx", "src/app/(abas)/eu/listas.tsx", "src/app/(abas)/metas.tsx"]
   - id: remedios
     nome: Remédios
     doc: docs/product/modulos/remedios.md
@@ -72,13 +72,13 @@ modulos:
   - id: hoje
     nome: Hoje
     doc: docs/product/modulos/hoje.md
-    termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido]
-    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
+    termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido, fechar o dia, dia fechado, desde ontem na casa, evolução]
+    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/hojeSeda.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/resumo.ts, src/dados/regras/diaEscolhido.ts, src/dados/regras/voltar.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
   - id: compras
     nome: Compras
     doc: docs/product/modulos/compras.md
-    termos: [compras, compra, lista, mercado, supermercado, carrinho, item, produto, preço, preços, nota fiscal, nfc-e, qr, cupom, código de barras, ean, verba, finalizar, histórico, em casa, despensa, outras listas, farmácia]
-    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/comprasSeda.ts, src/dados/regras/ritmo.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
+    termos: [compras, compra, lista, mercado, supermercado, carrinho, item, produto, preço, preços, nota fiscal, nfc-e, qr, cupom, código de barras, ean, verba, finalizar, histórico, em casa, despensa, outras listas, farmácia, cardápio, receita, receitas, cozinhar]
+    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/cardapio.ts, src/dados/regras/cardapio.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/comprasSeda.ts, src/dados/regras/ritmo.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
   - id: carro
     nome: Carro
     doc: docs/product/modulos/carro.md
@@ -88,7 +88,7 @@ modulos:
     nome: Dinheiro
     doc: docs/product/modulos/dinheiro.md
     termos: [dinheiro, conta, contas, pagar, pagamento, boleto, gasto, gastos, despesa, renda, salário, entrada, bolso, bolsos, cartão, fatura, categoria, orçamento, verba, plano, sobra, análises, extrato, dividir, acerto, pix, guardar, objetivo, dívida, quitar, cotação, dólar, euro, banco, conferir, bills, expenses]
-    padroes: [src/components/dinheiro/**, src/dados/dinheiro.ts, src/dados/bolsos.ts, src/dados/cotacao.ts, src/dados/revisao.ts, src/dados/regras/dinheiro.ts, src/dados/regras/dinheiroSeda.ts, src/dados/regras/guardar.ts, src/dados/regras/analises.ts, src/dados/regras/analisesMais.ts, src/dados/avaliarFinancas.ts, src/dados/regras/montarMes.ts, src/dados/regras/paginasDinheiro.ts, src/dados/regras/dividirGasto.ts, src/dados/regras/planilha.ts, src/dados/regras/extrato.ts, src/dados/regras/revisao.ts, src/dados/regras/plano.ts, "src/app/(abas)/financas.tsx", "src/app/(abas)/financas/**", "src/app/(abas)/dinheiro.tsx", "src/app/(abas)/dinheiro/**", "src/app/(abas)/analises.tsx", "src/app/(abas)/plano.tsx", "src/app/(abas)/conta/**"]
+    padroes: [src/components/dinheiro/**, src/dados/dinheiro.ts, src/dados/bolsos.ts, src/dados/cotacao.ts, src/dados/revisao.ts, src/dados/regras/dinheiro.ts, src/dados/regras/dinheiroSeda.ts, src/dados/regras/guardar.ts, src/dados/regras/analises.ts, src/dados/regras/analisesMais.ts, src/dados/avaliarFinancas.ts, src/dados/regras/montarMes.ts, src/dados/regras/paginasDinheiro.ts, src/dados/regras/dividirGasto.ts, src/dados/regras/planilha.ts, src/dados/regras/extrato.ts, src/dados/regras/revisao.ts, src/dados/regras/plano.ts, src/dados/financas.ts, src/dados/regras/renda.ts, src/dados/regras/dividas.ts, src/dados/regras/caminho.ts, src/dados/regras/parcelas.ts, src/dados/regras/checkup.ts, src/dados/regras/mesFlexivel.ts, src/dados/regras/coach.ts, "src/app/(abas)/financas.tsx", "src/app/(abas)/financas/**", "src/app/(abas)/dinheiro.tsx", "src/app/(abas)/dinheiro/**", "src/app/(abas)/analises.tsx", "src/app/(abas)/plano.tsx", "src/app/(abas)/conta/**"]
   - id: filmes
     nome: Filmes e séries
     doc: docs/product/modulos/filmes.md
@@ -107,13 +107,13 @@ modulos:
   - id: casa
     nome: Casa
     doc: docs/product/modulos/casa.md
-    termos: [casa, moradores, morador, convite, convidar, cômodo, cômodos, mural, quem fez, atividade, na casa, em dia, pedido, pedidos, votação, dependente, responsável, parado, household]
-    padroes: [src/components/casa/**, src/dados/casa.ts, src/dados/editarCasa.ts, src/dados/morador.ts, src/dados/convite.ts, src/dados/conviteLink.ts, src/dados/equipe.ts, src/dados/parado.ts, src/dados/pedidos.ts, src/dados/aprovar.ts, src/dados/regras/casa.ts, src/dados/regras/casaSeda.ts, src/dados/regras/comodo.ts, src/dados/regras/montarCasa.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/acesso.ts, src/dados/regras/pedidos.ts, src/dados/regras/editarCasa.ts, src/dados/regras/levarParaCasa.ts, "src/app/(abas)/casa.tsx", "src/app/(abas)/casa/**", "src/app/(abas)/comodo/**"]
+    termos: [casa, moradores, morador, convite, convidar, cômodo, cômodos, mural, quem fez, atividade, na casa, em dia, pedido, pedidos, votação, dependente, responsável, parado, household, pet, pets, cachorro, gato, vacina, vermífugo, ração, carteirinha]
+    padroes: [src/components/casa/**, src/dados/casa.ts, src/dados/pets.ts, src/dados/carteirinha.ts, src/dados/regras/pets.ts, src/dados/editarCasa.ts, src/dados/morador.ts, src/dados/convite.ts, src/dados/conviteLink.ts, src/dados/equipe.ts, src/dados/parado.ts, src/dados/pedidos.ts, src/dados/aprovar.ts, src/dados/regras/casa.ts, src/dados/regras/casaSeda.ts, src/dados/regras/comodo.ts, src/dados/regras/montarCasa.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/acesso.ts, src/dados/regras/pedidos.ts, src/dados/regras/editarCasa.ts, src/dados/regras/levarParaCasa.ts, "src/app/(abas)/casa.tsx", "src/app/(abas)/casa/**", "src/app/(abas)/comodo/**"]
   - id: plus
     nome: Homya Plus, planos e anúncios
     doc: docs/product/modulos/plus.md
     termos: [plus, assinatura, assinar, plano, planos, grátis, limite, premium, anúncio, anúncios, admob, vídeo premiado, revenuecat, trial, teste grátis, restaurar compra]
-    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/eu/CartaoDoResultado.tsx, src/components/eu/PreviaDaCasa.tsx, src/components/eu/Previas.tsx, src/dados/regras/resultadoPlus.ts, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, src/dados/regras/myaBasica.ts, src/components/eu/AvisoDoPresente.tsx, "src/app/(abas)/eu/plus.tsx"]
+    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/eu/CartaoDoResultado.tsx, src/components/eu/PreviaDaCasa.tsx, src/components/eu/Previas.tsx, src/dados/regras/resultadoPlus.ts, src/dados/regras/presentePlus.ts, src/components/eu/FeitoDoPlus.tsx, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/assinaturas.ts, src/dados/regras/myaBasica.ts, src/components/eu/AvisoDoPresente.tsx, src/components/eu/BemVindoPlus.tsx, src/components/eu/CartaoDoPlus.tsx, src/dados/bemVindoPlus.ts, "src/app/(abas)/eu/plus.tsx", src/components/eu/blocoDoDinheiro.ts, src/components/dinheiro/ResumoDoPlus.tsx]
   - id: personalizacao
     nome: Personalizar e aparência
     doc: docs/product/modulos/personalizacao.md
@@ -123,22 +123,22 @@ modulos:
     nome: Boas-vindas, prévias e dicas
     doc: docs/product/modulos/onboarding.md
     termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
-    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/components/entrada/**, src/dados/boasvindas.ts, src/dados/meioAMeio.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/guias.ts, src/dados/regras/passeios.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx, src/dados/destinoDepois.ts, src/components/eu/DestinoDepois.tsx]
   - id: notificacoes
     nome: Avisos e notificações
     doc: docs/product/modulos/notificacoes.md
     termos: [aviso, avisos, notificação, notificações, push, lembrete, sino, silêncio, alerta]
-    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/dados/regras/myaAvisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/hoje/PedirAvisos.tsx, src/dados/pedirAvisos.ts, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
   - id: perfil
     nome: Seu perfil, ajustes, conta e ajuda
     doc: docs/product/modulos/perfil.md
     termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
-    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
+    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/aceiteSaude.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/adminDoApp.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/perfilSeda.ts, src/dados/regras/exportar.ts, src/dados/compartilharArquivo.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
   - id: auth
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md
     termos: [entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa]
-    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
+    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/entrarWeb.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
   - id: busca
     nome: Criar (+) e busca
     doc: docs/product/modulos/busca.md

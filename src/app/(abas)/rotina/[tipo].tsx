@@ -99,7 +99,7 @@ function PaginaTipo() {
         <View className="mt-8">
           {usado ? (
             <Texto estilo="detalhe" tom="suave" className="mb-2 px-1">
-              Este dia está nos Dias da rotina. Para tirá-lo, mude em Rotina › Personalizar esta tela › Dias da rotina: ele vai para Rotinas antigas, com tudo dentro.
+              Este dia está nos Dias da rotina. Para tirá-lo, mude em Ajustes › O que aparece nas telas › Rotina › Dias da rotina: ele vai para Rotinas antigas, com tudo dentro.
             </Texto>
           ) : (
             <Botao

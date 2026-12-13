@@ -15,8 +15,10 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_precos', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
-const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compra', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_pets', 'ver_plano', 'ver_precos',
+  'ver_receitas', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
+const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compra', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito',
+  'apagar_pet', 'apagar_receita', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
@@ -289,7 +291,7 @@ describe('respostas estruturadas', () => {
       atrasadas: [{ id: ID, titulo: 'A', dia: '2026-12-01', hora: null, repete_a_cada_dias: 7, so_minha: true, responsavel: 'você' }],
     });
     const c = estruturaDasContas('2026-12-01', [{ id: 'x', title: 'Luz', amount: 100, due_day: 15, variable: true, currency: null }], [{ bill_id: 'x', amount: 120, paid: true }]);
-    expect(c).toEqual({ mes: '2026-12', contas: [{ id: 'x', titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true, quem_paga: null }], a_pagar: 0 });
+    expect(c).toEqual({ mes: '2026-12', contas: [{ id: 'x', titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true, deixada: false, quem_paga: null }], a_pagar: 0 });
   });
 });
 
@@ -462,7 +464,7 @@ describe('plano do mês pela IA', () => {
     expect(ok({ limite_tipo: 'Streaming', limite_valor: 0 }).plano).toEqual(comLimite(antes, 'Streaming', 0));
     expect(ok({ limite_tipo: '🍽️ Comer fora', limite_valor: 400 }).plano).toEqual(comLimite(antes, '🍽️ Comer fora', 400));
     expect(ok({ parte_tipo: 'Cartão', parte: 'desejos' }).plano).toEqual(comParte(antes, 'Cartão', 'w'));
-    expect(ok({ verba_mercado: 1200 })).toEqual({ verba: { market_budget: 1200, market_budget_period: 'month' }, resumo: ['verba do mercado R$ 1.200,00 por mês'] });
+    expect(ok({ verba_mercado: 1200 })).toEqual({ verba: { market_budget: 1200, market_budget_period: 'month' }, resumo: ['limite do mercado R$ 1.200,00 por mês'] });
     expect(lerMudarPlano({ divisao: { essencial: 50, desejos: 30, guardar: 30 }, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
     expect(lerMudarPlano({ limite_tipo: 'Mercado', limite_valor: 10, confirmado: true }, antes, SEM_VERBA)).toHaveProperty('erro');
     expect(lerMudarPlano({ dividir_renda: false }, antes, SEM_VERBA)).toHaveProperty('erro'); // sem confirmar
@@ -490,7 +492,7 @@ describe('plano do mês pela IA', () => {
     expect(s.limites[0]).toEqual({ tipo: 'Streaming', limite: 80, ja_saiu: 95.9, sobra: -15.9 });
     expect(s.partes_mudadas).toEqual([{ tipo: 'Cartão', parte: 'Essencial' }]);
     expect(textoDoPlano(s)).toContain('passou R$ 15,90');
-    expect(textoDoPlano(s)).toContain('Verba do mercado: R$ 1.200,00 por mês');
+    expect(textoDoPlano(s)).toContain('Limite do mercado: R$ 1.200,00 por mês');
     expect(estruturaDoPlano('2026-12-01', null, SEM_VERBA, {})).toMatchObject({ dividir_renda: true, divisao: { essencial: 50, desejos: 30, guardar: 20 }, verba_mercado: null });
   });
 });

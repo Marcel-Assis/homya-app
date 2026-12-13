@@ -15,8 +15,11 @@ import type { NotaSemana } from './regras/habitos/mes';
 import type { Presente, Stats } from './regras/perfil';
 import { infoDe, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
+import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { Prato, Receita } from './regras/cardapio';
+import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
@@ -145,7 +148,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('purchases')
-        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
+        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code,added_by)')
         .order('purchased_on', { ascending: false })
         .limit(80),
     brutas => ({
@@ -211,16 +214,26 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('expenses')
-        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review')
+        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review,parcela')
         .gte('day', somarMeses(mesChave(), -4))
         .order('day', { ascending: false })
         .limit(3000),
     g => ({ gastos: g.map(x => ({ ...x, amount: Number(x.amount), day: dia(x.day) })) }),
   ),
-  rendas: uma<Renda[]>(
-    () => supabase.from('incomes').select('user_id,amount,shared,currency,months'),
-    r => ({ rendas: r.map(x => ({ ...x, amount: Number(x.amount) })) }),
-  ),
+  /* com as fontes de renda (v217); antes da v217 no banco, sem elas (a coluna não existe e a leitura não pode falhar) */
+  rendas: async () => {
+    const ler = (cols: string) => Promise.resolve(supabase.from('incomes').select(cols)).then(x => x, () => null);
+    let r = await ler('user_id,amount,shared,currency,months,sources');
+    if (!r || r.error) r = await ler('user_id,amount,shared,currency,months');
+    if (!r || r.error) return null;
+    return { rendas: ((r.data ?? []) as unknown as Renda[]).map(x => ({ ...x, amount: Number(x.amount) })) };
+  },
+  /* o plano das dívidas da pessoa (money_coach, v217; sem a tabela, fica vazio) */
+  coach: async () => {
+    const r = await Promise.resolve(supabase.from('money_coach').select('user_id,data').limit(1)).then(x => x, () => null);
+    const row = r && !r.error ? ((r.data ?? [])[0] as { data?: Record<string, unknown> } | undefined) : undefined;
+    return { coach: row?.data ?? null };
+  },
   /* sem a tabela (antes da v174) ou com erro, a lista fica vazia: os bolsos continuam saindo dos itens */
   bolsos: async () => {
     const r = await Promise.resolve(supabase.from('pockets').select('id,user_id,name,income,currency,plan').order('name')).then(
@@ -230,10 +243,16 @@ export const PARTES: Record<string, Parte> = {
     const rows = (r && !r.error ? r.data : []) as BolsoCfg[];
     return { bolsos: rows.map(x => ({ ...x, income: x.income == null ? null : Number(x.income) })) };
   },
-  extras: uma<Extra[]>(
-    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,pocket,created_at').order('created_at', { ascending: false }).limit(2000),
-    e => ({ extras: e.map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) }),
-  ),
+  /* com a fonte de renda de onde caiu (v217); antes da v217, sem ela */
+  extras: async () => {
+    const ler = (cols: string) =>
+      Promise.resolve(supabase.from('income_extras').select(cols).order('created_at', { ascending: false }).limit(2000)).then(x => x, () => null);
+    const base = 'id,user_id,title,amount,currency,month,recurring,private,pocket,created_at';
+    let r = await ler(`${base},source`);
+    if (!r || r.error) r = await ler(base);
+    if (!r || r.error) return null;
+    return { extras: ((r.data ?? []) as unknown as Extra[]).map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) };
+  },
   aportes: uma<Aporte[]>(
     () => supabase.from('house_contribs').select('user_id,amount'),
     a => ({ aportes: a.map(x => ({ ...x, amount: Number(x.amount) })) }),
@@ -290,6 +309,11 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('duo_missions').select('*').gte('ws', somarDias(hojeStr(), -14)),
     m => ({ missoes: m.map(x => ({ ...x, ws: dia(x.ws) })) }),
   ),
+  /* as duplas de hábito (v224): o RLS já traz só as da pessoa; as que acabaram há mais de 30 dias ficam fora */
+  duplas: uma<Dupla[]>(
+    () => supabase.from('habit_duos').select('*').or(`status.in.(open,active),updated_at.gte.${somarDias(hojeStr(), -30)}`).limit(200),
+    d => ({ duplas: d }),
+  ),
   notas: uma<Nota[]>(
     () => supabase.from('notes').select('*').order('created_at').limit(1000),
     n => ({ notas: n.map(x => ({ ...x, due_on: x.due_on ? dia(x.due_on) : null })) }),
@@ -298,6 +322,42 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('movies').select('*').order('created_at').limit(500),
     f => ({ filmes: f.map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? dia(m.watched_on) : null })) }),
   ),
+  /* o cardápio da semana (v228): as receitas e os pratos dos últimos 30 dias em diante. Sem as tabelas no banco (antes de colar a v228),
+     fica vazio em vez de falhar: uma parte que falha deixaria a casa "carregando" para sempre */
+  cardapio: async () => {
+    const [r, p] = await Promise.all([
+      Promise.resolve(supabase.from('recipes').select('id,title,items,servings,minutes,kcal,steps,private,created_by,created_at,updated_at').order('created_at').limit(500)),
+      Promise.resolve(supabase.from('meals').select('id,day,meal,recipe_id,title,cook,eaten,private,created_by,created_at,updated_at').gte('day', somarDias(hojeStr(), -30)).order('day').limit(1000)),
+    ]).then(
+      x => x,
+      () => [null, null] as const,
+    );
+    const semTabela = (x: typeof r | typeof p) => !!x && !!x.error && /PGRST205|42P01/.test(String(x.error.code));
+    if (semTabela(r) || semTabela(p)) return { receitas: [], pratos: [] };
+    if (!r || r.error || !p || p.error) return null;
+    return {
+      receitas: (r.data ?? []).map(x => ({ ...x, items: x.items || [] })) as Receita[],
+      pratos: (p.data ?? []).map(x => ({ ...x, day: dia(x.day) })) as Prato[],
+    };
+  },
+  /* os pets da casa (v229): os pets e os gastos de cada um no último ano (a Finanças lê só 4 meses). Sem a tabela no banco (antes de
+     colar a v229) fica vazio em vez de falhar, como o cardápio */
+  pets: async () => {
+    const [p, g] = await Promise.all([
+      Promise.resolve(supabase.from('pets').select('id,name,kind,birth,weight,breed,vet,food_name,food_days,food_since,food_price,private,created_by,created_at,updated_at').order('created_at').limit(100)),
+      Promise.resolve(supabase.from('expenses').select('id,pet_id,user_id,title,amount,day,private').not('pet_id', 'is', null).gte('day', somarDias(hojeStr(), -400)).order('day', { ascending: false }).limit(2000)),
+    ]).then(
+      x => x,
+      () => [null, null] as const,
+    );
+    const semTabela = (x: typeof p | typeof g) => !!x && !!x.error && /PGRST205|42P01|42703|PGRST204/.test(String(x.error.code));
+    if (semTabela(p) || semTabela(g)) return { pets: [], gastosPets: [] };
+    if (!p || p.error || !g || g.error) return null;
+    return {
+      pets: (p.data ?? []).map(x => ({ ...x, weight: x.weight == null ? null : Number(x.weight), food_price: x.food_price == null ? null : Number(x.food_price), birth: x.birth ? dia(x.birth) : null, food_since: x.food_since ? dia(x.food_since) : null })) as Pet[],
+      gastosPets: (g.data ?? []).map(x => ({ ...x, amount: Number(x.amount), day: dia(x.day) })) as GastoPet[],
+    };
+  },
   pessoasFilmes: uma<ParteDoFilme[]>(
     () => supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
     p => ({ pessoasFilmes: p }),
@@ -335,6 +395,10 @@ export async function lerPerfil(): Promise<Partial<Perfil>> {
     o.pausas = Array.isArray((p as { away?: unknown }).away) ? (p as { away: [string, string][] }).away : [];
     const gd = (p as { guide_done?: unknown }).guide_done;
     o.guias = Array.isArray(gd) ? gd.map(String) : [];
+    const hf = (p as { house_feed?: unknown }).house_feed;
+    o.casaFaz = hf === 'tudo' || hf === 'nada' ? hf : 'meu';
+    const fc = (p as { closed?: unknown }).closed;
+    o.fechados = Array.isArray(fc) ? fc.filter(Array.isArray).map(x => [String(x[0]).slice(0, 10), Number(x[1]) || 0, Number(x[2]) || 0] as [string, number, number]) : [];
   }
   if (od && !od.error && od.data) {
     const t = (od.data as { telas?: Record<string, Tela> }).telas;
@@ -381,6 +445,7 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   expenses: d => d.gastos,
   income_extras: d => d.extras,
   pockets: d => d.bolsos,
+  money_coach: d => (d.coach ? [d.coach] : []),
   bill_shares: d => d.partes,
   settlements: d => d.acertos,
   cars: d => d.carros,
@@ -391,6 +456,10 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   house_votes: d => d.votos,
   house_posts: d => d.recados,
   duo_missions: d => d.missoes,
+  habit_duos: d => d.duplas,
   notes: d => d.notas,
   movies: d => d.filmes,
+  recipes: d => d.receitas,
+  pets: d => d.pets,
+  meals: d => d.pratos,
 };

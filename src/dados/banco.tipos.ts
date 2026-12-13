@@ -333,6 +333,7 @@ export type Database = {
           amount_hist: Json | null
           assigned_to: string | null
           category: string | null
+          close_day: number | null
           created_at: string
           created_by: string | null
           currency: string | null
@@ -361,6 +362,7 @@ export type Database = {
           amount_hist?: Json | null
           assigned_to?: string | null
           category?: string | null
+          close_day?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -389,6 +391,7 @@ export type Database = {
           amount_hist?: Json | null
           assigned_to?: string | null
           category?: string | null
+          close_day?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -627,6 +630,30 @@ export type Database = {
           },
         ]
       }
+      day_closes: {
+        Row: {
+          closed_at: string
+          day: string
+          done: number
+          moved: number
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string
+          day: string
+          done?: number
+          moved?: number
+          user_id: string
+        }
+        Update: {
+          closed_at?: string
+          day?: string
+          done?: number
+          moved?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       duo_missions: {
         Row: {
           accepted_at: string | null
@@ -757,6 +784,8 @@ export type Database = {
           day: string
           household_id: string
           id: string
+          parcela: Json | null
+          pet_id: string | null
           pocket: string | null
           private: boolean
           review: Json | null
@@ -776,6 +805,8 @@ export type Database = {
           day: string
           household_id: string
           id?: string
+          parcela?: Json | null
+          pet_id?: string | null
           pocket?: string | null
           private?: boolean
           review?: Json | null
@@ -795,6 +826,8 @@ export type Database = {
           day?: string
           household_id?: string
           id?: string
+          parcela?: Json | null
+          pet_id?: string | null
           pocket?: string | null
           private?: boolean
           review?: Json | null
@@ -819,6 +852,13 @@ export type Database = {
             columns: ["household_id"]
             isOneToOne: false
             referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "pets"
             referencedColumns: ["id"]
           },
         ]
@@ -1083,6 +1123,30 @@ export type Database = {
           },
         ]
       }
+      h2_pedidos: {
+        Row: {
+          bloco: string
+          chave: string
+          created_at: string
+          owner_id: string
+          resposta: Json | null
+        }
+        Insert: {
+          bloco: string
+          chave: string
+          created_at?: string
+          owner_id?: string
+          resposta?: Json | null
+        }
+        Update: {
+          bloco?: string
+          chave?: string
+          created_at?: string
+          owner_id?: string
+          resposta?: Json | null
+        }
+        Relationships: []
+      }
       h2_registro: {
         Row: {
           alvo: string | null
@@ -1090,6 +1154,8 @@ export type Database = {
           bloco: string
           cliente: string
           created_at: string
+          desfazer: Json | null
+          desfeito_em: string | null
           id: string
           owner_id: string
           resumo: string
@@ -1100,6 +1166,8 @@ export type Database = {
           bloco: string
           cliente: string
           created_at?: string
+          desfazer?: Json | null
+          desfeito_em?: string | null
           id?: string
           owner_id?: string
           resumo: string
@@ -1110,11 +1178,92 @@ export type Database = {
           bloco?: string
           cliente?: string
           created_at?: string
+          desfazer?: Json | null
+          desfeito_em?: string | null
           id?: string
           owner_id?: string
           resumo?: string
         }
         Relationships: []
+      }
+      habit_duos: {
+        Row: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          cheer_a?: string | null
+          cheer_b?: string | null
+          created_at?: string
+          created_by: string
+          goal_a: string
+          goal_b?: string | null
+          household_id: string
+          id?: string
+          kind: string
+          partner: string
+          status?: string
+          title: string
+          updated_at?: string | null
+          view_a?: Json | null
+          view_b?: Json | null
+        }
+        Update: {
+          accepted_at?: string | null
+          cheer_a?: string | null
+          cheer_b?: string | null
+          created_at?: string
+          created_by?: string
+          goal_a?: string
+          goal_b?: string | null
+          household_id?: string
+          id?: string
+          kind?: string
+          partner?: string
+          status?: string
+          title?: string
+          updated_at?: string | null
+          view_a?: Json | null
+          view_b?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habit_duos_goal_a_fkey"
+            columns: ["goal_a"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "habit_duos_goal_b_fkey"
+            columns: ["goal_b"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "habit_duos_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       house_contribs: {
         Row: {
@@ -1505,8 +1654,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -1552,8 +1699,6 @@ export type Database = {
           market_time?: string | null
           money_plan?: Json | null
           name: string
-          plan?: string
-          plan_until?: string | null
           prize_mode?: string
           rank_public?: boolean
           rooms?: Json | null
@@ -1599,8 +1744,6 @@ export type Database = {
           market_time?: string | null
           money_plan?: Json | null
           name?: string
-          plan?: string
-          plan_until?: string | null
           prize_mode?: string
           rank_public?: boolean
           rooms?: Json | null
@@ -1628,6 +1771,7 @@ export type Database = {
           pocket: string | null
           private: boolean
           recurring: boolean
+          source: string | null
           title: string
           updated_at: string | null
           user_id: string
@@ -1642,6 +1786,7 @@ export type Database = {
           pocket?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title: string
           updated_at?: string | null
           user_id?: string
@@ -1656,6 +1801,7 @@ export type Database = {
           pocket?: string | null
           private?: boolean
           recurring?: boolean
+          source?: string | null
           title?: string
           updated_at?: string | null
           user_id?: string
@@ -1677,6 +1823,7 @@ export type Database = {
           household_id: string
           months: Json
           shared: boolean
+          sources: Json | null
           updated_at: string
           user_id: string
         }
@@ -1686,6 +1833,7 @@ export type Database = {
           household_id: string
           months?: Json
           shared?: boolean
+          sources?: Json | null
           updated_at?: string
           user_id?: string
         }
@@ -1695,6 +1843,7 @@ export type Database = {
           household_id?: string
           months?: Json
           shared?: boolean
+          sources?: Json | null
           updated_at?: string
           user_id?: string
         }
@@ -1751,6 +1900,66 @@ export type Database = {
             columns: ["household_id"]
             isOneToOne: false
             referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meals: {
+        Row: {
+          cook: string | null
+          created_at: string
+          created_by: string
+          day: string
+          eaten: boolean
+          household_id: string
+          id: string
+          meal: string
+          private: boolean
+          recipe_id: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          cook?: string | null
+          created_at?: string
+          created_by?: string
+          day: string
+          eaten?: boolean
+          household_id: string
+          id?: string
+          meal?: string
+          private?: boolean
+          recipe_id?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          cook?: string | null
+          created_at?: string
+          created_by?: string
+          day?: string
+          eaten?: boolean
+          household_id?: string
+          id?: string
+          meal?: string
+          private?: boolean
+          recipe_id?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meals_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meals_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
             referencedColumns: ["id"]
           },
         ]
@@ -1856,6 +2065,35 @@ export type Database = {
         }
         Relationships: []
       }
+      money_coach: {
+        Row: {
+          data: Json
+          household_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          household_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          household_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_coach_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       movie_people: {
         Row: {
           going: boolean | null
@@ -1959,6 +2197,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mya_days: {
+        Row: {
+          day: string
+          done: number
+          goal: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          done?: number
+          goal?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          done?: number
+          goal?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       nfce_falhas: {
         Row: {
@@ -2510,6 +2772,71 @@ export type Database = {
           },
         ]
       }
+      pets: {
+        Row: {
+          birth: string | null
+          breed: string | null
+          created_at: string
+          created_by: string
+          food_days: number | null
+          food_name: string | null
+          food_price: number | null
+          food_since: string | null
+          household_id: string
+          id: string
+          kind: string
+          name: string
+          private: boolean
+          updated_at: string | null
+          vet: string | null
+          weight: number | null
+        }
+        Insert: {
+          birth?: string | null
+          breed?: string | null
+          created_at?: string
+          created_by?: string
+          food_days?: number | null
+          food_name?: string | null
+          food_price?: number | null
+          food_since?: string | null
+          household_id: string
+          id?: string
+          kind?: string
+          name: string
+          private?: boolean
+          updated_at?: string | null
+          vet?: string | null
+          weight?: number | null
+        }
+        Update: {
+          birth?: string | null
+          breed?: string | null
+          created_at?: string
+          created_by?: string
+          food_days?: number | null
+          food_name?: string | null
+          food_price?: number | null
+          food_since?: string | null
+          household_id?: string
+          id?: string
+          kind?: string
+          name?: string
+          private?: boolean
+          updated_at?: string | null
+          vet?: string | null
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pets_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pockets: {
         Row: {
           created_at: string
@@ -2800,6 +3127,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          created_by: string
+          household_id: string
+          id: string
+          items: string[]
+          kcal: number | null
+          minutes: number | null
+          private: boolean
+          servings: number | null
+          steps: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          household_id: string
+          id?: string
+          items?: string[]
+          kcal?: number | null
+          minutes?: number | null
+          private?: boolean
+          servings?: number | null
+          steps?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          household_id?: string
+          id?: string
+          items?: string[]
+          kcal?: number | null
+          minutes?: number | null
+          private?: boolean
+          servings?: number | null
+          steps?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reward_claims: {
         Row: {
@@ -3663,15 +4043,20 @@ export type Database = {
       user_state: {
         Row: {
           away: Json
+          evening: boolean | null
+          evening_at: number | null
           gift_carry: number
           gift_from: string | null
           gift_videos: number
           gift_videos_on: string | null
           guide_done: string[]
           hide: string[]
+          house_feed: string | null
           household_id: string | null
           last_seen: string | null
-          morning: boolean
+          morning: boolean | null
+          morning_at: number | null
+          mya_fin: Json | null
           notify_done: boolean
           nudges: boolean
           orders: Json | null
@@ -3687,15 +4072,20 @@ export type Database = {
         }
         Insert: {
           away?: Json
+          evening?: boolean | null
+          evening_at?: number | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
           gift_videos_on?: string | null
           guide_done?: string[]
           hide?: string[]
+          house_feed?: string | null
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
+          mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
           orders?: Json | null
@@ -3711,15 +4101,20 @@ export type Database = {
         }
         Update: {
           away?: Json
+          evening?: boolean | null
+          evening_at?: number | null
           gift_carry?: number
           gift_from?: string | null
           gift_videos?: number
           gift_videos_on?: string | null
           guide_done?: string[]
           hide?: string[]
+          house_feed?: string | null
           household_id?: string | null
           last_seen?: string | null
-          morning?: boolean
+          morning?: boolean | null
+          morning_at?: number | null
+          mya_fin?: Json | null
           notify_done?: boolean
           nudges?: boolean
           orders?: Json | null
@@ -3821,12 +4216,14 @@ export type Database = {
     }
     Functions: {
       abrir_presente: { Args: never; Returns: Json }
+      aceite_saude: { Args: never; Returns: Json }
       add_repeat_items: { Args: never; Returns: undefined }
       add_repeat_others: { Args: never; Returns: undefined }
       admin_canal: {
         Args: { p_l: string; p_r: string; p_s: string }
         Returns: string
       }
+      admin_contas_teste: { Args: never; Returns: Json }
       admin_dar_pedidos: {
         Args: { p_note?: string; p_quantidade: number; p_user: string }
         Returns: undefined
@@ -3861,7 +4258,10 @@ export type Database = {
         Args: { p_done: boolean; p_id: string }
         Returns: undefined
       }
-      admin_funil: { Args: { p_days?: number }; Returns: Json }
+      admin_funil: {
+        Args: { p_com_teste?: boolean; p_days?: number }
+        Returns: Json
+      }
       admin_growth: { Args: { p_days?: number }; Returns: Json }
       admin_h3: { Args: { n: number }; Returns: number }
       admin_households: {
@@ -3870,6 +4270,17 @@ export type Database = {
       }
       admin_inbox: { Args: never; Returns: number }
       admin_k3: { Args: { n: number }; Returns: number }
+      admin_liga: { Args: never; Returns: Json }
+      admin_liga_mudar: { Args: { p_liga: number }; Returns: undefined }
+      admin_liga_pontos: {
+        Args: { p_motivo?: string; p_pts: number }
+        Returns: undefined
+      }
+      admin_liga_zerar: { Args: never; Returns: number }
+      admin_marcar_teste: {
+        Args: { p_teste: boolean; p_user: string }
+        Returns: boolean
+      }
       admin_message: {
         Args: { p_text: string; p_user: string }
         Returns: undefined
@@ -3895,10 +4306,6 @@ export type Database = {
       }
       admin_stats: { Args: { p_days?: number }; Returns: Json }
       admin_support: { Args: { p_code: string }; Returns: Json }
-      admin_support_plan: {
-        Args: { p_code: string; p_days?: number; p_plan: string }
-        Returns: undefined
-      }
       admin_surface: { Args: { p: Json }; Returns: string }
       admin_surfaces: { Args: { p_days?: number }; Returns: Json }
       admin_test_gift: { Args: { p_action: string }; Returns: Json }
@@ -3983,7 +4390,9 @@ export type Database = {
           p_owner: string
           p_plus: number
           p_teste?: number
+          p_teto_casa?: number
           p_teto_global: number
+          p_teto_pagantes?: number
         }
         Returns: Json
       }
@@ -4088,6 +4497,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      close_day: {
+        Args: { p_day: string; p_done: number; p_moved: number }
+        Returns: undefined
+      }
       close_house_month: { Args: { p_month?: string }; Returns: number }
       close_house_week: { Args: { p_ws?: string }; Returns: number }
       close_person_week: { Args: { p_ws?: string }; Returns: number }
@@ -4154,8 +4567,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -4299,6 +4710,92 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      dupla_convidar: {
+        Args: { p_goal: string; p_id?: string; p_partner: string }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dupla_forca: { Args: { p_id: string }; Returns: boolean }
+      dupla_mostrar: {
+        Args: { p_id: string; p_resumo: Json }
+        Returns: undefined
+      }
+      dupla_responder: {
+        Args: { p_goal?: string; p_id: string; p_sim: boolean }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dupla_sair: {
+        Args: { p_id: string }
+        Returns: {
+          accepted_at: string | null
+          cheer_a: string | null
+          cheer_b: string | null
+          created_at: string
+          created_by: string
+          goal_a: string
+          goal_b: string | null
+          household_id: string
+          id: string
+          kind: string
+          partner: string
+          status: string
+          title: string
+          updated_at: string | null
+          view_a: Json | null
+          view_b: Json | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "habit_duos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       ean_nome: { Args: { p_ean: string }; Returns: string }
       edit_purchase_item: {
         Args: {
@@ -4333,6 +4830,7 @@ export type Database = {
       }
       ensure_league_group: { Args: { p_hid: string }; Returns: number }
       ensure_person_group: { Args: { p_uid: string }; Returns: number }
+      excluir_dados_da_conta: { Args: { p_user: string }; Returns: number }
       feedback_seen: { Args: { p_ids: string[] }; Returns: undefined }
       finish_purchase: {
         Args: {
@@ -4365,6 +4863,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_mya_days: { Args: never; Returns: Json }
       get_nudges: { Args: never; Returns: boolean }
       get_orders: { Args: never; Returns: Json }
       get_prefs: { Args: never; Returns: Json }
@@ -4402,6 +4901,18 @@ export type Database = {
       }
       goal_owner: { Args: { p_goal: string }; Returns: boolean }
       goal_visible: { Args: { p_goal: string }; Returns: boolean }
+      h2_ritmo: { Args: { p_max?: number }; Returns: boolean }
+      h2_trocar_lista: {
+        Args: {
+          p_casa: string
+          p_entra: Json
+          p_lista: string
+          p_muda?: Json
+          p_privada?: boolean
+          p_sai: string[]
+        }
+        Returns: Json
+      }
       house_bills_due: {
         Args: { p_from: string; p_household: string; p_to: string }
         Returns: {
@@ -4471,8 +4982,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null
@@ -4559,6 +5068,7 @@ export type Database = {
       }
       my_perm: { Args: { p_key: string }; Returns: boolean }
       my_support_code: { Args: never; Returns: Json }
+      mya_guardar_financas: { Args: { p_dados: Json }; Returns: undefined }
       new_invite_code: { Args: never; Returns: string }
       next_market_day: {
         Args: { p_from: string; p_rep: string; p_val: number }
@@ -4832,13 +5342,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_aceite_saude: { Args: { p_aceito: boolean }; Returns: number }
       set_away: { Args: { p_until: string }; Returns: Json }
       set_como_conheceu: { Args: { p_resposta: string }; Returns: undefined }
       set_completion_minutes: {
         Args: { p_completion_id: string; p_minutes: number }
         Returns: undefined
       }
+      set_evening: {
+        Args: { p_min: number; p_on: boolean }
+        Returns: undefined
+      }
       set_hide: { Args: { p_hide: string[] }; Returns: undefined }
+      set_house_feed: { Args: { p_mode: string }; Returns: undefined }
       set_house_fx: { Args: { p_eur: number; p_usd: number }; Returns: Json }
       set_house_notify: {
         Args: { p_household: string; p_on: boolean }
@@ -4854,6 +5370,11 @@ export type Database = {
         Returns: undefined
       }
       set_morning: { Args: { p_on: boolean }; Returns: undefined }
+      set_morning_at: { Args: { p_min: number }; Returns: undefined }
+      set_mya_day: {
+        Args: { p_day: string; p_done: number; p_goal: number }
+        Returns: undefined
+      }
       set_notify_done: { Args: { p_on: boolean }; Returns: undefined }
       set_nudges: { Args: { p_on: boolean }; Returns: undefined }
       set_order: {
@@ -4996,8 +5517,6 @@ export type Database = {
           market_time: string | null
           money_plan: Json | null
           name: string
-          plan: string
-          plan_until: string | null
           prize_mode: string
           rank_public: boolean
           rooms: Json | null

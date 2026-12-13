@@ -13,6 +13,7 @@ import { useCotacao } from './cotacao';
 import { tarefaFeita } from './avaliar';
 import { ehRpc } from './fila-regras';
 import { enviarAbertura, marcar } from './abertura';
+import { depoisDoPagou } from './pedirAvisos';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
@@ -32,8 +33,11 @@ import { supabase, type Tabela } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { ehDependente, INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
+import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { Prato, Receita } from './regras/cardapio';
+import type { GastoPet, Pet } from './regras/pets';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
@@ -61,6 +65,8 @@ export type TudoDaCasa = Dados & {
   extras: Extra[];
   /* os bolsos que a pessoa criou, com a renda e o plano de cada um (pockets, v174) */
   bolsos: BolsoCfg[];
+  /* o plano pessoal das dívidas e (lote 2) o check-up, só da própria pessoa (money_coach, v217) */
+  coach: Record<string, unknown> | null;
   aportes: Aporte[];
   /* as partes pagas das contas divididas, os acertos entre moradores, o carro (abastecimentos e gastos que se repetem) */
   partes: ParteConta[];
@@ -95,12 +101,20 @@ export type TudoDaCasa = Dados & {
   /* Pontos e prêmios e Quem fez o quê: as missões em dupla desta semana e da passada (duo_missions), os pagamentos dos últimos
      12 meses com a data em que foram marcados (a Harmonia: contas da casa pagas em dia) e o que tem em casa (shopping_templates.stock) */
   missoes: Missao[];
+  /* os hábitos feitos junto com alguém da casa (habit_duos, v224): só as duplas em que a pessoa está */
+  duplas: Dupla[];
   pagamentosHarmonia: (Pagamento & { created_at: string | null })[];
   estoque: Estoque[];
   /* Anotações (notes: as "Só eu" de outra pessoa o banco não entrega) e os Filmes da casa (movies e a parte de cada um, movie_people) */
   notas: Nota[];
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
+  /* o cardápio da semana (v228): as receitas (as "Só eu" de outra pessoa o banco não entrega) e os pratos de cada dia */
+  receitas: Receita[];
+  pratos: Prato[];
+  /* os pets da casa (v229) e os gastos de cada um no último ano (expenses com pet_id) */
+  pets: Pet[];
+  gastosPets: GastoPet[];
 };
 /* source 'presente' = o presente de 14 dias; teste = presente ou período grátis da loja; casa = false é o Plus Só Eu (v202) */
 export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null; source?: string | null; teste?: boolean | null; casa?: boolean | null };
@@ -119,6 +133,10 @@ export type Perfil = {
   telas?: Record<string, Tela> | null;
   /* quem da casa não abre o app há 2 dias (house_parados, v153): só a lista, sem a data; volta a contar quando a pessoa abre */
   parados?: string[] | null;
+  /* os dias fechados dos últimos 62 dias ([dia, feitas, para amanhã], get_prefs.closed, v225): o Fechar o dia e a Sua evolução */
+  fechados?: [string, number, number][] | null;
+  /* o que a casa faz (get_prefs.house_feed, v225): 'meu' (padrão), 'tudo' ou 'nada'; vale para a linha do Hoje e para os avisos */
+  casaFaz?: 'meu' | 'tudo' | 'nada' | null;
 };
 export type { Tela };
 const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
@@ -143,6 +161,7 @@ const VAZIO: TudoDaCasa = {
   gastos: [],
   rendas: [],
   bolsos: [],
+  coach: null,
   extras: [],
   aportes: [],
   partes: [],
@@ -165,11 +184,16 @@ const VAZIO: TudoDaCasa = {
   votos: [],
   recados: [],
   missoes: [],
+  duplas: [],
   pagamentosHarmonia: [],
   estoque: [],
   notas: [],
   filmes: [],
   pessoasFilmes: [],
+  receitas: [],
+  pratos: [],
+  pets: [],
+  gastosPets: [],
 };
 
 type Ctx = {
@@ -492,6 +516,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const pagar = useCallback(
     (i: Extract<ItemHoje, { tipo: 'conta' }>) => {
       if (!eu || !casaId || i.valor == null) return () => {};
+      depoisDoPagou(i.titulo, i.valor); // o 1º "pagou" pede os avisos (print a1)
       /* o mês já tem um lançamento sem pagar (o valor anotado, ou deixado no mês): ele vira o pago (bill_id e month são únicos) */
       const antes = dados.pagamentos.find(x => x.bill_id === i.c.id && String(x.month).slice(0, 10) === i.mes);
       if (antes) {

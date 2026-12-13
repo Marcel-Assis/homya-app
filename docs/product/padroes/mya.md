@@ -20,7 +20,7 @@
 
 ## Regras de uso
 
-- A Mya aparece **sempre que a IA aparece**: no botão flutuante das abas (acima do +, DEC-M-073), nos cartões de sugestão (no lugar da faísca), no alto do chat,
+- A Mya aparece **sempre que a IA aparece**: no botão do alto das abas, ao lado do troféu (abre Sua Mya, DEC-M-171), nos cartões de sugestão (no lugar da faísca), no alto do chat,
   ao lado de cada resposta, nas sugestões do chat, no botão de enviar e enquanto a pessoa fala. Nunca use a faísca (`Sparkles`) para a IA.
 - É **uma peça só** (`<Mya tamanho momento />`). Em cada lugar muda só o tamanho e o momento; a aparência vem da escolha da pessoa.
 - O degradê da Mya (`mya-1..3`) é **só dela e do campo da IA**: nunca em botão, gráfico ou status. O resto do app segue a cor da casa.
@@ -76,7 +76,7 @@ Tudo num quadro de 200 × 200 (abaixo de 40 px, o desenho corta as sobras em vol
 
 | Lugar | Tamanho | Momento |
 |---|---|---|
-| Botão flutuante das abas, acima do + (DEC-M-073) | corpo de 56 px, o do + (`TAMANHO_DA_MYA` 100) | Esperando, com o jeito de se mexer de Sua Mya; atrás dela, um brilho suave na cor da casa (`BrilhoDaMya` em `TelaSeda.tsx`, força `MYA.brilhoFlutuante`): manchas em degradê radial, sem filtro de desfoque, girando devagar e paradas com menos movimento; some no Grátis (Gus 11/12/2026); os olhos dela olham para a página e seguem a rolagem, piscando (`olhar.ts`, prop `olhar` da Mya); a ideia da aba sai dela num balão de fala (`CartaoSugestaoIA` jeito `balao`, prop `balao` da `TelaSeda`; DEC-M-078) |
+| Botão do alto das abas, ao lado do troféu e do sino (DEC-M-171; antes, o botão flutuante da DEC-M-073/098) | `MarcaIA` 17 (Mya de 34) num botão redondo de 44 px | Esperando, com o humor do momento (a peça lê o estado sozinha) e o jeito de se mexer de Sua Mya; apagada no Grátis. O toque abre Sua Mya (`/eu/mya`). Conversar fica com o campo da Mya abaixo do título (`CampoMya`), que tem a estrelinha `Sparkle` no lugar da Mya para ela não se repetir |
 | Campo da IA (Criar, guias e prévias) | 30 a 38 px | Esperando |
 | Botão de enviar do chat | 40 px (toque de 44) | vazio: Esperando; com texto: vidro claro e setinha; enviando: Pensando; falando: Ouvindo |
 | Cartão de sugestão das abas | 56 px, por cima da borda de cima à esquerda (centro a 46 px, 58% acima da borda), cartão inteiro, sem recorte (Gus 10/12, print 23b) | Esperando |
@@ -141,6 +141,17 @@ O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome`, `liberada` e `plus`.
 3. O teste das animações já passa por ela; acrescente o caso do Grátis × Plus em `__tests__/mya.test.ts`. Prints antes, com o ok do Gus ou do Marcel.
 
 "Nome" foi mostrado como ideia, mas não entrou: a Mya é a marca da IA.
+
+## A energia da Mya e a cara do dia (Gus 13/12/2026, DEC-M-172 a 174)
+
+- O que a pessoa faz no dia dá energia à Mya **dela** (regras em `src/dados/regras/energiaMya.ts`). A meta é o que está marcado para hoje, de 1 a 5.
+- A cara do dia (`HumorMya`: sonolenta, acordou, animada, radiante, dormindo) é um ajuste da pose (`comHumor` em `pose.ts`) que vale só no momento
+  Esperando: falando, ouvindo ou pensando ela é como sempre. Nunca triste: com sono os olhos ficam meio fechados; radiante, os olhos sorriem.
+- **Toda `Mya` que se mexe já mostra a cara do dia sozinha** (lê `useHumorMya()`, que o `<EnergiaDaMya />` do layout das abas define). Parada (as peças
+  de escolher) fica sem humor. Para forçar uma cara (a semana em Sua Mya, a linha da manhã), passe `humor`; `humor={null}` tira.
+- Ganhou energia: `pularMya()` faz toda Mya à vista dar o pulinho do Pronto (sem aviso por cima do Desfazer).
+- A barra da energia é `BarraDaEnergia` (um pedaço por coisa da meta), de `src/components/eu/EnergiaDaMya.tsx`.
+- Prêmios: a cada 5 dias cheios, uma parte de `PREMIOS_MYA` (fora as das Prontas). A parte de prêmio não ganha aparece trancada com um presente e os dias que faltam.
 
 ## Uso da IA em %
 

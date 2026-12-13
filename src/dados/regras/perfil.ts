@@ -156,20 +156,22 @@ export function economia(precos: ItemPreco[]) {
   return Math.round(saved * 100) / 100;
 }
 
+/* sem desafio nem sequência (placar fora de vista, DEC-M-034; Gus 13/12/2026, escolha B do pente fino): os 6 títulos que pediam
+   isso agora pedem o que a pessoa vê no app (tarefas feitas, compras e contas). Os nomes e os ids ficam, para o título já escolhido valer */
 export const SELOS: [string, string, string, (s: Record<string, number>) => boolean][] = [
   ['first', 'Primeira tarefa', 'Conclua a primeira tarefa', s => s.tasks_done >= 1],
   ['t25', 'Mão na massa', 'Conclua 25 tarefas', s => s.tasks_done >= 25],
   ['t100', 'Incansável', 'Conclua 100 tarefas', s => s.tasks_done >= 100],
-  ['s7', 'Embalado', '7 dias seguidos concluindo tarefas', s => s.best_streak >= 7],
-  ['s30', 'Imparável', '30 dias seguidos', s => s.best_streak >= 30],
-  ['w1', 'Casa em dia', 'A casa cumpre o desafio de uma semana', s => s.weeks_hit >= 1],
-  ['w4', 'Time afinado', 'A casa cumpre o desafio em 4 semanas', s => s.weeks_hit >= 4],
+  ['s7', 'Embalado', 'Conclua 50 tarefas', s => s.tasks_done >= 50],
+  ['s30', 'Imparável', 'Conclua 500 tarefas', s => s.tasks_done >= 500],
+  ['w1', 'Casa em dia', 'Pague 3 contas da casa', s => s.bills_paid >= 3],
+  ['w4', 'Time afinado', '25 idas ao mercado registradas', s => s.purchases >= 25],
   ['p3', 'De olho no preço', '3 compras registradas com preço', s => s.purchases_priced >= 3],
   ['m10', 'Freguês fiel', '10 idas ao mercado registradas', s => s.purchases >= 10],
   ['sv50', 'Caçador de ofertas', 'Economize R$ 50 comprando mais barato', s => s.saved >= 50],
   ['t250', 'Máquina de tarefas', 'Conclua 250 tarefas', s => s.tasks_done >= 250],
-  ['s14', 'Ritmo firme', '14 dias seguidos concluindo tarefas', s => s.best_streak >= 14],
-  ['w12', 'Casa nota 10', 'A casa cumpre o desafio em 12 semanas', s => s.weeks_hit >= 12],
+  ['s14', 'Ritmo firme', '10 compras registradas com preço', s => s.purchases_priced >= 10],
+  ['w12', 'Casa nota 10', 'Pague 25 contas da casa', s => s.bills_paid >= 25],
   ['early', 'Madrugador', '10 tarefas antes das 8h', s => s.early >= 10],
   ['night', 'Coruja', '10 tarefas depois das 22h', s => s.night >= 10],
   ['wknd', 'Fim de semana produtivo', '20 tarefas no sábado ou domingo', s => s.wknd >= 20],

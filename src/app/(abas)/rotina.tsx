@@ -14,7 +14,6 @@ import { curto, DIAS_SEMANA, deYmd, hojeStr } from '@/lib/datas';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
 import { useDados } from '@/dados/dados';
 import { LinhaDoTempo, type DoApp } from '@/components/rotina/LinhaDoTempo';
-import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { detalheDoTipo } from '@/components/rotina/PersonalizarRotina';
 import {
   diasDaEscala,
@@ -107,7 +106,7 @@ export default function PaginaRotina() {
       ],
     };
     const volta = gravar({ ...cfg, tipos: [...cfg.tipos, t] });
-    aviso('Novo tipo de dia criado. Ele entra nos dias em Personalizar esta tela › Dias da rotina, ou ao mudar um dia.', { desfazer: volta });
+    aviso('Novo tipo de dia criado. Ele entra nos dias em Ajustes › O que aparece nas telas › Rotina, ou ao mudar um dia.', { desfazer: volta });
     abrirTipo(t.id);
   };
 
@@ -163,7 +162,7 @@ export default function PaginaRotina() {
       {/* o nome do tipo vai no título só para quem alterna os dias (Gus 13/11: a rotina não pressupõe trabalho) */}
       <Divisoria
         titulo={`${sel === hoje ? 'Hoje' : `${DIAS_SEMANA[deYmd(sel).getDay()]} ${curto(sel)}`}${tipoSel && (alterna || tipoSel.id === LIVRE) ? ` · ${tipoSel.id === LIVRE ? 'Livre' : tipoSel.nome}` : ''}`}
-        acao={{ titulo: 'Mudar este dia', aoTocar: () => setDia(sel) }}
+        acao={{ titulo: 'Mudar este dia ›', aoTocar: () => setDia(sel) }}
       />
       {tipoSel && tipoSel.id !== LIVRE ? (
         <LinhaDoTempo
@@ -188,7 +187,6 @@ export default function PaginaRotina() {
         <CartaoNovo titulo="Novo tipo de dia" aoTocar={novoTipo} largo={ativos.length % 2 === 0} />
       </Cartoes>
 
-      <PersonalizarTela secao="rotina" />
 
       <MontarRotina aberta={montar != null} modo={montar ?? 'nova'} aoFechar={() => setMontar(null)} />
       <JanelaMudarDia aberta={dia != null} dia={dia} aoFechar={() => setDia(null)} />

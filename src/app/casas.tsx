@@ -15,7 +15,7 @@ export default function Casas() {
   if (boasVindas || !casas.length) return <BoasVindas />;
   return (
     <Tela titulo="Suas casas" direita={<></>}>
-      <Grupo rotulo="Abrir qual casa?" nota="Você troca depois em Seu perfil › Minhas casas. A escolha vale só neste aparelho.">
+      <Grupo rotulo="Abrir qual casa?" nota="Você troca depois em Ajustes › Minhas casas. A escolha vale só neste aparelho.">
         {casas.map(c => (
           <Linha
             key={c.id}

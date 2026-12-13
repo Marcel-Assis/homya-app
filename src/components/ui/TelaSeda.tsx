@@ -1,29 +1,31 @@
 /* A tela de aba na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): a luz do fundo (FundoLuz) atrás de tudo, parada como
-   um papel de parede (Gus 04/12: fica fixa na rolagem); no alto, o "homya." com o ponto na cor da casa, o sino e você em botões redondos; a data em
+   um papel de parede (Gus 04/12: fica fixa na rolagem); no alto, o "homya." com o ponto na cor da casa, a Mya, o troféu, o sino e você em botões redondos, e o campo da Mya abaixo do título; a data em
    letras pequenas, a saudação grande e fina, e o conteúdo com margem de 16 px. Embaixo, espaço para o menu de vidro.
    Como a Tela do Suave: guarda a rolagem, volta ao alto no toque da aba aberta e mostra o selo de sem internet.
    Fica fora do index.ts pelo mesmo motivo da Tela (o sino usa as peças de lá). */
-import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollView } from 'react-native';
-import { Bell } from 'lucide-react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { Bell, Trophy } from 'lucide-react-native';
+import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { useNavigation } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
+import { useJogo } from '@/dados/pontos';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeloRede } from '@/components/SeloRede';
 import { useSino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
 import { useSeda } from '@/tema/TemaProvider';
-import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DO_MENU_COM_FOLGA, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA, MYA, TAMANHO_DO_FLUTUANTE } from '@/tema/seda';
+import { ALTURA_DO_CAMPO_EMBAIXO, ALTURA_DOS_FLUTUANTES, BAIXO_DO_CAMPO_IA, ESPACO_SEDA, MENU_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 
 import { FundoLuz } from './FundoLuz';
-import { MOV, useMenosMovimento } from './Movimento';
-import { Mya, OLHAR_NO_BALAO, olharAoRolar, olharNaPagina, useMyaAcesa, useOlharDaRolagem } from './mya';
+import { MOV } from './Movimento';
+import { CampoMya } from './CampoMya';
+import { MarcaIA } from './MarcaIA';
+import { AlvoPasseio } from './Passeio';
 import { SobeComTeclado } from './Teclado';
-import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido, useRolandoParaBaixo } from './rolagem';
+import { aoPedirTopo, aoRolar, mostrarMais, useMaisEscondido } from './rolagem';
 import { tam } from '@/tema/escala';
 import { LARGURA_DO_CONTEUDO, useComputador } from '@/tema/largura';
 
@@ -37,9 +39,12 @@ type Props = {
   aoLadoDoTitulo?: ReactNode;
   /* o toque no título (em Finanças, volta ao mês de hoje) */
   aoTocarTitulo?: { rotulo: string; aoTocar: () => void };
-  /* a Mya flutuante de toda aba (Gus 10/12/2026: o campo da Mya de baixo saiu, a Mya virou botão acima do +). aoTocar abre o chat;
-     sugestoes, aoMais e dica ficaram de quando era campo e não aparecem mais */
-  ia?: { sugestoes: string[]; aoTocar: () => void; aoMais?: () => void; dica?: string };
+  /* a Mya das 5 abas (Gus 13/12/2026, DEC-M-171): a Mya pequena no alto, ao lado do troféu, abre a área dela (Sua Mya: o estado e a
+     aparência); o campo fino abaixo do título abre o chat (aoTocar) e mostra as sugestões da aba; o microfone dele abre o chat já
+     ouvindo (aoFalar, só com a Mya liberada). dica ficou de quando o campo também anotava e não aparece mais */
+  ia?: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void; dica?: string };
+  /* o nome do campo da Mya no passeio da aba (ui/Passeio.tsx), quando ele o mostra (o Hoje: "hoje.mya") */
+  alvoDaMya?: string;
   /* o filtro da aba (AbasSeda), logo abaixo do título (DEC-M-022) */
   abas?: ReactNode;
   /* (o ? e o calendário saíram do alto no redesenho de 10/12/2026: ficam só o sino e a foto, iguais em todas as abas; a Ajuda
@@ -49,44 +54,31 @@ type Props = {
   fixo?: ReactNode;
   /* a cada passo da rolagem (para a tela saber o que está à vista) */
   aoRolarTela?: () => void;
-  /* o balão da Mya flutuante (Gus 11/12/2026: no lugar do cartão fixo de sugestão): a peça que monta o balão (CartaoSugestaoIA
-     jeito="balao") lê useBalaoDaMya para saber se está aberto. Abre ao entrar na aba e fecha na primeira rolagem para baixo */
-  balao?: ReactNode;
 };
 
-/* O balão da Mya: aberto = à vista; fechar = o X (só até voltar à aba); tem = a peça avisa que achou uma ideia (a Mya olha para ela) */
-type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void };
-const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {} });
+/* O balão da Mya (o jeito "balao" do CartaoSugestaoIA): saiu das abas com a linha da Mya (DEC-M-140) e com a Mya flutuante
+   (DEC-M-171); fica só o valor de fora, fechado, para quem ainda lê o contexto */
+type BalaoDaMya = { aberto: boolean; fechar: () => void; avisar: (tem: boolean) => void; lado: 'dir' | 'esq'; alinha: 'cima' | 'baixo' };
+const ContextoDoBalao = createContext<BalaoDaMya>({ aberto: false, fechar: () => {}, avisar: () => {}, lado: 'dir', alinha: 'baixo' });
 export const useBalaoDaMya = () => useContext(ContextoDoBalao);
 
 
-export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, balao }: Props) {
+export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, aoTocarTitulo, ia, abas, fixo, aoRolarTela, alvoDaMya }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { cores, modo, cor } = useSeda();
   const nav = useNavigation();
-  /* no computador (src/tema/largura.ts): o "homya." e a Mya moram no menu da lateral, e o conteúdo fica numa coluna no meio */
+  /* no computador (src/tema/largura.ts): o "homya." mora no menu da lateral, e o conteúdo fica numa coluna no meio */
   const computador = useComputador();
   const sv = useAnimatedRef<Animated.ScrollView>();
   useImperativeHandle(rolagem, () => sv.current as unknown as ComponentRef<typeof ScrollView>, [sv]);
   const aoRolarNaTela = useAnimatedScrollHandler(e => {
     scheduleOnRN(aoRolar, e.contentOffset.y);
-    scheduleOnRN(olharAoRolar, e.contentOffset.y);
     if (aoRolarTela) scheduleOnRN(aoRolarTela);
   });
-  /* o balão abre ao entrar na aba e só fecha de vez no X (ou no "Agora não"); enquanto a pessoa desce a tela ele sai da frente e
-     volta quando a rolagem para, ao subir ou perto do alto (Gus 11/12/2026: antes sumia para sempre na primeira rolagem) */
-  const [balaoAberto, setBalaoAberto] = useState(true);
-  const [temBalao, setTemBalao] = useState(false);
-  const rolando = useRolandoParaBaixo();
-  /* com um campo em foco (o "Anotar item" de Compras) o balão também sai da frente, como a Mya e o +, e volta ao sair do campo */
-  const digitando = useMaisEscondido();
-  const balaoAVista = balaoAberto && !rolando && !digitando;
-  const contextoDoBalao = useMemo<BalaoDaMya>(() => ({ aberto: balaoAVista, fechar: () => setBalaoAberto(false), avisar: setTemBalao }), [balaoAVista]);
   useEffect(() => {
-    const aoEntrar = () => (mostrarMais(), olharNaPagina(), setBalaoAberto(true));
-    if (nav.isFocused()) aoEntrar();
-    return nav.addListener('focus', aoEntrar);
+    if (nav.isFocused()) mostrarMais();
+    return nav.addListener('focus', mostrarMais);
   }, [nav]);
   useEffect(
     () =>
@@ -125,6 +117,8 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             </Text>
           )}
           <View style={s.botoes}>
+            {ia ? <MyaDoAlto /> : null}
+            <TrofeuDaLiga />
             <SinoSeda />
             <VoceTopo />
           </View>
@@ -137,7 +131,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             disabled={!aoTocarTitulo}
             onPress={aoTocarTitulo?.aoTocar}
             accessibilityRole={aoTocarTitulo ? 'button' : 'header'}
-            accessibilityLabel={aoTocarTitulo ? `${titulo}. ${aoTocarTitulo.rotulo}` : undefined}
+            accessibilityLabel={aoTocarTitulo ? `${titulo}${contexto ? `, ${contexto}` : ''}. ${aoTocarTitulo.rotulo}` : undefined}
             style={s.tituloToque}>
             <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
               {titulo}
@@ -145,26 +139,21 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
           </Pressable>
           {aoLadoDoTitulo}
         </View>
+        {ia ? (
+          <View style={s.campoMya}>
+            <AlvoPasseio nome={alvoDaMya}>
+              <CampoMya sugestoes={ia.sugestoes} aoTocar={ia.aoTocar} aoFalar={ia.aoFalar} />
+            </AlvoPasseio>
+          </View>
+        ) : null}
         {abas ? <View style={s.abas}>{abas}</View> : null}
         <SeloRede />
         <View style={s.conteudo}>{children}</View>
         </View>
       </Animated.ScrollView>
       </SobeComTeclado>
-      {/* a Mya flutuante fica no canto do polegar, logo acima do menu, e o + menor fica logo acima dela (Gus 11/12/2026; antes, DEC-M-073,
-          a Mya ficava acima do +) */}
-      {ia && !computador ? (
-        <>
-          <MyaFlutuante baixo={insets.bottom + ALTURA_DO_MENU_COM_FOLGA} aoTocar={ia.aoTocar} olhaOBalao={balaoAVista && temBalao} />
-          {balao ? (
-            <ContextoDoBalao.Provider value={contextoDoBalao}>
-              <View pointerEvents="box-none" style={[s.balao, { bottom: insets.bottom + ALTURA_DO_MENU_COM_FOLGA }]}>
-                {balao}
-              </View>
-            </ContextoDoBalao.Provider>
-          ) : null}
-        </>
-      ) : fixo ? (
+      {/* o botão fixo de baixo só nas telas sem a Mya (no celular); com ela, o lugar de baixo é do + (o fim da aba rola até acima dele) */}
+      {ia && !computador ? null : fixo ? (
         <Embaixo baixo={computador ? ESPACO_SEDA[6] : insets.bottom + BAIXO_DO_CAMPO_IA}>
           <View style={[s.fixo, computador && s.coluna]}>{fixo}</View>
         </Embaixo>
@@ -188,81 +177,32 @@ function Embaixo({ baixo, children }: { baixo: number; children: ReactNode }) {
   );
 }
 
-/* A Mya flutuante (Gus 10/12/2026, prints mya-e-mais/mya-tamanho-do-mais, opção 1A): o campo da Mya saiu de baixo e a própria Mya
-   virou um botão redondo de vidro do tamanho do +, logo acima dele, no canto do polegar. Tem as animações e a aparência que a
-   pessoa escolheu em Sua Mya, e no Grátis fica apagada (o brilho segue o plano, como em todo lugar). Fica sempre à vista ao rolar (Gus 11/12/2026); só sai, com o +, enquanto um campo tem o foco.
-   O toque abre o chat já pronto para escrever (focoDoChat.ts, chamado pelo aoTocar de cada aba). */
-const TAMANHO_DA_MYA = Math.round((TAMANHO_DO_FLUTUANTE * 200) / 112);
-function MyaFlutuante({ baixo, aoTocar, olhaOBalao }: { baixo: number; aoTocar: () => void; olhaOBalao: boolean }) {
-  const escondido = useMaisEscondido();
-  const v = useSharedValue(1);
-  useEffect(() => {
-    v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
-  }, [escondido, v]);
-  const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
-  /* ela olha para a página e segue a rolagem com os olhos (Gus 11/12/2026, olhar.ts) */
-  const daRolagem = useOlharDaRolagem();
-  const olhar = olhaOBalao ? OLHAR_NO_BALAO : daRolagem;
+/* A Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171: "gostei da ideia dela aparecer no alto, mas em vez de abrir o campo abriria o
+   lugar onde se verifica o estado dela e personaliza"): um botão redondo como o troféu e o sino, com a Mya pequena dentro. Ela mostra o
+   humor do momento sozinha (a peça Mya lê o estado; no Grátis fica apagada) e abre Sua Mya (/eu/mya). Conversar fica com o campo. */
+function MyaDoAlto() {
+  const { cores } = useSeda();
+  const router = useRouter();
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[s.myaFlutuante, { bottom: baixo }, anim]}>
-      <Pressable
-        onPress={aoTocar}
-        accessibilityRole="button"
-        accessibilityLabel="Falar com a Mya"
-        style={({ pressed }) => [s.myaBotao, { transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
-        <BrilhoDaMya />
-        {/* solta, sem fundo (Gus 10/12/2026 12:59Z), com o corpo da largura do + (o corpo ocupa 112 de 200 do desenho) */}
-        <View pointerEvents="none" style={s.myaDesenho}>
-          <Mya tamanho={TAMANHO_DA_MYA} olhar={olhar} />
-        </View>
-      </Pressable>
-    </Animated.View>
+    <Pressable accessibilityRole="button" accessibilityLabel="Sua Mya: como ela está e a aparência dela" onPress={() => router.push('/eu/mya')} style={[s.redondo, { borderColor: cores.borda }]}>
+      <View pointerEvents="none">
+        <MarcaIA tamanho={17} />
+      </View>
+    </Pressable>
   );
 }
 
-/* O brilho atrás da Mya flutuante (Gus 11/12/2026): uma luz suave na cor da casa (mya-1..3) que sai um pouco em volta dela, como a
-   LuzGirando do chat. São três manchas redondas em degradê que somem nas bordas (sem filtro de desfoque, leve no Android), um pouco
-   fora do centro, girando devagar juntas (uma volta a cada MYA.giroS × 2); quem pediu menos movimento vê o brilho parado. No Grátis
-   a Mya fica apagada e o brilho não aparece, como em todo lugar. Só enfeite: não muda o toque nem o que o leitor de tela lê. */
-const ALCANCE_DO_BRILHO = Math.round(TAMANHO_DO_FLUTUANTE * 0.45); // quanto a luz sai para fora do corpo, em px
-const LADO_DO_BRILHO = TAMANHO_DO_FLUTUANTE + 2 * ALCANCE_DO_BRILHO;
-function BrilhoDaMya() {
-  const { cores, modo } = useSeda();
-  const acesa = useMyaAcesa();
-  const menos = useMenosMovimento();
-  const giro = useSharedValue(0);
-  useEffect(() => {
-    if (menos || !acesa) return;
-    giro.value = 0;
-    giro.value = withRepeat(withTiming(1, { duration: MYA.giroS * 2000, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(giro);
-  }, [menos, acesa, giro]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value * 360}deg` }] }));
-  if (!acesa) return null;
-  const forca = MYA.brilhoFlutuante[modo];
-  const L = LADO_DO_BRILHO, c = L / 2, d = TAMANHO_DO_FLUTUANTE * 0.14; // o quanto cada mancha sai do centro
-  const manchas = [
-    { cor: cores['mya-1'], x: c - d, y: c - d * 0.6, r: L * 0.42 },
-    { cor: cores['mya-2'], x: c + d, y: c - d * 0.4, r: L * 0.4 },
-    { cor: cores['mya-3'], x: c, y: c + d, r: L * 0.4 },
-  ];
+/* o troféu ao lado do sino abre a Liga das casas (Gus 12/12/2026 10:05Z: "a Liga não pode sair, seria interessante ter um ícone de
+   troféu no alto do app, do lado de notificações, pra ficar mais visível"; DEC-M-099). Some com a liga desligada */
+function TrofeuDaLiga() {
+  const { liga } = useJogo();
+  const { cores } = useSeda();
+  const router = useRouter();
+  if (!liga) return null;
   return (
-    <Animated.View pointerEvents="none" style={[s.brilho, anim]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={L} height={L}>
-        <Defs>
-          {manchas.map((m, i) => (
-            <RadialGradient key={i} id={`brilhoMya${i}`} cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={m.cor} stopOpacity={forca} />
-              <Stop offset="0.45" stopColor={m.cor} stopOpacity={forca * 0.5} />
-              <Stop offset="1" stopColor={m.cor} stopOpacity={0} />
-            </RadialGradient>
-          ))}
-        </Defs>
-        {manchas.map((m, i) => (
-          <Circle key={i} cx={m.x} cy={m.y} r={m.r} fill={`url(#brilhoMya${i})`} />
-        ))}
-      </Svg>
-    </Animated.View>
+    <Pressable accessibilityRole="button" accessibilityLabel="Liga das casas" onPress={() => router.push('/casa/liga')} style={[s.redondo, { borderColor: cores.borda }]}>
+      <Trophy color={cores.texto} size={tam(20)} strokeWidth={2.4} />
+    </Pressable>
   );
 }
 
@@ -294,16 +234,10 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: ESPACO_SEDA[2] },
   topoComputador: { justifyContent: 'flex-end' },
   coluna: { width: '100%', maxWidth: LARGURA_DO_CONTEUDO, alignSelf: 'center' },
-  myaFlutuante: { position: 'absolute', right: 16 },
-  /* o balão fica à esquerda da Mya, com a ponta apontando para ela (a margem da direita = a Mya e um respiro) */
-  balao: { position: 'absolute', left: ESPACO_SEDA[4], right: 16 + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[3] },
-  myaBotao: { width: TAMANHO_DO_FLUTUANTE, height: TAMANHO_DO_FLUTUANTE, borderRadius: TAMANHO_DO_FLUTUANTE / 2, overflow: 'visible' },
-  /* o desenho é maior que o corpo (estrela e brilho em volta): o corpo (x 44 a 156, y 62 a 154 em 200) cai em cima do botão */
-  brilho: { position: 'absolute', left: -ALCANCE_DO_BRILHO, top: -ALCANCE_DO_BRILHO, width: LADO_DO_BRILHO, height: LADO_DO_BRILHO },
-  myaDesenho: { position: 'absolute', left: -TAMANHO_DA_MYA * 0.22, top: -TAMANHO_DA_MYA * 0.31 + (TAMANHO_DO_FLUTUANTE - TAMANHO_DA_MYA * 0.46) / 2 },
   campoBaixo: { position: 'absolute', left: ESPACO_SEDA[4], right: ESPACO_SEDA[4], flexDirection: 'row', alignItems: 'center' },
   fixo: { flex: 1 },
   abas: { marginTop: ESPACO_SEDA[3] },
+  campoMya: { marginTop: ESPACO_SEDA[4] },
   marca: { fontSize: tam(22), fontFamily: FONTE.forte, letterSpacing: -tam(0.5) },
   botoes: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3] },
   redondo: { width: 44, height: 44, borderRadius: tam(22), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

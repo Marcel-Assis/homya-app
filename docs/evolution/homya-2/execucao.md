@@ -112,7 +112,7 @@ Formato: data | responsável | objetivo | decisões | arquivos/PRs | migrações
   sem login 401 com a descoberta, conta sem flag 403, os 7 blocos (criar, concluir com a próxima da repetição, compras sem repetir, contas).
 - Para ligar em produção (ok do Gus): aplicar v191; publicar a função `homya-mcp`; no painel do Supabase, Authentication › OAuth Server
   (ligar, caminho `/oauth/consent` em homya.app, registro dinâmico); ligar `homya_2` nas contas do Gus e do Marcel; layout aprovado e merge.
-- Produção (ok do Gus, 03/12 01:49Z, "só a conta marcel.hrzn"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
+- Produção (ok do Gus, 03/12 01:49Z, "só a conta do Marcel"): v191 APLICADA pelo MCP; função `homya-mcp` v2 publicada (sem login 401 com a descoberta);
   flag `homya_2` ligada só na conta do Marcel.
 - Revisão do Codex (3 achados) corrigida antes do merge: a IA escolhe a casa (`ver_casas` e o campo `casa`, cabeçalho `x-casa`; com 2 ou mais
   casas nunca adivinha), `ver_dia` com compromissos anuais e de vários dias e `ver_contas` com a vigência do app; `homya-mcp` v3 publicada.

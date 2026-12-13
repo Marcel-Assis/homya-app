@@ -43,7 +43,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   /* e as notificações desligadas ou bloqueadas (o aviso saiu do meio do Hoje em 10/12/2026 e mora aqui) */
   const ligar = usePedidoDeAvisos('hoje');
   const novo = casa.some(c => c.completed_at > visto) || equipe.novidade || !!ligar.pedido;
-  const nome = (id: string) => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
   const abrir = useCallback(() => {
     setAberta(true);
     const agora = new Date().toISOString();
@@ -104,39 +103,15 @@ export function SinoProvider({ children }: { children: ReactNode }) {
             </CartaoVidro>
           </SecaoSeda>
         ) : null}
-        {casa.length ? (
-          <SecaoSeda titulo="Na casa hoje">
-            {casa.slice(0, 20).map(c => {
-              const h = new Date(c.completed_at);
-              const quem = nome(c.user_id);
-              const minha = c.user_id === eu;
-              return (
-                <View key={c.id} style={s.feito} accessibilityLabel={`${c.title}: ${minha ? 'você fez' : `${quem} fez`} às ${h.getHours()}h${String(h.getMinutes()).padStart(2, '0')}`}>
-                  <Text style={[s.hora, { color: cores.texto }]}>{`${String(h.getHours()).padStart(2, '0')}h${String(h.getMinutes()).padStart(2, '0')}`}</Text>
-                  <View style={[s.faixa, { backgroundColor: cores['cat-limpeza'] }]} />
-                  <View style={s.feitoTexto}>
-                    <Text style={[s.feitoNome, { color: cores.texto }]} numberOfLines={1}>
-                      {c.title}
-                    </Text>
-                    <View style={s.quemLinha}>
-                      <View style={[s.morador, { backgroundColor: cores[minha ? 'morador-1' : 'morador-2'] }]}>
-                        <Text style={[s.moradorTexto, { color: cores[minha ? 'morador-1-texto' : 'morador-2-texto'] }]}>{(quem[0] ?? '?').toUpperCase()}</Text>
-                      </View>
-                      <Text style={[s.quem, { color: cores['texto-suave'] }]} numberOfLines={1}>
-                        {minha ? 'você fez' : `${quem} fez`}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              );
-            })}
-          </SecaoSeda>
-        ) : null}
+        {/* "Na casa hoje" saiu (pente fino de UX, Gus 13/12/2026): o que a casa fez aparece uma vez só, em Tudo o que aconteceu na casa;
+            o Hoje já tem a linha "Desde ontem na casa" */}
         {/* o que a casa fez saiu da aba Casa e mora aqui (varredura de UX, Gus 11/12/2026): a lista inteira abre em Na casa */}
         <CartaoVidro>
           <LinhaSeda
             icone={History}
             titulo="Tudo o que aconteceu na casa"
+            valor={casa.length ? `${casa.length} hoje` : undefined}
+            tomValor="texto-suave"
             aoTocar={() => {
               setAberta(false);
               router.push('/casa/atividade');

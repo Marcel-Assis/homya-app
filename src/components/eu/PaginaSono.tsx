@@ -14,7 +14,7 @@ import { PreviaPlus } from './Plus';
 export function SemanaDeSono({ g, c }: { g: Habito; c: Ctx }) {
   const L = noitesDaSemana(g, c);
   if (!L.some(x => x.n))
-    return <Vazio icone={Moon} titulo="Nenhuma noite nesta semana" texto="De manhã, anote a noite em Esta noite: cada uma aparece aqui, com o horário." />;
+    return <Vazio icone={Moon} titulo="Nenhuma noite nesta semana" texto="De manhã, anote a noite em Registrar: cada uma aparece aqui, com o horário." />;
   const ns = L.flatMap(x => (x.n ? [x.n] : []));
   return (
     <Grupo rotulo="Esta semana" nota={`Média de ${duracao(mediaDeSono(ns))} por noite. O ✓ é a noite no horário: deitou até 30 min depois e dormiu o alvo.`}>

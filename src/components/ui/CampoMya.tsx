@@ -1,0 +1,63 @@
+/* O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): uma linha fina logo abaixo do
+   título, que rola junto com a tela. Começa com o convite "Em que a Mya ajuda hoje?" e depois mostra os exemplos da aba, um de cada
+   vez, como quem chama: "Mya, o que falta hoje?" (Gus 13/12/2026). À esquerda, a estrelinha da IA (ícone do Lucide, no mesmo traço dos outros); a Mya em si não se repete aqui, porque já fica no
+   alto, ao lado do troféu, e abre a área dela. O toque no campo abre o chat pronto para escrever; o microfone (quando o aparelho
+   transcreve a fala e a aba passa aoFalar) abre o chat já ouvindo. */
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Mic, Sparkle } from 'lucide-react-native';
+
+import { useSeda } from '@/tema/TemaProvider';
+import { ESPACO_SEDA, RAIO_SEDA, TROCA_DA_SUGESTAO_MS } from '@/tema/seda';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
+import { falaDisponivel } from '@/dados/fala';
+import { chamandoAMya } from '@/dados/regras/myaDasPaginas';
+import { useMenosMovimento } from './Movimento';
+
+export const CONVITE_DA_MYA = 'Em que a Mya ajuda hoje?';
+/* a altura do campo: uma linha, com folga para o toque de 44 px */
+export const ALTURA_DO_CAMPO_MYA = 48;
+
+export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[]; aoTocar: () => void; aoFalar?: () => void }) {
+  const { cores } = useSeda();
+  const menos = useMenosMovimento();
+  const [i, setI] = useState(0);
+  const [fala] = useState(falaDisponivel);
+  const frases = [CONVITE_DA_MYA, ...sugestoes.map(chamandoAMya)];
+  const n = frases.length;
+  useEffect(() => {
+    if (menos || n < 2) return;
+    const t = setInterval(() => setI(x => (x + 1) % n), TROCA_DA_SUGESTAO_MS);
+    return () => clearInterval(t);
+  }, [menos, n]);
+  const atual = frases[i % n];
+  const tamIcone = tam(20);
+  return (
+    <View style={[s.campo, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+      <Pressable
+        onPress={aoTocar}
+        accessibilityRole="search"
+        accessibilityLabel={`${CONVITE_DA_MYA}${sugestoes[0] ? ` Exemplo: ${chamandoAMya(sugestoes[0])}` : ''}`}
+        accessibilityHint="Abre a conversa com a Mya"
+        style={s.toque}>
+        <Sparkle color={cores['texto-suave']} size={tamIcone} strokeWidth={2} />
+        <Text numberOfLines={1} style={[s.texto, { color: cores['texto-suave'] }]}>
+          {atual}
+        </Text>
+      </Pressable>
+      {aoFalar && fala ? (
+        <Pressable onPress={aoFalar} accessibilityRole="button" accessibilityLabel="Falar com a Mya" hitSlop={4} style={s.mic}>
+          <Mic color={cores['texto-suave']} size={tamIcone} strokeWidth={2} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  campo: { minHeight: ALTURA_DO_CAMPO_MYA, borderRadius: RAIO_SEDA.pilula, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingRight: ESPACO_SEDA[1] },
+  toque: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], paddingLeft: ESPACO_SEDA[4] },
+  texto: { flex: 1, fontSize: tam(17), fontFamily: FONTE.regular },
+  mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+});

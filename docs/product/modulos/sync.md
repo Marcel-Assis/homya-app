@@ -40,7 +40,9 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 - Respostas e gravações locais pertencem à conta de origem; o envio confere a sessão e fixa seu token. Falha de armazenamento é indicada e impede envio até persistir. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- O reenvio de uma inserção pelo id que o aparelho criou (a resposta da 1ª vez se perdeu) vira "insere se ainda não existe": a conta paga ou o gasto não entram em dobro nem voltam como erro (IA-085, P0 da avaliação). Duas pessoas marcando a mesma conta no mesmo mês sem internet: vale a primeira, e a outra vê "Alguém da casa já marcou essa conta neste mês". (`sync`; evidência: `src/dados/fila.ts#reenvioSemDobro`)
 - Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Dois moradores mudando a mesma tarefa ou conta (F-027, P2 da avaliação): a mudança leva o updated_at que a tela tinha e só vale se ninguém mudou a linha depois. Se outra pessoa mudou antes, a dela fica, a tela relê e aparece "Outra pessoa da casa mudou esta tarefa antes de você. Ficou a versão dela.", com "Usar a minha". As próximas mudanças da mesma pessoa na mesma linha comparam com o updated_at novo, e o reenvio não compara (não é conflito consigo mesma). (`sync`; evidência: `src/dados/fila-regras.ts#conflitou`)
 - Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
 - Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
 - A cópia e os contadores da última leitura ficam em homya-dados-<pessoa>-<casa> e homya-revs-<pessoa>-<casa>; as chaves antigas (só com a casa) são apagadas ao abrir. (`sync.copia-por-pessoa`; evidência: `src/dados/copiaLocal.ts#chaveDados`)
@@ -55,24 +57,24 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 7236 linhas)
+## Código (16 arquivos, 7960 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/banco.tipos.ts` | 5174 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 644 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
-| `src/dados/partes.ts` | 397 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
-| `src/dados/fila.ts` | 301 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
-| `src/dados/regras/leitura.ts` | 146 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/banco.tipos.ts` | 5693 | Tipos do banco (Supabase homya-app), gerados. | Constants |
+| `src/dados/dados.tsx` | 669 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/partes.ts` | 466 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
+| `src/dados/fila.ts` | 350 | Fila de gravação por conta. | ouvirFila, quandoRecusar, quandoConflitar, carregarFila, gravarLinha, usarAMinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, reenvioSemDobro, enviar, ti… |
+| `src/dados/regras/leitura.ts` | 164 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
+| `src/dados/fila-regras.ts` | 120 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, conflitou, novoVisto, jaTemAMudanca, semComparar, fraseDoConflito, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
-| `src/dados/fila-regras.ts` | 78 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, sessaoSemRede, desfecho, esperaDaFila, fraseDaRecusa |
 | `src/dados/supabase.ts` | 76 | O cliente do Supabase: | configurado, definirCasaDoAparelho, supabase, sessaoGuardada, pegarRecuperacaoCedo, solto |
 | `src/dados/regras/partes.ts` | 57 | As contas pequenas que Finanças e Hoje usam juntos (num arquivo à parte para os dois não se importarem em cic… | centavos, ehDividida, MOEDAS, emReal, partesPagas, partesDaConta |
 | `src/dados/versaoNova.ts` | 49 | Versão nova publicada com o app já aberto (na web): | faltouPedaco, podeRecarregarSozinho, enderecoAgora, recarregarNaVersaoNova |
+| `src/components/SeloRede.tsx` | 42 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
-| `src/components/SeloRede.tsx` | 40 | Faixa no alto enquanto falta internet (texto do print 21, Gus 10/12/2026: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
 | `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
 | `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
@@ -80,7 +82,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `app_config` (le), `bill_payments` (altera, exclui, insere, le), `bill_shares` (le), `bills` (insere, le), `car_items` (le), `cars` (le), `completions` (le), `duo_missions` (le), `events` (insere, le), `expenses` (insere, le), `fuel_logs` (insere, le), `goal_entries` (exclui, insere, le), `goals` (le), `house_contribs` (le), `house_posts` (le), `house_votes` (le), `house_weeks` (le), `households` (le), `income_extras` (le), `incomes` (le), `members` (le), `movie_people` (le), `movies` (le), `notes` (insere, le), `pockets` (le), `purchases` (le), `semanas_ia` (le), `settlements` (le), `shop_aisles` (le), `shop_eans` (le), `shop_lists` (le), `shop_others` (le), `shopping_items` (insere, le), `shopping_templates` (le), `store_prices` (le), `tasks` (altera, insere, le), `templates` (le), `user_plans` (le), `week_checks` (le).
+Tabelas: `app_config` (le), `bill_payments` (altera, exclui, insere, le), `bill_shares` (le), `bills` (insere, le), `car_items` (le), `cars` (le), `completions` (le), `duo_missions` (le), `events` (insere, le), `expenses` (insere, le), `fuel_logs` (insere, le), `goal_entries` (exclui, insere, le), `goals` (le), `habit_duos` (le), `house_contribs` (le), `house_posts` (le), `house_votes` (le), `house_weeks` (le), `households` (le), `income_extras` (le), `incomes` (le), `meals` (le), `members` (le), `money_coach` (le), `movie_people` (le), `movies` (le), `notes` (insere, le), `pets` (le), `pockets` (le), `purchases` (le), `recipes` (le), `semanas_ia` (le), `settlements` (le), `shop_aisles` (le), `shop_eans` (le), `shop_lists` (le), `shop_others` (le), `shopping_items` (insere, le), `shopping_templates` (le), `store_prices` (le), `tasks` (altera, insere, le), `templates` (le), `user_plans` (le), `week_checks` (le).
 
 Funções do banco: `complete_task`, `get_orders`, `get_prefs`, `gift_state`, `house_parados`, `house_revs`, `house_stats`, `personal_plan_compare_record`, `personal_plan_day_override`, `personal_plan_habit_link`, `personal_plan_mutate`, `personal_plan_set_favorites`, `personal_plan_set_reminders`, `personal_plan_set_skipped`, `set_completion_minutes`, `undo_complete`.
 
@@ -88,7 +90,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
+`__tests__/dupla.test.ts`, `__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/presente-acabando.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/dupla.test.ts __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/presente-acabando.test.ts __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
 
 ## Problemas conhecidos (10, das auditorias de 24/11)
 
@@ -97,15 +99,15 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
 | `IA-077` | P0 | corrigido | Bloqueado no backend | IA-077 — P0 condicional — dados.tsx 190–212,219–234,278–294: cache/revs por casa, leitura e descarte de resposta por casa, sem uid/sessão no escopo. Perfil e d… |
-| `IA-078` | P1 | aberto | Reproduzido na fila · P1 | IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salv… |
-| `IA-079` | P1 | aberto | Reproduzido na fila · P1 | IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove p… |
-| `IA-080` | P1 | aberto | Reproduzido na fila · P1 | IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra cons… |
-| `IA-081` | P1 | aberto | Reproduzido na fila · P1 | IA-081 — P1 — guardado.ts 5–22 retorna default/false em erro de storage, fila.ts 29–36 não aguarda/inspeciona gravar; UI otimista pode indicar sucesso apesar d… |
+| `IA-078` | P1 | corrigido | Reproduzido na fila · P1 | IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salv… |
+| `IA-079` | P1 | corrigido | Reproduzido na fila · P1 | IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove p… |
+| `IA-080` | P1 | corrigido | Reproduzido na fila · P1 | IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra cons… |
+| `IA-081` | P1 | corrigido | Reproduzido na fila · P1 | IA-081 — P1 — guardado.ts 5–22 retorna default/false em erro de storage, fila.ts 29–36 não aguarda/inspeciona gravar; UI otimista pode indicar sucesso apesar d… |
 | `IA-082` | P1 | aberto | Confirmado no seletor · P1 | IA-082 — P1 — partes.ts 29–37 todas limita 20 mil sem indicar truncamento e metas ordenadas ascendente; 95–115 tarefas feitas 90d, conclusões 120d, pagamentos … |
 | `IA-084` | P1 | aberto | Pendente | IA-084 — P1 — dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos; 425–436 undo combina excl… |
-| `IA-085` | P1 | aberto | Pendente | IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finis… |
+| `IA-085` | P1 | corrigido | Pendente | IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finis… |
 | `PRB-004` | P1 | corrigido |  | Sem internet e com o login vencido, o selo pedia "Entre de novo para enviar" em vez de dizer "Sem internet" |
-| `F-027` | P2 | aberto | Confirmado em parte | Conflito entre moradores: a última gravação vence sem aviso |
+| `F-027` | P2 | corrigido | Confirmado em parte | Conflito entre moradores: a última gravação vence sem aviso |
 
 ## Oportunidades de evolução (15)
 
@@ -125,8 +127,9 @@ Estados: em análise 14, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-085` [em análise; P1] Resolver IA-085: fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id…
 - … +3 (veja o arquivo)
 
-## Decisões do proprietário (1)
+## Decisões do proprietário (2)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-M-001` Gus, 24/11/2026: Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadad… (docs/product/decisoes/0003-backend-versionado.md)
+- `DEC-M-093` Gus, 12/12/2026: Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e … (thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco))

@@ -8,12 +8,14 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerExtrasDoDia, normalizar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
+import { BLOCOS_DO_CONECTOR_NA_MYA, chamarNaMya, executar, ferramentasDoConjunto, NOMES_MCP, usarDesfazer } from "./nucleo.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, avisoDeLimite, blocoDeContexto, conversar, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -54,8 +56,29 @@ function clienteDo(token: string): string {
    Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
 const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
-// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
+// teto geral do mês do cofre do presente (Gus 04/12, DEC-M-031; só o presente e o Grátis desde a v231, DEC-M-166): a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
+/* os dois cofres da Mya (Gus 13/12/2026, DEC-M-166, v231): o teto geral acima vale só para o cofre do presente de 14 dias (e do Grátis);
+   quem paga nunca para por causa dele. O cofre de quem paga não tem teto geral; este freio de segurança é opcional (segredo
+   HOMYA_CHAT_TETO_PAGANTES_MICRO, em microdólares; sem ele, sem freio). O alarme dos 20% da receita fica no painel do admin */
+const TETO_PAGANTES = Deno.env.get("HOMYA_CHAT_TETO_PAGANTES_MICRO") ? Number(Deno.env.get("HOMYA_CHAT_TETO_PAGANTES_MICRO")) : null;
+/* o teto de cada casa no mês (P1 da avaliação, Gus 12/12/2026): uma casa que usa muito pausa só a ela, e não a Mya de todo mundo.
+   US$ 2,50 cobre com folga os 300 pedidos do Plus Casa (perto de US$ 0,007 cada); o teto geral fica só como freio de segurança */
+const TETO_CASA = Number(Deno.env.get("HOMYA_CHAT_TETO_CASA_MICRO") ?? 2_500_000);
+/** A reserva de um pedido com o teto da casa (v215). Antes de a v215 entrar no banco, a função antiga não conhece p_teto_casa:
+    aí reserva sem ele, para a Mya não parar entre a publicação e a migração. */
+// deno-lint-ignore no-explicit-any
+async function reservarPedido(admin: any, args: Record<string, unknown>) {
+  const semFuncao = (e: { code?: string; message?: string } | null, p: RegExp) => !!e && (e.code === "PGRST202" || p.test(e.message ?? ""));
+  /* os dois cofres (v231): com o freio dos pagantes ligado, vai junto; a função antiga não o conhece e reserva sem ele */
+  if (TETO_PAGANTES != null) {
+    const r0 = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA, p_teto_pagantes: TETO_PAGANTES });
+    if (!semFuncao(r0.error, /p_teto_pagantes/)) return r0;
+  }
+  const r = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA });
+  if (semFuncao(r.error, /p_teto_casa/)) return await admin.rpc("assistente_ia_reservar_pedido", args);
+  return r;
+}
 const RESERVA_CHAT = 100_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando alto, contexto maior e as 2 buscas na web)
 const CLIENTE_CHAT = "homya-chat";
 
@@ -148,7 +171,23 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return { bloco: "editar_anotacao", args: volta };
     }
     case "criar_conta": return criado("apagar_conta", "conta_id");
-    case "anotar_gasto": return criado("apagar_gasto", "gasto_id");
+    // a compra parcelada volta apagando todas as parcelas (pela primeira, que o executor registrou)
+    case "anotar_gasto": return a.vezes ? async () => (c.criado ? { bloco: "apagar_gasto", args: { gasto_id: c.criado, parcelas: "todas", confirmado: true } } : null) : criado("apagar_gasto", "gasto_id");
+    case "anotar_comida": {
+      // pôr volta tirando pelo nome; tirar volta pondo de novo o último com esse nome, com as kcal e os macros que tinha
+      if (typeof a.tirar !== "string" && a.receita_id !== undefined) {
+        // pela receita: o extra leva o nome da receita (até 30 letras, como em comidaDaReceita)
+        const rid = lerId(a.receita_id);
+        const { data: rec } = rid ? await c.db.from("recipes").select("title").eq("id", rid).eq("household_id", c.casa).maybeSingle() : { data: null };
+        return rec ? { bloco: "anotar_comida", args: { tirar: String(rec.title).slice(0, 30), ...(a.dia ? { dia: a.dia } : {}) } } : null;
+      }
+      if (typeof a.tirar !== "string") return typeof a.nome === "string" ? { bloco: "anotar_comida", args: { tirar: a.nome.trim().slice(0, 30), ...(a.dia ? { dia: a.dia } : {}) } } : null;
+      const dia = typeof a.dia === "string" && a.dia ? a.dia : c.hoje;
+      const { data: gs } = await c.db.from("goals").select("id").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", "diet").eq("status", "active").order("created_at").limit(1);
+      const { data: e } = gs?.[0] ? await c.db.from("goal_entries").select("info").eq("goal_id", gs[0].id).eq("user_id", c.eu).eq("on_day", dia).maybeSingle() : { data: null };
+      const x = lerExtrasDoDia(e?.info).filter(y => normalizar(String(y.n)) === normalizar(a.tirar as string)).pop();
+      return x ? { bloco: "anotar_comida", args: { nome: x.n, quantidade: x.q, unidade: x.u, kcal: x.k, proteina: x.p, carboidrato: x.c, gordura: x.g, dia } } : null;
+    }
     case "pagar_conta": case "desmarcar_conta": {
       const id = lerId(a.conta_id);
       const mes = lerMes(a.mes, c.hoje);
@@ -197,8 +236,9 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "apagar_gasto": {
       const id = lerId(a.gasto_id);
-      const { data: g } = id ? await c.db.from("expenses").select("title,amount,category,day,private").eq("id", id).maybeSingle() : { data: null };
+      const { data: g } = id ? await c.db.from("expenses").select("title,amount,category,day,private,parcela").eq("id", id).maybeSingle() : { data: null };
       if (!g) return null;
+      if (g.parcela && a.parcelas && a.parcelas !== "esta") return null; // várias parcelas de uma vez: sem Desfazer (o app também não tem)
       return {
         bloco: "anotar_gasto",
         args: { titulo: String(g.title).slice(0, 40), valor: Number(g.amount), dia: String(g.day).slice(0, 10), ...(TIPOS_DE_GASTO.includes(g.category as string) ? { tipo: g.category } : {}), da_casa: !g.private },
@@ -367,8 +407,11 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return Object.keys(volta).length > 2 ? { bloco: "editar_gasto", args: volta } : null;
     }
     case "mudar_renda": {
-      const { data: r } = await c.db.from("incomes").select("amount,shared").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
-      return r && Number(r.amount) > 0 ? { bloco: "mudar_renda", args: { valor: Number(r.amount), casa_ve: !!r.shared, confirmado: true } } : null;
+      const { data: r } = await c.db.from("incomes").select("amount,shared,sources").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      // as partes da renda voltam junto (mudar o total as tira, v217); _partes é só do Desfazer, a IA não vê
+      return r && Number(r.amount) > 0
+        ? { bloco: "mudar_renda", args: { valor: Number(r.amount), casa_ve: !!r.shared, ...(Array.isArray(r.sources) ? { _partes: r.sources } : {}), confirmado: true } }
+        : null;
     }
     case "anotar_entrada": return criado("apagar_entrada", "entrada_id");
     case "editar_entrada": case "apagar_entrada": {
@@ -404,6 +447,26 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       if (nome === "marcar_filme_visto") return { bloco: "marcar_filme_visto", args: { filme_id: id, visto: !!m.watched_on } };
       return { bloco: "adicionar_filme", args: { titulo: m.title, ...(m.year ? { ano: m.year } : {}), ja_vi: !!m.watched_on } };
     }
+    case "salvar_receita": case "apagar_receita": {
+      const id = lerId(a.receita_id);
+      if (nome === "salvar_receita" && !id) return criado("apagar_receita", "receita_id");
+      const { data: r } = id ? await c.db.from("recipes").select("title,items,servings,minutes,kcal,steps,private").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
+      if (!r) return null;
+      const tudo: Json = {
+        // os vazios vão explícitos: salvar_receita muda só o que vem, e o desfazer precisa apagar o que a Mya acrescentou
+        titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), minutos: r.minutes ?? null,
+        kcal: r.kcal ?? null, passos: r.steps ? String(r.steps).split("\n").filter(Boolean) : [], so_minha: !!r.private,
+      };
+      return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
+    }
+    /* os pets (v229): o pet novo volta apagando (os lembretes de sempre saem junto, pelo gatilho do banco); o cuidado novo, apagando a tarefa */
+    case "salvar_pet": {
+      const id = lerId(a.pet_id);
+      if (!id) return criado("apagar_pet", "pet_id");
+      const { data: p } = await c.db.from("pets").select("name,kind,birth,weight,breed").eq("id", id).eq("household_id", c.casa).maybeSingle();
+      return p ? { bloco: "salvar_pet", args: { pet_id: id, nome: p.name, tipo: p.kind, ...(p.birth ? { nascimento: p.birth } : {}), ...(p.weight ? { peso_kg: Number(p.weight) } : {}), ...(p.breed ? { raca: p.breed } : {}) } } : null;
+    }
+    case "criar_cuidado_do_pet": return criado("apagar_tarefa", "tarefa_id");
     case "criar_remedio": return criado("apagar_remedio", "remedio_id");
     case "apagar_remedio": {
       const g = lerId(a.remedio_id);
@@ -431,6 +494,11 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
   }
 }
 
+// o conector usa o mesmo caminho de volta do chat para o bloco desfazer (v223)
+usarDesfazer(antesDeAplicar);
+// a Mya vê também os blocos dos módulos do conector (Gus 13/12/2026, "Ligar os 18 blocos na Mya")
+usarBlocosDoConector(BLOCOS_DO_CONECTOR_NA_MYA);
+
 const propostaValida = (v: unknown) => {
   const { bloco, args } = (typeof v === "object" && v !== null ? v : {}) as { bloco?: unknown; args?: unknown };
   return typeof bloco === "string" && aplicavelNoServidor(bloco) && typeof args === "object" && args !== null && !Array.isArray(args);
@@ -442,7 +510,7 @@ async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: bool
   c.criado = undefined; c.contaCriada = undefined; // no pacote, o id criado é sempre o desta proposta
   try {
     const volta = await antesDeAplicar(c, bloco, a);
-    const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };
+    const r = await chamarNaMya(c, bloco, a) as { content: { text: string }[]; isError: boolean };
     const desfazer = r.isError ? null : typeof volta === "function" ? await volta() : volta;
     return { ok: !r.isError, texto: r.content[0]?.text ?? "", desfazer };
   } catch {
@@ -497,7 +565,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     if (!resumo) return resp({ error: "resumo inválido" }, 400);
     if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
     const adminS = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: cotaS, error: eS } = await adminS.rpc("assistente_ia_reservar_pedido", {
+    const { data: cotaS, error: eS } = await reservarPedido(adminS, {
       p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
     });
     if (eS || !cotaS) return resp({ error: "A Mya está fora do ar agora." }, 503);
@@ -528,6 +596,41 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
     }
   }
 
+  // a carteirinha de vacina do pet por foto (Plus, Gus 13/12/2026, DEC-M-137, carteirinha.ts): 1 pedido da cota, sem ferramentas e sem gravar
+  if (corpo.carteirinha !== undefined) {
+    const ped = lerPedidoDaCarteirinha(corpo.carteirinha);
+    if (!ped) return resp({ error: "foto inválida" }, 400);
+    if (!CHAVE_IA) return resp({ error: "sem chave da IA" }, 503);
+    const adminV = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: cotaV, error: eV } = await reservarPedido(adminV, {
+      p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
+    });
+    if (eV || !cotaV) return resp({ error: "A Mya está fora do ar agora." }, 503);
+    const cv = cotaV as Cota;
+    const usoV = { usados: cv.usados, limite: cv.limite, plus: cv.plus };
+    if (cv.id === null) return resp({ limite: true, texto: avisoDeLimite(cv), ...(cv.motivo === "pessoa" ? { uso: usoV } : {}) });
+    const inicioV = Date.now();
+    let tinV = 0, toutV = 0, resultadoV = "falha";
+    try {
+      const r = await new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }).messages.create({
+        model: MODELO_CHAT, max_tokens: MAX_SAIDA_CARTEIRINHA, output_config: { effort: "low" }, system: sistemaDaCarteirinha(ped.especie, c.hoje),
+        messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: ped.tipo, data: ped.foto } }, { type: "text", text: "Leia as vacinas desta carteirinha." }] }],
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      tinV = r.usage.input_tokens; toutV = r.usage.output_tokens;
+      const vacinas = lerVacinasDaResposta(r.content.map(b => (b.type === "text" ? b.text : "")).join(""), c.hoje);
+      resultadoV = vacinas.length ? "ok" : "invalida";
+      return resp({ vacinas, uso: usoV });
+    } catch (e) {
+      console.error("homya-carteirinha: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${e.message.slice(0, 160)}` : "rede");
+      return resp({ error: "A Mya não respondeu agora." }, 503);
+    } finally {
+      await adminV.rpc("assistente_ia_reconciliar", {
+        p_id: cv.id, p_tokens_in: tinV, p_tokens_out: toutV, p_custo: tinV || toutV ? custoMicro(MODELO_CHAT, tinV, toutV, 0) : resultadoV === "falha" ? RESERVA_CHAT : 0,
+        p_latencia: Date.now() - inicioV, p_resultado: resultadoV,
+      });
+    }
+  }
+
   const mensagens = lerConversa(corpo.mensagens);
   const recentes = lerRecentes(corpo.recentes); // as últimas conversas, guardadas no aparelho: só para a IA não começar do zero
   const agora = typeof corpo.agora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corpo.agora) ? corpo.agora : "";
@@ -536,7 +639,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   // a cota de pedidos (v200): Grátis 0, teste grátis 10 em 7 dias, Plus 300 no mês da casa, mais o pacote extra; e o teto geral em custo
-  const { data: cota, error: eRes } = await admin.rpc("assistente_ia_reservar_pedido", {
+  const { data: cota, error: eRes } = await reservarPedido(admin, {
     p_owner: eu, p_maximo: RESERVA_CHAT, p_teto_global: TETO_GLOBAL, p_gratis: PEDIDOS_GRATIS, p_plus: PEDIDOS_PLUS, p_modelo: MODELO_CHAT, p_teste: PEDIDOS_TESTE, p_eu: PEDIDOS_EU,
   });
   if (eRes || !cota) return resp({ error: "O chat está fora do ar agora." }, 503);
@@ -546,6 +649,10 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
 
   const inicio = Date.now();
   let tin = 0, tcache = 0, tout = 0, buscas = 0, resultado = "falha";
+  /* o botão de parar do app (Gus 12/12/2026, DEC-M-123): o app desliga e a resposta para na próxima volta. O pedido parado não conta no
+     uso do mês da pessoa (fica como "falha", que a cota não soma); o custo continua no livro e nos tetos da casa e geral, que seguram abuso */
+  let parado = false;
+  req.signal?.addEventListener("abort", () => { parado = true; });
   /** A conversa inteira; aoTexto (só com fluxo) recebe os pedaços conforme a IA escreve. Sempre acerta o livro de custo no fim. */
   const responder = async (aoTexto?: (volta: number, pedaco: string) => void): Promise<Json> => {
     try {
@@ -569,14 +676,19 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       ]);
       // do mês passado só o total e o total por tipo (as duas primeiras linhas): o bastante para comparar
       const resumoDoMesPassado = gastosAntes.split("\n").slice(0, 2).join("\n");
-      const contexto = blocoDeContexto(c.hoje, agora || "?", [
+      // menos dados por pedido (P1, 12/12/2026): o que é de outro assunto vai curto, com a dica do bloco que lê o resto
+      const foco = assuntosDoPedido(mensagens[mensagens.length - 1]?.texto ?? "", typeof corpo.de === "string" ? corpo.de : null);
+      const contexto = blocoDeContexto(c.hoje, agora || "?", partesNoAssunto([
         ["O que a pessoa pediu para lembrar", memoria], ["Conversas recentes com você (do aparelho dela)", recentes, 2500],
-        ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina], ["Hábitos", habitos], ["Metas", metas], ["O dia", dia, 6000, "ver_dia"],
-        ["Feito nos últimos 7 dias", feitas, 5000, "ver_tarefas (situacao feitas)"], ["Próximos 7 dias", proximos, 6000, "ver_periodo"],
-        ["Tarefas abertas", abertas, 14000, "ver_tarefas com busca"], ["Quem faz o quê na casa (30 dias)", divisao, 3000, "ver_divisao"],
-        ["Contas do mês", contas, 6000, "ver_contas"], ["Gastos do mês", gastos, 6000, "ver_gastos com busca"], ["Gastos do mês passado", resumoDoMesPassado],
-        ["Renda do mês", renda], ["Plano do mês da casa", plano], ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca"],
-      ]);
+        ["Perfil", perfil], ["Rotina de hoje (do acordar ao dormir)", rotina, undefined, "ver_rotina", "pessoal"], ["Hábitos", habitos, undefined, "ver_habitos", "pessoal"],
+        ["Metas", metas, undefined, "ver_metas", "pessoal"], ["O dia", dia, 6000, "ver_dia"],
+        ["Feito nos últimos 7 dias", feitas, 5000, "ver_tarefas (situacao feitas)", "tarefas"], ["Próximos 7 dias", proximos, 6000, "ver_periodo"],
+        ["Tarefas abertas", abertas, 14000, "ver_tarefas com busca", "tarefas"], ["Quem faz o quê na casa (30 dias)", divisao, 3000, "ver_divisao", "tarefas"],
+        ["Contas do mês", contas, 6000, "ver_contas", "dinheiro"], ["Gastos do mês", gastos, 6000, "ver_gastos com busca", "dinheiro"],
+        ["Gastos do mês passado", resumoDoMesPassado, undefined, "ver_gastos com mes", "dinheiro"],
+        ["Renda do mês", renda, undefined, "ver_renda", "dinheiro"], ["Plano do mês da casa", plano, undefined, "ver_plano", "dinheiro"],
+        ["Preços do que a casa mais compra", precos, 3000, "ver_precos com busca", "compras"],
+      ], foco));
       const cliente = new Anthropic({ apiKey: CHAVE_IA, timeout: 45_000, maxRetries: 1 }); // 45 s: pensando mais, a volta longa passava de 30
       const ia: ChamarIa = async (p, aoPedaco) => {
         const params = {
@@ -593,15 +705,15 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         return await fluxo.finalMessage() as unknown as Awaited<ReturnType<ChamarIa>>;
       };
       const executar = async (b: string, a: Json) => {
-        const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
+        const r = await chamarNaMya(c, b, a) as { content: { text: string }[]; isError: boolean };
         return { text: r.content[0]?.text ?? "", isError: r.isError };
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
       const buscar = Deno.env.get("HOMYA_CHAT_BUSCA") !== "nao";
-      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto }).catch(e => {
+      const r = await conversar({ ia, executar, mensagens, contexto, buscar, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto, parou: () => parado }).catch(e => {
         if (buscar && e instanceof Anthropic.APIError && e.status === 400 && /web.?search/i.test(e.message)) {
           console.error("homya-chat: busca na web recusada, respondendo sem ela");
-          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto });
+          return conversar({ ia, executar, mensagens, contexto, buscar: false, doPessoal: corpo.de === "eu", jeito: jeitoDeFalar(corpo.jeito), aoTexto, parou: () => parado });
         }
         throw e;
       });
@@ -613,7 +725,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
           : "gasto_id" in p.args ? ["expenses", "title", "gasto_id"] : "memoria_id" in p.args ? ["memory_facts", "chave", "memoria_id"]
           : "habito_id" in p.args ? ["goals", "title", "habito_id"] : "entrada_id" in p.args ? ["income_extras", "title", "entrada_id"]
           : "recado_id" in p.args ? ["house_posts", "body", "recado_id"] : "filme_id" in p.args ? ["movies", "title", "filme_id"]
-          : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
+          : "receita_id" in p.args ? ["recipes", "title", "receita_id"] : "pet_id" in p.args ? ["pets", "name", "pet_id"] : "remedio_id" in p.args ? ["tasks", "title", "remedio_id"] : [];
         const id = campo ? lerId(p.args[campo]) : null;
         if (!tabela || !id) return p;
         // o remédio é o grupo dos horários (opts.rem.g), não o id de uma tarefa
@@ -629,6 +741,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
       console.error("homya-chat: falha da IA", e instanceof Anthropic.APIError ? `${e.status} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? ""} ${e.message.slice(0, 160)}` : "rede");
       return { texto: "Não consegui responder agora. Tente de novo em instantes.", propostas: [], fonte: "falha" };
     } finally {
+      if (parado) resultado = "falha"; // parou: não conta no uso do mês (o custo, sim)
       await admin.rpc("assistente_ia_reconciliar", {
         p_id: reserva, p_tokens_in: tin + tcache, p_tokens_out: tout, p_custo: tin || tout ? custoMicro(MODELO_CHAT, tin, tout, buscas, tcache) : resultado === "falha" ? RESERVA_CHAT : 0, // falha no meio conta o pior caso
         p_latencia: Date.now() - inicio, p_resultado: resultado, p_pedidos: pedidosDaResposta(buscas), // a busca na web vale 3 (v202)
@@ -642,11 +755,12 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
   const cod = new TextEncoder();
   const corpoFluxo = new ReadableStream<Uint8Array>({
     async start(ctrl) {
-      const manda = (o: Json) => { try { ctrl.enqueue(cod.encode(JSON.stringify(o) + "\n")); } catch { /* o app fechou: segue até acertar o custo */ } };
+      const manda = (o: Json) => { try { ctrl.enqueue(cod.encode(JSON.stringify(o) + "\n")); } catch { parado = true; /* o app fechou: segue até acertar o custo */ } };
       const fim = await responder((v, x) => manda({ t: "d", v, x }));
       manda({ t: "fim", ...fim });
       try { ctrl.close(); } catch { /* já fechado */ }
     },
+    cancel() { parado = true; }, // o app tocou em parar (ou fechou): o fluxo é cancelado
   });
   return new Response(corpoFluxo, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", ...CORS } });
 }
@@ -694,20 +808,28 @@ Deno.serve(async req => {
     return ok(id, {
       protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "homya", title: "Homya", version: "0.1.0" },
+      serverInfo: { name: "homya", title: "Homya", version: "0.2.0" },
       instructions:
-        "Homya organiza o dia da pessoa e da casa: tarefas, compromissos, lista de compras, anotações, contas, gastos, plano do mês, renda, hábitos, metas e rotina. " +
-        "Comece por ver_perfil e ver_dia. Crie as coisas como 'só minha' a menos que a pessoa peça para a casa ver. " +
-        "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela (pagar avisa a casa; o plano vale para a casa toda). Editar e apagar não têm desfazer: descreva o que vai mudar, espere o sim " +
-        "da pessoa e só então mande confirmado=true. Responda em português.",
+        "Homya organiza a casa e o dia de quem mora junto: tarefas (com passos), agenda, compras e outras listas, Em casa, anotações, contas, gastos, plano do mês, " +
+        "renda, bolsos, hábitos, metas, treino e dieta, rotina, remédios, carro, filmes, mural, votações, cômodos, avisos, planos pessoais e resumos. " +
+        "Comece por ver_perfil e ver_dia. Crie como 'só minha' a menos que a pessoa peça para a casa ver. Todo campo *_id aceita o id ou o nome; " +
+        "com mais de um parecido, o Homya devolve as opções: pergunte qual. Criar o que já existe igual não duplica (repetir=true força). " +
+        "Para várias coisas, use fazer_varios (até 20) em vez de muitas chamadas; listas longas têm pagina. " +
+        "Confirme com a pessoa antes de concluir tarefas, pagar contas ou mudar o plano do mês em nome dela. Editar e apagar: descreva o que vai mudar, espere o sim " +
+        "e só então mande confirmado=true. Em massa (3 ou mais), o Homya devolve uma prévia com código: mostre, espere o sim e mande o código. " +
+        "Ciclo, humor e remédio exigem o aceite de saúde feito no app. Responda em português.",
     });
   }
   if (method === "ping") return ok(id, {});
-  if (method === "tools/list") return ok(id, { tools: FERRAMENTAS });
+  // ?conjunto=essencial ou casa,financas,pessoal manda só parte dos blocos (menos tokens); sem ele, todos (o de sempre)
+  if (method === "tools/list") return ok(id, { tools: ferramentasDoConjunto(new URL(req.url).searchParams.get("conjunto")) });
   if (method !== "tools/call") return falha(id, -32601, "método desconhecido");
 
   const nome = typeof params?.name === "string" ? params.name : "";
-  if (!NOMES.has(nome)) return falha(id, -32602, "bloco desconhecido");
+  if (!NOMES_MCP.has(nome)) return falha(id, -32602, "bloco desconhecido");
+  // freio contra uma IA presa num laço (v223): até 120 chamadas por minuto; sem a função no banco, segue
+  const { data: livre, error: eRitmo } = await db.rpc("h2_ritmo", { p_max: 120 });
+  if (!eRitmo && livre === false) return ok(id, texto("Muitos pedidos ao Homya em 1 minuto. Espere um pouco e junte as ações em fazer_varios.", true));
   const args = (typeof params?.arguments === "object" && params.arguments !== null ? params.arguments : {}) as Json;
 
   // a casa: a única, ou a que a IA nomeou (com duas ou mais, nunca adivinha). O banco decide a casa pelo cabeçalho x-casa, como no app.
@@ -721,7 +843,7 @@ Deno.serve(async req => {
   const { data: h } = await naCasa.from("households").select("tz").eq("id", casa.id).maybeSingle();
   try {
     const tz = h?.tz || "America/Sao_Paulo";
-    return ok(id, await chamar({ db: naCasa, eu: user.id, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: clienteDo(token) }, nome, args));
+    return ok(id, await executar({ db: naCasa, eu: user.id, casa: casa.id, casas, hoje: hojeNoFuso(tz), tz, cliente: clienteDo(token) }, nome, args));
   } catch {
     return ok(id, texto("Algo falhou no Homya. Tente de novo em instantes.", true));
   }

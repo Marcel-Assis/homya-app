@@ -4,6 +4,7 @@ import { brl, diasEntre, nomeMes } from '@/lib/datas';
 import type { TomSeda } from './hojeSeda';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
+const curtoBrl = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
 
 export type CartaoDoMercado = {
   rotulo: string;
@@ -21,14 +22,13 @@ export function cartaoDoMercado(o: { itens: number; total: number | null; sobra:
   if (o.total == null) return { rotulo, numero: n(o.itens, 'item', 'itens'), previsto: false, pilula: null };
   const numero = `~${brl(Math.round(o.total)).replace(/,00$/, '')}`;
   if (o.sobra == null) return { rotulo, numero, previsto: true, pilula: null };
-  return { rotulo, numero, previsto: true, pilula: o.sobra - o.total >= 0 ? { tom: 'ok', texto: 'cabe no limite' } : { tom: 'erro', texto: 'passa do limite' } };
+  return { rotulo, numero, previsto: true, pilula: o.sobra - o.total >= 0 ? { tom: 'ok', texto: 'cabe no limite' } : { tom: 'erro', texto: `passa ${curtoBrl(o.total - o.sobra)} do limite` } };
 }
 
 /* os três números de baixo do cartão "Para comprar" (Gus, 06/12/2026: no lugar do botão "Ir ao mercado", o cartão com mais
    informação pertinente): o que já está no carrinho, a última compra (quanto, onde e há quanto tempo) e o mercado do mês.
    carrinho: itens marcados e o total dos que têm preço; idas: as compras finalizadas; mes: a chave do mês (AAAA-MM-01) */
 export type NumeroDoMercado = { rotulo: string; valor: string; nota: string };
-const curtoBrl = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
 export function numerosDoMercado(o: {
   carrinho: { itens: number; total: number };
   idas: { purchased_on: string; store: string | null; total: number | null }[];

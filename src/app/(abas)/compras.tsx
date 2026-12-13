@@ -11,14 +11,14 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChartLine, Check, ChevronRight, ClipboardCheck, History, Lightbulb, Plus, Receipt, ScanBarcode, Settings2, Share2, Store, TrendingUp } from 'lucide-react-native';
+import { useResumoDoCardapio } from '@/components/compras/Cardapio';
+import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
 import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
-import { useRitmos } from '@/components/compras/Ritmo';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
@@ -26,19 +26,17 @@ import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '@/components/eu/CartaoDoResultado';
-import { pedirFocoNoChat } from '@/dados/focoDoChat';
+import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIALiberada } from '@/dados/homya2';
 import { escolherLojaDaCapa, useLimiteIda } from '@/dados/mercado';
-import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
 import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
@@ -50,7 +48,7 @@ import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
@@ -62,7 +60,6 @@ export default function Compras() {
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
-  const computador = useComputador();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
@@ -77,13 +74,13 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="compras" jeito="balao" /> : undefined}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))) }}
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
+        <AlvoPasseio nome="compras.abas">
         <AbasSeda
           rotulo="Listas"
           opcoes={abas}
@@ -91,6 +88,7 @@ export default function Compras() {
           aoMudar={v => (v.startsWith('l:') ? abrir(v.slice(2)) : undefined)}
           mais={{ rotulo: 'Nova lista', aoTocar: () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)) }}
         />
+        </AlvoPasseio>
       }>
       <GuiaDaAba aba="compras" controle={guia} />
       <ListaMercado comIA={comIA} />
@@ -109,7 +107,6 @@ export default function Compras() {
 }
 
 function ListaMercado({ comIA }: { comIA: boolean }) {
-  const computador = useComputador();
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -123,6 +120,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const { cores } = useSeda();
   const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
+  const resumoCardapio = useResumoDoCardapio();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
@@ -200,7 +198,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   /* com 4 itens ou mais, a lista se divide pelas seções do mercado, cada uma com o seu título (como no PWA) */
   const grupos = useMemo(() => (lista.length >= 4 ? porSecao(lista, dados.secoes, seq) : null), [lista, dados.secoes, seq]);
   const voces = dados.membros.length > 1;
-  const ritmo1 = useRitmos().ritmos[0];
 
   const anotar = (t: string, qtd?: string | null) => {
     /* uma lista colada (a do WhatsApp): um item por linha, sem o que já está na lista nem o que veio riscado */
@@ -222,13 +219,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const linha = (i: ItemLista) => {
     /* o preço da última vez (no mercado escolhido, quando há mais de um); "mais barato no X" quando outro sai melhor */
     const u = precos.get(chaveProduto(i.title));
-    const preco = lojaSel
-      ? (p => (p.aqui ? brl(p.aqui.preco) : u ? brl(u.preco) : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
-      : u
-        ? i.quantity
-          ? brl(u.preco)
-          : `${brl(u.preco)} da última vez`
-        : '';
+    const valor = lojaSel
+      ? (p => (p.aqui ? p.aqui.preco : u ? u.preco : null))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
+      : (u?.preco ?? null);
+    /* sem quantidade, o preço é o da última compra inteira (a embalagem de 12): diz de quando é, com um mercado ou com dois */
+    const preco = valor == null ? '' : i.quantity ? brl(valor) : `${brl(valor)} da última vez`;
     return (
       <LinhaAgenda
         key={i.id}
@@ -254,11 +249,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const frase = [
-    verba && lista.length && prev.conhecidos
-      ? verba.sobra - prev.total >= 0
-        ? `Sobram ${brl(verba.sobra - prev.total)} ${verba.ate}`
-        : `Passa ${brl(prev.total - verba.sobra)} do limite`
-      : (fraseVerba(verba) ?? ''),
+    /* com a previsão, a pílula já diz se passa e quanto; o quanto sobra no mês é de Finanças, e a barra mostra que cabe (DEC-M-120) */
+    verba && lista.length && prev.conhecidos ? '' : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
     .filter(Boolean)
@@ -282,9 +274,20 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           <Text style={[lista.length ? s.numero : s.numeroMenor, { color: cores.texto }]} accessibilityLiveRegion="polite">
             {carregando && !dados.compras.length ? 'Abrindo…' : lista.length ? `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}` : 'Lista vazia'}
           </Text>
-          {cm.previsto ? <Text style={[s.previsto, { color: cores['texto-suave'] }]}>{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Text> : null}
+          {/* o previsto abre os mercados (no Plus), com o de cada um: a linha "No X sai ~R$" saiu do cartão (DEC-M-120) */}
+          {cm.previsto ? (
+            <Pressable
+              disabled={!lojaSel || gratis}
+              accessibilityRole={lojaSel && !gratis ? 'button' : undefined}
+              accessibilityLabel={lojaSel && !gratis ? `Previsto cerca de ${brl(Math.round(prev.total))}${maisBarata && maisBarata.k !== lojaSel.k ? `; no ${maisBarata.nome} sai cerca de ${brl(Math.round(maisBarata.p.total))}` : ` no ${lojaSel.nome}`}. Ver os mercados` : undefined}
+              onPress={() => setEscolherLoja(true)}
+              hitSlop={8}>
+              <Text style={[s.previsto, { color: cores['texto-suave'] }]}>{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Text>
+            </Pressable>
+          ) : null}
         </View>
-        {cm.pilula ? (
+        {/* o selo só quando pede atenção: "cabe no limite" saiu, a barra já mostra (DEC-M-120) */}
+        {cm.pilula && cm.pilula.tom !== 'ok' ? (
           <View style={s.pilulaLinha}>
             <Pilula tom={cm.pilula.tom}>{cm.pilula.texto}</Pilula>
           </View>
@@ -306,23 +309,14 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             />
           </View>
         ) : null}
-        {/* o mercado da previsão: toca e escolhe entre todos, com o previsto de cada um */}
-        {/* trocar o mercado e ver onde sai mais barato compara preços: é do Plus (DEC-M-064) */}
-        {lojaSel && cm.previsto && !gratis ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai cerca de ${brl(Math.round(maisBarata.p.total))}. Ver os mercados` : `Previsto no ${lojaSel.nome}. Trocar o mercado`} onPress={() => setEscolherLoja(true)} style={s.loja}>
-            <Text style={[s.pequeno, { color: cores.texto }]} numberOfLines={1}>
-              {maisBarata && maisBarata.k !== lojaSel.k ? `No ${maisBarata.nome} sai ~${brl(Math.round(maisBarata.p.total)).replace(/,00$/, '')}` : `Previsto no ${lojaSel.nome}`}
-            </Text>
-            <ChevronRight color={cores.texto} size={tam(16)} strokeWidth={2} />
-          </Pressable>
-        ) : null}
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
-      {comIA && computador ? <CartaoSugestaoIA tela="compras" /> : null}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" /> : null}
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
+        <AlvoPasseio nome="compras.campo">
         <CampoAnotar
           seda
           placeholder="Anotar item: leite, arroz…"
@@ -336,6 +330,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </Pressable>
           }
         />
+        </AlvoPasseio>
         {/* Pode estar acabando, logo abaixo do campo (onde a pessoa está pensando no que pôr): pelo ritmo das compras e o que a
             casa mais compra, num toque; numa linha só */}
         {acabar.length ? (
@@ -356,11 +351,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
                 );
               })}
             </ScrollView>
-            <Text style={[s.notaFichas, { color: cores['texto-suave'] }]}>Pode estar acabando</Text>
           </>
         ) : null}
       </View>
-      <SecaoSeda titulo={lista.length ? `Na lista ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
+      <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
+        <AlvoPasseio nome="compras.lista">
         <View style={s.lista}>
           {grupos
             ? grupos.flatMap(g => [
@@ -373,7 +368,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           {!lista.length && !(carregando && !dados.compras.length) ? (
             <View>
               <Text style={[s.vazia, { color: cores['texto-suave'] }]}>
-                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num item de "Pode estar acabando".' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
+                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num dos itens logo abaixo dele.' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
               </Text>
               {acabar.length ? null : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
@@ -393,24 +388,10 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
             </View>
           ) : null}
         </View>
+        </AlvoPasseio>
       </SecaoSeda>
-
-      {/* 2b. No Plus: os preços que mudaram desde a última vez, numa linha que abre o Histórico de preços (Gus 05/12/2026) */}
-      {!gratis && variacoes.length ? (
-        <SecaoSeda titulo="Preços">
-          <CartaoVidro>
-            <LinhaSeda
-              icone={TrendingUp}
-              titulo={variacoes.length === 1 ? '1 preço mudou desde a última vez' : `${variacoes.length} preços mudaram desde a última vez`}
-              detalhe={variacoes
-                .slice(0, 3)
-                .map(v => `${v.nome} ${v.pct > 0 ? '+' : '−'}${Math.abs(v.pct)}%`)
-                .join(' · ')}
-              aoTocar={() => router.navigate({ pathname: '/historico', params: { aba: 'precos' } })}
-            />
-          </CartaoVidro>
-        </SecaoSeda>
-      ) : null}
+      {/* a Mya logo abaixo da lista, com a ideia sobre ela (DEC-M-140) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" bloco="compras-lista" /> : null}
 
       {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
       {sugestao ? (
@@ -448,21 +429,21 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       ) : null}
 
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}
-      <SecaoSeda titulo="Mais do mercado">
+      <SecaoSeda titulo="Mais de Compras">
         <CartaoVidro>
-          {/* de quanto em quanto tempo a casa compra cada coisa (Gus 11/12/2026): o detalhe mostra o primeiro que deve acabar */}
+          {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
+              em Preços e histórico */}
+          {/* o cardápio da semana (Gus 13/12/2026, DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
+          <LinhaSeda icone={ChefHat} titulo="Cardápio da semana" detalhe={resumoCardapio} aoTocar={() => router.push('/compras/cardapio')} />
+          <DivisorSeda />
+          <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="pelo total ou pela nota fiscal" aoTocar={() => setRegistrando(true)} />
+          <DivisorSeda />
           <LinhaSeda
-            icone={History}
-            titulo="De quanto em quanto tempo"
-            detalhe={ritmo1 ? `${ritmo1.titulo.toLocaleLowerCase('pt-BR')}: a cada ${ritmo1.dias} dias` : 'quanto dura cada coisa'}
-            aoTocar={() => router.push('/compras/ritmo')}
+            icone={ChartLine}
+            titulo="Preços e histórico"
+            detalhe={!gratis && variacoes.length ? (variacoes.length === 1 ? '1 preço mudou' : `${variacoes.length} preços mudaram`) : undefined}
+            aoTocar={() => router.navigate({ pathname: '/historico', params: !gratis && variacoes.length ? { aba: 'precos' } : {} })}
           />
-          <DivisorSeda />
-          <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="o que gastou e onde" aoTocar={() => setRegistrando(true)} />
-          <DivisorSeda />
-          <LinhaSeda icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
-          <DivisorSeda />
-          <LinhaSeda icone={Receipt} titulo="Nota fiscal" aoTocar={() => setNota(true)} />
           {lista.length ? (
             <>
               <DivisorSeda />
@@ -480,14 +461,12 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </CartaoVidro>
       </SecaoSeda>
 
-      <PersonalizarTela secao="compras" />
-
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
       <JanelaPreco rapido item={pondo} aoFechar={() => setPondo(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
-      <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} />
+      <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} aoNota={() => setNota(true)} />
       <JanelaSeda aberta={escolherLoja} titulo="Mercados" aoFechar={() => setEscolherLoja(false)}>
         <CartaoVidro solido>
           {prevs.map((x, i) => (
@@ -514,7 +493,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   pilulaLinha: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
   comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },

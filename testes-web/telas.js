@@ -18,6 +18,8 @@ const EXEMPLOS = {
   '/casa/morador/[id]': '/casa/morador/ma',
   '/casa/nota/[id]': null, // as anotações vêm da rede
   '/comodo/[id]': '/comodo/cozinha',
+  '/compras/cardapio/[id]': '/compras/cardapio/rc1',
+  '/compras/cardapio/passos/[id]': '/compras/cardapio/passos/rc1',
   '/compras/compra/[id]': '/compras/compra/p1',
   '/compras/lista/[k]': '/compras/lista/Farmácia',
   '/compras/produto/[k]': '/compras/produto/leite',

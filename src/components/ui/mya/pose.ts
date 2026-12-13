@@ -130,3 +130,35 @@ export function comJeito(p: Pose, jeito: JeitoDeMexer, m: MomentoMya, t: number)
   }
   return r;
 }
+
+/* O humor do dia (a energia da Mya, Gus 13/12/2026, DEC-M-172): muda só a cara dela enquanto espera, nunca o sentido dos outros
+   momentos (falando, ela fala como sempre). Nunca triste: com sono os olhos ficam meio fechados; radiante, sorrindo com os olhos.
+   Acordou = como ela sempre foi. As regras de quando cada um vale moram em src/dados/regras/energiaMya.ts. */
+export type HumorMya = 'sonolenta' | 'acordou' | 'animada' | 'radiante' | 'dormindo';
+export function comHumor(p: Pose, humor: HumorMya | null | undefined, m: MomentoMya): Pose {
+  if (!humor || humor === 'acordou' || m !== 'esperando') return p;
+  const r = { ...p };
+  if (humor === 'sonolenta') {
+    r.olhoA = p.olhoA * 0.32;
+    r.ly = p.ly + 3;
+    r.by = p.by + 2;
+    r.luz = p.luz * 0.7;
+  } else if (humor === 'dormindo') {
+    r.olhoA = Math.min(p.olhoA, 2);
+    r.ly = p.ly + 4;
+    r.by = p.by + 3;
+    r.sx = p.sx + 0.02;
+    r.sy = p.sy - 0.03;
+    r.luz = p.luz * 0.45;
+  } else if (humor === 'animada') {
+    r.olhoA = p.olhoA * 1.12;
+    r.olhoL = p.olhoL * 1.15;
+    r.ly = p.ly - 1;
+    r.by = p.by - 2;
+    r.luz = Math.min(1, p.luz + 0.15);
+  } else {
+    r.feliz = Math.max(p.feliz, 1);
+    r.luz = Math.min(1, p.luz + 0.3);
+  }
+  return r;
+}

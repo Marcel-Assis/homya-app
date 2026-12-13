@@ -9,17 +9,23 @@ import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
 import { marcarAvisoDoDia2 } from './diaDois';
-import { aplicarDe, CINCO, colunasDaTarefaPronta, type Caminho, type Divisao, type Origem, type Respostas, type TarefaPronta } from './regras/boasvindas';
+import { aplicarDe, CINCO, colunasDaTarefaPronta, type Caminho, type ContaNova, type Divisao, type Origem, type Respostas, type TarefaPronta } from './regras/boasvindas';
+import { tipoDaConta } from './regras/plano';
 import { mudarNa, telaDe, type Tela } from './regras/telas';
 
 export const chaveMetas = (casa: string) => `homya-metas-${casa}`;
 
+/* o que a entrada em 3 telas cria (12/12/2026): as contas escritas ou tocadas e o que falta comprar */
+export type Extras = { contas?: ContaNova[]; compras?: string[] };
+export type ContaCriada = ContaNova & { id: string };
+export type CasaCriada = { id: string; nome: string; codigo: string | null; contas: ContaCriada[] };
+
 export async function comecarCasa(
   c: Caminho,
   f: { apelido: string; nome: string; codigo: string },
-  r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao },
+  r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao } & Extras,
   eu: string,
-): Promise<{ id: string; nome: string; codigo: string | null } | { erro: string; campo?: 'codigo' }> {
+): Promise<CasaCriada | { erro: string; campo?: 'codigo' }> {
   const q =
     c === 'criar'
       ? supabase.rpc('create_household', {
@@ -48,12 +54,13 @@ export async function comecarCasa(
       : { erro: 'Não deu para criar a casa agora. Tente de novo.' };
   }
   /* quem entrou por convite também vê os primeiros passos (a casa é nova neste aparelho), na ordem padrão */
-  if (c === 'criar') await aplicar(id, r, eu);
+  let contas: ContaCriada[] = [];
+  if (c === 'criar') contas = await aplicar(id, r, eu);
   else await gravar(chaveMetas(id), []);
-  return { id, nome: casa?.name ?? f.nome.trim(), codigo: casa?.invite_code ?? null };
+  return { id, nome: casa?.name ?? f.nome.trim(), codigo: casa?.invite_code ?? null, contas };
 }
 
-async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao }, eu: string) {
+async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; divisao: Divisao } & Extras, eu: string): Promise<ContaCriada[]> {
   const a = aplicarDe(r);
   /* quem fez as boas-vindas no app novo nunca vê o "O que mudou" nem as dicas de quem vem do site (src/dados/regras/dicas.ts) */
   chamarFuncao('mark_guide_done', { p_id: NOVATO }, casa);
@@ -83,10 +90,44 @@ async function aplicar(casa: string, r: Respostas & { tarefas: TarefaPronta[]; d
   if (a.cinco)
     for (const title of CINCO)
       gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
+  /* as contas da entrada nascem da casa e sem dono: a 3ª tela pergunta quem paga cada uma */
+  const contas: ContaCriada[] = (r.contas ?? []).map(x => ({ ...x, id: novoId() }));
+  for (const x of contas)
+    gravarLinha(
+      'bills',
+      { id: x.id },
+      {
+        ins: {
+          household_id: casa,
+          title: x.titulo,
+          private: false,
+          amount: x.valor,
+          variable: x.valor == null,
+          due_day: x.diaVence,
+          category: tipoDaConta(x.titulo),
+          recurring: true,
+          month: null,
+          currency: null,
+          installments: null,
+          start_month: x.inicio,
+          active: true,
+          created_by: eu,
+        },
+      },
+      casa,
+    );
+  for (const title of r.compras ?? [])
+    gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
   void marcarAvisoDoDia2(a.cinco);
   await gravar(chaveMetas(casa), a.metas);
   /* os objetivos também vão para o banco, para a semana com a IA sugerir pelo objetivo (v203); ligada só com o ok da pessoa em Sua semana */
   chamarFuncao('set_semana_ia', { p_ligada: false, p_objetivos: a.metas }, casa);
+  return contas;
+}
+
+/* "Eu pago" na 3ª tela: a conta fica com quem criou a casa */
+export function ficarComAConta(conta: string, casa: string, eu: string) {
+  gravarLinha('bills', { id: conta }, { patch: { assigned_to: eu } }, casa);
 }
 
 /* "Como você conheceu o Homya?" (opcional): uma resposta por pessoa, pela fila; o app não lê de volta (v197) */

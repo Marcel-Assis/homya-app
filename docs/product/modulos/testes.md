@@ -14,53 +14,53 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (166 arquivos, 14552 linhas)
+## Código (192 arquivos, 18754 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `__tests__/homya2-blocos.test.ts` | 1097 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/homya2-blocos.test.ts` | 1099 | Homya 2 — os blocos do conector MCP (supabase/functions/homya-mcp/blocos.ts): |  |
+| `__tests__/mcp-nucleo.test.ts` | 532 | Homya — a camada comum do conector (supabase/functions/homya-mcp/nucleo.ts, lote 1 do MCP ampliado): |  |
+| `__tests__/mcp-casa.test.ts` | 508 | Homya 2 — os blocos da Casa do conector (supabase/functions/homya-mcp/modulos-casa.ts, lote 2B): |  |
+| `__tests__/mcp-pessoal.test.ts` | 495 | Homya 2 — os blocos do lado pessoal do conector (supabase/functions/homya-mcp/modulos-pessoal.ts): |  |
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/planos-pessoais.test.ts` | 469 |  |  |
 | `__tests__/ligacoes.test.tsx` | 457 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
-| `__tests__/h2-chat.test.ts` | 373 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
-| `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
-| `__tests__/fila.test.ts` | 309 | Regras da fila de gravação: |  |
-| `__tests__/contexto.test.ts` | 294 | As ferramentas de contexto (scripts/contexto): |  |
+| `__tests__/h2-chat.test.ts` | 386 | Homya 2 — o chat dentro do app (supabase/functions/homya-mcp/chat.ts): |  |
+| `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
+| `__tests__/tarefas.test.ts` | 336 | Tarefas: |  |
+| `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
+| `__tests__/mcp-novidades.test.ts` | 277 | As novidades de 13/12/2026 no conector e na Mya (thread "Pôr as novidades no conector e na Mya"): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
 | `__tests__/chat-pedido.test.ts` | 245 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
+| `__tests__/mcp-receitas.test.ts` | 196 | Receitas completas no conector e na Mya (DEC-M-170, 13/12/2026): |  |
+| `__tests__/cardapio.test.ts` | 195 | O cardápio da semana (v228, Gus 13/12/2026): |  |
+| `__tests__/resultado-plus.test.ts` | 187 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
+| `__tests__/pets.test.ts` | 185 | Os pets da casa (v229): |  |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
-| `__tests__/resultado-plus.test.ts` | 183 | a prévia do Plus em cada aba (estratégia do Plus, Gus 05/12/2026): |  |
+| `__tests__/dinheiro.test.ts` | 182 | Finanças: |  |
 | `__tests__/mya.test.ts` | 182 | A Mya (docs/product/mya/README.md): |  |
-| `__tests__/cartao-da-ia.test.ts` | 165 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
+| `__tests__/cartao-da-ia.test.ts` | 178 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): |  |
+| `__tests__/p1-somas.test.ts` | 174 | P1 da avaliação (Gus 12/12/2026): |  |
+| `testes-web/dados.js` | 169 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
+| `__tests__/boasvindas.test.ts` | 168 | Boas-vindas: |  |
 | `__tests__/pedidos.test.ts` | 165 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
-| `__tests__/dinheiro.test.ts` | 151 | Finanças: |  |
-| `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
-| `__tests__/plus-dois-planos.test.ts` | 138 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
+| `__tests__/resumo.test.ts` | 146 | O resumo da semana e do mês por regra fixa (P2 da avaliação crítica, 12/12/2026; desenho C-06): |  |
+| `__tests__/dupla.test.ts` | 145 | Fazer um hábito junto (Gus 12/12/2026, DEC-M-121 e DEC-M-122): |  |
+| `__tests__/energiaMya.test.ts` | 144 | A energia da Mya (Gus 13/12/2026, DEC-M-172 a 174): |  |
+| `__tests__/plus-dois-planos.test.ts` | 136 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
-| `testes-web/telas.js` | 123 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
-| `__tests__/analise-habito.test.ts` | 122 | A análise de cada hábito e o painel da semana (Gus 10/12/2026, DEC-M-063): |  |
-| `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
-| `__tests__/liga-mensal.test.ts` | 121 | A liga mensal (Gus, 01/11): |  |
-| `__tests__/analises-detalhe.test.ts` | 119 | As Análises detalhadas (Gus 06/12/2026: |  |
-| `__tests__/redesenho-etapa1.test.ts` | 118 | As regras novas do redesenho da etapa 1 (Gus 10/12/2026, DEC-M-064): |  |
-| `__tests__/compras-registrar.test.ts` | 116 | Registrar compra (o que a pessoa já sabe quanto foi) e preço por mercado. |  |
-| `__tests__/anotar.test.ts` | 115 | O Anotar: |  |
-| `__tests__/guardar.test.ts` | 115 | Guardar e quitar: |  |
-| `__tests__/filmes.test.ts` | 114 | Os Filmes da casa: |  |
-| `__tests__/linhaDoTempo.test.ts` | 110 | A linha do tempo do Hoje (Gus 16/11): |  |
-| `__tests__/tokens.test.ts` | 110 | Tokens: |  |
-| `__tests__/leitura.test.ts` | 107 | Ler só o que mudou: |  |
-| … | | +126 arquivos | |
+| `testes-web/telas.js` | 125 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
+| … | | +152 arquivos | |
 
 ## Testes
 

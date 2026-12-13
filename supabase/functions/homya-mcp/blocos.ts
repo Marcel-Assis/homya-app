@@ -620,22 +620,25 @@ type Conta = { id: string; title: string; amount: number | null; due_day: number
 /** Quem paga a conta: o nome ("você" é a pessoa); a só sua é sua; a da casa sem responsável, null. */
 const quemPaga = (c: Conta, q?: Quem): string | null =>
   c.private ? 'você' : !c.assigned_to ? null : c.assigned_to === q?.eu ? 'você' : q?.nomes.get(c.assigned_to) ?? 'outra pessoa da casa';
-type Pagamento = { bill_id: string; amount: number; paid: boolean | null };
+type Pagamento = { bill_id: string; amount: number; paid: boolean | null; left_unpaid?: boolean | null };
+/** a deixada sem pagar no mês ("Deixar em outubro"): fica na lista, mas não falta pagar nem fica atrasada (deixada do app, pente fino da Finanças) */
+const deixadas = (ps: Pagamento[]) => new Set(ps.filter(p => p.paid === false && !!p.left_unpaid).map(p => p.bill_id));
 const reais = (v: number, moeda: string | null) =>
   (moeda && moeda !== 'BRL' ? moeda + ' ' : 'R$ ') + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem): string {
   if (!contas.length) return `Nenhuma conta cadastrada para ${mes.slice(5, 7)}/${mes.slice(0, 4)}.`;
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
+  const deix = deixadas(pagamentos);
   const linhas = [...contas]
     .sort((a, b) => a.due_day - b.due_day)
     .map(c => {
       const p = pago.get(c.id);
       const valor = p ? reais(Number(p.amount), c.currency) : c.amount !== null ? reais(Number(c.amount), c.currency) + (c.variable ? ' (varia)' : '') : 'sem valor';
       const quem = q ? quemPaga(c, q) : null;
-      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : 'a pagar'}${quem ? ` (paga: ${quem})` : ''}${q ? ` · id ${c.id}` : ''}`;
+      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : deix.has(c.id) ? 'deixada sem pagar' : 'a pagar'}${quem ? ` (paga: ${quem})` : ''}${q ? ` · id ${c.id}` : ''}`;
     });
-  const falta = contas.filter(c => !pago.has(c.id)).length;
+  const falta = contas.filter(c => !pago.has(c.id) && !deix.has(c.id)).length;
   return `Contas de ${mes.slice(5, 7)}/${mes.slice(0, 4)} (${falta} a pagar):\n${linhas.join('\n')}`;
 }
 
@@ -974,11 +977,12 @@ export function estruturaDoDia(dia: string, tarefas: (TarefaLida & { assigned_to
 
 export function estruturaDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem) {
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
+  const deix = deixadas(pagamentos);
   const lista = [...contas].sort((a, b) => a.due_day - b.due_day).map(c => {
     const p = pago.get(c.id);
-    return { id: c.id, titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p, quem_paga: quemPaga(c, q) };
+    return { id: c.id, titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p, deixada: !p && deix.has(c.id), quem_paga: quemPaga(c, q) };
   });
-  return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga).length };
+  return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga && !c.deixada).length };
 }
 
 /** O período dia a dia: as tarefas de cada data e os compromissos que caem nela (anual e de vários dias, como no app). */
@@ -1216,7 +1220,7 @@ FERRAMENTAS.push(
     name: 'ver_plano',
     title: 'Ver o plano do mês',
     description:
-      'O plano do mês da casa (Finanças › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e a verba do mercado. Só leitura.',
+      'O plano do mês da casa (Finanças › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e o limite do mercado (verba_mercado). Só leitura.',
     inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
     outputSchema: obj(
       {
@@ -1234,7 +1238,7 @@ FERRAMENTAS.push(
     description:
       'Muda o plano do mês da casa (vale para todos os meses e para a casa toda). Mande só o que muda: dividir_renda (false = sem plano, guarda a divisão); ' +
       'divisao em % (as três somam 100, ex.: 50/30/20); limite_tipo com limite_valor por mês (0 tira o limite); parte_tipo com parte (em que parte o tipo entra); ' +
-      'verba_mercado (0 tira a verba) com verba_periodo. Confirme com a pessoa antes e mande confirmado=true.',
+      'verba_mercado (o limite do mercado; 0 tira o limite) com verba_periodo. Confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1244,7 +1248,7 @@ FERRAMENTAS.push(
         limite_valor: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais por mês; 0 tira o limite' },
         parte_tipo: { type: 'string', enum: TIPOS_DA_PARTE },
         parte: { type: 'string', enum: Object.keys(PARTE_POR_NOME) },
-        verba_mercado: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais; 0 tira a verba' },
+        verba_mercado: { type: 'number', minimum: 0, maximum: 999999.99, description: 'o limite do mercado, em reais; 0 tira o limite' },
         verba_periodo: { type: 'string', enum: Object.keys(PERIODO_VERBA), default: 'mes' },
         confirmado: CONFIRMADO,
       },
@@ -1300,7 +1304,7 @@ FERRAMENTAS.push(
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
-  { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, quem_paga: SN })), a_pagar: N },
+  { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, deixada: B, quem_paga: SN })), a_pagar: N },
   ['mes', 'contas', 'a_pagar'],
 );
 
@@ -1540,13 +1544,13 @@ export function lerMudarPlano(a: Json, antes: PlanoDinheiro | null, verba: Verba
   let novaVerba: Verba | undefined;
   if (a.verba_mercado !== undefined || a.verba_periodo !== undefined) {
     const v = a.verba_mercado;
-    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'verba_mercado: em reais (0 tira a verba).' };
+    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'verba_mercado: em reais (0 tira o limite).' };
     const per = PERIODO_VERBA[(a.verba_periodo ?? 'mes') as keyof typeof PERIODO_VERBA];
     if (!per) return { erro: 'verba_periodo: viagem, semana, quinzena ou mes.' };
     novaVerba = v > 0 ? { market_budget: centavos(v), market_budget_period: per } : { market_budget: null, market_budget_period: verba.market_budget_period };
-    resumo.push(v > 0 ? `verba do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem verba do mercado');
+    resumo.push(v > 0 ? `limite do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem limite do mercado');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou verba do mercado).' };
+  if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou limite do mercado).' };
   return { ...(mudouPlano ? { plano: m } : {}), ...(novaVerba ? { verba: novaVerba } : {}), resumo };
 }
 
@@ -1605,7 +1609,7 @@ export function textoDoPlano(s: ReturnType<typeof estruturaDoPlano>): string {
       ? `Limites em ${m} (o que já saiu: contas pagas e gastos):\n` +
         s.limites.map(l => `- ${l.tipo}: ${reais(l.ja_saiu, null)} de ${reais(l.limite, null)} (${l.sobra >= 0 ? `ainda dá ${reais(l.sobra, null)}` : `passou ${reais(-l.sobra, null)}`})`).join('\n')
       : 'Nenhum limite por tipo.',
-    s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem verba do mercado.',
+    s.verba_mercado !== null ? `Limite do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem limite do mercado.',
   ].filter(Boolean).join('\n');
 }
 
@@ -2397,7 +2401,7 @@ FERRAMENTAS.push(
   {
     name: 'adicionar_filme',
     title: 'Pôr filme ou série',
-    description: 'Põe um filme ou série em "Para ver" da casa (ja_vi=true vai direto para o que já viu hoje). Não repete o que já está.',
+    description: 'Põe um filme ou série em "Para assistir" da casa (ja_vi=true vai direto para o que já viu hoje). Não repete o que já está.',
     inputSchema: {
       type: 'object',
       properties: { titulo: { type: 'string', maxLength: 120 }, ano: { type: 'integer', minimum: 1888, maximum: 2100 }, ja_vi: SIM_NAO },
@@ -2409,7 +2413,7 @@ FERRAMENTAS.push(
   {
     name: 'marcar_filme_visto',
     title: 'Marcar filme como visto',
-    description: 'Marca um filme ou série como visto hoje (visto=false volta para "Para ver"). Pegue o id em ver_filmes.',
+    description: 'Marca um filme ou série como visto hoje (visto=false volta para a fila de "Para assistir"). Pegue o id em ver_filmes.',
     inputSchema: { type: 'object', properties: { filme_id: { type: 'string' }, visto: { type: 'boolean', default: true } }, required: ['filme_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
@@ -2418,6 +2422,65 @@ FERRAMENTAS.push(
     title: 'Tirar filme',
     description: 'Tira um filme ou série da lista. Só quem pôs tira. Pegue o id em ver_filmes. Confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: { type: 'object', properties: { filme_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['filme_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+  {
+    name: 'ver_receitas',
+    title: 'Ver receitas e cardápio',
+    description: 'As receitas da casa (e as só da pessoa) e o cardápio dos próximos 7 dias (o prato de cada dia e refeição, quem cozinha, se já comeram). ' +
+      'A receita inteira (passo a passo, porções, custo, kcal e macros, o que falta): ver_receita.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'salvar_receita',
+    title: 'Salvar receita',
+    description:
+      'Salva uma receita no Cardápio da semana (em Compras), ou muda uma que já existe (receita_id, de ver_receitas: só o que mandar muda). ' +
+      'itens: o que vai, um por linha, COM a quantidade na frente ("600 g de peito de frango", "1 creme de leite"), com o mesmo nome que a casa compra. ' +
+      'passos: o passo a passo, um passo curto por item, na ordem, com o tempo quando houver ("Refogue a cebola por 3 minutos"). ' +
+      'kcal: de UMA porção (estimativa). Para achar receitas, pode pesquisar; ao trocar um ingrediente, mande a lista de itens inteira de novo. ' +
+      'Por padrão é da casa; so_minha=true só a pessoa vê.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        receita_id: { type: 'string', description: 'para mudar uma receita que já existe' },
+        titulo: { type: 'string', maxLength: 80 },
+        itens: { type: 'array', items: { type: 'string', maxLength: 80 }, minItems: 1, maxItems: 40 },
+        porcoes: { type: 'integer', minimum: 1, maximum: 50 },
+        minutos: { type: 'integer', minimum: 1, maximum: 1440 },
+        kcal: { type: 'integer', minimum: 0, maximum: 5000, description: 'kcal de uma porção' },
+        passos: { type: 'array', items: { type: 'string', maxLength: 300 }, maxItems: 30 },
+        so_minha: SIM_NAO,
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'por_no_cardapio',
+    title: 'Pôr no cardápio',
+    description:
+      'Põe um prato num dia do cardápio (refeicao: jantar, almoco, cafe ou lanche; padrão jantar), pela receita (receita_id) ou só pelo nome (titulo). ' +
+      'Troca o que já estava naquele dia e refeição. Para montar a semana, use fazer_varios ou proponha um por dia.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        refeicao: { type: 'string', enum: ['jantar', 'almoco', 'cafe', 'lanche'] },
+        receita_id: { type: 'string' },
+        titulo: { type: 'string', maxLength: 80 },
+      },
+      required: ['dia'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_receita',
+    title: 'Apagar receita',
+    description: 'Apaga uma receita (os dias do cardápio com ela ficam só com o nome). Pegue o id em ver_receitas. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { receita_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['receita_id', 'confirmado'], additionalProperties: false },
     annotations: DESTRUTIVO,
   },
   {
@@ -2515,6 +2578,7 @@ const saida6: Record<string, Json> = {
   ver_outras_listas: obj({ listas: lista(obj({ lista: S, itens: lista(S) }, ['lista', 'itens'])) }, ['listas']),
   ver_mural: obj({ recados: lista(obj({ id: S, de: S, texto: S, dia: S, seu: B }, ['id', 'texto'])) }, ['recados']),
   ver_filmes: obj({ para_ver: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])), vistos: lista(obj({ id: S, titulo: S, ano: NN, visto_em: SN }, ['id', 'titulo'])) }, ['para_ver', 'vistos']),
+  ver_receitas: obj({ receitas: lista(obj({ id: S, nome: S, itens: lista(S), porcoes: NN, minutos: NN, kcal: NN, so_minha: B, passos: N }, ['id', 'nome'])), cardapio: lista(obj({ dia: S, refeicao: S, prato: S, receita_id: SN, comeram: B }, ['dia', 'refeicao', 'prato'])) }, ['receitas', 'cardapio']),
   ver_remedios: obj({ remedios: lista(obj({ id: S, nome: S, dose: S, horarios: lista(S), dias_da_semana: { type: ['array', 'null'], items: N }, ate: SN, so_minha: B }, ['id', 'nome', 'horarios'])) }, ['remedios']),
   ver_carro: obj({ carros: lista(obj({ id: S, nome: S, abastecimentos: lista(obj({ id: S, dia: S, valor: N, preco_litro: N, combustivel: S, km: NN }, ['id', 'dia', 'valor'])) }, ['id', 'nome'])) }, ['carros']),
 };
@@ -2712,6 +2776,47 @@ export const linhaFilme = (f: { titulo: string; ano: number | null; jaVi: boolea
 export const vistoDoFilme = (visto: boolean, watchedBy: string[] | null, eu: string, hoje: string) =>
   visto ? { watched_on: hoje, watched_by: [...new Set([...(watchedBy ?? []), eu])].slice(0, 12) } : { watched_on: null, watched_by: [], session_at: null };
 
+/* ---------- receita e cardápio (v228): as mesmas regras do app (src/dados/regras/cardapio.ts) ---------- */
+export type NovaReceita = { title?: string; items?: string[]; servings?: number | null; minutes?: number | null; kcal?: number | null; steps?: string | null; private?: boolean };
+const inteiroEntre = (v: unknown, a: number, b: number) => (Number.isInteger(v) && (v as number) >= a && (v as number) <= b ? (v as number) : null);
+/** salvar_receita: só o que veio (para mudar); novo = precisa de nome e do que vai. Os passos viram uma linha cada (o app numera). */
+export function lerReceita(a: Json, novo: boolean): NovaReceita | Erro {
+  const r: NovaReceita = {};
+  if (typeof a.titulo === 'string') {
+    const t = a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!t) return { erro: 'Dê o nome da receita.' };
+    r.title = t;
+  }
+  if (Array.isArray(a.itens)) {
+    const it = a.itens.filter((x): x is string => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean).slice(0, 40);
+    if (!it.length) return { erro: 'Escreva o que vai na receita, um por linha.' };
+    r.items = it;
+  }
+  if ('porcoes' in a) r.servings = inteiroEntre(a.porcoes, 1, 50);
+  if ('minutos' in a) r.minutes = inteiroEntre(a.minutos, 1, 1440);
+  if ('kcal' in a) r.kcal = inteiroEntre(a.kcal, 0, 5000);
+  if (Array.isArray(a.passos)) {
+    const ps = a.passos.filter((x): x is string => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').replace(/^\s*\d{1,2}\s*[.)\-–:]\s*/, '').trim().slice(0, 300)).filter(Boolean).slice(0, 30);
+    r.steps = ps.length ? ps.join('\n').slice(0, 4000) : null;
+  }
+  if (typeof a.so_minha === 'boolean') r.private = a.so_minha;
+  if (novo && (!r.title || !r.items)) return { erro: 'Para salvar uma receita nova, mande o nome (titulo) e o que vai (itens).' };
+  if (!novo && !Object.keys(r).length) return { erro: 'Diga o que mudar na receita.' };
+  return r;
+}
+export const REFEICOES_CARDAPIO = ['jantar', 'almoco', 'cafe', 'lanche'] as const;
+/** por_no_cardapio: o dia (de hoje a 60 dias), a refeição e a receita ou o nome. */
+export function lerPrato(a: Json, hoje: string): { dia: string; refeicao: string; receitaId: string | null; titulo: string | null } | Erro {
+  const dia = typeof a.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.dia) ? a.dia : '';
+  if (!dia) return { erro: 'Mande o dia em AAAA-MM-DD.' };
+  if (dia < somarDias(hoje, -7) || dia > somarDias(hoje, 60)) return { erro: 'O cardápio vai de uma semana atrás até 60 dias para frente.' };
+  const refeicao = typeof a.refeicao === 'string' && (REFEICOES_CARDAPIO as readonly string[]).includes(a.refeicao) ? a.refeicao : 'jantar';
+  const receitaId = lerId(a.receita_id);
+  const titulo = typeof a.titulo === 'string' ? a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80) || null : null;
+  if (!receitaId && !titulo) return { erro: 'Diga a receita (receita_id) ou o nome do prato (titulo).' };
+  return { dia, refeicao, receitaId, titulo };
+}
+
 /* ---------- remédio: as mesmas linhas do app (src/dados/regras/remedios.ts, linhasDoRemedio), uma tarefa por horário ---------- */
 export type NovoRemedio = { nome: string; dose: string; horarios: string[]; semana: number[] | null; inicio: string; ate: string | null; soMinha: boolean };
 export function lerNovoRemedio(a: Json, hoje: string): NovoRemedio | Erro {
@@ -2783,7 +2888,7 @@ export function textoDosRemedios(rs: ReturnType<typeof remediosDe>): string {
 export function lerAbastecer(
   a: Json, hoje: string, carros: { id: string; name: string }[], ultimos: { car_id: string; fuel: string; price: number }[],
 ): { carro: { id: string; name: string }; valor: number; preco: number; fuel: string; km: number | null; cheio: boolean; dia: string } | Erro {
-  if (!carros.length) return { erro: 'A casa não tem carro cadastrado: cadastre em Casa › Carro primeiro.' };
+  if (!carros.length) return { erro: 'A casa não tem carro cadastrado: cadastre o carro no app primeiro.' };
   let carro = carros.length === 1 ? carros[0] : null;
   if (tem(a, 'carro')) {
     const n = texto(a.carro, 60);
@@ -3225,3 +3330,407 @@ FERRAMENTAS.push(
 );
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/* ---------- os pets da casa (v229, Gus 13/12/2026, DEC-M-138): as mesmas regras do app (src/dados/regras/pets.ts) ----------
+   O pet mora na Casa › Pets. Os cuidados são tarefas que se repetem com opts.pet = {p, k}; o gasto do pet é um gasto comum da Finanças
+   (categoria "🐶 Pet") com pet_id; a ração é contada pelo pacote (food_days, food_since). */
+export const TIPOS_DE_PET = ['cao', 'gato', 'passaro', 'peixe', 'roedor', 'outro'] as const;
+export const TIPOS_DE_CUIDADO = ['vacina', 'vermifugo', 'banho', 'pulga', 'consulta', 'unha', 'outro'] as const;
+export const CATEGORIA_DO_PET = '🐶 Pet';
+const NOME_DO_CUIDADO: Record<string, string> = { vacina: 'Vacina', vermifugo: 'Vermífugo', banho: 'Banho', pulga: 'Antipulgas', consulta: 'Consulta', unha: 'Cortar as unhas', outro: 'Cuidado' };
+/** os cuidados de sempre de cada tipo (o "Lembrar de" do Novo pet no app) */
+export function cuidadosDeSempreDoPet(kind: string): { k: string; titulo: string; cada: number; primeiro: number }[] {
+  if (kind === 'cao')
+    return [
+      { k: 'vacina', titulo: 'Vacina V10', cada: 365, primeiro: 7 }, { k: 'vacina', titulo: 'Vacina antirrábica', cada: 365, primeiro: 7 },
+      { k: 'vermifugo', titulo: 'Vermífugo', cada: 90, primeiro: 7 }, { k: 'banho', titulo: 'Banho', cada: 15, primeiro: 0 }, { k: 'pulga', titulo: 'Antipulgas', cada: 30, primeiro: 0 },
+    ];
+  if (kind === 'gato')
+    return [
+      { k: 'vacina', titulo: 'Vacina V4', cada: 365, primeiro: 7 }, { k: 'vacina', titulo: 'Vacina antirrábica', cada: 365, primeiro: 7 },
+      { k: 'vermifugo', titulo: 'Vermífugo', cada: 90, primeiro: 7 }, { k: 'pulga', titulo: 'Antipulgas', cada: 30, primeiro: 0 },
+    ];
+  return [];
+}
+export const tituloDoCuidadoDoPet = (titulo: string, nome: string) => `${titulo.replace(/\s+/g, ' ').trim()} · ${nome.trim()}`.slice(0, 80);
+export type PetLido = { name?: string; kind?: string; birth?: string | null; weight?: number | null; breed?: string | null; private?: boolean };
+/** salvar_pet: só o que veio (para mudar); novo = precisa do nome */
+export function lerPet(a: Json, novo: boolean, hoje: string): PetLido | Erro {
+  const p: PetLido = {};
+  if (typeof a.nome === 'string') {
+    const n = a.nome.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!n) return { erro: 'Diga o nome do pet.' };
+    p.name = n;
+  }
+  if (a.tipo !== undefined) {
+    if (!(TIPOS_DE_PET as readonly string[]).includes(String(a.tipo))) return { erro: `tipo: ${TIPOS_DE_PET.join(', ')}.` };
+    p.kind = String(a.tipo);
+  }
+  if (a.nascimento !== undefined) {
+    const d = typeof a.nascimento === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.nascimento) ? a.nascimento : '';
+    if (a.nascimento !== '' && (!d || d > hoje || d < '1980-01-01')) return { erro: 'nascimento em AAAA-MM-DD, até hoje.' };
+    p.birth = d || null;
+  }
+  if (a.peso_kg !== undefined) {
+    const v = typeof a.peso_kg === 'number' ? a.peso_kg : NaN;
+    if (!(v > 0 && v <= 200)) return { erro: 'peso_kg de 0,1 a 200.' };
+    p.weight = Math.round(v * 100) / 100;
+  }
+  if (typeof a.raca === 'string') p.breed = a.raca.replace(/\s+/g, ' ').trim().slice(0, 60) || null;
+  if (typeof a.so_meu === 'boolean') p.private = a.so_meu;
+  if (novo && !p.name) return { erro: 'Para cadastrar um pet novo, mande o nome.' };
+  if (!novo && !Object.keys(p).length) return { erro: 'Diga o que mudar no pet.' };
+  return p;
+}
+/** criar_cuidado_do_pet: o tipo, o nome, o dia e de quanto em quanto tempo (0 = não repete; até 366 dias, a vacina de todo ano) */
+export function lerCuidadoDoPet(a: Json, hoje: string): { k: string; titulo: string; dia: string; cada: number | null } | Erro {
+  const k = (TIPOS_DE_CUIDADO as readonly string[]).includes(String(a.tipo)) ? String(a.tipo) : 'outro';
+  const titulo = typeof a.titulo === 'string' && a.titulo.trim() ? a.titulo.replace(/\s+/g, ' ').trim().slice(0, 60) : NOME_DO_CUIDADO[k];
+  if (k === 'outro' && !(typeof a.titulo === 'string' && a.titulo.trim())) return { erro: 'Diga o nome do cuidado (titulo).' };
+  const dia = typeof a.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.dia) ? a.dia : hoje;
+  if (dia < somarDias(hoje, -30) || dia > somarDias(hoje, 730)) return { erro: 'O dia vai de 30 dias atrás até 2 anos para frente.' };
+  const cada = a.cada_dias === undefined || a.cada_dias === 0 ? null : Number.isInteger(a.cada_dias) && (a.cada_dias as number) >= 1 && (a.cada_dias as number) <= 366 ? (a.cada_dias as number) : NaN;
+  if (Number.isNaN(cada)) return { erro: 'cada_dias de 1 a 366 (365 = todo ano), ou 0 para não repetir.' };
+  return { k, titulo, dia, cada };
+}
+/** quanto falta da ração (dias até acabar) */
+export const restaDaRacao = (p: { food_days: number | null; food_since: string | null }, hoje: string) =>
+  p.food_days && p.food_since ? Math.round((Date.parse(somarDias(String(p.food_since).slice(0, 10), p.food_days) + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 864e5) : null;
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_pets',
+    title: 'Ver os pets',
+    description: 'Os pets da casa (Casa › Pets): cada um com os cuidados abertos (vacina, vermífugo, banho… com o id da tarefa, o dia e de quanto em quanto tempo), quantos dias falta para a ração acabar e quanto custou no mês.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'salvar_pet',
+    title: 'Cadastrar ou mudar pet',
+    description:
+      'Cadastra um pet da casa (Casa › Pets) ou muda um que já existe (pet_id, de ver_pets: só o que mandar muda). tipo: cao, gato, passaro, peixe, roedor ou outro. ' +
+      'No pet novo, cuidados_de_sempre=true (o padrão para cão e gato) já cria os lembretes comuns (vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e, no cão, banho a cada 15 dias), ' +
+      'que a pessoa ajusta depois. Por padrão é da casa; so_meu=true só a pessoa vê (só no cadastro: depois não muda).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string', description: 'para mudar um pet que já existe' },
+        nome: { type: 'string', maxLength: 40 },
+        tipo: { type: 'string', enum: [...TIPOS_DE_PET] },
+        nascimento: { type: 'string', description: 'AAAA-MM-DD' },
+        peso_kg: { type: 'number', minimum: 0.1, maximum: 200 },
+        raca: { type: 'string', maxLength: 60 },
+        so_meu: SIM_NAO,
+        cuidados_de_sempre: { type: 'boolean', description: 'só no pet novo; padrão true para cão e gato' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'criar_cuidado_do_pet',
+    title: 'Criar cuidado do pet',
+    description:
+      'Cria um cuidado do pet que vira tarefa no Hoje de quem cuida (por padrão, a pessoa): tipo vacina, vermifugo, banho, pulga (antipulgas), consulta, unha ou outro (com titulo). ' +
+      'dia = a próxima vez (AAAA-MM-DD; padrão hoje). cada_dias = de quanto em quanto tempo (365 = todo ano, 90 = a cada 3 meses, 30 = todo mês, 15; 0 = não repete).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string' },
+        tipo: { type: 'string', enum: [...TIPOS_DE_CUIDADO] },
+        titulo: { type: 'string', maxLength: 60, description: 'ex.: "Vacina V10"; padrão o nome do tipo' },
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        cada_dias: { type: 'integer', minimum: 0, maximum: 366 },
+      },
+      required: ['pet_id', 'tipo'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'cuidado_do_pet_feito',
+    title: 'Cuidado do pet feito',
+    description:
+      'Marca um cuidado do pet como feito hoje ("dei banho na Mel", "a Mel tomou a vacina") e, com valor, anota o gasto na Finanças (categoria Pet, pago pela pessoa, ligado ao pet). ' +
+      'Mande tarefa_id (de ver_pets); sem cuidado aberto daquele tipo, mande pet_id e tipo e só o gasto é anotado. Se repete, a próxima já fica marcada.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tarefa_id: { type: 'string' },
+        pet_id: { type: 'string' },
+        tipo: { type: 'string', enum: [...TIPOS_DE_CUIDADO] },
+        valor: { type: 'number', minimum: 0.01, maximum: 100000, description: 'em reais, se a pessoa disse' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'comprei_racao',
+    title: 'Comprei ração',
+    description:
+      'Conta o pacote novo de ração do pet a partir de hoje e, com valor, anota o gasto na Finanças (categoria Pet). dias = quanto um pacote dura (manda na 1ª vez ou se mudou; senão fica o de antes). ' +
+      'nome = como a ração aparece na lista ("Ração Premier 10 kg").',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string' },
+        valor: { type: 'number', minimum: 0.01, maximum: 100000 },
+        dias: { type: 'integer', minimum: 1, maximum: 365 },
+        nome: { type: 'string', maxLength: 60 },
+      },
+      required: ['pet_id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_pet',
+    title: 'Apagar pet',
+    description: 'Apaga um pet e os cuidados dele que ainda não foram feitos (os gastos ficam na Finanças). Pegue o id em ver_pets. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { pet_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['pet_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+FERRAMENTAS.find(f => f.name === 'ver_pets')!.outputSchema = obj(
+  {
+    pets: lista(obj({
+      id: S, nome: S, tipo: S, so_meu: B, racao_acaba_em_dias: NN, gasto_no_mes: N,
+      cuidados: lista(obj({ tarefa_id: S, cuidado: S, tipo: S, dia: S, cada_dias: NN, atrasado: B }, ['tarefa_id', 'cuidado', 'dia'])),
+    }, ['id', 'nome', 'tipo', 'cuidados'])),
+  },
+  ['pets'],
+);
+
+/* ---------- novidades de 13/12/2026 (thread "Pôr as novidades no conector e na Mya") ----------
+   O que entrou no app depois do conector ampliado (PR #470) e faltava nos blocos: o "Comi isto" da dieta com kcal e macros (PR #479),
+   o hábito feito junto com alguém da casa (v224, DEC-M-121), a compra parcelada (expenses.parcela, v217) e a renda em partes
+   (incomes.sources, v217). Os mesmos jeitos de gravar do app, testados em __tests__/homya2-blocos.test.ts. */
+
+/* o que comeu fora do plano da dieta: o mesmo info.x do registro do dia (src/dados/regras/habitos/dieta.ts, EXTRAS_MAX e Extra) */
+export const EXTRAS_DA_DIETA_MAX = 10;
+export type ExtraDaDieta = { id: string; n: string; q: number; u: 'g' | 'ml' | 'un'; k: number; p: number; c: number; g: number };
+const numEntre = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null);
+const um = (v: number) => Math.round(v * 10) / 10;
+export const lerExtrasDoDia = (info: unknown): ExtraDaDieta[] => {
+  const x = info && typeof info === 'object' ? (info as Json).x : null;
+  return Array.isArray(x) ? (x as ExtraDaDieta[]) : [];
+};
+export const lerRefeicoesFeitas = (info: unknown): string[] => {
+  const m = info && typeof info === 'object' ? (info as Json).m : null;
+  return Array.isArray(m) ? (m as string[]) : [];
+};
+/** infoDoDia do app: sem refeição feita nem extra, null (o registro do dia some). */
+export const infoDoDiaDaDieta = (m: string[], x: ExtraDaDieta[]) => (m.length || x.length ? { ...(m.length ? { m } : {}), ...(x.length ? { x } : {}) } : null);
+
+export type AnotarComida = { dia: string; acao: 'por'; extra: ExtraDaDieta } | { dia: string; acao: 'tirar'; nome: string };
+/** anotar_comida: o extra novo (kcal e macros do que comeu, já no total) ou o nome do que sai. Nunca no futuro. */
+export function lerAnotarComida(a: Json, hoje: string, novoId: () => string): AnotarComida | Erro {
+  const dia = lerDia(a.dia, hoje);
+  if (!dia) return { erro: 'Dia no formato AAAA-MM-DD.' };
+  if (dia > hoje) return { erro: 'Só dá para anotar o que já comeu (hoje ou antes).' };
+  if (a.tirar !== undefined) {
+    const nome = texto(a.tirar, 30);
+    return nome ? { dia, acao: 'tirar', nome } : { erro: 'tirar: o nome do que sai, até 30 letras.' };
+  }
+  const n = texto(a.nome, 30);
+  if (!n) return { erro: 'nome: o que comeu, até 30 letras.' };
+  const u = a.unidade === undefined ? 'un' : a.unidade;
+  if (u !== 'g' && u !== 'ml' && u !== 'un') return { erro: 'unidade: g, ml ou un.' };
+  const q = a.quantidade === undefined ? 1 : numEntre(a.quantidade, 0.1, 5000);
+  if (q === null) return { erro: 'quantidade: de 0,1 a 5000.' };
+  const k = numEntre(a.kcal, 0, 5000);
+  if (k === null) return { erro: 'kcal: as calorias do que comeu (estime pela porção), de 0 a 5000.' };
+  const mac: number[] = [];
+  for (const campo of ['proteina', 'carboidrato', 'gordura']) {
+    const v = a[campo] === undefined ? 0 : numEntre(a[campo], 0, 500);
+    if (v === null) return { erro: `${campo}: em gramas, de 0 a 500.` };
+    mac.push(um(v));
+  }
+  return { dia, acao: 'por', extra: { id: novoId(), n, q: um(q), u, k: Math.round(k), p: mac[0], c: mac[1], g: mac[2] } };
+}
+/** tirar: o último extra com esse nome (sem diferença de acento e maiúscula), como o lixinho da lista do dia. */
+export function tirarExtra(x: ExtraDaDieta[], nome: string): ExtraDaDieta[] | null {
+  const k = normalizar(nome);
+  for (let i = x.length - 1; i >= 0; i--) if (normalizar(String(x[i].n)) === k || x[i].id === nome) return [...x.slice(0, i), ...x.slice(i + 1)];
+  return null;
+}
+export const somaDosExtras = (x: ExtraDaDieta[]) => ({
+  kcal: x.reduce((s, e) => s + (Number(e.k) || 0), 0),
+  proteina: um(x.reduce((s, e) => s + (Number(e.p) || 0), 0)),
+  carboidrato: um(x.reduce((s, e) => s + (Number(e.c) || 0), 0)),
+  gordura: um(x.reduce((s, e) => s + (Number(e.g) || 0), 0)),
+});
+export const linhaDoExtra = (e: ExtraDaDieta) =>
+  `${e.n} (${String(e.q).replace('.', ',')} ${e.u}): ${e.k} kcal${e.p || e.c || e.g ? `, P ${e.p} g · C ${e.c} g · G ${e.g} g` : ''}`;
+
+/* a compra parcelada (src/dados/regras/parcelas.ts, os mesmos nomes): um gasto por mês, com expenses.parcela = {g, i, n} */
+export const MAX_VEZES = 120;
+const diasNoMesUtc = (k: string) => new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7), 0)).getUTCDate();
+const somarMesesUtc = (k: string, n: number) => {
+  const d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
+};
+/** o dia da parcela i (1 = o dia da compra): o mesmo dia nos meses seguintes, ou o último dia do mês mais curto */
+export function diaDaParcela(dia: string, i: number): string {
+  const k = somarMesesUtc(`${dia.slice(0, 8)}01`, i - 1);
+  return `${k.slice(0, 8)}${String(Math.min(+dia.slice(8, 10), diasNoMesUtc(k))).padStart(2, '0')}`;
+}
+/** o nome com a parcela, dentro do limite do banco (40) */
+export const nomeDaParcela = (t: string, i: number, n: number) => {
+  const fim = ` (${i}/${n})`;
+  return `${t.slice(0, 40 - fim.length).trim()}${fim}`;
+};
+/** o total dividido, com os centavos que sobram na primeira */
+export function valoresDasParcelas(total: number, n: number): number[] {
+  const base = Math.floor((total * 100) / n) / 100;
+  const resto = centavos(total - base * n);
+  return Array.from({ length: n }, (_, i) => (i === 0 ? centavos(base + resto) : base));
+}
+export const lerParcelaDoGasto = (x: unknown): { g: string; i: number; n: number } | null => {
+  if (!x || typeof x !== 'object') return null;
+  const p = x as Json, i = Number(p.i), n = Number(p.n);
+  return typeof p.g === 'string' && Number.isInteger(i) && Number.isInteger(n) && n >= 2 && i >= 1 && i <= n ? { g: p.g, i, n } : null;
+};
+/** As linhas das parcelas, como o anotarParcelado do app (valor = o total da compra). */
+export function linhasDaCompraParcelada(g: NovoGasto, vezes: number, casa: string, eu: string, grupo: string) {
+  return valoresDasParcelas(g.valor, vezes).map((v, k) => ({
+    ...linhaGasto(g, casa, eu), title: nomeDaParcela(g.titulo, k + 1, vezes), amount: v, day: diaDaParcela(g.dia, k + 1), parcela: { g: grupo, i: k + 1, n: vezes },
+  }));
+}
+export const lerVezes = (v: unknown): number | null | Erro =>
+  v === undefined || v === null || v === 1 ? null : Number.isInteger(v) && (v as number) >= 2 && (v as number) <= MAX_VEZES ? (v as number) : { erro: `vezes: de 2 a ${MAX_VEZES}.` };
+export const PARCELAS_A_APAGAR = ['esta', 'daqui_em_diante', 'todas'] as const;
+
+/* a renda em partes (src/dados/regras/renda.ts, lerFontes): só para mostrar; mudar as partes fica no app */
+export type FonteDaRenda = { nome: string; jeito: 'uma' | 'partes' | 'cai'; partes: { dia: number; valor: number }[]; varia: boolean };
+export function fontesDaRenda(raw: unknown): FonteDaRenda[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(f => f && typeof f === 'object' && typeof (f as Json).nome === 'string' && Array.isArray((f as Json).partes))
+    .map(f => {
+      const x = f as Json;
+      return {
+        nome: String(x.nome).slice(0, 40),
+        jeito: x.jeito === 'partes' || x.jeito === 'cai' ? x.jeito : 'uma',
+        partes: (x.partes as Json[]).slice(0, 6).map(p => ({ dia: Math.min(31, Math.max(1, Math.round(Number(p?.dia) || 1))), valor: centavos(Math.max(0, Number(p?.v) || 0)) })),
+        varia: x.jeito === 'cai' || !!x.varia,
+      };
+    });
+}
+export const textoDasFontes = (fs: FonteDaRenda[]) =>
+  fs.map(f => `${f.nome}: ${f.jeito === 'cai' ? 'quando cair' : f.partes.map(p => `${reais(p.valor, null)} no dia ${p.dia}`).join(' + ')}${f.varia && f.jeito !== 'cai' ? ' (varia)' : ''}`).join('; ');
+
+/* o hábito feito junto (v224): as ações que o app faz pelas funções dupla_* do banco */
+export const ACOES_DA_DUPLA = ['convidar', 'aceitar', 'recusar', 'sair', 'dar_forca'] as const;
+export type AcaoDaDupla = (typeof ACOES_DA_DUPLA)[number];
+export function lerFazerJunto(a: Json): { acao: AcaoDaDupla; dupla: string | null; habito: string | null; com: string | null } | Erro {
+  if (!ACOES_DA_DUPLA.includes(a.acao as AcaoDaDupla)) return { erro: `acao: ${ACOES_DA_DUPLA.join(', ')}.` };
+  const acao = a.acao as AcaoDaDupla;
+  const habito = a.habito_id === undefined ? null : lerId(a.habito_id);
+  if (a.habito_id !== undefined && !habito) return { erro: 'habito_id inválido: pegue o id em ver_habitos.' };
+  if (acao === 'convidar') {
+    const com = texto(a.com, 60);
+    if (!habito) return { erro: 'habito_id: o hábito da pessoa que vai ser feito junto (ver_habitos).' };
+    if (!com) return { erro: 'com: o nome de quem mora na casa.' };
+    return { acao, dupla: null, habito, com };
+  }
+  const dupla = lerId(a.dupla_id);
+  if (!dupla) return { erro: 'dupla_id: pegue o id em ver_habitos (duplas).' };
+  if ((acao === 'sair' || acao === 'recusar') && a.confirmado !== true) return SEM_CONFIRMAR;
+  return { acao, dupla, habito, com: null };
+}
+export type DuplaLida = { id: string; created_by: string; partner: string; goal_a: string; goal_b: string | null; kind: string; title: string; status: string; view_a: unknown; view_b: unknown; cheer_a: string | null; cheer_b: string | null };
+/** A dupla do jeito de quem pergunta: com quem, o estado, e o resumo que a outra pessoa mostra (fez hoje, a evolução dela). */
+export function duplaParaMim(d: DuplaLida, eu: string, nomes: Map<string, string>, hoje: string) {
+  const souA = d.created_by === eu;
+  const outro = souA ? d.partner : d.created_by;
+  const v = (souA ? d.view_b : d.view_a) as Json | null;
+  const valeHoje = !!v && v.q === hoje;
+  return {
+    id: d.id,
+    habito: d.title,
+    com: nomes.get(outro) ?? 'outra pessoa da casa',
+    estado: d.status === 'active' ? 'juntos' : souA ? 'convite mandado' : 'convite recebido',
+    meu_habito_id: souA ? d.goal_a : d.goal_b,
+    outro_fez_hoje: d.status === 'active' && valeHoje ? v!.h === 1 : null,
+    outro_texto: d.status === 'active' && v && typeof v.t === 'string' ? (v.t as string) : null,
+    dei_forca_hoje: (souA ? d.cheer_a : d.cheer_b) === hoje,
+  };
+}
+export const linhaDaDupla = (x: ReturnType<typeof duplaParaMim>) =>
+  `${x.habito} com ${x.com}: ${x.estado}${x.outro_fez_hoje === true ? `, ${x.com} já fez hoje` : x.outro_fez_hoje === false ? `, ${x.com} ainda não fez hoje` : ''}${x.outro_texto ? ` (${x.outro_texto})` : ''} · dupla_id ${x.id}`;
+
+FERRAMENTAS.push(
+  {
+    name: 'anotar_comida',
+    title: 'Anotar o que comeu',
+    description:
+      'Anota na dieta da pessoa o que ela comeu fora do plano (o "Comi isto" do cardápio e o "Fora do plano" da dieta): nome, quantidade com unidade (g, ml ou un) ' +
+      'e as kcal, proteína, carboidrato e gordura do TOTAL que comeu (estime pela porção, ex.: 2 fatias de pizza ≈ 570 kcal, P 24, C 66, G 22). Até 10 por dia. ' +
+      'Comeu um prato de uma receita salva: mande receita_id e porcoes (padrão 1) ou gramas, sem kcal: o Homya conta pela receita. ' +
+      'Para tirar um, mande tirar = o nome (sai o último com esse nome). Dia vazio = hoje; nunca no futuro. Precisa de uma dieta ativa (montar_dieta).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        nome: { type: 'string', maxLength: 30 },
+        quantidade: { type: 'number', minimum: 0.1, maximum: 5000, description: 'padrão 1' },
+        unidade: { type: 'string', enum: ['g', 'ml', 'un'], description: 'padrão un' },
+        kcal: { type: 'integer', minimum: 0, maximum: 5000, description: 'do total que comeu' },
+        proteina: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        carboidrato: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        gordura: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        tirar: { type: 'string', maxLength: 30, description: 'o nome do que sai do dia (no lugar de anotar)' },
+        receita_id: { type: 'string', description: 'comeu desta receita (ver_receitas): kcal e macros saem dela' },
+        porcoes: { type: 'number', minimum: 0.25, maximum: 20, description: 'com receita_id: quantas porções comeu (padrão 1)' },
+        gramas: { type: 'number', minimum: 1, maximum: 3000, description: 'com receita_id: quantos gramas comeu (no lugar de porcoes)' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'fazer_junto',
+    title: 'Fazer hábito junto',
+    description:
+      'O hábito feito junto com alguém da casa (Pessoal › o hábito › Fazer junto): cada um segue com o próprio hábito e vê só se o outro fez, nunca os registros. ' +
+      'convidar (habito_id da pessoa + com = o nome de quem mora na casa; não vale para ciclo nem humor), aceitar (dupla_id e o habito_id do próprio hábito do mesmo tipo; ' +
+      'sem ele, o Homya usa o único que houver), recusar, sair (qualquer um dos dois; nada é apagado) ou dar_forca (uma vez por dia). As duplas e os convites estão em ver_habitos. ' +
+      'Recusar e sair: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        acao: { type: 'string', enum: [...ACOES_DA_DUPLA] },
+        habito_id: { type: 'string' },
+        com: { type: 'string', maxLength: 60, description: 'só no convidar' },
+        dupla_id: { type: 'string', description: 'de ver_habitos' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['acao'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/* a compra parcelada nos blocos de gasto que já existiam (anotar_gasto e apagar_gasto) e as duplas em ver_habitos */
+{
+  const ag = FERRAMENTAS.find(f => f.name === 'anotar_gasto')!;
+  ag.description += ' Compra parcelada (no cartão ou no carnê): vezes = em quantas parcelas e valor = o TOTAL da compra; vira um gasto por mês, no mesmo dia, com "(1/10)" no nome.';
+  (ag.inputSchema.properties as Json).vezes = { type: 'integer', minimum: 2, maximum: MAX_VEZES, description: 'só na compra parcelada' };
+  const ap = FERRAMENTAS.find(f => f.name === 'apagar_gasto')!;
+  ap.description += ' Na parcela de uma compra parcelada, parcelas = esta (só ela), daqui_em_diante (a compra foi devolvida ou quitada antes) ou todas.';
+  (ap.inputSchema.properties as Json).parcelas = { type: 'string', enum: [...PARCELAS_A_APAGAR], description: 'só na parcela; padrão esta' };
+  const vh = FERRAMENTAS.find(f => f.name === 'ver_habitos')!;
+  vh.description = vh.description.replace(' Só leitura.', ' Também as duplas (o hábito feito junto com alguém da casa: com quem, se a pessoa já fez hoje, convites). Só leitura.');
+  ((vh.outputSchema as Json).properties as Json).duplas = lista(obj({ id: S, habito: S, com: S, estado: S, meu_habito_id: SN, outro_fez_hoje: { type: ['boolean', 'null'] }, outro_texto: SN, dei_forca_hoje: B }, ['id', 'habito', 'com', 'estado']));
+  const vr = FERRAMENTAS.find(f => f.name === 'ver_renda')!;
+  vr.description = vr.description.replace(' Só leitura.', ' Com as partes da renda (salário em partes, aluguel, freela), se a pessoa montou em Finanças › Entradas. Só leitura.');
+  ((vr.outputSchema as Json).properties as Json).fontes = lista(obj({ nome: S, jeito: S, partes: lista(obj({ dia: N, valor: N })), varia: B }, ['nome', 'jeito', 'partes']));
+}

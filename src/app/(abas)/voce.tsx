@@ -13,9 +13,12 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Bell, Blocks, CircleHelp, Crown, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
   Palette, Pause, Receipt, Shield, Sparkles, Star, Trash2, UserPlus, Users,
+  HeartPulse,
 } from 'lucide-react-native';
 
-import { CartaoVidro } from '@/components/ui/Seda';
+import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
+import { JanelaSeda } from '@/components/ui/JanelaSeda';
+import { Texto } from '@/components/ui/Texto';
 import { ChaveSeda, DivisorSeda, LinhaSeda, SecaoSeda } from '@/components/ui/SedaLista';
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
@@ -27,8 +30,10 @@ import { useLiberarTudo } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPainel, abrirPrivacidade, useBaixarDados } from '@/components/eu/Conta';
+import { useAceiteSaude } from '@/dados/aceiteSaude';
 import { Avatar } from '@/components/Avatar';
 import { CartaoSuaMya } from '@/components/eu/CartaoSuaMya';
+import { CartaoDoPlus } from '@/components/eu/CartaoDoPlus';
 import { abrirConvite } from '@/dados/convite';
 import { usePrefsAvisos } from '@/dados/equipe';
 import { nomeDoLimite, quemMora, seloDoPlano } from '@/dados/regras/perfilSeda';
@@ -79,7 +84,7 @@ function Cabecalho() {
       <Text style={[s.casa, { color: cores['texto-suave'] }]} numberOfLines={1}>
         {casa.name}
       </Text>
-      {/* sem planos (a web, enquanto o Plus fica escondido e liberado para todos), sem selo */}
+      {/* sem os planos ligados no painel, sem selo */}
       {ligados ? (
       <Pressable
         accessibilityRole="button"
@@ -117,16 +122,31 @@ export default function SeuPerfil() {
   const { eu, dados } = useDados();
   const [okIA, setOkIA] = useState<boolean | null>(null);
   useFocusEffect(useCallback(() => { if (eu) void lerConsentimentoIA(eu).then(setOkIA); }, [eu]));
-  const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir'>('');
+  const [janela, setJanela] = useState<'' | 'senha' | 'fale' | 'excluir' | 'saude'>('');
+  const saude = useAceiteSaude(); // o aceite de dados de saúde (v220, DEC-M-104)
   if (!casa) return null;
   const pausa = pausaDeAgora(pausas, hojeStr());
   const cor = CORES_DA_CASA.find(c => c.id === corDaCasa)?.nome;
   const mensagens = naoVistas(equipe.respostas).length;
 
   return (
-    <Tela titulo="Seu perfil" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
+    <Tela titulo="Ajustes" voltar={['Hoje', '/']} cabecalho={<Cabecalho />}>
       {/* no alto, a Mya (Plus) ou o seu plano com o que já usou do Grátis (Gus, 10/12/2026, print 17-perfil) */}
-      <View style={s.plano}>{plano === 'plus' && comIA ? <CartaoSuaMya /> : <CartaoSeuPlano />}</View>
+      {/* no Plus, o cartão do plano (de onde veio, até quando, quem tem) e a Mya logo abaixo (Gus 12/12/2026, print k3) */}
+      <View style={s.plano}>
+        {plano === 'plus' ? (
+          <>
+            <CartaoDoPlus />
+            <CartaoSuaMya comIA={comIA} />
+          </>
+        ) : (
+          <>
+            <CartaoSeuPlano />
+            {/* a energia da Mya é de todo mundo (DEC-M-172): no Grátis o cartão leva à área dela, sem o uso da Mya no chat */}
+            <CartaoSuaMya comIA={false} />
+          </>
+        )}
+      </View>
 
       <View style={s.secoes}>
       {/* a casa primeiro, com o convite à vista (o que faz o Homya crescer, antes escondido na Casa) */}
@@ -233,6 +253,18 @@ export default function SeuPerfil() {
             <DivisorSeda />
           </>
         ) : null}
+        {/* o aceite de dados de saúde (print s1): só aparece para quem aceitou; desligar tira o aceite e apaga ciclo, humor e remédios */}
+        {saude.aceito ? (
+          <>
+            <LinhaSeda
+              icone={HeartPulse}
+              titulo="Dados de saúde"
+              detalhe="Ciclo, humor e remédios"
+              fim={<ChaveSeda ligado aoMudar={() => setJanela('saude')} rotulo="Dados de saúde" />}
+            />
+            <DivisorSeda />
+          </>
+        ) : null}
         <LinhaSeda icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
         <DivisorSeda />
         {/* a página da privacidade leva aos termos de uso (link no fim dela) */}
@@ -247,7 +279,7 @@ export default function SeuPerfil() {
         <LinhaSeda icone={LogOut} titulo="Sair deste aparelho" aoTocar={sair} />
         <DivisorSeda />
         {/* excluir o cadastro: no fim, longe do resto (Gus 02/11); as lojas pedem que exista dentro do app */}
-        <LinhaSeda icone={Trash2} titulo="Excluir minha conta" aoTocar={() => setJanela('excluir')} />
+        <LinhaSeda icone={Trash2} titulo="Excluir meu cadastro" aoTocar={() => setJanela('excluir')} />
         </CartaoVidro>
       </SecaoSeda>
 
@@ -266,6 +298,12 @@ export default function SeuPerfil() {
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
+      {/* apagar não tem volta: por isso aqui pergunta antes (o resto do app desfaz) */}
+      <JanelaSeda aberta={janela === 'saude'} titulo="Tirar o aceite dos dados de saúde?" aoFechar={() => setJanela('')}>
+        <Texto tom="suave">O Homya apaga o ciclo, o humor e os remédios que você anotou, em todos os aparelhos. Não dá para desfazer.</Texto>
+        <BotaoSeda titulo="Tirar o aceite e apagar" onPress={() => void saude.tirar().then(() => (setJanela(''), aviso('Dados de saúde apagados')))} />
+        <BotaoSeda titulo="Manter como está" contorno onPress={() => setJanela('')} />
+      </JanelaSeda>
     </Tela>
   );
 }
@@ -276,7 +314,7 @@ const s = StyleSheet.create({
   casa: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, minHeight: 32, marginTop: ESPACO_SEDA[3] },
   seloTexto: { fontFamily: FONTE.media, fontSize: tam(14) },
-  plano: { marginTop: ESPACO_SEDA[4] },
+  plano: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
   secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },

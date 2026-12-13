@@ -20,10 +20,11 @@ export const TABELA_PARTES: Record<string, string[]> = {
   shop_aisles: ['secoes'],
   shop_eans: ['eans'],
   store_prices: ['vistos'],
-  expenses: ['gastos'],
+  expenses: ['gastos', 'pets'], // os gastos dos pets (v229) vêm junto com os pets
   incomes: ['rendas'],
   income_extras: ['extras'],
   pockets: ['bolsos'],
+  money_coach: ['coach'],
   house_contribs: ['aportes'],
   bill_shares: ['partes'],
   settlements: ['acertos'],
@@ -38,12 +39,17 @@ export const TABELA_PARTES: Record<string, string[]> = {
   house_votes: ['votos'],
   house_posts: ['recados'],
   duo_missions: ['missoes', 'perfil'],
+  habit_duos: ['duplas'],
   notes: ['notas'],
   movies: ['filmes'],
+  recipes: ['cardapio'], // o cardápio da semana (v228)
+  meals: ['cardapio'],
+  pets: ['pets'], // os pets da casa (v229)
   movie_people: ['pessoasFilmes'],
   templates: ['modelosTarefa'],
   /* não é tabela: preferências da pessoa (get_prefs, get_orders, o plano) */
   perfil: ['perfil'],
+  day_closes: ['perfil'], // os dias fechados (v225) vêm em get_prefs
 };
 export const TODAS_AS_PARTES = [...new Set(Object.values(TABELA_PARTES).flat())];
 
@@ -55,6 +61,7 @@ export const RPC_TABELAS: Record<string, string[]> = {
   remover_morador: ['members', 'tasks', 'bills'], // tirar alguém da casa (v209)
   set_como_conheceu: [], // "Como conheceu" (v197): o app não lê de volta
   set_semana_ia: [], // o ok e os objetivos da semana com a IA (v203): o app não lê de volta
+  set_aceite_saude: ['goals', 'goal_entries', 'tasks', 'completions'], // o aceite de dados de saúde (v220): tirar apaga ciclo, humor e remédios
   finish_purchase: ['shopping_items', 'shopping_templates', 'purchases', 'purchase_items', 'completions', 'tasks'],
   undo_complete: ['tasks', 'completions'],
   approve_completion: ['tasks', 'completions'],
@@ -69,6 +76,11 @@ export const RPC_TABELAS: Record<string, string[]> = {
   duo_cancel: ['duo_missions'],
   duo_claim: ['duo_missions', 'completions'],
   goal_day_add: ['goal_entries'],
+  dupla_convidar: ['habit_duos'], // fazer um hábito junto (v224)
+  dupla_responder: ['habit_duos'],
+  dupla_sair: ['habit_duos'],
+  dupla_mostrar: ['habit_duos'],
+  dupla_forca: ['habit_duos'],
   money_review: ['expenses', 'bills'],
   set_member_access: ['members'],
   set_away: ['perfil'],
@@ -82,9 +94,15 @@ export const RPC_TABELAS: Record<string, string[]> = {
   save_push_subscription: [],
   remove_app_push: [],
   set_morning: [],
+  set_morning_at: [], // a hora do resumo da manhã (v225): o app não lê de volta
+  set_evening: [], // fechar o dia: ligado e a hora (v225)
+  set_house_feed: ['perfil'], // o que a casa faz: meu, tudo ou nada (v225): a linha do Hoje relê
+  close_day: ['perfil'], // fechar o dia (v225): os dias fechados voltam em get_prefs
+  set_mya_day: [], // a energia da Mya do dia (v232): o app guarda a sua e relê get_mya_days sozinho
   set_notify_done: [],
   set_nudges: [],
   set_push_cat: [],
+  mya_guardar_financas: [], // só o aviso da Mya lê (user_state.mya_fin, v221): nada na tela muda
   set_push_prefs: [],
   set_share_prices: [],
 };

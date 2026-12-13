@@ -210,7 +210,7 @@ function descrever(g: Habito, c: Ctx, a: AcaoHabito, mesmos: Habito[]): LeituraH
               : `O Homya não conhece "${x.n}": toque na linha e escreva as kcal.`,
       campos: [
         { k: 'q', rotulo: `Quanto (${x.u === 'un' ? 'unidades' : x.u})`, valor: x.q, decimal: true },
-        { k: 'k', rotulo: 'Kcal', valor: x.k, decimal: false },
+        { k: 'k', rotulo: 'Calorias', valor: x.k, decimal: false },
       ],
       escolhas: qual,
     };

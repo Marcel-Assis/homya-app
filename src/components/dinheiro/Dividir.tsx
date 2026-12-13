@@ -284,7 +284,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             <Texto className="font-semi">{sr && sr.falta > 0.004 ? `Falta ${brl(sr.falta)}` : 'Conta paga'}</Texto>
             <Texto estilo="detalhe" tom="suave">{`de ${semValor ? 'cerca de ' : ''}${brl(total)}`}</Texto>
           </View>
-          <Barra pct={pct} rotulo={`${Math.round(pct * 100)}% pago`} cor={pct >= 1 ? 'success' : 'grafico-1'} />
+          <Barra pct={pct} rotulo={`${Math.floor(pct * 100)}% pago`} cor={pct >= 1 ? 'success' : 'grafico-1'} />
         </View>
       </Grupo>
       <Grupo className="mt-4">

@@ -1,4 +1,4 @@
-/* Seu perfil › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): Sua Mya no alto, o tema em pílulas
+/* Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): Sua Mya no alto, o tema em pílulas
    numa linha só (no lugar da lista com ✓), a cor da casa em bolinhas num cartão, o fundo e o ícone do app. As escolhas e onde valem
    não mudaram: tudo fica só neste aparelho (TemaProvider), Curva e Dobra só no escuro. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';

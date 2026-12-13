@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ClipboardList, Plus, X } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, QuemVe, Texto, useAberta, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
+import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, ChaveQuemVe, Texto, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
 import { novoId } from '@/dados/fila';
@@ -114,7 +114,6 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
 }
 
 function Novo({ aoCriar, doPessoal }: { aoCriar: (id: string) => void; doPessoal?: boolean }) {
-  const lin = useAberta();
   const { dados } = useDados();
   const { criar } = useHabitos();
   const aviso = useAviso();
@@ -135,6 +134,8 @@ function Novo({ aoCriar, doPessoal }: { aoCriar: (id: string) => void; doPessoal
   };
   return (
     <>
+      {/* Quem vê no alto (DEC-M-124) */}
+      {junto ? <ChaveQuemVe soEu={quem === 'eu'} aoMudar={v => setQuem(v ? 'eu' : 'casa')} /> : null}
       <Campo
         rotulo="Nome do projeto"
         value={nome}
@@ -171,12 +172,7 @@ function Novo({ aoCriar, doPessoal }: { aoCriar: (id: string) => void; doPessoal
           {erro.t}
         </Texto>
       ) : null}
-      {junto ? (
-        <Grupo>
-          <QuemVe soEu={quem === 'eu'} aoMudar={v => setQuem(v ? 'eu' : 'casa')} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-        </Grupo>
-      ) : null}
-      <Botao titulo="Criar projeto" onPress={salvar} />
+      <Botao titulo="Criar" onPress={salvar} />
     </>
   );
 }

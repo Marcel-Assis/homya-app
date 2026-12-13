@@ -175,7 +175,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
           <>
             <Grupo
               rotulo="Compartilhar os preços?"
-              nota="Ajudam quem compra na sua cidade a achar o mercado mais barato. Só aparecem quando 2 casas ou mais compraram o mesmo item. A pergunta vem uma vez; dá para mudar em Seu perfil › Privacidade e dados.">
+              nota="Ajudam quem compra na sua cidade a achar o mercado mais barato. Só aparecem quando 2 casas ou mais compraram o mesmo item. A pergunta vem uma vez; dá para mudar em Ajustes › Privacidade e dados.">
               <Linha titulo="Os preços desta e das próximas notas" detalhe="Sem o seu nome e sem o da casa" icone={Receipt} />
             </Grupo>
             <Botao
@@ -206,11 +206,13 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     );
   }
 
+  const mercadoDaNota = lida ? dados.idas.find(c => c.cnpj === lida.cnpj.replace(/\D/g, '') && c.store)?.store : null;
   if (lida)
     return (
       <>
         <Grupo>
-          <Linha titulo="Mercado" valor={`CNPJ ${lida.cnpj}`} />
+          {/* o nome do mercado, não o CNPJ (pente fino de UX, Gus 13/12/2026); sem nome conhecido, a linha não aparece */}
+          {mercadoDaNota ? <Linha titulo="Mercado" valor={mercadoDaNota} /> : null}
           <Linha titulo="Quando" valor={`${lida.dia ? `${p2(lida.dia)}/` : ''}${p2(lida.mes)}/${lida.ano}${lida.uf ? ` · ${lida.uf}` : ''}`} />
           <Linha titulo="Nota" valor={`nº ${lida.num}`} />
           {lida.total ? <Linha titulo="Total da nota" valor={brl(lida.total)} /> : null}
@@ -251,7 +253,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
           <Vazio
             icone={Receipt}
             titulo="Ler o QR da nota"
-            texto={permissao && !permissao.canAskAgain ? 'A câmera está bloqueada para o Homya. Libere nos ajustes do celular, ou cole o link abaixo.' : 'A compra entra com os itens, o peso e o valor de cada um, como saíram no caixa.'}
+            texto={permissao && !permissao.canAskAgain ? 'A câmera está bloqueada para o Homya. Libere nos ajustes do celular, ou cole o link abaixo.' : Platform.OS === 'web' ? 'No site, a compra entra pelo total da nota. Para entrar com cada item, leia a nota pelo app do Homya no celular.' : 'A compra entra com os itens, o peso e o valor de cada um, como saíram no caixa.'}
             botao={permissao && !permissao.canAskAgain ? undefined : { titulo: 'Usar a câmera', aoTocar: () => void pedir() }}
           />
         </Grupo>

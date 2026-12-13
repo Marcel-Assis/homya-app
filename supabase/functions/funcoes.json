@@ -1,7 +1,7 @@
 [
   {
     "slug": "account",
-    "versao": 3,
+    "versao": 4,
     "verify_jwt": true,
     "entrypoint": "index.ts"
   },

@@ -4,12 +4,13 @@ import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
 import type { Database } from './banco.tipos';
-import { desfecho, ehRpc, enfileirar, esperaDaFila, sessaoSemRede, type Linha, type Op } from './fila-regras';
+import { conflitou, desfecho, ehRpc, enfileirar, esperaDaFila, jaTemAMudanca, novoVisto, semComparar, sessaoSemRede, type Linha, type Op, type OpLinha } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean; semArmazenamento: boolean };
 type Ouvinte = (e: Estado) => void;
 type AoRecusar = (op: Op, msg: string) => void;
+type AoConflitar = (op: OpLinha) => void;
 type Fila = {
   uid: string; log: Op[]; pronta: boolean; lendo: Promise<boolean> | null;
   versao: number; salva: number; escrevendo: Promise<boolean> | null;
@@ -22,6 +23,9 @@ let enviando: Fila | null = null;
 let espera: ReturnType<typeof setTimeout> | null = null;
 const ouvintes = new Set<Ouvinte>();
 let aoRecusar: AoRecusar = () => {};
+let aoConflitar: AoConflitar = () => {};
+/* o updated_at que o banco devolveu na última mudança com visto de cada linha (F-027), até a tela reler */
+const ultimoVisto = new Map<string, string>();
 
 const chave = (f: Fila) => 'homya-fila-' + f.uid;
 const estado = (): Estado => ({
@@ -111,6 +115,8 @@ export function ouvirFila(f: Ouvinte) {
   return () => void ouvintes.delete(f);
 }
 export const quandoRecusar = (f: AoRecusar) => { aoRecusar = f; };
+/* F-027: outra pessoa mudou a mesma linha antes (a dela ficou); o aviso oferece "Usar a minha" (usarAMinha) */
+export const quandoConflitar = (f: AoConflitar) => { aoConflitar = f; };
 
 /* A troca é síncrona antes da primeira espera. A leitura tardia pertence à conta
    anterior e não pode substituir a atual. */
@@ -142,9 +148,20 @@ function adicionar(op: Op) {
   agendar();
 }
 
-/* up: a inserção que troca a linha que já existe. */
-export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
-  adicionar({ t, m, ...op, casa, em: new Date().toISOString() });
+/* up: a inserção que troca a linha que já existe. visto: o updated_at que a tela tinha (F-027: avisa se outra pessoa mudou antes). */
+export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string; visto?: string | null }, casa: string | null) {
+  const { visto: v, ...resto } = op;
+  // a última gravação desta pessoa nesta linha já passou e a tela ainda não releu: compara com o updated_at que o banco devolveu
+  // (fica com o mais novo: se a tela já releu uma mudança de outra pessoa, vale a dela). Os dois vêm do banco, no mesmo formato
+  const u = ultimoVisto.get(JSON.stringify([t, m]));
+  // visto null = a tela viu a linha sem updated_at (nunca editada): também compara (IS NULL); undefined = sem comparar
+  const visto = v !== undefined && u && (v === null || new Date(u).getTime() > new Date(v).getTime()) ? u : v;
+  adicionar({ t, m, ...resto, ...(resto.patch && visto !== undefined ? { visto } : {}), casa, em: new Date().toISOString() });
+}
+
+/* "Usar a minha" no aviso do conflito: grava de novo a mesma mudança, sem comparar */
+export function usarAMinha(op: OpLinha) {
+  adicionar(semComparar(op));
 }
 
 export function chamarFuncao(rpc: Funcao, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
@@ -178,7 +195,14 @@ export const novoId = () =>
   globalThis.crypto?.randomUUID?.() ??
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (Number(c) ^ ((Math.random() * 16) >> (Number(c) / 4))).toString(16));
 
-async function mandar(op: Op, token: string) {
+/* a mesma linha mandada de novo (a resposta da 1ª vez se perdeu): a inserção pelo id que o aparelho criou vira "insere se ainda não
+   existe" (ON CONFLICT (id) DO NOTHING). Sem isso, o reenvio de uma conta paga ou de um gasto voltava com "já existe" e a tela
+   avisava "não deu para salvar", e a pessoa marcava de novo (IA-085; P0 da avaliação, 12/12/2026). Outra regra única (a mesma
+   conta no mesmo mês, por exemplo) continua sendo recusa de verdade. Só no reenvio: na 1ª vez, "já existe" é sempre informação. */
+export const reenvioSemDobro = (op: Op, repetida: boolean) =>
+  repetida && !ehRpc(op) && !!op.ins && !op.up && Object.keys(op.m).length === 1 && typeof op.m.id === 'string';
+
+async function mandar(op: Op, token: string, repetida = false) {
   if (ehRpc(op)) {
     const q = solto.rpc(op.rpc, op.args);
     if (op.casa) q.setHeader('x-casa', op.casa);
@@ -186,8 +210,14 @@ async function mandar(op: Op, token: string) {
   }
   const tab = solto.from(op.t);
   let q;
-  if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
+  if (op.ins && reenvioSemDobro(op, repetida)) q = tab.upsert({ ...op.ins, ...op.m }, { onConflict: 'id', ignoreDuplicates: true });
+  else if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
+  // F-027: compara com o updated_at que a tela tinha (também no reenvio: se voltar sem linha, enviar() confere se a mudança já está lá)
+  else if (op.visto !== undefined) {
+    const b = tab.update(op.patch ?? {}).match(op.m);
+    q = (op.visto === null ? b.is('updated_at', null) : b.eq('updated_at', op.visto)).select('updated_at');
+  }
   else q = tab.update(op.patch ?? {}).match(op.m);
   if (op.casa) q.setHeader('x-casa', op.casa);
   return q.setHeader('Authorization', 'Bearer ' + token);
@@ -203,7 +233,9 @@ export async function enviar() {
     if (!await persistir(f)) return;
     while (atual === f && f.log.length && !f.semLogin) {
       // Marca antes da rede; após resposta perdida, não compactar nem desfazer como se nunca tivesse saído.
-      if (!f.log[0].tentada) { f.log[0] = { ...f.log[0], tentada: true }; mudou(f); }
+      // Já marcada antes desta volta = a operação pode ter chegado ao servidor: o reenvio não pode gravar em dobro.
+      const repetida = !!f.log[0].tentada;
+      if (!repetida) { f.log[0] = { ...f.log[0], tentada: true }; mudou(f); }
       if (!await persistir(f) || atual !== f) return;
       const op = f.log[0];
       let r: { error: { message: string } | null; status: number; data?: unknown };
@@ -215,7 +247,16 @@ export async function enviar() {
           f.semLogin = true; avisarDa(f); return;
         }
         // Não deixar o cliente escolher um token de outra conta após a troca de sessão.
-        r = await mandar(op, data.session.access_token);
+        r = await mandar(op, data.session.access_token, repetida);
+        // reenvio sem linha: a 1ª tentativa pode ter gravado (resposta perdida). Se a linha já tem a mudança, não é conflito
+        if (repetida && !r.error && conflitou(op, r.data) && !ehRpc(op)) {
+          const cols = [...new Set([...Object.keys(op.patch ?? {}), 'updated_at'])].join(',');
+          const ql = solto.from(op.t).select(cols).match(op.m).maybeSingle();
+          if (op.casa) ql.setHeader('x-casa', op.casa);
+          const lida = await ql.setHeader('Authorization', 'Bearer ' + data.session.access_token);
+          const linha = lida.data as Record<string, unknown> | null;
+          if (!lida.error && jaTemAMudanca(op.patch, linha)) r = { ...r, data: [{ updated_at: linha?.updated_at ?? null }] };
+        }
       } catch {
         r = { error: { message: 'sem rede' }, status: 0 };
       }
@@ -235,6 +276,14 @@ export async function enviar() {
         f.idReal.set(op.cid, id);
         if (op.min != null) f.log = [{ rpc: 'set_completion_minutes', args: { p_completion_id: id, p_minutes: op.min }, casa: op.casa, em: op.em }, ...f.log];
         f.log = f.log.map(o => ehRpc(o) && o.rpc === 'set_completion_minutes' && o.args.p_completion_id === op.cid ? { ...o, args: { ...o.args, p_completion_id: id } } : o);
+      }
+      // F-027: a linha mudou depois que o aparelho a leu: a mudança de quem gravou antes fica; a releitura traz a versão dela
+      if (d === 'ok' && conflitou(op, r.data)) {
+        if (atual === f && !ehRpc(op)) aoConflitar(op);
+      } else if (d === 'ok' && !ehRpc(op) && op.visto !== undefined) {
+        const novo = (r.data as { updated_at?: string }[] | null)?.[0]?.updated_at;
+        f.log = novoVisto(f.log, op, novo);
+        if (novo) ultimoVisto.set(JSON.stringify([op.t, op.m]), novo);
       }
       // Nunca exibir mensagem de erro de outra conta na sessão atual.
       if (d === 'recusada' && atual === f) aoRecusar(op, r.error?.message ?? '');

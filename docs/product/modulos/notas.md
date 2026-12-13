@@ -33,13 +33,13 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 | `I20` | notas → tarefas | existente | paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela. |
 | `I21` | notas → habitos.estudo | proposta | referência estável; exportação; sem duplicar sessões |
 
-## Código (8 arquivos, 1341 linhas)
+## Código (8 arquivos, 1328 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/casa/Notas.tsx` | 770 | Anotações, como js/notas.js do PWA, numa página (Gus, 25/10), na raiz (/notas): | origemDas, PaginaNotas, PaginaDaNota, LinhaNota |
+| `src/components/casa/Notas.tsx` | 757 | Anotações, como js/notas.js do PWA, numa página (Gus, 25/10), na raiz (/notas): | origemDas, PaginaNotas, PaginaDaNota, LinhaNota |
 | `src/dados/regras/notas.ts` | 272 | As anotações da casa, sem tela e sem rede (testado em __tests__/notas.test.ts), como js/notas.js do PWA. | NOTA_MAX, PASTA_MAX, ITENS_MAX, PASTA_CASA, VENCE_LOGO, VENCE_HOJE, tituloDa, restoDa, itensDa, quandoMudou, separarNota, juntarNota, pastasDe, pastaNova, text… |
 | `src/dados/regras/paginaDaNota.ts` | 168 | A página da NFC-e (consulta pública da Sefaz) lida no próprio celular. | lerPaginaDaNota, proximoEndereco, HTTP_LIBERADO, doGoverno, notaPeloCelular, paginaBloqueada, passoDaPagina |
 | `src/dados/notas.ts` | 101 | As gravações das Anotações, como noteCommit, notearch, notedel e noteto do PWA (js/notas.js): | useNotas |

@@ -1,4 +1,4 @@
-/* Seu perfil › Perfil › Título: tocar já usa, com Desfazer */
+/* Ajustes › Perfil › Título: tocar já usa, com Desfazer */
 import { PaginaTitulo } from '@/components/eu/Perfil';
 import { Tela } from '@/components/ui/Tela';
 

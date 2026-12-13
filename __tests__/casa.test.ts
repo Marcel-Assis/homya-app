@@ -80,7 +80,7 @@ test('Na casa: a votação em que é a sua vez vem primeiro; o que é só seu ou
     ],
   });
   const e = naCasa(c, { compras: [], pagamentos: [], contas: [], recados: [] });
-  expect(e.map(x => x.texto)).toEqual(['Marcel propõe desafio de 300 pts', 'Marcel fez Louça']);
+  expect(e.map(x => x.texto)).toEqual(['Marcel propõe desafio de 300 pts', 'Marcel fez: Louça']);
   expect(e[0].tipo === 'voto' && e[0].minhaVez).toBe(true);
 });
 

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { gravar, ler } from '@/lib/guardado';
 import { aparenciaValida, MYA_PADRAO, type AparenciaMya, type FalarMya } from './partes';
+import type { HumorMya } from './pose';
 
 const CHAVE = 'homya-mya';
 let atual: AparenciaMya = MYA_PADRAO;
@@ -66,5 +67,47 @@ export function useMyaAcesa(): boolean {
     },
     () => acesa,
     () => acesa,
+  );
+}
+
+/* O humor do dia da Mya (a energia, DEC-M-172): quem diz é <EnergiaDaMya /> (components/eu/EnergiaDaMya.tsx), montado uma vez no layout
+   das abas. Sem ele (a entrada, os testes), ela fica como sempre foi (null). Vale em toda Mya que está esperando e não está parada. */
+let humor: HumorMya | null = null;
+const ouvintesDoHumor = new Set<() => void>();
+export function definirHumorMya(v: HumorMya | null) {
+  if (v === humor) return;
+  humor = v;
+  for (const f of ouvintesDoHumor) f();
+}
+export function useHumorMya(): HumorMya | null {
+  return useSyncExternalStore(
+    f => {
+      ouvintesDoHumor.add(f);
+      return () => {
+        ouvintesDoHumor.delete(f);
+      };
+    },
+    () => humor,
+    () => humor,
+  );
+}
+
+/* o pulinho: cada coisa feita que dá energia faz toda Mya à vista dar o pulinho do Pronto (sem aviso por cima do "Desfazer") */
+let pulos = 0;
+const ouvintesDoPulo = new Set<() => void>();
+export function pularMya() {
+  pulos++;
+  for (const f of ouvintesDoPulo) f();
+}
+export function usePulosMya(): number {
+  return useSyncExternalStore(
+    f => {
+      ouvintesDoPulo.add(f);
+      return () => {
+        ouvintesDoPulo.delete(f);
+      };
+    },
+    () => pulos,
+    () => pulos,
   );
 }

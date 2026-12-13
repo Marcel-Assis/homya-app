@@ -60,6 +60,10 @@ describe('fraseDaRecusa', () => {
     expect(fraseDaRecusa('borda ainda não conquistada')).toBe('Não foi salvo: borda ainda não conquistada.');
     expect(fraseDaRecusa('Só um responsável pode mudar as configurações da casa')).toBe('Não foi salvo: só um responsável pode mudar as configurações da casa.');
   });
+  it('duas pessoas marcando a mesma conta no mesmo mês: frase simples, sem "não deu para salvar"', () => {
+    expect(fraseDaRecusa('duplicate key value violates unique constraint "bill_payments_bill_id_month_key"')).toBe('Alguém da casa já marcou essa conta neste mês. A tela agora mostra o que vale.');
+    expect(fraseDaRecusa('sem aceite de dados de saude')).toMatch(/Falta o seu aceite/); // v220: o banco recusa ciclo, humor e remédio sem o aceite
+  });
   it('o erro técnico vira uma frase sem termos internos', () => {
     expect(fraseDaRecusa('new row violates row-level security policy for table "households"')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');
     expect(fraseDaRecusa('')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');
@@ -121,6 +125,7 @@ jest.mock('@/dados/supabase', () => {
     from: (table: string) => ({
       update: (patch: object) => ({ match: (where: object) => req({ table, patch, where }) }),
       insert: (row: object) => req({ table, row }),
+      upsert: (row: object, opts: object) => req({ table, row, upsert: opts }),
     }),
   }};
 });
@@ -304,5 +309,72 @@ describe('R2: fila, sessão e persistência', () => {
     await flush();
     expect(mockGravarFila).toHaveBeenCalledTimes(2);
     expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(2);
+  });
+
+  /* IA-085 (P0 da avaliação, 12/12/2026): a resposta da 1ª vez se perdeu; o reenvio da conta paga ou do gasto não grava em dobro */
+  test('reenvio de inserção pelo id vira "insere se ainda não existe"; a 1ª vez continua inserção comum', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    mockSendFila.mockResolvedValueOnce({ status: 0, error: { message: 'sem rede' } });
+    q.gravarLinha('bill_payments', { id: 'p1' }, { ins: { bill_id: 'b', month: '2026-12-01', paid: true } }, 'a');
+    await q.enviar();
+    await q.enviar();
+    const [primeira, segunda] = mockSendFila.mock.calls.map(([op]) => op);
+    expect(primeira.upsert).toBeUndefined();
+    expect(segunda.upsert).toEqual({ onConflict: 'id', ignoreDuplicates: true });
+    expect(segunda.row).toMatchObject({ id: 'p1', paid: true });
+    expect(pendentes(q).pendentes).toBe(0);
+  });
+  test('reenvioSemDobro só vale para inserção pelo id, nunca para função do banco nem troca de linha', () => {
+    const { reenvioSemDobro } = load();
+    const base = { casa: 'a', em: 'x' };
+    expect(reenvioSemDobro({ ...base, t: 'expenses', m: { id: 'g' }, ins: { amount: 1 } } as Op, true)).toBe(true);
+    expect(reenvioSemDobro({ ...base, t: 'expenses', m: { id: 'g' }, ins: { amount: 1 } } as Op, false)).toBe(false);
+    expect(reenvioSemDobro({ ...base, t: 'expenses', m: { id: 'g' }, patch: { amount: 1 } } as Op, true)).toBe(false);
+    expect(reenvioSemDobro({ ...base, t: 'expenses', m: { id: 'g' }, ins: { amount: 1 }, up: 'id' } as Op, true)).toBe(false);
+    expect(reenvioSemDobro({ ...base, rpc: 'complete_task', args: {} } as Op, true)).toBe(false);
+  });
+});
+
+/* F-027: dois moradores mudando a mesma coisa (P2 da avaliação crítica, 12/12/2026) */
+describe('conflito entre moradores', () => {
+  const { conflitou, novoVisto, semComparar, fraseDoConflito, jaTemAMudanca } = jest.requireActual('../src/dados/fila-regras');
+  const tarefa = (o: Record<string, unknown> = {}) => ({ t: 'tasks', m: { id: 't1' }, casa: 'c', em, patch: { title: 'Lixo' }, visto: '2026-12-12T10:00:00.1+00:00', ...o }) as never;
+  test('a mudança com visto que volta sem linha conflitou; sem visto, ou com a linha, não', () => {
+    expect(conflitou(tarefa(), [])).toBe(true);
+    expect(conflitou(tarefa(), [{ updated_at: 'x' }])).toBe(false);
+    expect(conflitou(tarefa({ visto: undefined }), [])).toBe(false);
+    expect(conflitou(tarefa({ patch: undefined, del: true }), [])).toBe(false);
+    expect(conflitou({ rpc: 'x', args: {}, casa: 'c', em } as never, [])).toBe(false);
+  });
+  test('as próximas mudanças da mesma linha passam a comparar com o updated_at novo; as de outra linha, não', () => {
+    const outra = tarefa({ m: { id: 't2' } });
+    const f = novoVisto([tarefa(), outra], tarefa(), '2026-12-12T10:05:00+00:00');
+    expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:05:00+00:00');
+    expect((f[1] as { visto: string }).visto).toBe('2026-12-12T10:00:00.1+00:00');
+  });
+  test('duas mudanças da mesma linha juntas ficam com o visto da primeira', () => {
+    let f = enfileirar([], tarefa());
+    f = enfileirar(f, tarefa({ patch: { due_date: '2026-12-13' }, visto: '2026-12-12T11:00:00+00:00' }));
+    expect(f).toHaveLength(1);
+    expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:00:00.1+00:00');
+  });
+  test('linha nunca editada (updated_at nulo) também compara', () => {
+    expect(conflitou(tarefa({ visto: null }), [])).toBe(true);
+    const f = novoVisto([tarefa({ visto: null })], tarefa({ visto: null }), '2026-12-12T10:05:00+00:00');
+    expect((f[0] as { visto: string }).visto).toBe('2026-12-12T10:05:00+00:00');
+  });
+  test('reenvio sem linha: se a linha já tem a mudança, foi a própria pessoa (número e data em outro formato contam)', () => {
+    expect(jaTemAMudanca({ title: 'Lixo', amount: 10.5 }, { title: 'Lixo', amount: '10.5', updated_at: 'x' })).toBe(true);
+    expect(jaTemAMudanca({ due_at: '2026-12-13T10:00:00Z' }, { due_at: '2026-12-13T10:00:00+00:00' })).toBe(true);
+    expect(jaTemAMudanca({ title: 'Lixo' }, { title: 'Louça' })).toBe(false);
+    expect(jaTemAMudanca({ title: 'Lixo' }, null)).toBe(false);
+  });
+  test('"Usar a minha" grava sem comparar, e o aviso fala simples', () => {
+    const s = semComparar(Object.assign({}, tarefa() as object, { tentada: true }) as never);
+    expect(s.visto).toBeUndefined();
+    expect(s.tentada).toBeUndefined();
+    expect(s.patch).toEqual({ title: 'Lixo' });
+    expect(fraseDoConflito(tarefa())).toBe('Outra pessoa da casa mudou esta tarefa antes de você. Ficou a versão dela.');
   });
 });

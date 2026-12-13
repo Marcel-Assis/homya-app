@@ -2,7 +2,7 @@
    "Seus hábitos hoje" só com a barra do dia, a linha de cada coisa que a pessoa acompanha com o registro rápido à direita e as folhas
    curtas da comida ("O que você comeu?") e da leitura ("Quantas páginas hoje?"). A água soma um copo na hora, com Desfazer; o treino e
    o sono abrem a página. Nenhuma regra mudou: as gravações são as mesmas da página do hábito (useHabitos, pela fila). */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
@@ -23,22 +23,25 @@ import { segmentos } from '@/dados/regras/hojeSeda';
 import { brl, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { ICONE_HUMOR, iconeDo } from './IconeHabito';
 import { ForaDoPlano } from './Registrar';
+import { RostosDaDupla } from './Dupla';
+import { useDuplas } from '@/dados/duplas';
+import { duplaDoHabito, fraseDoOutro, lados, vistaValida } from '@/dados/regras/habitos/dupla';
 
 /* o traço do Lucide fica com 2 px na tela, seja qual for o tamanho do ícone (como em SedaLista) */
 const traco = (t: number) => (2 * 24) / t;
 
 /* o cartão do alto: "Seus hábitos hoje", quantos em dia e a barra do dia, sem números espalhados */
-export function CartaoHabitosHoje({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
+export function CartaoHabitosHoje({ ativos, c, frase }: { ativos: Habito[]; c: Ctx; frase?: ReactNode }) {
   const { cores } = useSeda();
   const V = voceHoje(ativos, c);
   return (
     <CartaoVidro>
       <View style={e.cabeca}>
-        <Text style={[e.cabecaTexto, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
+        <Text style={[ROTULO_DO_CARTAO, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
         <Text style={[e.cabecaTexto, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">{`${V.feitos} de ${V.total}`}</Text>
       </View>
       <View style={e.barra} accessibilityRole="progressbar" accessibilityLabel={`${V.feitos} de ${V.total} hábitos em dia hoje`} accessibilityValue={{ min: 0, max: V.total, now: V.feitos }}>
@@ -46,6 +49,8 @@ export function CartaoHabitosHoje({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
           <View key={i} style={[e.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
         ))}
       </View>
+      {/* a sua evolução numa frase: você contra você mesmo (DEC-M-126) */}
+      {frase}
     </CartaoVidro>
   );
 }
@@ -72,13 +77,15 @@ export function LinhaDoEspaco({
 }) {
   const { cores } = useSeda();
   const { marcar, definirDia } = useHabitos();
+  const { duplas } = useDuplas();
   const aviso = useAviso();
   const P = progresso(g, c);
   const pode = podeMarcar(g, c);
   const tocar = (r: { texto: string; desfazer?: () => void }) => r.texto && aviso(r.texto, r.desfazer ? { desfazer: r.desfazer } : undefined);
   const dietaHoje = g.kind === 'diet' ? diaDeDieta(cfgDieta(g), c.hoje) : true;
   const toque = toqueDoEspaco(g.kind, dietaHoje);
-  let detalhe = [P.val, P.de ? `de ${P.de}` : ''].filter(Boolean).join(' ');
+  /* sem o "hoje" repetido no fim: a lista já é a de hoje (DEC-M-120) */
+  let detalhe = [P.val, P.de ? `de ${P.de}` : ''].filter(Boolean).join(' ').replace(/ hoje$/, '');
   let acao: Acao | null = null;
 
   if (g.kind === 'water') {
@@ -115,6 +122,14 @@ export function LinhaDoEspaco({
       acao = { icone: Plus, rot: `Anotar o de hoje: ${g.title}`, fn: aoAbrir };
   }
 
+  /* feito junto com alguém da casa (DEC-M-121): os dois rostos ao lado do nome e se o outro já fez hoje, nunca um placar */
+  const D = duplaDoHabito(g, duplas);
+  const outroId = D?.status === 'active' ? lados(D, c.eu).outro : null;
+  const outro = outroId ? c.membros.find(m => m.user_id === outroId) : null;
+  /* a frase do outro entra no lugar do fim "na semana"/"hoje", para caber numa linha */
+  if (D && outro) detalhe = [detalhe?.replace(/ (na|nesta) semana$| hoje$/, ''), fraseDoOutro(outro.display_name.trim().split(/\s+/)[0], g.kind, vistaValida(lados(D, c.eu).vistaDoOutro, c.hoje, g.period))].filter(Boolean).join(' · ');
+  const eu = c.membros.find(m => m.user_id === c.eu)?.display_name ?? 'Você';
+
   const I = iconeDo(g.kind);
   return (
     <View style={e.linha}>
@@ -123,9 +138,12 @@ export function LinhaDoEspaco({
           <I color={cores.texto} size={tam(20)} strokeWidth={traco(tam(20))} />
         </View>
         <View style={e.texto}>
-          <Text style={[e.nome, { color: cores.texto }]} numberOfLines={1}>
-            {g.title}
-          </Text>
+          <View style={e.nomeLinha}>
+            <Text style={[e.nome, { color: cores.texto, flexShrink: 1 }]} numberOfLines={1}>
+              {g.title}
+            </Text>
+            {D && outro ? <RostosDaDupla eu={eu} outro={outro.display_name} tamanho={20} /> : null}
+          </View>
           {detalhe ? (
             <Text style={[e.detalhe, { color: cores['texto-suave'] }]} numberOfLines={1}>
               {detalhe}
@@ -273,6 +291,7 @@ const e = StyleSheet.create({
   caixa: { width: 44, height: 44, borderRadius: tam(14), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   texto: { flex: 1 },
   nome: { fontSize: tam(17), fontFamily: FONTE.media },
+  nomeLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: tam(2) },
   acaoToque: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -tam(4), marginLeft: ESPACO_SEDA[2] },
   acao: { width: tam(38), height: tam(38), borderRadius: tam(19), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

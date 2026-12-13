@@ -1,4 +1,5 @@
-/* Em casa (o estoque, viewShopBank do PWA): cada produto frequente diz se tem, se está acabando ou se acabou. O círculo
+/* Em casa (o estoque, viewShopBank do PWA): cada produto frequente diz se tem, se está acabando ou se acabou. O círculo (à direita,
+   como o check de toda lista: pente fino de UX, Gus 13/12/2026)
    alterna (cheio = tem, metade = acabando, vazio = acabou); "Acabou" já põe na lista, com Desfazer. Com dois ou mais
    acabando, um toque põe todos na lista. Tocar no nome abre o produto: Repetir na lista e Tirar de Em casa. */
 import { useMemo, useState } from 'react';
@@ -85,6 +86,12 @@ function Lista({ abrir, aoNota }: { abrir: (id: string) => void; aoNota: () => v
               const prox = nivel === 2 ? 1 : nivel === 1 ? 0 : 2;
               return (
                 <View key={f.id} className="min-h-toque flex-row items-center">
+                  <Pressable accessibilityRole="button" accessibilityLabel={`${f.title}: abrir`} onPress={() => abrir(f.id)} className="min-h-toque flex-1 justify-center py-2 pl-4 active:bg-accent">
+                    <Texto numberOfLines={1}>{f.title}</Texto>
+                    <Texto estilo="detalhe" tom={naLista ? 'suave' : nivel === 0 ? 'atrasado' : nivel === 1 ? 'atencao' : 'suave'} numberOfLines={1}>
+                      {naLista ? 'Na lista' : nivel < 2 ? NOMES_ESTOQUE[nivel] : f.repeat_days != null ? `Repete: ${nomeRepetirLista(f.repeat_days).toLowerCase()}` : 'Tem'}
+                    </Texto>
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${f.title}: ${naLista ? 'na lista' : NOMES_ESTOQUE[nivel]}. Tocar para marcar ${NOMES_ESTOQUE[prox].toLowerCase()}`}
@@ -92,12 +99,6 @@ function Lista({ abrir, aoNota }: { abrir: (id: string) => void; aoNota: () => v
                     onPress={() => marcar(f, prox)}
                     className="h-12 w-14 items-center justify-center">
                     <Circulo nivel={nivel} naLista={naLista} />
-                  </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${f.title}: abrir`} onPress={() => abrir(f.id)} className="min-h-toque flex-1 justify-center py-2 pr-4 active:bg-accent">
-                    <Texto numberOfLines={1}>{f.title}</Texto>
-                    <Texto estilo="detalhe" tom={naLista ? 'suave' : nivel === 0 ? 'atrasado' : nivel === 1 ? 'atencao' : 'suave'} numberOfLines={1}>
-                      {naLista ? 'Na lista' : nivel < 2 ? NOMES_ESTOQUE[nivel] : f.repeat_days != null ? `Repete: ${nomeRepetirLista(f.repeat_days).toLowerCase()}` : 'Tem'}
-                    </Texto>
                   </Pressable>
                 </View>
               );

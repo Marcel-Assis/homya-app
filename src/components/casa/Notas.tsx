@@ -3,7 +3,7 @@
    partir de 5, o que vence logo no alto, as fixadas, cada pasta e, recolhidas no fim, as arquivadas. A anotação é uma página inteira
    (/nota/[id]) que abre para ler (Gus 02/11, como o Notas do iPhone e o Bear): o título grande, de quem é e quando mudou, o lembrete
    em fichas, o texto com respiro (tópicos e listas numeradas) e as caixinhas, que se marcam ali mesmo; "Editar" no alto abre os
-   campos. Editando (e na nova), "Salvar" numa pílula cheia no alto e no fim dos campos (Gus 02/11: quase tocou no voltar); sair
+   campos. Editando (e na nova), o botão fica só no fim dos campos (sem "Salvar" no alto desde o pente fino de UX, Gus 13/12/2026); sair
    também grava. A de outra pessoa só se lê. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, Users, X, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, AbasSeda, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -223,15 +223,14 @@ export function PaginaDaNota() {
       voltar={['Anotações', { pathname: '/notas', params: { de: o.de } }]}
       aba={o.aba}
       direita={
-        !minha || (!nova && !n0) ? undefined : lendo ? (
+        /* sem "Salvar" no alto (pente fino de UX, Gus 13/12/2026: um jeito só de janela, o botão fica embaixo) */
+        minha && lendo ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${titulo}`} onPress={editar} className="min-h-toque justify-center px-2">
             <Texto estilo="botao" tom="destaque">
               Editar
             </Texto>
           </Pressable>
-        ) : (
-          <Botao pequeno titulo="Salvar" accessibilityLabel={n0 ? 'Salvar as alterações' : 'Salvar a anotação'} onPress={salvarAqui} />
-        )
+        ) : undefined
       }>
       {!nova && !n0 ? (
         <Vazio icone={NotebookPen} titulo="Anotação não encontrada" texto="Ela foi excluída ou você não vê mais. Volte para as anotações." />
@@ -321,28 +320,18 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
         ) : v === 'mine' ? (
           <Vazio
             icone={NotebookPen}
-            titulo="Suas anotações"
-            texto="Guarde ideias, listas e o que quiser lembrar. Só você vê o que está aqui."
+            titulo="Nada anotado ainda"
+            texto="Ideias, listas e o que quiser lembrar. Só você vê o que está aqui."
             botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
           />
         ) : (
-          <>
-            <Vazio
-              icone={NotebookPen}
-              titulo="Nada da casa ainda"
-              texto={varias ? 'Anote o que todos precisam saber, como a senha do Wi-Fi.' : 'Anote o que todos vão precisar saber, como a senha do Wi-Fi. Quem entrar na casa também vê.'}
-              botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
-            />
-            <Fichas
-              rotulo="Modelos"
-              opcoes={modelosEm(notas, 'house')
-                .slice(0, 3)
-                .map(m => [m[0], m[1]] as [string, string])}
-              valor={null}
-              aoTocar={modelo}
-              className="mb-6 justify-center"
-            />
-          </>
+          /* o vazio igual ao do resto do app: ícone, frase com exemplos e um botão, sem pílulas embaixo (Gus 13/12/2026) */
+          <Vazio
+            icone={NotebookPen}
+            titulo="Nada anotado ainda"
+            texto={varias ? 'Senha do Wi-Fi, contatos, o seguro: o que todos precisam saber.' : 'Senha do Wi-Fi, contatos, o seguro: o que todos precisam saber. Quem entrar na casa também vê.'}
+            botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
+          />
         )
       ) : null}
       {modelos.length ? (
@@ -413,7 +402,6 @@ function Edicao({
   aoSair: () => void;
   antes: () => boolean;
 }) {
-  const lin = useAberta();
   const { itens: gravarItens, arquivar, excluir } = useNotas();
   const aviso = useAviso();
   const [novo, setNovo] = useState('');
@@ -431,6 +419,8 @@ function Edicao({
   const vence = lerData(f.vence);
   return (
     <>
+      {/* Quem vê no alto (DEC-M-124) */}
+      <ChaveQuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} />
       <Campo
         rotulo="Título"
         value={f.titulo}
@@ -496,16 +486,13 @@ function Edicao({
       ) : (
         <Botao tipo="texto" icone={ListChecks} titulo="Adicionar lista com caixinhas" className="mb-4 self-start" onPress={() => setF(x => ({ ...x, lista: true }))} />
       )}
-      <Grupo>
-        <QuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-      </Grupo>
       <Grupo rotulo="Mais opções">
         <Linha icone={Bell} titulo="Lembrete" valor={lembrete} aoTocar={() => ir('rem')} />
         <Linha icone={CalendarClock} titulo="Vence em" valor={vence ? diaDoVence(vence) : 'Nunca'} aoTocar={() => ir('vence')} />
         <Linha icone={Folder} titulo="Pasta" valor={f.pasta || 'Nenhuma'} aoTocar={() => ir('pasta')} />
         <LinhaChave icone={Bookmark} titulo="Fixar no topo" ligado={f.fixada} aoMudar={v => setF(x => ({ ...x, fixada: v }))} />
       </Grupo>
-      <Botao titulo={n0 ? 'Salvar' : 'Salvar anotação'} className="mb-6" onPress={aoSalvar} />
+      <Botao titulo={n0 ? 'Salvar' : 'Criar'} className="mb-6" onPress={aoSalvar} />
       {n0 ? (
         <>
           <Grupo nota={n0.archived ? undefined : 'Arquivada, ela sai da lista e fica guardada no fim, em “Arquivadas”.'}>

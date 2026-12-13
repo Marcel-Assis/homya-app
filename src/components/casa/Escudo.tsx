@@ -110,7 +110,7 @@ export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number;
   );
 }
 
-/* a casa dentro da coroa de louros da liga dela (Gus 16/11, no ranking): a coroa inteira em tom claro e as folhas na cor da liga
+/* a casa dentro da coroa de louros da liga dela (Gus 16/11, no ranking): só as folhas na cor da liga (desde 12/12/2026 sem a coroa apagada)
    até onde ela chegou, como no brasão; no lugar do cristal, o avatar da casa (com a borda dela) */
 const RAIO_DA_CASA = 21;
 export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: number; children: ReactElement }) {
@@ -121,7 +121,7 @@ export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: nu
       <View className="absolute inset-0" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48">
           {/* a coroa mais aberta que a do brasão, para a borda da casa caber inteira com um respiro antes das folhas */}
-          <Louros cor={cor} fim={ATE} opacidade={0.28} raio={RAIO_DA_CASA} />
+          {/* só as folhas já conquistadas: a parte apagada, que ainda falta, saiu (Gus 12/12/2026, DEC-M-120) */}
           <Louros cor={cor} fim={fimDaCoroa(liga)} opacidade={1} raio={RAIO_DA_CASA} />
         </Svg>
       </View>

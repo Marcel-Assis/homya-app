@@ -76,6 +76,8 @@ export type Conta = {
   /* a chave Pix ou a linha do boleto (um toque copia na hora de pagar) e quem mais recebe o lembrete do vencimento */
   pay_code?: string | null;
   remind_also?: string[] | null;
+  /* o dia em que a fatura do cartão fecha (v215, IA-021); sem ele, 7 dias antes do vencimento */
+  close_day?: number | null;
 };
 /* left_unpaid (v176): a pessoa deixou o mês sem pagar ("Deixar em outubro"): a conta fica no mês dela, sem seguir como atrasada */
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null; left_unpaid?: boolean | null };

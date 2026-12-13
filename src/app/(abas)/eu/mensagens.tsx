@@ -1,4 +1,4 @@
-/* Seu perfil › Mensagens da equipe: as respostas às suas mensagens. Abrir conta como visto */
+/* Ajustes › Mensagens da equipe: as respostas às suas mensagens. Abrir conta como visto */
 import { useEffect } from 'react';
 
 import { Mensagens } from '@/components/eu/Ajuda';
@@ -12,7 +12,7 @@ export default function Pagina() {
     ver();
   }, [ver]);
   return (
-    <Tela titulo="Mensagens da equipe" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="Mensagens da equipe" voltar={['Ajustes', '/voce']}>
       <Mensagens respostas={equipe.respostas} />
     </Tela>
   );

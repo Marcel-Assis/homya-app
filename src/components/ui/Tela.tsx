@@ -25,7 +25,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { aoPedirTopo, aoRolar, mostrarMais } from "./rolagem";
-import { useNavigation, useRoute, useRouter, type Href } from "expo-router";
+import { useNavigation, usePathname, useRoute, useRouter, type Href } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LARGURA_DO_CONTEUDO, useComputador } from "@/tema/largura";
@@ -41,11 +41,14 @@ import {
 } from "@/lib/caminho";
 
 import { Icone } from "./Icone";
-import { BotaoComoFunciona } from "./Previa";
 import { FundoLuz } from "./FundoLuz";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
 import { SobeComTeclado } from "./Teclado";
+import { CampoMya } from "./CampoMya";
+import { exemplosDaPagina } from "@/dados/regras/myaDasPaginas";
+import { pedirFalaNoChat, pedirFocoNoChat } from "@/dados/focoDoChat";
+import { useIALiberada } from "@/dados/homya2";
 
 /* as abas do menu de baixo (os nomes das rotas) */
 export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "financas";
@@ -57,7 +60,7 @@ type Props = {
   contexto?: string;
   cabecalho?: ReactNode;
   direita?: ReactNode;
-  /* o ? no alto, que reabre o Como funciona da seção (Gus 02/11) */
+  /* não aparece mais (sem o ? no alto, Gus 13/12/2026); fica para as telas que ainda passam */
   ajuda?: () => void;
   voltar?: [string, Href];
   /* a aba onde a página mora (fica acesa no menu); sem ela, vale a lista DENTRO do MenuBrilho */
@@ -79,7 +82,6 @@ export function Tela({
   contexto,
   cabecalho,
   direita,
-  ajuda,
   voltar,
   aba,
   children,
@@ -202,12 +204,10 @@ export function Tela({
             </Texto>
           )}
           {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
+          {/* sem o ? no alto (DEC-M-066; pente fino de consistência, Gus 13/12/2026): o Como funciona abre sozinho na 1ª vez */}
           {direita ??
-            (voltar ? (
-              ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
-            ) : (
+            (voltar ? null : (
               <View className="flex-row items-center gap-2">
-                {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                 <Sino />
                 <VoceTopo />
               </View>
@@ -220,6 +220,7 @@ export function Tela({
             </Texto>
           )}
         </View>
+        <CampoDaPagina />
         <SeloRede />
         {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         {children}
@@ -283,11 +284,8 @@ export function Tela({
             </Pressable>
             <View className="flex-1 flex-row items-center justify-end">
               {direita ??
-                (voltar ? (
-                  ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
-                ) : (
+                (voltar ? null : (
                   <View className="flex-row items-center gap-1">
-                    {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                     <Sino />
                     <VoceTopo />
                   </View>
@@ -301,3 +299,23 @@ export function Tela({
 }
 
 const coluna = { width: "100%", maxWidth: LARGURA_DO_CONTEUDO, alignSelf: "center" } as const;
+
+/* O campo da Mya nas páginas de dentro (Gus 13/12/2026, DEC-M-171): o mesmo das abas, logo abaixo do título, com os exemplos da página
+   (regras/myaDasPaginas.ts). Página fora da lista fica sem campo. O toque abre o chat pronto para escrever (no Grátis o chat mostra o
+   convite do Plus); o microfone, só com a Mya liberada, abre o chat já ouvindo. */
+function CampoDaPagina() {
+  const caminho = usePathname();
+  const router = useRouter();
+  const comIA = useIALiberada();
+  const exemplos = exemplosDaPagina(caminho);
+  if (!exemplos) return null;
+  return (
+    <View className="mb-4">
+      <CampoMya
+        sugestoes={exemplos}
+        aoTocar={() => (pedirFocoNoChat(), router.push("/pedir"))}
+        aoFalar={comIA ? () => (pedirFalaNoChat(), router.push("/pedir")) : undefined}
+      />
+    </View>
+  );
+}

@@ -6,7 +6,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BotaoSeda, JanelaSeda, Mya } from '@/components/ui';
 import { ler, gravar } from '@/lib/guardado';
-import { useComputador } from '@/tema/largura';
 import { tam } from '@/tema/escala';
 import { useSeda } from '@/tema/TemaProvider';
 import { FONTE } from '@/tema/tokens';
@@ -20,8 +19,6 @@ export const EXEMPLOS_DA_IA: [string, string][] = [
 
 export function PecaAoHomya({ comIA }: { comIA: boolean }) {
   const { cores } = useSeda();
-  /* no computador a Mya mora no menu da lateral (src/tema/largura.ts) */
-  const computador = useComputador();
   const [aberta, setAberta] = useState(false);
   useEffect(() => {
     if (!comIA) return;
@@ -41,7 +38,7 @@ export function PecaAoHomya({ comIA }: { comIA: boolean }) {
       <View style={s.mya}>
         <Mya tamanho={tam(120)} />
       </View>
-      <Text style={[s.intro, { color: cores['texto-suave'] }]}>{computador ? 'A Mya, no menu da esquerda, entende frases.' : 'A Mya, no canto de baixo de cada aba, entende frases.'} Ela responde, monta e mostra antes de aplicar.</Text>
+      <Text style={[s.intro, { color: cores['texto-suave'] }]}>O campo “Em que a Mya ajuda hoje?”, no alto de cada aba, entende frases. Ela responde, monta e mostra antes de aplicar.</Text>
       {EXEMPLOS_DA_IA.map(([k, frase], i) => (
         <View key={k} style={[s.ex, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
           <Text style={[s.k, { color: cores['texto-suave'] }]}>{k}</Text>

@@ -29,6 +29,9 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         outros: [['Farmácia', 'Protetor solar', 59.9, null, false], ['Farmácia', 'Dipirona', 12.5, 30, false], ['Farmácia', 'Fio dental', null, null, false], ['Farmácia', 'Vitamina D', 42, 30, true], ['Pet', 'Areia do gato', 34.9, 15, false], ['Presentes', 'Livro para a Ana', null, null, false]]
           .map(([list, title, price, repeat_days, done], k) => ({ id: 'o' + k, list, title, price, link: null, done, done_at: done ? at(9) : null, created_by: uid, repeat_days, repeat_until: null, private: list === 'Presentes', room: null })),
         eans: {},
+        receitas: [{ id: 'rc1', title: 'Strogonoff de frango', items: ['600 g de peito de frango', '1 creme de leite', '1 vidro de champignon', 'Arroz'], servings: 4, minutes: 35, kcal: 520, steps: 'Corte o frango em cubos.\nDoure o frango por 10 minutos.\nJunte o creme de leite e o champignon.', private: false, created_by: uid, created_at: at(8), updated_at: null }],
+        pets: [{ id: 'pt1', household_id: 'c1', name: 'Mel', kind: 'cao', birth: '2022-03-10', weight: 12.5, breed: 'Vira-lata', vet: null, food_name: 'Ração Premier 10 kg', food_days: 40, food_since: ymd(new Date(H.getFullYear(), H.getMonth(), H.getDate() - 37)), food_price: 189.9, private: false, created_by: uid, created_at: at(8), updated_at: null }],
+        pratos: [{ id: 'pr1', day: hoje, meal: 'jantar', recipe_id: 'rc1', title: 'Strogonoff de frango', cook: uid, eaten: false, private: false, created_by: uid, created_at: at(8), updated_at: null }],
       };
       if (dinheiro) {
         const mk = n => { const d = new Date(H.getFullYear(), H.getMonth() + n, 1); return ymd(d); };
@@ -43,10 +46,16 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
           pg('q4', 'a4', ant, 96.3, 'ma', ant.slice(0, 8) + '27'), pg('q5', 'b1', ant, 119.9, uid, ant.slice(0, 8) + '21'), pg('q6', 'a5', ant, 55.9, uid, ant.slice(0, 8) + '25'), pg('q7', 'a6', ant, 189.9, uid, ant.slice(0, 8) + '28')];
         const g = (id, title, amount, dias, category, user_id = uid) => ({ id, user_id, title, amount, category, day: ymd(new Date(H.getFullYear(), H.getMonth(), H.getDate() - dias)), private: false, bill_id: null, created_at: at(9) });
         dados.gastos = [g('g1', 'Padaria', 18.5, 0, '🍽️ Comer fora'), g('g2', 'Uber', 32.4, 1, 'Transporte', 'ma'), g('g3', 'Farmácia', 47.9, 3, 'Saúde'), g('g4', 'iFood', 64, 6, '🍽️ Comer fora', 'ma'), g('g5', 'Cinema', 58, 9, '🎉 Lazer')];
-        dados.rendas = dinheiro === 'semrenda' ? [] : [{ user_id: uid, amount: 6500, shared: true, currency: null, months: {} }, { user_id: 'ma', amount: 5800, shared: true, currency: null, months: {} }];
-        dados.extras = []; dados.aportes = [];
+        dados.rendas = dinheiro === 'semrenda' ? [] : [{ user_id: uid, amount: 3500, shared: true, currency: null, months: {}, sources: [
+          { id: 's1', nome: 'Salário', jeito: 'partes', partes: [{ dia: 5, v: 2000 }, { dia: 20, v: 1100 }], util: true },
+          { id: 's2', nome: 'Aluguel do quarto', jeito: 'uma', partes: [{ dia: 10, v: 400 }] },
+          { id: 's3', nome: 'Freelas', jeito: 'cai', partes: [{ dia: 1, v: 500 }] }] }, { user_id: 'ma', amount: 5800, shared: true, currency: null, months: {} }];
+        dados.extras = [[1, 700], [2, 900], [3, 800]].map(([n, amount]) => ({ id: 'x' + n, user_id: uid, title: 'Freelas', amount, currency: null, month: mk(-n), recurring: false, private: false, source: 's3', created_at: mk(-n) + 'T12:00:00Z' })); dados.aportes = [];
         dados.partes = [{ id: 'sh1', bill_id: 'a2', month: mes, user_id: 'ma', amount: 325, paid_on: mes.slice(0, 8) + '09' }, { id: 'sh2', bill_id: 'a2', month: ant, user_id: uid, amount: 650, paid_on: ant.slice(0, 8) + '10' }];
         dados.gastos[3] = { ...dados.gastos[3], split: true };
+        /* compras parceladas no cartão (Finanças completa, lote 1b): TV 10x com 7 faltando, Celular 6x com 2 faltando */
+        const parc = (gid, nome, n, i0, v) => Array.from({ length: n }, (_, j) => j + 1).filter(i => i >= i0 - 2).map(i => { const m = mk(i - i0); return { id: `${gid}${i}`, user_id: uid, title: `${nome} (${i}/${n})`, amount: v, category: 'Casa', day: m.slice(0, 8) + '08', private: true, bill_id: null, created_at: at(9), parcela: { g: gid, i, n } }; });
+        dados.gastos.push(...parc('tv', 'TV', 10, 4, 150), ...parc('ce', 'Celular', 6, 5, 150), ...parc('ge', 'Geladeira', 12, 6, 170));
         dados.acertos = [];
         dados.membros = [{ user_id: uid, display_name: 'Gus', avatar: null, role: 'adult', pix: 'gus@exemplo.com' }, { user_id: 'ma', display_name: 'Marcel', avatar: null, role: 'adult', pix: '11999990000' }];
         dados.carros = [{ id: 'car', name: 'Gol', active: true, private: false, kind: 'car', budget: 40, budget_unit: 'l', budget_period: 'week', created_by: uid }];
@@ -56,7 +65,10 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         dados.itensCarro.push({ id: 'pneu', car_id: 'car', title: 'Alinhamento e balanceamento', active: true, every_months: 6, every_km: 10000, warn_days: 7, hist: [{ d: dd(60), v: 160 }] });
         dados.cotacaoCasa = null; dados.planoDinheiro = null;
         const ob = (id, title, kind, target, o = {}) => ({ id, title, emoji: null, kind, target, due: null, private: false, contrib: 'all', contributors: [], bill_id: null, status: 'active', created_by: uid, created_at: dd(70) + 'T10:00:00Z', ...o });
-        dados.objetivos = [ob('o1', 'Viagem para o Nordeste', 'save', 8000, { due: ymd(new Date(H.getFullYear() + 1, 6, 31)), bill_id: 'gv' }), ob('o2', 'Reserva de emergência', 'save', 15000, { private: true, contrib: 'me' }), ob('o3', 'Cartão Nubank', 'debt', 3200)];
+        dados.objetivos = [ob('o1', 'Viagem para o Nordeste', 'save', 8000, { due: ymd(new Date(H.getFullYear() + 1, 6, 31)), bill_id: 'gv' }), ob('o2', 'Reserva de emergência', 'save', 15000, { private: true, contrib: 'me' }), ob('o3', 'Cartão Nubank', 'debt', 3200, { cfg: { juros: 12, minimo: 380, dia: 15 } }),
+          ob('o4', 'Empréstimo', 'debt', 2400, { private: true, contrib: 'me', cfg: { juros: 3, minimo: 150, dia: 10 } }), ob('o5', 'Crediário da loja', 'debt', 600, { private: true, contrib: 'me', cfg: { minimo: 100 } })];
+        // Finanças completa: o plano das dívidas (money_coach, v217)
+        dados.coach = { porMes: 1000, ordem: 'juros', checkup: { r: { objetivo: 'dividas', fim: 'cartao', dividas: 'cartao', imprevisto: 'parcelo', anota: 'as-vezes' }, em: '2026-12-12T10:00:00Z' } };
         dados.contas.push(c('gv', 'Guardar: Viagem para o Nordeste', { amount: 600, due_day: 15, category: 'Guardar', start_month: ant }));
         dados.pagamentosGuardar = [pg('gp1', 'gv', ant, 600, uid, ant.slice(0, 8) + '15')]; dados.pagamentos.push(dados.pagamentosGuardar[0]);
         const le = (id, goal_id, user_id, amount, n) => ({ id, goal_id, user_id, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z' });
@@ -94,6 +106,13 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         const e = (id, goal_id, amount, n, o = {}) => ({ id, goal_id, user_id: uid, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z', ...o });
         dados.entradas = [e('w0', 'hw', 1250, 0)];
         for (let i = 1; i < 40; i++) dados.entradas.push(e('w' + i, 'hw', 1500 + (i * 137) % 900, i));
+        /* fazer junto (v224): a Corrida com o Marcel (o resumo dele é só o que ele mostra) e o convite dele para a água */
+        const seg = (H.getDay() + 6) % 7, dsem = Array.from({ length: 7 }, (_, i) => (i > seg ? '-' : i % 3 === 2 ? '0' : '1')).join('');
+        dados.duplas = [
+          { id: 'du1', household_id: 'c1', created_by: uid, partner: 'ma', goal_a: 'hc', goal_b: 'mc', kind: 'run', title: 'Corrida', status: 'active', view_a: null,
+            view_b: { p: 0.6, t: '6 de 10 km', e: '2 km a mais que na semana passada', d: dsem, h: 1, q: hoje }, cheer_a: null, cheer_b: hoje, created_at: dd(20) + 'T10:00:00Z', accepted_at: dd(20) + 'T10:05:00Z' },
+          { id: 'du2', household_id: 'c1', created_by: 'ma', partner: uid, goal_a: 'mw', goal_b: null, kind: 'water', title: 'Beber água', status: 'open', view_a: null, view_b: null, cheer_a: null, cheer_b: null, created_at: dd(0) + 'T09:00:00Z', accepted_at: null },
+        ];
         for (let i = 1; i < 30; i += 1) if (i % 4) dados.entradas.push(e('r' + i, 'hr', 12 + (i * 7) % 20, i, { note: 'b1' }));
         [1, 3, 6, 8, 10, 13, 15, 17, 20, 22].forEach((n, i) => dados.entradas.push(e('c' + n, 'hc', 4 + (i % 3) * 1.5, n, { note: String(26 + i % 4 * 3) })));
         [1, 3, 8, 10].forEach(n => dados.entradas.push(e('g' + n, 'hg', 60 + n, n, { note: 'e1|3|10', info: { s: [[60, 10], [60, 10], [62, 8]] } })));

@@ -15,7 +15,8 @@ const ESTILO = {
 const TOM = {
   normal: 'text-foreground',
   suave: 'text-muted-foreground',
-  destaque: 'text-destaque',
+  /* sem texto colorido (pente fino de consistência, Gus 13/12/2026): o link e o "Editar" ficam na cor do texto; cor só em status */
+  destaque: 'text-foreground',
   feito: 'text-success',
   atencao: 'text-warning',
   atrasado: 'text-destructive',

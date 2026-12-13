@@ -1,4 +1,4 @@
-/* Seu perfil › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
+/* Ajustes › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
    é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. O primeiro é "Sua Mya" (o Seixo na cor da Mya da pessoa, regras/icone.ts iconeDaMya). Os coloridos, no Grátis com os
    planos ligados, levam o selo do Plus e abrem o convite. A grade mostra o H (o padrão, Gus 07/12/2026) e o "homya." escrito com o ponto nas
    cores da casa (ICONES_A_ESCOLHER). Some onde o celular não troca o ícone (web, Expo Go). */
