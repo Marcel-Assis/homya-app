@@ -245,7 +245,7 @@ export default function Eu() {
       </JanelaSeda>
       {/* Editar: cada coisa abre a página dela (lá ficam Editar, Pausar e Apagar); embaixo, acompanhar outra e os pausados */}
       <JanelaSeda aberta={janela === 'editar'} titulo="O que você acompanha" aoFechar={() => setJanela('')}>
-        <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou apagar.</Text>
+        <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou excluir.</Text>
         {linhas([
           ...(A?.aneis ?? []).map(g => ({ k: g.id, icone: iconeDo(g.kind), titulo: g.title, aoTocar: () => abrir(g.id) })),
           { k: 'novo', icone: Plus, titulo: 'Acompanhar outra coisa', aoTocar: () => novo() },

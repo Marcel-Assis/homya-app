@@ -2112,3 +2112,15 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se pedirem a tela sempre acesa, a leitura em voz alta ou vários tempos ao mesmo tempo.
+- id: DEC-M-141
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya: mensagem do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), no pedido dos pentes finos do app'
+  texto: 'A mesma coisa tem sempre o mesmo nome e o mesmo tom no app todo, na Ajuda, nas Novidades e na Mya: "Excluir" para tirar algo, "limite" (não verba), "Chamar alguém para a casa", "Preços e histórico", "Começar compra", hora como 9h ou 15h30, e o uso da Mya em % sem número de pedidos. A Ajuda só aponta para o que existe na tela hoje. Diferença só com motivo escrito ao lado.'
+  modulos:
+  - assistente
+  - transversal
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um nome novo de tela entrar sem passar pela lista de palavras de padroes/interface.md.

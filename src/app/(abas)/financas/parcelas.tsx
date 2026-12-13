@@ -140,7 +140,7 @@ function FormGrupo({ g, aoSalvar, aoApagar }: { g: Grupo; aoSalvar: (titulo: str
       />
       <View style={s.botoes}>
         <BotaoSeda titulo="Salvar" onPress={salvar} />
-        <BotaoSeda titulo="Apagar as parcelas que faltam" contorno onPress={aoApagar} />
+        <BotaoSeda titulo="Excluir as parcelas que faltam" contorno onPress={aoApagar} />
       </View>
     </View>
   );

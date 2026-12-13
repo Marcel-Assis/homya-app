@@ -320,7 +320,7 @@ export default function Casa() {
 
         {/* 8. As páginas da Casa e quem mora */}
         {/* Divisão da semana: está em "Quem fez o quê"; Quem mora: pelos rostos do alto (DEC-M-120). Sozinho, a linha chama alguém */}
-        <MaisDaCasa seda moradores={varias ? undefined : { valor: 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+        <MaisDaCasa seda moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
 
       </View>
 

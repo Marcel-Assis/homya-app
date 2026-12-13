@@ -1216,7 +1216,7 @@ FERRAMENTAS.push(
     name: 'ver_plano',
     title: 'Ver o plano do mês',
     description:
-      'O plano do mês da casa (Finanças › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e a verba do mercado. Só leitura.',
+      'O plano do mês da casa (Finanças › Plano): a divisão da renda em Essencial, Desejos e Guardar, os tipos que mudaram de parte, os limites por tipo com o que já saiu no mês (contas pagas e gastos) e o limite do mercado (verba_mercado). Só leitura.',
     inputSchema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; vazio = mês atual' } }, additionalProperties: false },
     outputSchema: obj(
       {
@@ -1234,7 +1234,7 @@ FERRAMENTAS.push(
     description:
       'Muda o plano do mês da casa (vale para todos os meses e para a casa toda). Mande só o que muda: dividir_renda (false = sem plano, guarda a divisão); ' +
       'divisao em % (as três somam 100, ex.: 50/30/20); limite_tipo com limite_valor por mês (0 tira o limite); parte_tipo com parte (em que parte o tipo entra); ' +
-      'verba_mercado (0 tira a verba) com verba_periodo. Confirme com a pessoa antes e mande confirmado=true.',
+      'verba_mercado (o limite do mercado; 0 tira o limite) com verba_periodo. Confirme com a pessoa antes e mande confirmado=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1244,7 +1244,7 @@ FERRAMENTAS.push(
         limite_valor: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais por mês; 0 tira o limite' },
         parte_tipo: { type: 'string', enum: TIPOS_DA_PARTE },
         parte: { type: 'string', enum: Object.keys(PARTE_POR_NOME) },
-        verba_mercado: { type: 'number', minimum: 0, maximum: 999999.99, description: 'em reais; 0 tira a verba' },
+        verba_mercado: { type: 'number', minimum: 0, maximum: 999999.99, description: 'o limite do mercado, em reais; 0 tira o limite' },
         verba_periodo: { type: 'string', enum: Object.keys(PERIODO_VERBA), default: 'mes' },
         confirmado: CONFIRMADO,
       },
@@ -1540,13 +1540,13 @@ export function lerMudarPlano(a: Json, antes: PlanoDinheiro | null, verba: Verba
   let novaVerba: Verba | undefined;
   if (a.verba_mercado !== undefined || a.verba_periodo !== undefined) {
     const v = a.verba_mercado;
-    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'verba_mercado: em reais (0 tira a verba).' };
+    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1_000_000)) return { erro: 'verba_mercado: em reais (0 tira o limite).' };
     const per = PERIODO_VERBA[(a.verba_periodo ?? 'mes') as keyof typeof PERIODO_VERBA];
     if (!per) return { erro: 'verba_periodo: viagem, semana, quinzena ou mes.' };
     novaVerba = v > 0 ? { market_budget: centavos(v), market_budget_period: per } : { market_budget: null, market_budget_period: verba.market_budget_period };
-    resumo.push(v > 0 ? `verba do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem verba do mercado');
+    resumo.push(v > 0 ? `limite do mercado ${reais(centavos(v), null)} por ${NOME_DO_PERIODO[(a.verba_periodo ?? 'mes') as string]}` : 'sem limite do mercado');
   }
-  if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou verba do mercado).' };
+  if (!resumo.length) return { erro: 'Diga o que mudar (divisao, dividir_renda, limite, parte ou limite do mercado).' };
   return { ...(mudouPlano ? { plano: m } : {}), ...(novaVerba ? { verba: novaVerba } : {}), resumo };
 }
 
@@ -1605,7 +1605,7 @@ export function textoDoPlano(s: ReturnType<typeof estruturaDoPlano>): string {
       ? `Limites em ${m} (o que já saiu: contas pagas e gastos):\n` +
         s.limites.map(l => `- ${l.tipo}: ${reais(l.ja_saiu, null)} de ${reais(l.limite, null)} (${l.sobra >= 0 ? `ainda dá ${reais(l.sobra, null)}` : `passou ${reais(-l.sobra, null)}`})`).join('\n')
       : 'Nenhum limite por tipo.',
-    s.verba_mercado !== null ? `Verba do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem verba do mercado.',
+    s.verba_mercado !== null ? `Limite do mercado: ${reais(s.verba_mercado, null)} por ${NOME_DO_PERIODO[s.verba_periodo ?? 'mes']}.` : 'Sem limite do mercado.',
   ].filter(Boolean).join('\n');
 }
 
@@ -2397,7 +2397,7 @@ FERRAMENTAS.push(
   {
     name: 'adicionar_filme',
     title: 'Pôr filme ou série',
-    description: 'Põe um filme ou série em "Para ver" da casa (ja_vi=true vai direto para o que já viu hoje). Não repete o que já está.',
+    description: 'Põe um filme ou série em "Para assistir" da casa (ja_vi=true vai direto para o que já viu hoje). Não repete o que já está.',
     inputSchema: {
       type: 'object',
       properties: { titulo: { type: 'string', maxLength: 120 }, ano: { type: 'integer', minimum: 1888, maximum: 2100 }, ja_vi: SIM_NAO },
@@ -2409,7 +2409,7 @@ FERRAMENTAS.push(
   {
     name: 'marcar_filme_visto',
     title: 'Marcar filme como visto',
-    description: 'Marca um filme ou série como visto hoje (visto=false volta para "Para ver"). Pegue o id em ver_filmes.',
+    description: 'Marca um filme ou série como visto hoje (visto=false volta para a fila de "Para assistir"). Pegue o id em ver_filmes.',
     inputSchema: { type: 'object', properties: { filme_id: { type: 'string' }, visto: { type: 'boolean', default: true } }, required: ['filme_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
@@ -2883,7 +2883,7 @@ export function textoDosRemedios(rs: ReturnType<typeof remediosDe>): string {
 export function lerAbastecer(
   a: Json, hoje: string, carros: { id: string; name: string }[], ultimos: { car_id: string; fuel: string; price: number }[],
 ): { carro: { id: string; name: string }; valor: number; preco: number; fuel: string; km: number | null; cheio: boolean; dia: string } | Erro {
-  if (!carros.length) return { erro: 'A casa não tem carro cadastrado: cadastre em Casa › Carro primeiro.' };
+  if (!carros.length) return { erro: 'A casa não tem carro cadastrado: cadastre o carro no app primeiro.' };
   let carro = carros.length === 1 ? carros[0] : null;
   if (tem(a, 'carro')) {
     const n = texto(a.carro, 60);

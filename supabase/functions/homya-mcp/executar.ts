@@ -974,7 +974,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if ("erro" in r) return texto(r.erro, true);
       const { data: antes } = await c.db.from("incomes").select("shared,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
       // a renda em dólar ou euro fica no app: a IA fala em reais e não grava reais numa renda de outra moeda
-      if (antes?.currency && antes.currency !== "BRL") return texto(`A sua renda está em ${antes.currency}: mude em Dinheiro › Sua renda, no app.`, true);
+      if (antes?.currency && antes.currency !== "BRL") return texto(`A sua renda está em ${antes.currency}: mude em Finanças › Entradas, no app.`, true);
       const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString() };
       const { error } = await c.db.from("incomes").upsert(linha, { onConflict: "household_id,user_id" });
       if (error) return texto("O Homya recusou mudar a renda.", true);
@@ -1052,7 +1052,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const fs = (data ?? []).map(m => ({ id: m.id as string, titulo: m.title as string, ano: (m.year as number | null) ?? null, visto_em: m.watched_on ? String(m.watched_on).slice(0, 10) : null }));
       const querem = fs.filter(f => !f.visto_em), vistos = fs.filter(f => f.visto_em).slice(0, 10);
       return dados(
-        `Para ver (${querem.length}): ${querem.map(f => `${f.titulo}${f.ano ? ` (${f.ano})` : ""} · id ${f.id}`).join("; ") || "nada"}.\nVistos por último: ${vistos.map(f => `${f.titulo} · id ${f.id}`).join("; ") || "nenhum"}.`,
+        `Na fila (${querem.length}): ${querem.map(f => `${f.titulo}${f.ano ? ` (${f.ano})` : ""} · id ${f.id}`).join("; ") || "nada"}.\nAssistidos por último: ${vistos.map(f => `${f.titulo} · id ${f.id}`).join("; ") || "nenhum"}.`,
         { para_ver: querem, vistos },
       );
     }
@@ -1061,11 +1061,11 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if ("erro" in f) return texto(f.erro, true);
       const { data: ms } = await c.db.from("movies").select("id,title,year,watched_on").eq("household_id", c.casa).limit(1000);
       const ja = acharPorNome(f.titulo, (ms ?? []) as { id: string; title: string; year: number | null; watched_on: string | null }[]).find(m => !f.ano || !m.year || m.year === f.ano);
-      if (ja) return texto(`"${ja.title}" já está ${ja.watched_on ? "entre os vistos" : "em Para ver"}. id ${ja.id}`);
+      if (ja) return texto(`"${ja.title}" já está ${ja.watched_on ? "entre os assistidos" : "em Para assistir"}. id ${ja.id}`);
       const { data, error } = await c.db.from("movies").insert(linhaFilme(f, c.casa, c.eu, c.hoje)).select("id").single();
       if (error) return texto("O Homya recusou o filme.", true);
-      await registrar(c, nome, `Pôs "${f.titulo}" em ${f.jaVi ? "vistos" : "Para ver"}`, "movies", data.id);
-      return texto(`"${f.titulo}"${f.ano ? ` (${f.ano})` : ""} ${f.jaVi ? "entrou nos vistos" : "está em Para ver"}.`);
+      await registrar(c, nome, `Pôs "${f.titulo}" em Para assistir${f.jaVi ? ", já assistido" : ""}`, "movies", data.id);
+      return texto(`"${f.titulo}"${f.ano ? ` (${f.ano})` : ""} ${f.jaVi ? "entrou em Para assistir, já assistido" : "está em Para assistir"}.`);
     }
     case "marcar_filme_visto": {
       const id = lerId(a.filme_id);
@@ -1075,8 +1075,8 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const visto = a.visto !== false;
       const { data, error } = await c.db.from("movies").update(vistoDoFilme(visto, m.watched_by as string[] | null, c.eu, c.hoje)).eq("id", id).select("id");
       if (error || !data?.length) return texto("O Homya recusou.", true);
-      await registrar(c, nome, `${visto ? "Viu" : "Voltou para Para ver"} "${m.title}"`, "movies", id);
-      return texto(visto ? `"${m.title}" marcado como visto.` : `"${m.title}" voltou para Para ver.`);
+      await registrar(c, nome, `${visto ? "Assistiu" : "Voltou para a fila"} "${m.title}"`, "movies", id);
+      return texto(visto ? `"${m.title}" marcado como já assistido.` : `"${m.title}" voltou para a fila de Para assistir.`);
     }
     case "apagar_filme": {
       const id = lerApagar(a, "filme_id");
@@ -1213,7 +1213,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "ver_carro": {
       const { data: cs, error } = await c.db.from("cars").select("id,name,kind").eq("household_id", c.casa).eq("active", true).limit(10);
       if (error) return texto("Não deu para ler o carro agora.", true);
-      if (!cs?.length) return dados("A casa não tem carro cadastrado (Casa › Carro).", { carros: [] });
+      if (!cs?.length) return dados("A casa não tem carro cadastrado no app.", { carros: [] });
       const { data: ls } = await c.db.from("fuel_logs").select("id,car_id,amount,price,fuel,km,on_day,full_tank").eq("household_id", c.casa).order("on_day", { ascending: false }).limit(30);
       const carros = cs.map(x => ({
         id: x.id as string, nome: x.name as string,
