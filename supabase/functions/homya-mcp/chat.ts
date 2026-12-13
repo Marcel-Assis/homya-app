@@ -472,7 +472,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'criar_cuidado_do_pet': return `Lembrar ${q(a.titulo ?? ({ vacina: 'Vacina', vermifugo: 'Vermífugo', banho: 'Banho', pulga: 'Antipulgas', consulta: 'Consulta', unha: 'Unhas' } as Record<string, string>)[String(a.tipo)] ?? 'o cuidado')}${o ? ' de' + o : ''}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.cada_dias ? `, a cada ${a.cada_dias} dias` : ''}`;
       case 'cuidado_do_pet_feito': return `Marcar${o ? o : ' o cuidado'} feito${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
       case 'comprei_racao': return `Contar a ração nova${o ? ' de' + o : ''}${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
-      case 'apagar_pet': return alvo ? `Tirar${o} dos pets` : 'Tirar um pet';
+      case 'apagar_pet': return alvo ? `Excluir${o} dos pets` : 'Excluir um pet';
       case 'apagar_receita': return alvo ? `Excluir a receita${o}` : 'Excluir uma receita';
       case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).map(horaBr).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
       case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
