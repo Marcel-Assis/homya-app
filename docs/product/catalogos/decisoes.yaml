@@ -2070,3 +2070,13 @@ decisoes:
   - operacao
   estado: aprovada pelo proprietário
   revisar_quando: Se outros admins precisarem testar a Liga na casa de outra pessoa, ou se os pontos de teste atrapalharem o grupo de casas de verdade.
+- id: DEC-M-130
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya, 08:34Z: "a mya está sugerindo o mesmo balao todas as vezes que entro no app" e 08:35Z: "apenas uma sugestao por dia"'
+  texto: 'O balão da Mya mostra apenas uma sugestão por dia, no app todo: depois que ele aparece numa aba, nenhum balão volta até o dia seguinte, em aba nenhuma (rolar a tela só o tira da frente enquanto rola, DEC-M-085). Cada dia traz outra ideia: a que já apareceu vai para o fim da fila por 7 dias e só volta antes se não houver outra.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a pessoa usar menos a Mya porque vê poucas ideias, ou pedir mais de uma por dia.

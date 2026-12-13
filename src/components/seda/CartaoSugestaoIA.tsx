@@ -3,7 +3,7 @@
    enviado e a ideia sai (não volta por 30 dias; no balão, nenhuma outra aparece na aba até amanhã). "Agora não" esconde aquele caso por 30 dias, só neste aparelho, sem dizer o prazo na tela
    (Gus 12/12/2026: "volta daqui a 30 dias" não fazia sentido para a pessoa). No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
    do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -22,7 +22,7 @@ import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
-import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, ideiaDoBalao, textoDoGratis, usarIdeia, verNoBalao, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from '@/dados/fila';
 import { financasParaAviso } from '@/dados/regras/myaAvisos';
@@ -38,6 +38,16 @@ import { tam } from '@/tema/escala';
    começa ~30 px abaixo da borda (a folga do CartaoVidro + a do cartão), então a Mya para uns 12 px acima da primeira linha (Gus: com 4 px ficou "bem colado no texto"). */
 const MYA_NO_CARTAO = tam(100);
 const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.78 - tam(22));
+
+/* o balão do dia, entre as abas montadas ao mesmo tempo: qual aba já mostrou hoje */
+let balaoDoDia = { dia: '', tela: '' };
+const ouvintes = new Set<() => void>();
+const ouvirBalaoDoDia = (f: () => void) => (ouvintes.add(f), () => void ouvintes.delete(f));
+const lerBalaoDoDia = () => balaoDoDia;
+const marcarBalaoDoDia = (dia: string, tela: string) => {
+  balaoDoDia = { dia, tela };
+  ouvintes.forEach(f => f());
+};
 
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
@@ -116,7 +126,26 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     });
   }, [eu, finTexto]);
   /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
-  const c = escondidos && !(jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)) ? cartaoDaTela(casos, escondidos, hoje) : null;
+  /* no balão: uma sugestão por dia no app todo, e cada dia traz outra ideia (DEC-M-130). A conta vem do que estava guardado ao abrir;
+     como as abas ficam montadas juntas, a aba que mostrou o balão avisa as outras (balaoDoDia) */
+  const doDia = useSyncExternalStore(ouvirBalaoDoDia, lerBalaoDoDia, lerBalaoDoDia);
+  const outraAbaMostrou = doDia.dia === hoje && doDia.tela !== tela;
+  const c = !escondidos
+    ? null
+    : jeito !== 'balao'
+    ? cartaoDaTela(casos, escondidos, hoje)
+    : outraAbaMostrou || balaoDescansa(escondidos, tela, hoje)
+    ? null
+    : ideiaDoBalao(casos, escondidos, hoje);
+  /* visto o balão, grava só no guardado (esta aba segue com ele até fechar o app; rolar não o tira de vez) */
+  const visto = useRef(false);
+  const idVisto = jeito === 'balao' && balao.aberto && c ? c.id : null;
+  useEffect(() => {
+    if (!idVisto || visto.current) return;
+    visto.current = true;
+    marcarBalaoDoDia(hoje, tela);
+    ler<Record<string, string>>(chave, {}).then(atual => gravar(chave, verNoBalao(atual, idVisto, hoje)));
+  }, [idVisto, chave, tela, hoje]);
   /* no balão, a Mya olha para ele só quando há uma ideia */
   const avisar = balao.avisar;
   const tem = jeito === 'balao' && !!c;
