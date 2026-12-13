@@ -20,6 +20,7 @@ import { CustoNaLinha } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { PetsNaCasa } from '@/components/casa/Pets';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -199,6 +200,9 @@ export default function Casa() {
 
         {/* a ideia da Mya logo abaixo do cartão principal (no celular, ela vem no balão) */}
         {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
+
+        {/* Precisa de atenção (só quando há): a ração do pet acabando (v229) */}
+        <PetsNaCasa />
 
         {/* Próximas: o que vence até domingo, as atrasadas primeiro, com quem faz na linha e o check à direita */}
         {proximas.length ? (
