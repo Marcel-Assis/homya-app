@@ -1,8 +1,8 @@
 /* Os papéis de parede "Vidro" da Homya Seda (Gus, 13/12/2026, DEC-M-176): planos de vidro escuro com a luz embaixo, um por cor da casa
    (ametista: arcos de vidro fumê; verde: curvas com reflexo esmeralda; âmbar: planos grafite e âmbar; azul: planos azuis no escuro).
    Substituem a Curva e a Dobra (DEC-M-044). Imagens que o Gus mandou, em 887 × 1774 (JPEG 90, sem subamostrar a cor, para o degradê
-   escuro não fazer faixas), com a luz mais forte abafada (luminância com teto suave em 0,047, o desenho igual): assim o texto suave
-   (#A8A8A8) das linhas soltas fica 4,5:1 até em cima da luz de baixo. Só no tema escuro (no claro, o FundoLuz desenha a Luz). */
+   escuro não fazer faixas), mais escuras a pedido do Gus (13/12 23:02Z, "deixa mais escuro": 70% do brilho e a luz forte com teto suave em 0,027,
+   o desenho igual): o texto suave (#A8A8A8) das linhas soltas fica 5,8:1 até em cima da luz de baixo. Só no tema escuro (no claro, o FundoLuz desenha a Luz). */
 import type { ImageSourcePropType } from 'react-native';
 
 import type { CorDaCasa, FundoSeda } from './seda';
