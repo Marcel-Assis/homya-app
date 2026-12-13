@@ -250,7 +250,7 @@ export default function Historico() {
                 <Vazio
                   icone={busca ? Search : ChartLine}
                   titulo={busca ? 'Nada com esse nome' : 'Sem preços ainda'}
-                  texto={busca ? 'Tente uma palavra só, como "arroz", ou a marca.' : 'Ponha os preços no Modo mercado e eles aparecem aqui, a cada compra.'}
+                  texto={busca ? 'Tente uma palavra só, como "arroz", ou a marca.' : 'Ponha os preços ao comprar (em Começar compra) e eles aparecem aqui, a cada compra.'}
                 />
               </Grupo>
             )}

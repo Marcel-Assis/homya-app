@@ -678,10 +678,10 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           id: `co-verba-${mes}`,
           urgencia: 15,
           titulo: 'Ajuste com a Mya',
-          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% da verba do mês.`,
+          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% do limite do mês.`,
           oferta: 'A Mya deixa na lista só o que precisa agora, para caber no que sobrou.',
           botao: 'Ajustar a lista',
-          pedido: 'O mercado está quase na verba do mês. Ajusta a lista para caber no que sobrou',
+          pedido: 'O mercado está quase no limite do mês. Ajusta a lista para caber no que sobrou',
         });
     }
     /* o carrinho que ficou sem fechar */

@@ -226,7 +226,7 @@
 | `PaginaReceita` | `src/components/compras/Cardapio.tsx:477` | `compras.cardapio.receita` |
 | `PaginaRenda` | `src/app/(abas)/financas/renda.tsx:34` | `dinheiro.renda-fontes` |
 | `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
-| `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:241` | `compras.ritmo` |
+| `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:244` | `compras.ritmo` |
 | `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:263` | `gamificacao.bordas` |
