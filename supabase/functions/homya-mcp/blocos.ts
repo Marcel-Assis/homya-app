@@ -620,22 +620,25 @@ type Conta = { id: string; title: string; amount: number | null; due_day: number
 /** Quem paga a conta: o nome ("você" é a pessoa); a só sua é sua; a da casa sem responsável, null. */
 const quemPaga = (c: Conta, q?: Quem): string | null =>
   c.private ? 'você' : !c.assigned_to ? null : c.assigned_to === q?.eu ? 'você' : q?.nomes.get(c.assigned_to) ?? 'outra pessoa da casa';
-type Pagamento = { bill_id: string; amount: number; paid: boolean | null };
+type Pagamento = { bill_id: string; amount: number; paid: boolean | null; left_unpaid?: boolean | null };
+/** a deixada sem pagar no mês ("Deixar em outubro"): fica na lista, mas não falta pagar nem fica atrasada (deixada do app, pente fino da Finanças) */
+const deixadas = (ps: Pagamento[]) => new Set(ps.filter(p => p.paid === false && !!p.left_unpaid).map(p => p.bill_id));
 const reais = (v: number, moeda: string | null) =>
   (moeda && moeda !== 'BRL' ? moeda + ' ' : 'R$ ') + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function textoDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem): string {
   if (!contas.length) return `Nenhuma conta cadastrada para ${mes.slice(5, 7)}/${mes.slice(0, 4)}.`;
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
+  const deix = deixadas(pagamentos);
   const linhas = [...contas]
     .sort((a, b) => a.due_day - b.due_day)
     .map(c => {
       const p = pago.get(c.id);
       const valor = p ? reais(Number(p.amount), c.currency) : c.amount !== null ? reais(Number(c.amount), c.currency) + (c.variable ? ' (varia)' : '') : 'sem valor';
       const quem = q ? quemPaga(c, q) : null;
-      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : 'a pagar'}${quem ? ` (paga: ${quem})` : ''}${q ? ` · id ${c.id}` : ''}`;
+      return `- dia ${String(c.due_day).padStart(2, '0')}: ${c.title}, ${valor}, ${p ? 'paga' : deix.has(c.id) ? 'deixada sem pagar' : 'a pagar'}${quem ? ` (paga: ${quem})` : ''}${q ? ` · id ${c.id}` : ''}`;
     });
-  const falta = contas.filter(c => !pago.has(c.id)).length;
+  const falta = contas.filter(c => !pago.has(c.id) && !deix.has(c.id)).length;
   return `Contas de ${mes.slice(5, 7)}/${mes.slice(0, 4)} (${falta} a pagar):\n${linhas.join('\n')}`;
 }
 
@@ -974,11 +977,12 @@ export function estruturaDoDia(dia: string, tarefas: (TarefaLida & { assigned_to
 
 export function estruturaDasContas(mes: string, contas: Conta[], pagamentos: Pagamento[], q?: Quem) {
   const pago = new Map(pagamentos.filter(p => p.paid !== false).map(p => [p.bill_id, p]));
+  const deix = deixadas(pagamentos);
   const lista = [...contas].sort((a, b) => a.due_day - b.due_day).map(c => {
     const p = pago.get(c.id);
-    return { id: c.id, titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p, quem_paga: quemPaga(c, q) };
+    return { id: c.id, titulo: c.title, vence_dia: c.due_day, valor: p ? Number(p.amount) : c.amount === null ? null : Number(c.amount), moeda: c.currency ?? null, varia: !!c.variable, paga: !!p, deixada: !p && deix.has(c.id), quem_paga: quemPaga(c, q) };
   });
-  return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga).length };
+  return { mes: mes.slice(0, 7), contas: lista, a_pagar: lista.filter(c => !c.paga && !c.deixada).length };
 }
 
 /** O período dia a dia: as tarefas de cada data e os compromissos que caem nela (anual e de vários dias, como no app). */
@@ -1300,7 +1304,7 @@ FERRAMENTAS.push(
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
 FERRAMENTAS.find(f => f.name === 'ver_contas')!.outputSchema = obj(
-  { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, quem_paga: SN })), a_pagar: N },
+  { mes: S, contas: lista(obj({ id: S, titulo: S, vence_dia: N, valor: NN, moeda: SN, varia: B, paga: B, deixada: B, quem_paga: SN })), a_pagar: N },
   ['mes', 'contas', 'a_pagar'],
 );
 
@@ -3499,3 +3503,229 @@ FERRAMENTAS.find(f => f.name === 'ver_pets')!.outputSchema = obj(
   },
   ['pets'],
 );
+
+/* ---------- novidades de 13/12/2026 (thread "Pôr as novidades no conector e na Mya") ----------
+   O que entrou no app depois do conector ampliado (PR #470) e faltava nos blocos: o "Comi isto" da dieta com kcal e macros (PR #479),
+   o hábito feito junto com alguém da casa (v224, DEC-M-121), a compra parcelada (expenses.parcela, v217) e a renda em partes
+   (incomes.sources, v217). Os mesmos jeitos de gravar do app, testados em __tests__/homya2-blocos.test.ts. */
+
+/* o que comeu fora do plano da dieta: o mesmo info.x do registro do dia (src/dados/regras/habitos/dieta.ts, EXTRAS_MAX e Extra) */
+export const EXTRAS_DA_DIETA_MAX = 10;
+export type ExtraDaDieta = { id: string; n: string; q: number; u: 'g' | 'ml' | 'un'; k: number; p: number; c: number; g: number };
+const numEntre = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null);
+const um = (v: number) => Math.round(v * 10) / 10;
+export const lerExtrasDoDia = (info: unknown): ExtraDaDieta[] => {
+  const x = info && typeof info === 'object' ? (info as Json).x : null;
+  return Array.isArray(x) ? (x as ExtraDaDieta[]) : [];
+};
+export const lerRefeicoesFeitas = (info: unknown): string[] => {
+  const m = info && typeof info === 'object' ? (info as Json).m : null;
+  return Array.isArray(m) ? (m as string[]) : [];
+};
+/** infoDoDia do app: sem refeição feita nem extra, null (o registro do dia some). */
+export const infoDoDiaDaDieta = (m: string[], x: ExtraDaDieta[]) => (m.length || x.length ? { ...(m.length ? { m } : {}), ...(x.length ? { x } : {}) } : null);
+
+export type AnotarComida = { dia: string; acao: 'por'; extra: ExtraDaDieta } | { dia: string; acao: 'tirar'; nome: string };
+/** anotar_comida: o extra novo (kcal e macros do que comeu, já no total) ou o nome do que sai. Nunca no futuro. */
+export function lerAnotarComida(a: Json, hoje: string, novoId: () => string): AnotarComida | Erro {
+  const dia = lerDia(a.dia, hoje);
+  if (!dia) return { erro: 'Dia no formato AAAA-MM-DD.' };
+  if (dia > hoje) return { erro: 'Só dá para anotar o que já comeu (hoje ou antes).' };
+  if (a.tirar !== undefined) {
+    const nome = texto(a.tirar, 30);
+    return nome ? { dia, acao: 'tirar', nome } : { erro: 'tirar: o nome do que sai, até 30 letras.' };
+  }
+  const n = texto(a.nome, 30);
+  if (!n) return { erro: 'nome: o que comeu, até 30 letras.' };
+  const u = a.unidade === undefined ? 'un' : a.unidade;
+  if (u !== 'g' && u !== 'ml' && u !== 'un') return { erro: 'unidade: g, ml ou un.' };
+  const q = a.quantidade === undefined ? 1 : numEntre(a.quantidade, 0.1, 5000);
+  if (q === null) return { erro: 'quantidade: de 0,1 a 5000.' };
+  const k = numEntre(a.kcal, 0, 5000);
+  if (k === null) return { erro: 'kcal: as calorias do que comeu (estime pela porção), de 0 a 5000.' };
+  const mac: number[] = [];
+  for (const campo of ['proteina', 'carboidrato', 'gordura']) {
+    const v = a[campo] === undefined ? 0 : numEntre(a[campo], 0, 500);
+    if (v === null) return { erro: `${campo}: em gramas, de 0 a 500.` };
+    mac.push(um(v));
+  }
+  return { dia, acao: 'por', extra: { id: novoId(), n, q: um(q), u, k: Math.round(k), p: mac[0], c: mac[1], g: mac[2] } };
+}
+/** tirar: o último extra com esse nome (sem diferença de acento e maiúscula), como o lixinho da lista do dia. */
+export function tirarExtra(x: ExtraDaDieta[], nome: string): ExtraDaDieta[] | null {
+  const k = normalizar(nome);
+  for (let i = x.length - 1; i >= 0; i--) if (normalizar(String(x[i].n)) === k || x[i].id === nome) return [...x.slice(0, i), ...x.slice(i + 1)];
+  return null;
+}
+export const somaDosExtras = (x: ExtraDaDieta[]) => ({
+  kcal: x.reduce((s, e) => s + (Number(e.k) || 0), 0),
+  proteina: um(x.reduce((s, e) => s + (Number(e.p) || 0), 0)),
+  carboidrato: um(x.reduce((s, e) => s + (Number(e.c) || 0), 0)),
+  gordura: um(x.reduce((s, e) => s + (Number(e.g) || 0), 0)),
+});
+export const linhaDoExtra = (e: ExtraDaDieta) =>
+  `${e.n} (${String(e.q).replace('.', ',')} ${e.u}): ${e.k} kcal${e.p || e.c || e.g ? `, P ${e.p} g · C ${e.c} g · G ${e.g} g` : ''}`;
+
+/* a compra parcelada (src/dados/regras/parcelas.ts, os mesmos nomes): um gasto por mês, com expenses.parcela = {g, i, n} */
+export const MAX_VEZES = 120;
+const diasNoMesUtc = (k: string) => new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7), 0)).getUTCDate();
+const somarMesesUtc = (k: string, n: number) => {
+  const d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
+};
+/** o dia da parcela i (1 = o dia da compra): o mesmo dia nos meses seguintes, ou o último dia do mês mais curto */
+export function diaDaParcela(dia: string, i: number): string {
+  const k = somarMesesUtc(`${dia.slice(0, 8)}01`, i - 1);
+  return `${k.slice(0, 8)}${String(Math.min(+dia.slice(8, 10), diasNoMesUtc(k))).padStart(2, '0')}`;
+}
+/** o nome com a parcela, dentro do limite do banco (40) */
+export const nomeDaParcela = (t: string, i: number, n: number) => {
+  const fim = ` (${i}/${n})`;
+  return `${t.slice(0, 40 - fim.length).trim()}${fim}`;
+};
+/** o total dividido, com os centavos que sobram na primeira */
+export function valoresDasParcelas(total: number, n: number): number[] {
+  const base = Math.floor((total * 100) / n) / 100;
+  const resto = centavos(total - base * n);
+  return Array.from({ length: n }, (_, i) => (i === 0 ? centavos(base + resto) : base));
+}
+export const lerParcelaDoGasto = (x: unknown): { g: string; i: number; n: number } | null => {
+  if (!x || typeof x !== 'object') return null;
+  const p = x as Json, i = Number(p.i), n = Number(p.n);
+  return typeof p.g === 'string' && Number.isInteger(i) && Number.isInteger(n) && n >= 2 && i >= 1 && i <= n ? { g: p.g, i, n } : null;
+};
+/** As linhas das parcelas, como o anotarParcelado do app (valor = o total da compra). */
+export function linhasDaCompraParcelada(g: NovoGasto, vezes: number, casa: string, eu: string, grupo: string) {
+  return valoresDasParcelas(g.valor, vezes).map((v, k) => ({
+    ...linhaGasto(g, casa, eu), title: nomeDaParcela(g.titulo, k + 1, vezes), amount: v, day: diaDaParcela(g.dia, k + 1), parcela: { g: grupo, i: k + 1, n: vezes },
+  }));
+}
+export const lerVezes = (v: unknown): number | null | Erro =>
+  v === undefined || v === null || v === 1 ? null : Number.isInteger(v) && (v as number) >= 2 && (v as number) <= MAX_VEZES ? (v as number) : { erro: `vezes: de 2 a ${MAX_VEZES}.` };
+export const PARCELAS_A_APAGAR = ['esta', 'daqui_em_diante', 'todas'] as const;
+
+/* a renda em partes (src/dados/regras/renda.ts, lerFontes): só para mostrar; mudar as partes fica no app */
+export type FonteDaRenda = { nome: string; jeito: 'uma' | 'partes' | 'cai'; partes: { dia: number; valor: number }[]; varia: boolean };
+export function fontesDaRenda(raw: unknown): FonteDaRenda[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(f => f && typeof f === 'object' && typeof (f as Json).nome === 'string' && Array.isArray((f as Json).partes))
+    .map(f => {
+      const x = f as Json;
+      return {
+        nome: String(x.nome).slice(0, 40),
+        jeito: x.jeito === 'partes' || x.jeito === 'cai' ? x.jeito : 'uma',
+        partes: (x.partes as Json[]).slice(0, 6).map(p => ({ dia: Math.min(31, Math.max(1, Math.round(Number(p?.dia) || 1))), valor: centavos(Math.max(0, Number(p?.v) || 0)) })),
+        varia: x.jeito === 'cai' || !!x.varia,
+      };
+    });
+}
+export const textoDasFontes = (fs: FonteDaRenda[]) =>
+  fs.map(f => `${f.nome}: ${f.jeito === 'cai' ? 'quando cair' : f.partes.map(p => `${reais(p.valor, null)} no dia ${p.dia}`).join(' + ')}${f.varia && f.jeito !== 'cai' ? ' (varia)' : ''}`).join('; ');
+
+/* o hábito feito junto (v224): as ações que o app faz pelas funções dupla_* do banco */
+export const ACOES_DA_DUPLA = ['convidar', 'aceitar', 'recusar', 'sair', 'dar_forca'] as const;
+export type AcaoDaDupla = (typeof ACOES_DA_DUPLA)[number];
+export function lerFazerJunto(a: Json): { acao: AcaoDaDupla; dupla: string | null; habito: string | null; com: string | null } | Erro {
+  if (!ACOES_DA_DUPLA.includes(a.acao as AcaoDaDupla)) return { erro: `acao: ${ACOES_DA_DUPLA.join(', ')}.` };
+  const acao = a.acao as AcaoDaDupla;
+  const habito = a.habito_id === undefined ? null : lerId(a.habito_id);
+  if (a.habito_id !== undefined && !habito) return { erro: 'habito_id inválido: pegue o id em ver_habitos.' };
+  if (acao === 'convidar') {
+    const com = texto(a.com, 60);
+    if (!habito) return { erro: 'habito_id: o hábito da pessoa que vai ser feito junto (ver_habitos).' };
+    if (!com) return { erro: 'com: o nome de quem mora na casa.' };
+    return { acao, dupla: null, habito, com };
+  }
+  const dupla = lerId(a.dupla_id);
+  if (!dupla) return { erro: 'dupla_id: pegue o id em ver_habitos (duplas).' };
+  if ((acao === 'sair' || acao === 'recusar') && a.confirmado !== true) return SEM_CONFIRMAR;
+  return { acao, dupla, habito, com: null };
+}
+export type DuplaLida = { id: string; created_by: string; partner: string; goal_a: string; goal_b: string | null; kind: string; title: string; status: string; view_a: unknown; view_b: unknown; cheer_a: string | null; cheer_b: string | null };
+/** A dupla do jeito de quem pergunta: com quem, o estado, e o resumo que a outra pessoa mostra (fez hoje, a evolução dela). */
+export function duplaParaMim(d: DuplaLida, eu: string, nomes: Map<string, string>, hoje: string) {
+  const souA = d.created_by === eu;
+  const outro = souA ? d.partner : d.created_by;
+  const v = (souA ? d.view_b : d.view_a) as Json | null;
+  const valeHoje = !!v && v.q === hoje;
+  return {
+    id: d.id,
+    habito: d.title,
+    com: nomes.get(outro) ?? 'outra pessoa da casa',
+    estado: d.status === 'active' ? 'juntos' : souA ? 'convite mandado' : 'convite recebido',
+    meu_habito_id: souA ? d.goal_a : d.goal_b,
+    outro_fez_hoje: d.status === 'active' && valeHoje ? v!.h === 1 : null,
+    outro_texto: d.status === 'active' && v && typeof v.t === 'string' ? (v.t as string) : null,
+    dei_forca_hoje: (souA ? d.cheer_a : d.cheer_b) === hoje,
+  };
+}
+export const linhaDaDupla = (x: ReturnType<typeof duplaParaMim>) =>
+  `${x.habito} com ${x.com}: ${x.estado}${x.outro_fez_hoje === true ? `, ${x.com} já fez hoje` : x.outro_fez_hoje === false ? `, ${x.com} ainda não fez hoje` : ''}${x.outro_texto ? ` (${x.outro_texto})` : ''} · dupla_id ${x.id}`;
+
+FERRAMENTAS.push(
+  {
+    name: 'anotar_comida',
+    title: 'Anotar o que comeu',
+    description:
+      'Anota na dieta da pessoa o que ela comeu fora do plano (o "Comi isto" do cardápio e o "Fora do plano" da dieta): nome, quantidade com unidade (g, ml ou un) ' +
+      'e as kcal, proteína, carboidrato e gordura do TOTAL que comeu (estime pela porção, ex.: 2 fatias de pizza ≈ 570 kcal, P 24, C 66, G 22). Até 10 por dia. ' +
+      'Para tirar um, mande tirar = o nome (sai o último com esse nome). Dia vazio = hoje; nunca no futuro. Precisa de uma dieta ativa (montar_dieta).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        nome: { type: 'string', maxLength: 30 },
+        quantidade: { type: 'number', minimum: 0.1, maximum: 5000, description: 'padrão 1' },
+        unidade: { type: 'string', enum: ['g', 'ml', 'un'], description: 'padrão un' },
+        kcal: { type: 'integer', minimum: 0, maximum: 5000, description: 'do total que comeu' },
+        proteina: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        carboidrato: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        gordura: { type: 'number', minimum: 0, maximum: 500, description: 'gramas, do total' },
+        dia: { type: 'string', description: 'AAAA-MM-DD; vazio = hoje' },
+        tirar: { type: 'string', maxLength: 30, description: 'o nome do que sai do dia (no lugar de anotar)' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'fazer_junto',
+    title: 'Fazer hábito junto',
+    description:
+      'O hábito feito junto com alguém da casa (Pessoal › o hábito › Fazer junto): cada um segue com o próprio hábito e vê só se o outro fez, nunca os registros. ' +
+      'convidar (habito_id da pessoa + com = o nome de quem mora na casa; não vale para ciclo nem humor), aceitar (dupla_id e o habito_id do próprio hábito do mesmo tipo; ' +
+      'sem ele, o Homya usa o único que houver), recusar, sair (qualquer um dos dois; nada é apagado) ou dar_forca (uma vez por dia). As duplas e os convites estão em ver_habitos. ' +
+      'Recusar e sair: confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        acao: { type: 'string', enum: [...ACOES_DA_DUPLA] },
+        habito_id: { type: 'string' },
+        com: { type: 'string', maxLength: 60, description: 'só no convidar' },
+        dupla_id: { type: 'string', description: 'de ver_habitos' },
+        confirmado: CONFIRMADO,
+      },
+      required: ['acao'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/* a compra parcelada nos blocos de gasto que já existiam (anotar_gasto e apagar_gasto) e as duplas em ver_habitos */
+{
+  const ag = FERRAMENTAS.find(f => f.name === 'anotar_gasto')!;
+  ag.description += ' Compra parcelada (no cartão ou no carnê): vezes = em quantas parcelas e valor = o TOTAL da compra; vira um gasto por mês, no mesmo dia, com "(1/10)" no nome.';
+  (ag.inputSchema.properties as Json).vezes = { type: 'integer', minimum: 2, maximum: MAX_VEZES, description: 'só na compra parcelada' };
+  const ap = FERRAMENTAS.find(f => f.name === 'apagar_gasto')!;
+  ap.description += ' Na parcela de uma compra parcelada, parcelas = esta (só ela), daqui_em_diante (a compra foi devolvida ou quitada antes) ou todas.';
+  (ap.inputSchema.properties as Json).parcelas = { type: 'string', enum: [...PARCELAS_A_APAGAR], description: 'só na parcela; padrão esta' };
+  const vh = FERRAMENTAS.find(f => f.name === 'ver_habitos')!;
+  vh.description = vh.description.replace(' Só leitura.', ' Também as duplas (o hábito feito junto com alguém da casa: com quem, se a pessoa já fez hoje, convites). Só leitura.');
+  ((vh.outputSchema as Json).properties as Json).duplas = lista(obj({ id: S, habito: S, com: S, estado: S, meu_habito_id: SN, outro_fez_hoje: { type: ['boolean', 'null'] }, outro_texto: SN, dei_forca_hoje: B }, ['id', 'habito', 'com', 'estado']));
+  const vr = FERRAMENTAS.find(f => f.name === 'ver_renda')!;
+  vr.description = vr.description.replace(' Só leitura.', ' Com as partes da renda (salário em partes, aluguel, freela), se a pessoa montou em Finanças › Entradas. Só leitura.');
+  ((vr.outputSchema as Json).properties as Json).fontes = lista(obj({ nome: S, jeito: S, partes: lista(obj({ dia: N, valor: N })), varia: B }, ['nome', 'jeito', 'partes']));
+}

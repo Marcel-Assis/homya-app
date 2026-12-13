@@ -5,7 +5,7 @@ import {
   lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
   lerEscala, cfgComEscala, tamanhoDaRotina, lerMudarDiaDaRotina, proximosDiasDaRotina, type CfgRotinaCheia,
   lerMudarItem, lerRepetir, lerOutraLista, linhaOutro, textoDasOutrasListas, nomeDaOutraLista, acharPorNome, type OutroLido, lerEdicaoGasto, lerRenda, lerNovaEntrada, linhaEntrada, lerEdicaoEntrada, lerAcerto,
-  lerRecado, lerReceita, lerPrato, lerPet, lerCuidadoDoPet, cuidadosDeSempreDoPet, tituloDoCuidadoDoPet, restaDaRacao, CATEGORIA_DO_PET, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
+  lerRecado, normalizar, lerAnotarComida, lerExtrasDoDia, lerRefeicoesFeitas, infoDoDiaDaDieta, tirarExtra, somaDosExtras, linhaDoExtra, EXTRAS_DA_DIETA_MAX, lerVezes, linhasDaCompraParcelada, lerParcelaDoGasto, PARCELAS_A_APAGAR, fontesDaRenda, textoDasFontes, lerFazerJunto, duplaParaMim, linhaDaDupla, type DuplaLida, lerReceita, lerPrato, lerPet, lerCuidadoDoPet, cuidadosDeSempreDoPet, tituloDoCuidadoDoPet, restaDaRacao, CATEGORIA_DO_PET, lerNovoFilme, linhaFilme, vistoDoFilme, lerNovoRemedio, linhasDoNovoRemedio, remediosDe, textoDosRemedios, grupoDoRemedio, type HorarioLido, lerAbastecer, lerPausaDias, NOME_COMBUSTIVEL,
   blocosDaRotina, comodosDaCasa, nomeDoComodo, type Comodo, compromissoNoDia, lerLembrar, textoDaMemoria, estruturaDoPlano, lerMudarPlano, textoDoPlano, type PlanoDinheiro, type Verba, estruturaDosGastos, lerEdicaoConta, lerNovaConta, lerNovoGasto, lerPagar, linhaConta, linhaGasto, textoDosGastos, contaValeNoMes, dm, ehHabitoDoApp, ehMeta, estruturaDasContas, estruturaDoDia, estruturaDoPeriodo, extraNoMes, lerApagar, lerBusca, lerEdicaoHabito, lerNovaMeta, lerTreino, lerDieta, agendaDoTreino, planoDaAgendaTreino, type TarefaDaAgenda, estruturaDoTreinoEDieta, textoDoTreinoEDieta, estruturaDaDivisao, textoDaDivisao, type ConclusaoLida, type TarefaDaCasa, lerPausa, lerRegistro, pausaDoHabito, pausaAteDe, REGISTRAVEIS, lerCompras, lerDia, lerEdicaoAnotacao, lerEdicaoCompromisso, lerEdicaoTarefa, lerId, lerMes, lerNovaTarefa, lerNovoCompromisso, lerPeriodo, lerTirar, linhaCompra, linhaCompromisso, linhaNota, linhaTarefa, moeda, rendaNoMes, somarDias, diaNoFuso, meiaNoiteNoFuso, totaisPorMoeda, feitoDaMeta, tarefaSaida, revezandoTexto, textoDasContas, textoDoDia, textoDoPeriodo, tipoDoDiaDaRotina, tipoDoObjetivo, type CfgDaRotina, type Json, type Quem,
 } from "./blocos.ts";
 
@@ -52,6 +52,15 @@ export async function registrar(c: Ctx, bloco: string, resumo: string, alvo?: st
   const { data } = await c.db.from("h2_registro").insert({ cliente: c.cliente, bloco, resumo: resumo.slice(0, 200), alvo: alvo && ALVOS_DO_REGISTRO.has(alvo) ? alvo : null, alvo_id: alvoId ?? null }).select("id").maybeSingle();
   // o id da linha, para o conector guardar nela o caminho de volta (Desfazer, v223)
   if (data?.id) (c.registros ??= []).push(String(data.id));
+}
+
+/** O hábito junto sem o limite do Grátis? (o Plus da pessoa ou da casa, ou os planos desligados, como no app; sem resposta, com limite) */
+async function duplasSemLimite(c: Ctx): Promise<boolean> {
+  const [pl, fl] = await Promise.all([c.db.from("user_plans").select("user_id,until,lifetime,casa"), c.db.from("app_config").select("key,value").eq("key", "flags")]);
+  if (pl.error || fl.error) return false;
+  if (((fl.data ?? [])[0]?.value as Json | undefined)?.planos !== true) return true;
+  const agora = Date.now();
+  return (pl.data ?? []).some(p => (p.lifetime || !p.until || Date.parse(p.until as string) > agora) && (p.user_id === c.eu || p.casa !== false));
 }
 
 export async function chamar(c: Ctx, nome: string, a: Json) {
@@ -163,7 +172,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [b, p] = await Promise.all([
         c.db.from("bills").select("id,title,amount,due_day,variable,currency,recurring,month,active,installments,start_month,created_at,yearly,assigned_to,private").eq("household_id", c.casa).limit(500),
-        c.db.from("bill_payments").select("bill_id,amount,paid,month").eq("household_id", c.casa).eq("month", mes).limit(500),
+        c.db.from("bill_payments").select("bill_id,amount,paid,month,left_unpaid").eq("household_id", c.casa).eq("month", mes).limit(500),
       ]);
       if (b.error || p.error) return texto("Não deu para ler as contas agora.", true);
       // a vigência é a mesma do app (contaNoMes): parcelas, anual, início e a inativa que tem pagamento no mês
@@ -290,11 +299,17 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
           pausado: h.status === "paused", pausado_ate: h.status === "paused" ? pausaAteDe(h.cfg as Json | null) : null,
         };
       });
+      const { data: ds } = await c.db.from("habit_duos").select("id,created_by,partner,goal_a,goal_b,kind,title,status,view_a,view_b,cheer_a,cheer_b")
+        .eq("household_id", c.casa).in("status", ["open", "active"]).limit(50);
+      const minhas = ((ds ?? []) as DuplaLida[]).filter(d => d.created_by === c.eu || d.partner === c.eu);
+      const nomes = minhas.length ? (await quemDaCasa(c)).nomes : new Map<string, string>();
+      const duplas = minhas.map(d => duplaParaMim(d, c.eu, nomes, c.hoje));
+      const textoDuplas = duplas.length ? `\nFeitos junto:\n${duplas.map(x => `- ${linhaDaDupla(x)}`).join("\n")}` : "";
       return dados(
-        lista.length
+        (lista.length
           ? `Hábitos (${lista.length}), últimos 7 dias:\n${lista.map(h => `- ${h.titulo} (${h.tipo})${h.pausado ? ` (pausado${h.pausado_ate ? ` até ${dm(h.pausado_ate)}` : ""})` : ""}${h.alvo !== null ? `: alvo ${h.alvo}${h.unidade ? " " + h.unidade : ""}${h.periodo ? " " + h.periodo : ""}` : ""}; ${h.registros_7_dias} registro${h.registros_7_dias === 1 ? "" : "s"}${h.ultimo_registro ? `, último em ${dm(h.ultimo_registro)}` : ""} · id ${h.id}`).join("\n")}`
-          : "Nenhum hábito ativo.",
-        { habitos: lista },
+          : "Nenhum hábito ativo.") + textoDuplas,
+        { habitos: lista, duplas },
       );
     }
     case "ver_metas": {
@@ -346,7 +361,7 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const mes = lerMes(a.mes, c.hoje);
       if (!mes) return texto("Mês no formato AAAA-MM.", true);
       const [r, x] = await Promise.all([
-        c.db.from("incomes").select("amount,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle(),
+        c.db.from("incomes").select("amount,months,currency,sources").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle(),
         c.db.from("income_extras").select("id,title,amount,currency,recurring,month,private").eq("household_id", c.casa).eq("user_id", c.eu).lte("month", mes).limit(200),
       ]);
       if (r.error || x.error) return texto("Não deu para ler a renda agora.", true);
@@ -356,11 +371,13 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const totais = totaisPorMoeda(renda, cur, extras);
       const moedas = Object.keys(totais);
       const total = moedas.length === 1 ? totais[moedas[0]] : null;
+      const fontes = fontesDaRenda(r.data?.sources);
+      const nasPartes = fontes.length ? `\nPartes da renda: ${textoDasFontes(fontes)}.` : "";
       return dados(
-        renda === null && !extras.length
+        (renda === null && !extras.length
           ? `Nenhuma renda anotada para ${mes.slice(5, 7)}/${mes.slice(0, 4)} (Finanças › Sua renda).`
-          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""} · id ${e.id}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`,
-        { mes: mes.slice(0, 7), renda, moeda: cur, extras, total, totais_por_moeda: totais },
+          : `Renda de ${mes.slice(5, 7)}/${mes.slice(0, 4)}: ${renda !== null ? moeda(renda, cur) : "sem renda de costume"}${extras.length ? `; extras: ${extras.map(e => `${e.titulo} ${moeda(e.valor, e.moeda)}${e.repete ? " (todo mês)" : ""} · id ${e.id}`).join(", ")}` : ""}. Total ${moedas.map(k => moeda(totais[k], k)).join(" + ") || moeda(0, cur)}${moedas.length > 1 ? " (moedas diferentes, sem converter)" : ""}.`) + nasPartes,
+        { mes: mes.slice(0, 7), renda, moeda: cur, extras, total, totais_por_moeda: totais, fontes },
       );
     }
     case "editar_tarefa": {
@@ -526,6 +543,19 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "anotar_gasto": {
       const g = lerNovoGasto(a, c.hoje);
       if ("erro" in g) return texto(g.erro, true);
+      const vezes = lerVezes(a.vezes);
+      if (vezes && typeof vezes === "object") return texto(vezes.erro, true);
+      if (vezes) {
+        // a compra parcelada (v217): um gasto por mês, como o anotarParcelado do app; o desfazer apaga todas pela primeira
+        const linhas = linhasDaCompraParcelada(g, vezes, c.casa, c.eu, crypto.randomUUID());
+        const { data: ps, error: eP } = await c.db.from("expenses").insert(linhas).select("id,day").order("day");
+        if (eP || !ps?.length) return texto("O Homya recusou a compra parcelada.", true);
+        await registrar(c, nome, `Anotou "${g.titulo}" em ${vezes}x (${moeda(g.valor, null)})`, "expenses", ps[0].id);
+        return texto(
+          `Compra parcelada anotada: "${g.titulo}", ${moeda(g.valor, null)} em ${vezes}x de ${moeda(linhas[1].amount, null)}` +
+            `${linhas[0].amount !== linhas[1].amount ? ` (a 1ª de ${moeda(linhas[0].amount, null)})` : ""}, de ${dm(linhas[0].day)} a ${dm(linhas[vezes - 1].day)}/${linhas[vezes - 1].day.slice(0, 4)}. id da 1ª ${ps[0].id}`,
+        );
+      }
       const { data, error } = await c.db.from("expenses").insert(linhaGasto(g, c.casa, c.eu)).select("id").single();
       if (error) return texto("O Homya recusou o gasto.", true);
       await registrar(c, nome, `Anotou o gasto "${g.titulo}" (${moeda(g.valor, null)})`, "expenses", data.id);
@@ -534,9 +564,21 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "apagar_gasto": {
       const id = lerApagar(a, "gasto_id");
       if (typeof id !== "string") return texto(id.erro, true);
-      const { data: g } = await c.db.from("expenses").select("id,title,user_id").eq("id", id).maybeSingle();
+      const { data: g } = await c.db.from("expenses").select("id,title,user_id,day,parcela").eq("id", id).maybeSingle();
       if (!g) return texto("Gasto não encontrado: pegue o id em ver_gastos.", true);
       if (g.user_id !== c.eu) return texto(`"${g.title}" foi anotado por outra pessoa da casa: só ela apaga.`, true);
+      const qual = a.parcelas ?? "esta";
+      if (!PARCELAS_A_APAGAR.includes(qual as (typeof PARCELAS_A_APAGAR)[number])) return texto(`parcelas: ${PARCELAS_A_APAGAR.join(", ")}.`, true);
+      const p = lerParcelaDoGasto(g.parcela);
+      if (p && qual !== "esta") {
+        // como o apagarRestantes do app: as do mês desta em diante (ou todas), só as da própria pessoa
+        let del = c.db.from("expenses").delete().eq("household_id", c.casa).eq("user_id", c.eu).eq("parcela->>g", p.g);
+        if (qual === "daqui_em_diante") del = del.gte("day", `${String(g.day).slice(0, 8)}01`);
+        const { data, error } = await del.select("id");
+        if (error || !data?.length) return texto("O Homya recusou apagar as parcelas.", true);
+        await registrar(c, nome, `Apagou ${data.length} parcelas de "${g.title}"`, "expenses", id);
+        return texto(`${data.length} parcela${data.length > 1 ? "s" : ""} de "${String(g.title).replace(/\s*\(\d{1,3}\/\d{1,3}\)$/, "")}" apagada${data.length > 1 ? "s" : ""}.`);
+      }
       const { data, error } = await c.db.from("expenses").delete().eq("id", id).select("id");
       if (error || !data?.length) return texto("O Homya recusou apagar o gasto.", true);
       await registrar(c, nome, `Apagou o gasto "${g.title}"`, "expenses", id);
@@ -847,11 +889,13 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       ]);
       if (h.error || !h.data || g.error || p.error) return texto("Não deu para ler o plano agora.", true);
       const ids = [...new Set((p.data ?? []).map(x => x.bill_id as string))];
-      const { data: bs } = ids.length ? await c.db.from("bills").select("id,category").in("id", ids) : { data: [] };
-      const tipoDe = new Map((bs ?? []).map(b => [b.id as string, (b.category as string | null) || "Outros"]));
+      const { data: bs } = ids.length ? await c.db.from("bills").select("id,category,plan_group").in("id", ids) : { data: [] };
+      // a conta com parte própria (plan_group) e a sem tipo (vai para Essencial com o nome dela, DEC-M-152) não pesam no limite de um tipo
+      const proprias = new Set((bs ?? []).filter(b => b.plan_group || !b.category).map(b => b.id as string));
+      const tipoDe = new Map((bs ?? []).map(b => [b.id as string, b.category as string]));
       const saiu: Record<string, number> = {};
       for (const x of g.data ?? []) saiu[(x.category as string | null) || "Outros"] = (saiu[(x.category as string | null) || "Outros"] ?? 0) + Number(x.amount);
-      for (const x of p.data ?? []) { const t = tipoDe.get(x.bill_id as string) ?? "Outros"; saiu[t] = (saiu[t] ?? 0) + Number(x.amount); }
+      for (const x of p.data ?? []) { if (proprias.has(x.bill_id as string) || !tipoDe.has(x.bill_id as string)) continue; const t = tipoDe.get(x.bill_id as string)!; saiu[t] = (saiu[t] ?? 0) + Number(x.amount); }
       const s = estruturaDoPlano(mes, h.data.money_plan as PlanoDinheiro | null, h.data as Verba, saiu);
       return dados(textoDoPlano(s), s);
     }
@@ -972,14 +1016,19 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     case "mudar_renda": {
       const r = lerRenda(a);
       if ("erro" in r) return texto(r.erro, true);
-      const { data: antes } = await c.db.from("incomes").select("shared,months,currency").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      const { data: antes } = await c.db.from("incomes").select("amount,shared,months,currency,sources").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
       // a renda em dólar ou euro fica no app: a IA fala em reais e não grava reais numa renda de outra moeda
       if (antes?.currency && antes.currency !== "BRL") return texto(`A sua renda está em ${antes.currency}: mude em Finanças › Entradas, no app.`, true);
-      const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString() };
+      // o Desfazer devolve as partes que a mudança tirou (_partes, só do caminho de volta; o banco confere o tamanho)
+      const voltaPartes = Array.isArray(a._partes) && a._partes.length <= 12 ? a._partes : null;
+      const tirouPartes = !voltaPartes && !!antes?.sources && Number(antes.amount) !== r.valor;
+      const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString(),
+        // a renda em partes (v217): mudar o total tira as partes, como o salvarRenda do app (senão o total e as partes discordam)
+        ...(voltaPartes ? { sources: voltaPartes } : tirouPartes ? { sources: null } : {}) };
       const { error } = await c.db.from("incomes").upsert(linha, { onConflict: "household_id,user_id" });
       if (error) return texto("O Homya recusou mudar a renda.", true);
       await registrar(c, nome, `Mudou a renda para ${moeda(r.valor, null)}`, "incomes");
-      return texto(`Renda de todo mês: ${moeda(r.valor, null)}${linha.shared ? " (a casa vê)" : " (só você vê)"}.`);
+      return texto(`Renda de todo mês: ${moeda(r.valor, null)}${linha.shared ? " (a casa vê)" : " (só você vê)"}.${tirouPartes ? " As partes da renda saíram; dá para montar de novo em Finanças › Entradas." : ""}`);
     }
     case "anotar_entrada": {
       const e = lerNovaEntrada(a, c.hoje);
@@ -1357,6 +1406,101 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       if (error || !data?.length) return texto("Abastecimento não encontrado: veja em ver_carro.", true);
       await registrar(c, nome, `Apagou um abastecimento de ${moeda(Number(data[0].amount), null)}`, "fuel_logs", id);
       return texto(`Abastecimento de ${moeda(Number(data[0].amount), null)} apagado.`);
+    }
+    case "anotar_comida": {
+      // o "Comi isto" do app (comiIsto em src/dados/cardapio.ts): o extra entra no registro do dia da dieta ativa da pessoa, em info.x
+      const r = lerAnotarComida(a, c.hoje, () => crypto.randomUUID().replace(/-/g, "").slice(0, 5));
+      if ("erro" in r) return texto(r.erro, true);
+      const { data: gs } = await c.db.from("goals").select("id,title").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", "diet").eq("status", "active").order("created_at").limit(1);
+      const g = gs?.[0];
+      if (!g) return texto("A pessoa não tem dieta ativa: monte uma com montar_dieta (Pessoal › Dieta) para anotar o que comeu.", true);
+      const { data: e } = await c.db.from("goal_entries").select("id,info").eq("goal_id", g.id).eq("user_id", c.eu).eq("on_day", r.dia).maybeSingle();
+      const m = lerRefeicoesFeitas(e?.info), x = lerExtrasDoDia(e?.info);
+      let novos: typeof x;
+      if (r.acao === "tirar") {
+        const sem = tirarExtra(x, r.nome);
+        if (!sem) return texto(`"${r.nome}" não está no que a pessoa comeu em ${dm(r.dia)}.`, true);
+        novos = sem;
+      } else {
+        if (x.length >= EXTRAS_DA_DIETA_MAX) return texto(`${dm(r.dia)} já tem ${EXTRAS_DA_DIETA_MAX} coisas fora do plano: tire uma antes.`, true);
+        novos = [...x, r.extra];
+      }
+      const info = infoDoDiaDaDieta(m, novos);
+      const { error } = e
+        ? info ? await c.db.from("goal_entries").update({ amount: m.length, info }).eq("id", e.id) : await c.db.from("goal_entries").delete().eq("id", e.id)
+        : await c.db.from("goal_entries").insert({ goal_id: g.id, household_id: c.casa, user_id: c.eu, on_day: r.dia, amount: m.length, info });
+      if (error) return texto("O Homya recusou anotar na dieta.", true);
+      const t = somaDosExtras(novos);
+      const soma = novos.length ? ` Fora do plano em ${dm(r.dia)}: ${t.kcal} kcal (P ${t.proteina} g · C ${t.carboidrato} g · G ${t.gordura} g).` : "";
+      if (r.acao === "tirar") {
+        await registrar(c, nome, `Tirou "${r.nome}" da dieta de ${dm(r.dia)}`);
+        return texto(`"${r.nome}" saiu de ${dm(r.dia)}.${soma}`);
+      }
+      await registrar(c, nome, `Comeu ${r.extra.n} (${r.extra.k} kcal)`);
+      return texto(`Anotado em "${g.title}" (${dm(r.dia)}): ${linhaDoExtra(r.extra)}.${soma}`);
+    }
+    case "fazer_junto": {
+      // o hábito feito junto (v224): as mesmas funções do app (useDuplas em src/dados/duplas.ts); o banco confere dono, casa e tipo
+      const r = lerFazerJunto(a);
+      if ("erro" in r) return texto(r.erro, true);
+      if (r.acao === "convidar") {
+        const { data: g } = await c.db.from("goals").select("id,title,kind,created_by,status").eq("id", r.habito!).eq("household_id", c.casa).maybeSingle();
+        if (!g || !ehHabitoDoApp(g as { kind: string })) return texto("Hábito não encontrado: pegue o id em ver_habitos.", true);
+        if (g.created_by !== c.eu) return texto("Só quem criou o hábito convida alguém para fazer junto.", true);
+        if (g.kind === "cycle" || g.kind === "mood") return texto("Ciclo e humor são só da pessoa: não dá para fazer junto.", true);
+        const q = await quemDaCasa(c);
+        const alvo = q.moradores.find(x => x.user_id !== c.eu && normalizar(x.nome) === normalizar(r.com!)) ??
+          q.moradores.find(x => x.user_id !== c.eu && normalizar(x.nome).split(" ")[0] === normalizar(r.com!).split(" ")[0]);
+        if (!alvo) return texto(`Ninguém da casa se chama "${r.com}". Quem mora: ${q.moradores.filter(x => x.user_id !== c.eu).map(x => x.nome).join(", ") || "só a pessoa"}.`, true);
+        // o limite do Grátis (PLAN_LIMITS 'duplas' = 1): contam as duplas juntas e os convites que a pessoa mandou
+        const [{ data: ds }, livre] = await Promise.all([
+          c.db.from("habit_duos").select("created_by,partner,status").eq("household_id", c.casa).in("status", ["open", "active"]).limit(50),
+          duplasSemLimite(c),
+        ]);
+        const vivas = (ds ?? []).filter(x => (x.status === "active" && (x.created_by === c.eu || x.partner === c.eu)) || (x.status === "open" && x.created_by === c.eu)).length;
+        if (!livre && vivas >= 1) return texto("No Grátis, a pessoa faz 1 hábito junto com alguém da casa. No Homya Plus, quantos quiser. A dupla que ela já tem continua.", true);
+        const id = crypto.randomUUID();
+        const { error } = await c.db.rpc("dupla_convidar", { p_goal: g.id, p_partner: alvo.user_id, p_id: id });
+        if (error) return texto(`O Homya recusou o convite${/limite|semana|aberto|já/i.test(error.message) ? `: ${error.message}` : ""}.`, true);
+        await registrar(c, nome, `Chamou ${alvo.nome} para fazer "${g.title}" junto`);
+        return texto(`Convite mandado: ${alvo.nome} recebe um aviso para fazer "${g.title}" junto. dupla_id ${id}`);
+      }
+      const { data: d } = await c.db.from("habit_duos").select("id,created_by,partner,goal_a,goal_b,kind,title,status").eq("id", r.dupla!).eq("household_id", c.casa).maybeSingle();
+      if (!d) return texto("Dupla não encontrada: pegue o id em ver_habitos.", true);
+      if (r.acao === "aceitar" || r.acao === "recusar") {
+        if (d.partner !== c.eu || d.status !== "open") return texto("Não há convite aberto para a pessoa nesta dupla.", true);
+        let goal: string | null = null;
+        if (r.acao === "aceitar") {
+          const { data: meus } = await c.db.from("goals").select("id,title,kind").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", d.kind).eq("status", "active").limit(20);
+          const lista = (meus ?? []).filter(x => ehHabitoDoApp(x as { kind: string }));
+          goal = r.habito ? (lista.find(x => x.id === r.habito)?.id ?? null) : lista.length === 1 ? lista[0].id : null;
+          if (!goal) {
+            return texto(
+              lista.length
+                ? `Qual hábito da pessoa vai junto? ${lista.map(x => `"${x.title}" (habito_id ${x.id})`).join(", ")}.`
+                : `A pessoa ainda não tem um hábito do mesmo tipo de "${d.title}": crie um (criar_habito) e aceite depois.`,
+              true,
+            );
+          }
+        }
+        const { error } = await c.db.rpc("dupla_responder", { p_id: d.id, p_sim: r.acao === "aceitar", p_goal: goal });
+        if (error) return texto("O Homya recusou a resposta ao convite.", true);
+        await registrar(c, nome, `${r.acao === "aceitar" ? "Aceitou" : "Recusou"} fazer "${d.title}" junto`);
+        return texto(r.acao === "aceitar" ? `Agora "${d.title}" é feito junto: cada um vê se o outro já fez no dia.` : `Convite de "${d.title}" recusado (a outra pessoa não recebe aviso).`);
+      }
+      if (d.created_by !== c.eu && d.partner !== c.eu) return texto("Essa dupla é de outras pessoas da casa.", true);
+      if (r.acao === "sair") {
+        if (d.status !== "open" && d.status !== "active") return texto("Essa dupla já tinha acabado.");
+        const { error } = await c.db.rpc("dupla_sair", { p_id: d.id });
+        if (error) return texto("O Homya recusou sair da dupla.", true);
+        await registrar(c, nome, `Saiu da dupla de "${d.title}"`);
+        return texto(`A pessoa saiu da dupla de "${d.title}". O hábito dela continua igual.`);
+      }
+      if (d.status !== "active") return texto("Dar força só vale quando a dupla já está junta.", true);
+      const { error } = await c.db.rpc("dupla_forca", { p_id: d.id });
+      if (error) return texto("Dar força vale uma vez por dia: hoje já foi.", true);
+      await registrar(c, nome, `Deu força em "${d.title}"`);
+      return texto(`Força mandada em "${d.title}": a outra pessoa recebe um aviso.`);
     }
     case "pausar_dias": {
       const r = lerPausaDias(a, c.hoje);

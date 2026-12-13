@@ -5,7 +5,7 @@
 // Regras: a conversa não vai para o banco nem para log; o contexto da pessoa vai para a IA como DADO, nunca como instrução;
 // dinheiro (pagar conta, criar conta, anotar gasto, mudar o plano do mês) também só por cartão; conselho de saúde só geral (sem diagnóstico nem remédio).
 // @ts-ignore o Deno exige a extensão .ts; o tsc do app só aceitaria com allowImportingTsExtensions (os tipos continuam valendo)
-import { FERRAMENTAS, resumoDasSeries, type Json } from './blocos.ts';
+import { FERRAMENTAS, resumoDasSeries, type Ferramenta, type Json } from './blocos.ts';
 
 export const MAX_MENSAGENS = 12; // o que vai de histórico em cada pedido (as mais recentes)
 /* por mensagem da pessoa: eram 600 e não dava para colar a lista de contas da planilha ou um extrato (Gus 10/12/2026) */
@@ -120,8 +120,14 @@ export const CRIAR_HABITO = {
   annotations: { readOnlyHint: false, destructiveHint: false },
 };
 
-const BLOCOS = [...FERRAMENTAS.filter(f => f.name !== 'ver_casas'), CRIAR_HABITO];
-const PORNOME = new Map(BLOCOS.map(f => [f.name, f]));
+let BLOCOS = [...FERRAMENTAS.filter(f => f.name !== 'ver_casas'), CRIAR_HABITO];
+let PORNOME = new Map(BLOCOS.map(f => [f.name, f]));
+/** Os blocos do conector que a Mya também usa (Gus 13/12/2026): o index.ts passa aqui (BLOCOS_DO_CONECTOR_NA_MYA do nucleo.ts), para
+    este arquivo não importar o executor (o tsc do app lê o chat.ts nos testes). */
+export function usarBlocosDoConector(fs: Ferramenta[]) {
+  BLOCOS = [...FERRAMENTAS.filter(f => f.name !== 'ver_casas'), CRIAR_HABITO, ...fs.filter(f => f.name !== 'criar_habito' && !FERRAMENTAS.some(x => x.name === f.name))];
+  PORNOME = new Map(BLOCOS.map(f => [f.name, f]));
+}
 export const ehLeitura = (nome: string) => (PORNOME.get(nome)?.annotations as { readOnlyHint?: boolean } | undefined)?.readOnlyHint === true;
 export const ehBloco = (nome: string) => PORNOME.has(nome);
 /** Os blocos de mudança que o servidor aplica (o criar_habito é aplicado no app). */
@@ -406,8 +412,10 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'criar_conta': return `Criar a conta ${q(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reais(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;
       case 'editar_conta': return `Mudar a conta${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia_vencimento ? ` vence dia ${a.dia_vencimento}` : '', a.quem_paga !== undefined ? (a.quem_paga ? ` paga: ${String(a.quem_paga).slice(0, 30)}` : ' sem quem paga') : '', divisaoNoCartao(a.dividir)].filter(Boolean).join(',')}`;
       case 'apagar_conta': return alvo ? `Excluir a conta${o}` : 'Excluir uma conta';
-      case 'anotar_gasto': return `Anotar o gasto ${q(a.titulo)}, ${reais(a.valor)}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
-      case 'apagar_gasto': return alvo ? `Excluir o gasto${o}` : 'Excluir um gasto';
+      case 'anotar_gasto': return `Anotar ${a.vezes ? 'a compra' : 'o gasto'} ${q(a.titulo)}, ${reais(a.valor)}${typeof a.vezes === 'number' ? ` em ${a.vezes}x` : ''}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
+      case 'apagar_gasto': return a.parcelas === 'todas' ? `Excluir todas as parcelas${o ? ' de' + o : ''}` : a.parcelas === 'daqui_em_diante' ? `Excluir as parcelas que faltam${o ? ' de' + o : ''}` : alvo ? `Excluir o gasto${o}` : 'Excluir um gasto';
+      case 'anotar_comida': return typeof a.tirar === 'string' ? `Tirar ${q(a.tirar)} do que você comeu${a.dia ? ` em ${dm(a.dia)}` : ''}` : `Anotar na dieta: ${q(a.nome)}, ${typeof a.kcal === 'number' ? `${a.kcal} kcal` : ''}${a.dia ? ` em ${dm(a.dia)}` : ''}`;
+      case 'fazer_junto': return ({ convidar: `Chamar ${typeof a.com === 'string' ? a.com.trim().slice(0, 30) : 'alguém da casa'} para fazer${o || ' o hábito'} junto`, aceitar: 'Aceitar fazer o hábito junto', recusar: 'Recusar o convite para fazer junto', sair: 'Sair da dupla do hábito', dar_forca: 'Dar força na dupla' } as Record<string, string>)[String(a.acao)] ?? 'Fazer o hábito junto';
       case 'mudar_plano': {
         const d = a.divisao as Json | undefined;
         const partes = [

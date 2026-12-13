@@ -158,7 +158,7 @@ const ESSENCIAL = [
   "editar_anotacao", "apagar_anotacao", "ver_contas", "pagar_conta", "anotar_gasto",
 ];
 const FINANCAS = /conta|gasto|plano$|mudar_plano|renda|entrada|acert|bolso|precos|compra$|registrar_compra|apagar_compra|criar_meta|ver_metas/;
-const PESSOAL = /habito|registro$|registrar_progresso|meta|treino|dieta|rotina|escala|remedio|carro|abastec|pausar_dias|plano_pessoal|planos_pessoais|avisos|memoria|lembrar|esquecer|passo/;
+const PESSOAL = /habito|registro$|registrar_progresso|meta|treino|dieta|rotina|escala|remedio|carro|abastec|pausar_dias|plano_pessoal|planos_pessoais|avisos|memoria|lembrar|esquecer|passo|comida|fazer_junto/;
 export type Modulo = "casa" | "financas" | "pessoal";
 export function moduloDe(nome: string): Modulo {
   if (nome === "mudar_plano" || nome === "ver_plano") return "financas";
@@ -460,7 +460,8 @@ export function lerItensNovos(v: unknown): { nome: string; quantidade: string | 
   return out;
 }
 
-async function trocarLista(c: Ctx, a: Json): Promise<Resultado> {
+/** `cartao`: veio do cartão aprovado na Mya (a aprovação é a confirmação da troca inteira, sem o código da prévia). */
+async function trocarLista(c: Ctx, a: Json, cartao = false): Promise<Resultado> {
   const acao = a.acao;
   if (acao !== "limpar" && acao !== "limpar_comprados" && acao !== "substituir") return texto("acao: limpar, limpar_comprados ou substituir.", true) as Resultado;
   const pedida = typeof a.lista === "string" ? a.lista.trim().slice(0, 40) : "";
@@ -488,7 +489,7 @@ async function trocarLista(c: Ctx, a: Json): Promise<Resultado> {
   } else plano = { sai: atuais, entra: [], muda: [] };
   if (!plano.sai.length && !plano.entra.length && !plano.muda.length) return texto(`A lista "${nomeLista}" já está assim: nada mudou.`) as Resultado;
   const o_que = [nomeLista, acao, plano.sai.map(x => x.id).sort(), plano.entra.map(x => x.nome)];
-  if (plano.sai.length >= LIMITE_EM_MASSA && !(await codigoConfere(c, o_que, a.codigo_confirmacao))) {
+  if (plano.sai.length >= LIMITE_EM_MASSA && !cartao && !(await codigoConfere(c, o_que, a.codigo_confirmacao))) {
     const codigo = await codigoDe(c, o_que);
     return dados(
       `Prévia (nada foi feito ainda) da lista "${nomeLista}": saem ${plano.sai.length} (${plano.sai.slice(0, 30).map(x => x.nome).join(", ")}${plano.sai.length > 30 ? "…" : ""})` +
@@ -586,3 +587,19 @@ async function desfazer(c: Ctx, a: Json): Promise<Resultado> {
   if (r.isError) await c.db.from("h2_registro").update({ desfeito_em: null }).eq("id", linha.id).eq("owner_id", c.eu);
   return r.isError ? r : texto(`Desfeito: "${linha.resumo}". ${r.content[0]?.text ?? ""}`) as Resultado;
 }
+
+/* ---------------- a Mya com os blocos do conector (Gus 13/12/2026: "Ligar os 18 blocos na Mya") ----------------
+   O chat da Mya só via os blocos de blocos.ts. Agora vê também os dos módulos (avisos, planos pessoais, passos, quem está em casa, bolsos,
+   combinados, votação, cômodos, resumo) e trocar_lista e ver_registro. Ficam fora: fazer_varios e desfazer (o cartão da Mya já junta
+   várias mudanças e tem o próprio Desfazer) e o criar_habito daqui (a Mya tem o dela, que o app aplica). */
+export const FORA_DA_MYA = new Set(["fazer_varios", "desfazer", "criar_habito"]);
+export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, ...FERRAMENTAS_CASA, ...FERRAMENTAS_NUCLEO].filter(f => !FORA_DA_MYA.has(f.name));
+/** Lê ou aplica um bloco no chat da Mya: o dos módulos, trocar_lista, ver_registro ou o de blocos.ts (sem a camada do conector). */
+export async function chamarNaMya(c: Ctx, nome: string, a: Json): Promise<Resultado> {
+  if (FORA_DA_MYA.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
+  // só o cartão aprovado chega aqui com confirmado (a IA do chat só propõe o que muda): ele vale como o sim da prévia em massa
+  if (nome === "trocar_lista") return await trocarLista(c, a, a.confirmado === true);
+  if (nome === "ver_registro") return await verRegistro(c, a);
+  return ((await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (await chamar(c, nome, a))) as Resultado;
+}
+
