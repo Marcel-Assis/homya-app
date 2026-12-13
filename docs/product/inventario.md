@@ -93,11 +93,10 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (134)
+## Janelas, páginas montadas e formulários (133)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
-| `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
 | `EscolherCasa` | `src/components/casa/Mais.tsx:105` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
@@ -212,7 +211,7 @@
 | `PaginaMorador` | `src/components/casa/Morador.tsx:27` | `casa.moradores` |
 | `PaginaMoradores` | `src/components/casa/Moradores.tsx:15` | `casa.moradores` |
 | `PaginaMural` | `src/components/casa/Mural.tsx:54` | `casa.mural` |
-| `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:23` | `casa.nacasa` |
+| `PaginaNaCasa` | `src/components/casa/NaCasa.tsx:25` | `casa.nacasa` |
 | `PaginaNegociar` | `src/app/(abas)/financas/negociar.tsx:35` | `dinheiro.coach-negociar` |
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |

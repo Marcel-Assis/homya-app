@@ -46,7 +46,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `P-COMPRAS-BLOCOS` | O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir) | todos ligados (BLOCOS_COMPRAS) | banco, set_tela (tela "compras") | pessoa | sim |
 | `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
 | `P-ATALHOS-DINHEIRO` | Atalhos do alto do Dinheiro (Análises, Gastos, Plano…) | — | banco, set_tela (tela "hoje", com prefixo) | pessoa | sim |
-| `P-ATALHOS-CASA` | Atalhos do alto e linhas da Casa | — | banco, set_tela (tela "casa") | pessoa | sim |
+| `P-ATALHOS-CASA` | Linhas de Mais da casa | — | banco, set_tela (tela "casa") | pessoa | sim |
 | `P-ORDEM` | Ordem que a pessoa escolhe (arrastar) | — | banco, função set_order (por pessoa) | pessoa | sim |
 | `P-PARTES` | O que você usa (Dinheiro, Hábitos, jogo da casa) | tudo ligado | banco, função set_hide (lida por get_prefs como hide) | pessoa | sim |
 

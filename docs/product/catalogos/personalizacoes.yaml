@@ -135,13 +135,13 @@ personalizacoes:
     simbolos: [src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO]
   - id: P-ATALHOS-CASA
     modulo: casa
-    nome: Atalhos do alto e linhas da Casa
-    onde: Casa › Personalizar esta tela
+    nome: Linhas de Mais da casa
+    onde: Seu perfil › O que aparece nas telas › Casa
     guardado: banco, set_tela (tela "casa")
     escopo: pessoa
     entre_aparelhos: sim
     funcionalidades: [personalizacao.atalhos, casa]
-    simbolos: [src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA, src/components/casa/AtalhosDaCasa.tsx#EscolherAtalhos, src/components/casa/Mais.tsx#EscolherCasa, src/dados/regras/linhasDaCasa.ts#CHAVES_DA_CASA]
+    simbolos: [src/components/casa/Mais.tsx#EscolherCasa, src/dados/regras/linhasDaCasa.ts#CHAVES_DA_CASA]
   - id: P-ORDEM
     modulo: personalizacao
     nome: Ordem que a pessoa escolhe (arrastar)
