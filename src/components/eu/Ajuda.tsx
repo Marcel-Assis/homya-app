@@ -11,6 +11,7 @@ import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, V
 import { JanelaSuporte } from '@/components/eu/Suporte';
 import { PREVIAS, type SecaoDaPrevia } from '@/components/previas/Previas';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
+import { versaoComBuild } from '@/dados/atualizar';
 import { useIALiberada } from '@/dados/homya2';
 import { acha, COMO_FACO, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
@@ -127,7 +128,7 @@ export function Ajuda() {
         <Vazio icone={Search} titulo="Nada encontrado" texto="Tente outra palavra, ou mande a sua dúvida para a equipe." />
       ) : null}
 
-      <Grupo nota={`Homya · versão ${versaoDoApp()}`}>
+      <Grupo nota={`Homya · versão ${versaoComBuild(versaoDoApp())}`}>
         <Linha icone={MessageCircle} titulo="Não achou? Fale com a gente" aoTocar={() => setJanela('fale')} />
         <Linha icone={KeyRound} titulo="Código de suporte" aoTocar={() => setJanela('suporte')} />
       </Grupo>

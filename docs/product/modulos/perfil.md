@@ -19,7 +19,7 @@ Palavras que levam aqui: perfil, seu perfil, ajustes, conta, cadastro, apelido, 
   no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Pessoal. Nenhuma aba do menu é foto: todas têm ícone.
 <!-- /manual -->
 
-## Funcionalidades (6)
+## Funcionalidades (7)
 
 Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -29,6 +29,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 | · `perfil.admin` | Só para o admin (chaves de teste e painel) | — | implementada | todos |
 | · `perfil.ajuda` | Ajuda, Novidades e Fale com a gente | — | implementada | todos |
 | · `perfil.ajustes` | Seu perfil numa página só (o que era Ajustes) | — | implementada | todos |
+| · `perfil.atualizar` | Atualize o Homya (build antigo do app instalado) | a tela inteira, no lugar do app (só no celular) | implementada | celular (Android e iPhone); a web nunca é bloqueada |
 | · `perfil.avaliar` | Pedir avaliação nas lojas | — | implementada | celular |
 | · `perfil.pausa` | Pausar por uns dias (férias) | — | implementada | todos |
 
@@ -36,10 +37,11 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Seu perfil** (`perfil`): Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
 - **Seu perfil numa página só (o que era Ajustes)** (`perfil.ajustes`): Homya Seda, lote 2 (Gus aprovou em 04/12/2026 às 18:48Z): a página Ajustes saiu e o endereço antigo leva a Seu perfil, com os blocos Você, Ajuda e contato, Privacidade e dados (preços das notas, valores no widget) e Conta (sair e excluir cadastro no fim). Avisos junta a chave do aparelho e O que avisar; Personalizar virou O que aparece nas telas. A chave de toda lista é a ChaveSeda. Redesenho etapa 2 (Gus, 10/12/2026, print 17-perfil): no alto a foto, o nome, a casa e o selo do plano (seloDoPlano; sem selo quando os planos estão desligados, como na web); o cartão Sua Mya (Plus) ou Seu plano (Grátis); quatro grupos: Sua casa (Minhas casas, Quem mora aqui, Chamar alguém para a casa), Você, Ajuda e Privacidade e conta. O nível e os pontos foram para a página da Liga; o aviso de notificações bloqueadas saiu (é o ponto no sino); a chave IA do Homya virou A Mya pode ler seus dados; Privacidade e Termos viraram uma linha (a página da privacidade leva aos termos). Nenhuma função saiu.
+- **Atualize o Homya (build antigo do app instalado)** (`perfil.atualizar`): Quem está num build abaixo do mínimo vê só a tela "Atualize o Homya", com o botão da loja, com ou sem login (Gus, 13/12/2026, DEC-M-175). O mínimo é o número do build de cada aparelho, guardado em app_config.versao_minima (v233) e mudado pelo admin no painel (Ajustes), sem build novo. _Também: versão mínima, bloquear versão antiga, forçar atualização, atualizar o app._
 
 ### Regras
 
-Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 7 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verificado, 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - O painel (homya.app/admin.html) é para o computador, na Homya Seda: menu do lado, aba Plus logo depois da Visão geral (pedido do Marcel, 07/12/2026). (`perfil.admin`; evidência: `public/admin.html`)
 - Na aba Plus o admin busca a pessoa por nome, e-mail ou casa e, na ficha à direita, dá o Plus Casa ou o Plus Só Eu por 14 dias, 30 dias, 3 meses, 1 ano, até uma data ou para sempre, com o motivo; também dá pedidos da IA de cortesia (somam só no mês) e tira o Plus. Dar o Plus tira o teste do presente (cota cheia). Tudo fica em admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261207140000_v205_painel_plus.sql`)
@@ -49,6 +51,11 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 - Aba Testar a Liga (Gus, 12/12/2026, DEC-M-129, v227): só na casa do próprio admin, ele dá ou tira pontos de Liga do mês (de -1000 a +1000 por vez), põe a casa noutra liga na hora (ela sai do grupo antigo e entra num da liga nova) e apaga os pontos de teste do mês. Os pontos ficam em private.liga_pontos_teste e entram só na conta da Liga (month_board), nunca abaixo de zero; não viram pontos de prêmios, moedas nem ranking de pessoas. O banco recusa quem não é admin e tudo vai para o admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261212240000_v227_liga_pontos_de_teste.sql`)
 - O webhook da RevenueCat grava cada aviso da loja em store_events (compra, renovação, cancelamento, expiração, transferência, sandbox à parte), que alimenta a receita e o "pago" do Funil. (`perfil.admin`; evidência: `supabase/functions/revenuecat/index.ts`)
 - O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa. (`perfil.admin`; evidência: `src/dados/uso-regras.ts#porBloco`)
+- Compara o número do build (versionCode no Android, CFBundleVersion no iPhone), que o EAS sobe sozinho; o nome da versão (1.0.0, 1.0.1) se repete entre builds e não serve. Cada aparelho tem o seu número; vazio = ninguém bloqueado naquele aparelho. (`perfil.atualizar`; evidência: `src/dados/regras/atualizar.ts#precisaAtualizar`)
+- Na dúvida, nunca bloqueia: web, build desconhecido, mínimo vazio ou valor estranho no banco passam. (`perfil.atualizar`; evidência: `src/dados/regras/atualizar.ts#lerVersaoMinima`)
+- O app lê o mínimo antes do login (anon lê app_config), ao abrir e a cada volta para a frente; guarda a última resposta no aparelho, que vale sem internet. A resposta do banco sempre vence a guardada. (`perfil.atualizar`; evidência: `src/dados/atualizar.ts#usePrecisaAtualizar`)
+- O botão abre a Play Store (ou a App Store no iPhone); no Android, o link de baixo leva ao teste fechado, para quem ainda não entrou. Só os builds a partir da 1.0.1 sabem mostrar a tela: os anteriores seguem abrindo normal. (`perfil.atualizar`; evidência: `src/components/seda/AtualizeOHomya.tsx#AtualizeOHomya`)
+- Só o admin muda o mínimo (admin_set_config recusa o resto); só "android" e "ios", cada um null ou um número inteiro de 1 a 2.100.000.000. Fica no admin_log. O número do build aparece no rodapé de Você e da Ajuda: "versão 1.0.1 (23)". (`perfil.atualizar`; evidência: `supabase/migrations/20261213060000_v233_versao_minima_do_app.sql`)
 
 ## Personalizações (2)
 
@@ -64,7 +71,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (42 arquivos, 4312 linhas)
+## Código (45 arquivos, 4457 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -72,10 +79,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/eu/Perfil.tsx` | 395 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
 | `src/dados/regras/ajuda.ts` | 331 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
-| `src/app/(abas)/voce.tsx` | 322 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/app/(abas)/voce.tsx` | 323 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
 | `src/components/eu/EspacoSeda.tsx` | 310 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura, JanelaHumor |
 | `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/components/eu/Ajuda.tsx` | 274 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
+| `src/components/eu/Ajuda.tsx` | 275 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
 | `src/components/eu/AvisosSeda.tsx` | 251 | Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
 | `src/components/eu/Casas.tsx` | 159 | Ajustes › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
 | `src/dados/perfil.ts` | 152 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
@@ -91,7 +98,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
 | `src/components/eu/SeuPlano.tsx` | 72 | Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
+| `src/dados/atualizar.ts` | 55 | Lê o build mínimo (app_config.versao_minima) e diz se este aparelho precisa atualizar. | buildDoApp, usePrecisaAtualizar, versaoComBuild |
 | `src/components/eu/Ajustes.tsx` | 52 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias |
+| `src/components/seda/AtualizeOHomya.tsx` | 52 | A tela "Atualize o Homya" (Gus 13/12/2026, DEC-M-175): | AtualizeOHomya |
 | `src/dados/avaliar.ts` | 52 | Pedir a avaliação nas lojas: | tarefaFeita, abrirAvaliacao |
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
@@ -100,6 +109,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/BotaoMaisPedidos.tsx` | 44 | "Mais Mya neste mês" (Gus 10/12/2026; sem o número de pedidos desde 13/12/2026, DEC-M-163: | BotaoMaisPedidos |
 | `src/components/Avatar.tsx` | 39 | A pessoa: | Avatar |
 | `src/dados/chavesDoAdmin.ts` | 38 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | useLiberarTudo |
+| `src/dados/regras/atualizar.ts` | 36 | Atualize o Homya (Gus 13/12/2026, thread "Bloquear Android desatualizado"): | lerVersaoMinima, numeroDoBuild, precisaAtualizar, LOJA |
 | `src/dados/regras/perfilSeda.ts` | 36 | As contas do Seu perfil na Seda (redesenho etapa 2, Gus 10/12/2026, print 17-perfil): | seloDoPlano, quemMora, QUANTOS_AVISOS, nomeDoLimite |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
 | `src/components/VoceTopo.tsx` | 25 | Você, no alto de toda tela, ao lado do sino: | VoceTopo |
@@ -107,14 +117,11 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/eu/perfil/index.tsx` | 24 | Ajustes › Perfil: | Pagina |
 | `src/app/(abas)/eu/novidades.tsx` | 20 | Ajustes › Novidades: | Pagina |
 | `src/dados/compartilharArquivo.ts` | 17 | Compartilhar um texto grande como arquivo no celular (Baixar meus dados). | compartilharArquivo |
-| `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Ajustes › Ajustes › Pausar por uns dias: | Pagina |
-| `src/components/eu/LinhaMais.tsx` | 14 | "Mais detalhes" nas janelas de criar e mudar (formulários simples, Gus 12/12/2026, DEC-M-116): | LinhaMais |
-| `src/app/(abas)/eu/ajuda.tsx` | 12 | Ajustes › Ajuda: | Pagina |
-| … | | +2 arquivos | |
+| … | | +5 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `members` (altera).
+Tabelas: `app_config` (le), `members` (altera).
 
 Funções do banco: `aceite_saude`, `is_app_admin`, `open_gift`, `set_aceite_saude`, `set_away`, `set_hide`, `set_photo`, `set_semana_ia`.
 
@@ -122,7 +129,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/ajuda.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/morador.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/mcp-pessoal.test.ts __tests__/morador.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
+`__tests__/ajuda.test.ts`, `__tests__/atualizar.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/morador.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/atualizar.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/mcp-pessoal.test.ts __tests__/morador.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 
@@ -151,7 +158,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-IA-073` [em análise; P2] Resolver IA-073: regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo…
 - `EVO-IA-075` [em análise; P2] Resolver IA-075: dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco…
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -162,3 +169,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-066` Gus, 12/11/2026: Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque (main:LEIA-ME.md#L207)
 - `DEC-M-067` Gus, 10/12/2026: A abertura antes de entrar vira uma história em 5 telas com a mesma casa de exemplo: a cobrança no grupo da casa, contas (Falta pagar), tarefas (divisão pelo tempo), a Mya (Quero testar e o presente de 14 dias) e o fechamento com a marca, … (thread "Redesenhar as telas do Homya" (projeto Homya), mensagens do Gus às 04:11Z ("perfil ok", "personalizacao ok") e 04:15Z ("bem melhor, perfeito", sobre a abertura v2), prints em project-files/redesenho/etapa2 (16-abertura-v2, 17-perfil, 18-aparencia-avisos))
 - `DEC-M-115` Gus, 12/12/2026: Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil … (thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z)
+- `DEC-M-175` Gus, 13/12/2026: Quem está num build antigo do app instalado vê só a tela "Atualize o Homya": a mensagem, o botão da loja e, no Android, o link do teste fechado. O mínimo é o número do build de cada aparelho (Android e iPhone), mudado pelo admin no painel,… (thread "Bloquear Android desatualizado com tela de atualizar" (projeto Homya), pedido do Gus às 17:56Z ("uma tela apenas com o link de atualizacao e uma mensagem explicando que é pra atualizar"))

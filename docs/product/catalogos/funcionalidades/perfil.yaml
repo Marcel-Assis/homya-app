@@ -78,6 +78,28 @@ funcionalidades:
     - regra: 'O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa.'
       evidencia: src/dados/uso-regras.ts#porBloco
 
+  - id: perfil.atualizar
+    nome: Atualize o Homya (build antigo do app instalado)
+    aliases: [versão mínima, bloquear versão antiga, forçar atualização, atualizar o app]
+    descricao: 'Quem está num build abaixo do mínimo vê só a tela "Atualize o Homya", com o botão da loja, com ou sem login (Gus, 13/12/2026, DEC-M-175). O mínimo é o número do build de cada aparelho, guardado em app_config.versao_minima (v233) e mudado pelo admin no painel (Ajustes), sem build novo.'
+    onde: a tela inteira, no lugar do app (só no celular)
+    arquivos: [src/app/_layout.tsx, public/admin.html, supabase/migrations/20261213060000_v233_versao_minima_do_app.sql]
+    simbolos: [src/dados/regras/atualizar.ts#precisaAtualizar, src/dados/regras/atualizar.ts#lerVersaoMinima, src/dados/regras/atualizar.ts#numeroDoBuild, src/dados/regras/atualizar.ts#LOJA, src/dados/atualizar.ts#usePrecisaAtualizar, src/dados/atualizar.ts#buildDoApp, src/dados/atualizar.ts#versaoComBuild, src/components/seda/AtualizeOHomya.tsx#AtualizeOHomya]
+    plataforma: celular (Android e iPhone); a web nunca é bloqueada
+    regras_estado: lido-no-codigo
+    estado: implementada
+    regras:
+    - regra: 'Compara o número do build (versionCode no Android, CFBundleVersion no iPhone), que o EAS sobe sozinho; o nome da versão (1.0.0, 1.0.1) se repete entre builds e não serve. Cada aparelho tem o seu número; vazio = ninguém bloqueado naquele aparelho.'
+      evidencia: src/dados/regras/atualizar.ts#precisaAtualizar
+    - regra: 'Na dúvida, nunca bloqueia: web, build desconhecido, mínimo vazio ou valor estranho no banco passam.'
+      evidencia: src/dados/regras/atualizar.ts#lerVersaoMinima
+    - regra: 'O app lê o mínimo antes do login (anon lê app_config), ao abrir e a cada volta para a frente; guarda a última resposta no aparelho, que vale sem internet. A resposta do banco sempre vence a guardada.'
+      evidencia: src/dados/atualizar.ts#usePrecisaAtualizar
+    - regra: 'O botão abre a Play Store (ou a App Store no iPhone); no Android, o link de baixo leva ao teste fechado, para quem ainda não entrou. Só os builds a partir da 1.0.1 sabem mostrar a tela: os anteriores seguem abrindo normal.'
+      evidencia: src/components/seda/AtualizeOHomya.tsx#AtualizeOHomya
+    - regra: 'Só o admin muda o mínimo (admin_set_config recusa o resto); só "android" e "ios", cada um null ou um número inteiro de 1 a 2.100.000.000. Fica no admin_log. O número do build aparece no rodapé de Você e da Ajuda: "versão 1.0.1 (23)".'
+      evidencia: supabase/migrations/20261213060000_v233_versao_minima_do_app.sql
+
   - id: plus
     modulo: plus
     nome: Homya Plus (assinatura)

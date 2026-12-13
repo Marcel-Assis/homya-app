@@ -48,7 +48,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | notificacoes | 2 | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 |
 | observabilidade | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | onboarding | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 3 | 0 |
-| perfil | 6 | 2 | 1 | 0 | 1 | 0 | 1 | 4 | 1 | 8 | 0 |
+| perfil | 7 | 3 | 2 | 0 | 2 | 1 | 1 | 4 | 1 | 13 | 0 |
 | personalizacao | 6 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | remedios | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
@@ -56,7 +56,7 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 1 | 0 | 8 | 1 | 2 | 0 |
 | widgets | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 194 | 138 | 79 | 17 | 12 | 84 | 12 | 86 | 12 | 437 | 13 |
+| **Total** | 195 | 139 | 80 | 17 | 13 | 85 | 12 | 86 | 12 | 442 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

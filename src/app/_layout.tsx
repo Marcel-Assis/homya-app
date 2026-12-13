@@ -1,4 +1,4 @@
-/* A raiz: tema, sessão e avisos; e o portão: sem login, Entrar; sem casa escolhida, Suas casas; com casa, as abas. */
+/* A raiz: tema, sessão e avisos; e o portão: build antigo, Atualize o Homya; sem login, Entrar; sem casa escolhida, Suas casas; com casa, as abas. */
 import '@/global.css';
 
 import { useEffect } from 'react';
@@ -20,6 +20,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/ui';
 import { AvisoDaRecusa } from '@/components/SeloRede';
 import { RecuperarSenha } from '@/components/RecuperarSenha';
+import { AtualizeOHomya } from '@/components/seda/AtualizeOHomya';
+import { usePrecisaAtualizar } from '@/dados/atualizar';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { useRetomarConsentimento } from '@/dados/homya2';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
@@ -39,6 +41,7 @@ function Portao() {
   const { modo, cores } = useTema();
   useMedirUso(); // abertura, abas e erros para o painel do administrador
   useConviteDoLink(); // o link de convite que abriu o app fica guardado até as boas-vindas
+  const atualizar = usePrecisaAtualizar(); // build abaixo do mínimo do painel: só a tela de atualizar (nunca na web)
   /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema.
      Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
@@ -54,6 +57,13 @@ function Portao() {
     tirarAbertura();
   }, [pronto]);
   if (!pronto) return null;
+  if (atualizar && (Platform.OS === 'android' || Platform.OS === 'ios'))
+    return (
+      <>
+        <StatusBar style={modo === 'escuro' ? 'light' : 'dark'} />
+        <AtualizeOHomya plataforma={Platform.OS} />
+      </>
+    );
   if (recuperacao) return <RecuperarSenha recuperacao={recuperacao} aoSair={encerrarRecuperacao} />;
   return (
     <>

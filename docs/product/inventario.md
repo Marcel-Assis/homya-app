@@ -132,7 +132,7 @@
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
 | `JanelaExcluir` | `src/components/eu/Conta.tsx:49` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
-| `JanelaFale` | `src/components/eu/Ajuda.tsx:204` | `perfil.ajuda` |
+| `JanelaFale` | `src/components/eu/Ajuda.tsx:205` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
 | `JanelaGasto` | `src/components/dinheiro/Janelas.tsx:1072` | `dinheiro.gastos` |
 | `JanelaGastos` | `src/components/dinheiro/Janelas.tsx:859` | `dinheiro.gastos` |
