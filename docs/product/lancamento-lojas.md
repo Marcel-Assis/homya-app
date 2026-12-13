@@ -44,6 +44,7 @@ ser trocados antes do envio: [estrategia.md](estrategia.md) (EST-01, decisão D-
    O envio do Android precisa da chave JSON de uma conta de serviço do Google guardada no expo.dev › Credentials › Android ›
    `app.homya` › Service credentials (nunca no repositório), com essa conta convidada no Play Console › Usuários e permissões com
    acesso ao app para lançar em faixas de teste. Sem a chave, o build sai, mas o envio falha ("cannot be set up in --non-interactive").
+   Se só o envio falhar, rode de novo com "Só enviar o último build pronto" (eas submit --latest), sem gastar outro build.
    O **primeiro** envio do Android foi manual (o Google não aceita envio automático na primeira vez): já feito em 07/12/2026.
 4. Teste no aparelho:
    1. Entrar com Apple, Google e e-mail; esqueci a senha e definir a nova.
