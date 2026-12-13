@@ -8,7 +8,7 @@ const P = require('../supabase/functions/homya-mcp/modulos-pessoal');
 const {
   FERRAMENTAS_PESSOAL, NOMES_PESSOAL, SEM_ACEITE, acharPasso, argsDoMarcar, argsDoPular, argsDoRegistro, avisoDaTarefaVaiPara, cadaQuantosDias: cadaMcp,
   chamarPessoal, chaveTarefa, diaDoPlano: diaMcp, estruturaDoDiaDoPlano, fechaATarefa, lerDocumentoPlano, lerMudarAvisos, lerMudarPlanoPessoal, lerNovoHabito,
-  linhaDaTarefaDoHabito, linhaDoHabito, marcarPasso, periodoDoIndicador: periodoMcp, podeMarcarPasso, podeMudarTarefa, prefsDe, preverDia, valorDoIndicador,
+  linhaDaTarefaDoHabito, linhaDoHabito, marcarPasso, periodoDoIndicador: periodoMcp, podeMarcarPasso, podeMudarTarefa, prefsDe, preverDia, valorDoIndicador, HORAS_DA_MANHA, HORAS_DA_NOITE,
 } = P;
 type Passo = { id: string; t: string; done: boolean; u?: string; r?: boolean; [k: string]: unknown };
 type Ferramenta = { name: string; title: string; description: string; inputSchema: Record<string, any>; outputSchema?: Record<string, any>; annotations: Record<string, any> };
@@ -410,7 +410,15 @@ describe('planos pessoais no banco (falso): só da própria conta', () => {
 
 describe('avisos', () => {
   test('os padrões e as escolhas são os do app', () => {
-    expect(prefsDe(null)).toEqual({ nudges: true, notifyDone: true, pushOff: [], cap: 4, de: 22, ate: 7, manha: false });
+    // os padrões do usePrefsAvisos (v225): resumo da manhã e fechar o dia ligados, fechar às 21h, avisos da casa "meu"
+    expect(prefsDe(null)).toEqual({ nudges: true, notifyDone: true, pushOff: [], cap: 4, de: 22, ate: 7, manha: true, manhaAs: null, noite: true, noiteAs: 1260, casaFaz: 'meu' });
+    expect(prefsDe({ morning: false, evening: false, evening_at: 1200, morning_at: 420, house_feed: 'tudo' })).toMatchObject({ manha: false, noite: false, noiteAs: 1200, manhaAs: 420, casaFaz: 'tudo' });
+    // as horas oferecidas são as do app e cabem nas faixas que o banco aceita (v225)
+    const eq = readFileSync(join(raiz, 'src/dados/equipe.ts'), 'utf8');
+    expect(eq).toContain(`HORAS_DA_MANHA = [${HORAS_DA_MANHA.join(', ')}]`);
+    expect(eq).toContain(`HORAS_DA_NOITE = [${HORAS_DA_NOITE.join(', ')}]`);
+    expect(HORAS_DA_MANHA.every((m: number) => m >= 360 && m <= 600 && m % 30 === 0)).toBe(true);
+    expect(HORAS_DA_NOITE.every((m: number) => m >= 1200 && m <= 1320 && m % 30 === 0)).toBe(true);
     const enumCap = (LISTA.find(f => f.name === 'mudar_avisos')!.inputSchema.properties as any).avisos_por_dia.enum;
     expect(enumCap).toEqual(QUANTOS_AVISOS.map(([n]) => Number(n)));
     // as categorias que set_push_cat aceita (v221) e "lembretes" (set_nudges)
@@ -420,7 +428,7 @@ describe('avisos', () => {
     expect([...cats.filter(c => c !== 'lembretes')].sort()).toEqual([...aceitas].sort());
   });
   test('mudar_avisos: só o que mudou, com as funções que o app chama', () => {
-    const p = prefsDe({ push_off: ['compras'] });
+    const p = prefsDe({ push_off: ['compras'], morning: false });
     expect(lerMudarAvisos({ categoria: 'compras', ligado: true }, p)).toEqual({ chamadas: [{ fn: 'set_push_cat', args: { p_cat: 'compras', p_on: true } }], resumo: ['Compras ligado'] });
     expect(lerMudarAvisos({ categoria: 'lembretes', ligado: false }, p)).toMatchObject({ chamadas: [{ fn: 'set_nudges', args: { p_on: false } }] });
     expect(lerMudarAvisos({ silencio: '21-8' }, p)).toMatchObject({ chamadas: [{ fn: 'set_push_prefs', args: { p_cap: 4, p_from: 21, p_to: 8 } }] });
@@ -430,6 +438,20 @@ describe('avisos', () => {
     expect(lerMudarAvisos({ categoria: 'tarefas' }, p)).toHaveProperty('erro');
     expect(lerMudarAvisos({ silencio: '23-6' }, p)).toHaveProperty('erro');
     expect(lerMudarAvisos({ avisos_por_dia: 3 }, p)).toHaveProperty('erro');
+  });
+  test('mudar_avisos: o seu dia e a casa se mexendo (v225), com as funções que o app chama', () => {
+    const p = prefsDe({});
+    expect(lerMudarAvisos({ hora_resumo_da_manha: '07:00' }, p)).toEqual({ chamadas: [{ fn: 'set_morning_at', args: { p_min: 420 } }], resumo: ['resumo da manhã às 07:00'] });
+    // sem hora escolhida, o resumo sai meia hora depois do silêncio (07:30): escolher 07:30 não muda nada
+    expect(lerMudarAvisos({ hora_resumo_da_manha: '07:30' }, p)).toEqual({ chamadas: [], resumo: [] });
+    expect(lerMudarAvisos({ hora_resumo_da_manha: '05:00' }, p)).toHaveProperty('erro');
+    expect(lerMudarAvisos({ fechar_o_dia: false }, p)).toMatchObject({ chamadas: [{ fn: 'set_evening', args: { p_on: false, p_min: 1260 } }] });
+    // escolher a hora liga o fechar o dia, como as fichas do app
+    expect(lerMudarAvisos({ hora_fechar_o_dia: '20:30' }, prefsDe({ evening: false }))).toMatchObject({ chamadas: [{ fn: 'set_evening', args: { p_on: true, p_min: 1230 } }] });
+    expect(lerMudarAvisos({ hora_fechar_o_dia: '23:00' }, p)).toHaveProperty('erro');
+    expect(lerMudarAvisos({ casa_se_mexendo: 'tudo' }, p)).toMatchObject({ chamadas: [{ fn: 'set_house_feed', args: { p_mode: 'tudo' } }] });
+    expect(lerMudarAvisos({ casa_se_mexendo: 'meu' }, p)).toEqual({ chamadas: [], resumo: [] });
+    expect(lerMudarAvisos({ casa_se_mexendo: 'alguns' }, p)).toHaveProperty('erro');
   });
   test('para quem sai o lembrete da tarefa (como a função push)', () => {
     expect(avisoDaTarefaVaiPara({ private: true, created_by: EU, assigned_to: null }, EU)).toBe(true);

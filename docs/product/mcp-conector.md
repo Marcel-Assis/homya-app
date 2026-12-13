@@ -85,16 +85,20 @@ Legenda: L = ler, C = criar, E = editar, A = apagar, M = em massa (fazer_varios 
 | Anotações | anotar, ver_anotacoes, editar_anotacao, apagar_anotacao | ✓ | ✓ | ✓ | ✓ | ✓ | "Ache minha anotação do wifi" |
 | Contas | ver_contas, criar/editar/apagar_conta, pagar_conta, desmarcar_conta | ✓ | ✓ | ✓ | ✓ | ✓ | "Paguei luz, água e internet" (prévia com código) |
 | Gastos e entradas | anotar_gasto, editar/apagar_gasto, anotar/editar/apagar_entrada, ver_gastos | ✓ | ✓ | ✓ | ✓ | ✓ | "Anote padaria 12 reais" duas vezes (não duplica) |
-| Plano do mês e renda | ver_plano, mudar_plano, ver_renda, mudar_renda | ✓ | | ✓ | | | "Limite de 600 no mercado" |
+| Compra parcelada | anotar_gasto (vezes), apagar_gasto (parcelas: esta, daqui_em_diante, todas) | ✓ | ✓ | | ✓ | ✓ | "Comprei uma TV de 3 mil em 10x" |
+| Plano do mês e renda | ver_plano, mudar_plano, ver_renda (com as partes), mudar_renda | ✓ | | ✓ | | | "Limite de 600 no mercado" |
 | Acertos | acertar, apagar_acerto | | ✓ | | ✓ | | "Acertei 50 com a Ana" |
 | Bolsos | ver_bolsos, mudar_bolso | ✓ | ✓ | ✓ | ✓ | | "Crie o bolso Viagem" (só Plus) |
 | Hábitos | ver_habitos, criar_habito, editar/pausar/apagar_habito, registrar_progresso, apagar_registro | ✓ | ✓ | ✓ | ✓ | ✓ | "Crie ler 20 minutos por dia às 21h" |
+| Hábito feito junto | ver_habitos (duplas), fazer_junto | ✓ | ✓ | ✓ | ✓ | | "Chame a Ana para beber água junto comigo" |
 | Metas e dívidas | ver_metas, criar_meta | ✓ | ✓ | ✓ | ✓ | | "Meta de guardar 3 mil até junho" |
-| Treino e dieta | ver_treino_e_dieta, montar_treino, montar_dieta, anotar_treino | ✓ | ✓ | ✓ | | | "Treino de perna seg e qui às 7h" |
+| Treino e dieta | ver_treino_e_dieta, montar_treino, montar_dieta, anotar_treino, anotar_comida | ✓ | ✓ | ✓ | ✓ | | "Comi 2 fatias de pizza" (kcal e macros) |
+| Cardápio e receitas | ver_receitas, salvar_receita, por_no_cardapio, apagar_receita | ✓ | ✓ | ✓ | ✓ | | "Ache uma receita de strogonoff e ponha no jantar de sexta" |
+| Pets | ver_pets, salvar_pet, criar_cuidado_do_pet, cuidado_do_pet_feito, comprei_racao, apagar_pet | ✓ | ✓ | ✓ | ✓ | | "Dei banho na Mel, 60 reais" |
 | Rotina e escala | ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias | ✓ | ✓ | ✓ | | | "Trabalho 12x36 a partir de segunda" |
 | Remédios | ver_remedios, criar/parar/retomar/apagar_remedio | ✓ | ✓ | ✓ | ✓ | | "Vitamina D às 8h" (pede o aceite de saúde no app) |
 | Planos pessoais | ver_planos_pessoais, mudar_plano_pessoal | ✓ | | ✓ | ✓ | | "Marque a caminhada de hoje no meu plano" |
-| Avisos (notificações) | ver_avisos, mudar_avisos | ✓ | | ✓ | | | "Silêncio das 22h às 7h" |
+| Avisos (notificações) | ver_avisos, mudar_avisos (resumo da manhã e a hora, fechar o dia e a hora, o que a casa faz) | ✓ | | ✓ | | | "Fechar o dia às 20h30 e só os avisos que têm a ver comigo" |
 | Carro | ver_carro, abastecer, apagar_abastecimento | ✓ | ✓ | | ✓ | | "Abasteci 200 de gasolina" |
 | Filmes, mural | ver/adicionar/marcar/apagar_filme, ver/escrever/apagar_do_mural | ✓ | ✓ | ✓ | ✓ | | "Recado no mural: chego tarde" |
 | Votações e combinados | ver_combinados, mudar_votacao | ✓ | ✓ | ✓ | | | "Vote sim para tirar a tarefa X" |
@@ -114,11 +118,13 @@ aparelho recebe push (só o servidor lê).
 ## Testes
 
 - `__tests__/mcp-nucleo.test.ts` (camada comum, isolamento, prévia em massa, chave, desfazer), `__tests__/mcp-pessoal.test.ts`,
-  `__tests__/mcp-casa.test.ts`, `__tests__/homya2-blocos.test.ts` e `__tests__/h2-chat.test.ts` (regressão dos blocos de sempre e da Mya).
+  `__tests__/mcp-casa.test.ts`, `__tests__/mcp-novidades.test.ts` (Comi isto, duplas, parcelado, deixada, renda em partes, blocos na Mya), `__tests__/homya2-blocos.test.ts` e `__tests__/h2-chat.test.ts` (regressão dos blocos de sempre e da Mya).
 - Banco: `supabase/tests/116_h2_conector_ampliado.test.sql` (v223) e `111_homya2_registro.test.sql`.
 - Tipos da função: `deno check index.ts` numa cópia (veja [economia-de-tokens.md](economia-de-tokens.md) e a nota do módulo).
 
 ## Próximos passos
 
-- Ligar os blocos novos na Mya (chat e WhatsApp): pede o ok do Gus, porque aumenta o tamanho do pedido à IA paga pelo Homya.
+- Feito em 13/12/2026 (DEC-M-167): a Mya usa os blocos dos módulos (menos fazer_varios e desfazer, que o cartão já faz). Falta o WhatsApp,
+  que segue o piloto próprio.
+- Desfazer no cartão da Mya para os blocos dos módulos (hoje só os blocos de blocos.ts têm caminho de volta).
 - Abrir o conector para além da flag `homya_2` quando a matriz estiver validada.

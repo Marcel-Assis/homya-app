@@ -2230,6 +2230,16 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a IA de quem paga passar de 20% da receita, ou quando o teto do presente precisar subir com as assinaturas (Gus 11/12, o teto sobe conforme os clientes assinam).
+- id: DEC-M-167
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Pôr as novidades no conector e na Mya" (projeto Homya): Gus escolheu "Ligar os 18 blocos na Mya" no cartão de decisão às 13:08Z'
+  texto: 'A Mya usa também os blocos dos módulos do conector (avisos, planos pessoais, passos, quem está em casa, bolsos, combinados, votação, cômodos, resumo, trocar a lista e o registro). Ficam fora só fazer vários e desfazer, que o cartão da Mya já faz. Custa uns 2 a 3% a mais por pedido, porque a lista de blocos fica em cache.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo por pedido da Mya subir além do previsto, ou se a Mya passar a errar de bloco com a lista maior.
 - id: DEC-M-152
   quem: Gus
   datas:

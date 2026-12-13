@@ -7,6 +7,12 @@
 import { dados, registrar, texto, type Ctx } from "./executar.ts";
 // @ts-ignore idem
 import { dm, lerId, normalizar, somarDias, type Erro, type Ferramenta, type Json } from "./blocos.ts";
+/** As horas que o app oferece (HORAS_DA_MANHA e HORAS_DA_NOITE de src/dados/equipe.ts), em minutos do dia; o banco aceita só estas faixas. */
+export const HORAS_DA_MANHA = [360, 420, 450, 480, 540, 600];
+export const HORAS_DA_NOITE = [1200, 1230, 1260, 1290];
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const minDe = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? +v.slice(0, 2) * 60 + +v.slice(3, 5) : null);
+export const NOME_CASA_FAZ: Record<"meu" | "tudo" | "nada", string> = { meu: "só o que tem a ver com a pessoa", tudo: "tudo o que a casa faz", nada: "nada" };
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -115,7 +121,7 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
   {
     name: "ver_avisos",
     title: "Ver avisos",
-    description: "O que a pessoa recebe de aviso no celular (categorias, limite por dia, silêncio, resumo da manhã) e os próximos lembretes.",
+    description: "O que a pessoa recebe de aviso no celular (categorias, limite por dia, silêncio, resumo da manhã, fechar o dia, o que a casa faz) e os próximos lembretes.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     outputSchema: {
       type: "object",
@@ -125,6 +131,10 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
         silencio: { type: "object", properties: { de: { type: "integer" }, ate: { type: "integer" } }, required: ["de", "ate"] },
         resumo_da_manha: { type: "boolean" },
         avisar_quando_concluo: { type: "boolean" },
+        hora_resumo_da_manha: { type: "string" },
+        fechar_o_dia: { type: "boolean" },
+        hora_fechar_o_dia: { type: "string" },
+        casa_se_mexendo: { type: "string" },
         proximos: { type: "array", items: { type: "object" } },
         agua: { type: "array", items: { type: "object" } },
         planos: { type: "array", items: { type: "object" } },
@@ -137,7 +147,7 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
   {
     name: "mudar_avisos",
     title: "Mudar avisos",
-    description: "Muda os avisos da própria pessoa: liga/desliga uma categoria, avisos por dia (2, 4 ou 6), silêncio da noite, resumo da manhã, avisar a casa quando conclui.",
+    description: "Muda os avisos da própria pessoa: liga/desliga uma categoria, avisos por dia (2, 4 ou 6), silêncio da noite, resumo da manhã e a hora dele, fechar o dia e a hora, o que a casa faz (casa_se_mexendo), avisar a casa quando conclui.",
     inputSchema: {
       type: "object",
       properties: {
@@ -146,6 +156,10 @@ export const FERRAMENTAS_PESSOAL: Ferramenta[] = [
         avisos_por_dia: { type: "integer", enum: [2, 4, 6] },
         silencio: { type: "string", enum: ["22-7", "21-8", "20-9"], description: "das 22h às 7h etc." },
         resumo_da_manha: { type: "boolean" },
+        hora_resumo_da_manha: { type: "string", enum: HORAS_DA_MANHA.map(hhmm), description: "a hora do aviso com o dia da pessoa" },
+        fechar_o_dia: { type: "boolean", description: "o aviso da noite, só quando sobrou algo de hoje" },
+        hora_fechar_o_dia: { type: "string", enum: HORAS_DA_NOITE.map(hhmm) },
+        casa_se_mexendo: { type: "string", enum: ["meu", "tudo", "nada"], description: "avisos do que a casa faz: meu = só o que tem a ver com a pessoa (padrão), tudo, nada" },
         avisar_quando_concluo: { type: "boolean" },
       },
       additionalProperties: false,
@@ -705,11 +719,23 @@ export const CATEGORIAS_AVISO: [string, string][] = [
   ["tarefas", "Tarefas"], ["compras", "Compras"], ["contas", "Contas"], ["metas", "Desafio da semana"], ["lembretes", "Lembretes"], ["mya", "Ideias da Mya"],
 ];
 export const SILENCIOS: [number, number][] = [[22, 7], [21, 8], [20, 9]];
-export type PrefsAvisos = { nudges: boolean; notifyDone: boolean; pushOff: string[]; cap: number; de: number; ate: number; manha: boolean };
+export type CasaFaz = "meu" | "tudo" | "nada";
+export type PrefsAvisos = {
+  nudges: boolean; notifyDone: boolean; pushOff: string[]; cap: number; de: number; ate: number; manha: boolean;
+  /* o seu dia e a casa se mexendo (v225, DEC-M-125..128): a hora do resumo da manhã (null = meia hora depois do silêncio), o fechar o dia e o que a casa faz */
+  manhaAs?: number | null; noite?: boolean; noiteAs?: number; casaFaz?: CasaFaz;
+};
 /** get_prefs com os mesmos padrões do app (usePrefsAvisos). */
 export function prefsDe(d: unknown): PrefsAvisos {
-  const x = (d && typeof d === "object" ? d : {}) as { nudges?: boolean; notify_done?: boolean; push_off?: string[]; push_cap?: number; quiet_from?: number; quiet_to?: number; morning?: boolean };
-  return { nudges: x.nudges !== false, notifyDone: x.notify_done !== false, pushOff: Array.isArray(x.push_off) ? x.push_off : [], cap: x.push_cap ?? 4, de: x.quiet_from ?? 22, ate: x.quiet_to ?? 7, manha: !!x.morning };
+  const x = (d && typeof d === "object" ? d : {}) as {
+    nudges?: boolean; notify_done?: boolean; push_off?: string[]; push_cap?: number; quiet_from?: number; quiet_to?: number; morning?: boolean;
+    morning_at?: number | null; evening?: boolean; evening_at?: number | null; house_feed?: string;
+  };
+  return {
+    nudges: x.nudges !== false, notifyDone: x.notify_done !== false, pushOff: Array.isArray(x.push_off) ? x.push_off : [], cap: x.push_cap ?? 4, de: x.quiet_from ?? 22, ate: x.quiet_to ?? 7,
+    manha: x.morning !== false, manhaAs: x.morning_at ?? null, noite: x.evening !== false, noiteAs: x.evening_at ?? 1260,
+    casaFaz: x.house_feed === "tudo" || x.house_feed === "nada" ? x.house_feed : "meu",
+  };
 }
 export const categoriaLigada = (p: PrefsAvisos, k: string) => (k === "lembretes" ? p.nudges : !p.pushOff.includes(k));
 
@@ -722,7 +748,7 @@ export function horaNoFuso(tz: string, agora = new Date()): string {
   return `${p.find(x => x.type === "hour")?.value ?? "00"}:${p.find(x => x.type === "minute")?.value ?? "00"}`;
 }
 
-export type Chamada = { fn: "set_push_cat" | "set_nudges" | "set_push_prefs" | "set_morning" | "set_notify_done"; args: Json };
+export type Chamada = { fn: "set_push_cat" | "set_nudges" | "set_push_prefs" | "set_morning" | "set_notify_done" | "set_morning_at" | "set_evening" | "set_house_feed"; args: Json };
 /** mudar_avisos (pura): as chamadas que o app faria, só para o que mudou, e o resumo. */
 export function lerMudarAvisos(a: Json, p: PrefsAvisos): { chamadas: Chamada[]; resumo: string[] } | Erro {
   const chamadas: Chamada[] = [], resumo: string[] = [];
@@ -755,7 +781,28 @@ export function lerMudarAvisos(a: Json, p: PrefsAvisos): { chamadas: Chamada[]; 
     if (typeof a[campo] !== "boolean") return { erro: `${campo}: true ou false.` };
     if (a[campo] !== atual) { chamadas.push({ fn, args: { p_on: a[campo] } }); resumo.push(`${nome} ${a[campo] ? "ligado" : "desligado"}`); }
   }
-  if (a.categoria === undefined && a.avisos_por_dia === undefined && a.silencio === undefined && a.resumo_da_manha === undefined && a.avisar_quando_concluo === undefined)
+  if (a.hora_resumo_da_manha !== undefined) {
+    const m = minDe(a.hora_resumo_da_manha);
+    if (m === null || !HORAS_DA_MANHA.includes(m)) return { erro: `hora_resumo_da_manha: ${HORAS_DA_MANHA.map(hhmm).join(", ")}.` };
+    if (m !== (p.manhaAs ?? p.ate * 60 + 30)) { chamadas.push({ fn: "set_morning_at", args: { p_min: m } }); resumo.push(`resumo da manhã às ${hhmm(m)}`); }
+  }
+  if (a.fechar_o_dia !== undefined || a.hora_fechar_o_dia !== undefined) {
+    if (a.fechar_o_dia !== undefined && typeof a.fechar_o_dia !== "boolean") return { erro: "fechar_o_dia: true ou false." };
+    const m = a.hora_fechar_o_dia === undefined ? (p.noiteAs ?? 1260) : minDe(a.hora_fechar_o_dia);
+    if (m === null || !HORAS_DA_NOITE.includes(m)) return { erro: `hora_fechar_o_dia: ${HORAS_DA_NOITE.map(hhmm).join(", ")}.` };
+    // escolher a hora liga o fechar o dia, como as fichas do app (noite(true, hora))
+    const on = a.fechar_o_dia === undefined ? true : (a.fechar_o_dia as boolean);
+    if (on !== (p.noite !== false) || m !== (p.noiteAs ?? 1260)) {
+      chamadas.push({ fn: "set_evening", args: { p_on: on, p_min: m } });
+      resumo.push(on ? `fechar o dia às ${hhmm(m)}` : "fechar o dia desligado");
+    }
+  }
+  if (a.casa_se_mexendo !== undefined) {
+    if (a.casa_se_mexendo !== "meu" && a.casa_se_mexendo !== "tudo" && a.casa_se_mexendo !== "nada") return { erro: "casa_se_mexendo: meu, tudo ou nada." };
+    if (a.casa_se_mexendo !== (p.casaFaz ?? "meu")) { chamadas.push({ fn: "set_house_feed", args: { p_mode: a.casa_se_mexendo } }); resumo.push(`avisos da casa: ${NOME_CASA_FAZ[a.casa_se_mexendo as CasaFaz]}`); }
+  }
+  if (a.categoria === undefined && a.avisos_por_dia === undefined && a.silencio === undefined && a.resumo_da_manha === undefined && a.avisar_quando_concluo === undefined &&
+    a.hora_resumo_da_manha === undefined && a.fechar_o_dia === undefined && a.hora_fechar_o_dia === undefined && a.casa_se_mexendo === undefined)
     return { erro: "Diga o que mudar nos avisos." };
   return { chamadas, resumo };
 }
@@ -790,12 +837,15 @@ async function verAvisos(c: Ctx) {
   const pomodoro = (ta.data?.next_at as string | undefined) ?? null;
   const s = {
     categorias: CATEGORIAS_AVISO.map(([chave, nome]) => ({ chave, nome, ligado: categoriaLigada(p, chave) })),
-    avisos_por_dia: p.cap, silencio: { de: p.de, ate: p.ate }, resumo_da_manha: p.manha, avisar_quando_concluo: p.notifyDone, proximos, agua, planos, pomodoro,
+    avisos_por_dia: p.cap, silencio: { de: p.de, ate: p.ate }, resumo_da_manha: p.manha, avisar_quando_concluo: p.notifyDone,
+    hora_resumo_da_manha: hhmm(p.manhaAs ?? p.ate * 60 + 30), fechar_o_dia: p.noite !== false, hora_fechar_o_dia: hhmm(p.noiteAs ?? 1260), casa_se_mexendo: p.casaFaz ?? "meu",
+    proximos, agua, planos, pomodoro,
   };
   const desl = s.categorias.filter(x => !x.ligado).map(x => x.nome);
   return dados(
     `Avisos: ${desl.length ? `desligados ${desl.join(", ")}` : "todas as categorias ligadas"}; até ${p.cap} por dia; silêncio das ${p.de}h às ${p.ate}h; ` +
-      `resumo da manhã ${p.manha ? "ligado" : "desligado"}; avisar a casa quando conclui ${p.notifyDone ? "ligado" : "desligado"}.` +
+      `resumo da manhã ${p.manha ? `às ${s.hora_resumo_da_manha}` : "desligado"}; fechar o dia ${s.fechar_o_dia ? `às ${s.hora_fechar_o_dia}` : "desligado"}; ` +
+      `avisos da casa: ${NOME_CASA_FAZ[s.casa_se_mexendo]}; avisar a casa quando conclui ${p.notifyDone ? "ligado" : "desligado"}.` +
       (proximos.length ? `\nPróximos lembretes:\n${proximos.map(t => `- ${dm(t.dia)} ${t.hora} ${t.titulo}${t.aviso_min_antes ? ` (avisa ${t.aviso_min_antes} min antes)` : ""}`).join("\n")}` : "\nNenhuma tarefa com hora nos próximos 7 dias.") +
       (agua.length ? `\nÁgua: ${agua.map(x => `${x.titulo} a cada ${x.a_cada_min} min das ${x.de} às ${x.ate}`).join("; ")}.` : "") +
       (planos.length ? `\nPlanos: ${planos.map(x => `${x.nome}${x.atividades ? " (atividades)" : ""}${x.checkin ? ` (check-in ${x.checkin})` : ""}`).join("; ")}.` : "") +

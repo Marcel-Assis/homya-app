@@ -291,7 +291,7 @@ describe('respostas estruturadas', () => {
       atrasadas: [{ id: ID, titulo: 'A', dia: '2026-12-01', hora: null, repete_a_cada_dias: 7, so_minha: true, responsavel: 'você' }],
     });
     const c = estruturaDasContas('2026-12-01', [{ id: 'x', title: 'Luz', amount: 100, due_day: 15, variable: true, currency: null }], [{ bill_id: 'x', amount: 120, paid: true }]);
-    expect(c).toEqual({ mes: '2026-12', contas: [{ id: 'x', titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true, quem_paga: null }], a_pagar: 0 });
+    expect(c).toEqual({ mes: '2026-12', contas: [{ id: 'x', titulo: 'Luz', vence_dia: 15, valor: 120, moeda: null, varia: true, paga: true, deixada: false, quem_paga: null }], a_pagar: 0 });
   });
 });
 

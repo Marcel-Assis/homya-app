@@ -3299,6 +3299,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/mcp-novidades.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/mcp-nucleo.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -7205,9 +7209,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 774,
+   "total": 775,
    "ligados": 493,
-   "justificados": 210,
+   "justificados": 211,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

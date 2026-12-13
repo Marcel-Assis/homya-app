@@ -8,14 +8,14 @@
 // e só para o livro de custo da IA (nunca para ler ou mudar o Homya). A rota /chat é o chat dentro do app (chat.ts).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
+  FERRAMENTAS, NOMES, lerAnotarTreino, chaveDoProduto, MODO_DIVISAO_DE, escolherCasa, hojeNoFuso, TIPOS_DE_GASTO, lerCompras, acharPorNome, lerOutraLista, nomeDaOutraLista, grupoDoRemedio, remediosDe, COMBUSTIVEIS, viraDeAntes, type CfgRotinaCheia, type OutroLido, type HorarioLido, lerId, lerMes, lerLembrar, lerExtrasDoDia, normalizar, lerTirar, pausaAteDe, voltaDoPlano, treinosDoCfg, refeicoesDoCfg, agendaDoTreino, agendaJaEmTarefas, type TarefaDaAgenda, type Json, type PlanoDinheiro, type Verba,
 } from "./blocos.ts";
 import { chamar, texto, type Ctx } from "./executar.ts";
-import { executar, ferramentasDoConjunto, NOMES_MCP, usarDesfazer } from "./nucleo.ts";
+import { BLOCOS_DO_CONECTOR_NA_MYA, chamarNaMya, executar, ferramentasDoConjunto, NOMES_MCP, usarDesfazer } from "./nucleo.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
-import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
+import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BASE = `${URL_}/functions/v1/homya-mcp`;
@@ -171,7 +171,17 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return { bloco: "editar_anotacao", args: volta };
     }
     case "criar_conta": return criado("apagar_conta", "conta_id");
-    case "anotar_gasto": return criado("apagar_gasto", "gasto_id");
+    // a compra parcelada volta apagando todas as parcelas (pela primeira, que o executor registrou)
+    case "anotar_gasto": return a.vezes ? async () => (c.criado ? { bloco: "apagar_gasto", args: { gasto_id: c.criado, parcelas: "todas", confirmado: true } } : null) : criado("apagar_gasto", "gasto_id");
+    case "anotar_comida": {
+      // pôr volta tirando pelo nome; tirar volta pondo de novo o último com esse nome, com as kcal e os macros que tinha
+      if (typeof a.tirar !== "string") return typeof a.nome === "string" ? { bloco: "anotar_comida", args: { tirar: a.nome.trim().slice(0, 30), ...(a.dia ? { dia: a.dia } : {}) } } : null;
+      const dia = typeof a.dia === "string" && a.dia ? a.dia : c.hoje;
+      const { data: gs } = await c.db.from("goals").select("id").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", "diet").eq("status", "active").order("created_at").limit(1);
+      const { data: e } = gs?.[0] ? await c.db.from("goal_entries").select("info").eq("goal_id", gs[0].id).eq("user_id", c.eu).eq("on_day", dia).maybeSingle() : { data: null };
+      const x = lerExtrasDoDia(e?.info).filter(y => normalizar(String(y.n)) === normalizar(a.tirar as string)).pop();
+      return x ? { bloco: "anotar_comida", args: { nome: x.n, quantidade: x.q, unidade: x.u, kcal: x.k, proteina: x.p, carboidrato: x.c, gordura: x.g, dia } } : null;
+    }
     case "pagar_conta": case "desmarcar_conta": {
       const id = lerId(a.conta_id);
       const mes = lerMes(a.mes, c.hoje);
@@ -220,8 +230,9 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     }
     case "apagar_gasto": {
       const id = lerId(a.gasto_id);
-      const { data: g } = id ? await c.db.from("expenses").select("title,amount,category,day,private").eq("id", id).maybeSingle() : { data: null };
+      const { data: g } = id ? await c.db.from("expenses").select("title,amount,category,day,private,parcela").eq("id", id).maybeSingle() : { data: null };
       if (!g) return null;
+      if (g.parcela && a.parcelas && a.parcelas !== "esta") return null; // várias parcelas de uma vez: sem Desfazer (o app também não tem)
       return {
         bloco: "anotar_gasto",
         args: { titulo: String(g.title).slice(0, 40), valor: Number(g.amount), dia: String(g.day).slice(0, 10), ...(TIPOS_DE_GASTO.includes(g.category as string) ? { tipo: g.category } : {}), da_casa: !g.private },
@@ -476,6 +487,8 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
 
 // o conector usa o mesmo caminho de volta do chat para o bloco desfazer (v223)
 usarDesfazer(antesDeAplicar);
+// a Mya vê também os blocos dos módulos do conector (Gus 13/12/2026, "Ligar os 18 blocos na Mya")
+usarBlocosDoConector(BLOCOS_DO_CONECTOR_NA_MYA);
 
 const propostaValida = (v: unknown) => {
   const { bloco, args } = (typeof v === "object" && v !== null ? v : {}) as { bloco?: unknown; args?: unknown };
@@ -488,7 +501,7 @@ async function aplicarUma(c: Ctx, bloco: string, args: Json): Promise<{ ok: bool
   c.criado = undefined; c.contaCriada = undefined; // no pacote, o id criado é sempre o desta proposta
   try {
     const volta = await antesDeAplicar(c, bloco, a);
-    const r = await chamar(c, bloco, a) as { content: { text: string }[]; isError: boolean };
+    const r = await chamarNaMya(c, bloco, a) as { content: { text: string }[]; isError: boolean };
     const desfazer = r.isError ? null : typeof volta === "function" ? await volta() : volta;
     return { ok: !r.isError, texto: r.content[0]?.text ?? "", desfazer };
   } catch {
@@ -683,7 +696,7 @@ async function rotaChat(req: Request, db: SupabaseClient, auth: string, eu: stri
         return await fluxo.finalMessage() as unknown as Awaited<ReturnType<ChamarIa>>;
       };
       const executar = async (b: string, a: Json) => {
-        const r = await chamar(c, b, a) as { content: { text: string }[]; isError: boolean };
+        const r = await chamarNaMya(c, b, a) as { content: { text: string }[]; isError: boolean };
         return { text: r.content[0]?.text ?? "", isError: r.isError };
       };
       // a busca na web depende de estar ligada na organização do Console: se a API recusar a ferramenta, responde sem ela
