@@ -3325,3 +3325,177 @@ FERRAMENTAS.push(
 );
 for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
 for (const f of FERRAMENTAS) NOMES.add(f.name);
+
+/* ---------- os pets da casa (v229, Gus 13/12/2026, DEC-M-138): as mesmas regras do app (src/dados/regras/pets.ts) ----------
+   O pet mora na Casa › Pets. Os cuidados são tarefas que se repetem com opts.pet = {p, k}; o gasto do pet é um gasto comum da Finanças
+   (categoria "🐶 Pet") com pet_id; a ração é contada pelo pacote (food_days, food_since). */
+export const TIPOS_DE_PET = ['cao', 'gato', 'passaro', 'peixe', 'roedor', 'outro'] as const;
+export const TIPOS_DE_CUIDADO = ['vacina', 'vermifugo', 'banho', 'pulga', 'consulta', 'unha', 'outro'] as const;
+export const CATEGORIA_DO_PET = '🐶 Pet';
+const NOME_DO_CUIDADO: Record<string, string> = { vacina: 'Vacina', vermifugo: 'Vermífugo', banho: 'Banho', pulga: 'Antipulgas', consulta: 'Consulta', unha: 'Cortar as unhas', outro: 'Cuidado' };
+/** os cuidados de sempre de cada tipo (o "Lembrar de" do Novo pet no app) */
+export function cuidadosDeSempreDoPet(kind: string): { k: string; titulo: string; cada: number; primeiro: number }[] {
+  if (kind === 'cao')
+    return [
+      { k: 'vacina', titulo: 'Vacina V10', cada: 365, primeiro: 7 }, { k: 'vacina', titulo: 'Vacina antirrábica', cada: 365, primeiro: 7 },
+      { k: 'vermifugo', titulo: 'Vermífugo', cada: 90, primeiro: 7 }, { k: 'banho', titulo: 'Banho', cada: 15, primeiro: 0 }, { k: 'pulga', titulo: 'Antipulgas', cada: 30, primeiro: 0 },
+    ];
+  if (kind === 'gato')
+    return [
+      { k: 'vacina', titulo: 'Vacina V4', cada: 365, primeiro: 7 }, { k: 'vacina', titulo: 'Vacina antirrábica', cada: 365, primeiro: 7 },
+      { k: 'vermifugo', titulo: 'Vermífugo', cada: 90, primeiro: 7 }, { k: 'pulga', titulo: 'Antipulgas', cada: 30, primeiro: 0 },
+    ];
+  return [];
+}
+export const tituloDoCuidadoDoPet = (titulo: string, nome: string) => `${titulo.replace(/\s+/g, ' ').trim()} · ${nome.trim()}`.slice(0, 80);
+export type PetLido = { name?: string; kind?: string; birth?: string | null; weight?: number | null; breed?: string | null; private?: boolean };
+/** salvar_pet: só o que veio (para mudar); novo = precisa do nome */
+export function lerPet(a: Json, novo: boolean, hoje: string): PetLido | Erro {
+  const p: PetLido = {};
+  if (typeof a.nome === 'string') {
+    const n = a.nome.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!n) return { erro: 'Diga o nome do pet.' };
+    p.name = n;
+  }
+  if (a.tipo !== undefined) {
+    if (!(TIPOS_DE_PET as readonly string[]).includes(String(a.tipo))) return { erro: `tipo: ${TIPOS_DE_PET.join(', ')}.` };
+    p.kind = String(a.tipo);
+  }
+  if (a.nascimento !== undefined) {
+    const d = typeof a.nascimento === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.nascimento) ? a.nascimento : '';
+    if (a.nascimento !== '' && (!d || d > hoje || d < '1980-01-01')) return { erro: 'nascimento em AAAA-MM-DD, até hoje.' };
+    p.birth = d || null;
+  }
+  if (a.peso_kg !== undefined) {
+    const v = typeof a.peso_kg === 'number' ? a.peso_kg : NaN;
+    if (!(v > 0 && v <= 200)) return { erro: 'peso_kg de 0,1 a 200.' };
+    p.weight = Math.round(v * 100) / 100;
+  }
+  if (typeof a.raca === 'string') p.breed = a.raca.replace(/\s+/g, ' ').trim().slice(0, 60) || null;
+  if (typeof a.so_meu === 'boolean') p.private = a.so_meu;
+  if (novo && !p.name) return { erro: 'Para cadastrar um pet novo, mande o nome.' };
+  if (!novo && !Object.keys(p).length) return { erro: 'Diga o que mudar no pet.' };
+  return p;
+}
+/** criar_cuidado_do_pet: o tipo, o nome, o dia e de quanto em quanto tempo (0 = não repete; até 366 dias, a vacina de todo ano) */
+export function lerCuidadoDoPet(a: Json, hoje: string): { k: string; titulo: string; dia: string; cada: number | null } | Erro {
+  const k = (TIPOS_DE_CUIDADO as readonly string[]).includes(String(a.tipo)) ? String(a.tipo) : 'outro';
+  const titulo = typeof a.titulo === 'string' && a.titulo.trim() ? a.titulo.replace(/\s+/g, ' ').trim().slice(0, 60) : NOME_DO_CUIDADO[k];
+  if (k === 'outro' && !(typeof a.titulo === 'string' && a.titulo.trim())) return { erro: 'Diga o nome do cuidado (titulo).' };
+  const dia = typeof a.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.dia) ? a.dia : hoje;
+  if (dia < somarDias(hoje, -30) || dia > somarDias(hoje, 730)) return { erro: 'O dia vai de 30 dias atrás até 2 anos para frente.' };
+  const cada = a.cada_dias === undefined || a.cada_dias === 0 ? null : Number.isInteger(a.cada_dias) && (a.cada_dias as number) >= 1 && (a.cada_dias as number) <= 366 ? (a.cada_dias as number) : NaN;
+  if (Number.isNaN(cada)) return { erro: 'cada_dias de 1 a 366 (365 = todo ano), ou 0 para não repetir.' };
+  return { k, titulo, dia, cada };
+}
+/** quanto falta da ração (dias até acabar) */
+export const restaDaRacao = (p: { food_days: number | null; food_since: string | null }, hoje: string) =>
+  p.food_days && p.food_since ? Math.round((Date.parse(somarDias(String(p.food_since).slice(0, 10), p.food_days) + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 864e5) : null;
+
+FERRAMENTAS.push(
+  {
+    name: 'ver_pets',
+    title: 'Ver os pets',
+    description: 'Os pets da casa (Casa › Pets): cada um com os cuidados abertos (vacina, vermífugo, banho… com o id da tarefa, o dia e de quanto em quanto tempo), quantos dias falta para a ração acabar e quanto custou no mês.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: LEITURA,
+  },
+  {
+    name: 'salvar_pet',
+    title: 'Cadastrar ou mudar pet',
+    description:
+      'Cadastra um pet da casa (Casa › Pets) ou muda um que já existe (pet_id, de ver_pets: só o que mandar muda). tipo: cao, gato, passaro, peixe, roedor ou outro. ' +
+      'No pet novo, cuidados_de_sempre=true (o padrão para cão e gato) já cria os lembretes comuns (vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e, no cão, banho a cada 15 dias), ' +
+      'que a pessoa ajusta depois. Por padrão é da casa; so_meu=true só a pessoa vê.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string', description: 'para mudar um pet que já existe' },
+        nome: { type: 'string', maxLength: 40 },
+        tipo: { type: 'string', enum: [...TIPOS_DE_PET] },
+        nascimento: { type: 'string', description: 'AAAA-MM-DD' },
+        peso_kg: { type: 'number', minimum: 0.1, maximum: 200 },
+        raca: { type: 'string', maxLength: 60 },
+        so_meu: SIM_NAO,
+        cuidados_de_sempre: { type: 'boolean', description: 'só no pet novo; padrão true para cão e gato' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'criar_cuidado_do_pet',
+    title: 'Criar cuidado do pet',
+    description:
+      'Cria um cuidado do pet que vira tarefa no Hoje de quem cuida (por padrão, a pessoa): tipo vacina, vermifugo, banho, pulga (antipulgas), consulta, unha ou outro (com titulo). ' +
+      'dia = a próxima vez (AAAA-MM-DD; padrão hoje). cada_dias = de quanto em quanto tempo (365 = todo ano, 90 = a cada 3 meses, 30 = todo mês, 15; 0 = não repete).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string' },
+        tipo: { type: 'string', enum: [...TIPOS_DE_CUIDADO] },
+        titulo: { type: 'string', maxLength: 60, description: 'ex.: "Vacina V10"; padrão o nome do tipo' },
+        dia: { type: 'string', description: 'AAAA-MM-DD' },
+        cada_dias: { type: 'integer', minimum: 0, maximum: 366 },
+      },
+      required: ['pet_id', 'tipo'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'cuidado_do_pet_feito',
+    title: 'Cuidado do pet feito',
+    description:
+      'Marca um cuidado do pet como feito hoje ("dei banho na Mel", "a Mel tomou a vacina") e, com valor, anota o gasto na Finanças (categoria Pet, pago pela pessoa, ligado ao pet). ' +
+      'Mande tarefa_id (de ver_pets); sem cuidado aberto daquele tipo, mande pet_id e tipo e só o gasto é anotado. Se repete, a próxima já fica marcada.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tarefa_id: { type: 'string' },
+        pet_id: { type: 'string' },
+        tipo: { type: 'string', enum: [...TIPOS_DE_CUIDADO] },
+        valor: { type: 'number', minimum: 0.01, maximum: 100000, description: 'em reais, se a pessoa disse' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'comprei_racao',
+    title: 'Comprei ração',
+    description:
+      'Conta o pacote novo de ração do pet a partir de hoje e, com valor, anota o gasto na Finanças (categoria Pet). dias = quanto um pacote dura (manda na 1ª vez ou se mudou; senão fica o de antes). ' +
+      'nome = como a ração aparece na lista ("Ração Premier 10 kg").',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pet_id: { type: 'string' },
+        valor: { type: 'number', minimum: 0.01, maximum: 100000 },
+        dias: { type: 'integer', minimum: 1, maximum: 365 },
+        nome: { type: 'string', maxLength: 60 },
+      },
+      required: ['pet_id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'apagar_pet',
+    title: 'Apagar pet',
+    description: 'Apaga um pet e os cuidados dele que ainda não foram feitos (os gastos ficam na Finanças). Pegue o id em ver_pets. Confirme com a pessoa antes e mande confirmado=true.',
+    inputSchema: { type: 'object', properties: { pet_id: { type: 'string' }, confirmado: CONFIRMADO }, required: ['pet_id', 'confirmado'], additionalProperties: false },
+    annotations: DESTRUTIVO,
+  },
+);
+for (const f of FERRAMENTAS) if (f.name !== 'ver_casas') (f.inputSchema.properties as Json).casa ??= CAMPO_CASA;
+for (const f of FERRAMENTAS) NOMES.add(f.name);
+FERRAMENTAS.find(f => f.name === 'ver_pets')!.outputSchema = obj(
+  {
+    pets: lista(obj({
+      id: S, nome: S, tipo: S, so_meu: B, racao_acaba_em_dias: NN, gasto_no_mes: N,
+      cuidados: lista(obj({ tarefa_id: S, cuidado: S, tipo: S, dia: S, cada_dias: NN, atrasado: B }, ['tarefa_id', 'cuidado', 'dia'])),
+    }, ['id', 'nome', 'tipo', 'cuidados'])),
+  },
+  ['pets'],
+);

@@ -116,6 +116,45 @@ funcionalidades:
     simbolos: [src/components/casa/Janelas.tsx#JanelaVoto, src/dados/casa.ts#useCasa.votar, src/dados/regras/casa.ts#votosNecessarios, src/dados/regras/casa.ts#podeProporTirar]
     regras_estado: nao-verificado
     estado: implementada
+  - id: casa.pets
+    nome: Pets
+    aliases: [pet, cachorro, gato, bicho, animal de estimação, vacina do cachorro, vermífugo, banho e tosa, ração]
+    descricao: 'Os pets da casa com os cuidados de cada um: vacina, vermífugo, antipulgas, banho, consulta e unhas viram tarefas que se repetem no Hoje de quem cuida (dá para revezar); a ração é contada pelo pacote; marcar feito pergunta quanto custou e o gasto vai para Finanças › Pet. O cartão diz quantos cuidados estão em dia (Gus 13/12/2026, DEC-M-135).'
+    onde: Casa › Mais da casa › Pets (/casa/pets)
+    arquivos: ["src/app/(abas)/casa/pets.tsx"]
+    simbolos: [src/components/casa/Pets.tsx#PaginaPets, src/components/casa/Pets.tsx#PetsNaCasa, src/dados/pets.ts#usePets, src/dados/regras/pets.ts#cuidadosDeSempre, src/dados/regras/pets.ts#racaoDoPet, src/dados/regras/pets.ts#tarefaDoCuidado]
+    plano: todos (a Mya, a carteirinha por foto e o custo do ano são do Plus)
+    regras:
+    - regra: 'O pet novo pede só Quem vê, o nome e o tipo; "Lembrar de" já vem marcado com os cuidados de sempre do tipo (cão: vacinas de todo ano, vermífugo a cada 3 meses, antipulgas todo mês e banho a cada 15 dias; gato sem banho; os outros, sem lembrete).'
+      evidencia: src/dados/regras/pets.ts#cuidadosDeSempre
+    - regra: 'Cada cuidado é uma tarefa que se repete (opts.pet = o pet e o tipo), com o título "Cuidado · Nome"; aparece no Hoje de quem cuida e reveza como as outras tarefas; a vacina de todo ano repete a cada 365 dias (v229 sobe o limite da repetição para 366).'
+      evidencia: src/dados/regras/pets.ts#tarefaDoCuidado
+    - regra: Marcar feito pergunta o custo (opcional) e grava um gasto comum da Finanças na categoria Pet, ligado ao pet (expenses.pet_id), pago por quem marcou.
+      evidencia: src/dados/pets.ts#usePets.anotarGastoDoPet
+    - regra: 'A ração conta os dias desde o pacote aberto (food_since + food_days); faltando 5 dias ou menos, sobe para "Precisa de atenção" na Casa, com "Pôr na lista" (some quando já está na lista).'
+      evidencia: src/dados/regras/pets.ts#racaoAcabando
+    - regra: Apagar o pet apaga os cuidados abertos dele (gatilho pet_delete_tasks, mesmo de quem não criou a tarefa) e deixa os gastos na Finanças, sem a ligação.
+      evidencia: src/dados/pets.ts#usePets.excluirPet
+    - regra: 'O banco não deixa o gasto ou a tarefa apontar para o pet de outra casa nem para o "só meu" de outra pessoa (pet_ok, v229).'
+      evidencia: supabase/migrations/20261213020000_v229_pets_da_casa.sql
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: "__tests__/pets.test.ts; __tests__/mcp-nucleo.test.ts (executar: pets); supabase/tests/50_pets.test.sql; prints em project-files/pets (aprovados pelo Gus em 13/12/2026 às 10:33Z)"
+  - id: casa.pets.plus
+    nome: Carteirinha por foto e custo do pet no ano
+    aliases: [carteirinha de vacina, foto da carteirinha, quanto custa o pet, custo do cachorro]
+    descricao: 'No Plus, a Mya lê a foto da carteirinha de vacina (as vacinas, a última dose e a próxima), a pessoa confere e cria os lembretes; e o cartão "Custo no ano" soma ração, banho, saúde e outros dos últimos 12 meses. No Grátis os dois mostram a prévia real com o convite do Plus (DEC-M-137).'
+    onde: Casa › Pets
+    simbolos: [src/components/casa/Pets.tsx#JanelaCarteirinha, src/dados/carteirinha.ts#lerCarteirinha, src/dados/regras/pets.ts#custoDoAno, src/dados/regras/pets.ts#lembreteDaVacina, supabase/functions/homya-mcp/carteirinha.ts#lerVacinasDaResposta]
+    plano: Plus
+    regras:
+    - regra: 'A foto é diminuída para 1.280 px no aparelho e vai para a rota /chat do homya-mcp com { carteirinha }; gasta 1 pedido da Mya; nada é gravado nem guardado no servidor.'
+      evidencia: src/dados/carteirinha.ts#lerCarteirinha
+    - regra: A última dose não pode ser depois de hoje e a próxima só vale se a carteirinha escreve; sem a próxima, o lembrete fica para 1 ano depois da última.
+      evidencia: src/dados/regras/pets.ts#lembreteDaVacina
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: __tests__/pets.test.ts
   - id: casa.trocar
     nome: Minhas casas (trocar, criar, sair)
     arquivos: ["src/app/casas.tsx", "src/app/(abas)/eu/casas.tsx"]
