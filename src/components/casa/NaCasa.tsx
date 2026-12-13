@@ -11,12 +11,14 @@ import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { haQuanto, naCasa, type CtxCasa, type Evento, type Voto } from '@/dados/regras/casa';
+import { placarNaTela } from '@/dados/regras/pontos';
 import { brl } from '@/lib/datas';
 
 export function useEventosDaCasa() {
   const { dados } = useDados();
   const { ctx } = useCasa();
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  /* os pontos e a votação do desafio só com o placar na tela (DEC-M-035), como no sino (regras/pedidos.ts) */
+  const jogo = placarNaTela(!(dados.perfil.ocultos || []).includes('game'));
   return ctx ? naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo) : [];
 }
 

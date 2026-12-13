@@ -449,11 +449,6 @@
   }
  },
  "janelas": {
-  "src/components/casa/AtalhosDaCasa.tsx#EscolherAtalhos": {
-   "funcionalidades": [
-    "P-ATALHOS-CASA"
-   ]
-  },
   "src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao": {
    "funcionalidades": [
     "P-ATALHOS-PESSOAL",
@@ -4348,12 +4343,6 @@
    "modulo": "auth",
    "soPeloModulo": true
   },
-  "src/components/casa/AtalhosDaCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "P-ATALHOS-CASA"
-   ]
-  },
   "src/components/casa/AvatarCasa.tsx": {
    "modulo": "casa",
    "soPeloModulo": true
@@ -4361,16 +4350,6 @@
   "src/components/casa/CapaDaSemana.tsx": {
    "modulo": "casa",
    "soPeloModulo": true
-  },
-  "src/components/casa/CartaoDaCasa.tsx": {
-   "modulo": "casa",
-   "soPeloModulo": true
-  },
-  "src/components/casa/CartaoDaLiga.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "gamificacao.liga"
-   ]
   },
   "src/components/casa/ConvidarAgora.tsx": {
    "modulo": "casa",
@@ -4455,12 +4434,6 @@
    ]
   },
   "src/components/casa/Mural.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.mural"
-   ]
-  },
-  "src/components/casa/MuralNaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
     "casa.mural"
@@ -6180,7 +6153,6 @@
   "src/dados/regras/atalhosDaCasa.ts": {
    "modulo": "casa",
    "funcionalidades": [
-    "P-ATALHOS-CASA",
     "personalizacao.atalhos"
    ]
   },
@@ -7182,8 +7154,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 136,
-   "ligados": 118,
+   "total": 135,
+   "ligados": 117,
    "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7203,10 +7175,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 772,
-   "ligados": 493,
+   "total": 768,
+   "ligados": 490,
    "justificados": 207,
-   "soPeloModulo": 72,
+   "soPeloModulo": 71,
    "semClassificacao": 0
   }
  }
