@@ -126,7 +126,7 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     });
   }, [eu, finTexto]);
   /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
-  /* no balão: uma sugestão por dia no app todo, e cada dia traz outra ideia (DEC-M-130). A conta vem do que estava guardado ao abrir;
+  /* no balão: uma sugestão por dia no app todo, e cada dia traz outra ideia (DEC-M-140). A conta vem do que estava guardado ao abrir;
      como as abas ficam montadas juntas, a aba que mostrou o balão avisa as outras (balaoDoDia) */
   const doDia = useSyncExternalStore(ouvirBalaoDoDia, lerBalaoDoDia, lerBalaoDoDia);
   const outraAbaMostrou = doDia.dia === hoje && doDia.tela !== tela;

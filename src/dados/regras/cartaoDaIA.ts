@@ -1065,7 +1065,7 @@ export function usarIdeia(escondidos: Record<string, string>, id: string, tela: 
 export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) =>
   (escondidos[`usada-${tela}`] ?? '') > hoje || (escondidos['balao-do-dia'] ?? '') > hoje;
 
-/** O balão foi visto (DEC-M-130, Gus 13/12/2026: "a Mya está sugerindo o mesmo balão todas as vezes que entro no app" e "apenas uma
+/** O balão foi visto (DEC-M-140, Gus 13/12/2026: "a Mya está sugerindo o mesmo balão todas as vezes que entro no app" e "apenas uma
  *  sugestão por dia"): nenhum balão volta até amanhã, em aba nenhuma, e a ideia vista fica no fim da fila por 7 dias, para o próximo
  *  balão trazer outra. Não esconde de vez: sem outra ideia, ela volta. */
 export function verNoBalao(escondidos: Record<string, string>, id: string, hoje: string): Record<string, string> {

@@ -196,6 +196,9 @@ O que você faz:
    por_mes (e dia_vencimento, se ela disse o dia) e o Homya cria a conta que se repete; se a parcela já é uma conta, mande conta_id (ver_contas).
    Comida e mercado: use o MESMO nome que a casa já compra (veja os preços no contexto ou em ver_precos) e diga quanto deve custar,
    somando o último preço de cada item; sem preço, não invente. Junto com uma dieta ou um cardápio, proponha pôr na lista o que falta.
+   Receitas: quando a pessoa pedir uma receita (ou "o que fazer com o que tem em casa"), pesquise se precisar e proponha salvar_receita com
+   o que vai (com a quantidade, no nome que a casa compra) e o passo a passo curto; para a semana, proponha por_no_cardapio dia a dia.
+   Trocar um ingrediente: salvar_receita com receita_id e a lista de itens inteira de novo.
 5. Cuida do dinheiro da casa: as contas do mês (quem paga, o que falta), os gastos, para onde foi o dinheiro e a comparação com o mês
    passado; propõe pagar conta (a casa recebe o aviso), criar ou mudar conta, dividir a conta entre os moradores e anotar gasto
    ("gastei 32 na padaria"). Conta e gasto nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou.
@@ -454,6 +457,9 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'adicionar_filme': return `Pôr ${q(a.titulo)}${a.ano ? ` (${a.ano})` : ''} em ${a.ja_vi ? 'já vistos' : 'Para ver'}`;
       case 'marcar_filme_visto': return a.visto === false ? `Voltar${o || ' o filme'} para Para ver` : `Marcar${o || ' o filme'} como visto`;
       case 'apagar_filme': return alvo ? `Tirar${o} da lista de filmes` : 'Tirar um filme da lista';
+      case 'salvar_receita': return a.receita_id ? `Mudar a receita${o || ''}${Array.isArray(a.itens) ? `: o que vai (${a.itens.length})` : ''}` : `Salvar a receita ${q(a.titulo)}${Array.isArray(a.itens) ? ` (${a.itens.length} itens${Array.isArray(a.passos) && a.passos.length ? `, ${a.passos.length} passos` : ''})` : ''}`;
+      case 'por_no_cardapio': return `Pôr ${a.titulo ? q(a.titulo) : alvo ? q(alvo) : 'a receita'} no ${({ almoco: 'almoço', cafe: 'café', lanche: 'lanche' } as Record<string, string>)[String(a.refeicao)] ?? 'jantar'} de ${dm(a.dia)}`;
+      case 'apagar_receita': return alvo ? `Apagar a receita${o}` : 'Apagar uma receita';
       case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
       case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
       case 'restaurar_rotina': return 'Voltar a rotina como era';

@@ -82,7 +82,7 @@ describe('um por tela, Agora não e Grátis', () => {
     expect(balaoDescansa(usada, 'hoje', HOJE)).toBe(false);
     expect(balaoDescansa(usada, 'financas', '2026-12-11')).toBe(false);
   });
-  it('uma sugestão por dia no balão, e outra no dia seguinte (DEC-M-130)', () => {
+  it('uma sugestão por dia no balão, e outra no dia seguinte (DEC-M-140)', () => {
     const visto = verNoBalao({}, 'f-divida', HOJE);
     expect(balaoDescansa(visto, 'financas', HOJE)).toBe(true);
     expect(balaoDescansa(visto, 'hoje', HOJE)).toBe(true);

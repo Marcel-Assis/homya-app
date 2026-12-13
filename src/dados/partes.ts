@@ -18,6 +18,7 @@ import type { Estoque, Missao } from './regras/pontos';
 import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { Prato, Receita } from './regras/cardapio';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
@@ -320,6 +321,24 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('movies').select('*').order('created_at').limit(500),
     f => ({ filmes: f.map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? dia(m.watched_on) : null })) }),
   ),
+  /* o cardápio da semana (v228): as receitas e os pratos dos últimos 30 dias em diante. Sem as tabelas no banco (antes de colar a v228),
+     fica vazio em vez de falhar: uma parte que falha deixaria a casa "carregando" para sempre */
+  cardapio: async () => {
+    const [r, p] = await Promise.all([
+      Promise.resolve(supabase.from('recipes').select('id,title,items,servings,minutes,kcal,steps,private,created_by,created_at,updated_at').order('created_at').limit(500)),
+      Promise.resolve(supabase.from('meals').select('id,day,meal,recipe_id,title,cook,eaten,private,created_by,created_at,updated_at').gte('day', somarDias(hojeStr(), -30)).order('day').limit(1000)),
+    ]).then(
+      x => x,
+      () => [null, null] as const,
+    );
+    const semTabela = (x: typeof r | typeof p) => !!x && !!x.error && /PGRST205|42P01/.test(String(x.error.code));
+    if (semTabela(r) || semTabela(p)) return { receitas: [], pratos: [] };
+    if (!r || r.error || !p || p.error) return null;
+    return {
+      receitas: (r.data ?? []).map(x => ({ ...x, items: x.items || [] })) as Receita[],
+      pratos: (p.data ?? []).map(x => ({ ...x, day: dia(x.day) })) as Prato[],
+    };
+  },
   pessoasFilmes: uma<ParteDoFilme[]>(
     () => supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
     p => ({ pessoasFilmes: p }),
@@ -421,4 +440,6 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   habit_duos: d => d.duplas,
   notes: d => d.notas,
   movies: d => d.filmes,
+  recipes: d => d.receitas,
+  meals: d => d.pratos,
 };
