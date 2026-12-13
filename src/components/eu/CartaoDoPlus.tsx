@@ -1,4 +1,4 @@
-/* Seu perfil › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avaliacao/plus-compra): o plano,
+/* Ajustes › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avaliacao/plus-compra): o plano,
    de onde veio e até quando (renova pela loja, presente até, ou até a data do admin), quem da casa tem por ele, e "Gerenciar
    assinatura" (a página da loja) quando é da loja; senão, "Ver o Plus". O Grátis segue com o cartão Seu plano (SeuPlano.tsx).
    No presente (Gus 13/12/2026, DEC-M-163, print plus-vieses/v1 3): quantos dias faltam e "O que o Plus já fez por vocês", com os

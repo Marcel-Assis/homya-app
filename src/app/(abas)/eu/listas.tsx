@@ -36,8 +36,6 @@ export default function MinhasListas() {
             icone={ShoppingBag}
             titulo="Nenhuma lista ainda"
             texto="Listas só suas, que ninguém da casa vê: presentes, viagem, filmes para ver."
-            exemplos={['Presentes', 'Viagem', 'Farmácia', 'Filmes']}
-            aoExemplo={n => (setNome(n), setNova(true))}
             botao={{ titulo: 'Criar lista', aoTocar: () => (setNome(''), setNova(true)) }}
             pedido="lista para a viagem"
             pedidoDe="eu"

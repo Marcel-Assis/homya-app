@@ -14,7 +14,7 @@ const DO: Record<AssuntoSaude, string> = { ciclo: 'o ciclo', humor: 'o humor', r
 const PONTOS = [
   'Ficam só com você: a casa só vê se você escolher mostrar.',
   'Servem só para o Homya mostrar e lembrar o que você anotou. Nada de propaganda.',
-  'Você pode tirar o aceite e apagar tudo quando quiser, em Seu perfil › Sua conta.',
+  'Você pode tirar o aceite e apagar tudo quando quiser, em Ajustes › Sua conta.',
 ];
 
 export function JanelaAceiteSaude() {

@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { Bell, CalendarClock, CalendarRange, Plus, Utensils, X } from 'lucide-react-native';
 
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, ChaveQuemVe, paraQuem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, ChaveQuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import type { Tarefa } from '@/dados/regras/hoje';
 import {
@@ -269,7 +269,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
         </Grupo>
       </MaisOpcoes>
       <View className="h-6" />
-      <Botao titulo={hs.length ? 'Salvar' : junto ? `Criar ${paraQuem(f.soEu)}` : 'Adicionar remédio'} onPress={() => gravar() && aoFechar()} />
+      <Botao titulo={hs.length ? 'Salvar' : 'Criar'} onPress={() => gravar() && aoFechar()} />
       {hs.some(t => t.status === 'open') ? (
         <Botao
           titulo="Parar tratamento"
@@ -283,7 +283,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
       ) : null}
       {hs.length ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir remédio"
           tipo="perigo"
           className="mt-2"
           onPress={() => {

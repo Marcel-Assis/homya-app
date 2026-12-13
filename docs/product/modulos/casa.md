@@ -89,7 +89,7 @@ Estado das regras das 17 funcionalidades: 1 nos-filhos, 12 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (49 arquivos, 7573 linhas)
+## Código (49 arquivos, 7570 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -98,17 +98,17 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Pets.tsx` | 1680 | Casa › Pets (Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138). | ICONE_PET, PaginaPets, PetsNaCasa, JanelaPet |
 | `src/dados/regras/casa.ts` | 581 | A Casa, sem tela e sem rede (testado em __tests__/casa-pwa.test.ts, conferido com o PWA): | INFO_VAZIA, infoDe, inicioDaSemana, pontosValidos, semana, porSemana, metaAutomatica, metaViva, metaDa, metaParaGuardar, placar, jogoComecou, tarefasQueFaltam,… |
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
-| `src/app/(abas)/casa.tsx` | 366 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
-| `src/components/casa/QuemFez.tsx` | 355 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
+| `src/app/(abas)/casa.tsx` | 367 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
+| `src/components/casa/QuemFez.tsx` | 337 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
 | `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
-| `src/dados/equipe.ts` | 245 | Seu perfil › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
+| `src/dados/equipe.ts` | 244 | Ajustes › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |
 | `src/components/casa/MontarCasa.tsx` | 241 | "Montar a casa" (Gus, 31/10): | MontarCasa |
 | `src/components/casa/Mural.tsx` | 238 | Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): | DIAS_DO_RECADO, valorDoMural, PaginaMural |
-| `src/app/(abas)/comodo/[id].tsx` | 228 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
+| `src/app/(abas)/comodo/[id].tsx` | 230 | A página do cômodo (Gus 25/10, "Páginas dedicadas"): |  |
 | `src/dados/regras/pedidos.ts` | 219 | Para você responder: | pedidos, numeroDoSino, pedidosDoHoje |
 | `src/dados/casa.ts` | 217 | As gravações da Casa, como no PWA (saveGoal, applyGoalLocal e syncWeekGoal em js/house.js; startVote, castVot… | ctxCasaDe, useCtxCasa, useCasa |
 | `src/components/casa/Morador.tsx` | 191 | A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): | PaginaMorador |
-| `src/dados/regras/casaSeda.ts` | 172 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempoDaTarefa, custosDaCasa |
+| `src/dados/regras/casaSeda.ts` | 185 | A Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado): | iniciais, tarefasDaSemana, cartaoDaSemana, semanaDoComodo, textoDaSemana, linhaDoComodo, sugestoesDaCasa, quandoDaTarefa, fraseDoEstado, divisaoDaSemana, tempo… |
 | `src/components/casa/Pedido.tsx` | 158 | Um pedido para você responder, com a resposta na própria linha quando ela cabe (votar, topar a dupla), como o… | LinhaPedido |
 | `src/dados/pets.ts` | 141 | As gravações dos pets da casa (v229): | usePets |
 | `src/components/casa/Mais.tsx` | 124 | As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, … | MaisDaCasa, EscolherCasa |
@@ -183,7 +183,7 @@ Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-F-009` [em análise; P1] Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (7)
+## Decisões do proprietário (8)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -194,3 +194,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-135` Gus, 13/12/2026: O Homya ganha Pets na Casa (Mais da casa › Pets): cada pet com os cuidados (vacina, vermífugo, antipulgas, banho, consulta, unhas) como tarefas que se repetem no Hoje de quem cuida, com revezamento; a ração contada pelo pacote sobe para "P… (thread "Cuidar dos pets da casa" (projeto Homya): o Gus respondeu "boa, quero isso" às 10:17Z à ideia de pets e aprovou os prints em project-files/pets às 10:33Z ("ok"))
 - `DEC-M-136` Gus, 13/12/2026: Marcar um cuidado do pet como feito pergunta quanto custou (opcional); o valor vira um gasto comum da Finanças na categoria Pet, ligado ao pet, pago por quem marcou. A página do pet mostra o gasto do mês. (thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Feito" com o custo)
 - `DEC-M-137` Gus, 13/12/2026: No Plus, a Mya lê a carteirinha de vacina por foto (a pessoa confere antes de criar os lembretes; a foto não fica guardada; 1 pedido da Mya) e a página mostra o custo do pet no ano por parte (ração, banho, saúde, outros). No Grátis os dois… (thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Mya e Plus")
+- `DEC-M-159` Gus, 13/12/2026: "Em dia" na Casa é uma medida só, em todo lugar (cômodo, Quem fez o quê, Mais da Casa): as tarefas da casa feitas nesta semana sobre as feitas mais as que ainda vencem até domingo ("X de Y na semana"). Só tarefas; as contas ficam em Finanç… (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão A), Gus às 11:47Z ("decido tudo o que voce recomendou"))

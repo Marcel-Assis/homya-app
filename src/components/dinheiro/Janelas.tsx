@@ -25,7 +25,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
-import { ChaveBolso, notaDoBolso, paraOBolso, useMeusBolsos } from './Bolso';
+import { ChaveBolso, notaDoBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
   bolsoDe,
@@ -337,7 +337,7 @@ function FormDaConta({
   return (
     <View>
       {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu, bolso })} /> : null}
-      {/* De quem é no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era uma pílula no fim da fileira */}
+      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era uma pílula no fim da fileira */}
       {!conta || conta.created_by === eu || !conta.created_by ? <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, !outros, 'conta')} /> : null}
       {conta && aoPagar ? (
         <View className="flex-row items-center gap-3">
@@ -651,7 +651,7 @@ function FormDaConta({
           />
         </>
       ) : (
-        <Botao titulo={`Criar ${paraOBolso(bolso)}`} onPress={() => salvar() && aoFechar()} />
+        <Botao titulo="Criar" onPress={() => salvar() && aoFechar()} />
       )}
     </View>
   );
@@ -1219,7 +1219,7 @@ function FormGasto({
   return (
     <View>
       {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
-      {/* De quem é no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
+      {/* Quem vê no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
       <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, sozinho)} />
       <Campo
         rotulo="Quanto (R$)"
@@ -1401,11 +1401,11 @@ function FormGasto({
               : 'Pagou por todos, no bar ou na pizza? Divida: o Homya calcula a parte de cada um.'}
         </Nota>
       )}
-      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : `Anotar ${paraOBolso(bolso)}`} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : 'Criar'} onPress={salvar} />
       {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir gasto"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
@@ -1615,7 +1615,7 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   };
   return (
     <View>
-      {/* De quem é no alto (DEC-M-124) */}
+      {/* Quem vê no alto (DEC-M-124) */}
       <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, dados.membros.length < 2, 'entrada')} />
       <Campo
         rotulo="O que entrou"
@@ -1665,10 +1665,10 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
           },
         ]}
       />
-      <Botao titulo={x ? 'Salvar' : `Anotar ${paraOBolso(bolso)}`} onPress={salvar} />
+      <Botao titulo={x ? 'Salvar' : 'Criar'} onPress={salvar} />
       {x ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir entrada"
           tipo="perigo"
           className="mt-2"
           onPress={() => {

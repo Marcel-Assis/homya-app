@@ -9,7 +9,7 @@ import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, ChaveQuemVe, paraQuem, QuemVe, SecaoDoGrupo, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
+import { AbasSeda, Barras, Botao, Campo, Capa, ChaveQuemVe, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Texto, Troca, useAberta, useAviso, Vazio } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
@@ -70,7 +70,7 @@ export function ListaOutra({ lista }: { lista: string }) {
 
       {comprados.length ? (
         <View className="mb-5">
-          <Segmentado
+          <AbasSeda
             rotulo="Mostrar"
             opcoes={[
               ['lista', 'Lista'],
@@ -258,7 +258,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
         {minha ? <QuemVe titulo={`Quem vê a lista ${item.list}`} soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} /> : null}
       </Grupo>
       <Botao
-        titulo="Excluir"
+        titulo="Excluir item"
         tipo="perigo"
         onPress={() => {
           atual.current.fora = true;
@@ -324,7 +324,7 @@ function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (li
         onSubmitEditing={criar}
         erro={erros.item}
       />
-      <Botao titulo={dados.membros.length > 1 ? `Criar ${paraQuem(soEu)}` : 'Criar lista'} onPress={criar} />
+      <Botao titulo="Criar" onPress={criar} />
     </>
   );
 }

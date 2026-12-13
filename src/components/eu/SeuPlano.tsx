@@ -1,4 +1,4 @@
-/* Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, o uso da IA
+/* Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, o uso da IA
    no mês, em % (Gus 10/12/2026) e, no Grátis, quanto já usou dos limites que mais pesam (com a barra cheia em alerta). Toque leva à página do Plus.
    As contas vêm de regras/planos.ts (resumoDoPlano); o uso da IA, do último número que o servidor mandou (dados/usoIA.ts) */
 import { StyleSheet, Text, View } from 'react-native';

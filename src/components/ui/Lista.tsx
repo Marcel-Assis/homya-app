@@ -12,6 +12,7 @@ import { tam } from '@/tema/escala';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
 import { MOV, SetaQueGira } from './Movimento';
+import { CartaoVidro } from './Seda';
 import { ChaveSeda } from './SedaLista';
 import { Texto } from './Texto';
 
@@ -34,14 +35,15 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto, 
             p.secao ? (
               <Fragment key={k}>{p.secao}</Fragment>
             ) : (
-              <View key={k} className="overflow-hidden rounded-[20px] bg-card">
+              /* o mesmo vidro dos cartões das abas (pente fino de consistência, Gus 13/12/2026) */
+              <CartaoVidro key={k} semRecuo>
                 {p.linhas.map((f, i) => (
                   <Fragment key={i}>
                     {i ? <View className={cn(semIcone ? 'ml-4' : 'ml-16', 'h-px bg-border')} /> : null}
                     {f}
                   </Fragment>
                 ))}
-              </View>
+              </CartaoVidro>
             ),
           )}
         </View>
@@ -52,9 +54,9 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto, 
             ehSecao(f) ? (
               <Fragment key={i}>{f}</Fragment>
             ) : (
-              <View key={i} className="overflow-hidden rounded-[20px] bg-card">
+              <CartaoVidro key={i} semRecuo solido>
                 {f}
-              </View>
+              </CartaoVidro>
             ),
           )}
         </View>
@@ -97,7 +99,7 @@ export function Divisoria({ titulo, acao, className }: { titulo: string; acao?: 
     </View>
   );
 }
-/* a ação de um bloco no pé dele (Gus 02/11: ao lado do título, ela tirava o nome do meio): um texto na cor de destaque, no centro */
+/* a ação de um bloco no pé dele (Gus 02/11: ao lado do título, ela tirava o nome do meio): um texto no centro, na cor do texto (sem cor, Gus 13/12/2026) */
 export function AcaoNoPe({ titulo, aoTocar, rotulo, icone }: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={rotulo ?? titulo} onPress={aoTocar} className="mt-1 min-h-toque flex-row items-center justify-center gap-1.5 active:opacity-70">
@@ -155,7 +157,7 @@ type LinhaProps = {
 export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel, cor }: LinhaProps) {
   const conteudo = (
     <>
-      {icone ? <IconeTile icone={icone} cor={cor} /> : null}
+      {icone ? <IconeTile icone={icone} cor={perigo ? 'destructive' : cor} /> : null}
       <View className="flex-1">
         <Texto tom={perigo ? 'atrasado' : 'normal'} numberOfLines={2}>
           {titulo}

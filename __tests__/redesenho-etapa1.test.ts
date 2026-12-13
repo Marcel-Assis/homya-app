@@ -83,7 +83,7 @@ describe('Seu espaço', () => {
   it('as linhas do sono e da comida', () => {
     expect(detalheDoSono(6.9, 8)).toBe('Ontem: 6h54 · alvo 8h');
     expect(detalheDoSono(null, 8)).toBe('Sem registro de ontem · alvo 8h');
-    expect(detalheDaComida(1240, 1900, { feitas: 1, total: 4 })).toBe('1.240 de 1.900 kcal');
+    expect(detalheDaComida(1240, 1900, { feitas: 1, total: 4 })).toBe('restam 660 kcal');
     expect(detalheDaComida(0, null, { feitas: 1, total: 4 })).toBe('1 de 4 refeições');
   });
   it('a folha da leitura', () => {

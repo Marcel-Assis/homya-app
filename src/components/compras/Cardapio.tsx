@@ -67,7 +67,7 @@ import { kcalDoDia } from '@/dados/regras/habitos/dieta';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const n = (x: number, um: string, varios: string) => `${x} ${x === 1 ? um : varios}`;
@@ -216,7 +216,7 @@ export function PaginaCardapio() {
           })}
         </CartaoVidro>
 
-        <SecaoSeda titulo={dados.receitas.length ? `Receitas ${dados.receitas.length}` : 'Receitas'} acao={{ titulo: 'Nova ›', aoTocar: () => setNova(true), rotulo: 'Nova receita' }}>
+        <SecaoSeda titulo={dados.receitas.length ? `Receitas · ${dados.receitas.length}` : 'Receitas'} acao={{ titulo: 'Nova ›', aoTocar: () => setNova(true), rotulo: 'Nova receita' }}>
           {dados.receitas.length ? (
             <CartaoVidro>
               {dados.receitas.map((r, i) => (
@@ -452,7 +452,7 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
           <LinhaMya texto="Ou peça à Mya: “uma receita rápida com o que tem em casa”" aoTocar={() => (aoFechar(), mya.pedir('Me sugira uma receita rápida com o que tem em casa e salve com o que vai e o passo a passo.'))} />
         </View>
       ) : null}
-      <Botao titulo={receita ? 'Salvar' : soEu ? 'Salvar só para mim' : 'Salvar receita'} onPress={salvar} />
+      <Botao titulo={receita ? 'Salvar' : 'Criar'} onPress={salvar} />
       {receita ? (
         <Botao
           titulo="Excluir receita"
@@ -804,7 +804,7 @@ export function useResumoDoCardapio() {
 const s = StyleSheet.create({
   pilha: { gap: ESPACO_SEDA[5] },
   sub: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[3] },
-  rotulo: { fontSize: tam(14), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   linhaBase: { flexDirection: 'row', alignItems: 'baseline', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
   grande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.media, letterSpacing: -0.6 },
   frase: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },

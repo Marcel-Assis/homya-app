@@ -36,9 +36,9 @@ describe('a casa se mexendo (DEC-M-127)', () => {
         { id: 'f3', task_id: 't1', title: 'Lavar a louça', user_id: 'eu', completed_at: '2026-12-12T10:00:00Z' },
       ] as never[],
     });
-    expect(n.map(x => x.texto)).toEqual(['Ana fez lavar a louça', 'Léo comprou leite']);
+    expect(n.map(x => x.texto)).toEqual(['Ana fez: Lavar a louça', 'Léo comprou leite']);
     const l = linhaDasNovidades(n, base.desde, '2026-12-12')!;
-    expect(l.titulo).toBe('Ana fez lavar a louça e Léo comprou leite');
+    expect(l.titulo).toBe('Ana fez: Lavar a louça e Léo comprou leite');
     expect(l.detalhe).toBe('Desde ontem na casa');
   });
   it('a conta que tem a ver com a pessoa segue a regra dos avisos', () => {

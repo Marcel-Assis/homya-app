@@ -134,7 +134,7 @@ export default function PaginaBolsos() {
           <Linha titulo="Plano do bolso" icone={PieChart} aoTocar={plano} />
         </Grupo>
         <Botao titulo="Salvar" onPress={salvar} />
-        <Botao titulo="Excluir" tipo="perigo" className="mt-2" onPress={excluir} />
+        <Botao titulo="Excluir bolso" tipo="perigo" className="mt-2" onPress={excluir} />
         <Texto estilo="detalhe" tom="suave" className="mt-3 px-2">
           {`Excluir não apaga nada: ${n(conta[aberto ?? ''] || 0, 'item volta', 'itens voltam')} para o Pessoal.`}
         </Texto>

@@ -17,7 +17,7 @@ import { nomeRepetirLista } from '@/dados/regras/compras';
 import { brl, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -205,8 +205,8 @@ export function PaginaRitmo() {
       ) : (
         <View style={s.pilha}>
           <CartaoDoAlto logo={semana} gratis={false} total={ritmos.length} />
-          <Grupo titulo="Deve acabar logo" rs={logo} />
-          <Grupo titulo="Em dia" rs={emDia} />
+          <Grupo titulo="Acabam esta semana" rs={logo} />
+          <Grupo titulo="Ainda tem em casa" rs={emDia} />
           {aprendendoCartao}
         </View>
       )}
@@ -342,7 +342,7 @@ const s = StyleSheet.create({
   aprendendo: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10) },
   nota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   altoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
-  rotulo: { fontSize: tam(14), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   grande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.media, letterSpacing: -0.6, marginTop: ESPACO_SEDA[2] },
   frase: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[1] },
   altoBotao: { marginTop: ESPACO_SEDA[4] },

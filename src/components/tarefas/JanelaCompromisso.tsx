@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { CalendarRange } from 'lucide-react-native';
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, ChaveQuemVe, paraQuem, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, ChaveQuemVe, Texto, useAviso } from '@/components/ui';
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
 import { useNasceSoMeu } from '@/dados/origem';
@@ -110,10 +110,10 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
       </Grupo>
       </MaisOpcoes>
       <View className="h-6" />
-      <Botao titulo={e ? 'Salvar' : junto ? `Criar ${paraQuem(f.soEu)}` : 'Adicionar compromisso'} onPress={() => gravar() && aoFechar()} />
+      <Botao titulo={e ? 'Salvar' : 'Criar'} onPress={() => gravar() && aoFechar()} />
       {e ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir compromisso"
           tipo="perigo"
           className="mt-2"
           onPress={() => {

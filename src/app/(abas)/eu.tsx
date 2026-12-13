@@ -11,10 +11,7 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, CalendarDays, CalendarRange, Compass, ListChecks, ListTodo, NotebookPen, Plus, Smile, Sprout, Wind } from 'lucide-react-native';
-
-/* as pílulas do Pessoal vazio: cada uma abre o hábito daquele tipo já escolhido */
-const EXEMPLOS_DE_HABITO: Record<string, string> = { 'Beber água': 'water', Ler: 'read', Treinar: 'gym' };
+import { Archive, CalendarDays, ListChecks, ListTodo, NotebookPen, Plus, Smile, Sprout, Wind } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
@@ -34,7 +31,7 @@ import { useIALiberada } from '@/dados/homya2';
 import type { Habito } from '@/dados/regras/habitos';
 import { aba, noAlvo } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
-import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
+import { NOTAS_SEMANA, notaDa } from '@/dados/regras/habitos/mes';
 import { ehMinha, tarefasDeHoje } from '@/dados/regras/hoje';
 import { notasDoHoje, tituloDa } from '@/dados/regras/notas';
 import { naListaDoEspaco, sugestoesDoPessoal } from '@/dados/regras/pessoalSeda';
@@ -57,7 +54,7 @@ export default function Eu() {
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
   const { plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'respirar' | 'explorar' | 'editar'>('');
+  const [janela, setJanela] = useState<'' | 'respirar' | 'editar'>('');
   const [comida, setComida] = useState<Habito | null>(null);
   const [leitura, setLeitura] = useState<Habito | null>(null);
   const [humor, setHumor] = useState<Habito | null>(null);
@@ -91,7 +88,6 @@ export default function Eu() {
   const respirar = (g: Habito | null) => (setCalma(g), setJanela('respirar'));
   const w = ctx ? inicio('week', ctx.hoje) : '';
   const nota = ctx ? notaDa(dados.notasSemana, ctx.eu, w) : null;
-  const mes = ctx ? resumoDoMes(ctx) : null;
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
   /* as frases do campo da IA seguem o que a pessoa já tem: com água ou treino, viram perguntas sobre eles */
   const meusHabitos = dados.habitos.filter(g => g.status === 'active' && g.created_by === eu);
@@ -107,14 +103,7 @@ export default function Eu() {
     { k: 'notas', icone: NotebookPen, titulo: 'Anotações', detalhe: notaPrimeira ? tituloDa(notaPrimeira) : 'Ideias, senhas, presentes', valor: minhasNotas.length ? String(minhasNotas.length) : undefined, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'eu' } }) },
     { k: 'tarefas', icone: ListChecks, titulo: 'Tarefas só suas', detalhe: tarefasDetalhe, valor: T.total ? `${T.feitas} de ${T.total}` : undefined, aoTocar: () => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } }) },
     { k: 'listas', icone: ListTodo, titulo: 'Minhas listas', valor: faltaListas ? `${faltaListas} para comprar` : undefined, aoTocar: () => router.navigate('/eu/listas') },
-    ...(A
-      ? [
-          { k: 'semana', icone: CalendarDays, titulo: 'Sua semana', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate('/eu/semana') },
-          { k: 'mes', icone: CalendarRange, titulo: 'Seu mês', valor: mes ? mes.split(' · ')[0] : undefined, aoTocar: () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }) },
-        ]
-      : []),
     ...(temCalma || A ? [{ k: 'respirar', icone: Wind, titulo: 'Respirar', detalhe: 'um minuto para acalmar', aoTocar: () => respirar(null) }] : []),
-    ...(passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
   ];
 
   /* a linha do humor ("Como você está hoje?") abre as carinhas; sem o humor, cria o hábito do humor */
@@ -142,8 +131,8 @@ export default function Eu() {
 
   return (
     <TelaSeda
-      contexto="Pessoal"
-      titulo="Seu espaço"
+      contexto="Só você vê"
+      titulo="Pessoal"
       ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))) }}>
       <GuiaDaAba aba="eu" controle={guia} />
 
@@ -161,9 +150,7 @@ export default function Eu() {
             <VazioSeda
               icone={Sprout}
               titulo="Comece com um hábito"
-              texto="Escolha um fácil. Depois, é só tocar no + do lado dele para anotar o dia."
-              exemplos={Object.keys(EXEMPLOS_DE_HABITO)}
-              aoExemplo={e => novo({ novo: true, kind: EXEMPLOS_DE_HABITO[e] })}
+              texto="Escolha um fácil, como beber água, ler ou treinar. Depois, é só tocar no + do lado dele para anotar o dia."
               botao={{ titulo: 'Criar um hábito', aoTocar: () => novo() }}
               pedido="beber 2 litros de água por dia"
               pedidoDe="eu"
@@ -183,7 +170,7 @@ export default function Eu() {
             embaixo (DEC-M-120, Gus 12/12/2026) */}
         {A && ctx && lista.length ? (
           <AlvoPasseio nome="eu.outra">
-          <SecaoSeda titulo="O que você acompanha" acao={{ titulo: 'Editar', aoTocar: () => setJanela('editar'), rotulo: 'Editar o que você acompanha' }}>
+          <SecaoSeda titulo="O que você acompanha" acao={{ titulo: 'Editar ›', aoTocar: () => setJanela('editar'), rotulo: 'Editar o que você acompanha' }}>
             <CartaoVidro>{(faltam.length ? faltam : lista).map(linhaDoEspaco)}</CartaoVidro>
             {faltam.length && emDiaHoje.length ? (
               <>
@@ -212,20 +199,21 @@ export default function Eu() {
           </SecaoSeda>
         ) : null}
 
-        <View>
-          {/* "Acompanhar outra coisa" saiu daqui (DEC-M-120): o + e o Editar já criam (a linha segue dentro do Editar) */}
-          {A ? (
-            <LinhaSeda
-              icone={Smile}
-              titulo="Como você está hoje?"
-              aoTocar={() => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' }))}
-            />
-          ) : null}
-          {A ? <DivisorSeda /> : null}
-          {A ? <LinhaSeda icone={CalendarDays} titulo="Sua semana e seu mês" valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined} tomValor="texto-suave" aoTocar={() => router.navigate('/eu/semana')} /> : null}
-          {A ? <DivisorSeda /> : null}
-          <LinhaSeda icone={Compass} titulo="Explorar ferramentas" aoTocar={() => setJanela('explorar')} />
-        </View>
+        {/* Mais do Pessoal: o mesmo bloco do fim das outras abas ("Mais de <aba>", pente fino de UX, Gus 13/12/2026), com as linhas à vista.
+            Sua semana e seu mês aparecem uma vez só; Pausados e conquistados ficam no Editar. "Acompanhar outra coisa" saiu (DEC-M-120). */}
+        <SecaoSeda titulo="Mais do Pessoal">
+          {linhas([
+            ...(A
+              ? [
+                  { k: 'humor', icone: Smile, titulo: 'Como você está hoje?', aoTocar: () => (humorAtivo ? setHumor(humorAtivo) : novo({ novo: true, kind: 'mood' })) },
+                  { k: 'semana', icone: CalendarDays, titulo: 'Sua semana e seu mês', valor: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined, aoTocar: () => router.navigate('/eu/semana') },
+                ]
+              : []),
+            ...mais,
+            /* sem nada ativo, o Editar (onde moram os pausados) não aparece: aí a linha fica aqui, para dar para retomar */
+            ...(!lista.length && passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
+          ])}
+        </SecaoSeda>
 
         {/* no Grátis, o cartão do resultado dos hábitos (estratégia do Plus, Gus 05/12/2026) */}
         {A && A.aneis.length && eu ? (
@@ -238,10 +226,6 @@ export default function Eu() {
         ) : null}
       </View>
 
-      {/* Explorar ferramentas: o que era "Também seu" (DEC-M-022), a um toque */}
-      <JanelaSeda aberta={janela === 'explorar'} titulo="Explorar ferramentas" aoFechar={() => setJanela('')}>
-        {linhas(mais)}
-      </JanelaSeda>
       {/* Editar: cada coisa abre a página dela (lá ficam Editar, Pausar e Apagar); embaixo, acompanhar outra e os pausados */}
       <JanelaSeda aberta={janela === 'editar'} titulo="O que você acompanha" aoFechar={() => setJanela('')}>
         <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou excluir.</Text>

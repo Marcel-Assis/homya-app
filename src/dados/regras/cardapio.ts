@@ -39,11 +39,12 @@ export type Prato = {
   updated_at?: string | null;
 };
 
+/* na ordem do dia, como no resto do app (pente fino de UX, Gus 13/12/2026); o jantar segue como a escolha de partida */
 export const REFEICOES: [TipoRefeicao, string][] = [
-  ['jantar', 'Jantar'],
-  ['almoco', 'Almoço'],
   ['cafe', 'Café da manhã'],
+  ['almoco', 'Almoço'],
   ['lanche', 'Lanche'],
+  ['jantar', 'Jantar'],
 ];
 export const NOME_REFEICAO = Object.fromEntries(REFEICOES) as Record<TipoRefeicao, string>;
 export const ITENS_MAX = 40;

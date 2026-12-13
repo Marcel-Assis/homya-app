@@ -82,8 +82,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/premios.ts` | 52 | O vídeo premiado (Gus, 01/11: | VIDEOS_DA_CASA, VIDEOS_DA_SURPRESA, fraseDaSurpresaDoVideo, MOLDURAS_DO_VIDEO, modoDoPremio, fraseDaSurpresaDaCasa |
 | `src/dados/ligaCasa.ts` | 38 | A liga vista de fora, como o PWA (js/ranking.js): | useCasaDaLiga |
 | `src/components/casa/ResultadoDaLiga.tsx` | 31 | O fechamento do mês da liga (Gus, 01/11), uma vez, na primeira abertura dos primeiros dias do mês novo: | ResultadoDaLiga |
-| `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Seu perfil › Perfil › Bordas: | Pagina |
-| `src/app/(abas)/eu/perfil/titulo.tsx` | 12 | Seu perfil › Perfil › Título: | Pagina |
+| `src/app/(abas)/eu/perfil/bordas.tsx` | 12 | Ajustes › Perfil › Bordas: | Pagina |
+| `src/app/(abas)/eu/perfil/titulo.tsx` | 12 | Ajustes › Perfil › Título: | Pagina |
 | `src/app/(abas)/casa/liga.tsx` | 5 | Casa › Liga (a página está em src/components/casa/Liga.tsx) |  |
 | `src/app/(abas)/casa/pontos.tsx` | 5 | Casa › Pontos e prêmios (a página está em src/components/casa/Pontos.tsx) |  |
 
@@ -133,7 +133,7 @@ Estados: em análise 16, rejeitada 5. Nada aqui está aprovado só por estar lis
 - `EVO-IA-069` [em análise; P1] Resolver IA-069: dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de…
 - … +9 (veja o arquivo)
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (9)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -145,3 +145,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-035` Gus, 05/12/2026: O placar sai de vista e o jogo fica só com a Liga: somem Pontos e prêmios (linha, atalho e busca), o desafio e o prêmio da semana (votação, Montar a casa), os combinados, a sequência, a missão em dupla, os pontos para aprovar e os "+pts" n… (thread "Tirar a Harmonia que sobrou na Casa" (projeto Homya), cartão "O que fazer com os pontos e prêmios que ainda aparecem na Casa e no perfil?", opção "Ficar só com a Liga" às 08:03Z)
 - `DEC-M-084` Gus, 11/12/2026: A Liga passa a ser em grupos: no mês, cada casa pública disputa num grupo de até 20 casas da mesma liga; a liga não muda durante o mês; no fechamento, as 5 primeiras do grupo (com ponto) sobem uma liga e as 5 últimas descem uma, nunca abai… (thread "Definir a estratégia comercial do Plus" (projeto Homya): cartão "Mudar a Liga para dar vontade de subir?" (recomendação "Grupos de 20, sobe e desce") aceito pelo "finalize sozinho o q ta em andamento" do Gus às 01:29Z; elos "B" do Gus às 01:00Z sobre project-files/estrategia-comercial/v2/elos-B-mesmo-cristal.png)
 - `DEC-M-129` Gus, 12/12/2026: O painel do admin ganha a aba Testar a Liga: o admin dá ou tira pontos de Liga do mês, põe a casa noutra liga na hora e apaga os pontos de teste, sempre só na casa dele. O banco confere que é admin (is_app_admin) e grava tudo no admin_log;… (thread "Dar pontos de Liga a mim mesmo pelo painel" (projeto Homya): pedido do Gus às 20:46Z ("coloque uma opcao no painel adm no pwa pra eu me dar pontos de ranking das ligas pra poder testar"))
+- `DEC-M-160` Gus, 13/12/2026: Saem os avisos de desafio, meta da semana, ranking e sequência (o push não manda mais week, goal, goalclose, rank e streak, e a escolha "Desafio da semana" sai dos Avisos). Os 6 títulos que pediam sequência ou desafio passam a pedir metas … (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão B), Gus às 11:47Z ("decido tudo o que voce recomendou"))

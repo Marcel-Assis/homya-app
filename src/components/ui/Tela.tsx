@@ -41,7 +41,6 @@ import {
 } from "@/lib/caminho";
 
 import { Icone } from "./Icone";
-import { BotaoComoFunciona } from "./Previa";
 import { FundoLuz } from "./FundoLuz";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
@@ -57,7 +56,7 @@ type Props = {
   contexto?: string;
   cabecalho?: ReactNode;
   direita?: ReactNode;
-  /* o ? no alto, que reabre o Como funciona da seção (Gus 02/11) */
+  /* não aparece mais (sem o ? no alto, Gus 13/12/2026); fica para as telas que ainda passam */
   ajuda?: () => void;
   voltar?: [string, Href];
   /* a aba onde a página mora (fica acesa no menu); sem ela, vale a lista DENTRO do MenuBrilho */
@@ -79,7 +78,6 @@ export function Tela({
   contexto,
   cabecalho,
   direita,
-  ajuda,
   voltar,
   aba,
   children,
@@ -202,12 +200,10 @@ export function Tela({
             </Texto>
           )}
           {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
+          {/* sem o ? no alto (DEC-M-066; pente fino de consistência, Gus 13/12/2026): o Como funciona abre sozinho na 1ª vez */}
           {direita ??
-            (voltar ? (
-              ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
-            ) : (
+            (voltar ? null : (
               <View className="flex-row items-center gap-2">
-                {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                 <Sino />
                 <VoceTopo />
               </View>
@@ -283,11 +279,8 @@ export function Tela({
             </Pressable>
             <View className="flex-1 flex-row items-center justify-end">
               {direita ??
-                (voltar ? (
-                  ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
-                ) : (
+                (voltar ? null : (
                   <View className="flex-row items-center gap-1">
-                    {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                     <Sino />
                     <VoceTopo />
                   </View>

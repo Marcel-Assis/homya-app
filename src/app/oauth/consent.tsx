@@ -55,14 +55,14 @@ export default function Consentimento() {
         <Vazio icone={Blocks} titulo="Este pedido venceu" texto="Volte para a sua IA e comece a conexão de novo." botao={{ titulo: 'Abrir o Homya', aoTocar: () => router.replace('/') }} />
       ) : !pedido ? null : !liberado ? (
         <>
-          <Vazio icone={Blocks} titulo="Ainda não liberado" texto="O Homya 2 está em testes com poucas contas, e esta ainda não é uma delas." />
+          <Vazio icone={Blocks} titulo="Ainda não liberado" texto="Conectar a sua IA ao Homya está em testes com poucas contas, e esta ainda não é uma delas." />
           <Botao titulo="Voltar para a IA" tipo="contorno" enviando={enviando === 'nao'} onPress={() => void responder(false)} />
         </>
       ) : (
         <>
           <Texto estilo="titulo" className="mb-2">{pedido.nome} quer usar o seu Homya</Texto>
           <Texto tom="suave" className="mb-6">
-            Ela vai poder ler e mudar o que você vê no app, só com os blocos abaixo. Você desconecta quando quiser em Seu perfil › Conectar a sua IA.
+            Ela vai poder ler e mudar o que você vê no app, só com os blocos abaixo. Você desconecta quando quiser em Ajustes › Conectar a sua IA.
           </Texto>
           <Grupo rotulo="O que ela poderá fazer">
             {FERRAMENTAS.map(f => <Linha key={f.name} titulo={f.title} />)}

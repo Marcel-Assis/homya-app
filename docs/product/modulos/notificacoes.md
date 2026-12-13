@@ -49,22 +49,22 @@ Estado das regras das 2 funcionalidades: 1 nao-verificado, 1 lido-no-codigo (cri
 |---|---|---|---|
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 
-## Código (10 arquivos, 715 linhas)
+## Código (10 arquivos, 690 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/avisos.ts` | 233 | Avisos no celular. | avisosNoAparelho, esquecerAparelho, useAvisos, useOuvirAvisos |
-| `src/components/Sino.tsx` | 186 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
+| `src/components/Sino.tsx` | 161 | O sino, à direita do topo de toda tela. | SinoProvider, Sino |
 | `src/dados/regras/avisos.ts` | 107 | Avisos no celular: | ABAS, destinoDoAviso, tokenValido, CHAVE_DO_PUSH_WEB, bytesDaChave, webPushDoAparelho, DIAS_SEM_PEDIR_AVISOS, pedidoDeAvisos, DIAS_ATE_PEDIR_NO_HOJE, cedoParaP… |
 | `src/dados/bolinhas.ts` | 56 | A bolinha nas abas do menu: | useBolinhas |
 | `src/dados/pedirAvisos.ts` | 34 | Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1): | avisosJaPedidos, marcarAvisosPedidos, depoisDoPagou, usePedirAvisos |
 | `src/dados/regras/bolinhas.ts` | 32 | A bolinha nas abas do menu (tabHasNew do PWA, js/render.js), sem tela e sem rede (testado em __tests__/bolinh… | ABA_DO_EVENTO, abasComNovidade |
 | `src/dados/regras/myaAvisos.ts` | 22 | As ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; a função push decide quando e o texto, em supabase/fu… | financasParaAviso |
-| `src/app/(abas)/eu/mensagens.tsx` | 20 | Seu perfil › Mensagens da equipe: | Pagina |
+| `src/app/(abas)/eu/mensagens.tsx` | 20 | Ajustes › Mensagens da equipe: | Pagina |
 | `src/components/SinoCtx.ts` | 13 | O contexto do sino, num arquivo à parte: | CtxDoSino, useSino |
-| `src/app/(abas)/eu/ajustes/avisos.tsx` | 12 | Seu perfil › Avisos (Homya Seda, redesenho etapa 2): | Pagina |
+| `src/app/(abas)/eu/ajustes/avisos.tsx` | 12 | Ajustes › Avisos (Homya Seda, redesenho etapa 2): | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 

@@ -37,7 +37,7 @@ import { useSessao } from '@/dados/sessao';
 import { mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* quantas próximas aparecem na Casa (o resto em "Ver todas") */
@@ -114,11 +114,11 @@ export default function Casa() {
   const semNada = comodos.filter(x => !x.tem);
   const pedem = medidos.filter(x => x.l.tom);
   const emDia = medidos.length - pedem.length;
-  /* a linha que abre todos: os em dia e os sem tarefas (estes só aparecem com todos abertos, então a linha vale para eles também) */
+  /* a linha que abre todos: os sem pendência ("em dia" agora é só a medida da semana, DEC-M-159) e os sem tarefas (estes só aparecem com todos abertos, então a linha vale para eles também) */
   const linhaDosOutros =
     !pedem.length && !semNada.length
-      ? 'Todos os cômodos em dia'
-      : [emDia ? `${emDia} ${emDia === 1 ? 'cômodo em dia' : 'cômodos em dia'}` : '', semNada.length ? `${semNada.length} sem tarefas` : ''].filter(Boolean).join(', ');
+      ? 'Nenhum cômodo com pendência'
+      : [emDia ? `${emDia} ${emDia === 1 ? 'cômodo sem pendência' : 'cômodos sem pendência'}` : '', semNada.length ? `${semNada.length} sem tarefas` : ''].filter(Boolean).join(', ');
 
   /* Tarefas aberta pela Casa: com as de todos e o Voltar para a Casa (como o antigo atalho) */
   const abrirTarefas = () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } });
@@ -132,7 +132,7 @@ export default function Casa() {
   return (
     <TelaSeda
       contexto={nome}
-      titulo="Sua casa"
+      titulo="Casa"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
       aoLadoDoTitulo={
         varias ? (
@@ -212,9 +212,10 @@ export default function Casa() {
                     key={t.id}
                     semana={quandoDaTarefa(t.due_date, ctx.hoje)}
                     dia=""
-                    categoria={atrasada ? 'cat-saude' : t.title === 'Dia da faxina' ? 'cat-casa' : 'cat-limpeza'}
+                    categoria={t.title === 'Dia da faxina' ? 'cat-casa' : 'cat-limpeza'}
+                    atrasado={atrasada}
                     nome={t.title}
-                    detalhe={[atrasada ? 'atrasada' : t.assigned_to ? primeiro(t.assigned_to) : 'sem dono', min ? `${min} min` : null].filter(Boolean).join(' · ')}
+                    detalhe={[atrasada ? 'atrasada' : null, t.assigned_to ? primeiro(t.assigned_to) : 'sem dono', min ? `${min} min` : null].filter(Boolean).join(' · ')}
                     feito={false}
                     aoMarcar={() => marcar(t)}
                     aoTocar={() => setAlvo({ t })}
@@ -230,7 +231,7 @@ export default function Casa() {
         {/* Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título. Sem cômodo nenhum e sem poder
             criar (dependente), o bloco some em vez de mostrar um cartão vazio */}
         {!nova && (L.length || podeCasa) ? (
-          <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
+          <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina ›', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
             <CartaoVidro>
               {/* só os cômodos que pedem limpeza (com tom: a vez, atrasada); os em dia ficam numa linha que abre todos (varredura de UX,
                   Gus 11/12/2026: a Casa tinha quase 3 telas) */}
@@ -339,7 +340,7 @@ export default function Casa() {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   numeroMedio: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
   rostos: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque },
   rosto: { width: tam(34), height: tam(34), borderRadius: tam(17), borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

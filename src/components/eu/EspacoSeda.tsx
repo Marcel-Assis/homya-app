@@ -23,7 +23,7 @@ import { segmentos } from '@/dados/regras/hojeSeda';
 import { brl, somarDias } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 import { ICONE_HUMOR, iconeDo } from './IconeHabito';
 import { ForaDoPlano } from './Registrar';
@@ -41,7 +41,7 @@ export function CartaoHabitosHoje({ ativos, c, frase }: { ativos: Habito[]; c: C
   return (
     <CartaoVidro>
       <View style={e.cabeca}>
-        <Text style={[e.cabecaTexto, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
+        <Text style={[ROTULO_DO_CARTAO, { color: cores['texto-suave'] }]}>Seus hábitos hoje</Text>
         <Text style={[e.cabecaTexto, { color: cores['texto-suave'] }]} accessibilityLiveRegion="polite">{`${V.feitos} de ${V.total}`}</Text>
       </View>
       <View style={e.barra} accessibilityRole="progressbar" accessibilityLabel={`${V.feitos} de ${V.total} hábitos em dia hoje`} accessibilityValue={{ min: 0, max: V.total, now: V.feitos }}>

@@ -1,4 +1,4 @@
-/* Seu perfil › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
+/* Ajustes › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
    Fale com a gente, Alterar senha e Compartilhar os preços das notas. As mesmas tabelas e funções do PWA
    (js/settings.js). Mandar a sugestão e as chaves vão pela fila; a senha precisa da
    resposta do servidor, então espera (como no PWA). */
@@ -155,8 +155,7 @@ export const CATEGORIAS_AVISO: [string, string, string][] = [
   ['tarefas', 'Tarefas', 'tarefas do dia, compromissos e o que a casa concluiu'],
   ['compras', 'Compras', 'itens novos na lista, compra concluída e dia de mercado'],
   ['contas', 'Contas', 'conta vencendo e conta paga'],
-  ['metas', 'Desafio da semana', 'resumo de segunda, ranking e desafio cumprido'],
-  ['lembretes', 'Lembretes', 'prazo acabando, documento vencendo, sequência em risco e incentivos'],
+  ['lembretes', 'Lembretes', 'prazo acabando e documento vencendo'],
   /* as ideias da Mya do dia no celular (Gus 12/12/2026, DEC-M-108): no máximo 1 por dia; no Grátis, 1 por semana com o que se perde */
   ['mya', 'Ideias da Mya', 'no máximo 1 por dia, quando a Mya vê algo que dá para resolver'],
 ];

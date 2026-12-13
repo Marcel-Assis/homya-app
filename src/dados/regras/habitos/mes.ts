@@ -150,7 +150,7 @@ export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
   const dica = dicaDaSemana(notas, c.eu, w),
     frase = n
       ? ch && ch > 0
-        ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}, ${ch}% a mais que na semana anterior.`
+        ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}, ${ch}% a mais que na semana passada.`
         : `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.`
       : '',
     fraseLivre = n ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.` : '';

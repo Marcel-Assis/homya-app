@@ -187,7 +187,7 @@ function Item({
       </Grupo>
       <Erro frase={erro.dias} />
       <Botao
-        titulo="Excluir"
+        titulo="Excluir item"
         tipo="perigo"
         onPress={() => {
           salvar.current = () => true;
