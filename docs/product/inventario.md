@@ -107,7 +107,7 @@
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:58` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
-| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:118` | sem uso (possível código morto) |
+| `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:120` | sem uso (possível código morto) |
 | `Janela` | `src/components/ui/Janela.tsx:29` | peça do design system |
 | `JanelaAbastecer` | `src/components/dinheiro/Carro.tsx:158` | `carro.abastecer` |
 | `JanelaAceiteSaude` | `src/components/eu/AceiteSaude.tsx:20` | `perfil.conta` |
@@ -171,7 +171,7 @@
 | `JanelaSenha` | `src/components/eu/Conta.tsx:97` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
-| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:83` | `tarefas.criar` |
+| `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:85` | `tarefas.criar` |
 | `JanelaVerba` | `src/components/dinheiro/Carro.tsx:357` | `carro.verba` |
 | `JanelaVoto` | `src/components/casa/Janelas.tsx:144` | `casa.votos` |
 | `MontarCasa` | `src/components/casa/MontarCasa.tsx:32` | `casa.montar` |
