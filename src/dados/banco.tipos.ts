@@ -854,6 +854,13 @@ export type Database = {
             referencedRelation: "households"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "expenses_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "pets"
+            referencedColumns: ["id"]
+          },
         ]
       }
       feedback: {
@@ -2355,71 +2362,6 @@ export type Database = {
         }
         Relationships: []
       }
-      pets: {
-        Row: {
-          birth: string | null
-          breed: string | null
-          created_at: string
-          created_by: string
-          food_days: number | null
-          food_name: string | null
-          food_price: number | null
-          food_since: string | null
-          household_id: string
-          id: string
-          kind: string
-          name: string
-          private: boolean
-          updated_at: string | null
-          vet: string | null
-          weight: number | null
-        }
-        Insert: {
-          birth?: string | null
-          breed?: string | null
-          created_at?: string
-          created_by?: string
-          food_days?: number | null
-          food_name?: string | null
-          food_price?: number | null
-          food_since?: string | null
-          household_id: string
-          id?: string
-          kind?: string
-          name: string
-          private?: boolean
-          updated_at?: string | null
-          vet?: string | null
-          weight?: number | null
-        }
-        Update: {
-          birth?: string | null
-          breed?: string | null
-          created_at?: string
-          created_by?: string
-          food_days?: number | null
-          food_name?: string | null
-          food_price?: number | null
-          food_since?: string | null
-          household_id?: string
-          id?: string
-          kind?: string
-          name?: string
-          private?: boolean
-          updated_at?: string | null
-          vet?: string | null
-          weight?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pets_household_id_fkey"
-            columns: ["household_id"]
-            isOneToOne: false
-            referencedRelation: "households"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       personal_plan_activity_entries: {
         Row: {
           activity_id: string
@@ -2803,6 +2745,71 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "personal_plan_revisions"
             referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+        ]
+      }
+      pets: {
+        Row: {
+          birth: string | null
+          breed: string | null
+          created_at: string
+          created_by: string
+          food_days: number | null
+          food_name: string | null
+          food_price: number | null
+          food_since: string | null
+          household_id: string
+          id: string
+          kind: string
+          name: string
+          private: boolean
+          updated_at: string | null
+          vet: string | null
+          weight: number | null
+        }
+        Insert: {
+          birth?: string | null
+          breed?: string | null
+          created_at?: string
+          created_by?: string
+          food_days?: number | null
+          food_name?: string | null
+          food_price?: number | null
+          food_since?: string | null
+          household_id: string
+          id?: string
+          kind?: string
+          name: string
+          private?: boolean
+          updated_at?: string | null
+          vet?: string | null
+          weight?: number | null
+        }
+        Update: {
+          birth?: string | null
+          breed?: string | null
+          created_at?: string
+          created_by?: string
+          food_days?: number | null
+          food_name?: string | null
+          food_price?: number | null
+          food_since?: string | null
+          household_id?: string
+          id?: string
+          kind?: string
+          name?: string
+          private?: boolean
+          updated_at?: string | null
+          vet?: string | null
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pets_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
           },
         ]
       }
