@@ -210,6 +210,8 @@ export default function Eu() {
                 ]
               : []),
             ...mais,
+            /* sem nada ativo, o Editar (onde moram os pausados) não aparece: aí a linha fica aqui, para dar para retomar */
+            ...(!lista.length && passados ? [{ k: 'passados', icone: Archive, titulo: 'Pausados e conquistados', valor: String(passados), aoTocar: () => setPassado(!passado) }] : []),
           ])}
         </SecaoSeda>
 
