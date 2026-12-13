@@ -3428,6 +3428,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/presente-plus.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pressable-estilo-funcao.test.tsx": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -4925,6 +4929,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "habitos.seda"
+   ]
+  },
+  "src/components/eu/FeitoDoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/FimDoPresente.tsx": {
@@ -6797,6 +6807,12 @@
     "plus.video"
    ]
   },
+  "src/dados/regras/presentePlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/projetos.ts": {
    "modulo": "projetos",
    "funcionalidades": [
@@ -7147,9 +7163,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 766,
-   "ligados": 488,
-   "justificados": 206,
+   "total": 769,
+   "ligados": 490,
+   "justificados": 207,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

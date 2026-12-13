@@ -6,7 +6,7 @@ export type UsoGuardado = { mes: string; usados: number; limite: number; plus: b
 
 /* O uso da Mya em porcentagem do mês (Gus 10/12/2026, print 13: "em vez de 12 de 300 pedidos, a porcentagem, fica menos técnico").
    Até 80%: "4% usado este mês". De 80% a 99%: cor de aviso e "85% usado · renova dia 1". Em 100%: "Você usou tudo deste mês · volta dia 1".
-   No teste grátis, os pedidos são do teste (não voltam no dia 1). Quem usou pouco nunca vê "0%": o primeiro pedido já conta 1%. */
+   No presente de 14 dias, os pedidos são do presente (não voltam no dia 1). Quem usou pouco nunca vê "0%": o primeiro pedido já conta 1%. */
 export const AVISO_DO_USO = 80;
 export type UsoEmPorcento = { pct: number; texto: string; curto: string; rotulo: string; tom: 'suave' | 'alerta' | 'erro'; acabou: boolean };
 export function usoEmPorcento(u: { usados: number; limite: number; teste?: boolean }): UsoEmPorcento {
@@ -15,12 +15,12 @@ export function usoEmPorcento(u: { usados: number; limite: number; teste?: boole
   const pct = usados >= u.limite ? 100 : Math.min(99, Math.max(usados > 0 ? 1 : 0, Math.round(bruto)));
   const de = u.teste ? 'do teste' : 'este mês';
   if (pct >= 100) {
-    const texto = u.teste ? 'Você usou tudo do teste grátis' : 'Você usou tudo deste mês · volta dia 1';
-    return { pct, texto, curto: '100%', rotulo: u.teste ? 'Você usou tudo do teste grátis.' : 'Você usou tudo deste mês. Volta no dia 1.', tom: 'erro', acabou: true };
+    const texto = u.teste ? 'Você usou tudo do presente' : 'Você usou tudo deste mês · volta dia 1';
+    return { pct, texto, curto: '100%', rotulo: u.teste ? 'Você usou tudo do presente.' : 'Você usou tudo deste mês. Volta no dia 1.', tom: 'erro', acabou: true };
   }
   if (pct >= AVISO_DO_USO) {
     const texto = u.teste ? `${pct}% usado do teste` : `${pct}% usado · renova dia 1`;
-    return { pct, texto, curto: `${pct}%`, rotulo: u.teste ? `${pct}% do teste grátis já foi usado.` : `${pct}% usado ${de}. Renova no dia 1.`, tom: 'alerta', acabou: false };
+    return { pct, texto, curto: `${pct}%`, rotulo: u.teste ? `${pct}% do presente já foi usado.` : `${pct}% usado ${de}. Renova no dia 1.`, tom: 'alerta', acabou: false };
   }
   return { pct, texto: `${pct}% usado ${de}`, curto: `${pct}%`, rotulo: `${pct}% usado ${de}.`, tom: 'suave', acabou: false };
 }

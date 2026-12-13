@@ -1,5 +1,5 @@
 /* O aviso antes do fim do presente (DEC-M-082): só nos 2 últimos dias e só para quem está no presente. */
-import { fraseDoPlano, oQueParaNoGratis, presenteAcabando, resumoDoPlus, soNoPresente } from '../src/dados/regras/planos';
+import { fraseDoPlano, presenteAcabando, resumoDoPlus, soNoPresente } from '../src/dados/regras/planos';
 import type { Plano } from '../src/dados/dados';
 import { chegouOPlus } from '../src/dados/bemVindoPlus';
 
@@ -17,14 +17,6 @@ test('quem assinou não vê o aviso', () => {
   const pago = { user_id: 'eu', source: 'loja', until: '2027-12-01T00:00:00Z', lifetime: false, casa: true } as unknown as Plano;
   expect(presenteAcabando('eu', [presente('2026-12-18T22:00:00Z'), pago], agora)).toBeNull();
   expect(presenteAcabando('eu', [], agora)).toBeNull();
-});
-
-test('o que para no Grátis usa os números da casa', () => {
-  const contas = Array.from({ length: 9 }, () => ({ active: true, recurring: true }));
-  const tarefas = [{ status: 'open', recurrence_days: 7 }];
-  const l = oQueParaNoGratis({ contas, tarefas });
-  expect(l[0]).toBe('9 contas que voltam sozinhas todo mês (no Grátis, só 3)');
-  expect(l).toHaveLength(3);
 });
 
 test('no presente dá para assinar; com loja ou admin, não', () => {

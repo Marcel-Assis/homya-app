@@ -221,7 +221,7 @@ Estado das regras das 32 funcionalidades: 1 nos-filhos, 25 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (64 arquivos, 14788 linhas)
+## Código (64 arquivos, 14794 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -247,7 +247,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |
 | `src/components/dinheiro/MontarLimites.tsx` | 249 | Montar os limites (Gus 12/12/2026 13:15Z a 13:19Z: | MontarLimites |
 | `src/app/(abas)/conta/[id].tsx` | 232 | Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Finança… |  |
-| `src/components/dinheiro/ResumoDoPlus.tsx` | 224 | O dinheiro da pessoa como vitrine do Plus (Gus 12/12/2026 11:42, prints v4-pagina-do-plus e v5-financas-no-gr… | EXEMPLO_DO_DINHEIRO, useResumoDoDinheiro, CartaoLivreDasDividas, CartaoSeuPlano, BlocoDoDinheiroNoPlus, MarcaDeExemplo |
+| `src/components/dinheiro/ResumoDoPlus.tsx` | 230 | O dinheiro da pessoa como vitrine do Plus (Gus 12/12/2026 11:42, prints v4-pagina-do-plus e v5-financas-no-gr… | EXEMPLO_DO_DINHEIRO, useResumoDoDinheiro, CartaoLivreDasDividas, CartaoSeuPlano, BlocoDoDinheiroNoPlus, useLivreDasDividas, MarcaDeExemplo |
 | `src/dados/regras/analisesMais.ts` | 196 | As Análises detalhadas (Gus 06/12/2026: | itensQueSairam, itensDaFatia, fixasEDiaADia, ritmo, contasQueMudaram, mercadoDoMes, resumoParaIA, agrupar, anoEmDetalhe, contasQueSubiramNoAno, resumoDoAnoPara… |
 | `src/dados/regras/dinheiroSeda.ts` | 196 | As regras sem tela de Finanças na Homya Seda (Gus, 04/12/2026, DEC-M-020: | colunaDaConta, cartaoDoMes, fraseDoAcerto, sugestoesDoDinheiro, partDoLimite, quandoFoi, mesNumaTela, mesQueFechou, destaqueDoMes, pilulaDoMes, fraseDasPagas, … |
 | `src/app/(abas)/financas/imprevisto.tsx` | 188 | Aconteceu um imprevisto (Finanças completa, lote 3, tela c2 aprovada pelo Gus em 12/12/2026). | PaginaImprevisto |

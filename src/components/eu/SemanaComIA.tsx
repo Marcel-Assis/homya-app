@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { useTextoDoConvite } from '@/components/eu/Plus';
+
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao } from '@/dados/fila';
@@ -21,6 +23,7 @@ type TextoDaSemana = { resumo: string; areas: Area[] };
 
 export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
   const router = useRouter();
+  const convite = useTextoDoConvite(); // o presente quando ainda está livre, como todo convite (DEC-M-163)
   const { cores } = useSeda();
   const { eu, casaId, dados, carregando, recarregar } = useDados();
   const [ligada, setLigada] = useState<boolean | null>(null);
@@ -60,7 +63,7 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
         {!plusAqui ? (
           <View style={s.botao}>
             <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Plus, a Mya escreve uma sugestão para cada área da sua semana.</Text>
-            <BotaoSeda titulo="Ver o Homya Plus" contorno onPress={() => router.push('/eu/plus')} />
+            <BotaoSeda titulo={convite} contorno onPress={() => router.push('/eu/plus')} />
           </View>
         ) : null}
       </CartaoVidro>
@@ -77,7 +80,7 @@ export function SemanaComIA({ w, atual }: { w: string; atual: string }) {
         </Text>
         <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>No Grátis, esta semana fica sem essa leitura.</Text>
         <View style={s.botao}>
-          <BotaoSeda titulo="Ver o Homya Plus" contorno onPress={() => router.push('/eu/plus')} />
+          <BotaoSeda titulo={convite} contorno onPress={() => router.push('/eu/plus')} />
         </View>
       </CartaoVidro>
     );
