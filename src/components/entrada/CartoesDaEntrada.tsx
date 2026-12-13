@@ -1,5 +1,5 @@
 /* O alto da 1ª tela da entrada: quatro perguntas do dia a dia de quem mora junto, cada uma com a resposta numa linha
-   (Gus 13/12/2026, DEC-M-140, print v3 entrada-a-primeira-tela; thread "Vender o Homya pelo que se conecta"). O diferencial do
+   (Gus 13/12/2026, DEC-M-142, print v3 entrada-a-primeira-tela; thread "Vender o Homya pelo que se conecta"). O diferencial do
    Homya é que uma coisa ajuda a outra, dito para quem nunca viu o app: contas, tarefas e o dinheiro do mês primeiro (os pontos
    mais fortes), o cardápio por último. É uma figura: o leitor de tela lê uma frase só e o toque não faz nada.
    Antes (12/12, DEC-M-117): dois cartões tortos, a luz paga e o Seu plano com o mês livre das dívidas. */

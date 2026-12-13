@@ -116,7 +116,7 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints** (Gus 13/12/2026, DEC-M-140, v3 aprovada): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 na Homya Seda (escuro, verde),
+- **Prints** (Gus 13/12/2026, DEC-M-142, v3 aprovada): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 na Homya Seda (escuro, verde),
   em `project-files/vender-pelo-que-se-conecta/v3` (fonte HTML em `fonte/`). O diferencial é "uma coisa ajuda a outra", dito para quem nunca viu o app,
   com contas, tarefas e o dinheiro do mês na frente. Na ordem, com o título de cada um:
   1. "A casa toda num app só." (quatro perguntas: Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?)

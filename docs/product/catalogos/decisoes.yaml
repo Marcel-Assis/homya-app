@@ -2112,7 +2112,7 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se pedirem a tela sempre acesa, a leitura em voz alta ou vários tempos ao mesmo tempo.
-- id: DEC-M-140
+- id: DEC-M-142
   quem: Gus
   datas:
   - 13/12/2026
