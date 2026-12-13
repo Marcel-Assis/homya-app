@@ -2167,3 +2167,13 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se as linhas pesarem demais nas telas cheias, ou se a pessoa sentir falta de alguma ideia escondida.
+- id: DEC-M-142
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender o Homya pelo que se conecta" (projeto Homya): mensagens do Gus às 10:16Z (recursos interligados como o maior diferencial, nos prints das lojas e no começo do app), 10:34Z ("deveria ser abrangente com todas as funcionalidades"), 10:37Z ("precisa explicar pra leigo"; contas, tarefas e o financeiro são o ponto mais forte) e 10:54Z ("ok" aos prints v3, project-files/vender-pelo-que-se-conecta/v3)'
+  texto: 'O diferencial do Homya nas lojas e na entrada é que uma coisa ajuda a outra, dito em frases do dia a dia para quem nunca viu o app, com contas (o aviso de pago), tarefas (quem é a vez) e o dinheiro do mês na frente; o cardápio entra por último. A 1ª tela da entrada mostra quatro perguntas com a resposta (Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?) e o título "A casa em ordem. A cabeça mais leve." no lugar de "Adeus cobrança no grupo da casa". Os 8 prints das lojas seguem a ordem da ficha (lojas/ficha.md), sem a palavra "integrado".'
+  modulos:
+  - onboarding
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as entrevistas ou o funil mostrarem que outra frase converte mais, ou quando um recurso novo forte (como pets) merecer entrar nas perguntas.
