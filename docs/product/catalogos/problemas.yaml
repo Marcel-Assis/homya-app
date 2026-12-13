@@ -2665,3 +2665,14 @@ problemas:
   - design-system
   estado_na_main: corrigido
   nota: 'O NativeWind não sabe quem é o último filho e aplicava "last:border-b-0" em todas as linhas dos passos (agora a última linha vem por propriedade); "bg-primary/15" não gera nada com as cores em variável (agora bg-secondary, a mesma marca das fichas); e o Animated.View não passa pelo NativeWind, então a classe dele sumia (o fundo foi para uma View de dentro). Teste: __tests__/nativo-classes.test.ts barra a volta dos três. O resto da varredura (estilo em função, texto fora de Text, número solto com &&, campo de várias linhas, cascata de texto, propriedades só da web) estava limpo.'
+- id: PRB-008
+  origem: Gus (teste no app, 12/12/2026)
+  prioridade_original: P1
+  resumo: Ao criar uma tarefa com dia escrito no nome, escolher outro dia nas pílulas (ex. Hoje) não valia; salvava o dia entendido do nome
+  arquivos:
+  - src/components/tarefas/JanelaTarefa.tsx
+  - src/dados/regras/tarefas.ts
+  modulos:
+  - tarefas
+  estado_na_main: corrigido
+  nota: 'O "Entendi … Usar" (dia, hora, repetição e pessoa lidos do nome) era aplicado inteiro ao salvar mesmo sem tocar em Usar, por cima do que a pessoa tinha escolhido nas pílulas. Agora comEscrita só põe o que ela não escolheu, e se alguma parte não entra o nome fica como foi escrito. Teste em __tests__/tarefas.test.ts.'

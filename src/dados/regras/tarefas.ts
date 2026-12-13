@@ -542,6 +542,28 @@ export function lerTarefaEscrita(texto: string, membros: Membro[], eu: string, h
   return { titulo: titulo ? titulo[0].toUpperCase() + titulo.slice(1) : titulo, dia: q.dia, hora: q.hora, repete: q.repete, quem, partes: [...q.partes, ...(nome ? [`com ${nome}`] : [])] };
 }
 
+/* põe no formulário o que foi entendido do nome (Gus, 13/12/2026: "mesmo selecionando hoje ao salvar ela grava com a sugestão da
+   Mya"). Ao tocar em "Usar", vale tudo; ao salvar sem tocar, a escolha da pessoa sempre vence: o que ela escolheu nas pílulas
+   (escolhidos) fica como está. Se alguma parte não entrou, o nome fica como foi escrito, para nada do que ela escreveu sumir */
+export type CampoEscrito = 'dia' | 'hora' | 'repete' | 'quem';
+export function comEscrita(
+  x: FormTarefa,
+  w: NonNullable<ReturnType<typeof lerTarefaEscrita>>,
+  { escolhidos = new Set<CampoEscrito>(), travaRepete = false }: { escolhidos?: ReadonlySet<CampoEscrito>; travaRepete?: boolean } = {},
+): FormTarefa {
+  const vale = (k: CampoEscrito) => !escolhidos.has(k);
+  const repete = travaRepete || !vale('repete') ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {};
+  const ficou = (w.dia && !vale('dia')) || (w.hora && !vale('hora')) || (w.repete && !vale('repete')) || (w.quem && !vale('quem'));
+  return {
+    ...x,
+    titulo: ficou ? x.titulo : w.titulo || x.titulo,
+    ...(w.dia && vale('dia') ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
+    ...(w.hora && vale('hora') ? { hora: w.hora } : {}),
+    ...repete,
+    ...(w.quem && vale('quem') ? { quem: w.quem, soEu: false } : {}),
+  };
+}
+
 /* as atrasadas que você pode mudar, para passar de uma vez (moveLate do PWA); a mãe das de dentro fica de fora */
 export function atrasadasDe(ts: Tarefa[], hoje: string, eu: string, membros: Membro[]) {
   return ts.filter(t => venceu(t, hoje) && !regraDe(t).b && podeMudar(t, eu, membros));

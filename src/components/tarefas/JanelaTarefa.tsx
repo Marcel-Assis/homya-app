@@ -59,6 +59,8 @@ import {
   historicoDaTarefa,
   sugestoesDeTarefa,
   lerTarefaEscrita,
+  comEscrita,
+  type CampoEscrito,
   type FormTarefa,
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
@@ -155,17 +157,12 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
 
   /* data e pessoa escritas no nome (só na nova): "Usar" põe nos campos; ao adicionar sem tocar, vale do mesmo jeito (nlpCommit do PWA) */
   const escrita = !t && eu ? lerTarefaEscrita(f.titulo, dados.membros, eu, hoje) : null;
-  const comEscrita = (x: FormTarefa, w: NonNullable<typeof escrita>): FormTarefa => ({
-    ...x,
-    titulo: w.titulo || x.titulo,
-    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
-    ...(w.hora ? { hora: w.hora } : {}),
-    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
-    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
-  });
+  /* o que a pessoa escolheu nas pílulas ou no "Mais": ao salvar sem tocar em "Usar", o entendido do nome não passa por cima */
+  const [escolhidos, setEscolhidos] = useState<ReadonlySet<CampoEscrito>>(() => new Set());
+  const escolheu = (k: CampoEscrito) => setEscolhidos(x => (x.has(k) ? x : new Set([...x, k])));
   const gravar = () => {
     if (escrita) {
-      const g = comEscrita(f, escrita);
+      const g = comEscrita(f, escrita, { escolhidos, travaRepete });
       setF(g);
       return gravarCom(g);
     }
@@ -196,13 +193,16 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
 
   /* as escolhas, iguais nas pílulas de um toque e nas linhas do "Mais" */
-  const escolherDia = (d: string) =>
+  const escolherDia = (d: string) => (
+    escolheu('dia'),
     mudar({
       dia: d,
       semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()],
       diaMes: Number(d.slice(8, 10)),
-    });
+    })
+  );
   const escolherHora = (h: string) => {
+    escolheu('hora');
     const nova = lerHora(h) ?? h;
     /* mudou a hora de começar: o fim anda junto, a duração fica (tTimeChanged do PWA) */
     const dur = f.hora && f.fim && lerHora(f.fim) && lerHora(nova) ? minDaHora(f.fim) - minDaHora(f.hora) : 0;
@@ -214,12 +214,14 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const escolherRepete = (v: string) => {
     setAberta(null);
     if (v && travaRepete) return planos.abrir(fraseDoLimite('rotinas'));
+    escolheu('repete');
     if (!v) return mudar({ repete: '', ate: '', freq: false });
     if (v === 'd1') return mudar({ repete: 'd', cada: 1 });
     if (v === 'd') return mudar({ repete: 'd', cada: f.cada > 1 ? f.cada : 2 });
     mudar({ repete: v as TipoRepetir, ...(v === 'w' && !f.semana.length ? { semana: [new Date(`${f.dia}T12:00:00`).getDay()] } : {}) });
   };
   const escolherQuem = (v: string) => {
+    escolheu('quem');
     if (v === 'rev') {
       setRevezando(true);
       mudar({ revezar: f.quem ? [f.quem] : [] });
@@ -260,7 +262,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Usar: ${escrita.partes.join(', ')}`}
-              onPress={() => setF(x => comEscrita(x, escrita))}
+              onPress={() => setF(x => comEscrita(x, escrita, { travaRepete }))}
               className="mt-2 min-h-toque flex-row items-center gap-2 px-2">
               <Icone icone={Sparkles} tamanho={16} cor="destaque" />
               <Texto estilo="detalhe" className="flex-1" numberOfLines={2}>
