@@ -288,9 +288,11 @@ type LinhaAgendaProps = {
   acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
   /* atrasado: a faixa e o detalhe na cor de erro, igual em toda lista (pente fino de UX, Gus 13/12/2026) */
   atrasado?: boolean;
+  /* o detalhe numa linha só, cortado com reticências na tela estreita (o prato de hoje no Hoje: Gus 13/12/2026, "desproporcional") */
+  detalheCurto?: boolean;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande, atrasado }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande, atrasado, detalheCurto }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -320,7 +322,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
                   <Text style={[s.moradorTexto, { color: letraMorador }]}>{morador.iniciais}</Text>
                 </View>
               ) : null}
-              {detalhe ? <Text style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>{detalhe}</Text> : null}
+              {detalhe ? <Text numberOfLines={detalheCurto ? 1 : undefined} style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>{detalhe}</Text> : null}
             </View>
           ) : null}
         </View>

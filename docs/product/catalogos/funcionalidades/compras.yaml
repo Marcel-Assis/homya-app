@@ -351,7 +351,7 @@ funcionalidades:
     regras:
     - regra: Mora em Compras porque o que produz é a lista do mercado; a linha de Mais do mercado mostra o prato de hoje e quantos itens faltam.
       evidencia: src/components/compras/Cardapio.tsx#useResumoDoCardapio
-    - regra: 'O prato de hoje também aparece no Hoje, uma linha por refeição escolhida (na hora da refeição, 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, o prato e quantos itens faltam; quem faz vai no rosto), para todos da casa; com a refeição da dieta de mesmo nome, uma linha só, na hora da dieta, e o check marca as duas; o check marca que comeram (e a linha sai do Hoje) e o toque abre a receita; sem prato, nada aparece (DEC-M-169).'
+    - regra: 'O prato de hoje também aparece no Hoje, uma linha por refeição escolhida (na hora da refeição, 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, o prato e quantos ingredientes faltam, numa linha só; quem faz vai no rosto), para todos da casa; com a refeição da dieta de mesmo nome, uma linha só, na hora da dieta, e o check marca as duas; o check marca que comeram (e a linha sai do Hoje) e o toque abre a receita; sem prato, nada aparece (DEC-M-169).'
       evidencia: src/components/compras/Cardapio.tsx#useCardapioDeHoje
     - regra: 'Cada linha do que vai fica "na lista" (sem riscar na lista), "tem em casa" (Em casa diz que tem, comprado nos últimos 10 dias ou básico, como sal e óleo) ou "falta"; o que Em casa diz que acabou falta. O fim do nome não conta ("creme de leite" não é "leite").'
       evidencia: src/dados/regras/cardapio.ts#estadoDoIngrediente

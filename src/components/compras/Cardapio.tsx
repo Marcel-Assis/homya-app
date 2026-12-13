@@ -830,7 +830,8 @@ export function useCardapioDeHoje() {
         dia={(junto?.coluna ?? colunaDaHora(HORA_DA_REFEICAO[p.meal])).dia}
         categoria="cat-compras"
         nome={NOME_REFEICAO[p.meal]}
-        detalhe={[p.title, falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
+        detalhe={[p.title, falta ? `faltam ${n(falta, 'ingrediente', 'ingredientes')}` : ''].filter(Boolean).join(' · ')}
+        detalheCurto
         morador={p.cook ? { iniciais: iniciais(quem === 'Você' ? (dados.membros.find(m => m.user_id === eu)?.display_name ?? 'Você') : quem), n: n12(p.cook) } : undefined}
         feito={p.eaten}
         aoMarcar={
