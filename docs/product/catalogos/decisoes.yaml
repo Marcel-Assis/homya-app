@@ -2187,3 +2187,14 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se ninguém usar o botão em 30 dias ou se pedirem dividir o pagamento dentro do app.
+- id: DEC-M-166
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): pergunta do Gus às 11:24Z sobre o presente estourar o orçamento da Mya e o "pode" às 11:46Z à proposta dos dois cofres (C-05, aprovada em 11/12)'
+  texto: 'Dois cofres da Mya: o teto geral do mês (US$ 4) vale só para o presente de 14 dias e o Grátis; quem paga nunca para por ele, só pelo teto da casa e por um freio opcional. O painel do admin avisa quando a IA de quem paga passa de 20% da receita líquida das lojas.'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a IA de quem paga passar de 20% da receita, ou quando o teto do presente precisar subir com as assinaturas (Gus 11/12, o teto sobe conforme os clientes assinam).
