@@ -2,7 +2,7 @@
    que resolve e a frase para pedir à Mya. Nunca só "Nada aqui". Com `pedido` (e a IA liberada) a figura é a Mya; sem ele, o ícone.
    O erro "não existe mais" usa a mesma peça, com o botão de voltar. */
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
@@ -13,7 +13,6 @@ import { MarcaIA } from './MarcaIA';
 import { Texto } from './Texto';
 
 /* desenho: um ícone próprio no lugar do Lucide (o H do Hoje, por exemplo)
-   exemplos: pílulas que mostram o que cabe aqui (tocar uma chama aoExemplo; sem ele, são só exemplo)
    pedido: a frase de exemplo para a Mya; tocar abre o pedido já escrito */
 export function Vazio({
   icone,
@@ -21,8 +20,6 @@ export function Vazio({
   titulo,
   texto,
   botao,
-  exemplos,
-  aoExemplo,
   pedido,
   pedidoDe,
   mya,
@@ -32,8 +29,6 @@ export function Vazio({
   titulo: string;
   texto: string;
   botao?: { titulo: string; aoTocar: () => void };
-  exemplos?: string[];
-  aoExemplo?: (e: string) => void;
   pedido?: string;
   /* 'eu': aberta no Pessoal, o que a Mya criar nasce só da pessoa (como no Criar) */
   pedidoDe?: 'eu';
@@ -60,20 +55,7 @@ export function Vazio({
       <Texto estilo="detalhe" tom="suave" className="mb-4 text-center">
         {texto}
       </Texto>
-      {exemplos?.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4 self-stretch" contentContainerClassName="gap-2 px-1">
-          {exemplos.map(e => (
-            <Pressable
-              key={e}
-              disabled={!aoExemplo}
-              accessibilityRole={aoExemplo ? 'button' : 'text'}
-              onPress={() => aoExemplo?.(e)}
-              className="min-h-toque justify-center rounded-full border border-border px-4">
-              <Texto estilo="detalhe">{e}</Texto>
-            </Pressable>
-          ))}
-        </ScrollView>
-      ) : null}
+      {/* sem pílulas embaixo do vazio: os exemplos vão na frase (pente fino de consistência, Gus 13/12/2026) */}
       {botao ? <Botao titulo={botao.titulo} onPress={botao.aoTocar} /> : null}
       {comIA ? (
         <Pressable

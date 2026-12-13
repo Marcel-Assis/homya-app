@@ -152,7 +152,7 @@ function NotaDaSemana({ E }: { E: ReturnType<typeof semanasEmDia> }) {
       <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: tam(12), marginTop: tam(6) }}>
         <Text style={[st.grande, { color: cores.texto }]}>{E.atual.pct}%</Text>
         {um ? (
-          <Text style={[st.detalhe, { color: um > 0 ? cores.ok : cores.alerta }]}>{`${um > 0 ? '▲' : '▼'} ${Math.abs(um)} ${Math.abs(um) === 1 ? 'ponto' : 'pontos'} ${um > 0 ? 'a mais' : 'a menos'} que a semana anterior`}</Text>
+          <Text style={[st.detalhe, { color: um > 0 ? cores.ok : cores.alerta }]}>{`${um > 0 ? '▲' : '▼'} ${Math.abs(um)} ${Math.abs(um) === 1 ? 'ponto' : 'pontos'} ${um > 0 ? 'a mais' : 'a menos'} que a semana passada`}</Text>
         ) : null}
       </View>
       <Text style={[st.detalhe, { color: cores['texto-suave'], marginTop: tam(4) }]}>

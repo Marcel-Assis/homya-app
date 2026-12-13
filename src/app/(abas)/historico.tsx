@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChartLine, ChartPie, History, Search, Store } from 'lucide-react-native';
 
-import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, AbasSeda, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, AbasSeda, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -104,10 +104,11 @@ export default function Historico() {
               </View>
             </Grupo>
             </PreviaPlus>
+            {/* o total do mês de agora já está no cartão de cima: aparece uma vez só (pente fino de UX, Gus 13/12/2026) */}
             {meses.map(([m, cs]) => {
               const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
               return (
-                <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
+                <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''}${!desde && m === hojeStr().slice(0, 7) ? '' : ` · ${brl(saiu)}`}`}>
                   {cs.map(c => (
                     <Linha
                       key={c.id}
@@ -125,14 +126,14 @@ export default function Historico() {
             {/* Ver mais (nível 3): para onde foi o dinheiro nos últimos 30 dias, por produto ou por seção */}
             {foi.total > 0 || maisAberto ? (
               <Grupo>
-                <Linha icone={ChartPie} titulo={maisAberto ? 'Ver menos' : 'Ver mais'} aoTocar={() => setMaisAberto(!maisAberto)} />
+                <Linha icone={ChartPie} titulo={maisAberto ? 'Esconder para onde foi' : 'Ver para onde foi'} aoTocar={() => setMaisAberto(!maisAberto)} />
               </Grupo>
             ) : null}
             {maisAberto ? (
               <PreviaPlus titulo="Veja para onde foi o dinheiro com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
-              <Grupo brilho rotulo="Para onde foi o dinheiro · últimos 30 dias">
+              <Grupo brilho rotulo="Para onde foi · últimos 30 dias">
                 <View className="gap-4 px-4 py-4">
-                  <Segmentado
+                  <AbasSeda
                     rotulo="Ver por"
                     opcoes={[
                       ['produto', 'Por produto'],

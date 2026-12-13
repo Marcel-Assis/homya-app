@@ -2250,3 +2250,60 @@ decisoes:
   - dinheiro
   estado: aprovada pelo proprietário
   revisar_quando: Se a página de gastos precisar mostrar o que já sobrou até hoje, à parte da previsão.
+- id: DEC-M-158
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): regra do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), prints 1 a 5 em project-files/pente-fino-ux, aprovados às 11:47Z ("ok aprovado")'
+  texto: 'Uma versão só de cada peça no app todo. Janela: o nome à esquerda e o X à direita, sem "Salvar" no alto; Quem vê logo abaixo (A casa | Só eu, também na conta, no gasto e na entrada); um botão cheio embaixo ("Criar" quando é novo, "Salvar" quando muda). Botões: cheio (um por tela, no máximo), contorno ou texto; adicionar é a última linha da lista, com o +; excluir é "Excluir <coisa>" em vermelho, com a lixeira. Alternar a vista é com abas sublinhadas (AbasSeda); escolha única é com pílulas numa linha só. Ícone de linha sempre cinza; cor só em status, categoria e morador. Rótulo do cartão em maiúsculas pequenas e cinza; título de seção em letra normal, a quantidade depois de um ponto ("Próximas · 2") e a ação à direita com a seta. Atrasado sempre na cor de erro; o check sempre à direita. Vazio com título, uma frase e no máximo um botão, sem pílulas embaixo.'
+  modulos:
+  - design-system
+  - transversal
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma tela precisar de verdade de uma peça diferente; aí a peça nova entra em src/components/ui para todas.
+- id: DEC-M-159
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão A), Gus às 11:47Z ("decido tudo o que voce recomendou")'
+  texto: '"Em dia" na Casa é uma medida só, em todo lugar (cômodo, Quem fez o quê, Mais da Casa): as tarefas da casa feitas nesta semana sobre as feitas mais as que ainda vencem até domingo ("X de Y na semana"). Só tarefas; as contas ficam em Finanças.'
+  modulos:
+  - casa
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa quiser ver o cômodo por um período maior que a semana.
+- id: DEC-M-160
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão B), Gus às 11:47Z ("decido tudo o que voce recomendou")'
+  texto: 'Saem os avisos de desafio, meta da semana, ranking e sequência (o push não manda mais week, goal, goalclose, rank e streak, e a escolha "Desafio da semana" sai dos Avisos). Os 6 títulos que pediam sequência ou desafio passam a pedir metas que o app mostra: 50 e 500 tarefas, 3 e 25 contas pagas, 25 idas ao mercado e 10 compras com preço. A Liga segue à vista (troféu ao lado do sino).'
+  modulos:
+  - gamificacao
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Liga voltar a ter desafio da semana ou se pedirem de volta algum aviso de jogo.
+- id: DEC-M-161
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 6 e print 8 (decisão C), Gus às 11:47Z ("ok aprovado"; "decido tudo o que voce recomendou")'
+  texto: 'O título de cada aba é o nome do menu (Casa, Compras, Finanças, Pessoal); o Hoje fica com a saudação. A linha pequena de cima diz de quem é: o nome da casa; no Pessoal, "Só você vê"; em Finanças, o mês. O fim de toda aba se chama "Mais de <aba>" (Mais da Casa, Mais de Compras, Mais de Finanças, Mais do Pessoal), com as linhas à vista. Nada antes do cartão principal (os Primeiros passos descem para baixo do Seu dia). O + só aparece onde há o que criar. A lista de ajustes se chama Ajustes; Seu perfil é a página do nível, do título e das bordas.'
+  modulos:
+  - shell
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o menu mudar de nomes.
+- id: DEC-M-162
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 7 em project-files/pente-fino-ux, aprovado pelo Gus às 11:47Z ("ok aprovado")'
+  texto: 'A mesma coisa com o mesmo nome e a mesma medida: Para onde foi; Sua renda (da casa: Renda da casa); Gastos; Contas a pagar; recado (não comunicado); semana passada; a 1ª aba de todo hábito é Registrar; "Ana fez: Lavar o box"; o nome do mercado, não o CNPJ; datas por extenso ("dezembro de 2028"); horas como 8h e 8h30; água em copos e dieta em "restam X kcal" nas duas telas; peso em kg; Repetições e Calorias por extenso; o número uma vez só por tela; as mesmas pílulas (Quando, Mercado, Bolso) no Registrar compra e no Finalizar; refeições na ordem do dia.'
+  modulos:
+  - transversal
+  - habitos
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um nome novo entrar no app; ele segue o que já existe.

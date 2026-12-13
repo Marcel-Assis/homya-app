@@ -1,13 +1,15 @@
-/* Janela, como no iPhone: título no centro, voltar à esquerda e X à direita; na janela de um item aberto para mudar,
-   "Salvar" no lugar do X. No iPhone, arrastar para baixo fecha (pageSheet). Botão principal no fim dos campos, rolando junto. */
+/* Janela: o mesmo alto da JanelaSeda (pente fino de consistência, Gus 13/12/2026): o voltar quando há, o nome grande à esquerda e o X
+   redondo à direita. Na janela de um item aberto para mudar (aoSalvar), "Salvar" é o botão cheio parado no pé, nunca no alto.
+   No iPhone, arrastar para baixo fecha (pageSheet). O botão principal de criar fica no fim dos campos, rolando junto. */
 import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
 
-import { TemaEscuro, useTema } from '@/tema/TemaProvider';
-import { Icone } from './Icone';
-import { Texto } from './Texto';
+import { TemaEscuro, useSeda, useTema } from '@/tema/TemaProvider';
+import { FONTE } from '@/tema/tokens';
+import { tam } from '@/tema/escala';
+import { Botao } from './Botao';
 import { BarraDaJanela, ComBarraDoTeclado, topoNoAndroid } from './Teclado';
 import { useComputador } from '@/tema/largura';
 import { JanelaNoMeio } from './NoMeio';
@@ -17,7 +19,7 @@ type Props = {
   titulo: string;
   aoFechar: () => void;
   aoVoltar?: () => void;
-  /* no lugar do X: "Salvar" faz o mesmo toque de fechar, salvando */
+  /* o botão "Salvar" no pé da janela (o X continua no alto e fecha) */
   aoSalvar?: () => void;
   /* sempre no escuro (a página Homya Plus), com a paleta da pessoa */
   escuro?: boolean;
@@ -54,6 +56,7 @@ export function useNoTopo(chave: unknown) {
 function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props) {
   const insets = useSafeAreaInsets();
   const { estilo } = useTema(); // o Modal abre fora da raiz: as cores do tema vão junto
+  const { cores: sd } = useSeda();
   /* toda janela, e cada página dentro dela (o título muda), começa no alto: nada herda a rolagem da anterior */
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const irAoTopo = useRef(() => rolagem.current?.scrollTo({ y: 0, animated: false })).current;
@@ -67,32 +70,29 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
     <Fora aberta={aberta} aoFechar={aoFechar}>
       <ComBarraDoTeclado>
       <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background" style={estilo}>
-        <View className="min-h-[56px] flex-row items-center border-b border-border px-2" style={{ paddingTop: topoNoAndroid(insets.top) }}>
-          <View className="w-24 items-start">
-            {aoVoltar ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={aoVoltar} className="min-h-toque min-w-toque items-center justify-center">
-                <Icone icone={ChevronLeft} tamanho={26} />
-              </Pressable>
-            ) : null}
-          </View>
-          <Texto estilo="botao" className="flex-1 text-center" numberOfLines={1} accessibilityRole="header">
+        {/* o alto igual ao da JanelaSeda (pente fino de consistência, Gus 13/12/2026): o voltar (quando há), o nome grande à esquerda e o X
+            redondo à direita; nunca "Salvar" no alto: ele é o botão cheio no pé da janela */}
+        <View style={[s.topo, { paddingTop: 16 + topoNoAndroid(insets.top) }]}>
+          {aoVoltar ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={aoVoltar} style={s.voltar}>
+              <ChevronLeft color={sd.texto} size={tam(26)} strokeWidth={2} />
+            </Pressable>
+          ) : null}
+          <Text style={[s.titulo, { color: sd.texto }]} numberOfLines={1} accessibilityRole="header">
             {titulo}
-          </Texto>
-          <View className="w-24 items-end">
-            {aoSalvar ? (
-              <Pressable accessibilityRole="button" onPress={aoSalvar} className="min-h-toque justify-center px-3">
-                <Texto estilo="botao">Salvar</Texto>
-              </Pressable>
-            ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} className="min-h-toque min-w-toque items-center justify-center">
-                <Icone icone={X} tamanho={24} />
-              </Pressable>
-            )}
-          </View>
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} style={[s.fechar, { borderColor: sd.borda }]}>
+            <X color={sd.texto} size={tam(20)} strokeWidth={2} />
+          </Pressable>
         </View>
-        <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
+        <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={{ padding: 16, paddingBottom: aoSalvar ? 24 : insets.bottom + 24 }}>
           <Topo.Provider value={irAoTopo}>{children}</Topo.Provider>
         </ScrollView>
+        {aoSalvar ? (
+          <View style={[s.pe, { borderTopColor: sd.borda, paddingBottom: insets.bottom + 8 }]}>
+            <Botao titulo="Salvar" onPress={aoSalvar} />
+          </View>
+        ) : null}
         <BarraDaJanela />
       </KeyboardAvoidingView>
       </ComBarraDoTeclado>
@@ -111,3 +111,11 @@ function JanelaCheia({ aberta, aoFechar, children }: { aberta: boolean; aoFechar
 
 /* no navegador, rolar além do fim da janela não rola a tela de trás (ao fechar, ela continua onde estava) */
 const contida = Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as object) : undefined;
+
+const s = StyleSheet.create({
+  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
+  voltar: { minWidth: 44, minHeight: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
+  titulo: { flex: 1, fontSize: tam(30), lineHeight: tam(36), letterSpacing: -tam(0.8), fontFamily: FONTE.leve },
+  fechar: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pe: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+});

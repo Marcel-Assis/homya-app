@@ -174,9 +174,9 @@ funcionalidades:
   - id: personalizacao
     modulo: personalizacao
     nome: Personalizar (uma porta só)
-    descricao: Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
+    descricao: A porta é uma só, Ajustes › O que aparece nas telas (DEC-M-120; a linha "Personalizar esta tela" saiu da Rotina, a última que tinha, DEC-M-161); lá ficam Aparência, cada tela e O que você usa.
     arquivos: ["src/app/(abas)/eu/personalizar/index.tsx", "src/app/(abas)/eu/personalizar/[secao].tsx"]
-    simbolos: [src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR, src/components/comum/Personalizar.tsx#PersonalizarTela, "src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"]
+    simbolos: [src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR, "src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"]
     regras_estado: nos-filhos
     estado: implementada
   - id: personalizacao.aparencia

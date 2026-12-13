@@ -72,7 +72,7 @@ function PaginaCorrida() {
         </Blocos>
       </View>
       <Grupo>
-        <Linha titulo="Apagar a corrida" icone={Trash2} perigo aoTocar={apagar} />
+        <Linha titulo="Excluir corrida" icone={Trash2} perigo aoTocar={apagar} />
       </Grupo>
     </Tela>
   );

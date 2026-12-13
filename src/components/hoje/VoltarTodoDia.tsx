@@ -162,7 +162,8 @@ export function FolhaFecharODia({
           <View style={s.item}>
             <View style={s.textos}>
               <Text style={[s.titulo, { color: cores.texto }]}>{i.titulo}</Text>
-              {i.detalhe[0] ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{i.detalhe[0]}</Text> : null}
+              {/* o que venceu na cor de erro, como no cartão e nas listas (pente fino de UX, Gus 13/12/2026) */}
+              {i.detalhe[0] ? <Text style={[s.detalhe, { color: /^(venceu|atrasad)/i.test(i.detalhe[0]) ? cores.erro : cores['texto-suave'] }]}>{i.detalhe[0]}</Text> : null}
             </View>
             {i.tipo === 'tarefa' ? (
               /* o mesmo botão "Amanhã" do cartão Seu dia */

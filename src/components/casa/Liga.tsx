@@ -50,7 +50,7 @@ export function PaginaDaLiga() {
           }}
         />
       ) : (
-        <Vazio icone={Shield} titulo="A liga está desligada" texto="Para ver a liga, ligue Liga, bordas e títulos em Seu perfil › O que aparece nas telas." />
+        <Vazio icone={Shield} titulo="A liga está desligada" texto="Para ver a liga, ligue Liga, bordas e títulos em Ajustes › O que aparece nas telas." />
       )}
       <Janela aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
         {janela === 'ligas' ? <PaginaLigas /> : null}

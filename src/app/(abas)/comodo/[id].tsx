@@ -14,7 +14,8 @@ import { Barra, Botao, Campo, Capa, Grupo, Janela, Linha, LinhaItem, Texto, Vazi
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
-import { comodosDe, emDia, proximaFaxina, tarefasDoComodo, ultimaVez, type Comodo, type CtxCasa } from '@/dados/regras/casa';
+import { comodosDe, proximaFaxina, tarefasDoComodo, ultimaVez, type Comodo, type CtxCasa } from '@/dados/regras/casa';
+import { semanaDoComodo, textoDaSemana } from '@/dados/regras/casaSeda';
 import { divisaoDoComodo, feitasDoComodo, maisEsquecido, ultimaDaTarefa } from '@/dados/regras/comodo';
 import type { Tarefa } from '@/dados/regras/hoje';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -68,24 +69,25 @@ function PaginaComodo() {
 }
 
 function CapaDoComodo({ ctx, r }: { ctx: CtxCasa; r: Comodo }) {
-  const F = emDia(ctx, r.id),
+  /* a mesma medida do cartão da Casa (Gus 13/12/2026, escolha A): as tarefas do cômodo feitas nesta semana */
+  const S = semanaDoComodo(ctx, r.id),
     U = ultimaVez(ctx, r.id);
   return (
     <Capa className="mb-5">
       <View className="flex-row items-center gap-2">
         <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor="capa-texto" />
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          Em dia
+          Esta semana
         </Texto>
       </View>
       <Texto estilo="numero" className="mt-2 text-capa-texto">
-        {F ? `${Math.round(F.p * 100)}%` : '—'}
+        {S ? `${S.feitas} de ${S.total}` : '—'}
       </Texto>
       <View className="mt-3">
-        <Barra pct={F?.p ?? 0} rotulo={F ? `${r.n}: ${Math.round(F.p * 100)}% em dia` : 'Nada para medir ainda'} cor={F && F.p >= 1 ? 'success' : 'grafico-1'} />
+        <Barra pct={S?.p ?? 0} rotulo={S ? `${r.n}: ${textoDaSemana(S)}` : 'Nada para fazer nesta semana'} cor={S && S.p >= 1 ? 'success' : 'grafico-1'} />
       </View>
       <Texto estilo="detalhe" className="mt-2 text-capa-texto opacity-80">
-        {U ? `${U.texto.replace(/^l/, 'L')} · nos últimos 30 dias` : 'Ninguém cuidou ainda · a barra enche com o feito no prazo'}
+        {U ? U.texto.replace(/^l/, 'L') : 'Ninguém cuidou ainda'}
       </Texto>
     </Capa>
   );

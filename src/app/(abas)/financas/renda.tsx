@@ -24,7 +24,7 @@ import { gravar, ler } from '@/lib/guardado';
 import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, type CorSeda } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const FAIXAS: CorSeda[] = ['cat-casa', 'cat-compras', 'cat-limpeza', 'cat-servicos', 'cat-transporte', 'cat-saude', 'cat-lazer', 'cat-outros'];
@@ -79,7 +79,7 @@ export default function PaginaRenda() {
           </CartaoVidro>
         ) : null}
 
-        {fontes.length ? (
+        {fontes.length || fontes.length < MAX_FONTES ? (
           <CartaoVidro>
             {fontes.map((f, i) => {
               const p = previsaoDaFonte(f, caiu, k);
@@ -99,11 +99,17 @@ export default function PaginaRenda() {
                 </View>
               );
             })}
+            {/* adicionar é a última linha da lista, com o + (pente fino de consistência, Gus 13/12/2026) */}
+            {fontes.length < MAX_FONTES ? (
+              <View>
+                {fontes.length ? <DivisorSeda /> : null}
+                <LinhaSeda icone={Plus} titulo="Outra fonte de renda" aoTocar={() => setAberta({ f: null })} fim={<View />} />
+              </View>
+            ) : null}
           </CartaoVidro>
         ) : null}
         {implicitas ? <Text style={[s.nota, { color: cores['texto-suave'] }]}>Toque no Salário para dizer os dias em que cai e se vem em partes.</Text> : null}
 
-        {fontes.length < MAX_FONTES ? <BotaoSeda titulo="+ Outra fonte de renda" contorno onPress={() => setAberta({ f: null })} /> : null}
 
         {pergunta ? (
           <CartaoVidro>
@@ -121,7 +127,7 @@ export default function PaginaRenda() {
 
         {algumaVaria ? (
           <Text style={[s.nota, { color: cores['texto-suave'] }]}>
-            O que varia conta no mês quando você diz quanto caiu. Errou o valor? Mude ou apague no Extrato do mês.
+            O que varia conta no mês quando você diz quanto caiu. Errou o valor? Mude ou apague em Gastos.
           </Text>
         ) : null}
 
@@ -310,7 +316,7 @@ function JanelaQuemVe({ aberta, casaVe, naCasa, aoFechar, aoSalvar }: { aberta: 
 
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[4] },
-  rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
   detalhe: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[1] },
   nota: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },

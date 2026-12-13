@@ -48,7 +48,7 @@ import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
@@ -354,7 +354,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           </>
         ) : null}
       </View>
-      <SecaoSeda titulo={lista.length ? `Na lista ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
+      <SecaoSeda titulo={lista.length ? `Na lista · ${lista.length}` : 'Na lista'} acao={grupos ? { ...ordenar, titulo: 'Ordenar ›' } : undefined}>
         <AlvoPasseio nome="compras.lista">
         <View style={s.lista}>
           {grupos
@@ -429,7 +429,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       ) : null}
 
       {/* 4. Mais do mercado: as páginas que antes eram a fileira de atalhos (DEC-M-022: cada página abre pelo bloco dela) */}
-      <SecaoSeda titulo="Mais do mercado">
+      <SecaoSeda titulo="Mais de Compras">
         <CartaoVidro>
           {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
               em Preços e histórico */}
@@ -493,7 +493,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
-  rotulo: { flexShrink: 1, fontSize: tam(15), fontFamily: FONTE.regular },
+  rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   pilulaLinha: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
   comecar: { flexDirection: 'row', marginTop: ESPACO_SEDA[4] },

@@ -27,7 +27,6 @@ import {
   LinhaChave,
   PilulasProntas,
   ChaveQuemVe,
-  paraQuem,
   Segmentado,
   SetaQueGira,
   Texto,
@@ -695,7 +694,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo={rascunho ? 'Pronto' : junto ? `Criar ${paraQuem(vf.soEu)}` : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Criar'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />

@@ -178,7 +178,7 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (43 arquivos, 8427 linhas)
+## Código (43 arquivos, 8435 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -188,21 +188,21 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/Cardapio.tsx` | 833 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio |
 | `src/app/(abas)/compras.tsx` | 526 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/mercado.tsx` | 428 | Modo mercado: | Mercado |
+| `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
 | `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
-| `src/dados/regras/cardapio.ts` | 321 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, lerIngrediente, ehBasico, sabeDaCasa, estad… |
-| `src/components/compras/Registrar.tsx` | 304 | Registrar compra (Gus 01/11): | JanelaRegistrar |
+| `src/dados/regras/cardapio.ts` | 322 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, lerIngrediente, ehBasico, sabeDaCasa, estad… |
+| `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
-| `src/app/(abas)/historico.tsx` | 281 | Histórico (Compras › Histórico e preços): | Historico |
-| `src/components/compras/NotaFiscal.tsx` | 275 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
+| `src/app/(abas)/historico.tsx` | 282 | Histórico (Compras › Histórico e preços): | Historico |
+| `src/components/compras/NotaFiscal.tsx` | 277 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
 | `src/components/compras/CampoAnotar.tsx` | 186 | O campo "Anotar item" de Compras: | CampoAnotar |
 | `src/dados/cardapio.ts` | 174 | As gravações do cardápio da semana (v228): | useSabeDaCasa, useCardapio |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
-| `src/components/compras/EmCasa.tsx` | 154 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
+| `src/components/compras/EmCasa.tsx` | 155 | Em casa (o estoque, viewShopBank do PWA): | JanelaEmCasa |
 | `src/components/compras/CameraLeitora.web.tsx` | 137 | A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone). | CameraLeitora |
 | `src/components/compras/pecas.tsx` | 134 | Peças das janelas de Compras: | Rotulo, Erro, Quantidade, CampoDinheiro, valorEscrito, Pacotes |
 | `src/components/compras/CodigoDeBarras.tsx` | 125 | Adicionar pelo código de barras (como no PWA, shop-mercado.js): | JanelaCodigo |

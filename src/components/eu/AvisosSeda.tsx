@@ -1,4 +1,4 @@
-/* Seu perfil › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). As regras são as mesmas de antes
+/* Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). As regras são as mesmas de antes
    (get_prefs/set_prefs: as categorias, o limite por dia, o silêncio da noite, o resumo da manhã e avisar a casa quando você conclui;
    valem para a conta toda, e a chave deste aparelho vale só para ele, dados/avisos.ts); mudou só o jeito de mostrar:
    - bloqueado ou sem avisos neste aparelho vira uma faixa curta no alto (o toque explica como liberar ou abre os ajustes do celular);
@@ -7,7 +7,7 @@
    - Quantos avisos e Silêncio em pílulas, numa linha só. */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Bell, CalendarDays, Check, Clock, CreditCard, House, Moon, ShoppingBasket, Smartphone, Target, Users, type LucideIcon } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, Clock, CreditCard, House, Moon, ShoppingBasket, Smartphone, Users, type LucideIcon } from 'lucide-react-native';
 
 import { CartaoVidro } from '@/components/ui/Seda';
 import { Mya } from '@/components/ui/mya';
@@ -26,13 +26,12 @@ const DA_CATEGORIA: Record<string, [LucideIcon, string]> = {
   tarefas: [Check, 'A sua vez e o que venceu'],
   contas: [CreditCard, 'Vencendo e quem pagou'],
   compras: [ShoppingBasket, 'Itens novos e compra feita'],
-  metas: [Target, 'Resumo de segunda e desafio cumprido'],
-  lembretes: [Clock, 'Prazos, documentos e sequência em risco'],
+  lembretes: [Clock, 'Prazos e documentos'],
   /* onde a IA aparece, a Mya (DEC-M-069), parada como nas listas */
   mya: [(({ size }: { size?: number }) => <Mya tamanho={Number(size) || tam(20)} parada />) as unknown as LucideIcon, 'Uma ideia por dia, quando dá para resolver'],
 };
 /* a ordem da tela: tarefas e contas primeiro (o foco na casa) */
-const ORDEM = ['tarefas', 'contas', 'compras', 'metas', 'lembretes', 'mya'];
+const ORDEM = ['tarefas', 'contas', 'compras', 'lembretes', 'mya'];
 
 function Nota({ children }: { children: string }) {
   const { cores } = useSeda();

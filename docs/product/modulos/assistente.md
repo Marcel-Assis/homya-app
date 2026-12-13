@@ -149,7 +149,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/usoIA.ts` | 36 | O contador de pedidos da IA no campo de baixo das abas (varredura de UX, Gus 06/12/2026): | AVISO_DO_USO, usoEmPorcento, contadorDoCampo |
 | `src/dados/regras/fala.ts` | 33 | As regras da fala transcrita (src/dados/fala.ts): | LINGUA_DA_FALA, juntarFala, mensagemDoErroDaFala |
 | `src/dados/regras/rodapeDoChat.ts` | 21 | O rodapé compacto do chat da IA (Gus, 05/12/2026: | LONGE_DO_FIM, PERTO_DO_FIM, rodapeAoRolar |
-| `src/app/(abas)/eu/mya.tsx` | 12 | Seu perfil › Aparência › Sua Mya: | Pagina |
+| `src/app/(abas)/eu/mya.tsx` | 12 | Ajustes › Aparência › Sua Mya: | Pagina |
 | `src/dados/regras/escritaDaMya.ts` | 9 | A resposta da Mya aparece sendo escrita aos poucos, como no ChatGPT (Gus 10/12/2026): | ESCRITA_MS, ESCRITA_LETRAS, passoDaEscrita |
 | `src/dados/regras/esperaDoChat.ts` | 6 | O aviso embaixo do texto enquanto a IA ainda trabalha (Gus 08/12/2026: | esperaDoCartao |
 

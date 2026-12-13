@@ -103,13 +103,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/myaBasica.ts` | 91 | A Mya básica do Grátis (Gus, 11/12/2026, C-01 da estratégia comercial, DEC-M-080), sem tela, sem rede e sem I… | pedeOPlus, modeloDoPedido, responderBasica, textoDoAnotado, textoDoForaDoLimite |
 | `src/components/eu/PreviaDaCasa.tsx` | 88 | O alto da tela do Plus (Gus, 05/12/2026: | PreviaDaCasa |
 | `src/dados/regras/presentePlus.ts` | 77 | O que o Plus fez pela casa durante o presente de 14 dias (pente fino comercial do Plus, Gus 13/12/2026, DEC-M… | listaCurta, revezaEntreVoces, feitoPeloPlus, FRASE_NO_GRATIS, porDia, anoNoMensal, mensagemDaCasa |
-| `src/components/eu/CartaoDoPlus.tsx` | 76 | Seu perfil › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avalia… | CartaoDoPlus |
+| `src/components/eu/CartaoDoPlus.tsx` | 76 | Ajustes › o cartão do Plus, no alto, para quem já tem (Gus 12/12/2026, print k3 em project-files/p0-avaliacao… | CartaoDoPlus |
 | `src/components/eu/AvisoDoPresente.tsx` | 72 | O aviso honesto antes do fim do presente (Gus 11/12/2026, C-03 da estratégia comercial, DEC-M-082, print 3): | AvisoDoPresente |
 | `src/components/eu/FeitoDoPlus.tsx` | 56 | O que o Plus fez pela casa no presente de 14 dias (pente fino comercial, Gus 13/12/2026, DEC-M-163; prints pl… | useFeitoDoPlus, ListaDoFeito |
 | `src/dados/regras/loja.ts` | 54 | A assinatura pelas lojas, sem tela: | PACOTE, PACOTE_EU, PACOTE_RC, PACOTE_PEDIDOS, pacoteDe, pacoteDePedidos, mostraMaisPedidos, temTeste, precoDeEntrada, precoDaLoja, nivelDaLoja |
 | `src/dados/regras/assinaturas.ts` | 44 | Assinaturas achadas nos gastos (como o Rocket Money e o Mobills): | assinaturasNosGastos |
 | `src/dados/bemVindoPlus.ts` | 36 | Depois de assinar, abrir o presente ou restaurar (Gus 12/12/2026: | abrirBemVindoPlus, useBemVindoPlus, ESPERA_DO_PLUS_MS, RELER_O_PLUS_MS, chegouOPlus |
-| `src/app/(abas)/eu/plus.tsx` | 30 | Seu perfil › Homya Plus: | Rota |
+| `src/app/(abas)/eu/plus.tsx` | 30 | Ajustes › Homya Plus: | Rota |
 | `src/dados/loja.web.ts` | 27 | Na web não há loja (a assinatura é feita no celular e vale no site pelo login): | lojaDisponivel, lojaEntrar, lojaPacotes, lojaComprar, lojaRestaurar, lojaGerenciar |
 | `src/components/eu/blocoDoDinheiro.ts` | 10 | O bloco do dinheiro no alto da página do Plus (DEC-M-117) chega por aqui, e não por import: | BlocoDoDinheiro, LivreDasDividas |
 

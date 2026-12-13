@@ -537,7 +537,7 @@ export function extratoDoMes(d: DadosDinheiro, M: Mes, _eu: string) {
     entrou.push({ x, d: !x.recurring && dia >= k && dia < fim ? dia : '', t: x.title, v: emReal(x.amount, x.currency, d.cotacao) || 0, sub: x.recurring ? 'Todo mês' : 'Entrada', entrou: true });
   });
   const base = centavos(M.renda - M.extra);
-  if (base > 0) entrou.push({ d: '', t: M.vista === 'eu' || d.membros.length < 2 ? 'Sua renda' : 'Entra na casa', v: base, sub: 'Todo mês', entrou: true });
+  if (base > 0) entrou.push({ d: '', t: M.vista === 'eu' || d.membros.length < 2 ? 'Sua renda' : 'Renda da casa', v: base, sub: 'Todo mês', entrou: true });
   /* a barra por tipo: até 5 partes; do 5º tipo em diante, tudo junto em Outros */
   const por: Record<string, number> = {};
   saiu.forEach(x => (por[x.c || 'Outros'] = centavos((por[x.c || 'Outros'] || 0) + x.v)));

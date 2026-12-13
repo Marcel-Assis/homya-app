@@ -51,7 +51,7 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3324 linhas)
+## Código (20 arquivos, 3322 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -63,7 +63,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/planosPessoais.ts` | 299 | Dados da conta, nunca da casa. | listarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, useRevisaoPlanos, enviarOperacaoPlano, exportarPlanosPessoa… |
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
-| `src/app/(abas)/rotina.tsx` | 199 | A página Rotina (Gus 16/11: | PaginaRotina |
+| `src/app/(abas)/rotina.tsx` | 197 | A página Rotina (Gus 16/11: | PaginaRotina |
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |

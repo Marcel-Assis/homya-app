@@ -27,7 +27,8 @@ const traco = (t: number) => (2 * 24) / t;
 /* no Android o desfoque do expo-blur é caro e falha em aparelhos antigos: lá o cartão é sólido (superficie), com o mesmo raio e contorno */
 const TEM_DESFOQUE = Platform.OS !== 'android';
 
-export function CartaoVidro({ children, estilo, solido }: { children: ReactNode; estilo?: StyleProp<ViewStyle>; solido?: boolean }) {
+/* semRecuo: as linhas encostam na borda (a lista agrupada, Grupo em ui/Lista.tsx, no mesmo vidro das abas) */
+export function CartaoVidro({ children, estilo, solido, semRecuo }: { children: ReactNode; estilo?: StyleProp<ViewStyle>; solido?: boolean; semRecuo?: boolean }) {
   const { cores, modo } = useSeda();
   const vidro = TEM_DESFOQUE && !solido;
   return (
@@ -38,7 +39,7 @@ export function CartaoVidro({ children, estilo, solido }: { children: ReactNode;
         estilo,
       ]}>
       {vidro ? <BlurView intensity={DESFOQUE.vidro * 2} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
-      <View style={s.dentro}>{children}</View>
+      <View style={semRecuo ? undefined : s.dentro}>{children}</View>
     </View>
   );
 }
@@ -285,9 +286,11 @@ type LinhaAgendaProps = {
   grande?: boolean;
   /* no lugar do check, a ação escrita numa pílula ("Paguei" em Finanças, redesenho de 10/12/2026) */
   acao?: { titulo: string; aoTocar: () => void; rotulo?: string };
+  /* atrasado: a faixa e o detalhe na cor de erro, igual em toda lista (pente fino de UX, Gus 13/12/2026) */
+  atrasado?: boolean;
 };
 
-export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande }: LinhaAgendaProps) {
+export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, feito, aoMarcar, aoTocar, rotuloTocar, figura, acao, semData, grande, atrasado }: LinhaAgendaProps) {
   const { cores } = useSeda();
   const fundoMorador = morador ? cores[morador.n === 1 ? 'morador-1' : 'morador-2'] : undefined;
   const letraMorador = morador ? cores[morador.n === 1 ? 'morador-1-texto' : 'morador-2-texto'] : undefined;
@@ -307,7 +310,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
             </>
           )}
         </View>}
-        <View style={[s.faixa, { backgroundColor: cores[categoria] }]} />
+        <View style={[s.faixa, { backgroundColor: atrasado && !feito ? cores.erro : cores[categoria] }]} />
         <View style={s.agendaTexto}>
           <Text style={[s.nome, { color: feito ? cores['texto-suave'] : cores.texto }, feito && s.riscado]}>{nome}</Text>
           {detalhe || morador ? (
@@ -317,7 +320,7 @@ export function LinhaAgenda({ semana, dia, categoria, nome, detalhe, morador, fe
                   <Text style={[s.moradorTexto, { color: letraMorador }]}>{morador.iniciais}</Text>
                 </View>
               ) : null}
-              {detalhe ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text> : null}
+              {detalhe ? <Text style={[s.detalhe, { color: atrasado && !feito ? cores.erro : cores['texto-suave'] }]}>{detalhe}</Text> : null}
             </View>
           ) : null}
         </View>

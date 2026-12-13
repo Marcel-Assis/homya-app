@@ -168,7 +168,7 @@ export function TelaSeda({ contexto, titulo, children, rolagem, aoLadoDoTitulo, 
             disabled={!aoTocarTitulo}
             onPress={aoTocarTitulo?.aoTocar}
             accessibilityRole={aoTocarTitulo ? 'button' : 'header'}
-            accessibilityLabel={aoTocarTitulo ? `${titulo}. ${aoTocarTitulo.rotulo}` : undefined}
+            accessibilityLabel={aoTocarTitulo ? `${titulo}${contexto ? `, ${contexto}` : ''}. ${aoTocarTitulo.rotulo}` : undefined}
             style={s.tituloToque}>
             <Text style={[s.titulo, { color: cores.texto }]} accessibilityRole="header" numberOfLines={1}>
               {titulo}

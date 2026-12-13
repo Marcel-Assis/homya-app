@@ -189,7 +189,7 @@ export default function PaginaCoach() {
               <CartaoVidro>
                 <View style={s.rotaTopo}>
                   <Text style={[s.titulo, s.flex, { color: cores.texto }]}>Sua rota</Text>
-                  {livre ? <Pilula tom="ok">{`livres em ${nomeMes(livre).slice(0, 3)}/${livre.slice(0, 4)}`}</Pilula> : null}
+                  {livre ? <Pilula tom="ok">{`livres em ${nomeMes(livre)} de ${livre.slice(0, 4)}`}</Pilula> : null}
                 </View>
                 {r.passos.map((p, i) => (
                   <View key={i}>

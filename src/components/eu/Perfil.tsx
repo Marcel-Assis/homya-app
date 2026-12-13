@@ -330,9 +330,9 @@ export function PaginaBordas() {
           {escolha == null ? `Pelo nível · Nível ${L.n} · ${L.nome}` : `Nível ${L.n} · ${L.nome}`}
         </Texto>
       </View>
-      <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>PARA ESCOLHER</Text>
+      <Text style={[s.rotulo, { color: cores.texto }]} accessibilityRole="header">Para escolher</Text>
       <View style={s.grade}>{CORES_LIVRES.map(c => opcao(c.codigo, c.codigo === 209 && modo === 'claro' ? 'Grafite' : c.nome, true))}</View>
-      <Text style={[s.rotulo, s.rotuloDepois, { color: cores['texto-suave'] }]}>GANHAS PELO NÍVEL</Text>
+      <Text style={[s.rotulo, s.rotuloDepois, { color: cores.texto }]} accessibilityRole="header">Ganhas pelo nível</Text>
       <View style={s.grade}>{TONS_DO_NIVEL.map(t => opcao(t.codigo, t.nome, L.n >= t.nivel, `nível ${t.nivel}`, Math.max(L.n, t.nivel)))}</View>
       <Texto estilo="detalhe" tom="suave" className="mt-4 px-1">
         {escolha == null ? proximasNota(ctx) : 'Toque de novo na cor marcada para o anel voltar a seguir o seu nível.'}
@@ -342,7 +342,8 @@ export function PaginaBordas() {
 }
 
 const s = StyleSheet.create({
-  rotulo: { fontSize: tam(12), letterSpacing: tam(1.8), fontFamily: FONTE.regular, marginBottom: tam(6), paddingHorizontal: tam(4) },
+  /* título de seção em letra normal, como o SecaoSeda (pente fino de UX, Gus 13/12/2026: maiúsculas só no rótulo do cartão) */
+  rotulo: { fontSize: tam(18), fontFamily: FONTE.media, marginBottom: tam(8), paddingHorizontal: tam(4) },
   rotuloDepois: { marginTop: tam(18) },
   grade: { flexDirection: 'row', flexWrap: 'wrap' },
   opcao: { width: '20%', alignItems: 'center', gap: tam(10), paddingTop: tam(14), paddingBottom: tam(10), borderRadius: tam(18), borderWidth: 1, borderColor: 'transparent', minHeight: 44 },

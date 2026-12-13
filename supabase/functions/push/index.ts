@@ -146,8 +146,10 @@ const CHOSEN = new Set(["morning", "evening"]);
 // "O que você usa" (user_state.hide, v107): quem desligou "Pontos e ranking" não recebe meta, ranking, liga nem sequência; quem desligou
 // Dinheiro não recebe conta; quem desligou Hábitos não recebe os lembretes dos hábitos (água, dieta, ciclo)
 const GAME_KINDS = new Set(["week", "goal", "goalclose", "rank", "streak"]);
+// placar fora de vista (DEC-M-034) e os restos dele saem (Gus 13/12/2026, pente fino de consistência, escolha B): desafio, meta, ranking e
+// sequência não saem para ninguém, porque o app não mostra mais nada disso
 const hidOff = (p: { hide: string[] }, cat: Cat, kind: string) =>
-  (p.hide.includes("game") && GAME_KINDS.has(kind.replace(/[@#].*$/, ""))) || (p.hide.includes("bills") && cat === "contas");
+  GAME_KINDS.has(kind.replace(/[@#].*$/, "")) || (p.hide.includes("bills") && cat === "contas");
 const gameOff = async (uid: string) => (await prefOf(uid)).hide.includes("game");
 const goalsOff = async (uid: string) => (await prefOf(uid)).hide.includes("goals");
 // silêncio próprio (v62): só aumenta o da casa (22h às 7h)

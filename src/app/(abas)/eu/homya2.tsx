@@ -40,8 +40,8 @@ export default function PaginaHomya2() {
 
   if (!liberado)
     return (
-      <Tela titulo="Homya 2" voltar={['Seu perfil', '/voce']}>
-        <Vazio icone={Blocks} titulo="Ainda não liberado" texto="O Homya 2 está em testes com poucas contas. Quando abrir para você, ele aparece aqui." />
+      <Tela titulo="Conectar a sua IA" voltar={['Ajustes', '/voce']}>
+        <Vazio icone={Blocks} titulo="Ainda não liberado" texto="Conectar a sua IA ao Homya está em testes com poucas contas. Quando abrir para você, aparece aqui." />
       </Tela>
     );
 
@@ -70,7 +70,7 @@ export default function PaginaHomya2() {
   const lista = Array.isArray(registro) ? registro : [];
 
   return (
-    <Tela titulo="Homya 2" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="Conectar a sua IA" voltar={['Ajustes', '/voce']}>
       <Texto estilo="detalhe" tom="suave" className="mb-6">
         Em testes, só para contas escolhidas. Conecte a IA que você já usa e peça em conversa: ela organiza o seu Homya com os blocos abaixo.
       </Texto>

@@ -315,7 +315,7 @@ export default function Analises() {
                 {blocoIA('mês')}
 
                 {/* 3. para onde foi, com os itens de cada tipo */}
-                <SecaoSeda titulo={`Para onde foram ${brl(A.total)}`} nota="Toque num tipo para ver cada coisa que entrou nele.">
+                <SecaoSeda titulo={`Para onde foi · ${brl(A.total)}`} nota="Toque num tipo para ver cada coisa que entrou nele.">
                   <CartaoVidro>
                     <View style={[s.barraTipos, { backgroundColor: cores.barra }]} accessibilityLabel={`Por tipo: ${A.partes.map(f => `${nomeDoTipo(f.tipo)} ${pct(f.pct)}`).join(', ')}`}>
                       {A.partes.map(f => (
@@ -459,7 +459,7 @@ export default function Analises() {
                 </SecaoSeda>
 
                 {/* 4. para onde foi no ano, com o que entrou em cada tipo (o mesmo nome numa linha) */}
-                <SecaoSeda titulo={`Para onde foram ${brl(ANO.total)}`} nota="Toque num tipo para ver o que entrou nele no ano.">
+                <SecaoSeda titulo={`Para onde foi · ${brl(ANO.total)}`} nota="Toque num tipo para ver o que entrou nele no ano.">
                   <CartaoVidro>
                     <View style={[s.barraTipos, { backgroundColor: cores.barra }]} accessibilityLabel={`Por tipo: ${ANO.partes.map(f => `${nomeDoTipo(f.tipo)} ${pct(f.pct)}`).join(', ')}`}>
                       {ANO.partes.map(f => (
