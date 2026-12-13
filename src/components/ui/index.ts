@@ -31,6 +31,7 @@ export * from './MaisOpcoes';
 export * from './FundoLuz';
 export * from './Seda';
 export * from './MarcaIA';
+export * from './CampoMya';
 export * from './CartaoDestaque';
 export * from './SedaLista';
 export * from './JanelaSeda';

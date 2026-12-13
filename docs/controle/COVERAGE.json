@@ -3331,11 +3331,11 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/mya-arrastavel.test.ts": {
+  "__tests__/mya-basica.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
-  "__tests__/mya-basica.test.ts": {
+  "__tests__/mya-das-paginas.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -5365,6 +5365,12 @@
    "modulo": "design-system",
    "soPeloModulo": true
   },
+  "src/components/ui/CampoMya.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/components/ui/Capa.tsx": {
    "modulo": "design-system",
    "soPeloModulo": true
@@ -5580,12 +5586,6 @@
   "src/components/ui/index.ts": {
    "modulo": "design-system",
    "soPeloModulo": true
-  },
-  "src/components/ui/lugarDaMya.ts": {
-   "modulo": "design-system",
-   "funcionalidades": [
-    "assistente.chat-h2"
-   ]
   },
   "src/components/ui/mya/Mya.tsx": {
    "modulo": "design-system",
@@ -6724,6 +6724,12 @@
     "plus"
    ]
   },
+  "src/dados/regras/myaDasPaginas.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.chat-h2"
+   ]
+  },
   "src/dados/regras/notas.ts": {
    "modulo": "notas",
    "funcionalidades": [
@@ -7209,8 +7215,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 775,
-   "ligados": 493,
+   "total": 776,
+   "ligados": 494,
    "justificados": 211,
    "soPeloModulo": 71,
    "semClassificacao": 0

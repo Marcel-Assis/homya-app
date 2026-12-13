@@ -51,3 +51,17 @@ export function continuaAConversa(ultimaEm: string | undefined, agora = Date.now
   const t = Date.parse(ultimaEm);
   return Number.isFinite(t) && agora - t < CONTINUA_A_CONVERSA_MS;
 }
+
+/* O microfone do campo da Mya no alto das abas (Gus 13/12/2026, DEC-M-171): abre o chat já ouvindo. Como o foco, o pedido vale uma
+   vez só e por pouco tempo; se o aparelho não transcrever a fala (ou faltar o ok da IA), o chat só põe o cursor no campo. */
+let falaPedidaEm = 0;
+/** Chame no toque do microfone, antes de navegar para o chat. */
+export function pedirFalaNoChat(agora = Date.now()) {
+  falaPedidaEm = agora;
+}
+/** O chat pergunta se veio do microfone de uma aba. */
+export function tomarFalaDoChat(agora = Date.now()) {
+  const vale = falaPedidaEm > 0 && agora - falaPedidaEm <= VALE_MS;
+  falaPedidaEm = 0;
+  return vale;
+}

@@ -41,7 +41,7 @@ Estado das regras das 6 funcionalidades: 5 nao-verificado, 1 nos-filhos (critér
 - As contas escritas na 2ª tela passam pela mesma leitura do Anotar (lerConta); as fichas que não estão no texto entram com dia 10 e sem valor. (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#contasDaEntrada`)
 - Meio a meio com uma pessoa só na casa fica guardado no aparelho; quando a casa passa a ter 2 pessoas, a conta ganha a divisão igual (2 a 6 partes, como pede bills_split_check). (`onboarding`; evidência: `src/dados/regras/boasvindas.ts#divisaoIgual`)
 
-## Código (18 arquivos, 2234 linhas)
+## Código (18 arquivos, 2231 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -56,8 +56,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/passeios.ts` | 87 | Os textos e os pontos do passeio de cada aba, sem tela (a peça é ui/Passeio.tsx, a ligação com as abas é comp… | PASSEIOS |
 | `src/components/previas/GuiasSeda.tsx` | 70 | O guia de uso de cada aba da Homya Seda (Gus 06/12/2026: | useGuiaDaAba, GuiaDaAba, OQueMudou |
 | `src/dados/regras/passo.ts` | 70 | O Próximo passo (G16 do PWA: | STEP_BORDER, TRILHA_FEITA, trilha, ROTA_DO_PASSO, PP_FECHADO, PP_FIM, progressoDaTrilha, paraMarcar, novaEtapa |
-| `src/components/entrada/PecaAoHomya.tsx` | 66 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/components/entrada/BotaoGoogleWeb.tsx` | 64 | O botão do Google no site (homya.app): | BotaoGoogleWeb |
+| `src/components/entrada/PecaAoHomya.tsx` | 63 | A primeira vez no Hoje com a IA liberada (lote 8, Gus 04/12/2026, prints v38-entrada): | PECA_VISTO, EXEMPLOS_DA_IA, PecaAoHomya |
 | `src/dados/dicas.ts` | 58 | As dicas de uma vez e as prévias "Como funciona": | useDicas |
 | `src/components/entrada/CartoesDaEntrada.tsx` | 50 | O alto da 1ª tela da entrada: | PERGUNTAS_DA_ENTRADA, CartoesDaEntrada |
 | `src/dados/meioAMeio.ts` | 41 | "Meio a meio" escolhido na 3ª tela da entrada (Gus 12/12/2026, print e3): | guardarMeioAMeio, useMeioAMeioPendente |
