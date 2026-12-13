@@ -22,6 +22,7 @@ import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
+import { LinhaDaMya } from '@/components/seda/CartaoSugestaoIA';
 
 const TIPOS_DIVIDA = ['Cartão', 'Empréstimo', 'Crediário', 'Cheque especial'];
 const ORDENS: { v: Ordem; titulo: string }[] = [
@@ -179,6 +180,8 @@ export default function PaginaDividas() {
             <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>{brl(faixa.max)}</Text>
           </View>
         </CartaoVidro>
+        {/* a Mya logo abaixo do quanto falta (DEC-M-140) */}
+        <LinhaDaMya tela="financas" bloco="financas-dividas" />
 
         {segmentos.length ? (
           <SecaoSeda titulo="A ordem, mês a mês">

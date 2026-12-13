@@ -35,7 +35,6 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { GuiaDaAba, OQueMudou, useGuiaDaAba } from '@/components/previas/GuiasSeda';
@@ -90,7 +89,6 @@ export default function Hoje() {
   const router = useRouter();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar */
   const comIA = useIALiberada();
-  const computador = useComputador();
   const sino = useSino();
   const P = pedidosDoHoje(sino.pedidos);
   const passos = usePrimeirosPassos();
@@ -294,7 +292,6 @@ export default function Hoje() {
   const abrindo = carregando && !cartao.total && !agenda.length && !dia_.atencao.length && !dia_.feitos.length;
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="hoje" jeito="balao" /> : undefined}
       rolagem={rolagem}
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
@@ -364,7 +361,7 @@ export default function Hoje() {
       <CartaoDoResumo />
 
       {/* a sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31: escolheu "cartão inteiro abaixo do topo") */}
-      {comIA && computador ? <CartaoSugestaoIA tela="hoje" /> : null}
+      {comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" /> : null}
 
       {/* o pedido que vence hoje (votação que fecha, surpresa), com a resposta na linha */}
       {P.alto ? (
@@ -461,6 +458,8 @@ export default function Hoje() {
           {verAmanha ? <LinhaRecolhida titulo="Esconder amanhã" aberta aoTocar={() => setVerAmanha(false)} /> : null}
         </View>
       ) : null}
+      {/* a Mya logo abaixo da lista do dia, com a ideia sobre ela (DEC-M-140) */}
+      {comIA ? <CartaoSugestaoIA tela="hoje" jeito="pergunta" bloco="hoje-lista" /> : null}
       </>
       )}
 

@@ -27,7 +27,6 @@ import { mesLivreCurto, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
 import { lerCheckup } from '@/dados/regras/checkup';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { TelaFinancasNoPlus } from '@/components/dinheiro/FinancasNoPlus';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
@@ -225,7 +224,6 @@ export default function Financas() {
   const abrirCriar = useAbrirCriar();
   /* a IA em testes: com a flag, o campo abre o pedido por frase; sem ela, o Criar com os blocos de Finanças */
   const comIA = useIALiberada();
-  const computador = useComputador();
   const guardar = useGuardar(vista);
   const comCasa = varios;
   const moradorDe = (u: string | null | undefined) =>
@@ -420,7 +418,6 @@ export default function Financas() {
 
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="balao" /> : undefined}
       contexto="Finanças"
       titulo={titulo}
       aoTocarTitulo={k === agora ? undefined : { rotulo: 'Voltar ao mês de hoje', aoTocar: () => setK(agora) }}
@@ -551,6 +548,8 @@ export default function Financas() {
 
           {/* 2. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem escolhida em "Ordem das contas"), com o
               "Paguei" na própria linha; as pagas a um toque, nas fichas do alto */}
+          {/* a Mya numa linha logo abaixo do cartão principal, com as ideias do mês que não são de um bloco (DEC-M-140) */}
+          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" /> : null}
           {ordenando && paraOrdenar.length > 1 ? (
             <SecaoSeda titulo="Ordem das contas" acao={{ titulo: 'Pronto', aoTocar: () => setOrdenando(false) }} nota="Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.">
               <CartaoVidro solido>
@@ -590,8 +589,8 @@ export default function Financas() {
             </SecaoSeda>
           ) : null}
 
-          {/* 1a. A ideia da IA numa linha, logo abaixo do cartão principal */}
-          {comIA && computador ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} /> : null}
+          {/* 1a. A Mya numa linha, logo abaixo das contas, com a ideia sobre elas (DEC-M-140) */}
+          {comIA ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" bloco="financas-contas" /> : null}
 
           {/* 1b. O mês fechou: do dia 1 ao 3, o resumo do mês que passou (Gus 06/12/2026); "Ver o mês" abre ele, o X esconde */}
           {fechou && k === agora ? (
@@ -713,6 +712,8 @@ export default function Financas() {
               />
             </CartaoVidro>
           ) : null}
+          {/* a Mya logo abaixo dos gastos e das dívidas (DEC-M-140) */}
+          {comIA && !dep ? <CartaoSugestaoIA tela="financas" mes={mesDaIA} jeito="pergunta" bloco="financas-gastos" /> : null}
           {/* 4. O que se repete todo mês nos seus gastos e ainda não é conta: virar conta põe no Hoje e no que falta pagar */}
           {assin.length ? (
             <SecaoSeda titulo="Todo mês nos seus gastos" nota="Toque para virar conta: o Homya avisa antes de vencer e conta no que falta pagar.">

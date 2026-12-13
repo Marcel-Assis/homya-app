@@ -23,7 +23,6 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -55,7 +54,6 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
-  const computador = useComputador();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -134,7 +132,6 @@ export default function Casa() {
   const proximas = semana.slice(0, PROXIMAS);
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="casa" jeito="balao" /> : undefined}
       contexto={nome}
       titulo="Sua casa"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
@@ -195,7 +192,7 @@ export default function Casa() {
         </AlvoPasseio>
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
-        {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
+        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" /> : null}
 
         {/* 5. Próximas: o que vence até domingo, as atrasadas primeiro, com o filtro de pessoa em fichas e o check à direita */}
         {semanaTodos.length ? (
@@ -224,6 +221,8 @@ export default function Casa() {
             )}
           </SecaoSeda>
         ) : null}
+        {/* a Mya logo abaixo das tarefas, com a ideia sobre elas (DEC-M-140) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-tarefas" /> : null}
 
         {/* 6. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
         {!nova ? (
@@ -294,6 +293,8 @@ export default function Casa() {
             </CartaoVidro>
           </SecaoSeda>
         ) : null}
+        {/* a Mya logo abaixo dos cômodos (DEC-M-140) */}
+        {comIA && !nova ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-comodos" /> : null}
 
         {/* 7. A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
             para a Casa ficar mais curta (varredura de UX, Gus 11/12/2026) */}

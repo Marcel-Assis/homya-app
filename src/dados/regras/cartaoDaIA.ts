@@ -1061,22 +1061,33 @@ export function esconder(escondidos: Record<string, string>, id: string, hoje: s
 export function usarIdeia(escondidos: Record<string, string>, id: string, tela: TelaDoCartao, hoje: string): Record<string, string> {
   return { ...esconder(escondidos, id, hoje), [`usada-${tela}`]: somarDias(hoje, 1) };
 }
-/** O balão da tela está descansando (já usaram uma ideia dela hoje, ou o balão do dia já apareceu)? */
-export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) =>
-  (escondidos[`usada-${tela}`] ?? '') > hoje || (escondidos['balao-do-dia'] ?? '') > hoje;
+/** O balão da tela está descansando (já usaram uma ideia dela hoje)? */
+export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) => (escondidos[`usada-${tela}`] ?? '') > hoje;
 
-/** O balão foi visto (DEC-M-140, Gus 13/12/2026: "a Mya está sugerindo o mesmo balão todas as vezes que entro no app" e "apenas uma
- *  sugestão por dia"): nenhum balão volta até amanhã, em aba nenhuma, e a ideia vista fica no fim da fila por 7 dias, para o próximo
- *  balão trazer outra. Não esconde de vez: sem outra ideia, ela volta. */
-export function verNoBalao(escondidos: Record<string, string>, id: string, hoje: string): Record<string, string> {
-  const vivos = Object.fromEntries(Object.entries(escondidos).filter(([, ate]) => ate > hoje));
-  return { ...vivos, 'balao-do-dia': somarDias(hoje, 1), [`vista-${id}`]: somarDias(hoje, 7) };
-}
-/** A ideia do balão: a mais urgente que não foi vista nos últimos 7 dias; se todas foram, a vista há mais tempo. */
-export function ideiaDoBalao(casos: CartaoDaIA[], escondidos: Record<string, string>, hoje: string): CartaoDaIA | null {
-  const livres = casos.filter(c => !(escondidos[c.id] && escondidos[c.id] > hoje));
-  const vista = (c: CartaoDaIA) => escondidos[`vista-${c.id}`] ?? '';
-  return livres.find(c => !(vista(c) > hoje)) ?? [...livres].sort((x, y) => vista(x).localeCompare(vista(y)))[0] ?? null;
+/** A linha da Mya embaixo de cada bloco (DEC-M-140, Gus 13/12/2026: "essa linha compacta pode ficar abaixo de qualquer informação na
+ *  seção, quantas vezes forem necessário", "não só na seção mas nas páginas também"): quais ideias cada bloco mostra. A linha sem bloco,
+ *  logo abaixo do cartão principal, mostra as outras ideias da aba. */
+export const BLOCOS_DA_MYA = {
+  'hoje-lista': ['h-atrasadas', 'h-lotado', 'h-sem-hora', 'h-adiantar', 'h-amanha', 'h-feito', 'h-compromisso'],
+  'casa-tarefas': ['c-sem-dono', 'c-parada', 'c-atrasos', 'c-passos', 'c-revezar', 'c-carga', 'c-desigual', 'c-sem-tarefa', 'c-crianca', 'c-revisar'],
+  'casa-comodos': ['c-limpeza', 'c-comodo'],
+  'financas-contas': ['f-atrasadas', 'f-quem-paga', 'f-variavel', 'f-anual', 'f-sem-contas', 'f-assinaturas', 'f-proximo'],
+  'financas-gastos': ['f-repete', 'f-subiu', 'f-limite', 'f-sem-limites', 'f-resumo', 'f-divida'],
+  'compras-lista': ['co-organizar', 'co-vazia', 'co-lojas', 'co-preco', 'co-acabando', 'co-semana', 'co-receitas', 'co-carrinho', 'co-verba'],
+  'financas-dividas': ['f-divida'],
+  'financas-limites': ['f-limite', 'f-sem-limites', 'f-subiu'],
+  'pessoal-habitos': ['p-sequencia', 'p-parado', 'p-subir', 'p-treino', 'p-dieta', 'p-minha-semana'],
+} as const;
+export type BlocoDaMya = keyof typeof BLOCOS_DA_MYA;
+const tipoDaIdeia = (id: string) => (Object.values(BLOCOS_DA_MYA).flat() as string[]).find(t => id === t || id.startsWith(`${t}-`));
+/** As ideias de um bloco; sem bloco, as da tela que não têm bloco nela. */
+export function casosDoBloco(casos: CartaoDaIA[], tela: TelaDoCartao, bloco?: BlocoDaMya): CartaoDaIA[] {
+  if (bloco) return casos.filter(c => (BLOCOS_DA_MYA[bloco] as readonly string[]).some(t => c.id === t || c.id.startsWith(`${t}-`)));
+  const daTela = (Object.keys(BLOCOS_DA_MYA) as BlocoDaMya[]).filter(b => b.startsWith(`${tela}-`)).flatMap(b => BLOCOS_DA_MYA[b] as readonly string[]);
+  return casos.filter(c => {
+    const t = tipoDaIdeia(c.id);
+    return !t || !daTela.includes(t);
+  });
 }
 
 /** Grátis: a IA é só do Plus (DEC-M-062), então o cartão vira o convite do Plus com o que se perde. Se a pessoa ainda tem pedidos
