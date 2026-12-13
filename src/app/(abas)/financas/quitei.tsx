@@ -10,7 +10,7 @@ import { useGuardar } from '@/components/dinheiro/Guardar';
 import { BarraSeda, BotaoSeda, CartaoVidro } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCoach, useDividas } from '@/dados/financas';
-import { minimaDe, nomeDoMesLivre, simular } from '@/dados/regras/dividas';
+import { nomeDoMesLivre, porMesDaRota, simular } from '@/dados/regras/dividas';
 import { brl, mesChave, nomeMes } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
@@ -41,7 +41,7 @@ export default function PaginaQuitei() {
   }, [id, coach.abertas, mudarCoach]);
 
   const resto = useMemo(() => dividas.filter(d => d.id !== id), [dividas, id]);
-  const porMes = Math.max(Number(coach.porMes) || 0, Math.ceil(resto.reduce((t, d) => t + minimaDe(d), 0)));
+  const porMes = resto.length ? porMesDaRota(resto, coach.porMes) : 0;
   const rota = useMemo(() => (resto.length ? simular(resto, porMes, coach.ordem === 'menor' ? 'menor' : 'juros') : null), [resto, porMes, coach.ordem]);
   const proxima = rota ? resto.find(d => d.id === rota.ordem[0]) : null;
   const todas = lista.filter(x => x.kind === 'debt').map(prog);

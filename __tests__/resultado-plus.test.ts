@@ -142,6 +142,10 @@ describe('O mês fechou', () => {
     expect(r.linhas).toEqual(['Sobraram R$ 2.500,00 da renda.', 'Saiu 20% menos que no mês anterior.', 'Passou do limite em Mercado.']);
     expect(mesQueFechou({ hoje: '2027-01-04', saiu: 4000, renda: 6500, saiuAntes: 0, passaram: [], nomeMes: 'dezembro' })).toBeNull();
   });
+  it('a sobra é a do cartão: o guardado não conta como sobra (Gus 13/12/2026)', () => {
+    const r = mesQueFechou({ hoje: '2027-01-02', saiu: 4000, renda: 6500, saiuAntes: 0, passaram: [], nomeMes: 'dezembro', sobra: 1900 });
+    expect(r.linhas[0]).toBe('Sobraram R$ 1.900,00 da renda.');
+  });
 });
 
 describe('o mês numa tela (Finanças)', () => {

@@ -12,7 +12,7 @@
    as contas são as mesmas do homya.app (js/bills.js). */
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -23,7 +23,7 @@ import { JanelaObjetivo, useGuardar } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { AbasSeda, AlvoPasseio, LinhaRecolhida, BarraSeda, BotaoSeda, ChaveSeda, CartaoVidro, DivisorSeda, EtapasSeda, FichasSeda, JanelaSeda, LinhaAgenda, LinhaPorta, LinhaSeda, ListaOrdenar, Pilula, SecaoSeda, Troca, useAviso } from '@/components/ui';
 import { useCalendario, useCoach, useDividas } from '@/dados/financas';
-import { mesLivreCurto, simular } from '@/dados/regras/dividas';
+import { mesLivreCurto, porMesDaRota, simular } from '@/dados/regras/dividas';
 import { caminho as caminhoDe, ehReserva } from '@/dados/regras/caminho';
 import { lerCheckup } from '@/dados/regras/checkup';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -48,7 +48,7 @@ import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor } from '@/dados/regras/dinheiro';
 import { limiteTxt, planoDoMes, semPlano } from '@/dados/regras/plano';
-import { textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
+import { deixada, textoVenceu, vencimento, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { segmentos } from '@/dados/regras/hojeSeda';
 import { corDoTipo, mesQueFechou, cartaoDoMes, colunaDaConta, destaqueDoMes, fraseDasPagas, fraseDoAcerto, pilulaDoMes, quandoFoi, sugestoesDoDinheiro } from '@/dados/regras/dinheiroSeda';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -176,7 +176,7 @@ export default function Financas() {
     if (fechouVisto !== false || histDesde) return null;
     const A = totalDoMes(d, antes, euU, hoje, vista, true);
     const passaram = planoDoMes(d, planoAt, antes, euU, hoje, 'tudo').lims.filter(x => x.v > x.L).map(x => nomeNoPlano(x.c));
-    return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
+    return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, sobra: A.sobra, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
   }, [fechouVisto, histDesde, d, antes, euU, hoje, vista, planoAt]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
@@ -354,7 +354,9 @@ export default function Financas() {
   /* o gasto do carro que vence no mês (troca de óleo, revisão) entra no "Falta pagar" e na lista; entra também na contagem e na pílula,
      senão o cartão dizia "tudo pago" com R$ 280 faltando (varredura de UX, Gus 11/12/2026) */
   const doCarro = M.carroVenc.length;
-  const cm = cartaoDoMes({ mes, ultimoDia: diasNoMes(k), passou, abertas: abertas.length + velhas.length + doCarro, atrasadas: atrasou, pagas: pagas.length, semValor: falta.semValor });
+  /* a deixada sem pagar segue na lista do mês, mas não conta como a pagar (nem na pílula, nem nas barras) */
+  const naoDeixadas = abertas.filter(x => !deixada(x.p));
+  const cm = cartaoDoMes({ mes, ultimoDia: diasNoMes(k), passou, abertas: naoDeixadas.length + velhas.length + doCarro, atrasadas: atrasou, pagas: pagas.length, semValor: falta.semValor });
   const abrindoContas = carregando && !dados.contas.length;
   const primeira = aPagar[0]?.c.title ?? null;
   /* as frases do campo da IA seguem o que já existe: com a conta de luz, pergunta dela; sem renda, ensina a contar */
@@ -367,11 +369,11 @@ export default function Financas() {
   const ultimos = useMemo(() => [...M.gs].sort((a, b) => (b.day + (b.created_at ?? '')).localeCompare(a.day + (a.created_at ?? ''))).slice(0, 3), [M.gs]);
   const saiu = passou ? T.saiu : saiuReal;
   /* o redesenho de 10/12/2026: o número principal, a pílula, as dívidas do cartão e "Para onde foi" */
-  const abertasTodas = abertas.length + velhas.length + doCarro;
+  const abertasTodas = naoDeixadas.length + velhas.length + doCarro;
   /* as barras do cartão contam contas, não reais: uma por conta do mês (DEC-M-120) */
   const nContas = pagas.length + abertasTodas;
   const contasPagasTexto = nContas ? `${pagas.length} de ${nContas} ${nContas === 1 ? 'conta paga' : 'contas pagas'}` : fraseDasPagas(cm.pagas, cm.total, null);
-  const diasQueVencem = [...abertas.map(x => +vencimento(x.c, x.k).slice(8, 10)), ...M.carroVenc.map(x => +x.vence.slice(8, 10))];
+  const diasQueVencem = [...naoDeixadas.map(x => +vencimento(x.c, x.k).slice(8, 10)), ...M.carroVenc.map(x => +x.vence.slice(8, 10))];
   const ultimoVencimento = diasQueVencem.length ? Math.max(...diasQueVencem) : null;
   const destaque = destaqueDoMes({ mes, passou, falta: falta.v, abertas: abertasTodas, sobra: T.sobra, renda: M.renda });
   const pilula = pilulaDoMes({ abertas: abertasTodas, atrasadas: atrasou, ultimoVencimento, passou, total: cm.total });
@@ -385,8 +387,7 @@ export default function Financas() {
   const calendario = useCalendario();
   const rota = useMemo(() => {
     if (!dividasRota.length) return null;
-    const minimas = dividasRota.reduce((t, x) => t + (x.minimo || Math.max(20, x.saldo * 0.03)), 0);
-    return simular(dividasRota, Math.max(Number(coach.porMes) || 0, Math.ceil(minimas)), coach.ordem === 'menor' ? 'menor' : 'juros');
+    return simular(dividasRota, porMesDaRota(dividasRota, coach.porMes), coach.ordem === 'menor' ? 'menor' : 'juros');
   }, [dividasRota, coach.porMes, coach.ordem]);
   const totalDividas = dividasRota.reduce((t, x) => t + x.saldo, 0);
   const livre = rota?.meses ? mesLivreCurto(agora, rota.meses + (coach.pausa === agora ? 1 : 0)) : null;
@@ -570,9 +571,17 @@ export default function Financas() {
                       <Text style={[s.grupo, { color: cores['texto-suave'] }]}>{`De ${mes} · ${aPagar.length - velhas.length + M.carroVenc.length}`}</Text>
                     </>
                   ) : null}
-                  {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
-                  {aPagar.slice(velhas.length).map(linha)}
-                  {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
+                  {/* o gasto do carro entra no meio das contas, pelo dia em que vence (antes ficava sempre no fim: dia 27 depois do 28) */}
+                  {(() => {
+                    const carros = [...M.carroVenc].sort((a, b) => a.vence.localeCompare(b.vence));
+                    const out: ReactNode[] = [];
+                    for (const x of aPagar.slice(velhas.length)) {
+                      const v = vencimento(x.c, x.k);
+                      while (carros.length && carros[0].vence < v) out.push(linhaCarro(carros.shift()!));
+                      out.push(linha(x));
+                    }
+                    return [...out, ...carros.map(linhaCarro)];
+                  })()}
                   {!aPagar.length && !M.carroVenc.length ? <Text style={[s.vazio, { color: cores['texto-suave'] }]}>{`Tudo pago em ${mes}.`}</Text> : null}
                   {pagas.length && (aPagar.length || M.carroVenc.length) ? (
                     <LinhaRecolhida titulo={pagas.length === 1 ? '1 paga' : `${pagas.length} pagas`} aberta={verPagas} aoTocar={() => setVerPagas(v => !v)} rotulo={`${pagas.length} contas pagas em ${mes}. ${verPagas ? 'Esconder' : 'Mostrar'}`} />

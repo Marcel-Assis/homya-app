@@ -61,7 +61,7 @@ export default function Analises() {
   const [aberta, setAberta] = useState<string | null>(null);
   const varios = dados.membros.length > 1;
   // o mesmo filtro de Finanças: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
-  const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'eu' : 'tudo'), q.bolso ?? null);
+  const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'casa' : 'tudo') /* como Finanças: morando junto, a Casa abre primeiro (10/12/2026) */, q.bolso ?? null);
   const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje, true) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const { cfg: cfgBolso } = useBolsos();

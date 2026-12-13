@@ -1,5 +1,5 @@
 /* Finanças: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
-import { aPagarDoMes, atrasadas, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, extratoDoMes, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
@@ -147,4 +147,35 @@ test('sem a cotação do dia, a conta em dólar da casa continua em Seu, fora do
   const xs = aPagarDoMes(d, M, EU, H);
   expect(xs.map(x => [x.c.id, x.falta, !!x.a.moeda, !!x.a.nada])).toEqual([['curso', 0, true, true]]);
   expect(faltaPagar(xs, []).v).toBe(0);
+});
+
+test('só o que saiu: a conta com o valor só anotado ou deixada sem pagar não conta como gasto (pente fino, 13/12/2026)', () => {
+  const deixada = pg('net', OUT, 100, { paid: false, paid_by: null, paid_on: null, left_unpaid: true });
+  const anotada = pg('luz', OUT, 90, { paid: false, paid_by: null, paid_on: null });
+  const d = base({ contas: [conta('net'), conta('luz', { variable: true, amount: null, due_day: 25 }), conta('agua')], pagamentos: [deixada, anotada, pg('agua', OUT, 100)] });
+  expect(totalDoMes(d, OUT, EU, H, 'tudo', true).saiu).toBe(100); // só a água, paga
+  // a deixada fica na lista do mês, sem faltar e sem atrasar; a anotada ainda falta
+  const M = mesDinheiro(d, OUT, EU, H);
+  expect(aPagarDoMes(d, M, EU, H).map(x => [x.c.id, x.falta])).toEqual([['net', 0], ['luz', 90]]);
+  const l = linhaDaConta(d.contas[0], OUT, M.vals[0], deixada, H, EU, d.membros);
+  expect(l.estado).toBe('normal');
+  expect(l.detalhe[0]).toBe('deixada sem pagar');
+});
+
+test('extrato: a dividida paga inteira sem partes (a outra pessoa saiu da casa) aparece no extrato e bate com o que saiu', () => {
+  const cond = conta('cond', { split: { mode: 'eq', parts: [{ u: EU }, { u: ELA }] } as Conta['split'] });
+  const d = base({ contas: [cond], pagamentos: [pg('cond', OUT, 100)], membros: [{ user_id: EU, display_name: 'Gus', avatar: null }] });
+  const E = extratoDoMes(d, mesDinheiro(d, OUT, EU, H), EU);
+  expect(E.saiu.map(x => [x.t, x.v])).toEqual([['cond', 100]]);
+  expect(E.totalSaiu).toBe(totalDoMes(d, OUT, EU, H, 'tudo', true).saiu);
+});
+
+test('plano: a conta sem tipo vai para Essencial com o nome dela (Gus 13/12/2026)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { planoDoMes } = require('../src/dados/regras/plano');
+  const d = base({ contas: [conta('Aluguel do galpão', { category: null }), conta('net', { category: 'Streaming' })], rendas: [{ user_id: EU, amount: 5000, shared: true, currency: null, months: null }] });
+  const X = planoDoMes(d, null, OUT, EU, H, 'tudo');
+  const [n, w] = X.gs;
+  expect(n.its.map((x: { c: string }) => x.c)).toContain('Aluguel do galpão');
+  expect(w.its.map((x: { c: string }) => x.c)).toEqual(['Streaming']);
 });

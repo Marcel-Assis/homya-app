@@ -2230,3 +2230,13 @@ decisoes:
   - plus
   estado: aprovada pelo proprietário
   revisar_quando: Se a IA de quem paga passar de 20% da receita, ou quando o teto do presente precisar subir com as assinaturas (Gus 11/12, o teto sobe conforme os clientes assinam).
+- id: DEC-M-152
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Passar o pente fino na Finanças" (projeto Homya): Gus escolheu "Aplicar as 4" no cartão de decisão às 11:49Z'
+  texto: 'Os números da Finanças têm um sentido só: a página de gastos diz "vai sobrar" com a mesma sobra do cartão; o resumo do mês que fechou não conta o guardado como sobra; a conta sem tipo vai para Essencial no plano e nos limites; o Calendário do dinheiro conta o mercado e o carro.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a página de gastos precisar mostrar o que já sobrou até hoje, à parte da previsão.
