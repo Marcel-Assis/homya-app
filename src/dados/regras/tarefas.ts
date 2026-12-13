@@ -173,7 +173,7 @@ export function rotuloRepetir(dias: number | null, o: Regra = {}) {
   }
   if (o.m) return o.m === -1 ? 'Último dia do mês' : `Todo dia ${o.m}`;
   if (o.ad) return `${dias === 1 ? '1 dia' : `${dias} dias`} depois de feita`;
-  return dias === 1 ? 'Todo dia' : dias === 7 ? 'Toda semana' : `A cada ${dias} dias`;
+  return dias === 1 ? 'Todo dia' : dias === 7 ? 'Toda semana' : dias === 365 ? 'Todo ano' : `A cada ${dias} dias`;
 }
 
 /* ---------- o formulário da tarefa (recForm, recOfForm e saveTask do PWA) ---------- */
@@ -253,7 +253,7 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     o.m = f.diaMes === -1 ? -1 : Math.max(1, Math.min(31, f.diaMes || Number(f.dia.slice(8, 10))));
     rec = 30;
   } else if (f.repete === 'd') {
-    rec = Math.max(1, Math.min(90, f.cada || 1));
+    rec = Math.max(1, Math.min(366, f.cada || 1)); // até 366 desde a v229 (a vacina do pet, todo ano)
     if (f.depoisDeFeita) o.ad = true; // depois de feita; senão "contando da data marcada" fica como estava
     else if (A.fix) o.fix = true;
   }
