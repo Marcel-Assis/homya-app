@@ -177,7 +177,7 @@ export default function Financas() {
     if (fechouVisto !== false || histDesde) return null;
     const A = totalDoMes(d, antes, euU, hoje, vista, true);
     const passaram = planoDoMes(d, planoAt, antes, euU, hoje, 'tudo').lims.filter(x => x.v > x.L).map(x => nomeNoPlano(x.c));
-    return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
+    return mesQueFechou({ hoje, saiu: A.saiu, renda: A.M.renda, sobra: A.sobra, saiuAntes: totalDoMes(d, somarMeses(antes, -1), euU, hoje, vista, true).saiu, passaram, nomeMes: nomeMes(antes) });
   }, [fechouVisto, histDesde, d, antes, euU, hoje, vista, planoAt]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */

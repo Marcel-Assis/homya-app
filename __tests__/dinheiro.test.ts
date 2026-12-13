@@ -169,3 +169,13 @@ test('extrato: a dividida paga inteira sem partes (a outra pessoa saiu da casa) 
   expect(E.saiu.map(x => [x.t, x.v])).toEqual([['cond', 100]]);
   expect(E.totalSaiu).toBe(totalDoMes(d, OUT, EU, H, 'tudo', true).saiu);
 });
+
+test('plano: a conta sem tipo vai para Essencial com o nome dela (Gus 13/12/2026)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { planoDoMes } = require('../src/dados/regras/plano');
+  const d = base({ contas: [conta('Aluguel do galpão', { category: null }), conta('net', { category: 'Streaming' })], rendas: [{ user_id: EU, amount: 5000, shared: true, currency: null, months: null }] });
+  const X = planoDoMes(d, null, OUT, EU, H, 'tudo');
+  const [n, w] = X.gs;
+  expect(n.its.map((x: { c: string }) => x.c)).toContain('Aluguel do galpão');
+  expect(w.its.map((x: { c: string }) => x.c)).toEqual(['Streaming']);
+});
