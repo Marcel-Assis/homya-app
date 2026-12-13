@@ -56,7 +56,7 @@ export function EscolherRotina() {
       </Grupo>
 
       <Botao
-        titulo="Apagar a rotina"
+        titulo="Excluir a rotina"
         tipo="perigo"
         onPress={() => {
           const volta = apagar();

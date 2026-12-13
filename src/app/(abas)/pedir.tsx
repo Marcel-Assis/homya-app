@@ -139,17 +139,17 @@ function EdicaoDoCartao({ p, aoPronto, aoCancelar }: { p: PropostaNaConversa; ao
 const EXEMPLO: { pedido: string; resposta: string; destaque: DadosDoDestaque; itens: string[]; botao: string }[] = [
   {
     pedido: 'Monta uma rotina de limpeza para a casa, dividindo entre os moradores',
-    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar tudo.',
+    resposta: 'Montei 4 tarefas da casa, revezando entre vocês, com o mais pesado no sábado de manhã. É só tocar em Aplicar.',
     destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '4 tarefas', pilula: 'revezando', tom: 'ok', detalhe: 'Banheiro, lixo, aspirar e roupa de cama.' },
-    itens: ['Lavar o banheiro, todo sábado às 10:00', 'Tirar o lixo, todo dia às 21:00, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
-    botao: 'Aplicar tudo',
+    itens: ['Lavar o banheiro, todo sábado às 10h', 'Tirar o lixo, todo dia às 21h, revezando', 'Aspirar a casa, a cada 3 dias', 'Trocar a roupa de cama, a cada 14 dias'],
+    botao: 'Aplicar',
   },
   {
     pedido: 'Monta o cardápio da semana e põe na lista o que falta',
     resposta: 'Montei 5 jantares simples, sem repetir, e separei o que falta comprar. Vai tudo para a lista da casa.',
     destaque: { rotulo: 'PRONTO PARA APLICAR', valor: '5 jantares', pilula: '6 na lista', tom: 'ok', detalhe: 'De segunda a sexta, sem repetir.' },
-    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8:00'],
-    botao: 'Aplicar tudo',
+    itens: ['Pôr na lista: frango, arroz, brócolis, ovos, tomate e queijo', 'Criar a tarefa "Descongelar o frango", quarta às 8h'],
+    botao: 'Aplicar',
   },
 ];
 /* a resposta da Mya: ela grande (56 px) na coluna da esquerda e a resposta alinhada a ela, como numa conversa
@@ -1239,7 +1239,7 @@ export default function Pedir() {
                   <Text numberOfLines={1} style={[s.conversaTitulo, { color: cores.texto, fontFamily: aberta ? FONTE.media : FONTE.regular }]}>{c.titulo}</Text>
                   <Text style={[s.conversaQuando, { color: cores['texto-suave'] }]}>{aberta ? 'aberta agora' : quandoDaConversa(c.em)}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Apagar a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Excluir a conversa ${c.titulo}`} onPress={() => apagarConversa(c.id)} style={s.icone}>
                   <Trash2 color={cores['texto-suave']} size={tam(18)} strokeWidth={2.2} />
                 </Pressable>
               </View>

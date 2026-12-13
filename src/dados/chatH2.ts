@@ -9,6 +9,7 @@ import { supabase } from './supabase';
 import { semInternos } from './regras/escolhasDoCartao';
 import { usoEmPorcento } from './regras/usoIA';
 import { jeitoDeFalarDaMya } from '@/components/ui/mya/aparencia';
+import { hora } from '@/lib/datas';
 
 export type Proposta = { bloco: string; args: Record<string, unknown>; resumo: string };
 /* 'incerta': o app fechou enquanto Aplicar esperava o servidor; não dá para saber se gravou, então o cartão não deixa tentar de novo
@@ -483,7 +484,7 @@ const passosBr = (a: Record<string, unknown>) => {
 };
 /** A frase do cartão depois de editar ou de trocar uma pílula (as mesmas palavras do resumoDaProposta do servidor). */
 export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: string): string {
-  const quando = [a.dia ? `em ${dmBr(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
+  const quando = [a.dia ? `em ${dmBr(a.dia)}` : '', a.hora ? `às ${hora(String(a.hora))}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (bloco) {
       case 'criar_tarefa': return `Criar a tarefa ${aspas(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vezBr(a)}${passosBr(a)}`;
@@ -495,7 +496,7 @@ export function resumoEditado(bloco: string, a: Record<string, unknown>, antes: 
         return `Pôr na lista: ${itens.slice(0, 6).join(', ')}${itens.length > 6 ? '…' : ''}`;
       }
       case 'criar_compromisso': return `Marcar ${aspas(a.titulo)}${quando ? ' ' + quando : ''}`;
-      case 'criar_habito': return `Criar o hábito ${aspas(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
+      case 'criar_habito': return `Criar o hábito ${aspas(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${hora(String(a.hora))}` : ''}`;
       case 'criar_conta': return `Criar a conta ${aspas(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reaisBr(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;
       case 'anotar_gasto': return `Anotar o gasto ${aspas(a.titulo)}, ${reaisBr(a.valor)}${a.dia ? ` em ${dmBr(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
       default: return antes;

@@ -275,7 +275,7 @@ export default function SeuPerfil() {
         <LinhaSeda icone={LogOut} titulo="Sair deste aparelho" aoTocar={sair} />
         <DivisorSeda />
         {/* excluir o cadastro: no fim, longe do resto (Gus 02/11); as lojas pedem que exista dentro do app */}
-        <LinhaSeda icone={Trash2} titulo="Excluir minha conta" aoTocar={() => setJanela('excluir')} />
+        <LinhaSeda icone={Trash2} titulo="Excluir meu cadastro" aoTocar={() => setJanela('excluir')} />
         </CartaoVidro>
       </SecaoSeda>
 

@@ -117,7 +117,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 lido-no-codigo (critér
 |---|---|---|---|---|---|
 | `P-APARENCIA-MYA` | Sua Mya (a cara da IA) | Seixo, olhos em traço, sem bochechas, sem enfeite, brilho em cima, cor da casa, estouro, calma, direta | aparelho, chave homya-mya | aparelho | não |
 
-## Código (22 arquivos, 4773 linhas)
+## Código (22 arquivos, 4774 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -125,7 +125,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/app/(abas)/pedir.tsx` | 1348 | Peça ao Homya (Gus, 04/12/2026, prints v15 em homya-casa-visual/v15-pedido): | Pedir |
 | `src/dados/regras/cartaoDaIA.ts` | 1011 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | casosDaTela, cartaoDaTela, esconder, usarIdeia, balaoDescansa, textoDoGratis |
-| `src/dados/chatH2.ts` | 506 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
+| `src/dados/chatH2.ts` | 507 | Homya 2 — o chat dentro do app (Gus, 03/12). | lerDestaque, MAX_LETRAS, restaurarConversa, casaDaProposta, MAX_CONVERSAS, novaConversaId, tituloDaConversa, juntarNoIndice, quandoDaConversa, lerConversas, le… |
 | `src/components/seda/CartaoSugestaoIA.tsx` | 413 | O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (lugar escolhido pelo Gus em 10/12/20… | botaoDaLinha, CartaoSugestaoIA |
 | `src/components/eu/SuaMya.tsx` | 317 | Pessoal › Aparência › Sua Mya (Gus 10/12/2026, print 11; lote 2 às 11:46Z, prints em project-files/mya/lote2): | SuaMya |
 | `src/dados/regras/escolhasDoCartao.ts` | 179 | As escolhas em pílulas dentro do cartão da IA (Gus 10/12/2026: | escolhasDe, valorComum, minutosDe, totalDoPacote, tempo, itensDaLista, marcarItem, itensComMarca, semInternos |
@@ -183,4 +183,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-119` Gus, 12/12/2026: O conector (MCP) do Homya cobre todos os módulos com a camada comum: todo *_id aceita o nome, aviso de duplicado (repetir=true força), páginas nas listas, fazer_varios (até 20 blocos numa chamada; 3 ou mais mudanças pedem a prévia com códi… (thread "Ampliar o MCP do Homya para todos os módulos" (projeto Homya): pedido do Gus às 16:58Z (auditoria e conector cobrindo todos os módulos, em lote, com idempotência, auditoria e confirmação para exclusão em massa) e escolha "Seguir os 4 lotes" no cartão às 17:01Z)
 - `DEC-M-123` Gus, 12/12/2026: O Criar (o +) perde o campo da Mya e só cria coisas; a Mya fica na Mya flutuante (e no Falar com a Mya do computador). No chat, enquanto a Mya responde, o botão de enviar vira o quadrado de parar; o que já foi escrito fica, e o pedido para… (thread "Tirar a IA do + e pôr botão de parar" (projeto Homya): mensagem do Gus às 19:12Z ("não gostei do campo da IA estar no +, eu confundi na hora de criar uma tarefa e abriu a IA e gastou meus tokens, deveria tirar de lá e também ter a opção de parar a resposta da IA com um botão de stop embaixo, no campo onde escreve e envia"))
 - `DEC-M-131` Gus, 13/12/2026: A Mya pesquisa e salva receitas (com o que vai e o passo a passo), troca um ingrediente e põe pratos no cardápio, pelos blocos ver_receitas, salvar_receita, por_no_cardapio e apagar_receita (o chat e o conector). Como toda a Mya, é do Plus… (thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:44Z ("quero que a mya pesquise as receitas pra mim, que tenha um passo a passo pra eu seguir tambem") e 08:45Z ("essa ideia é genial", sobre "Ou peça à Mya: uma receita rápida com o que tem em casa"))
-- `DEC-M-138` Gus, 13/12/2026: A Mya cuida dos pets por frase pelos blocos ver_pets, salvar_pet, criar_cuidado_do_pet, cuidado_do_pet_feito, comprei_racao e apagar_pet (o chat e o conector): "dei banho na Mel, 60 reais" marca o banho e anota o gasto. Como toda a Mya, é … (thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), exemplo "dei banho na Mel, 60 reais")
+- `DEC-M-141` Gus, 13/12/2026: A mesma coisa tem sempre o mesmo nome e o mesmo tom no app todo, na Ajuda, nas Novidades e na Mya: "Excluir" para tirar algo, "limite" (não verba), "Chamar alguém para a casa", "Preços e histórico", "Começar compra", hora como 9h ou 15h30,… (chat do projeto Homya: mensagem do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), no pedido dos pentes finos do app)

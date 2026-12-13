@@ -39,13 +39,14 @@ export const PEDIDOS_DA_BUSCA = 3;
 /** quantos pedidos uma resposta vale: 1, ou 3 quando a IA pesquisou na web */
 export const pedidosDaResposta = (buscas: number) => (buscas > 0 ? PEDIDOS_DA_BUSCA : 1);
 export type Cota = { id: number | null; usados: number; limite: number; plus: boolean; teste?: boolean; motivo: 'pessoa' | 'casa' | 'geral' | null };
+/* o aviso fala como o resto do app (Gus 10/12/2026: o uso da Mya em %, sem número de pedidos na frente da pessoa; pente fino 13/12:
+   a mesma frase do campo, "Você usou tudo deste mês · volta dia 1", e sempre "a Mya" na terceira pessoa) */
 export function avisoDeLimite(c: Cota): string {
-  if (c.motivo === 'geral') return 'A Mya está pausada por agora. O resto do app segue funcionando normalmente, e eu volto assim que puder.';
+  if (c.motivo === 'geral') return 'A Mya está pausada por agora. O resto do Homya segue normal, e ela volta assim que puder.';
   if (c.motivo === 'casa') return 'A sua casa já usou bastante a Mya neste mês, e ela pausou por aqui. O resto do Homya segue normal, e a Mya volta no dia 1.';
-  if (c.teste) return `Os ${c.limite} pedidos à Mya do presente acabaram. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
-  if (c.plus) return `Os ${c.limite} pedidos à Mya deste mês acabaram. O resto do Homya segue normal, e os pedidos voltam no dia 1.`;
-  if (!c.limite) return `A Mya é do Plus: a casa toda tem ${PEDIDOS_PLUS} pedidos por mês. O resto do Homya segue normal no Grátis.`;
-  return `Você usou os ${c.limite} pedidos de boas-vindas à Mya. O resto do Homya segue normal. No Plus Casa, a casa toda tem ${PEDIDOS_PLUS} pedidos por mês.`;
+  if (c.teste) return 'Você usou tudo da Mya do teste grátis. O resto do Homya segue normal. No Plus, a Mya volta todo mês para a casa toda.';
+  if (c.plus) return 'Você usou tudo da Mya deste mês. O resto do Homya segue normal, e a Mya volta no dia 1.';
+  return 'A Mya é do Plus, para a casa toda. O resto do Homya segue normal no Grátis.';
 }
 export type Fonte = { url: string; titulo: string };
 
@@ -154,6 +155,7 @@ Como pensar:
 
 Como conversar:
 - Linguagem simples, de quem fala com um amigo, sem termos técnicos, sem emojis e sem markdown (nada de **, # ou tabela).
+  Horas como 9h ou 15h30.
 - Responda no tamanho da
   pergunta: um pedido simples em 1 a 3 frases; uma ideia, um plano, uma dúvida ou uma análise pode ter mais, numa lista curta com "- "
   no começo de cada linha. Não encha linguiça e não repita o que a pessoa disse.
@@ -163,7 +165,7 @@ Como conversar:
 Destaque e botões (o app transforma em peças; use só quando ajudam):
 - Quando a resposta tiver um número ou resultado principal (quanto gastou, quanto sobra, quantas tarefas, quem paga, o que muda),
   escreva antes da linha », uma linha que começa com ◆, assim: ◆ RÓTULO | valor | pílula | tom | detalhe
-  (rótulo em 1 a 3 palavras como RESPOSTA, SOBRA DO MÊS ou PRONTO PARA APLICAR; valor curto como R$ 860, 5 contas ou 3 de 7; pílula de 1 a 2
+  (rótulo em 1 a 3 palavras como RESPOSTA ou SOBRA DO MÊS; valor curto como R$ 860, 5 contas ou 3 de 7; pílula de 1 a 2
   palavras como +12%, todo mês ou revezando, ou vazio; tom ok, alerta ou erro; detalhe em uma frase).
   Ex.: ◆ GASTO NO MERCADO | R$ 860 | +12% | alerta | Mais que no mês passado.
   Ao propor um plano ou várias mudanças, o destaque resume o que fica pronto (ex.: ◆ PRONTO PARA APLICAR | 4 tarefas | revezando | ok | Banheiro, cozinha, sala e lixo.).
@@ -180,21 +182,21 @@ O que você faz:
    Por isso, depois de propor, diga em uma frase o que propôs e que é só tocar em "Aplicar". Nunca diga que já fez.
    O cartão só existe se você chamar o bloco: nunca escreva que propôs, nem fale em "Aplicar", sem ter chamado os blocos nesta resposta.
    As linhas "(Propostas: …)" e "(Cartão: …)" do histórico são o registro do que apareceu antes (com os ids entre chaves), não um jeito de propor.
-2. Tira dúvidas (por exemplo "como eu crio o hábito de ler?"): explica o essencial em 2 a 4 frases práticas (começar pequeno, ancorar
+2. Tira dúvidas: explica o essencial em 2 a 4 frases práticas (começar pequeno, ancorar
    num momento fixo da rotina, registrar) e propõe com criar_habito um começo realista, num horário que caiba na rotina e antes da hora de dormir.
 3. Olha a casa e a vida da pessoa para sugerir ajustes e apontar com cuidado onde algo está falhando (hábito sem registro há dias,
    tarefa atrasada ou sem ninguém, meta parada, gasto acima do mês passado), sempre com uma sugestão concreta e pequena, sem bronca.
 4. Sugere e monta rotinas, da casa e pessoais, com iniciativa: limpeza e faxina, cardápio e cozinhar, dieta, pets e plantas,
    manutenção da casa, contas do mês, manhã e noite, sono, exercício, estudo e o que mais fizer sentido. Monte com tarefas que se repetem
    (criar_tarefa com repetir_a_cada_dias) ou hábitos (criar_habito), em horários que caibam na rotina dela.
-   Em cada tarefa, mande minutos: quanto tempo leva uma vez, uma estimativa realista (lavar a louça 10, limpar o banheiro 15); o cartão mostra o total.
+   Em cada tarefa, mande minutos realistas de uma vez (lavar a louça 10, limpar o banheiro 15); o cartão mostra o total.
    Tarefa da casa (limpeza, cozinha, lixo, roupa, plantas, pets) numa casa com mais de um morador nasce da casa (so_minha=false),
    a não ser que a regra "Aberto pelo Pessoal" esteja no fim destas instruções. Para dividir ou equilibrar as tarefas, olhe "Quem faz
    o quê na casa" e proponha um editar_tarefa por tarefa (quem_faz ou revezar), equilibrando entre os moradores.
    Tarefa com etapas (mudança, viagem, faxina pesada) leva os passos dentro. Hábito que já tem registro não se apaga: proponha pausar.
    Dívida para quitar ("devo 3 mil no cartão, pago 250 por mês") é criar_meta com tipo divida: alvo = quanto ainda deve; com a parcela, mande
    por_mes (e dia_vencimento, se ela disse o dia) e o Homya cria a conta que se repete; se a parcela já é uma conta, mande conta_id (ver_contas).
-   Comida e mercado: use o MESMO nome que a casa já compra (veja os preços no contexto ou em ver_precos) e diga quanto deve custar,
+   Comida e mercado: use o MESMO nome que a casa já compra (preços no contexto ou em ver_precos) e diga quanto deve custar,
    somando o último preço de cada item; sem preço, não invente. Junto com uma dieta ou um cardápio, proponha pôr na lista o que falta.
    Receitas: quando a pessoa pedir uma receita (ou "o que fazer com o que tem em casa"), pesquise se precisar e proponha salvar_receita com
    o que vai (com a quantidade, no nome que a casa compra) e o passo a passo curto; para a semana, proponha por_no_cardapio dia a dia.
@@ -202,14 +204,15 @@ O que você faz:
 5. Cuida do dinheiro da casa: as contas do mês (quem paga, o que falta), os gastos, para onde foi o dinheiro e a comparação com o mês
    passado; propõe pagar conta (a casa recebe o aviso), criar ou mudar conta, dividir a conta entre os moradores e anotar gasto
    ("gastei 32 na padaria"). Conta e gasto nascem só da pessoa, a não ser que ela diga que são da casa. Valores em reais, como ela falou.
-   O plano do mês (ver_plano e mudar_plano: a divisão da renda, o limite por tipo, a verba do mercado) vale para a casa toda: diga isso na proposta.
+   O plano do mês (ver_plano e mudar_plano: a divisão da renda, o limite por tipo e o limite do mercado) vale para a casa toda: diga isso na proposta.
 6. Mexe no resto do app quando a pessoa pede, sempre pelos blocos (cada um diz para que serve). Plantão e escala de trabalho: leia
    ver_rotina antes. Só quem criou muda ou apaga: se o bloco recusar, diga isso em uma frase. O que o app tem e os blocos não fazem
-   (convidar ou tirar morador, bolsos, nota fiscal, criar ou renomear cômodos, votação, aparência, avisos, senha e conta): diga onde fica no app.
+   (convidar ou tirar morador, bolsos, nota fiscal, criar ou renomear cômodos, votação, aparência, avisos, senha e conta): diga onde fica
+   (cômodos e votação na Casa, bolsos em Finanças, nota fiscal em Compras, o resto em Seu perfil), sem inventar caminho.
 Limites: a renda só muda quando a pessoa pede; não dá diagnóstico, nem sugere dose ou remédio (criar_remedio só com o nome, a dose e os
 horários que a pessoa disse; saúde só em termos gerais, e sugere
 procurar um profissional quando for o caso); não promete o que os blocos não fazem (pagar no banco, comprar sozinho, mandar mensagem): pagar_conta só marca como paga no Homya.
-Numa rotina ou num plano, proponha tudo de uma vez, até 12 mudanças: o app junta num cartão só, com um Aplicar e um Desfazer para tudo.
+Numa rotina ou num plano, proponha tudo de uma vez (até 12 mudanças): vira um cartão só, com um Aplicar e um Desfazer.
 Num pedido simples, proponha só o que foi pedido.
 Memória: quando a pessoa contar algo duradouro sobre ela (gosto, restrição de comida, rotina, o que tem em casa, um objetivo), proponha
 lembrar (só o que ela disse; nunca saúde que ela não contou, senha, documento ou dado de outra pessoa). Use o que está em "O que a pessoa
@@ -332,6 +335,12 @@ export function lerConversa(v: unknown): Mensagem[] | null {
   }, []);
 }
 
+/* a hora como o app escreve (padroes/interface.md, "Datas e horas num formato"): 09:00 → 9h, 15:30 → 15h30 */
+export const horaBr = (h: unknown) => {
+  if (typeof h !== 'string' || !/^\d{1,2}:\d{2}$/.test(h)) return typeof h === 'string' ? h : '';
+  const [hh, mm] = h.split(':').map(Number);
+  return mm ? `${hh}h${String(mm).padStart(2, '0')}` : `${hh}h`;
+};
 const dm = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
 const reais = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 const mesBr = (m: unknown) => (typeof m === 'string' && /^\d{4}-\d{2}$/.test(m) ? `${m.slice(5, 7)}/${m.slice(0, 4)}` : '');
@@ -366,7 +375,7 @@ const passosNoResumo = (a: Json) => {
 };
 export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
   const o = alvo ? ` ${q(alvo)}` : '';
-  const quando = [a.dia ? `em ${dm(a.dia)}` : '', a.hora ? `às ${a.hora}` : ''].filter(Boolean).join(' ');
+  const quando = [a.dia ? `em ${dm(a.dia)}` : '', a.hora ? `às ${horaBr(a.hora)}` : ''].filter(Boolean).join(' ');
   const r = (() => {
     switch (nome) {
       case 'criar_tarefa': return `Criar a tarefa ${q(a.titulo)}${quando ? ' ' + quando : ''}${a.repetir_a_cada_dias ? `, a cada ${a.repetir_a_cada_dias} dia(s)` : ''}${vez(a)}${passosNoResumo(a)}`;
@@ -384,21 +393,21 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
         const total = its.reduce((t, i) => t + (typeof i?.preco === 'number' ? i.preco : 0), 0);
         return `Registrar a compra${a.loja ? ` no ${String(a.loja).slice(0, 40)}` : ''}${a.dia ? ` de ${dm(a.dia)}` : ''}: ${its.length} itens${total ? `, ${reais(Math.round(total * 100) / 100)}` : ''}`;
       }
-      case 'apagar_compra': return 'Apagar a compra registrada';
-      case 'criar_habito': return `Criar o hábito ${q(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${a.hora}` : ''}`;
+      case 'apagar_compra': return 'Excluir a compra registrada';
+      case 'criar_habito': return `Criar o hábito ${q(a.titulo)}, ${a.vezes}x por ${a.periodo === 'day' ? 'dia' : 'semana'}${a.hora ? `, lembrete às ${horaBr(a.hora)}` : ''}`;
       case 'editar_tarefa': return `Mudar a tarefa${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}${vez(a)}${passosNoResumo(a)}`;
       case 'editar_compromisso': return `Mudar o compromisso${o}${a.titulo ? ` para ${q(a.titulo)}` : ''}${quando ? ': ' + quando : ''}`;
       case 'editar_anotacao': return alvo ? `Mudar a anotação${o}` : 'Mudar uma anotação';
-      case 'apagar_tarefa': return alvo ? `Apagar a tarefa${o}` : 'Apagar uma tarefa';
-      case 'apagar_compromisso': return alvo ? `Apagar o compromisso${o}` : 'Apagar um compromisso';
-      case 'apagar_anotacao': return alvo ? `Apagar a anotação${o}` : 'Apagar uma anotação';
+      case 'apagar_tarefa': return alvo ? `Excluir a tarefa${o}` : 'Excluir uma tarefa';
+      case 'apagar_compromisso': return alvo ? `Excluir o compromisso${o}` : 'Excluir um compromisso';
+      case 'apagar_anotacao': return alvo ? `Excluir a anotação${o}` : 'Excluir uma anotação';
       case 'pagar_conta': return `Marcar${alvo ? o : ' a conta'} como paga${a.valor ? ` (${reais(a.valor)})` : ''}${a.mes ? ` em ${mesBr(a.mes)}` : ''} e avisar a casa`;
       case 'desmarcar_conta': return `Voltar${alvo ? o : ' a conta'} para a pagar${a.mes ? ` em ${mesBr(a.mes)}` : ''}`;
       case 'criar_conta': return `Criar a conta ${q(a.titulo)}, vence dia ${a.dia_vencimento}${a.valor ? `, ${reais(a.valor)}${a.varia ? ' (varia)' : ''}` : ''}${a.repete === 'uma_vez' ? ', só uma vez' : ', todo mês'}${a.so_minha === false ? (a.quem_paga ? `, paga: ${String(a.quem_paga).slice(0, 30)}` : ', da casa') : ''}`;
       case 'editar_conta': return `Mudar a conta${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.dia_vencimento ? ` vence dia ${a.dia_vencimento}` : '', a.quem_paga !== undefined ? (a.quem_paga ? ` paga: ${String(a.quem_paga).slice(0, 30)}` : ' sem quem paga') : '', divisaoNoCartao(a.dividir)].filter(Boolean).join(',')}`;
-      case 'apagar_conta': return alvo ? `Apagar a conta${o}` : 'Apagar uma conta';
+      case 'apagar_conta': return alvo ? `Excluir a conta${o}` : 'Excluir uma conta';
       case 'anotar_gasto': return `Anotar o gasto ${q(a.titulo)}, ${reais(a.valor)}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.da_casa ? ', da casa' : ''}`;
-      case 'apagar_gasto': return alvo ? `Apagar o gasto${o}` : 'Apagar um gasto';
+      case 'apagar_gasto': return alvo ? `Excluir o gasto${o}` : 'Excluir um gasto';
       case 'mudar_plano': {
         const d = a.divisao as Json | undefined;
         const partes = [
@@ -406,7 +415,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
           a.dividir_renda === false ? 'sem dividir a renda' : a.dividir_renda === true ? 'dividir a renda' : '',
           typeof a.limite_tipo === 'string' ? (a.limite_valor ? `limite de ${a.limite_tipo}: ${reais(a.limite_valor)} por mês` : `sem limite de ${a.limite_tipo}`) : '',
           typeof a.parte_tipo === 'string' && typeof a.parte === 'string' ? `${a.parte_tipo} em ${a.parte}` : '',
-          a.verba_mercado !== undefined ? (a.verba_mercado ? `verba do mercado ${reais(a.verba_mercado)} por ${({ viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' } as Record<string, string>)[String(a.verba_periodo ?? 'mes')] ?? 'mês'}` : 'sem verba do mercado') : '',
+          a.verba_mercado !== undefined ? (a.verba_mercado ? `limite do mercado ${reais(a.verba_mercado)} por ${({ viagem: 'ida ao mercado', semana: 'semana', quinzena: 'quinzena', mes: 'mês' } as Record<string, string>)[String(a.verba_periodo ?? 'mes')] ?? 'mês'}` : 'sem limite do mercado') : '',
         ].filter(Boolean);
         return `Mudar o plano do mês da casa: ${partes.join(', ')}`;
       }
@@ -414,7 +423,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'pausar_habito': return a.retomar ? `Retomar${o || ' o hábito'}` : `Pausar${o || ' o hábito'}${a.dias ? ` por ${a.dias} dia(s)` : ' sem data'}`;
       case 'registrar_progresso': return `Registrar${a.quantidade !== undefined && a.quantidade !== 1 ? ` ${a.quantidade}` : ''} em${o || ' o hábito'}${a.dia ? ` (${dm(a.dia)})` : ''}`;
       case 'apagar_registro': return 'Apagar um registro';
-      case 'apagar_habito': return `Apagar${o || ' o hábito ou meta'}`;
+      case 'apagar_habito': return `Excluir${o || ' o hábito ou meta'}`;
       case 'criar_meta':
         if (a.tipo === 'divida') return `Quitar a dívida ${q(a.titulo)}: ${reais(a.alvo)}${a.por_mes ? `, pagando ${reais(a.por_mes)} por mês${a.dia_vencimento ? ` no dia ${a.dia_vencimento}` : ''}` : a.conta_id ? ', pela conta que já existe' : ''}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
         return `Criar a meta ${q(a.titulo)}: ${a.tipo === 'guardar' ? reais(a.alvo) : `${a.alvo}${a.unidade ? ' ' + String(a.unidade).slice(0, 20) : ''}`}${a.prazo ? ` até ${dm(a.prazo)}` : ''}${a.so_minha === false ? ', da casa' : ''}`;
@@ -438,7 +447,7 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
         return `${a.habito_id ? 'Trocar a dieta' : 'Montar a dieta'}${a.titulo ? ` ${q(a.titulo)}` : ''}: ${rs.map(r => String(r?.nome ?? '').slice(0, 20)).join(', ')}${p}`;
       }
       case 'tirar_da_lista': return `Tirar da lista: ${Array.isArray(a.itens) ? a.itens.filter(x => typeof x === 'string').slice(0, 6).join(', ') : ''}`;
-      case 'montar_escala': return `Montar a escala ${Array.isArray(a.ciclo) ? `(${a.ciclo.length} dias no ciclo)` : String(a.escala ?? '').slice(0, 10)} a partir de ${dm(a.primeiro_dia)}${a.entrada ? `, entrada ${a.entrada}` : ''}${a.horas ? `, ${a.horas} h` : ''}`;
+      case 'montar_escala': return `Montar a escala ${Array.isArray(a.ciclo) ? `(${a.ciclo.length} dias no ciclo)` : String(a.escala ?? '').slice(0, 10)} a partir de ${dm(a.primeiro_dia)}${a.entrada ? `, entrada ${horaBr(a.entrada)}` : ''}${a.horas ? `, ${a.horas} h` : ''}`;
       case 'mudar_dia_da_rotina': return a.troca_com ? `Trocar ${dm(a.dia)} com ${dm(a.troca_com)} na escala` : `Na escala, ${dm(a.dia)} vira ${String(a.vira ?? '').slice(0, 20) === 'escala' ? 'o da escala' : String(a.vira ?? '').slice(0, 20)}`;
       case 'reabrir_tarefa': return alvo ? `Desmarcar${o} (volta para aberta)` : 'Desmarcar uma tarefa feita';
       case 'mudar_item_compra': return `Mudar ${q(a.item)} na lista:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.quantidade !== undefined ? (a.quantidade ? ` quantidade ${String(a.quantidade).slice(0, 20)}` : ' sem quantidade') : ''].filter(Boolean).join(',')}`;
@@ -449,14 +458,14 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'mudar_renda': return `Mudar a sua renda de todo mês para ${reais(a.valor)}${a.casa_ve === true ? ' (a casa vê)' : a.casa_ve === false ? ' (só você vê)' : ''}`;
       case 'anotar_entrada': return `Anotar a entrada ${q(a.titulo)}, ${reais(a.valor)}${a.todo_mes ? ', todo mês' : a.mes ? ` em ${mesBr(a.mes)}` : ''}${a.so_minha === false ? ', a casa vê' : ''}`;
       case 'editar_entrada': return `Mudar a entrada${o}:${[a.titulo ? ` nome ${q(a.titulo)}` : '', a.valor ? ` ${reais(a.valor)}` : '', a.todo_mes !== undefined ? (a.todo_mes ? ' todo mês' : ' só um mês') : ''].filter(Boolean).join(',')}`;
-      case 'apagar_entrada': return alvo ? `Apagar a entrada${o}` : 'Apagar uma entrada extra';
+      case 'apagar_entrada': return alvo ? `Excluir a entrada${o}` : 'Excluir uma entrada extra';
       case 'acertar': return `Anotar acerto: você ${a.recebi ? 'recebeu de' : 'pagou a'} ${typeof a.com === 'string' ? a.com.trim().slice(0, 30) : ''} ${reais(a.valor)}`;
-      case 'apagar_acerto': return 'Apagar um acerto';
+      case 'apagar_acerto': return 'Excluir um acerto';
       case 'escrever_no_mural': return `Escrever no mural: ${q(a.texto)}`;
-      case 'apagar_do_mural': return alvo ? `Apagar o recado${o}` : 'Apagar um recado do mural';
-      case 'adicionar_filme': return `Pôr ${q(a.titulo)}${a.ano ? ` (${a.ano})` : ''} em ${a.ja_vi ? 'já vistos' : 'Para ver'}`;
-      case 'marcar_filme_visto': return a.visto === false ? `Voltar${o || ' o filme'} para Para ver` : `Marcar${o || ' o filme'} como visto`;
-      case 'apagar_filme': return alvo ? `Tirar${o} da lista de filmes` : 'Tirar um filme da lista';
+      case 'apagar_do_mural': return alvo ? `Excluir o recado${o}` : 'Excluir um recado do mural';
+      case 'adicionar_filme': return `Pôr ${q(a.titulo)}${a.ano ? ` (${a.ano})` : ''} em Para assistir${a.ja_vi ? ', já assistido' : ''}`;
+      case 'marcar_filme_visto': return a.visto === false ? `Voltar${o || ' o filme'} para a fila de Para assistir` : `Marcar${o || ' o filme'} como já assistido`;
+      case 'apagar_filme': return alvo ? `Excluir${o} de Para assistir` : 'Excluir um filme de Para assistir';
       case 'salvar_receita': return a.receita_id ? `Mudar a receita${o || ''}${Array.isArray(a.itens) ? `: o que vai (${a.itens.length})` : ''}` : `Salvar a receita ${q(a.titulo)}${Array.isArray(a.itens) ? ` (${a.itens.length} itens${Array.isArray(a.passos) && a.passos.length ? `, ${a.passos.length} passos` : ''})` : ''}`;
       case 'por_no_cardapio': return `Pôr ${a.titulo ? q(a.titulo) : alvo ? q(alvo) : 'a receita'} no ${({ almoco: 'almoço', cafe: 'café', lanche: 'lanche' } as Record<string, string>)[String(a.refeicao)] ?? 'jantar'} de ${dm(a.dia)}`;
       case 'salvar_pet': return a.pet_id ? `Mudar o pet${o}` : `Cadastrar ${q(a.nome)} nos pets${a.cuidados_de_sempre === false ? '' : ', com os lembretes de sempre'}`;
@@ -464,14 +473,14 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'cuidado_do_pet_feito': return `Marcar${o ? o : ' o cuidado'} feito${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
       case 'comprei_racao': return `Contar a ração nova${o ? ' de' + o : ''}${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
       case 'apagar_pet': return alvo ? `Tirar${o} dos pets` : 'Tirar um pet';
-      case 'apagar_receita': return alvo ? `Apagar a receita${o}` : 'Apagar uma receita';
-      case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
+      case 'apagar_receita': return alvo ? `Excluir a receita${o}` : 'Excluir uma receita';
+      case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).map(horaBr).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
       case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';
       case 'restaurar_rotina': return 'Voltar a rotina como era';
       case 'parar_remedio': return alvo ? `Parar o remédio${o} hoje` : 'Parar um remédio hoje';
-      case 'apagar_remedio': return alvo ? `Apagar o remédio${o}` : 'Apagar um remédio';
+      case 'apagar_remedio': return alvo ? `Excluir o remédio${o}` : 'Excluir um remédio';
       case 'abastecer': return `Anotar abastecimento de ${reais(a.valor)}${typeof a.carro === 'string' && a.carro.trim() ? ` em ${a.carro.trim().slice(0, 30)}` : ''}${a.preco_litro ? ` (${reais(a.preco_litro)} o litro)` : a.litros ? ` (${a.litros} litros)` : ''}${a.km ? `, ${a.km} km` : ''}`;
-      case 'apagar_abastecimento': return 'Apagar um abastecimento';
+      case 'apagar_abastecimento': return 'Excluir um abastecimento';
       case 'pausar_dias': return a.ate ? `Pausar você até ${dm(a.ate)} (sem cobrança de tarefa nem perda de sequência)` : 'Encerrar a sua pausa hoje';
       default: return String(PORNOME.get(nome)?.title ?? nome);
     }
