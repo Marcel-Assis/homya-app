@@ -292,6 +292,6 @@ personalizacoes:
     nome: Chaves do admin (Liberar tudo)
     guardado: banco private.enfeites_livres
     escopo: pessoa
-    depende: ADMINS_DE_TESTE
+    depende: is_app_admin (app_admins)
     funcionalidades: [perfil.admin]
     simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo]

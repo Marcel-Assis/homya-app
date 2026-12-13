@@ -3,7 +3,7 @@
    Cada lista é uma página (/compras/lista/[k], Gus 25/10), com Lista · Comprados: o que foi comprado é o acompanhamento
    (livre no mês; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -14,6 +14,7 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
 import { gastoDaLista, lerValor, nomeDaLista, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
+import { abrirLink, linkSeguro } from '@/lib/abrirLink';
 import { brl, curto, hojeStr } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -233,7 +234,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
         erro={erro}
       />
       <Campo rotulo="Link da loja, se tiver" value={link} onChangeText={setLink} keyboardType="url" autoCapitalize="none" placeholder="Cole o link" />
-      {item.link ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void Linking.openURL(item.link!)} /> : null}
+      {linkSeguro(item.link) ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void abrirLink(item.link)} /> : null}
       <Grupo nota={rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'}>
         <Escolha
           titulo="Repetir"

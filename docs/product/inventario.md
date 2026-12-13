@@ -150,7 +150,7 @@
 | `JanelaMudarDia` | `src/components/rotina/JanelaMudarDia.tsx:25` | `rotina.mudardia` |
 | `JanelaNoMeio` | `src/components/ui/NoMeio.tsx:11` | `design-system.computador` |
 | `JanelaNota` | `src/components/compras/NotaFiscal.tsx:26` | `compras.notafiscal`, `compras.precos.compartilhar` |
-| `JanelaNovaLista` | `src/components/compras/Outras.tsx:274` | `compras.outras` |
+| `JanelaNovaLista` | `src/components/compras/Outras.tsx:275` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:192` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:666` | `dinheiro.contas.pagar` |

@@ -3,7 +3,7 @@
    mudança num cartão com Aplicar e Agora não; o que foi aplicado ganha Desfazer. Nada muda sem o toque em Aplicar. A conversa fica só
    neste aparelho (chatH2.ts). Só no Plus (Gus 06/12/2026, v200): no Grátis, o convite do Plus; o servidor confere a cota de novo. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
@@ -51,6 +51,7 @@ import {
   type PropostaNaConversa,
 } from '@/dados/chatH2';
 import { guardarUso, useUsoGuardado } from '@/dados/usoIA';
+import { abrirLink } from '@/lib/abrirLink';
 import { mesChave } from '@/lib/datas';
 import { medirIA } from '@/dados/uso';
 import { useDados } from '@/dados/dados';
@@ -1057,7 +1058,7 @@ export default function Pedir() {
                   <View style={s.fontes}>
                     <Text style={[s.quemTexto, { color: cores['texto-suave'] }]}>FONTES</Text>
                     {m.fontes.map(f => (
-                      <Pressable key={f.url} accessibilityRole="link" accessibilityLabel={`Abrir a fonte: ${f.titulo}`} onPress={() => Linking.openURL(f.url)} style={s.fonte}>
+                      <Pressable key={f.url} accessibilityRole="link" accessibilityLabel={`Abrir a fonte: ${f.titulo}`} onPress={() => void abrirLink(f.url)} style={s.fonte}>
                         <Text numberOfLines={1} style={[s.fonteTexto, { color: cores.texto }]}>{f.titulo}</Text>
                       </Pressable>
                     ))}

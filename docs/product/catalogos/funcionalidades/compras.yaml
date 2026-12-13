@@ -187,7 +187,7 @@ funcionalidades:
     descricao: Listas fora do mercado (farmácia, presentes…), da casa ou só suas; no Grátis, 1 lista além da do mercado.
     onde: Compras › outra lista (/compras/lista/[k]); Pessoal › Minhas listas (/eu/listas)
     arquivos: ["src/app/(abas)/compras/lista/[k].tsx"]
-    simbolos: [src/components/compras/Outras.tsx#ListaOutra, src/components/compras/Outras.tsx#JanelaNovaLista, src/dados/compras.ts#useCompras.anotarOutro, src/dados/compras.ts#useCompras.comprarOutro, src/dados/regras/compras.ts#listasOutras, "src/app/(abas)/eu/listas.tsx#MinhasListas"]
+    simbolos: [src/components/compras/Outras.tsx#ListaOutra, src/lib/abrirLink.ts#abrirLink, src/lib/abrirLink.ts#linkSeguro, src/components/compras/Outras.tsx#JanelaNovaLista, src/dados/compras.ts#useCompras.anotarOutro, src/dados/compras.ts#useCompras.comprarOutro, src/dados/regras/compras.ts#listasOutras, "src/app/(abas)/eu/listas.tsx#MinhasListas"]
     plano: "Grátis: 1 lista extra (PLAN_LIMITS); Plus: sem limite"
     regras:
     - regra: O item novo segue o "Quem vê" da lista; mudar o "Quem vê" vale para a lista toda (os itens seus dela).
