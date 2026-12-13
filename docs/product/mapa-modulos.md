@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | dinheiro | sync | habitos | perfil | casa | compras | plus | hoje | assistente | onboarding | gamificacao |
+| de \ para | design-system | dinheiro | sync | habitos | casa | perfil | compras | plus | hoje | assistente | onboarding | gamificacao |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 4 |  | 3 |  |  |  | 1 | 2 | 3 | 1 |
-| **dinheiro** | 189 | · | 59 |  | 10 | 1 | 19 | 24 | 15 | 5 | 1 |  |
-| **sync** | 5 | 8 | · | 7 | 3 | 3 | 4 |  | 3 |  |  | 2 |
-| **habitos** | 84 | 2 | 14 | · | 9 | 2 | 7 | 21 | 9 | 3 | 1 |  |
-| **perfil** | 121 | 4 | 28 | 14 | · | 7 | 3 | 11 | 3 | 7 | 3 | 9 |
-| **casa** | 81 | 5 | 41 | 3 | 16 | · | 1 | 6 | 8 | 3 | 2 | 22 |
-| **compras** | 83 | 5 | 30 | 3 | 2 | 6 | · | 12 | 1 | 3 | 1 | 1 |
-| **plus** | 57 | 6 | 9 |  | 5 |  | 1 | · | 1 |  | 1 |  |
-| **hoje** | 38 | 3 | 15 | 8 | 3 | 6 | 4 | 2 | · | 3 | 9 | 3 |
+| **design-system** | · |  | 4 |  |  | 3 |  |  | 1 | 2 | 3 | 1 |
+| **dinheiro** | 189 | · | 59 |  | 1 | 10 | 19 | 24 | 15 | 5 | 1 |  |
+| **sync** | 5 | 8 | · | 7 | 5 | 3 | 4 |  | 3 |  |  | 2 |
+| **habitos** | 84 | 2 | 14 | · | 2 | 9 | 7 | 21 | 9 | 3 | 1 |  |
+| **casa** | 91 | 6 | 45 | 3 | · | 16 | 3 | 8 | 12 | 4 | 2 | 22 |
+| **perfil** | 121 | 4 | 28 | 14 | 7 | · | 3 | 11 | 3 | 7 | 3 | 9 |
+| **compras** | 83 | 5 | 30 | 3 | 6 | 2 | · | 12 | 1 | 3 | 1 | 1 |
+| **plus** | 57 | 6 | 9 |  |  | 5 | 1 | · | 1 |  | 1 |  |
+| **hoje** | 38 | 3 | 15 | 8 | 6 | 3 | 4 | 2 | · | 3 | 9 | 3 |
 | **assistente** | 42 | 4 | 10 | 1 | 2 | 2 | 1 | 8 | 2 | · |  |  |
-| **onboarding** | 30 | 4 | 12 |  | 2 | 3 |  | 1 | 3 |  | · |  |
-| **gamificacao** | 16 |  | 9 |  | 7 | 12 |  | 2 | 1 |  |  | · |
+| **onboarding** | 30 | 4 | 12 |  | 3 | 2 |  | 1 | 3 |  | · |  |
+| **gamificacao** | 16 |  | 9 |  | 12 | 7 |  | 2 | 1 |  |  | · |
 
 ## Ciclos
 

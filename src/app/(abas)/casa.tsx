@@ -20,6 +20,7 @@ import { CustoNaLinha } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { PetsNaCasa } from '@/components/casa/Pets';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
@@ -196,6 +197,9 @@ export default function Casa() {
 
         {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
         {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
+
+        {/* 4. Precisa de atenção (só quando há): a ração do pet acabando (v229) */}
+        <PetsNaCasa />
 
         {/* 5. Próximas: o que vence até domingo, as atrasadas primeiro, com o filtro de pessoa em fichas e o check à direita */}
         {semanaTodos.length ? (
