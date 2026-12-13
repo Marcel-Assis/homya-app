@@ -10,6 +10,7 @@ import {
   minutosDoPasso,
   passosDe,
   pratoDe,
+  pratosDeHoje,
   refeicaoDaHora,
   resumoDaReceita,
   sabeDaCasa,
@@ -42,6 +43,11 @@ describe('a semana', () => {
     const ps = [prato('b', '2026-12-13', { created_at: '2026-12-02T00:00:00Z' }), prato('a', '2026-12-13', { created_at: '2026-12-01T00:00:00Z' }), prato('c', '2026-12-13', { meal: 'almoco' })];
     expect(pratoDe(ps, '2026-12-13', 'jantar')?.id).toBe('a');
     expect(pratoDe(ps, '2026-12-14', 'jantar')).toBeNull();
+  });
+  test('os pratos de hoje que vão para o Hoje: um por refeição, na ordem do dia (DEC-M-169)', () => {
+    const ps = [prato('j', '2026-12-13'), prato('j2', '2026-12-13', { created_at: '2026-12-05T00:00:00Z' }), prato('a', '2026-12-13', { meal: 'almoco' }), prato('o', '2026-12-14')];
+    expect(pratosDeHoje(ps, '2026-12-13').map(p => p.id)).toEqual(['a', 'j']);
+    expect(pratosDeHoje(ps, '2026-12-15')).toEqual([]);
   });
 });
 

@@ -346,11 +346,13 @@ funcionalidades:
     descricao: 'O que a casa vai comer em cada dia (café, almoço, jantar, lanche), com as receitas da casa ou só suas. O cartão diz quantos dias já têm prato (a barra dos 7 dias) e põe na lista só o que falta em casa para a semana; o check do dia marca que comeram (Gus 13/12/2026, DEC-M-130).'
     onde: Compras › Mais do mercado › Cardápio da semana (/compras/cardapio)
     arquivos: ["src/app/(abas)/compras/cardapio/index.tsx", "src/app/(abas)/compras/cardapio/[id].tsx", "src/app/(abas)/compras/cardapio/passos/[id].tsx"]
-    simbolos: [src/components/compras/Cardapio.tsx#PaginaCardapio, src/dados/cardapio.ts#useCardapio, src/dados/regras/cardapio.ts#faltaDaSemana, src/dados/regras/cardapio.ts#estadoDoIngrediente, src/dados/regras/cardapio.ts#sabeDaCasa]
+    simbolos: [src/components/compras/Cardapio.tsx#PaginaCardapio, src/components/compras/Cardapio.tsx#useCardapioDeHoje, src/dados/regras/cardapio.ts#pratosDeHoje, src/dados/cardapio.ts#useCardapio, src/dados/regras/cardapio.ts#faltaDaSemana, src/dados/regras/cardapio.ts#estadoDoIngrediente, src/dados/regras/cardapio.ts#sabeDaCasa]
     plano: todos (a Mya é do Plus)
     regras:
     - regra: Mora em Compras porque o que produz é a lista do mercado; a linha de Mais do mercado mostra o prato de hoje e quantos itens faltam.
       evidencia: src/components/compras/Cardapio.tsx#useResumoDoCardapio
+    - regra: 'O prato de hoje também aparece no Hoje, uma linha por refeição escolhida ("Jantar: Strogonoff"), para todos da casa, com quem faz e quantos itens faltam; o check marca que comeram (e a linha sai do Hoje) e o toque abre a receita; sem prato, nada aparece (DEC-M-169).'
+      evidencia: src/components/compras/Cardapio.tsx#useCardapioDeHoje
     - regra: 'Cada linha do que vai fica "na lista" (sem riscar na lista), "tem em casa" (Em casa diz que tem, comprado nos últimos 10 dias ou básico, como sal e óleo) ou "falta"; o que Em casa diz que acabou falta. O fim do nome não conta ("creme de leite" não é "leite").'
       evidencia: src/dados/regras/cardapio.ts#estadoDoIngrediente
     - regra: O que falta para a semana soma só os pratos com receita, de hoje até 6 dias, que ainda não comeram, sem repetir o produto; "Pôr na lista" não repete o que já está.

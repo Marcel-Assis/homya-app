@@ -73,6 +73,10 @@ export function textoDaSemana(hoje: string) {
 export const pratoDe = (pratos: Prato[], dia: string, meal: TipoRefeicao) =>
   pratos.filter(p => p.day === dia && p.meal === meal).sort((a, b) => a.created_at.localeCompare(b.created_at))[0] ?? null;
 
+/* os pratos de hoje que entram no Hoje (Gus 13/12/2026, DEC-M-169): um por refeição, na ordem do dia; o cardápio segue em Compras */
+export const pratosDeHoje = (pratos: Prato[], hoje: string) =>
+  REFEICOES.map(([meal]) => pratoDe(pratos, hoje, meal)).filter((p): p is Prato => !!p);
+
 /* ---------- o que vai: o nome do produto e a quantidade de cada linha ---------- */
 /* as medidas de cozinha e as embalagens que ficam na quantidade, não no nome: "1 vidro de champignon" é champignon, "2 dentes de alho" é alho */
 const MEDIDA_DE_COZINHA =

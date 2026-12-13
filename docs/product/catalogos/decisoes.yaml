@@ -2307,3 +2307,14 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se um nome novo entrar no app; ele segue o que já existe.
+- id: DEC-M-169
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Avaliar o lugar das receitas no app" (projeto Homya): pedido do Gus às 15:02Z ("Avaliar se o local atual das receitas está coerente"), recomendação "Compras + linha no Hoje" e print em project-files/receitas-no-hoje aprovado às 15:07Z ("perfeito")'
+  texto: 'O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje ("Jantar: Strogonoff de frango"), para todos da casa, com quem faz e quantos itens faltam. O check marca que comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje e o toque abre a receita. Sem prato escolhido, nada aparece no Hoje.'
+  modulos:
+  - hoje
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa pedir o cardápio fora de Compras, ou o prato de hoje virar lembrete com hora.

@@ -21,6 +21,7 @@ import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
 import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { CartaoDoResumo } from '@/components/hoje/Resumo';
+import { useCardapioDeHoje } from '@/components/compras/Cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
@@ -101,6 +102,7 @@ export default function Hoje() {
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
+  const cardapio = useCardapioDeHoje();
   const [verAmanha, setVerAmanha] = useState(false);
   /* fechar o dia (DEC-M-128): a folha abre pelo botão do cartão (depois das 20h) ou pelo aviso da noite (?fechar=1) */
   const params = useLocalSearchParams<{ fechar?: string }>();
@@ -405,11 +407,13 @@ export default function Hoje() {
               pedido="tirar o lixo toda terça"
             />
           </CartaoVidro>
-        ) : (
+        ) : cardapio.pendentes.length ? null : (
           <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
             {carregando ? 'Abrindo o seu dia…' : dia_.atencao.length || dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
           </Text>
         )}
+        {/* o prato de hoje do cardápio (DEC-M-169): uma linha por refeição escolhida, que abre a receita; o cardápio segue em Compras */}
+        {cardapio.pendentes.map(cardapio.linha)}
         {agenda.length > ATE ? (
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>
