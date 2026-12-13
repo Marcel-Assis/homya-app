@@ -62,10 +62,10 @@ describe('blocos do chat', () => {
     expect(lerHabito({ titulo: 'Ler', vezes: 1, periodo: 'day', hora: '25:00' })).toBeNull();
   });
   it('o resumo do cartão vem do código', () => {
-    expect(resumoDaProposta('criar_tarefa', { titulo: 'Pagar luz', dia: '2026-12-05', hora: '09:00' })).toBe('Criar a tarefa "Pagar luz" em 05/12 às 09:00');
-    expect(resumoDaProposta('criar_habito', { titulo: 'Ler', vezes: 5, periodo: 'week', hora: '21:30' })).toBe('Criar o hábito "Ler", 5x por semana, lembrete às 21:30');
-    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200, verba_periodo: 'semana' })).toBe('Mudar o plano do mês da casa: verba do mercado R$ 1.200,00 por semana');
-    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200 })).toBe('Mudar o plano do mês da casa: verba do mercado R$ 1.200,00 por mês');
+    expect(resumoDaProposta('criar_tarefa', { titulo: 'Pagar luz', dia: '2026-12-05', hora: '09:00' })).toBe('Criar a tarefa "Pagar luz" em 05/12 às 9h');
+    expect(resumoDaProposta('criar_habito', { titulo: 'Ler', vezes: 5, periodo: 'week', hora: '21:30' })).toBe('Criar o hábito "Ler", 5x por semana, lembrete às 21h30');
+    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200, verba_periodo: 'semana' })).toBe('Mudar o plano do mês da casa: limite do mercado R$ 1.200,00 por semana');
+    expect(resumoDaProposta('mudar_plano', { verba_mercado: 1200 })).toBe('Mudar o plano do mês da casa: limite do mercado R$ 1.200,00 por mês');
     expect(resumoDaProposta('adicionar_compras', { itens: [{ nome: 'leite' }, 'pão'] })).toBe('Pôr na lista: leite, pão');
   });
 });
@@ -160,9 +160,9 @@ it('custo em microdólares (modelo desconhecido conta caro)', () => {
 });
 
 it('com o nome vindo do banco, o cartão diz qual coisa muda', () => {
-  expect(resumoDaProposta('editar_tarefa', { tarefa_id: 'x', dia: '2026-12-03', hora: '19:00' }, 'Tirar o lixo')).toBe('Mudar a tarefa "Tirar o lixo": em 03/12 às 19:00');
-  expect(resumoDaProposta('apagar_compromisso', { compromisso_id: 'x' }, 'Dentista')).toBe('Apagar o compromisso "Dentista"');
-  expect(resumoDaProposta('apagar_tarefa', { tarefa_id: 'x' })).toBe('Apagar uma tarefa');
+  expect(resumoDaProposta('editar_tarefa', { tarefa_id: 'x', dia: '2026-12-03', hora: '19:00' }, 'Tirar o lixo')).toBe('Mudar a tarefa "Tirar o lixo": em 03/12 às 19h');
+  expect(resumoDaProposta('apagar_compromisso', { compromisso_id: 'x' }, 'Dentista')).toBe('Excluir o compromisso "Dentista"');
+  expect(resumoDaProposta('apagar_tarefa', { tarefa_id: 'x' })).toBe('Excluir uma tarefa');
 });
 
 describe('os próximos pedidos que viram botões (Gus 04/12)', () => {
@@ -300,17 +300,17 @@ describe('cota de pedidos da IA (v195)', () => {
     expect([PEDIDOS_GRATIS, PEDIDOS_TESTE, PEDIDOS_PLUS, PEDIDOS_EU]).toEqual([0, 10, 300, 100]);
     expect([pedidosDaResposta(0), pedidosDaResposta(2)]).toEqual([1, 3]);
   });
-  it('sem Plus, o aviso convida para o Plus; no teste, diz que os pedidos do teste acabaram', () => {
-    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A Mya é do Plus: a casa toda tem 300 pedidos por mês. O resto do Homya segue normal no Grátis.');
+  it('sem Plus, o aviso convida para o Plus; no teste, diz que o teste acabou (sem número de pedidos, como o uso em %)', () => {
+    expect(avisoDeLimite({ id: null, usados: 0, limite: 0, plus: false, motivo: 'pessoa' })).toBe('A Mya é do Plus, para a casa toda. O resto do Homya segue normal no Grátis.');
     const t = avisoDeLimite({ id: null, usados: 10, limite: 10, plus: true, teste: true, motivo: 'pessoa' });
-    expect(t).toContain('Os 10 pedidos à Mya do presente acabaram');
+    expect(t).toContain('Você usou tudo da Mya do teste grátis');
+    expect(t).not.toMatch(/\d/);
   });
-  it('o aviso diz quantos foram usados, que o resto segue, e só oferece o Plus a quem não tem', () => {
-    const gratis = avisoDeLimite({ id: null, usados: 3, limite: 3, plus: false, motivo: 'pessoa' });
-    expect(gratis).toContain('os 3 pedidos de boas-vindas');
-    expect(gratis).toContain('O resto do Homya segue normal');
-    expect(gratis).toContain('No Plus Casa, a casa toda tem 300');
-    expect(avisoDeLimite({ id: null, usados: 300, limite: 300, plus: true, motivo: 'pessoa' })).not.toContain('No Plus');
+  it('o aviso diz que acabou, que o resto segue, e só oferece o Plus a quem não tem', () => {
+    const plus = avisoDeLimite({ id: null, usados: 300, limite: 300, plus: true, motivo: 'pessoa' });
+    expect(plus).toBe('Você usou tudo da Mya deste mês. O resto do Homya segue normal, e a Mya volta no dia 1.');
+    expect(plus).not.toContain('No Plus');
+    expect(plus).not.toMatch(/pedidos/);
   });
   it('o teto geral pausa sem culpar a pessoa', () => {
     const t = avisoDeLimite({ id: null, usados: 2, limite: 10, plus: false, motivo: 'geral' });

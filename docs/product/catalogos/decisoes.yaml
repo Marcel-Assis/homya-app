@@ -2157,3 +2157,86 @@ decisoes:
   - casa
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya confundir pets de mesmo nome ou criar cuidados repetidos.
+- id: DEC-M-140
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya, 08:34Z a 08:41Z: "a mya está sugerindo o mesmo balao todas as vezes que entro no app", "essa sugestao compacta perguntando é o ideal pra mya, inves do balao", "essa linha compacta pode ficar abaixo de qualquer informacao na secao, quantas vezes forem necessario" e "nao so na secao mas nas paginas tbm"; thread "Ajustar o balão de sugestão da Mya": "ok" ao print project-files/mya-linha/linha-da-mya.png (10:15Z) e "coloque um x pra fechar" (10:15Z)'
+  texto: 'A ideia da Mya sai do balão flutuante e vira uma linha compacta: a Mya pequena, a ideia numa pergunta curta, a seta e um X. A linha fica logo abaixo do bloco de que ela fala, nas abas (embaixo do cartão principal, das listas, dos cômodos, das contas, dos gastos) e nas páginas (Dívidas, Limites, Tarefas), quantas vezes for preciso, no máximo uma por bloco. Tocar abre a Mya com o pedido pronto e a pergunta não volta por 30 dias; o X dispensa ("Sugestão escondida", com Desfazer) e ela também fica 30 dias sem voltar. A mesma pergunta fica no lugar até ser usada ou fechada.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as linhas pesarem demais nas telas cheias, ou se a pessoa sentir falta de alguma ideia escondida.
+- id: DEC-M-142
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender o Homya pelo que se conecta" (projeto Homya): mensagens do Gus às 10:16Z (recursos interligados como o maior diferencial, nos prints das lojas e no começo do app), 10:34Z ("deveria ser abrangente com todas as funcionalidades"), 10:37Z ("precisa explicar pra leigo"; contas, tarefas e o financeiro são o ponto mais forte) e 10:54Z ("ok" aos prints v3, project-files/vender-pelo-que-se-conecta/v3)'
+  texto: 'O diferencial do Homya nas lojas e na entrada é que uma coisa ajuda a outra, dito em frases do dia a dia para quem nunca viu o app, com contas (o aviso de pago), tarefas (quem é a vez) e o dinheiro do mês na frente; o cardápio entra por último. A 1ª tela da entrada mostra quatro perguntas com a resposta (Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?) e o título "A casa em ordem. A cabeça mais leve." no lugar de "Adeus cobrança no grupo da casa". Os 8 prints das lojas seguem a ordem da ficha (lojas/ficha.md), sem a palavra "integrado".'
+  modulos:
+  - onboarding
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as entrevistas ou o funil mostrarem que outra frase converte mais, ou quando um recurso novo forte (como pets) merecer entrar nas perguntas.
+- id: DEC-M-141
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya: mensagem do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), no pedido dos pentes finos do app'
+  texto: 'A mesma coisa tem sempre o mesmo nome e o mesmo tom no app todo, na Ajuda, nas Novidades e na Mya: "Excluir" para tirar algo, "limite" (não verba), "Chamar alguém para a casa", "Preços e histórico", "Começar compra", hora como 9h ou 15h30, e o uso da Mya em % sem número de pedidos. A Ajuda só aponta para o que existe na tela hoje. Diferença só com motivo escrito ao lado.'
+  modulos:
+  - assistente
+  - transversal
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um nome novo de tela entrar sem passar pela lista de palavras de padroes/interface.md.
+- id: DEC-M-163
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão "Aprovar as 7 propostas para vender o Plus?", opção "Todas como estão" às 11:25Z; prints em project-files/plus-vieses/v1'
+  texto: 'Pente fino comercial do Plus com vieses verdadeiros: a página do Plus abre pelo que a pessoa tocou (a prévia de verdade ou o exemplo da porta); o que o Plus fez pela casa no presente (contas que voltam sozinhas, vezes que a Mya ajudou, tarefas no revezamento, contas pagas com aviso, o mês livre das dívidas), igual no cartão do Plus, no aviso de 2 dias e no fim do presente; o fim do presente mostra a oferta de entrada do 1º ano quando a loja tiver (C-04), sem prazo inventado; todo convite oferece o presente quando livre; o período grátis se chama "presente"; o pacote da Mya não mostra número de pedidos. Nada de escassez falsa nem de culpa.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o funil do painel mostrar que a porta, o placar ou o fim do presente não mudam a assinatura, ou se as lojas recusarem algum texto.
+- id: DEC-M-164
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão" (com a alternativa "Todas, menos o preço por dia" recusada)'
+  texto: 'O preço por dia ("Dá R$ 0,60 por dia para a casa toda") e o anual com o mesmo ano no mensal riscado aparecem só no cartão de cada plano e no aviso de 2 dias do presente; o resto do app segue com um jeito só (por mês e por pessoa).'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se os preços mudarem ou se o preço por dia confundir quem lê.
+- id: DEC-M-165
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão"; print p2-combinar-com-a-casa'
+  texto: 'Combinar com a casa: com mais de um morador e sem o Plus, a página do Plus oferece mandar a quem mora junto uma mensagem com quanto dá por mês para cada um no anual (e o presente, se livre), pelo WhatsApp ou outro jeito. Quem assina paga pela loja; o Homya não cobra mais ninguém.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se ninguém usar o botão em 30 dias ou se pedirem dividir o pagamento dentro do app.
+- id: DEC-M-166
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): pergunta do Gus às 11:24Z sobre o presente estourar o orçamento da Mya e o "pode" às 11:46Z à proposta dos dois cofres (C-05, aprovada em 11/12)'
+  texto: 'Dois cofres da Mya: o teto geral do mês (US$ 4) vale só para o presente de 14 dias e o Grátis; quem paga nunca para por ele, só pelo teto da casa e por um freio opcional. O painel do admin avisa quando a IA de quem paga passa de 20% da receita líquida das lojas.'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a IA de quem paga passar de 20% da receita, ou quando o teto do presente precisar subir com as assinaturas (Gus 11/12, o teto sobe conforme os clientes assinam).
+- id: DEC-M-152
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Passar o pente fino na Finanças" (projeto Homya): Gus escolheu "Aplicar as 4" no cartão de decisão às 11:49Z'
+  texto: 'Os números da Finanças têm um sentido só: a página de gastos diz "vai sobrar" com a mesma sobra do cartão; o resumo do mês que fechou não conta o guardado como sobra; a conta sem tipo vai para Essencial no plano e nos limites; o Calendário do dinheiro conta o mercado e o carro.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a página de gastos precisar mostrar o que já sobrou até hoje, à parte da previsão.

@@ -14,7 +14,7 @@ import { iconeDaLinha } from '@/components/dinheiro/iconesDosTipos';
 import { JanelaBanco } from '@/components/dinheiro/Banco';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import { mesDinheiro, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
+import { mesDinheiro, totalDoMes, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
 import { saiuDoMes } from '@/dados/regras/paginasDinheiro';
 import { limiteDoTipo, limiteEstado, limiteTxt } from '@/dados/regras/plano';
 import { centavos } from '@/dados/regras/partes';
@@ -36,7 +36,8 @@ export default function PaginaGastos() {
     if (q.mes && /^\d{4}-\d{2}-01$/.test(q.mes)) setK(q.mes);
   }, [q.mes]);
   const k = k0 < desde ? desde : k0;
-  const vista: Vista = dados.membros.length > 1 && q.vista ? q.vista : 'tudo';
+  /* morando junto, sem vista pedida, a Casa (como Finanças, Análises e Plano) */
+  const vista: Vista = dados.membros.length > 1 ? (q.vista ?? 'casa') : 'tudo';
   const [sec, setSec] = useState<Secao>('lista');
   const [busca, setBusca] = useState('');
   const [aberto, setAberto] = useState<Gasto | null>(null);
@@ -50,6 +51,9 @@ export default function PaginaGastos() {
   const comLimite = lims.filter((x): x is NonNullable<typeof x> => !!x);
   const sobraLim = centavos(comLimite.reduce((s, x) => s + x.sobra, 0));
   const mes = nomeMes(k);
+  /* a sobra é a mesma do cartão de Finanças (Gus 13/12/2026: "Vai sobrar" nos dois lugares); no mês que passou, "Sobrou" */
+  const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
+  const sobraTexto = k < mesChave() ? `${T.sobra >= 0 ? 'sobrou' : 'faltou'} ${brl(Math.abs(T.sobra))}` : `${T.sobra >= 0 ? 'vai sobrar' : 'vai faltar'} ${brl(Math.abs(T.sobra))}`;
 
   const capa = {
     rotulo: `Saiu em ${mes}`,
@@ -59,7 +63,7 @@ export default function PaginaGastos() {
         ? `Ainda dá ${brl(sobraLim)} dos limites do Plano`
         : `Passou ${brl(-sobraLim)} dos limites do Plano`
       : S.E.totalEntrou
-        ? `Entrou ${brl(S.E.totalEntrou)} · sobrou ${brl(centavos(S.E.totalEntrou - S.E.totalSaiu))}`
+        ? `Entrou ${brl(S.E.totalEntrou)} · ${sobraTexto}`
         : n(S.E.saiu.length, 'saída', 'saídas'),
   };
 

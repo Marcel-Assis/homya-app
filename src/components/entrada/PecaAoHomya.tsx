@@ -41,7 +41,7 @@ export function PecaAoHomya({ comIA }: { comIA: boolean }) {
       <View style={s.mya}>
         <Mya tamanho={tam(120)} />
       </View>
-      <Text style={[s.intro, { color: cores['texto-suave'] }]}>{computador ? 'A Mya, no menu da esquerda, entende frases.' : 'A Mya, no canto de baixo de cada aba, entende frases.'} Ela responde, monta e mostra antes de aplicar.</Text>
+      <Text style={[s.intro, { color: cores['texto-suave'] }]}>{computador ? 'A Mya, no menu da esquerda, entende frases.' : 'A Mya, no alto à direita de cada aba, entende frases.'} Ela responde, monta e mostra antes de aplicar.</Text>
       {EXEMPLOS_DA_IA.map(([k, frase], i) => (
         <View key={k} style={[s.ex, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha } : null]}>
           <Text style={[s.k, { color: cores['texto-suave'] }]}>{k}</Text>

@@ -4,6 +4,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { useTextoDoConvite } from '@/components/eu/Plus';
+
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { BarraSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
@@ -22,6 +24,7 @@ export function CartaoSeuPlano() {
   const { dados, eu } = useDados();
   const { ligados, plano } = usePerfil();
   const uso = useUsoGuardado();
+  const convite = useTextoDoConvite(); // no Grátis, o presente quando ainda está livre (DEC-M-163)
   if (!ligados || !eu) return null;
   const hoje = hojeStr();
   const meu = meuPlano(eu, dados.perfil.planos);
@@ -51,7 +54,7 @@ export function CartaoSeuPlano() {
         );
       })}
       <View style={s.botao}>
-        <BotaoSeda titulo={r.botao} contorno={plano === 'plus'} onPress={() => router.push('/eu/plus')} />
+        <BotaoSeda titulo={plano === 'plus' ? r.botao : convite} contorno={plano === 'plus'} onPress={() => router.push('/eu/plus')} />
       </View>
     </CartaoVidro>
   );

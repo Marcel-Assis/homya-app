@@ -1,12 +1,12 @@
 /* As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. */
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { useSessao } from './sessao';
+import { useAdminDoApp } from './adminDoApp';
 import { gravar, ler } from '@/lib/guardado';
 
-/* o admin de teste vai pelo e-mail da conta (o app novo ainda não tem ninguém em app_admins para isso) */
-export const ADMINS_DE_TESTE = ['marcel.hrzn@gmail.com'];
-export const ehAdminDeTeste = (email: string | null | undefined) => !!email && ADMINS_DE_TESTE.includes(email.trim().toLowerCase());
+/* quem vê as chaves: o admin do app (app_admins no banco, is_app_admin). Antes ia por um e-mail escrito aqui, e o repositório é
+   público: nenhum e-mail de pessoa fica no código (pente fino de segurança, 13/12/2026). O banco decide o que a chave libera
+   (private.libera_enfeites). */
 
 function chaveDoAdmin(nome: string) {
   let valor = false,
@@ -20,8 +20,7 @@ function chaveDoAdmin(nome: string) {
   };
   const agora = () => valor;
   function useChave(): { admin: boolean; ligado: boolean; mudar: (v: boolean) => void } {
-    const { sessao } = useSessao();
-    const admin = ehAdminDeTeste(sessao?.user?.email);
+    const admin = useAdminDoApp();
     useEffect(lerUmaVez, []);
     const ligado = useSyncExternalStore(
       f => (ouvintes.add(f), () => ouvintes.delete(f)),

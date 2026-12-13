@@ -1,7 +1,7 @@
 /* A página de quem mora, como SHEETS.member do PWA (js/house.js), agora página (Gus, 25/10): a pessoa (avatar com a borda, título e
    nível), o que fez na semana e no mês, chamar de volta quem está parado, o nível de acesso (só um responsável vê e muda) e as
-   conquistas. Abre ao tocar em alguém em "Quem mora", na Casa, e em Quem fez o quê. Título, nível, borda, pontos e conquistas só com
-   "Pontos e ranking" ligado. */
+   conquistas. Abre ao tocar em alguém em "Quem mora", na Casa, e em Quem fez o quê. Título, nível, borda e conquistas só com
+   "Liga, bordas e títulos" ligado; os pontos de cada tarefa só com o placar na tela (DEC-M-035). */
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -89,7 +89,7 @@ export function PaginaMorador() {
               />
               <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-4">
                 {dep
-                  ? `Escolha o que ${m.display_name} pode fazer. Ver e concluir tarefas, cronômetro, pontos e títulos ficam sempre liberados.`
+                  ? `Escolha o que ${m.display_name} pode fazer. Ver e concluir tarefas e o cronômetro ficam sempre liberados.`
                   : 'Pode tudo: tarefas, compras, contas e ajustes da casa. Para filhos ou quem não deve mexer em tudo, use Dependente.'}
               </Texto>
               {dep ? (
@@ -130,7 +130,7 @@ function OQueFez({ uid, jogo }: { uid: string; jogo: boolean }) {
       {ultimas.length ? (
         <Grupo rotulo="Últimas">
           {ultimas.map(x => (
-            <Linha key={x.id} titulo={x.title} detalhe={haQuanto(x.completed_at, ctx.agora)} valor={jogo && x.points ? `+${x.points}` : undefined} />
+            <Linha key={x.id} titulo={x.title} detalhe={haQuanto(x.completed_at, ctx.agora)} valor={placarNaTela(jogo) && x.points ? `+${x.points}` : undefined} />
           ))}
         </Grupo>
       ) : null}

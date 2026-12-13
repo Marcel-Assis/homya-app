@@ -31,7 +31,6 @@ import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
 import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCompras } from '@/dados/compras';
@@ -61,7 +60,6 @@ export default function Compras() {
   const router = useRouter();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
-  const computador = useComputador();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
@@ -76,7 +74,6 @@ export default function Compras() {
   const guia = useGuiaDaAba('compras'); // o ? do alto abre o guia da aba de novo
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="compras" jeito="balao" /> : undefined}
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
@@ -110,7 +107,6 @@ export default function Compras() {
 }
 
 function ListaMercado({ comIA }: { comIA: boolean }) {
-  const computador = useComputador();
   const { dados, carregando } = useDados();
   /* a prévia do Plus: o mercado do mês e o preço de um produto em cada mercado (estratégia do Plus, Gus 05/12/2026) */
   const mercadoPlus = useMemo(() => mercadoDoMes(dados.idas, mesChave()), [dados.idas]);
@@ -223,13 +219,11 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const linha = (i: ItemLista) => {
     /* o preço da última vez (no mercado escolhido, quando há mais de um); "mais barato no X" quando outro sai melhor */
     const u = precos.get(chaveProduto(i.title));
-    const preco = lojaSel
-      ? (p => (p.aqui ? brl(p.aqui.preco) : u ? brl(u.preco) : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
-      : u
-        ? i.quantity
-          ? brl(u.preco)
-          : `${brl(u.preco)} da última vez`
-        : '';
+    const valor = lojaSel
+      ? (p => (p.aqui ? p.aqui.preco : u ? u.preco : null))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp))
+      : (u?.preco ?? null);
+    /* sem quantidade, o preço é o da última compra inteira (a embalagem de 12): diz de quando é, com um mercado ou com dois */
+    const preco = valor == null ? '' : i.quantity ? brl(valor) : `${brl(valor)} da última vez`;
     return (
       <LinhaAgenda
         key={i.id}
@@ -255,11 +249,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
     abrindo: carregando && !dados.compras.length,
   });
   const frase = [
-    verba && lista.length && prev.conhecidos
-      ? verba.sobra - prev.total >= 0
-        ? '' // o quanto sobra no mês é de Finanças; a barra já mostra que cabe (DEC-M-120)
-        : `Passa ${brl(prev.total - verba.sobra)} do limite`
-      : (fraseVerba(verba) ?? ''),
+    /* com a previsão, a pílula já diz se passa e quanto; o quanto sobra no mês é de Finanças, e a barra mostra que cabe (DEC-M-120) */
+    verba && lista.length && prev.conhecidos ? '' : (fraseVerba(verba) ?? ''),
     ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
   ]
     .filter(Boolean)
@@ -321,7 +312,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
       </CartaoVidro>
 
       {/* 1a. A sugestão da IA logo abaixo do cartão principal (Gus 10/12/2026, EST-31) */}
-      {comIA && computador ? <CartaoSugestaoIA tela="compras" /> : null}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" /> : null}
 
       {/* 2. Anotar item, com "Pode estar acabando" logo abaixo; depois a lista nas seções do corredor, com o check à direita */}
       <View>
@@ -377,7 +368,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           {!lista.length && !(carregando && !dados.compras.length) ? (
             <View>
               <Text style={[s.vazia, { color: cores['texto-suave'] }]}>
-                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num item de "Pode estar acabando".' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
+                {acabar.length ? 'A lista está vazia. Escreva no campo acima ou toque num dos itens logo abaixo dele.' : 'A lista está vazia. Escreva no campo acima ou toque num item comum:'}
               </Text>
               {acabar.length ? null : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fichas} contentContainerStyle={s.fichasDentro}>
@@ -399,6 +390,8 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </View>
         </AlvoPasseio>
       </SecaoSeda>
+      {/* a Mya logo abaixo da lista, com a ideia sobre ela (DEC-M-140) */}
+      {comIA ? <CartaoSugestaoIA tela="compras" jeito="pergunta" bloco="compras-lista" /> : null}
 
       {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
       {sugestao ? (

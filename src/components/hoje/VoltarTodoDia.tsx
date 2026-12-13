@@ -10,11 +10,12 @@ import { ChevronRight } from 'lucide-react-native';
 
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { FolhaSeda } from '@/components/ui/JanelaSeda';
-import { DivisorSeda } from '@/components/ui/SedaLista';
+import { BotaoPilula, DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao } from '@/dados/fila';
 import type { ItemHoje, Tarefa } from '@/dados/regras/hoje';
-import { linhaDasNovidades, novidadesDaCasa, rotuloDoFechado } from '@/dados/regras/voltar';
+import { segmentos } from '@/dados/regras/hojeSeda';
+import { linhaDasNovidades, novidadesDaCasa } from '@/dados/regras/voltar';
 import { gravar, ler } from '@/lib/guardado';
 import { hojeStr, hora } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -125,10 +126,10 @@ export function FolhaFecharODia({
 }) {
   const { cores } = useSeda();
   const { mudar } = useDados();
-  const [movidas, setMovidas] = useState<string[]>([]);
-  useEffect(() => {
-    if (aberta) setMovidas([]);
-  }, [aberta]);
+  /* o que foi para amanhã nesta noite: fica guardado ao sair da folha para pagar uma conta e voltar (só zera no dia seguinte) */
+  const [mov, setMov] = useState<{ dia: string; ids: string[] }>({ dia: hojeStr(), ids: [] });
+  const movidas = mov.dia === hojeStr() ? mov.ids : [];
+  const setMovidas = (f: (m: string[]) => string[]) => setMov({ dia: hojeStr(), ids: f(movidas) });
   const total = feitas + itens.length;
   const fechar = () => {
     /* o que ficou sem marcar e é tarefa vai para amanhã, também as de dentro de um bloco que ainda estão abertas;
@@ -144,12 +145,14 @@ export function FolhaFecharODia({
   return (
     <FolhaSeda aberta={aberta} titulo="Fechar o dia" aoFechar={aoFechar}>
       <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>
-        {itens.length ? `${rotuloDoFechado(feitas, 0)} de ${total}. ${itens.length === 1 ? 'Falta 1.' : `Faltam ${itens.length}.`}` : 'Tudo feito por hoje.'}
+        {/* o mesmo jeito de contar do cartão Seu dia ("1 de 4 feitas") */}
+        {itens.length ? `${feitas} de ${total} ${total === 1 ? 'feita' : 'feitas'}. ${itens.length === 1 ? 'Falta 1.' : `Faltam ${itens.length}.`}` : 'Tudo feito por hoje.'}
       </Text>
       {total ? (
         <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: feitas }}>
-          {Array.from({ length: Math.min(total, 24) }, (_, k) => (
-            <View key={k} style={[s.segmento, { backgroundColor: k < Math.round((feitas / total) * Math.min(total, 24)) ? cores.ok : cores.barra }]} />
+          {/* a mesma barra do cartão Seu dia (até 8 segmentos) */}
+          {segmentos(feitas, total).map((cheio, k) => (
+            <View key={k} style={[s.segmento, { backgroundColor: cheio ? cores.ok : cores.barra }]} />
           ))}
         </View>
       ) : null}
@@ -162,17 +165,15 @@ export function FolhaFecharODia({
               {i.detalhe[0] ? <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{i.detalhe[0]}</Text> : null}
             </View>
             {i.tipo === 'tarefa' ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Passar ${i.titulo} para amanhã`}
-                hitSlop={4}
-                onPress={() => {
+              /* o mesmo botão "Amanhã" do cartão Seu dia */
+              <BotaoPilula
+                titulo="Amanhã"
+                rotulo={`Passar ${i.titulo} para amanhã`}
+                aoTocar={() => {
                   aoAdiar(i.t);
                   setMovidas(m => [...m, i.id]);
                 }}
-                style={({ pressed }) => [s.amanha, { borderColor: cores.borda, backgroundColor: cores.superficie }, pressed && { opacity: 0.7 }]}>
-                <Text style={[s.amanhaTexto, { color: cores.texto }]}>Amanhã</Text>
-              </Pressable>
+              />
             ) : null}
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={`Feito: ${i.titulo}`} onPress={() => aoMarcar(i)} hitSlop={10} style={s.checkToque}>
               <View style={[s.check, { borderColor: cores['texto-suave'] }]} />
@@ -206,8 +207,6 @@ const s = StyleSheet.create({
   barra: { flexDirection: 'row', gap: tam(3), marginVertical: ESPACO_SEDA[3] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   item: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque, paddingVertical: ESPACO_SEDA[2] },
-  amanha: { borderWidth: 1, borderRadius: 999, paddingHorizontal: ESPACO_SEDA[3], minHeight: tam(36), justifyContent: 'center' },
-  amanhaTexto: { fontFamily: FONTE.media, fontSize: tam(14) },
   checkToque: { minWidth: ESPACO_SEDA.toque, minHeight: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   check: { width: tam(26), height: tam(26), borderRadius: tam(13), borderWidth: 2 },
 });

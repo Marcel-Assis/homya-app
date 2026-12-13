@@ -4,12 +4,15 @@ import { useRouter } from 'expo-router';
 
 import { MontarLimites } from '@/components/dinheiro/MontarLimites';
 import { Tela } from '@/components/ui/Tela';
+import { LinhaDaMya } from '@/components/seda/CartaoSugestaoIA';
 
 export default function PaginaLimites() {
   const router = useRouter();
   return (
     <Tela titulo="Limites do mês" voltar={['Finanças', '/financas']} aba="financas">
       <MontarLimites aoUsar={() => router.navigate('/financas')} />
+      {/* a Mya logo abaixo dos limites (DEC-M-140) */}
+      <LinhaDaMya tela="financas" bloco="financas-limites" />
     </Tela>
   );
 }

@@ -7,6 +7,7 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 ## Notas (escritas à mão)
 
 <!-- manual -->
+- **Pente fino do Hoje** (13/12/2026): a refeição com horário marcada conta como feita no Seu dia (a barra não encolhe); Amanhã segue o Hoje (sem Finanças liberada, sem contas); na folha Fechar o dia, a conta que abre a janela de pagar fecha a folha antes (uma janela de cada vez), a contagem, a barra e o botão Amanhã são os mesmos do cartão; a linha Amanhã fica no alto também aberta, como a das feitas.
 - **Voltar todo dia** (Gus, 12/12/2026, DEC-M-127 e DEC-M-128; prints em `project-files/voltar-todo-dia`): abaixo do Seu dia, a linha **Desde ontem na casa** (`LinhaDaCasa`, some depois de vista; a última vez fica no aparelho) e, depois das 20h, o botão **Fechar o dia** (`FolhaFecharODia`): o que sobrou com o check e "Amanhã"; fechar passa as tarefas sem marcar para amanhã, grava o dia (`close_day`, v225) e o cartão vira **Dia fechado** com as barras completas e a frase da evolução (DEC-M-126). O aviso da noite abre a folha por `/?fechar=…`. **O que é de amanhã não se marca** no Hoje (Gus 12/12: "me confunde"), só abre. Regras em `src/dados/regras/voltar.ts`.
 - **O Hoje na Homya Seda** (Gus, 04/12/2026, DEC-M-020; prints aprovados em `homya-casa-visual/v13`, aplicado em 04/12). O Hoje mostra **só o dia**
   (`TelaSeda` com a luz do fundo): o `CampoIA` no alto (com a IA liberada abre o Peça ao Homya, `/pedir`; sem ela, o Criar);
@@ -68,8 +69,10 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 ### Regras
 
-Estado das regras das 10 funcionalidades: 1 nos-filhos, 7 nao-verificado, 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
+- O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar). (`hoje`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje`)
+- Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; a linha "Amanhã: os nomes" abre no lugar e fica no alto aberta, como a das feitas. (`hoje`; evidência: `src/dados/regras/amanha.ts#montarAmanha`)
 - A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#periodoDoResumo`)
 - Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês). (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#emDiaNoPeriodo`)
 - Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total. (`hoje.resumodasemana`; evidência: `src/dados/regras/resumo.ts#quemFezNoPeriodo`)
@@ -79,6 +82,7 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 7 nao-verificado, 2 lido
 - A linha mostra o que os outros moradores fizeram depois da última vez vista (guardada no aparelho; a primeira vez, as últimas 24 horas). Com "O que a casa faz" em "Só o que tem a ver comigo" (o padrão): a conta que a pessoa vê (a mesma regra dos avisos), a compra com item que ela pôs na lista e a tarefa dela ou que ela criou; "Tudo" mostra tudo; "Nada" esconde a linha. (`hoje.voltartododia`; evidência: `src/dados/regras/voltar.ts#novidadesDaCasa`)
 - O botão Fechar o dia aparece das 20h ao fim do dia, quando sobrou algo para marcar e o dia ainda não foi fechado. O que sobra: tarefa, tarefa com tarefas dentro, conta, etapa e refeição (compromisso e hábito não). (`hoje.voltartododia`; evidência: `src/dados/regras/voltar.ts#mostrarFechar`)
 - Fechar grava o dia (close_day, v225: feitas e quantas foram para amanhã), passa as tarefas sem marcar para amanhã (a repetição fica) e deixa contas, etapas e refeições como estão. (`hoje.voltartododia`; evidência: `src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia`)
+- A folha usa a mesma contagem ("3 de 6 feitas"), a mesma barra e o mesmo botão Amanhã do cartão Seu dia. A conta que pede a janela de pagar fecha a folha antes (uma janela de cada vez); o que já foi para amanhã nesse dia continua contado ao voltar à folha. (`hoje.voltartododia`; evidência: `src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia`)
 
 ## Integrações (3)
 
@@ -88,21 +92,21 @@ Estado das regras das 10 funcionalidades: 1 nos-filhos, 7 nao-verificado, 2 lido
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (15 arquivos, 3069 linhas)
+## Código (15 arquivos, 3085 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 505 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 511 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
 | `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
-| `src/components/hoje/VoltarTodoDia.tsx` | 214 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
+| `src/components/hoje/VoltarTodoDia.tsx` | 213 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
 | `src/components/hoje/LigarAvisos.tsx` | 185 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/voltar.ts` | 183 | Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DE… | juntar, contaDaPessoa, novidadesDaCasa, linhaDasNovidades, sobrouDoDia, diaFechado, HORA_DO_FECHAR, mostrarFechar, rotuloDoFechado, diaPassado, hojeContraSeman… |
 | `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |
-| `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
+| `src/dados/regras/hoje-mais.ts` | 138 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, refeicoesFeitasHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasH… |
 | `src/dados/regras/linhaDoTempo.ts` | 127 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje, progressoPlanoHoje, proximoPlanoHoje, agruparLinhaHoje, filtrarVisaoHoje |
 | `src/components/hoje/Instalar.tsx` | 116 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
 | `src/components/hoje/Blocos.tsx` | 96 | Os primeiros passos do Hoje (casa nova neste aparelho). | usePrimeirosPassos, PrimeirosPassos |

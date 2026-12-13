@@ -3,7 +3,7 @@
    enviado e a ideia sai (não volta por 30 dias; no balão, nenhuma outra aparece na aba até amanhã). "Agora não" esconde aquele caso por 30 dias, só neste aparelho, sem dizer o prazo na tela
    (Gus 12/12/2026: "volta daqui a 30 dias" não fazia sentido para a pessoa). No Grátis (IA só no Plus, DEC-M-062), o cartão vira o convite
    do Plus mostrando o que se perde. Cada toque é medido (ia_cartao), para saber quais casos convertem. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -14,6 +14,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from '@/dados/dados';
+import { useIALiberada } from '@/dados/homya2';
 import { useUsoGuardado } from '@/dados/usoIA';
 import { medir } from '@/dados/uso';
 import { PLAN_IA } from '@/dados/regras/planos';
@@ -22,7 +23,7 @@ import { tipoDoGasto, totalDoMes } from '@/dados/regras/dinheiro';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { mesChave } from '@/lib/datas';
 import { comodosDe } from '@/dados/regras/casa';
-import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, casosDoBloco, type BlocoDaMya, esconder, textoDoGratis, usarIdeia, type TelaDoCartao } from '@/dados/regras/cartaoDaIA';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from '@/dados/fila';
 import { financasParaAviso } from '@/dados/regras/myaAvisos';
@@ -39,18 +40,33 @@ import { tam } from '@/tema/escala';
 const MYA_NO_CARTAO = tam(100);
 const MYA_ACIMA = Math.round(MYA_NO_CARTAO * 0.78 - tam(22));
 
+/* as ideias escondidas, uma cópia só para todas as linhas da Mya montadas (por pessoa) */
+const escondidosGuardados: Record<string, Record<string, string>> = {};
+const ouvintesDosEscondidos = new Set<() => void>();
+const ouvirEscondidos = (f: () => void) => (ouvintesDosEscondidos.add(f), () => void ouvintesDosEscondidos.delete(f));
+const porEscondidos = (chave: string, e: Record<string, string>) => {
+  escondidosGuardados[chave] = e;
+  ouvintesDosEscondidos.forEach(f => f());
+};
+
 const tipoDoCaso = (id: string) => id.split('-').slice(0, 2).join('-');
 
 /* jeito: 'linha' (o padrão desde o redesenho aprovado pelo Gus em 10/12/2026: a ideia numa linha com o contorno da IA, o botão e o X),
    'cartao' (o cartão inteiro), 'faixa' (uma linha fina que abre o cartão numa janela), 'bolha' (pílula flutuante acima do campo),
-   'balao' (Gus 11/12/2026, no lugar do cartão fixo: um balão de fala que sai da Mya flutuante; vai na prop balao da TelaSeda) */
-export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha' | 'balao';
+   'balao' (Gus 11/12/2026, no lugar do cartão fixo: um balão de fala que sai da Mya flutuante; vai na prop balao da TelaSeda),
+   'pergunta' (Gus 13/12/2026, DEC-M-140, no lugar do balão: a Mya pequena, a ideia numa pergunta, a seta e o X, logo abaixo do bloco) */
+export type JeitoDoCartao = 'linha' | 'cartao' | 'faixa' | 'bolha' | 'balao' | 'pergunta';
 /* o botão da linha: o verbo do caso quando é curto (Dividir, Revezar); senão "Ver", que abre a explicação numa janela */
 export const botaoDaLinha = (botao: string) => (botao.length <= 12 ? botao : 'Ver');
 
 /* mes: o mês como a tela mostra (Finanças passa o do mês e do bolso abertos, para a ideia bater com o número da tela) */
 export type MesDoCartao = { renda: number; sobra: number; tipos: Record<string, number>; nome?: string; sobraMensal?: number };
-export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao }) {
+/* a linha da Mya numa página (DEC-M-140: "não só na seção mas nas páginas também"): só com a Mya liberada */
+export function LinhaDaMya({ tela, bloco }: { tela: TelaDoCartao; bloco?: BlocoDaMya }) {
+  return useIALiberada() ? <CartaoSugestaoIA tela={tela} jeito="pergunta" bloco={bloco} /> : null;
+}
+
+export function CartaoSugestaoIA({ tela, jeito = 'linha', mes, bloco }: { tela: TelaDoCartao; jeito?: JeitoDoCartao; mes?: MesDoCartao; bloco?: BlocoDaMya }) {
   const router = useRouter();
   const aviso = useAviso();
   const { cores, modo } = useSeda();
@@ -60,12 +76,13 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const uso = useUsoGuardado();
   const guardar = useGuardar('tudo');
   const dinheiro = useDadosDinheiro();
-  const [escondidos, setEscondidos] = useState<Record<string, string> | null>(null);
   const [planos, setPlanos] = useState(false);
   const [aberto, setAberto] = useState(false);
   const chave = `homya-ia-cartao-fora-${eu ?? ''}`;
+  /* o que está escondido é um só para todas as linhas e abas montadas (Codex #477: fechar numa página deixava a mesma ideia na aba) */
+  const escondidos = useSyncExternalStore(ouvirEscondidos, () => (eu ? (escondidosGuardados[chave] ?? null) : null));
   useEffect(() => {
-    if (eu) ler<Record<string, string>>(chave, {}).then(setEscondidos);
+    if (eu && !(chave in escondidosGuardados)) ler<Record<string, string>>(chave, {}).then(e => (chave in escondidosGuardados ? null : porEscondidos(chave, e)));
   }, [eu, chave]);
 
   const hoje = hojeStr();
@@ -116,7 +133,13 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
     });
   }, [eu, finTexto]);
   /* no balão, depois de usar uma ideia, nenhuma outra aparece naquela aba até amanhã (DEC-M-118) */
-  const c = escondidos && !(jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)) ? cartaoDaTela(casos, escondidos, hoje) : null;
+  const c = !escondidos
+    ? null
+    : jeito === 'pergunta'
+    ? cartaoDaTela(casosDoBloco(casos, tela, bloco), escondidos, hoje)
+    : jeito === 'balao' && balaoDescansa(escondidos, tela, hoje)
+    ? null
+    : cartaoDaTela(casos, escondidos, hoje);
   /* no balão, a Mya olha para ele só quando há uma ideia */
   const avisar = balao.avisar;
   const tem = jeito === 'balao' && !!c;
@@ -129,13 +152,12 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
   const restam = uso && !uso.plus ? Math.max(0, uso.limite - uso.usados) : PLAN_IA.gratis;
   const G = semPlus ? textoDoGratis(c, restam, limite) : null;
   const frase = G?.frase ?? `${c.fato} ${c.oferta}`;
-  /* cada aba tem a sua cópia (as abas ficam montadas): a mudança vale na hora na tela e é gravada sobre o que está guardado agora,
-     para não apagar o que outra aba escondeu (Codex #465) */
+  /* a mudança vale na hora em todas as linhas e é gravada sobre o que está guardado agora (Codex #465) */
   const mudarEscondidos = (mudar: (e: Record<string, string>) => Record<string, string>) => {
-    setEscondidos(e => mudar(e ?? {}));
+    porEscondidos(chave, mudar(escondidosGuardados[chave] ?? {}));
     ler<Record<string, string>>(chave, {}).then(atual => {
       const novo = mudar(atual);
-      setEscondidos(novo);
+      porEscondidos(chave, novo);
       gravar(chave, novo);
     });
   };
@@ -234,6 +256,35 @@ export function CartaoSugestaoIA({ tela, jeito = 'linha', mes }: { tela: TelaDoC
           </View>
         </View>
         {janela}
+        {plus}
+      </>
+    );
+  }
+
+  if (jeito === 'pergunta') {
+    const pergunta = G?.plus ? G.frase : c.pergunta;
+    return (
+      <>
+        <ContornoNeon raio={RAIO_SEDA.cartao}>
+          <View style={[s.perguntaCartao, { backgroundColor: cores.superficie }]}>
+            <View style={s.pergunta}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={G?.plus ? 'Ver o que o Plus faz' : `Mya: ${pergunta}`}
+                onPress={tocar}
+                style={s.perguntaToque}>
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Mya tamanho={tam(44)} />
+                </View>
+                <Text style={[s.perguntaTexto, { color: cores.texto }]}>{pergunta}</Text>
+                <ChevronRight color={cores['texto-suave']} size={tam(20)} strokeWidth={2} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Fechar a sugestão da Mya" onPress={agoraNao} style={s.perguntaFechar}>
+                <X color={cores['texto-suave']} size={tam(18)} strokeWidth={2} />
+              </Pressable>
+            </View>
+          </View>
+        </ContornoNeon>
         {plus}
       </>
     );
@@ -376,6 +427,11 @@ const s = StyleSheet.create({
     borderRadius: RAIO_SEDA.pilula,
     borderWidth: 1,
   },
+  perguntaCartao: { borderRadius: RAIO_SEDA.cartao, paddingVertical: ESPACO_SEDA[1], paddingLeft: ESPACO_SEDA[3] },
+  pergunta: { flexDirection: 'row', alignItems: 'center' },
+  perguntaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
+  perguntaTexto: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(15), lineHeight: tam(20) },
+  perguntaFechar: { width: ESPACO_SEDA.toque, height: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
   linhaLugar: { marginTop: MYA_ACIMA },
   linhaMya: { position: 'absolute', top: -MYA_ACIMA, left: tam(46) - MYA_NO_CARTAO / 2 },
   /* o mesmo espaço em cima e embaixo (Gus 10/12/2026): o de cima já deixa o texto começar abaixo da Mya */

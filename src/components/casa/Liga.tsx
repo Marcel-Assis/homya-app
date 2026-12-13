@@ -1,5 +1,5 @@
 /* Casa › Liga, uma página só da liga (Gus 08/11: "Pontos e prêmios não deveriam aparecer junto com a liga"): a capa com a liga do mês
-   e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pela metade "Liga do mês" do resumo da Casa,
+   e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pelo troféu ao lado do sino (DEC-M-099),
    pelo sino, pelo resultado do mês e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
    src/dados/regras/ligas.ts. */
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export function PaginaDaLiga() {
           }}
         />
       ) : (
-        <Vazio icone={Shield} titulo="A liga está desligada" texto="A liga entra com os pontos. Ligue Pontos e ranking em Seu perfil › O que aparece nas telas." />
+        <Vazio icone={Shield} titulo="A liga está desligada" texto="Para ver a liga, ligue Liga, bordas e títulos em Seu perfil › O que aparece nas telas." />
       )}
       <Janela aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
         {janela === 'ligas' ? <PaginaLigas /> : null}

@@ -64,7 +64,8 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
           <>
           <Grupo>
             {s.anterior != null ? <Linha titulo="Desde a compra anterior" valor={dif(s.ultimo, s.anterior)} /> : null}
-            <Linha titulo="Desde a primeira compra" valor={dif(s.ultimo, s.primeiro)} />
+            {/* com 2 compras, a primeira é a anterior: a linha repetiria a de cima */}
+            {s.anterior == null || s.anterior !== s.primeiro ? <Linha titulo="Desde a primeira compra" valor={dif(s.ultimo, s.primeiro)} /> : null}
             <Linha titulo="Menor preço" valor={fm(s.menor)} />
             <Linha titulo="Maior preço" valor={fm(s.maior)} />
           </Grupo>

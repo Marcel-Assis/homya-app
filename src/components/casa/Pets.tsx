@@ -802,11 +802,11 @@ function FormPet({
   if (apagar && pet)
     return (
       <EscolhaExcluir
-        frase={`Apagar ${pet.name}? Os cuidados que ainda não foram feitos saem junto. Os gastos ficam na Finanças.`}
+        frase={`Excluir ${pet.name}? Os cuidados que ainda não foram feitos saem junto. Os gastos ficam na Finanças.`}
         ligados={[]}
         opcoes={[
           {
-            titulo: `Apagar ${pet.name}`,
+            titulo: `Excluir ${pet.name}`,
             tipo: "perigo",
             aoTocar: () => {
               excluirPet(pet);
@@ -970,7 +970,7 @@ function FormPet({
       />
       {pet ? (
         <Botao
-          titulo={`Apagar ${pet.name}`}
+          titulo={`Excluir ${pet.name}`}
           tipo="texto"
           className="mt-2"
           onPress={() => setApagar(true)}

@@ -30,7 +30,7 @@ const O_QUE_MUDOU: { chave: string; paginas: PaginaDoGuia[] } = {
     {
       titulo: 'O Homya mudou de cara',
       texto:
-        'Está tudo aqui, só mudou de lugar.\n\n• O Hoje agora fica no meio do menu de baixo. As outras abas são Pessoal, Casa, Compras e Finanças.\n\n• Cada aba mostra só o que é dela. O mês e o acerto estão em Finanças. A semana da casa está na Casa.\n\n• No canto de baixo, toque na Mya e escreva o que precisa, do jeito que você falaria.\n\n• As cores agora querem dizer algo: cada tipo de conta tem a sua.\n\nPara entender uma tela, toque no ponto de interrogação lá em cima.',
+        'Está tudo aqui, só mudou de lugar.\n\n• O Hoje agora fica no meio do menu de baixo. As outras abas são Pessoal, Casa, Compras e Finanças.\n\n• Cada aba mostra só o que é dela. O mês e o acerto estão em Finanças. A semana da casa está na Casa.\n\n• No alto à direita, toque na Mya e escreva o que precisa, do jeito que você falaria.\n\n• As cores agora querem dizer algo: cada tipo de conta tem a sua.\n\nPara entender uma tela, toque no ponto de interrogação lá em cima.',
     },
   ],
 };

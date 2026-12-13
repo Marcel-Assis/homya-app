@@ -45,7 +45,7 @@ export function PaginaMercadoDaCasa() {
               aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })}
             />
           ))}
-          <Linha icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
+          <Linha icone={ChartLine} titulo="Preços e histórico" aoTocar={() => router.navigate('/historico')} />
         </Grupo>
       ) : null}
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />

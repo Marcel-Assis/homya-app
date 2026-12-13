@@ -56,8 +56,12 @@ function clienteDo(token: string): string {
    Ler e mudar o Homya seguem com o token da pessoa (RLS). A conversa não é gravada em lugar nenhum. */
 const CHAVE_IA = Deno.env.get("HOMYA_CHAT_ANTHROPIC_KEY") ?? ""; // nome próprio: o assistente congelado (ANTHROPIC_API_KEY) segue sem IA
 const MODELO_CHAT = Deno.env.get("HOMYA_CHAT_MODELO") ?? "claude-haiku-5-5"; // Gus, 03/12: Haiku no dia a dia
-// teto geral do mês, somando todo mundo (Gus 04/12, DEC-M-031): US$ 4 dos US$ 5 de crédito; a IA pausa antes de passar
+// teto geral do mês do cofre do presente (Gus 04/12, DEC-M-031; só o presente e o Grátis desde a v231, DEC-M-166): a IA pausa antes de passar
 const TETO_GLOBAL = Number(Deno.env.get("HOMYA_CHAT_TETO_GLOBAL_MICRO") ?? 4_000_000);
+/* os dois cofres da Mya (Gus 13/12/2026, DEC-M-166, v231): o teto geral acima vale só para o cofre do presente de 14 dias (e do Grátis);
+   quem paga nunca para por causa dele. O cofre de quem paga não tem teto geral; este freio de segurança é opcional (segredo
+   HOMYA_CHAT_TETO_PAGANTES_MICRO, em microdólares; sem ele, sem freio). O alarme dos 20% da receita fica no painel do admin */
+const TETO_PAGANTES = Deno.env.get("HOMYA_CHAT_TETO_PAGANTES_MICRO") ? Number(Deno.env.get("HOMYA_CHAT_TETO_PAGANTES_MICRO")) : null;
 /* o teto de cada casa no mês (P1 da avaliação, Gus 12/12/2026): uma casa que usa muito pausa só a ela, e não a Mya de todo mundo.
    US$ 2,50 cobre com folga os 300 pedidos do Plus Casa (perto de US$ 0,007 cada); o teto geral fica só como freio de segurança */
 const TETO_CASA = Number(Deno.env.get("HOMYA_CHAT_TETO_CASA_MICRO") ?? 2_500_000);
@@ -65,8 +69,14 @@ const TETO_CASA = Number(Deno.env.get("HOMYA_CHAT_TETO_CASA_MICRO") ?? 2_500_000
     aí reserva sem ele, para a Mya não parar entre a publicação e a migração. */
 // deno-lint-ignore no-explicit-any
 async function reservarPedido(admin: any, args: Record<string, unknown>) {
+  const semFuncao = (e: { code?: string; message?: string } | null, p: RegExp) => !!e && (e.code === "PGRST202" || p.test(e.message ?? ""));
+  /* os dois cofres (v231): com o freio dos pagantes ligado, vai junto; a função antiga não o conhece e reserva sem ele */
+  if (TETO_PAGANTES != null) {
+    const r0 = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA, p_teto_pagantes: TETO_PAGANTES });
+    if (!semFuncao(r0.error, /p_teto_pagantes/)) return r0;
+  }
   const r = await admin.rpc("assistente_ia_reservar_pedido", { ...args, p_teto_casa: TETO_CASA });
-  if (r.error && (r.error.code === "PGRST202" || /p_teto_casa/.test(r.error.message ?? ""))) return await admin.rpc("assistente_ia_reservar_pedido", args);
+  if (semFuncao(r.error, /p_teto_casa/)) return await admin.rpc("assistente_ia_reservar_pedido", args);
   return r;
 }
 const RESERVA_CHAT = 100_000; // microdólares reservados por mensagem (pior caso do Haiku: 6 voltas cheias, pensando alto, contexto maior e as 2 buscas na web)

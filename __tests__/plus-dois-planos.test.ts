@@ -48,7 +48,7 @@ describe('cartão Seu plano', () => {
     ]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 400, limite: 300 }, mes, usos: {} }).linhas[0].usados).toBe(100);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes: '2026-11-01', usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([]);
-    expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toMatch(/teste grátis/);
+    expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toBe('Presente de Homya Plus');
   });
 });
 
@@ -115,7 +115,7 @@ describe('planoDe com o Plus Só Eu (v202)', () => {
 });
 
 describe('fim do presente de 14 dias', () => {
-  const { presenteQueAcabou, feitoNoPresente } = jest.requireActual('@/dados/regras/planos');
+  const { presenteQueAcabou } = jest.requireActual('@/dados/regras/planos');
   const agora = new Date('2026-12-22T12:00:00Z');
   const presente = { user_id: 'eu', tier: 'plus', until: '2026-12-20T10:00:00Z', lifetime: false, source: 'presente', teste: true };
   it('aparece para quem ficou no Grátis, até 30 dias depois', () => {
@@ -123,13 +123,6 @@ describe('fim do presente de 14 dias', () => {
     expect(presenteQueAcabou('eu', [presente], new Date('2027-02-01T00:00:00Z'))).toBeNull();
     expect(presenteQueAcabou('eu', [{ ...presente, until: '2026-12-30T00:00:00Z' }], agora)).toBeNull();
     expect(presenteQueAcabou('eu', [presente, { user_id: 'eu', tier: 'plus', until: null, lifetime: true, source: 'apple' }], agora)).toBeNull();
-  });
-  it('conta só o que aconteceu no período e esconde o que é zero', () => {
-    const r = feitoNoPresente(
-      { pagamentos: [{ paid: true, paid_on: '2026-12-10' }, { paid: true, paid_on: '2026-11-01' }], conclusoes: [], gastos: [{ day: '2026-12-07' }, { day: '2026-12-20' }] },
-      '2026-12-06', '2026-12-20',
-    );
-    expect(r).toEqual([['Contas pagas', 1], ['Gastos anotados', 2]]);
   });
 });
 

@@ -455,7 +455,7 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
       <Botao titulo={receita ? 'Salvar' : soEu ? 'Salvar só para mim' : 'Salvar receita'} onPress={salvar} />
       {receita ? (
         <Botao
-          titulo="Apagar receita"
+          titulo="Excluir receita"
           tipo="texto"
           className="mt-2"
           onPress={() => {

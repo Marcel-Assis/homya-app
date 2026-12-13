@@ -20,7 +20,7 @@ import { useDados } from '@/dados/dados';
 import { useCoach, useDividas } from '@/dados/financas';
 import { completo, ESTADOS, estadoDe, fraseDoResultado, lerCheckup, passosDe, PERGUNTAS, tempoAte, type Passo, type Respostas } from '@/dados/regras/checkup';
 import { ehReserva } from '@/dados/regras/caminho';
-import { minimaDe, simular } from '@/dados/regras/dividas';
+import { porMesDaRota, simular } from '@/dados/regras/dividas';
 import { gruposDeParcelas } from '@/dados/regras/parcelas';
 import { brl, mesChave } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
@@ -53,7 +53,7 @@ export default function PaginaCheckup() {
   const temPlano = !!dados.planoDinheiro?.l && Object.keys(dados.planoDinheiro.l).length > 0;
   const k = mesChave();
   const temParcelas = useMemo(() => gruposDeParcelas(dados.gastos, eu ?? '', k).length > 0, [dados.gastos, eu, k]);
-  const porMes = Math.max(Number(coach.porMes) || 0, Math.ceil(dividas.reduce((t, d) => t + minimaDe(d), 0)));
+  const porMes = dividas.length ? porMesDaRota(dividas, coach.porMes) : 0;
   const rota = useMemo(() => (dividas.length ? simular(dividas, porMes, coach.ordem === 'menor' ? 'menor' : 'juros') : null), [dividas, porMes, coach.ordem]);
 
   if (gratis)

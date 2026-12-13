@@ -449,11 +449,6 @@
   }
  },
  "janelas": {
-  "src/components/casa/AtalhosDaCasa.tsx#EscolherAtalhos": {
-   "funcionalidades": [
-    "P-ATALHOS-CASA"
-   ]
-  },
   "src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao": {
    "funcionalidades": [
     "P-ATALHOS-PESSOAL",
@@ -2876,6 +2871,10 @@
   }
  },
  "arquivos": {
+  "__tests__/abrir-link.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3404,6 +3403,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pessoal-pente-fino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pessoal-seda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3449,6 +3452,10 @@
    "justificativa": "Teste"
   },
   "__tests__/presente-acabando.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/presente-plus.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4348,12 +4355,6 @@
    "modulo": "auth",
    "soPeloModulo": true
   },
-  "src/components/casa/AtalhosDaCasa.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "P-ATALHOS-CASA"
-   ]
-  },
   "src/components/casa/AvatarCasa.tsx": {
    "modulo": "casa",
    "soPeloModulo": true
@@ -4361,16 +4362,6 @@
   "src/components/casa/CapaDaSemana.tsx": {
    "modulo": "casa",
    "soPeloModulo": true
-  },
-  "src/components/casa/CartaoDaCasa.tsx": {
-   "modulo": "casa",
-   "soPeloModulo": true
-  },
-  "src/components/casa/CartaoDaLiga.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "gamificacao.liga"
-   ]
   },
   "src/components/casa/ConvidarAgora.tsx": {
    "modulo": "casa",
@@ -4455,12 +4446,6 @@
    ]
   },
   "src/components/casa/Mural.tsx": {
-   "modulo": "casa",
-   "funcionalidades": [
-    "casa.mural"
-   ]
-  },
-  "src/components/casa/MuralNaCasa.tsx": {
    "modulo": "casa",
    "funcionalidades": [
     "casa.mural"
@@ -4962,6 +4947,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "habitos.seda"
+   ]
+  },
+  "src/components/eu/FeitoDoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/FimDoPresente.tsx": {
@@ -6180,7 +6171,6 @@
   "src/dados/regras/atalhosDaCasa.ts": {
    "modulo": "casa",
    "funcionalidades": [
-    "P-ATALHOS-CASA",
     "personalizacao.atalhos"
    ]
   },
@@ -6853,6 +6843,12 @@
     "plus.video"
    ]
   },
+  "src/dados/regras/presentePlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/projetos.ts": {
    "modulo": "projetos",
    "funcionalidades": [
@@ -7047,6 +7043,12 @@
     "sync.versao"
    ]
   },
+  "src/lib/abrirLink.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
   "src/lib/caminho.ts": {
    "modulo": "shell",
    "funcionalidades": [
@@ -7182,8 +7184,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 136,
-   "ligados": 118,
+   "total": 135,
+   "ligados": 117,
    "justificados": 18,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -7203,10 +7205,10 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 772,
+   "total": 774,
    "ligados": 493,
-   "justificados": 207,
-   "soPeloModulo": 72,
+   "justificados": 210,
+   "soPeloModulo": 71,
    "semClassificacao": 0
   }
  }

@@ -102,9 +102,10 @@ export function LinhaPlus({ titulo, motivo }: { titulo: string; motivo: string }
 /* no lugar de uma tela inteira de análise */
 export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: string; motivo: string }) {
   const [aberta, setAberta] = useState(false);
+  const convite = useTextoDoConvite(); // o presente quando ainda está livre, como todo convite (DEC-M-163)
   return (
     <>
-      <Vazio icone={ChartColumn} titulo={titulo} texto={texto} botao={{ titulo: 'Ver o Homya Plus', aoTocar: () => setAberta(true) }} />
+      <Vazio icone={ChartColumn} titulo={titulo} texto={texto} botao={{ titulo: convite, aoTocar: () => setAberta(true) }} />
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </>
   );
@@ -140,7 +141,8 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
         </View>
         <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />
       </View>
-      <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+      {/* a página do Plus abre por esta prévia, com os dados da pessoa (DEC-M-163) */}
+      <JanelaPlanos aberta={aberta} motivo={motivo} tocou={titulo} previa={<DentroDaPrevia.Provider value>{children}</DentroDaPrevia.Provider>} aoFechar={() => setAberta(false)} />
     </View>
   );
 }

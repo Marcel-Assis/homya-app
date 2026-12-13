@@ -5,7 +5,8 @@ import { useCallback, useMemo } from 'react';
 
 import { useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from './dados';
-import { diasNoMes, hojeStr, mesChave } from '@/lib/datas';
+import { diasNoMes, hojeStr, mesChave, somarMeses } from '@/lib/datas';
+import { carroDe, carroVence, historico, itensDo, logs, valorDoItem } from './regras/carro';
 import { useDadosDinheiro } from './dinheiro';
 import { aPagarDoMes, mesDinheiro, paga } from './regras/dinheiro';
 import { vencimento } from './regras/hoje';
@@ -324,6 +325,16 @@ export function useCalendario() {
       somar(c, P && P.soma ? P.por[eu ?? ''] || 0 : paga(p) && p!.paid_by === eu ? Number(p!.amount) : 0);
     });
     movs.push(...saida.values());
+    /* o mercado e o carro também saem do seu dinheiro (Gus 13/12/2026): as compras do mercado que você fez, no dia delas; o carro
+       que você pagou (abastecimento e manutenção) e a manutenção que vence no mês, que já conta em Falta pagar */
+    const fim = somarMeses(k, 1);
+    for (const p of d.idas) if (p.created_by === eu && p.purchased_on >= k && p.purchased_on < fim && Number(p.total) > 0) movs.push({ dia: p.purchased_on.slice(0, 10), nome: p.store || 'Mercado', v: -centavos(Number(p.total)) });
+    const car = carroDe(d.carros);
+    if (car && (!car.private || car.created_by === eu)) {
+      for (const l of logs(car, d.abastecimentos)) if ((l.paid_by || l.created_by) === eu && l.on_day >= k && l.on_day < fim) movs.push({ dia: l.on_day.slice(0, 10), nome: l.fuel === 'k' ? 'Recarga' : 'Abastecimento', v: -centavos(Number(l.amount)) });
+      for (const it of itensDo(car, d.itensCarro)) for (const h of historico(it)) if (h.by === eu && h.d >= k && h.d < fim && Number(h.v) > 0) movs.push({ dia: String(h.d).slice(0, 10), nome: it.title || car.name || 'Carro', v: -centavos(Number(h.v)) });
+      for (const x of carroVence(d.carros, d.abastecimentos, d.itensCarro, k, hoje, () => true)) if (valorDoItem(x.it) > 0) movs.push({ dia: x.vence, nome: x.it.title, v: -centavos(valorDoItem(x.it)) });
+    }
     const dias = diaADia(k, movs, diasNoMes(k));
     return { k, dias, aperta: diaQueAperta(dias), temEntrada: movs.some(m => m.v > 0) };
   }, [fontes, d, k, eu, hoje, varios]);
