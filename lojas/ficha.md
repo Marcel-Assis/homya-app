@@ -116,7 +116,11 @@ O que o Homya guarda está em https://homya.app/privacidade (`public/privacidade
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
-- **Prints**: iPhone 6,9" (1320 × 2868) e Android (1080 × 1920 ou maior), de 3 a 8 cada, na Homya Seda (escuro, a cor verde), na ordem:
-  Hoje, Finanças (o mês e quem paga), Casa (tarefas que se revezam), Compras, Pessoal. Tirar depois que a Seda chegar a todas as telas,
-  com uma frase curta no alto de cada um, e só com o ok do Gus ou do Marcel.
+- **Prints** (Gus 13/12/2026, DEC-M-140, v3 aprovada): iPhone 6,9" (1320 × 2868) e Android (1080 × 1920), os 8 na Homya Seda (escuro, verde),
+  em `project-files/vender-pelo-que-se-conecta/v3` (fonte HTML em `fonte/`). O diferencial é "uma coisa ajuda a outra", dito para quem nunca viu o app,
+  com contas, tarefas e o dinheiro do mês na frente. Na ordem, com o título de cada um:
+  1. "A casa toda num app só." (quatro perguntas: Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?)
+  2. "Pagou? A casa fica sabendo." 3. "Quanto sobra no mês? Você vê na hora." 4. "De quem é a vez da louça? O app sabe."
+  5. "Fez a compra? Ela já entra no mês." 6. "O jantar da semana vira a lista." 7. "Abra o app e veja o seu dia." 8. "Peça como numa conversa." (selo Plus)
+  As telas dentro dos prints são desenhos na Seda com dados de exemplo; mudou uma tela de um jeito que o print mente, refaça o print.
 - **Roteiro do envio**: [docs/product/lancamento-lojas.md](../docs/product/lancamento-lojas.md).

@@ -1,74 +1,49 @@
-/* Os dois cartões do alto da 1ª tela da entrada (Gus 12/12/2026 11:42, print v1-abertura; "vender o Plus com a Finanças"): o que
-   todo mundo ganha (a conta paga que a casa toda fica sabendo) e o que o Plus faz com o dinheiro (o Seu plano com o mês em que a
-   pessoa fica livre das dívidas, a marca Plus ao lado). São figuras: o leitor de tela lê uma frase só e o toque não faz nada.
-   Cartões sólidos e levemente tortos, como dois bilhetes; com menos movimento, ficam retos. */
+/* O alto da 1ª tela da entrada: quatro perguntas do dia a dia de quem mora junto, cada uma com a resposta numa linha
+   (Gus 13/12/2026, DEC-M-140, print v3 entrada-a-primeira-tela; thread "Vender o Homya pelo que se conecta"). O diferencial do
+   Homya é que uma coisa ajuda a outra, dito para quem nunca viu o app: contas, tarefas e o dinheiro do mês primeiro (os pontos
+   mais fortes), o cardápio por último. É uma figura: o leitor de tela lê uma frase só e o toque não faz nada.
+   Antes (12/12, DEC-M-117): dois cartões tortos, a luz paga e o Seu plano com o mês livre das dívidas. */
 import { StyleSheet, Text, View } from 'react-native';
+import { Bell, Repeat, Utensils, Wallet, type LucideIcon } from 'lucide-react-native';
 
-import { Anel, useMenosMovimento } from '@/components/ui';
-import { Check } from 'lucide-react-native';
-
-import { CartaoVidro, Pilula } from '@/components/ui/Seda';
-import { corDoTipo } from '@/dados/regras/hojeSeda';
-import { tipoDaConta } from '@/dados/regras/plano';
 import { useSeda } from '@/tema/TemaProvider';
-import { ESPACO_SEDA } from '@/tema/seda';
+import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
+export const PERGUNTAS_DA_ENTRADA: [LucideIcon, string, string][] = [
+  [Bell, 'Alguém pagou a luz?', 'Todo mundo da casa recebe o aviso.'],
+  [Repeat, 'De quem é a vez da louça?', 'O app reveza e lembra cada um.'],
+  [Wallet, 'Quanto sobra no mês?', 'A compra do mercado já entra na conta.'],
+  [Utensils, 'O que tem pro jantar?', 'As receitas da semana viram a lista.'],
+];
+
 export function CartoesDaEntrada() {
   const { cores } = useSeda();
-  const menos = useMenosMovimento();
+  const frase = PERGUNTAS_DA_ENTRADA.map(([, p, r]) => `${p} ${r}`).join(' ');
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel="Exemplo: a luz foi paga e a casa toda ficou sabendo. E, no Plus, o seu plano mostra em que mês você fica livre das dívidas."
-      style={s.pilha}>
-      <View style={[s.um, !menos && { transform: [{ rotate: '-2deg' }] }]}>
-        <CartaoVidro solido>
-          {/* a conta paga: a faixa na cor do tipo, o nome e quem pagou, e o check cheio à direita (como nas listas da Seda) */}
-          <View style={s.linha}>
-            <View style={[s.faixa, { backgroundColor: cores[corDoTipo(tipoDaConta('Luz'))] }]} />
-            <View style={s.texto}>
-              <Text style={[s.nome, { color: cores.texto }]}>Luz · R$ 180</Text>
-              <Text style={[s.sub, { color: cores['texto-suave'] }]}>Ana pagou agora</Text>
-            </View>
-            <View style={[s.check, { backgroundColor: cores.ok }]}>
-              <Check size={tam(16)} color={cores['acao-texto']} strokeWidth={3} />
-            </View>
+    <View accessible accessibilityRole="image" accessibilityLabel={frase} style={s.pilha}>
+      {PERGUNTAS_DA_ENTRADA.map(([Icone, pergunta, resposta]) => (
+        <View key={pergunta} style={[s.cartao, { backgroundColor: cores.superficie, borderColor: cores.borda, borderTopColor: cores.brilho }]}>
+          <View style={[s.bola, { backgroundColor: cores['ok-fundo'], borderColor: cores.ok }]}>
+            <Icone size={tam(19)} color={cores.ok} strokeWidth={2} />
           </View>
-        </CartaoVidro>
-      </View>
-      <View style={[s.dois, !menos && { transform: [{ rotate: '1.5deg' }] }]}>
-        <CartaoVidro solido>
-          <View style={s.linha}>
-            <Anel pct={0.38} meio="38%" rotulo="38% das dívidas pagas" />
-            <View style={s.texto}>
-              <View style={s.alto}>
-                <Text style={[s.rot, { color: cores['texto-suave'] }]}>SEU PLANO</Text>
-                <Pilula tom="ok">Plus</Pilula>
-              </View>
-              <Text style={[s.grande, { color: cores.texto }]}>Livre das dívidas em maio de 2027</Text>
-              <Text style={[s.sub, { color: cores['texto-suave'] }]}>pagando R$ 750 por mês, na ordem certa</Text>
-            </View>
+          <View style={s.texto}>
+            <Text style={[s.pergunta, { color: cores.texto }]}>{pergunta}</Text>
+            <Text style={[s.resposta, { color: cores['texto-suave'] }]}>{resposta}</Text>
           </View>
-        </CartaoVidro>
-      </View>
+        </View>
+      ))}
     </View>
   );
 }
 
 const s = StyleSheet.create({
   pilha: { gap: ESPACO_SEDA[2] },
-  um: { marginRight: 18, marginLeft: 4 },
-  dois: { marginLeft: 20, marginRight: 2 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  /* como o CartaoVidro sólido, mas mais baixo: as quatro cabem acima dos botões num celular pequeno */
+  cartao: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], borderRadius: RAIO_SEDA.cartao, borderWidth: 1, padding: ESPACO_SEDA[3] },
+  bola: { width: 38, height: 38, borderRadius: 19, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   texto: { flex: 1, gap: 2 },
-  faixa: { width: 4, alignSelf: 'stretch', borderRadius: 2, minHeight: 36 },
-  nome: { fontFamily: FONTE.semi, fontSize: tam(16) },
-  check: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  alto: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rot: { fontFamily: FONTE.media, fontSize: tam(12), letterSpacing: 1.5 },
-  grande: { fontFamily: FONTE.semi, fontSize: tam(18), lineHeight: tam(23) },
-  sub: { fontFamily: FONTE.regular, fontSize: tam(14), lineHeight: tam(19) },
+  pergunta: { fontFamily: FONTE.semi, fontSize: tam(16), lineHeight: tam(21) },
+  resposta: { fontFamily: FONTE.regular, fontSize: tam(14), lineHeight: tam(19) },
 });

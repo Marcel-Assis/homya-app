@@ -17,7 +17,10 @@
    1ª das 3 telas: "Adeus cobrança no grupo da casa", o que o Homya faz numa frase, Apple, Google, e-mail e "Entrar com o código"
    (o código fica guardado até as boas-vindas, que já abrem em "entrar na casa").
    Vender o Plus com a Finanças (Gus 12/12/2026 11:42, print v1-abertura): no alto, dois cartões de exemplo (a luz paga e o Seu plano com o
-   mês livre das dívidas, marcado Plus; CartoesDaEntrada) e, na frase de baixo, o dinheiro do mês com um plano. */
+   mês livre das dívidas, marcado Plus; CartoesDaEntrada) e, na frase de baixo, o dinheiro do mês com um plano.
+   Vender o Homya pelo que se conecta (Gus 13/12/2026, DEC-M-140, print v3 entrada-a-primeira-tela): no alto, quatro perguntas do dia a
+   dia com a resposta (CartoesDaEntrada: a luz paga, a vez da louça, quanto sobra no mês, o jantar que vira a lista); o título volta a ser
+   a linha da marca, "A casa em ordem. A cabeça mais leve.", e a frase diz o que o app faz para quem nunca o viu. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
@@ -183,12 +186,15 @@ export default function Entrar() {
             </View>
             <View className="min-h-8 flex-1" />
             <MarcaHomya />
-            {/* a 1ª das 3 telas da entrada (print e1-entrada-1): a dor que o Homya resolve, numa frase */}
+            {/* a 1ª das 3 telas da entrada (DEC-M-140, print v3): a linha da marca e o que o Homya faz, para quem nunca viu o app */}
             <Texto estilo="chamada" className="mt-6" accessibilityRole="header">
-              Adeus cobrança no grupo da casa
+              A casa em ordem.{'\n'}
+              <Texto estilo="chamada" tom="suave">
+                A cabeça mais leve.
+              </Texto>
             </Texto>
             <Texto estilo="corpo" tom="suave" className="mt-3">
-              Contas, tarefas e compras de quem mora junto. E o dinheiro do mês com um plano, até sair das dívidas.
+              Um app para quem mora junto organizar as contas, as tarefas e as compras. O que um anota, o outro já vê.
             </Texto>
           </View>
         ) : (
