@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (190 arquivos, 18351 linhas)
+## Código (190 arquivos, 18374 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -31,8 +31,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/fila.test.ts` | 381 | Regras da fila de gravação: |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/contexto.test.ts` | 296 | As ferramentas de contexto (scripts/contexto): |  |
+| `__tests__/mcp-novidades.test.ts` | 277 | As novidades de 13/12/2026 no conector e na Mya (thread "Pôr as novidades no conector e na Mya"): |  |
 | `__tests__/widgets.test.ts` | 255 | Os widgets da tela inicial: |  |
-| `__tests__/mcp-novidades.test.ts` | 254 | As novidades de 13/12/2026 no conector e na Mya (thread "Pôr as novidades no conector e na Mya"): |  |
 | `__tests__/chat-pedido.test.ts` | 245 | O pedido por frase (Peça ao Homya, 04/12/2026): |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |

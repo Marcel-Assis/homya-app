@@ -251,3 +251,26 @@ describe('a Mya com os blocos do conector', () => {
     expect(C.resumoDaProposta('fazer_junto', { acao: 'convidar', com: 'Ana' }, 'Água')).toBe('Chamar Ana para fazer "Água" junto');
   });
 });
+
+describe('achados da revisão do PR 491', () => {
+  test('o Desfazer de mudar_renda devolve as partes que a mudança tirou', async () => {
+    const partes = [{ id: 's', nome: 'Salário', jeito: 'partes', partes: [{ dia: 5, v: 2000 }, { dia: 20, v: 1500 }] }];
+    const b = bancoFalso({ incomes: [{ household_id: CASA, user_id: EU, amount: 3500, shared: false, months: {}, currency: null, sources: partes }], h2_registro: [] });
+    await E.chamar(ctx(b), 'mudar_renda', { valor: 4000, confirmado: true });
+    expect(b.tabelas.incomes[0].sources).toBeNull();
+    const r = await E.chamar(ctx(b), 'mudar_renda', { valor: 3500, casa_ve: false, _partes: partes, confirmado: true });
+    expect(txt(r)).not.toContain('saíram');
+    expect(b.tabelas.incomes[0]).toMatchObject({ amount: 3500, sources: partes });
+  });
+  test('trocar_lista aprovada no cartão da Mya troca de verdade, sem a prévia do código', async () => {
+    const itens = ['Arroz', 'Feijão', 'Café'].map((t, i) => ({ id: `i${i}`, household_id: CASA, title: t, quantity: null, checked: false }));
+    const b = bancoFalso({ shopping_items: itens, h2_registro: [] }, { h2_trocar_lista: (x: Linha) => ({ data: { tirados: x.p_sai.length, postos: 0 }, error: null }) });
+    const r = await N.chamarNaMya(ctx(b), 'trocar_lista', { acao: 'limpar', confirmado: true });
+    expect(r.structuredContent?.previa).not.toBe(true);
+    expect(b.rpcLog.find(x => x.nome === 'h2_trocar_lista')?.args.p_sai).toEqual(['i0', 'i1', 'i2']);
+    // sem o cartão (o conector), a troca em massa ainda pede o código
+    const b2 = bancoFalso({ shopping_items: itens.map(x => ({ ...x })), h2_registro: [] }, { h2_trocar_lista: () => ({ data: {}, error: null }) });
+    const r2 = await N.executar(ctx(b2), 'trocar_lista', { acao: 'limpar', confirmado: true });
+    expect(r2.structuredContent?.previa).toBe(true);
+  });
+});

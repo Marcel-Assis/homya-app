@@ -460,7 +460,8 @@ export function lerItensNovos(v: unknown): { nome: string; quantidade: string | 
   return out;
 }
 
-async function trocarLista(c: Ctx, a: Json): Promise<Resultado> {
+/** `cartao`: veio do cartão aprovado na Mya (a aprovação é a confirmação da troca inteira, sem o código da prévia). */
+async function trocarLista(c: Ctx, a: Json, cartao = false): Promise<Resultado> {
   const acao = a.acao;
   if (acao !== "limpar" && acao !== "limpar_comprados" && acao !== "substituir") return texto("acao: limpar, limpar_comprados ou substituir.", true) as Resultado;
   const pedida = typeof a.lista === "string" ? a.lista.trim().slice(0, 40) : "";
@@ -488,7 +489,7 @@ async function trocarLista(c: Ctx, a: Json): Promise<Resultado> {
   } else plano = { sai: atuais, entra: [], muda: [] };
   if (!plano.sai.length && !plano.entra.length && !plano.muda.length) return texto(`A lista "${nomeLista}" já está assim: nada mudou.`) as Resultado;
   const o_que = [nomeLista, acao, plano.sai.map(x => x.id).sort(), plano.entra.map(x => x.nome)];
-  if (plano.sai.length >= LIMITE_EM_MASSA && !(await codigoConfere(c, o_que, a.codigo_confirmacao))) {
+  if (plano.sai.length >= LIMITE_EM_MASSA && !cartao && !(await codigoConfere(c, o_que, a.codigo_confirmacao))) {
     const codigo = await codigoDe(c, o_que);
     return dados(
       `Prévia (nada foi feito ainda) da lista "${nomeLista}": saem ${plano.sai.length} (${plano.sai.slice(0, 30).map(x => x.nome).join(", ")}${plano.sai.length > 30 ? "…" : ""})` +
@@ -596,7 +597,8 @@ export const BLOCOS_DO_CONECTOR_NA_MYA: Ferramenta[] = [...FERRAMENTAS_PESSOAL, 
 /** Lê ou aplica um bloco no chat da Mya: o dos módulos, trocar_lista, ver_registro ou o de blocos.ts (sem a camada do conector). */
 export async function chamarNaMya(c: Ctx, nome: string, a: Json): Promise<Resultado> {
   if (FORA_DA_MYA.has(nome)) return texto("Bloco desconhecido.", true) as Resultado;
-  if (nome === "trocar_lista") return await trocarLista(c, a);
+  // só o cartão aprovado chega aqui com confirmado (a IA do chat só propõe o que muda): ele vale como o sim da prévia em massa
+  if (nome === "trocar_lista") return await trocarLista(c, a, a.confirmado === true);
   if (nome === "ver_registro") return await verRegistro(c, a);
   return ((await chamarPessoal(c, nome, a)) ?? (await chamarCasa(c, nome, a)) ?? (await chamar(c, nome, a))) as Resultado;
 }

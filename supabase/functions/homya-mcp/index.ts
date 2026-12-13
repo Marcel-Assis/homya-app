@@ -401,8 +401,11 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return Object.keys(volta).length > 2 ? { bloco: "editar_gasto", args: volta } : null;
     }
     case "mudar_renda": {
-      const { data: r } = await c.db.from("incomes").select("amount,shared").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
-      return r && Number(r.amount) > 0 ? { bloco: "mudar_renda", args: { valor: Number(r.amount), casa_ve: !!r.shared, confirmado: true } } : null;
+      const { data: r } = await c.db.from("incomes").select("amount,shared,sources").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
+      // as partes da renda voltam junto (mudar o total as tira, v217); _partes é só do Desfazer, a IA não vê
+      return r && Number(r.amount) > 0
+        ? { bloco: "mudar_renda", args: { valor: Number(r.amount), casa_ve: !!r.shared, ...(Array.isArray(r.sources) ? { _partes: r.sources } : {}), confirmado: true } }
+        : null;
     }
     case "anotar_entrada": return criado("apagar_entrada", "entrada_id");
     case "editar_entrada": case "apagar_entrada": {

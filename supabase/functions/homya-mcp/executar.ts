@@ -1019,10 +1019,12 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
       const { data: antes } = await c.db.from("incomes").select("amount,shared,months,currency,sources").eq("household_id", c.casa).eq("user_id", c.eu).maybeSingle();
       // a renda em dólar ou euro fica no app: a IA fala em reais e não grava reais numa renda de outra moeda
       if (antes?.currency && antes.currency !== "BRL") return texto(`A sua renda está em ${antes.currency}: mude em Finanças › Entradas, no app.`, true);
-      const tirouPartes = !!antes?.sources && Number(antes.amount) !== r.valor;
+      // o Desfazer devolve as partes que a mudança tirou (_partes, só do caminho de volta; o banco confere o tamanho)
+      const voltaPartes = Array.isArray(a._partes) && a._partes.length <= 12 ? a._partes : null;
+      const tirouPartes = !voltaPartes && !!antes?.sources && Number(antes.amount) !== r.valor;
       const linha = { household_id: c.casa, user_id: c.eu, amount: r.valor, shared: r.casaVe ?? antes?.shared ?? false, months: antes?.months ?? {}, currency: antes?.currency ?? null, updated_at: new Date().toISOString(),
         // a renda em partes (v217): mudar o total tira as partes, como o salvarRenda do app (senão o total e as partes discordam)
-        ...(tirouPartes ? { sources: null } : {}) };
+        ...(voltaPartes ? { sources: voltaPartes } : tirouPartes ? { sources: null } : {}) };
       const { error } = await c.db.from("incomes").upsert(linha, { onConflict: "household_id,user_id" });
       if (error) return texto("O Homya recusou mudar a renda.", true);
       await registrar(c, nome, `Mudou a renda para ${moeda(r.valor, null)}`, "incomes");
