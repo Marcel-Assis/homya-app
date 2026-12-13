@@ -377,7 +377,7 @@ funcionalidades:
       evidencia: src/dados/regras/cardapio.ts#custoDaReceita
     - regra: As kcal da porção saem dos alimentos que a dieta conhece quando o que vai diz quanto; a pessoa pode escrever outro número.
       evidencia: src/dados/regras/cardapio.ts#kcalPelosIngredientes
-    - regra: '"Comi isto" escolhe ½, 1, 1½ ou 2 porções e anota no "fora do plano" de hoje da dieta da pessoa (até 10 por dia); sem dieta, leva ao Pessoal.'
+    - regra: '"Comi isto" escolhe ½, 1, 1½ ou 2 porções, ou quantos gramas (quando o peso da porção é conhecido), e anota kcal, proteína, carboidrato e gordura no "fora do plano" de hoje da dieta da pessoa (até 10 por dia), contados pelos alimentos da dieta (embalagem comum, como 1 creme de leite = 200 g; sem quantidade, a porção comum de cada pessoa); o que o app não conhece aparece em "Sem contar". Sem dieta, leva ao Pessoal (Gus 13/12).'
       evidencia: src/dados/cardapio.ts#useCardapio.comiIsto
     - regra: Apagar a receita deixa os dias do cardápio com o nome do prato; o Desfazer devolve a receita e a ligação.
       evidencia: src/dados/cardapio.ts#useCardapio.excluirReceita

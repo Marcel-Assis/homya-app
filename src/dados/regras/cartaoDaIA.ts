@@ -435,10 +435,10 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         urgencia: 45,
         titulo: 'Agende com a Mya',
         fato: `${carro.i.title} do carro vence ${carro.vence <= hoje ? 'agora' : 'nas próximas semanas'}.`,
-        oferta: 'A Mya marca num dia livre e põe o gasto na previsão do mês.',
+        oferta: 'A Mya marca num dia livre da sua agenda.',
         botao: 'Marcar',
         pergunta: `${carro.i.title} do carro está vencendo. Quer que eu marque?`,
-        pedido: `${carro.i.title} do carro está vencendo. Marca num dia livre e põe o gasto na previsão`,
+        pedido: `${carro.i.title} do carro está vencendo. Marca um dia livre para eu levar`,
       });
     /* muita tarefa sem hora */
     const semHora = doDiaTodo.filter(t => !t.due_time);
@@ -523,10 +523,10 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           urgencia: 80,
           titulo: 'Planeje com a Mya',
           fato: `Vocês têm ${filmes.length} filmes para assistir.`,
-          oferta: 'A Mya escolhe um que combina com todo mundo e marca a sessão no fim de semana.',
-          botao: 'Marcar sessão',
+          oferta: 'A Mya escolhe um que combina com todo mundo e põe na agenda do fim de semana.',
+          botao: 'Escolher filme',
           pergunta: 'Quer que eu escolha um filme para o fim de semana?',
-          pedido: 'Escolhe um dos nossos filmes para assistir e marca a sessão no fim de semana',
+          pedido: 'Escolhe um dos nossos filmes para assistir e põe na agenda do fim de semana',
         });
     }
     /* o cômodo que nenhuma tarefa fixa cuida */
@@ -722,11 +722,11 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           id: `co-verba-${mes}`,
           urgencia: 15,
           titulo: 'Ajuste com a Mya',
-          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% da verba do mês.`,
+          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% do limite do mês.`,
           oferta: 'A Mya deixa na lista só o que precisa agora, para caber no que sobrou.',
           botao: 'Ajustar a lista',
-          pergunta: 'O mercado está perto da verba. Quer ajustar a lista?',
-          pedido: 'O mercado está quase na verba do mês. Ajusta a lista para caber no que sobrou',
+          pergunta: 'O mercado está perto do limite. Quer ajustar a lista?',
+          pedido: 'O mercado está quase no limite do mês. Ajusta a lista para caber no que sobrou',
         });
     }
     /* o carrinho que ficou sem fechar */
