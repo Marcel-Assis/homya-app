@@ -77,6 +77,19 @@ export const pratoDe = (pratos: Prato[], dia: string, meal: TipoRefeicao) =>
 export const pratosDeHoje = (pratos: Prato[], hoje: string) =>
   REFEICOES.map(([meal]) => pratoDe(pratos, hoje, meal)).filter((p): p is Prato => !!p);
 
+/* a refeição da dieta com o mesmo nome do prato de hoje ("Jantar" às 20h e "Jantar: Strogonoff") vira uma linha só no Hoje (Gus
+   13/12/2026: "por que tem duas linhas? quero só uma"): devolve, para cada linha da dieta, o prato que se junta a ela */
+const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+export function juntarComADieta<T extends { id: string; titulo: string }>(pratos: Prato[], refeicoes: T[]): Map<string, Prato> {
+  const junto = new Map<string, Prato>(),
+    usados = new Set<string>();
+  for (const r of refeicoes) {
+    const p = pratos.find(x => !usados.has(x.id) && semAcento(NOME_REFEICAO[x.meal]) === semAcento(r.titulo));
+    if (p) junto.set(r.id, p), usados.add(p.id);
+  }
+  return junto;
+}
+
 /* ---------- o que vai: o nome do produto e a quantidade de cada linha ---------- */
 /* as medidas de cozinha e as embalagens que ficam na quantidade, não no nome: "1 vidro de champignon" é champignon, "2 dentes de alho" é alho */
 const MEDIDA_DE_COZINHA =

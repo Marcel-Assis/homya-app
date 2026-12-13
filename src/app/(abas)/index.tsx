@@ -22,6 +22,7 @@ import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { useCardapioDeHoje } from '@/components/compras/Cardapio';
+import { juntarComADieta } from '@/dados/regras/cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
@@ -194,6 +195,22 @@ export default function Hoje() {
   const dia_ = separarDoDia(ordemDaAgenda([...itens, ...feitos], agora));
   const agenda = dia_.agenda;
   const visiveis = verMais ? agenda : agenda.slice(0, ATE);
+  /* a refeição da dieta e o prato do cardápio de mesmo nome viram uma linha só (Gus 13/12/2026, DEC-M-169) */
+  const juntos = juntarComADieta(cardapio.pendentes, agenda.filter(i => i.tipo === 'refeicao'));
+  const soltos = cardapio.pendentes.filter(p => ![...juntos.values()].includes(p));
+  const linhaDoDia = (i: ItemHoje) => {
+    const p = juntos.get(i.id);
+    if (!p || i.tipo !== 'refeicao' || !ctxH) return linha(i);
+    return cardapio.linha(p, {
+      coluna: colunaDaHora(i.hora),
+      aoMarcar: () => {
+        const volta = cardapio.comer(p);
+        const L = [...refeicoesFeitas(i.g, ctxH), i.m];
+        const volta2 = definirDia(i.g, L.length, ctxH.hoje, null, { m: L });
+        aviso(`${p.title}: comeram`, { desfazer: () => (volta(), volta2?.()) });
+      },
+    });
+  };
   /* casa nova, sem nada criado: a agenda vira o primeiro passo (com os Primeiros passos à vista, eles já dão o rumo e não há dois botões) */
   const casaNova = !carregando && !passos && !dados.tarefas.length && !dados.conclusoes.length && !dados.contas.length && !dados.compromissos.length && !dia_.feitos.length && !dia_.atencao.length;
   /* amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora, como no dia de hoje (pente fino, 13/12/2026) */
@@ -395,7 +412,7 @@ export default function Hoje() {
           </Pressable>
         </View>
         {agenda.length ? (
-          visiveis.map(linha)
+          visiveis.map(linhaDoDia)
         ) : casaNova ? (
           /* casa nova: o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas); some ao criar a primeira coisa */
           <CartaoVidro>
@@ -407,13 +424,13 @@ export default function Hoje() {
               pedido="tirar o lixo toda terça"
             />
           </CartaoVidro>
-        ) : cardapio.pendentes.length ? null : (
+        ) : soltos.length ? null : (
           <Text style={[s.vazio, { color: cores['texto-suave'] }]}>
             {carregando ? 'Abrindo o seu dia…' : dia_.atencao.length || dia_.feitos.length ? 'Nada mais para hoje.' : 'Nada marcado para hoje.'}
           </Text>
         )}
         {/* o prato de hoje do cardápio (DEC-M-169): uma linha por refeição escolhida, que abre a receita; o cardápio segue em Compras */}
-        {cardapio.pendentes.map(cardapio.linha)}
+        {soltos.map(p => cardapio.linha(p))}
         {agenda.length > ATE ? (
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>

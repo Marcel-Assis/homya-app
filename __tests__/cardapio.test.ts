@@ -11,6 +11,7 @@ import {
   passosDe,
   pratoDe,
   pratosDeHoje,
+  juntarComADieta,
   refeicaoDaHora,
   resumoDaReceita,
   sabeDaCasa,
@@ -48,6 +49,14 @@ describe('a semana', () => {
     const ps = [prato('j', '2026-12-13'), prato('j2', '2026-12-13', { created_at: '2026-12-05T00:00:00Z' }), prato('a', '2026-12-13', { meal: 'almoco' }), prato('o', '2026-12-14')];
     expect(pratosDeHoje(ps, '2026-12-13').map(p => p.id)).toEqual(['a', 'j']);
     expect(pratosDeHoje(ps, '2026-12-15')).toEqual([]);
+  });
+  test('a refeição da dieta com o mesmo nome junta com o prato: uma linha só no Hoje', () => {
+    const ps = [prato('j', '2026-12-13'), prato('a', '2026-12-13', { meal: 'almoco' })];
+    const m = juntarComADieta(ps, [{ id: 'd1', titulo: 'Jantar' }, { id: 'd2', titulo: 'almoço' }, { id: 'd3', titulo: 'Lanche' }, { id: 'd4', titulo: 'Jantar' }]);
+    expect(m.get('d1')?.id).toBe('j');
+    expect(m.get('d2')?.id).toBe('a');
+    expect(m.has('d3')).toBe(false);
+    expect(m.has('d4')).toBe(false);
   });
 });
 

@@ -804,8 +804,8 @@ export function useResumoDoCardapio() {
 
 
 /* o prato de hoje no Hoje (Gus 13/12/2026, print receitas-no-hoje aprovado, DEC-M-169): o cardápio mora em Compras, mas o dia de
-   cozinhar é do Hoje. Uma linha por refeição escolhida para hoje, para todos da casa: "Jantar: Strogonoff", quem faz e quantos itens
-   faltam; o check marca que já comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje (não entra nas feitas, que contam o Seu
+   cozinhar é do Hoje. Uma linha por refeição escolhida para hoje, para todos da casa: "Jantar" e, embaixo, o prato, quem faz e quantos
+   itens faltam (com a refeição da dieta de mesmo nome, uma linha só); o check marca que já comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje (não entra nas feitas, que contam o Seu
    dia); o toque abre a receita. Sem prato, nada aparece. */
 export function useCardapioDeHoje() {
   const { dados, eu } = useDados();
@@ -817,31 +817,37 @@ export function useCardapioDeHoje() {
   const { cores } = useSeda();
   const hoje = hojeStr();
   const pratos = useMemo(() => pratosDeHoje(dados.pratos, hoje), [dados.pratos, hoje]);
-  const linha = (p: Prato) => {
+  /* junto com a refeição da dieta de mesmo nome: a hora dela na coluna e o check marca as duas (juntarComADieta) */
+  const linha = (p: Prato, junto?: { coluna: { semana: string; dia: string }; aoMarcar: () => void }) => {
     const r = p.recipe_id ? dados.receitas.find(x => x.id === p.recipe_id) : null;
     const falta = r && !p.eaten ? faltaDaReceita(r, casa).length : 0;
     const quem = p.cook ? nome(p.cook) : '';
     return (
       <LinhaAgenda
         key={`prato:${p.id}`}
-        semana=""
-        dia=""
-        figura={<ChefHat color={cores.texto} size={tam(22)} strokeWidth={2} />}
+        semana={junto?.coluna.semana ?? ''}
+        dia={junto?.coluna.dia ?? ''}
+        figura={junto ? undefined : <ChefHat color={cores.texto} size={tam(22)} strokeWidth={2} />}
         categoria="cat-compras"
-        nome={`${NOME_REFEICAO[p.meal]}: ${p.title}`}
-        detalhe={[quem ? `${quem} faz` : '', falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ') || undefined}
+        nome={NOME_REFEICAO[p.meal]}
+        detalhe={[p.title, quem ? `${quem} faz` : '', falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
         morador={p.cook ? { iniciais: iniciais(quem === 'Você' ? (dados.membros.find(m => m.user_id === eu)?.display_name ?? 'Você') : quem), n: n12(p.cook) } : undefined}
         feito={p.eaten}
-        aoMarcar={() => {
-          const volta = mudarPrato(p, { eaten: !p.eaten });
-          aviso(p.eaten ? 'Voltou para o cardápio' : `${p.title}: comeram`, { desfazer: volta });
-        }}
+        aoMarcar={
+          junto?.aoMarcar ??
+          (() => {
+            const volta = mudarPrato(p, { eaten: !p.eaten });
+            aviso(p.eaten ? 'Voltou para o cardápio' : `${p.title}: comeram`, { desfazer: volta });
+          })
+        }
         aoTocar={() => (r ? router.push({ pathname: '/compras/cardapio/[id]', params: { id: r.id } }) : router.push('/compras/cardapio'))}
         rotuloTocar={r ? `Abrir a receita ${r.title}` : 'Abrir o cardápio da semana'}
       />
     );
   };
-  return { pendentes: pratos.filter(p => !p.eaten), linha };
+  /* marcar que comeram, sem aviso: quem junta com a dieta mostra um aviso só, com o Desfazer das duas */
+  const comer = (p: Prato) => mudarPrato(p, { eaten: true });
+  return { pendentes: pratos.filter(p => !p.eaten), linha, comer };
 }
 
 const s = StyleSheet.create({
