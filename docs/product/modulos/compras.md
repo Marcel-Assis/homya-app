@@ -7,7 +7,7 @@ Palavras que levam aqui: compras, compra, lista, mercado, supermercado, carrinho
 ## Notas (escritas à mão)
 
 <!-- manual -->
-- Cardápio da semana (DEC-M-130 a DEC-M-133, v228): mora em Compras porque o que produz é a lista do mercado; nada de catálogo de receitas nem fotos. "Tem em casa" é um palpite (Em casa, compras dos últimos 10 dias, básicos): por isso a marca se troca com um toque na receita. O custo só aparece com preço de todo o que vai, para não enganar. "Comi isto" grava no "fora do plano" da dieta (sem tabela nova). A Mya mexe pelos blocos salvar_receita e por_no_cardapio (Plus).
+- Cardápio da semana (DEC-M-130 a DEC-M-133, v228): mora em Compras porque o que produz é a lista do mercado; nada de catálogo de receitas nem fotos. "Tem em casa" é um palpite (Em casa, compras dos últimos 10 dias, básicos): por isso a marca se troca com um toque na receita. O custo só aparece com preço de todo o que vai, para não enganar. "Comi isto" grava no "fora do plano" da dieta (sem tabela nova). A Mya mexe pelos blocos salvar_receita e por_no_cardapio (Plus). O prato de hoje também aparece no Hoje numa linha que abre a receita (DEC-M-169); o cardápio continua só em Compras.
 <!-- /manual -->
 
 ## Funcionalidades (26)
@@ -77,6 +77,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao-verificado, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Mora em Compras porque o que produz é a lista do mercado; a linha de Mais do mercado mostra o prato de hoje e quantos itens faltam. (`compras.cardapio`; evidência: `src/components/compras/Cardapio.tsx#useResumoDoCardapio`)
+- O prato de hoje também aparece no Hoje, uma linha por refeição escolhida (na hora da refeição, 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, o prato e quantos ingredientes faltam, numa linha só; quem faz vai no rosto), para todos da casa; com a refeição da dieta de mesmo nome, uma linha só, na hora da dieta, e o check marca as duas; o check marca que comeram (e a linha sai do Hoje) e o toque abre a receita; sem prato, nada aparece (DEC-M-169). (`compras.cardapio`; evidência: `src/components/compras/Cardapio.tsx#useCardapioDeHoje`)
 - Cada linha do que vai fica "na lista" (sem riscar na lista), "tem em casa" (Em casa diz que tem, comprado nos últimos 10 dias ou básico, como sal e óleo) ou "falta"; o que Em casa diz que acabou falta. O fim do nome não conta ("creme de leite" não é "leite"). (`compras.cardapio`; evidência: `src/dados/regras/cardapio.ts#estadoDoIngrediente`)
 - O que falta para a semana soma só os pratos com receita, de hoje até 6 dias, que ainda não comeram, sem repetir o produto; "Pôr na lista" não repete o que já está. (`compras.cardapio`; evidência: `src/dados/regras/cardapio.ts#faltaDaSemana`)
 - Escolher o prato de um dia troca o que já estava naquela refeição; quem cozinha começa em quem escolheu; tudo com Desfazer e sem internet (pela fila). (`compras.cardapio`; evidência: `src/dados/cardapio.ts#useCardapio.escolherPrato`)
@@ -178,20 +179,20 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (43 arquivos, 8435 linhas)
+## Código (43 arquivos, 8511 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
-| `src/components/compras/Cardapio.tsx` | 833 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio |
+| `src/components/compras/Cardapio.tsx` | 883 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio, useCardapioDeHoje |
 | `src/app/(abas)/compras.tsx` | 526 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
 | `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
+| `src/dados/regras/cardapio.ts` | 348 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, HORA_DA_REFEICAO, lugarNaLista, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, pratosDeHoj… |
 | `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
-| `src/dados/regras/cardapio.ts` | 322 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, lerIngrediente, ehBasico, sabeDaCasa, estad… |
 | `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/app/(abas)/historico.tsx` | 282 | Histórico (Compras › Histórico e preços): | Historico |

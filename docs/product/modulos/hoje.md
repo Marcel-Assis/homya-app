@@ -7,6 +7,7 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 ## Notas (escritas à mão)
 
 <!-- manual -->
+- **O prato de hoje do cardápio** (DEC-M-169, 13/12/2026): o cardápio mora em Compras, mas o Hoje mostra uma linha por refeição escolhida para hoje (a hora da dieta ou a de costume da refeição, 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, o prato e quantos ingredientes faltam, numa linha só; quem faz vai no rosto), para todos da casa; com a refeição da dieta de mesmo nome vira uma linha só (juntarComADieta), na hora da dieta, e o check marca as duas; não entra na contagem do Seu dia (é da casa, não uma tarefa sua), e o check de "comeram" tira a linha do Hoje.
 - **Pente fino do Hoje** (13/12/2026): a refeição com horário marcada conta como feita no Seu dia (a barra não encolhe); Amanhã segue o Hoje (sem Finanças liberada, sem contas); na folha Fechar o dia, a conta que abre a janela de pagar fecha a folha antes (uma janela de cada vez), a contagem, a barra e o botão Amanhã são os mesmos do cartão; a linha Amanhã fica no alto também aberta, como a das feitas.
 - **Voltar todo dia** (Gus, 12/12/2026, DEC-M-127 e DEC-M-128; prints em `project-files/voltar-todo-dia`): abaixo do Seu dia, a linha **Desde ontem na casa** (`LinhaDaCasa`, some depois de vista; a última vez fica no aparelho) e, depois das 20h, o botão **Fechar o dia** (`FolhaFecharODia`): o que sobrou com o check e "Amanhã"; fechar passa as tarefas sem marcar para amanhã, grava o dia (`close_day`, v225) e o cartão vira **Dia fechado** com as barras completas e a frase da evolução (DEC-M-126). O aviso da noite abre a folha por `/?fechar=…`. **O que é de amanhã não se marca** no Hoje (Gus 12/12: "me confunde"), só abre. Regras em `src/dados/regras/voltar.ts`.
 - **O Hoje na Homya Seda** (Gus, 04/12/2026, DEC-M-020; prints aprovados em `homya-casa-visual/v13`, aplicado em 04/12). O Hoje mostra **só o dia**
@@ -92,13 +93,13 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (15 arquivos, 3088 linhas)
+## Código (15 arquivos, 3112 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 513 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 537 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
 | `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
@@ -152,7 +153,7 @@ Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
 - `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (12)
+## Decisões do proprietário (13)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -168,3 +169,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-M-066` Gus, 10/12/2026: Todas as abas seguem a mesma ordem: título, o cartão principal que responde uma pergunta, a ideia da IA numa linha, "Precisa de atenção" só quando há, a lista e "Mais de <aba>". A ação fica na própria linha e o que já foi feito ou pago fic… (thread "Redesenhar as telas do Homya" (projeto Homya), mensagem do Gus às 03:37Z ("todas as telas aprovadas"), prints em project-files/redesenho/etapa1 (1-hoje, 2-casa-v3, 3-compras, 4-financas-v3, 5-pessoal-v2, 5b-pessoal-registrar, 6-ia))
 - `DEC-M-092` Gus, 12/12/2026: O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cad… (thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial))
 - `DEC-M-128` Gus, 12/12/2026: Fechar o dia: às 21h (20h a 21h30, escolhível), só quando sobrou algo de hoje, um aviso abre a folha com o que sobrou (check e Amanhã); fechar passa as tarefas sem marcar para amanhã e o cartão vira Dia fechado com as barras completas. Dep… (thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã)
+- `DEC-M-169` Gus, 13/12/2026: O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje (na hora da refeição: 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, "St… (thread "Avaliar o lugar das receitas no app" (projeto Homya): pedido do Gus às 15:02Z ("Avaliar se o local atual das receitas está coerente"), recomendação "Compras + linha no Hoje" e print em project-files/receitas-no-hoje aprovado às 15:07Z ("perfeito"))
