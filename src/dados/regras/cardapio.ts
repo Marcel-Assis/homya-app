@@ -57,6 +57,15 @@ export function refeicaoDaHora(agora = new Date()): TipoRefeicao {
   return h < 10 ? 'cafe' : h < 15 ? 'almoco' : h < 17 ? 'lanche' : 'jantar';
 }
 
+/* a hora de cada refeição no Hoje, quando a dieta não diz outra (Gus 13/12/2026: "quero a hora" no lugar do chapéu) */
+export const HORA_DA_REFEICAO: Record<TipoRefeicao, string> = { cafe: '08:00', almoco: '12:00', lanche: '16:00', jantar: '20:00' };
+
+/* onde o prato entra na lista do dia: antes da primeira coisa com hora depois da dele (o atrasado fica no alto) */
+export function lugarNaLista(itens: { hora: string | null; estado: string }[], hora: string) {
+  const i = itens.findIndex(x => x.estado !== 'atrasado' && !!x.hora && x.hora.slice(0, 5) > hora);
+  return i < 0 ? itens.length : i;
+}
+
 /* os 7 dias a partir de hoje */
 export const diasDaSemana = (hoje: string) => Array.from({ length: 7 }, (_, i) => somarDias(hoje, i));
 const diaSemana = (d: string) => new Date(`${d}T12:00:00`).getDay();

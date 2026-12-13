@@ -37,6 +37,7 @@ import { useCardapio, useSabeDaCasa } from '@/dados/cardapio';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { iniciais } from '@/dados/regras/casaSeda';
+import { colunaDaHora } from '@/dados/regras/hojeSeda';
 import {
   custoDaReceita,
   diasDaSemana,
@@ -54,6 +55,7 @@ import {
   passosDe,
   pratoDe,
   pratosDeHoje,
+  HORA_DA_REFEICAO,
   TROCA_RECUSADA,
   REFEICOES,
   refeicaoDaHora,
@@ -804,8 +806,8 @@ export function useResumoDoCardapio() {
 
 
 /* o prato de hoje no Hoje (Gus 13/12/2026, print receitas-no-hoje aprovado, DEC-M-169): o cardápio mora em Compras, mas o dia de
-   cozinhar é do Hoje. Uma linha por refeição escolhida para hoje, para todos da casa: "Jantar" e, embaixo, o prato, quem faz e quantos
-   itens faltam (com a refeição da dieta de mesmo nome, uma linha só); o check marca que já comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje (não entra nas feitas, que contam o Seu
+   cozinhar é do Hoje. Uma linha por refeição escolhida para hoje, para todos da casa: a hora (a da dieta ou HORA_DA_REFEICAO),
+   "Jantar" e, embaixo, o prato e quantos itens faltam; quem faz vai no rosto (com a refeição da dieta de mesmo nome, uma linha só); o check marca que já comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje (não entra nas feitas, que contam o Seu
    dia); o toque abre a receita. Sem prato, nada aparece. */
 export function useCardapioDeHoje() {
   const { dados, eu } = useDados();
@@ -814,7 +816,6 @@ export function useCardapioDeHoje() {
   const { mudarPrato } = useCardapio();
   const aviso = useAviso();
   const router = useRouter();
-  const { cores } = useSeda();
   const hoje = hojeStr();
   const pratos = useMemo(() => pratosDeHoje(dados.pratos, hoje), [dados.pratos, hoje]);
   /* junto com a refeição da dieta de mesmo nome: a hora dela na coluna e o check marca as duas (juntarComADieta) */
@@ -825,12 +826,11 @@ export function useCardapioDeHoje() {
     return (
       <LinhaAgenda
         key={`prato:${p.id}`}
-        semana={junto?.coluna.semana ?? ''}
-        dia={junto?.coluna.dia ?? ''}
-        figura={junto ? undefined : <ChefHat color={cores.texto} size={tam(22)} strokeWidth={2} />}
+        semana={(junto?.coluna ?? colunaDaHora(HORA_DA_REFEICAO[p.meal])).semana}
+        dia={(junto?.coluna ?? colunaDaHora(HORA_DA_REFEICAO[p.meal])).dia}
         categoria="cat-compras"
         nome={NOME_REFEICAO[p.meal]}
-        detalhe={[p.title, quem ? `${quem} faz` : '', falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
+        detalhe={[p.title, falta ? `faltam ${n(falta, 'item', 'itens')}` : ''].filter(Boolean).join(' · ')}
         morador={p.cook ? { iniciais: iniciais(quem === 'Você' ? (dados.membros.find(m => m.user_id === eu)?.display_name ?? 'Você') : quem), n: n12(p.cook) } : undefined}
         feito={p.eaten}
         aoMarcar={

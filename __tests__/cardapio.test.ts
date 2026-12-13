@@ -12,6 +12,7 @@ import {
   pratoDe,
   pratosDeHoje,
   juntarComADieta,
+  lugarNaLista,
   refeicaoDaHora,
   resumoDaReceita,
   sabeDaCasa,
@@ -57,6 +58,12 @@ describe('a semana', () => {
     expect(m.get('d2')?.id).toBe('a');
     expect(m.has('d3')).toBe(false);
     expect(m.has('d4')).toBe(false);
+  });
+  test('o prato entra na lista do dia pela hora', () => {
+    const itens = [{ hora: '09:00', estado: 'atrasado' }, { hora: null, estado: 'normal' }, { hora: '15:30', estado: 'normal' }, { hora: '21:00', estado: 'normal' }];
+    expect(lugarNaLista(itens, '20:00')).toBe(3);
+    expect(lugarNaLista(itens, '22:00')).toBe(4);
+    expect(lugarNaLista([], '20:00')).toBe(0);
   });
 });
 

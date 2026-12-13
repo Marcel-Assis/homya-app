@@ -2312,7 +2312,7 @@ decisoes:
   datas:
   - 13/12/2026
   fonte: 'thread "Avaliar o lugar das receitas no app" (projeto Homya): pedido do Gus às 15:02Z ("Avaliar se o local atual das receitas está coerente"), recomendação "Compras + linha no Hoje" e print em project-files/receitas-no-hoje aprovado às 15:07Z ("perfeito")'
-  texto: 'O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje ("Jantar" e, embaixo, "Strogonoff de frango · Bia faz · faltam 2 itens"), para todos da casa. Se a dieta tem uma refeição com o mesmo nome hoje, as duas viram uma linha só, na hora da dieta, e o check marca as duas (Gus 15:32Z: "por que tem duas linhas? quero só uma"). O check marca que comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje e o toque abre a receita. Sem prato escolhido, nada aparece no Hoje.'
+  texto: 'O cardápio da semana segue morando em Compras (o que ele produz é a lista do mercado), e o prato de hoje também aparece no Hoje: uma linha por refeição escolhida para hoje (na hora da refeição: 8h, 12h, 16h ou 20h; "Jantar" e, embaixo, "Strogonoff de frango · faltam 2 itens", com o rosto de quem faz), para todos da casa. Gus 15:39Z: a hora, não um ícone, e o texto numa linha. Se a dieta tem uma refeição com o mesmo nome hoje, as duas viram uma linha só, na hora da dieta, e o check marca as duas (Gus 15:32Z: "por que tem duas linhas? quero só uma"). O check marca que comeram (o mesmo do cardápio, com Desfazer) e a linha sai do Hoje e o toque abre a receita. Sem prato escolhido, nada aparece no Hoje.'
   modulos:
   - hoje
   - compras

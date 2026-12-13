@@ -22,7 +22,7 @@ import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { useCardapioDeHoje } from '@/components/compras/Cardapio';
-import { juntarComADieta } from '@/dados/regras/cardapio';
+import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/dados/regras/cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
@@ -198,6 +198,9 @@ export default function Hoje() {
   /* a refeição da dieta e o prato do cardápio de mesmo nome viram uma linha só (Gus 13/12/2026, DEC-M-169) */
   const juntos = juntarComADieta(cardapio.pendentes, agenda.filter(i => i.tipo === 'refeicao'));
   const soltos = cardapio.pendentes.filter(p => ![...juntos.values()].includes(p));
+  /* o prato sem dieta junto entra na lista pela hora da refeição */
+  const comPratos: (ItemHoje | Prato)[] = [...visiveis];
+  for (const p of soltos) comPratos.splice(lugarNaLista(comPratos.map(x => ('meal' in x ? { hora: HORA_DA_REFEICAO[x.meal], estado: 'normal' } : x)), HORA_DA_REFEICAO[p.meal]), 0, p);
   const linhaDoDia = (i: ItemHoje) => {
     const p = juntos.get(i.id);
     if (!p || i.tipo !== 'refeicao' || !ctxH) return linha(i);
@@ -412,7 +415,7 @@ export default function Hoje() {
           </Pressable>
         </View>
         {agenda.length ? (
-          visiveis.map(linhaDoDia)
+          comPratos.map(x => ('meal' in x ? cardapio.linha(x) : linhaDoDia(x)))
         ) : casaNova ? (
           /* casa nova: o primeiro passo com um botão só (Gus 12/12/2026, prints ambientar-abas); some ao criar a primeira coisa */
           <CartaoVidro>
@@ -430,7 +433,7 @@ export default function Hoje() {
           </Text>
         )}
         {/* o prato de hoje do cardápio (DEC-M-169): uma linha por refeição escolhida, que abre a receita; o cardápio segue em Compras */}
-        {soltos.map(p => cardapio.linha(p))}
+        {agenda.length ? null : soltos.map(p => cardapio.linha(p))}
         {agenda.length > ATE ? (
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} style={s.link}>
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{verMais ? 'Ver menos' : `Ver mais ${agenda.length - ATE}`}</Text>
