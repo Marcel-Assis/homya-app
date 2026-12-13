@@ -2856,6 +2856,10 @@
   }
  },
  "arquivos": {
+  "__tests__/abrir-link.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -6991,6 +6995,12 @@
     "sync.versao"
    ]
   },
+  "src/lib/abrirLink.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
   "src/lib/caminho.ts": {
    "modulo": "shell",
    "funcionalidades": [
@@ -7147,9 +7157,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 766,
-   "ligados": 488,
-   "justificados": 206,
+   "total": 768,
+   "ligados": 489,
+   "justificados": 207,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }
