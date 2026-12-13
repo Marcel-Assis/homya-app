@@ -2112,6 +2112,51 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se pedirem a tela sempre acesa, a leitura em voz alta ou vários tempos ao mesmo tempo.
+- id: DEC-M-135
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): o Gus respondeu "boa, quero isso" às 10:17Z à ideia de pets e aprovou os prints em project-files/pets às 10:33Z ("ok")'
+  texto: 'O Homya ganha Pets na Casa (Mais da casa › Pets): cada pet com os cuidados (vacina, vermífugo, antipulgas, banho, consulta, unhas) como tarefas que se repetem no Hoje de quem cuida, com revezamento; a ração contada pelo pacote sobe para "Precisa de atenção" quando está acabando, com "Pôr na lista"; o pet novo pede só Quem vê, nome e tipo, com os lembretes de sempre já marcados (v229).'
+  modulos:
+  - casa
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa pedir histórico de peso, documentos do pet ou o pet como morador no revezamento.
+- id: DEC-M-136
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Feito" com o custo'
+  texto: 'Marcar um cuidado do pet como feito pergunta quanto custou (opcional); o valor vira um gasto comum da Finanças na categoria Pet, ligado ao pet, pago por quem marcou. A página do pet mostra o gasto do mês.'
+  modulos:
+  - casa
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa quiser dividir o gasto do pet entre os moradores ou dizer que outra pessoa pagou.
+- id: DEC-M-137
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Mya e Plus"'
+  texto: 'No Plus, a Mya lê a carteirinha de vacina por foto (a pessoa confere antes de criar os lembretes; a foto não fica guardada; 1 pedido da Mya) e a página mostra o custo do pet no ano por parte (ração, banho, saúde, outros). No Grátis os dois aparecem como prévia real com o convite do Plus.'
+  modulos:
+  - casa
+  - plus
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a leitura da foto errar muito ou pesar no custo da Mya.
+- id: DEC-M-138
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), exemplo "dei banho na Mel, 60 reais"'
+  texto: 'A Mya cuida dos pets por frase pelos blocos ver_pets, salvar_pet, criar_cuidado_do_pet, cuidado_do_pet_feito, comprei_racao e apagar_pet (o chat e o conector): "dei banho na Mel, 60 reais" marca o banho e anota o gasto. Como toda a Mya, é do Plus (DEC-M-062).'
+  modulos:
+  - assistente
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Mya confundir pets de mesmo nome ou criar cuidados repetidos.
 - id: DEC-M-140
   quem: Gus
   datas:

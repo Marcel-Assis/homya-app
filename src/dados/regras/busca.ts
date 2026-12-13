@@ -75,6 +75,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'moradores', titulo: 'Quem mora', onde: 'Casa', palavras: 'moradores pessoas membros quem mora responsavel dependente codigo da casa', ir: { rota: '/casa/moradores' }, parte: 'casa' },
   { id: 'nacasa', titulo: 'Na casa', onde: 'Casa', palavras: 'atividade o que aconteceu feito por quem votacao historico da casa', ir: { rota: '/casa/atividade' }, parte: 'casa' },
   { id: 'cardapio', titulo: 'Cardápio da semana', onde: 'Compras', palavras: 'cardapio receita receitas jantar almoco comida cozinhar ingredientes passo a passo semana refeicao', ir: { rota: '/compras/cardapio' } },
+  { id: 'pets', titulo: 'Pets', onde: 'Casa', palavras: 'pet pets cachorro cao gato passaro vacina vermifugo banho racao veterinario antipulgas carteirinha bicho', ir: { rota: '/casa/pets' } },
   { id: 'ritmo', titulo: 'De quanto em quanto tempo', onde: 'Compras', palavras: 'frequencia ritmo quanto tempo compro cada coisa acabar acabando dias desodorante intervalo', ir: { rota: '/compras/ritmo' } },
   { id: 'mercadodacasa', titulo: 'Mercado da casa', onde: 'Compras', palavras: 'ajustes do mercado ultimas compras dia verba ordem em casa', ir: { rota: '/compras/mercado-da-casa' } },
   { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa/moradores' }, parte: 'casa' },
