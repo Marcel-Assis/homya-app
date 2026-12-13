@@ -61,8 +61,12 @@ export default function PaginaDividas() {
   const ordem: Ordem = coach.ordem === 'menor' ? 'menor' : 'juros';
   /* o extra pausado neste mês por um imprevisto (lote 3): a data de ficar livre anda 1 mês */
   const pausado = coach.pausa === k;
-  const faixa = useMemo(() => faixaDoDeslizar(dividas), [dividas]);
   const salvo = Number(coach.porMes) || 0;
+  /* o teto do deslizar cabe o valor já escolhido (quitar uma dívida baixa o teto, mas não o que a pessoa escolheu) */
+  const faixa = useMemo(() => {
+    const f = faixaDoDeslizar(dividas);
+    return salvo > f.max ? { ...f, max: Math.ceil(salvo / f.passo) * f.passo } : f;
+  }, [dividas, salvo]);
   const [porMes, setPorMes] = useState(() => porMesDaRota(dividas, salvo));
   // as dívidas mudaram (outra mínima): o valor volta para dentro da faixa
   useEffect(() => setPorMes(v => Math.min(faixa.max, Math.max(faixa.min, v))), [faixa.min, faixa.max]);

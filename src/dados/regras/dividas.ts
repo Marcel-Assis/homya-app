@@ -113,7 +113,9 @@ export function faixaDoDeslizar(ds: Divida[]): { min: number; max: number; passo
 export function porMesDaRota(ds: Divida[], salvo: unknown): number {
   const f = faixaDoDeslizar(ds);
   const v = Number(salvo) || 0;
-  return Math.min(f.max, Math.max(f.min, v || Math.ceil((f.min * 1.3) / f.passo) * f.passo));
+  // o escolhido nunca é cortado pelo teto do deslizar (que desce quando uma dívida acaba): só sobe até as mínimas
+  if (v > 0) return Math.max(f.min, v);
+  return Math.min(f.max, Math.ceil((f.min * 1.3) / f.passo) * f.passo);
 }
 
 /* os juros e a mínima guardados em goals.cfg (o que a pessoa escreveu; vazio fica 0, e a mínima cai no costume) */

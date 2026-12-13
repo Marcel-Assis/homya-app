@@ -77,4 +77,5 @@ test('quanto vai por mês é o mesmo em toda tela: o escolhido ou, antes de esco
   expect(porMesDaRota([nubank], undefined)).toBe(Math.ceil((f.min * 1.3) / f.passo) * f.passo); // R$ 80, o que a página mostra
   expect(porMesDaRota([nubank], 150)).toBe(150);
   expect(porMesDaRota([nubank], 10)).toBe(f.min); // nunca abaixo das mínimas
+  expect(porMesDaRota([nubank], 5000)).toBe(5000); // o escolhido acima do teto do deslizar fica (Codex no #485)
 });
