@@ -1,4 +1,4 @@
-/* Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-140 a DEC-M-133).
+/* Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a DEC-M-133).
    A página responde uma pergunta: "o que falta comprar para a semana?". O cartão mostra quantos dias já têm prato (a barra dos 7 dias)
    e põe na lista só o que falta em casa. Cada dia tem o prato, quem cozinha e o check de que já comeram. A receita mostra o que vai
    ("tem em casa", "falta" ou "na lista"), quanto custa (só quando todo o "o que vai" tem preço registrado), o "Comi isto" que anota as

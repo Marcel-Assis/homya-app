@@ -1,4 +1,4 @@
-/* O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-140 a DEC-M-132).
+/* O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a DEC-M-132).
    Regras sem tela e sem rede, testadas em __tests__/cardapio.test.ts:
    - a semana começa hoje e tem 7 dias; cada dia tem um prato por refeição (café, almoço, jantar, lanche);
    - cada linha do "o que vai" de uma receita diz se já está na lista, se tem em casa (Em casa diz que tem, foi comprado há pouco ou é

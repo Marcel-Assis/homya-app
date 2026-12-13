@@ -440,7 +440,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         <CartaoVidro>
           {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
               em Preços e histórico */}
-          {/* o cardápio da semana (Gus 13/12/2026, DEC-M-140): mora em Compras porque o que ele produz é a lista do mercado */}
+          {/* o cardápio da semana (Gus 13/12/2026, DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
           <LinhaSeda icone={ChefHat} titulo="Cardápio da semana" detalhe={resumoCardapio} aoTocar={() => router.push('/compras/cardapio')} />
           <DivisorSeda />
           <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="pelo total ou pela nota fiscal" aoTocar={() => setRegistrando(true)} />
