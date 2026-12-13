@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, diaCurto, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, comEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, quandoVolta, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
+import { IDEIAS, diaCurto, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, comEscrita, comEscolha, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, quandoVolta, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -266,26 +266,28 @@ test('data e pessoa escritas no nome', () => {
   expect(lerTarefaEscrita('Lavar a louça', ms, 'eu', H)).toBeNull();
 });
 
-test('o entendido do nome não passa por cima do que a pessoa escolheu (Gus, 13/12/2026)', () => {
+test('a escolha da pessoa vale por cima do que foi escrito no nome (Gus, 12/12/2026)', () => {
   const ms = [{ user_id: 'eu', display_name: 'Gus', avatar: null }, { user_id: 'ma', display_name: 'Marcel Assis', avatar: null }];
-  const w = lerTarefaEscrita('lavar o carro sexta 18h com Marcel', ms, 'eu', H)!;
   const f = { ...formDe(null, H), titulo: 'lavar o carro sexta 18h com Marcel' };
-  /* escolheu Hoje nas pílulas e salvou sem tocar em "Usar": fica hoje, e o nome como escreveu */
-  const hoje = comEscrita({ ...f, dia: H }, w, { escolhidos: new Set(['dia']) });
-  expect(hoje.dia).toBe(H);
-  expect(hoje.titulo).toBe('lavar o carro sexta 18h com Marcel');
-  expect(hoje).toMatchObject({ hora: '18:00', quem: 'ma' });
-  /* escolheu a hora e quem faz: ficam as dela */
-  const outra = comEscrita({ ...f, hora: '09:00', quem: 'eu' }, w, { escolhidos: new Set(['hora', 'quem']) });
-  expect(outra).toMatchObject({ dia: '2026-10-23', hora: '09:00', quem: 'eu' });
-  /* não escolheu nada: vale o que foi entendido, com o nome limpo */
-  expect(comEscrita(f, w)).toMatchObject({ titulo: 'Lavar o carro', dia: '2026-10-23', hora: '18:00', quem: 'ma' });
-  /* repetir: a escolha da pessoa vence, e o limite do Grátis também */
+  const w = lerTarefaEscrita(f.titulo, ms, 'eu', H)!;
+  /* sem escolher nada: vale o que foi escrito, com o nome limpo */
+  expect(comEscrita(f, w)).toMatchObject({ titulo: 'Lavar o carro', dia: '2026-10-23', hora: '18:00', quem: 'ma', soEu: false });
+  /* escolheu Hoje: o nome fica limpo, então ao salvar não há mais "sexta" para voltar por cima */
+  const hoje = comEscolha(f, w, { dia: H });
+  expect(hoje).toMatchObject({ titulo: 'Lavar o carro', dia: H, hora: '18:00', quem: 'ma' });
+  expect(lerTarefaEscrita(hoje.titulo, ms, 'eu', H)).toBeNull();
+  /* quem faz, hora e Só eu escolhidos também vencem */
+  expect(comEscolha(f, w, { quem: 'eu', hora: '09:00' })).toMatchObject({ dia: '2026-10-23', hora: '09:00', quem: 'eu' });
+  expect(comEscolha(f, w, { soEu: true })).toMatchObject({ soEu: true, quem: 'ma' });
+  /* sem nada escrito, a escolha entra como está */
+  const g = { ...formDe(null, H), titulo: 'Varrer' };
+  expect(comEscolha(g, null, { dia: H })).toEqual({ ...g, dia: H });
+  /* repetir escrito: o Grátis cheio não repete, e a escolha da pessoa vence */
   const r = lerTarefaEscrita('tirar o lixo toda terça', ms, 'eu', H)!;
-  const g = { ...formDe(null, H), titulo: 'tirar o lixo toda terça' };
-  expect(comEscrita(g, r, { escolhidos: new Set(['repete']) }).repete).toBe('');
-  expect(comEscrita(g, r, { travaRepete: true }).repete).toBe('');
-  expect(comEscrita(g, r).repete).toBe('w');
+  const l = { ...formDe(null, H), titulo: 'tirar o lixo toda terça' };
+  expect(comEscrita(l, r, true).repete).toBe('');
+  expect(comEscolha(l, r, { repete: '' }).repete).toBe('');
+  expect(comEscrita(l, r).repete).toBe('w');
 });
 
 test('as atrasadas de uma vez: só as que você pode mudar, sem a mãe das de dentro', () => {

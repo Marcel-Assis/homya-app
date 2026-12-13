@@ -8,7 +8,7 @@ import { useFinancas } from '@/dados/perfil';
 import { useCtxHabitos } from '@/dados/habitos';
 import { permDe } from '@/dados/regras/acesso';
 import { ehMinha, montarHoje, resumoDoDia, textoDoResumo } from '@/dados/regras/hoje';
-import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, refeicoesFeitasHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import { hojeStr } from '@/lib/datas';
 
 export const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
@@ -49,11 +49,11 @@ export function useHojeDoDia() {
 
   /* os hábitos que você marcou hoje e saíram da lista: contam na capa e ficam riscados no Hoje */
   const habitosFeitos = useMemo<ReturnType<typeof habitosFeitosHoje>>(() => [], []);
-  /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
+  /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje, as etapas, as refeições e os hábitos que você marcou */
   const R = h
     ? resumoDoDia(
         h,
-        (comContas ? contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) : 0) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + habitosFeitos.length,
+        (comContas ? contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) : 0) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + (ctxH && comHabitos ? refeicoesFeitasHoje(ctxH) : 0) + habitosFeitos.length,
         minAgora(),
       )
     : null;

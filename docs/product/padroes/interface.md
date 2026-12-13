@@ -31,9 +31,11 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, aparece a peça `Mya` (`src/components/ui/mya`), nunca a faísca.
   O degradê dela (`mya-1..3`, três tons da cor da casa) é só dela e do campo da IA. Guia completo, partes trocáveis e como liberar uma nova: [mya.md](mya.md).
 - **A Mya é um botão flutuante** (Gus, 10/12/2026, DEC-M-073; antes era o campo da IA de baixo, DEC-M-033): nas 5 abas, a `TelaSeda`
-  (`ia`) põe a própria Mya solta, sem fundo, com o corpo de 56 px (`TAMANHO_DO_FLUTUANTE`), no canto do polegar, logo acima do menu
-  (`ALTURA_DO_MENU_COM_FOLGA`); o + fica menor (`TAMANHO_DO_MAIS`, 44 px), de vidro com contorno, logo acima dela (DEC-M-079, Gus 11/12/2026:
-  ênfase na Mya sem perder o atalho de criar). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar
+  (`ia`) põe a própria Mya solta, sem fundo, com o corpo de 56 px (`TAMANHO_DO_FLUTUANTE`). Desde 12/12/2026 (DEC-M-098, substitui o lugar
+  da DEC-M-073 e da DEC-M-079) ela é **arrastável**: começa em cima à direita, logo abaixo da linha do sino; a pessoa arrasta e, ao soltar,
+  ela gruda no canto mais perto, na altura em que foi solta, guardada no aparelho para as 5 abas (`ui/lugarDaMya.ts`); o leitor de tela tem
+  a ação "Mudar a Mya de lado". O balão da ideia abre do outro lado, apontando para ela. Com ela no alto à direita, a linha do título abre
+  espaço para ela. O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), de vidro com contorno, com 52 px (`TAMANHO_DO_MAIS`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar
   e com botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`). A Mya tem a aparência de Sua Mya, fica animada
   (parada com "reduzir movimento") e apagada no Grátis. O toque abre o chat já pronto para escrever (`focoDoChat.ts`); a última conversa
   continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça (guias e prévias).
@@ -66,10 +68,17 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Sem fileira de atalhos**: cada página abre pelo bloco que fala dela (o título da seção leva a ela, como "Para onde foi › Análises",
   "Últimos gastos › Extrato", "Limites do mês › Plano"); o número tocado leva ao detalhe. Seções com `SecaoSeda`, linhas de valor com `LinhaSeda`,
   barras com `BarraSeda`. Janela que sobe: `JanelaSeda`. Liga/desliga: `ChaveSeda` (nunca o Switch do sistema, que destoa).
+- **Telas enxutas para o uso diário** (Gus 12/12/2026 18:56Z, DEC-M-120: menos informação e carga mental, sem perder o importante):
+  1. O **cartão principal fica** e reúne o que importa da aba, com **1 ou 2 números** e as **barras alternadas** (`segmentos`, uma por tarefa/conta): Hoje = Seu dia
+     (o atrasado entra no cartão); Casa = Tarefas da semana (custo da casa numa linha, `CustoNaLinha`); Finanças = Falta pagar (uma barra por conta) com
+     "Contas a pagar" logo abaixo; Compras e Pessoal no mesmo jeito.
+  2. Linha sem frase de baixo quando o título já diz; o feito e o pago recolhem (`LinhaRecolhida`); o que é raro vai para "Mais de <aba>" ou para dentro da
+     tela onde se usa (Nota fiscal em Registrar compra, check-up/imprevisto/calendário em Mais de Finanças, os acertos dos outros em "Ver todos os acertos").
+  3. Nada de frase repetindo o número, filtro de pessoa na Casa ou "Personalizar esta tela" no corpo da aba.
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
   principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
-  atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças ficam nas fichas "A pagar N · Pagas N" no alto da lista (Gus 10/12/2026). A ação da
-  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, menor e logo acima da Mya (DEC-M-073, DEC-M-079); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
+  atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da
+  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya arrastável começa em cima à direita (DEC-M-098); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
   Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`, `JanelaHumor`); Compras abre o modo
   mercado em "Começar compra"; Finanças põe "Falta pagar" em destaque; Casa põe o estado e a liga no cartão do alto e o mural logo abaixo.
@@ -81,6 +90,18 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   o chat e o modo mercado) e as janelas abrem no meio da tela (`JanelaNoMeio`, `ui/NoMeio.tsx`). Tela nova com layout próprio (fora da `TelaSeda`/`Tela`)
   limita a largura com `LARGURA_DO_CONTEUDO` ou `margemDaColuna`; botão flutuante novo some no computador (o menu da lateral faz o papel dele).
   O app instalado e a web estreita não mudam. Texto que diz onde algo fica ("no canto de baixo") muda no computador ("no menu da esquerda").
+
+## Uma versão só de cada peça (Gus, 13/12/2026, DEC-M-158 a DEC-M-162)
+Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo". A mesma peça é igual no app todo; a mudança se faz na peça de `src/components/ui`, não tela por tela.
+- **Janela** (`Janela`, `JanelaSeda`): nome à esquerda, X redondo à direita, sem "Salvar" no alto (o `aoSalvar` vira o botão fixo embaixo). Quem vê logo abaixo, sempre "A casa | Só eu" (`ChaveQuemVe`; na conta, no gasto e na entrada, `ChaveBolso` com os bolsos depois). Um botão cheio: "Criar" no novo, "Salvar" ao mudar.
+- **Botões**: cheio (um por tela), contorno (só a borda, o mesmo canto do `BotaoSeda`) ou texto. Sem caixa cinza, tracejado ou texto verde. Adicionar é a última linha da lista, com o +. Excluir é "Excluir <coisa>" em `tipo="perigo"`: o `Botao` põe a lixeira sozinho.
+- **Alternar a vista**: `AbasSeda`. **Escolha única**: pílulas numa linha (`PilulasEscolha`; o `Segmentado` antigo já desenha pílulas).
+- **Cartão e seção**: rótulo do cartão principal em `ROTULO_DO_CARTAO` (maiúsculas pequenas, cinza). Título de seção em letra normal, quantidade depois de " · ", ação à direita cinza e com " ›". Ícone de linha sempre cinza (o `Icone` pinta "destaque" de cinza).
+- **Status**: atrasado sempre na cor de erro (`LinhaAgenda atrasado`); o check sempre à direita.
+- **Vazio**: título, uma frase e no máximo um botão; sem pílulas de exemplo embaixo.
+- **Abas**: título = nome do menu (o Hoje fica com a saudação); a linha de cima diz de quem é (a casa, "Só você vê", o mês). O fim é "Mais de <aba>" com as linhas à vista. Nada antes do cartão principal. O + só onde há o que criar (`SEM_MAIS` em MenuBrilho).
+- **Nomes e medidas**: Ajustes (a lista) e Seu perfil (nível, título, bordas); Para onde foi; Sua renda / Renda da casa; Gastos; Contas a pagar; recado; semana passada; 1ª aba do hábito = Registrar; "Ana fez: Lavar o box"; datas por extenso; água em copos; dieta em "restam X kcal"; peso em kg; o número uma vez por tela; Quando, Mercado e Bolso da compra em `PilulasDaCompra`.
+- **"Em dia" da Casa**: tarefas da casa feitas nesta semana sobre as da semana (`semanaDoComodo`, `cartaoDaSemana`).
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 
@@ -121,8 +142,22 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Janela em dois níveis** (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),
-  uma linha com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo e começa aberta ao mudar um item.
-  Hoje: Nova tarefa, Nova conta, Novo gasto e Novo compromisso. Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
+  uma linha ("Mais detalhes") com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo.
+  Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
+- **Formulários simples** (Gus 12/12/2026, DEC-M-116: "formulário com vários campos à vista dá gasto mental", no app inteiro):
+  1. À vista, **só 1 ou 2 campos** (o quê; o valor quando houver).
+  2. O resto **vem pronto numa fileira de pílulas** (`PilulasProntas`, `ui/PilulasProntas.tsx`): cada pílula diz o que acontece se a pessoa só
+     salvar ("Hoje", "Não repete", "Você paga", "Casa"); tocar numa abre só aquela escolha, ali embaixo, numa linha (`PilulasEscolha`), e
+     escolher fecha. A pílula que o texto escrito mudou ("lavar o carro sexta 18h") acende com o contorno da cor da casa.
+  3. O raro mora em **Mais detalhes** (`MaisOpcoes`), **fechado também ao abrir um item para mudar**; abre sozinho só quando o erro é de um campo dali.
+  4. Fluxo longo **um passo por vez**, com o valor pronto: o hábito escolhe o tipo e depois mostra só o essencial dele; Registrar compra pergunta só
+     "Quanto foi" (o preço de cada item é opcional).
+  5. **Quem vê no alto, antes do nome** (Gus 12/12/2026, DEC-M-124): a chave `ChaveQuemVe` ("A casa | Só eu", `ui/ChaveQuemVe.tsx`) com a
+     frase do que acontece embaixo; nunca numa pílula nem em Mais detalhes. O botão de criar repete a escolha (`paraQuem`: "Criar só para mim").
+     Conta, gasto e entrada usam `ChaveBolso` ("De quem é": Casa · Pessoal · bolsos criados, `dinheiro/Bolso.tsx`, botão com `paraOBolso`),
+     também morando sozinho; nas outras, morando sozinho, a chave some. Até 3 opções dividem a largura; mais que isso, a fileira rola.
+  Hoje: Nova tarefa, Nova conta, Novo gasto, Sua renda, Nova entrada, Novo hábito, Registrar compra, item da compra, Abastecer e o gasto do carro;
+  Remédio e Compromisso com Mais detalhes fechado. A dívida da Finanças segue a mesma regra na thread dela.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
   acompanha e a que volta (um hábito, um projeto, uma conta, Pontos, Para assistir) é uma página, rota própria em `src/app/(abas)` com a
   `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com
@@ -179,6 +214,10 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   dizendo onde tocar e o que acontece. Sem termo técnico nem de banco: "internet" (não "conexão" nem "rede"), "sair" (não "encerrar a sessão"),
   "anotar" (não "lançar"), "limite" (não "verba"), "aproximado" (não "estimativa"), "site da nota fiscal" (não "Sefaz"), "aparelho" ou "celular"
   (não "dispositivo"), "tente de novo" (não "tente novamente a operação"). Palavra que a pessoa pode não conhecer (pomodoro, 16:8) vem explicada na primeira vez.
+- **O mesmo nome sempre** (Gus 13/12/2026, DEC-M-141: "nada pode estar diferente de outra coisa por algum motivo"): a mesma coisa tem o mesmo nome e o mesmo tom
+  no app, na Ajuda, nas Novidades e na Mya (o prompt e os cartões de `homya-mcp/chat.ts`). Lista fixa: "Excluir" (tirar algo), "Chamar alguém para a casa", "Excluir meu cadastro"
+  (não "conta", que é a de pagar), "Preços e histórico", "Começar compra", "Para assistir", "Finanças" (não "Dinheiro"), o uso da Mya em % (sem número de pedidos).
+  A Ajuda (`regras/ajuda.ts`) só aponta para o que está na tela hoje: tela que muda de lugar atualiza a Ajuda no mesmo PR.
 - **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
   "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
 - **Campos de número** (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra. `Campo` e `EntradaDeTexto` levam `mascara` (`src/lib/mascaras.ts`), que abre o teclado de números:
@@ -192,6 +231,8 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   (a `Tela` e a `TelaSeda` já passam). Todo `Modal` leva `statusBarTranslucent` e `navigationBarTranslucent`, e a folha cheia desce o topo com `topoNoAndroid(insets.top)`.
 
 ## Movimento, gestos e avisos
+- **Pedir na hora em que faz sentido** (Gus 12/12/2026, DEC-M-104): permissão e aceite não aparecem na entrada. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; o aceite de dados de saúde, ao abrir o primeiro ciclo, humor ou remédio. A entrada tem 3 telas (entrar · o que resolver e o que a casa tem · a casa pronta); cor, avisos e o presente ficam para depois.
+- **Convite com motivo e sem dados** (Gus 12/12/2026): "Chamar alguém" diz por quê ("para dividir a luz"); a mensagem leva só quem chama, o código e o link, nunca valores ou contas.
 
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,
@@ -206,5 +247,6 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A rolagem vem antes do arrastar** (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, para a web rolar a partir dele (no `GestureDetector` ele se perde; foi por isso que o `ReanimatedSwipeable` saiu da `LinhaItem`).
 - **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. Arrastar para cima tira o aviso; o gesto é do `react-native-gesture-handler` (`Gesture.Pan`), nunca `PanResponder`, que no iPhone perde o arrasto.
 - **Tocar na aba aberta** volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
-- **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` da `Tela`). Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`), e o `ajuda` na `Tela`. Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
+- **Passeio da aba** (Gus, 12/12/2026, DEC-M-105): na primeira visita a uma das 5 abas, a tela de verdade escurece e só o ponto explicado acende (anel na cor da casa), com um balão que diz onde tocar e o que acontece: 2 ou 3 passos, "CASA · 1 DE 3", X, Pular/Voltar, Próximo e Entendi (`Passeio`, `ui/Passeio.tsx`; os textos em `PASSEIOS`, `dados/regras/passeios.ts`). Cada ponto fica em `<AlvoPasseio nome="aba.ponto">`; passo sem o ponto na tela é pulado, e lista comprida acende só o começo. Mudou o lugar de um ponto: leve o `AlvoPasseio` junto. Aba vazia: `VazioSeda` (ícone, título, uma frase, um botão só e "Ou peça à Mya"), que some ao criar a primeira coisa.
+- **Prévia da seção** (Gus, 31/10, só nas telas do Suave): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` da `Tela`). Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`), e o `ajuda` na `Tela`. Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
 - **Tela que quebra** não deixa o branco sem menu: o `ErrorBoundary` das abas (`ErroDaTela`) mostra Tentar de novo e Ir para o Hoje; na web, o pedaço de uma página que saiu do site com a versão nova recarrega sozinho, já na nova (`dados/versaoNova.ts`, tira a cópia da página do service worker antes).

@@ -38,11 +38,14 @@ export const PLAN_LIMITS: [string, string, string, number, number][] = [
   ['others', 'listas além da do mercado', 'lista', 1, Infinity],
   /* bolsos além de Pessoal e Casa (Empresa, Viagem…), Gus 02/11: no Grátis, só os dois principais */
   ['bolsos', 'bolsos além de Pessoal e Casa', 'bolso', 0, Infinity],
+  /* fazer um hábito junto com alguém da casa (Gus 12/12/2026, DEC-M-121): no Grátis, uma dupla; no Plus, quantas quiser */
+  ['duplas', 'hábitos feitos junto', 'dupla', 1, Infinity],
 ];
 /* a conta e a tarefa que passam do limite entram assim mesmo, só que de uma vez (nada se perde); a frase diz isso */
 const FRASE_ESPECIAL: Record<string, string> = {
   bills: 'No Grátis, até 3 contas se repetem sozinhas. As outras entram só no mês em que você cadastra; no Homya Plus, todas se repetem.',
   bolsos: 'No Grátis, os bolsos são Pessoal e Casa. No Homya Plus, você cria outros, como Empresa ou Viagem, cada um com a renda e o plano dele. Os que você já tem continuam.',
+  duplas: 'No Grátis, você faz 1 hábito junto com alguém da casa. No Homya Plus, quantos quiser. A dupla que você já tem continua.',
   rotinas: 'No Grátis, até 3 tarefas se repetem sozinhas. As outras entram uma vez; no Homya Plus, todas se repetem.',
 };
 /* a frase da janela do Plus quando o limite chega (ao criar) */
@@ -68,10 +71,14 @@ export const TABELA_PLANOS: [string, string, string][] = [
   ['Tarefas, lista do mercado e contas', '✓', '✓'],
   ['Anotar rápido: “leite, pão, luz dia 10”', '✓', '✓'],
   ['Quantas tarefas, hábitos e listas', 'com limite', 'sem limite'],
+  /* a Finanças primeiro entre o que é só do Plus (Gus 12/12/2026 11:42, "vender o Plus com a Finanças") */
+  ['Seu plano do mês e limites por área', '', '✓'],
+  ['Dívidas com data para acabar', '', '✓'],
+  ['Check-up e a Mya ajudando a negociar', '', '✓'],
   ['O que se repete volta sozinho', 'até 3', 'tudo'],
   ['O Homya percebe e resolve', 'só avisa', '✓'],
   ['Você pede, ele monta', '', '✓'],
-  ['O dinheiro da casa', '', '✓'],
+  ['O dinheiro da casa e quem pagou o quê', '', '✓'],
   ['Resumo da semana', '', '✓'],
   ['Preço de cada coisa do mercado', '', '✓'],
   ['Meses anteriores e gráficos', '', '✓'],
@@ -91,7 +98,7 @@ const FAQ_TODAS: [string, string][] = [
   ],
   ['O que acontece com o que eu já tenho?', 'Nada é apagado. No Grátis, as finanças e as análises ficam guardadas e voltam inteiras quando a casa tiver o Plus. Tarefas, compras e hábitos seguem no Grátis. No limite, o que já existe continua.'],
   ['Por que o dinheiro da casa é do Plus?', 'Porque é o que substitui a planilha do mês: as contas, quem paga cada uma, para onde foi o dinheiro e os limites, tudo junto e feito sozinho. É a parte que mais dá trabalho para manter, e é o que o Plus paga.'],
-  ['A Mya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Seu perfil, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
+  ['A Mya tem limite?', 'Tem um limite por mês, folgado para o dia a dia de uma casa. Em Ajustes, você vê quanto já usou. No dia 1, ele volta inteiro, e o resto do app nunca para.'],
   ['Como cancelo?', 'Na loja onde você assinou: no iPhone, em Ajustes › Assinaturas; no Android, na Google Play › Assinaturas. O plano vale até o fim do período pago. O presente não precisa cancelar: ele acaba sozinho.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto.'],
 ];
@@ -119,8 +126,12 @@ export const SO_EU_A_VENDA = true;
 export const TIPOS_A_VENDA: TipoPlus[] = SO_EU_A_VENDA ? ['eu', 'plus'] : ['plus'];
 /* as perguntas: a do Só Eu só quando ele estiver à venda */
 export const PLAN_FAQ: [string, string][] = FAQ_TODAS.filter(([q]) => SO_EU_A_VENDA || !q.includes('Só Eu'));
-/* o menor preço por mês, no anual, do que está à venda ("depois, a partir de R$ 18,33 por mês") */
-export const aPartirDe = () => Math.min(...TIPOS_A_VENDA.map(t => Math.round((PLAN_MONEY[t].ano / 12) * 100) / 100));
+/* o preço do botão do presente ("depois, a partir de R$ 18,33 por mês"), FIXO e revisado (avaliação crítica P2, 12/12/2026): antes era o
+   menor preço do que estava à venda e mudou sozinho para R$ 10,83 quando o Só Eu entrou à venda (SO_EU_A_VENDA), sem ninguém revisar.
+   O presente é da casa toda, então o "depois" é o Plus Casa no anual (R$ 219,90 / 12). Mudou o preço do Casa, o teste
+   (__tests__/plus-dois-planos.test.ts) falha e obriga a revisar esta linha */
+export const A_PARTIR_DE = 18.33;
+export const aPartirDe = () => A_PARTIR_DE;
 /* o presente ainda está livre: ninguém da casa usou (o plano dele fica com source 'presente'). É só para o texto do botão: quem
    decide é o banco (abrir_presente, uma vez por pessoa e por casa) */
 export const presenteLivre = (planos: Plano[] | null | undefined) => !(planos || []).some(p => p.source === 'presente');
@@ -154,6 +165,7 @@ export function usado(
     gastos: { user_id: string; day: string }[];
     compromissos: { created_by?: string | null; on_day: string; end_day?: string | null; yearly?: boolean | null }[];
     bolsos?: { user_id: string }[];
+    duplas?: { created_by: string; partner: string; status: string }[];
   },
   hoje: string,
 ) {
@@ -168,15 +180,16 @@ export function usado(
   if (k === 'others') return new Set(d.outros.filter(o => o.created_by === eu && !o.done).map(o => o.list)).size;
   if (k === 'gastos') return d.gastos.filter(x => x.user_id === eu && String(x.day).slice(0, 7) === mk).length;
   if (k === 'bolsos') return (d.bolsos ?? []).filter(b => b.user_id === eu).length;
+  /* contam as duplas ativas e os convites que a pessoa mandou; o convite recebido não ocupa a vaga até ser aceito */
+  if (k === 'duplas') return (d.duplas ?? []).filter(x => (x.status === 'active' && (x.created_by === eu || x.partner === eu)) || (x.status === 'open' && x.created_by === eu)).length;
   if (k === 'events') return d.compromissos.filter(e => e.created_by === eu && (e.yearly || (e.end_day || e.on_day) >= hoje)).length;
   return 0;
 }
 
-/* na web (o app no navegador, no lugar do PWA, até sair nas lojas; Gus, 01/11): o Plus fica escondido e liberado para todos,
-   porque não há compra pelo navegador, e o site serve de teste do Plus (sem limites, sem travas, sem a linha nem o convite) */
-export function planoNoAparelho(web: boolean, ligados: boolean, plano: Nivel): { ligados: boolean; plano: Nivel } {
-  return web ? { ligados: false, plano: 'plus' } : { ligados, plano };
-}
+/* o site valida o Plus pelo login, como o celular (DEC-M-052, 06/12/2026; P0 da avaliação crítica, Gus 12/12/2026): o que vale é o
+   plano gravado no banco (user_plans), em qualquer aparelho. No site não se compra (não há loja): a assinatura é feita no app do
+   celular e passa a valer no site pelo mesmo login. Antes (DEC-077, 01/11) o site liberava o Plus para todos */
+export const FRASE_ASSINAR_NO_APP = 'A assinatura é feita no app do Homya, no celular. Depois, o Plus vale aqui também, com o mesmo login.';
 
 /* o cartão "Seu plano" no alto de Seu perfil (Gus, 06/12/2026, plano de vender o Plus, print 4): em que plano a pessoa está, quantos
    pedidos à IA já usou no mês e, no Grátis, o quanto já usou dos limites que mais pesam. Linguagem simples: "3 de 3", sem sigla */
@@ -197,8 +210,9 @@ export function resumoDoPlano(a: {
     if (a.presenteAte)
       return { titulo: 'Presente de Homya Plus', detalhe: `Vale até ${a.presenteAte}. Depois, volta ao Grátis sem cobrar nada.`, linhas: ia, botao: 'Ver os planos' };
     return {
-      titulo: teste ? 'Homya Plus, no teste grátis' : 'Homya Plus',
-      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o teste.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
+      /* um nome só para o período grátis: "presente" (DEC-M-163; antes saía "teste grátis" aqui e "presente" no resto) */
+      titulo: teste ? 'Presente de Homya Plus' : 'Homya Plus',
+      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
       linhas: ia,
       botao: 'Ver o seu plano',
     };
@@ -219,6 +233,40 @@ export function resumoDoPlano(a: {
 /* o aviso honesto antes do fim do presente (Gus 11/12/2026, C-03, DEC-M-082, print 3): nos 2 últimos dias, no Hoje, a data em que
    volta ao Grátis, "nada é cobrado" e o que deixa de ser automático, com os números da casa. Só quando o Plus de quem vê é o presente
    (assinante não vê); dias = quantos faltam, contando o de hoje (1 = acaba amanhã) */
+/* o Plus de agora vem só do presente de 14 dias (nenhuma loja, admin ou vitalício): dá para assinar antes de acabar (Gus 12/12/2026:
+   com o presente aberto, a tela do Plus não tinha como assinar) */
+export function soNoPresente(eu: string, planos: Plano[] | null, agora = new Date()): boolean {
+  const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
+  return ativos.length > 0 && ativos.every(x => x.source === 'presente');
+}
+/* o resumo do Plus que vale agora, para a tela "Pronto, a casa é Plus!" e o cartão do plano em Pessoal (Gus 12/12/2026, prints
+   k2 e k3): o plano da pessoa ou o Plus Casa de alguém da casa; de onde veio (loja, presente, admin), até quando, e quem mais da
+   casa tem por ele (o Só Eu não passa para ninguém) */
+export type ResumoDoPlus = { tipo: TipoPlus; fonte: 'apple' | 'play' | 'presente' | 'outro'; ate: string | null; renova: boolean; dono: string; comigo: string[] };
+export function resumoDoPlus(eu: string, planos: Plano[] | null, membros: string[], agora = new Date()): ResumoDoPlus | null {
+  const ativos = (planos || []).filter(x => x.tier === 'plus' && planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
+  if (!ativos.length) return null;
+  /* a loja manda (é o que renova), depois o vitalício ou o mais longo */
+  const peso = (x: Plano) => (x.source === 'apple' || x.source === 'play' ? 2 : 0) + (x.user_id === eu ? 1 : 0);
+  const p = [...ativos].sort((a, b) => peso(b) - peso(a) || (b.lifetime ? 1 : 0) - (a.lifetime ? 1 : 0) || Date.parse(b.until ?? '9999') - Date.parse(a.until ?? '9999'))[0];
+  const fonte = p.source === 'apple' || p.source === 'play' || p.source === 'presente' ? p.source : 'outro';
+  const tipo: TipoPlus = p.casa === false ? 'eu' : 'plus';
+  return {
+    tipo,
+    fonte,
+    ate: p.lifetime || !p.until ? null : p.until.slice(0, 10),
+    renova: fonte === 'apple' || fonte === 'play',
+    dono: p.user_id,
+    comigo: tipo === 'eu' ? [] : membros.filter(m => m !== eu),
+  };
+}
+/* a frase do plano, de um jeito só (tela do Pronto e Pessoal) */
+export function fraseDoPlano(r: ResumoDoPlus, dataCurta: (ymd: string) => string): string {
+  const nome = `Plus ${NOME_DO_TIPO[r.tipo]}`;
+  if (r.fonte === 'presente') return r.ate ? `Presente de ${PRESENTE_DIAS} dias · até ${dataCurta(r.ate)}` : `Presente de ${PRESENTE_DIAS} dias`;
+  if (r.renova) return `${nome} · renova em ${r.ate ? dataCurta(r.ate) : 'breve'} pela ${r.fonte === 'apple' ? 'Apple' : 'Google Play'}`;
+  return r.ate ? `${nome} · até ${dataCurta(r.ate)}` : nome;
+}
 export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new Date()): { ate: string; dias: number } | null {
   const ativos = (planos || []).filter(x => planoAtivo(x, agora) && (x.user_id === eu || x.casa !== false));
   if (!ativos.length || ativos.some(x => x.source !== 'presente' || !x.until)) return null;
@@ -227,18 +275,6 @@ export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new
   if (dias < 1 || dias > 2) return null;
   return { ate: new Date(fim).toISOString().slice(0, 10), dias };
 }
-/* o que deixa de ser automático no Grátis, com os números da casa (o Grátis guarda 3 contas e 3 tarefas que se repetem) */
-export function oQueParaNoGratis(d: { contas: { active: boolean; recurring: boolean }[]; tarefas: { status: string; recurrence_days?: number | null }[] }) {
-  const contas = d.contas.filter(c => c.active !== false && c.recurring !== false).length;
-  const tarefas = d.tarefas.filter(t => t.status !== 'done' && !!t.recurrence_days).length;
-  return [
-    contas > 3 ? `${contas} contas que voltam sozinhas todo mês (no Grátis, só 3)` : '',
-    tarefas > 3 ? `${tarefas} tarefas que se repetem sozinhas (no Grátis, só 3)` : '',
-    'Finanças da casa (fica guardada, nada é apagado)',
-    'A Mya montando e organizando por vocês',
-  ].filter(Boolean);
-}
-
 /* o fim do presente de 14 dias (print 8, ok do Gus 06/12/2026): a janela aparece uma vez, até 30 dias depois de acabar, para quem
    ficou no Grátis. Mostra o que a casa fez no período (só o que aconteceu, sem número inventado) e o que muda no Grátis */
 export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = new Date()): { de: string; ate: string } | null {
@@ -251,18 +287,4 @@ export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = ne
   const ini = new Date(fim.getTime() - 14 * 86_400_000);
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
   return { de: ymd(ini), ate: ymd(fim) };
-}
-export function feitoNoPresente(
-  d: { pagamentos: { paid: boolean | null; paid_on: string | null }[]; conclusoes: { completed_at: string }[]; gastos: { day: string }[] },
-  de: string,
-  ate: string,
-): [string, number][] {
-  const no = (s: string | null | undefined) => !!s && s.slice(0, 10) >= de && s.slice(0, 10) <= ate;
-  return (
-    [
-      ['Contas pagas', d.pagamentos.filter(p => p.paid && no(p.paid_on)).length],
-      ['Tarefas feitas', d.conclusoes.filter(c => no(c.completed_at)).length],
-      ['Gastos anotados', d.gastos.filter(g => no(g.day)).length],
-    ] as [string, number][]
-  ).filter(([, n]) => n > 0);
 }

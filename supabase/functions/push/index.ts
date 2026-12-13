@@ -4,6 +4,8 @@
 // Regras: cada pessoa escolhe os tipos que recebe, no máximo CAP_DAY avisos por dia (os diretos não contam) e silêncio das 22h às 7h para o que pode esperar.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import * as X from "./textos.ts";
+import * as Mya from "./mya.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const SITE = "https://homya.app";
@@ -32,11 +34,18 @@ const TZ = "America/Sao_Paulo";
 const quiet = (tz?: string | null) => { const h = Number(hmIn(new Date(), tz).slice(0, 2)); return h >= 22 || h < 7; };
 const hmIn = (d = new Date(), tz?: string | null) => { try { return d.toLocaleTimeString("en-GB", { timeZone: tz || TZ, hour: "2-digit", minute: "2-digit", hour12: false }); } catch { return d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }); } }; // "19:30"
 
+/** o aviso do navegador veio de um celular ou tablet (pelo navegador gravado em save_push_subscription) */
+const celular = (ua?: string | null) => /iPhone|iPad|iPod|Android|Mobile/i.test(String(ua ?? ""));
 type Msg = { title: string; body: string; tag?: string; url?: string; renotify?: boolean };
 async function sendTo(userIds: string[], msg: Msg, ttl = 60 * 60 * 12) {
   if (!userIds.length) return 0;
   const { data: subs } = await sb.from("push_subscriptions").select("*").in("user_id", userIds);
-  const web = (subs ?? []).filter((s) => s.kind !== "expo"), app = (subs ?? []).filter((s) => s.kind === "expo");
+  const app = (subs ?? []).filter((s) => s.kind === "expo");
+  // quem tem o app instalado no celular recebe só por ele (Gus 12/12/2026): no iPhone, o aviso do homya.app aberto pela tela de início
+  // sempre leva a linha "from Homya" (a Apple não deixa tirar), e com os dois a pessoa recebia o mesmo aviso em dobro.
+  // O navegador do computador continua recebendo.
+  const comApp = new Set(app.map((s) => s.user_id as string));
+  const web = (subs ?? []).filter((s) => s.kind !== "expo" && !(comApp.has(s.user_id) && celular(s.ua)));
   let sent = 0;
   await Promise.all(web.map(async (s) => {
     try {
@@ -76,7 +85,7 @@ async function sendApp(tokens: string[], msg: Msg, ttl = 60 * 60 * 12) {
 }
 // títulos fixos por tipo: nome da casa e apelidos são livres, então não servem de título
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const T = { today: "Tarefas de hoje", market: "Dia de mercado", week: "Resumo da semana", shop: "Lista de compras", done: "Tarefa concluída", goal: "Meta da casa", nudge: "Lembrete", assign: "Tarefa para você", vote: "Votação da casa", remind: "Lembrete de tarefa", test: "Homya" };
+const T = { today: "Tarefas de hoje", market: "Dia de mercado", week: "Resumo da semana", shop: "Lista de compras", done: "Tarefa concluída", goal: "Meta da casa", nudge: "Lembrete", assign: "Tarefa para você", vote: "Votação da casa", remind: "Lembrete de tarefa", test: "Notificações ligadas" };
 const nameOf = (n?: string | null) => (n ?? "").replace(/\s+/g, " ").trim().slice(0, 20) || "Alguém da casa";
 async function multiHouse(userIds: string[]) {
   const { data } = await sb.from("members").select("user_id").in("user_id", userIds);
@@ -111,25 +120,36 @@ async function sendHouse(userIds: string[], house: { name: string; id?: string }
 
 // ---------- quem pode receber o quê ----------
 // tipos que a pessoa escolhe em Ajustes: tarefas, compras, contas, metas (push_off) e lembretes (nudges)
-type Cat = "tarefas" | "compras" | "contas" | "metas" | "lembretes" | "resumo"; // "resumo": o resumo da manhã, que a pessoa liga (v141)
+type Cat = "tarefas" | "compras" | "contas" | "metas" | "lembretes" | "resumo" | "mya"; // "resumo": o resumo da manhã, que a pessoa liga (v141)
 const CAP_DAY = 4; // avisos por pessoa por dia, sem contar os diretos (tarefa para você, horário marcado, mural)
 const NUDGE_MAX = 3; // lembretes (os de "lembretes") por dia, nunca o mesmo duas vezes
 const NUDGE = new Set(["nudge", "deadline", "streak", "goalclose", "rank", "plan", "first"]);
-let PREF = new Map<string, { nudges: boolean; off: string[]; cap: number; qf: number; qt: number; hide: string[]; morning: boolean }>(); // zerado a cada chamada
+// v225 (DEC-M-125 a 128): o resumo da manhã e o fechar o dia vêm ligados (null = ligado), cada um na hora escolhida, e
+// "o que a casa faz" (feed): 'meu' (padrão, só o que tem a ver com a pessoa), 'tudo' ou 'nada'
+type Feed = "meu" | "tudo" | "nada";
+type Pref = { nudges: boolean; off: string[]; cap: number; qf: number; qt: number; hide: string[]; morning: boolean; mAt: number | null; evening: boolean; eAt: number; feed: Feed };
+let PREF = new Map<string, Pref>(); // zerado a cada chamada
 async function prefOf(uid: string) {
   if (!PREF.has(uid)) {
-    let { data, error } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning").eq("user_id", uid).maybeSingle();
-    if (error) ({ data } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide").eq("user_id", uid).maybeSingle()); // antes da v141 (sem "morning")
+    let { data, error } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning, morning_at, evening, evening_at, house_feed").eq("user_id", uid).maybeSingle();
+    if (error) ({ data } = await sb.from("user_state").select("nudges, push_off, push_cap, quiet_from, quiet_to, hide, morning").eq("user_id", uid).maybeSingle()); // antes da v225
+    const v225 = !error;
     PREF.set(uid, { nudges: data?.nudges !== false, off: data?.push_off ?? [], cap: data?.push_cap ?? CAP_DAY, qf: data?.quiet_from ?? 22, qt: data?.quiet_to ?? 7,
-      hide: data?.hide ?? [], morning: data?.morning === true });
+      hide: data?.hide ?? [], morning: v225 ? data?.morning !== false : data?.morning === true, mAt: data?.morning_at ?? null,
+      evening: v225 && data?.evening !== false, eAt: data?.evening_at ?? 21 * 60,
+      feed: v225 && (data?.house_feed === "tudo" || data?.house_feed === "nada") ? data.house_feed : v225 ? "meu" : "tudo" });
   }
   return PREF.get(uid)!;
 }
+// o resumo da manhã e o fechar o dia saem na hora que a pessoa escolheu, mesmo dentro do silêncio dela (foi ela que marcou)
+const CHOSEN = new Set(["morning", "evening"]);
 // "O que você usa" (user_state.hide, v107): quem desligou "Pontos e ranking" não recebe meta, ranking, liga nem sequência; quem desligou
 // Dinheiro não recebe conta; quem desligou Hábitos não recebe os lembretes dos hábitos (água, dieta, ciclo)
 const GAME_KINDS = new Set(["week", "goal", "goalclose", "rank", "streak"]);
+// placar fora de vista (DEC-M-034) e os restos dele saem (Gus 13/12/2026, pente fino de consistência, escolha B): desafio, meta, ranking e
+// sequência não saem para ninguém, porque o app não mostra mais nada disso
 const hidOff = (p: { hide: string[] }, cat: Cat, kind: string) =>
-  (p.hide.includes("game") && GAME_KINDS.has(kind.replace(/[@#].*$/, ""))) || (p.hide.includes("bills") && cat === "contas");
+  GAME_KINDS.has(kind.replace(/[@#].*$/, "")) || (p.hide.includes("bills") && cat === "contas");
 const gameOff = async (uid: string) => (await prefOf(uid)).hide.includes("game");
 const goalsOff = async (uid: string) => (await prefOf(uid)).hide.includes("goals");
 // silêncio próprio (v62): só aumenta o da casa (22h às 7h)
@@ -141,7 +161,7 @@ async function allowed(uid: string, cat: Cat, kind: string, day: string, house?:
   if (cat === "lembretes" ? !p.nudges : p.off.includes(cat)) return false;
   if (hidOff(p, cat, kind)) return false; // parte desligada em "O que você usa"
   if ((await offIn(house?.id, uid)).includes(cat)) return false; // desligado só nesta casa (v99)
-  if (quietFor(p, house?.tz)) return false;
+  if (!CHOSEN.has(kind) && quietFor(p, house?.tz)) return false;
   const { data } = await sb.from("push_log").select("kind").eq("user_id", uid).eq("day", day);
   const kinds = (data ?? []).map((r) => String(r.kind)).filter((k) => !k.startsWith("w:"))
     .filter((k) => !k.includes("#") || !tag || k.endsWith(tag)).map((k) => k.replace(/#.*$/, "")); // só os desta casa (e os antigos, sem casa) // lembretes de água não contam no limite do dia (a pessoa escolheu o ritmo)
@@ -191,7 +211,7 @@ async function flushQueue() {
 }
 
 async function membersOf(hid: string) {
-  const { data } = await sb.from("members").select("user_id, display_name").eq("household_id", hid);
+  const { data } = await sb.from("members").select("user_id, display_name, role").eq("household_id", hid);
   return data ?? [];
 }
 async function houseOf(hid: string) {
@@ -255,34 +275,32 @@ async function daily() {
       const mine = (open ?? []).filter((t) => seesTask(t, m.user_id, ids));
       const late = mine.filter((t) => t.due_date < today), tod = mine.filter((t) => t.due_date === today);
       // lembrete: casa só com uma pessoa, não abriu o app, ou não concluiu nada (já cita as tarefas, então substitui o aviso do dia)
-      let nudge = "", url = "./";
+      let nudge: X.Texto | null = null, url = "./";
       if (mem.length === 1 && !h.lives_alone && [1, 3, 7].includes(ageDays)) { // quem mora sozinho não recebe convite
-        nudge = "Sua casa ainda está só com você. Toque aqui para mandar o link de convite para quem mora junto."; url = "./?acao=convidar";
+        nudge = { title: "Chame quem mora com você", body: "Sua casa ainda está só com você. Toque para mandar o convite." }; url = "./?acao=convidar";
       } else {
         const last = seen[m.user_id] ? dayIn(new Date(seen[m.user_id]!)) : null, away = last ? Math.floor((Date.parse(today) - Date.parse(last)) / 864e5) : ageDays;
         const openN = mine.length;
-        if ([3, 7, 14].includes(away)) nudge = openN ? `Faz ${away} dias que você não abre o app e há ${plural(openN, "tarefa esperando", "tarefas esperando")}. Que tal uma rapidinha?` : `Faz ${away} dias que você não passa por aqui. Planeje a semana em um minuto.`;
+        if ([3, 7, 14].includes(away)) nudge = X.sumiu(away, openN);
         else if (openN && ageDays >= 3) {
           const { data: lastC } = await sb.from("completions").select("completed_at").eq("household_id", h.id).eq("user_id", m.user_id).order("completed_at", { ascending: false }).limit(1);
           const lastDay = lastC?.[0] ? dayIn(new Date(lastC[0].completed_at)) : null, idle = lastDay ? Math.floor((Date.parse(today) - Date.parse(lastDay)) / 864e5) : ageDays;
-          if ([3, 7].includes(idle)) nudge = `Faz alguns dias sem concluir tarefas. Uma rapidinha hoje já ${(await gameOff(m.user_id)) ? "deixa a casa mais leve" : "conta para a meta da casa"}!`;
+          if ([3, 7].includes(idle)) nudge = { title: "Uma rapidinha hoje?", body: `Faz alguns dias sem concluir tarefas. Uma rapidinha já ${(await gameOff(m.user_id)) ? "deixa a casa mais leve" : "conta para a meta da casa"}.` };
         }
       }
       let n = 0;
-      if (nudge) n = await sendGated([m.user_id], h, { title: T.nudge, body: nudge, tag: `nudge-${h.id}`, url }, "lembretes", "nudge");
+      if (nudge) n = await sendGated([m.user_id], h, { ...nudge, tag: `nudge-${h.id}`, url }, "lembretes", "nudge");
       if (!n && late.length + tod.length && !(await prefOf(m.user_id)).morning) { // quem ligou o resumo da manhã recebe as tarefas nele
         const parts: string[] = [];
         if (tod.length) parts.push(plural(tod.length, "tarefa para hoje", "tarefas para hoje"));
         if (late.length) parts.push(plural(late.length, "atrasada", "atrasadas"));
-        const names = [...late, ...tod].slice(0, 3).map((t) => t.title).join(", ");
-        const lead = pick(["Você tem ", "Bom dia! Você tem ", "Hoje: "]);
-        n = await sendGated([m.user_id], h, { title: pick([T.today, "Bom dia", "Plano do dia"]), body: `${lead}${parts.join(" e ")}: ${names}${late.length + tod.length > 3 ? "…" : ""}`, tag: `daily-${h.id}`, url: "./" }, "tarefas", "today");
+        n = await sendGated([m.user_id], h, { ...X.tarefasDoDia(m.display_name, [...late, ...tod].map((t) => t.title), late.length), tag: `daily-${h.id}`, url: "./" }, "tarefas", "today");
       }
       if (n) { done.add(m.user_id); sent += n; }
     }
     if (h.market_day === today && !h.market_time) { // com horário marcado, o aviso sai na hora (remind)
       const { count } = await sb.from("shopping_items").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("checked", false);
-      sent += await sendGated(ids, h, { title: T.market, body: `Hoje é dia de mercado${count ? `: ${plural(count, "item", "itens")} na lista` : ""}.`, tag: `market-${h.id}`, url: "./?aba=compras" }, "compras", "market");
+      sent += await sendGated(ids, h, { ...X.diaDeMercado(count ?? 0), tag: `market-${h.id}`, url: "./?aba=compras" }, "compras", "market");
     }
     if (monday) {
       const ws = weekStart(today), list = await pointsBetween(h.id, addDays(ws, -7), ws);
@@ -294,7 +312,7 @@ async function daily() {
         let prize = "";
         if (h.week_prize && (h.prize_mode ?? "goal") === "goal" && hit) prize = ` Prêmio liberado: ${h.week_prize}!`;
         if (h.week_prize && h.prize_mode === "winner" && per.length > 1) prize = per[0].p > per[1].p ? ` ${nameOf(per[0].n)} levou o prêmio: ${h.week_prize}!` : " Empate no prêmio!";
-        sent += await sendGated(ids, h, { title: T.week, body: `${hit ? "Meta batida" : "Meta não batida"}: ${total} de ${goal} pts. ${per.map((r) => `${nameOf(r.n)} ${r.p}`).join(", ")}.${prize}${rank}`, tag: `week-${h.id}`, url: "./?aba=placar", renotify: true }, "metas", "week");
+        sent += await sendGated(ids, h, { ...((x) => ({ ...x, body: x.body + prize + rank }))(X.semanaDaCasa(total, goal, per.map((r) => ({ nome: nameOf(r.n), pts: r.p })))), tag: `week-${h.id}`, url: "./?aba=placar", renotify: true }, "metas", "week");
       } else if (tr) sent += await sendGated(ids, h, { title: "Ranking da semana", body: rankTxt(tr), tag: `week-${h.id}`, url: "./?aba=placar", renotify: true }, "metas", "week");
     }
   }
@@ -327,12 +345,11 @@ async function shopDigest() {
     const mem = await membersOf(hid), ids = new Set(mem.map((m) => m.user_id));
     const real = items.filter((i: any) => ids.has(i.added_by)); if (!real.length) continue;
     for (const m of mem) {
+      if ((await prefOf(m.user_id)).feed !== "tudo") continue; // item novo na lista não é "seu" (v225): só quem escolheu ver tudo
       const theirs = real.filter((i: any) => i.added_by !== m.user_id); if (!theirs.length) continue;
       const by = [...new Set(theirs.map((i: any) => i.added_by))].map((u) => nameOf(mem.find((x) => x.user_id === u)?.display_name));
       const who = by.length === 1 ? by[0] : by.length === 2 ? `${by[0]} e ${by[1]}` : "A casa";
-      const names = theirs.slice(0, 4).map((i: any) => i.title).join(", ") + (theirs.length > 4 ? "…" : "");
-      const body = theirs.length === 1 ? `${who} adicionou ${theirs[0].title} à lista de compras.` : `${who} adicionou ${plural(theirs.length, "item", "itens")} à lista: ${names}`;
-      sent += await sendGated([m.user_id], h, { title: T.shop, body, tag: `shop-${hid}`, url: "./?aba=compras" }, "compras", "shop", true);
+      sent += await sendGated([m.user_id], h, { ...X.itensNaLista(who, theirs.map((i: any) => i.title)), tag: `shop-${hid}`, url: "./?aba=compras" }, "compras", "shop", true);
     }
   }
   return sent;
@@ -345,9 +362,19 @@ async function onPurchase(r: any) {
   if (!mem.some((m) => m.user_id === r.created_by)) return { sent: 0, ignored: "autor não é da casa" };
   const who = nameOf(mem.find((m) => m.user_id === r.created_by)?.display_name);
   const n = Number(r.item_count ?? 0), tot = Number(r.total ?? 0);
-  const brl = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
-  const body = `${who} finalizou a compra${r.store ? ` (${String(r.store).slice(0, 30)})` : ""}${n ? `: ${plural(n, "item", "itens")}` : ""}${tot > 0 ? `, ${brl(tot)}` : ""}.`;
-  return { sent: await sendOrHold(h.id, mem.filter((m) => m.user_id !== r.created_by).map((m) => m.user_id), h, { title: "Compra concluída", body, tag: `purchase-${h.id}`, url: "./?aba=compras" }, "compras", "purchase") };
+  // o que a casa faz (v225): quem pôs o item na lista lê "Léo comprou o leite"; com 'meu', quem não pôs nada não recebe
+  const { data: its } = await sb.from("purchase_items").select("title, added_by").eq("purchase_id", r.id).limit(300);
+  const base = { tag: `purchase-${h.id}`, url: "./?aba=compras" };
+  let sent = 0;
+  const geral: string[] = [];
+  for (const m of mem) {
+    if (m.user_id === r.created_by) continue;
+    const f = (await prefOf(m.user_id)).feed; if (f === "nada") continue;
+    const seus = (its ?? []).filter((i: any) => i.added_by === m.user_id).map((i: any) => String(i.title).trim().toLowerCase());
+    if (seus.length) sent += await sendOrHold(h.id, [m.user_id], h, { ...X.comprouOSeu(who, seus), ...base }, "compras", "purchase");
+    else if (f === "tudo") geral.push(m.user_id);
+  }
+  return { sent: sent + (await sendOrHold(h.id, geral, h, { ...X.compraFeita(who, n, String(r.store ?? ""), tot), ...base }, "compras", "purchase")) };
 }
 
 // comunicado da casa (mural): avisa os outros moradores, só dentro da casa
@@ -356,8 +383,7 @@ async function onPost(r: any) {
   const mem = await membersOf(h.id);
   if (!mem.some((m) => m.user_id === r.user_id)) return { sent: 0, ignored: "autor não é da casa" };
   const who = nameOf(mem.find((m) => m.user_id === r.user_id)?.display_name);
-  const body = String(r.body ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
-  return { sent: await sendOrHold(h.id, mem.filter((m) => m.user_id !== r.user_id).map((m) => m.user_id), h, { title: "Comunicado da casa", body: `${who}: ${body}`, tag: `post-${r.id}`, url: "./?aba=placar&mural=1", renotify: true }, null, "post") };
+  return { sent: await sendOrHold(h.id, mem.filter((m) => m.user_id !== r.user_id).map((m) => m.user_id), h, { ...X.recado(who, String(r.body ?? "")), tag: `post-${r.id}`, url: "./?aba=placar&mural=1", renotify: true }, null, "post") };
 }
 
 // tarefa concluída: na hora só se bateu a meta da casa; o resto sai junto em doneDigest()
@@ -370,7 +396,7 @@ async function onDone(r: any) {
   const total = sum(validRows(rows)), before = sum(validRows(rows, r.id)), goal = await goalFor(h, ws);
   if (total >= goal && before < goal) { // esta conclusão fez a casa passar da meta (pontos válidos, como na tela)
     const prize = h.week_prize && (h.prize_mode ?? "goal") === "goal" ? ` Prêmio liberado: ${h.week_prize}!` : "";
-    return { sent: await sendGated(mem.map((m) => m.user_id), h, { title: T.goal, body: `Meta da casa batida! ${total} de ${goal} pts nesta semana.${prize}`, tag: `goal-${h.id}`, renotify: true, url: "./?aba=placar" }, "metas", "goal") };
+    return { sent: await sendGated(mem.map((m) => m.user_id), h, { title: "A casa bateu a meta!", body: `${total} de ${goal} pontos nesta semana.${prize}`, tag: `goal-${h.id}`, renotify: true, url: "./?aba=placar" }, "metas", "goal") };
   }
   return { sent: 0, deferred: "resumo" };
 }
@@ -386,7 +412,7 @@ async function doneDigest() {
   for (const hid of [...new Set((fresh ?? []).map((x: any) => x.household_id as string))]) {
     const h = await houseOf(hid); if (!h) continue;
     const from = h.done_digest_at ?? new Date(Date.now() - 30 * 60 * 1000).toISOString();
-    const { data: rows } = await sb.from("completions").select("title, user_id, points, completed_at").eq("household_id", hid).eq("private", false).gt("completed_at", from).lte("completed_at", new Date().toISOString()).order("completed_at");
+    const { data: rows } = await sb.from("completions").select("title, user_id, points, completed_at, task_id").eq("household_id", hid).eq("private", false).gt("completed_at", from).lte("completed_at", new Date().toISOString()).order("completed_at");
     if (!rows?.length) continue;
     const last = rows[rows.length - 1].completed_at;
     if (Date.now() - Date.parse(last) < DONE_QUIET_MS) continue; // ainda concluindo
@@ -399,14 +425,19 @@ async function doneDigest() {
     const { data: st } = await sb.from("user_state").select("user_id, notify_done").in("user_id", authors.length ? authors : ["00000000-0000-0000-0000-000000000000"]);
     const mute = new Set((st ?? []).filter((x: any) => x.notify_done === false).map((x: any) => x.user_id));
     const real = rows.filter((c: any) => ids.has(c.user_id) && !mute.has(c.user_id)); if (!real.length) continue;
+    // o que a casa faz (v225): com 'meu', só a tarefa da pessoa (era a vez dela) ou que ela criou
+    const tids = [...new Set(real.map((c: any) => c.task_id).filter(Boolean))];
+    const { data: tks } = tids.length ? await sb.from("tasks").select("id, assigned_to, created_by").in("id", tids) : { data: [] as any[] };
+    const tk = new Map((tks ?? []).map((t: any) => [t.id, t]));
     for (const m of mem) {
-      const theirs = real.filter((c: any) => c.user_id !== m.user_id); if (!theirs.length) continue;
+      const f = (await prefOf(m.user_id)).feed; if (f === "nada") continue;
+      const dela = (c: any) => { const t = tk.get(c.task_id); return !!t && (t.assigned_to === m.user_id || t.created_by === m.user_id); };
+      const theirs = real.filter((c: any) => c.user_id !== m.user_id && (f === "tudo" || dela(c))); if (!theirs.length) continue;
+      const suaVez = theirs.length === 1 && tk.get(theirs[0].task_id)?.assigned_to === m.user_id;
       const by = [...new Set(theirs.map((c: any) => c.user_id))].map((u) => nameOf(mem.find((x) => x.user_id === u)?.display_name));
       const who = by.length === 1 ? by[0] : by.length === 2 ? `${by[0]} e ${by[1]}` : "A casa";
       const pts = theirs.reduce((s: number, c: any) => s + c.points, 0), pt = (await gameOff(m.user_id)) ? "" : ` (+${pts} pts)`;
-      const body = theirs.length === 1 ? `${who} concluiu ${theirs[0].title}${pt}`
-        : `${who} ${by.length === 1 ? "concluiu" : "concluíram"} ${plural(theirs.length, "tarefa", "tarefas")}${pt}: ${theirs.slice(0, 3).map((c: any) => c.title).join(", ")}${theirs.length > 3 ? "…" : ""}`;
-      sent += await sendGated([m.user_id], h, { title: T.done, body, tag: `done-${hid}`, url: "./" }, "tarefas", "done", true);
+      sent += await sendGated([m.user_id], h, { ...X.feitoPor(who, theirs.map((c: any) => c.title), pt, suaVez), tag: `done-${hid}`, url: "./" }, "tarefas", "done", true);
     }
   }
   return sent;
@@ -428,7 +459,7 @@ async function onAssign(r: any, actor: string | null) {
   if (!actor || !mem.some((m) => m.user_id === actor)) return { sent: 0, ignored: "autor não é da casa" };
   if (!mem.some((m) => m.user_id === r.assigned_to) || r.assigned_to === actor) return { sent: 0, ignored: "destinatário inválido" };
   const who = nameOf(mem.find((m) => m.user_id === actor)?.display_name);
-  return { sent: await sendHouse([r.assigned_to], h, { title: T.assign, body: `${who} passou “${r.title}” para você, ${whenTxt(r.due_date)}`, tag: `assign-${r.id}`, url: "./?aba=tarefas" }) };
+  return { sent: await sendHouse([r.assigned_to], h, { ...X.tarefaParaVoce(who, r.title, whenTxt(r.due_date)), tag: `assign-${r.id}`, url: "./?aba=tarefas" }) };
 }
 
 // votação nova (v57): avisa os outros responsáveis, que precisam responder
@@ -442,18 +473,18 @@ async function onVote(r: any) {
   if (r.kind === "goal") { const keep: string[] = []; for (const u of to) if (!(await gameOff(u))) keep.push(u); to = keep; } // meta e prêmio: só quem usa os pontos
   if (!to.length) return { sent: 0 };
   const who = nameOf(by.display_name);
-  let body = "";
+  let msg: X.Texto;
   if (r.kind === "task") {
     const { data: t } = await sb.from("tasks").select("title").eq("id", r.task_id).maybeSingle();
     if (!t) return { sent: 0 };
-    body = `${who} pediu para tirar “${t.title}”. Você concorda?`;
+    msg = X.votacao(who, t.title, "");
   } else {
     const c = r.change ?? {}, parts: string[] = [];
     if (c.goal_mode === "auto") parts.push("meta automática"); else if (c.week_goal) parts.push(`meta de ${c.week_goal} pts`);
     if ("week_prize" in c) parts.push(c.week_prize ? `prêmio “${c.week_prize}”` : "sem prêmio");
-    body = `${who} propôs ${parts.join(" e ") || "mudar a meta"}. Você concorda?`;
+    msg = X.votacao(who, null, parts.join(" e ") || "outra meta");
   }
-  return { sent: await sendHouse(to, h, { title: T.vote, body, tag: `vote-${r.id}`, url: r.kind === "task" ? "./?aba=tarefas" : "./" }) };
+  return { sent: await sendHouse(to, h, { ...msg, tag: `vote-${r.id}`, url: r.kind === "task" ? "./?aba=tarefas" : "./" }) };
 }
 
 // a cada 5 min: tarefas com horário e o horário do mercado (janela de 15 min para tolerar atrasos do agendador)
@@ -465,11 +496,119 @@ async function personalPlanRemind() {
     let sent=0;
     for(const r of data??[]){
       // Nunca enviar nome, instruções, medidas, IDs de plano ou contexto de casa.
-      sent+=await sendTo([r.owner_id],{title:"Homya",body:r.reminder_kind==="checkin"?"Hora de conferir seu check-in.":"Você tem um lembrete pessoal.",url:"./?aba=hoje",tag:"homya-plano-pessoal"},600);
+      sent+=await sendTo([r.owner_id],{title:r.reminder_kind==="checkin"?"Seu check-in":"Lembrete pessoal",body:r.reminder_kind==="checkin"?"Hora de conferir seu check-in.":"Você tem um lembrete pessoal.",url:"./?aba=hoje",tag:"homya-plano-pessoal"},600);
     }
     return sent;
   }catch{console.error("falha nos lembretes de planos");return 0;}
 }
+// ---------- as ideias da Mya no celular (Gus 12/12/2026, DEC-M-108; as regras e os textos em mya.ts) ----------
+// Plus: a ideia do horário (9h, sábado 10h, 18h, domingo 18h, 19h, domingo 19h), no máximo 1 por dia (o tipo "mya" no limite do dia)
+// e a mesma ideia não volta por 7 dias (as do mês, no mês: o tipo "w:mya-<chave>", que não conta no limite).
+// Grátis: domingo 19h, uma vez por semana, o que a Mya teria feito. Desliga em Notificações › Ideias da Mya (push_off "mya", v221).
+// Plus como private.plus_de: o plano da pessoa, ou o Plus Casa de alguém de QUALQUER casa dela (Codex #461)
+async function plusDaCasa(ids: string[]) {
+  const { data: minhas } = await sb.from("members").select("user_id, household_id").in("user_id", ids);
+  const casas = [...new Set((minhas ?? []).map((m: any) => m.household_id as string))];
+  const { data: todos } = casas.length ? await sb.from("members").select("user_id, household_id").in("household_id", casas) : { data: [] };
+  const gente = [...new Set([...ids, ...(todos ?? []).map((m: any) => m.user_id as string)])];
+  const { data } = await sb.from("user_plans").select("user_id, tier, until, lifetime, casa").in("user_id", gente);
+  const ativos = (data ?? []).filter((p: any) => ["plus", "max"].includes(p.tier) && (p.lifetime || !p.until || Date.parse(p.until) > Date.now()));
+  const casasDe = (u: string) => new Set((minhas ?? []).filter((m: any) => m.user_id === u).map((m: any) => m.household_id as string));
+  const cobre = (dono: string, u: string) => { const cs = casasDe(u); return (todos ?? []).some((m: any) => m.user_id === dono && cs.has(m.household_id)); };
+  return new Set(ids.filter((u) => ativos.some((p: any) => p.user_id === u || (p.casa && cobre(p.user_id, u)))));
+}
+async function jaSaiu(uid: string, chave: string, desde: string) {
+  const { data } = await sb.from("push_log").select("day").eq("user_id", uid).eq("kind", `w:mya-${chave}`).gte("day", desde).limit(1);
+  return !!data?.length;
+}
+const urlDaMya = (i: Mya.IdeiaMya) => `./?aba=mya&pedido=${encodeURIComponent(i.pedido)}${i.de ? "&de=eu" : ""}`;
+async function comprasDaCasa(hid: string, hoje: string) {
+  const { data: ps } = await sb.from("purchases").select("id, purchased_on").eq("household_id", hid).eq("private", false).gte("purchased_on", addDays(hoje, -120)).limit(300);
+  const dia = new Map((ps ?? []).map((p: any) => [p.id as string, String(p.purchased_on)]));
+  const { data: its } = dia.size ? await sb.from("purchase_items").select("purchase_id, title, quantity, price").in("purchase_id", [...dia.keys()]).limit(5000) : { data: [] };
+  return (its ?? []).map((i: any) => ({ purchase_id: i.purchase_id as string, title: String(i.title ?? ""), quantity: i.quantity as string | null, price: i.price == null ? null : Number(i.price), dia: dia.get(i.purchase_id) ?? "" }));
+}
+async function myaIdeias() {
+  const { data: houses } = await sb.from("households").select("*");
+  let sent = 0;
+  for (const h of houses ?? []) {
+    const hm = hmIn(new Date(), h.tz), hoje = dayTz(h.tz), dow = new Date(hoje + "T12:00:00Z").getUTCDay();
+    const horario = Mya.horarioDaMya(hm, dow); if (!horario) continue;
+    const mem = await membersOf(h.id); if (!mem.length) continue;
+    const ids = mem.map((m) => m.user_id);
+    const { count: nSubs } = await sb.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).in("user_id", ids);
+    if (!nSubs) continue;
+    const plus = await plusDaCasa(ids);
+    const gratis = horario === "19-dom" ? ids.filter((u) => !plus.has(u)) : [];
+    const alvo = ids.filter((u) => plus.has(u) || gratis.includes(u));
+    if (!alvo.length) continue;
+    // só quem abriu o app nas últimas 3 semanas (quem sumiu já tem o lembrete de volta)
+    const { data: st } = await sb.from("user_state").select("user_id, last_seen").in("user_id", alvo);
+    const ativos = alvo.filter((u) => { const ls = (st ?? []).find((x: any) => x.user_id === u)?.last_seen; return ls && Date.now() - Date.parse(ls) < 21 * 864e5; });
+    if (!ativos.length) continue;
+    const { data: fin } = await sb.from("user_state").select("user_id, mya_fin").in("user_id", ativos); // antes da v221 sem a coluna: sem as de Finanças
+    const [{ data: tarefas }, { data: feitas }, { data: lista }] = await Promise.all([
+      sb.from("tasks").select("id, title, due_date, private, created_by, assigned_to, recurrence_days, opts").eq("household_id", h.id).eq("status", "open").lte("due_date", addDays(hoje, 1)),
+      sb.from("completions").select("user_id, completed_at, private").eq("household_id", h.id).gte("completed_at", utcStartOf(addDays(hoje, -7))),
+      sb.from("shopping_items").select("title").eq("household_id", h.id).eq("checked", false),
+    ]);
+    const compras = horario === "10-sab" || gratis.length ? { itens: (await comprasDaCasa(h.id, hoje)).filter((i) => i.dia >= addDays(hoje, -90)), naLista: (lista ?? []).map((i: any) => String(i.title)) } : undefined;
+    for (const u of ativos) {
+      const d: Mya.DadosMya = {
+        hoje, eu: u, membros: mem, sozinho: !!h.lives_alone || mem.length < 2, tarefas: (tarefas ?? []) as Mya.TarefaMya[], feitas: (feitas ?? []) as Mya.FeitaMya[], compras,
+        financas: ((f) => (f && f.casa === h.id ? f : null))(((fin ?? []).find((x: any) => x.user_id === u)?.mya_fin ?? null) as Mya.FinancasMya | null), // só o número desta casa
+      };
+      if (horario === "18" || horario === "18-dom") {
+        const { data: hs } = await sb.from("goals").select("id, title, created_at").eq("household_id", h.id).eq("created_by", u).eq("kind", "habit").eq("status", "active");
+        const { data: es } = hs?.length ? await sb.from("goal_entries").select("goal_id, on_day").in("goal_id", hs.map((x: any) => x.id)).gte("on_day", addDays(hoje, -30)) : { data: [] };
+        d.habitos = (hs ?? []).map((x: any) => ({ id: x.id, title: x.title, created_at: String(x.created_at), ultimo: (es ?? []).filter((e: any) => e.goal_id === x.id).map((e: any) => String(e.on_day)).sort().at(-1) ?? null }));
+      }
+      if (!plus.has(u)) {
+        const t = Mya.avisoDoGratis(d);
+        if (t && !(await jaSaiu(u, `gratis-${hoje}`, addDays(hoje, -6)))) {
+          const n = await sendGated([u], h, { ...t, tag: `mya-${h.id}`, url: "./?aba=plus" }, "mya", "mya");
+          if (n) { await logKind(u, `w:mya-gratis-${hoje}`, dayIn()); sent += n; }
+        }
+        continue;
+      }
+      if (horario === "19-dom") {
+        const [{ count: nt }, { count: nc }] = await Promise.all([
+          sb.from("completions").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("user_id", u).gte("completed_at", utcStartOf(addDays(hoje, -6))),
+          sb.from("bill_payments").select("id", { count: "exact", head: true }).eq("household_id", h.id).eq("paid_by", u).eq("paid", true).gte("paid_on", addDays(hoje, -6)),
+        ]);
+        d.semana = { tarefas: nt ?? 0, contas: nc ?? 0 };
+      }
+      for (const i of Mya.ideiasDoHorario(horario, d)) {
+        if (await jaSaiu(u, i.chave, addDays(hoje, i.mensal ? -40 : -7))) continue;
+        const n = await sendGated([u], h, { title: i.title, body: i.body, tag: `mya-${h.id}`, url: urlDaMya(i) }, "mya", "mya");
+        if (n) { await logKind(u, `w:mya-${i.chave}`, dayIn()); sent += n; }
+        break; // uma por horário: se o limite do dia barrou, as outras também não saem
+      }
+    }
+  }
+  return sent;
+}
+// depois de uma compra (30 a 40 min, quando os preços já foram anotados): o item que mais subiu, para o Plus da casa
+async function myaPrecos() {
+  const ate = new Date(Date.now() - 30 * 60000).toISOString(), de = new Date(Date.now() - 40 * 60000).toISOString();
+  const { data: ps } = await sb.from("purchases").select("id, household_id, purchased_on").eq("private", false).gt("priced_count", 0).gte("created_at", de).lt("created_at", ate).limit(100);
+  let sent = 0;
+  for (const p of ps ?? []) {
+    const h = await houseOf(p.household_id); if (!h) continue;
+    const mem = await membersOf(h.id), plus = await plusDaCasa(mem.map((m) => m.user_id)); if (!plus.size) continue;
+    const todos = await comprasDaCasa(h.id, String(p.purchased_on));
+    const agora = todos.filter((i) => i.purchase_id === p.id), antes = todos.filter((i) => i.purchase_id !== p.id && i.dia <= String(p.purchased_on));
+    const i = Mya.precoQueSubiu(agora, antes, p.id); if (!i) continue;
+    const hoje = dayTz(h.tz);
+    for (const u of plus) {
+      if (await jaSaiu(u, i.chave, addDays(hoje, -7))) continue;
+      const n = await sendGated([u], h, { title: i.title, body: i.body, tag: `mya-${h.id}`, url: urlDaMya(i) }, "mya", "mya");
+      if (n) { await logKind(u, `w:mya-${i.chave}`, dayIn()); sent += n; }
+    }
+  }
+  return sent;
+}
+
 async function remind() {
   const today = dayIn(), now = hmIn(), [h, m] = now.split(":").map(Number), start = Math.max(0, h * 60 + m - 15);
   const from = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
@@ -497,20 +636,23 @@ async function remind() {
     const to = t.private ? (mem.some((x) => x.user_id === t.created_by) ? [t.created_by] : []) : t.assigned_to && mem.some((x) => x.user_id === t.assigned_to) ? [t.assigned_to] : mem.map((x) => x.user_id);
     if (!to.length) continue;
     const why = to.length === 1 ? whys.get(`${t.household_id}|${to[0]}|${String(t.title).toLowerCase()}`) : null;
-    sent += await sendHouse(to, house, { title: T.remind, body: `${t.title} · ${t.due_date === today ? "" : t.due_date === addDays(today, 1) ? "amanhã " : `${t.due_date.slice(8, 10)}/${t.due_date.slice(5, 7)} `}${String(t.due_time).slice(0, 5)}${why ? ` · Lembra por quê: ${why}` : ""}`, tag: `remind-${t.id}-${t._k}`, url: "./" });
+    sent += await sendHouse(to, house, { ...X.horarioDaTarefa(t.title, t.due_date === today ? "" : t.due_date === addDays(today, 1) ? "amanhã" : `${t.due_date.slice(8, 10)}/${t.due_date.slice(5, 7)}`, String(t.due_time), until(t), why), tag: `remind-${t.id}-${t._k}`, url: "./" });
   }
   const { data: houses } = await sb.from("households").select("*").eq("market_day", today).not("market_time", "is", null);
   for (const hh of (houses ?? []).filter((x) => inWin(x.market_time) && x.market_reminded_on !== today)) {
     await sb.from("households").update({ market_reminded_on: today }).eq("id", hh.id);
     const mem = await membersOf(hh.id);
     const { count } = await sb.from("shopping_items").select("id", { count: "exact", head: true }).eq("household_id", hh.id).eq("checked", false);
-    sent += await sendGated(mem.map((x) => x.user_id), hh, { title: T.market, body: `Hora do mercado${count ? `: ${plural(count, "item", "itens")} na lista` : ""}.`, tag: `market-${hh.id}`, url: "./?aba=compras" }, "compras", "market");
+    sent += await sendGated(mem.map((x) => x.user_id), hh, { ...X.diaDeMercado(count ?? 0, true), tag: `market-${hh.id}`, url: "./?aba=compras" }, "compras", "market");
   }
   sent += await noteRemind();
   sent += await eventRemind();
   if (now >= "09:00" && now < "21:00") sent += await noteDueRemind(); // documento vencendo: de dia, uma vez por limite
   sent += await morningDigest();
+  sent += await eveningClose();
   sent += await waterRemind();
+  sent += await myaIdeias();
+  sent += await myaPrecos();
   sent += await dietRemind();
   sent += await cycleRemind();
   sent += await personalPlanRemind();
@@ -522,35 +664,75 @@ async function remind() {
   return { sent };
 }
 
-// ---------- resumo da manhã (v141, ideia 10 da curadoria): opcional (Ajustes › Notificações), um por dia, para quem ligou.
-// Sai meia hora depois do fim do silêncio da pessoa (7h30 no padrão), no fuso da casa, pelo sendGated (limite, silêncio, casa
-// desligada). "3 tarefas, 1 conta vence hoje, mercado amanhã"; sem nada para o dia, não manda. Abre o Hoje. ----------
+// ---------- resumo da manhã (v141; v225, DEC-M-125): ligado por padrão (Seu perfil › Avisos desliga), um por dia, na hora escolhida
+// (morning_at) ou meia hora depois do fim do silêncio (7h30 no padrão), no fuso da casa, pelo sendGated (limite, casa desligada).
+// "2 tarefas, a luz vence amanhã, faltam leite e café no mercado, Dentista às 15h"; sem nada para o dia, não manda. Abre o Hoje. ----------
 async function morningDigest() {
-  const { data: st } = await sb.from("user_state").select("user_id").eq("morning", true).limit(2000);
+  const { data: st, error } = await sb.from("user_state").select("user_id").or("morning.is.null,morning.eq.true").limit(5000);
+  if (error) return 0;
   let sent = 0;
   for (const { user_id: u } of st ?? []) {
     const p = await prefOf(u);
+    if (!p.morning) continue;
     const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u);
     for (const { household_id: hid } of ms ?? []) {
-      const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz)), at = p.qt * 60 + 30;
+      const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz)), at = p.mAt ?? p.qt * 60 + 30;
       if (nm < at || nm >= at + 15) continue; // janela de 15 min (o agendamento roda a cada 5)
       const h = await houseOf(hid); if (!h) continue;
       const today = dayTz(tz), mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
       const { data: open0 } = await sb.from("tasks").select("due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").lte("due_date", today);
       const tasks = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)), late = tasks.filter((t) => t.due_date < today).length;
       const parts: string[] = [];
-      if (tasks.length) parts.push(`${plural(tasks.length, "tarefa", "tarefas")}${late ? ` (${late} atrasada${late > 1 ? "s" : ""})` : ""}`);
+      if (tasks.length) parts.push(`${plural(tasks.length, "tarefa", "tarefas")}${late ? ` (${late} de antes)` : ""}`);
       if (!p.hide.includes("bills")) {
-        const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today).length, bm = bills.length - bt;
-        if (bt) parts.push(`${plural(bt, "conta vence", "contas vencem")} hoje`);
-        else if (bm) parts.push(`${plural(bm, "conta vence", "contas vencem")} amanhã`);
+        const bills = (await billsDue(h, today)).filter((x) => billSees(x.b, u, mem)), bt = bills.filter((x) => x.d === today), bm = bills.filter((x) => x.d !== today);
+        if (bt.length === 1) parts.push(`${String(bt[0].b.title).trim()} vence hoje`);
+        else if (bt.length) parts.push(`${plural(bt.length, "conta vence", "contas vencem")} hoje`);
+        else if (bm.length === 1) parts.push(`${String(bm[0].b.title).trim()} vence amanhã`);
+        else if (bm.length) parts.push(`${plural(bm.length, "conta vence", "contas vencem")} amanhã`);
       }
-      if (h.market_day === today) parts.push(`mercado hoje${h.market_time ? ` às ${String(h.market_time).slice(0, 5)}` : ""}`);
-      else if (h.market_day === addDays(today, 1)) parts.push("mercado amanhã");
+      // o que falta no mercado (os 3 primeiros nomes) e se é dia de ir
+      const { data: falta } = await sb.from("shopping_items").select("title").eq("household_id", hid).eq("checked", false).order("created_at").limit(40);
+      const nomes = (falta ?? []).map((i: any) => String(i.title).trim().toLowerCase()).filter(Boolean);
+      if (h.market_day === today) parts.push(`hoje é dia de mercado${h.market_time ? `, às ${X.hora(h.market_time)}` : ""}${nomes.length ? ` (${plural(nomes.length, "item", "itens")})` : ""}`);
+      else if (nomes.length) parts.push(`${nomes.length === 1 ? "falta" : "faltam"} ${X.lista(nomes, 3)} no mercado`);
+      else if (h.market_day === addDays(today, 1)) parts.push("amanhã é dia de mercado");
+      // o compromisso de hoje (o primeiro), de quem pode ver
+      const { data: evs } = await sb.from("events").select("title, at_time, private, created_by, on_day, yearly").eq("household_id", hid).or(`on_day.eq.${today},yearly.eq.true`).limit(200);
+      const ev = (evs ?? []).filter((e: any) => (e.yearly ? String(e.on_day).slice(5) === today.slice(5) : true) && (!e.private || e.created_by === u))
+        .sort((x: any, y: any) => String(x.at_time ?? "99").localeCompare(String(y.at_time ?? "99")))[0];
+      if (ev) parts.push(`${String(ev.title).trim().slice(0, 40)}${ev.at_time ? ` às ${X.hora(ev.at_time)}` : ""}`);
       if (!parts.length) continue;
-      const body = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}`;
-      sent += await sendGated([u], h, { title: "Seu dia", body: body[0].toUpperCase() + body.slice(1) + ".", tag: `morning-${hid}`, url: "./?aba=hoje" }, "resumo", "morning");
+      const { data: eu } = await sb.from("members").select("display_name").eq("user_id", u).eq("household_id", hid).maybeSingle();
+      sent += await sendGated([u], h, { ...X.resumoDaManha(eu?.display_name, parts), tag: `morning-${hid}`, url: "./?aba=hoje" }, "resumo", "morning");
     }
+  }
+  return sent;
+}
+
+// ---------- fechar o dia (v225, DEC-M-128): ligado por padrão, às 21h ou na hora escolhida (evening_at), só para quem ainda não
+// fechou e só quando sobrou algo de hoje que é seu (tarefa aberta de hoje, conta que vence hoje). Um por pessoa (a primeira casa). ----------
+async function eveningClose() {
+  const { data: st, error } = await sb.from("user_state").select("user_id").or("evening.is.null,evening.eq.true").limit(5000);
+  if (error) return 0;
+  let sent = 0;
+  for (const { user_id: u } of st ?? []) {
+    const p = await prefOf(u);
+    if (!p.evening) continue;
+    const { data: ms } = await sb.from("members").select("household_id").eq("user_id", u).order("created_at").limit(1);
+    const hid = ms?.[0]?.household_id; if (!hid) continue;
+    const tz = await tzOf(hid), nm = toMin(hmIn(new Date(), tz));
+    if (nm < p.eAt || nm >= p.eAt + 15) continue;
+    const today = dayTz(tz);
+    const { data: fechou } = await sb.from("day_closes").select("day").eq("user_id", u).eq("day", today).maybeSingle();
+    if (fechou) continue;
+    const h = await houseOf(hid); if (!h) continue;
+    const mem = await membersOf(hid), ids = mem.map((m) => m.user_id);
+    const { data: open0 } = await sb.from("tasks").select("title, due_date, assigned_to, private, created_by, opts").eq("household_id", hid).eq("status", "open").eq("due_date", today);
+    const titulos = (open0 ?? []).filter((t) => !t.opts?.b && seesTask(t, u, ids)).map((t: any) => String(t.title));
+    if (!p.hide.includes("bills")) for (const x of (await billsDue(h, today)).filter((x) => x.d === today && billSees(x.b, u, mem))) titulos.push(String(x.b.title));
+    if (!titulos.length) continue;
+    sent += await sendGated([u], h, { ...X.fecharODia(titulos), tag: `evening-${u.slice(0, 8)}`, url: "./?aba=hoje&fechar=1" }, "resumo", "evening");
   }
   return sent;
 }
@@ -597,8 +779,8 @@ async function eventRemind() {
     const mem = (await membersOf(e.household_id)).map((x) => x.user_id);
     const to = e.private ? mem.filter((u) => u === e.created_by) : (e.people ?? []).filter((u: string) => mem.includes(u)).length ? (e.people as string[]).filter((u) => mem.includes(u)) : mem;
     if (!to.length) continue;
-    const when = days === 0 ? (e.at_time ? (a === 0 ? `agora, ${String(e.at_time).slice(0, 5)}` : `hoje ${String(e.at_time).slice(0, 5)}`) : "hoje") : `${days === 1 ? "amanhã" : `${occ.slice(8, 10)}/${occ.slice(5, 7)}`}${e.at_time ? ` ${String(e.at_time).slice(0, 5)}` : ""}`;
-    sent += await sendGated(to, house, { title: "Compromisso", body: `${e.title} · ${when}${e.place ? ` · ${e.place}` : ""}`, tag: `ev-${e.id}`, url: "./?aba=tarefas" }, "tarefas", `ev-${e.id.slice(0, 8)}`);
+    const when = days === 0 ? (e.at_time ? (a === 0 ? `agora, às ${X.hora(e.at_time)}` : `hoje às ${X.hora(e.at_time)}`) : "hoje") : `${days === 1 ? "amanhã" : `${occ.slice(8, 10)}/${occ.slice(5, 7)}`}${e.at_time ? ` às ${X.hora(e.at_time)}` : ""}`;
+    sent += await sendGated(to, house, { ...X.compromisso(e.title, when, e.place), tag: `ev-${e.id}`, url: "./?aba=tarefas" }, "tarefas", `ev-${e.id.slice(0, 8)}`);
   }
   return sent;
 }
@@ -617,15 +799,13 @@ async function noteDueRemind() {
     const house = await houseOf(n.household_id); if (!house) continue;
     const mem = await membersOf(n.household_id); if (!mem.some((x) => x.user_id === n.created_by)) continue;
     const title = (String(n.body).split("\n").find((l) => l.trim()) || "Documento").trim().slice(0, 80);
-    const when = left === 0 ? "vence hoje" : left === 1 ? "vence amanhã" : `vence em ${left} dias (${n.due_on.slice(8, 10)}/${n.due_on.slice(5, 7)})`;
-    sent += await sendGated([n.created_by], house, { title: "Vence logo", body: `${title} ${when}. Hora de renovar?`, tag: `notedue-${n.id}`, url: "./?aba=anotacoes" }, "lembretes", `notedue-${n.id.slice(0, 8)}-${mark}`);
+    sent += await sendGated([n.created_by], house, { ...X.documentoVencendo(title, left), tag: `notedue-${n.id}`, url: "./?aba=anotacoes" }, "lembretes", `notedue-${n.id.slice(0, 8)}-${mark}`);
   }
   return sent;
 }
 
 // ---------- lembrete de água: hábito "Beber água" com lembrete, a cada cfg.every min entre cfg.from e cfg.to, só até bater a meta do dia ----------
 // Uma consulta por execução (índice goals_water_active, v61); o resto só para quem está na hora de um aviso.
-const WATER_TXT = ["Hora de um copo de água 💧", "Um gole de água agora? 💧", "Seu corpo agradece um copo de água 💧"];
 const toMin = (t: string) => { const [h, m] = String(t).slice(0, 5).split(":").map(Number); return h * 60 + m; };
 const fmtMl = (ml: number) => ml >= 1000 ? `${String(Math.round(ml / 100) / 10).replace(".", ",")} L` : `${Math.round(ml)} ml`;
 async function waterRemind() {
@@ -647,7 +827,7 @@ async function waterRemind() {
     if (!house || !mem.some((m) => m.user_id === g.created_by)) continue;
     await logKind(g.created_by, kind, today); // grava antes: duas execuções seguidas não mandam o mesmo aviso
     // hábito pessoal: o nome da casa não ajuda (e confunde), mesmo para quem está em mais de uma
-    sent += await sendTo([g.created_by], { title: "Beber água", body: `${pick(WATER_TXT)} · ${fmtMl(drank)} de ${fmtMl(target)} hoje${g.cfg?.why ? ` · Lembra por quê: ${g.cfg.why}` : ""}`, tag: `water-${g.id}`, url: "./?aba=objetivos" });
+    sent += await sendTo([g.created_by], { ...X.agua(fmtMl(drank), fmtMl(target), g.cfg?.why), tag: `water-${g.id}`, url: "./?aba=objetivos" });
   }
   return sent;
 }
@@ -743,7 +923,7 @@ async function timedAlerts() {
     else await sb.from("timed_alerts").delete().eq("user_id", r.user_id);
     const last = due[due.length - 1]; if (!last || now - Date.parse(last.at) > 10 * 60000) continue; // muito atrasado: não avisa mais
     const house = await houseOf(r.household_id); if (!house) continue;
-    sent += await sendTo([r.user_id], { title: String(last.h ?? "Homya").slice(0, 40), body: String(last.t).slice(0, 120), tag: `alert-${r.user_id}`, url: "./?aba=objetivos" });
+    sent += await sendTo([r.user_id], { title: String(last.h || "Lembrete").slice(0, 40), body: String(last.t).slice(0, 120), tag: `alert-${r.user_id}`, url: "./?aba=objetivos" });
   }
   return { sent };
 }
@@ -754,17 +934,6 @@ async function streakOf(uid: string, hid: string, today: string) { // dias segui
   const { count } = await sb.from("completions").select("id", { count: "exact", head: true }).eq("household_id", hid).eq("user_id", uid).gte("completed_at", utcStartOf(today));
   return { n: Number(st?.n ?? 0), have: Number(st?.have ?? 0), today: (count ?? 0) > 0, done: count ?? 0, fix: st?.fix ?? null }; // fix (v140): ontem dá para recuperar com 2 hoje
 }
-const DEADLINE = [
-  (t: string) => `Ainda dá tempo: ${t} vence hoje.`,
-  (t: string) => `${t} fica para hoje. Que tal resolver antes do jantar?`,
-  (t: string) => `Prazo acabando: ${t}. Concluir no prazo vale +5 pts.`,
-  (t: string) => `Só faltou ${t} para fechar o dia.`,
-];
-const STREAK = [
-  (n: number) => `Sua sequência de ${n} dias acaba à meia-noite. Uma tarefa rapidinha salva!`,
-  (n: number) => `${n} dias seguidos! Não deixa a chama apagar hoje 🔥`,
-  (n: number) => `Falta só uma tarefa para manter seus ${n} dias de sequência.`,
-];
 const GOALCLOSE = [
   (left: number, prize: string) => `Faltam ${left} pts para a meta da casa${prize ? ` e o prêmio: ${prize}` : ""}. Bora fechar a semana?`,
   (left: number, prize: string) => `A casa está quase lá: ${left} pts para a meta${prize ? ` (${prize})` : ""}.`,
@@ -805,8 +974,7 @@ async function evening(slot: string) {
       for (const m of mem) {
         const mine = tod.filter((t) => seesTask(t, m.user_id, ids));
         if (mine.length) {
-          const body = mine.length === 1 ? pick((await gameOff(m.user_id)) ? DEADLINE.filter((f) => !f("").includes("pts")) : DEADLINE)(mine[0].title) : `${mine.length} tarefas vencem hoje: ${mine.slice(0, 2).map((t) => t.title).join(", ")}${mine.length > 2 ? "…" : ""}.`;
-          sent += await sendGated([m.user_id], h, { title: "Prazo de hoje", body, tag: `deadline-${h.id}`, url: "./" }, "lembretes", "deadline");
+          sent += await sendGated([m.user_id], h, { ...X.prazoDeHoje(mine.map((t) => t.title)), tag: `deadline-${h.id}`, url: "./" }, "lembretes", "deadline");
         }
       }
       // contas que vencem hoje ou amanhã e ainda não foram pagas
@@ -816,8 +984,8 @@ async function evening(slot: string) {
         for (const m of mem) {
           const mine = due.filter((x) => billSees(x.b, m.user_id, mem));
           if (!mine.length) continue;
-          const body = mine.length === 1 ? `${mine[0].b.title} vence ${mine[0].d === today ? "hoje" : "amanhã"}${mine[0].b.amount != null ? ` (${brl(mine[0].b.amount, mine[0].b.currency)})` : ""}. Já pagou? Marque no app.` : `${mine.length} contas vencem até amanhã: ${mine.slice(0, 3).map((x) => x.b.title).join(", ")}.`;
-          sent += await sendGated([m.user_id], h, { title: "Conta vencendo", body, tag: `bill-${h.id}`, url: "./?aba=contas" }, "contas", "bill");
+          const contas = mine.map((x) => ({ titulo: x.b.title, hoje: x.d === today, valor: x.b.amount != null ? brl(x.b.amount, x.b.currency) : "" }));
+          sent += await sendGated([m.user_id], h, { ...X.contaVencendo(contas), tag: `bill-${h.id}`, url: "./?aba=contas" }, "contas", "bill");
         }
       }
       if (dow === 0) sent += await rankNudge(h, mem, today);
@@ -825,7 +993,7 @@ async function evening(slot: string) {
       if ([5, 6, 0].includes(dow)) {
         const ws = weekStart(today), list = await pointsBetween(h.id, ws, addDays(ws, 7)), total = list.reduce((s, c) => s + c.points, 0), goal = await goalFor(h, ws);
         if (total < goal && total >= goal * 0.6) for (const m of mem)
-          sent += await sendGated([m.user_id], h, { title: T.goal, body: pick(GOALCLOSE)(goal - total, h.week_prize ?? ""), tag: `goalclose-${h.id}`, url: "./?aba=placar" }, "lembretes", "goalclose");
+          sent += await sendGated([m.user_id], h, { title: "A casa está quase lá", body: pick(GOALCLOSE)(goal - total, h.week_prize ?? ""), tag: `goalclose-${h.id}`, url: "./?aba=placar" }, "lembretes", "goalclose");
       }
     }
     if (slot === "plan") {
@@ -850,8 +1018,8 @@ async function evening(slot: string) {
     if (slot === "streak") {
       for (const m of mem) {
         const st = await streakOf(m.user_id, h.id, today);
-        if (st.n >= 2 && st.fix && st.done < 2) sent += await sendGated([m.user_id], h, { title: "Recupere ontem", body: `Ontem ficou sem tarefa. ${st.done ? "Mais uma" : "Duas tarefas"} hoje e seus ${st.n} dias de sequência continuam.`, tag: `streak-${h.id}`, url: "./" }, "lembretes", "streak");
-        else if (st.n >= 2 && !st.today) sent += await sendGated([m.user_id], h, { title: "Sequência em risco", body: st.have ? `Você tem ${st.have === 1 ? "um dia livre guardado" : "2 dias livres guardados"}, mas uma tarefa hoje mantém os ${st.n} dias sem gastar.` : pick(STREAK)(st.n), tag: `streak-${h.id}`, url: "./" }, "lembretes", "streak");
+        if (st.n >= 2 && st.fix && st.done < 2) sent += await sendGated([m.user_id], h, { ...X.sequencia(st.n, { recuperar: st.done ? 1 : 2 }), tag: `streak-${h.id}`, url: "./" }, "lembretes", "streak");
+        else if (st.n >= 2 && !st.today) sent += await sendGated([m.user_id], h, { ...X.sequencia(st.n, { livres: st.have }), tag: `streak-${h.id}`, url: "./" }, "lembretes", "streak");
       }
     }
   }
@@ -889,14 +1057,23 @@ async function onBillPaid(r: any, actor: string | null) {
   const h = await houseOf(r?.household_id); if (!h) return { sent: 0 };
   const mem = await membersOf(h.id);
   if (!actor || !mem.some((m) => m.user_id === actor)) return { sent: 0, ignored: "autor não é da casa" };
-  const { data: b } = await sb.from("bills").select("title, private").eq("id", r.bill_id).maybeSingle();
+  const { data: b } = await sb.from("bills").select("title, private, assigned_to, remind_also, created_by").eq("id", r.bill_id).maybeSingle();
   if (!b || b.private) return { sent: 0 };
   const payer = mem.some((m) => m.user_id === r.paid_by) ? r.paid_by : actor;
   const who = nameOf(mem.find((m) => m.user_id === payer)?.display_name);
-  const v = Number(r.amount ?? 0), val = v > 0 ? ` (R$ ${v.toFixed(2).replace(".", ",")})` : "";
-  const to = mem.filter((m) => m.user_id !== actor).map((m) => m.user_id);
+  const v = Number(r.amount ?? 0);
+  // o que a casa faz (v225): 'nada' não recebe; 'meu' só a conta que a pessoa vê; a dona da vez lê "era a sua vez"
+  const to: string[] = [];
+  for (const m of mem) {
+    if (m.user_id === actor) continue;
+    const f = (await prefOf(m.user_id)).feed;
+    if (f === "nada" || (f === "meu" && !billSees(b, m.user_id, mem))) continue;
+    to.push(m.user_id);
+  }
+  const vez = to.filter((u) => b.assigned_to === u && u !== payer), resto = to.filter((u) => !vez.includes(u));
   // desfazer e marcar de novo no mesmo dia não repete o aviso
-  return { sent: await sendOrHold(h.id, to, h, { title: "Conta paga", body: `${who} pagou ${b.title}${val}.`, tag: `billpaid-${r.bill_id}`, url: "./?aba=contas" }, "contas", `billpaid-${r.bill_id}-${String(r.month).slice(0, 7)}`) };
+  const kind = `billpaid-${r.bill_id}-${String(r.month).slice(0, 7)}`, base = { tag: `billpaid-${r.bill_id}`, url: "./?aba=contas" };
+  return { sent: (await sendOrHold(h.id, vez, h, { ...X.contaPaga(who, b.title, v, true), ...base }, "contas", kind)) + (await sendOrHold(h.id, resto, h, { ...X.contaPaga(who, b.title, v), ...base }, "contas", kind)) };
 }
 
 // aviso da equipe (tabela announcements): só quem está em app_admins publica; "me" = teste só para o autor.
@@ -942,11 +1119,38 @@ async function onFeedbackReply(r: any) {
   return { sent: await sendTo([r.user_id], { title: r.kind === "equipe" ? "Mensagem da equipe Homya" : "Resposta da equipe Homya", body, tag: "resposta-" + r.id, url: "./?resposta=1", renotify: true }) };
 }
 
+// fazer um hábito junto (v224): convite e aceite são diretos; a força entra em "metas" (respeita o que a pessoa desligou e o silêncio).
+// Confere tudo pela linha do banco: quem manda é da dupla, quem recebe é o outro, e o estado bate com o tipo.
+async function onDupla(r: any, actor: string | null) {
+  if (!r?.id || !actor) return { sent: 0 };
+  const { data: d } = await sb.from("habit_duos").select("id, household_id, created_by, partner, title, status, cheer_a, cheer_b").eq("id", r.id).maybeSingle();
+  if (!d || ![d.created_by, d.partner].includes(actor)) return { sent: 0, ignored: "autor não é da dupla" };
+  const h = await houseOf(d.household_id); if (!h) return { sent: 0 };
+  const mem = await membersOf(h.id), outro = actor === d.created_by ? d.partner : d.created_by;
+  if (!mem.some((m) => m.user_id === outro)) return { sent: 0, ignored: "destinatário saiu da casa" };
+  const who = nameOf(mem.find((m) => m.user_id === actor)?.display_name);
+  if (r.tipo === "convite" && d.status === "open" && actor === d.created_by)
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaConvite(who, d.title), tag: `dupla-${d.id}`, url: "./?aba=goals" }, null, `dupla-${d.id}`) };
+  if (r.tipo === "aceite" && d.status === "active" && actor === d.partner)
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaAceite(who, d.title), tag: `dupla-${d.id}`, url: "./?aba=goals" }, null, `dupla-${d.id}`) };
+  if (r.tipo === "forca" && d.status === "active" && (actor === d.created_by ? d.cheer_a : d.cheer_b) === dayIn())
+    return { sent: await sendOrHold(h.id, [outro], h, { ...X.duplaForca(who, d.title), tag: `forca-${d.id}`, url: "./?aba=goals" }, "metas", `forca-${d.id}`) };
+  return { sent: 0, ignored: "estado não bate" };
+}
+
 async function onTest(req: Request) {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data?.user) return json({ error: "não autenticado" }, 401);
-  return json({ sent: await sendTo([data.user.id], { title: T.test, body: "Notificações funcionando neste aparelho!", tag: "test", url: "./" }) });
+  return json({ sent: await sendTo([data.user.id], { title: T.test, body: "Tudo certo: os avisos do Homya vão chegar neste aparelho.", tag: "test", url: "./" }) });
+}
+
+// compara o segredo dos agendamentos em tempo constante (o tempo da resposta não revela quantas letras estão certas)
+function segredoIgual(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
 }
 
 Deno.serve(async (req) => {
@@ -956,7 +1160,7 @@ Deno.serve(async (req) => {
     const c = await config();
     const body = await req.json().catch(() => ({}));
     if (body.type === "test") return await onTest(req);
-    if (req.headers.get("x-casa-secret") !== c.hook_secret) return json({ error: "proibido" }, 403);
+    if (!c.hook_secret || !segredoIgual(req.headers.get("x-casa-secret") ?? "", c.hook_secret)) return json({ error: "proibido" }, 403);
     if (body.type === "daily") return json(await daily());
     if (body.type === "shop") return json(await onShop(body.record));
     if (body.type === "done") return json(await onDone(body.record));
@@ -969,12 +1173,14 @@ Deno.serve(async (req) => {
     if (body.type === "post") return json(await onPost(body.record));
     if (body.type === "feedback") return json(await onFeedback(body.record));
     if (body.type === "feedback_reply") return json(await onFeedbackReply(body.record));
+    if (body.type === "dupla") return json(await onDupla(body.record, body.actor ?? null));
     if (body.type === "billpaid") return json(await onBillPaid(body.record, body.actor ?? null));
     if (body.type === "weekresult") return json({ sent: 0, moved: "resumo de segunda" }); // agendamento antigo, até a migração v49
     if (body.type === "evening") return json(await evening(String(body.slot ?? "")));
     return json({ error: "tipo desconhecido" }, 400);
   } catch (e: any) {
     console.error(e);
-    return json({ error: String(e?.message ?? e) }, 500);
+    // o detalhe fica só no registro da função: a resposta não conta nada do banco a quem chamou
+    return json({ error: "falha interna" }, 500);
   }
 });

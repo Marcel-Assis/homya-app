@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, Trash2, User } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
+import { AbasSeda, Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Texto, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -116,7 +116,7 @@ function PaginaConta() {
         />
       ) : null}
       <View className="mb-5">
-        <Segmentado<Secao>
+        <AbasSeda<Secao>
           rotulo="O que ver"
           opcoes={[
             ['mes', k === mesChave() ? 'Este mês' : Maiuscula(nomeMes(k))],

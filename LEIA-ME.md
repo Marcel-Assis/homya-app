@@ -235,29 +235,31 @@ Quando as contas existirem, nesta ordem:
 ## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
 No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
-`revenuecat` (`supabase/functions/revenuecat`, **ainda não publicada no Supabase de produção**: ver [GAPS](docs/controle/GAPS.md)) grava
-o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). O Homya Plus é **da casa** (Gus, 05/12/2026): R$ 19,90 por mês
-ou R$ 179,90 por ano, 7 dias grátis, até 6 moradores e 500 pedidos de IA por mês somados pela casa. Quem assina libera o Plus para
-todos que moram com ele (`private.plus_de`, v197). O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu
-(Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam Restaurar compras, Gerenciar assinatura,
-a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do RevenueCat (web, Expo Go), o botão continua
-só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
+`revenuecat` (`supabase/functions/revenuecat`, publicada em 11/12/2026; publicar de novo em Actions › Publicar função › revenuecat, com o
+ok do Gus ou do Marcel) grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`) e cada evento em `store_events` (o Funil e a
+receita do painel). Dois planos (DEC-M-052): **Plus Casa** R$ 24,90 por mês ou R$ 219,90 por ano, 300 pedidos à Mya por mês para a casa,
+direitos `plus` e `plus_casa`, libera todos que moram com quem assinou (`private.plus_de`); **Plus Só Eu** R$ 14,90 por mês ou R$ 129,90
+por ano, 100 pedidos, só o direito `plus`. Sem período grátis na loja: o teste é o presente de 14 dias do app (DEC-M-064). O plano fica no
+cadastro, então vale no site (pelo login, desde 12/12/2026) e no outro celular. O que o admin deu não é apagado pela loja enquanto vale
+(vencido, a loja volta a mandar). Restaurar compras em outro login chega como `TRANSFER` e o plano passa para a conta nova. Os preços na
+tela vêm da loja; embaixo ficam Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a
+Play pedem. No site não há loja: o botão explica que a assinatura é feita no app do celular. Os limites só valem com `flags.planos`
+ligado no admin. Roteiro para testar compra, renovação, cancelamento, restauração e expiração: [testar-compras.md](docs/product/testar-compras.md).
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
-- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes padrão `$rc_monthly` e `$rc_annual` (ou `plus_mes` e `plus_ano`, que vencem quando há os dois). O vitalício dos amigos é o Fundador do painel, de graça: não há produto vitalício na loja.
-  O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
+- Nomes que o app procura no RevenueCat: os direitos `plus` e `plus_casa`; na oferta atual, os pacotes `plus_mes` e `plus_ano` (ou os padrão `$rc_monthly` e `$rc_annual`) do Casa, `eu_mes` e `eu_ano` do Só Eu e o avulso `pedidos_50`.
 
 Para ligar, nesta ordem:
 
 1. **Lojas:** na Play (Monetizar › Assinaturas) e na Apple (App Store Connect › Assinaturas, um grupo "Homya"), criar as 2
-   assinaturas (mensal e anual) com os preços acima e o teste de 7 dias. Na Apple, assinar o contrato de apps pagos e se inscrever no
+   assinaturas de cada plano (mensal e anual) com os preços acima, sem teste grátis. Na Apple, assinar o contrato de apps pagos e se inscrever no
    Programa para Pequenas Empresas (15% em vez de 30%).
 2. **RevenueCat** (app.revenuecat.com, grátis até US$ 2.500 por mês): um projeto com o app da Apple (`app.homya`, chave da API
    da App Store) e o da Play (`app.homya`, conta de serviço do Google Cloud com acesso ao Play Console). Criar o direito `plus`, ligar
    os dois produtos a ele, e a oferta `default` com os 2 pacotes acima.
 3. **Webhook:** em Integrations › Webhooks, o endereço `https://SEU-PROJETO.supabase.co/functions/v1/revenuecat` e, em
-   Authorization header, uma senha aleatória no formato `Bearer …`. No Supabase (Edge Functions › Secrets), `REVENUECAT_WEBHOOK_AUTH`
-   com o mesmo valor (com o `Bearer `) e `REVENUECAT_SECRET_KEY` com a chave secreta da API v1 (`sk_…`). Publicar a função.
+   Authorization header, uma senha aleatória. No Supabase (Edge Functions › Secrets), `REVENUECAT_WEBHOOK_SECRET` com o mesmo valor
+   (o nome que `supabase/functions/revenuecat/index.ts` lê; com ou sem o `Bearer ` na frente). Publicar a função.
 4. **App:** as chaves públicas `EXPO_PUBLIC_REVENUECAT_IOS` (`appl_…`) e `EXPO_PUBLIC_REVENUECAT_ANDROID` (`goog_…`) no `.env` e
    no EAS. A compra só funciona num build (`eas build`), não no Expo Go. Para testar: na Play, testadores de licença; na Apple,
    uma conta Sandbox.
@@ -560,8 +562,8 @@ e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.a
 
 No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: widgets, câmera do código de barras,
 anúncios, avaliar na loja e trocar o ícone (essas linhas nem aparecem).
-O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus
-(`planoNoAparelho` em `src/dados/regras/planos.ts`).
+O Plus no navegador vale pelo login, como no celular (DEC-M-052; P0 da avaliação, Gus 12/12/2026): no site não se compra, e quem
+quer assinar é levado ao app do celular (`FRASE_ASSINAR_NO_APP` em `src/dados/regras/planos.ts`). Até 12/12 o site liberava o Plus para todos.
 
 ## Dinheiro: contas atrasadas e a que varia (04/11, como Mobills, Organizze, Monarch e Copilot)
 - **A atrasada acompanha até ser paga:** a conta que venceu sem pagar aparece em "De outubro" (ou "De meses anteriores"), no alto

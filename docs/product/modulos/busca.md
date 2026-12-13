@@ -21,7 +21,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Criar (o +) e Anotar** (`busca`): O + abre o Criar com as 4 opções da seção, Sugeridas para você e Mais opções; o Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
+- **Criar (o +) e Anotar** (`busca`): O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica só na Mya flutuante. O Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
 
 ### Regras
 
@@ -33,15 +33,15 @@ Estado das regras das 2 funcionalidades: 1 nos-filhos, 1 nao-verificado (critér
 |---|---|---|---|
 | `I33` | busca → transversal | existente | O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer. |
 
-## Código (4 arquivos, 914 linhas)
+## Código (4 arquivos, 866 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/anotar.ts` | 370 | O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). | TIPOS, tiposDe, MAX_PARTES, dobrar, chaveProduto, PREFIXO_NOTA, ehNota, separar, lerQuando, lerConta, lerQtd, lerGasto, lerAbastecer, adivinhar, parte, faltaNa… |
-| `src/components/CriarJanela.tsx` | 255 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, PRINCIPAIS_DO_CRIAR, CriarProvider |
-| `src/dados/regras/busca.ts` | 204 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS |
+| `src/dados/regras/busca.ts` | 206 | Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: | FUNCOES, buscar, GRUPOS_CRIAR, PRIMEIRO_DA_SECAO, gruposDaSecao, ORDEM_SUGERIDAS, sugeridas, secaoDaAba, ATALHOS |
+| `src/components/CriarJanela.tsx` | 205 | Criar (o + do menu, em qualquer tela). | useAbrirCriar, useCriarDireto, PRINCIPAIS_DO_CRIAR, CriarProvider |
 | `src/components/Criar.tsx` | 85 | O que o Anotar abre por cima (escolha do Gus, 21/10): | useMostrar, useIrPara, JanelasDoCriar |
 
 ## Testes
@@ -54,7 +54,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-097` | P2 | aberto | Pendente | IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva … |
+| `IA-097` | P2 | parcial | Pendente | IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva … |
 
 ## Oportunidades de evolução (10)
 

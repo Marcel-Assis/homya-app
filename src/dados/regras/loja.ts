@@ -20,7 +20,7 @@ export type PacoteLoja = {
   identifier: string;
   product: {
     priceString: string;
-    introPrice?: { price: number } | null;
+    introPrice?: { price: number; priceString?: string } | null;
     defaultOption?: { freePhase?: unknown | null } | null;
   };
 };
@@ -39,8 +39,15 @@ export const mostraMaisPedidos = (u: { usados: number; limite: number; plus: boo
 /* o pacote começa com dias grátis? (iPhone: oferta de entrada a R$ 0; Android: fase grátis na opção padrão) */
 export const temTeste = (p: PacoteLoja | null) => !!p && (p.product.introPrice?.price === 0 || !!p.product.defaultOption?.freePhase);
 
+/* o preço de entrada com desconto (C-04 da estratégia comercial, 11/12/2026; mostrado no fim do presente, DEC-M-163): só quando a loja
+   tem uma oferta de entrada paga (o 1º ano mais barato) para este pacote; a loja decide quem pode usar (quem nunca assinou) */
+export const precoDeEntrada = (p: PacoteLoja | null) => (p?.product.introPrice && p.product.introPrice.price > 0 && p.product.introPrice.priceString) || null;
+
 /* o preço que a loja mostra (com o imposto e a moeda dela), senão o da tabela */
 export const precoDaLoja = (p: PacoteLoja | null, tabela: string) => p?.product.priceString || tabela;
 
-/* o plano que a loja liberou agora, pelo direito ativo (entitlement "plus" no RevenueCat) */
-export const nivelDaLoja = (ativos: Record<string, unknown> | null | undefined): Nivel => (ativos?.plus ? 'plus' : 'free');
+/* o plano que a loja liberou agora: o direito ativo (entitlement "plus" ou "plus_casa" no RevenueCat) ou qualquer assinatura ativa.
+   A assinatura conta sozinha porque um produto sem o direito ligado no RevenueCat deixava a compra de teste sem aviso nenhum (12/12/2026);
+   o pacote de pedidos é compra avulsa e não entra nas assinaturas */
+export const nivelDaLoja = (ativos: Record<string, unknown> | null | undefined, assinaturas: readonly string[] = []): Nivel =>
+  ativos?.plus || ativos?.plus_casa || assinaturas.length > 0 ? 'plus' : 'free';

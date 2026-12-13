@@ -4,7 +4,7 @@
 /* a aba do app com o nome que o painel já conhece do PWA (NAMES do admin.html); o que só existe aqui vai com o nome da rota */
 const ABAS: Record<string, string> = { index: 'home', dinheiro: 'bills', financas: 'bills', compras: 'shop', casa: 'placar', eu: 'eu' };
 export const abaDoPainel = (rota: string) => {
-  const r = rota.replace(/^\/+/, '').split('/')[0] || 'index';
+  const r = rota.split('?')[0].replace(/^\/+/, '').split('/')[0] || 'index';
   return ABAS[r] ?? r;
 };
 
@@ -75,7 +75,8 @@ export function avisoTocadoNaWeb(href: string, abaDoAviso: (url: string) => stri
   } catch {
     return null;
   }
-  if (u.searchParams.get('de') !== 'aviso') return null;
-  u.searchParams.delete('de');
+  if (u.searchParams.get('de') !== 'aviso' && u.searchParams.get('aviso') !== '1') return null;
+  if (u.searchParams.get('de') === 'aviso') u.searchParams.delete('de');
+  u.searchParams.delete('aviso');
   return { r: abaDoPainel(abaDoAviso(href)), limpo: u.pathname + u.search + u.hash };
 }

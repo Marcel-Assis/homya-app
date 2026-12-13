@@ -3,7 +3,6 @@
    que grava a compra pela mesma função do banco que o PWA usa (finish_purchase): ela aparece no Histórico dos dois.
    No fim da lista, "Pegou algo fora da lista?" põe direto no carrinho; no carrinho, − e + mudam a quantidade (e o total).
    Ao finalizar, o resumo: o que ficou mais caro ou mais barato, a economia e os pontos da ida. */
-import { GrupoBolso } from '@/components/dinheiro/Bolso';
 import { BOLSO_CASA } from '@/dados/regras/dinheiro';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -15,10 +14,11 @@ import { Check, ChevronDown, ChevronLeft, Minus, Plus, Receipt, Store, TrendingD
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
+import { PilulasDaCompra } from '@/components/compras/Registrar';
 import { JanelaPreco } from '@/components/compras/Preco';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
-import { BarraSeda, Botao, BotaoSeda, Campo, CartaoVidro, DivisorSeda, Fichas, Grupo, Icone, Janela, Linha, LinhaAgenda, LinhaItem, LinhaSeda, Segmentado, Texto, useAviso } from '@/components/ui';
+import { BarraSeda, Botao, BotaoSeda, CartaoVidro, DivisorSeda, Grupo, Icone, Janela, Linha, LinhaAgenda, LinhaItem, LinhaSeda, Texto, useAviso } from '@/components/ui';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
@@ -319,20 +319,9 @@ function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTer
         </Grupo>
       ) : null}
       {comUltimo.length ? <Botao titulo={comUltimo.length === 1 ? 'Usar o preço da última vez' : 'Usar os preços da última vez'} tipo="texto" className="-mt-3 mb-4" onPress={usarUltimos} /> : null}
-      <Campo rotulo="Onde" value={loja} onChangeText={setLoja} placeholder="Nome do mercado" returnKeyType="done" />
-      {lojas.length ? <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={setLoja} className="-mt-1 mb-4" /> : null}
       <View className="mb-6">
-        <Segmentado
-          rotulo="Quando"
-          opcoes={[
-            ['hoje', 'Hoje'],
-            ['ontem', 'Ontem'],
-          ]}
-          valor={quando}
-          aoMudar={setQuando}
-        />
+        <PilulasDaCompra quando={quando} aoQuando={setQuando} loja={loja} aoLoja={setLoja} lojas={lojas} bolso={bolso} aoBolso={setBolso} />
       </View>
-      <GrupoBolso valor={bolso} aoMudar={setBolso} className="-mt-2 mb-6" />
       <Botao titulo="Finalizar compra" onPress={terminar} />
       <Botao titulo="Tem a nota fiscal? Ler o QR" tipo="texto" icone={Receipt} className="mt-2" onPress={() => aoNota(loja)} />
       <Texto estilo="detalhe" tom="suave" className="mt-2 px-2 text-center">

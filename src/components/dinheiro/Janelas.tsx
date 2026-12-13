@@ -8,9 +8,12 @@ import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, Users, Wallet } from 'lucide-react-native';
 
 import { PilulasEscolha } from '@/components/ui/PilulasEscolha';
+import { VezesSeda } from '@/components/ui/PortasSeda';
+import { useParcelas } from '@/dados/financas';
+import { efeitoDaCompra, lerParcela, MAX_VEZES, mesDaFatura, valoresDasParcelas } from '@/dados/regras/parcelas';
 import { AbasSeda } from '@/components/ui/SedaLista';
 import { diasDeVencer } from '@/dados/regras/pilulasRapidas';
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Icone, Janela, LinhaChave, LinhaItem, MaisOpcoes, PilulasProntas, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -22,7 +25,7 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
-import { EscolhaBolso, notaDoBolso, useMeusBolsos } from './Bolso';
+import { ChaveBolso, notaDoBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
   bolsoDe,
@@ -162,7 +165,7 @@ function FormDaConta({
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
-  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '');
+  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '10'); // a nova já vem com o dia 10 numa pílula (DEC-M-116), e um toque muda
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   // o bolso (Casa, Pessoal, Empresa…): a conta nova vem da Casa, e só você vê as dos outros bolsos
@@ -187,8 +190,10 @@ function FormDaConta({
   const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
   /* o dia fora das pílulas (5, 10, 15, 20, 25): o campo de escrever */
   const [outroDia, setOutroDia] = useState(false);
+  /* o dia em que a fatura do cartão fecha (IA-021): cada banco fecha num dia; vazio = 7 dias antes do vencimento */
+  const [fecha, setFecha] = useState(conta?.close_day ? String(conta.close_day) : '');
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
-  const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
+  const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas' | 'fecha', string>>>({});
   const usada = !!conta && dados.pagamentos.some(p => p.bill_id === conta.id);
   const outros = dados.membros.length > 1;
   const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
@@ -225,6 +230,8 @@ function FormDaConta({
     const np = parseInt(parcelas, 10);
     if (repete === 'p' && !(np >= 2 && np <= 120)) e.parcelas = 'Escreva quantas parcelas são, de 2 a 120.';
     if (repete === 'p' && v == null && !e.valor) e.valor = 'Escreva o valor de cada parcela, como 150,00.';
+    const nf = parseInt(fecha, 10), comFecha = tipoVale === 'Cartão' && repete !== '0' && repete !== 'p';
+    if (comFecha && fecha && !(nf >= 1 && nf <= 31)) e.fecha = 'Escreva o dia em que a fatura fecha, de 1 a 31, ou deixe vazio.';
     if (mesPassado && jaPaga && v == null && !e.valor) e.valor = `Escreva quanto foi em ${nomeMes(mes)}, como 150,00.`;
     setErros(e);
     if (Object.keys(e).length) return false;
@@ -251,6 +258,8 @@ function FormDaConta({
       codigo: codigo.trim() || null,
       dividir: dv,
       avisar: quem && comQuem ? avisar : null,
+      // só vai quando há dia (ou já havia): a conta que não é cartão não grava nada novo
+      ...(comFecha && (fecha || conta?.close_day) ? { fecha: fecha ? nf : null } : {}),
     };
     if (conta && usada && f.repete !== repeteDe(conta)) {
       // mudou a repetição de uma conta já paga: os meses pagos ficam como estavam; a regra nova vale deste mês em diante
@@ -328,6 +337,8 @@ function FormDaConta({
   return (
     <View>
       {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu, bolso })} /> : null}
+      {/* Quem vê no alto, antes do nome (Gus 12/12/2026, DEC-M-124): era uma pílula no fim da fileira */}
+      {!conta || conta.created_by === eu || !conta.created_by ? <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, !outros, 'conta')} /> : null}
       {conta && aoPagar ? (
         <View className="flex-row items-center gap-3">
           <CirculoDoItem
@@ -344,11 +355,6 @@ function FormDaConta({
       ) : (
         nome
       )}
-      {repete !== 'p' ? (
-        <View className="mb-4 overflow-hidden rounded-[20px] bg-card">
-          <LinhaChave titulo="O valor muda todo mês" ligado={varia} aoMudar={setVaria} />
-        </View>
-      ) : null}
       <Campo
         rotulo={`${repete === 'p' ? 'Valor de cada parcela' : varia ? 'Valor de costume' : 'Valor'} (${moedaVale && moeda ? MOEDAS[moeda] : 'R$'})${varia && repete !== 'p' ? ', se souber' : ''}`}
         value={valor}
@@ -359,12 +365,77 @@ function FormDaConta({
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
-      {/* Redesenho etapa 2 (Gus, 10/12/2026, print 20): o dia de vencer e quem paga em pílulas, na própria janela */}
-      <PilulasEscolha
-        rotulo={repete === '1' ? 'Vence todo dia' : 'Vence no dia'}
-        opcoes={[...diasDeVencer(d >= 1 && d <= 31 ? d : null).map(n => ({ v: String(n), titulo: String(n) })), { v: 'outro', titulo: 'Outro' }]}
-        valor={outroDia ? 'outro' : dia || null}
-        aoEscolher={v => (v === 'outro' ? setOutroDia(true) : (setOutroDia(false), setDia(v), setErros(x => ({ ...x, dia: undefined }))))}
+      {/* Formulários simples (Gus 12/12/2026, DEC-M-116): só nome e valor à vista; o dia, o repete, quem paga e o bolso já vêm
+          escolhidos em pílulas, e tocar numa abre só aquela escolha */}
+      <PilulasProntas
+        itens={[
+          {
+            id: 'dia',
+            rotulo: repete === '1' ? 'Vence todo dia' : 'Vence no dia',
+            icone: CalendarDays,
+            valor: d >= 1 && d <= 31 ? `Vence dia ${d}` : 'Vence quando?',
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo={repete === '1' ? 'Vence todo dia' : 'Vence no dia'}
+                opcoes={[...diasDeVencer(d >= 1 && d <= 31 ? d : null).map(n => ({ v: String(n), titulo: String(n) })), { v: 'outro', titulo: 'Outro' }]}
+                valor={outroDia ? 'outro' : dia || null}
+                aoEscolher={v => (fechar(), v === 'outro' ? setOutroDia(true) : (setOutroDia(false), setDia(v), setErros(x => ({ ...x, dia: undefined }))))}
+              />
+            ),
+          },
+          {
+            id: 'repete',
+            rotulo: 'Repete',
+            icone: Repeat,
+            valor: REPETE.find(r => r[0] === repete)?.[1] ?? 'Todo mês',
+            conteudo: fechar => (
+              <PilulasEscolha<Repete>
+                rotulo="Repete"
+                opcoes={REPETE.map(([v, titulo]) => ({ v, titulo }))}
+                valor={repete}
+                aoEscolher={v => (fechar(), travada && v !== '0' ? planos.abrir(fraseDoLimite('bills')) : setRepete(v))}
+              />
+            ),
+          },
+          quemPaga
+            ? {
+                id: 'quem',
+                rotulo: 'Quem paga',
+                icone: Users,
+                valor:
+                  div.modo === 'eq' && div.quem.length === dados.membros.length
+                    ? 'Metade cada'
+                    : quem
+                      ? quem === eu
+                        ? 'Você paga'
+                        : `${dados.membros.find(m => m.user_id === quem)?.display_name.split(' ')[0] ?? 'Alguém'} paga`
+                      : 'Qualquer um paga',
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem paga"
+                    opcoes={[
+                      ...[...dados.membros]
+                        .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
+                        .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : m.display_name.split(' ')[0], rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
+                      ...(comQuem ? [{ v: 'metade', titulo: 'Metade cada' }] : []),
+                      { v: '', titulo: 'Qualquer um' },
+                    ]}
+                    valor={div.modo === 'eq' && div.quem.length === dados.membros.length ? 'metade' : quem}
+                    aoEscolher={v => {
+                      fechar();
+                      if (v === 'metade') {
+                        setQuem('');
+                        setDiv({ modo: 'eq', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
+                        return;
+                      }
+                      setQuem(v);
+                      if (div.modo === 'eq' && div.quem.length === dados.membros.length) setDiv({ modo: '', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
+                    }}
+                  />
+                ),
+              }
+            : null,
+        ]}
       />
       {outroDia || erros.dia ? (
         <Campo
@@ -376,46 +447,22 @@ function FormDaConta({
           erro={erros.dia}
         />
       ) : null}
-      {quemPaga ? (
-        <PilulasEscolha
-          rotulo="Quem paga"
-          opcoes={[
-            ...[...dados.membros]
-              .sort((a, b) => (a.user_id === eu ? -1 : b.user_id === eu ? 1 : 0))
-              .map(m => ({ v: m.user_id, titulo: m.user_id === eu ? 'Você' : m.display_name.split(' ')[0], rosto: { nome: m.display_name, uid: m.user_id, emoji: m.avatar } })),
-            ...(comQuem ? [{ v: 'metade', titulo: 'Metade cada' }] : []),
-            { v: '', titulo: 'Qualquer um' },
-          ]}
-          valor={div.modo === 'eq' && div.quem.length === dados.membros.length ? 'metade' : quem}
-          aoEscolher={v => {
-            if (v === 'metade') {
-              setQuem('');
-              setDiv({ modo: 'eq', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
-              return;
-            }
-            setQuem(v);
-            if (div.modo === 'eq' && div.quem.length === dados.membros.length) setDiv({ modo: '', quem: dados.membros.map(m => m.user_id), valores: {}, mexeu: [] });
-          }}
+      {tipoVale === 'Cartão' && repete !== '0' && repete !== 'p' ? (
+        <Campo
+          rotulo="A fatura fecha no dia (se souber)"
+          value={fecha}
+          onChangeText={v => (setFecha(v.replace(/\D/g, '').slice(0, 2)), setErros(x => ({ ...x, fecha: undefined })))}
+          keyboardType="number-pad"
+          placeholder={d >= 1 && d <= 31 ? String(d > 7 ? d - 7 : d + 23) : '3'}
+          erro={erros.fecha}
+          dica="Está na fatura do banco. O gasto até esse dia entra na fatura deste mês. Sem o dia, o Homya conta 7 dias antes do vencimento."
         />
       ) : null}
-
-      {/* repete, quem vê e as opções raras em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
-      <Grupo>
-        <Escolha<Repete>
-          titulo="Repete"
-          icone={Repeat}
-          opcoes={REPETE}
-          valor={repete}
-          aoEscolher={v => (travada && v !== '0' ? planos.abrir(fraseDoLimite('bills')) : setRepete(v), setSec(null))}
-          aberta={sec === 'repete'}
-          aoAbrir={() => abrir('repete')}
-        />
-        {mesPassado ? <LinhaChave titulo={`Já paga em ${nomeMes(mes)}`} ligado={jaPaga} aoMudar={v => (setJaPaga(v), setErros(x => ({ ...x, valor: undefined })))} /> : null}
-        {!conta || conta.created_by === eu || !conta.created_by ? (
-          <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={b => (setBolso(b), setSec(null))} aberta={sec === 've'} aoAbrir={() => abrir('ve')} aoFechar={() => setSec(null)} />
-        ) : null}
-      </Grupo>
-      {sec === 've' ? <Nota>{notaDoBolso(bolso, !outros, 'conta')}</Nota> : null}
+      {mesPassado ? (
+        <Grupo>
+          <LinhaChave titulo={`Já paga em ${nomeMes(mes)}`} ligado={jaPaga} aoMudar={v => (setJaPaga(v), setErros(x => ({ ...x, valor: undefined })))} />
+        </Grupo>
+      ) : null}
       {travada && !conta && !mesPassado && repete === '0' ? (
         <Nota>{`No Grátis, até ${limite('bills', true, 'free')} contas se repetem sozinhas. Esta entra só em ${nomeMes(inicio)}.`}</Nota>
       ) : null}
@@ -432,8 +479,12 @@ function FormDaConta({
         />
       ) : null}
 
-      <MaisOpcoes resumo="Começo, dividir, Pix e tipo" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!conta}>
+      {/* fechado também na conta aberta (DEC-M-116): o que foi mudado aparece à direita */}
+      <MaisOpcoes
+        resumo={repete === 'p' ? 'Começo, dividir, Pix e tipo' : 'Valor que muda, começo, dividir, Pix e tipo'}
+        valor={[varia && repete !== 'p' ? 'Muda todo mês' : '', tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : ''].filter(Boolean).join(' · ') || undefined}>
       <Grupo>
+        {repete !== 'p' ? <LinhaChave titulo="O valor muda todo mês" ligado={varia} aoMudar={setVaria} /> : null}
         <Escolha
           titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : conta ? 'Desde quando' : 'Começa em'}
           icone={CalendarDays}
@@ -567,7 +618,7 @@ function FormDaConta({
       {sec === 'moeda' ? <Nota>{moeda ? 'Entra no total em reais pela cotação do dia. Ao pagar, você anota quanto saiu em reais.' : 'Conta em dólar ou euro? O total em reais usa a cotação do dia.'}</Nota> : null}
       {sec === 'avisar' ? <Nota>Se ninguém marcar como paga, o lembrete chega para quem paga e para quem você escolheu.</Nota> : null}
       {!conta && passou ? (
-        <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota>
+        <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais detalhes, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota>
       ) : null}
       {sec === 'tipo' ? (
         <Nota>
@@ -600,7 +651,7 @@ function FormDaConta({
           />
         </>
       ) : (
-        <Botao titulo="Adicionar conta" onPress={() => salvar() && aoFechar()} />
+        <Botao titulo="Criar" onPress={() => salvar() && aoFechar()} />
       )}
     </View>
   );
@@ -1052,6 +1103,7 @@ function FormGasto({
   const lin = useAberta();
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
+  const { anotarParcelado } = useParcelas();
   const aviso = useAviso();
   const hoje = hojeStr();
   const responsaveis = dados.membros.filter(m => m.role !== 'dependent').map(m => m.user_id);
@@ -1066,6 +1118,10 @@ function FormGasto({
   const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
   const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
+  /* como pagou (lote 1b, Gus 12/12 10:15Z): Pix e Débito são na hora; Cartão leva o cartão e as vezes (número livre) */
+  const [jeito, setJeito] = useState<'pix' | 'debito' | 'cartao'>(() => (cartao ? 'cartao' : 'pix'));
+  const [vezes, setVezes] = useState(1);
+  const [parcelaTxt, setParcelaTxt] = useState('');
   const [div, setDiv] = useState<FormDivGasto>(() => divGastoDoForm(g, eu ?? '', responsaveis));
   const [erroDiv, setErroDiv] = useState<string | null>(null);
   const [verDiv, setVerDiv] = useState(false);
@@ -1088,6 +1144,12 @@ function FormGasto({
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;
   const doCartao = cartoes.find(c => c.id === cartao);
   const v0 = valorDe(valor);
+  const jeitoV = cartao ? 'cartao' : jeito === 'cartao' && cartoes.length ? 'pix' : jeito;
+  const nVezes = !g && jeitoV === 'cartao' ? vezes : 1;
+  const pDigitada = valorDe(parcelaTxt);
+  const valoresDe = (total: number | null | undefined) =>
+    nVezes < 2 || !(total && total > 0) ? [] : pDigitada && pDigitada > 0 ? Array.from({ length: nVezes }, () => centavos(pDigitada)) : valoresDasParcelas(total, nVezes);
+  const parcelas = valoresDe(v0);
   const ehCarro = !g && !!carro && !!aoAbastecer && GASTO_CARRO.test(titulo);
   const rasc = (): Rascunho => ({ titulo, valor, soEu, bolso });
 
@@ -1105,8 +1167,14 @@ function FormGasto({
     else if (v >= GASTO_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
     if (!t) e.titulo = 'Escreva em quê, como Padaria.';
     if (outro && !lerDia(outroTxt, hoje)) e.dia = 'Escreva o dia, como 15/10.';
-    else if (dia > hoje) e.dia = 'Escolha um dia até hoje.';
+    /* a parcela de uma compra parcelada pode estar num mês que ainda vem: muda o valor ou o nome sem trazer o dia para hoje */
+    else if (dia > hoje && !(g && lerParcela(g.parcela))) e.dia = 'Escolha um dia até hoje.';
     setErros(e);
+    if (!g && nVezes >= 2 && div.modo) {
+      setErroDiv('Compra parcelada não se divide aqui. Para dividir, anote à vista.');
+      setVerDiv(true);
+      return;
+    }
     if (Object.keys(e).length) return;
     const bill_id = doCartao ? doCartao.id : null;
     const dividiu = !!div.modo || !!g?.split || !!g?.split_parts; // só quando há divisão: o gasto comum grava igual a antes
@@ -1121,6 +1189,12 @@ function FormGasto({
       if (dividiu && JSON.stringify(dv.split_parts) !== JSON.stringify(g.split_parts ?? null)) Object.assign(patch, { split: dv.split, split_parts: dv.split_parts });
       if (Object.keys(patch).length) aviso('Gasto salvo', { desfazer: mudarGasto(g, patch) });
       return aoFim();
+    }
+    const vs = valoresDe(v);
+    if (vs.length >= 2) {
+      const desf = anotarParcelado({ title: t.slice(0, 40), category: tipoVale, day: dia, ...bolsoParaGravar(bolso), bill_id }, vs);
+      aoFim();
+      return aviso(`Compra anotada: ${vs.length}x de ${brl(vs[vs.length - 1])}`, { desfazer: desf });
     }
     const desfazer = anotarGasto({
       title: t,
@@ -1145,6 +1219,8 @@ function FormGasto({
   return (
     <View>
       {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
+      {/* Quem vê no alto (DEC-M-124): antes ficava dentro de Mais detalhes */}
+      <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, sozinho)} />
       <Campo
         rotulo="Quanto (R$)"
         value={valor}
@@ -1165,6 +1241,45 @@ function FormGasto({
         erro={erros.titulo}
       />
       {lim ? <Nota>{`${semEmoji(tipoVale)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : <View className="mb-4" />}
+      {!g ? (
+        <View className="mb-2">
+          <PilulasEscolha
+            rotulo="Como pagou"
+            opcoes={[
+              { v: 'pix', titulo: 'Pix' },
+              { v: 'debito', titulo: 'Débito' },
+              { v: 'cartao', titulo: 'Cartão' },
+            ]}
+            valor={jeitoV}
+            aoEscolher={x => {
+              setJeito(x);
+              setCartao(x === 'cartao' ? cartao || cartoes[0]?.id || '' : '');
+            }}
+          />
+          {jeitoV === 'cartao' ? (
+            <View className="gap-3">
+              <VezesSeda valor={vezes} aoMudar={setVezes} max={MAX_VEZES} />
+              {nVezes >= 2 ? (
+                <>
+                  <Campo
+                    rotulo="Cada parcela (R$)"
+                    value={parcelaTxt}
+                    onChangeText={setParcelaTxt}
+                    mascara="decimal"
+                    placeholder={parcelas.length ? escrito(parcelas[parcelas.length - 1]) : '0,00'}
+                  />
+                  <Nota>
+                    {pDigitada && pDigitada > 0 && v0
+                      ? `Total com juros: ${brl(centavos(pDigitada * nVezes))}${pDigitada * nVezes > v0 ? `, ${brl(centavos(pDigitada * nVezes - v0))} a mais que à vista` : ''}.`
+                      : `Com juros? Escreva o valor da parcela e eu calculo o total.${v0 ? ` ${brl(v0)} sem juros.` : ''}`}
+                  </Nota>
+                  {parcelas.length ? <Nota>{efeitoDaCompra(dados.gastos, eu ?? '', doCartao ? faturaDe(doCartao, dia) : kDia, parcelas[1], nVezes, brl, mesDaFatura(dados.contas)) ?? ''}</Nota> : null}
+                </>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {ehCarro ? (
         <Botao
           titulo={`Registrar como abastecimento${carro?.name ? ` do ${carro.name}` : ''}`}
@@ -1174,45 +1289,49 @@ function FormGasto({
           onPress={() => aoAbastecer!({ valor: v0 ?? null, dia, titulo })}
         />
       ) : null}
-      {/* quando, como pagou e quem vê em linhas (Gus 22/10) */}
-      <Grupo>
-        <Escolha
-          titulo="Quando"
-          icone={CalendarDays}
-          opcoes={[...(dias.map(x => [x, nomeDia(x)]) as [string, string][]), ['outro', 'Outro dia']]}
-          valor={outro ? 'outro' : dia}
-          mostra={outro ? (lerDia(outroTxt, hoje) ? curto(lerDia(outroTxt, hoje)!) : 'Outro dia') : undefined}
-          aoEscolher={x => {
-            setErros(e => ({ ...e, dia: undefined }));
-            if (x === 'outro') return setOutro(true);
-            setOutro(false);
-            setDia(x);
-            lin.fechar();
-          }}
-          aberta={lin.aberta === 'quando'}
-          aoAbrir={() => lin.abrir('quando')}
-          extra={
-            outro ? (
-              <Campo
-                rotulo="Dia"
-                value={outroTxt}
-                onChangeText={x => {
-                  setOutroTxt(x);
+      {/* o dia já vem escolhido numa pílula (formulários simples, DEC-M-116); "Outro dia" abre o campo da data */}
+      <PilulasProntas
+        itens={[
+          {
+            id: 'quando',
+            rotulo: 'Quando',
+            icone: CalendarDays,
+            valor: outro ? (lerDia(outroTxt, hoje) ? curto(lerDia(outroTxt, hoje)!) : 'Outro dia') : nomeDia(dia),
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Quando"
+                opcoes={[...dias.map(x => ({ v: x, titulo: nomeDia(x) })), { v: 'outro', titulo: 'Outro dia' }]}
+                valor={outro ? 'outro' : dia}
+                aoEscolher={x => {
+                  fechar();
                   setErros(e => ({ ...e, dia: undefined }));
-                  const d = lerDia(x, hoje);
-                  if (d) setDia(d);
+                  if (x === 'outro') return setOutro(true);
+                  setOutro(false);
+                  setDia(x);
                 }}
-                placeholder="Como 15/10"
-                mascara="data"
-                erro={erros.dia}
-                autoFocus
               />
-            ) : null
-          }
+            ),
+          },
+        ]}
+      />
+      {outro ? (
+        <Campo
+          rotulo="Dia"
+          value={outroTxt}
+          onChangeText={x => {
+            setOutroTxt(x);
+            setErros(e => ({ ...e, dia: undefined }));
+            const d = lerDia(x, hoje);
+            if (d) setDia(d);
+          }}
+          placeholder="Como 15/10"
+          mascara="data"
+          erro={erros.dia}
+          autoFocus
         />
-      </Grupo>
-      {/* projeto de UX (Gus 12/11): tipo, cartão, bolso e dividir em Mais opções */}
-      <MaisOpcoes resumo="Tipo, cartão, bolso e dividir" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!g || verDiv}>
+      ) : null}
+      {/* projeto de UX (Gus 12/11): tipo, cartão, bolso e dividir em Mais detalhes, fechado também no gasto aberto (DEC-M-116) */}
+      <MaisOpcoes resumo="Tipo, cartão e dividir" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={verDiv}>
       <Grupo>
         {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
         <Escolha
@@ -1237,7 +1356,6 @@ function FormGasto({
             aoAbrir={() => lin.abrir('cartao')}
           />
         ) : null}
-        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
         <Escolha
           titulo="Dividir a conta"
           icone={Users}
@@ -1274,9 +1392,7 @@ function FormGasto({
         </View>
       ) : (
         <Nota>
-          {lin.aberta === 've'
-            ? notaDoBolso(bolso, sozinho)
-            : doCartao
+          {doCartao
             ? `Entra na fatura de ${nomeMes(faturaDe(doCartao, dia))} do ${doCartao.title}, não no dia.`
             : div.modo
               ? soEu || dados.membros.length < 2
@@ -1285,11 +1401,11 @@ function FormGasto({
               : 'Pagou por todos, no bar ou na pizza? Divida: o Homya calcula a parte de cada um.'}
         </Nota>
       )}
-      <Botao titulo={g ? 'Salvar' : 'Adicionar gasto'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : parcelas.length ? `Anotar ${nVezes}x de ${brl(parcelas[parcelas.length - 1])}` : 'Criar'} onPress={salvar} />
       {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir gasto"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
@@ -1320,7 +1436,6 @@ export function JanelaRenda({ aberta, mes, aoFechar }: { aberta: boolean; mes: s
 }
 
 function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
-  const lin = useAberta();
   const { dados, eu } = useDados();
   const { salvarRenda } = useDinheiro();
   const aviso = useAviso();
@@ -1388,52 +1503,61 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor, simbolo(moeda))}
       />
-      <Grupo>
-        <Escolha
-          titulo="Moeda"
-          icone={Coins}
-          opcoes={MOEDA_OPCOES}
-          valor={moeda}
-          aoEscolher={v => (setMoeda(v), lin.fechar())}
-          aberta={lin.aberta === 'moeda'}
-          aoAbrir={() => lin.abrir('moeda')}
+      {/* formulários simples (DEC-M-116): a moeda e quem vê já vêm escolhidos em pílulas; o mês diferente fica em Mais detalhes */}
+      <PilulasProntas
+        itens={[
+          {
+            id: 'moeda',
+            rotulo: 'Moeda',
+            icone: Coins,
+            valor: MOEDA_OPCOES.find(o => o[0] === moeda)?.[1] ?? 'Real',
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Moeda"
+                opcoes={MOEDA_OPCOES.map(([v, titulo]) => ({ v, titulo }))}
+                valor={moeda}
+                aoEscolher={v => (fechar(), setMoeda(v))}
+                nota={moeda ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.` : 'Recebe em dólar ou euro? O Homya converte para reais pela cotação do dia.'}
+              />
+            ),
+          },
+          outros
+            ? {
+                id: 've',
+                rotulo: 'Quem vê',
+                icone: Eye,
+                valor: casaVe ? 'A casa vê' : 'Só eu vejo',
+                conteudo: fechar => (
+                  <PilulasEscolha
+                    rotulo="Quem vê"
+                    opcoes={[
+                      { v: 'casa', titulo: 'A casa' },
+                      { v: 'eu', titulo: 'Só eu' },
+                    ]}
+                    valor={casaVe ? 'casa' : 'eu'}
+                    aoEscolher={v => (fechar(), setCasaVe(v === 'casa'))}
+                    nota={casaVe ? 'A casa soma a sua renda para saber quanto sobra no mês.' : 'Só você vê. Diga quanto põe na casa, e a casa conta só com esse valor.'}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
+      {outros && !casaVe ? (
+        <Campo
+          rotulo="Quanto você põe na casa (R$)"
+          value={naCasa}
+          onChangeText={v => (setNaCasa(v), setErros(x => ({ ...x, naCasa: undefined })))}
+          mascara="decimal"
+          placeholder="0,00"
+          erro={erros.naCasa}
         />
-      </Grupo>
-      <Nota>
-        {moeda
-          ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.`
-          : 'Recebe em dólar ou euro? Escolha a moeda: o Homya converte para reais pela cotação do dia.'}
-      </Nota>
-      {outroMes ? null : blocoDoMes}
-      {outros ? (
-        <>
-          <Grupo>
-            <Escolha
-              titulo="Quem vê"
-              icone={Eye}
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={casaVe ? 'casa' : 'eu'}
-              aoEscolher={v => (setCasaVe(v === 'casa'), lin.fechar())}
-              aberta={lin.aberta === 've'}
-              aoAbrir={() => lin.abrir('ve')}
-            />
-          </Grupo>
-          <Nota>{casaVe ? 'A casa soma a sua renda para saber quanto sobra no mês.' : 'Só você vê. Diga quanto põe na casa, e a casa conta só com esse valor.'}</Nota>
-          {!casaVe ? (
-            <Campo
-              rotulo="Quanto você põe na casa (R$)"
-              value={naCasa}
-              onChangeText={v => (setNaCasa(v), setErros(x => ({ ...x, naCasa: undefined })))}
-              mascara="decimal"
-              placeholder="0,00"
-              erro={erros.naCasa}
-            />
-          ) : null}
-        </>
       ) : null}
+      {outroMes ? null : (
+        <MaisOpcoes resumo={`Se ${nomeDoMes} foi diferente`} valor={diferente ? 'Diferente' : undefined} aberta={diferente}>
+          {blocoDoMes}
+        </MaisOpcoes>
+      )}
       <Botao titulo="Salvar" className="mt-2" onPress={salvar} />
       {minha ? (
         <Botao
@@ -1460,7 +1584,6 @@ export function JanelaEntrada({ alvo, mes, vista, bolso, aoFechar }: { alvo: { x
   );
 }
 function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; bolso0?: string | null; aoFechar: () => void }) {
-  const lin = useAberta();
   const { dados, eu } = useDados();
   const { salvarExtra, excluirExtra } = useDinheiro();
   const aviso = useAviso();
@@ -1492,6 +1615,8 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   };
   return (
     <View>
+      {/* Quem vê no alto (DEC-M-124) */}
+      <ChaveBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} nota={notaDoBolso(bolso, dados.membros.length < 2, 'entrada')} />
       <Campo
         rotulo="O que entrou"
         value={titulo}
@@ -1509,35 +1634,41 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
       />
-      <Grupo>
-        <Escolha
-          titulo="Moeda"
-          icone={Coins}
-          opcoes={MOEDA_OPCOES}
-          valor={moeda}
-          aoEscolher={v => (setMoeda(v), lin.fechar())}
-          aberta={lin.aberta === 'moeda'}
-          aoAbrir={() => lin.abrir('moeda')}
-        />
-        <Escolha
-          titulo="Repete"
-          icone={Repeat}
-          opcoes={[
-            ['0', x ? 'Só uma vez' : `Só em ${nomeMes(mes)}`],
-            ['1', 'Todo mês'],
-          ]}
-          valor={todoMes ? '1' : '0'}
-          aoEscolher={v => (setTodoMes(v === '1'), lin.fechar())}
-          aberta={lin.aberta === 'repete'}
-          aoAbrir={() => lin.abrir('repete')}
-        />
-        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
-      </Grupo>
-      <Nota>{notaDoBolso(bolso, dados.membros.length < 2, 'entrada')}</Nota>
-      <Botao titulo={x ? 'Salvar' : 'Adicionar entrada'} onPress={salvar} />
+      {/* formulários simples (DEC-M-116): repete, bolso e moeda já vêm escolhidos em pílulas */}
+      <PilulasProntas
+        itens={[
+          {
+            id: 'repete',
+            rotulo: 'Repete',
+            icone: Repeat,
+            valor: todoMes ? 'Todo mês' : x ? 'Só uma vez' : `Só em ${nomeMes(mes)}`,
+            conteudo: fechar => (
+              <PilulasEscolha
+                rotulo="Repete"
+                opcoes={[
+                  { v: '0', titulo: x ? 'Só uma vez' : `Só em ${nomeMes(mes)}` },
+                  { v: '1', titulo: 'Todo mês' },
+                ]}
+                valor={todoMes ? '1' : '0'}
+                aoEscolher={v => (fechar(), setTodoMes(v === '1'))}
+              />
+            ),
+          },
+          {
+            id: 'moeda',
+            rotulo: 'Moeda',
+            icone: Coins,
+            valor: MOEDA_OPCOES.find(o => o[0] === moeda)?.[1] ?? 'Real',
+            conteudo: fechar => (
+              <PilulasEscolha rotulo="Moeda" opcoes={MOEDA_OPCOES.map(([v, titulo]) => ({ v, titulo }))} valor={moeda} aoEscolher={v => (fechar(), setMoeda(v))} />
+            ),
+          },
+        ]}
+      />
+      <Botao titulo={x ? 'Salvar' : 'Criar'} onPress={salvar} />
       {x ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir entrada"
           tipo="perigo"
           className="mt-2"
           onPress={() => {

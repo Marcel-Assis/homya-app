@@ -28,7 +28,9 @@ describe('o progresso de cada hábito, igual ao do PWA', () => {
     test(`${x.kind} ${x.id.slice(0, 8)}`, () => {
       const g = ctx.habitos.find(h => h.id === x.id)!;
       const P = progresso(g, ctx);
-      expect({ val: P.val, de: P.de, falta: P.falta, pct: Math.round(P.pct * 1000) }).toEqual({ val: x.val, de: x.of, falta: x.left, pct: Math.round(x.pct * 1000) });
+      /* a água passou a ser contada em copos (DEC-M-162): o resto segue igual ao do PWA */
+      const esperado = x.kind === 'water' ? { val: '5', de: '8 copos hoje', falta: 'faltam 3 copos' } : { val: x.val, de: x.of, falta: x.left };
+      expect({ val: P.val, de: P.de, falta: P.falta, pct: Math.round(P.pct * 1000) }).toEqual({ ...esperado, pct: Math.round(x.pct * 1000) });
     });
   }
 });
@@ -56,6 +58,8 @@ describe('o Desempenho de cada hábito (média, melhor, no alvo e as barras), em
   }
 });
 
+const MUDARAM = ['Embalado', 'Imparável', 'Casa em dia', 'Time afinado', 'Ritmo firme', 'Casa nota 10'];
+
 test('o perfil: nível, título, borda e os títulos liberados', () => {
   const c: CtxPerfil = {
     eu: pwa.eu,
@@ -76,8 +80,9 @@ test('o perfil: nível, título, borda e os títulos liberados', () => {
       pct: L.pct,
       titulo: tituloDe(c, p.uid),
       borda: bordaDe(c, p.uid),
+      /* os 6 títulos de sequência e desafio mudaram de regra (DEC-M-160): ficam fora da comparação com o PWA */
       titulos: titulos(c, p.uid)
-        .filter(t => t.on)
+        .filter(t => t.on && !MUDARAM.includes(t.nome))
         .map(t => t.nome),
     }).toEqual({
       n: p.n,
@@ -85,7 +90,7 @@ test('o perfil: nível, título, borda e os títulos liberados', () => {
       titulo: p.titulo,
       /* o anel de luz segue o nível (Gus 04/12/2026), não a borda do PWA */
       borda: p.n,
-      titulos: p.titulos,
+      titulos: p.titulos.filter((t: string) => !MUDARAM.includes(t)),
     });
   }
 });

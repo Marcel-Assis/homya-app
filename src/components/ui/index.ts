@@ -35,7 +35,12 @@ export * from './CartaoDestaque';
 export * from './SedaLista';
 export * from './JanelaSeda';
 export * from './GuiaSeda';
+export * from './Passeio';
+export * from './VazioSeda';
 export * from './PilulasEscolha';
+export * from './PilulasProntas';
+export * from './ChaveQuemVe';
 export * from './CarregandoSeda';
+export * from './PortasSeda';
 /* a Mya, a cara da IA (Gus, 10/12/2026): docs/product/padroes/mya.md */
 export * from './mya';

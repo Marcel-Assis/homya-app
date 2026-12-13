@@ -25,7 +25,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Personalizar (uma porta só)** (`personalizacao`): Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
+- **Personalizar (uma porta só)** (`personalizacao`): A porta é uma só, Ajustes › O que aparece nas telas (DEC-M-120; a linha "Personalizar esta tela" saiu da Rotina, a última que tinha, DEC-M-161); lá ficam Aparência, cada tela e O que você usa.
 - **Aparência (tema, cor da casa, ícone do app)** (`personalizacao.aparencia`): Redesenho etapa 2 (Gus, 10/12/2026, print 18): Sua Mya no alto, o tema em pílulas (Automático, Escuro, Claro), a cor da casa em bolinhas, o fundo e o ícone do app. Tudo fica só neste aparelho.
 
 ### Regras
@@ -46,7 +46,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `P-COMPRAS-BLOCOS` | O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir) | todos ligados (BLOCOS_COMPRAS) | banco, set_tela (tela "compras") | pessoa | sim |
 | `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
 | `P-ATALHOS-DINHEIRO` | Atalhos do alto do Dinheiro (Análises, Gastos, Plano…) | — | banco, set_tela (tela "hoje", com prefixo) | pessoa | sim |
-| `P-ATALHOS-CASA` | Atalhos do alto e linhas da Casa | — | banco, set_tela (tela "casa") | pessoa | sim |
+| `P-ATALHOS-CASA` | Linhas de Mais da casa | — | banco, set_tela (tela "casa") | pessoa | sim |
 | `P-ORDEM` | Ordem que a pessoa escolhe (arrastar) | — | banco, função set_order (por pessoa) | pessoa | sim |
 | `P-PARTES` | O que você usa (Dinheiro, Hábitos, jogo da casa) | tudo ligado | banco, função set_hide (lida por get_prefs como hide) | pessoa | sim |
 
@@ -56,27 +56,27 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (15 arquivos, 751 linhas)
+## Código (15 arquivos, 729 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
-| `src/components/eu/IconeDoApp.tsx` | 105 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
+| `src/components/eu/IconeDoApp.tsx` | 105 | Ajustes › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
-| `src/components/comum/Personalizar.tsx` | 57 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
-| `src/dados/regras/icone.ts` | 55 | Os ícones do app (Seu perfil › Aparência › Ícone do app). | ICONES_APP, iconeDaMya, ehIconeDaMya, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
+| `src/dados/regras/icone.ts` | 55 | Os ícones do app (Ajustes › Aparência › Ícone do app). | ICONES_APP, iconeDaMya, ehIconeDaMya, ICONES_A_ESCOLHER, FRASE_ICONE, iconeDe, podeUsarIcone |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 40 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
+| `src/components/comum/Personalizar.tsx` | 35 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, EscolherCompras |
 | `src/components/comum/iconesDosAtalhos.ts` | 33 | os ícones das fichas dos atalhos editáveis (Pessoal e Finanças): | ICONES_DO_PESSOAL, ICONES_DO_DINHEIRO |
 | `src/dados/regras/ordem.ts` | 32 | A ordem do jeito da pessoa (sortByOrder e saveOrder em js/ui.js do PWA), sem tela e sem rede (testado em __te… | CHAVES_ORDEM, ordenar, ordemNova, mover |
 | `src/dados/telas.ts` | 31 | Editar Hoje: | useTela, useFocoEu |
-| `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Seu perfil › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
+| `src/app/(abas)/eu/personalizar/index.tsx` | 30 | Ajustes › O que aparece nas telas (era Ajustes › Personalizar; Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
 | `src/dados/regras/telas.ts` | 29 | Editar Hoje (G23 do PWA: | BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
-| `src/app/(abas)/eu/aparencia.tsx` | 12 | Seu perfil › Aparência (Homya Seda, redesenho etapa 2): | Pagina |
+| `src/app/(abas)/eu/aparencia.tsx` | 12 | Ajustes › Aparência (Homya Seda, redesenho etapa 2): | Pagina |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -94,8 +94,8 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-031` | P3 | aberto | Pendente | Personalizar repete a lista (ordem e chaves) |
-| `F-033` | P3 | aberto | Pendente | "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro" |
+| `F-031` | P3 | corrigido | Pendente | Personalizar repete a lista (ordem e chaves) |
+| `F-033` | P3 | obsoleto | Pendente | "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro" |
 
 ## Oportunidades de evolução (9)
 

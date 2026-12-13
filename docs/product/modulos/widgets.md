@@ -64,7 +64,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/widgets/fotos.ts` | 245 | Os widgets da tela inicial do celular (Gus, 31/10; na Homya Seda e com o foco na casa, Gus 05/12/2026, prints… | FORCA_DA_LUZ, misturar, coresDoWidget, paresDeCores, ESCONDIDO, URL, diaCurto, fotoHoje, habitoW, fotoHabito, fotoCompras, itensTexto, fotoDinheiro |
 | `src/widgets/android.tsx` | 187 | Os widgets no Android (Glance pelo Expo UI, as peças do Jetpack Compose), na Homya Seda (Gus 05/12/2026; refe… | Hoje, Habito, Compras, Dinheiro |
 | `src/widgets/Widgets.tsx` | 130 | Manda para os widgets da tela inicial do celular a foto do que cada um mostra (fotos.ts), sempre que ela muda: | Widgets |
-| `src/widgets/preferencia.ts` | 34 | Os valores no widget (Seu perfil › Ajustes › Widgets): | useValoresNoWidget |
+| `src/widgets/preferencia.ts` | 34 | Os valores no widget (Ajustes › Ajustes › Widgets): | useValoresNoWidget |
 
 ## Testes
 

@@ -227,9 +227,9 @@ const IC = {
   casas: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>', uso: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
   erros: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', versoes: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   planos: '<path d="M12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5z"/>', sugestoes: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  suporte: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
+  suporte: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', liga: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.5-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
 };
-const TABS = [["geral", "Visão geral"], ["funil", "Funil"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["ajustes", "Ajustes"]];
+const TABS = [["geral", "Visão geral"], ["funil", "Funil"], ["planos", "Plus"], ["pessoas", "Pessoas"], ["casas", "Casas"], ["retencao", "Retenção"], ["marketing", "Marketing"], ["uso", "Uso"], ["erros", "Erros"], ["versoes", "App e site"], null, ["sugestoes", "Sugestões"], ["suporte", "Suporte"], ["liga", "Testar a Liga"], ["ajustes", "Ajustes"]];
 const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="currentColor"/><path d="M22 22H37V44.75H63V22H78V78H63V65L72.75 55.25H37V78H22Z" fill="var(--bg)"/></svg>';
 function menu() {
   const cnt = k => { const n = k === "sugestoes" ? inbox : k === "erros" ? (ov?.errors_new || 0) : 0; return n ? `<span class="cnt" aria-label="${n} ${k === "erros" ? "novos" : "sem resposta"}">${n > 9 ? "9+" : n}</span>` : ""; };
@@ -539,7 +539,7 @@ function viewMkt() {
 const fmtPct1 = v => String(Math.round(v)) + "%";
 
 /* ---------- Funil (admin_funil, v206; Gus 10/12/2026): o que decide o produto, da casa nova ao pagamento ---------- */
-let fun = { days: 30, data: null, err: null };
+let fun = { days: 30, data: null, err: null, teste: false }; // teste: incluir as contas de teste e de admin (v216)
 const BV = [["inicio", "Escolheu criar ou entrar"], ["codigo", "Código do convite"], ["apelido", "Apelido"], ["quem", "Com quem mora"], ["casa", "Nome da casa"], ["cor", "Cor e tema"],
   ["tarefas", "Tarefas da casa"], ["metas", "O que quer organizar"], ["montando", "Montando a casa"], ["avisos", "Ligar os avisos"], ["convite", "Mandar o convite"],
   ["conheceu", "Como conheceu o Homya"], ["presente", "Presente de 14 dias"], ["pronto", "Tudo pronto"]];
@@ -551,11 +551,13 @@ const bloco = b => b === "outro" ? "Outro" : (b.charAt(0).toUpperCase() + b.slic
 const brl = (v, cur) => v == null ? "—" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: cur && cur !== "?" ? cur : "BRL" });
 const vez = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR");
 async function loadFun() {
-  const r = await sb.rpc("admin_funil", { p_days: fun.days });
+  /* sem a v216, a função antiga (sem p_com_teste) ainda responde */
+  let r = await sb.rpc("admin_funil", { p_days: fun.days, p_com_teste: fun.teste });
+  if (r.error && /p_com_teste|function/i.test(r.error.message)) r = await sb.rpc("admin_funil", { p_days: fun.days });
   fun.data = r.error ? null : r.data; fun.err = r.error ? r.error.message : null; if (tab === "funil") viewFun();
 }
 function viewFun() {
-  const F = fun.data, top = topo(`Últimos ${fun.days} dias`, "Funil", segP("fd", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]], fun.days));
+  const F = fun.data, top = topo(`Últimos ${fun.days} dias`, "Funil", segP("ft", [["0", "Sem contas de teste"], ["1", "Com elas"]], fun.teste ? "1" : "0") + segP("fd", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]], fun.days));
   if (fun.err) return shell(top + `<div class="card">${precisa("v206")}</div>`);
   if (!F) return shell(top + `<div class="msg">Carregando…</div>`);
   const C = F.casas || {}, A = (F.ia || {}).acoes || {}, P = F.presente || {}, R = F.receita || {}, AV = F.avisos || {};
@@ -566,6 +568,9 @@ function viewFun() {
   const pc = porCasa(fechada), pa = antes ? porCasa(antes) : null;
   const sem = `<div class="tw"><table class="ct"><thead><tr><th>Semana de</th><th class="n">Casas ativas</th><th class="n">Contas pagas</th><th class="n">Tarefas feitas</th><th class="n">Compras</th><th class="n">IA aplicada</th><th class="n">Por casa</th></tr></thead><tbody>
     ${[...S].reverse().map(s => `<tr><td>${fmtD(s.w)}${s.atual ? ` <span class="sub">(correndo)</span>` : ""}</td><td class="n">${N(s.casas)}</td><td class="n">${num(s.conta)}</td><td class="n">${num(s.tarefa)}</td><td class="n">${num(s.compra)}</td><td class="n">${num(s.ia)}</td><td class="n"><b>${porCasa(s) == null ? "—" : vez(porCasa(s))}</b></td></tr>`).join("")}</tbody></table></div>`;
+  /* o indicador principal da avaliação (12/12/2026): casas a dois que marcaram conta paga na semana (v216) */
+  const temDupla = S.some(s => s.d_casas != null), dupla = temDupla ? `<div class="tw"><table class="ct"><thead><tr><th>Semana de</th><th class="n">Marcaram conta paga</th><th class="n">Os dois usaram</th><th class="n">As duas coisas</th></tr></thead><tbody>
+    ${[...S].reverse().map(s => `<tr><td>${fmtD(s.w)}${s.atual ? ` <span class="sub">(correndo)</span>` : ""}</td><td class="n"><b>${N(s.d_pagou)}</b></td><td class="n">${N(s.d_juntos)}</td><td class="n">${N(s.d_ambos)}</td></tr>`).join("")}</tbody></table></div>` : "";
   const ordem = Object.fromEntries(BV.map(([k], i) => [k, i])), bvs = [...(F.bv || [])].sort((a, b) => (ordem[a.e] ?? 99) - (ordem[b.e] ?? 99));
   const bvBase = (bvs.find(x => x.e === "inicio") || {}).n;
   const ped = (F.ia || {}).planos || [];
@@ -573,16 +578,24 @@ function viewFun() {
     ${ped.map(x => `<tr><td>${esc(IA_PLANO[x.c] || x.c)}</td><td class="n">${N(x.p)}</td><td class="n">${num(x.ped)}</td><td class="n">US$ ${Number(x.usd).toFixed(2).replace(".", ",")}</td><td class="n">${x.p > 0 ? "US$ " + (x.usd / x.p).toFixed(2).replace(".", ",") : "—"}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">Ninguém usou a IA no período.</p>`;
   const prods = R.produtos || [];
+  /* o alarme dos dois cofres (DEC-M-166): a IA de quem paga contra a receita líquida das lojas no período (preço x 0,799: 15% da loja e
+     6% de imposto). Passou de 20%, fica vermelho: hora de rever a cota ou o modelo */
+  const iaPag = ped.filter(x => x.c === "casa" || x.c === "eu").reduce((t, x) => t + Number(x.usd || 0), 0);
+  const recLiq = prods.reduce((t, x) => t + Number(x.usd || 0), 0) * 0.799;
+  const pctIA = recLiq > 0 ? Math.round((iaPag / recLiq) * 100) : null;
+  const alarme = pctIA == null ? "" : `<p class="note" style="margin:8px 0 0;${pctIA > 20 ? "color:var(--dest);font-weight:600" : ""}">IA de quem paga: ${pctIA}% da receita líquida das lojas${pctIA > 20 ? " (passou de 20%: rever a cota ou o modelo)" : " (alarme em 20%)"}.</p>`;
   const rec = prods.length ? `<div class="tw"><table><thead><tr><th>Plano na loja</th><th class="n">Novas</th><th class="n">Testes</th><th class="n">Renovações</th><th class="n">Cancelaram</th><th class="n">Receita</th></tr></thead><tbody>
     ${prods.map(x => `<tr><td class="wrap">${esc(x.p)}</td><td class="n">${num(x.novas)}</td><td class="n">${num(x.testes)}</td><td class="n">${num(x.renov)}</td><td class="n">${num(x.cancel)}</td><td class="n">${brl(x.v, x.cur)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">${R.eventos ? "Nenhuma compra nas lojas no período." : "Ainda não chegou nenhuma compra das lojas: a ligação com a RevenueCat ainda não foi publicada."}</p>`;
-  shell(top + `<div class="tiles">
+  shell(top + `${F.sem_teste != null ? `<p class="note" style="margin:0 0 10px">${F.sem_teste ? `Sem ${num(F.excluidas || 0)} contas de teste e de admin (marque as de teste em Pessoas).` : "Com as contas de teste e de admin."}</p>` : ""}<div class="tiles">
+      ${temDupla ? tile(N(fechada.d_pagou), "casas a dois que marcaram conta paga", `na semana de ${fmtD(fechada.w)} · de ${N(fechada.d_casas)} casas com 2 ou mais pessoas`) : ""}
       ${tile(pc == null ? null : vez(pc), "necessidades resolvidas por casa ativa", `na semana de ${fmtD(fechada.w)}${pc != null && pa != null && pa > 0 ? ` · ${pc >= pa ? "+" : ""}${Math.round((pc - pa) / pa * 100)}% sobre a anterior` : ""}`)}
       ${tile(C.b1 ? pct(C.res24, C.b1) : null, "casas novas com resultado em 24 h", `${N(C.res24)} de ${N(C.b1)} · meta 50%`)}
       ${tile(q("mostrou") ? pct(q("aplicou") - q("desfez"), q("mostrou")) : null, "propostas da IA aplicadas e mantidas", `${num(q("aplicou"))} aplicadas, ${num(q("desfez"))} desfeitas · meta 70%`)}
       ${tile(P.fim ? pct(P.fim_pag, P.fim) : null, "presentes que viraram assinatura", `${N(P.fim_pag)} de ${N(P.fim)} que terminaram · meta 10%`)}
     </div>
     <div class="card" style="margin-top:12px"><h2>Necessidades resolvidas por semana</h2>${sem}
+      ${dupla ? `<h3>Casas a dois (${N((fechada || {}).d_casas)} com 2 ou mais pessoas)</h3>${dupla}<p class="note">O que mais importa agora: casas com 2 ou mais moradores em que alguém marcou uma conta como paga na semana, em quantas os dois abriram o app e em quantas aconteceram as duas coisas.</p>` : ""}
       <p class="note">A métrica principal do Homya: quantas vezes o app resolveu algo da casa (conta marcada como paga, tarefa da casa feita, compra registrada, proposta da IA aplicada), dividido pelas casas que usaram na semana. Tarefa só minha não conta.</p></div>
     <div class="card" style="margin-top:12px"><h2>O caminho da casa nova (${N(C.n)} casas no período)</h2>${bars([
         ["1º resultado em 24 h", C.res24, `${pct(C.res24, C.b1)} de ${N(C.b1)}${C.h_res != null ? ", mediana " + hrs(C.h_res) : ""}`],
@@ -601,7 +614,7 @@ function viewFun() {
         + (((F.ia || {}).blocos || []).length ? `<h3>O que mais aplicam</h3>` + bars(F.ia.blocos.map(x => [bloco(x.b), x.q])) : ""),
         `Cada cartão do chat conta uma vez. ${((F.ia || {}).desfeitos || []).length ? "Mais desfeitas: " + F.ia.desfeitos.map(x => esc(bloco(x.b)) + " (" + x.q + ")").join(", ") + "." : ""}`)}
     </div>
-    <div class="card" style="margin-top:12px"><h2>Custo da IA por plano (US$ ${Number((F.ia || {}).usd || 0).toFixed(2).replace(".", ",")} no período)</h2>${custo}<p class="note">${num((F.ia || {}).pedidos || 0)} pedidos. O plano é o de hoje de quem pediu. Meta: até R$ 5 por casa paga por mês, e nunca mais que 30% da receita.</p></div>
+    <div class="card" style="margin-top:12px"><h2>Custo da IA por plano (US$ ${Number((F.ia || {}).usd || 0).toFixed(2).replace(".", ",")} no período)</h2>${custo}<p class="note">${num((F.ia || {}).pedidos || 0)} pedidos. O plano é o de hoje de quem pediu. O presente tem o teto do mês; quem paga não para por ele (dois cofres). Meta: até R$ 5 por casa paga por mês e a IA de quem paga até 20% da receita.</p>${alarme}</div>
     <div class="grid2">
       ${card("Presente de 14 dias", bars([["Abriram o presente", P.n], ["Ainda no presente", P.ativo], ["Terminaram", P.fim], ["Resolveram algo no presente", P.ativ, pct(P.ativ, P.n)],
           ["Assinaram depois", P.fim_pag, pct(P.fim_pag, P.fim) + " das que terminaram"], ["… das que resolveram algo", P.ativ_pag, pct(P.ativ_pag, P.ativ_fim)]]),
@@ -715,11 +728,14 @@ async function loadInbox() { const r = await sb.rpc("admin_inbox"); if (!r.error
 
 /* ---------- Suporte: código que a pessoa gera no app (24 h), só dados técnicos ---------- */
 /* ---------- Pessoas: uso por conta (v67; política de privacidade de 08/10/2026). Só o tipo de recurso, nunca o conteúdo ---------- */
-const ppl = { q: "", data: null, edit: null, draft: "", plans: {}, plansOk: false }; // plans: o plano de cada pessoa (admin_planos, v205)
+const ppl = { q: "", data: null, edit: null, draft: "", plans: {}, plansOk: false, teste: null, admins: [] }; // teste: contas de teste (v216) // plans: o plano de cada pessoa (admin_planos, v205)
 async function loadPpl() {
   const r = await sb.rpc("admin_people", { p_days: days, p_q: ppl.q || null });
-  ppl.data = r.error ? { err: r.error.message } : r.data; if (!ppl.plansOk) await loadPlans(); if (tab === "pessoas") viewPpl();
+  ppl.data = r.error ? { err: r.error.message } : r.data; if (!ppl.plansOk) await loadPlans(); if (ppl.teste == null) await loadTeste(); if (tab === "pessoas") viewPpl();
 }
+/* as contas de teste (v216): saem das contas do Funil; os admins já contam como teste */
+async function loadTeste() { const r = await sb.rpc("admin_contas_teste"); ppl.teste = r.error ? [] : r.data?.teste || []; ppl.admins = r.error ? [] : r.data?.admins || []; ppl.testeOk = !r.error; }
+const ehTeste = u => (ppl.teste || []).includes(u), ehAdminConta = u => (ppl.admins || []).includes(u);
 const agoD = s => { if (!s) return "—"; const n = Math.floor((Date.now() - new Date(s)) / 864e5); return n <= 0 ? "hoje" : n === 1 ? "ontem" : `há ${n} dias`; };
 /* mensagem da equipe para uma pessoa: chega como a resposta de uma sugestão (notificação + balão "Equipe Homya" ao abrir o app) */
 function pplMsgHtml(p) {
@@ -732,8 +748,8 @@ function pplMsgHtml(p) {
 const pplPlanTxt = u => { const x = ppl.plans[u]; return x ? `${nomePlano(x)} ${prazoTxt(x)}` : "Grátis"; };
 function viewPpl() {
   const d = ppl.data, per = [7, 30, 90].map(n => `<button data-pd="${n}" class="${days === n ? "on" : ""}">${n} dias</button>`).join("");
-  const filtro = p => pplF === "app" ? ehApp(p.p) : pplF === "site" ? p.p && !ehApp(p.p) : pplF === "plano" ? ativo(ppl.plans[p.u]) : pplF === "paradas" ? !p.last || Date.now() - new Date(p.last) > 7 * 864e5 : true;
-  const rows = d && !d.err ? (d.people || []).filter(filtro).map(p => `<tr><td><b>${esc(p.a || "")} ${esc(p.n || "—")}</b><br><span class="sub">${esc(p.e || "")}</span>${ppl.edit === p.u ? "" : `<br><button class="linkbtn" data-act="pplmsg" data-id="${p.u}">Mandar mensagem</button>`}</td>
+  const filtro = p => pplF === "app" ? ehApp(p.p) : pplF === "site" ? p.p && !ehApp(p.p) : pplF === "plano" ? ativo(ppl.plans[p.u]) : pplF === "paradas" ? !p.last || Date.now() - new Date(p.last) > 7 * 864e5 : pplF === "teste" ? ehTeste(p.u) || ehAdminConta(p.u) : true;
+  const rows = d && !d.err ? (d.people || []).filter(filtro).map(p => `<tr><td><b>${esc(p.a || "")} ${esc(p.n || "—")}</b><br><span class="sub">${esc(p.e || "")}</span>${ppl.edit === p.u ? "" : `<br><button class="linkbtn" data-act="pplmsg" data-id="${p.u}">Mandar mensagem</button>`}${ehAdminConta(p.u) ? `<br><span class="selo">Admin (fora das contas)</span>` : ppl.testeOk ? `<br><button class="linkbtn" data-act="ppltst" data-id="${p.u}" data-v="${ehTeste(p.u) ? "0" : "1"}" aria-pressed="${ehTeste(p.u)}">${ehTeste(p.u) ? "Conta de teste ✓ (tirar)" : "Marcar como conta de teste"}</button>` : ""}</td>
       <td>${ativo(ppl.plans[p.u]) ? `<span class="selo plus">${esc(pplPlanTxt(p.u))}</span>` : "Grátis"}<br><button class="linkbtn" data-act="ficha" data-id="${p.u}">${ativo(ppl.plans[p.u]) ? "Mudar o Plus" : "Dar o Plus"}</button></td>
       <td>${esc(p.h || "—")}<br><span class="sub">${p.hs === 1 ? "mora sozinho" : `${p.hs} pessoas`}</span></td>
       <td>${agoD(p.last)}<br><span class="sub">conta desde ${fmtD(p.j)}</span></td>
@@ -741,7 +757,7 @@ function viewPpl() {
       <td><span class="selo">${esc(ondeTxt(p.p, p.i))}</span><br><span class="sub">${esc(p.v ? verTxt(p.v) : "")}</span></td>
       <td class="wrap">${(p.f || []).map(x => esc(featName(x.k))).join(", ") || "—"}</td></tr>${ppl.edit === p.u ? pplMsgHtml(p) : ""}`).join("") : "";
   shell(topo(d && !d.err ? `${num(d.total)} pessoa${d.total === 1 ? "" : "s"}` : "Pessoas", "Pessoas", `<div class="seg">${per}</div>`) + `<div class="row ppl-bar"><input id="ppl-q" value="${esc(ppl.q)}" placeholder="Buscar por nome, e-mail ou casa" autocomplete="off" aria-label="Buscar pessoa"><button class="btn" data-act="pplfind">Buscar</button></div>
-      <div class="chipsel" style="margin-bottom:14px">${[["todas", "Todas"], ["app", "Pelo app"], ["site", "Só no site"], ["plano", "Com o Plus"], ["paradas", "Paradas há 7 dias"]].map(([k, l]) => `<button data-pf="${k}" class="${pplF === k ? "on" : ""}" aria-pressed="${pplF === k}">${l}</button>`).join("")}</div>
+      <div class="chipsel" style="margin-bottom:14px">${[["todas", "Todas"], ["app", "Pelo app"], ["site", "Só no site"], ["plano", "Com o Plus"], ["paradas", "Paradas há 7 dias"], ["teste", "Contas de teste"]].map(([k, l]) => `<button data-pf="${k}" class="${pplF === k ? "on" : ""}" aria-pressed="${pplF === k}">${l}</button>`).join("")}</div>
       <div class="card">
       ${!d ? `<div class="msg">Carregando…</div>` : d.err ? `<p class="note">${esc(d.err)}</p>` : `<p class="note">${d.total} pessoa${d.total === 1 ? "" : "s"}${d.total > 200 ? " (mostrando as 200 mais ativas)" : ""}, das mais ativas para as menos, nos últimos ${d.days} dias.</p>
       <div class="tw"><table><thead><tr><th>Pessoa</th><th>Plano</th><th>Casa</th><th>Último acesso</th><th class="n">Dias ativos</th><th>Onde usa</th><th>Mais usou</th></tr></thead><tbody>${rows}</tbody></table></div>`}
@@ -756,7 +772,7 @@ function viewSup() {
       <div class="row" style="gap:8px;flex-wrap:wrap"><input class="code" id="sup-code" maxlength="6" value="${esc(sup.code)}" placeholder="ABC123" autocomplete="off" autocapitalize="characters" aria-label="Código de suporte"><button class="btn" data-act="supfind" ${busy ? "disabled" : ""}>${busy ? "Buscando…" : "Abrir"}</button></div>
       ${sup.err ? `<p class="note" style="color:var(--danger,#c33)">${esc(sup.err)}</p>` : ""}</div>
     ${d ? `<div class="grid2">
-      ${card("Casa", `<div class="kv"><span>Criada em</span><b>${fmtD(d.house.created)}</b><span>Plano</span><b>${d.house.plan === "plus" ? "Plus (antigo, da casa)" : "Grátis"}${d.house.plan_until ? " até " + fmtD(String(d.house.plan_until).slice(0, 10)) : ""}</b><span>Mora sozinho(a)</span><b>${d.house.solo ? "sim" : "não"}</b><span>Liga</span><b>${d.house.league ?? "—"}</b>
+      ${card("Casa", `<div class="kv"><span>Criada em</span><b>${fmtD(d.house.created)}</b><span>Plano</span><b>${!d.plan ? "Grátis" : (d.plan.casa ? "Plus Casa" : "Plus Só Eu") + (d.plan.requester ? "" : " (de outro morador)") + (d.plan.lifetime ? ", vitalício" : d.plan.until ? " até " + fmtD(String(d.plan.until).slice(0, 10)) : "") + (d.plan.source === "presente" ? " · presente" : d.plan.teste ? " · teste" : "")}</b><span>Mora sozinho(a)</span><b>${d.house.solo ? "sim" : "não"}</b><span>Liga</span><b>${d.house.league ?? "—"}</b>
         <span>Pessoas</span><b>${d.counts.members}</b><span>Tarefas abertas</span><b>${d.counts.tasks_open}</b><span>Concluídas em 30 dias</span><b>${d.counts.done30}</b><span>Itens na lista</span><b>${d.counts.shop_items}</b><span>Compras</span><b>${d.counts.purchases}</b><span>Contas ativas</span><b>${d.counts.bills}</b><span>Posts no mural</span><b>${d.counts.posts}</b></div>`,
         `Código ${esc(d.code)} vale até ${fmtDT(d.expires_at)}.`)}
       ${card("Dar o Plus", `<p class="note" style="margin:0">O Plus agora é da pessoa (Plus Casa vale para quem mora junto). Peça o e-mail e use a aba Plus.</p><div class="acts"><button class="btn soft sm" data-tab="planos">Abrir a aba Plus</button></div>`)}
@@ -798,6 +814,44 @@ async function setCfg(key, value) {
   cfg[key] = value; toast("Salvo"); viewAj();
 }
 
+/* ---------- Testar a Liga: pontos e liga só na casa do admin (v227, DEC-M-129) ---------- */
+const LIGAS = ["Bronze", "Prata", "Ouro", "Esmeralda", "Safira", "Rubi", "Ametista", "Diamante", "Obsidiana", "Lenda"];
+let liga = { data: null, err: null, motivo: "", alvo: null };
+async function loadLiga() {
+  const r = await sb.rpc("admin_liga");
+  liga.data = r.error ? null : r.data; liga.err = r.error ? r.error.message : null;
+  if (liga.data && liga.alvo == null) liga.alvo = liga.data.league;
+  if (tab === "liga") viewLiga();
+}
+function viewLiga() {
+  const d = liga.data, top = topo("Só na sua casa, para testar", "Testar a Liga", "");
+  if (!d) return shell(top + (liga.err ? (/admin_liga|function/i.test(liga.err) ? precisa("v227") : `<div class="msg">${esc(liga.err)}</div>`) : `<div class="msg">Carregando…</div>`));
+  const prox = d.league < 9 ? `${LIGAS[d.league + 1]} com ${d.marks[d.league + 1]} pontos` : "já está na última liga";
+  const ACOES = { liga_pontos: x => `${x.pts > 0 ? "Deu" : "Tirou"} ${Math.abs(x.pts)} pontos${x.motivo ? ` (${esc(x.motivo)})` : ""}`,
+    liga_mudar: x => `Mudou de ${LIGAS[x.de] || x.de} para ${LIGAS[x.para] || x.para}`, liga_zerar: x => `Desfez os pontos de teste (${x.apagados ?? 0})` };
+  // há o que desfazer quando o último lançamento do mês é de pontos (dar +100 e tirar 100 soma zero, mas os dois ficam guardados)
+  const ultimo = (d.hist || []).find(h => h.acao === "liga_pontos" || h.acao === "liga_zerar"), mes = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 7);
+  const temTeste = !!d.teste || (ultimo?.acao === "liga_pontos" && new Date(ultimo.em).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 7) === mes);
+  const hist = (d.hist || []).map(h => `<div class="fb">${ACOES[h.acao] ? ACOES[h.acao](h.d || {}) : esc(h.acao)}<small>${fmtDT(h.em)}</small></div>`).join("");
+  shell(top + `<div class="grid2" style="margin-top:0">
+    ${card("Sua casa agora", `<div class="kv"><span>Casa</span><b>${esc(d.casa)}</b><span>Liga</span><b>${LIGAS[d.league] || d.league}</b>
+      <span>Pontos do mês</span><b>${num(d.pts ?? 0)}</b><span>Lugar no grupo</span><b>${d.pos ? `${d.pos}º de ${d.casas}` : "—"}</b>
+      <span>Pontos de teste no mês</span><b>${d.teste > 0 ? "+" : ""}${num(d.teste)}</b><span>Próxima liga</span><b>${prox}</b></div>`,
+      `${d.publica ? `No fim do mês, sobem as ${d.up} primeiras do grupo e descem as ${d.down} últimas.` : "Sua casa está fora do ranking público: no fim do mês, ela sobe se fizer os pontos da próxima liga."} A liga só muda no dia 1. Para ver a subida ou a descida agora, use "Mudar a liga agora".`)}
+    ${card("Dar ou tirar pontos", `<div class="acts" style="margin:0">${[50, 100, 300].map(n => `<button class="btn soft" data-act="lpts" data-n="${n}" ${busy ? "disabled" : ""}>+${n}</button>`).join("")}${[-50, -100].map(n => `<button class="btn soft" data-act="lpts" data-n="${n}" ${busy ? "disabled" : ""}>${n}</button>`).join("")}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="liga-n" type="number" min="-1000" max="1000" step="1" placeholder="Outro número" style="max-width:150px;min-width:120px" aria-label="Quantos pontos"><input id="liga-motivo" value="${esc(liga.motivo)}" maxlength="200" placeholder="Motivo" style="flex:1;min-width:120px" aria-label="Motivo (se quiser)"><button class="btn" data-act="lptsn" ${busy ? "disabled" : ""}>Dar</button></div>`,
+      "Os pontos entram só na Liga deste mês, na sua casa. Não viram pontos de prêmios nem moedas. Número negativo tira.")}
+    ${card("Mudar a liga agora", `<div class="row" style="gap:8px;flex-wrap:wrap"><select id="liga-alvo" aria-label="Liga" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:transparent">${LIGAS.map((l, i) => `<option value="${i}" ${+liga.alvo === i ? "selected" : ""}>${l}</option>`).join("")}</select><button class="btn" data-act="lmudar" ${busy || +liga.alvo === d.league ? "disabled" : ""}>Pôr nesta liga</button></div>`,
+      "Sua casa vai na hora para a liga escolhida e entra num grupo dela. Subindo, o app mostra a liga nova como conquistada.")}
+    ${card("Desfazer", `<button class="btn soft" data-act="lzerar" ${busy || !temTeste ? "disabled" : ""}>Apagar os pontos de teste do mês</button>`, "A liga escolhida não volta sozinha: para voltar, use \"Mudar a liga agora\".")}
+  </div>${hist ? `<div class="card" style="margin-top:12px"><h2>O que você já testou</h2>${hist}</div>` : ""}`);
+}
+async function ligaRpc(fn, args, ok) {
+  busy = true; viewLiga(); const r = await sb.rpc(fn, args); busy = false;
+  if (r.error) { toast(r.error.message); return viewLiga(); }
+  toast(ok); return loadLiga();
+}
+
 function toast(m) { let t = $("adm-toast"); if (!t) { t = document.createElement("div"); t.id = "adm-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => t.remove(), 2600); }
 function show() {
   if (tab === "pessoas") { viewPpl(); if (!ppl.data) loadPpl(); } else if (tab === "sugestoes") { viewSug(); if (fb.list == null) loadFb(); } else if (tab === "suporte") viewSup();
@@ -806,6 +860,7 @@ function show() {
   else if (tab === "marketing") { viewMkt(); if (!mkt.data && !mkt.err) loadMkt(); }
   else if (tab === "funil") { viewFun(); if (!fun.data && !fun.err) loadFun(); }
   else if (tab === "erros") { viewErros(); if (!errs.data && !errs.err) loadErrs(); } else if (tab === "versoes") { viewVersoes(); if (!surf && !surfErr) loadSurf(); }
+  else if (tab === "liga") { viewLiga(); if (!liga.data && !liga.err) loadLiga(); }
   else if (tab === "planos") { viewPlanos(); if (!ppl.plansOk) loadPlans(); } else { tab = "geral"; viewGeral(); }
 }
 async function loadStats() {
@@ -816,7 +871,7 @@ async function loadStats() {
   stats = data; inbox = data.totals.feedback_open || 0; if (tab !== "geral" || !ov) show();
 }
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-tab],[data-d],[data-pd],[data-act],[data-fbopen],[data-fbkind],[data-od],[data-cst],[data-esrc],[data-pf],[data-md],[data-fd],[data-plf],[data-fcasa],[data-fprazo]"); if (!t) return;
+  const t = e.target.closest("[data-tab],[data-d],[data-pd],[data-act],[data-fbopen],[data-fbkind],[data-od],[data-cst],[data-esrc],[data-pf],[data-md],[data-fd],[data-ft],[data-plf],[data-fcasa],[data-fprazo]"); if (!t) return;
   const d = t.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, "", "#" + tab); scrollTo(0, 0); return show(); }
   if (d.d) { days = +d.d; stats = null; surf = null; viewUso(); loadSurf(); return loadStats(); }
@@ -824,6 +879,7 @@ document.addEventListener("click", async e => {
   if (d.cst) { casas.st = d.cst; return loadCasas(); }
   if (d.md) { mkt.days = +d.md; mkt.data = null; viewMkt(); return loadMkt(); }
   if (d.fd) { fun.days = +d.fd; fun.data = null; viewFun(); return loadFun(); }
+  if (d.ft) { fun.teste = d.ft === "1"; fun.data = null; viewFun(); return loadFun(); }
   if (d.esrc != null) { errs.src = d.esrc || null; return loadErrs(); }
   if (d.pf) { pplF = d.pf; return viewPpl(); }
   if (d.act === "casafind") { casas.q = ($("casa-q")?.value || "").trim(); return loadCasas(); }
@@ -844,6 +900,10 @@ document.addEventListener("click", async e => {
   if (d.act === "supfind") return findSup();
   if (d.act === "pplmsg") { ppl.edit = d.id; ppl.draft = ""; viewPpl(); return $("ppl-draft")?.focus(); }
   if (d.act === "pplcancel") { ppl.edit = null; return viewPpl(); }
+  if (d.act === "ppltst") {
+    const r = await sb.rpc("admin_marcar_teste", { p_user: d.id, p_teste: d.v === "1" }); if (r.error) return toast(r.error.message);
+    await loadTeste(); fun.data = null; viewPpl(); return toast(d.v === "1" ? "Marcada como conta de teste: sai das contas do Funil" : "Voltou a contar no Funil");
+  }
   if (d.act === "pplsend") {
     const txt = ($("ppl-draft")?.value || "").trim(); if (!txt) return toast("Escreva a mensagem");
     busy = true; ppl.draft = txt; viewPpl();
@@ -886,14 +946,21 @@ document.addEventListener("click", async e => {
     return setCfg("min_version", v);
   }
   if (d.act === "clearmin") return setCfg("min_version", null);
+  if (d.act === "lpts" || d.act === "lptsn") {
+    const n = d.act === "lpts" ? +d.n : Math.trunc(+($("liga-n")?.value || 0));
+    if (!n || n < -1000 || n > 1000) return toast("Use um número de -1000 a 1000, sem o zero");
+    return ligaRpc("admin_liga_pontos", { p_pts: n, p_motivo: liga.motivo.trim() || null }, n > 0 ? `+${n} pontos na Liga` : `${n} pontos na Liga`);
+  }
+  if (d.act === "lmudar") return ligaRpc("admin_liga_mudar", { p_liga: +liga.alvo }, `Sua casa foi para ${LIGAS[+liga.alvo]}`);
+  if (d.act === "lzerar") return ligaRpc("admin_liga_zerar", {}, "Pontos de teste apagados");
 });
-document.addEventListener("change", e => { const f = e.target.dataset?.flag; if (!f || !cfg) return; setCfg("flags", { ...(cfg.flags || {}), [f]: e.target.checked }); });
+document.addEventListener("change", e => { if (e.target.id === "liga-alvo") { liga.alvo = +e.target.value; const b = document.querySelector("[data-act=lmudar]"); if (b && !busy) b.disabled = liga.alvo === liga.data?.league; return; } const f = e.target.dataset?.flag; if (!f || !cfg) return; setCfg("flags", { ...(cfg.flags || {}), [f]: e.target.checked }); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && FICHA.id) return fecharFicha();
   if (e.key === "Enter" && e.target.id === "pl-q") return buscarPlano();
   if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("tr.clica")) { e.preventDefault(); return abrirFicha(e.target.dataset.id); }
   if (e.key === "Enter" && e.target.id === "sup-code") findSup(); if (e.key === "Enter" && e.target.id === "casa-q") { casas.q = e.target.value.trim(); loadCasas(); } if (e.key === "Enter" && e.target.id === "ppl-q") { ppl.q = e.target.value.trim(); ppl.data = null; viewPpl(); loadPpl(); } });
-document.addEventListener("input", e => { if (e.target.id === "f-nota") FICHA.nota = e.target.value; if (e.target.id === "f-ate") { FICHA.ate = e.target.value; const b = document.querySelector("[data-act=fdar]"); if (b && !busy) b.textContent = textoDoBotao(); } if (e.target.id === "fb-draft") fb.draft = e.target.value; if (e.target.id === "sup-code") sup.code = e.target.value; });
+document.addEventListener("input", e => { if (e.target.id === "liga-motivo") liga.motivo = e.target.value; if (e.target.id === "f-nota") FICHA.nota = e.target.value; if (e.target.id === "f-ate") { FICHA.ate = e.target.value; const b = document.querySelector("[data-act=fdar]"); if (b && !busy) b.textContent = textoDoBotao(); } if (e.target.id === "fb-draft") fb.draft = e.target.value; if (e.target.id === "sup-code") sup.code = e.target.value; });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; show(); } });
 (async () => {
   if (!CFG.SUPABASE_URL || CFG.SUPABASE_URL.startsWith("COLE")) { $("adm").innerHTML = `<div class="msg">O painel precisa do Supabase configurado.</div>`; return; }

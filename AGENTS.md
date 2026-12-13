@@ -28,7 +28,7 @@
   uma a uma, com prints e ok. **Cores só por token**: nada de cor fixa. A cor só em status, categoria e morador; o botão é invertido.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, usa a peça `Mya` (`src/components/ui/mya`), nunca outro ícone; partes novas
   entram pelo catálogo `partes.ts`, sem mexer nas telas. Guia: [padroes/mya.md](docs/product/padroes/mya.md); fontes do desenho em `docs/design/mya/`.
-  Nas 5 abas a Mya fica solta no canto do polegar, com o + menor logo acima dela (DEC-M-073, DEC-M-079); o toque abre o chat pronto para escrever. Em todo texto que a pessoa lê, a IA do Homya
+  Nas 5 abas a Mya é arrastável e começa em cima à direita; o + fica embaixo à direita (DEC-M-098); o toque abre o chat pronto para escrever. Em todo texto que a pessoa lê, a IA do Homya
   se chama **Mya** (DEC-M-071); "IA" só para outras IAs (Conectar a sua IA) e nos nomes do código. A Mya e toda análise são só do Plus (DEC-M-062, DEC-M-064).
 - **Ordem de toda aba** (Gus, 10/12/2026, DEC-M-066): título, o cartão principal que responde uma pergunta, a ideia da Mya numa linha, "Precisa de atenção"
   só quando há, a lista e "Mais de <aba>"; a ação fica na linha e o que já foi feito fica recolhido. Menu: Pessoal · Casa · Hoje (meio) · Compras · Finanças.

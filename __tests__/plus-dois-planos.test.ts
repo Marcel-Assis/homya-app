@@ -48,7 +48,7 @@ describe('cartão Seu plano', () => {
     ]);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 400, limite: 300 }, mes, usos: {} }).linhas[0].usados).toBe(100);
     expect(resumoDoPlano({ plano: 'plus', uso: { mes: '2026-11-01', usados: 40, limite: 300 }, mes, usos: {} }).linhas).toEqual([]);
-    expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toMatch(/teste grátis/);
+    expect(resumoDoPlano({ plano: 'plus', uso: { mes, usados: 2, limite: 10, teste: true }, mes, usos: {} }).titulo).toBe('Presente de Homya Plus');
   });
 });
 
@@ -78,18 +78,23 @@ describe('tabela e venda do Só Eu (revisão do PR #392)', () => {
     expect(tudo).not.toMatch(/pedido|\b7 dias|300|100 por/i);
     const cancelar = PLAN_FAQ.find(([q]: [string]) => q === 'Como cancelo?')[1];
     expect(cancelar).not.toMatch(/site/);
-    expect(TABELA_PLANOS).toHaveLength(13);
+    expect(TABELA_PLANOS).toHaveLength(16);
     expect(TABELA_PLANOS[0]).toEqual(['Tarefas, lista do mercado e contas', '✓', '✓']);
+    /* a Finanças primeiro entre o que é só do Plus (vender o Plus com a Finanças, Gus 12/12/2026) */
+    const soPlus = TABELA_PLANOS.filter(([, g]: [string, string]) => g === '');
+    expect(soPlus[0][0]).toBe('Seu plano do mês e limites por área');
   });
-  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é o menor anual por mês à venda', () => {
-    const { presenteLivre, textoDoConvite, aPartirDe, PLAN_MONEY, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
+  it('o presente: livre até alguém da casa usar; o convite muda junto; "a partir de" é fixo no Plus Casa anual (P2, 12/12/2026)', () => {
+    const { presenteLivre, textoDoConvite, aPartirDe, A_PARTIR_DE, PLAN_MONEY, SO_EU_A_VENDA } = jest.requireActual('@/dados/regras/planos');
     expect(presenteLivre(null)).toBe(true);
     expect(presenteLivre([{ user_id: 'a', tier: 'plus', until: null, lifetime: false, source: 'admin' }])).toBe(true);
     expect(presenteLivre([{ user_id: 'b', tier: 'plus', until: '2026-01-01', lifetime: false, source: 'presente' }])).toBe(false);
     expect(textoDoConvite(true)).toBe('Começar 14 dias de presente');
     expect(textoDoConvite(false)).toBe('Ver o Homya Plus');
-    const menor = Math.min(...TIPOS_A_VENDA.map((t: 'plus' | 'eu') => PLAN_MONEY[t].ano / 12));
-    expect(aPartirDe()).toBeCloseTo(menor, 2);
+    // fixo: não muda quando o Só Eu entra ou sai da venda; mudou o preço do Casa, este teste obriga a revisar o texto do botão
+    expect(aPartirDe()).toBe(A_PARTIR_DE);
+    expect(A_PARTIR_DE).toBeCloseTo(PLAN_MONEY.plus.ano / 12, 2);
+    expect(typeof SO_EU_A_VENDA).toBe('boolean');
   });
   it('o Só Eu só entra à venda quando o servidor separar os planos', () => {
     const { SO_EU_A_VENDA, TIPOS_A_VENDA } = jest.requireActual('@/dados/regras/planos');
@@ -110,7 +115,7 @@ describe('planoDe com o Plus Só Eu (v202)', () => {
 });
 
 describe('fim do presente de 14 dias', () => {
-  const { presenteQueAcabou, feitoNoPresente } = jest.requireActual('@/dados/regras/planos');
+  const { presenteQueAcabou } = jest.requireActual('@/dados/regras/planos');
   const agora = new Date('2026-12-22T12:00:00Z');
   const presente = { user_id: 'eu', tier: 'plus', until: '2026-12-20T10:00:00Z', lifetime: false, source: 'presente', teste: true };
   it('aparece para quem ficou no Grátis, até 30 dias depois', () => {
@@ -118,13 +123,6 @@ describe('fim do presente de 14 dias', () => {
     expect(presenteQueAcabou('eu', [presente], new Date('2027-02-01T00:00:00Z'))).toBeNull();
     expect(presenteQueAcabou('eu', [{ ...presente, until: '2026-12-30T00:00:00Z' }], agora)).toBeNull();
     expect(presenteQueAcabou('eu', [presente, { user_id: 'eu', tier: 'plus', until: null, lifetime: true, source: 'apple' }], agora)).toBeNull();
-  });
-  it('conta só o que aconteceu no período e esconde o que é zero', () => {
-    const r = feitoNoPresente(
-      { pagamentos: [{ paid: true, paid_on: '2026-12-10' }, { paid: true, paid_on: '2026-11-01' }], conclusoes: [], gastos: [{ day: '2026-12-07' }, { day: '2026-12-20' }] },
-      '2026-12-06', '2026-12-20',
-    );
-    expect(r).toEqual([['Contas pagas', 1], ['Gastos anotados', 2]]);
   });
 });
 

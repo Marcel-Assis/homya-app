@@ -24,8 +24,8 @@ import { JanelaPlanos } from './Planos';
 /* criar além do limite de hábitos (que conta também os projetos e o juntar dinheiro), em qualquer porta: o Eu, o + e a Busca */
 export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O que já existe continua igual.';
 
-/* as páginas do Plus (planos, Recompensas, Como ganhar moedas) só existem com os planos ligados: na web o Plus fica escondido e
-   liberado para todos (planoNoAparelho), e o endereço aberto direto ou pela busca volta para o Seu perfil */
+/* as páginas do Plus (planos, Recompensas, Como ganhar moedas) só existem com os planos ligados no painel (no site também,
+   pelo login, desde 12/12/2026), e o endereço aberto direto ou pela busca volta para o Seu perfil */
 export function SoComPlanos({ children }: { children: ReactNode }) {
   const { ligados } = usePerfil();
   return ligados ? <>{children}</> : <Redirect href="/voce" />;
@@ -102,9 +102,10 @@ export function LinhaPlus({ titulo, motivo }: { titulo: string; motivo: string }
 /* no lugar de uma tela inteira de análise */
 export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: string; motivo: string }) {
   const [aberta, setAberta] = useState(false);
+  const convite = useTextoDoConvite(); // o presente quando ainda está livre, como todo convite (DEC-M-163)
   return (
     <>
-      <Vazio icone={ChartColumn} titulo={titulo} texto={texto} botao={{ titulo: 'Ver o Homya Plus', aoTocar: () => setAberta(true) }} />
+      <Vazio icone={ChartColumn} titulo={titulo} texto={texto} botao={{ titulo: convite, aoTocar: () => setAberta(true) }} />
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </>
   );
@@ -140,7 +141,8 @@ export function PreviaPlus({ titulo, motivo, children, altura = ALTURA_DA_PREVIA
         </View>
         <BotaoSeda titulo={convite} onPress={() => setAberta(true)} />
       </View>
-      <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+      {/* a página do Plus abre por esta prévia, com os dados da pessoa (DEC-M-163) */}
+      <JanelaPlanos aberta={aberta} motivo={motivo} tocou={titulo} previa={<DentroDaPrevia.Provider value>{children}</DentroDaPrevia.Provider>} aoFechar={() => setAberta(false)} />
     </View>
   );
 }

@@ -1,19 +1,22 @@
 /* O convite para a casa: o link (homya.app/?convite=CÓDIGO, que o PWA e o app abrem direto na casa) pela folha de compartilhar do
    aparelho, ou copiado. Logo depois de criar a casa, a janela "Casa criada!" pede o convite uma vez (SHEETS.invitenow do PWA).
-   A mesma janela abre quando a pessoa pede (o "Me mostre" do Próximo passo, a busca e a Ajuda: /casa?abrir=convite). */
+   A mesma janela abre quando a pessoa pede (o "Me mostre" do Próximo passo, a busca e a Ajuda: /casa?abrir=convite).
+   Convite com motivo (Gus 12/12/2026, print c1): abrirConvite('a luz') diz por que chamar ("para dividir a luz"); a mensagem
+   nunca leva nada das contas (Gus: "no compartilhar não coloque a conta"), só quem chama, o código e o link (mensagemDoConvite). */
 import { useCallback, useEffect, useState } from 'react';
-import { Share } from 'react-native';
+import { Linking, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
 import { useAviso } from '@/components/ui';
 import { gravar, ler } from '@/lib/guardado';
 import { useDados } from './dados';
 import { useSessao } from './sessao';
+import { mensagemDoConvite } from './regras/boasvindas';
 import { medir } from './uso';
 
 const PEDIR = 'homya-convidar';
 let ouvir: ((id: string | null) => void) | null = null;
-let ouvirPedido: ((v: boolean) => void) | null = null;
+let ouvirPedido: ((v: string | boolean) => void) | null = null;
 /* a casa acabou de ser criada (e não é de quem mora sozinho): a janela abre uma vez */
 export function pedirConvite(casaId: string) {
   gravar(PEDIR, casaId);
@@ -21,33 +24,44 @@ export function pedirConvite(casaId: string) {
 }
 
 /* a pessoa pediu para convidar: a janela abre por cima da tela onde ela está (fica só na memória) */
-export function abrirConvite() {
-  ouvirPedido?.(true);
+export function abrirConvite(motivo?: string) {
+  ouvirPedido?.(motivo || true);
 }
 
 export function useConvite() {
   const { casa } = useSessao();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const aviso = useAviso();
-  const nome = dados.casa.nome || casa?.name || 'Casa';
   const codigo = dados.casa.convite || casa?.invite_code || null;
   const link = codigo ? `https://homya.app/?convite=${encodeURIComponent(codigo)}` : null;
+  const quem = dados.membros.find(m => m.user_id === eu)?.display_name ?? '';
+  const mensagem = codigo && link ? mensagemDoConvite(quem, codigo, link) : null;
   const copiar = useCallback(async () => {
-    if (!link) return;
-    await Clipboard.setStringAsync(link);
+    if (!mensagem) return;
+    await Clipboard.setStringAsync(mensagem);
     medir('invite', { de: 'copiar' }); // o painel conta as casas que mandaram convite (aba Funil)
-    aviso('Link do convite copiado');
-  }, [link, aviso]);
+    aviso('Convite copiado');
+  }, [mensagem, aviso]);
   const mandar = useCallback(async () => {
-    if (!link) return;
+    if (!mensagem || !link) return;
     try {
-      const r = await Share.share({ message: `Entra na nossa casa “${nome}” no Homya, para dividirmos tarefas e compras: ${link}`, url: link, title: 'Convite para o Homya' });
+      const r = await Share.share({ message: mensagem, url: link, title: 'Convite para o Homya' });
       if (r.action !== Share.dismissedAction) medir('invite', { de: 'link' });
     } catch {
       await copiar();
     }
-  }, [link, nome, copiar]);
-  return { codigo, link, mandar, copiar };
+  }, [mensagem, link, copiar]);
+  /* "Mandar pelo WhatsApp" (print c1): abre o WhatsApp com a mensagem pronta; sem ele, a folha de compartilhar do aparelho */
+  const whatsapp = useCallback(async () => {
+    if (!mensagem) return;
+    try {
+      await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(mensagem)}`);
+      medir('invite', { de: 'whatsapp' });
+    } catch {
+      await mandar();
+    }
+  }, [mensagem, mandar]);
+  return { codigo, link, mensagem, mandar, copiar, whatsapp };
 }
 
 /* a janela "Casa criada!": aberta enquanto a casa aberta é a que pediu o convite e ainda não tem mais ninguém;
@@ -56,7 +70,7 @@ export function useConvidarAgora() {
   const { casa } = useSessao();
   const { dados } = useDados();
   const [pedida, setPedida] = useState<string | null>(null);
-  const [pedido, setPedido] = useState(false);
+  const [pedido, setPedido] = useState<string | boolean>(false);
   useEffect(() => {
     ler<string | null>(PEDIR, null).then(setPedida);
     ouvir = setPedida;
@@ -69,5 +83,5 @@ export function useConvidarAgora() {
     gravar(PEDIR, null);
   }, []);
   const criada = !!casa && pedida === casa.id && dados.membros.length < 2;
-  return { aberta: criada || (!!casa && pedido), criada, fechar };
+  return { aberta: criada || (!!casa && !!pedido), criada, fechar, motivo: typeof pedido === 'string' ? pedido : null };
 }

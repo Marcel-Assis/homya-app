@@ -96,13 +96,24 @@ export const ateDomingo = (hoje: string) => somarDias(hoje, (7 - new Date(`${hoj
 /* ---------- repetição (recOpts, nextDue, occursOn e recLabel em js/tasks.js do PWA; igual a private.task_next_due no banco) ----------
    recurrence_days diz que repete (e o ritmo aproximado); opts guarda a regra: w = dias da semana (0 = domingo) e n = a cada n
    semanas; m = dia do mês (-1 = o último); fix = "a cada N dias" contando da data marcada; ad = depois de feita. */
-export type Regra = { w?: number[]; n?: number; m?: number; fix?: boolean; ad?: boolean; [k: string]: unknown };
+export type Regra = { w?: number[]; n?: number; m?: number; fix?: boolean; ad?: boolean; ac?: string; [k: string]: unknown };
+/* a âncora do ritmo (opts.ac, IA-024): adiar muda a data marcada, mas "a cada 15 dias" e "a cada 2 semanas" seguem contando da data
+   de antes. Sem âncora, a data marcada. O banco faz a mesma conta (private.task_next_due, v215) */
+const ancora = (due: string, o: Regra) => (typeof o.ac === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.ac) ? o.ac : due);
+/* adiar ou mover a data: as regras que contam da data marcada ganham a âncora (uma vez só: a primeira data é a que vale);
+   as outras (dia da semana, dia do mês, depois de feita) não dependem da data marcada e ficam como estão */
+export function optsAoAdiar(t: { due_date: string; recurrence_days: number | null; opts?: Record<string, unknown> | null }): Record<string, unknown> | null {
+  const o = regraDe(t);
+  if (!t.recurrence_days || o.ac || o.ad) return null;
+  if (!(o.fix || (o.w?.length && (o.n || 1) > 1))) return null;
+  return { ...(t.opts ?? {}), ac: t.due_date };
+}
 const dow = (d: string) => new Date(`${d}T12:00:00`).getDay();
 export const regraDe = (t: { opts?: Record<string, unknown> | null }): Regra => (t.opts && typeof t.opts === 'object' ? (t.opts as Regra) : {});
 
 export function proximaData(due: string, base: string, dias: number, o: Regra = {}): string {
   if (o.w?.length) {
-    const n = o.n || 1, ws = somarDias(due, -dow(due));
+    const a = ancora(due, o), n = o.n || 1, ws = somarDias(a, -dow(a));
     for (let i = 1, d = somarDias(base, 1); i <= 7 * n + 7; i++, d = somarDias(d, 1)) if (o.w.includes(dow(d)) && Math.floor(diasEntre(ws, d) / 7) % n === 0) return d;
     return somarDias(base, 7 * n);
   }
@@ -116,7 +127,10 @@ export function proximaData(due: string, base: string, dias: number, o: Regra = 
     }
     return somarDias(base, 30);
   }
-  if (o.fix) return somarDias(due, (Math.floor(diasEntre(due, base) / dias) + 1) * dias);
+  if (o.fix) {
+    const a = ancora(due, o);
+    return somarDias(a, (Math.floor(diasEntre(a, base) / dias) + 1) * dias);
+  }
   return somarDias(base, dias);
 }
 /* quando a que se repete volta depois de feita hoje, para o aviso de feita em Tarefas (Gus 02/11: a próxima aparecia na lista e
@@ -132,15 +146,17 @@ export function caiNoDia(t: { due_date: string; recurrence_days: number | null; 
   if (d === t.due_date) return true;
   if (!t.recurrence_days || d < t.due_date) return false;
   const o = regraDe(t);
+  /* depois de feita (IA-030): a próxima depende de quando for feita, então não há data certa para mostrar além da marcada */
+  if (o.ad) return false;
   if (o.w?.length) {
-    const n = o.n || 1, ws = somarDias(t.due_date, -dow(t.due_date));
+    const a = ancora(t.due_date, o), n = o.n || 1, ws = somarDias(a, -dow(a));
     return o.w.includes(dow(d)) && Math.floor(diasEntre(ws, d) / 7) % n === 0;
   }
   if (o.m) {
     const x = new Date(`${d}T12:00:00`), ult = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
     return x.getDate() === (o.m === -1 ? ult : Math.min(o.m, ult));
   }
-  return diasEntre(t.due_date, d) % t.recurrence_days === 0;
+  return diasEntre(o.fix ? ancora(t.due_date, o) : t.due_date, d) % t.recurrence_days === 0;
 }
 
 const SEMANA = [1, 2, 3, 4, 5, 6, 0]; // a semana começa na segunda, como no calendário do iPhone
@@ -157,7 +173,7 @@ export function rotuloRepetir(dias: number | null, o: Regra = {}) {
   }
   if (o.m) return o.m === -1 ? 'Último dia do mês' : `Todo dia ${o.m}`;
   if (o.ad) return `${dias === 1 ? '1 dia' : `${dias} dias`} depois de feita`;
-  return dias === 1 ? 'Todo dia' : dias === 7 ? 'Toda semana' : `A cada ${dias} dias`;
+  return dias === 1 ? 'Todo dia' : dias === 7 ? 'Toda semana' : dias === 365 ? 'Todo ano' : `A cada ${dias} dias`;
 }
 
 /* ---------- o formulário da tarefa (recForm, recOfForm e saveTask do PWA) ---------- */
@@ -222,7 +238,8 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
 /* do formulário para as colunas: recurrence_days e opts (o resto da regra antiga fica: rodízio, avisos, mãe…) */
 export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null = null) {
   const A = (antes ?? {}) as Regra;
-  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, rj: _rj, ...resto } = A;
+  /* salvar pelo formulário marca o ritmo de novo pela data escolhida: a âncora de quem adiou (ac) sai */
+  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, rj: _rj, ac: _ac, ...resto } = A;
   const o: Regra = { ...resto };
   let rec: number | null = null;
   if (f.repete === 'w') {
@@ -236,7 +253,7 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     o.m = f.diaMes === -1 ? -1 : Math.max(1, Math.min(31, f.diaMes || Number(f.dia.slice(8, 10))));
     rec = 30;
   } else if (f.repete === 'd') {
-    rec = Math.max(1, Math.min(90, f.cada || 1));
+    rec = Math.max(1, Math.min(366, f.cada || 1)); // até 366 desde a v229 (a vacina do pet, todo ano)
     if (f.depoisDeFeita) o.ad = true; // depois de feita; senão "contando da data marcada" fica como estava
     else if (A.fix) o.fix = true;
   }
@@ -542,26 +559,23 @@ export function lerTarefaEscrita(texto: string, membros: Membro[], eu: string, h
   return { titulo: titulo ? titulo[0].toUpperCase() + titulo.slice(1) : titulo, dia: q.dia, hora: q.hora, repete: q.repete, quem, partes: [...q.partes, ...(nome ? [`com ${nome}`] : [])] };
 }
 
-/* põe no formulário o que foi entendido do nome (Gus, 13/12/2026: "mesmo selecionando hoje ao salvar ela grava com a sugestão da
-   Mya"). Ao tocar em "Usar", vale tudo; ao salvar sem tocar, a escolha da pessoa sempre vence: o que ela escolheu nas pílulas
-   (escolhidos) fica como está. Se alguma parte não entrou, o nome fica como foi escrito, para nada do que ela escreveu sumir */
-export type CampoEscrito = 'dia' | 'hora' | 'repete' | 'quem';
-export function comEscrita(
-  x: FormTarefa,
-  w: NonNullable<ReturnType<typeof lerTarefaEscrita>>,
-  { escolhidos = new Set<CampoEscrito>(), travaRepete = false }: { escolhidos?: ReadonlySet<CampoEscrito>; travaRepete?: boolean } = {},
-): FormTarefa {
-  const vale = (k: CampoEscrito) => !escolhidos.has(k);
-  const repete = travaRepete || !vale('repete') ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {};
-  const ficou = (w.dia && !vale('dia')) || (w.hora && !vale('hora')) || (w.repete && !vale('repete')) || (w.quem && !vale('quem'));
+/* põe no formulário o que foi entendido do nome ("lavar o carro sexta 18h com Ana"): o nome limpo, o dia, a hora, a repetição
+   (menos no Grátis cheio) e quem faz */
+export function comEscrita(x: FormTarefa, w: NonNullable<ReturnType<typeof lerTarefaEscrita>>, travaRepete = false): FormTarefa {
   return {
     ...x,
-    titulo: ficou ? x.titulo : w.titulo || x.titulo,
-    ...(w.dia && vale('dia') ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
-    ...(w.hora && vale('hora') ? { hora: w.hora } : {}),
-    ...repete,
-    ...(w.quem && vale('quem') ? { quem: w.quem, soEu: false } : {}),
+    titulo: w.titulo || x.titulo,
+    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
+    ...(w.hora ? { hora: w.hora } : {}),
+    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
+    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
   };
+}
+/* uma escolha da pessoa (dia, hora, repete, quem faz, quem vê), nas pílulas ou no "Mais": usa antes o que foi escrito no nome,
+   e a escolha vale por cima dele. Senão o nome com "sexta" punha a sexta de volta ao salvar (Gus, 12/12/2026: "mesmo selecionando
+   hoje ao salvar ela grava com a sugestão da Mya") */
+export function comEscolha(x: FormTarefa, w: ReturnType<typeof lerTarefaEscrita>, p: Partial<FormTarefa>, travaRepete = false): FormTarefa {
+  return { ...(w ? comEscrita(x, w, travaRepete) : x), ...p };
 }
 
 /* as atrasadas que você pode mudar, para passar de uma vez (moveLate do PWA); a mãe das de dentro fica de fora */

@@ -44,6 +44,10 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 - O painel (homya.app/admin.html) é para o computador, na Homya Seda: menu do lado, aba Plus logo depois da Visão geral (pedido do Marcel, 07/12/2026). (`perfil.admin`; evidência: `public/admin.html`)
 - Na aba Plus o admin busca a pessoa por nome, e-mail ou casa e, na ficha à direita, dá o Plus Casa ou o Plus Só Eu por 14 dias, 30 dias, 3 meses, 1 ano, até uma data ou para sempre, com o motivo; também dá pedidos da IA de cortesia (somam só no mês) e tira o Plus. Dar o Plus tira o teste do presente (cota cheia). Tudo fica em admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261207140000_v205_painel_plus.sql`)
 - Aba Funil (Gus, 10/12/2026, EST-03): necessidades resolvidas por casa ativa por semana (conta paga, tarefa da casa feita, compra, proposta da IA aplicada), o caminho da casa nova (1º resultado em 24 h e 7 dias, convite, 2ª pessoa, 2ª semana, presente, assinatura), boas-vindas por etapa, propostas da IA (mostradas, aplicadas, mudadas, desfeitas, dispensadas), custo da IA pelo plano de hoje, presente de 14 dias até a assinatura, receita por plano da loja e avisos (ligados, enviados, tocados). Só contagens; 1 ou 2 viram "<3". (`perfil.admin`; evidência: `supabase/migrations/20261210020000_v206_painel_funil.sql`)
+- Contas de teste (v216, P0 da avaliação, 12/12/2026): em Pessoas, o admin marca ou desmarca "conta de teste"; os admins já contam como teste. O Funil sai sem elas (casa de teste = todos os moradores são de teste), com a chave "Com elas" para ver tudo. (`perfil.admin`; evidência: `supabase/migrations/20261212110000_v216_medicao_sem_teste.sql`)
+- Indicador principal no Funil (v216): por semana, casas com 2 ou mais moradores que marcaram conta paga, em quantas os dois usaram o app e em quantas as duas coisas. (`perfil.admin`; evidência: `supabase/migrations/20261212110000_v216_medicao_sem_teste.sql`)
+- Aba Testar a Liga (Gus, 12/12/2026, DEC-M-129, v227): só na casa do próprio admin, ele dá ou tira pontos de Liga do mês (de -1000 a +1000 por vez), põe a casa noutra liga na hora (ela sai do grupo antigo e entra num da liga nova) e apaga os pontos de teste do mês. Os pontos ficam em private.liga_pontos_teste e entram só na conta da Liga (month_board), nunca abaixo de zero; não viram pontos de prêmios, moedas nem ranking de pessoas. O banco recusa quem não é admin e tudo vai para o admin_log. (`perfil.admin`; evidência: `supabase/migrations/20261212240000_v227_liga_pontos_de_teste.sql`)
+- O webhook da RevenueCat grava cada aviso da loja em store_events (compra, renovação, cancelamento, expiração, transferência, sandbox à parte), que alimenta a receita e o "pago" do Funil. (`perfil.admin`; evidência: `supabase/functions/revenuecat/index.ts`)
 - O app manda só o tipo da ação para o funil (usage_events): "ia" com o bloco e quantas, "bv" com a etapa, "invite" ao mandar ou copiar o convite, "push_on" ao ligar os avisos e "aviso" com a aba de destino ao tocar num aviso (na web, o sw.js marca o endereço com de=aviso e o app tira a marca). Nunca o texto da pessoa. (`perfil.admin`; evidência: `src/dados/uso-regras.ts#porBloco`)
 
 ## Personalizações (2)
@@ -60,30 +64,32 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 1 parcial, 4 nao-verifica
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (40 arquivos, 3950 linhas)
+## Código (43 arquivos, 4358 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Perfil.tsx` | 394 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
-| `src/dados/regras/ajuda.ts` | 320 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
-| `src/dados/regras/perfil.ts` | 301 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
-| `src/components/eu/EspacoSeda.tsx` | 291 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura, JanelaHumor |
-| `src/app/(abas)/voce.tsx` | 284 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
-| `src/components/eu/Ajuda.tsx` | 274 | Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies … | Ajuda, Novidades, JanelaFale, Mensagens |
-| `src/components/eu/AvisosSeda.tsx` | 176 | Seu perfil › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
-| `src/components/eu/Casas.tsx` | 159 | Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
-| `src/dados/perfil.ts` | 149 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
-| `src/components/eu/Conta.tsx` | 136 | Seu perfil › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
+| `src/components/eu/Perfil.tsx` | 395 | Você no Eu (o perfil do PWA): | CartaoPerfil, PaginaPerfil, JanelaEditarPerfil, EMOJIS_DO_PERFIL, PaginaTitulo, PaginaBordas, fotoDe, emojiDe |
+| `src/dados/regras/ajuda.ts` | 327 | Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: | normalizar, palavras, acha, COMO_FACO, FAQ, NOVIDADES, versaoMenor, temNovidade, avisosParaMim, TIPOS, perguntaDo, naoVistas, SENHA_DICA, problemaDaSenha, MAX_… |
+| `src/app/(abas)/voce.tsx` | 318 | Seu perfil (o SHEETS.settings do PWA): | SeuPerfil |
+| `src/components/eu/EspacoSeda.tsx` | 310 | Seu espaço (o Pessoal no redesenho aprovado pelo Gus em 10/12/2026, prints 5-pessoal-v2 e 5b-pessoal-registra… | CartaoHabitosHoje, LinhaDoEspaco, JanelaComida, JanelaLeitura, JanelaHumor |
+| `src/dados/regras/perfil.ts` | 303 | O perfil, sem tela (js/house.js, js/bordas.js e js/core.js do PWA): | LEVELS, EMOJIS_VOCE, BORDERS, STEP_TITLE, STEP_BORDER, STAGE3_TITLE, STAGE4_BORDER, GIFT_GOAL, GIFT_DAY, GIFT_STEP, SEQ_BORDERS, GIFT_RARITY, GIFT_BORDERS, gif… |
+| `src/components/eu/Ajuda.tsx` | 274 | Ajustes › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do … | Ajuda, Novidades, JanelaFale, Mensagens |
+| `src/components/eu/AvisosSeda.tsx` | 251 | Ajustes › Avisos na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos). | AvisosSeda |
+| `src/components/eu/Casas.tsx` | 159 | Ajustes › Minhas casas (SHEETS.houses e addhouse do PWA): | MinhasCasas |
+| `src/dados/perfil.ts` | 152 | O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). | useNivelDe, useEscolhaDoAnel, useFinancas, usePerfil |
+| `src/components/eu/Conta.tsx` | 136 | Ajustes › Sua conta: | abrirPainel, abrirPrivacidade, useBaixarDados, abrirTermos, JanelaExcluir, JanelaSenha |
 | `src/components/eu/AnaliseHabito.tsx` | 123 | A análise da página do hábito (Gus, 10/12/2026, DEC-M-063; prints em project-files/metricas-paginas/v1): | useSugestaoDaIA, AnaliseHabito, LinhaDescoberta |
-| `src/components/eu/AparenciaSeda.tsx` | 117 | Seu perfil › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
-| `src/components/eu/SemanaComIA.tsx` | 115 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
+| `src/components/eu/SemanaComIA.tsx` | 118 | A semana com a IA (Gus 06/12/2026, DEC-M-054; prints 6 e 7 do plano do Plus, ok 21:35Z): | SemanaComIA |
+| `src/components/eu/AparenciaSeda.tsx` | 117 | Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): | CorDaCasa, AparenciaSeda |
+| `src/dados/aceiteSaude.ts` | 108 | Aceite de dados de saúde (LGPD art. | lerAceiteSaude, comAceiteSaude, aceitarSaude, tirarAceiteSaude, usePedidoDeAceite, useAceiteSaude, useLiberadoSaude |
+| `src/components/eu/SuaEvolucao.tsx` | 100 | Sua evolução no Pessoal (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia, DEC-M-126): | useEvolucao, FraseDaEvolucao, SuaEvolucao |
 | `src/dados/foto.ts` | 89 | A foto de perfil (v155): | useFoto, useTrocarFoto |
+| `src/components/eu/FimDoPresente.tsx` | 86 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
 | `src/components/eu/CaraDaCasa.tsx` | 82 | Boas-vindas › "Deixe com a cara da casa" (Gus 10/12/2026, redesenho etapa 2, print 22: | CaraDaCasa |
 | `src/components/eu/CaixaDaPerda.tsx` | 73 | O que a pessoa está perdendo sem o Plus (Gus, 06/12/2026 20:02Z: | CaixaDaPerda |
-| `src/components/eu/FimDoPresente.tsx` | 73 | O fim do presente de 14 dias (print 8 do plano do Plus, ok do Gus 06/12/2026 21:35Z; DEC-M-052): | FimDoPresente |
-| `src/components/eu/SeuPlano.tsx` | 69 | Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
+| `src/components/eu/SeuPlano.tsx` | 72 | Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): | CartaoSeuPlano |
 | `src/components/eu/Suporte.tsx` | 61 | Código de suporte (SHEETS.supportcode do PWA): | JanelaSuporte |
 | `src/components/eu/CartaoSuaMya.tsx` | 54 | O cartão "Sua Mya" do alto do Seu perfil (Gus, 10/12/2026, redesenho etapa 2, print 17-perfil): | CartaoSuaMya |
 | `src/components/eu/Ajustes.tsx` | 52 | As peças do que era Ajustes (SHEETS.prefs do PWA): | PausarDias |
@@ -91,33 +97,32 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/avaliar.ts` | 51 | Pedir a avaliação nas lojas (Gus, 01/11: | DIAS_ANTES_DE_PEDIR, FEITAS_ANTES_DE_PEDIR, DIAS_ENTRE_PEDIDOS, PEDIDOS_POR_ANO, ESPERA_DO_PEDIDO_MS, ESTADO_INICIAL, podePedirAvaliacao, contarFeita, marcarPe… |
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
 | `src/components/eu/EscolherFundo.tsx` | 46 | O desenho do fundo (Homya Seda, Gus 06/12/2026): | EscolherFundo |
-| `src/components/eu/BotaoMaisPedidos.tsx` | 44 | "Mais 50 pedidos" (Gus 10/12/2026): | BotaoMaisPedidos |
+| `src/components/eu/AceiteSaude.tsx` | 44 | Antes de anotar o ciclo, o humor ou um remédio (Gus 12/12/2026, P0 da avaliação, F-011, print s1, na Homya Se… | JanelaAceiteSaude |
+| `src/components/eu/BotaoMaisPedidos.tsx` | 44 | "Mais Mya neste mês" (Gus 10/12/2026; sem o número de pedidos desde 13/12/2026, DEC-M-163: | BotaoMaisPedidos |
 | `src/components/Avatar.tsx` | 39 | A pessoa: | Avatar |
-| `src/dados/chavesDoAdmin.ts` | 39 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | ADMINS_DE_TESTE, ehAdminDeTeste, useLiberarTudo |
+| `src/dados/chavesDoAdmin.ts` | 38 | As chaves do admin de teste, guardadas no aparelho e lidas por todas as telas ao mesmo tempo. | useLiberarTudo |
 | `src/dados/regras/perfilSeda.ts` | 36 | As contas do Seu perfil na Seda (redesenho etapa 2, Gus 10/12/2026, print 17-perfil): | seloDoPlano, quemMora, QUANTOS_AVISOS, nomeDoLimite |
 | `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
-| `src/app/(abas)/eu/perfil/index.tsx` | 26 | Seu perfil › Perfil: | Pagina |
 | `src/components/VoceTopo.tsx` | 25 | Você, no alto de toda tela, ao lado do sino: | VoceTopo |
 | `src/dados/adminDoApp.ts` | 25 | É admin do app? (app_admins no banco, is_app_admin): | useAdminDoApp |
-| `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
+| `src/app/(abas)/eu/perfil/index.tsx` | 24 | Ajustes › Perfil: | Pagina |
+| `src/app/(abas)/eu/novidades.tsx` | 20 | Ajustes › Novidades: | Pagina |
 | `src/dados/compartilharArquivo.ts` | 17 | Compartilhar um texto grande como arquivo no celular (Baixar meus dados). | compartilharArquivo |
-| `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
-| `src/components/eu/LinhaMais.tsx` | 15 | "Mais: | LinhaMais |
-| `src/app/(abas)/eu/ajuda.tsx` | 12 | Seu perfil › Ajuda: | Pagina |
-| `src/app/(abas)/eu/casas.tsx` | 12 | Seu perfil › Minhas casas | Pagina |
-| `src/app/(abas)/eu/ajustes/index.tsx` | 7 | Seu perfil › Ajustes saiu (Homya Seda, lote 2, Gus 04/12/2026): | Pagina |
+| `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Ajustes › Ajustes › Pausar por uns dias: | Pagina |
+| `src/components/eu/LinhaMais.tsx` | 14 | "Mais detalhes" nas janelas de criar e mudar (formulários simples, Gus 12/12/2026, DEC-M-116): | LinhaMais |
+| … | | +3 arquivos | |
 
 ## Banco (o que o código deste módulo lê e grava)
 
 Tabelas: `members` (altera).
 
-Funções do banco: `is_app_admin`, `open_gift`, `set_away`, `set_hide`, `set_photo`, `set_semana_ia`.
+Funções do banco: `aceite_saude`, `is_app_admin`, `open_gift`, `set_aceite_saude`, `set_away`, `set_hide`, `set_photo`, `set_semana_ia`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/ajuda.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/morador.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/morador.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
+`__tests__/ajuda.test.ts`, `__tests__/avaliar.test.ts`, `__tests__/compartilhar-arquivo.test.ts`, `__tests__/exportar.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/mcp-pessoal.test.ts`, `__tests__/morador.test.ts`, `__tests__/perfil-seda.test.ts`, `__tests__/perfil.test.ts`. Rodar: `npx jest __tests__/ajuda.test.ts __tests__/avaliar.test.ts __tests__/compartilhar-arquivo.test.ts __tests__/exportar.test.ts __tests__/habitos-pwa.test.ts __tests__/mcp-pessoal.test.ts __tests__/morador.test.ts __tests__/perfil-seda.test.ts __tests__/perfil.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 
@@ -125,9 +130,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-003` | P0 | aberto | Confirmado em parte · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
-| `IA-068` | P1 | aberto | Confirmado no seletor · P1 | IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configura… |
-| `F-016` | P2 | aberto | Pendente | Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10 |
+| `F-003` | P0 | corrigido | Confirmado em parte · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
+| `IA-068` | P1 | parcial | Confirmado no seletor · P1 | IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configura… |
+| `F-016` | P2 | parcial | Pendente | Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10 |
 | `F-022` | P2 | corrigido | Bloqueado no backend | Compartilhar preços das notas vem ligado |
 | `IA-073` | P2 | aberto | Pendente | IA-073 — P2 — regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo 60/dia a partir da função); … |
 | `IA-075` | P2 | aberto | Pendente | IA-075 — P2 — dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco last-write-wins com aparel… |
@@ -146,7 +151,7 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-IA-073` [em análise; P2] Resolver IA-073: regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo…
 - `EVO-IA-075` [em análise; P2] Resolver IA-075: dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco…
 
-## Decisões do proprietário (6)
+## Decisões do proprietário (7)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -156,3 +161,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-065` Gus, 01/11/2026: Avaliar o Homya (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701) (main:LEIA-ME.md#L177)
 - `DEC-066` Gus, 12/11/2026: Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque (main:LEIA-ME.md#L207)
 - `DEC-M-067` Gus, 10/12/2026: A abertura antes de entrar vira uma história em 5 telas com a mesma casa de exemplo: a cobrança no grupo da casa, contas (Falta pagar), tarefas (divisão pelo tempo), a Mya (Quero testar e o presente de 14 dias) e o fechamento com a marca, … (thread "Redesenhar as telas do Homya" (projeto Homya), mensagens do Gus às 04:11Z ("perfil ok", "personalizacao ok") e 04:15Z ("bem melhor, perfeito", sobre a abertura v2), prints em project-files/redesenho/etapa2 (16-abertura-v2, 17-perfil, 18-aparencia-avisos))
+- `DEC-M-115` Gus, 12/12/2026: Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil … (thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z)

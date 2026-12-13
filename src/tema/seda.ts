@@ -165,13 +165,13 @@ export const BAIXO_DO_CAMPO_IA = tam(68) + tam(8) + tam(12);
 export const MENU_SEDA = { altura: tam(68), hoje: 46, subidaDoHoje: tam(14), margem: tam(16) } as const;
 /* os botões redondos flutuantes (o + e a Mya, Gus 10/12/2026: a Mya do tamanho do +) e onde o primeiro deles fica, logo acima do menu */
 export const TAMANHO_DO_FLUTUANTE = 56;
-/* o + das 5 abas, menor e discreto, logo acima da Mya (Gus 11/12/2026: "a Mya embaixo do + e o + menorzinho, meio discreto, para dar
-   ênfase à Mya sem perder o acesso rápido de criar"): 44 px, o mínimo de toque, de vidro com contorno, sem o botão invertido */
-export const TAMANHO_DO_MAIS = 44;
+/* o + das 5 abas, de vidro com contorno, no lugar de sempre (logo acima do menu, à direita). Foi menor (44 px) quando ficava acima da
+   Mya; com a Mya arrastável e o + sozinho embaixo, ficou um pouco maior (Gus 12/12/2026 10:36Z: "aumente um pouco o tamanho do +") */
+export const TAMANHO_DO_MAIS = 52;
 export const ALTURA_DO_MENU_COM_FOLGA = MENU_SEDA.altura + 8 + 16;
-/* do pé da tela até o alto do + das 5 abas (menu, a Mya, o vão e o + menor, como em MenuBrilho): a Mya e o + ficam sempre à vista
-   (Gus 11/12/2026), então o fim de cada aba rola até acima deles, para não cobrirem o check da última linha */
-export const ALTURA_DOS_FLUTUANTES = ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[7] + TAMANHO_DO_MAIS;
+/* do pé da tela até o alto do + das 5 abas (o menu, o vão e o +): o + fica sempre à vista (Gus 11/12/2026), então o fim de cada aba rola
+   até acima dele, para não cobrir o check da última linha. A Mya é arrastável (DEC-M-098) e não entra na conta */
+export const ALTURA_DOS_FLUTUANTES = ALTURA_DO_MENU_COM_FOLGA + TAMANHO_DO_MAIS;
 /* as sugestões do campo da IA trocam a cada 3 s (era 1,5 s; redesenho da etapa 1 aprovado pelo Gus em 10/12/2026) */
 export const TROCA_DA_SUGESTAO_MS = 3000;
 /* o contorno neon do campo da IA: 1 px, translúcido para ficar sutil (no claro um pouco menos, porque o fundo claro realça a cor) */

@@ -21,8 +21,8 @@ import { tam } from '@/tema/escala';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
-import { Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
-import { ALTURA_DO_MENU_COM_FOLGA, ESPACO_SEDA, MENU_SEDA, TAMANHO_DO_FLUTUANTE, TAMANHO_DO_MAIS } from '@/tema/seda';
+import { AlvoPasseio, Apertavel, FundoBrilho, MenuVidro, MOV, useBrilho, useMenosMovimento } from '@/components/ui';
+import { ALTURA_DO_MENU_COM_FOLGA, MENU_SEDA, TAMANHO_DO_MAIS } from '@/tema/seda';
 import { useBolinhas } from '@/dados/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -78,6 +78,8 @@ const SEM_MAIS = new Set([
   'financas/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
+  /* os pets (v229): o que se cria ali (pet, cuidado, ração) tem botão na própria página */
+  'casa/pets',
   /* varredura (Gus, 04/12): nada a criar na Conectar a sua IA; Anotações e Minhas listas já têm a linha de criar */
   'eu/homya2',
   'notas',
@@ -111,12 +113,26 @@ const SEM_MAIS = new Set([
   'compras/mercado-da-casa',
   'compras/ritmo/index',
   'compras/ritmo/[k]',
+  /* o produto e uma compra (pente fino de Compras, 13/12/2026): o + cobria o preço à direita das linhas */
+  'compras/produto/[k]',
+  'compras/compra/[id]',
+  /* o cardápio da semana: o que se cria ali (receita, prato) tem botão na própria página */
+  'compras/cardapio/index',
+  'compras/cardapio/[id]',
+  'compras/cardapio/passos/[id]',
   'casa/atividade',
   'casa/morador/[id]',
   'financas/gastos',
   'historico',
   'analises',
   'eu/semana',
+  /* páginas de Finanças que só mostram ou fazem uma conta (pente fino de UX, Gus 13/12/2026): o + fica só onde algo se cria */
+  'financas/quitei',
+  'financas/negociar',
+  'financas/imprevisto',
+  'financas/checkup',
+  'financas/virada',
+  'financas/coach',
 ]);
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.
@@ -125,8 +141,8 @@ const SEM_MAIS = new Set([
    da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
 // Nas abas da Seda o + segue o botão invertido (cores 'acao'/'acao-texto', nunca a cor da casa);
 // o visual antigo (bg-primary e brilho) fica só para as telas que ainda estão no Suave.
-/* discreto: nas 5 abas, o + menor (TAMANHO_DO_MAIS), de vidro com contorno, logo acima da Mya flutuante, centrado com ela e com o vão
-   da estrela dela (Gus 11/12/2026) */
+/* discreto: nas 5 abas, o + de vidro com contorno (TAMANHO_DO_MAIS), no lugar de sempre, embaixo à direita; a Mya é arrastável e
+   começa em cima à direita (Gus 12/12/2026, DEC-M-098) */
 function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false, discreto = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean; discreto?: boolean }) {
   const { cores } = useTema();
   const { cores: sc } = useSeda();
@@ -140,16 +156,19 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, sed
   }, [escondido, v]);
   const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
   return (
-    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: discreto ? 16 + (TAMANHO_DO_FLUTUANTE - TAMANHO_DO_MAIS) / 2 : 16, bottom: baixo }, anim]}>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: 16, bottom: baixo }, anim]}>
       {discreto ? (
+        /* o + das abas é o primeiro ponto do passeio do Hoje (ui/Passeio.tsx) */
+        <AlvoPasseio nome="plus">
         <Apertavel
           quanto={0.92}
           accessibilityRole="button"
           accessibilityLabel={rotulo}
           onPress={onPress}
           style={{ width: TAMANHO_DO_MAIS, height: TAMANHO_DO_MAIS, borderRadius: TAMANHO_DO_MAIS / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sc.superficie, borderWidth: 1, borderColor: sc.borda }}>
-          <Icone icone={icone} cor="foreground" tamanho={22} corSeda={sc.texto} />
+          <Icone icone={icone} cor="foreground" tamanho={24} corSeda={sc.texto} />
         </Apertavel>
+        </AlvoPasseio>
       ) : (
       <Apertavel
         quanto={0.92}
@@ -200,11 +219,11 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
-  /* o + no lugar de sempre, logo acima do menu, em todas as abas; nas 5 abas a Mya flutuante fica logo acima dele (Gus 10/12/2026:
-     o campo da Mya de baixo saiu) */
+  /* o + no lugar de sempre, logo acima do menu, à direita, em todas as abas; nas 5 abas a Mya é arrastável e começa em cima à direita
+     (Gus 12/12/2026, DEC-M-098) */
   const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
-  /* nas 5 abas a Mya fica no lugar de sempre do + (logo acima do menu) e o + menor sobe para cima dela (Gus 11/12/2026); nas outras
-     páginas o + segue redondo e cheio, logo acima do menu. Uma tela sem o que criar tira o + (tirarOMais, em rolagem.ts) */
+  /* nas 5 abas o + é de vidro com contorno; nas outras páginas segue redondo e cheio. Uma tela sem o que criar tira o + (tirarOMais,
+     em rolagem.ts) */
   const nasAbas = ORDEM.includes(atual);
   const semMais = useSemMais();
   const computador = useComputador();
@@ -246,7 +265,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
       {/* o + redondo voltou às 5 abas (Gus 10/12/2026 10:46Z: "quero o botão de + de volta", abrindo a janela do Criar atual), acima
           do campo da Mya; o + de dentro do campo saiu, para não ter dois */}
       {SEM_MAIS.has(atual) || semMais ? null : nasAbas ? (
-        <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} baixo={baixoDoMais + TAMANHO_DO_FLUTUANTE + ESPACO_SEDA[7]} seda discreto />
+        <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} baixo={baixoDoMais} seda discreto />
       ) : (
         <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} icone={mais.icone} numero={mais.numero} baixo={baixoDoMais} />
       )}

@@ -12,30 +12,22 @@ import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, AbasSeda, Texto, Vazio, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
+import { cartaoDaSemana } from '@/dados/regras/casaSeda';
 import { useDados } from '@/dados/dados';
-import { useJogo, usePode, useSemanas } from '@/dados/pontos';
-import { casaEmDia, fmtPct, historicoDeSemanas, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
+import { useJogo, useSemanas } from '@/dados/pontos';
+import { fmtPct, historicoDeSemanas, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
 import { fmtMin, tempoGasto, type PeriodoTempo } from '@/dados/regras/tarefas';
 import { curto, deYmd, DIAS_SEMANA, hojeStr } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-const COR_DA_AREA: Record<string, Cor> = { tarefas: 'grafico-1', contas: 'grafico-3', compras: 'grafico-4' };
 
-/* a Casa em dia, para a linha da Casa (o valor) e para a página */
+/* a semana da casa, para a linha de Mais da Casa e para a página: a mesma conta do cartão da Casa (Gus 13/12/2026, escolha A do pente
+   fino: "em dia" é uma medida só, as tarefas feitas na semana, sem contas nem compras, que são de Finanças e de Compras) */
 export function useEmDia() {
   const ctx = useCtxCasa();
-  const { dados } = useDados();
-  const { dep, pode } = usePode();
-  return useMemo(() => {
-    if (!ctx) return null;
-    const quando = new Map(dados.idas.map(p => [p.id, p.created_at || p.purchased_on + 'T12:00:00']));
-    const comprados = dados.itensIdas.map(i => ({ title: i.title, em: quando.get(i.purchase_id) ?? '' }));
-    return casaEmDia(ctx, { contas: dados.contas, pagamentos: dados.pagamentos, estoque: dados.estoque, comprados, veContas: !dep || pode('bills') });
-    // pode muda junto com dep (os membros)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ctx, dados.idas, dados.itensIdas, dados.contas, dados.pagamentos, dados.estoque, dep]);
+  return useMemo(() => (ctx ? cartaoDaSemana(ctx) : null), [ctx]);
 }
 
 /* a página (Gus, 25/10): a Casa em dia, quem mora com a semana de cada um e o acompanhamento; o Tempo gasto abre numa janela.
@@ -114,24 +106,14 @@ function Inicio({ aoTempo }: { aoTempo: () => void }) {
           </Pressable>
         </View>
       </View>
-      {E && E.areas.length ? (
-        <Grupo brilho rotulo="Casa em dia" nota={E.frase}>
+      {E && E.total ? (
+        <Grupo brilho rotulo="Tarefas da semana" nota={E.atrasadas ? `${plural(E.atrasadas, 'atrasada', 'atrasadas')}` : 'Nada atrasado'}>
           <View className="flex-row items-center gap-4 px-4 py-4">
-            <Anel pct={E.pct / 100} meio={`${E.pct}%`} rotulo={`Casa em dia: ${E.pct}%`} tamanho={72} />
-            <View className="flex-1 gap-3">
-              {E.areas.map(a => (
-                <View key={a.k}>
-                  <View className="mb-1 flex-row">
-                    <Texto estilo="detalhe" className="flex-1 font-semi">
-                      {a.nome}
-                    </Texto>
-                    <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                      {a.porque}
-                    </Texto>
-                  </View>
-                  <Barra pct={a.p} rotulo={`${a.nome}: ${Math.round(a.p * 100)}% em dia, ${a.porque}`} cor={COR_DA_AREA[a.k]} />
-                </View>
-              ))}
+            <Anel pct={E.feitas / E.total} meio={`${E.feitas} de ${E.total}`} rotulo={`Tarefas da semana: ${E.feitas} de ${E.total} feitas`} tamanho={72} />
+            <View className="flex-1">
+              <Texto estilo="detalhe" tom="suave">
+                {E.total - E.feitas ? `${plural(E.total - E.feitas, 'falta', 'faltam')} até domingo` : 'Tudo feito nesta semana'}
+              </Texto>
             </View>
           </View>
         </Grupo>

@@ -17,7 +17,7 @@ _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das r
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
-| `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
+| `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app, no celular e no site (pelo login, DEC-M-090); a assinatura vem do RevenueCat (user_plans), e cada aviso da loja fica em store_events. |
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 | `I30` | notificacoes → transversal | existente | Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos). |
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
@@ -44,7 +44,7 @@ Estados: em análise 15, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-INT-I27` [em análise] Integração I27: Permissões → todos módulos
 - … +4 (veja o arquivo)
 
-## Decisões do proprietário (5)
+## Decisões do proprietário (6)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
@@ -53,3 +53,4 @@ Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 - `DEC-033` Gus, 22/10/2026: Movimento (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque. (main:CLAUDE.md#L116)
 - `DEC-067` Gus, 25/10/2026: É por pessoa (Gus, 25/10): vale só para quem assinou, (main:LEIA-ME.md#L236)
 - `DEC-072` Gus, 13/11/2026: Metas saiu do app (Gus, 13/11): em duas semanas ninguém tinha criado uma meta. (main:LEIA-ME.md#L474)
+- `DEC-M-162` Gus, 13/12/2026: A mesma coisa com o mesmo nome e a mesma medida: Para onde foi; Sua renda (da casa: Renda da casa); Gastos; Contas a pagar; recado (não comunicado); semana passada; a 1ª aba de todo hábito é Registrar; "Ana fez: Lavar o box"; o nome do mer… (thread "Revisar a UX do app por heurísticas" (projeto Homya): print 7 em project-files/pente-fino-ux, aprovado pelo Gus às 11:47Z ("ok aprovado"))

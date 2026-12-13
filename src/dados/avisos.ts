@@ -214,7 +214,7 @@ export function useOuvirAvisos(trocarCasa: (id: string) => void) {
     })();
     const abrir = (r: Notifications.NotificationResponse | null) => {
       if (!r) return;
-      const d = destinoDoAviso(r.notification.request.content.data?.url);
+      const d = destinoDoAviso(r.notification.request.content.data?.url, String(Date.now()));
       medir('aviso', { r: abaDoPainel(d.rota) });
       if (d.casa) trocarCasa(d.casa);
       router.navigate(d.rota as never);

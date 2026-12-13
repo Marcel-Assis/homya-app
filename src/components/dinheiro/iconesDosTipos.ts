@@ -2,6 +2,7 @@
    casa criou já leva o emoji dela no nome, e fica sem ícone. */
 import {
   Bus,
+  Car,
   CircleEllipsis,
   CreditCard,
   Droplet,
@@ -34,6 +35,7 @@ const ICONES: Record<string, LucideIcon> = {
   Mercado: ShoppingCart,
   Viagem: Plane,
   Transporte: Bus,
+  Carro: Car,
   Saúde: HeartPulse,
   Casa: House,
   Moradia: House,

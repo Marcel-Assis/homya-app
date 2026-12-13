@@ -54,7 +54,7 @@ select ok(not has_column_privilege('authenticated', 'public.members', 'role', 'U
 select ok(not has_column_privilege('authenticated', 'public.members', 'perms', 'UPDATE'), 'members: ninguém muda as próprias permissões pela tabela');
 select ok(has_column_privilege('authenticated', 'public.households', 'rank_public', 'UPDATE'), 'households: o ranking se liga pela tabela');
 select ok(not has_column_privilege('authenticated', 'public.households', 'invite_code', 'UPDATE'), 'households: o código de convite não se troca pela tabela');
-select ok(not has_column_privilege('authenticated', 'public.households', 'plan', 'UPDATE'), 'households: o plano não se troca pela tabela');
+select hasnt_column('public', 'households', 'plan', 'households: o plano não fica na casa (v218: só em user_plans)');
 
 -- 2. Quem entra pelo convite é responsável (padrão da casa); a Ana deixa o Davi como dependente, e ele não sobe de nível
 select pg_temp.entrar('00000000-0000-4000-a000-00000000000a');

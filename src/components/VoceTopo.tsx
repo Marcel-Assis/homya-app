@@ -15,7 +15,7 @@ export function VoceTopo() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Seu perfil: ${casa.display_name}`}
+      accessibilityLabel={`Ajustes: ${casa.display_name}`}
       onPress={() => router.navigate('/voce')}
       className="min-h-toque min-w-toque items-end justify-center">
       <Avatar nome={casa.display_name} tamanho={36} borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null} escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null} foto={ctx?.membros.find(m => m.user_id === ctx.eu)?.photo} emoji={ctx?.membros.find(m => m.user_id === ctx.eu)?.avatar} />

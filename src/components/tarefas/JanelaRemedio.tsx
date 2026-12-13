@@ -1,13 +1,13 @@
 /* A janela do remédio (Gus, 15/11: "jeito de cadastrar medicação rapidamente com recorrência de horário e prazo final"; 16/11: "mais
    personalizável", como Medisafe, MyTherapy e o Saúde do iPhone): o quê e a dose → quando toma (todo dia, dias da semana, a cada X
-   dias) → os horários, cada um com a sua dose → até quando; como tomar, começo, aviso e quem vê em Mais opções. Grava uma tarefa por
+   dias) → os horários, cada um com a sua dose → até quando; como tomar, começo e aviso em Mais opções (o Quem vê na chave do alto). Grava uma tarefa por
    horário (regras/remedios.ts). Aberta para mudar, salva ao fechar ("Salvar" no lugar do X); Excluir tira todos os horários. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, CalendarClock, CalendarRange, Plus, Utensils, X } from 'lucide-react-native';
 
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, QuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, ChaveQuemVe, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import type { Tarefa } from '@/dados/regras/hoje';
 import {
@@ -34,12 +34,16 @@ import {
 import { AVISOS, textoDoAviso } from '@/dados/regras/tarefas';
 import { useRemedios } from '@/dados/remedios';
 import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
+import { useLiberadoSaude } from '@/dados/aceiteSaude';
 
 /* hs: os horários de um remédio que já existe (horariosDoRemedio); vazio = novo */
 export type AlvoRemedio = { hs: Tarefa[] } | null;
 
 export function JanelaRemedio({ alvo, aoFechar }: { alvo: AlvoRemedio; aoFechar: () => void }) {
-  if (!alvo) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+  /* antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" fecha. Também ao mudar um remédio: mudar horários grava
+     tarefas novas, e o banco recusa sem o aceite (v220) */
+  const liberado = useLiberadoSaude(alvo ? 'remedios' : null, aoFechar);
+  if (!alvo || !liberado) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
   return <Form key={alvo.hs[0]?.id ?? 'novo'} hs={alvo.hs} aoFechar={aoFechar} />;
 }
 
@@ -125,6 +129,8 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
 
   return (
     <Janela aberta titulo={hs.length ? hs[0].title : 'Novo remédio'} aoFechar={fechar} aoSalvar={hs.length ? fechar : undefined}>
+      {/* Quem vê no alto, antes do nome (DEC-M-124) */}
+      {junto ? <ChaveQuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} /> : null}
       <Campo rotulo="Remédio" value={f.nome} onChangeText={v => mudar({ nome: v })} placeholder="Amoxicilina 500 mg" maxLength={80} erro={erros.nome} />
       <Campo rotulo="Dose" value={f.dose} onChangeText={v => mudar({ dose: v })} placeholder="1 comprimido, 10 gotas, 5 ml" maxLength={40} />
 
@@ -220,15 +226,6 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
         <Erro frase={erros.ate} />
       )}
 
-      {/* Quem vê à vista, fora do Mais opções (Gus, 06/12/2026) */}
-      {junto ? (
-        <>
-          <View className="h-3" />
-          <Grupo>
-            <QuemVe soEu={f.soEu} aoMudar={v => mudar({ soEu: v })} aberta={aberta === 've'} aoAbrir={() => abrir('ve')} />
-          </Grupo>
-        </>
-      ) : null}
       {/* o que nem todo remédio usa (projeto de UX, Gus 12/11) */}
       <View className="h-3" />
       <MaisOpcoes
@@ -238,7 +235,8 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
             .filter(Boolean)
             .join(' · ') || undefined
         }
-        aberta={!!f.como}>
+        /* fechado também ao mudar o remédio (DEC-M-116): o que foi escolhido aparece à direita */
+        aberta={false}>
         <Grupo>
           <Escolha
             titulo="Como tomar"
@@ -271,7 +269,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
         </Grupo>
       </MaisOpcoes>
       <View className="h-6" />
-      <Botao titulo={hs.length ? 'Salvar' : 'Adicionar remédio'} onPress={() => gravar() && aoFechar()} />
+      <Botao titulo={hs.length ? 'Salvar' : 'Criar'} onPress={() => gravar() && aoFechar()} />
       {hs.some(t => t.status === 'open') ? (
         <Botao
           titulo="Parar tratamento"
@@ -285,7 +283,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
       ) : null}
       {hs.length ? (
         <Botao
-          titulo="Excluir"
+          titulo="Excluir remédio"
           tipo="perigo"
           className="mt-2"
           onPress={() => {

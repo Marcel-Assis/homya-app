@@ -67,7 +67,7 @@ function Sobra({ mes, vista, aoExtrato }: { mes: string; vista: Vista; aoExtrato
         {/* morando junto, na Casa e no Tudo, é o que entra na casa: a renda que a casa vê e, na renda só sua, o que você põe (Gus 10/11:
             "Renda da casa" com os R$ 400 que ele põe parecia a renda dele) */}
         <Valor
-          titulo={casa ? 'Entra na casa' : 'Sua renda'}
+          titulo={casa ? 'Renda da casa' : 'Sua renda'}
           detalhe={M.extra ? `com ${brl(M.extra)} de entradas extras` : casa && S.poe.length ? 'o que cada um põe, abaixo' : undefined}
           valor={`+ ${brl(M.renda)}`}
         />

@@ -11,7 +11,7 @@ export type Frequente = {
   repeat_days?: number | null; repeat_next?: string | null; repeat_ask?: boolean | null; stock?: number | null; stock_at?: string | null;
 };
 export type Compra = { id: string; private?: boolean | null; pocket?: string | null; purchased_on: string; store: string | null; total: number; item_count: number; priced_count: number; created_by: string | null; created_at?: string; discount?: number | null; cnpj?: string | null };
-export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null; code?: string | null };
+export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null; code?: string | null; added_by?: string | null };
 /* outras listas (shop_others): Farmácia, Livros… sem carrinho nem verba; o comprado com repetir volta sozinho (add_repeat_others) */
 export type OutroItem = {
   id: string; list: string; title: string; price: number | null; link: string | null; done: boolean; done_at: string | null; created_by: string | null;
@@ -104,13 +104,24 @@ export function ultimosPrecos(itens: ItemCompra[], compras: Compra[]) {
   return out;
 }
 
-/* previsão do que falta comprar: soma o último preço de cada item que tem preço conhecido */
+/* o último preço levado para a quantidade de agora (IA-018): pagou R$ 10 em 1 kg e agora a lista pede 2 kg, a previsão é R$ 20.
+   Só ajusta quando as duas medidas se comparam (kg com g, litro com ml, unidade com unidade, ou "2 un" contra nada);
+   sem quantidade na lista, ou com medidas que não se comparam ("1 maço" contra "500 g"), fica o preço da última vez */
+export function precoNaQtd(ultimo: { preco: number; qtd: string | null }, qtd: string | null | undefined) {
+  if (!qtd || !String(qtd).trim()) return ultimo.preco;
+  const comUn = (q: string | null) => (!q || !q.trim() ? '1 un' : /^\d+([.,]\d+)?$/.test(q.trim()) ? `${q.trim()} un` : q);
+  const agora = porMedida(1, comUn(qtd)), antes = porMedida(ultimo.preco, comUn(ultimo.qtd));
+  if (agora.ck.startsWith('q:') || agora.ck !== antes.ck) return ultimo.preco;
+  return Math.round((antes.v / agora.v) * 100) / 100;
+}
+
+/* previsão do que falta comprar: soma o último preço de cada item que tem preço conhecido, na quantidade da lista */
 export function previsao(lista: ItemLista[], precos: ReturnType<typeof ultimosPrecos>) {
   let total = 0, n = 0;
   lista.forEach(i => {
     const p = precos.get(chaveProduto(i.title));
     if (p) {
-      total += p.preco;
+      total += precoNaQtd(p, i.quantity);
       n++;
     }
   });

@@ -6,6 +6,9 @@ import { Tabs } from 'expo-router';
 
 import { CriarProvider } from '@/components/CriarJanela';
 import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
+import { JanelaPedirAvisos } from '@/components/hoje/PedirAvisos';
+import { JanelaAceiteSaude } from '@/components/eu/AceiteSaude';
+import { JanelaBemVindoPlus } from '@/components/eu/BemVindoPlus';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
@@ -18,6 +21,9 @@ import { useComputador } from '@/tema/largura';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
+import { DestinoDepois } from '@/components/eu/DestinoDepois';
+import { BlocoDoDinheiro, LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
+import { BlocoDoDinheiroNoPlus, useLivreDasDividas } from '@/components/dinheiro/ResumoDoPlus';
 
 /* uma tela que quebra (ou o pedaço de uma versão que já saiu do site) mostra a saída no lugar do branco sem menu */
 export const ErrorBoundary = ErroDaTela;
@@ -33,6 +39,10 @@ export default function Abas() {
   return (
     <DadosProvider>
       <BrilhoPeloPlano />
+      <DestinoDepois />
+      {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
+      <BlocoDoDinheiro.Provider value={BlocoDoDinheiroNoPlus}>
+      <LivreDasDividas.Provider value={useLivreDasDividas}>
       <CriarProvider>
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, tabBarPosition: computador ? 'left' : 'bottom', animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
@@ -62,6 +72,18 @@ export default function Abas() {
             <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} />
             <Tabs.Screen name="financas/gastos" options={{ title: 'Gastos' }} />
             <Tabs.Screen name="financas/bolsos" options={{ title: 'Bolsos' }} />
+            <Tabs.Screen name="financas/renda" options={{ title: 'Sua renda' }} />
+            <Tabs.Screen name="financas/dividas" options={{ title: 'Dívidas' }} />
+            <Tabs.Screen name="financas/parcelas" options={{ title: 'Parcelas no cartão' }} />
+            <Tabs.Screen name="financas/checkup" options={{ title: 'Check-up do dinheiro' }} />
+            <Tabs.Screen name="financas/quitei" options={{ title: 'Dívida quitada' }} />
+            <Tabs.Screen name="financas/negociar" options={{ title: 'Negociar dívida' }} />
+            <Tabs.Screen name="financas/coach" options={{ title: 'Sair das dívidas com a Mya' }} />
+            <Tabs.Screen name="financas/imprevisto" options={{ title: 'Aconteceu um imprevisto' }} />
+            <Tabs.Screen name="financas/calendario" options={{ title: 'Calendário do dinheiro' }} />
+            <Tabs.Screen name="financas/virada" options={{ title: 'Virada do mês' }} />
+            <Tabs.Screen name="financas/limites" options={{ title: 'Limites do mês' }} />
+            <Tabs.Screen name="financas/objetivos" options={{ title: 'Objetivos' }} />
             <Tabs.Screen name="financas/categoria/[k]" options={{ title: 'Categoria' }} />
             <Tabs.Screen name="financas/objetivo/[id]" options={{ title: 'Objetivo' }} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
@@ -77,9 +99,10 @@ export default function Abas() {
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Para assistir' }} />
+            <Tabs.Screen name="casa/pets" options={{ title: 'Pets' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Para assistir' }} />
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
-            <Tabs.Screen name="voce" options={{ title: 'Seu perfil' }} />
+            <Tabs.Screen name="voce" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
@@ -103,6 +126,9 @@ export default function Abas() {
             <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
             <Tabs.Screen name="compras/ritmo/index" options={{ title: 'De quanto em quanto tempo' }} />
             <Tabs.Screen name="compras/ritmo/[k]" options={{ title: 'De quanto em quanto tempo' }} />
+            <Tabs.Screen name="compras/cardapio/index" options={{ title: 'Cardápio da semana' }} />
+            <Tabs.Screen name="compras/cardapio/[id]" options={{ title: 'Receita' }} />
+            <Tabs.Screen name="compras/cardapio/passos/[id]" options={{ title: 'Passo a passo' }} />
             <Tabs.Screen name="eu/semana" options={{ title: 'Sua semana' }} />
             <Tabs.Screen name="eu/listas" options={{ title: 'Minhas listas' }} />
             <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} />
@@ -112,9 +138,14 @@ export default function Abas() {
             <Tabs.Screen name="habito/[id]/materia/[sid]" options={{ title: 'Matéria' }} />
           </Tabs>
           <JanelaConvidarAgora />
+          <JanelaPedirAvisos />
+          <JanelaAceiteSaude />
+          <JanelaBemVindoPlus />
           <Widgets />
         </SinoProvider>
       </CriarProvider>
+      </LivreDasDividas.Provider>
+      </BlocoDoDinheiro.Provider>
     </DadosProvider>
   );
 }

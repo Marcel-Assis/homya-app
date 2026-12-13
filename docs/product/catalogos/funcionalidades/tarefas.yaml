@@ -14,9 +14,9 @@ funcionalidades:
     estado: implementada
   - id: tarefas.criar
     nome: Nova tarefa
-    descricao: O quê, dia (calendário) e hora (campo 00:00), quem vê (à vista; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções). Dia, hora, repetição e pessoa escritos no nome aparecem em "Entendi … Usar"; ao salvar sem tocar em Usar, valem só no que a pessoa não escolheu nas pílulas (a escolha dela sempre vence).
+    descricao: O quê, dia (calendário) e hora (campo 00:00), quem vê (chave A casa | Só eu no alto, antes do nome, DEC-M-124; nasce Só eu quando criada a partir do Pessoal), quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções). Dia, hora, repetição e pessoa escritos no nome acendem as pílulas e valem ao salvar; o que a pessoa escolhe (nas pílulas ou no Mais) vale por cima (comEscolha).
     onde: + › Tarefa
-    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/regras/pilulasRapidas.ts#diasPerto, src/dados/regras/pilulasRapidas.ts#horasRapidas, src/components/eu/LinhaMais.tsx#LinhaMais, src/dados/origem.ts#useNasceSoMeu, src/dados/regras/visibilidade.ts#ehDoPessoal, src/components/ui/Seletores.tsx#CalendarioDia, src/components/casa/Quando.tsx#LinhasDiaHora, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa, src/dados/regras/tarefas.ts#lerTarefaEscrita, src/dados/regras/tarefas.ts#comEscrita]
+    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/regras/pilulasRapidas.ts#diasPerto, src/dados/regras/pilulasRapidas.ts#horasRapidas, src/components/eu/LinhaMais.tsx#LinhaMais, src/dados/origem.ts#useNasceSoMeu, src/dados/regras/visibilidade.ts#ehDoPessoal, src/components/ui/Seletores.tsx#CalendarioDia, src/components/casa/Quando.tsx#LinhasDiaHora, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa, src/dados/regras/tarefas.ts#lerTarefaEscrita, src/dados/regras/tarefas.ts#comEscrita, src/dados/regras/tarefas.ts#comEscolha]
     regras_estado: nao-verificado
     estado: implementada
   - id: tarefas.concluir
@@ -31,8 +31,13 @@ funcionalidades:
   - id: tarefas.repetir
     nome: Tarefa que se repete
     descricao: Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
-    simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes]
-    regras_estado: nao-verificado
+    simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes, src/dados/regras/tarefas.ts#optsAoAdiar, src/dados/regras/tarefas.ts#caiNoDia]
+    regras:
+    - regra: 'Adiar ou mover a data de "a cada N dias contando da data" ou "a cada 2 semanas ou mais" guarda a âncora (opts.ac) com a data de antes: as próximas seguem o ritmo antigo, no app e no banco (private.task_next_due, v215). Salvar pelo formulário marca o ritmo de novo pela data escolhida (IA-024, 12/12/2026).'
+      evidencia: src/dados/regras/tarefas.ts#optsAoAdiar
+    - regra: 'A que repete "depois de feita" só aparece na data marcada no calendário: a próxima depende de quando for feita, então não há datas futuras para mostrar (IA-030, 12/12/2026).'
+      evidencia: src/dados/regras/tarefas.ts#caiNoDia
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: tarefas.adiar
     nome: Pular, adiar e mover atrasadas

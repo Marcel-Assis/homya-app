@@ -2,18 +2,15 @@
    página dela, com as opções de criar ali. Para não ser muita decisão, ficam à vista só as 4 que mais servem na criação rápida da
    seção onde a pessoa está (PRIMEIRO_DA_SECAO); na Seda (Gus, 04/12) as outras ficam todas à vista, numa grade embaixo. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useComputador } from '@/tema/largura';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Apertavel, ContornoNeon, MOV } from '@/components/ui';
-import { MarcaIA } from '@/components/ui/MarcaIA';
+import { Apertavel, MOV } from '@/components/ui';
 import { BotaoPilula } from '@/components/ui/SedaLista';
-import { useIALiberada } from '@/dados/homya2';
 import { GRUPOS_CRIAR, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
 import { gravar, ler } from '@/lib/guardado';
 import { useSeda, useTema } from '@/tema/TemaProvider';
@@ -46,10 +43,11 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
   rotina: CalendarClock,
 };
 
-/* Criar v2 (Gus, 10/12/2026, redesenho etapa 2, print 20): no alto, o campo da Mya ("Ex.: luz dia 10, metade cada"), que manda a frase
-   para o chat e a Mya preenche; embaixo, os 6 tipos mais usados em quadradinhos da mesma altura, cada um com um exemplo; o resto
+/* Criar v2 (Gus, 10/12/2026, redesenho etapa 2, print 20): os 6 tipos mais usados em quadradinhos da mesma altura, cada um com um exemplo; o resto
    numa linha de pílulas ("Mais"), na ordem do uso deste aparelho. Ícones no tom do texto (sem cor: na Seda a cor fica em status,
-   categoria e morador). Uma tela só para todas as abas: o que muda é o que a pessoa desligou (useMostrar). */
+   categoria e morador). Uma tela só para todas as abas: o que muda é o que a pessoa desligou (useMostrar).
+   Sem o campo da Mya desde 12/12/2026 (Gus, DEC-M-123: foi criar uma tarefa, caiu na Mya e gastou pedidos): o + só cria; a Mya fica
+   na Mya flutuante. */
 /* o ícone Lucide com a cor da Seda (o Icone das peças antigas só aceita os tokens do Suave) */
 function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: number; cor: string }) {
   return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;
@@ -84,41 +82,11 @@ function Quadrado({ o, exemplo, aoIr }: { o: OpcaoCriar; exemplo: string; aoIr: 
   );
 }
 
-/* o campo da Mya: a frase vai para o chat, que preenche (no Grátis, o chat mostra o exemplo e o convite do Plus) */
-function CampoDaMya({ aoEnviar }: { aoEnviar: (t: string) => void }) {
-  const { cores } = useSeda();
-  const [texto, setTexto] = useState('');
-  const ir = () => texto.trim() && aoEnviar(texto.trim());
-  return (
-    <View style={s.campoBloco}>
-      <ContornoNeon raio={RAIO_SEDA.pilula} vivo>
-        <View style={[s.campo, { backgroundColor: cores.superficie }]}>
-          <TextInput
-            value={texto}
-            onChangeText={setTexto}
-            onSubmitEditing={ir}
-            returnKeyType="send"
-            placeholder="Ex.: luz dia 10, metade cada"
-            placeholderTextColor={cores['texto-suave']}
-            accessibilityLabel="Peça à Mya com uma frase"
-            style={[s.campoTexto, { color: cores.texto }]}
-          />
-          <Pressable accessibilityRole="button" accessibilityLabel="Mandar para a Mya" onPress={ir} style={s.campoEnviar} hitSlop={4}>
-            <MarcaIA tamanho={22} />
-          </Pressable>
-        </View>
-      </ContornoNeon>
-      <Text style={[s.campoNota, { color: cores['texto-suave'] }]}>A Mya preenche para você. Ou escolha abaixo.</Text>
-    </View>
-  );
-}
-
 /* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as pílulas do "Mais" na ordem */
 const USOS = 'homya-criar-usos';
-function JanelaCriar({ aoIr, aoMya }: { aoIr: (d: Destino) => void; aoMya: (t: string) => void }) {
+function JanelaCriar({ aoIr }: { aoIr: (d: Destino) => void }) {
   const mostrar = useMostrar();
   const { cores } = useSeda();
-  const comIA = useIALiberada();
   const [usos, setUsos] = useState<Record<string, number>>({});
   useEffect(() => {
     void ler<Record<string, number>>(USOS, {}).then(setUsos);
@@ -134,7 +102,6 @@ function JanelaCriar({ aoIr, aoMya }: { aoIr: (d: Destino) => void; aoMya: (t: s
   };
   return (
     <>
-      {comIA ? <CampoDaMya aoEnviar={aoMya} /> : null}
       <View style={s.grade}>
         {principais.map(([o, ex]) => (
           <Quadrado key={o.id} o={o} exemplo={ex} aoIr={abrir} />
@@ -209,21 +176,12 @@ const s = StyleSheet.create({
   ladrilhoExemplo: { fontFamily: FONTE.regular, fontSize: tam(13), marginTop: 2 },
   rotulo: { fontFamily: FONTE.media, fontSize: tam(15), marginBottom: tam(8), marginLeft: tam(4) },
   pilulas: { gap: tam(8), paddingRight: tam(16) },
-  campoBloco: { marginBottom: tam(16) },
-  campo: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderRadius: RAIO_SEDA.pilula, paddingLeft: tam(18), paddingRight: tam(4) },
-  campoTexto: { flex: 1, fontFamily: FONTE.regular, fontSize: tam(17), minHeight: 48 },
-  campoEnviar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  campoNota: { fontFamily: FONTE.regular, fontSize: tam(13), marginTop: tam(8), marginLeft: tam(4) },
 });
 
 export function CriarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  const [secao, setSecao] = useState<SecaoCriar | undefined>();
-  /* um botão que passa o próprio aoTocar manda o evento do toque: só um texto vira a seção */
-  const abrir = useCallback((s?: SecaoCriar) => {
-    setSecao(typeof s === 'string' ? s : undefined);
-    setAberta(true);
-  }, []);
+  /* a seção que as abas mandam ficou sem uso desde que o campo da Mya saiu (DEC-M-123): o Criar é o mesmo em todas as abas */
+  const abrir = useCallback((_secao?: SecaoCriar) => setAberta(true), []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
   const criar = useCallback(
@@ -233,20 +191,12 @@ export function CriarProvider({ children }: { children: ReactNode }) {
     },
     [ir],
   );
-  const router = useRouter();
-  const paraMya = useCallback(
-    (t: string) => {
-      fechar();
-      router.push({ pathname: '/pedir', params: { pedido: t, vez: String(Date.now()), ...(secao === 'eu' ? { de: 'eu' } : {}) } });
-    },
-    [fechar, router, secao],
-  );
   const valor = useMemo(() => ({ abrir, criar }), [abrir, criar]);
   return (
     <Ctx.Provider value={valor}>
       {children}
       <FolhaCurta aberta={aberta} aoFechar={fechar}>
-        {aberta ? <JanelaCriar aoIr={ir} aoMya={paraMya} /> : null}
+        {aberta ? <JanelaCriar aoIr={ir} /> : null}
       </FolhaCurta>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
     </Ctx.Provider>

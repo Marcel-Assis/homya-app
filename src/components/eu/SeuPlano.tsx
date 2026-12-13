@@ -1,8 +1,10 @@
-/* Seu perfil › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, o uso da IA
+/* Ajustes › o cartão "Seu plano" (Gus, 06/12/2026, plano de vender o Plus, print 4): o plano em que a pessoa está, o uso da IA
    no mês, em % (Gus 10/12/2026) e, no Grátis, quanto já usou dos limites que mais pesam (com a barra cheia em alerta). Toque leva à página do Plus.
    As contas vêm de regras/planos.ts (resumoDoPlano); o uso da IA, do último número que o servidor mandou (dados/usoIA.ts) */
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+
+import { useTextoDoConvite } from '@/components/eu/Plus';
 
 import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { BarraSeda } from '@/components/ui/SedaLista';
@@ -22,6 +24,7 @@ export function CartaoSeuPlano() {
   const { dados, eu } = useDados();
   const { ligados, plano } = usePerfil();
   const uso = useUsoGuardado();
+  const convite = useTextoDoConvite(); // no Grátis, o presente quando ainda está livre (DEC-M-163)
   if (!ligados || !eu) return null;
   const hoje = hojeStr();
   const meu = meuPlano(eu, dados.perfil.planos);
@@ -51,7 +54,7 @@ export function CartaoSeuPlano() {
         );
       })}
       <View style={s.botao}>
-        <BotaoSeda titulo={r.botao} contorno={plano === 'plus'} onPress={() => router.push('/eu/plus')} />
+        <BotaoSeda titulo={plano === 'plus' ? r.botao : convite} contorno={plano === 'plus'} onPress={() => router.push('/eu/plus')} />
       </View>
     </CartaoVidro>
   );

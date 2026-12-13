@@ -13,7 +13,6 @@ import { novoId } from '@/dados/fila';
 import {
   COMODOS_PADRAO,
   comodosDe,
-  emDia,
   esperando,
   faxinaInicial,
   FAXINA_MINUTOS,
@@ -34,6 +33,7 @@ import {
   type PassoFaxina,
   type Voto,
 } from '@/dados/regras/casa';
+import { semanaDoComodo, textoDaSemana } from '@/dados/regras/casaSeda';
 import { deYmd, DIAS_SEMANA, diaFalado, hojeStr } from '@/lib/datas';
 import { EscolhaDoIcone, IconeComodo, chaveDoIcone } from './IconeComodo';
 
@@ -258,7 +258,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
         <Botao titulo="Adicionar cômodo" onPress={salvar} />
       </View>
     );
-  const F = emDia(ctx, r.id),
+  const F = semanaDoComodo(ctx, r.id),
     U = ultimaVez(ctx, r.id),
     ts = tarefasDoComodo(ctx, r.id);
   return (
@@ -267,9 +267,9 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
         <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={28} />
         <View className="flex-1 gap-2">
           <Texto estilo="detalhe" tom="suave">
-            {[F ? `${Math.round(F.p * 100)}% em dia` : null, U ? U.texto : 'nada feito ainda'].filter(Boolean).join(' · ')}
+            {[F ? textoDaSemana(F) : null, U ? U.texto : 'nada feito ainda'].filter(Boolean).join(' · ')}
           </Texto>
-          {F ? <Barra pct={F.p} rotulo={`${r.n}: ${Math.round(F.p * 100)}% em dia`} /> : null}
+          {F ? <Barra pct={F.p} rotulo={`${r.n}: ${textoDaSemana(F)}`} /> : null}
         </View>
       </View>
       {ts.length ? (
@@ -286,7 +286,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
           ))}
         </Grupo>
       ) : (
-        <Vazio icone={Sparkles} titulo="Nenhuma tarefa aqui" texto="Escolha este cômodo na tarefa, em Mais opções, e ela aparece aqui." />
+        <Vazio icone={Sparkles} titulo="Nenhuma tarefa aqui" texto="Escolha este cômodo na tarefa, em Mais detalhes, e ela aparece aqui." />
       )}
       <Nota>A barra enche com as tarefas feitas no prazo nos últimos 30 dias e esvazia com as atrasadas.</Nota>
       {podeCasa ? (

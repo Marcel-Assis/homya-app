@@ -17,7 +17,7 @@ import { nomeRepetirLista } from '@/dados/regras/compras';
 import { brl, hojeStr } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE } from '@/tema/tokens';
+import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -135,6 +135,9 @@ export function PaginaRitmo() {
   const { gratis } = useTravas();
   const { ritmos, aprendendo } = useRitmos();
   const logo = ritmos.filter(r => r.logo);
+  /* o cartão do alto conta o que acaba nos próximos 7 dias (o que passou de 85% do costume e o que acaba em ~7 dias ou menos):
+     só o corte dos 85% dizia "Nada" com o arroz que "acaba em ~2 dias" logo abaixo */
+  const semana = ritmos.filter(r => r.logo || r.falta <= 7);
   const emDia = ritmos.filter(r => !r.logo);
   const por = usePorNaLista();
   const vazio = !ritmos.length && !aprendendo.length;
@@ -163,11 +166,11 @@ export function PaginaRitmo() {
         <Vazio
           icone={History}
           titulo="Ainda não há compras com os itens"
-          texto="Quando vocês registrarem compras com os itens (no modo mercado, pela nota fiscal ou em Registrar compra), o Homya mostra aqui de quanto em quanto tempo compram cada coisa."
+          texto="Quando vocês registrarem compras com os itens (em Começar compra, pela nota fiscal ou em Registrar compra), o Homya mostra aqui de quanto em quanto tempo compram cada coisa."
         />
       ) : gratis ? (
         <View style={s.pilha}>
-          <CartaoDoAlto logo={logo} gratis total={ritmos.length} />
+          <CartaoDoAlto logo={semana} gratis total={ritmos.length} />
           {ritmos.length ? (
             <>
               <SecaoSeda titulo="Veja um exemplo">
@@ -181,8 +184,8 @@ export function PaginaRitmo() {
                   motivo={MOTIVO}
                   altura={360}
                   perda={
-                    logo.length > 1
-                      ? `${juntarNomes(logo.filter(r => r !== ritmos[0]).slice(0, 2).map(r => r.titulo))} também ${logo.length > 2 ? 'devem' : 'deve'} acabar esta semana. Com o Plus, você vê tudo e põe na lista com um toque.`
+                    semana.filter(r => r !== ritmos[0]).length
+                      ? `${juntarNomes(semana.filter(r => r !== ritmos[0]).slice(0, 2).map(r => r.titulo))} também ${semana.filter(r => r !== ritmos[0]).length > 1 ? 'devem' : 'deve'} acabar esta semana. Com o Plus, você vê tudo e põe na lista com um toque.`
                       : 'Com o Plus, você vê de quanto em quanto tempo compra cada coisa e põe na lista com um toque.'
                   }>
                   <CartaoVidro>
@@ -201,9 +204,9 @@ export function PaginaRitmo() {
         </View>
       ) : (
         <View style={s.pilha}>
-          <CartaoDoAlto logo={logo} gratis={false} total={ritmos.length} />
-          <Grupo titulo="Deve acabar logo" rs={logo} />
-          <Grupo titulo="Em dia" rs={emDia} />
+          <CartaoDoAlto logo={semana} gratis={false} total={ritmos.length} />
+          <Grupo titulo="Acabam esta semana" rs={logo} />
+          <Grupo titulo="Ainda tem em casa" rs={emDia} />
           {aprendendoCartao}
         </View>
       )}
@@ -339,7 +342,7 @@ const s = StyleSheet.create({
   aprendendo: { flexDirection: 'row', alignItems: 'stretch', gap: ESPACO_SEDA[3], paddingVertical: tam(10) },
   nota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2] },
   altoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
-  rotulo: { fontSize: tam(14), fontFamily: FONTE.regular },
+  rotulo: ROTULO_DO_CARTAO,
   grande: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.media, letterSpacing: -0.6, marginTop: ESPACO_SEDA[2] },
   frase: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[1] },
   altoBotao: { marginTop: ESPACO_SEDA[4] },

@@ -1,9 +1,9 @@
 /* O cartão de número: o padrão único de toda seção (Gus, 31/10: "o card do mesmo tamanho, cor, informações").
    Hábitos do Eu, cômodos da Casa, os números de Finanças, as metas e os blocos das páginas usam este, sempre na mesma ordem:
-     1. no alto, o ícone e o nome (uma linha), na cor do cartão;
-     2. o número grande na cor do cartão, com a unidade ao lado em cinza; o toque do dia (+, ✓, ▶) no canto direito;
+     1. no alto, o ícone (cinza) e o nome (uma linha);
+     2. o número grande na cor do texto (Gus 13/12/2026: cor só em status; a do cartão fica na barra), com a unidade ao lado em cinza; o toque do dia (+, ✓, ▶) no canto direito;
      3. embaixo, encostado no pé do cartão, uma linha de detalhe (cinza, ou a cor do estado) e/ou a barra (ou o desenho do hábito).
-   Dois por fileira (`Cartoes`), 132 px de altura no mínimo, a linha de degradê no alto e as cores do gráfico em sequência
+   Dois por fileira (`Cartoes`), 132 px de altura no mínimo, sem fio no alto (Seda), e as cores do gráfico em sequência
    (`corDoCartao(i)`): a mesma peça, o mesmo tamanho e a mesma ordem em todas as abas. O que sobra sozinho na fileira fica largo. */
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,8 +11,7 @@ import { Plus, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { degradeDe, type Cor } from '@/tema/tokens';
-import { FioDoAlto } from './Brilho';
+import type { Cor } from '@/tema/tokens';
 import { Barra } from './Graficos';
 import { Icone } from './Icone';
 import { Texto, type TextoProps } from './Texto';
@@ -79,10 +78,9 @@ export function Cartao({
         className,
       )}
     >
-      <FioDoAlto de={degradeDe(cores, cor)} />
       <View>
         <View className="flex-row items-center gap-2">
-          {simbolo ?? (icone ? <Icone icone={icone} tamanho={16} cor={cor} /> : null)}
+          {simbolo ?? (icone ? <Icone icone={icone} tamanho={16} cor="muted-foreground" /> : null)}
           <Texto estilo="detalhe" className="flex-1 font-semi">
             {nome}
           </Texto>
@@ -91,7 +89,7 @@ export function Cartao({
           <View className="mt-2 flex-row items-start gap-2">
             <Texto className="flex-1">
               {numero ? (
-                <Texto estilo="numero" className={tam} style={{ color: cores[cor] }}>
+                <Texto estilo="numero" className={tam}>
                   {numero}
                 </Texto>
               ) : null}
@@ -140,7 +138,7 @@ export function CartaoNovo({ titulo, aoTocar, largo, className }: { titulo: stri
       accessibilityLabel={titulo}
       onPress={aoTocar}
       className={cn(
-        'min-h-toque flex-row items-center justify-center gap-2 rounded-[20px] border border-dashed border-input px-3 py-3 active:opacity-80',
+        'min-h-toque flex-row items-center justify-center gap-2 rounded-[20px] border border-border px-3 py-3 active:opacity-80',
         largo ? 'w-full' : 'w-[48.25%]',
         className,
       )}>

@@ -91,7 +91,8 @@ export function CartaoDoResultado({ aba, mes, moradores, children }: { aba: AbaD
       <Pressable accessibilityRole="button" onPress={agoraNao} style={({ pressed }) => [s.agoraNao, pressed && { opacity: 0.6 }]}>
         <Text style={[s.agoraNaoTexto, { color: cores['texto-suave'] }]}>Agora não</Text>
       </Pressable>
-      <JanelaPlanos aberta={aberta} motivo={t.motivo} aoFechar={() => setAberta(false)} />
+      {/* a página do Plus abre por esta prévia, com os dados da casa (DEC-M-163) */}
+      <JanelaPlanos aberta={aberta} motivo={t.motivo} tocou={t.titulo} previa={children} aoFechar={() => setAberta(false)} />
     </CartaoVidro>
   );
 }

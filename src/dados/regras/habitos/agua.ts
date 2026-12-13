@@ -56,7 +56,11 @@ KIT.water = {
     const log = c.entradas
       .filter(e => e.goal_id === g.id && e.user_id === c.eu)
       .map(e => ({ id: e.id, uid: e.user_id, v: num(e.amount), dia: e.on_day, em: e.created_at, entrada: true }));
-    return { cur, alvo: T, pct: cur / T, val: ml(cur), de: `${ml(T)} hoje`, log, periodo: true, falta: resta <= 0 ? 'alvo do dia!' : `faltam ${ml(resta)}` };
+    /* em copos, como na linha do Pessoal (pente fino de UX, Gus 13/12/2026: a mesma medida nas duas telas) */
+    const cup = num(g.cfg?.cup) || AGUA.cup,
+      copos = (v: number) => Math.round(v / cup),
+      faltam = copos(resta);
+    return { cur, alvo: T, pct: cur / T, val: String(copos(cur)), de: `${Math.max(1, copos(T))} copos hoje`, log, periodo: true, falta: resta <= 0 || !faltam ? 'alvo do dia!' : `faltam ${faltam} ${faltam === 1 ? 'copo' : 'copos'}` };
   },
   hoje: (g, c) => aguaDoDia(g, c) < num(g.target),
 };

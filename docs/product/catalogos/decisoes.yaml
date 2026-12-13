@@ -852,7 +852,7 @@ decisoes:
   modulos:
   - compras
   - plus
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-090 (Gus, 12/12/2026)
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
 - id: DEC-078
   quem: Gus
@@ -1689,3 +1689,621 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se a Mya e o + cobrirem conteúdo no meio das listas, ou se o balão voltando ao parar atrapalhar a leitura.
+- id: DEC-M-086
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Montar estratégia comercial independente do Homya" (projeto Homya), 09:35Z a 09:56Z: "queria que a sessão de finanças fosse bastante completa, interativa e fácil"; "eu recebo 2x no mês, e ainda tenho outras fontes de renda"; "ficou bom, isso aí, não esquece de deixar disponível pro usuário alterar depois qualquer coisa errada que ele colocar"; escolheu a opção A dos cartões às 09:56Z'
+  texto: 'Finanças completa, em 4 lotes: (1) a renda em fontes e partes (uma vez, em partes ou quando cair; a que varia pela média de 3 meses e "caiu quanto?"), as dívidas com juros, ordem (juros mais altos ou a menor primeiro), data de ficar livre e controle deslizante, e o alto da aba com "Seu caminho" e as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app (faixa, número e seta; não em quadrados 2×2); (2) check-up de 5 perguntas, trilha, dívida nasce Só eu, momento "quitei"; (3) imprevisto, calendário do dinheiro, virada do mês; (4) a Mya coach das dívidas no Plus. As contas são por regra; a Mya só conversa; nunca indicar banco, empréstimo ou investimento. Tudo o que a pessoa põe (renda, partes, dívidas, juros, respostas, rota) pode ser mudado depois. Planos e preços não mudam.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não preencherem os juros (a rota fica sem sentido) ou se o alto da aba ficar longo demais.
+- id: DEC-M-087
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Montar estratégia comercial independente do Homya" (projeto Homya), 10:15Z: aprovou as telas n1 a n4 ("de resto ok"), com o número de vezes livre (− e + e digitar, sem opções prontas)'
+  texto: 'Finanças ganha compras parceladas no cartão (cada parcela um gasto no mês dela, a página Parcelas no cartão com o que já tem dono nos próximos meses), o anotar com Pix, Débito ou Cartão (vezes livres, valor da parcela editável para juros, o efeito antes de anotar). "Pode gastar hoje" como número principal foi recusado pelo Gus às 10:41Z ("não quero o pode gastar hoje, quero o quanto falta pagar"): Falta pagar segue como o número principal. Negociar dívida (n4) vai com a Mya coach, no lote 4.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as parcelas futuras atrapalharem as listas do mês.
+- id: DEC-M-088
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 10:43Z: "nas finanças terá um onboarding pra sabermos o objetivo do usuário? apenas quando tiver o plus habilitado"; 10:41Z: "não quero o pode gastar hoje, quero o quanto falta pagar"'
+  texto: 'O check-up do dinheiro (o onboarding de Finanças, que pergunta o objetivo) é só do Plus; no Grátis, o Seu caminho segue pelos dados, sem perguntas, e o convite mostra o que se perde. Falta pagar continua como o número principal de Finanças ("Pode gastar hoje" recusado).'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se poucas pessoas do Plus fizerem o check-up ou se o Grátis pedir um caminho com o objetivo.
+- id: DEC-M-089
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 12:44Z: "sim" a seguir para o lote 3; telas c2, c3 e c4 aprovadas às 09:50Z ("os prints ficaram muito bons") e a proposta às 09:53Z'
+  texto: 'O mês flexível de Finanças: "Aconteceu um imprevisto" tira o valor dos limites dos desejos, da reserva ou pausando o extra da dívida só no mês (chaves, um Desfazer); o Calendário do dinheiro mostra o saldo do mês dia a dia e o dia que aperta; a Virada do mês (do dia 1 ao 3) sugere limites novos sem mudar o total. Tudo por regra, sem a Mya.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas desligarem quase sempre as mesmas chaves no imprevisto ou recusarem os limites sugeridos.
+- id: DEC-M-090
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagem do Gus às 10:00Z ("pode fazer uma thread pra resolver todo o P0, exceto a parte de esconder o Pessoal"); avaliação em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE; planos e preços mantidos pelo Gus às 09:32Z'
+  texto: 'O site (homya.app) valida o Plus pelo login, como o celular: vale o plano gravado no cadastro, e quem quer assinar no site é levado ao app do celular. A ficha das lojas passa a dizer o que o app faz: Plus Casa R$ 24,90 por mês ou R$ 219,90 por ano (300 pedidos à Mya por mês para a casa), Plus Só Eu R$ 14,90 por mês ou R$ 129,90 por ano (100 pedidos), a Mya só no Plus, sem dias grátis na loja e com o presente de 14 dias. A fila de gravações não grava em dobro no reenvio, os avisos da loja ficam registrados para o painel e as métricas do painel saem sem as contas de teste e de admin. Substitui a DEC-077.'
+  modulos:
+  - plus
+  - sync
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as lojas recusarem a ficha, ou se o site precisar vender o Plus por conta própria.
+- id: DEC-M-091
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya), mensagens do Gus às 10:00Z ("exceto a parte de esconder o Pessoal, isso eu nao quero que aconteça") e 10:00:37Z ("mas o aceite da lgdp pode fazer")'
+  texto: 'A aba Pessoal nunca fica escondida por padrão, nem para contas novas (a proposta da avaliação crítica foi recusada). Os dados de saúde (ciclo, humor e remédios) passam a pedir um aceite próprio antes do primeiro registro, como pede a LGPD; o desenho desse aceite vai em prints antes de entrar no app.'
+  modulos:
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aceite atrapalhar quem já usa esses hábitos, ou se a orientação jurídica pedir outra forma.
+- id: DEC-M-092
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya): pedido do Gus às 10:05Z ("pode avançar numa thread com os itens do P2") e às 10:34Z ("tem muito espaço vazio, quero trazer mais dados pros usuarios"); desenho aprovado no C-06 (11/12/2026, estratégia comercial)'
+  texto: 'O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3) segue o desenho do C-06 (telas compartilháveis, a Mya da pessoa narrando, a Liga, a ideia só para a pessoa), mas por regra fixa, sem pedido de IA, e com mais dados da casa em cada tela. Fica no Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus. Nada em reais nas telas que saem do app.'
+  modulos:
+  - hoje
+  estado: aprovada (Gus 12/12/2026 10:57Z, prints v2 no thread)
+  revisar_quando: Se a ideia por regra se repetir demais, ou se o resumo precisar do texto da Mya.
+- id: DEC-M-093
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P2 da avaliação" (projeto Homya), pedido do Gus às 10:05Z; avaliação crítica em https://claude.ai/artifact/LToCBFd2on1LAU7b92XBvE (P2: conflito entre moradores, exclusão completa, uma fonte de plano, preço do botão do Plus, segurança do banco)'
+  texto: 'Dois moradores mudando a mesma tarefa ou conta: vale a de quem gravou antes, e quem chegou depois é avisado com "Usar a minha" (F-027). A exclusão de conta é uma transação só (IA-006). O plano mora só em user_plans: saem households.plan e plan_until (v218). O "a partir de R$ X" do botão do presente fica fixo em R$ 18,33 (Plus Casa no anual), revisado por teste. Planos e preços não mudam.'
+  modulos:
+  - sync
+  - plus
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o aviso de conflito aparecer sem motivo, ou se o preço do Plus Casa mudar.
+- id: DEC-M-096
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): mensagem do Gus às 10:03Z ("testadores terão apenas durante o período de teste da play") e cartão "Até quando os testadores ficam com o Plus?", opção "Até 31/12/2026", às 10:05Z; SQL v214 colado por ele às 10:09Z'
+  texto: 'Os testadores ficam com o Plus só durante o teste da Play: as 43 contas que ganharam Plus Casa até 31/03/2027 passam a ter o Plus até o fim de 31/12/2026 (horário de Brasília). As contas vitalícias (a de revisão das lojas e as marcadas pelo admin) ficam como estão. A oferta Fundador (C-08), que era para esses testadores em março, precisa de data nova. Substitui a parte "as 46 contas existentes em 10/12 ganharam Plus Casa até 31/03/2027".'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o teste fechado da Play passar de dezembro.
+- id: DEC-M-097
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resumir o roteiro P0 a P3 da avaliação" (projeto Homya): o Gus aceitou o P1 da avaliação crítica (artifact "Homya: avaliação crítica do produto") às 10:03Z ("o que eu nao questionei é porque aceitei pra seguir em frente e resolver")'
+  texto: 'A Mya ganha um teto de custo por casa no mês (US$ 2,50 por padrão, ajustável sem publicar), além do teto geral: uma casa que usa muito pausa só a ela, com aviso próprio, e não a Mya de todo mundo. O custo por pedido cai com o cache também nas voltas seguintes de cada pedido e com o contexto curto nos assuntos fora do pedido. As somas de dinheiro e as repetições corrigidas no mesmo lote: previsão do mercado na quantidade da lista, dia de fechamento por cartão, "Paguei" igual à parcela não conta duas vezes, adiar não empurra o ritmo e "depois de feita" não mostra datas futuras.'
+  modulos:
+  - assistente
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se casas pagantes baterem o teto da casa antes dos 300 pedidos, ou se o contexto curto deixar a Mya errando por falta de dado.
+- id: DEC-M-098
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus perguntou às 10:33Z se a Mya podia ser arrastada pela tela; escolheu "Sim, Mya arrastável" no cartão às 10:35Z e às 10:36Z pediu o lugar padrão em cima à direita e o + um pouco maior'
+  texto: 'A Mya flutuante das 5 abas é arrastável: começa em cima à direita, logo abaixo da linha do sino; a pessoa arrasta e, ao soltar, ela gruda no canto mais perto, na altura em que foi solta, e o lugar fica guardado no aparelho. O balão da ideia abre do outro lado, apontando para ela. O + fica embaixo à direita, logo acima do menu, um pouco maior (52 px). Substitui o lugar da Mya e do + da DEC-M-073 e da DEC-M-079.'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem a Mya no alto, ou se ela cobrir botões importantes no lugar padrão.
+- id: DEC-M-099
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P1 da avaliação" (projeto Homya): o Gus pediu às 10:05Z que a Liga não saísse e sugeriu um troféu ao lado do sino; escolheu "Sim, aplica assim" no cartão da nova Casa às 10:42Z e às 10:54Z ajustou: "nao quero que a casa seja uma central de contas, o financeiro é para isso; ela deverá mostrar apenas os custos dela (puxará do financeiro) pra manter a casa, etc e será a central de tarefas e organizacao dos familiares"'
+  texto: 'A Casa é a central das tarefas e da organização dos moradores, não de contas: logo abaixo do estado da casa fica só o custo de manter a casa no mês, puxado de Finanças, e o toque abre Finanças (pagar e o acerto ficam lá). O Mural, as Anotações e a Divisão da semana vão para "Mais da casa". A Liga não sai de vista: abre por um troféu ao lado do sino, no alto das 5 abas.'
+  modulos:
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Mural perder uso depois de sair do alto da Casa.
+- id: DEC-M-104
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): prints e1-e3, c1, a1 e s1 (project-files/p0-avaliacao/prints); Gus "no compartilhar nao coloque a conta" e depois "de resto ok, rodei o sql"'
+  texto: 'Entrada em 3 telas: (1) entrar, com "Adeus cobrança no grupo da casa" e "Entrar com o código" (a Abertura de cinco cartões sai); (2) o que resolver primeiro (contas, tarefas ou compras), o que a casa já tem (escrito ou tocado) e se mora sozinho(a), e "Montar a casa" cria a casa com um nome pronto; (3) "A casa está pronta", com quem paga cada conta (Eu pago, Meio a meio) e "Chamar quem mora comigo". Cor, avisos e o presente ficam para depois, no Hoje. O convite diz o motivo e a mensagem nunca leva nada das contas, só quem chama, o código e o link. Os avisos são pedidos depois do 1º "pagou", com o exemplo do aviso que a casa recebe; nos primeiros 7 dias o aviso do alto do Hoje espera esse momento. Ciclo, humor e remédios pedem o aceite de dados de saúde antes do primeiro (v220); tirar o aceite em Seu perfil apaga esses dados.'
+  modulos:
+  - onboarding
+  - casa
+  - perfil
+  - habitos
+  - remedios
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição do funil (aba Funil, sem contas de teste) mostrar que menos casas chegam ao 1º "pagou" com a entrada nova.
+- id: DEC-M-105
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ambientar o usuário em cada aba" (projeto Homya), pedido do Gus às 10:45Z ("a ideia é ambientalizar o usuario no começo pra ele saber onde clicar e o que acontece") e ok aos prints às 10:56Z (project-files/ambientar-abas)'
+  texto: 'Cada aba tem um passeio curto na primeira visita: a tela de verdade escurece, só o ponto explicado acende com um anel na cor da casa e um balão diz onde tocar e o que acontece (2 ou 3 passos, com Pular, Voltar, Próximo e Entendi). Entra no lugar da folha do guia de cada aba e usa as mesmas chaves, então quem já viu o guia não vê de novo. O passo cujo ponto não está na tela é pulado. Depois do passeio, a aba vazia ensina o primeiro passo com um botão só e lembra que dá para pedir à Mya.'
+  modulos:
+  - onboarding
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pularem o passeio logo no primeiro passo, ou se uma aba mudar de lugar o ponto que ele mostra.
+- id: DEC-M-106
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ambientar o usuário em cada aba" (projeto Homya), mensagem do Gus às 10:54Z ("nao quero que a casa seja uma central de contas, o financeiro é para isso / ela deverá mostrar apenas os custos dela (puxará do financeiro) pra manter a casa, etc e será a central de tarefas e organizacao dos familiares")'
+  texto: 'A Casa é a central das tarefas e da organização de quem mora junto. De dinheiro, ela só mostra os custos da casa (o que custa manter a casa no mês), puxados de Finanças, e o toque leva para lá. As contas, quem paga e o acerto ficam em Finanças. O desenho da nova Casa está na DEC-M-099; esta decisão é a regra que ele segue.'
+  modulos:
+  - casa
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se quem mora junto sentir falta de ver as contas da casa sem sair da Casa.
+- id: DEC-M-107
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Melhorar as notificações no celular" (projeto Homya): Gus "vale a pena termos notificacoes mais amigaveis do que tecnicas?" e o cartão "Trocar todos" (print project-files/notificacoes-mya/3-avisos-mais-amigaveis.png)'
+  texto: 'Os avisos no celular falam como gente: o título já diz o que aconteceu ("Luz vence hoje", "Ana pagou: Luz", "Bom dia, Ana") e o texto é curto, leve e sem emoji nem termo técnico; nenhum aviso sai com o título "Homya". Quando cada aviso chega não mudou. O "from Homya" é a linha que o iPhone põe em todo aviso do homya.app aberto pela Tela de Início (a Apple não deixa tirar); quem tem o app instalado no celular recebe só por ele (o navegador do computador continua recebendo).'
+  modulos:
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a medição dos avisos tocados (aba Funil) cair, ou se a Apple passar a deixar tirar o "from" dos avisos da Tela de Início.
+- id: DEC-M-108
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Melhorar as notificações no celular" (projeto Homya): pedido do Gus ("acrescente mais sugestoes de notificacoes baseado nas sugestoes da mya durante o dia") e o cartão "Aprovar as 10 e o aviso do Grátis" (prints project-files/notificacoes-mya/1-notificacoes-da-mya.png e 2-gratis.png)'
+  texto: 'As ideias da Mya viram aviso no celular, só quando o caso acontece: 9h (3 atrasadas ou mais; dia com 6 tarefas ou mais), sábado 10h (tarefa fixa parada há 2 semanas; o que a casa costuma comprar e já passou do tempo), 18h (hábito parado há 7 dias), domingo 18h (a casa dividiu diferente), 19h (um limite passou de 80%, uma vez no mês; do dia 20, o mês fecha no vermelho), domingo 19h (a semana da pessoa) e logo depois de uma compra (um item subiu 15% ou mais). O toque abre a Mya com o pedido pronto. No máximo 1 por dia, dentro do limite de avisos; nada no silêncio; a mesma ideia não volta por 7 dias; chave própria "Ideias da Mya" em Avisos. No Grátis, um aviso por semana (domingo 19h) com o que a Mya teria feito, que abre o Plus.'
+  modulos:
+  - notificacoes
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente desligar a chave "Ideias da Mya", ou se os avisos da Mya tocados converterem pouco para o Plus.
+- id: DEC-M-110
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Implementar a Finanças completa" (projeto Homya), 13:51Z: "sim" para começar o lote 4; telas m1 e m2 aprovadas às 09:50Z ("os prints ficaram muito bons"), n4 às 10:15Z ("de resto ok") e a proposta às 09:53Z'
+  texto: 'A Mya como coach das dívidas (só no Plus): uma conversa de toques (rotativo, parcelar a fatura, quanto por mês, dinheiro extra) monta a rota mês a mês até o mês de ficar livre; "Usar esta rota" grava o valor por mês e a ordem. Negociar dívida: as 3 perguntas antes de aceitar e até 4 propostas comparadas pelo total e pelo que cabe no mês ou na reserva; "Aceitei" muda a dívida com Desfazer. Tudo por regra, sem gastar pedidos; a Mya nunca indica banco, empréstimo ou investimento.'
+  modulos:
+  - dinheiro
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas quiserem conversar de verdade com a Mya sobre as dívidas (aí a rota passa a ser um bloco do chat), ou se o "Aceitei" levar a dívidas mal anotadas.
+- id: DEC-M-109
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): print da tela de Finanças no Grátis ("Quero esse card do que o homya faz sozinho mais pra baixo, deixe os gráficos do financeiro como primeiro") e "nao tem essa opcao" (assinar com o presente aberto)'
+  texto: 'Finanças no Grátis mostra primeiro a prévia com os gráficos e depois o cartão "O que o Homya faz sozinho". Quem está só no presente de 14 dias pode assinar o Plus pela tela do Plus, sem esperar o presente acabar.'
+  modulos:
+  - dinheiro
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se assinar durante o presente gerar reclamação de cobrança antes da hora.
+- id: DEC-M-115
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Resolver os P0 da avaliação" (projeto Homya): "reveja o fluxo do usuario pra aquisicao do plus, e um retorno visual depois da compra pra garantir que ele faz parte do plus agora"; prints k1-k3 (project-files/p0-avaliacao/plus-compra) aprovados com "ok" às 11:49Z'
+  texto: 'Depois de assinar, abrir o presente ou restaurar, a pessoa vê "Confirmando" até o plano chegar do servidor e depois "Pronto, a casa é Plus!" com a Mya acesa, o plano, a data, o que abriu e quem também ganhou. No Plus, o alto de Seu perfil mostra o cartão do plano com "Gerenciar assinatura".'
+  modulos:
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o webhook da loja passar a demorar mais de 1 minuto com frequência.
+- id: DEC-M-117
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Vender o Plus com a Finanças" (projeto Homya): pedido do Gus às 13:50Z ("finanças está com uma base muito forte pra vender o plus") e "ok" às 14:42Z aos prints project-files/plus-com-financas/v1 (v1 a v5)'
+  texto: 'A Finanças vende o Plus: a 1ª tela da entrada mostra dois cartões de exemplo (a luz paga e o Seu plano com o mês livre das dívidas, marcado Plus); as boas-vindas ganham "O dinheiro do mês", com o objetivo do check-up em pílulas, e a 3ª tela mostra o presente com a data e leva ao check-up já com o objetivo; a página do Plus começa pelo dinheiro com os números da pessoa (mês livre das dívidas, juros que deixa de pagar, Seu plano) e o que ela perde no Grátis; a Finanças no Grátis, depois do presente, mostra "O seu plano está guardado" com "Voltar ao Plus". Sem número, um exemplo marcado como exemplo. Planos e preços não mudam.'
+  modulos:
+  - onboarding
+  - plus
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a aba Funil mostrar que quem escolhe "O dinheiro do mês" não faz o check-up, ou que a página do Plus converte menos que antes.
+- id: DEC-M-118
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ajustar o balão de sugestão da Mya" (projeto Homya), 12:56Z: "nao gosto que apareca essa sugestao volta daqui 30 dias, nao faz sentido pro usuario" e "quando eu clico no balao pra conversar com a IA atraves da sugestao, e volto, o balao continua"'
+  texto: 'O "Agora não" da ideia da Mya segue escondendo a ideia por 30 dias, mas o aviso só diz "Sugestão escondida" (com Desfazer), sem falar do prazo. Tocar na ideia para conversar com a Mya conta como usada: o balão fecha, a ideia sai (também por 30 dias) e o balão daquela aba só volta no dia seguinte, para não aparecer outra ideia no lugar ao voltar do chat.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a pessoa sentir falta de uma ideia que usou e quiser vê-la de novo antes.
+- id: DEC-M-116
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Simplificar os formulários do app" (projeto Homya): pedido do Gus às 12:01Z ("me dá gasto mental de ver vários campos pra preencher, digo isso em relação ao app inteiro"); prints em project-files/formularios-simples/ aprovados às 12:07Z ("ok")'
+  texto: 'Formulários simples no app inteiro: à vista só 1 ou 2 campos; o resto vem pronto numa fileira de pílulas (PilulasProntas) e tocar numa abre só aquela escolha; o raro fica em "Mais detalhes", fechado também ao mudar um item; fluxo longo um passo por vez com o valor pronto (hábito: tipo e depois só o essencial; Registrar compra: só "Quanto foi"). Escrever numa frase preenche as pílulas. Quem vê continua à vista (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar uma opção que ficou em Mais detalhes, ou se uma pílula pronta errar o padrão com frequência.
+- id: DEC-M-119
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Ampliar o MCP do Homya para todos os módulos" (projeto Homya): pedido do Gus às 16:58Z (auditoria e conector cobrindo todos os módulos, em lote, com idempotência, auditoria e confirmação para exclusão em massa) e escolha "Seguir os 4 lotes" no cartão às 17:01Z'
+  texto: 'O conector (MCP) do Homya cobre todos os módulos com a camada comum: todo *_id aceita o nome, aviso de duplicado (repetir=true força), páginas nas listas, fazer_varios (até 20 blocos numa chamada; 3 ou mais mudanças pedem a prévia com código e o sim da pessoa), trocar_lista, ver_registro, desfazer, chave_pedido (idempotência), freio de 120 chamadas por minuto e conjuntos menores de blocos (?conjunto=). A v223 guarda a chave do pedido, o caminho de volta e troca a lista numa transação só. A Mya segue com os blocos de antes até um ok separado (custo).'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o ChatGPT ou o Claude errarem por causa do tamanho da lista de blocos, ou se a Mya precisar dos blocos novos.
+- id: DEC-M-120
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Deixar as telas mais simples e enxutas" (projeto Homya): pedido do Gus às 18:19Z ("excesso de informacoes e carga cognitiva necessaria pro uso diario"); às 18:37Z pediu manter o cartão principal e as barras alternadas; prints v3 aprovados às 18:56Z ("ok pode seguir"); louros sem a parte apagada pedidos às 18:57Z'
+  texto: 'Telas enxutas nas 5 abas: o cartão principal reúne o que importa com 1 ou 2 números e as barras alternadas (uma por tarefa ou conta); o atrasado entra no Seu dia; a Casa mostra Tarefas da semana e o custo numa linha, sem filtro de pessoa nem Divisão à vista; em Finanças "Contas a pagar" vem logo abaixo do cartão, pagas recolhidas, só o seu acerto à vista e check-up, imprevisto e calendário em Mais de Finanças; Compras sem "Sobram" e com Preços e histórico numa linha e a nota fiscal dentro de Registrar compra; Pessoal com os feitos recolhidos. Personalizar esta tela sai do corpo das abas. Os louros da Liga mostram só a parte já alcançada.'
+  modulos:
+  - design-system
+  - hoje
+  - casa
+  - compras
+  - dinheiro
+  - habitos
+  - gamificacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém não achar algo que saiu da tela (Divisão, nota fiscal, check-up, acertos dos outros) ou sentir falta do filtro de pessoa na Casa.
+- id: DEC-M-125
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'O resumo da manhã vem ligado (quem nunca escolheu volta ao padrão), na hora que a pessoa escolhe (6h a 10h) em Seu perfil › Avisos › Seu dia, e conta também o que falta no mercado e o compromisso do dia. Um aviso só; sem nada no dia, não manda.'
+  modulos:
+  - notificacoes
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas desligarem o resumo em massa ou reclamarem de aviso cedo demais.
+- id: DEC-M-126
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'Sua evolução: cada pessoa comparada só com ela mesma, uma frase por vez no cartão principal (Pessoal e Dia fechado do Hoje) e a lista "Sua evolução" abaixo do cartão do Pessoal. Só aparece o que melhorou ou ficou igual; ninguém da casa vê. A frase é do Grátis; a lista completa é do Plus, com as outras linhas apagadas no Grátis.'
+  modulos:
+  - habitos
+  - hoje
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a frase repetir demais ou se alguém se sentir cobrado por ela.
+- id: DEC-M-127
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'A casa se mexendo: os avisos de conta paga, compra e tarefa feita dizem por que importam ("Era a sua vez", "o que você pôs na lista") e, por padrão, só chega o que tem a ver com a pessoa (O que a casa faz: Só o que tem a ver comigo, Tudo ou Nada). No Hoje, uma linha só abaixo do cartão com o que a casa fez desde a última vez vista; some depois de vista.'
+  modulos:
+  - notificacoes
+  - hoje
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se alguém sentir falta dos avisos de item novo na lista ou das tarefas dos outros.
+- id: DEC-M-128
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar vontade de voltar ao app todo dia" (projeto Homya): Gus escolheu as ideias 1, 2, 3 e 4 às 19:34Z; prints em project-files/voltar-todo-dia aprovados às 19:39Z ("de resto ok"), com o pedido de não deixar marcar o que é de amanhã'
+  texto: 'Fechar o dia: às 21h (20h a 21h30, escolhível), só quando sobrou algo de hoje, um aviso abre a folha com o que sobrou (check e Amanhã); fechar passa as tarefas sem marcar para amanhã e o cartão vira Dia fechado com as barras completas. Depois das 20h o botão fica no cartão Seu dia. O que é de amanhã não se marca no Hoje, só abre.'
+  modulos:
+  - hoje
+  - notificacoes
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas fecharem o dia sem olhar (e perderem tarefas) ou acharem o aviso da noite insistente.
+- id: DEC-M-121
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Fazer hábitos junto com alguém da casa" (projeto Homya): pedido do Gus às 18:59Z ("alguém da casa vai correr junto, aí cada um tem sua parte interligada, ou academia, ou dieta juntos") e prints em project-files/habitos-juntos aprovados às 19:08Z ("legal gostei")'
+  texto: 'Fazer um hábito junto com alguém da casa: na página do hábito, "Fazer junto" escolhe a pessoa; o convite chega numa linha no Pessoal dela, que escolhe o próprio alvo ou usa o hábito que já tem. Cada um continua dono do próprio hábito (Só eu); o outro vê só se fez no dia, quanto falta e a evolução, nunca tempo, peso, calorias, refeições ou anotações (na dieta, só "no plano"). "Dar força" manda um aviso, uma vez por dia. Ciclo, humor e remédios ficam fora. Grátis: 1 dupla; Plus sem limite e com "Como vocês estão".'
+  modulos:
+  - habitos
+  - privacidade
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas pedirem para fazer em grupo (mais de dois) ou desafios de 7 ou 30 dias.
+- id: DEC-M-122
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Fazer hábitos junto com alguém da casa" (projeto Homya), 19:10Z: "os dados comparativos entre os usuarios devem ser apenas comparados a eles mesmo, sem uma competicao, ate pq cada pessoa eh uma"; 19:11Z: "mas a dupla ve em conjunto"'
+  texto: 'Sem competição entre moradores: na dupla, cada pessoa é comparada só consigo mesma ("12% mais que na semana passada", "mais hidratado que ontem"); os dois veem juntos, no mesmo cartão, a evolução pessoal de cada um. Nunca "quem fez mais".'
+  modulos:
+  - habitos
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um dia entrar desafio de casa com placar (aí precisa de um ok novo).
+- id: DEC-M-123
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Tirar a IA do + e pôr botão de parar" (projeto Homya): mensagem do Gus às 19:12Z ("não gostei do campo da IA estar no +, eu confundi na hora de criar uma tarefa e abriu a IA e gastou meus tokens, deveria tirar de lá e também ter a opção de parar a resposta da IA com um botão de stop embaixo, no campo onde escreve e envia")'
+  texto: 'O Criar (o +) perde o campo da Mya e só cria coisas; a Mya fica na Mya flutuante (e no Falar com a Mya do computador). No chat, enquanto a Mya responde, o botão de enviar vira o quadrado de parar; o que já foi escrito fica, e o pedido parado não conta no uso do mês (o custo segue nos tetos da casa e geral). Substitui a parte da DEC-M-068 que punha o campo da Mya no alto do Criar.'
+  modulos:
+  - assistente
+  - busca
+  estado: aprovada pelo proprietário
+  revisar_quando: Se muita gente parar respostas de propósito (o custo da casa sobe sem pedidos contados), ou se alguém sentir falta de pedir à Mya pelo +.
+- id: DEC-M-124
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Deixar o Quem vê à mão ao criar" (projeto Homya): pedido do Gus às 19:09Z ("o Quem vê está meio distante e apagado... eu queria criar coisas pessoais mas automaticamente ia pra casa"); prints em project-files/quem-ve-a-mao/ aprovados às 19:13Z ("bem melhor, obrigado, pode aplicar")'
+  texto: 'Quem vê no alto de todo formulário de criar, antes do nome: uma chave grande "A casa | Só eu" (ChaveQuemVe, ui/ChaveQuemVe.tsx) de um toque, com uma frase embaixo do que acontece; sai da fileira de pílulas e de Mais detalhes. O botão de criar repete a escolha ("Criar só para mim", "Criar para a casa"). Conta, gasto e entrada usam a mesma chave com os bolsos ("De quem é": Casa, Pessoal, os criados e Novo no Plus; ChaveBolso), também para quem mora sozinho; nas outras, quem mora sozinho não vê a chave. Criado pelo Pessoal segue nascendo Só eu (DEC-M-039).'
+  modulos:
+  - design-system
+  - tarefas
+  - dinheiro
+  - habitos
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a chave no alto atrapalhar quem só quer escrever o nome, ou se alguém ainda criar algo pessoal para a casa sem querer.
+- id: DEC-M-129
+  quem: Gus
+  datas:
+  - 12/12/2026
+  fonte: 'thread "Dar pontos de Liga a mim mesmo pelo painel" (projeto Homya): pedido do Gus às 20:46Z ("coloque uma opcao no painel adm no pwa pra eu me dar pontos de ranking das ligas pra poder testar")'
+  texto: 'O painel do admin ganha a aba Testar a Liga: o admin dá ou tira pontos de Liga do mês, põe a casa noutra liga na hora e apaga os pontos de teste, sempre só na casa dele. O banco confere que é admin (is_app_admin) e grava tudo no admin_log; os pontos de teste entram só na conta da Liga, não em prêmios, moedas nem ranking de pessoas (v227).'
+  modulos:
+  - gamificacao
+  - operacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se outros admins precisarem testar a Liga na casa de outra pessoa, ou se os pontos de teste atrapalharem o grupo de casas de verdade.
+- id: DEC-M-130
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): pergunta do Gus às 08:33Z ("acha uma boa ideia ter um modulo de receitas no homya linkado com a lista de compras e dieta?"), prints em project-files/cardapio-semana aprovados às 08:38Z ("perfeito")'
+  texto: 'O Homya ganha o Cardápio da semana, pequeno e ligado ao que já existe: mora em Compras (a primeira linha de Mais do mercado), cada casa salva as próprias receitas (da casa ou só suas) e escolhe o prato de cada dia e refeição; com um toque, o que falta em casa vai para a lista do mercado; ao comer, as kcal vão para o Calorias de hoje da dieta. Sem catálogo de receitas nem fotos (v228: recipes e meals).'
+  modulos:
+  - compras
+  - habitos.dieta
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa pedir catálogo, fotos ou mais de um prato por refeição, ou se o cardápio pedir um lugar fora de Compras.
+- id: DEC-M-131
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:44Z ("quero que a mya pesquise as receitas pra mim, que tenha um passo a passo pra eu seguir tambem") e 08:45Z ("essa ideia é genial", sobre "Ou peça à Mya: uma receita rápida com o que tem em casa")'
+  texto: 'A Mya pesquisa e salva receitas (com o que vai e o passo a passo), troca um ingrediente e põe pratos no cardápio, pelos blocos ver_receitas, salvar_receita, por_no_cardapio e apagar_receita (o chat e o conector). Como toda a Mya, é do Plus (DEC-M-062); no Grátis o toque abre o convite do Plus e o cardápio segue à mão.'
+  modulos:
+  - assistente
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a busca de receitas pesar no custo da Mya ou se a Mya precisar montar a semana inteira de uma vez num cartão.
+- id: DEC-M-132
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:45Z ("a receita deve ter a possibilidade de alterar os ingredientes caso seja necessario") e 08:46Z ("e mostre quanto aquela receita irá custar (se houver registros de compra com preço de todos os ingredientes)")'
+  texto: 'A receita se edita (o mesmo formulário da nova, com o que vai escrito) e mostra quanto custa pelo último preço de cada item nas compras registradas, só quando todo o que vai tem preço (o básico, como sal e óleo, e o que vai às colheres não contam); sem algum preço, diz qual falta.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo errar muito por causa das medidas (colher, xícara) ou se a casa quiser o custo por porção no cardápio.
+- id: DEC-M-133
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagem do Gus às 08:44Z ("que tenha um passo a passo pra eu seguir tambem")'
+  texto: 'A receita com como fazer abre o Cozinhar passo a passo: um passo por tela em letra grande, Voltar e Próximo, e o tempo do passo vira um botão que marca e avisa quando acaba.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se pedirem a tela sempre acesa, a leitura em voz alta ou vários tempos ao mesmo tempo.
+- id: DEC-M-135
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): o Gus respondeu "boa, quero isso" às 10:17Z à ideia de pets e aprovou os prints em project-files/pets às 10:33Z ("ok")'
+  texto: 'O Homya ganha Pets na Casa (Mais da casa › Pets): cada pet com os cuidados (vacina, vermífugo, antipulgas, banho, consulta, unhas) como tarefas que se repetem no Hoje de quem cuida, com revezamento; a ração contada pelo pacote sobe para "Precisa de atenção" quando está acabando, com "Pôr na lista"; o pet novo pede só Quem vê, nome e tipo, com os lembretes de sempre já marcados (v229).'
+  modulos:
+  - casa
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa pedir histórico de peso, documentos do pet ou o pet como morador no revezamento.
+- id: DEC-M-136
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Feito" com o custo'
+  texto: 'Marcar um cuidado do pet como feito pergunta quanto custou (opcional); o valor vira um gasto comum da Finanças na categoria Pet, ligado ao pet, pago por quem marcou. A página do pet mostra o gasto do mês.'
+  modulos:
+  - casa
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa quiser dividir o gasto do pet entre os moradores ou dizer que outra pessoa pagou.
+- id: DEC-M-137
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), tela "Mya e Plus"'
+  texto: 'No Plus, a Mya lê a carteirinha de vacina por foto (a pessoa confere antes de criar os lembretes; a foto não fica guardada; 1 pedido da Mya) e a página mostra o custo do pet no ano por parte (ração, banho, saúde, outros). No Grátis os dois aparecem como prévia real com o convite do Plus.'
+  modulos:
+  - casa
+  - plus
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a leitura da foto errar muito ou pesar no custo da Mya.
+- id: DEC-M-138
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Cuidar dos pets da casa" (projeto Homya): prints aprovados às 10:33Z ("ok"), exemplo "dei banho na Mel, 60 reais"'
+  texto: 'A Mya cuida dos pets por frase pelos blocos ver_pets, salvar_pet, criar_cuidado_do_pet, cuidado_do_pet_feito, comprei_racao e apagar_pet (o chat e o conector): "dei banho na Mel, 60 reais" marca o banho e anota o gasto. Como toda a Mya, é do Plus (DEC-M-062).'
+  modulos:
+  - assistente
+  - casa
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Mya confundir pets de mesmo nome ou criar cuidados repetidos.
+- id: DEC-M-140
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya, 08:34Z a 08:41Z: "a mya está sugerindo o mesmo balao todas as vezes que entro no app", "essa sugestao compacta perguntando é o ideal pra mya, inves do balao", "essa linha compacta pode ficar abaixo de qualquer informacao na secao, quantas vezes forem necessario" e "nao so na secao mas nas paginas tbm"; thread "Ajustar o balão de sugestão da Mya": "ok" ao print project-files/mya-linha/linha-da-mya.png (10:15Z) e "coloque um x pra fechar" (10:15Z)'
+  texto: 'A ideia da Mya sai do balão flutuante e vira uma linha compacta: a Mya pequena, a ideia numa pergunta curta, a seta e um X. A linha fica logo abaixo do bloco de que ela fala, nas abas (embaixo do cartão principal, das listas, dos cômodos, das contas, dos gastos) e nas páginas (Dívidas, Limites, Tarefas), quantas vezes for preciso, no máximo uma por bloco. Tocar abre a Mya com o pedido pronto e a pergunta não volta por 30 dias; o X dispensa ("Sugestão escondida", com Desfazer) e ela também fica 30 dias sem voltar. A mesma pergunta fica no lugar até ser usada ou fechada.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as linhas pesarem demais nas telas cheias, ou se a pessoa sentir falta de alguma ideia escondida.
+- id: DEC-M-142
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender o Homya pelo que se conecta" (projeto Homya): mensagens do Gus às 10:16Z (recursos interligados como o maior diferencial, nos prints das lojas e no começo do app), 10:34Z ("deveria ser abrangente com todas as funcionalidades"), 10:37Z ("precisa explicar pra leigo"; contas, tarefas e o financeiro são o ponto mais forte) e 10:54Z ("ok" aos prints v3, project-files/vender-pelo-que-se-conecta/v3)'
+  texto: 'O diferencial do Homya nas lojas e na entrada é que uma coisa ajuda a outra, dito em frases do dia a dia para quem nunca viu o app, com contas (o aviso de pago), tarefas (quem é a vez) e o dinheiro do mês na frente; o cardápio entra por último. A 1ª tela da entrada mostra quatro perguntas com a resposta (Alguém pagou a luz? De quem é a vez da louça? Quanto sobra no mês? O que tem pro jantar?) e o título "A casa em ordem. A cabeça mais leve." no lugar de "Adeus cobrança no grupo da casa". Os 8 prints das lojas seguem a ordem da ficha (lojas/ficha.md), sem a palavra "integrado".'
+  modulos:
+  - onboarding
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as entrevistas ou o funil mostrarem que outra frase converte mais, ou quando um recurso novo forte (como pets) merecer entrar nas perguntas.
+- id: DEC-M-141
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'chat do projeto Homya: mensagem do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), no pedido dos pentes finos do app'
+  texto: 'A mesma coisa tem sempre o mesmo nome e o mesmo tom no app todo, na Ajuda, nas Novidades e na Mya: "Excluir" para tirar algo, "limite" (não verba), "Chamar alguém para a casa", "Preços e histórico", "Começar compra", hora como 9h ou 15h30, e o uso da Mya em % sem número de pedidos. A Ajuda só aponta para o que existe na tela hoje. Diferença só com motivo escrito ao lado.'
+  modulos:
+  - assistente
+  - transversal
+  - perfil
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um nome novo de tela entrar sem passar pela lista de palavras de padroes/interface.md.
+- id: DEC-M-163
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão "Aprovar as 7 propostas para vender o Plus?", opção "Todas como estão" às 11:25Z; prints em project-files/plus-vieses/v1'
+  texto: 'Pente fino comercial do Plus com vieses verdadeiros: a página do Plus abre pelo que a pessoa tocou (a prévia de verdade ou o exemplo da porta); o que o Plus fez pela casa no presente (contas que voltam sozinhas, vezes que a Mya ajudou, tarefas no revezamento, contas pagas com aviso, o mês livre das dívidas), igual no cartão do Plus, no aviso de 2 dias e no fim do presente; o fim do presente mostra a oferta de entrada do 1º ano quando a loja tiver (C-04), sem prazo inventado; todo convite oferece o presente quando livre; o período grátis se chama "presente"; o pacote da Mya não mostra número de pedidos. Nada de escassez falsa nem de culpa.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o funil do painel mostrar que a porta, o placar ou o fim do presente não mudam a assinatura, ou se as lojas recusarem algum texto.
+- id: DEC-M-164
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão" (com a alternativa "Todas, menos o preço por dia" recusada)'
+  texto: 'O preço por dia ("Dá R$ 0,60 por dia para a casa toda") e o anual com o mesmo ano no mensal riscado aparecem só no cartão de cada plano e no aviso de 2 dias do presente; o resto do app segue com um jeito só (por mês e por pessoa).'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se os preços mudarem ou se o preço por dia confundir quem lê.
+- id: DEC-M-165
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): cartão das 11:25Z, opção "Todas como estão"; print p2-combinar-com-a-casa'
+  texto: 'Combinar com a casa: com mais de um morador e sem o Plus, a página do Plus oferece mandar a quem mora junto uma mensagem com quanto dá por mês para cada um no anual (e o presente, se livre), pelo WhatsApp ou outro jeito. Quem assina paga pela loja; o Homya não cobra mais ninguém.'
+  modulos:
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se ninguém usar o botão em 30 dias ou se pedirem dividir o pagamento dentro do app.
+- id: DEC-M-166
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Vender mais o Plus com vieses" (projeto Homya): pergunta do Gus às 11:24Z sobre o presente estourar o orçamento da Mya e o "pode" às 11:46Z à proposta dos dois cofres (C-05, aprovada em 11/12)'
+  texto: 'Dois cofres da Mya: o teto geral do mês (US$ 4) vale só para o presente de 14 dias e o Grátis; quem paga nunca para por ele, só pelo teto da casa e por um freio opcional. O painel do admin avisa quando a IA de quem paga passa de 20% da receita líquida das lojas.'
+  modulos:
+  - assistente
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a IA de quem paga passar de 20% da receita, ou quando o teto do presente precisar subir com as assinaturas (Gus 11/12, o teto sobe conforme os clientes assinam).
+- id: DEC-M-167
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Pôr as novidades no conector e na Mya" (projeto Homya): Gus escolheu "Ligar os 18 blocos na Mya" no cartão de decisão às 13:08Z'
+  texto: 'A Mya usa também os blocos dos módulos do conector (avisos, planos pessoais, passos, quem está em casa, bolsos, combinados, votação, cômodos, resumo, trocar a lista e o registro). Ficam fora só fazer vários e desfazer, que o cartão da Mya já faz. Custa uns 2 a 3% a mais por pedido, porque a lista de blocos fica em cache.'
+  modulos:
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo por pedido da Mya subir além do previsto, ou se a Mya passar a errar de bloco com a lista maior.
+- id: DEC-M-152
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Passar o pente fino na Finanças" (projeto Homya): Gus escolheu "Aplicar as 4" no cartão de decisão às 11:49Z'
+  texto: 'Os números da Finanças têm um sentido só: a página de gastos diz "vai sobrar" com a mesma sobra do cartão; o resumo do mês que fechou não conta o guardado como sobra; a conta sem tipo vai para Essencial no plano e nos limites; o Calendário do dinheiro conta o mercado e o carro.'
+  modulos:
+  - dinheiro
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a página de gastos precisar mostrar o que já sobrou até hoje, à parte da previsão.
+- id: DEC-M-158
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): regra do Gus às 11:13Z ("tudo precisa estar conciso, nada pode estar diferente de outra coisa por algum motivo"), prints 1 a 5 em project-files/pente-fino-ux, aprovados às 11:47Z ("ok aprovado")'
+  texto: 'Uma versão só de cada peça no app todo. Janela: o nome à esquerda e o X à direita, sem "Salvar" no alto; Quem vê logo abaixo (A casa | Só eu, também na conta, no gasto e na entrada); um botão cheio embaixo ("Criar" quando é novo, "Salvar" quando muda). Botões: cheio (um por tela, no máximo), contorno ou texto; adicionar é a última linha da lista, com o +; excluir é "Excluir <coisa>" em vermelho, com a lixeira. Alternar a vista é com abas sublinhadas (AbasSeda); escolha única é com pílulas numa linha só. Ícone de linha sempre cinza; cor só em status, categoria e morador. Rótulo do cartão em maiúsculas pequenas e cinza; título de seção em letra normal, a quantidade depois de um ponto ("Próximas · 2") e a ação à direita com a seta. Atrasado sempre na cor de erro; o check sempre à direita. Vazio com título, uma frase e no máximo um botão, sem pílulas embaixo.'
+  modulos:
+  - design-system
+  - transversal
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma tela precisar de verdade de uma peça diferente; aí a peça nova entra em src/components/ui para todas.
+- id: DEC-M-159
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão A), Gus às 11:47Z ("decido tudo o que voce recomendou")'
+  texto: '"Em dia" na Casa é uma medida só, em todo lugar (cômodo, Quem fez o quê, Mais da Casa): as tarefas da casa feitas nesta semana sobre as feitas mais as que ainda vencem até domingo ("X de Y na semana"). Só tarefas; as contas ficam em Finanças.'
+  modulos:
+  - casa
+  - tarefas
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa quiser ver o cômodo por um período maior que a semana.
+- id: DEC-M-160
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 8 (decisão B), Gus às 11:47Z ("decido tudo o que voce recomendou")'
+  texto: 'Saem os avisos de desafio, meta da semana, ranking e sequência (o push não manda mais week, goal, goalclose, rank e streak, e a escolha "Desafio da semana" sai dos Avisos). Os 6 títulos que pediam sequência ou desafio passam a pedir metas que o app mostra: 50 e 500 tarefas, 3 e 25 contas pagas, 25 idas ao mercado e 10 compras com preço. A Liga segue à vista (troféu ao lado do sino).'
+  modulos:
+  - gamificacao
+  - notificacoes
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Liga voltar a ter desafio da semana ou se pedirem de volta algum aviso de jogo.
+- id: DEC-M-161
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 6 e print 8 (decisão C), Gus às 11:47Z ("ok aprovado"; "decido tudo o que voce recomendou")'
+  texto: 'O título de cada aba é o nome do menu (Casa, Compras, Finanças, Pessoal); o Hoje fica com a saudação. A linha pequena de cima diz de quem é: o nome da casa; no Pessoal, "Só você vê"; em Finanças, o mês. O fim de toda aba se chama "Mais de <aba>" (Mais da Casa, Mais de Compras, Mais de Finanças, Mais do Pessoal), com as linhas à vista. Nada antes do cartão principal (os Primeiros passos descem para baixo do Seu dia). O + só aparece onde há o que criar. A lista de ajustes se chama Ajustes; Seu perfil é a página do nível, do título e das bordas.'
+  modulos:
+  - shell
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o menu mudar de nomes.
+- id: DEC-M-162
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Revisar a UX do app por heurísticas" (projeto Homya): print 7 em project-files/pente-fino-ux, aprovado pelo Gus às 11:47Z ("ok aprovado")'
+  texto: 'A mesma coisa com o mesmo nome e a mesma medida: Para onde foi; Sua renda (da casa: Renda da casa); Gastos; Contas a pagar; recado (não comunicado); semana passada; a 1ª aba de todo hábito é Registrar; "Ana fez: Lavar o box"; o nome do mercado, não o CNPJ; datas por extenso ("dezembro de 2028"); horas como 8h e 8h30; água em copos e dieta em "restam X kcal" nas duas telas; peso em kg; Repetições e Calorias por extenso; o número uma vez só por tela; as mesmas pílulas (Quando, Mercado, Bolso) no Registrar compra e no Finalizar; refeições na ordem do dia.'
+  modulos:
+  - transversal
+  - habitos
+  - dinheiro
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se um nome novo entrar no app; ele segue o que já existe.

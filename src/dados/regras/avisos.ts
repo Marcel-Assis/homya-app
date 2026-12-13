@@ -13,11 +13,13 @@ export const ABAS: Record<string, string> = {
   goals: '/eu',
   placar: '/casa',
   anotacoes: '/casa',
+  mya: '/pedir',
+  plus: '/eu/plus',
 };
 
 export type Destino = { rota: string; casa: string | null };
 
-export function destinoDoAviso(url: unknown): Destino {
+export function destinoDoAviso(url: unknown, vez = 'aviso'): Destino {
   if (typeof url !== 'string' || !url) return { rota: '/', casa: null };
   const q = url.includes('?') ? url.slice(url.indexOf('?') + 1).split('#')[0] : '';
   const p = new Map(
@@ -29,8 +31,14 @@ export function destinoDoAviso(url: unknown): Destino {
         return [decodeURIComponent(k), decodeURIComponent(v)] as [string, string];
       }),
   );
-  const casa = p.get('casa') || null;
-  return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa: casa && /^[0-9a-f-]{36}$/i.test(casa) ? casa : null };
+  const c = p.get('casa') || null, casa = c && /^[0-9a-f-]{36}$/i.test(c) ? c : null;
+  /* as ideias da Mya (DEC-M-108): abrem a conversa com o pedido pronto (vez: cada toque é um envio novo); no Grátis, o Plus */
+  const pedido = (p.get('pedido') ?? '').trim().slice(0, 300);
+  if (p.get('aba') === 'mya' && pedido)
+    return { rota: `/pedir?pedido=${encodeURIComponent(pedido)}&vez=${encodeURIComponent(vez)}${p.get('de') === 'eu' ? '&de=eu' : ''}`, casa };
+  /* fechar o dia (DEC-M-128): o Hoje abre a folha (vez: cada toque abre de novo) */
+  if ((p.get('aba') ?? 'hoje') === 'hoje' && p.get('fechar') === '1') return { rota: `/?fechar=${encodeURIComponent(vez)}`, casa };
+  return { rota: ABAS[p.get('aba') ?? ''] ?? '/', casa };
 }
 
 /* o código do aparelho que o serviço de avisos da Expo dá (o banco confere o mesmo formato em save_app_push) */
@@ -79,10 +87,20 @@ export function pedidoDeAvisos(p: {
   /* quando tocou no X do Hoje, em ms */
   dispensado?: number | null;
   agora: number;
+  /* a conta é nova e ainda não viu o pedido depois do 1º "pagou" (cedoParaPedir): o Hoje não pede ainda */
+  cedo?: boolean;
 }): PedidoDeAvisos {
+  if (p.lugar === 'hoje' && p.cedo) return null;
   if (p.lugar === 'hoje' && p.dispensado && p.agora - p.dispensado < DIAS_SEM_PEDIR_AVISOS * 864e5) return null;
   if (p.estado === 'bloqueado') return 'liberar';
   if (p.estado === 'instalar') return p.lugar === 'perfil' ? 'instalar' : null;
   if (p.estado === 'desligado') return p.escolheuDesligar ? null : 'ligar';
   return null;
 }
+
+/* Avisos depois do 1º "pagou" (Gus 12/12/2026, P0 da avaliação, print a1): quem acabou de chegar não recebe o pedido de avisos de
+   cara. O pedido vem quando a pessoa marca a primeira conta como paga, com o exemplo do aviso que a casa recebe. Nos primeiros 7 dias
+   da conta, o aviso do alto do Hoje espera esse momento; depois disso (ou depois do pedido), volta a valer como antes */
+export const DIAS_ATE_PEDIR_NO_HOJE = 7;
+export const cedoParaPedir = (criadaEm: string | null | undefined, jaPedido: boolean, agora: number) =>
+  !jaPedido && !!criadaEm && agora - Date.parse(criadaEm) < DIAS_ATE_PEDIR_NO_HOJE * 864e5;

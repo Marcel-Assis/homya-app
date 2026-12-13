@@ -10,7 +10,9 @@ import { BellRing, ChevronRight, X } from 'lucide-react-native';
 
 import { useAvisos } from '@/dados/avisos';
 import { lerAparelho } from '@/dados/instalar';
-import { pedidoDeAvisos } from '@/dados/regras/avisos';
+import { cedoParaPedir, pedidoDeAvisos } from '@/dados/regras/avisos';
+import { avisosJaPedidos } from '@/dados/pedirAvisos';
+import { useSessao } from '@/dados/sessao';
 import { gravar, ler } from '@/lib/guardado';
 import { Botao, BotaoPilula, CaixaDoIcone, CartaoVidro, Grupo, Icone, IconeTile, Janela, LinhaSeda, Texto, useAviso } from '@/components/ui';
 import { JanelaInstalar } from './Instalar';
@@ -21,9 +23,15 @@ const kDispensa = 'homya-avisos-pedir-dispensa';
 export function usePedidoDeAvisos(lugar: 'hoje' | 'perfil') {
   const avisos = useAvisos();
   const [dispensado, setDispensado] = useState<number | null | undefined>(undefined);
-  useEffect(() => void ler<number | null>(kDispensa, null).then(setDispensado), []);
+  const { sessao } = useSessao();
+  const [jaPedido, setJaPedido] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    void ler<number | null>(kDispensa, null).then(setDispensado);
+    void avisosJaPedidos().then(setJaPedido);
+  }, []);
   /* enquanto lê o X guardado, nada (para o aviso não piscar) */
-  const pedido = dispensado === undefined ? null : pedidoDeAvisos({ estado: avisos.estado, escolheuDesligar: avisos.escolheuDesligar, lugar, dispensado, agora: Date.now() });
+  const cedo = jaPedido === undefined || cedoParaPedir(sessao?.user.created_at, jaPedido, Date.now());
+  const pedido = dispensado === undefined ? null : pedidoDeAvisos({ estado: avisos.estado, escolheuDesligar: avisos.escolheuDesligar, lugar, dispensado, agora: Date.now(), cedo });
   const agoraNao = () => {
     const t = Date.now();
     setDispensado(t);

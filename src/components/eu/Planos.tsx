@@ -1,19 +1,24 @@
 /* Homya Plus: a página principal do Plus (Gus 10/12/2026, DEC-M-064; estrategia-experiencia.md, seções 6.3 e 6.4; prints
    project-files/estrategia/segunda-analise/plus-comparacao-1..4 e plus-botao-flutuante). Todo convite do app leva a ela: a janela dos
-   planos (para quem bate numa trava) e a página Seu perfil › Homya Plus. Abre com o resultado ("A casa da Bia e do Rafa no automático"),
+   planos (para quem bate numa trava) e a página Ajustes › Homya Plus. Abre com o resultado ("A casa da Bia e do Rafa no automático"),
    mostra um exemplo para cada recurso do Plus (nunca mais de um), a tabela Grátis ou Plus, as perguntas e os preços. Embaixo, fixa desde
    o topo, a faixa "Começar 14 dias de presente · Sem cartão": no fim da rolagem ela fica logo abaixo dos preços, sem um segundo botão.
    Textos sem termos técnicos: nada de "pedidos" nem de cotas. O exemplo dos hábitos usa o desenho da análise nova (DEC-M-063).
    O presente (abrir_presente) vale uma vez por pessoa e por casa; quem já usou vê "Assinar o Plus Casa", que compra pela loja
    (src/dados/loja.ts): o preço vem da loja, e embaixo ficam a frase da renovação, Restaurar compras e Gerenciar assinatura, como a Apple
-   e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse. */
-import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+   e a Play pedem; Termos e Privacidade ficam sempre. Sem a loja (site, Expo Go), assinar só anota o interesse.
+   Vender o Plus com a Finanças (Gus 12/12/2026 11:42, print v4-pagina-do-plus): a página começa pelo dinheiro, com os números da pessoa
+   (o mês livre das dívidas, os juros que deixa de pagar e o Seu plano; components/dinheiro/ResumoDoPlus, entregue pelo layout das abas)
+   e o que ela perde no Grátis; o resto do Plus vem depois, em "E a casa no automático". Sem números, um exemplo marcado como exemplo. */
+import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Mya } from '@/components/ui/mya';
 import { Check, ChevronDown, CreditCard, ReceiptText, RotateCcw, ShoppingBasket, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAviso } from '@/components/ui';
+import { BlocoDoDinheiro } from '@/components/eu/blocoDoDinheiro';
+import { abrirBemVindoPlus, type OrigemDoPlus } from '@/dados/bemVindoPlus';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoSeda, CartaoVidro, Pilula } from '@/components/ui/Seda';
 import { AbasSeda, BarraSeda, DivisorSeda, SecaoSeda } from '@/components/ui/SedaLista';
@@ -21,12 +26,14 @@ import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { pedirPresente } from '@/dados/boasvindas';
 import { useDados } from '@/dados/dados';
 import { lojaComprar, lojaDisponivel, lojaGerenciar, lojaPacotes, lojaRestaurar, type Pacote } from '@/dados/loja';
-import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/dados/regras/loja';
+import { nivelDaLoja, pacoteDe, precoDaLoja, precoDeEntrada, temTeste, type Periodo } from '@/dados/regras/loja';
+import { anoNoMensal, mensagemDaCasa, porDia } from '@/dados/regras/presentePlus';
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
 import {
   aPartirDe,
+  FRASE_ASSINAR_NO_APP,
   mesesGratisNoAnual,
   NOME_DO_TIPO,
   PLAN_FAQ,
@@ -34,12 +41,12 @@ import {
   PLAN_NAME,
   PRESENTE_DIAS,
   presenteLivre,
+  soNoPresente,
   TABELA_PLANOS,
   TIPOS_A_VENDA,
-  type Nivel,
   type TipoPlus,
 } from '@/dados/regras/planos';
-import { brl, curto } from '@/lib/datas';
+import { brl } from '@/lib/datas';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA } from '@/tema/seda';
 import { FONTE } from '@/tema/tokens';
@@ -48,8 +55,10 @@ import { tam } from '@/tema/escala';
 const traco = (t: number) => (2 * 24) / t;
 
 /* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava; a faixa do presente fica fixa embaixo */
-export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; motivo?: string; aoFechar: () => void }) {
-  const p = usePlanos({ ativo: aberta, motivo, aoFim: aoFechar });
+/* tocou e previa (pente fino comercial, Gus 13/12/2026, DEC-M-163, print plus-vieses/v1 1): o nome do que a pessoa tocou e a prévia de
+   verdade dele (os dados dela), que abrem a página no alto. Sem prévia, o exemplo da porta sobe (EXEMPLO_DA_PORTA) */
+export function JanelaPlanos({ aberta, motivo, aoFechar, tocou, previa }: { aberta: boolean; motivo?: string; aoFechar: () => void; tocou?: string; previa?: ReactNode }) {
+  const p = usePlanos({ ativo: aberta, motivo, aoFim: aoFechar, tocou, previa });
   return (
     <JanelaSeda aberta={aberta} titulo="Homya Plus" aoFechar={aoFechar} fixo={p.barra}>
       {p.conteudo}
@@ -142,7 +151,10 @@ function LinhaComIcone({ icone: I, titulo, detalhe, parte }: { icone: LucideIcon
   );
 }
 
-function Exemplos({ a, b }: { a: string; b: string }) {
+/* cada exemplo da página tem uma chave, para o da porta subir para o alto (pente fino comercial, DEC-M-163) */
+export type ChaveDoExemplo = 'ia' | 'monta' | 'repete' | 'dinheiro' | 'semana' | 'precos' | 'meses' | 'quem' | 'bolsos' | 'habitos';
+
+function Exemplos({ a, b, primeiro }: { a: string; b: string; primeiro?: ChaveDoExemplo | null }) {
   const { cores } = useSeda();
   const sugestao = `A louça atrasou 3 vezes este mês. Que tal revezar entre ${a} e ${b}?`;
   const faxina: [string, string, string][] = [
@@ -156,222 +168,289 @@ function Exemplos({ a, b }: { a: string; b: string }) {
     ['Leite 1 L', 'R$ 5,49 → R$ 4,99', '−9%', 'ok'],
     ['Sabão em pó', 'R$ 32,90 → R$ 32,90', 'igual', null],
   ];
-  return (
-    <>
-      <Exemplo titulo="Ele percebe e resolve num toque" texto="O Homya olha a casa todo dia e avisa o que dá para melhorar. Você toca e está feito.">
-        <CartaoVidro>
-          <View style={s.miolo} accessible accessibilityLabel={`Exemplo de sugestão: ${sugestao}`}>
-            <MarcaDaIA rotulo="Ideia da Mya" />
-            <Text style={[s.frase, { color: cores.texto }]}>{sugestao}</Text>
-            <View style={s.botoes} pointerEvents="none">
-              <View style={s.flex}>
-                <BotaoSeda titulo="Revezar" onPress={() => {}} />
-              </View>
-              <View style={s.flex}>
-                <BotaoSeda titulo="Agora não" contorno onPress={() => {}} />
-              </View>
-            </View>
-          </View>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Você pede, ele monta" texto="Escreva como falaria com alguém da casa. O Homya monta tudo e você só confere.">
-        <View style={s.miolo} accessible accessibilityLabel={`Exemplo: você escreve "Monta uma faxina de sábado pra gente" e o Homya monta 4 tarefas, divididas entre ${a} e ${b}`}>
-          <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
-            <Text style={[s.item, { color: cores.texto }]}>Monta uma faxina de sábado pra gente</Text>
-          </View>
+  const itens: [ChaveDoExemplo, ReactNode][] = [
+    [
+      'ia',
+        <Exemplo titulo="Ele percebe e resolve num toque" texto="O Homya olha a casa todo dia e avisa o que dá para melhorar. Você toca e está feito.">
           <CartaoVidro>
-            <Rotulo>FAXINA DE SÁBADO</Rotulo>
-            {faxina.map(([t, q, min]) => (
-              <View key={t} style={s.linhaFaxina}>
-                <Text style={[s.item, s.flex, { color: cores.texto }]} numberOfLines={1}>
-                  {t}
-                </Text>
-                <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{`${q} · ${min}`}</Text>
-                <View style={[s.check, { backgroundColor: cores.acao }]}>
-                  <Check color={cores['acao-texto']} size={tam(14)} strokeWidth={traco(tam(14))} />
+            <View style={s.miolo} accessible accessibilityLabel={`Exemplo de sugestão: ${sugestao}`}>
+              <MarcaDaIA rotulo="Ideia da Mya" />
+              <Text style={[s.frase, { color: cores.texto }]}>{sugestao}</Text>
+              <View style={s.botoes} pointerEvents="none">
+                <View style={s.flex}>
+                  <BotaoSeda titulo="Revezar" onPress={() => {}} />
+                </View>
+                <View style={s.flex}>
+                  <BotaoSeda titulo="Agora não" contorno onPress={() => {}} />
                 </View>
               </View>
-            ))}
-            <View style={s.aplicar} pointerEvents="none">
-              <BotaoSeda titulo="Aplicar" onPress={() => {}} />
             </View>
           </CartaoVidro>
-        </View>
-      </Exemplo>
-
-      <Exemplo titulo="O que se repete, volta sozinho" texto="Contas e compras de sempre aparecem sozinhas. Ninguém precisa lembrar.">
-        <CartaoVidro>
-          <LinhaComIcone icone={ShoppingBasket} titulo="Café e leite voltam para a lista" detalhe="toda segunda" />
-          <DivisorSeda />
-          <LinhaComIcone icone={ReceiptText} titulo="Aluguel, luz e internet aparecem no mês" detalhe="com quem paga cada uma" />
-          <DivisorSeda />
-          <LinhaComIcone icone={RotateCcw} titulo="Tirar o lixo reveza entre vocês" detalhe="terça e sexta" />
-          <Text style={[s.nota, { color: cores['texto-suave'] }]}>No Grátis: até 3 coisas que se repetem.</Text>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="O dinheiro da casa, sem planilha" texto="Quanto a casa gastou, o que falta pagar e quem pagou o quê. No dia 1, o mês fecha sozinho.">
-        <CartaoVidro>
-          <View style={s.miolo}>
-            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>O mês custou para a casa</Text>
-            <Text style={[s.grande, { color: cores.texto }]}>R$ 3.276,40</Text>
-            <View style={s.linhaValor}>
-              <Text style={[s.item, { color: cores.texto }]}>Moradia</Text>
-              <Text style={[s.item, { color: cores.texto }]}>R$ 2.400</Text>
+        </Exemplo>,
+    ],
+    [
+      'monta',
+        <Exemplo titulo="Você pede, ele monta" texto="Escreva como falaria com alguém da casa. O Homya monta tudo e você só confere.">
+          <View style={s.miolo} accessible accessibilityLabel={`Exemplo: você escreve "Monta uma faxina de sábado pra gente" e o Homya monta 4 tarefas, divididas entre ${a} e ${b}`}>
+            <View style={[s.bolha, { backgroundColor: cores['superficie-2'] }]}>
+              <Text style={[s.item, { color: cores.texto }]}>Monta uma faxina de sábado pra gente</Text>
             </View>
-            <BarraSeda parte={0.73} />
-            <View style={s.linhaValor}>
-              <Text style={[s.item, { color: cores.texto }]}>Mercado</Text>
-              <Text style={[s.item, { color: cores.texto }]}>R$ 699</Text>
-            </View>
-            <BarraSeda parte={0.21} />
-            <DivisorSeda />
-            <View style={s.linhaValor}>
-              <View style={s.quem}>
-                <Avatar nome={b} n={2} />
-                <Text style={[s.item, { color: cores.texto }]}>{`${b} pagou a luz e a internet`}</Text>
-              </View>
-              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>ontem</Text>
-            </View>
-          </View>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Um resumo da semana" texto="Todo domingo, o que andou bem e o que dá para melhorar, área por área.">
-        <CartaoVidro>
-          <View style={s.miolo}>
-            <Rotulo>SUA SEMANA</Rotulo>
-            <Text style={[s.frase, { color: cores.texto }]}>Semana boa: 18 tarefas feitas e todas as contas no prazo. O mercado passou R$ 40 do costume. Que tal um limite?</Text>
-            <View pointerEvents="none">
-              <BotaoSeda titulo="Pôr um limite" contorno onPress={() => {}} />
-            </View>
-          </View>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Quanto cada coisa do mercado subiu" texto="O Homya guarda o preço de tudo o que vocês compram e mostra onde está mais barato.">
-        <CartaoVidro>
-          {precos.map(([nome, de, dif, tom], i) => (
-            <View key={nome}>
-              {i ? <DivisorSeda /> : null}
-              <View style={[s.linhaValor, s.linhaPreco]}>
-                <View style={s.flex}>
-                  <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
-                  <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{de}</Text>
-                </View>
-                <Text style={[s.dif, { color: tom ? cores[tom] : cores['texto-suave'] }]}>{dif}</Text>
-              </View>
-            </View>
-          ))}
-          <Text style={[s.nota, { color: cores['texto-suave'] }]}>O café está R$ 2,30 mais barato no outro mercado.</Text>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Os meses anteriores, lado a lado" texto="Veja se a casa está gastando mais ou menos que antes, sem montar gráfico nenhum.">
-        <CartaoVidro>
-          <View style={s.miolo} accessible accessibilityLabel="Exemplo: gastos da casa por mês, de julho a dezembro; dezembro gastou R$ 410 a menos que outubro">
-            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Gastos da casa por mês</Text>
-            <View style={s.barras}>
-              {(
-                [
-                  ['jul', 0.62],
-                  ['ago', 0.7],
-                  ['set', 0.66],
-                  ['out', 0.84],
-                  ['nov', 0.72],
-                  ['dez', 0.7],
-                ] as const
-              ).map(([m, h], i, l) => (
-                <View key={m} style={s.barraCol}>
-                  <View style={s.barraFundo}>
-                    <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: i === l.length - 1 ? cores.ok : cores.barra }]} />
+            <CartaoVidro>
+              <Rotulo>FAXINA DE SÁBADO</Rotulo>
+              {faxina.map(([t, q, min]) => (
+                <View key={t} style={s.linhaFaxina}>
+                  <Text style={[s.item, s.flex, { color: cores.texto }]} numberOfLines={1}>
+                    {t}
+                  </Text>
+                  <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{`${q} · ${min}`}</Text>
+                  <View style={[s.check, { backgroundColor: cores.acao }]}>
+                    <Check color={cores['acao-texto']} size={tam(14)} strokeWidth={traco(tam(14))} />
                   </View>
-                  <Text style={[s.itemNota, { color: i === l.length - 1 ? cores.texto : cores['texto-suave'] }]}>{m}</Text>
                 </View>
               ))}
-            </View>
-            <Text style={[s.itemNota, { color: cores.texto }]}>Dezembro: R$ 410 a menos que outubro.</Text>
+              <View style={s.aplicar} pointerEvents="none">
+                <BotaoSeda titulo="Aplicar" onPress={() => {}} />
+              </View>
+            </CartaoVidro>
           </View>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Quem fez o quê na casa" texto="Sem discussão de quem fez mais: o Homya mostra como as tarefas se dividiram no mês.">
-        <CartaoVidro>
-          <View style={s.miolo}>
-            {(
-              [
-                [a, 1, '22 tarefas · 6 h', 0.52],
-                [b, 2, '20 tarefas · 5 h 30', 0.48],
-              ] as const
-            ).map(([nome, n, det, parte]) => (
-              <View key={nome} style={s.pessoa}>
-                <View style={s.linhaValor}>
-                  <View style={s.quem}>
-                    <Avatar nome={nome} n={n} />
-                    <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
-                  </View>
-                  <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{det}</Text>
+        </Exemplo>,
+    ],
+    [
+      'repete',
+        <Exemplo titulo="O que se repete, volta sozinho" texto="Contas e compras de sempre aparecem sozinhas. Ninguém precisa lembrar.">
+          <CartaoVidro>
+            <LinhaComIcone icone={ShoppingBasket} titulo="Café e leite voltam para a lista" detalhe="toda segunda" />
+            <DivisorSeda />
+            <LinhaComIcone icone={ReceiptText} titulo="Aluguel, luz e internet aparecem no mês" detalhe="com quem paga cada uma" />
+            <DivisorSeda />
+            <LinhaComIcone icone={RotateCcw} titulo="Tirar o lixo reveza entre vocês" detalhe="terça e sexta" />
+            <Text style={[s.nota, { color: cores['texto-suave'] }]}>No Grátis: até 3 coisas que se repetem.</Text>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'dinheiro',
+        <Exemplo titulo="O dinheiro da casa, sem planilha" texto="Quanto a casa gastou, o que falta pagar e quem pagou o quê. No dia 1, o mês fecha sozinho.">
+          <CartaoVidro>
+            <View style={s.miolo}>
+              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>O mês custou para a casa</Text>
+              <Text style={[s.grande, { color: cores.texto }]}>R$ 3.276,40</Text>
+              <View style={s.linhaValor}>
+                <Text style={[s.item, { color: cores.texto }]}>Moradia</Text>
+                <Text style={[s.item, { color: cores.texto }]}>R$ 2.400</Text>
+              </View>
+              <BarraSeda parte={0.73} />
+              <View style={s.linhaValor}>
+                <Text style={[s.item, { color: cores.texto }]}>Mercado</Text>
+                <Text style={[s.item, { color: cores.texto }]}>R$ 699</Text>
+              </View>
+              <BarraSeda parte={0.21} />
+              <DivisorSeda />
+              <View style={s.linhaValor}>
+                <View style={s.quem}>
+                  <Avatar nome={b} n={2} />
+                  <Text style={[s.item, { color: cores.texto }]}>{`${b} pagou a luz e a internet`}</Text>
                 </View>
-                <BarraSeda parte={parte} />
+                <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>ontem</Text>
+              </View>
+            </View>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'semana',
+        <Exemplo titulo="Um resumo da semana" texto="Todo domingo, o que andou bem e o que dá para melhorar, área por área.">
+          <CartaoVidro>
+            <View style={s.miolo}>
+              <Rotulo>SUA SEMANA</Rotulo>
+              <Text style={[s.frase, { color: cores.texto }]}>Semana boa: 18 tarefas feitas e todas as contas no prazo. O mercado passou R$ 40 do costume. Que tal um limite?</Text>
+              <View pointerEvents="none">
+                <BotaoSeda titulo="Pôr um limite" contorno onPress={() => {}} />
+              </View>
+            </View>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'precos',
+        <Exemplo titulo="Quanto cada coisa do mercado subiu" texto="O Homya guarda o preço de tudo o que vocês compram e mostra onde está mais barato.">
+          <CartaoVidro>
+            {precos.map(([nome, de, dif, tom], i) => (
+              <View key={nome}>
+                {i ? <DivisorSeda /> : null}
+                <View style={[s.linhaValor, s.linhaPreco]}>
+                  <View style={s.flex}>
+                    <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
+                    <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{de}</Text>
+                  </View>
+                  <Text style={[s.dif, { color: tom ? cores[tom] : cores['texto-suave'] }]}>{dif}</Text>
+                </View>
               </View>
             ))}
-            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Bem dividido este mês.</Text>
-          </View>
-        </CartaoVidro>
-      </Exemplo>
-
-      <Exemplo titulo="Separar o dinheiro em bolsos" texto="Além de Pessoal e Casa, crie outros, cada um com a sua renda e o seu plano.">
-        <CartaoVidro>
-          <LinhaComIcone icone={Wallet} titulo="Viagem de julho" detalhe="R$ 1.850 de R$ 4.000" parte={0.46} />
-          <DivisorSeda />
-          <LinhaComIcone icone={CreditCard} titulo={`Trabalho de ${a}`} detalhe="R$ 620 de entrada este mês" parte={0.7} />
-        </CartaoVidro>
-      </Exemplo>
-
-      {/* o mesmo desenho da análise do hábito (AnaliseHabito, DEC-M-063): como você está, as barras com o alvo e o que a gente percebeu */}
-      <Exemplo titulo="Como vão os seus hábitos" texto="Para cada hábito, como você está, o que mudou e o que dá para melhorar nesta semana.">
-        <CartaoVidro>
-          <View style={s.miolo} accessible accessibilityLabel="Exemplo: beber água, 1,6 litro por dia nesta semana, 15% menos que a sua média; nos dias de meditar, a leitura rende mais">
-            <Rotulo>COMO VOCÊ ESTÁ</Rotulo>
-            <Text style={[s.frase, { color: cores.texto }]}>
-              {'Beber água nesta semana: 1,6 L por dia, '}
-              <Text style={{ color: cores.alerta }}>15% menos</Text>
-              {' que a sua média (1,9 L).'}
-            </Text>
-            <View style={s.barrasHabito}>
-              <View style={[s.alvo, { borderColor: cores['texto-suave'] }]} />
-              {[0.9, 0.86, 0.8, 0.76, 0.72, 0.66, 0.5].map((h, i, l) => (
-                <View key={i} style={s.barraCol}>
-                  <View style={s.barraFundo}>
-                    <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: cores.ok, opacity: i === l.length - 1 ? 1 : 0.45 }]} />
+            <Text style={[s.nota, { color: cores['texto-suave'] }]}>O café está R$ 2,30 mais barato no outro mercado.</Text>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'meses',
+        <Exemplo titulo="Os meses anteriores, lado a lado" texto="Veja se a casa está gastando mais ou menos que antes, sem montar gráfico nenhum.">
+          <CartaoVidro>
+            <View style={s.miolo} accessible accessibilityLabel="Exemplo: gastos da casa por mês, de julho a dezembro; dezembro gastou R$ 410 a menos que outubro">
+              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Gastos da casa por mês</Text>
+              <View style={s.barras}>
+                {(
+                  [
+                    ['jul', 0.62],
+                    ['ago', 0.7],
+                    ['set', 0.66],
+                    ['out', 0.84],
+                    ['nov', 0.72],
+                    ['dez', 0.7],
+                  ] as const
+                ).map(([m, h], i, l) => (
+                  <View key={m} style={s.barraCol}>
+                    <View style={s.barraFundo}>
+                      <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: i === l.length - 1 ? cores.ok : cores.barra }]} />
+                    </View>
+                    <Text style={[s.itemNota, { color: i === l.length - 1 ? cores.texto : cores['texto-suave'] }]}>{m}</Text>
                   </View>
+                ))}
+              </View>
+              <Text style={[s.itemNota, { color: cores.texto }]}>Dezembro: R$ 410 a menos que outubro.</Text>
+            </View>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'quem',
+        <Exemplo titulo="Quem fez o quê na casa" texto="Sem discussão de quem fez mais: o Homya mostra como as tarefas se dividiram no mês.">
+          <CartaoVidro>
+            <View style={s.miolo}>
+              {(
+                [
+                  [a, 1, '22 tarefas · 6 h', 0.52],
+                  [b, 2, '20 tarefas · 5 h 30', 0.48],
+                ] as const
+              ).map(([nome, n, det, parte]) => (
+                <View key={nome} style={s.pessoa}>
+                  <View style={s.linhaValor}>
+                    <View style={s.quem}>
+                      <Avatar nome={nome} n={n} />
+                      <Text style={[s.item, { color: cores.texto }]}>{nome}</Text>
+                    </View>
+                    <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>{det}</Text>
+                  </View>
+                  <BarraSeda parte={parte} />
                 </View>
               ))}
+              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>Bem dividido este mês.</Text>
             </View>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'bolsos',
+        <Exemplo titulo="Separar o dinheiro em bolsos" texto="Além de Pessoal e Casa, crie outros, cada um com a sua renda e o seu plano.">
+          <CartaoVidro>
+            <LinhaComIcone icone={Wallet} titulo="Viagem de julho" detalhe="R$ 1.850 de R$ 4.000" parte={0.46} />
             <DivisorSeda />
-            <Text style={[s.rotulo, { color: cores.marca }]}>O QUE A GENTE PERCEBEU</Text>
-            <Text style={[s.item, { color: cores.texto }]}>Nos dias de Meditar, a Leitura rende mais</Text>
-            <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>22 páginas nos dias de Meditar, contra 7 nos outros.</Text>
-          </View>
-        </CartaoVidro>
-      </Exemplo>
+            <LinhaComIcone icone={CreditCard} titulo={`Trabalho de ${a}`} detalhe="R$ 620 de entrada este mês" parte={0.7} />
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+    [
+      'habitos',
+      /* o mesmo desenho da análise do hábito (AnaliseHabito, DEC-M-063): como você está, as barras com o alvo e o que a gente percebeu */
+        <Exemplo titulo="Como vão os seus hábitos" texto="Para cada hábito, como você está, o que mudou e o que dá para melhorar nesta semana.">
+          <CartaoVidro>
+            <View style={s.miolo} accessible accessibilityLabel="Exemplo: beber água, 1,6 litro por dia nesta semana, 15% menos que a sua média; nos dias de meditar, a leitura rende mais">
+              <Rotulo>COMO VOCÊ ESTÁ</Rotulo>
+              <Text style={[s.frase, { color: cores.texto }]}>
+                {'Beber água nesta semana: 1,6 L por dia, '}
+                <Text style={{ color: cores.alerta }}>15% menos</Text>
+                {' que a sua média (1,9 L).'}
+              </Text>
+              <View style={s.barrasHabito}>
+                <View style={[s.alvo, { borderColor: cores['texto-suave'] }]} />
+                {[0.9, 0.86, 0.8, 0.76, 0.72, 0.66, 0.5].map((h, i, l) => (
+                  <View key={i} style={s.barraCol}>
+                    <View style={s.barraFundo}>
+                      <View style={[s.barraMes, { height: `${h * 100}%`, backgroundColor: cores.ok, opacity: i === l.length - 1 ? 1 : 0.45 }]} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+              <DivisorSeda />
+              <Text style={[s.rotulo, { color: cores.marca }]}>O QUE A GENTE PERCEBEU</Text>
+              <Text style={[s.item, { color: cores.texto }]}>Nos dias de Meditar, a Leitura rende mais</Text>
+              <Text style={[s.itemNota, { color: cores['texto-suave'] }]}>22 páginas nos dias de Meditar, contra 7 nos outros.</Text>
+            </View>
+          </CartaoVidro>
+        </Exemplo>,
+    ],
+  ];
+  /* o exemplo da porta por onde a pessoa chegou vai para o alto da página, com "Você tocou em" (DEC-M-163); os outros seguem na ordem */
+  const doAlto = primeiro ? itens.find(([k]) => k === primeiro) : undefined;
+  return (
+    <>
+      {doAlto ? (
+        <View style={s.alto}>
+          <Text style={[s.rotuloTocou, { color: cores.marca }]}>VOCÊ TOCOU EM</Text>
+          {doAlto[1]}
+        </View>
+      ) : null}
+      <View style={s.alto}>
+        <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
+          E a casa no automático
+        </Text>
+      </View>
+      {itens.filter(([k]) => k !== primeiro).map(([k, el]) => (
+        <Fragment key={k}>{el}</Fragment>
+      ))}
     </>
   );
 }
 
 /* ---------- a página ---------- */
 
-/* o conteúdo (na janela e na página Seu perfil › Homya Plus, app/(abas)/eu/plus.tsx) e a faixa fixa do presente, que cada uma põe
+/* o conteúdo (na janela e na página Ajustes › Homya Plus, app/(abas)/eu/plus.tsx) e a faixa fixa do presente, que cada uma põe
    embaixo do seu jeito; aoFim sai depois de assinar ou de abrir o presente */
-export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }): { conteudo: ReactNode; barra: ReactNode } {
+/* o exemplo que sobe para o alto pela porta de entrada (portaDoPlus, a mesma da medição do painel) */
+const EXEMPLO_DA_PORTA: Record<string, ChaveDoExemplo> = {
+  'cartao-casa': 'quem',
+  'cartao-compras': 'precos',
+  'cartao-pessoal': 'habitos',
+  habitos: 'habitos',
+  hist: 'meses',
+  charts: 'meses',
+  rotinas: 'repete',
+  contas: 'repete',
+};
+/* o endereço da página do Plus na mensagem de "Combinar com a casa" (abre o app ou o site, com o mesmo login) */
+const LINK_DO_PLUS = 'https://homya.app/eu/plus';
+
+export function usePlanos({
+  ativo = true,
+  motivo,
+  aoFim,
+  tocou,
+  previa,
+}: {
+  ativo?: boolean;
+  motivo?: string;
+  aoFim: () => void;
+  tocou?: string;
+  previa?: ReactNode;
+}): { conteudo: ReactNode; barra: ReactNode } {
   const { plano } = usePerfil();
   const aviso = useAviso();
   const { cores } = useSeda();
   /* o Anual já escolhido: o valor por mês dele faz do Mensal a âncora (estratégia do Plus, Gus 05/12/2026) */
   const [per, setPer] = useState<Periodo>('ano');
   const [faq, setFaq] = useState<number | null>(null);
-  const { recarregar, dados } = useDados();
+  /* "Combinar com a casa" (DEC-M-165, print 2): a página troca para a mensagem que vai para quem mora junto */
+  const [combinar, setCombinar] = useState(false);
+  const { recarregar, dados, eu } = useDados();
   /* o plano já escolhido: o Casa para quem mora com alguém, o Só Eu para quem mora sozinho (prints v1, ok do Gus 06/12/2026) */
   const [tipo, setTipo] = useState<TipoPlus>(dados.membros.length > 1 || !TIPOS_A_VENDA.includes('eu') ? 'plus' : 'eu');
   const loja = lojaDisponivel();
@@ -386,27 +465,25 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   useEffect(() => {
     if (ativo) medir('planos', { k: portaDoPlus(motivo) });
   }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
-  const pronto = (n: Nivel) => {
+  /* a loja confirmou: a janela fecha e a tela "Pronto, a casa é Plus!" espera o plano chegar do servidor (BemVindoPlus.tsx, Gus 12/12/2026) */
+  const pronto = (o: OrigemDoPlus) => {
     recarregar(['perfil']);
-    setTimeout(() => recarregar(['perfil']), 4000);
-    if (n !== 'free') {
-      aoFim();
-      aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
-    }
+    aoFim();
+    abrirBemVindoPlus(o);
   };
   const assinar = async () => {
     medir('plan_want', { v: tipo === 'eu' ? 'eu' : 'plus', per });
     const p = pacoteDe(pacotes, per, tipo);
     if (!loja || !p) {
       aoFim();
-      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : `Anotamos que você quer o ${PLAN_NAME.plus}. Avisamos quando a assinatura abrir no app.`);
+      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : Platform.OS === 'web' ? FRASE_ASSINAR_NO_APP : `Anotamos que você quer o ${PLAN_NAME.plus}. Avisamos quando a assinatura abrir no app.`);
       return;
     }
     setEnviando('plus');
     const r = await lojaComprar(p);
     setEnviando(null);
-    if (r.ok) pronto(nivelDaLoja(r.ativos));
+    /* a compra passou na loja: o servidor é quem liga o Plus (o webhook), então não depende do nome do direito no RevenueCat */
+    if (r.ok) pronto('loja');
     else if (r.erro) aviso(r.erro);
   };
   const presente = async () => {
@@ -414,12 +491,8 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     setEnviando('presente');
     const r = await pedirPresente();
     setEnviando(null);
-    if ('ate' in r) {
-      recarregar(['perfil']);
-      aoFim();
-      aviso(`Pronto: ${PRESENTE_DIAS} dias de Homya Plus para a casa toda, até ${curto(r.ate.slice(0, 10))}.`);
-    } else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
-    else if (r.motivo === 'ja_tem_plus') pronto('plus');
+    if ('ate' in r) pronto('presente'); else if (r.motivo === 'sem_rede') aviso('Não deu para abrir o presente agora. Confira a internet e tente de novo.');
+    else if (r.motivo === 'ja_tem_plus') pronto('presente');
     else {
       setSemPresente(true);
       aviso('O presente desta casa já foi usado. Dá para assinar aqui embaixo.');
@@ -430,12 +503,12 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     const r = await lojaRestaurar();
     setEnviando(null);
     if (!r.ok) return aviso(r.erro || 'Não deu para falar com a loja.');
-    const n = nivelDaLoja(r.ativos);
-    n === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto(n);
+    nivelDaLoja(r.ativos, r.assinaturas) === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto('restaurar');
   };
   const moradores = dados.membros.length;
   const nomes = dados.membros.map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
   const atual = plano === 'plus',
+    noPresente = atual && soNoPresente(eu ?? '', dados.perfil.planos),
     p = pacoteDe(pacotes, per, tipo),
     /* o produto da loja com dias grátis próprios (a loja decide): só muda a frase da renovação */
     testeDaLoja = !!loja && !!p && temTeste(p),
@@ -444,11 +517,81 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
   /* os exemplos com os nomes da casa quando são dois; sozinho ou com mais, a Bia e o Rafa dos prints */
   const [a, b] = nomes.length === 2 ? nomes : ['Bia', 'Rafa'];
   /* o título com a casa da pessoa (plano do Plus, 06/12/2026): o resultado é dela, não de um app qualquer */
-  const titulo =
-    nomes.length === 2 ? `A casa de ${nomes[0]} e ${nomes[1]} no automático` : nomes.length > 2 ? 'A casa de vocês no automático' : 'A sua vida no automático';
+  /* o título começa pelo dinheiro (print v4): a Finanças é a base do Plus */
+  const titulo = 'O dinheiro com plano. A casa no automático.';
+  const Dinheiro = useContext(BlocoDoDinheiro);
+  /* a porta: com a prévia de verdade, ela abre a página; sem ela, o exemplo da porta sobe (o do dinheiro já é o bloco do alto) */
+  const exemploDoAlto = previa ? null : (EXEMPLO_DA_PORTA[portaDoPlus(motivo)] ?? null);
+  const outros = dados.membros.filter(m => m.user_id !== eu).map(m => m.display_name.trim().split(/\s+/)[0]).filter(Boolean);
+  const porPessoa = brl(PLAN_MONEY.plus.ano / 12 / Math.max(2, moradores));
+  const mensagem = mensagemDaCasa({ para: outros, porPessoaMes: porPessoa, presenteLivre: livre, dias: PRESENTE_DIAS, link: LINK_DO_PLUS });
+  const mandar = async (zap: boolean) => {
+    medir('plan_want', { v: zap ? 'combinar-zap' : 'combinar' });
+    const url = `whatsapp://send?text=${encodeURIComponent(mensagem)}`;
+    if (zap && Platform.OS !== 'web' && (await Linking.canOpenURL(url).catch(() => false))) return void Linking.openURL(url);
+    if (zap && Platform.OS === 'web') return void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(mensagem)}`);
+    Share.share({ message: mensagem }).catch(() => {});
+  };
+
+  if (combinar)
+    return {
+      conteudo: (
+        <View style={s.tudo}>
+          <LinkSeda titulo="‹ Voltar ao Homya Plus" onPress={() => setCombinar(false)} />
+          <View style={s.alto}>
+            <Text style={[s.secao, { color: cores.texto }]} accessibilityRole="header">
+              Combinar com a casa
+            </Text>
+            <Text style={[s.sub, { color: cores['texto-suave'] }]}>
+              {`O Plus Casa vale para todo mundo que mora com você. Mande ${outros.length === 1 ? `para ${outros[0]}` : 'para a casa'} e dividam:`}
+            </Text>
+          </View>
+          <CartaoVidro>
+            <Text style={[s.frase, { color: cores.texto }]}>{mensagem}</Text>
+          </CartaoVidro>
+          <CartaoVidro>
+            {(
+              [
+                ['Plus Casa no anual', brl(PLAN_MONEY.plus.ano)],
+                [`Dividido por ${Math.max(2, moradores)}`, `${brl(PLAN_MONEY.plus.ano / Math.max(2, moradores))} cada`],
+                ['Por mês, para cada um', porPessoa],
+              ] as const
+            ).map(([k, v], i) => (
+              <View key={k}>
+                {i ? <DivisorSeda /> : null}
+                <View style={[s.linhaValor, s.linhaPreco]}>
+                  <Text style={[s.item, { color: cores.texto }]}>{k}</Text>
+                  <Text style={[s.item, { color: i === 2 ? cores.ok : cores.texto, fontFamily: FONTE.semi }]}>{v}</Text>
+                </View>
+              </View>
+            ))}
+          </CartaoVidro>
+          <Text style={[s.nota, { color: cores['texto-suave'] }]}>Quem assina paga pela loja; a divisão é combinada entre vocês. O Homya não cobra de ninguém além de quem assinou.</Text>
+        </View>
+      ),
+      barra: (
+        <View style={s.barra}>
+          <BotaoSeda titulo="Mandar no WhatsApp" onPress={() => void mandar(true)} />
+          <BotaoSeda titulo="Outro jeito de mandar" contorno onPress={() => void mandar(false)} />
+        </View>
+      ),
+    };
 
   const conteudo = (
     <View style={s.tudo}>
+      {/* o que a pessoa tocou, com a prévia de verdade (os dados dela), antes de tudo (DEC-M-163) */}
+      {previa && tocou ? (
+        <View style={s.alto}>
+          <Text style={[s.rotuloTocou, { color: cores.marca }]}>VOCÊ TOCOU EM</Text>
+          <Text style={[s.secao, { color: cores.texto }]}>{tocou}</Text>
+          <Text style={[s.sub, { color: cores['texto-suave'] }]}>Já está calculado com os seus dados:</Text>
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+            <CartaoVidro>
+              <View style={s.previa}>{previa}</View>
+            </CartaoVidro>
+          </View>
+        </View>
+      ) : null}
       <View style={s.alto}>
         <Text style={[s.chamada, { color: cores.texto }]} accessibilityRole="header">
           {titulo}
@@ -458,11 +601,14 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
         <Text style={[s.sub, { color: cores['texto-suave'] }]}>
           {atual
             ? `Você está no ${PLAN_NAME.plus}. Tudo isto já é da sua casa:`
-            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}. Veja como fica na sua casa:`}
+            : `No Grátis, ${moradores > 1 ? 'vocês anotam e organizam' : 'você anota e organiza'}. No Plus, o Homya monta o plano do dinheiro e faz o trabalho chato por ${moradores > 1 ? 'vocês' : 'você'}:`}
         </Text>
       </View>
 
-      <Exemplos a={a} b={b} />
+      {/* o dinheiro primeiro, com os números da pessoa (ou o exemplo), e o que ela perde no Grátis */}
+      {Dinheiro ? <Dinheiro atual={atual} /> : null}
+
+      <Exemplos a={a} b={b} primeiro={exemploDoAlto} />
 
       <SecaoSeda titulo="Grátis ou Plus">
         <CartaoVidro>
@@ -530,10 +676,13 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
               sel = tipo === t,
               pac = pacoteDe(pacotes, per, t),
               porMes = per === 'ano' ? v / 12 : v,
+              /* o preço por dia e a âncora verdadeira do anual (o mesmo ano pago mês a mês), DEC-M-164: só neste cartão */
+              dia = `Dá ${brl(porDia(v, per))} por dia${t === 'plus' ? ' para a casa toda' : ''}.`,
+              entrada = per === 'ano' ? precoDeEntrada(pac) : null,
               detalhe =
                 t === 'plus'
-                  ? `${moradores > 1 ? `${brl(porMes / moradores)} por pessoa por mês, com ${moradores}.` : `${brl(porMes)} por mês.`} Até 6 pessoas.`
-                  : `${brl(porMes)} por mês, para quem mora sozinho.`;
+                  ? `${dia} ${moradores > 1 ? `${brl(porMes / moradores)} por pessoa por mês, com ${moradores}.` : ''} Até 6 pessoas.`.replace('  ', ' ')
+                  : `${dia} Para quem mora sozinho.`;
             return (
               <Pressable
                 key={t}
@@ -552,18 +701,20 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
                   </View>
                 ) : null}
                 <Text style={[s.nome, { color: cores.texto }]}>{NOME_DO_TIPO[t]}</Text>
+                {per === 'ano' ? <Text style={[s.riscado, { color: cores['texto-suave'] }]}>{brl(anoNoMensal(PLAN_MONEY[t].mes))}</Text> : null}
                 <Text style={[s.preco, { color: cores.texto }]}>
                   {precoDaLoja(pac, brl(v))}
                   <Text style={[s.per, { color: cores['texto-suave'] }]}>{per === 'ano' ? '/ano' : '/mês'}</Text>
                 </Text>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{detalhe}</Text>
+                {entrada ? <Text style={[s.detalhe, { color: cores.ok }]}>{`1º ano por ${entrada} para quem assina pela primeira vez.`}</Text> : null}
               </Pressable>
             );
           })}
         </View>
         {atual ? (
           <View style={s.ja}>
-            <Pilula tom="ok">Você já tem o Plus</Pilula>
+            <Pilula tom="ok">{noPresente ? 'Você está no presente de 14 dias' : 'Você já tem o Plus'}</Pilula>
           </View>
         ) : null}
       </View>
@@ -579,6 +730,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
               {plano !== 'free' ? <LinkSeda titulo="Gerenciar assinatura" onPress={lojaGerenciar} /> : null}
             </View>
           </>
+        ) : Platform.OS === 'web' ? (
+          /* no site não se compra: a assinatura é feita no celular e vale aqui pelo login (P0 da avaliação, 12/12/2026) */
+          <Text style={[s.renova, { color: cores['texto-suave'] }]}>{FRASE_ASSINAR_NO_APP}</Text>
         ) : null}
         <View style={s.links}>
           <LinkSeda titulo="Termos" onPress={abrirTermos} />
@@ -588,8 +742,9 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
     </View>
   );
 
-  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa */
-  const barra = atual ? null : (
+  /* a faixa fixa: o presente enquanto a casa não usou; depois, assinar pela loja. Quem já tem o Plus não vê faixa, menos quem está
+     no presente: esse já pode assinar (Gus 12/12/2026) */
+  const barra = atual && !noPresente ? null : (
     <View style={s.barra}>
       <BotaoSeda
         titulo={livre ? `Começar ${PRESENTE_DIAS} dias de presente` : `Assinar o Plus ${NOME_DO_TIPO[tipo]}`}
@@ -597,10 +752,12 @@ export function usePlanos({ ativo = true, motivo, aoFim }: { ativo?: boolean; mo
         disabled={!!enviando}
         onPress={livre ? presente : assinar}
       />
+      {/* "Combinar com a casa" (DEC-M-165): o Plus Casa vale para todos, então quem mora junto pode dividir */}
+      {moradores > 1 && !atual ? <BotaoSeda titulo="Combinar com a casa" contorno onPress={() => setCombinar(true)} /> : null}
       <Text style={[s.barraNota, { color: cores['texto-suave'] }]}>
         {livre
           ? `Sem cartão · depois, a partir de ${brl(aPartirDe())} por mês`
-          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · cancele quando quiser`}
+          : `${precoDaLoja(p, brl(PLAN_MONEY[tipo][per]))} por ${per === 'ano' ? 'ano' : 'mês'} · ${noPresente ? 'começa já, no lugar do presente' : 'cancele quando quiser'}`}
       </Text>
     </View>
   );
@@ -617,6 +774,10 @@ export function FaixaFixa({ children }: { children: ReactNode }) {
 
 const s = StyleSheet.create({
   tudo: { gap: ESPACO_SEDA[8], paddingBottom: ESPACO_SEDA[4] },
+  secao: { fontSize: tam(22), lineHeight: tam(28), fontFamily: FONTE.semi },
+  previa: { maxHeight: tam(360), overflow: 'hidden' },
+  rotuloTocou: { fontSize: tam(12), letterSpacing: tam(1.4), fontFamily: FONTE.semi },
+  riscado: { fontSize: tam(13), fontFamily: FONTE.regular, textDecorationLine: 'line-through' },
   alto: { gap: ESPACO_SEDA[3], paddingTop: ESPACO_SEDA[2] },
   chamada: { fontSize: tam(32), lineHeight: tam(38), letterSpacing: -tam(0.9), fontFamily: FONTE.leve },
   motivo: { fontSize: tam(16), lineHeight: tam(22), fontFamily: FONTE.media },

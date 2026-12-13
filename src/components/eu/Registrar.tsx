@@ -289,7 +289,7 @@ function Agua({ g, c }: Props) {
       {/* o de hoje já está na capa logo acima: o número só aparece para outro dia */}
       {dia === c.hoje ? <View className="h-2" /> : (
         <Texto estilo="detalhe" tom="suave" className="mb-3 text-center">
-          {`${ml(cur)} de ${ml(T)}`}
+          {`${Math.round(cur / copo)} de ${Math.max(1, Math.round(T / copo))} copos`}
         </Texto>
       )}
       <View className="flex-row gap-2">
@@ -468,7 +468,7 @@ function Corrida({ g, c }: Props) {
         <View className="flex-1">
           <Campo
             rotulo="Tempo (opcional)"
-            placeholder="32:30"
+            placeholder="ex.: 32 min"
             value={t}
             onChangeText={x => (setT(x), setErro(null))}
             mascara="tempo"
@@ -654,8 +654,8 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
             <Texto estilo="detalhe" tom="suave" className="w-20 text-center">
               kg
             </Texto>
-            <Texto estilo="detalhe" tom="suave" className="w-16 text-center">
-              Repet.
+            <Texto estilo="detalhe" tom="suave" className="w-16 text-center" numberOfLines={1} adjustsFontSizeToFit>
+              Repetições
             </Texto>
           </View>
           {linhas.map((y, i) => {

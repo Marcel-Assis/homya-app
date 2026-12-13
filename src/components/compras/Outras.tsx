@@ -3,17 +3,18 @@
    Cada lista é uma página (/compras/lista/[k], Gus 25/10), com Lista · Comprados: o que foi comprado é o acompanhamento
    (livre no mês; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
+import { AbasSeda, Barras, Botao, Campo, Capa, ChaveQuemVe, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Texto, Troca, useAberta, useAviso, Vazio } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
 import { gastoDaLista, lerValor, nomeDaLista, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
+import { abrirLink, linkSeguro } from '@/lib/abrirLink';
 import { brl, curto, hojeStr } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -69,7 +70,7 @@ export function ListaOutra({ lista }: { lista: string }) {
 
       {comprados.length ? (
         <View className="mb-5">
-          <Segmentado
+          <AbasSeda
             rotulo="Mostrar"
             opcoes={[
               ['lista', 'Lista'],
@@ -233,7 +234,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
         erro={erro}
       />
       <Campo rotulo="Link da loja, se tiver" value={link} onChangeText={setLink} keyboardType="url" autoCapitalize="none" placeholder="Cole o link" />
-      {item.link ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void Linking.openURL(item.link!)} /> : null}
+      {linkSeguro(item.link) ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void abrirLink(item.link)} /> : null}
       <Grupo nota={rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'}>
         <Escolha
           titulo="Repetir"
@@ -257,7 +258,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
         {minha ? <QuemVe titulo={`Quem vê a lista ${item.list}`} soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} /> : null}
       </Grupo>
       <Botao
-        titulo="Excluir"
+        titulo="Excluir item"
         tipo="perigo"
         onPress={() => {
           atual.current.fora = true;
@@ -281,7 +282,6 @@ export function JanelaNovaLista({ aberta, aoFechar, aoCriar, soEu, nome }: { abe
 
 /* aberta pelo Eu (Minhas listas), já vem em Só eu */
 function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (lista: string) => void; soEu?: boolean; nome?: string }) {
-  const lin = useAberta();
   const { dados } = useDados();
   const { anotarOutro } = useCompras();
   const aviso = useAviso();
@@ -304,6 +304,8 @@ function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (li
   };
   return (
     <>
+      {/* Quem vê no alto (DEC-M-124) */}
+      {dados.membros.length > 1 ? <ChaveQuemVe rotulo="Quem vê a lista" soEu={soEu} aoMudar={setSoEu} /> : null}
       <Campo
         rotulo="Nome da lista"
         value={lista}
@@ -322,14 +324,7 @@ function NovaLista({ aoCriar, soEu: inicial = false, nome = '' }: { aoCriar: (li
         onSubmitEditing={criar}
         erro={erros.item}
       />
-      {dados.membros.length > 1 ? (
-        <>
-          <Grupo>
-            <QuemVe titulo="Quem vê a lista" soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-          </Grupo>
-        </>
-      ) : null}
-      <Botao titulo="Criar lista" onPress={criar} />
+      <Botao titulo="Criar" onPress={criar} />
     </>
   );
 }

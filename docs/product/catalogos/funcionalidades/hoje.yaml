@@ -10,7 +10,54 @@ funcionalidades:
     arquivos: ["src/app/(abas)/index.tsx"]
     simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
     integracoes: [I34]
-    regras_estado: nos-filhos
+    regras:
+    - regra: 'O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar).'
+      evidencia: src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje
+    - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; a linha "Amanhã: os nomes" abre no lugar e fica no alto aberta, como a das feitas.'
+      evidencia: src/dados/regras/amanha.ts#montarAmanha
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: hoje.voltartododia
+    nome: Desde ontem na casa e Fechar o dia
+    aliases: [a casa se mexendo, fechar o dia, novidades da casa, dia fechado, voltar todo dia]
+    descricao: 'Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DEC-M-127 e DEC-M-128). Abaixo do cartão Seu dia, uma linha só com o que a casa fez desde a última vez que a pessoa viu ("Ana pagou Luz e Léo comprou leite"); o toque abre a lista e, ao fechar, a linha some até ter novidade. Depois das 20h, quando sobrou algo, o cartão ganha o botão Fechar o dia: a folha mostra o que sobrou com o check e "Amanhã"; fechar passa as tarefas que ficaram para amanhã e o cartão vira "Dia fechado" com as barras completas e a frase da evolução. O que é de amanhã não se marca no Hoje (Gus, 12/12/2026), só abre.'
+    onde: aba Hoje (/), abaixo do cartão Seu dia; o aviso da noite abre a folha (/?fechar=…)
+    arquivos: [src/components/hoje/VoltarTodoDia.tsx, src/dados/regras/voltar.ts, supabase/migrations/20261212220000_v225_voltar_todo_dia.sql]
+    simbolos: [src/components/hoje/VoltarTodoDia.tsx#LinhaDaCasa, src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia, src/dados/regras/voltar.ts#novidadesDaCasa, src/dados/regras/voltar.ts#linhaDasNovidades, src/dados/regras/voltar.ts#contaDaPessoa, src/dados/regras/voltar.ts#sobrouDoDia, src/dados/regras/voltar.ts#mostrarFechar, src/dados/regras/voltar.ts#diaFechado, src/dados/regras/voltar.ts#hojeContraSemanaPassada]
+    testes: [__tests__/voltar.test.ts]
+    regras:
+    - regra: 'A linha mostra o que os outros moradores fizeram depois da última vez vista (guardada no aparelho; a primeira vez, as últimas 24 horas). Com "O que a casa faz" em "Só o que tem a ver comigo" (o padrão): a conta que a pessoa vê (a mesma regra dos avisos), a compra com item que ela pôs na lista e a tarefa dela ou que ela criou; "Tudo" mostra tudo; "Nada" esconde a linha.'
+      evidencia: src/dados/regras/voltar.ts#novidadesDaCasa
+    - regra: 'O botão Fechar o dia aparece das 20h ao fim do dia, quando sobrou algo para marcar e o dia ainda não foi fechado. O que sobra: tarefa, tarefa com tarefas dentro, conta, etapa e refeição (compromisso e hábito não).'
+      evidencia: src/dados/regras/voltar.ts#mostrarFechar
+    - regra: 'Fechar grava o dia (close_day, v225: feitas e quantas foram para amanhã), passa as tarefas sem marcar para amanhã (a repetição fica) e deixa contas, etapas e refeições como estão.'
+      evidencia: src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia
+    - regra: 'A folha usa a mesma contagem ("3 de 6 feitas"), a mesma barra e o mesmo botão Amanhã do cartão Seu dia. A conta que pede a janela de pagar fecha a folha antes (uma janela de cada vez); o que já foi para amanhã nesse dia continua contado ao voltar à folha.'
+      evidencia: src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: hoje.resumodasemana
+    nome: Resumo da semana e do mês
+    aliases: [recap, retrospectiva, resumo do mês, resumo semanal]
+    descricao: 'O desenho aprovado pelo Gus na estratégia comercial (C-06, 11/12/2026: telas tipo story, cada uma compartilhável, a Mya da pessoa narrando, a Liga e a ideia da Mya só para a pessoa), montado por regra fixa, sem pedido de IA (P2 da avaliação crítica, 12/12/2026). Mais dados da casa em cada tela (Gus, 12/12/2026 07:34: "tem muito espaço vazio, quero trazer mais dados"). O cartão aparece no Hoje no domingo e na segunda (semana) e do dia 1 ao 3 (mês); some depois de visto ou dispensado. É análise: do Plus; no Grátis, o cartão mostra os números da casa e leva ao Plus.'
+    onde: cartão no Hoje (/), abre as telas por cima
+    arquivos: [src/components/hoje/Resumo.tsx, src/dados/regras/resumo.ts]
+    simbolos: [src/components/hoje/Resumo.tsx#CartaoDoResumo, src/components/hoje/Resumo.tsx#TelasDoResumo, src/components/hoje/Resumo.tsx#useResumo, src/components/hoje/Resumo.tsx#previaDoGratis, src/dados/regras/resumo.ts#montarResumo, src/dados/regras/resumo.ts#resumoDeHoje, src/dados/regras/resumo.ts#periodoDoResumo, src/dados/regras/resumo.ts#ideiaDoResumo, src/dados/regras/resumo.ts#ligaNoResumo, src/dados/regras/resumo.ts#textoParaCompartilhar]
+    testes: [__tests__/resumo.test.ts]
+    regras:
+    - regra: 'A semana vai de segunda a domingo: no domingo, a que termina hoje; na segunda, a que fechou. O mês é o que passou.'
+      evidencia: src/dados/regras/resumo.ts#periodoDoResumo
+    - regra: 'Em dia = tarefas da casa feitas no prazo sobre feitas mais as que ficaram para trás no período; o "só eu" nunca entra. Comparação com o período de antes, o dia mais cheio e as tarefas por dia (ou por semana, no mês).'
+      evidencia: src/dados/regras/resumo.ts#emDiaNoPeriodo
+    - regra: 'Quem fez o quê: por pessoa (feitas, no prazo, contas pagas e a tarefa que mais fez) e as 3 mais feitas. "Quase meio a meio" quando a diferença é de até 20% do total.'
+      evidencia: src/dados/regras/resumo.ts#quemFezNoPeriodo
+    - regra: 'Contas: as da casa que venceram no período, uma a uma, com quem pagou e se foi até o vencimento. Mercado: idas, itens, mercados e os mais comprados. Nada em reais nas telas que saem do app.'
+      evidencia: src/dados/regras/resumo.ts#contasNoPeriodo
+    - regra: 'A ideia (só a pessoa vê): a tarefa semanal que atrasou 2 vezes passa para o dia seguinte da semana (Aplicar, com Desfazer); senão a conta sem dono; senão a tarefa sempre com a mesma pessoa. Na mesma tela, quanto saiu em contas e no mercado, em reais.'
+      evidencia: src/dados/regras/resumo.ts#ideiaDoResumo
+    - regra: 'Compartilhar esta tela: a imagem da tela no celular (react-native-view-shot e expo-sharing); sem a imagem, vai o texto.'
+      evidencia: src/components/hoje/Resumo.tsx#TelasDoResumo
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.proxima
     nome: Capa Próxima

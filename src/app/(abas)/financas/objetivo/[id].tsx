@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, CreditCard, PiggyBank, Plus, Target } from 'lucide-react-native';
 
-import { Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Segmentado, Texto, Troca, Vazio } from '@/components/ui';
+import { AbasSeda, Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Texto, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -50,7 +50,8 @@ function PaginaObjetivo() {
     dono = g.created_by === eu;
   const r = ritmo(g, P, hoje);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const pct = Math.round(P.pct * 100);
+  /* para baixo, como na lista de Objetivos e na porta de Finanças (23,75% era 24% aqui e 23% lá) */
+  const pct = Math.floor(P.pct * 100);
   const capa = {
     rotulo: divida ? 'Pago até agora' : 'Juntado até agora',
     numero: brl(P.tem),
@@ -91,7 +92,7 @@ function PaginaObjetivo() {
         </View>
       ) : null}
       <View className="mb-5">
-        <Segmentado<Secao>
+        <AbasSeda<Secao>
           rotulo="O que ver"
           opcoes={[
             ['guardar', divida ? 'Pagar' : 'Guardar'],

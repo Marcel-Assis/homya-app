@@ -139,7 +139,7 @@ function Item({
       <>
         <Fichas rotulo="Seção do mercado" opcoes={SECOES.map(x => [x.id, x.nome] as [string, string])} valor={s.id} aoTocar={id => escolherSecao(titulo || item.title, id)} className="mb-4" />
         <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-          A lista e o Modo mercado ficam na ordem das seções. A escolha vale para a casa toda.
+          A lista e a compra no mercado seguem a ordem das seções. A escolha vale para a casa toda.
         </Texto>
         <Botao titulo="Pronto" onPress={() => setPg('inicio')} />
       </>
@@ -179,7 +179,7 @@ function Item({
           <Linha icone={Plus} titulo="Anotar um preço que você viu" aoTocar={() => setPg('preco')} />
         </Grupo>
       ) : null}
-      <Rotulo>Mais opções</Rotulo>
+      <Rotulo>Mais detalhes</Rotulo>
       <Grupo>
         <Linha icone={Repeat} titulo="Repetir na lista" valor={outro.trim() ? nomeRepetirLista(parseInt(outro, 10) || null) : nomeRepetirLista(rep)} aoTocar={() => setPg('repetir')} />
         <Linha icone={Store} titulo="Seção do mercado" valor={s.nome} aoTocar={() => setPg('secao')} />
@@ -187,7 +187,7 @@ function Item({
       </Grupo>
       <Erro frase={erro.dias} />
       <Botao
-        titulo="Excluir"
+        titulo="Excluir item"
         tipo="perigo"
         onPress={() => {
           salvar.current = () => true;

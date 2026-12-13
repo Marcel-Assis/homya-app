@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, ChaveQuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo as FormObjetivoT, useDinheiro } from '@/dados/dinheiro';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { FRASE_HABITOS } from '@/components/eu/Plus';
@@ -144,7 +144,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
           <Texto estilo="detalhe" tom="suave">{` de ${brl(P.alvo)}`}</Texto>
         </Texto>
         <View className="my-3">
-          <Barra pct={P.pct} rotulo={`${Math.round(P.pct * 100)}% de ${brl(P.alvo)}`} />
+          <Barra pct={P.pct} rotulo={`${Math.floor(P.pct * 100)}% de ${brl(P.alvo)}`} />
         </View>
         <Texto estilo="detalhe" tom={P.pct >= 1 ? 'feito' : r?.estado === 'atrasado' ? 'atrasado' : r?.estado === 'atencao' ? 'atencao' : 'suave'}>
           {frase}
@@ -201,7 +201,7 @@ export function Lancamentos({ g, log, rotulo, nota }: { g: Objetivo; log: Vez[];
           <View className="flex-1">
             <Texto>{o}</Texto>
             <Texto estilo="detalhe" tom="suave">
-              {[nome(x.uid), curto(x.dia)].filter(Boolean).join(' · ')}
+              {[nome(x.uid), curto(x.dia), x.repetida ? 'igual à parcela paga, não soma de novo' : ''].filter(Boolean).join(' · ')}
             </Texto>
           </View>
           <Texto estilo="detalhe" tom={x.v < 0 ? 'suave' : 'normal'}>{`${x.v < 0 ? '− ' : '+ '}${brl(Math.abs(x.v))}`}</Texto>
@@ -396,6 +396,10 @@ export function FormObjetivo({
 
   return (
     <View>
+      {/* Quem vê no alto (DEC-M-124) */}
+      {casa && (!g || g.created_by === eu) ? (
+        <ChaveQuemVe soEu={soEu} aoMudar={setSoEu} notaCasa="Todos da casa veem e podem anotar o que puseram." notaEu="Ninguém mais da casa vê este objetivo." />
+      ) : null}
       <Campo
         rotulo="Nome"
         value={titulo}
@@ -482,13 +486,7 @@ export function FormObjetivo({
         </Grupo>
       ) : null}
 
-      {casa && (!g || g.created_by === eu) ? (
-        <Grupo nota={soEu ? 'Ninguém mais da casa vê este objetivo.' : 'Todos da casa veem e podem anotar o que puseram.'}>
-          <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-        </Grupo>
-      ) : null}
-
-      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Criar objetivo'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Criar'} onPress={salvar} />
       {g ? (
         <Botao
           titulo="Excluir objetivo"

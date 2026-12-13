@@ -27,6 +27,9 @@ import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
 import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
 import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
+import { useDuplas, useResumosDaDupla } from '@/dados/duplas';
+import { duplaDoHabito, lados } from '@/dados/regras/habitos/dupla';
+import { CartaoDupla, ComoVocesEstao, DiaADia, LinhaFazerJunto, SairDaDupla } from '@/components/eu/Dupla';
 import { duracao, fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { balancoDoDia, diarioDoBalanco, mediasDoBalanco } from '@/dados/regras/habitos/energia';
 import { progresso } from '@/dados/regras/habitos/progresso';
@@ -38,7 +41,8 @@ import { porItem } from '@/lib/porItem';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const diaDe = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
-const peso = (kg: number) => (kg >= 1000 ? `${fmt(Math.round(kg / 100) / 10)} t` : `${fmt(Math.round(kg))} kg`);
+/* sempre em kg (era "3,4 t"; pente fino de UX, Gus 13/12/2026: a mesma medida em todo lugar) */
+const peso = (kg: number) => `${fmt(Math.round(kg))} kg`;
 const nf = (v: number) => Math.round(v).toLocaleString('pt-BR');
 
 type Secao = 'hoje' | 'meio' | 'evolucao';
@@ -47,6 +51,8 @@ function PaginaHabito() {
   const { id, de } = useLocalSearchParams<{ id: string; de?: string }>();
   const router = useRouter();
   const { ctx } = useHabitos();
+  const { duplas } = useDuplas();
+  useResumosDaDupla();
   const travas = useTravas();
   const [sec, setSec] = useState<Secao>('hoje');
   const [editar, setEditar] = useState<'editar' | 'pausar' | null>(null);
@@ -63,6 +69,9 @@ function PaginaHabito() {
       </Tela>
     );
   const P = progresso(g, ctx);
+  /* feito junto com alguém da casa (DEC-M-121): o cartão da dupla fica no lugar da capa */
+  const dupla = duplaDoHabito(g, duplas);
+  const juntos = dupla?.status === 'active' && ctx.membros.some(m => m.user_id === lados(dupla, ctx.eu).outro) ? dupla : null;
   const seq = sequencia(g, ctx).n;
   const per = String(g.period || 'week');
   const editarBtn =
@@ -93,7 +102,8 @@ function PaginaHabito() {
   );
   /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
-  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
+  /* a dieta conta as refeições da semana na capa ("19 de 28 refeições na semana"), mesmo com o período do dia */
+  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' && g.kind !== 'diet' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
   /* o jejum em andamento: o anel é o desse jejum (as horas), não os dias da semana (Codex, #364) */
   let pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
   /* o sono (DEC-M-063): "0 de 7 noites, faltam 7" numa quarta, ao lado de "média 7h06", se contradizia. A capa mostra a média
@@ -117,7 +127,7 @@ function PaginaHabito() {
         <AbasSeda
           rotulo="Seções do hábito"
           opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Registrar'],
+            ['hoje', 'Registrar'],
             ['meio', meio],
             ['evolucao', 'Evolução'],
           ]}
@@ -127,6 +137,8 @@ function PaginaHabito() {
       </View>
       {/* a capa na Seda (varredura, Gus 04/12: "espaço desnecessário"): o número à esquerda e o anel do quanto falta à direita,
           sem repetir o que o número já diz ("de 365" e "faltam 345 para 365 dias"; "Hoje" e "hoje"); o recorde do parar entra aqui */}
+      {juntos ? <CartaoDupla g={g} c={ctx} d={juntos} aoAnotar={() => setSec('hoje')} /> : null}
+      {juntos ? null : (
       <CartaoVidro estilo={{ marginBottom: tam(16) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: tam(16) }}>
           <View style={{ flex: 1 }}>
@@ -145,11 +157,15 @@ function PaginaHabito() {
           {P.alvo > 0 && g.kind !== 'number' ? <Anel pct={pctCapa} meio={`${Math.min(100, Math.round(pctCapa * 100))}%`} rotulo={`${rotuloCapa}: ${Math.round(pctCapa * 100)}%`} tamanho={tam(64)} /> : null}
         </View>
       </CartaoVidro>
+      )}
+      {juntos || dupla?.partner === ctx.eu ? null : <LinhaFazerJunto g={g} c={ctx} />}
 
       {sec === 'hoje' ? (
         <View>
           {ver(['registrar'], { aoExercicio: g.kind === 'gym' ? abrirEx : undefined, ...(g.kind === 'diet' ? { parte: 'hoje' as const } : {}) })}
           {g.kind === 'gym' ? <NumerosDoTreino g={g} c={ctx} /> : null}
+          {juntos ? <DiaADia g={g} c={ctx} d={juntos} /> : null}
+          {dupla && (juntos || dupla.created_by === ctx.eu) ? <SairDaDupla c={ctx} d={dupla} /> : null}
           {/* zona 7: o raro, no fim do que se faz */}
           {ver(['acoes'])}
         </View>
@@ -174,7 +190,10 @@ function PaginaHabito() {
           <Historico g={g} c={ctx} ver={ver} />
         )
       ) : (
-        <Evolucao g={g} c={ctx} ver={ver} abrirEx={abrirEx} />
+        <View>
+          {juntos ? <ComoVocesEstao g={g} c={ctx} d={juntos} /> : null}
+          <Evolucao g={g} c={ctx} ver={ver} abrirEx={abrirEx} />
+        </View>
       )}
 
       {editar ? <JanelaHabito alvo={{ id: g.id }} inicio={editar} aoFechar={() => setEditar(null)} /> : null}
@@ -259,7 +278,7 @@ function Sessoes({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
   T.filter(x => !desde || x.dia >= desde).forEach(x => porDia.set(x.dia, [...(porDia.get(x.dia) ?? []), x]));
   const dias = [...porDia.keys()].sort().reverse();
   const antigos = desde ? new Set(T.filter(x => x.dia < desde).map(x => x.dia)).size : 0;
-  if (!dias.length && !antigos) return <Vazio icone={Target} titulo="Nenhum treino ainda" texto="Anote as séries em Treino: cada dia aparece aqui." />;
+  if (!dias.length && !antigos) return <Vazio icone={Target} titulo="Nenhum treino ainda" texto="Anote as séries em Registrar: cada dia aparece aqui." />;
   return (
     <View>
       {dias.map(d => {
