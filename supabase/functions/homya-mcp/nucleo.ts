@@ -189,6 +189,7 @@ const ALVOS: Record<string, Alvo> = {
   habito_id: { tabela: "goals", coluna: "title", rotulo: "hábito ou meta", filtro: (q, c) => q.eq("household_id", c.casa).in("status", ["active", "paused"]) },
   filme_id: { tabela: "movies", coluna: "title", rotulo: "filme", filtro: (q, c) => q.eq("household_id", c.casa) },
   receita_id: { tabela: "recipes", coluna: "title", rotulo: "receita", filtro: (q, c) => q.eq("household_id", c.casa) },
+  pet_id: { tabela: "pets", coluna: "name", rotulo: "pet", filtro: (q, c) => q.eq("household_id", c.casa) },
   recado_id: { tabela: "house_posts", coluna: "body", rotulo: "recado", filtro: (q, c) => q.eq("household_id", c.casa) },
   memoria_id: { tabela: "memory_facts", coluna: "chave", rotulo: "memória", filtro: (q, c) => q.eq("owner_id", c.eu) },
 };

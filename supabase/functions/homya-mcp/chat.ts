@@ -468,6 +468,11 @@ export function resumoDaProposta(nome: string, a: Json, alvo?: string): string {
       case 'apagar_filme': return alvo ? `Excluir${o} de Para assistir` : 'Excluir um filme de Para assistir';
       case 'salvar_receita': return a.receita_id ? `Mudar a receita${o || ''}${Array.isArray(a.itens) ? `: o que vai (${a.itens.length})` : ''}` : `Salvar a receita ${q(a.titulo)}${Array.isArray(a.itens) ? ` (${a.itens.length} itens${Array.isArray(a.passos) && a.passos.length ? `, ${a.passos.length} passos` : ''})` : ''}`;
       case 'por_no_cardapio': return `Pôr ${a.titulo ? q(a.titulo) : alvo ? q(alvo) : 'a receita'} no ${({ almoco: 'almoço', cafe: 'café', lanche: 'lanche' } as Record<string, string>)[String(a.refeicao)] ?? 'jantar'} de ${dm(a.dia)}`;
+      case 'salvar_pet': return a.pet_id ? `Mudar o pet${o}` : `Cadastrar ${q(a.nome)} nos pets${a.cuidados_de_sempre === false ? '' : ', com os lembretes de sempre'}`;
+      case 'criar_cuidado_do_pet': return `Lembrar ${q(a.titulo ?? ({ vacina: 'Vacina', vermifugo: 'Vermífugo', banho: 'Banho', pulga: 'Antipulgas', consulta: 'Consulta', unha: 'Unhas' } as Record<string, string>)[String(a.tipo)] ?? 'o cuidado')}${o ? ' de' + o : ''}${a.dia ? ` em ${dm(a.dia)}` : ''}${a.cada_dias ? `, a cada ${a.cada_dias} dias` : ''}`;
+      case 'cuidado_do_pet_feito': return `Marcar${o ? o : ' o cuidado'} feito${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
+      case 'comprei_racao': return `Contar a ração nova${o ? ' de' + o : ''}${typeof a.valor === 'number' ? ` e anotar ${reais(a.valor)} em Pet` : ''}`;
+      case 'apagar_pet': return alvo ? `Excluir${o} dos pets` : 'Excluir um pet';
       case 'apagar_receita': return alvo ? `Excluir a receita${o}` : 'Excluir uma receita';
       case 'criar_remedio': return `Cadastrar o remédio ${q(a.nome)}${a.dose ? `, ${String(a.dose).slice(0, 30)}` : ''}, às ${Array.isArray(a.horarios) ? a.horarios.filter(x => typeof x === 'string').slice(0, 8).map(horaBr).join(', ') : ''}${a.ate ? `, até ${dm(a.ate)}` : ''}`;
       case 'retomar_remedio': return alvo ? `Voltar a tomar${o}` : 'Voltar a tomar um remédio';

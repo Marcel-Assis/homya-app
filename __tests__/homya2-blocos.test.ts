@@ -15,10 +15,10 @@ import { cfgDe, linhaDoDia, tipoDoDia, hmDe } from '../src/dados/regras/rotina';
 
 const CASA = '11111111-1111-4111-8111-111111111111', EU = '22222222-2222-4222-8222-222222222222';
 const HOJE = '2026-12-03';
-const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_plano', 'ver_precos',
+const LEITURAS = ['buscar', 'ver_anotacoes', 'ver_carro', 'ver_casas', 'ver_contas', 'ver_dia', 'ver_divisao', 'ver_filmes', 'ver_gastos', 'ver_habitos', 'ver_memoria', 'ver_metas', 'ver_mural', 'ver_outras_listas', 'ver_perfil', 'ver_periodo', 'ver_pets', 'ver_plano', 'ver_precos',
   'ver_receitas', 'ver_remedios', 'ver_renda', 'ver_rotina', 'ver_tarefas', 'ver_treino_e_dieta'];
 const DESTRUTIVOS = ['acertar', 'apagar_abastecimento', 'apagar_acerto', 'apagar_anotacao', 'apagar_compra', 'apagar_compromisso', 'apagar_conta', 'apagar_do_mural', 'apagar_entrada', 'apagar_filme', 'apagar_gasto', 'apagar_habito',
-  'apagar_receita', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
+  'apagar_pet', 'apagar_receita', 'apagar_registro', 'apagar_remedio', 'apagar_tarefa', 'desmarcar_conta', 'editar_anotacao', 'editar_compromisso', 'editar_conta', 'editar_entrada', 'editar_gasto', 'editar_habito', 'editar_tarefa', 'esquecer', 'montar_escala', 'mudar_dia_da_rotina', 'mudar_item_compra', 'mudar_plano', 'mudar_renda', 'pagar_conta', 'parar_remedio', 'pausar_dias', 'pausar_habito', 'reabrir_tarefa', 'tirar_da_lista', 'tirar_da_outra_lista'];
 
 describe('catálogo de blocos', () => {
   test('nomes únicos, esquema de objeto e sem campo extra', () => {
