@@ -17,7 +17,7 @@ export const PASSEIOS: Record<AbaDoPasseio, { chave: string; nome: string; passo
       {
         alvo: 'hoje.mya',
         titulo: 'Ou peça para a Mya',
-        texto: 'Toque na Mya e escreva do jeito que você fala: “luz dia 10, metade cada”. Ela cria para você. Quer ela em outro canto? Segure e arraste.',
+        texto: 'Toque aqui e escreva do jeito que você fala: “luz dia 10, metade cada”. A Mya cria para você. Lá no alto, a Mya mostra como ela está.',
       },
       {
         alvo: 'hoje.lista',

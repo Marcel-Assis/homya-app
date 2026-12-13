@@ -1,13 +1,13 @@
 /* O menu da lateral, no computador (Gus 10/12/2026: "faça o homya.app para desktop"; ver src/tema/largura.ts). No lugar do menu
-   de vidro de baixo e dos botões flutuantes: no alto o "homya.", o Criar (o +, botão invertido) e a Mya; depois as 5 abas, com o
+   de vidro de baixo e do +: no alto o "homya." e o Criar (o +, botão invertido); depois as 5 abas, com o
    Hoje primeiro (no celular ele fica no meio por causa do polegar; numa lista de cima para baixo, o começo é o alto). Embaixo, os
-   atalhos do teclado: N abre o Criar e / abre a Mya (fora de um campo de texto).
+   atalhos do teclado: N abre o Criar e / abre a conversa com a Mya (fora de um campo de texto). A Mya e o campo dela ficam no alto
+   da coluna do meio, iguais aos do celular (Gus 13/12/2026, DEC-M-171); antes havia aqui a linha "Falar com a Mya".
    O mouse em cima de uma linha acende o fundo dela, como em todo menu de computador. */
 import { useEffect, useRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { Plus, type LucideIcon } from 'lucide-react-native';
 
-import { Mya } from '@/components/ui/mya';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
 import { LARGURA_DO_MENU_LATERAL, teclaDeAtalho } from '@/tema/largura';
@@ -67,16 +67,6 @@ export function MenuLateral({
             <Text style={[s.criarTexto, { color: cores['acao-texto'] }]}>Criar</Text>
           </Pressable>
         ) : null}
-        <Pressable
-          onPress={aoMya}
-          accessibilityRole="button"
-          accessibilityLabel="Falar com a Mya (atalho /)"
-          style={(e: Estado) => [s.linha, { backgroundColor: fundoDaLinha(false, e), borderColor: cores.borda, borderWidth: 1 }]}>
-          <View style={s.myaLugar} pointerEvents="none">
-            <Mya tamanho={tam(44)} />
-          </View>
-          <Text style={[s.nome, { color: cores.texto }]}>Falar com a Mya</Text>
-        </Pressable>
       </View>
       <View style={s.abas} accessibilityRole="tablist">
         {abas.map(a => {

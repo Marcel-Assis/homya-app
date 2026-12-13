@@ -93,17 +93,17 @@ Estado das regras das 10 funcionalidades: 3 lido-no-codigo, 7 nao-verificado (cr
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (15 arquivos, 3112 linhas)
+## Código (15 arquivos, 3118 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 537 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
+| `src/app/(abas)/index.tsx` | 540 | Hoje, na Homya Seda (Gus, 04/12/2026, DEC-M-020; prints v13 aprovados: | Hoje |
 | `src/components/hoje/Resumo.tsx` | 451 | O resumo da semana (domingo e segunda) e do mês (dia 1 ao 3), no desenho aprovado pelo Gus (C-06, 11/12/2026)… | useResumo, CartaoDoResumo, previaDoGratis, TelasDoResumo |
 | `src/dados/regras/hoje.ts` | 450 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, inicioDaConta, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, … |
 | `src/dados/regras/resumo.ts` | 300 | O resumo da semana (no domingo e na segunda) e do mês (do dia 1 ao 3), sem IA (P2 da avaliação crítica, 12/12… | resumoDeHoje, periodoDoResumo, rotuloDoPeriodo, chaveDoResumo, periodoAnterior, emDiaNoPeriodo, quemFezNoPeriodo, contasNoPeriodo, mercadoNoPeriodo, ligaNoResu… |
-| `src/components/hoje/VoltarTodoDia.tsx` | 214 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
+| `src/components/hoje/VoltarTodoDia.tsx` | 217 | Dar vontade de voltar ao app todo dia, no Hoje (Gus aprovou os prints em 12/12/2026, project-files/voltar-tod… | LinhaDaCasa, FolhaFecharODia |
 | `src/components/hoje/LigarAvisos.tsx` | 185 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/voltar.ts` | 183 | Dar vontade de voltar ao app todo dia (Gus aprovou os prints em 12/12/2026, project-files/voltar-todo-dia; DE… | juntar, contaDaPessoa, novidadesDaCasa, linhaDasNovidades, sobrouDoDia, diaFechado, HORA_DO_FECHAR, mostrarFechar, rotuloDoFechado, diaPassado, hojeContraSeman… |
 | `src/dados/regras/hojeSeda.ts` | 162 | O Hoje na Homya Seda (Gus, 04/12/2026, DEC-M-020, prints v13): | corDoTipo, colunaDaHora, categoriaDoItem, ordemDaAgenda, segmentos, cartaoSeuDia, resumoDaFrase, sugestoesDoHoje, pedeAtencao, separarDoDia, nomesJuntos, rotul… |

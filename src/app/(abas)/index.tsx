@@ -24,8 +24,9 @@ import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { useCardapioDeHoje } from '@/components/compras/Cardapio';
 import { HORA_DA_REFEICAO, juntarComADieta, lugarNaLista, type Prato } from '@/dados/regras/cardapio';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
+import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
-import { pedirFocoNoChat } from '@/dados/focoDoChat';
+import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
 import { PrimeirosPassos, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
@@ -321,7 +322,7 @@ export default function Hoje() {
       contexto={dia.charAt(0).toUpperCase() + dia.slice(1)}
       titulo={`${saudacao()}, ${nome}.`}
       alvoDaMya="hoje.mya"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))) }}>
+      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('index'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}>
       {/* abrindo pela primeira vez, sem nada guardado no aparelho: blocos com a forma da tela (print 21), não um cartão vazio */}
       {abrindo ? <CarregandoSeda frase="Abrindo o seu dia…" /> : (
       <>
@@ -376,6 +377,8 @@ export default function Hoje() {
 
       {/* o que a casa fez desde a última vez que você viu, numa linha só (DEC-M-127) */}
       {comCasa ? <LinhaDaCasa /> : null}
+      {/* de manhã, como a Mya foi dormir ontem (a energia da Mya, DEC-M-172); some ao tocar ou ao meio-dia */}
+      <LinhaOntemDaMya />
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
           saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}

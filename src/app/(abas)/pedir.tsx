@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, t
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { continuaAConversa, soltarCampoDePassagem, tomarFocoDoChat } from '@/dados/focoDoChat';
+import { continuaAConversa, soltarCampoDePassagem, tomarFalaDoChat, tomarFocoDoChat } from '@/dados/focoDoChat';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowUp, Check, ChevronLeft, History, Mic, Square, SquarePen, Trash2 } from 'lucide-react-native';
 
@@ -600,6 +600,7 @@ export default function Pedir() {
       const ultima = msAgora.current[msAgora.current.length - 1];
       if (ultima && !pensandoAgora.current && !continuaAConversa(ultima.em)) novaConversaRef.current();
       if (tomarFocoDoChat()) setQuerFoco(true);
+      if (tomarFalaDoChat()) setQuerFala(true);
       if (eu) lerConsentimentoIA(eu).then(setAceito);
       return () => setEmFoco(false);
     }, [eu]),
@@ -629,6 +630,18 @@ export default function Pedir() {
     );
     return () => clearTimeout(t);
   }, [querFoco, aceito, liberado, semIA, linhaUso?.acabou]);
+  /* veio do microfone do campo da Mya de uma aba (DEC-M-171): o chat abre já ouvindo. Sem a fala no aparelho, sem o ok da IA ou sem
+     pedidos, cai no cursor no campo (como o toque no campo) ou só abre */
+  const [querFala, setQuerFala] = useState(false);
+  const comecarFala = useRef(fala.comecar);
+  comecarFala.current = fala.comecar;
+  useEffect(() => {
+    if (!querFala || aceito === null) return;
+    setQuerFala(false);
+    const podeFalar = liberado && !semIA && aceito && !linhaUso?.acabou;
+    if (podeFalar && fala.disponivel) void comecarFala.current();
+    else setQuerFoco(true);
+  }, [querFala, aceito, liberado, semIA, linhaUso?.acabou, fala.disponivel]);
   const aceitar = async () => {
     if (eu) await aceitarConsentimentoIA(eu);
     setAceito(true);

@@ -98,6 +98,7 @@ export const RPC_TABELAS: Record<string, string[]> = {
   set_evening: [], // fechar o dia: ligado e a hora (v225)
   set_house_feed: ['perfil'], // o que a casa faz: meu, tudo ou nada (v225): a linha do Hoje relê
   close_day: ['perfil'], // fechar o dia (v225): os dias fechados voltam em get_prefs
+  set_mya_day: [], // a energia da Mya do dia (v232): o app guarda a sua e relê get_mya_days sozinho
   set_notify_done: [],
   set_nudges: [],
   set_push_cat: [],

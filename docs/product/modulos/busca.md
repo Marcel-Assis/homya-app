@@ -21,7 +21,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Criar (o +) e Anotar** (`busca`): O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica só na Mya flutuante. O Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
+- **Criar (o +) e Anotar** (`busca`): O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
 
 ### Regras
 

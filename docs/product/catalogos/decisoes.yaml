@@ -1803,7 +1803,7 @@ decisoes:
   modulos:
   - assistente
   - design-system
-  estado: aprovada pelo proprietário
+  estado: substituída pela DEC-M-171 (Gus, 13/12/2026)
   revisar_quando: Se as pessoas não acharem a Mya no alto, ou se ela cobrir botões importantes no lugar padrão.
 - id: DEC-M-099
   quem: Gus
@@ -2329,3 +2329,49 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se a casa pedir o cardápio fora de Compras, ou o prato de hoje virar lembrete com hora.
+- id: DEC-M-171
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Tirar a Mya do canto da tela" (projeto Homya): o Gus pediu às 15:13Z para tirar a Mya do canto ("como um campo de texto no topo"); às 15:28Z gostou da Mya pequena no alto ("mas em vez de abrir o campo abriria o lugar onde verifica o estado dela e personaliza"); às 15:42Z escolheu o "C fino" com "um símbolo de IA na esquerda, como aquela estrelinha (não pode destoar dos outros ícones)"; às 15:52Z pediu o campo também nas páginas, com exemplos "Mya, ..." de cada tela. Prints em project-files/mya-no-topo.'
+  texto: 'A Mya sai do canto (substitui a Mya flutuante e arrastável da DEC-M-073, DEC-M-079 e DEC-M-098). Nas 5 abas, a Mya pequena fica num botão redondo no alto, ao lado do troféu e do sino; mostra o humor do momento e abre Sua Mya (o estado e a aparência). Logo abaixo do título fica o campo da Mya: uma linha fina com a estrelinha da IA à esquerda (do Lucide, no traço dos outros ícones; a Mya não se repete dentro do campo), "Em que a Mya ajuda hoje?" e depois os exemplos da tela chamando a Mya ("Mya, de quem é o lixo hoje?"), e o microfone à direita. O campo rola junto com a tela; o toque abre o chat pronto para escrever e o microfone abre o chat já ouvindo. O mesmo campo fica nas páginas de dentro, com exemplos de cada página (ajustes, perfil, formulários e o modo mercado ficam sem ele). O + continua embaixo à direita. No computador fica igual, no alto da coluna do meio, e o Falar com a Mya sai do menu da lateral (o atalho / continua).'
+  modulos:
+  - assistente
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se as pessoas não acharem a Mya ou o campo, ou se o campo nas páginas atrapalhar a leitura.
+- id: DEC-M-172
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya): pedido às 15:13Z ("um sisteminha de fome da mya, baseado nas tarefas/contas/habitos feitos no dia"), 15:14Z ("nao precisa ser fome mesmo o nome"; "no começo do dia mostraria como ela finalizou o dia anterior"), prints em project-files/energia-mya e ok às 15:21Z ("ok pode seguir entao, a ideia é ter uma área da mya que possa ser conferida e cuidada")'
+  texto: 'A energia da Mya: o que a pessoa faz no dia (tarefa, conta, etapa e refeição do Seu dia; hábito anotado, compra registrada e conta paga antes de vencer) dá energia à SUA Mya. A meta é o que está marcado para hoje, de 1 a 5 (dia sem nada marcado enche com 1; dia lotado enche com 5). A cara dela segue a parte da meta já feita: Sonolenta, Acordou (até a metade), Animada (mais da metade), Radiante (meta feita); das 23h às 5h ela dorme. Nunca fica triste, nunca morre, nunca dá bronca. Cada pessoa tem a sua, ninguém da casa vê a do outro e não há ranking; quem mora sozinho usa igual. De manhã (até o meio-dia) o Hoje mostra como ela foi dormir ontem; o Fechar o dia mostra como ela está. Ao fazer algo, a Mya à vista dá um pulinho (sem aviso por cima do Desfazer). No Grátis tem tudo, com a Mya apagada; a semana inteira da Mya é do Plus (o Grátis vê ontem e hoje, o resto apagado com o convite). Os pontos da Liga seguem fora de vista (DEC-M-035).'
+  modulos:
+  - assistente
+  - gamificacao
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se pedirem a Mya da casa (de todos), outra meta máxima ou avisos da Mya no celular.
+- id: DEC-M-173
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya), Gus às 15:21Z ("a personalizaçao dela estar com a tela muito grande de rolagem, colapsa os elementos por favor")'
+  texto: 'Sua Mya vira a área da Mya: no alto, como ela está hoje (a cara, a barra da energia e o que falta), a semana, o próximo prêmio e "O que dá energia". Embaixo, Personalizar: as Prontas para usar à vista e cada parte (Forma, Olhos, Bochechas, Enfeite, Brilho, Cor do brilho, Quando ela termina, Jeito de se mexer, Jeito de falar) recolhida numa linha com o que está escolhido; abre uma por vez. O cartão Sua Mya dos Ajustes aparece também no Grátis e abre essa área.'
+  modulos:
+  - assistente
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Mya do alto da tela (thread "Tirar a Mya do canto da tela") virar a porta principal da área.
+- id: DEC-M-174
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya): print 2 da proposta (prêmios a cada 5 dias cheios, sem sequência; prêmio do Plus guardado com prévia), ok às 15:21Z'
+  texto: 'Sem sequência: os dias cheios não precisam ser seguidos e perder um dia não zera nada. A cada 5 dias cheios ela ganha uma parte nova: Folhinha (5), Gota (10), Coroa (15, Plus), Olhos de coração (20, Plus), Estrela (25, Plus) e Nuvem (30, Plus). Ficaram de fora as partes das Prontas para usar (o Laço do print segue livre, por estar na Charmosa). A parte de prêmio ainda não ganha aparece trancada com quantos dias faltam; quem já usava uma delas continua com ela. Ao ganhar, uma folha mostra a Mya com a parte nova (Usar agora); no Grátis, a parte do Plus fica guardada, com a prévia real dela usando e o convite. Os dias ficam no banco (v232, mya_days), um por pessoa e dia, por pouco mais de um ano.'
+  modulos:
+  - assistente
+  - gamificacao
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se entrarem partes novas da Mya só para prêmio.

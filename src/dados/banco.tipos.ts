@@ -2198,6 +2198,30 @@ export type Database = {
           },
         ]
       }
+      mya_days: {
+        Row: {
+          day: string
+          done: number
+          goal: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          done?: number
+          goal?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          done?: number
+          goal?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       nfce_falhas: {
         Row: {
           app_version: string | null
@@ -4839,6 +4863,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_mya_days: { Args: never; Returns: Json }
       get_nudges: { Args: never; Returns: boolean }
       get_orders: { Args: never; Returns: Json }
       get_prefs: { Args: never; Returns: Json }
@@ -5346,6 +5371,10 @@ export type Database = {
       }
       set_morning: { Args: { p_on: boolean }; Returns: undefined }
       set_morning_at: { Args: { p_min: number }; Returns: undefined }
+      set_mya_day: {
+        Args: { p_day: string; p_done: number; p_goal: number }
+        Returns: undefined
+      }
       set_notify_done: { Args: { p_on: boolean }; Returns: undefined }
       set_nudges: { Args: { p_on: boolean }; Returns: undefined }
       set_order: {
