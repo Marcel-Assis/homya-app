@@ -2871,6 +2871,10 @@
   }
  },
  "arquivos": {
+  "__tests__/abrir-link.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3399,6 +3403,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pessoal-pente-fino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pessoal-seda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3444,6 +3452,10 @@
    "justificativa": "Teste"
   },
   "__tests__/presente-acabando.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/presente-plus.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4935,6 +4947,12 @@
    "modulo": "perfil",
    "funcionalidades": [
     "habitos.seda"
+   ]
+  },
+  "src/components/eu/FeitoDoPlus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
    ]
   },
   "src/components/eu/FimDoPresente.tsx": {
@@ -6825,6 +6843,12 @@
     "plus.video"
    ]
   },
+  "src/dados/regras/presentePlus.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
   "src/dados/regras/projetos.ts": {
    "modulo": "projetos",
    "funcionalidades": [
@@ -7019,6 +7043,12 @@
     "sync.versao"
    ]
   },
+  "src/lib/abrirLink.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
   "src/lib/caminho.ts": {
    "modulo": "shell",
    "funcionalidades": [
@@ -7175,9 +7205,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 768,
-   "ligados": 490,
-   "justificados": 207,
+   "total": 774,
+   "ligados": 493,
+   "justificados": 210,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }
