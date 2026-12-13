@@ -2,7 +2,7 @@
 
 | | iOS | Android | Web (homya.app) |
 |---|---|---|---|
-| Distribuição | TestFlight / App Store (EAS `producao`) | Play interno (EAS `producao`), APK de teste | Cloudflare Workers, a cada merge na `main` |
+| Distribuição | TestFlight / App Store (EAS `producao`) | teste fechado da Play (EAS `producao`), APK de teste | Cloudflare Workers, a cada merge na `main` |
 | Entrar | e-mail, Apple, Google | e-mail, Google | e-mail, Apple, Google, com captcha (Turnstile) |
 | Plus | pela loja (RevenueCat) | pela loja | escondido e liberado |
 | Anúncios | quando o SDK entrar | idem | nunca |
