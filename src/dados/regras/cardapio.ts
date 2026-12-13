@@ -233,3 +233,9 @@ export function custoDaReceita(items: string[], precos: ItemPreco[]): { total: n
   }
   return { total: semPreco.length ? null : Math.round(total * 100) / 100, semPreco };
 }
+
+/** Receita "Só eu" não entra no lugar do prato de outra pessoa: o banco recusa (o prato teria de ser privado de quem o criou). */
+export const TROCA_RECUSADA = 'Esta receita é Só sua e o prato é de outra pessoa. Mude a receita para A casa para trocar.';
+export function trocaRecusada(ja: Pick<Prato, 'created_by'> | null | undefined, receita: Pick<Receita, 'private'> | null | undefined, eu: string | null | undefined): boolean {
+  return !!(ja && receita?.private && ja.created_by !== eu);
+}

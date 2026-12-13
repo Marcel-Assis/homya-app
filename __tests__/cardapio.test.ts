@@ -121,3 +121,13 @@ describe('passo a passo', () => {
     expect(minutosDoPasso('Sirva quente')).toBeNull();
   });
 });
+
+describe('trocaRecusada', () => {
+  it('recusa receita Só eu no prato de outra pessoa, e só nesse caso', () => {
+    const { trocaRecusada } = require('../src/dados/regras/cardapio');
+    expect(trocaRecusada({ created_by: 'ana' }, { private: true }, 'bia')).toBe(true);
+    expect(trocaRecusada({ created_by: 'bia' }, { private: true }, 'bia')).toBe(false);
+    expect(trocaRecusada({ created_by: 'ana' }, { private: false }, 'bia')).toBe(false);
+    expect(trocaRecusada(null, { private: true }, 'bia')).toBe(false);
+  });
+});

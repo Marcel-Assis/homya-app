@@ -422,8 +422,9 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       const { data: r } = id ? await c.db.from("recipes").select("title,items,servings,minutes,kcal,steps,private").eq("id", id).eq("household_id", c.casa).maybeSingle() : { data: null };
       if (!r) return null;
       const tudo: Json = {
-        titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), ...(r.minutes ? { minutos: r.minutes } : {}),
-        ...(r.kcal != null ? { kcal: r.kcal } : {}), ...(r.steps ? { passos: String(r.steps).split("\n").filter(Boolean) } : {}), so_minha: !!r.private,
+        // os vazios vão explícitos: salvar_receita muda só o que vem, e o desfazer precisa apagar o que a Mya acrescentou
+        titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), minutos: r.minutes ?? null,
+        kcal: r.kcal ?? null, passos: r.steps ? String(r.steps).split("\n").filter(Boolean) : [], so_minha: !!r.private,
       };
       return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
     }

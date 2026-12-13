@@ -1127,7 +1127,9 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
         priv = !!r.private;
       }
       const linha = { title: titulo!, recipe_id: p.receitaId, private: priv, eaten: false };
-      const { data: ja } = await c.db.from("meals").select("id").eq("household_id", c.casa).eq("day", p.dia).eq("meal", p.refeicao).order("created_at").limit(1);
+      const { data: ja } = await c.db.from("meals").select("id,created_by").eq("household_id", c.casa).eq("day", p.dia).eq("meal", p.refeicao).order("created_at").limit(1);
+      // receita "Só eu" não entra no lugar do prato de outra pessoa (o banco recusa: o prato teria de ser privado de quem o criou)
+      if (priv && ja?.length && ja[0].created_by !== c.eu) return texto("Essa receita é só da pessoa e o prato do dia é de outro morador: peça para mudar a receita para a casa (so_minha: false) antes de trocar.", true);
       const r = ja?.length
         ? await c.db.from("meals").update(linha).eq("id", ja[0].id).select("id").single()
         : await c.db.from("meals").insert({ ...linha, household_id: c.casa, day: p.dia, meal: p.refeicao, cook: c.eu, created_by: c.eu }).select("id").single();

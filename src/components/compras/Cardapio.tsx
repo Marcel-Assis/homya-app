@@ -49,6 +49,7 @@ import {
   NOME_REFEICAO,
   passosDe,
   pratoDe,
+  TROCA_RECUSADA,
   REFEICOES,
   refeicaoDaHora,
   resumoDaReceita,
@@ -257,6 +258,7 @@ function JanelaEscolher({ alvo, meal, aoFechar }: { alvo: { dia: string; ja: Pra
   const escolher = (o: { receita?: Receita; titulo?: string }) => {
     if (!alvo) return;
     const volta = escolherPrato(alvo.dia, meal, { ...o, cook: quem, ja: alvo.ja });
+    if (!volta) return setErro(TROCA_RECUSADA);
     aviso(`${o.receita?.title ?? o.titulo} no ${NOME_REFEICAO[meal].toLowerCase()} de ${nomeDoDia(alvo.dia, hoje)}`, { desfazer: volta });
     fechar();
   };
@@ -332,7 +334,7 @@ const PORCOES = [1, 2, 4, 6, 8];
 function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | null; dia?: { dia: string; meal: TipoRefeicao }; aoFechar: () => void; aoSalvar?: (r: Receita) => void }) {
   const router = useRouter();
   const aviso = useAviso();
-  const { eu } = useDados();
+  const { dados, eu } = useDados();
   const { salvarReceita, excluirReceita, escolherPrato } = useCardapio();
   const { sozinho } = useMoradores();
   const mya = usePedirMya();
@@ -361,8 +363,11 @@ function FormReceita({ receita, dia, aoFechar, aoSalvar }: { receita: Receita | 
     const ps = passosDe(passos);
     const r = salvarReceita({ title: t.slice(0, 80), items: lista, servings: porcoes, minutes: m, kcal, steps: ps.length ? ps.join('\n') : null, private: soEu }, receita);
     if (!r.r) return;
-    const volta = noDia && !receita ? escolherPrato(noDia, dia?.meal ?? 'jantar', { receita: r.r, cook: eu, ja: null }) : null;
-    aviso(receita ? 'Receita mudada' : noDia ? `${t} salva e no cardápio de ${nomeDoDia(noDia, hoje)}` : `${t} salva`, {
+    const refeicao = dia?.meal ?? 'jantar',
+      ja = noDia ? pratoDe(dados.pratos, noDia, refeicao) : null;
+    const volta = noDia && !receita ? escolherPrato(noDia, refeicao, { receita: r.r, cook: ja?.cook ?? eu, ja }) : null;
+    const recusou = !!(noDia && !receita && !volta);
+    aviso(receita ? 'Receita mudada' : recusou ? `${t} salva. ${TROCA_RECUSADA}` : noDia ? `${t} salva e no cardápio de ${nomeDoDia(noDia, hoje)}` : `${t} salva`, {
       desfazer: () => (volta?.(), r.desfazer?.()),
     });
     aoFechar();
@@ -591,6 +596,7 @@ function JanelaNoDia({ aberta, receita, aoFechar }: { aberta: boolean; receita: 
               detalhe={ja ? `no lugar de ${ja.title}` : undefined}
               aoTocar={() => {
                 const volta = escolherPrato(d, meal, { receita, cook: ja?.cook ?? eu, ja });
+                if (!volta) return (aviso(TROCA_RECUSADA), aoFechar());
                 aviso(`${receita.title} no ${NOME_REFEICAO[meal].toLowerCase()} de ${nomeDoDia(d, hoje)}`, { desfazer: volta });
                 aoFechar();
               }}

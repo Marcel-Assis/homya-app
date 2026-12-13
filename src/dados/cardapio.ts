@@ -10,7 +10,7 @@ import { gravarLinha, novoId } from './fila';
 import { useHabitos } from './habitos';
 import { chaveProduto } from './regras/anotar';
 import { emCasa } from './regras/compras';
-import { sabeDaCasa, type Prato, type Receita, type TipoRefeicao } from './regras/cardapio';
+import { sabeDaCasa, trocaRecusada, type Prato, type Receita, type TipoRefeicao } from './regras/cardapio';
 import { EXTRAS_MAX, extras, feitas, infoDoDia, type Extra } from './regras/habitos/dieta';
 import type { Ctx } from './regras/habitos/base';
 
@@ -85,8 +85,9 @@ export function useCardapio() {
 
   /* escolher o prato de um dia: troca o que já estava naquela refeição (ou cria) */
   const escolherPrato = useCallback(
-    (dia: string, meal: TipoRefeicao, o: { receita?: Receita; titulo?: string; cook?: string | null; ja?: Prato | null }): (() => void) => {
+    (dia: string, meal: TipoRefeicao, o: { receita?: Receita; titulo?: string; cook?: string | null; ja?: Prato | null }): (() => void) | null => {
       if (!eu || !casaId) return () => {};
+      if (trocaRecusada(o.ja, o.receita, eu)) return null;
       const title = (o.receita?.title ?? o.titulo ?? '').trim().slice(0, 80);
       if (!title) return () => {};
       const recipe_id = o.receita?.id ?? null,
