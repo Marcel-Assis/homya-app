@@ -100,6 +100,24 @@ funcionalidades:
         evidencia: plugins/recursos-opcionais.js#marcarOpcionais
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: assistente.energia-mya
+    nome: Energia da Mya (a Mya ganha energia com o que você faz no dia) e a área Sua Mya
+    aliases: [energia da mya, fome da mya, bichinho virtual, cuidar da mya, humor da mya, mya sonolenta, mya radiante, dias cheios, prêmios da mya, sua mya, área da mya]
+    descricao: 'O que a pessoa faz no dia dá energia à sua Mya (DEC-M-172 a 174): a meta é o que está marcado para hoje (1 a 5), a cara dela muda (Sonolenta, Acordou, Animada, Radiante; dorme à noite), de manhã o Hoje mostra como ela terminou ontem e, a cada 5 dias cheios, ela ganha uma parte nova. Sua Mya é a área para ver como ela está e personalizar, com as partes recolhidas.'
+    onde: 'Sua Mya (/eu/mya, pelo cartão Sua Mya dos Ajustes), a linha da manhã no Hoje (abaixo do Seu dia), o Fechar o dia e toda Mya que se mexe (a cara do dia)'
+    arquivos: [src/dados/regras/energiaMya.ts, src/dados/energiaMya.ts, src/components/eu/EnergiaDaMya.tsx, src/components/eu/SuaMya.tsx, src/components/eu/CartaoSuaMya.tsx, src/components/ui/mya/pose.ts, src/components/ui/mya/aparencia.ts, src/components/hoje/VoltarTodoDia.tsx, supabase/migrations/20261213050000_v232_energia_da_mya.sql]
+    simbolos: [src/dados/regras/energiaMya.ts#energiaDeHoje, src/dados/regras/energiaMya.ts#humorDoDia, src/dados/regras/energiaMya.ts#feitasForaDoDia, src/dados/regras/energiaMya.ts#premioTrancado, src/components/ui/mya/pose.ts#comHumor, src/components/eu/EnergiaDaMya.tsx#EnergiaDaMya, src/components/eu/EnergiaDaMya.tsx#LinhaOntemDaMya]
+    regras:
+      - regra: 'A meta do dia é o que está marcado para hoje no Seu dia, de 1 a 5. Conta o que a pessoa marcou do Seu dia e o que fez fora dele: um por hábito anotado (a dieta e os projetos já contam pelas refeições e etapas), compra registrada e conta paga antes de vencer. O que outra pessoa da casa fez não conta para a sua Mya.'
+        evidencia: src/dados/regras/energiaMya.ts#feitasForaDoDia
+      - regra: 'A cara: nada feito = Sonolenta; até a metade da meta = Acordou; mais da metade = Animada; meta feita = Radiante; das 23h às 5h, Dormindo. Só muda a cara enquanto ela espera (falando, ela fala como sempre); nunca triste.'
+        evidencia: src/components/ui/mya/pose.ts#comHumor
+      - regra: 'Sem sequência: a cada 5 dias cheios (seguidos ou não), uma parte nova (PREMIOS_MYA). A parte de prêmio não ganha fica trancada com os dias que faltam; a que a pessoa já usava continua dela. No Grátis, a parte do Plus fica guardada com a prévia.'
+        evidencia: src/dados/regras/energiaMya.ts#premioTrancado
+      - regra: 'O dia vai ao banco pela fila (set_mya_day, 4 s depois da última mudança) e get_mya_days devolve os últimos 14 dias e o total de dias cheios. Antes da v232, a leitura falha calada e só o dia de hoje aparece.'
+        evidencia: src/dados/energiaMya.ts#definirEnergiaDeHoje
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: assistente.area-h2
     nome: Área do Homya 2 e permissão da IA
     aliases: [homya 2, área fechada, conectar sua ia, ias conectadas, permitir acesso]

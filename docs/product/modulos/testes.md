@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (190 arquivos, 18374 linhas)
+## Código (191 arquivos, 18503 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -53,14 +53,14 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/dupla.test.ts` | 145 | Fazer um hábito junto (Gus 12/12/2026, DEC-M-121 e DEC-M-122): |  |
 | `__tests__/plus-dois-planos.test.ts` | 136 | Os dois planos do Plus (Casa e Só Eu), o cartão "Seu plano" e o que fica guardado no Grátis (Gus, 06/12/2026,… |  |
 | `__tests__/pontos-pwa.test.ts` | 136 | Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. |  |
+| `__tests__/energiaMya.test.ts` | 129 | A energia da Mya (Gus 13/12/2026, DEC-M-172 a 174): |  |
 | `__tests__/remedios.test.ts` | 129 | Remédio com horário e prazo: |  |
 | `__tests__/dinheiro-pwa.test.ts` | 128 | O fechamento de cada mês confere, valor a valor, com o que o homya.app mostra. |  |
 | `__tests__/perfil.test.ts` | 128 | O perfil e os planos: |  |
 | `__tests__/dinheiro-gasto.test.ts` | 125 | O Novo gasto como no homya.app (js/gastos.js): |  |
 | `testes-web/telas.js` | 125 | Abre todas as telas da web (o dist do `expo export`) num celular, com os dados de exemplo e sem internet, e f… |  |
 | `__tests__/analise-habito.test.ts` | 122 | A análise de cada hábito e o painel da semana (Gus 10/12/2026, DEC-M-063): |  |
-| `__tests__/anotar-habitos.test.ts` | 122 | O Anotar registra nos hábitos: |  |
-| … | | +150 arquivos | |
+| … | | +151 arquivos | |
 
 ## Testes
 

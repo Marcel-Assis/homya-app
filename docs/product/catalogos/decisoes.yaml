@@ -2307,3 +2307,38 @@ decisoes:
   - compras
   estado: aprovada pelo proprietário
   revisar_quando: Se um nome novo entrar no app; ele segue o que já existe.
+- id: DEC-M-172
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya): pedido às 15:13Z ("um sisteminha de fome da mya, baseado nas tarefas/contas/habitos feitos no dia"), 15:14Z ("nao precisa ser fome mesmo o nome"; "no começo do dia mostraria como ela finalizou o dia anterior"), prints em project-files/energia-mya e ok às 15:21Z ("ok pode seguir entao, a ideia é ter uma área da mya que possa ser conferida e cuidada")'
+  texto: 'A energia da Mya: o que a pessoa faz no dia (tarefa, conta, etapa e refeição do Seu dia; hábito anotado, compra registrada e conta paga antes de vencer) dá energia à SUA Mya. A meta é o que está marcado para hoje, de 1 a 5 (dia sem nada marcado enche com 1; dia lotado enche com 5). A cara dela segue a parte da meta já feita: Sonolenta, Acordou (até a metade), Animada (mais da metade), Radiante (meta feita); das 23h às 5h ela dorme. Nunca fica triste, nunca morre, nunca dá bronca. Cada pessoa tem a sua, ninguém da casa vê a do outro e não há ranking; quem mora sozinho usa igual. De manhã (até o meio-dia) o Hoje mostra como ela foi dormir ontem; o Fechar o dia mostra como ela está. Ao fazer algo, a Mya à vista dá um pulinho (sem aviso por cima do Desfazer). No Grátis tem tudo, com a Mya apagada; a semana inteira da Mya é do Plus (o Grátis vê ontem e hoje, o resto apagado com o convite). Os pontos da Liga seguem fora de vista (DEC-M-035).'
+  modulos:
+  - assistente
+  - gamificacao
+  - hoje
+  estado: aprovada pelo proprietário
+  revisar_quando: Se pedirem a Mya da casa (de todos), outra meta máxima ou avisos da Mya no celular.
+- id: DEC-M-173
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya), Gus às 15:21Z ("a personalizaçao dela estar com a tela muito grande de rolagem, colapsa os elementos por favor")'
+  texto: 'Sua Mya vira a área da Mya: no alto, como ela está hoje (a cara, a barra da energia e o que falta), a semana, o próximo prêmio e "O que dá energia". Embaixo, Personalizar: as Prontas para usar à vista e cada parte (Forma, Olhos, Bochechas, Enfeite, Brilho, Cor do brilho, Quando ela termina, Jeito de se mexer, Jeito de falar) recolhida numa linha com o que está escolhido; abre uma por vez. O cartão Sua Mya dos Ajustes aparece também no Grátis e abre essa área.'
+  modulos:
+  - assistente
+  - personalizacao
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a Mya do alto da tela (thread "Tirar a Mya do canto da tela") virar a porta principal da área.
+- id: DEC-M-174
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar a fome da Mya" (projeto Homya): print 2 da proposta (prêmios a cada 5 dias cheios, sem sequência; prêmio do Plus guardado com prévia), ok às 15:21Z'
+  texto: 'Sem sequência: os dias cheios não precisam ser seguidos e perder um dia não zera nada. A cada 5 dias cheios ela ganha uma parte nova: Folhinha (5), Gota (10), Coroa (15, Plus), Olhos de coração (20, Plus), Estrela (25, Plus) e Nuvem (30, Plus). Ficaram de fora as partes das Prontas para usar (o Laço do print segue livre, por estar na Charmosa). A parte de prêmio ainda não ganha aparece trancada com quantos dias faltam; quem já usava uma delas continua com ela. Ao ganhar, uma folha mostra a Mya com a parte nova (Usar agora); no Grátis, a parte do Plus fica guardada, com a prévia real dela usando e o convite. Os dias ficam no banco (v232, mya_days), um por pessoa e dia, por pouco mais de um ano.'
+  modulos:
+  - assistente
+  - gamificacao
+  - plus
+  estado: aprovada pelo proprietário
+  revisar_quando: Se entrarem partes novas da Mya só para prêmio.

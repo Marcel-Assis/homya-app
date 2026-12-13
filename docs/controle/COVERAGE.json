@@ -1579,6 +1579,9 @@
     "filmes"
    ]
   },
+  "mya_days": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
   "nfce_falhas": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
@@ -2283,6 +2286,12 @@
     "compras.registrar"
    ]
   },
+  "get_mya_days": {
+   "usadoPor": [
+    "src/dados/energiaMya.ts#carregarDiasDaMya"
+   ],
+   "soPeloModulo": true
+  },
   "get_nudges": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2740,6 +2749,12 @@
     "notificacoes.seudia"
    ]
   },
+  "set_mya_day": {
+   "usadoPor": [
+    "src/dados/energiaMya.ts#definirEnergiaDeHoje"
+   ],
+   "soPeloModulo": true
+  },
   "set_notify_done": {
    "funcionalidades": [
     "P-AVISOS-CATEGORIAS",
@@ -3144,6 +3159,10 @@
    "justificativa": "Teste"
   },
   "__tests__/energia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/energiaMya.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4892,8 +4911,9 @@
    "soPeloModulo": true
   },
   "src/components/eu/CartaoSuaMya.tsx": {
-   "modulo": "perfil",
+   "modulo": "assistente",
    "funcionalidades": [
+    "assistente.energia-mya",
     "perfil.ajustes"
    ]
   },
@@ -4938,6 +4958,12 @@
    "modulo": "habitos",
    "funcionalidades": [
     "habitos.dupla"
+   ]
+  },
+  "src/components/eu/EnergiaDaMya.tsx": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.energia-mya"
    ]
   },
   "src/components/eu/EscolherFundo.tsx": {
@@ -5134,6 +5160,7 @@
    "modulo": "assistente",
    "funcionalidades": [
     "P-APARENCIA-MYA",
+    "assistente.energia-mya",
     "assistente.mya"
    ]
   },
@@ -5192,6 +5219,7 @@
   "src/components/hoje/VoltarTodoDia.tsx": {
    "modulo": "hoje",
    "funcionalidades": [
+    "assistente.energia-mya",
     "hoje.voltartododia"
    ]
   },
@@ -5597,6 +5625,7 @@
    "modulo": "design-system",
    "funcionalidades": [
     "P-APARENCIA-MYA",
+    "assistente.energia-mya",
     "assistente.mya"
    ]
   },
@@ -5622,6 +5651,7 @@
   "src/components/ui/mya/pose.ts": {
    "modulo": "design-system",
    "funcionalidades": [
+    "assistente.energia-mya",
     "assistente.mya"
    ]
   },
@@ -5881,6 +5911,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "casa.editar"
+   ]
+  },
+  "src/dados/energiaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.energia-mya"
    ]
   },
   "src/dados/entrar.ts": {
@@ -6352,6 +6388,12 @@
    "modulo": "casa",
    "funcionalidades": [
     "casa.editar"
+   ]
+  },
+  "src/dados/regras/energiaMya.ts": {
+   "modulo": "assistente",
+   "funcionalidades": [
+    "assistente.energia-mya"
    ]
   },
   "src/dados/regras/erros.ts": {
@@ -7195,23 +7237,23 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 93,
+   "total": 94,
    "ligados": 47,
-   "justificados": 33,
+   "justificados": 34,
    "soPeloModulo": 13,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 208,
+   "total": 210,
    "ligados": 55,
    "justificados": 126,
-   "soPeloModulo": 27,
+   "soPeloModulo": 29,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 775,
-   "ligados": 493,
-   "justificados": 211,
+   "total": 779,
+   "ligados": 496,
+   "justificados": 212,
    "soPeloModulo": 71,
    "semClassificacao": 0
   }

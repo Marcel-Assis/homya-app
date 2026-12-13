@@ -22,6 +22,7 @@ import { FimDoPresente } from '@/components/eu/FimDoPresente';
 import { AvisoDoPresente } from '@/components/eu/AvisoDoPresente';
 import { CartaoDoResumo } from '@/components/hoje/Resumo';
 import { FolhaFecharODia, LinhaDaCasa } from '@/components/hoje/VoltarTodoDia';
+import { LinhaOntemDaMya } from '@/components/eu/EnergiaDaMya';
 import { diaFechado, evolucao, hojeContraSemanaPassada, mostrarFechar, rotuloDoFechado, sobrouDoDia } from '@/dados/regras/voltar';
 import { pedirFocoNoChat } from '@/dados/focoDoChat';
 import { useResultadoDaLiga } from '@/dados/liga';
@@ -354,6 +355,8 @@ export default function Hoje() {
 
       {/* o que a casa fez desde a última vez que você viu, numa linha só (DEC-M-127) */}
       {comCasa ? <LinhaDaCasa /> : null}
+      {/* de manhã, como a Mya foi dormir ontem (a energia da Mya, DEC-M-172); some ao tocar ou ao meio-dia */}
+      <LinhaOntemDaMya />
 
       {/* depois do Seu dia (Gus 05/12/2026: nada antes do cartão principal), na web do celular, instalar. O cartão "A IA pode resolver"
           saiu (Gus 10/12/2026): a sugestão da IA fica logo abaixo (CartaoSugestaoIA) */}

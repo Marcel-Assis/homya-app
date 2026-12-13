@@ -12,6 +12,7 @@ import { BotaoSeda, CartaoVidro } from '@/components/ui/Seda';
 import { FolhaSeda } from '@/components/ui/JanelaSeda';
 import { BotaoPilula, DivisorSeda } from '@/components/ui/SedaLista';
 import { useDados } from '@/dados/dados';
+import { MyaNoFecharODia } from '@/components/eu/EnergiaDaMya';
 import { chamarFuncao } from '@/dados/fila';
 import type { ItemHoje, Tarefa } from '@/dados/regras/hoje';
 import { segmentos } from '@/dados/regras/hojeSeda';
@@ -156,6 +157,8 @@ export function FolhaFecharODia({
           ))}
         </View>
       ) : null}
+      {/* a Mya de agora (a energia da Mya, DEC-M-172): sem bronca, cheia ou não */}
+      <MyaNoFecharODia />
       {itens.map((i, k) => (
         <View key={i.id}>
           {k ? <DivisorSeda /> : null}

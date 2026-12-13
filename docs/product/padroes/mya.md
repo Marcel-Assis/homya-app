@@ -142,6 +142,17 @@ O catálogo (`PARTES_MYA`) tem cada parte com `id`, `nome`, `liberada` e `plus`.
 
 "Nome" foi mostrado como ideia, mas não entrou: a Mya é a marca da IA.
 
+## A energia da Mya e a cara do dia (Gus 13/12/2026, DEC-M-172 a 174)
+
+- O que a pessoa faz no dia dá energia à Mya **dela** (regras em `src/dados/regras/energiaMya.ts`). A meta é o que está marcado para hoje, de 1 a 5.
+- A cara do dia (`HumorMya`: sonolenta, acordou, animada, radiante, dormindo) é um ajuste da pose (`comHumor` em `pose.ts`) que vale só no momento
+  Esperando: falando, ouvindo ou pensando ela é como sempre. Nunca triste: com sono os olhos ficam meio fechados; radiante, os olhos sorriem.
+- **Toda `Mya` que se mexe já mostra a cara do dia sozinha** (lê `useHumorMya()`, que o `<EnergiaDaMya />` do layout das abas define). Parada (as peças
+  de escolher) fica sem humor. Para forçar uma cara (a semana em Sua Mya, a linha da manhã), passe `humor`; `humor={null}` tira.
+- Ganhou energia: `pularMya()` faz toda Mya à vista dar o pulinho do Pronto (sem aviso por cima do Desfazer).
+- A barra da energia é `BarraDaEnergia` (um pedaço por coisa da meta), de `src/components/eu/EnergiaDaMya.tsx`.
+- Prêmios: a cada 5 dias cheios, uma parte de `PREMIOS_MYA` (fora as das Prontas). A parte de prêmio não ganha aparece trancada com um presente e os dias que faltam.
+
 ## Uso da IA em %
 
 No lugar de "12 de 300 pedidos" (print 13): até 80%, "4% usado este mês" com a barrinha; de 80% a 99%, em cor de aviso,

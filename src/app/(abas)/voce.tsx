@@ -137,10 +137,14 @@ export default function SeuPerfil() {
         {plano === 'plus' ? (
           <>
             <CartaoDoPlus />
-            {comIA ? <CartaoSuaMya /> : null}
+            <CartaoSuaMya comIA={comIA} />
           </>
         ) : (
-          <CartaoSeuPlano />
+          <>
+            <CartaoSeuPlano />
+            {/* a energia da Mya é de todo mundo (DEC-M-172): no Grátis o cartão leva à área dela, sem o uso da Mya no chat */}
+            <CartaoSuaMya comIA={false} />
+          </>
         )}
       </View>
 

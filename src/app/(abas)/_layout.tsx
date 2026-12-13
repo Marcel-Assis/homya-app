@@ -21,6 +21,7 @@ import { useComputador } from '@/tema/largura';
 import { Widgets } from '@/widgets/Widgets';
 import { ErroDaTela } from '@/components/comum/ErroDaTela';
 import { BrilhoPeloPlano } from '@/components/eu/Plus';
+import { EnergiaDaMya } from '@/components/eu/EnergiaDaMya';
 import { DestinoDepois } from '@/components/eu/DestinoDepois';
 import { BlocoDoDinheiro, LivreDasDividas } from '@/components/eu/blocoDoDinheiro';
 import { BlocoDoDinheiroNoPlus, useLivreDasDividas } from '@/components/dinheiro/ResumoDoPlus';
@@ -39,6 +40,7 @@ export default function Abas() {
   return (
     <DadosProvider>
       <BrilhoPeloPlano />
+      <EnergiaDaMya />
       <DestinoDepois />
       {/* o bloco do dinheiro da página do Plus (DEC-M-117), entregue por contexto para não fechar um ciclo de imports */}
       <BlocoDoDinheiro.Provider value={BlocoDoDinheiroNoPlus}>
