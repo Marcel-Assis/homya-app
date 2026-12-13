@@ -3384,6 +3384,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/pessoal-pente-fino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pessoal-seda.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -7147,9 +7151,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 766,
+   "total": 767,
    "ligados": 488,
-   "justificados": 206,
+   "justificados": 207,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }
