@@ -1,5 +1,6 @@
-/* A Mya flutuante e o + ficam sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: "não quero mais que a Mya e o +
-   sumam ao rolar a tela"; antes, desde 05/12, sumiam ao descer e voltavam ao subir ou ao parar). O fim de cada lista tem folga para
+/* O + fica sempre à vista ao rolar, em todas as abas e páginas (Gus 11/12/2026: "não quero mais que a Mya e o + sumam ao rolar a
+   tela"; antes, desde 05/12, sumiam ao descer e voltavam ao subir ou ao parar). A Mya saiu do canto em 13/12/2026 (DEC-M-171): ela e o
+   campo dela ficam no alto da aba e rolam junto. O fim de cada lista tem folga para
    eles não cobrirem o check da última linha (ALTURA_DOS_FLUTUANTES, em tema/seda.ts).
    Só o balão da Mya sai da frente enquanto a pessoa desce e volta quando a rolagem para, ao subir ou perto do alto (Gus 11/12/2026:
    o balão sumia para sempre na primeira rolagem). A Tela conta para onde a pessoa rola; a TelaSeda escuta (useRolandoParaBaixo). */

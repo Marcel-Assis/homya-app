@@ -302,7 +302,7 @@ funcionalidades:
     modulo: busca
     nome: Criar (o +) e Anotar
     aliases: [criar, botão mais, anotar, busca]
-    descricao: O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica só na Mya flutuante. O Anotar separa texto em itens de vários módulos.
+    descricao: O + abre o Criar, igual em todas as abas, com os 6 tipos mais usados em quadradinhos e o resto em Mais; desde 12/12/2026 (DEC-M-123) sem o campo da Mya, que fica no alto das abas e das páginas (DEC-M-171). O Anotar separa texto em itens de vários módulos.
     simbolos: [src/components/CriarJanela.tsx#CriarProvider, src/components/Criar.tsx#JanelasDoCriar, src/dados/regras/busca.ts#GRUPOS_CRIAR, src/dados/regras/busca.ts#PRIMEIRO_DA_SECAO, src/dados/regras/busca.ts#sugeridas, src/dados/regras/anotar.ts#separar]
     integracoes: [I33]
     regras_estado: nos-filhos

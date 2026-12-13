@@ -3,7 +3,7 @@
    diz, em linguagem simples, onde tocar e o que acontece. Poucos passos ("CASA · 1 DE 3"), X, Pular/Voltar e Próximo; o último diz
    "Entendi". Substitui a folha do GuiaSeda nas 5 abas.
    Cada ponto que o passeio mostra fica embrulhado em <AlvoPasseio nome="…">, que guarda onde ele está. O passo cujo ponto não está
-   na tela agora (outra versão da tela, o computador sem a Mya flutuante, fora da rolagem) é pulado sozinho; sem nenhum, nada abre. */
+   na tela agora (outra versão da tela, fora da rolagem) é pulado sozinho; sem nenhum, nada abre. */
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';

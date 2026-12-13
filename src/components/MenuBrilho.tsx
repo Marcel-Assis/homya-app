@@ -141,8 +141,8 @@ const SEM_MAIS = new Set([
    da IA, e abre o No mercado; o Criar de Compras fica no campo da IA */
 // Nas abas da Seda o + segue o botão invertido (cores 'acao'/'acao-texto', nunca a cor da casa);
 // o visual antigo (bg-primary e brilho) fica só para as telas que ainda estão no Suave.
-/* discreto: nas 5 abas, o + de vidro com contorno (TAMANHO_DO_MAIS), no lugar de sempre, embaixo à direita; a Mya é arrastável e
-   começa em cima à direita (Gus 12/12/2026, DEC-M-098) */
+/* discreto: nas 5 abas, o + de vidro com contorno (TAMANHO_DO_MAIS), no lugar de sempre, embaixo à direita; a Mya fica no alto
+   da aba, ao lado do troféu, e o campo dela abaixo do título (Gus 13/12/2026, DEC-M-171) */
 function BotaoMais({ onPress, baixo, rotulo = 'Criar', icone = Plus, numero, seda = false, discreto = false }: { onPress: () => void; baixo: number; rotulo?: string; icone?: LucideIcon; numero?: number; seda?: boolean; discreto?: boolean }) {
   const { cores } = useTema();
   const { cores: sc } = useSeda();
@@ -219,8 +219,8 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   /* (o carrinho redondo de Compras saiu em 10/12/2026: o "Começar compra" do cartão abre o modo mercado) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? atual)), icone: Plus, numero: 0 };
-  /* o + no lugar de sempre, logo acima do menu, à direita, em todas as abas; nas 5 abas a Mya é arrastável e começa em cima à direita
-     (Gus 12/12/2026, DEC-M-098) */
+  /* o + no lugar de sempre, logo acima do menu, à direita, em todas as abas; a Mya e o campo dela ficam no alto das
+     5 abas (Gus 13/12/2026, DEC-M-171) */
   const baixoDoMais = insets.bottom + ALTURA_DO_MENU_COM_FOLGA;
   /* nas 5 abas o + é de vidro com contorno; nas outras páginas segue redondo e cheio. Uma tela sem o que criar tira o + (tirarOMais,
      em rolagem.ts) */
@@ -247,7 +247,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   };
   if (computador) {
     const secao = dona ?? atual;
-    /* a Mya abre o chat pronto para escrever, como a Mya flutuante das abas; sem a Mya liberada, abre o Criar */
+    /* o atalho / abre o chat pronto para escrever, como o campo da Mya das abas; sem a Mya liberada, abre o Criar */
     const aoMya = () => (comIA ? (pedirFocoNoChat(), router.push(secao === 'eu' ? { pathname: '/pedir', params: { de: 'eu' } } : '/pedir')) : criar(secaoDaAba(secao)));
     return (
       <MenuLateral

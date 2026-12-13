@@ -30,21 +30,21 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
   `Campo`): na borda do campo inteiro, no `texto-suave` (3:1). Sem um indicador no lugar, o contorno fica.
 - **A Mya é a cara da IA** (Gus, 10/12/2026, DEC-M-069): onde a IA aparece, aparece a peça `Mya` (`src/components/ui/mya`), nunca a faísca.
   O degradê dela (`mya-1..3`, três tons da cor da casa) é só dela e do campo da IA. Guia completo, partes trocáveis e como liberar uma nova: [mya.md](mya.md).
-- **A Mya é um botão flutuante** (Gus, 10/12/2026, DEC-M-073; antes era o campo da IA de baixo, DEC-M-033): nas 5 abas, a `TelaSeda`
-  (`ia`) põe a própria Mya solta, sem fundo, com o corpo de 56 px (`TAMANHO_DO_FLUTUANTE`). Desde 12/12/2026 (DEC-M-098, substitui o lugar
-  da DEC-M-073 e da DEC-M-079) ela é **arrastável**: começa em cima à direita, logo abaixo da linha do sino; a pessoa arrasta e, ao soltar,
-  ela gruda no canto mais perto, na altura em que foi solta, guardada no aparelho para as 5 abas (`ui/lugarDaMya.ts`); o leitor de tela tem
-  a ação "Mudar a Mya de lado". O balão da ideia abre do outro lado, apontando para ela. Com ela no alto à direita, a linha do título abre
-  espaço para ela. O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), de vidro com contorno, com 52 px (`TAMANHO_DO_MAIS`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar
-  e com botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`). A Mya tem a aparência de Sua Mya, fica animada
-  (parada com "reduzir movimento") e apagada no Grátis. O toque abre o chat já pronto para escrever (`focoDoChat.ts`); a última conversa
-  continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça (guias e prévias).
-  Os dois ficam sempre à vista ao rolar, em todas as abas (DEC-M-085); só saem enquanto um campo tem o foco (`aoDigitar`). O fim de cada
-  aba rola até acima do + (`ALTURA_DOS_FLUTUANTES`, em `tema/seda.ts`), para eles não cobrirem o check da última linha. O balão da Mya
-  sai da frente enquanto a pessoa desce e volta quando a rolagem para, ao subir ou perto do alto (`useRolandoParaBaixo`); só fecha de
-  vez no X ou no "Agora não".
-- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com o sino e a foto, a linha pequena, o título (30) e as abas (`abas` da
-  `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
+- **A Mya no alto e o campo dela** (Gus, 13/12/2026, DEC-M-171; substitui a Mya flutuante da DEC-M-073, DEC-M-079 e DEC-M-098): nas
+  5 abas, a `TelaSeda` (`ia`) põe a Mya pequena num botão redondo no alto, ao lado do troféu e do sino (`MyaDoAlto`); ela mostra o humor do
+  momento sozinha (a peça `Mya`), fica apagada no Grátis e abre Sua Mya (`/eu/mya`: o estado e a aparência). Logo abaixo do título fica o
+  **campo da Mya** (`CampoMya`): uma linha fina de 48 px, de pílula, com a estrelinha da IA à esquerda (`Sparkle` do Lucide, traço 2, no
+  `texto-suave`; a Mya não se repete dentro do campo), o convite "Em que a Mya ajuda hoje?" e depois os exemplos da aba, um de cada vez
+  (`TROCA_DA_SUGESTAO_MS`; parados com "reduzir movimento"), e o microfone à direita quando o aparelho transcreve a fala. O campo rola junto
+  com a tela. O toque abre o chat já pronto para escrever (`pedirFocoNoChat`); o microfone abre o chat já ouvindo (`pedirFalaNoChat`); a
+  última conversa continua se foi há menos de 1 hora, senão começa uma nova. Não há botão de IA no menu. O `CampoIA` segue como peça
+  (guias e prévias). No computador fica igual, no alto da coluna do meio, e o atalho / abre o chat (o "Falar com a Mya" saiu do menu da
+  lateral). O + fica embaixo à direita, logo acima do menu (`ALTURA_DO_MENU_COM_FOLGA`), de vidro com contorno, com 52 px
+  (`TAMANHO_DO_MAIS`), sempre à vista ao rolar (DEC-M-085; só sai enquanto um campo tem o foco, `aoDigitar`); o fim de cada aba rola até
+  acima dele (`ALTURA_DOS_FLUTUANTES`). Nas outras páginas o + segue redondo e cheio, logo acima do menu; uma tela sem o que criar e com
+  botão próprio embaixo tira o + com `tirarOMais` (`ui/rolagem.ts`).
+- **Topo enxuto** (DEC-M-033): no alto da aba só o "homya." com a Mya, o troféu, o sino e a foto, a linha pequena, o título (30), o campo
+  da Mya e as abas (`abas` da `TelaSeda`); logo depois, o cartão principal. Avisos e sugestões da IA vêm abaixo do cartão principal, nunca antes.
 - **Valor e status na mesma linha** (a pílula ao lado do número, alinhada pela base); pílulas nunca em duas linhas.
 - **Agenda** (`LinhaAgenda`): data à esquerda, faixa de 3 px da categoria, nome e detalhe, e o check à direita, onde o polegar alcança.
 - **Menu** (`MenuVidro`): Pessoal · Casa · Hoje · Compras · Finanças (era Dinheiro até 06/12/2026), flutuante, de vidro, com o Hoje no meio num botão redondo que sobe.
@@ -78,7 +78,7 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **A ordem comum das abas** (redesenho etapa 1, Gus 10/12/2026 03:37Z, DEC-M-066): título (contexto em letra normal, sem maiúsculas), o cartão
   principal que responde uma pergunta, a ideia da Mya numa linha (`CartaoSugestaoIA` jeito `linha`: marca, frase, um botão e o X), "Precisa da sua
   atenção" só quando há (`LinhaAtencao`, com a ação na linha), a lista e "Mais de <aba>". O feito recolhe numa `LinhaRecolhida`; as contas pagas de Finanças recolhem em "N pagas" no fim de "Contas a pagar" (DEC-M-120). A ação da
-  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya arrastável começa em cima à direita (DEC-M-098); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
+  linha é uma pílula (`BotaoPilula`, ou `LinhaAgenda` com `acao`). O + é o botão redondo flutuante; nas cinco abas, de vidro, embaixo à direita, e a Mya fica no alto, com o campo dela abaixo do título (DEC-M-171); o ? e o calendário saem do alto (o guia abre sozinho na 1ª vez); o aviso de notificações vira o ponto do sino e
   o pedido fica na janela Avisos. A marca da IA é sempre a `MarcaIA` (a Mya entra no lugar dela, por dentro). As frases do campo trocam a cada 3 s.
   Pessoal = "Seu espaço" (registro rápido na linha: `LinhaDoEspaco`, folhas `JanelaComida`, `JanelaLeitura`, `JanelaHumor`); Compras abre o modo
   mercado em "Começar compra"; Finanças põe "Falta pagar" em destaque; Casa põe o estado e a liga no cartão do alto e o mural logo abaixo.

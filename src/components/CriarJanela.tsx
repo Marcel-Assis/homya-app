@@ -47,7 +47,7 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
    numa linha de pílulas ("Mais"), na ordem do uso deste aparelho. Ícones no tom do texto (sem cor: na Seda a cor fica em status,
    categoria e morador). Uma tela só para todas as abas: o que muda é o que a pessoa desligou (useMostrar).
    Sem o campo da Mya desde 12/12/2026 (Gus, DEC-M-123: foi criar uma tarefa, caiu na Mya e gastou pedidos): o + só cria; a Mya fica
-   na Mya flutuante. */
+   no campo dela, no alto das abas (DEC-M-171). */
 /* o ícone Lucide com a cor da Seda (o Icone das peças antigas só aceita os tokens do Suave) */
 function IconeSeda({ icone: I, tamanho, cor }: { icone: LucideIcon; tamanho: number; cor: string }) {
   return <I color={cor} size={tamanho} strokeWidth={(2 * 24) / tamanho} />;

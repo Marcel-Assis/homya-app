@@ -79,11 +79,11 @@ funcionalidades:
     regras:
       - regra: 'É "computador" só na web e a partir de 1024 px de largura; o app instalado nunca muda, nem num tablet largo.'
         evidencia: src/tema/largura.ts#ehComputador
-      - regra: 'O menu da lateral tem o Criar (botão invertido) e o Falar com a Mya no alto, e as abas com o Hoje primeiro; aparece também no chat e no Plus, e só o modo mercado fica sem ele.'
+      - regra: 'O menu da lateral tem o Criar (botão invertido) no alto e as abas com o Hoje primeiro (o Falar com a Mya saiu em 13/12/2026, DEC-M-171: a Mya e o campo dela ficam no alto da coluna do meio, como no celular); aparece também no chat e no Plus, e só o modo mercado fica sem ele.'
         evidencia: src/components/MenuLateral.tsx#MenuLateral
-      - regra: 'Atalhos: N abre o Criar e / abre a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele).'
+      - regra: 'Atalhos: N abre o Criar e / abre a conversa com a Mya; não valem dentro de um campo de texto nem com Ctrl, Cmd ou Alt (o Ctrl+N do navegador continua dele).'
         evidencia: src/tema/largura.ts#teclaDeAtalho
-      - regra: 'As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + e a Mya flutuantes não aparecem.'
+      - regra: 'As abas, as páginas, o chat e o modo mercado ficam numa coluna de 720 px no meio; o + flutuante não aparece (o Criar fica no menu da lateral), e a Mya e o campo dela ficam no alto da coluna, como no celular.'
         evidencia: src/components/ui/TelaSeda.tsx#TelaSeda
       - regra: 'As janelas (JanelaSeda, Janela, a folha curta e o Criar) abrem no meio da tela, numa caixa de até 600 px, e fecham no X, no Esc ou clicando fora.'
         evidencia: src/components/ui/NoMeio.tsx#JanelaNoMeio

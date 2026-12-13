@@ -17,7 +17,7 @@ o orçamento do mês no lugar da planilha, tarefas e compras ([ADR 0009](docs/pr
 
 ## Módulos (39; [catálogo](docs/product/catalogos/modulos.yaml), [páginas](docs/product/modulos/))
 - **Abas (menu, nesta ordem):** Pessoal (hábitos: dieta, treino e luta, corrida, leitura, estudo, saúde) · Casa · Hoje (no meio, página inicial) · Compras · Finanças (rota `/financas`, módulo `dinheiro`, com Carro).
-- **Em toda aba:** a Mya flutuante logo acima do + (abre o chat) e o + (Criar). Todas seguem a mesma ordem (DEC-M-066).
+- **Em toda aba:** a Mya no alto (abre Sua Mya), o campo da Mya abaixo do título (abre o chat) e o + (Criar). Todas seguem a mesma ordem (DEC-M-066).
 - **No Hoje:** Tarefas, Agenda, Rotina, Remédios, Projetos. **Na Casa:** Anotações, Para assistir, Pontos, Liga, Mural, Votos, Cômodos, Faxina.
 - **Seu perfil (pela foto):** Sua Mya, Sua casa (Minhas casas, Quem mora aqui, Chamar alguém), Aparência, Avisos, Plus, ajuda, conta.
 - **IA:** a Mya (chat em `/pedir`, ideias nas abas, Sua Mya em `/eu/mya`), motor de blocos em `supabase/functions/homya-mcp` ([módulo](docs/product/modulos/assistente.md)).
