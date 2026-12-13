@@ -340,3 +340,61 @@ funcionalidades:
       evidencia: src/dados/regras/compras.ts#estadoDosPrecos
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: compras.cardapio
+    nome: Cardápio da semana
+    aliases: [cardápio, receitas, receita, o que vamos comer, jantar da semana, plano de refeições]
+    descricao: 'O que a casa vai comer em cada dia (café, almoço, jantar, lanche), com as receitas da casa ou só suas. O cartão diz quantos dias já têm prato (a barra dos 7 dias) e põe na lista só o que falta em casa para a semana; o check do dia marca que comeram (Gus 13/12/2026, DEC-M-130).'
+    onde: Compras › Mais do mercado › Cardápio da semana (/compras/cardapio)
+    arquivos: ["src/app/(abas)/compras/cardapio/index.tsx", "src/app/(abas)/compras/cardapio/[id].tsx", "src/app/(abas)/compras/cardapio/passos/[id].tsx"]
+    simbolos: [src/components/compras/Cardapio.tsx#PaginaCardapio, src/dados/cardapio.ts#useCardapio, src/dados/regras/cardapio.ts#faltaDaSemana, src/dados/regras/cardapio.ts#estadoDoIngrediente, src/dados/regras/cardapio.ts#sabeDaCasa]
+    plano: todos (a Mya é do Plus)
+    regras:
+    - regra: Mora em Compras porque o que produz é a lista do mercado; a linha de Mais do mercado mostra o prato de hoje e quantos itens faltam.
+      evidencia: src/components/compras/Cardapio.tsx#useResumoDoCardapio
+    - regra: 'Cada linha do que vai fica "na lista" (sem riscar na lista), "tem em casa" (Em casa diz que tem, comprado nos últimos 10 dias ou básico, como sal e óleo) ou "falta"; o que Em casa diz que acabou falta. O fim do nome não conta ("creme de leite" não é "leite").'
+      evidencia: src/dados/regras/cardapio.ts#estadoDoIngrediente
+    - regra: O que falta para a semana soma só os pratos com receita, de hoje até 6 dias, que ainda não comeram, sem repetir o produto; "Pôr na lista" não repete o que já está.
+      evidencia: src/dados/regras/cardapio.ts#faltaDaSemana
+    - regra: Escolher o prato de um dia troca o que já estava naquela refeição; quem cozinha começa em quem escolheu; tudo com Desfazer e sem internet (pela fila).
+      evidencia: src/dados/cardapio.ts#useCardapio.escolherPrato
+    - regra: A receita só sua (Só eu) não aparece para os outros; o banco não deixa o dia apontar para a receita só de outra pessoa nem de outra casa (meal_recipe_ok, v228).
+      evidencia: src/dados/cardapio.ts#useCardapio.salvarReceita
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: "__tests__/cardapio.test.ts; supabase/tests/49_cardapio.test.sql; prints em project-files/cardapio-semana (aprovados pelo Gus em 13/12/2026 às 08:38Z)"
+  - id: compras.cardapio.receita
+    nome: Receita
+    aliases: [nova receita, editar receita, ingredientes, o que vai, quanto custa a receita]
+    descricao: 'A receita mostra o que vai com "tem em casa", "falta" ou "na lista", quanto custa (só quando todo o que vai tem preço registrado), "Comi isto" (as kcal no Calorias de hoje), pôr no cardápio e pedir à Mya para trocar um ingrediente. Nova e Editar usam o mesmo formulário: Quem vê, nome e o que vai à vista; porções, tempo, kcal e o dia do cardápio em pílulas; o passo a passo em Mais detalhes (DEC-M-131, DEC-M-132).'
+    onde: Cardápio da semana › uma receita (/compras/cardapio/[id])
+    simbolos: [src/components/compras/Cardapio.tsx#PaginaReceita, src/components/compras/Cardapio.tsx#JanelaReceita, src/dados/regras/cardapio.ts#custoDaReceita, src/dados/regras/cardapio.ts#kcalPelosIngredientes, src/dados/regras/cardapio.ts#lerIngrediente, src/dados/cardapio.ts#useCardapio.comiIsto]
+    regras:
+    - regra: 'O que vai é uma linha por item, com a quantidade na frente; "1 vidro de champignon" é champignon e "2 dentes de alho" é alho (a medida de cozinha e a embalagem ficam na quantidade).'
+      evidencia: src/dados/regras/cardapio.ts#lerIngrediente
+    - regra: Tocar em "falta" troca por "tem em casa" (e volta), só naquela visita; o botão põe na lista só o que ficou faltando.
+      evidencia: src/components/compras/Cardapio.tsx#PaginaReceita
+    - regra: 'O custo usa o último preço de cada item nas compras registradas: com a medida, a parte pelo preço por kg, L ou un; sem medida ou com embalagem ("1 vidro"), o pacote inteiro. O básico e o que vai às colheres não contam. Sem preço de algum item, não mostra total e diz qual falta (Gus 13/12/2026).'
+      evidencia: src/dados/regras/cardapio.ts#custoDaReceita
+    - regra: As kcal da porção saem dos alimentos que a dieta conhece quando o que vai diz quanto; a pessoa pode escrever outro número.
+      evidencia: src/dados/regras/cardapio.ts#kcalPelosIngredientes
+    - regra: '"Comi isto" escolhe ½, 1, 1½ ou 2 porções e anota no "fora do plano" de hoje da dieta da pessoa (até 10 por dia); sem dieta, leva ao Pessoal.'
+      evidencia: src/dados/cardapio.ts#useCardapio.comiIsto
+    - regra: Apagar a receita deixa os dias do cardápio com o nome do prato; o Desfazer devolve a receita e a ligação.
+      evidencia: src/dados/cardapio.ts#useCardapio.excluirReceita
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: __tests__/cardapio.test.ts
+  - id: compras.cardapio.passos
+    nome: Cozinhar passo a passo
+    aliases: [modo de preparo, como fazer, passo a passo, cozinhar]
+    descricao: 'Um passo por tela, em letra grande, com Voltar e Próximo, a barra dos passos e o que vai recolhido embaixo; quando o passo diz um tempo ("por 20 minutos"), o botão marca o tempo e avisa quando acaba (Gus 13/12/2026, DEC-M-133).'
+    onde: Receita › Cozinhar passo a passo (/compras/cardapio/passos/[id])
+    simbolos: [src/components/compras/Cardapio.tsx#PaginaPassos, src/dados/regras/cardapio.ts#passosDe, src/dados/regras/cardapio.ts#minutosDoPasso]
+    regras:
+    - regra: O como fazer vira um passo por linha, sem o número que a pessoa ou a Mya escreveu na frente; até 40 passos.
+      evidencia: src/dados/regras/cardapio.ts#passosDe
+    - regra: O tempo do passo (1 a 600 minutos) vira o botão "Marcar N min"; trocar de passo para o tempo.
+      evidencia: src/dados/regras/cardapio.ts#minutosDoPasso
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: __tests__/cardapio.test.ts

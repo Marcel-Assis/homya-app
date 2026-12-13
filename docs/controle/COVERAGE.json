@@ -94,6 +94,21 @@
     "compras.seda"
    ]
   },
+  "/compras/cardapio": {
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
+  "/compras/cardapio/[id]": {
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
+  "/compras/cardapio/passos/[id]": {
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
   "/compras/compra/[id]": {
    "funcionalidades": [
     "compras.historico"
@@ -744,6 +759,11 @@
     "projetos"
    ]
   },
+  "src/components/compras/Cardapio.tsx#JanelaReceita": {
+   "funcionalidades": [
+    "compras.cardapio.receita"
+   ]
+  },
   "src/components/compras/Registrar.tsx#JanelaRegistrar": {
    "funcionalidades": [
     "compras.registrar"
@@ -918,6 +938,11 @@
     "dinheiro.mes-flexivel"
    ]
   },
+  "src/components/compras/Cardapio.tsx#PaginaCardapio": {
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
   "src/app/(abas)/financas/checkup.tsx#PaginaCheckup": {
    "funcionalidades": [
     "dinheiro.checkup"
@@ -1033,6 +1058,11 @@
     "dinheiro.parcelas-cartao"
    ]
   },
+  "src/components/compras/Cardapio.tsx#PaginaPassos": {
+   "funcionalidades": [
+    "compras.cardapio.passos"
+   ]
+  },
   "src/components/eu/Perfil.tsx#PaginaPerfil": {
    "funcionalidades": [
     "perfil"
@@ -1056,6 +1086,11 @@
   "src/app/(abas)/financas/quitei.tsx#PaginaQuitei": {
    "funcionalidades": [
     "dinheiro.checkup"
+   ]
+  },
+  "src/components/compras/Cardapio.tsx#PaginaReceita": {
+   "funcionalidades": [
+    "compras.cardapio.receita"
    ]
   },
   "src/app/(abas)/financas/renda.tsx#PaginaRenda": {
@@ -1485,6 +1520,12 @@
   "league_groups": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
+  "meals": {
+   "funcionalidades": [
+    "compras.cardapio",
+    "compras.cardapio.receita"
+   ]
+  },
   "members": {
    "funcionalidades": [
     "P-PARTES",
@@ -1644,6 +1685,12 @@
   },
   "push_subscriptions": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "recipes": {
+   "funcionalidades": [
+    "compras.cardapio",
+    "compras.cardapio.receita"
+   ]
   },
   "reward_claims": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -2921,6 +2968,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/cardapio.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/carro.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3731,6 +3782,24 @@
     "compras.seda"
    ]
   },
+  "src/app/(abas)/compras/cardapio/[id].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
+  "src/app/(abas)/compras/cardapio/index.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
+  "src/app/(abas)/compras/cardapio/passos/[id].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio"
+   ]
+  },
   "src/app/(abas)/compras/compra/[id].tsx": {
    "modulo": "compras",
    "funcionalidades": [
@@ -4429,6 +4498,14 @@
    "funcionalidades": [
     "compras.lista.anotar",
     "compras.seda"
+   ]
+  },
+  "src/components/compras/Cardapio.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio",
+    "compras.cardapio.passos",
+    "compras.cardapio.receita"
    ]
   },
   "src/components/compras/CodigoDeBarras.tsx": {
@@ -5602,6 +5679,13 @@
     "dinheiro.bolsos"
    ]
   },
+  "src/dados/cardapio.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio",
+    "compras.cardapio.receita"
+   ]
+  },
   "src/dados/carro.ts": {
    "modulo": "carro",
    "funcionalidades": [
@@ -6094,6 +6178,14 @@
    "modulo": "dinheiro",
    "funcionalidades": [
     "dinheiro.caminho"
+   ]
+  },
+  "src/dados/regras/cardapio.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.cardapio",
+    "compras.cardapio.passos",
+    "compras.cardapio.receita"
    ]
   },
   "src/dados/regras/carro.ts": {
@@ -7027,22 +7119,22 @@
  },
  "totais": {
   "rotas": {
-   "total": 83,
-   "ligados": 83,
+   "total": 86,
+   "ligados": 86,
    "justificados": 0,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 130,
-   "ligados": 113,
+   "total": 134,
+   "ligados": 117,
    "justificados": 17,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 90,
-   "ligados": 44,
+   "total": 92,
+   "ligados": 46,
    "justificados": 33,
    "soPeloModulo": 13,
    "semClassificacao": 0
@@ -7055,9 +7147,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 759,
-   "ligados": 482,
-   "justificados": 205,
+   "total": 766,
+   "ligados": 488,
+   "justificados": 206,
    "soPeloModulo": 72,
    "semClassificacao": 0
   }

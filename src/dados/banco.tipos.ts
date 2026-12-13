@@ -1894,6 +1894,66 @@ export type Database = {
           },
         ]
       }
+      meals: {
+        Row: {
+          cook: string | null
+          created_at: string
+          created_by: string
+          day: string
+          eaten: boolean
+          household_id: string
+          id: string
+          meal: string
+          private: boolean
+          recipe_id: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          cook?: string | null
+          created_at?: string
+          created_by?: string
+          day: string
+          eaten?: boolean
+          household_id: string
+          id?: string
+          meal?: string
+          private?: boolean
+          recipe_id?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          cook?: string | null
+          created_at?: string
+          created_by?: string
+          day?: string
+          eaten?: boolean
+          household_id?: string
+          id?: string
+          meal?: string
+          private?: boolean
+          recipe_id?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meals_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meals_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       members: {
         Row: {
           avatar: string
@@ -2968,6 +3028,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          created_by: string
+          household_id: string
+          id: string
+          items: string[]
+          kcal: number | null
+          minutes: number | null
+          private: boolean
+          servings: number | null
+          steps: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          household_id: string
+          id?: string
+          items?: string[]
+          kcal?: number | null
+          minutes?: number | null
+          private?: boolean
+          servings?: number | null
+          steps?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          household_id?: string
+          id?: string
+          items?: string[]
+          kcal?: number | null
+          minutes?: number | null
+          private?: boolean
+          servings?: number | null
+          steps?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reward_claims: {
         Row: {

@@ -36,6 +36,7 @@ import type { Estoque, Missao } from './regras/pontos';
 import type { Dupla } from './regras/habitos/dupla';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { Prato, Receita } from './regras/cardapio';
 import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
@@ -107,6 +108,9 @@ export type TudoDaCasa = Dados & {
   notas: Nota[];
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
+  /* o cardápio da semana (v228): as receitas (as "Só eu" de outra pessoa o banco não entrega) e os pratos de cada dia */
+  receitas: Receita[];
+  pratos: Prato[];
 };
 /* source 'presente' = o presente de 14 dias; teste = presente ou período grátis da loja; casa = false é o Plus Só Eu (v202) */
 export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null; source?: string | null; teste?: boolean | null; casa?: boolean | null };
@@ -182,6 +186,8 @@ const VAZIO: TudoDaCasa = {
   notas: [],
   filmes: [],
   pessoasFilmes: [],
+  receitas: [],
+  pratos: [],
 };
 
 type Ctx = {

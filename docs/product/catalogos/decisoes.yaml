@@ -2070,3 +2070,45 @@ decisoes:
   - operacao
   estado: aprovada pelo proprietário
   revisar_quando: Se outros admins precisarem testar a Liga na casa de outra pessoa, ou se os pontos de teste atrapalharem o grupo de casas de verdade.
+- id: DEC-M-130
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): pergunta do Gus às 08:33Z ("acha uma boa ideia ter um modulo de receitas no homya linkado com a lista de compras e dieta?"), prints em project-files/cardapio-semana aprovados às 08:38Z ("perfeito")'
+  texto: 'O Homya ganha o Cardápio da semana, pequeno e ligado ao que já existe: mora em Compras (a primeira linha de Mais do mercado), cada casa salva as próprias receitas (da casa ou só suas) e escolhe o prato de cada dia e refeição; com um toque, o que falta em casa vai para a lista do mercado; ao comer, as kcal vão para o Calorias de hoje da dieta. Sem catálogo de receitas nem fotos (v228: recipes e meals).'
+  modulos:
+  - compras
+  - habitos.dieta
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a casa pedir catálogo, fotos ou mais de um prato por refeição, ou se o cardápio pedir um lugar fora de Compras.
+- id: DEC-M-131
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:44Z ("quero que a mya pesquise as receitas pra mim, que tenha um passo a passo pra eu seguir tambem") e 08:45Z ("essa ideia é genial", sobre "Ou peça à Mya: uma receita rápida com o que tem em casa")'
+  texto: 'A Mya pesquisa e salva receitas (com o que vai e o passo a passo), troca um ingrediente e põe pratos no cardápio, pelos blocos ver_receitas, salvar_receita, por_no_cardapio e apagar_receita (o chat e o conector). Como toda a Mya, é do Plus (DEC-M-062); no Grátis o toque abre o convite do Plus e o cardápio segue à mão.'
+  modulos:
+  - assistente
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se a busca de receitas pesar no custo da Mya ou se a Mya precisar montar a semana inteira de uma vez num cartão.
+- id: DEC-M-132
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagens do Gus às 08:45Z ("a receita deve ter a possibilidade de alterar os ingredientes caso seja necessario") e 08:46Z ("e mostre quanto aquela receita irá custar (se houver registros de compra com preço de todos os ingredientes)")'
+  texto: 'A receita se edita (o mesmo formulário da nova, com o que vai escrito) e mostra quanto custa pelo último preço de cada item nas compras registradas, só quando todo o que vai tem preço (o básico, como sal e óleo, e o que vai às colheres não contam); sem algum preço, diz qual falta.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o custo errar muito por causa das medidas (colher, xícara) ou se a casa quiser o custo por porção no cardápio.
+- id: DEC-M-133
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Criar o cardápio da semana com receitas" (projeto Homya): mensagem do Gus às 08:44Z ("que tenha um passo a passo pra eu seguir tambem")'
+  texto: 'A receita com como fazer abre o Cozinhar passo a passo: um passo por tela em letra grande, Voltar e Próximo, e o tempo do passo vira um botão que marca e avisa quando acaba.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se pedirem a tela sempre acesa, a leitura em voz alta ou vários tempos ao mesmo tempo.

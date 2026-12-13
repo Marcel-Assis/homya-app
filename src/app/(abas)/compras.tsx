@@ -11,7 +11,8 @@ import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChartLine, Check, ClipboardCheck, Lightbulb, Plus, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
+import { useResumoDoCardapio } from '@/components/compras/Cardapio';
+import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -123,6 +124,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const { cores } = useSeda();
   const { anotarItem, anotarColada, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
+  const resumoCardapio = useResumoDoCardapio();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
@@ -438,6 +440,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         <CartaoVidro>
           {/* 6 → 4 linhas (DEC-M-120): a nota fiscal mora no Registrar compra; "De quanto em quanto tempo" e os preços que mudaram,
               em Preços e histórico */}
+          {/* o cardápio da semana (Gus 13/12/2026, DEC-M-130): mora em Compras porque o que ele produz é a lista do mercado */}
+          <LinhaSeda icone={ChefHat} titulo="Cardápio da semana" detalhe={resumoCardapio} aoTocar={() => router.push('/compras/cardapio')} />
+          <DivisorSeda />
           <LinhaSeda icone={ClipboardCheck} titulo="Registrar compra" detalhe="pelo total ou pela nota fiscal" aoTocar={() => setRegistrando(true)} />
           <DivisorSeda />
           <LinhaSeda
