@@ -559,6 +559,25 @@ export function lerTarefaEscrita(texto: string, membros: Membro[], eu: string, h
   return { titulo: titulo ? titulo[0].toUpperCase() + titulo.slice(1) : titulo, dia: q.dia, hora: q.hora, repete: q.repete, quem, partes: [...q.partes, ...(nome ? [`com ${nome}`] : [])] };
 }
 
+/* põe no formulário o que foi entendido do nome ("lavar o carro sexta 18h com Ana"): o nome limpo, o dia, a hora, a repetição
+   (menos no Grátis cheio) e quem faz */
+export function comEscrita(x: FormTarefa, w: NonNullable<ReturnType<typeof lerTarefaEscrita>>, travaRepete = false): FormTarefa {
+  return {
+    ...x,
+    titulo: w.titulo || x.titulo,
+    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
+    ...(w.hora ? { hora: w.hora } : {}),
+    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
+    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
+  };
+}
+/* uma escolha da pessoa (dia, hora, repete, quem faz, quem vê), nas pílulas ou no "Mais": usa antes o que foi escrito no nome,
+   e a escolha vale por cima dele. Senão o nome com "sexta" punha a sexta de volta ao salvar (Gus, 12/12/2026: "mesmo selecionando
+   hoje ao salvar ela grava com a sugestão da Mya") */
+export function comEscolha(x: FormTarefa, w: ReturnType<typeof lerTarefaEscrita>, p: Partial<FormTarefa>, travaRepete = false): FormTarefa {
+  return { ...(w ? comEscrita(x, w, travaRepete) : x), ...p };
+}
+
 /* as atrasadas que você pode mudar, para passar de uma vez (moveLate do PWA); a mãe das de dentro fica de fora */
 export function atrasadasDe(ts: Tarefa[], hoje: string, eu: string, membros: Membro[]) {
   return ts.filter(t => venceu(t, hoje) && !regraDe(t).b && podeMudar(t, eu, membros));

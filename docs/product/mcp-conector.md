@@ -93,7 +93,7 @@ Legenda: L = ler, C = criar, E = editar, A = apagar, M = em massa (fazer_varios 
 | Hábito feito junto | ver_habitos (duplas), fazer_junto | ✓ | ✓ | ✓ | ✓ | | "Chame a Ana para beber água junto comigo" |
 | Metas e dívidas | ver_metas, criar_meta | ✓ | ✓ | ✓ | ✓ | | "Meta de guardar 3 mil até junho" |
 | Treino e dieta | ver_treino_e_dieta, montar_treino, montar_dieta, anotar_treino, anotar_comida | ✓ | ✓ | ✓ | ✓ | | "Comi 2 fatias de pizza" (kcal e macros) |
-| Cardápio e receitas | ver_receitas, salvar_receita, por_no_cardapio, apagar_receita | ✓ | ✓ | ✓ | ✓ | | "Ache uma receita de strogonoff e ponha no jantar de sexta" |
+| Cardápio e receitas | ver_receitas, ver_receita (passos, porções, custo, kcal e macros, o que falta; semana), salvar_receita, por_no_cardapio, apagar_receita, anotar_comida (receita_id) | ✓ | ✓ | ✓ | ✓ | | "Ache uma receita de strogonoff e ponha no jantar de sexta"; "Quanto custa o strogonoff para 8 e o que falta?" |
 | Pets | ver_pets, salvar_pet, criar_cuidado_do_pet, cuidado_do_pet_feito, comprei_racao, apagar_pet | ✓ | ✓ | ✓ | ✓ | | "Dei banho na Mel, 60 reais" |
 | Rotina e escala | ver_rotina, montar_escala, mudar_dia_da_rotina, pausar_dias | ✓ | ✓ | ✓ | | | "Trabalho 12x36 a partir de segunda" |
 | Remédios | ver_remedios, criar/parar/retomar/apagar_remedio | ✓ | ✓ | ✓ | ✓ | | "Vitamina D às 8h" (pede o aceite de saúde no app) |
@@ -118,7 +118,7 @@ aparelho recebe push (só o servidor lê).
 ## Testes
 
 - `__tests__/mcp-nucleo.test.ts` (camada comum, isolamento, prévia em massa, chave, desfazer), `__tests__/mcp-pessoal.test.ts`,
-  `__tests__/mcp-casa.test.ts`, `__tests__/mcp-novidades.test.ts` (Comi isto, duplas, parcelado, deixada, renda em partes, blocos na Mya), `__tests__/homya2-blocos.test.ts` e `__tests__/h2-chat.test.ts` (regressão dos blocos de sempre e da Mya).
+  `__tests__/mcp-casa.test.ts`, `__tests__/mcp-novidades.test.ts` (Comi isto, duplas, parcelado, deixada, renda em partes, blocos na Mya), `__tests__/mcp-receitas.test.ts` (receitas completas e a paridade das contas do cardápio com o app), `__tests__/homya2-blocos.test.ts` e `__tests__/h2-chat.test.ts` (regressão dos blocos de sempre e da Mya).
 - Banco: `supabase/tests/116_h2_conector_ampliado.test.sql` (v223) e `111_homya2_registro.test.sql`.
 - Tipos da função: `deno check index.ts` numa cópia (veja [economia-de-tokens.md](economia-de-tokens.md) e a nota do módulo).
 

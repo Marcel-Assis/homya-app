@@ -2240,6 +2240,17 @@ decisoes:
   - assistente
   estado: aprovada pelo proprietário
   revisar_quando: Se o custo por pedido da Mya subir além do previsto, ou se a Mya passar a errar de bloco com a lista maior.
+- id: DEC-M-170
+  quem: Gus
+  datas:
+  - 13/12/2026
+  fonte: 'thread "Pôr as novidades no conector e na Mya" (projeto Homya): Gus às 15:11Z mandou o print do ChatGPT com o que faltava nas receitas ("pra colocar no chatgpt") e deu ok às 15:15Z, também para publicar a função'
+  texto: 'As receitas ficam completas no conector e na Mya: ver_receita mostra a receita inteira (o passo a passo numerado, as quantidades nas porções pedidas, kcal e macros de uma porção, o custo total e por porção pelos preços das compras, só quando todo o que vai tem preço, e o que tem em casa, está na lista ou falta); com semana, o que falta para o cardápio dos próximos 7 dias. O que falta vai para a lista pelo adicionar_compras, e o "Comi isto" aceita a receita (anotar_comida com receita_id, em porções ou em gramas). As contas são as mesmas do app, copiadas para a função.'
+  modulos:
+  - assistente
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o app mudar as contas do cardápio (custo, kcal, o que falta) e a cópia da função ficar para trás.
 - id: DEC-M-152
   quem: Gus
   datas:

@@ -1,5 +1,7 @@
 // Homya 2 — o executor dos blocos (o que cada bloco faz no banco), dividido entre o conector MCP (index.ts) e o chat do app
 // (rota /chat). Sempre com o cliente da PESSOA (o RLS de sempre); cada gravação vai para public.h2_registro.
+// @ts-ignore o Deno exige a extensão .ts
+import { comidaDaReceita, passosDe, type Receita } from "./receitas.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   lerNovaCompra, chaveDoProduto, precosDaCasa, textoDosPrecos, lerAnotarTreino, registroDoExercicio, resumoDasSeries, type ItemComprado, type CompraRegistrada, type ExercicioTreino,
@@ -1137,14 +1139,14 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     }
     case "ver_receitas": {
       const [r, p] = await Promise.all([
-        c.db.from("recipes").select("id,title,items,servings,minutes,kcal,private").eq("household_id", c.casa).order("created_at").limit(300),
+        c.db.from("recipes").select("id,title,items,servings,minutes,kcal,private,steps").eq("household_id", c.casa).order("created_at").limit(300),
         c.db.from("meals").select("day,meal,title,recipe_id,eaten").eq("household_id", c.casa).gte("day", c.hoje).lte("day", somarDias(c.hoje, 6)).order("day").limit(100),
       ]);
       if (r.error || p.error) return texto("Não deu para ler as receitas agora.", true);
-      const receitas = (r.data ?? []).map(x => ({ id: x.id, nome: x.title, itens: (x.items ?? []) as string[], porcoes: x.servings, minutos: x.minutes, kcal: x.kcal, so_minha: !!x.private }));
+      const receitas = (r.data ?? []).map(x => ({ id: x.id, nome: x.title, itens: (x.items ?? []) as string[], porcoes: x.servings, minutos: x.minutes, kcal: x.kcal, so_minha: !!x.private, passos: passosDe(x.steps).length }));
       const cardapio = (p.data ?? []).map(x => ({ dia: String(x.day).slice(0, 10), refeicao: x.meal, prato: x.title, receita_id: x.recipe_id, comeram: !!x.eaten }));
       const linhas = [
-        receitas.length ? `Receitas (${receitas.length}): ${receitas.map(x => `${x.nome} [${x.id}]`).join("; ")}` : "Nenhuma receita salva ainda.",
+        receitas.length ? `Receitas (${receitas.length}): ${receitas.map(x => `${x.nome} [${x.id}]`).join("; ")}. O passo a passo, o custo, as kcal e os macros e o que falta de cada uma: ver_receita.` : "Nenhuma receita salva ainda.",
         cardapio.length ? `Cardápio dos próximos 7 dias: ${cardapio.map(x => `${dm(x.dia)} ${x.refeicao}: ${x.prato}${x.comeram ? " (comeram)" : ""}`).join("; ")}` : "Nada no cardápio dos próximos 7 dias.",
       ];
       return dados(linhas.join("\n"), { receitas, cardapio });
@@ -1409,7 +1411,18 @@ export async function chamar(c: Ctx, nome: string, a: Json) {
     }
     case "anotar_comida": {
       // o "Comi isto" do app (comiIsto em src/dados/cardapio.ts): o extra entra no registro do dia da dieta ativa da pessoa, em info.x
-      const r = lerAnotarComida(a, c.hoje, () => crypto.randomUUID().replace(/-/g, "").slice(0, 5));
+      let pedido = a;
+      if (a.receita_id !== undefined && a.tirar === undefined) {
+        // pela receita (o "Comi isto" do cardápio): as kcal e os macros saem da receita, em porções ou em gramas
+        const rid = lerId(a.receita_id);
+        if (!rid) return texto("receita_id inválido: pegue o id em ver_receitas.", true);
+        const { data: rec } = await c.db.from("recipes").select("id,title,items,servings,minutes,kcal").eq("id", rid).eq("household_id", c.casa).maybeSingle();
+        if (!rec) return texto("Receita não encontrada: veja em ver_receitas.", true);
+        const x = comidaDaReceita(rec as Receita, a.porcoes, a.gramas);
+        if ("erro" in x) return texto(x.erro, true);
+        pedido = { ...x, ...(a.dia ? { dia: a.dia } : {}) };
+      }
+      const r = lerAnotarComida(pedido, c.hoje, () => crypto.randomUUID().replace(/-/g, "").slice(0, 5));
       if ("erro" in r) return texto(r.erro, true);
       const { data: gs } = await c.db.from("goals").select("id,title").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", "diet").eq("status", "active").order("created_at").limit(1);
       const g = gs?.[0];

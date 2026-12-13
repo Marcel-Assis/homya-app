@@ -175,6 +175,12 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
     case "anotar_gasto": return a.vezes ? async () => (c.criado ? { bloco: "apagar_gasto", args: { gasto_id: c.criado, parcelas: "todas", confirmado: true } } : null) : criado("apagar_gasto", "gasto_id");
     case "anotar_comida": {
       // pôr volta tirando pelo nome; tirar volta pondo de novo o último com esse nome, com as kcal e os macros que tinha
+      if (typeof a.tirar !== "string" && a.receita_id !== undefined) {
+        // pela receita: o extra leva o nome da receita (até 30 letras, como em comidaDaReceita)
+        const rid = lerId(a.receita_id);
+        const { data: rec } = rid ? await c.db.from("recipes").select("title").eq("id", rid).eq("household_id", c.casa).maybeSingle() : { data: null };
+        return rec ? { bloco: "anotar_comida", args: { tirar: String(rec.title).slice(0, 30), ...(a.dia ? { dia: a.dia } : {}) } } : null;
+      }
       if (typeof a.tirar !== "string") return typeof a.nome === "string" ? { bloco: "anotar_comida", args: { tirar: a.nome.trim().slice(0, 30), ...(a.dia ? { dia: a.dia } : {}) } } : null;
       const dia = typeof a.dia === "string" && a.dia ? a.dia : c.hoje;
       const { data: gs } = await c.db.from("goals").select("id").eq("household_id", c.casa).eq("created_by", c.eu).eq("kind", "diet").eq("status", "active").order("created_at").limit(1);

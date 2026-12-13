@@ -37,7 +37,7 @@ describe('catálogo da Casa', () => {
     }
   });
   test('ler é só leitura com outputSchema; quem muda é destrutivo e pede confirmado=true', () => {
-    expect(FC.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_bolsos', 'ver_combinados', 'ver_em_casa', 'ver_resumo']);
+    expect(FC.filter(f => f.annotations.readOnlyHint).map(f => f.name).sort()).toEqual(['ver_bolsos', 'ver_combinados', 'ver_em_casa', 'ver_receita', 'ver_resumo']);
     for (const f of FC.filter(x => x.annotations.readOnlyHint)) {
       expect(f.annotations.destructiveHint).toBe(false);
       expect(f.outputSchema?.type).toBe('object');
