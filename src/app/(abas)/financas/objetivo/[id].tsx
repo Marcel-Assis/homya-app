@@ -50,7 +50,8 @@ function PaginaObjetivo() {
     dono = g.created_by === eu;
   const r = ritmo(g, P, hoje);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const pct = Math.round(P.pct * 100);
+  /* para baixo, como na lista de Objetivos e na porta de Finanças (23,75% era 24% aqui e 23% lá) */
+  const pct = Math.floor(P.pct * 100);
   const capa = {
     rotulo: divida ? 'Pago até agora' : 'Juntado até agora',
     numero: brl(P.tem),

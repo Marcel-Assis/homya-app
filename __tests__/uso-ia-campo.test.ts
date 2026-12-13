@@ -16,8 +16,8 @@ describe('uso da Mya em % do mês (Gus 10/12/2026, print 13)', () => {
   it('acabou: "Você usou tudo deste mês · volta dia 1"', () => {
     expect(usoEmPorcento({ usados: 300, limite: 300 })).toMatchObject({ pct: 100, texto: 'Você usou tudo deste mês · volta dia 1', tom: 'erro', acabou: true });
   });
-  it('no teste grátis não promete o dia 1', () => {
-    expect(usoEmPorcento({ usados: 10, limite: 10, teste: true }).texto).toBe('Você usou tudo do teste grátis');
+  it('no presente não promete o dia 1', () => {
+    expect(usoEmPorcento({ usados: 10, limite: 10, teste: true }).texto).toBe('Você usou tudo do presente');
     expect(usoEmPorcento({ usados: 9, limite: 10, teste: true }).texto).toBe('90% usado do teste');
   });
 });

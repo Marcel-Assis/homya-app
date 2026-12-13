@@ -210,8 +210,9 @@ export function resumoDoPlano(a: {
     if (a.presenteAte)
       return { titulo: 'Presente de Homya Plus', detalhe: `Vale até ${a.presenteAte}. Depois, volta ao Grátis sem cobrar nada.`, linhas: ia, botao: 'Ver os planos' };
     return {
-      titulo: teste ? 'Homya Plus, no teste grátis' : 'Homya Plus',
-      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o teste.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
+      /* um nome só para o período grátis: "presente" (DEC-M-163; antes saía "teste grátis" aqui e "presente" no resto) */
+      titulo: teste ? 'Presente de Homya Plus' : 'Homya Plus',
+      detalhe: teste ? 'Tudo do Plus liberado enquanto durar o presente.' : 'Tudo liberado: Finanças, tarefas e hábitos sem limite e a Mya.',
       linhas: ia,
       botao: 'Ver o seu plano',
     };
@@ -274,18 +275,6 @@ export function presenteAcabando(eu: string, planos: Plano[] | null, agora = new
   if (dias < 1 || dias > 2) return null;
   return { ate: new Date(fim).toISOString().slice(0, 10), dias };
 }
-/* o que deixa de ser automático no Grátis, com os números da casa (o Grátis guarda 3 contas e 3 tarefas que se repetem) */
-export function oQueParaNoGratis(d: { contas: { active: boolean; recurring: boolean }[]; tarefas: { status: string; recurrence_days?: number | null }[] }) {
-  const contas = d.contas.filter(c => c.active !== false && c.recurring !== false).length;
-  const tarefas = d.tarefas.filter(t => t.status !== 'done' && !!t.recurrence_days).length;
-  return [
-    contas > 3 ? `${contas} contas que voltam sozinhas todo mês (no Grátis, só 3)` : '',
-    tarefas > 3 ? `${tarefas} tarefas que se repetem sozinhas (no Grátis, só 3)` : '',
-    'Finanças da casa (fica guardada, nada é apagado)',
-    'A Mya montando e organizando por vocês',
-  ].filter(Boolean);
-}
-
 /* o fim do presente de 14 dias (print 8, ok do Gus 06/12/2026): a janela aparece uma vez, até 30 dias depois de acabar, para quem
    ficou no Grátis. Mostra o que a casa fez no período (só o que aconteceu, sem número inventado) e o que muda no Grátis */
 export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = new Date()): { de: string; ate: string } | null {
@@ -298,18 +287,4 @@ export function presenteQueAcabou(eu: string, planos: Plano[] | null, agora = ne
   const ini = new Date(fim.getTime() - 14 * 86_400_000);
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
   return { de: ymd(ini), ate: ymd(fim) };
-}
-export function feitoNoPresente(
-  d: { pagamentos: { paid: boolean | null; paid_on: string | null }[]; conclusoes: { completed_at: string }[]; gastos: { day: string }[] },
-  de: string,
-  ate: string,
-): [string, number][] {
-  const no = (s: string | null | undefined) => !!s && s.slice(0, 10) >= de && s.slice(0, 10) <= ate;
-  return (
-    [
-      ['Contas pagas', d.pagamentos.filter(p => p.paid && no(p.paid_on)).length],
-      ['Tarefas feitas', d.conclusoes.filter(c => no(c.completed_at)).length],
-      ['Gastos anotados', d.gastos.filter(g => no(g.day)).length],
-    ] as [string, number][]
-  ).filter(([, n]) => n > 0);
 }

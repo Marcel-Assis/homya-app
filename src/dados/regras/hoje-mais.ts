@@ -65,6 +65,17 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
     });
 }
 
+/* as refeições com horário que você já marcou hoje: saem do Hoje (refeicoesNoHoje) e contam como feitas no cartão Seu dia, para
+   a barra não encolher ao marcar ("2 de 5" virava "2 de 4"; pente fino do Hoje, 13/12/2026) */
+export function refeicoesFeitasHoje(c: Ctx): number {
+  return meusAtivos(c)
+    .filter(g => g.kind === 'diet' && diaDeDieta(cfgDieta(g), c.hoje))
+    .reduce((n, g) => {
+      const d = feitas(g, c);
+      return n + cfgDieta(g).meals.filter(m => /^\d{2}:\d{2}$/.test(m.at || '') && d.includes(m.id)).length;
+    }, 0);
+}
+
 /* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa
    e ficam riscados no fim de "A qualquer hora" */
 export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[], feitasHoje: Conclusao[] = []) {

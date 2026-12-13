@@ -39,3 +39,8 @@ test('o mais esquecido: o cômodo com tarefa que nunca foi cuidado vem antes do 
   expect(maisEsquecido(ctx({ ...C, tarefas: C.tarefas.filter(x => x.id !== 'regar') }))).toMatchObject({ r: { id: 'banheiro' }, n: 15 });
 });
 
+test('o mais esquecido vê a tarefa de mais de um cômodo (opts.cs), como a página do cômodo', () => {
+  const tarefas = [...C.tarefas.filter(x => x.id !== 'regar'), t('plantas', 'sala', { opts: { cs: ['sala', 'varanda'] } })];
+  expect(maisEsquecido(ctx({ ...C, tarefas }))).toMatchObject({ r: { id: 'sala' }, n: null });
+});
+

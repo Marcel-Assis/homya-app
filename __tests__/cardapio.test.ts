@@ -131,3 +131,42 @@ describe('trocaRecusada', () => {
     expect(trocaRecusada(null, { private: true }, 'bia')).toBe(false);
   });
 });
+
+describe('macros do Comi isto', () => {
+  const { nutrientesDaReceita, macrosDoQueComeu } = require('../src/dados/regras/cardapio');
+  it('proteína, carboidrato e gordura da porção, e o peso dela', () => {
+    const n = nutrientesDaReceita(['400 g de arroz', '2 ovos', 'sal a gosto'], 2);
+    expect(n.porcao.k).toBeGreaterThan(200);
+    expect(n.porcao.p).toBeGreaterThan(0);
+    expect(n.porcao.c).toBeGreaterThan(n.porcao.g);
+    expect(n.gramas).toBeGreaterThanOrEqual(200);
+    expect(n.linhas).toBe(2); // o sal não conta
+  });
+  it('o que comeu é a porção vezes o quanto', () => {
+    expect(macrosDoQueComeu({ k: 500, p: 30, c: 40, g: 20 }, 1.5)).toEqual({ k: 750, p: 45, c: 60, g: 30 });
+  });
+});
+
+describe('mais ingredientes contados', () => {
+  const { nutrientesDaReceita } = require('../src/dados/regras/cardapio');
+  it('embalagem comum, plural e sem quantidade (a porção de cada um)', () => {
+    const n = nutrientesDaReceita(['600 g de peito de frango', '1 creme de leite', '1 vidro de champignon', 'Arroz'], 4);
+    expect(n.contados).toBe(3);
+    expect(n.fora).toEqual(['Champignon']);
+    expect(n.porcao.c).toBeGreaterThan(20); // o arroz entrou
+    expect(nutrientesDaReceita(['2 ovos'], 1).porcao.p).toBeGreaterThan(10);
+  });
+});
+
+describe('peso da porção só com o peso de tudo', () => {
+  const { nutrientesDaReceita } = require('../src/dados/regras/cardapio');
+  it('ingrediente desconhecido sem peso tira o "Em gramas"; com peso conhecido, entra no peso', () => {
+    expect(nutrientesDaReceita(['200 g de peito de frango', 'um punhado de xyzabc'], 4).gramas).toBeNull();
+    expect(nutrientesDaReceita(['200 g de peito de frango', '800 g de xyzabc'], 4).gramas).toBe(250);
+    expect(nutrientesDaReceita(['600 g de peito de frango', '1 creme de leite', '1 vidro de champignon', 'Arroz'], 4).gramas).toBe(375);
+  });
+  it('pacote de alimento contado por unidade não vira uma unidade', () => {
+    const n = nutrientesDaReceita(['1 pacote de pão de forma'], 1);
+    expect(n).toBeNull();
+  });
+});

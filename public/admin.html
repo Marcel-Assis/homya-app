@@ -578,6 +578,12 @@ function viewFun() {
     ${ped.map(x => `<tr><td>${esc(IA_PLANO[x.c] || x.c)}</td><td class="n">${N(x.p)}</td><td class="n">${num(x.ped)}</td><td class="n">US$ ${Number(x.usd).toFixed(2).replace(".", ",")}</td><td class="n">${x.p > 0 ? "US$ " + (x.usd / x.p).toFixed(2).replace(".", ",") : "—"}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">Ninguém usou a IA no período.</p>`;
   const prods = R.produtos || [];
+  /* o alarme dos dois cofres (DEC-M-166): a IA de quem paga contra a receita líquida das lojas no período (preço x 0,799: 15% da loja e
+     6% de imposto). Passou de 20%, fica vermelho: hora de rever a cota ou o modelo */
+  const iaPag = ped.filter(x => x.c === "casa" || x.c === "eu").reduce((t, x) => t + Number(x.usd || 0), 0);
+  const recLiq = prods.reduce((t, x) => t + Number(x.usd || 0), 0) * 0.799;
+  const pctIA = recLiq > 0 ? Math.round((iaPag / recLiq) * 100) : null;
+  const alarme = pctIA == null ? "" : `<p class="note" style="margin:8px 0 0;${pctIA > 20 ? "color:var(--dest);font-weight:600" : ""}">IA de quem paga: ${pctIA}% da receita líquida das lojas${pctIA > 20 ? " (passou de 20%: rever a cota ou o modelo)" : " (alarme em 20%)"}.</p>`;
   const rec = prods.length ? `<div class="tw"><table><thead><tr><th>Plano na loja</th><th class="n">Novas</th><th class="n">Testes</th><th class="n">Renovações</th><th class="n">Cancelaram</th><th class="n">Receita</th></tr></thead><tbody>
     ${prods.map(x => `<tr><td class="wrap">${esc(x.p)}</td><td class="n">${num(x.novas)}</td><td class="n">${num(x.testes)}</td><td class="n">${num(x.renov)}</td><td class="n">${num(x.cancel)}</td><td class="n">${brl(x.v, x.cur)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">${R.eventos ? "Nenhuma compra nas lojas no período." : "Ainda não chegou nenhuma compra das lojas: a ligação com a RevenueCat ainda não foi publicada."}</p>`;
@@ -608,7 +614,7 @@ function viewFun() {
         + (((F.ia || {}).blocos || []).length ? `<h3>O que mais aplicam</h3>` + bars(F.ia.blocos.map(x => [bloco(x.b), x.q])) : ""),
         `Cada cartão do chat conta uma vez. ${((F.ia || {}).desfeitos || []).length ? "Mais desfeitas: " + F.ia.desfeitos.map(x => esc(bloco(x.b)) + " (" + x.q + ")").join(", ") + "." : ""}`)}
     </div>
-    <div class="card" style="margin-top:12px"><h2>Custo da IA por plano (US$ ${Number((F.ia || {}).usd || 0).toFixed(2).replace(".", ",")} no período)</h2>${custo}<p class="note">${num((F.ia || {}).pedidos || 0)} pedidos. O plano é o de hoje de quem pediu. Meta: até R$ 5 por casa paga por mês, e nunca mais que 30% da receita.</p></div>
+    <div class="card" style="margin-top:12px"><h2>Custo da IA por plano (US$ ${Number((F.ia || {}).usd || 0).toFixed(2).replace(".", ",")} no período)</h2>${custo}<p class="note">${num((F.ia || {}).pedidos || 0)} pedidos. O plano é o de hoje de quem pediu. O presente tem o teto do mês; quem paga não para por ele (dois cofres). Meta: até R$ 5 por casa paga por mês e a IA de quem paga até 20% da receita.</p>${alarme}</div>
     <div class="grid2">
       ${card("Presente de 14 dias", bars([["Abriram o presente", P.n], ["Ainda no presente", P.ativo], ["Terminaram", P.fim], ["Resolveram algo no presente", P.ativ, pct(P.ativ, P.n)],
           ["Assinaram depois", P.fim_pag, pct(P.fim_pag, P.fim) + " das que terminaram"], ["… das que resolveram algo", P.ativ_pag, pct(P.ativ_pag, P.ativ_fim)]]),

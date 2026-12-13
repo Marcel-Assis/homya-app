@@ -19,6 +19,8 @@ export type CartaoDaIA = {
   fato: string;
   oferta: string;
   botao: string;
+  /* a ideia numa pergunta curta, para a linha da Mya nas abas (DEC-M-131) */
+  pergunta: string;
   pedido: string;
 };
 
@@ -92,6 +94,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${pior.title} atrasou ${atrasos.get(pior.id)} vezes este mês.`,
           oferta: 'A Mya monta um revezamento entre vocês e avisa de quem é a vez.',
           botao: 'Montar revezamento',
+          pergunta: `${pior.title} vive atrasando. Quer que eu monte um revezamento?`,
           pedido: `Monta um revezamento da tarefa "${pior.title}" entre a gente`,
         });
     }
@@ -103,6 +106,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Você tem ${atrasadas.length} tarefas atrasadas.`,
         oferta: 'A Mya espalha pelos próximos dias, sem lotar nenhum.',
         botao: 'Reorganizar',
+        pergunta: `Quer que eu espalhe as ${atrasadas.length} atrasadas pelos próximos dias?`,
         pedido: 'Reorganiza minhas tarefas atrasadas pelos próximos dias',
       });
     const doDia = d.tarefas.filter(t => t.status === 'open' && t.due_date === hoje && (!t.private || t.created_by === eu) && (!t.assigned_to || t.assigned_to === eu));
@@ -113,6 +117,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Seu dia tem ${doDia.length} tarefas.`,
         oferta: 'A Mya passa o que pode esperar para outros dias.',
         botao: 'Aliviar o dia',
+        pergunta: `Seu dia tem ${doDia.length} tarefas. Quer que eu alivie?`,
         pedido: 'Meu dia está cheio. Passa o que pode esperar para os próximos dias',
       });
     if (!d.tarefas.some(t => t.recurrence_days && t.status === 'open'))
@@ -122,6 +127,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'Você ainda não tem nada que se repete.',
         oferta: 'A Mya monta uma rotina simples da casa, que você ajusta antes de aplicar.',
         botao: 'Montar rotina',
+        pergunta: 'Quer que eu monte uma rotina simples da casa?',
         pedido: 'Monta uma rotina simples para a casa',
       });
   }
@@ -143,6 +149,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
             fato: `${nome ? `${primeiro(nome)} fez` : 'Você fez'} ${p}% das tarefas da casa nesta semana.`,
             oferta: 'A Mya sugere uma divisão mais justa, pelo tempo de cada um.',
             botao: 'Revisar divisão',
+            pergunta: 'A divisão da semana ficou desigual. Quer que eu ajuste?',
             pedido: 'Revisa a divisão das tarefas da casa para ficar mais justa',
           });
       }
@@ -154,6 +161,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${semDono.length} tarefas da casa não têm dono.`,
           oferta: 'A Mya divide entre vocês, equilibrando quem já faz mais.',
           botao: 'Dividir',
+          pergunta: `Quer que eu divida as ${semDono.length} tarefas sem dono?`,
           pedido: 'Divide as tarefas da casa sem dono entre a gente',
         });
       /* quem mora junto e ainda não tem tarefa nem fez nenhuma em 14 dias */
@@ -167,6 +175,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${primeiro(parado.display_name)} ainda não tem tarefa na casa.`,
           oferta: `A Mya passa algumas para ${primeiro(parado.display_name)}, sem pesar para ninguém.`,
           botao: 'Dividir',
+          pergunta: `Quer que eu passe algumas tarefas para ${primeiro(parado.display_name)}?`,
           pedido: `Passa algumas tarefas da casa para ${primeiro(parado.display_name)}`,
         });
     }
@@ -179,6 +188,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${esquecida.title} está parada há ${Math.round((Date.parse(hoje) - Date.parse(esquecida.due_date)) / 864e5)} dias.`,
         oferta: 'A Mya põe de volta na semana, num dia que dá.',
         botao: 'Pôr de volta',
+        pergunta: `${esquecida.title} está parada. Quer que eu ponha de volta na semana?`,
         pedido: `A tarefa "${esquecida.title}" está parada. Põe de volta num dia bom desta semana`,
       });
     if (!repetemDaCasa.length)
@@ -188,6 +198,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'A casa ainda não tem rotina de limpeza.',
         oferta: 'A Mya monta uma que não deixa acumular, com o tempo de cada tarefa.',
         botao: 'Montar rotina',
+        pergunta: 'Quer que eu monte uma rotina de limpeza?',
         pedido: 'Monta uma rotina de limpeza para a casa',
       });
   }
@@ -201,6 +212,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Faltam ${brl(div.resta)} para quitar ${div.titulo}.`,
         oferta: 'A Mya mostra quanto adiantar por mês para acabar antes, sem apertar o mês.',
         botao: 'Ver como adiantar',
+        pergunta: `Quer ver quanto adiantar para quitar ${div.titulo} antes?`,
         pedido: `Quanto preciso adiantar por mês para quitar ${div.titulo} antes?`,
       });
     /* o gasto anotado à mão que aparece em 3 meses dos últimos 4 e não é conta */
@@ -223,6 +235,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${repete.titulo} aparece todo mês nos gastos.`,
         oferta: 'A Mya transforma em conta do mês, para entrar na previsão e avisar antes.',
         botao: 'Virar conta',
+        pergunta: `${repete.titulo} sai todo mês. Quer que eu vire uma conta?`,
         pedido: `"${repete.titulo}" aparece todo mês nos meus gastos. Transforma numa conta do mês`,
       });
     if (!d.contas.length)
@@ -232,6 +245,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'A casa ainda não tem contas.',
         oferta: 'Diga as contas numa frase e a Mya cadastra todas, com o dia e quem paga.',
         botao: 'Cadastrar contas',
+        pergunta: 'Quer cadastrar as contas da casa numa frase?',
         pedido: 'Quero cadastrar as contas fixas da casa',
       });
   }
@@ -247,6 +261,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${e(semana.map(f => f.title))} ${semana.length > 1 ? 'entram' : 'entra'} na lista quase toda semana.`,
         oferta: `A Mya põe ${semana.length > 1 ? 'os dois' : 'na lista'} sozinha, no dia certo.`,
         botao: 'Automatizar',
+        pergunta: `Quer que eu ponha ${e(semana.map(f => f.title))} na lista toda semana?`,
         pedido: `Põe ${e(semana.map(f => f.title))} para repetir na lista toda semana`,
       });
     /* o preço que mais subiu entre as duas últimas compras do mesmo item */
@@ -274,6 +289,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${subiu.titulo} subiu ${Math.round(subiu.p * 100)}% desde a compra anterior.`,
         oferta: 'A Mya compara os mercados onde vocês já compraram e diz onde está mais em conta.',
         botao: 'Comparar preços',
+        pergunta: `${subiu.titulo} subiu. Quer saber onde está mais barato?`,
         pedido: `Onde o ${subiu.titulo} está mais barato nas nossas compras?`,
       });
     const quantos = d.compras.filter(i => !i.checked).length;
@@ -284,6 +300,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `A lista tem ${quantos} itens.`,
         oferta: 'A Mya confere o que falta, junta o que repete e diz quanto deve dar.',
         botao: 'Organizar a lista',
+        pergunta: 'Quer que eu organize a lista para o mercado?',
         pedido: 'Organiza a lista de compras para a ida ao mercado',
       });
     if (!quantos && d.frequentes.length >= 3)
@@ -293,6 +310,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'A lista está vazia.',
         oferta: 'A Mya monta com o que vocês costumam comprar.',
         botao: 'Montar a lista',
+        pergunta: 'Quer que eu monte a lista com o de sempre?',
         pedido: 'Monta a lista de compras com o que a gente costuma comprar',
       });
   }
@@ -313,6 +331,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `Sua sequência de ${risco.title} acaba hoje se ficar sem registro.`,
           oferta: 'A Mya acha um horário livre na sua noite e põe um lembrete.',
           botao: 'Achar um horário',
+          pergunta: `Sua sequência de ${risco.title} acaba hoje. Quer um lembrete?`,
           pedido: `Acha um horário hoje à noite para ${risco.title} e me lembra`,
         });
     }
@@ -324,6 +343,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${parado.title} está sem registro há mais de uma semana.`,
         oferta: 'A Mya ajusta para um começo menor, que caiba na sua rotina.',
         botao: 'Ajustar',
+        pergunta: `${parado.title} parou. Quer recomeçar com algo menor?`,
         pedido: `"${parado.title}" parou faz uma semana. Ajusta para um começo menor que caiba na minha rotina`,
       });
     const g = d.guardarAtrasado[0];
@@ -334,6 +354,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${g.titulo} está um pouco atrás do ritmo.`,
         oferta: 'A Mya mostra onde dá para tirar um pouco no mês para voltar ao ritmo.',
         botao: 'Ver onde tirar',
+        pergunta: `${g.titulo} está atrás do ritmo. Quer ver onde tirar?`,
         pedido: `"${g.titulo}" está atrás do ritmo. Onde dá para tirar dinheiro este mês para voltar ao ritmo?`,
       });
   }
@@ -360,6 +381,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${vencendo.length} contas vencem nesta semana${total ? `, uns ${brl(total)}` : ''}.`,
         oferta: 'A Mya põe um lembrete na véspera de cada uma e diz quem paga qual.',
         botao: 'Lembrar das contas',
+        pergunta: `${vencendo.length} contas vencem nesta semana. Quer um lembrete de cada?`,
         pedido: 'Quais contas vencem nesta semana? Me lembra de cada uma na véspera e diz quem paga',
       });
     }
@@ -373,6 +395,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Hoje tem ${compHoje.title}${compHoje.at_time ? ` às ${compHoje.at_time.slice(0, 5)}` : ''} e mais ${doDiaTodo.length} tarefas.`,
         oferta: 'A Mya passa para outro dia o que não cabe em volta do compromisso.',
         botao: 'Encaixar o dia',
+        pergunta: `Hoje tem ${compHoje.title}. Quer que eu encaixe o resto do dia?`,
         pedido: `Hoje tenho "${compHoje.title}". Passa para outro dia as tarefas que não cabem`,
       });
     /* amanhã cedo: lembrar na noite antes */
@@ -385,6 +408,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Amanhã tem ${cedo.title} às ${cedo.at_time!.slice(0, 5)}.`,
         oferta: 'A Mya põe um lembrete hoje à noite e lista o que deixar pronto.',
         botao: 'Preparar',
+        pergunta: `Amanhã cedo tem ${cedo.title}. Quer que eu ajude a deixar tudo pronto?`,
         pedido: `Amanhã cedo tenho "${cedo.title}". Me lembra hoje à noite e lista o que deixar pronto`,
       });
     /* aniversário (compromisso que repete todo ano) nos próximos 7 dias */
@@ -397,6 +421,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${aniv.title} é em breve.`,
         oferta: 'A Mya põe um lembrete para o presente e anota na lista o que precisar.',
         botao: 'Lembrar do presente',
+        pergunta: `${aniv.title} é em breve. Quer um lembrete do presente?`,
         pedido: `"${aniv.title}" é nesta semana. Me lembra de comprar um presente uns dias antes`,
       });
     /* o carro: o cuidado que vence (pelos meses desde a última vez) */
@@ -410,9 +435,10 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         urgencia: 45,
         titulo: 'Agende com a Mya',
         fato: `${carro.i.title} do carro vence ${carro.vence <= hoje ? 'agora' : 'nas próximas semanas'}.`,
-        oferta: 'A Mya marca num dia livre e põe o gasto na previsão do mês.',
+        oferta: 'A Mya marca num dia livre da sua agenda.',
         botao: 'Marcar',
-        pedido: `${carro.i.title} do carro está vencendo. Marca num dia livre e põe o gasto na previsão`,
+        pergunta: `${carro.i.title} do carro está vencendo. Quer que eu marque?`,
+        pedido: `${carro.i.title} do carro está vencendo. Marca um dia livre para eu levar`,
       });
     /* muita tarefa sem hora */
     const semHora = doDiaTodo.filter(t => !t.due_time);
@@ -424,6 +450,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${semHora.length} tarefas de hoje estão sem horário.`,
         oferta: 'A Mya dá um horário para cada uma, encaixando no seu dia.',
         botao: 'Dar horários',
+        pergunta: 'Quer que eu dê um horário para as tarefas de hoje?',
         pedido: 'Dá um horário para as minhas tarefas de hoje, encaixando no meu dia',
       });
     /* o dia livre e a semana cheia: adiantar */
@@ -436,6 +463,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Hoje está livre e a semana tem ${semana.length} tarefas.`,
         oferta: 'A Mya traz para hoje as que mais aliviam os próximos dias.',
         botao: 'Adiantar',
+        pergunta: 'Seu dia está livre. Quer adiantar algo da semana?',
         pedido: 'Meu dia está livre. Traz para hoje as tarefas da semana que mais aliviam os próximos dias',
       });
   }
@@ -455,6 +483,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `Você tem ${meu} tarefas fixas e ${primeiro(outro.m.display_name)}, ${outro.n}.`,
           oferta: 'A Mya reparte de novo, pelo tempo de cada tarefa.',
           botao: 'Equilibrar',
+          pergunta: 'As tarefas fixas estão desiguais. Quer que eu reparta?',
           pedido: 'Reparte as tarefas fixas da casa de um jeito mais equilibrado, pelo tempo de cada uma',
         });
       /* outra pessoa com várias atrasadas: trocar, sem cobrar */
@@ -470,6 +499,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${primeiro(atrasoDe.m.display_name)} está com ${atrasoDe.n} tarefas atrasadas.`,
           oferta: 'A Mya sugere novos dias ou uma troca, sem cobrar ninguém.',
           botao: 'Reorganizar',
+          pergunta: `${primeiro(atrasoDe.m.display_name)} está com atrasadas. Quer que eu sugira novos dias?`,
           pedido: `${primeiro(atrasoDe.m.display_name)} está com tarefas atrasadas. Sugere novos dias ou uma troca justa`,
         });
       /* criança ou dependente na casa sem tarefa */
@@ -482,6 +512,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${primeiro(crianca.display_name)} ainda não tem tarefa.`,
           oferta: 'A Mya sugere tarefas que combinam com a idade, com pontos para ganhar.',
           botao: 'Sugerir tarefas',
+          pergunta: `Quer ideias de tarefas para ${primeiro(crianca.display_name)}?`,
           pedido: `Sugere tarefas da casa para ${primeiro(crianca.display_name)}, que combinem com a idade`,
         });
       /* filmes guardados e nenhuma sessão marcada */
@@ -492,9 +523,10 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           urgencia: 80,
           titulo: 'Planeje com a Mya',
           fato: `Vocês têm ${filmes.length} filmes para assistir.`,
-          oferta: 'A Mya escolhe um que combina com todo mundo e marca a sessão no fim de semana.',
-          botao: 'Marcar sessão',
-          pedido: 'Escolhe um dos nossos filmes para assistir e marca a sessão no fim de semana',
+          oferta: 'A Mya escolhe um que combina com todo mundo e põe na agenda do fim de semana.',
+          botao: 'Escolher filme',
+          pergunta: 'Quer que eu escolha um filme para o fim de semana?',
+          pedido: 'Escolhe um dos nossos filmes para assistir e põe na agenda do fim de semana',
         });
     }
     /* o cômodo que nenhuma tarefa fixa cuida */
@@ -509,6 +541,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${sem.n} não tem nenhuma limpeza fixa.`,
           oferta: `A Mya cria a limpeza de ${sem.n.toLowerCase()} e encaixa na rotina.`,
           botao: 'Criar limpeza',
+          pergunta: `Quer que eu crie uma limpeza fixa para ${sem.n.toLowerCase()}?`,
           pedido: `Cria uma limpeza fixa para ${sem.n} e encaixa na rotina da casa`,
         });
     }
@@ -522,6 +555,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${grande.title} é grande e não tem passos.`,
         oferta: 'A Mya quebra em passos e diz quem faz cada um.',
         botao: 'Criar passos',
+        pergunta: `Quer que eu quebre ${grande.title} em passos?`,
         pedido: `Quebra a tarefa "${grande.title}" em passos e divide quem faz cada um`,
       });
   }
@@ -537,6 +571,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${atrasadas.length} contas passaram do vencimento.`,
         oferta: 'A Mya monta a ordem de pagar, pelo valor e pela data, e lembra quem paga.',
         botao: 'Ver a ordem',
+        pergunta: `${atrasadas.length} contas atrasaram. Quer ver a ordem de pagar?`,
         pedido: 'Tenho contas atrasadas. Monta a ordem de pagar e lembra quem paga cada uma',
       });
     /* o limite de um tipo de gasto quase no fim: o mesmo total de cada tipo que Finanças mostra (contas, gastos, mercado e carro) */
@@ -556,6 +591,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${estouro.cat} já usou ${Math.round((estouro.g / estouro.v) * 100)}% do limite do mês.`,
         oferta: 'A Mya mostra onde dá para segurar até o fim do mês.',
         botao: 'Ver onde segurar',
+        pergunta: `${estouro.cat} está quase no limite. Quer ver onde segurar?`,
         pedido: `${estouro.cat} está quase no limite do mês. Onde dá para segurar até o fim do mês?`,
       });
     /* a sobra do mês como Finanças calcula (contas na parte de cada um, gastos, mercado e carro) */
@@ -572,6 +608,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: 'O Homya ainda não sabe a sua renda.',
           oferta: 'Diga quanto entra e a Mya calcula quanto sobra no mês, já com as contas.',
           botao: 'Contar a renda',
+          pergunta: 'Quer contar sua renda para ver quanto sobra?',
           pedido: 'Quero contar a minha renda para ver quanto sobra no mês',
         });
       else if (renda && sobra < 0)
@@ -582,6 +619,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: d.mes.nome ? `${d.mes.nome[0].toUpperCase()}${d.mes.nome.slice(1)} fecha ${brl(-sobra)} acima da sua renda.` : `O mês fecha ${brl(-sobra)} acima da sua renda.`,
           oferta: 'A Mya mostra o que dá para adiar, dividir ou cortar.',
           botao: 'Ver saídas',
+          pergunta: 'O mês vai fechar no vermelho. Quer ver o que dá para fazer?',
           pedido: d.mes.nome ? `Em ${d.mes.nome} os gastos vão passar da minha renda. O que dá para adiar, dividir ou cortar?` : 'Este mês vai passar da minha renda. O que dá para adiar, dividir ou cortar?',
         });
       else if (renda && !d.guardando && !d.mes.nome && sobraMensal >= renda * 0.2)
@@ -592,6 +630,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `Devem sobrar uns ${brl(sobraMensal)} por mês, já com as contas.`,
           oferta: 'A Mya monta uma reserva que cabe no mês, com quanto guardar e até quando.',
           botao: 'Montar reserva',
+          pergunta: `Sobram uns ${brl(sobraMensal)} por mês. Quer começar uma reserva?`,
           pedido: 'Quero começar uma reserva. Monta um plano que caiba no meu mês',
         });
     }
@@ -606,6 +645,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           fato: `${semQuem.length} contas da casa não dizem quem paga.`,
           oferta: 'A Mya define quem paga cada uma, pelo jeito de dividir da casa.',
           botao: 'Definir',
+          pergunta: `Quer que eu defina quem paga as ${semQuem.length} contas sem dono?`,
           pedido: 'Define quem paga cada conta da casa que está sem ninguém',
         });
     }
@@ -619,6 +659,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${variavel.title} muda todo mês.`,
         oferta: 'A Mya calcula a média dos últimos meses e põe na previsão.',
         botao: 'Prever valor',
+        pergunta: `${variavel.title} muda todo mês. Quer que eu preveja o valor?`,
         pedido: `Calcula a média da conta "${variavel.title}" nos últimos meses e põe na previsão deste mês`,
       });
     /* conta de todo ano chegando: guardar aos poucos */
@@ -634,6 +675,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${anual.title} vem aí, uns ${brl(Number(anual.amount))}.`,
         oferta: 'A Mya divide em quanto guardar por mês até vencer.',
         botao: 'Guardar aos poucos',
+        pergunta: `${anual.title} vem aí. Quer guardar um pouco por mês?`,
         pedido: `"${anual.title}" vence nos próximos meses. Quanto guardar por mês até lá?`,
       });
     /* assinaturas somadas */
@@ -646,6 +688,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Você tem ${ass.length} assinaturas, como ${e(ass.slice(0, 2))}.`,
         oferta: 'A Mya soma quanto vão por ano e mostra quais dá para pausar.',
         botao: 'Somar assinaturas',
+        pergunta: 'Quer ver quanto as assinaturas custam por ano?',
         pedido: 'Soma quanto gasto por ano com assinaturas e mostra quais dá para pausar',
       });
     /* o tipo de gasto que subiu muito em relação aos 3 meses antes */
@@ -664,6 +707,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${subiu.cat} está ${Math.round((subiu.v / subiu.media - 1) * 100)}% acima do normal neste mês.`,
         oferta: 'A Mya mostra o que puxou para cima e como voltar ao normal.',
         botao: 'Ver o que subiu',
+        pergunta: `${subiu.cat} subiu neste mês. Quer ver o que puxou?`,
         pedido: `Por que ${subiu.cat} subiu tanto neste mês? O que puxou para cima?`,
       });
   }
@@ -678,10 +722,11 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
           id: `co-verba-${mes}`,
           urgencia: 15,
           titulo: 'Ajuste com a Mya',
-          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% da verba do mês.`,
+          fato: `O mercado já usou ${Math.round((gasto / verba) * 100)}% do limite do mês.`,
           oferta: 'A Mya deixa na lista só o que precisa agora, para caber no que sobrou.',
           botao: 'Ajustar a lista',
-          pedido: 'O mercado está quase na verba do mês. Ajusta a lista para caber no que sobrou',
+          pergunta: 'O mercado está perto do limite. Quer ajustar a lista?',
+          pedido: 'O mercado está quase no limite do mês. Ajusta a lista para caber no que sobrou',
         });
     }
     /* o carrinho que ficou sem fechar */
@@ -694,6 +739,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${noCarrinho.length} itens ficaram no carrinho desde a última ida.`,
         oferta: 'A Mya registra a compra e guarda os preços para comparar depois.',
         botao: 'Registrar compra',
+        pergunta: 'Ficaram itens no carrinho. Quer registrar a compra?',
         pedido: 'Registra a compra com os itens que estão no carrinho',
       });
     /* lojas diferentes: onde sai mais em conta */
@@ -706,6 +752,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Vocês compraram em ${lojas.size} mercados nos últimos 2 meses.`,
         oferta: 'A Mya compara os preços dos mesmos itens e diz onde a lista sai mais barata.',
         botao: 'Comparar mercados',
+        pergunta: 'Quer saber em qual mercado a lista sai mais barata?',
         pedido: 'Compara os mercados onde a gente comprou e diz onde a nossa lista sai mais barata',
       });
     /* sem dia de mercado */
@@ -717,6 +764,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'O mercado ainda não tem um dia certo.',
         oferta: 'A Mya vê o dia que vocês mais vão e marca o lembrete com a lista pronta.',
         botao: 'Marcar o dia',
+        pergunta: 'Quer que eu marque um dia fixo para o mercado?',
         pedido: 'Vê o dia da semana que a gente mais vai ao mercado e marca um lembrete fixo',
       });
     /* cardápio da semana (sem dieta montada) */
@@ -729,6 +777,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'A semana ainda não tem cardápio.',
         oferta: 'A Mya monta o cardápio com o que vocês costumam comprar e põe o que falta na lista.',
         botao: 'Montar cardápio',
+        pergunta: 'Quer que eu monte o cardápio da semana?',
         pedido: 'Monta o cardápio da semana com o que a gente costuma comprar e põe o que falta na lista',
       });
   }
@@ -745,6 +794,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${treino.title} ainda não tem os exercícios.`,
         oferta: 'A Mya monta o treino da semana, com séries e dias, do seu nível.',
         botao: 'Montar treino',
+        pergunta: `Quer que eu monte o treino ${treino.title}?`,
         pedido: `Monta o meu treino "${treino.title}" da semana, com séries e dias`,
       });
     /* dieta sem refeições */
@@ -757,6 +807,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${dieta.title} ainda não tem refeições.`,
         oferta: 'A Mya monta as refeições do dia e põe o que falta na lista de compras.',
         botao: 'Montar refeições',
+        pergunta: `Quer que eu monte as refeições de ${dieta.title}?`,
         pedido: `Monta as refeições da minha dieta "${dieta.title}" e põe o que falta na lista`,
       });
     /* a sequência boa: subir um pouco o desafio */
@@ -772,6 +823,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${firme.title} está firme há uma semana.`,
         oferta: 'A Mya sobe um pouco o desafio, sem perder o ritmo.',
         botao: 'Subir um pouco',
+        pergunta: `${firme.title} está firme. Quer subir um pouco o desafio?`,
         pedido: `"${firme.title}" está firme há uma semana. Sobe um pouco o desafio sem perder o ritmo`,
       });
     /* semana pessoal cheia de compromissos */
@@ -784,6 +836,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Sua semana tem ${semanaComps.length} compromissos.`,
         oferta: 'A Mya vê o que bate com o quê e deixa folga para descansar.',
         botao: 'Organizar a semana',
+        pergunta: 'Sua semana está cheia. Quer que eu organize?',
         pedido: 'Minha semana tem muitos compromissos. Vê o que bate e organiza com folga para descansar',
       });
     /* sem aniversários guardados */
@@ -795,6 +848,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'Você ainda não guardou nenhum aniversário.',
         oferta: 'Diga os nomes e as datas numa frase e a Mya lembra todo ano.',
         botao: 'Guardar aniversários',
+        pergunta: 'Quer guardar os aniversários para eu lembrar?',
         pedido: 'Quero guardar os aniversários das pessoas próximas para lembrar todo ano',
       });
   }
@@ -813,6 +867,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Amanhã tem ${deAmanha.length} tarefas.`,
         oferta: 'A Mya monta a ordem do dia, com o que fazer primeiro.',
         botao: 'Montar amanhã',
+        pergunta: 'Quer que eu monte a ordem de amanhã?',
         pedido: 'O que eu tenho amanhã? Monta a ordem do meu dia, com o que fazer primeiro',
       });
     const feitasHoje = d.conclusoes.filter(c => c.user_id === eu && c.completed_at.slice(0, 10) === hoje).length;
@@ -824,6 +879,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Você já fez ${feitasHoje} coisas hoje e o dia está livre.`,
         oferta: 'A Mya vê o que dá para adiantar de amanhã, sem pesar.',
         botao: 'Ver amanhã',
+        pergunta: 'Você já terminou hoje. Quer adiantar algo de amanhã?',
         pedido: 'Terminei o que tinha hoje. O que dá para adiantar de amanhã sem pesar?',
       });
     if (hora < 11 && doDiaTodo.length >= 2)
@@ -834,6 +890,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Hoje tem ${doDiaTodo.length} tarefas${meusComps.some(c => c.on_day.slice(0, 10) === hoje) ? ' e um compromisso' : ''}.`,
         oferta: 'A Mya resume o dia numa frase e diz por onde começar.',
         botao: 'Resumir o dia',
+        pergunta: 'Quer um resumo do seu dia?',
         pedido: 'Resume meu dia de hoje numa frase e diz por onde começar',
       });
     const daSemana = d.tarefas.filter(t => minhas(t) && t.due_date > hoje && t.due_date <= semanaQueVem);
@@ -846,6 +903,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Os próximos 7 dias têm ${daSemana.length} tarefas${compsDaSemana.length ? ` e ${compsDaSemana.length} ${compsDaSemana.length === 1 ? 'compromisso' : 'compromissos'}` : ''}.`,
         oferta: 'A Mya mostra o dia mais cheio e onde tem folga.',
         botao: 'Ver a semana',
+        pergunta: 'Quer ver como está sua semana?',
         pedido: 'Como está minha semana? Mostra o dia mais cheio e onde tem folga',
       });
   }
@@ -860,6 +918,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `A casa fez ${feitasDaCasa} tarefas nos últimos 7 dias.`,
         oferta: 'A Mya resume quem fez o quê e o que ficou para trás, sem cobrar ninguém.',
         botao: 'Resumir a semana',
+        pergunta: 'Quer um resumo da semana da casa?',
         pedido: 'Resume a semana da casa: quem fez o quê e o que ficou para trás, sem cobrar ninguém',
       });
     const semRevezar = repetemDaCasa.filter(t => !t.assigned_to && !(Array.isArray(t.opts?.r) && (t.opts!.r as unknown[]).length >= 2));
@@ -871,6 +930,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${semRevezar.length} tarefas fixas da casa não têm revezamento.`,
         oferta: 'A Mya alterna entre vocês, e cada um sabe quando é a vez.',
         botao: 'Revezar',
+        pergunta: 'Quer que eu monte um revezamento das tarefas fixas?',
         pedido: 'Monta um revezamento das tarefas fixas da casa entre a gente',
       });
     if (dia <= 5 && repetemDaCasa.length >= 5)
@@ -881,6 +941,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Começo do mês: a casa tem ${repetemDaCasa.length} tarefas fixas.`,
         oferta: 'A Mya revisa a rotina e sugere tirar ou espaçar o que ninguém faz mais.',
         botao: 'Revisar a rotina',
+        pergunta: 'Começo do mês. Quer revisar a rotina da casa?',
         pedido: 'Revisa a rotina da casa e sugere tirar ou espaçar as tarefas que ninguém faz mais',
       });
   }
@@ -895,6 +956,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${gastosDoMes.length} gastos anotados este mês.`,
         oferta: 'A Mya mostra para onde foi o dinheiro e o que dá para cortar.',
         botao: 'Para onde foi',
+        pergunta: 'Quer ver para onde foi o dinheiro este mês?',
         pedido: 'Para onde foi o dinheiro este mês? E o que dá para cortar?',
       });
     const recentes = d.gastos.filter(g => g.day >= desde(60) && !g.bill_id).length;
@@ -906,6 +968,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'Ainda não tem limite para nenhum tipo de gasto.',
         oferta: 'A Mya sugere limites pelo que já sai todo mês, e você ajusta antes.',
         botao: 'Sugerir limites',
+        pergunta: 'Quer que eu sugira limites para os gastos?',
         pedido: 'Sugere limites para cada tipo de gasto pelo que eu já gasto todo mês',
       });
     if (dia >= 25 && contasVisiveis.length >= 3)
@@ -916,6 +979,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: 'O mês está acabando.',
         oferta: 'A Mya prevê as contas do mês que vem e quanto deve sobrar.',
         botao: 'Prever o mês',
+        pergunta: 'Quer ver como deve ficar o mês que vem?',
         pedido: 'Prevê as contas do mês que vem e quanto deve sobrar',
       });
   }
@@ -931,6 +995,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${e(acabando.slice(0, 3).map(f => f.title))} ${acabando.length > 1 ? 'estão' : 'está'} acabando e fora da lista.`,
         oferta: 'A Mya põe na lista com a quantidade de sempre.',
         botao: 'Pôr na lista',
+        pergunta: 'Tem coisa acabando. Quer que eu ponha na lista?',
         pedido: `Põe na lista o que está acabando: ${acabando.slice(0, 5).map(f => f.title).join(', ')}`,
       });
     const idasDoMes = d.idas.filter(c => c.purchased_on >= mes);
@@ -943,6 +1008,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `${idasDoMes.length} idas ao mercado este mês${total ? `, ${brl(total)}` : ''}.`,
         oferta: 'A Mya compara com os meses antes e mostra onde dá para economizar.',
         botao: 'Comparar',
+        pergunta: 'Quer comparar o mercado com os meses antes?',
         pedido: 'Compara o mercado deste mês com os meses antes e mostra onde dá para economizar',
       });
     }
@@ -955,6 +1021,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `A lista tem ${itens} itens.`,
         oferta: 'A Mya sugere receitas da semana com o que vocês já vão comprar.',
         botao: 'Sugerir receitas',
+        pergunta: 'Quer receitas com o que está na lista?',
         pedido: 'Sugere receitas para a semana com o que está na lista de compras',
       });
   }
@@ -970,6 +1037,7 @@ export function casosDaTela(tela: TelaDoCartao, d: EntradaDoCartao, eu: string, 
         fato: `Você registrou seus hábitos ${marcas} vezes nos últimos 7 dias.`,
         oferta: 'A Mya mostra como foi a semana e o que ajustar.',
         botao: 'Ver minha semana',
+        pergunta: 'Quer ver como foi sua semana nos hábitos?',
         pedido: 'Como foi minha semana nos hábitos? O que vale ajustar?',
       });
   }
@@ -995,6 +1063,32 @@ export function usarIdeia(escondidos: Record<string, string>, id: string, tela: 
 }
 /** O balão da tela está descansando (já usaram uma ideia dela hoje)? */
 export const balaoDescansa = (escondidos: Record<string, string>, tela: TelaDoCartao, hoje: string) => (escondidos[`usada-${tela}`] ?? '') > hoje;
+
+/** A linha da Mya embaixo de cada bloco (DEC-M-140, Gus 13/12/2026: "essa linha compacta pode ficar abaixo de qualquer informação na
+ *  seção, quantas vezes forem necessário", "não só na seção mas nas páginas também"): quais ideias cada bloco mostra. A linha sem bloco,
+ *  logo abaixo do cartão principal, mostra as outras ideias da aba. */
+export const BLOCOS_DA_MYA = {
+  'hoje-lista': ['h-atrasadas', 'h-lotado', 'h-sem-hora', 'h-adiantar', 'h-amanha', 'h-feito', 'h-compromisso'],
+  'casa-tarefas': ['c-sem-dono', 'c-parada', 'c-atrasos', 'c-passos', 'c-revezar', 'c-carga', 'c-desigual', 'c-sem-tarefa', 'c-crianca', 'c-revisar'],
+  'casa-comodos': ['c-limpeza', 'c-comodo'],
+  'financas-contas': ['f-atrasadas', 'f-quem-paga', 'f-variavel', 'f-anual', 'f-sem-contas', 'f-assinaturas', 'f-proximo'],
+  'financas-gastos': ['f-repete', 'f-subiu', 'f-limite', 'f-sem-limites', 'f-resumo', 'f-divida'],
+  'compras-lista': ['co-organizar', 'co-vazia', 'co-lojas', 'co-preco', 'co-acabando', 'co-semana', 'co-receitas', 'co-carrinho', 'co-verba'],
+  'financas-dividas': ['f-divida'],
+  'financas-limites': ['f-limite', 'f-sem-limites', 'f-subiu'],
+  'pessoal-habitos': ['p-sequencia', 'p-parado', 'p-subir', 'p-treino', 'p-dieta', 'p-minha-semana'],
+} as const;
+export type BlocoDaMya = keyof typeof BLOCOS_DA_MYA;
+const tipoDaIdeia = (id: string) => (Object.values(BLOCOS_DA_MYA).flat() as string[]).find(t => id === t || id.startsWith(`${t}-`));
+/** As ideias de um bloco; sem bloco, as da tela que não têm bloco nela. */
+export function casosDoBloco(casos: CartaoDaIA[], tela: TelaDoCartao, bloco?: BlocoDaMya): CartaoDaIA[] {
+  if (bloco) return casos.filter(c => (BLOCOS_DA_MYA[bloco] as readonly string[]).some(t => c.id === t || c.id.startsWith(`${t}-`)));
+  const daTela = (Object.keys(BLOCOS_DA_MYA) as BlocoDaMya[]).filter(b => b.startsWith(`${tela}-`)).flatMap(b => BLOCOS_DA_MYA[b] as readonly string[]);
+  return casos.filter(c => {
+    const t = tipoDaIdeia(c.id);
+    return !t || !daTela.includes(t);
+  });
+}
 
 /** Grátis: a IA é só do Plus (DEC-M-062), então o cartão vira o convite do Plus com o que se perde. Se a pessoa ainda tem pedidos
  *  (os de boas-vindas antigos), a pílula diz quantos restam; quem já usou alguns ouve que eles já foram. */

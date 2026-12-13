@@ -102,7 +102,8 @@ function PaginaHabito() {
   );
   /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
   const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
-  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
+  /* a dieta conta as refeições da semana na capa ("19 de 28 refeições na semana"), mesmo com o período do dia */
+  const rotuloCapa = (P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' && g.kind !== 'diet' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana';
   /* o jejum em andamento: o anel é o desse jejum (as horas), não os dias da semana (Codex, #364) */
   let pctCapa = P.anel && g.kind === 'fast' ? P.anel.pct : P.pct;
   /* o sono (DEC-M-063): "0 de 7 noites, faltam 7" numa quarta, ao lado de "média 7h06", se contradizia. A capa mostra a média

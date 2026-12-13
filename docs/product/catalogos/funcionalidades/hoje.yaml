@@ -10,7 +10,12 @@ funcionalidades:
     arquivos: ["src/app/(abas)/index.tsx"]
     simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/hojeSeda.ts#cartaoSeuDia, src/dados/regras/hojeSeda.ts#ordemDaAgenda, src/dados/regras/hojeSeda.ts#colunaDaHora, src/dados/regras/hojeSeda.ts#resumoDaFrase, src/dados/regras/hojeSeda.ts#sugestoesDoHoje, src/dados/regras/amanha.ts#montarAmanha, src/components/ui/TelaSeda.tsx#TelaSeda]
     integracoes: [I34]
-    regras_estado: nos-filhos
+    regras:
+    - regra: 'O cartão Seu dia conta como feito o que saiu da lista hoje sem virar conclusão: a conta paga por você, a etapa marcada à mão e a refeição com horário já marcada (assim a barra não encolhe ao marcar).'
+      evidencia: src/dados/regras/hoje-mais.ts#refeicoesFeitasHoje
+    - regra: 'Amanhã segue o Hoje: sem Finanças liberada (Grátis), as contas ficam de fora; a linha "Amanhã: os nomes" abre no lugar e fica no alto aberta, como a das feitas.'
+      evidencia: src/dados/regras/amanha.ts#montarAmanha
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: hoje.voltartododia
     nome: Desde ontem na casa e Fechar o dia
@@ -26,6 +31,8 @@ funcionalidades:
     - regra: 'O botão Fechar o dia aparece das 20h ao fim do dia, quando sobrou algo para marcar e o dia ainda não foi fechado. O que sobra: tarefa, tarefa com tarefas dentro, conta, etapa e refeição (compromisso e hábito não).'
       evidencia: src/dados/regras/voltar.ts#mostrarFechar
     - regra: 'Fechar grava o dia (close_day, v225: feitas e quantas foram para amanhã), passa as tarefas sem marcar para amanhã (a repetição fica) e deixa contas, etapas e refeições como estão.'
+      evidencia: src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia
+    - regra: 'A folha usa a mesma contagem ("3 de 6 feitas"), a mesma barra e o mesmo botão Amanhã do cartão Seu dia. A conta que pede a janela de pagar fecha a folha antes (uma janela de cada vez); o que já foi para amanhã nesse dia continua contado ao voltar à folha.'
       evidencia: src/components/hoje/VoltarTodoDia.tsx#FolhaFecharODia
     regras_estado: lido-no-codigo
     estado: implementada

@@ -106,9 +106,10 @@ export function mesNumaTela(real: Record<string, number>, prev: Record<string, n
 /* O mês fechou (Finanças à altura do nome, Gus 06/12/2026): do dia 1 ao 3, no alto de Finanças, o resumo do mês que passou, como a
    aba da planilha que se fecha: quanto saiu, quanto sobrou da renda, onde passou do limite e a comparação com o mês de antes.
    null sem nada anotado no mês que passou, ou depois do dia 3 */
-export function mesQueFechou(o: { hoje: string; saiu: number; renda: number; saiuAntes: number; passaram: string[]; nomeMes: string }) {
+/* sobra: a mesma do cartão (a renda menos o que saiu e o que foi guardado; Gus 13/12/2026: o guardado não conta como sobra) */
+export function mesQueFechou(o: { hoje: string; saiu: number; renda: number; saiuAntes: number; passaram: string[]; nomeMes: string; sobra?: number }) {
   if (+o.hoje.slice(8, 10) > 3 || !(o.saiu > 0)) return null;
-  const sobra = Math.round((o.renda - o.saiu) * 100) / 100;
+  const sobra = Math.round((o.sobra ?? o.renda - o.saiu) * 100) / 100;
   const dif = o.saiuAntes > 0 ? Math.round(((o.saiu - o.saiuAntes) / o.saiuAntes) * 100) : null;
   const linhas: string[] = [];
   if (o.renda > 0) linhas.push(sobra >= 0 ? `Sobraram ${brlCurto(sobra)} da renda.` : `Saiu ${brlCurto(-sobra)} a mais do que entrou.`);

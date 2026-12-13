@@ -35,7 +35,7 @@ export function JanelaRegistrar({ aberta, aoFechar, aoNota }: { aberta: boolean;
   };
   return (
     <Janela aberta={aberta} titulo={preco ? preco.title : 'Registrar compra'} aoFechar={fechar} aoVoltar={preco ? () => setPreco(null) : undefined}>
-      {aberta && aoNota && !preco ? <View className="mb-3"><Linha icone={Receipt} titulo="Pela nota fiscal" detalhe="ler o QR Code da nota" aoTocar={() => (fechar(), aoNota())} /></View> : null}
+      {aberta && aoNota && !preco ? <View className="mb-3"><Linha icone={Receipt} titulo="Pela nota fiscal" detalhe="ler o QR da nota" aoTocar={() => (fechar(), aoNota())} /></View> : null}
       {aberta ? <Registrar key={chave} preco={preco} setPreco={setPreco} aoFechar={fechar} /> : null}
     </Janela>
   );

@@ -105,6 +105,17 @@ export function faixaDoDeslizar(ds: Divida[]): { min: number; max: number; passo
   return { min, max: Math.ceil(max / passo) * passo, passo };
 }
 
+/* quanto vai para as dívidas por mês em toda tela (Dívidas, o cartão de Finanças, o check-up, o resumo do Plus): o que a pessoa
+   escolheu no deslizar, ou, antes de escolher, o mesmo valor sugerido que a página Dívidas mostra (30% acima das mínimas, no passo
+   do deslizar). Antes, a página dizia "livre em dez/2028" e o cartão de Finanças, com só as mínimas, "set/29" (pente fino, 13/12/2026) */
+export function porMesDaRota(ds: Divida[], salvo: unknown): number {
+  const f = faixaDoDeslizar(ds);
+  const v = Number(salvo) || 0;
+  // o escolhido nunca é cortado pelo teto do deslizar (que desce quando uma dívida acaba): só sobe até as mínimas
+  if (v > 0) return Math.max(f.min, v);
+  return Math.min(f.max, Math.ceil((f.min * 1.3) / f.passo) * f.passo);
+}
+
 /* os juros e a mínima guardados em goals.cfg (o que a pessoa escreveu; vazio fica 0, e a mínima cai no costume) */
 export function cfgDaDivida(cfg: Record<string, unknown> | null | undefined): { juros: number; minimo: number; dia: number | null } {
   const num = (x: unknown) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Number(x) : 0);

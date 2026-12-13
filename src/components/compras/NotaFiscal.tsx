@@ -253,7 +253,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
           <Vazio
             icone={Receipt}
             titulo="Ler o QR da nota"
-            texto={permissao && !permissao.canAskAgain ? 'A câmera está bloqueada para o Homya. Libere nos ajustes do celular, ou cole o link abaixo.' : 'A compra entra com os itens, o peso e o valor de cada um, como saíram no caixa.'}
+            texto={permissao && !permissao.canAskAgain ? 'A câmera está bloqueada para o Homya. Libere nos ajustes do celular, ou cole o link abaixo.' : Platform.OS === 'web' ? 'No site, a compra entra pelo total da nota. Para entrar com cada item, leia a nota pelo app do Homya no celular.' : 'A compra entra com os itens, o peso e o valor de cada um, como saíram no caixa.'}
             botao={permissao && !permissao.canAskAgain ? undefined : { titulo: 'Usar a câmera', aoTocar: () => void pedir() }}
           />
         </Grupo>

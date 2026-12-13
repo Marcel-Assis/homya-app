@@ -16,7 +16,6 @@ import { Archive, CalendarDays, ListChecks, ListTodo, NotebookPen, Plus, Smile, 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { AlvoPasseio, CartaoVidro, DivisorSeda, JanelaSeda, LinhaRecolhida, LinhaSeda, SecaoSeda, VazioSeda } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -54,7 +53,6 @@ export default function Eu() {
   const { cores } = useSeda();
   const abrirCriar = useAbrirCriar();
   const comIA = useIALiberada();
-  const computador = useComputador();
   const { plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'respirar' | 'editar'>('');
   const [comida, setComida] = useState<Habito | null>(null);
@@ -133,7 +131,6 @@ export default function Eu() {
 
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="pessoal" jeito="balao" /> : undefined}
       contexto="Só você vê"
       titulo="Pessoal"
       ia={{ sugestoes: sugestoesIA, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push({ pathname: '/pedir', params: { de: 'eu' } })) : abrirCriar(secaoDaAba('eu'))) }}>
@@ -167,7 +164,7 @@ export default function Eu() {
         {/* o convite para fazer um hábito junto (DEC-M-121), numa linha só, logo abaixo do cartão dos hábitos */}
         {ctx ? <ConvitesDaDupla c={ctx} /> : null}
 
-        {comIA && computador ? <CartaoSugestaoIA tela="pessoal" /> : null}
+        {comIA ? <CartaoSugestaoIA tela="pessoal" jeito="pergunta" /> : null}
 
         {/* só o que falta hoje à vista; o que já bateu a meta (do dia, da semana ou do mês) recolhe numa linha
             embaixo (DEC-M-120, Gus 12/12/2026) */}
@@ -189,6 +186,8 @@ export default function Eu() {
           </SecaoSeda>
           </AlvoPasseio>
         ) : null}
+        {/* a Mya logo abaixo do que você acompanha (DEC-M-140) */}
+        {comIA && A && ctx && lista.length ? <CartaoSugestaoIA tela="pessoal" jeito="pergunta" bloco="pessoal-habitos" /> : null}
         {A && ctx && passado && A.pausados.length ? (
           <SecaoSeda titulo={`Pausados · ${A.pausados.length}`}>
             <CartaoVidro>{A.pausados.map(linhaDoEspaco)}</CartaoVidro>
@@ -227,7 +226,7 @@ export default function Eu() {
 
       {/* Editar: cada coisa abre a página dela (lá ficam Editar, Pausar e Apagar); embaixo, acompanhar outra e os pausados */}
       <JanelaSeda aberta={janela === 'editar'} titulo="O que você acompanha" aoFechar={() => setJanela('')}>
-        <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou apagar.</Text>
+        <Text style={[s.detalhe, s.notaJanela, { color: cores['texto-suave'] }]}>Toque numa coisa para mudar, pausar ou excluir.</Text>
         {linhas([
           ...(A?.aneis ?? []).map(g => ({ k: g.id, icone: iconeDo(g.kind), titulo: g.title, aoTocar: () => abrir(g.id) })),
           { k: 'novo', icone: Plus, titulo: 'Acompanhar outra coisa', aoTocar: () => novo() },

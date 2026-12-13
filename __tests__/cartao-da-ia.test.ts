@@ -1,6 +1,6 @@
 /* O cartão de sugestão da IA logo abaixo do cartão principal de cada tela (EST-31, Gus 10/12/2026): os casos por regra, o mais urgente primeiro, o "Agora não"
    de 30 dias e o Grátis (quantos pedidos restam; sem nenhum, o convite do Plus com o que perde). */
-import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
+import { balaoDescansa, cartaoDaTela, casosDaTela, esconder, textoDoGratis, usarIdeia, casosDoBloco, type EntradaDoCartao } from '../src/dados/regras/cartaoDaIA';
 import type { Conclusao, Membro, Tarefa } from '../src/dados/regras/hoje';
 
 const HOJE = '2026-12-10';
@@ -81,6 +81,12 @@ describe('um por tela, Agora não e Grátis', () => {
     expect(balaoDescansa(usada, 'financas', HOJE)).toBe(true);
     expect(balaoDescansa(usada, 'hoje', HOJE)).toBe(false);
     expect(balaoDescansa(usada, 'financas', '2026-12-11')).toBe(false);
+  });
+  it('cada linha da Mya mostra as ideias do seu bloco; a de cima, as outras (DEC-M-140)', () => {
+    const comRenda = casosDaTela('financas', { ...vazio, dividas: [{ titulo: 'Cartão', resta: 2300 }] }, 'eu', HOJE, false, 10);
+    expect(casosDoBloco(comRenda, 'financas', 'financas-dividas').map(c => c.id)).toEqual(['f-divida']);
+    expect(casosDoBloco(comRenda, 'financas').some(c => c.id === 'f-divida' || c.id === 'f-sem-contas')).toBe(false);
+    expect(comRenda.every(c => c.pergunta.endsWith('?'))).toBe(true);
   });
   it('no Grátis, quantos restam; sem nenhum, o convite do Plus com a perda', () => {
     // IA só no Plus (DEC-M-062): Grátis sem pedidos, o convite sem falar de pedidos gastos

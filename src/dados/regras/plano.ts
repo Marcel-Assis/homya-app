@@ -70,7 +70,9 @@ export function planoDoMes(d: DadosDinheiro, plano: PlanoDinheiro | null | undef
   const tipos: Record<string, number> = { ...T.tipos, ...(M.tipos.Guardar ? { Guardar: M.tipos.Guardar } : {}) };
   const proprias: (ItemParte & { g: string })[] = [];
   M.lista.forEach((c, i) => {
-    const pg = c.plan_group;
+    /* a conta sem tipo (o nome não lembrou nenhum) é conta fixa: vai para Essencial com o nome dela, não para os Desejos de "Outros"
+       (Gus 13/12/2026, pente fino da Finanças) */
+    const pg = c.plan_group || (!c.category ? 'n' : null);
     if (pg && M.vals[i].v > 0) {
       const t = c.category || 'Outros';
       tipos[t] = centavos((tipos[t] || 0) - M.vals[i].v);

@@ -4,7 +4,7 @@
    desliga as que não usa em "Editar atalhos e linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
-import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
+import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, PawPrint, Users, type LucideIcon } from 'lucide-react-native';
 
 import { AlvoPasseio, CartaoVidro, DivisorSeda, Grupo, Linha, LinhaChave, LinhaSeda, SecaoSeda } from '@/components/ui';
 import { View } from 'react-native';
@@ -13,6 +13,8 @@ import { useJogo, useMural, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
 import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
+import { valorDosPets } from '@/dados/regras/pets';
+import { hojeStr } from '@/lib/datas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { JanelaEditarCasa } from './EditarCasa';
@@ -23,6 +25,7 @@ import { useEmDia } from './QuemFez';
 /* cada linha abre a página dela (Gus, 25/10) */
 const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Href }> = {
   notas: { icone: NotebookPen, titulo: 'Anotações', rota: '/notas' },
+  pets: { icone: PawPrint, titulo: 'Pets', rota: '/casa/pets' },
   pontos: { icone: Gift, titulo: 'Pontos e prêmios', rota: '/casa/pontos' },
   mural: { icone: MessageSquare, titulo: 'Mural', rota: '/casa/mural' },
   filmes: { icone: Clapperboard, titulo: 'Para assistir', rota: '/casa/filmes' },
@@ -55,6 +58,7 @@ export function MaisDaCasa({ soEditar, moradores, seda, semMuralENotas, extras =
     { jogo, mural, quem: dados.conclusoes.length > 0 },
     {
       notas: valorDasNotas(dados.notas) || undefined,
+      pets: valorDosPets(dados.pets, dados.tarefas, hojeStr()) || undefined,
       pontos,
       mural: valorDoMural(M.novos, M.recados.length),
       filmes: valorDosFilmes(dados.filmes, dados.pessoasFilmes, eu ?? '') || undefined,

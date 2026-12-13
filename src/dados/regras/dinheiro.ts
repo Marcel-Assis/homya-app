@@ -260,10 +260,11 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const q = d.cotacao, varios = d.membros.length > 1;
   const lista = contasDoMes(d.contas, k, d.pagamentos, vista);
   const pgs = lista.map(c => pagamentoDe(c, k, d.pagamentos));
-  // só o que saiu (real): a conta sem pagamento não conta; a dividida sem o pagamento inteiro conta as partes já pagas
+  // só o que saiu (real): a conta sem pagamento não conta, nem a que só tem o valor anotado ou foi deixada sem pagar (paid falso);
+  // a dividida sem o pagamento inteiro conta as partes já pagas
   const pagoEmPartes = (c: Conta) => (ehDividida(c) ? partesPagas(c, k, d.partes).soma : 0);
   const vals = lista.map((c, i): Valor =>
-    real && !pgs[i] ? (pagoEmPartes(c) > 0 ? { v: pagoEmPartes(c), est: false } : { v: 0, est: false, nada: true }) : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q),
+    real && !paga(pgs[i]) ? (pagoEmPartes(c) > 0 ? { v: pagoEmPartes(c), est: false } : { v: 0, est: false, nada: true }) : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q),
   );
   const idas = comprasDoMes(idasDaVista(d, vista, eu), k); // o mercado é da casa; a compra de outro bolso, de quem comprou
   const car = carroNoMes(d.carros, d.abastecimentos, d.itensCarro, k, carroVale(vista));
@@ -357,11 +358,12 @@ export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string
    Em "Seu", também as da casa que são suas de pagar (a sua parte, na dividida) */
 export type APagar = { c: ContaDin; k: string; a: Valor; p?: Pagamento; falta: number; daCasa?: boolean };
 export function aPagarDoMes(d: DadosDinheiro, M: Mes, eu: string, hoje: string) {
-  const lista: APagar[] = M.lista.map((c, i) => ({ c, k: M.k, a: M.vals[i], p: M.pgs[i], falta: M.vals[i].nada ? 0 : centavos(Math.max(0, M.vals[i].v - (M.partes[i]?.soma || 0))) })).filter(x => !paga(x.p));
+  // a deixada sem pagar ("Deixar em outubro") fica na lista do mês dela, mas não falta mais (como no Hoje e nas atrasadas)
+  const lista: APagar[] = M.lista.map((c, i) => ({ c, k: M.k, a: M.vals[i], p: M.pgs[i], falta: M.vals[i].nada || deixada(M.pgs[i]) ? 0 : centavos(Math.max(0, M.vals[i].v - (M.partes[i]?.soma || 0))) })).filter(x => !paga(x.p));
   if (M.vista === 'eu' && d.membros.length > 1) {
     const T = mesDinheiro(d, M.k, eu, hoje, false, 'casa');
     T.lista.forEach((c, i) => {
-      if (!daCasaMinha(c, eu, d.membros) || paga(T.pgs[i])) return;
+      if (!daCasaMinha(c, eu, d.membros) || paga(T.pgs[i]) || deixada(T.pgs[i])) return;
       // sem a cotação do dia, a conta em outra moeda continua à vista (na moeda dela), fora do total
       if (T.vals[i].nada) return T.vals[i].moeda ? void lista.push({ c, k: M.k, a: T.vals[i], p: T.pgs[i], falta: 0, daCasa: true }) : undefined;
       const falta = ehDividida(c) ? (partesDaConta(c, M.k, T.vals[i].v, d)?.linhas.find(r => r.u === eu)?.falta ?? 0) : Math.max(0, T.vals[i].v - (T.partes[i]?.soma || 0));
@@ -443,11 +445,12 @@ export function livreHoje(sobra: number, k: string, hoje: string) {
 
 /* o detalhe da linha da conta: o estado (a cor fica no texto) e uma coisa só: quem paga, a parcela ou o valor que falta anotar */
 export function linhaDaConta(c: ContaDin, k: string, a: Valor, p: Pagamento | undefined, hoje: string, eu: string, membros: Membro[]) {
-  const venc = vencimento(c, k), dia = +venc.slice(8), atrasada = !paga(p) && venc < hoje;
+  const venc = vencimento(c, k), dia = +venc.slice(8), atrasada = !paga(p) && !deixada(p) && venc < hoje;
   const nome = (id: string | null) => (id === eu ? 'você' : membros.find(m => m.user_id === id)?.display_name ?? 'alguém');
-  const estado: 'atrasado' | 'hoje' | 'normal' = atrasada ? 'atrasado' : !paga(p) && venc <= somarDias(hoje, 1) ? 'hoje' : 'normal';
+  const estado: 'atrasado' | 'hoje' | 'normal' = atrasada ? 'atrasado' : !paga(p) && !deixada(p) && venc <= somarDias(hoje, 1) ? 'hoje' : 'normal';
   const quando = paga(p)
     ? membros.length > 1 ? `paga por ${nome(p!.paid_by)}` : 'paga'
+    : deixada(p) ? 'deixada sem pagar'
     : atrasada ? textoVenceu(venc, hoje)
       : venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : `vence dia ${dia}`;
   const quem = !paga(p) && c.assigned_to && !c.private && membros.some(m => m.user_id === c.assigned_to) ? (c.assigned_to === eu ? 'para você' : `${nome(c.assigned_to)} paga`) : '';
@@ -519,14 +522,15 @@ export function extratoDoMes(d: DadosDinheiro, M: Mes, _eu: string) {
   M.lista.forEach((c, i) => {
     if (c.category === 'Guardar') return;
     const cat = c.category || 'Outros';
-    if (ehDividida(c))
+    // a dividida conta pelas partes pagas; sem parte no mês (ex.: a outra pessoa saiu da casa e a conta foi paga inteira), pelo pagamento
+    if (ehDividida(c) && d.partes.some(x => x.bill_id === c.id && String(x.month).slice(0, 10) === k))
       return d.partes.forEach(x => {
         if (x.bill_id === c.id && String(x.month).slice(0, 10) === k && x.paid_on) saiu.push({ d: String(x.paid_on).slice(0, 10), t: c.title, v: Number(x.amount), c: cat, sub: 'Conta paga' });
       });
     const p = M.pgs[i];
     if (paga(p)) saiu.push({ d: String(p!.paid_on || vencimento(c, k)).slice(0, 10), t: c.title, v: Number(p!.amount), c: cat, sub: 'Conta paga' });
   });
-  M.carroL.forEach(l => saiu.push({ d: l.d, t: l.t, v: l.v, c: 'Transporte', sub: M.carroNome }));
+  M.carroL.forEach(l => saiu.push({ d: l.d, t: l.t, v: l.v, c: 'Carro', sub: M.carroNome })); // o mesmo tipo das Análises e de Pra onde foi
   M.idas.forEach(p => saiu.push({ d: p.purchased_on, t: p.store || 'Mercado', v: Number(p.total || 0), c: 'Mercado', sub: 'Compra do mercado', at: p.created_at }));
   M.xs.forEach(x => {
     const dia = String(x.created_at || '').slice(0, 10);

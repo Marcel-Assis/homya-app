@@ -87,7 +87,7 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 - Tocar em "falta" troca por "tem em casa" (e volta), só naquela visita; o botão põe na lista só o que ficou faltando. (`compras.cardapio.receita`; evidência: `src/components/compras/Cardapio.tsx#PaginaReceita`)
 - O custo usa o último preço de cada item nas compras registradas: com a medida, a parte pelo preço por kg, L ou un; sem medida ou com embalagem ("1 vidro"), o pacote inteiro. O básico e o que vai às colheres não contam. Sem preço de algum item, não mostra total e diz qual falta (Gus 13/12/2026). (`compras.cardapio.receita`; evidência: `src/dados/regras/cardapio.ts#custoDaReceita`)
 - As kcal da porção saem dos alimentos que a dieta conhece quando o que vai diz quanto; a pessoa pode escrever outro número. (`compras.cardapio.receita`; evidência: `src/dados/regras/cardapio.ts#kcalPelosIngredientes`)
-- "Comi isto" escolhe ½, 1, 1½ ou 2 porções e anota no "fora do plano" de hoje da dieta da pessoa (até 10 por dia); sem dieta, leva ao Pessoal. (`compras.cardapio.receita`; evidência: `src/dados/cardapio.ts#useCardapio.comiIsto`)
+- "Comi isto" escolhe ½, 1, 1½ ou 2 porções, ou quantos gramas (quando o peso da porção é conhecido), e anota kcal, proteína, carboidrato e gordura no "fora do plano" de hoje da dieta da pessoa (até 10 por dia), contados pelos alimentos da dieta (embalagem comum, como 1 creme de leite = 200 g; sem quantidade, a porção comum de cada pessoa); o que o app não conhece aparece em "Sem contar". Sem dieta, leva ao Pessoal (Gus 13/12). (`compras.cardapio.receita`; evidência: `src/dados/cardapio.ts#useCardapio.comiIsto`)
 - Apagar a receita deixa os dias do cardápio com o nome do prato; o Desfazer devolve a receita e a ligação. (`compras.cardapio.receita`; evidência: `src/dados/cardapio.ts#useCardapio.excluirReceita`)
 - O nome que a casa deu a um código vale para todos da casa (shop_eans, por casa e código). (`compras.codigodebarras`; evidência: `src/dados/compras.ts#useCompras.lembrarEan`)
 - Sem nome na casa, busca o nome que saiu nas notas de outras casas (função ean_nome, só com internet) e guarda na casa. (`compras.codigodebarras`; evidência: `src/dados/compras.ts#useCompras.buscarEan`)
@@ -178,24 +178,24 @@ Estado das regras das 26 funcionalidades: 1 nos-filhos, 21 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (43 arquivos, 8314 linhas)
+## Código (43 arquivos, 8435 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1261 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, precoNaQtd, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFre… |
-| `src/components/compras/Cardapio.tsx` | 789 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio |
-| `src/app/(abas)/compras.tsx` | 533 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
+| `src/components/compras/Cardapio.tsx` | 833 | Compras › Cardápio da semana (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-130 a … | PaginaCardapio, JanelaReceita, PaginaReceita, PaginaPassos, useResumoDoCardapio |
+| `src/app/(abas)/compras.tsx` | 526 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022). | Compras |
 | `src/dados/compras.ts` | 513 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/mercado.tsx` | 417 | Modo mercado: | Mercado |
-| `src/components/compras/Ritmo.tsx` | 358 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
-| `src/components/compras/Outras.tsx` | 330 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
+| `src/components/compras/Ritmo.tsx` | 361 | Compras › De quanto em quanto tempo (Gus 11/12/2026, prints aprovados em project-files/ritmo-de-compra): | useRitmos, LinhaRitmo, PaginaRitmo, PaginaRitmoItem |
+| `src/components/compras/Outras.tsx` | 331 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
+| `src/dados/regras/cardapio.ts` | 322 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, lerIngrediente, ehBasico, sabeDaCasa, estad… |
 | `src/components/compras/Registrar.tsx` | 318 | Registrar compra (Gus 01/11): | JanelaRegistrar, PilulasDaCompra |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
 | `src/app/(abas)/historico.tsx` | 282 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/NotaFiscal.tsx` | 277 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
-| `src/dados/regras/cardapio.ts` | 243 | O cardápio da semana com receitas (Gus 13/12/2026, prints aprovados em project-files/cardapio-semana, DEC-M-1… | REFEICOES, NOME_REFEICAO, ITENS_MAX, DIAS_SEMANA, refeicaoDaHora, diasDaSemana, siglaDoDia, textoDaSemana, pratoDe, lerIngrediente, ehBasico, sabeDaCasa, estad… |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 229 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 216 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
@@ -208,7 +208,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/compras/CodigoDeBarras.tsx` | 125 | Adicionar pelo código de barras (como no PWA, shop-mercado.js): | JanelaCodigo |
 | `src/dados/regras/ritmo.ts` | 122 | De quanto em quanto tempo a casa compra cada coisa (Gus 11/12/2026: | PARTE_DO_LOGO, ritmoDeCompra, fraseDoRitmo, fraseDoHa, juntarNomes |
 | `src/dados/regras/medidas.ts` | 113 | Medidas das compras (js/precos.js e js/shop.js do PWA), sem tela: | DIM_NOME, lerMedida, paraComparar, fmtQ, comEmbalagens, juntarQtd |
-| `src/components/compras/Produto.tsx` | 108 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
+| `src/components/compras/Produto.tsx` | 109 | A página de um produto (priceDetail do PWA; Gus, 25/10: | PaginaProduto |
 | `src/dados/mercado.ts` | 107 | As gravações do mercado da casa, como no PWA (saveBudget, saveMarketDay, saveMarketRepeat e aisleOrdSave em j… | useMercado, mudarLimiteIda, useLimiteIda, escolherLojaDaCapa, lojaEscolhidaNaCapa |
 | `src/components/IconeProduto.tsx` | 104 | O ícone de um item de compra (no lugar do emoji, Gus 21/10): | iconeDoProduto, iconeDaSecao, IconeProduto |
 | `src/dados/regras/comprasSeda.ts` | 69 | Compras na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022): | cartaoDoMercado, numerosDoMercado, sugestoesDasCompras |

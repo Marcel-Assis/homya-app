@@ -1145,6 +1145,14 @@ async function onTest(req: Request) {
   return json({ sent: await sendTo([data.user.id], { title: T.test, body: "Tudo certo: os avisos do Homya vão chegar neste aparelho.", tag: "test", url: "./" }) });
 }
 
+// compara o segredo dos agendamentos em tempo constante (o tempo da resposta não revela quantas letras estão certas)
+function segredoIgual(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
@@ -1152,7 +1160,7 @@ Deno.serve(async (req) => {
     const c = await config();
     const body = await req.json().catch(() => ({}));
     if (body.type === "test") return await onTest(req);
-    if (req.headers.get("x-casa-secret") !== c.hook_secret) return json({ error: "proibido" }, 403);
+    if (!c.hook_secret || !segredoIgual(req.headers.get("x-casa-secret") ?? "", c.hook_secret)) return json({ error: "proibido" }, 403);
     if (body.type === "daily") return json(await daily());
     if (body.type === "shop") return json(await onShop(body.record));
     if (body.type === "done") return json(await onDone(body.record));
@@ -1172,6 +1180,7 @@ Deno.serve(async (req) => {
     return json({ error: "tipo desconhecido" }, 400);
   } catch (e: any) {
     console.error(e);
-    return json({ error: String(e?.message ?? e) }, 500);
+    // o detalhe fica só no registro da função: a resposta não conta nada do banco a quem chamou
+    return json({ error: "falha interna" }, 500);
   }
 });

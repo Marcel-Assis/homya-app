@@ -261,7 +261,7 @@ function Ordem({ pronto }: { pronto: () => void }) {
   return (
     <>
       <Texto tom="suave" className="mb-4 px-2">
-        Ponha as seções na ordem em que aparecem no mercado. A lista e o Modo mercado seguem essa ordem.
+        Ponha as seções na ordem em que aparecem no mercado. A lista e a compra no mercado seguem essa ordem.
       </Texto>
       {lojas.length > 1 ? (
         <>

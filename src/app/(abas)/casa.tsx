@@ -1,8 +1,8 @@
-/* Casa na Homya Seda (Gus, 04/12/2026, DEC-M-020 e DEC-M-022; mockup v19 aprovado às 14:53Z): a aba mostra só a semana da casa.
-   No alto, o nome da casa e "Esta semana"; os moradores em abas sublinhadas (o filtro da Seda); o campo da IA; o cartão "A casa na
-   semana" (quanto está em dia, as feitas de segunda a domingo, hoje e quem mais fez); a agenda da semana com o check à direita; os
-   cômodos com a barra de cada um (Faxina no título); o "Na casa" (a votação com a resposta na linha, depois o que os outros fizeram)
-   e as páginas da Casa. Sem fileira de atalhos: cada página abre pelo bloco dela. As regras puras moram em regras/casaSeda.ts. */
+/* Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): a central de tarefas e da organização de quem mora. No alto,
+   o nome da casa, "Sua casa" e os rostos de quem mora (abrem Quem mora); o cartão principal com as tarefas da semana em barras e o custo
+   do mês numa linha (a Casa não é central de contas, DEC-M-099); as Próximas com o check à direita; os cômodos que pedem limpeza
+   (Faxina no título); a votação que espera o seu voto; e Mais da casa. Sem fileira de atalhos: cada página abre pelo bloco dela.
+   As regras puras moram em regras/casaSeda.ts. */
 import { MontarCasa } from '@/components/casa/MontarCasa';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { useEffect, useMemo, useState } from 'react';
@@ -20,10 +20,10 @@ import { CustoNaLinha } from '@/components/casa/CustosDaCasa';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { PetsNaCasa } from '@/components/casa/Pets';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
 import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
-import { useComputador } from '@/tema/largura';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite } from '@/dados/convite';
@@ -55,7 +55,6 @@ export default function Casa() {
   const abrirCriar = useAbrirCriar();
   const concluirTarefa = useConcluirTarefa();
   const comIA = useIALiberada();
-  const computador = useComputador();
   const sino = useSino();
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -83,8 +82,7 @@ export default function Casa() {
 
   /* as Próximas são da casa toda: o filtro de pessoa saiu (DEC-M-120), o nome de quem faz está em cada linha e em "Ver todas" */
   const semana = useMemo(() => (ctx ? tarefasDaSemana(ctx, 'todos') : []), [ctx]);
-  const semanaTodos = semana;
-  /* o cartão do alto é sempre da casa toda; o filtro de pessoa mora nas Próximas */
+  /* o cartão do alto é sempre da casa toda */
   const cartao = useMemo(() => (ctx ? cartaoDaSemana(ctx, 'todos') : null), [ctx]);
   if (!casa || !ctx || !eu || !cartao) return null;
 
@@ -129,12 +127,10 @@ export default function Casa() {
     aviso(feita(t), { desfazer });
   };
 
-  /* o redesenho aprovado pelo Gus em 10/12/2026 (print 2-casa-v3): o estado da casa e a liga no cartão do alto, o mural logo abaixo,
-     a ideia da IA depois dele, a divisão da semana, as próximas (com o filtro de pessoa em fichas), os cômodos e o que cada um fez */
+  /* a ordem de toda aba (DEC-M-066): o cartão principal, a ideia da Mya, as Próximas, os cômodos, o que espera o seu voto e Mais da casa */
   const proximas = semana.slice(0, PROXIMAS);
   return (
     <TelaSeda
-      balao={comIA && !computador ? <CartaoSugestaoIA tela="casa" jeito="balao" /> : undefined}
       contexto={nome}
       titulo="Casa"
       ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))) }}
@@ -177,7 +173,12 @@ export default function Casa() {
               {/* as tarefas da semana em barras alternadas, uma por tarefa (até 14), e o custo do mês numa linha (DEC-M-120, Gus
                   12/12/2026: o cartão principal reúne o que importa; a frase do estado e o "Hoje" saíram, o dia é do Hoje) */}
               <Pressable accessibilityRole="button" accessibilityLabel={`Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
-                <Text style={[s.numeroMedio, { color: cores.texto }]}>{cartao.total ? `${cartao.feitas} de ${cartao.total}` : '0'}</Text>
+                {/* sem nada na semana, a frase no lugar de um "0" solto */}
+                {cartao.total ? (
+                  <Text style={[s.numeroMedio, { color: cores.texto }]}>{`${cartao.feitas} de ${cartao.total}`}</Text>
+                ) : (
+                  <Text style={[s.detalhe, s.vazioCartao, { color: cores['texto-suave'] }]}>Nada até domingo.</Text>
+                )}
                 {cartao.total ? (
                   <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
                     {segmentos(cartao.feitas, cartao.total, 14).map((cheio, k) => (
@@ -194,14 +195,16 @@ export default function Casa() {
         </CartaoVidro>
         </AlvoPasseio>
 
-        {/* 3. A ideia da IA depois do mural (Gus aprovou no print v3) */}
-        {comIA && computador ? <CartaoSugestaoIA tela="casa" /> : null}
+        {/* a ideia da Mya numa linha, logo abaixo do cartão principal (DEC-M-140) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" /> : null}
 
-        {/* 5. Próximas: o que vence até domingo, as atrasadas primeiro, com o filtro de pessoa em fichas e o check à direita */}
-        {semanaTodos.length ? (
+        {/* Precisa de atenção (só quando há): a ração do pet acabando (v229) */}
+        <PetsNaCasa />
+
+        {/* Próximas: o que vence até domingo, as atrasadas primeiro, com quem faz na linha e o check à direita */}
+        {proximas.length ? (
           <SecaoSeda titulo="Próximas" acao={{ titulo: 'Ver todas ›', aoTocar: () => abrirTarefas(), rotulo: 'Abrir todas as tarefas' }}>
-            {proximas.length ? (
-              proximas.map(t => {
+            {proximas.map(t => {
                 const min = tempoDaTarefa(ctx, t.title);
                 const atrasada = t.due_date < ctx.hoje;
                 return (
@@ -219,15 +222,15 @@ export default function Casa() {
                     rotuloTocar={`Abrir ${t.title}`}
                   />
                 );
-              })
-            ) : (
-              <Text style={[s.detalhe, s.vazioCartao, { color: cores['texto-suave'] }]}>Nada até domingo.</Text>
-            )}
+              })}
           </SecaoSeda>
         ) : null}
+        {/* a Mya logo abaixo das tarefas, com a ideia sobre elas (DEC-M-140) */}
+        {comIA ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-tarefas" /> : null}
 
-        {/* 6. Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título */}
-        {!nova ? (
+        {/* Os cômodos: a barra de quanto cada um está em dia, a cor só no que pede ação; Faxina no título. Sem cômodo nenhum e sem poder
+            criar (dependente), o bloco some em vez de mostrar um cartão vazio */}
+        {!nova && (L.length || podeCasa) ? (
           <SecaoSeda titulo="Cômodos" acao={{ titulo: 'Faxina ›', aoTocar: () => setFaxina(true), rotulo: 'Abrir a faxina' }}>
             <CartaoVidro>
               {/* só os cômodos que pedem limpeza (com tom: a vez, atrasada); os em dia ficam numa linha que abre todos (varredura de UX,
@@ -295,8 +298,10 @@ export default function Casa() {
             </CartaoVidro>
           </SecaoSeda>
         ) : null}
+        {/* a Mya logo abaixo dos cômodos (DEC-M-140) */}
+        {comIA && !nova ? <CartaoSugestaoIA tela="casa" jeito="pergunta" bloco="casa-comodos" /> : null}
 
-        {/* 7. A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
+        {/* A votação que espera a sua resposta; o que os outros fizeram mora no sino (Avisos › Na casa hoje, com "Ver tudo"),
             para a Casa ficar mais curta (varredura de UX, Gus 11/12/2026) */}
         {pedidosDeVoto.length ? (
           <SecaoSeda titulo="Para votar">
@@ -319,9 +324,8 @@ export default function Casa() {
           </CartaoDoResultado>
         ) : null}
 
-        {/* 8. As páginas da Casa e quem mora */}
-        {/* Divisão da semana: está em "Quem fez o quê"; Quem mora: pelos rostos do alto (DEC-M-120). Sozinho, a linha chama alguém */}
-        <MaisDaCasa seda moradores={varias ? undefined : { valor: 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+        {/* As páginas da Casa. Divisão da semana: está em "Quem fez o quê"; Quem mora: pelos rostos do alto (DEC-M-120). Sozinho, a linha chama alguém */}
+        <MaisDaCasa seda moradores={varias ? undefined : { valor: 'Chamar alguém', aoTocar: () => router.push('/casa/moradores') }} />
 
       </View>
 
@@ -337,29 +341,14 @@ const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[6] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
-  estado: { fontSize: tam(17), lineHeight: tam(24), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[3] },
   numeroMedio: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
-  liga: { marginTop: ESPACO_SEDA[3] },
   rostos: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque },
   rosto: { width: tam(34), height: tam(34), borderRadius: tam(17), borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   rostoMais: { marginLeft: -tam(8) },
-  trilho: { height: tam(6), borderRadius: tam(3), overflow: 'hidden', marginTop: ESPACO_SEDA[2] },
-  cheio: { height: tam(6), borderRadius: tam(3) },
-  notaDivisao: { marginTop: ESPACO_SEDA[4] },
-  link: { fontSize: tam(14), fontFamily: FONTE.regular },
-  valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap' },
-  numero: { fontSize: tam(34), lineHeight: tam(42), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'], marginTop: ESPACO_SEDA[2] },
   numeroMenor: { fontSize: tam(24), lineHeight: tam(30), letterSpacing: -tam(0.5), fontFamily: FONTE.leve, marginTop: ESPACO_SEDA[2] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
-  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, marginTop: ESPACO_SEDA[2], fontVariant: ['tabular-nums'] },
-  divisor: { height: StyleSheet.hairlineWidth, marginTop: ESPACO_SEDA[4] },
-  colunas: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[4] },
-  coluna: { flex: 1, minHeight: ESPACO_SEDA.toque },
   pequeno: { fontSize: tam(14), fontFamily: FONTE.regular },
-  valor: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
-  semMargem: { marginTop: 0 },
-  quemMais: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: tam(4) },
   mini: { fontSize: tam(13), fontFamily: FONTE.regular },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   vazioCartao: { marginTop: ESPACO_SEDA[2] },
@@ -373,10 +362,5 @@ const s = StyleSheet.create({
   semNadaNome: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
   sublinhado: { textDecorationLine: 'underline' },
   adicionar: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], minHeight: ESPACO_SEDA.toque },
-  nada: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque },
-  morador: { width: tam(24), height: tam(24), borderRadius: tam(12), alignItems: 'center', justifyContent: 'center' },
   moradorTexto: { fontSize: tam(10), fontFamily: FONTE.forte },
-  evento: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: 56, paddingVertical: ESPACO_SEDA[2] },
-  eventoTexto: { flex: 1, gap: tam(2) },
-  eventoTitulo: { fontSize: tam(16), fontFamily: FONTE.regular },
 });

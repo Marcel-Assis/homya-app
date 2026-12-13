@@ -26,6 +26,7 @@ import { projetosDe } from '@/dados/regras/projetos';
 import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { PreviaPlus } from '@/components/eu/Plus';
 import { diaFalado, diaLocal, hojeStr, hora } from '@/lib/datas';
+import { LinhaDaMya } from '@/components/seda/CartaoSugestaoIA';
 
 /* em "Próximos dias", o dia vai no detalhe, junto da hora ("sáb 15h"); fica no máximo duas coisas na linha */
 function comDia(grupo: string, t: Tarefa, partes: string[]) {
@@ -267,6 +268,8 @@ export default function Tarefas() {
         {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10); com a lista vazia, o botão do
             vazio já cria (um caminho por tela, curadoria 01/11) */}
 
+        {/* a Mya logo abaixo da lista (DEC-M-140) */}
+        {vista === 'lista' ? <LinhaDaMya tela={de === 'casa' ? 'casa' : 'hoje'} bloco={de === 'casa' ? 'casa-tarefas' : 'hoje-lista'} /> : null}
         {/* zona 6: o acompanhamento; depois o raro, no fim */}
         {vista === 'lista' && eu ? <Acompanhamento /> : null}
         {vista === 'lista' ? (

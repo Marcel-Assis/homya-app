@@ -44,6 +44,9 @@ import {
   faltaDaSemana,
   itensDoTexto,
   kcalPelosIngredientes,
+  macrosDoQueComeu,
+  nutrientesDaReceita,
+  type Macros,
   lerIngrediente,
   minutosDoPasso,
   NOME_REFEICAO,
@@ -609,12 +612,13 @@ function JanelaNoDia({ aberta, receita, aoFechar }: { aberta: boolean; receita: 
 }
 
 /* ======================= Comi isto ======================= */
-const QUANTO: [string, number][] = [
-  ['½ porção', 0.5],
-  ['1 porção', 1],
-  ['1½', 1.5],
-  ['2 porções', 2],
+const QUANTO: [string, string][] = [
+  ['½ porção', '0.5'],
+  ['1 porção', '1'],
+  ['1½', '1.5'],
+  ['2 porções', '2'],
 ];
+const um = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 function JanelaComi({ aberta, receita, aoFechar }: { aberta: boolean; receita: Receita; aoFechar: () => void }) {
   const { cores } = useSeda();
   const router = useRouter();
@@ -622,18 +626,27 @@ function JanelaComi({ aberta, receita, aoFechar }: { aberta: boolean; receita: R
   const ctx = useCtxHabitos();
   const { comiIsto, dieta } = useCardapio();
   const [q, setQ] = useState('1');
+  const [gr, setGr] = useState('');
   const [kc, setKc] = useState('');
   const [erro, setErro] = useState<string | null>(null);
-  const porcao = receita.kcal ?? (kc.trim() ? Number(kc.replace(/\D/g, '')) : null);
-  const novo = porcao != null ? Math.round(porcao * Number(q)) : null;
+  const conta = useMemo(() => nutrientesDaReceita(receita.items, receita.servings), [receita.items, receita.servings]);
+  const emGramas = q === 'g' && !!conta?.gramas;
+  const k = receita.kcal ?? (kc.trim() ? Number(kc.replace(/\D/g, '')) : (conta?.porcao.k ?? null));
+  const porcao: Macros | null = k != null ? { k, p: conta?.porcao.p ?? 0, c: conta?.porcao.c ?? 0, g: conta?.porcao.g ?? 0 } : null;
+  const g = Number(gr.replace(/\D/g, ''));
+  const vezes = emGramas ? (g > 0 ? g / conta!.gramas! : null) : Number(q);
+  const comeu = porcao && vezes ? macrosDoQueComeu(porcao, vezes) : null;
+  const temMacros = !!conta && (comeu?.p || comeu?.c || comeu?.g);
   const ja = dieta && ctx ? kcalDoDia(dieta, ctx, ctx.hoje) : 0;
   const anotar = () => {
-    if (porcao == null || !(porcao > 0) || porcao > 5000) return setErro('Escreva as kcal de uma porção, de 1 a 5.000.');
-    const r = comiIsto(receita.title, porcao, Number(q));
+    if (porcao == null || !(porcao.k > 0) || porcao.k > 5000) return setErro('Escreva as kcal de uma porção, de 1 a 5.000.');
+    if (emGramas && !(g >= 1 && g <= 3000)) return setErro('Escreva quantos gramas comeu, de 1 a 3.000.');
+    const r = comiIsto(receita.title, comeu!, emGramas ? g : Number(q), emGramas ? 'g' : 'un');
     if ('erro' in r) return setErro(r.erro === 'cheio' ? 'Hoje já tem 10 coisas fora do plano na dieta. Tire uma no Pessoal para anotar esta.' : 'Ligue a Dieta no Pessoal para contar as calorias.');
-    aviso(`${receita.title}: ${novo} kcal no dia`, { desfazer: r.desfazer });
+    aviso(`${receita.title}: ${comeu!.k.toLocaleString('pt-BR')} kcal no dia`, { desfazer: r.desfazer });
     aoFechar();
   };
+  const opcoes = QUANTO.map(([titulo, v]) => ({ v, titulo })).concat(conta?.gramas ? [{ v: 'g', titulo: 'Em gramas' }] : []);
   return (
     <Janela aberta={aberta} titulo={`Comi ${receita.title.toLowerCase()}`} aoFechar={aoFechar}>
       {!dieta ? (
@@ -645,20 +658,49 @@ function JanelaComi({ aberta, receita, aoFechar }: { aberta: boolean; receita: R
         </>
       ) : (
         <>
-          <PilulasEscolha<string> rotulo="Quanto" opcoes={QUANTO.map(([titulo, v]) => ({ v: String(v), titulo }))} valor={q} aoEscolher={setQ} />
-          {receita.kcal == null ? (
-            <Campo rotulo="kcal de uma porção" value={kc} onChangeText={x => (setKc(x), setErro(null))} keyboardType="number-pad" placeholder="500" erro={erro ?? undefined} />
+          <PilulasEscolha<string> rotulo="Quanto" opcoes={opcoes} valor={q} aoEscolher={x => (setQ(x), setErro(null))} />
+          {emGramas ? (
+            <Campo
+              rotulo={`Quantos gramas (1 porção tem uns ${conta!.gramas} g)`}
+              value={gr}
+              onChangeText={x => (setGr(x), setErro(null))}
+              keyboardType="number-pad"
+              placeholder={String(conta!.gramas)}
+              erro={erro?.includes('gramas') ? erro : undefined}
+            />
           ) : null}
-          {novo != null ? (
+          {receita.kcal == null && !conta ? (
+            <Campo rotulo="kcal de uma porção" value={kc} onChangeText={x => (setKc(x), setErro(null))} keyboardType="number-pad" placeholder="500" erro={erro?.includes('kcal') ? erro : undefined} />
+          ) : null}
+          {comeu ? (
             <CartaoVidro>
               <View style={s.linhaEntre}>
                 <Text style={[s.nome, { color: cores.texto }]}>Calorias de hoje</Text>
                 <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`${ja.toLocaleString('pt-BR')} comidas`}</Text>
               </View>
-              <Text style={[s.frase, { color: cores.texto }]}>{`+${novo} kcal: fica ${(ja + novo).toLocaleString('pt-BR')} hoje`}</Text>
+              <Text style={[s.frase, { color: cores.texto }]}>{`+${comeu.k.toLocaleString('pt-BR')} kcal: fica ${(ja + comeu.k).toLocaleString('pt-BR')} hoje`}</Text>
+              {temMacros ? (
+                <View style={s.macros}>
+                  {(
+                    [
+                      ['Proteína', comeu.p],
+                      ['Carboidrato', comeu.c],
+                      ['Gordura', comeu.g],
+                    ] as const
+                  ).map(([n, v]) => (
+                    <View key={n} style={s.macro}>
+                      <Text style={[s.nome, { color: cores.texto }]}>{`${um(v)} g`}</Text>
+                      <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{n}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+              {temMacros && conta!.fora.length ? (
+                <Text style={[s.detalhe, { color: cores['texto-suave'] }]}>{`Sem contar: ${conta!.fora.slice(0, 3).join(', ').toLowerCase()}${conta!.fora.length > 3 ? '…' : ''}.`}</Text>
+              ) : null}
             </CartaoVidro>
           ) : null}
-          {erro && receita.kcal != null ? <Texto tom="atrasado" className="mt-2">{erro}</Texto> : null}
+          {erro && !erro.includes('gramas') && !(receita.kcal == null && !conta && erro.includes('kcal')) ? <Texto tom="atrasado" className="mt-2">{erro}</Texto> : null}
           <View style={s.altoBotao}>
             <Botao titulo="Anotar no Calorias de hoje" onPress={anotar} />
           </View>
@@ -781,6 +823,8 @@ const s = StyleSheet.create({
   detalhe: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   nota: { fontSize: tam(14), lineHeight: tam(19), fontFamily: FONTE.regular },
   linhaEntre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: ESPACO_SEDA[3] },
+  macros: { flexDirection: 'row', gap: ESPACO_SEDA[4], marginTop: ESPACO_SEDA[3] },
+  macro: { flex: 1 },
   passo: { fontSize: tam(24), lineHeight: tam(32), fontFamily: FONTE.regular },
   duplo: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   metade: { flex: 1 },

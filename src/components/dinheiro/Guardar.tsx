@@ -144,7 +144,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
           <Texto estilo="detalhe" tom="suave">{` de ${brl(P.alvo)}`}</Texto>
         </Texto>
         <View className="my-3">
-          <Barra pct={P.pct} rotulo={`${Math.round(P.pct * 100)}% de ${brl(P.alvo)}`} />
+          <Barra pct={P.pct} rotulo={`${Math.floor(P.pct * 100)}% de ${brl(P.alvo)}`} />
         </View>
         <Texto estilo="detalhe" tom={P.pct >= 1 ? 'feito' : r?.estado === 'atrasado' ? 'atrasado' : r?.estado === 'atencao' ? 'atencao' : 'suave'}>
           {frase}
