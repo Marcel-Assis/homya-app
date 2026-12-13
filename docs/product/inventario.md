@@ -2,7 +2,7 @@
 
 > Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).
 
-## Rotas (86)
+## Rotas (87)
 
 | Rota | Arquivo | Módulo | Funcionalidades |
 |---|---|---|---|
@@ -19,6 +19,7 @@
 | `/casa/mural` | `src/app/(abas)/casa/mural.tsx` | casa | `casa.mural` |
 | `/casa/nota/[id]` | `src/app/(abas)/casa/nota/[id].tsx` | notas | `notas` |
 | `/casa/notas` | `src/app/(abas)/casa/notas.tsx` | notas | `notas` |
+| `/casa/pets` | `src/app/(abas)/casa/pets.tsx` | casa | `casa.pets` |
 | `/casa/pontos` | `src/app/(abas)/casa/pontos.tsx` | gamificacao | `gamificacao` |
 | `/casa/quem-fez` | `src/app/(abas)/casa/quem-fez.tsx` | casa | `casa.quemfez` |
 | `/casas` | `src/app/casas.tsx` | auth | `casa.trocar` |
@@ -93,13 +94,13 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil`, `perfil.ajustes` |
 
-## Janelas, páginas montadas e formulários (134)
+## Janelas, páginas montadas e formulários (136)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
 | `EscolherAtalhos` | `src/components/casa/AtalhosDaCasa.tsx:104` | `P-ATALHOS-CASA` |
 | `EscolherAtalhosDaSecao` | `src/components/comum/AtalhosEditaveis.tsx:39` | `P-ATALHOS-PESSOAL`, `personalizacao.atalhos` |
-| `EscolherCasa` | `src/components/casa/Mais.tsx:105` | `P-ATALHOS-CASA` |
+| `EscolherCasa` | `src/components/casa/Mais.tsx:109` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:46` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherFundo` | `src/components/eu/EscolherFundo.tsx:13` | `P-APARENCIA-FUNDO`, `design-system.seda` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:28` | `P-ROTINA`, `rotina.personalizar` |
@@ -156,11 +157,12 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:666` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPedirAvisos` | `src/components/hoje/PedirAvisos.tsx:16` | `notificacoes` |
+| `JanelaPet` | `src/components/casa/Pets.tsx:704` | sem uso (possível código morto) |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1685` | `dinheiro.contas.dividir` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:60` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:24` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:21` | `projetos` |
-| `JanelaReceita` | `src/components/compras/Cardapio.tsx:312` | `compras.cardapio.receita` |
+| `JanelaReceita` | `src/components/compras/Cardapio.tsx:315` | `compras.cardapio.receita` |
 | `JanelaRegistrar` | `src/components/compras/Registrar.tsx:28` | `compras.registrar` |
 | `JanelaRemedio` | `src/components/tarefas/JanelaRemedio.tsx:42` | `remedios` |
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1430` | `dinheiro.renda` |
@@ -193,7 +195,7 @@
 | `PaginaBolsos` | `src/app/(abas)/financas/bolsos.tsx:21` | `dinheiro.bolsos` |
 | `PaginaBordas` | `src/components/eu/Perfil.tsx:281` | `gamificacao.bordas` |
 | `PaginaCalendario` | `src/app/(abas)/financas/calendario.tsx:22` | `dinheiro.mes-flexivel` |
-| `PaginaCardapio` | `src/components/compras/Cardapio.tsx:123` | `compras.cardapio` |
+| `PaginaCardapio` | `src/components/compras/Cardapio.tsx:126` | `compras.cardapio` |
 | `PaginaCheckup` | `src/app/(abas)/financas/checkup.tsx:31` | `dinheiro.checkup` |
 | `PaginaCoach` | `src/app/(abas)/financas/coach.tsx:36` | `dinheiro.coach-negociar` |
 | `PaginaCompra` | `src/components/compras/UmaCompra.tsx:21` | `compras.historico` |
@@ -217,13 +219,14 @@
 | `PaginaNotas` | `src/components/casa/Notas.tsx:90` | `notas` |
 | `PaginaObjetivos` | `src/app/(abas)/financas/objetivos.tsx:20` | `dinheiro.caminho` |
 | `PaginaParcelas` | `src/app/(abas)/financas/parcelas.tsx:25` | `dinheiro.parcelas-cartao` |
-| `PaginaPassos` | `src/components/compras/Cardapio.tsx:672` | `compras.cardapio.passos` |
+| `PaginaPassos` | `src/components/compras/Cardapio.tsx:714` | `compras.cardapio.passos` |
 | `PaginaPerfil` | `src/components/eu/Perfil.tsx:79` | `perfil` |
+| `PaginaPets` | `src/components/casa/Pets.tsx:236` | `casa.pets` |
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:43` | `casa.quemfez` |
 | `PaginaQuitei` | `src/app/(abas)/financas/quitei.tsx:22` | `dinheiro.checkup` |
-| `PaginaReceita` | `src/components/compras/Cardapio.tsx:474` | `compras.cardapio.receita` |
+| `PaginaReceita` | `src/components/compras/Cardapio.tsx:477` | `compras.cardapio.receita` |
 | `PaginaRenda` | `src/app/(abas)/financas/renda.tsx:34` | `dinheiro.renda-fontes` |
 | `PaginaRitmo` | `src/components/compras/Ritmo.tsx:133` | `compras.ritmo` |
 | `PaginaRitmoItem` | `src/components/compras/Ritmo.tsx:241` | `compras.ritmo` |

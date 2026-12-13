@@ -78,6 +78,8 @@ const SEM_MAIS = new Set([
   'financas/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
+  /* os pets (v229): o que se cria ali (pet, cuidado, ração) tem botão na própria página */
+  'casa/pets',
   /* varredura (Gus, 04/12): nada a criar na Conectar a sua IA; Anotações e Minhas listas já têm a linha de criar */
   'eu/homya2',
   'notas',

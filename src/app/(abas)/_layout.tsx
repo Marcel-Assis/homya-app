@@ -99,6 +99,7 @@ export default function Abas() {
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Para assistir' }} />
+            <Tabs.Screen name="casa/pets" options={{ title: 'Pets' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Para assistir' }} />
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="voce" options={{ title: 'Seu perfil' }} />
