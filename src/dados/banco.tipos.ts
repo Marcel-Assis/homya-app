@@ -4368,6 +4368,7 @@ export type Database = {
           p_teste?: number
           p_teto_casa?: number
           p_teto_global: number
+          p_teto_pagantes?: number
         }
         Returns: Json
       }
