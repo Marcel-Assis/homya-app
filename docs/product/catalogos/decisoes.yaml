@@ -2419,3 +2419,17 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se alguma tela compacta ficar difícil de tocar ou de ler.
+- id: DEC-M-180
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Melhorar a coerência do app inteiro" (projeto Homya), pedido do Gus às 10:03Z ("pense fora da caixinha pra tudo no app e me traga sugestoes de melhoria e coerencia") e ok às 10:18Z ("começe pelo A"), sobre o print 1-numeros da avaliação (project-files/coerencia-app)'
+  texto: 'Número e palavra batem em todo lugar. Compras: com limite e previsão, a linha do cartão diz o que já foi no período e o total com a lista ("Já foi R$ 700 · com a lista, R$ 845 de R$ 800"), e a sugestão da Mya usa a mesma palavra do cartão ("passou do limite" ou a % usada, nunca "perto" quando passou). Casa: a linha do custo do mês mostra as duas partes, o que já saiu (o mesmo número do Para onde foi de Finanças) e o que ainda vai sair. O que passou do dia é "atrasada desde ontem" (ou desde a data) no Hoje, na Casa, nas Tarefas, nas contas e nas etapas, no lugar de "venceu ontem" num lugar e "atrasada" no outro. As maiores saídas das Análises dizem cada coisa como a lista de Gastos (Conta paga, Compra do mercado, o nome do carro, o tipo do gasto). Sua semana compara em % ("caiu de 59% para 38%"), sem "pontos", que é a palavra do jogo; os botões das Análises não citam pedidos (o uso da Mya é em %). O exemplo do campo da Mya combina com a página: o Histórico é das compras, cada página do caminho das dívidas tem o seu, o hábito usa o do tipo (água, leitura, corrida, treino, sono, humor, dieta, respirar) e o tipo de dia leva o nome dele.'
+  modulos:
+  - compras
+  - casa
+  - dinheiro
+  - hoje
+  - assistente
+  estado: aprovada pelo proprietário
+  revisar_quando: Se uma tela nova mostrar o mesmo número com outro valor ou outra palavra para o mesmo estado.
