@@ -2440,3 +2440,14 @@ decisoes:
   - design-system
   estado: aprovada pelo proprietário
   revisar_quando: Se os dados de uso das abas mostrarem que a nova ordem atrapalha quem já usava o app.
+- id: DEC-M-195
+  quem: Gus
+  datas:
+  - 14/12/2026
+  fonte: 'thread "Fazer o papel de parede Vidro aparecer" (projeto Homya), mensagem do Gus às 11:08Z ("vou te mandar os papeis de parede do claro tambem"), com 4 imagens anexadas: "Escultura de vidro em luz suave" (âmbar), "Escultura de vidro perolado com reflexo esmeralda" (verde), "Escultura de vidro em luz pérola" (ametista) e "Escultura de vidro em luz perolada" (azul)'
+  texto: 'O papel de parede Vidro passa a valer também no tema claro: planos de vidro perolado com a luz embaixo, um por cor da casa (âmbar, verde, ametista e azul), no lugar da Luz. O claro deixa de cair sempre na Luz; a Luz continua à escolha em Aparência › Fundo. As áreas mais escuras das imagens vão clareadas com um piso suave de luminância, para o texto suave do claro ficar em 4,5:1 até sobre a luz de baixo; o desenho fica igual.'
+  modulos:
+  - personalizacao
+  - design-system
+  estado: aprovada pelo proprietário
+  revisar_quando: Se o Gus preferir as imagens claras sem clarear, ou se algum texto ficar difícil de ler sobre a luz de baixo.

@@ -1,6 +1,6 @@
 /* Ajustes › Aparência na Seda (Gus, 10/12/2026, redesenho etapa 2, print 18-aparencia-avisos): Sua Mya no alto, o tema em pílulas
    numa linha só (no lugar da lista com ✓), a cor da casa em bolinhas num cartão, o fundo e o ícone do app. As escolhas e onde valem
-   não mudaram: tudo fica só neste aparelho (TemaProvider), o Vidro só no escuro. */
+   não mudaram: tudo fica só neste aparelho (TemaProvider), o Vidro no escuro e no claro. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -91,10 +91,10 @@ export function AparenciaSeda() {
         <CorDaCasa />
         <Nota>Muda a luz do fundo e o ponto do homya. Atrasado e pago continuam com as cores de sempre.</Nota>
       </SecaoSeda>
-      {/* o desenho do fundo (Gus 13/12/2026, DEC-M-176): o papel de parede Vidro, na cor da casa, ou a Luz */}
+      {/* o desenho do fundo (Gus 13/12/2026, DEC-M-176 e DEC-M-195): o papel de parede Vidro, na cor da casa e no tema, ou a Luz */}
       <SecaoSeda titulo="Fundo">
         <EscolherFundo />
-        <Nota>O Vidro aparece só no tema escuro. Ele muda junto com a cor da casa.</Nota>
+        <Nota>O Vidro tem um jeito escuro e um claro, e muda junto com a cor da casa.</Nota>
       </SecaoSeda>
       <IconeDoApp />
     </View>

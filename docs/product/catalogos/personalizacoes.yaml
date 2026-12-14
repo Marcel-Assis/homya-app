@@ -58,7 +58,7 @@ personalizacoes:
     padrao: Vidro
     guardado: aparelho, chave homya-aparencia (campo fundo)
     escopo: aparelho
-    efeito: 'O Vidro (padrão) põe atrás das telas um papel de parede de planos de vidro com luz embaixo, na cor da casa (DEC-M-176); a Luz volta à luz suave de antes. O Vidro vale só no tema escuro; no claro fica a Luz. Os textos ficam nos mesmos cartões e linhas de sempre.'
+    efeito: 'O Vidro (padrão) põe atrás das telas um papel de parede de planos de vidro com luz embaixo, na cor da casa (DEC-M-176); a Luz volta à luz suave de antes. O Vidro tem uma versão escura e uma clara, que seguem o tema (DEC-M-195). Os textos ficam nos mesmos cartões e linhas de sempre.'
     plano: todos
     plataforma: todas
     voltar: escolher Vidro
