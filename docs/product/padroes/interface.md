@@ -21,9 +21,9 @@ Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/seda.ts
 - **Cor com significado**: o botão é invertido (`acao`/`acao-texto`), nunca verde. Cor só em status (`Pilula`: ok, alerta, erro), na faixa da
   categoria (`cat-casa`, `cat-limpeza`, `cat-compras`, `cat-servicos`, `cat-transporte`, `cat-saude`, `cat-lazer`, `cat-outros`) e na foto do
   morador (`morador-1`, `morador-2`). A cor da casa (verde, azul, âmbar, ametista; `CORES_DA_CASA`) pinta só a luz do fundo e o ponto do "homya.".
-  No escuro, o fundo padrão é o papel de parede Vidro, uma imagem por cor da casa (`EscolherFundo`, `src/tema/papeis.ts`, DEC-M-176,
-  no lugar da Curva e da Dobra); a pessoa pode voltar à Luz. A imagem cobre a tela sem distorcer e só corta o alto (`encaixeDoPapel`).
-  Papel novo entra nas quatro cores, com o texto 4,5:1 sobre o vidro do cartão mesmo na luz de baixo.
+  O fundo padrão é o papel de parede Vidro, uma imagem por cor da casa e por tema (`EscolherFundo`, `src/tema/papeis.ts`, DEC-M-176,
+  no lugar da Curva e da Dobra; a versão clara, perolada, é a DEC-M-195); a pessoa pode voltar à Luz. A imagem cobre a tela sem distorcer e só corta o alto (`encaixeDoPapel`).
+  Papel novo entra nas quatro cores e nos dois temas, com o texto suave 4,5:1 sobre a imagem mesmo na luz de baixo (no escuro, teto de luminância; no claro, piso).
   Conta e gasto levam a cor do tipo (`corDoTipo` em `regras/hojeSeda.ts`, por família: moradia verde, consumo âmbar, mercado azul,
   transporte ciano, saúde rosa, lazer e educação lima, o resto cinza), a mesma na faixa da lista e na barra de "Para onde foi"; tarefa é
   ametista (`cat-limpeza`), que nenhum gasto usa (Gus 06/12/2026).

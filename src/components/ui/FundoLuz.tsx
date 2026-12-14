@@ -1,4 +1,4 @@
-/* O fundo da identidade Homya Seda. No escuro, o padrão é o papel de parede Vidro na cor da casa (Gus 13/12/2026, DEC-M-176, imagens em
+/* O fundo da identidade Homya Seda. O padrão é o papel de parede Vidro na cor da casa, escuro ou claro (Gus 13/12/2026, DEC-M-176 e DEC-M-195, imagens em
    src/tema/papeis.ts); a pessoa pode voltar à Luz em Aparência; desenho="luz" força a Luz (as prévias da cor da casa).
    A Luz: duas dobras grandes quase pretas e um trecho curto de brilho que vaza pela borda de um cartão,
    como uma luz que escapou sem querer (Gus, 04/12/2026). Fica atrás do conteúdo da aba, alinhado ao topo, e some antes da lista.
