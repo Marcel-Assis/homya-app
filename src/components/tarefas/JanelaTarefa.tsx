@@ -105,10 +105,12 @@ function EscolherHora({ hora, aoHora, fechar }: { hora: string; aoHora: (h: stri
   /* o texto do campo fica aqui: a hora só vale quando está inteira ("18:30"), ou ao sair do campo ("18" vira 18:00) */
   const [txt, setTxt] = useState(lerHora(hora) ?? '');
   const certa = lerHora(hora);
+  /* a hora errada ("25:00") vai ao formulário como está, para o Criar não salvar outra hora calado: o erro aparece embaixo do campo */
   const digitar = (v: string) => {
     setTxt(v);
-    if (v.length === 5 && lerHora(v)) aoHora(v);
+    if (v.length === 5) aoHora(v);
   };
+  const errada = txt.length === 5 && !lerHora(txt);
   return (
     <>
       <PilulasEscolha<'sem' | 'escolher'>
@@ -125,7 +127,8 @@ function EscolherHora({ hora, aoHora, fechar }: { hora: string; aoHora: (h: stri
           rotulo="Que horas?"
           value={txt}
           onChangeText={digitar}
-          onBlur={() => (txt && lerHora(txt) ? aoHora(lerHora(txt)!) : undefined)}
+          onBlur={() => (txt ? aoHora(lerHora(txt) ?? txt) : undefined)}
+          erro={errada ? 'Escreva a hora assim: 18:30.' : undefined}
           placeholder="Como 18:30"
           mascara="hora"
           autoFocus={!hora}
@@ -217,6 +220,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     const e = erroDaTarefa(f);
     if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
     setErros(e);
+    /* a hora errada também aparece embaixo do campo de hora do "Mais", que abre sozinho */
+    if (e.hora) abrirNoMais('hora');
     if (Object.keys(e).length) return false;
     if (rascunho && !t) return (rascunho.aoPronto(f), false);
     if (t) {
