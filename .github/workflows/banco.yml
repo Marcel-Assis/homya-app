@@ -1,9 +1,9 @@
 # Banco descartável. O check obrigatório "banco" sempre é emitido no PR.
-# Só sobe o Supabase local quando há impacto de banco e o PR está pronto, ou em execução manual.
+# Só sobe o Supabase local quando há impacto de banco (em rascunho ou pronto), ou em execução manual.
 name: Banco
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened]  # uma vez por commit; marcar como pronto não repete (Gus, 14/12/2026)
   workflow_dispatch:
 concurrency:
   group: banco-${{ github.event.pull_request.number || github.ref }}
@@ -24,7 +24,6 @@ jobs:
           EVENTO: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          RASCUNHO: ${{ github.event.pull_request.draft }}
         shell: bash
         run: |
           set -euo pipefail
@@ -34,11 +33,7 @@ jobs:
           else
             git diff --name-only --no-renames "$BASE...$HEAD" > /tmp/impacto-banco.txt
             if grep -Eq '^(supabase/|scripts/banco/|src/dados/banco\.tipos\.ts$|\.github/workflows/banco\.yml$)' /tmp/impacto-banco.txt; then
-              if [[ "$RASCUNHO" == true ]]; then
-                echo "Banco afetado; validação integral obrigatória ao marcar PR como pronto." >> "$GITHUB_STEP_SUMMARY"
-              else
-                necessario=true
-              fi
+              necessario=true
             else
               echo "Sem alteração de banco: testes descartáveis não aplicáveis neste SHA." >> "$GITHUB_STEP_SUMMARY"
             fi
