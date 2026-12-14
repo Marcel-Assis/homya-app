@@ -11,7 +11,7 @@ import { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Bell, Blocks, CircleHelp, Crown, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
+  Bell, Blocks, CircleHelp, Download, EyeOff, FileText, Gift, House, Inbox, KeyRound, LayoutDashboard, ListChecks, LogOut, MessageCircle,
   Palette, Pause, Receipt, Shield, Sparkles, Star, Trash2, UserPlus, Users,
   HeartPulse,
 } from 'lucide-react-native';
@@ -37,7 +37,7 @@ import { CartaoDoPlus } from '@/components/eu/CartaoDoPlus';
 import { abrirConvite } from '@/dados/convite';
 import { usePrefsAvisos } from '@/dados/equipe';
 import { versaoComBuild } from '@/dados/atualizar';
-import { nomeDoLimite, quemMora, seloDoPlano } from '@/dados/regras/perfilSeda';
+import { nomeDoLimite, quemMora } from '@/dados/regras/perfilSeda';
 import { escolhaDoAnelDe } from '@/dados/regras/perfil';
 import { emojiDe, fotoDe } from '@/components/eu/Perfil';
 import { CartaoSeuPlano } from '@/components/eu/SeuPlano';
@@ -58,21 +58,20 @@ import { useValoresNoWidget } from '@/widgets/preferencia';
 
 const TEMA: Record<string, string> = { auto: 'Automático', claro: 'Claro', escuro: 'Escuro' };
 
-/* quem você é, no alto e no meio: a foto (abre o seu perfil, com o Editar), o nome, a casa e o selo do plano (abre o Plus) */
+/* quem você é, no alto e no meio: a foto (abre o seu perfil, com o Editar), o nome e a casa. O selo do plano saiu (Gus 13/12/2026,
+   perfil compacto): o cartão do plano logo abaixo já diz o plano e abre o Plus */
 function Cabecalho() {
   const router = useRouter();
   const { casa } = useSessao();
   const { cores } = useSeda();
-  const { ctx, jogo, ligados } = usePerfil();
-  const { eu, dados } = useDados();
+  const { ctx, jogo } = usePerfil();
   if (!casa) return null;
-  const selo = seloDoPlano(eu ?? '', dados.perfil.planos);
   return (
     <View style={s.cabecalho}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${casa.display_name}. Abrir o seu perfil`} onPress={() => router.push('/eu/perfil')} hitSlop={8}>
         <Avatar
           nome={casa.display_name}
-          tamanho={84}
+          tamanho={72}
           borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null}
           escolha={jogo && ctx ? escolhaDoAnelDe(ctx, ctx.eu) : null}
           foto={ctx ? fotoDe(ctx) : null}
@@ -85,18 +84,6 @@ function Cabecalho() {
       <Text style={[s.casa, { color: cores['texto-suave'] }]} numberOfLines={1}>
         {casa.name}
       </Text>
-      {/* sem os planos ligados no painel, sem selo */}
-      {ligados ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${selo.texto}. Ver os planos`}
-        onPress={() => router.push('/eu/plus')}
-        hitSlop={{ top: 6, bottom: 6 }}
-        style={({ pressed }) => [s.selo, { backgroundColor: selo.plus ? cores['ok-fundo'] : cores['superficie-2'] }, pressed && { opacity: 0.7 }]}>
-        {selo.plus ? <Crown color={cores.ok} size={tam(14)} strokeWidth={(2 * 24) / tam(14)} /> : null}
-        <Text style={[s.seloTexto, { color: selo.plus ? cores.ok : cores.texto }]}>{selo.texto}</Text>
-      </Pressable>
-      ) : null}
     </View>
   );
 }
@@ -310,13 +297,12 @@ export default function SeuPerfil() {
 }
 
 const s = StyleSheet.create({
-  cabecalho: { alignItems: 'center', marginTop: ESPACO_SEDA[2], marginBottom: ESPACO_SEDA[2] },
-  nome: { fontFamily: FONTE.semi, fontSize: tam(26), lineHeight: tam(32), marginTop: ESPACO_SEDA[3] },
+  /* compacto (Gus 13/12/2026): sem vão sobrando entre a foto, o plano, a Mya e os grupos; a régua 4-8-12-16 */
+  cabecalho: { alignItems: 'center' },
+  nome: { fontFamily: FONTE.semi, fontSize: tam(22), lineHeight: tam(28), marginTop: ESPACO_SEDA[2] },
   casa: { fontFamily: FONTE.regular, fontSize: tam(14), marginTop: 2 },
-  selo: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, minHeight: 32, marginTop: ESPACO_SEDA[3] },
-  seloTexto: { fontFamily: FONTE.media, fontSize: tam(14) },
-  plano: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[3] },
-  secoes: { gap: ESPACO_SEDA[7], marginTop: ESPACO_SEDA[4] },
+  plano: { gap: ESPACO_SEDA[2] },
+  secoes: { gap: ESPACO_SEDA[3], marginTop: ESPACO_SEDA[3] },
   rodape: { alignItems: 'center', gap: ESPACO_SEDA[1], marginTop: ESPACO_SEDA[6], marginBottom: ESPACO_SEDA[6] },
   rodapeTexto: { fontSize: tam(13), fontFamily: FONTE.regular },
 });
