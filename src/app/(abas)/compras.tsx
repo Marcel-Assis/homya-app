@@ -491,7 +491,7 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   previsto: { fontSize: tam(18), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },

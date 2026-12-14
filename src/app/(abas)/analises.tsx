@@ -575,7 +575,7 @@ const s = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   seta: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   navTexto: { fontSize: tam(17), fontFamily: FONTE.semi },
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   rotulo: { fontSize: tam(12), letterSpacing: tam(1.4), fontFamily: FONTE.semi },
   numero: { fontSize: tam(34), lineHeight: tam(40), fontFamily: FONTE.media, marginTop: ESPACO_SEDA[1] },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },

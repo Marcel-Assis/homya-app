@@ -32,7 +32,7 @@ export function CartaoSuaMya({ comIA = true }: { comIA?: boolean }) {
   return (
     <CartaoVidro>
       <View style={s.linha}>
-        <Mya tamanho={tam(58)} />
+        <Mya tamanho={tam(48)} />
         <View style={s.texto}>
           <Text style={[s.titulo, { color: cores.texto }]}>{hoje ? `Sua Mya · ${NOME_DO_HUMOR[hoje.humor]}` : 'Sua Mya'}</Text>
           {hoje ? (

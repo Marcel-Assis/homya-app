@@ -143,7 +143,7 @@ export default function PaginaVirada() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   topo: { alignItems: 'center', gap: ESPACO_SEDA[2] },
   data: { fontSize: tam(15), fontFamily: FONTE.regular },
   titulo: { fontSize: tam(32), lineHeight: tam(38), fontFamily: FONTE.media, textAlign: 'center' },

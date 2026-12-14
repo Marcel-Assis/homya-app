@@ -362,7 +362,7 @@ function Form({ d, aoSalvar, aoFechar }: { d: DividaComObjetivo | null; aoSalvar
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   flex: { flex: 1 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[2] },
   rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },

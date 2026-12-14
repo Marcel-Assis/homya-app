@@ -169,7 +169,7 @@ export default function PaginaImprevisto() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   campos: { flexDirection: 'row', gap: ESPACO_SEDA[3] },
   oQue: { flex: 1.6 },
   quanto: { flex: 1 },

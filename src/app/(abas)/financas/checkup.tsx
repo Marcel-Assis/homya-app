@@ -253,7 +253,7 @@ function Trilha({ itens }: { itens: { t: string; d: string; feito: boolean; part
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   blocoPequeno: { gap: ESPACO_SEDA[3] },
   flex: { flex: 1, gap: tam(2) },
   titulo: { fontSize: tam(18), fontFamily: FONTE.media },

@@ -77,7 +77,7 @@ export default function PaginaObjetivos() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   linha: { gap: ESPACO_SEDA[2], paddingVertical: ESPACO_SEDA[3] },
   topo: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
   nome: { flex: 1, fontSize: tam(17), fontFamily: FONTE.media },
