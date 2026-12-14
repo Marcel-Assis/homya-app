@@ -238,7 +238,7 @@ export function catalogo(c: CtxPerfil, uid: string): ItemBorda[] {
   return [
     ...BORDERS.map((nome, i) => ({ k: i + 1, nome, grupo: 'nivel' as const, on: i + 1 <= n, como: `Nível ${i + 1}` })),
     { k: STEP_BORDER, nome: 'Estreia', grupo: 'passo', on: bordaLiberada(c, uid, STEP_BORDER), como: 'Próximo passo' },
-    { k: STAGE4_BORDER, nome: 'Aurora boreal', grupo: 'passo', on: bordaLiberada(c, uid, STAGE4_BORDER), como: 'Hábito, água, humor e respirar' },
+    { k: STAGE4_BORDER, nome: 'Aurora boreal', grupo: 'passo', on: bordaLiberada(c, uid, STAGE4_BORDER), como: 'Hábito, água e respirar' },
     ...SEQ_BORDERS.map(([k, nome, d]) => ({ k, nome, grupo: 'seq' as const, on: bordaLiberada(c, uid, k), como: `${d} dias seguidos` })),
     ...GIFT_BORDERS.map(([k, nome, rar]) => ({ k, nome, grupo: 'presente' as const, rar, on: tudoDe(c, uid) || !!c.presente?.owned.includes(k), como: 'Na surpresa' })),
   ];
@@ -255,7 +255,7 @@ export function proximasBordas(c: CtxPerfil, uid: string) {
   const best = S.best_streak || 0,
     sq = SEQ_BORDERS.find(b => b[2] > best);
   if (sq) out.push(`${sq[2]} dias seguidos · faltam ${sq[2] - Math.min(Number(S.streak?.n) || 0, sq[2] - 1)}`);
-  if (st >= 2 && st < 4) out.push('Hábito, água, humor e respirar');
+  if (st >= 2 && st < 4) out.push('Hábito, água e respirar');
   out.push(lv(L.n + 2));
   return out.filter((x): x is string => !!x).slice(0, 2);
 }

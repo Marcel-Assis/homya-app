@@ -24,7 +24,7 @@ import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
 import { maeQueFecha, type ComoConcluir, type Conclusao, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
-import type { Entrada, Habito } from './regras/habitos/base';
+import { semOQueSaiu, type Entrada, type Habito } from './regras/habitos/base';
 import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -323,7 +323,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     Promise.all([ler<TudoDaCasa | null>(chaveDados(eu, casaId), null), ler<Base | null>(chaveRevs(eu, casaId), null)]).then(([c, b]) => {
       if (!vivo) return;
       marcar('copia');
-      atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
+      atual.current = c ? semOQueSaiu({ ...VAZIO, ...c }) : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas (nem pode trazer o humor, DEC-M-200)
       base.current = c && b?.casa === casaId ? b : null;
       setDados(atual.current);
       if (c) setCarregando(false);

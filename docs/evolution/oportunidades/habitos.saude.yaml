@@ -321,10 +321,10 @@ oportunidades:
   aceitacao: 'Aceitação: 5 dias de humor, sono em 2 dias, resto sem dado: não comparar como falha; nenhum dado de outro morador; sem diagnóstico.'
   prioridade_sugerida: P1
   frente: T08
-  estado: em análise
+  estado: rejeitada
+  motivo_estado: 'O humor saiu do app (Gus 14/12/2026, DEC-M-200) e humor.ts foi apagado: a leitura que comparava humor com sono e água não existe mais.'
   arquivos:
   - src/dados/regras/habitos/agua.ts
-  - src/dados/regras/habitos/humor.ts
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

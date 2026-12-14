@@ -1,4 +1,4 @@
-/* O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): água copo a copo, as carinhas do humor,
+/* O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): água copo a copo,
    a noite do sono, a corrida, as séries do treino, o tempo de estudo, as páginas da leitura, o ciclo, as refeições da dieta e o
    "Marcar hoje" do hábito do seu jeito. Tudo grava na hora pela fila e o aviso traz o Desfazer. */
 import { PreviaPlus } from './Plus';
@@ -10,14 +10,12 @@ import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, 
 import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo, EntradaDeTexto, Divisoria } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { ICONE_HUMOR } from './IconeHabito';
 import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
 import { useCompras } from '@/dados/compras';
 import { doDia, fmt, lerNumero, num, type Ctx, type Entrada, type Habito } from '@/dados/regras/habitos';
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
-import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
 import { ACORDOU, horasDeSono, noite, noHorario, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
 import { km, minutosDaCorrida, ritmo } from '@/dados/regras/habitos/corrida';
 import {
@@ -134,8 +132,6 @@ export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte, trein
   switch (g.kind) {
     case 'water':
       return <Agua g={g} c={c} />;
-    case 'mood':
-      return <Humor g={g} c={c} />;
     case 'sleep':
       return <Sono g={g} c={c} />;
     case 'run':
@@ -296,53 +292,6 @@ function Agua({ g, c }: Props) {
         <Botao titulo="Tomei um copo" accessibilityLabel={`Tomei um copo de ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
         {cur > 0 ? <Botao titulo="Tirar um copo" tipo="contorno" icone={Minus} className="flex-1" onPress={() => mudar(-copo)} /> : null}
       </View>
-    </View>
-  );
-}
-
-/* ---------- humor ---------- */
-function Humor({ g, c }: Props) {
-  const { definirDia } = useHabitos();
-  const aviso = useAviso();
-  const [dia, setDia] = useState(c.hoje);
-  const e = doDia(g, c, dia),
-    v = num(e?.amount),
-    tags = String(e?.note || '')
-      .split(',')
-      .map(x => x.trim())
-      .filter(Boolean);
-  const escolher = (n: number) => {
-    const desfazer = definirDia(g, n, dia, e?.note ?? null);
-    aviso(`Humor: ${HUMORES[n - 1][2].toLowerCase()}${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}`, { desfazer });
-  };
-  const tag = (t: string) => {
-    if (!v) return;
-    const L = tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t];
-    definirDia(g, v, dia, L.join(', ') || null);
-  };
-  return (
-    <View className="mb-6">
-      <TrocarDia dia={dia} aoMudar={setDia} />
-      <View accessibilityRole="radiogroup" accessibilityLabel="Como você está?" className="mb-4 flex-row justify-between">
-        {HUMORES.map(([n, , nome]) => (
-          <Pressable
-            key={n}
-            accessibilityRole="radio"
-            accessibilityLabel={nome}
-            accessibilityState={{ selected: v === n }}
-            onPress={() => escolher(n)}
-            className={`min-h-[64px] flex-1 items-center justify-center rounded-lg border ${v === n ? 'border-primary bg-accent' : 'border-transparent'}`}>
-            <Icone icone={ICONE_HUMOR[n]} tamanho={30} cor={v === n ? 'foreground' : 'muted-foreground'} />
-          </Pressable>
-        ))}
-      </View>
-      {v ? (
-        <>
-          <Rotulo>O que pesou (opcional)</Rotulo>
-          <Fichas rotulo="O que pesou" opcoes={PESOU.map(t => [t, t] as [string, string])} valores={tags} aoTocar={tag} />
-        </>
-      ) : null}
-      <Nota>{leituraHumor(g, c)}</Nota>
     </View>
   );
 }

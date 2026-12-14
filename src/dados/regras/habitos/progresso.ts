@@ -1,5 +1,5 @@
 /* O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): o mesmo para todos os tipos. Os prontos do Homya
-   (água, humor, corrida…) entram pelo registro KIT, cada um no seu arquivo; os comuns (hábito, tarefas, contar, peso) ficam aqui. */
+   (água, corrida…) entram pelo registro KIT, cada um no seu arquivo; os comuns (hábito, tarefas, contar, peso) ficam aqui. */
 import { curto, diasEntre, deYmd, nomeMes } from '@/lib/datas';
 import {
   GPER,
@@ -102,7 +102,7 @@ export function progresso(g: Habito, c: Ctx): Progresso {
 
 /* hábito que falta no período, ou o pronto que pede algo hoje (goalForToday) */
 export const pedeHoje = (g: Habito, c: Ctx) => g.status === 'active' && podeMarcar(g, c) && ((g.kind === 'habit' && progresso(g, c).pct < 1) || !!KIT[g.kind]?.hoje?.(g, c));
-/* no alvo (o anel Hábitos do Eu): bateu o alvo do período, ou não tem alvo em número e hoje não pede nada (o humor marcado).
+/* no alvo (o anel Hábitos do Eu): bateu o alvo do período, ou não tem alvo em número e hoje não pede nada.
    O estudo em 0 de 2h não está no alvo, mesmo sem "pedir" no Hoje */
 export function noAlvo(g: Habito, c: Ctx) {
   const P = progresso(g, c);
@@ -148,7 +148,7 @@ export type PerfOpts = {
   partes?: (de: string, ate: string) => { v: number; cor: number }[];
   legenda?: [string, number][];
   alvo?: { day?: number; week?: number; month?: number };
-  /* cada barra já é uma média (humor, água por dia) */
+  /* cada barra já é uma média (água por dia) */
   media?: boolean;
   faixas?: Faixa[];
   padrao?: Faixa;

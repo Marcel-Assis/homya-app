@@ -68,8 +68,6 @@ export function toqueDoEspaco(kind: string, dietaHoje = true): ToqueDoEspaco {
   return 'pagina';
 }
 
-/* o humor sai da lista: ele vira a linha "Como você está hoje?", que abre as carinhas */
-export const naListaDoEspaco = (ativos: Habito[]) => ativos.filter(g => g.kind !== 'mood');
 
 /* a linha do sono: a última noite e o alvo, como "Ontem: 6h54 · alvo 8h" */
 export function detalheDoSono(h: number | null, alvo: number) {

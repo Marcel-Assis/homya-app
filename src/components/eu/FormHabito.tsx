@@ -56,8 +56,8 @@ export type RascunhoHabito = { aoPronto: (f: Form, agenda: boolean) => void; age
 type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void; rascunho?: RascunhoHabito };
 
 export function FormHabito(p: Props) {
-  /* ciclo ou humor novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" volta */
-  const liberado = useLiberadoSaude(!p.g && (p.kind === 'cycle' || p.kind === 'mood') ? (p.kind === 'cycle' ? 'ciclo' : 'humor') : null, () => p.aoFim(null));
+  /* ciclo novo: antes, o aceite de dados de saúde (print s1, DEC-M-104); "Agora não" volta */
+  const liberado = useLiberadoSaude(!p.g && p.kind === 'cycle' ? 'ciclo' : null, () => p.aoFim(null));
   if (!liberado) return null;
   if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} rascunho={p.rascunho?.dieta} />;
   return <FormComum {...p} />;
@@ -184,7 +184,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       read: 'Livro, por que importa e cor',
       quit: 'Quanto gastava, por que importa e cor',
       cycle: 'Último ciclo, anticoncepcional e cor',
-      mood: 'Nome e cor',
     } as Record<string, string>)[kind] ?? (pronto ? 'Nome, por que importa e cor' : 'Por que importa e cor');
 
   const nomeCampo = (
@@ -198,8 +197,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
     />
   );
 
-  /* Quem vê no alto, logo depois de escolher o tipo (DEC-M-124); humor, ciclo, parar de e jejum são sempre só seus */
-  const temQuemVe = !(sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast');
+  /* Quem vê no alto, logo depois de escolher o tipo (DEC-M-124); ciclo, parar de e jejum são sempre só seus */
+  const temQuemVe = !(sozinho || kind === 'cycle' || kind === 'quit' || kind === 'fast');
   return (
     <View>
       {temQuemVe ? <ChaveQuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} notaCasa="A casa vê o seu progresso." notaEu="Só você vê o seu progresso." /> : null}
@@ -314,8 +313,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           )}
         </>
       ) : null}
-
-      {kind === 'mood' ? <Nota>Um toque por dia: como você está e o que pesou. Só você vê.</Nota> : null}
 
       {kind === 'run' ? (
         <>
@@ -819,7 +816,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
         </>
       ) : null}
-      {kind === 'mood' || kind === 'cycle' ? null : (
+      {kind === 'cycle' ? null : (
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
