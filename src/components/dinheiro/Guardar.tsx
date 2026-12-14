@@ -34,7 +34,7 @@ export function useGuardar(vista: Vista) {
   const pagamentos = useMemo(() => pagamentosQueContam(dados.pagamentos, dados.pagamentosGuardar), [dados.pagamentos, dados.pagamentosGuardar]);
   const lista = useMemo(() => guardarDaVista(dados.objetivos, eu ?? '', vista), [dados.objetivos, eu, vista]);
   const prog = (g: Objetivo) => progresso(g, dados.lancamentos, pagamentos, dados.contas);
-  return { lista, prog };
+  return { lista, prog, pagamentos };
 }
 
 /* o grupo em Finanças: cada objetivo com o que falta e quanto já tem (só o "só eu" ganha marca); "Juntar dinheiro" no fim */

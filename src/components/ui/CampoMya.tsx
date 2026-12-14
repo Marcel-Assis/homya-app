@@ -114,6 +114,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar, anotar }: { sugestoes: s
           <Pressable
             onPress={enviar}
             disabled={falta}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel={frase ?? 'Enviar'}
             style={({ pressed }) => [s.enviar, { backgroundColor: cores.acao }, (pressed || falta) && { opacity: 0.4 }]}>
@@ -149,6 +150,7 @@ const s = StyleSheet.create({
   icone: { paddingLeft: ESPACO_SEDA[4], paddingRight: ESPACO_SEDA[3] },
   entrada: { flex: 1, minWidth: 0, minHeight: 46, fontSize: LETRA_DO_CAMPO, fontFamily: FONTE.regular },
   mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  /* o círculo tem 40 px; o hitSlop de 4 leva o toque a 48 px (AGENTS.md: toque com pelo menos 44 px) */
   enviar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', margin: 2 },
   saida: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[2], paddingHorizontal: ESPACO_SEDA[3] },
   saidaTexto: { flex: 1, fontSize: tam(14), fontFamily: FONTE.media },

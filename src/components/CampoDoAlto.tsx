@@ -62,7 +62,8 @@ export function useCampoDoAlto(o: CampoQueAnota | undefined): Anotar | undefined
       }
       if (r.falta) return;
       /* a lista colada (a do WhatsApp) em Compras: um item por linha, como no campo Anotar item */
-      if (aba === 'compras') {
+      /* só quando tudo é compra: com um compromisso ou uma conta no meio, cada parte vai para o seu lugar (revisão do Codex no #504) */
+      if (aba === 'compras' && r.partes.every(p => p.tipo === 'compra')) {
         const col = anotarColada(t);
         if (col) return aviso(col.titulos.length ? `${col.titulos.length} itens na lista` : 'Esses itens já estão na lista', { desfazer: col.desfazer });
       }

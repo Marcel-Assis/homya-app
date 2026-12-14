@@ -10,6 +10,7 @@
    - a sua parte da casa, os limites do Plano, o que se repete nos seus gastos, as pagas recolhidas, o que entrou e Guardar e quitar.
    Excluir e "Deixar no mês" saíram do deslizar: moram dentro da conta e na janela de pagar. As regras sem tela em regras/dinheiroSeda.ts;
    as contas são as mesmas do homya.app (js/bills.js). */
+import { historico } from '@/dados/regras/guardar';
 import { GuiaDaAba, useGuiaDaAba } from '@/components/previas/GuiasSeda';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -412,7 +413,13 @@ export default function Financas() {
   const abrirCaminho = () => (caminho.etapa === 1 ? router.push('/financas/dividas') : caminho.etapa === 3 ? abrirPlano() : router.push('/financas/objetivos'));
   /* Seu próximo passo (DEC-M-188): um cartão só, com o próximo passo (a parcela, os limites, o check-up, depois o caminho) */
   const parcelaFoco = foco && rota ? (rota.primeiro[foco.id] ?? foco.minimo) : 0;
-  const pagoNoMes = foco ? dados.lancamentos.filter(e => e.goal_id === foco.id && e.on_day.slice(0, 7) === agora.slice(0, 7)).reduce((t, e) => t + Number(e.amount), 0) : 0;
+  /* o que já foi pago da parcela neste mês: o "Paguei" da dívida e os pagamentos da conta ligada (o Feito abre o Pagar), um só quando é o mesmo */
+  const gFoco = foco ? dados.objetivos.find(o => o.id === foco.id) : null;
+  const pagoNoMes = gFoco
+    ? historico(gFoco, dados.lancamentos, guardar.pagamentos)
+        .filter(v => !v.repetida && v.dia.slice(0, 7) === agora.slice(0, 7))
+        .reduce((t, v) => t + v.v, 0)
+    : 0;
   const passo = proximoPasso({
     divida: foco && rota ? { nome: foco.nome, parcela: parcelaFoco, dia: foco.dia, livre } : null,
     reserva: reserva ? { tem: guardar.prog(reserva).tem } : null,
