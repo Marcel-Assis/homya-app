@@ -52,7 +52,7 @@ Base `89f322abadef9b0f7cdd67a83185bd6905d323be`, 26/11/2026. Formato compacto: o
 
 **Limites:** Rótulos por tempo não medem estado metabólico nem validam segurança clínica; não prova persistência, encerramento concorrente ou exclusão. Não inferir benefício médico, manter privacidade.
 
-## 6. humor-pagina.test.ts — saiu
+## humor-pagina.test.ts (saiu)
 
 O teste saiu com o humor (DEC-M-200, 14/12/2026): o app não tem mais a página do humor.
 
