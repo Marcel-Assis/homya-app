@@ -18,6 +18,16 @@ import { comFavorita, detalheDoPasso, ehFavorita, infoCasada, resumoDosDetalhes,
 type Resultado = { content: { type: string; text: string }[]; structuredContent?: unknown; isError: boolean };
 type Erro = { erro: string };
 const gerar = () => crypto.randomUUID();
+/** Os ids das linhas que ainda não têm id guardado (receita antiga ou mudada à mão) saem sempre iguais para a mesma receita: a leitura
+    anuncia o mesmo id que a mudança vai achar depois (sem isso, ver_receita → mudar_receita não achava a linha). FNV-1a de "receita:n". */
+export function gerarDaReceita(rid: string): () => string {
+  let k = 0;
+  return () => {
+    let h = 0x811c9dc5;
+    for (const ch of `${rid}:${++k}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+    return h.toString(16).padStart(8, '0');
+  };
+}
 const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const longo = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const inteiro = (v: unknown, min: number, max: number) => (Number.isInteger(Number(v)) && Number(v) >= min && Number(v) <= max ? Number(v) : null);
@@ -166,7 +176,7 @@ async function mudarReceita(c: Ctx, a: Json): Promise<Resultado> {
   if (!r) return texto('Receita não encontrada: veja em ver_receitas.', true);
   if (r.private && r.created_by !== c.eu) return texto('Receita não encontrada: veja em ver_receitas.', true);
   const antes = structuredClone(r); // o Desfazer volta ao que era antes desta mudança
-  const info = infoCasada(r, gerar);
+  const info = infoCasada(r, gerarDaReceita(r.id));
   const acao = String(a.acao);
   const precisaInfo = acao === 'detalhes' || acao === 'favorita' || (acao === 'ingrediente' && (a.nota !== undefined || a.opcional !== undefined || a.molho_id !== undefined)) ||
     (acao === 'passo' && ['minutos', 'temperatura', 'fogo', 'utensilio', 'tecnica', 'ponto', 'dica'].some(k => a[k] !== undefined));
@@ -315,7 +325,7 @@ async function salvarComDetalhes(c: Ctx, a: Json): Promise<Resultado | null> {
   const { r, temInfo } = await lerReceita(c, id);
   if (!r) return r1 ?? texto('Receita não encontrada.', true);
   if (!temInfo) return r1 ? texto(`${r1.content[0]?.text ?? ''} ${SEM_V234}`) : texto(SEM_V234, true);
-  const novo = lerDetalhes(a, infoCasada(r, gerar));
+  const novo = lerDetalhes(a, infoCasada(r, gerarDaReceita(r.id)));
   if ('erro' in novo) return r1 ? texto(`${r1.content[0]?.text ?? ''} Os detalhes não foram: ${novo.erro}`, true) : texto(novo.erro, true);
   const { error } = await c.db.from('recipes').update({ info: novo }).eq('id', id).eq('household_id', c.casa);
   if (error) return texto(`${r1?.content[0]?.text ?? ''} O Homya recusou os detalhes.`.trim(), true);
@@ -369,7 +379,7 @@ const somar = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + 
 
 /** O que ver_receita acrescenta: os ids e os detalhes de cada ingrediente e passo, os detalhes da receita, favorita e os molhos usados. */
 export function detalheCompleto(r: LinhaReceita, eu: string, nomes: Map<string, string>, molhos: Map<string, string>) {
-  const i = infoCasada(r, gerar);
+  const i = infoCasada(r, gerarDaReceita(r.id));
   return {
     categorias: i.cat ?? [], dificuldade: i.dif ? DIFICULDADE[i.dif] : null, preparo_minutos: i.prep ?? null, cozimento_minutos: i.coz ?? null, utensilios: i.uten ?? [],
     dicas: i.dicas ?? null, erros_comuns: i.erros ?? null, notas: i.notas ?? null, links: i.links ?? [], foto: i.foto ?? null, molho: !!i.molho,
@@ -396,7 +406,7 @@ export async function completarVerReceita(c: Ctx, a: Json, r0: Resultado, nomes:
   if (!id || r0.isError) return r0;
   const { r, temInfo } = await lerReceita(c, id);
   if (!r || !temInfo) return r0;
-  const i = infoCasada(r, gerar);
+  const i = infoCasada(r, gerarDaReceita(r.id));
   const recs = [...new Set((i.ing ?? []).map(x => x.rec).filter((x): x is string => !!x))];
   const molhos = new Map<string, string>();
   if (recs.length) {
@@ -414,4 +424,27 @@ export async function chamarReceitas(c: Ctx, nome: string, a: Json): Promise<Res
   if (nome === 'ver_receitas') return await verReceitas(c, a);
   if (!NOMES_RECEITAS.has(nome)) return null;
   return await mudarReceita(c, a);
+}
+
+/** O caminho de volta de salvar_receita (com receita_id) e de apagar_receita, montado antes de mudar (o index.ts o usa no Desfazer). */
+export async function voltaDaReceita(c: Ctx, nome: string, a: Json): Promise<{ bloco: string; args: Json } | null> {
+  const id = lerId(a.receita_id);
+  // com a v234, o info junto (os detalhes da receita completa); sem ela, o de antes
+  const ler = (cols: string) => c.db.from("recipes").select(cols).eq("id", id!).eq("household_id", c.casa).maybeSingle();
+  let lida = id ? await ler("title,items,servings,minutes,kcal,steps,private,info") : null;
+  if (lida?.error) lida = await ler("title,items,servings,minutes,kcal,steps,private");
+  const r = (lida?.data ?? null) as { title: string; items: string[] | null; servings: number | null; minutes: number | null; kcal: number | null; steps: string | null; private: boolean; info?: Json } | null;
+  if (!r) return null;
+  // mudar volta a linha inteira (os detalhes e os ids dos passos também); apagar recria com os detalhes
+  const linhaToda = { title: r.title, items: r.items ?? [], servings: r.servings, minutes: r.minutes, kcal: r.kcal, steps: r.steps, private: !!r.private, ...(r.info !== undefined ? { info: r.info } : {}) };
+  if (nome === "salvar_receita") return { bloco: "restaurar_linhas", args: { passos: [{ op: "upd", t: "recipes", id, linha: linhaToda }] } };
+  // apagar volta a receita inteira, com o mesmo id e todo o info (ingredientes, passos e as favoritas de cada um), não só o que salvar_receita aceita
+  if (nome === "apagar_receita" && r.info !== undefined) return { bloco: "restaurar_linhas", args: { passos: [{ op: "ins", t: "recipes", linha: { id, ...linhaToda, created_by: c.eu } }] } };
+  const tudo: Json = {
+    // os vazios vão explícitos: salvar_receita muda só o que vem, e o desfazer precisa apagar o que a Mya acrescentou
+    titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), minutos: r.minutes ?? null,
+    kcal: r.kcal ?? null, passos: r.steps ? String(r.steps).split("\n").filter(Boolean) : [], so_minha: !!r.private,
+    ...(r.info && typeof r.info === "object" ? detalhesComoArgs(r.info as InfoReceita) : {}),
+  };
+  return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
 }

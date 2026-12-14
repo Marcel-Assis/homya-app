@@ -42,7 +42,8 @@ const volta = (c: Ctx, passos: PassoDeVolta[]) => { c.volta = { bloco: 'restaura
 
 /** restaurar_linhas: só o Desfazer chama (não é bloco da IA). Cada passo é conferido: tabela da lista, id de verdade, só nesta casa. */
 export async function restaurarLinhas(c: Ctx, a: Json): Promise<Resultado> {
-  const ps = Array.isArray(a.passos) ? (a.passos as PassoDeVolta[]).slice(0, 10) : [];
+  // até 50 passos: o fechar o dia adia até 50 tarefas e todas precisam voltar
+  const ps = Array.isArray(a.passos) ? (a.passos as PassoDeVolta[]).slice(0, 50) : [];
   if (!ps.length) return texto('Nada para voltar.', true);
   for (const p of ps) {
     if (p.op === 'somar') {
@@ -453,6 +454,10 @@ async function anotarHabito(c: Ctx, a: Json): Promise<Resultado> {
   }
   return texto('Esse hábito se anota no app.', true);
 }
+/** chaveTarefa do app (habitos/base.ts): o mesmo nome de tarefa sem acento, maiúscula e espaço a mais. */
+const chaveTarefa = (t: string) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/** O dia (AAAA-MM-DD) de um instante no fuso da casa (diaLocal do app). */
+const diaNoFuso = (iso: string, tz: string) => new Date(new Date(iso).getTime() + fusoMs(tz)).toISOString().slice(0, 10);
 /** A diferença do fuso da casa em ms (para o minuto do copo de água); sem fuso conhecido, o de São Paulo. */
 function fusoMs(tz: string): number {
   try {
@@ -504,16 +509,23 @@ async function verProjetos(c: Ctx, a: Json): Promise<Resultado> {
   if (error) return texto('Não deu para ler os projetos agora.', true);
   const vis = ((ps ?? []) as unknown as Projeto[]).filter(p => !p.private || p.created_by === c.eu);
   const ids = vis.map(p => p.id);
-  const [{ data: es }, qm] = await Promise.all([
+  // a etapa ligada a uma tarefa fica feita sozinha quando a tarefa é concluída depois da ligação (estadoDaEtapa do app)
+  const ligadas = vis.some(p => etapasDe(p).some(x => (x.link as { k?: string } | null)?.k === 'task'));
+  const [{ data: es }, qm, { data: cs }] = await Promise.all([
     ids.length ? c.db.from('goal_entries').select('goal_id,note,user_id,on_day').in('goal_id', ids).limit(2000) : Promise.resolve({ data: [] as unknown[] }),
     quemDaCasa(c),
+    ligadas ? c.db.from('completions').select('title,user_id,completed_at').eq('household_id', c.casa).order('completed_at', { ascending: true }).limit(2000) : Promise.resolve({ data: [] as unknown[] }),
   ]);
   const ents = (es ?? []) as { goal_id: string; note: string | null; user_id: string; on_day: string }[];
+  const concl = (cs ?? []) as { title: string; user_id: string; completed_at: string }[];
   const nomeDe = (u: string | null | undefined) => (u ? qm.nomes.get(u) ?? 'alguém que saiu da casa' : null);
   const projetos = vis.map(p => {
     const etapas = etapasDe(p).map(x => {
-      const e = ents.find(y => y.goal_id === p.id && y.note === x.id);
-      return { id: x.id, texto: x.t, feita: !!e, quem_fez: e ? nomeDe(e.user_id) : null, dia: e?.on_day ?? null, prazo: x.d ?? null, quem_faz: nomeDe(x.u), fazendo: !e && x.s === 'doing' };
+      const e0 = ents.find(y => y.goal_id === p.id && y.note === x.id);
+      const L = x.link as { k?: string; title?: string; at?: string } | null | undefined;
+      const cAuto = !e0 && L?.k === 'task' && L.title ? concl.find(k => chaveTarefa(k.title) === chaveTarefa(L.title!) && (!L.at || k.completed_at >= L.at)) : undefined;
+      const e = e0 ?? (cAuto ? { user_id: cAuto.user_id, on_day: diaNoFuso(cAuto.completed_at, c.tz) } : undefined);
+      return { id: x.id, texto: x.t, feita: !!e, quem_fez: e ? nomeDe(e.user_id) : null, dia: e?.on_day ?? null, prazo: x.d ?? null, quem_faz: nomeDe(x.u), fazendo: !e && x.s === 'doing', ...(cAuto ? { pela_tarefa: true } : {}) };
     });
     return { id: p.id, nome: p.title, so_meu: !!p.private, aberto: p.status === 'active', feitas: etapas.filter(x => x.feita).length, total: etapas.length, nota: typeof p.cfg?.nota === 'string' && p.cfg.nota ? String(p.cfg.nota).slice(0, 1500) : null, etapas };
   });
@@ -781,8 +793,9 @@ async function fecharODia(c: Ctx, a: Json): Promise<Resultado> {
   let n = 0;
   if (a.mover !== false) {
     for (const t of minhas.slice(0, 50)) {
+      const antes = t.due_date;
       const { error } = await c.db.rpc('postpone_task', { p_task_id: t.id, p_skip: false, p_op: novoId() });
-      if (!error) { n++; if (passos.length < 10) passos.push({ op: 'upd', t: 'tasks', id: t.id as string, linha: { due_date: t.due_date } }); }
+      if (!error) { n++; passos.push({ op: 'upd', t: 'tasks', id: t.id as string, linha: { due_date: antes } }); }
     }
   }
   const { error } = await c.db.rpc('close_day', { p_day: c.hoje, p_done: feitas ?? 0, p_moved: n });

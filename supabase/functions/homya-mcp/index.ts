@@ -15,8 +15,7 @@ import { BLOCOS_DO_CONECTOR_NA_MYA, chamarNaMya, executar, ferramentasDoConjunto
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { MAX_SAIDA, SISTEMA_SUGESTOES, lerResumo, lerSugestoes } from "./sugestoes.ts";
 import { MAX_SAIDA_CARTEIRINHA, lerPedidoDaCarteirinha, lerVacinasDaResposta, sistemaDaCarteirinha } from "./carteirinha.ts";
-import { detalhesComoArgs } from "./modulos-receitas.ts";
-import type { InfoReceita } from "./receita-completa.ts";
+import { voltaDaReceita } from "./modulos-receitas.ts";
 import { MAX_PROPOSTAS, PEDIDOS_EU, PEDIDOS_GRATIS, PEDIDOS_PLUS, PEDIDOS_TESTE, pedidosDaResposta, aplicavelNoServidor, usarBlocosDoConector, assuntosDoPedido, avisoDeLimite, blocoDeContexto, conversar, partesNoAssunto, jeitoDeFalar, lerRecentes, custoMicro, lerConversa, resumoDaProposta, type ChamarIa, type Cota } from "./chat.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -450,23 +449,8 @@ async function antesDeAplicar(c: Ctx, nome: string, a: Json): Promise<(() => Pro
       return { bloco: "adicionar_filme", args: { titulo: m.title, ...(m.year ? { ano: m.year } : {}), ja_vi: !!m.watched_on } };
     }
     case "salvar_receita": case "apagar_receita": {
-      const id = lerId(a.receita_id);
-      if (nome === "salvar_receita" && !id) return criado("apagar_receita", "receita_id");
-      // com a v234, o info junto (os detalhes da receita completa); sem ela, o de antes
-      const ler = (cols: string) => c.db.from("recipes").select(cols).eq("id", id!).eq("household_id", c.casa).maybeSingle();
-      let lida = id ? await ler("title,items,servings,minutes,kcal,steps,private,info") : null;
-      if (lida?.error) lida = await ler("title,items,servings,minutes,kcal,steps,private");
-      const r = (lida?.data ?? null) as { title: string; items: string[] | null; servings: number | null; minutes: number | null; kcal: number | null; steps: string | null; private: boolean; info?: Json } | null;
-      if (!r) return null;
-      // mudar volta a linha inteira (os detalhes e os ids dos passos também); apagar recria com os detalhes
-      if (nome === "salvar_receita") return { bloco: "restaurar_linhas", args: { passos: [{ op: "upd", t: "recipes", id, linha: { title: r.title, items: r.items ?? [], servings: r.servings, minutes: r.minutes, kcal: r.kcal, steps: r.steps, private: !!r.private, ...(r.info !== undefined ? { info: r.info } : {}) } }] } };
-      const tudo: Json = {
-        // os vazios vão explícitos: salvar_receita muda só o que vem, e o desfazer precisa apagar o que a Mya acrescentou
-        titulo: r.title, itens: (r.items ?? []) as string[], ...(r.servings ? { porcoes: r.servings } : {}), minutos: r.minutes ?? null,
-        kcal: r.kcal ?? null, passos: r.steps ? String(r.steps).split("\n").filter(Boolean) : [], so_minha: !!r.private,
-        ...(r.info && typeof r.info === "object" ? detalhesComoArgs(r.info as InfoReceita) : {}),
-      };
-      return nome === "apagar_receita" ? { bloco: "salvar_receita", args: tudo } : { bloco: "salvar_receita", args: { receita_id: id, ...tudo } };
+      if (nome === "salvar_receita" && !lerId(a.receita_id)) return criado("apagar_receita", "receita_id");
+      return await voltaDaReceita(c, nome, a);
     }
     /* os pets (v229): o pet novo volta apagando (os lembretes de sempre saem junto, pelo gatilho do banco); o cuidado novo, apagando a tarefa */
     case "salvar_pet": {

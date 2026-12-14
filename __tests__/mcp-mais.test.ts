@@ -391,3 +391,50 @@ describe('Mya: blocos sob demanda (tool search)', () => {
     expect(tam(vistos)).toBeLessThan(tam(todos) / 3);
   });
 });
+
+describe('achados da revisão do PR #511', () => {
+  const rec = (mais: Linha = {}) => ({ id: G(1), household_id: CASA, title: 'Bolo', items: ['200 g de farinha', '2 ovos'], servings: 4, minutes: 50, kcal: 300, steps: 'Misture tudo\nAsse por 30 min', private: false, created_by: EU, info: {}, ...mais });
+  test('o id que ver_receita mostra numa receita antiga é o que mudar_receita acha', async () => {
+    const b = bancoFalso(base({ recipes: [rec()], meals: [], shopping_items: [] }));
+    const v = await N.executar(ctx(b), 'ver_receita', { receita_id: G(1) });
+    const s = v.structuredContent as { receita: { ingredientes_com_id: Linha[]; passos_com_id: Linha[] } };
+    const ovo = s.receita.ingredientes_com_id.find(x => String(x.linha ?? x.l ?? x.texto).includes('ovos'))!;
+    const r = await N.executar(ctx(b), 'mudar_receita', { receita_id: G(1), acao: 'ingrediente', op: 'mudar', ingrediente: ovo.id, linha: '3 ovos' });
+    expect(r.isError).toBe(false);
+    const passo = s.receita.passos_com_id[1]!;
+    const p = await N.executar(ctx(b), 'mudar_receita', { receita_id: G(1), acao: 'passo', op: 'mudar', passo: passo.id, temperatura: '180 °C' });
+    expect(p.isError).toBe(false);
+  });
+  test('desfazer o apagar da receita volta o info inteiro (ingredientes, passos e favoritas)', async () => {
+    const info = { ing: [{ id: 'a1', l: '200 g de farinha', nota: 'peneirada' }, { id: 'a2', l: '2 ovos' }], pas: [{ id: 'p1', t: 'Misture tudo' }, { id: 'p2', t: 'Asse por 30 min', temp: '180 °C' }], fav: [ANA] };
+    const b = bancoFalso(base({ recipes: [rec({ info })], meals: [] }));
+    const c = ctx(b);
+    // o index.ts liga o caminho de volta dos blocos antigos; aqui, o da receita (o mesmo que ele usa)
+    N.usarDesfazer((cc: unknown, nome: string, a: Linha) => (nome === 'apagar_receita' ? R.voltaDaReceita(cc, nome, a) : null));
+    await N.executar(c, 'apagar_receita', { receita_id: G(1), confirmado: true });
+    expect(b.tabelas.recipes).toHaveLength(0);
+    await N.executar(c, 'desfazer', { confirmado: true });
+    expect(b.tabelas.recipes[0]).toMatchObject({ id: G(1), title: 'Bolo', info });
+    N.usarDesfazer(null);
+  });
+  test('etapa ligada a uma tarefa fica feita quando a tarefa é concluída depois da ligação (como no app)', async () => {
+    const steps = [{ id: 'e1', t: 'Pintar', link: { k: 'task', title: 'Pintar a sala', at: '2026-12-10T00:00:00Z' } }, { id: 'e2', t: 'Limpar' }];
+    const b = bancoFalso(base({ goals: [meta(G(1), 'steps', { title: 'Reforma', steps })], goal_entries: [], completions: [{ id: G(5), household_id: CASA, title: 'pintar a  Sala', user_id: ANA, completed_at: '2026-12-12T15:00:00Z' }] }));
+    const v = await N.executar(ctx(b), 'ver_projetos', {});
+    const p = (v.structuredContent as { projetos: { feitas: number; etapas: Linha[] }[] }).projetos[0]!;
+    expect(p.feitas).toBe(1);
+    expect(p.etapas[0]).toMatchObject({ feita: true, quem_fez: 'Ana', dia: '2026-12-12', pela_tarefa: true });
+  });
+  test('desfazer o fechar o dia volta todas as tarefas adiadas, mesmo com mais de 10', async () => {
+    const tasks = Array.from({ length: 11 }, (_, i) => ({ id: G(i + 1), household_id: CASA, title: `T${i}`, due_date: HOJE, status: 'open', assigned_to: EU }));
+    const b = bancoFalso(base({ tasks, completions: [] }), {
+      postpone_task: a => { const t = b.tabelas.tasks.find(x => x.id === a.p_task_id)!; t.due_date = '2026-12-15'; return { data: '2026-12-15', error: null }; },
+      close_day: () => ({ data: null, error: null }),
+    });
+    const c = ctx(b);
+    await N.executar(c, 'fechar_o_dia', { confirmado: true });
+    expect(b.tabelas.tasks.every(t => t.due_date === '2026-12-15')).toBe(true);
+    await N.executar(c, 'desfazer', { confirmado: true });
+    expect(b.tabelas.tasks.filter(t => t.due_date !== HOJE)).toHaveLength(0);
+  });
+});
