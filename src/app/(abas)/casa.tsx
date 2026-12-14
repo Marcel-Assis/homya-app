@@ -134,7 +134,7 @@ export default function Casa() {
     <TelaSeda
       contexto={nome}
       titulo="Casa"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      ia={{ sugestoes, anota: { aba: 'casa' }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('casa'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       aoLadoDoTitulo={
         varias ? (
           <AlvoPasseio nome="casa.quemmora">

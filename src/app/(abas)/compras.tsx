@@ -12,11 +12,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useResumoDoCardapio } from '@/components/compras/Cardapio';
-import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, ScanBarcode, Settings2, Share2, Store } from 'lucide-react-native';
+import { ChartLine, Check, ChefHat, ClipboardCheck, Lightbulb, Plus, Receipt, Settings2, Share2, Store } from 'lucide-react-native';
 
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
 import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
@@ -77,7 +76,7 @@ export default function Compras() {
       /* o título é a aba (Gus 06/12/2026: "Mercado" repetia a aba de baixo); o nome da casa fica em cima, sem repetir "Compras" */
       contexto={dados.casa.nome ?? ''}
       titulo="Compras"
-      ia={{ sugestoes, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
+      ia={{ sugestoes, anota: { aba: 'compras' }, dica: 'Peça ou anote algo…', aoTocar: () => (comIA ? (pedirFocoNoChat(), router.push('/pedir')) : abrirCriar(secaoDaAba('compras'))), aoFalar: comIA ? () => (pedirFalaNoChat(), router.push('/pedir')) : undefined }}
       /* as listas em abas sublinhadas (o filtro da Seda, DEC-M-022): o Mercado aqui, cada outra lista na página dela, + para uma nova */
       abas={
         <AlvoPasseio nome="compras.abas">
@@ -125,7 +124,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   /* o check do item já pergunta o preço, a quantidade e a marca, para ele ir ao carrinho preenchido; "Pular" põe como está */
   const [pondo, setPondo] = useState<ItemLista | null>(null);
-  const [codigo, setCodigo] = useState(false);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
@@ -325,8 +323,9 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           aoAnotar={(t, q) => anotar(t, q)}
           sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
           extra={
-            <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} style={s.codigo}>
-              <ScanBarcode color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
+            /* a nota fiscal dentro do campo (Gus 14/12/2026: "quero o botão de ler nota fiscal" no lugar do código de barras) */
+            <Pressable accessibilityRole="button" accessibilityLabel="Ler a nota fiscal" onPress={() => setNota(true)} style={s.codigo}>
+              <Receipt color={cores['texto-suave']} size={tam(22)} strokeWidth={2} />
             </Pressable>
           }
         />
@@ -485,7 +484,6 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
         </CartaoVidro>
         <Text style={[s.pequeno, { color: cores['texto-suave'] }]}>Conta o último preço de cada item nesse mercado. Se o item nunca foi comprado lá, usa o último preço de qualquer mercado.</Text>
       </JanelaSeda>
-      <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </View>
   );
 }
