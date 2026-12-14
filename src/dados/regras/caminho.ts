@@ -52,3 +52,23 @@ export function caminho(e: EntradaDoCaminho): { etapa: Etapa; titulo: string; de
 
 /* a reserva entre os objetivos de guardar: o que tem "reserva" no nome */
 export const ehReserva = (titulo: string) => /reserva|emerg[eê]ncia/i.test(titulo);
+
+/* "Seu próximo passo" (peças iguais, Gus 14/12/2026, DEC-M-188, print 5 aprovado): um cartão só no lugar de "Seu caminho", "Montar os
+   limites" e do check-up soltos pela aba. Mostra só o próximo passo, nesta ordem: a parcela da dívida, montar os limites do mês (com a
+   renda e sem limites) e o check-up (ainda não feito); depois, o passo do caminho (reserva, objetivo). O "N de 4" é a etapa do caminho. */
+export type Acao = 'divida' | 'limites' | 'checkup' | 'caminho';
+export type ProximoPasso = { etapa: Etapa; titulo: string; detalhe: string; acao: Acao; botao: string };
+
+export function proximoPasso(e: EntradaDoCaminho & { temRenda: boolean; temLimites: boolean; fezCheckup: boolean; parcelaPaga?: boolean }): ProximoPasso {
+  const c = caminho(e);
+  const onde = [c.titulo, c.detalhe].filter(Boolean).join(' · ');
+  /* a parcela do mês já paga (o Feito): o passo seguinte entra no lugar até o mês virar */
+  if (e.divida && !e.parcelaPaga) {
+    const d = e.divida;
+    return { etapa: c.etapa, titulo: `Pagar ${brl(d.parcela)} em ${d.nome}${d.dia ? ` até dia ${d.dia}` : ' este mês'}`, detalhe: onde, acao: 'divida', botao: 'Feito' };
+  }
+  if (e.temRenda && !e.temLimites) return { etapa: c.etapa, titulo: 'Montar os limites do mês', detalhe: 'um limite para cada tipo de gasto', acao: 'limites', botao: 'Montar' };
+  if (!e.fezCheckup) return { etapa: c.etapa, titulo: 'Fazer o check-up do dinheiro', detalhe: '5 perguntas, 2 minutos', acao: 'checkup', botao: 'Começar' };
+  const passo = c.passo.replace(/^Próximo passo: /, '');
+  return { etapa: c.etapa, titulo: passo[0].toUpperCase() + passo.slice(1), detalhe: onde, acao: 'caminho', botao: c.etapa === 3 ? 'Montar' : 'Guardar' };
+}

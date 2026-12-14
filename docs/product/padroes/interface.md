@@ -103,6 +103,9 @@ Regra do Gus: "tudo precisa estar conciso, nada pode estar diferente de outra co
 - **Abas**: título = nome do menu (o Hoje fica com a saudação); a linha de cima diz de quem é (a casa, "Só você vê", o mês). O fim é "Mais de <aba>" com as linhas à vista. Nada antes do cartão principal. O + só onde há o que criar (`SEM_MAIS` em MenuBrilho).
 - **Nomes e medidas**: Ajustes (a lista) e Seu perfil (nível, título, bordas); Para onde foi; Sua renda / Renda da casa; Gastos; Contas a pagar; recado; semana passada; 1ª aba do hábito = Registrar; "Ana fez: Lavar o box"; datas por extenso; água em copos; dieta em "restam X kcal"; peso em kg; o número uma vez por tela; Quando, Mercado e Bolso da compra em `PilulasDaCompra`.
 - **"Em dia" da Casa**: tarefas da casa feitas nesta semana sobre as da semana (`semanaDoComodo`, `cartaoDaSemana`).
+- **Cartão principal das 5 abas** (DEC-M-186): rótulo em `ROTULO_DO_CARTAO`, o número grande com a palavra pequena ao lado (`NumeroDoCartao`, letra `NUMERO_DO_CARTAO`: "3 de 6 feitas", "2 de 10 no alvo"), a barra (6 px, vão de 3 px, 16 px acima) e uma linha sobre o mesmo assunto do número. Sem número, a frase no lugar (nunca um "0" solto). Nada de número pequeno no canto.
+- **Botão preto: um por tela** (DEC-M-187): só a ação principal (Começar compra, Informar a renda, Montar a casa). O resto é `BotaoPilula` na linha, como "Pôr na lista": Acertar/Recebi no acerto, Paguei/Ainda não, Preparar o mês, Repetir item.
+- **Um próximo passo por vez** (DEC-M-188): quando uma aba tem várias portas para o mesmo objetivo (arrumar as contas), um cartão "Seu próximo passo · N de 4" mostra só o próximo, com as ações em pílulas; o resto mora em "Mais de <aba>", em no máximo 5 linhas.
 
 ## Identidade, cores e tema (Suave, até cada tela passar para a Seda)
 

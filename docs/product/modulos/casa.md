@@ -89,7 +89,7 @@ Estado das regras das 17 funcionalidades: 1 nos-filhos, 12 nao-verificado, 4 lid
 | `I27` | casa → transversal | existente | PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco. |
 | `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
 
-## Código (49 arquivos, 7570 linhas)
+## Código (49 arquivos, 7565 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -98,7 +98,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/casa/Pets.tsx` | 1680 | Casa › Pets (Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138). | ICONE_PET, PaginaPets, PetsNaCasa, JanelaPet |
 | `src/dados/regras/casa.ts` | 581 | A Casa, sem tela e sem rede (testado em __tests__/casa-pwa.test.ts, conferido com o PWA): | INFO_VAZIA, infoDe, inicioDaSemana, pontosValidos, semana, porSemana, metaAutomatica, metaViva, metaDa, metaParaGuardar, placar, jogoComecou, tarefasQueFaltam,… |
 | `src/components/casa/Janelas.tsx` | 490 | As janelas da Casa: | JanelaMeta, JanelaVoto, JanelaComodo, JanelaFaxina |
-| `src/app/(abas)/casa.tsx` | 367 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
+| `src/app/(abas)/casa.tsx` | 362 | Casa na Homya Seda (DEC-M-020; enxuta pela DEC-M-120, Gus 12/12/2026): | Casa |
 | `src/components/casa/QuemFez.tsx` | 337 | Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): | useEmDia, PaginaQuemFez |
 | `src/dados/regras/pets.ts` | 319 | Os pets da casa (v229, Gus 13/12/2026, prints aprovados em project-files/pets, DEC-M-135 a DEC-M-138), sem te… | TIPOS_PET, nomeDoTipo, TIPOS_CUIDADO, nomeDoCuidado, REPETE_CUIDADO, textoDoRepete, GRUPOS_CUIDADO, cuidadosDeSempre, gruposDoTipo, petDaTarefa, tituloDoCuidad… |
 | `src/dados/equipe.ts` | 244 | Ajustes › Ajuda: | versaoDoApp, useEquipe, mandarSugestao, temSenha, alterarSenha, useCompartilharPrecos, sairDaCasa, tirarDaCasa, CATEGORIAS_AVISO, SILENCIOS, HORAS_DA_MANHA, HO… |

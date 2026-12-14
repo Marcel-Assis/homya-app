@@ -22,7 +22,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { PetsNaCasa } from '@/components/casa/Pets';
 import { useConcluirTarefa } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, NumeroDoCartao, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { useCasa } from '@/dados/casa';
@@ -174,11 +174,8 @@ export default function Casa() {
                   12/12/2026: o cartão principal reúne o que importa; a frase do estado e o "Hoje" saíram, o dia é do Hoje) */}
               <Pressable accessibilityRole="button" accessibilityLabel={`Tarefas da semana: ${cartao.feitas} de ${cartao.total} feitas. Abrir Tarefas`} onPress={() => abrirTarefas()}>
                 {/* sem nada na semana, a frase no lugar de um "0" solto */}
-                {cartao.total ? (
-                  <Text style={[s.numeroMedio, { color: cores.texto }]}>{`${cartao.feitas} de ${cartao.total}`}</Text>
-                ) : (
-                  <Text style={[s.detalhe, s.vazioCartao, { color: cores['texto-suave'] }]}>Nada até domingo.</Text>
-                )}
+                {/* o molde dos cartões das 5 abas (DEC-M-186): número grande com a palavra ao lado */}
+                <NumeroDoCartao valor={cartao.total ? `${cartao.feitas} de ${cartao.total}` : null} unidade={cartao.total === 1 ? 'feita' : 'feitas'} frase="Nada até domingo." />
                 {cartao.total ? (
                   <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: cartao.total, now: cartao.feitas }}>
                     {segmentos(cartao.feitas, cartao.total, 14).map((cheio, k) => (
@@ -341,7 +338,6 @@ const s = StyleSheet.create({
   blocos: { gap: ESPACO_SEDA[4] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
-  numeroMedio: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },
   rostos: { flexDirection: 'row', alignItems: 'center', minHeight: ESPACO_SEDA.toque },
   rosto: { width: tam(34), height: tam(34), borderRadius: tam(17), borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   rostoMais: { marginLeft: -tam(8) },
@@ -351,7 +347,6 @@ const s = StyleSheet.create({
   pequeno: { fontSize: tam(14), fontFamily: FONTE.regular },
   mini: { fontSize: tam(13), fontFamily: FONTE.regular },
   detalhe: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
-  vazioCartao: { marginTop: ESPACO_SEDA[2] },
   comecar: { gap: ESPACO_SEDA[2] },
   botoes: { flexDirection: 'row', marginTop: ESPACO_SEDA[2] },
   comodo: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },

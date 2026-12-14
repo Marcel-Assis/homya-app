@@ -29,7 +29,7 @@ import { CartaoDoResultado, PreviaBarras, PreviaNumero, PreviaVariacoes } from '
 import { pedirFalaNoChat, pedirFocoNoChat } from '@/dados/focoDoChat';
 import { mercadoDoMes, precoPorMercado } from '@/dados/regras/resultadoPlus';
 import { usePerfil } from '@/dados/perfil';
-import { AbasSeda, AlvoPasseio, BarraSeda, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
+import { AbasSeda, AlvoPasseio, BarraSeda, BotaoPilula, BotaoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaSeda, Pilula, SecaoSeda, useAviso } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { JanelaSeda } from '@/components/ui/JanelaSeda';
 import { TelaSeda } from '@/components/ui/TelaSeda';
@@ -48,7 +48,7 @@ import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { useSeda } from '@/tema/TemaProvider';
 import { ESPACO_SEDA, RAIO_SEDA } from '@/tema/seda';
-import { FONTE, ROTULO_DO_CARTAO } from '@/tema/tokens';
+import { FONTE, NUMERO_DO_CARTAO, ROTULO_DO_CARTAO } from '@/tema/tokens';
 import { tam } from '@/tema/escala';
 
 /* a lista vazia mostra itens comuns para pôr num toque (varredura de UX, Gus 11/12/2026) */
@@ -402,14 +402,15 @@ function ListaMercado({ comIA }: { comIA: boolean }) {
           </View>
           <Text style={[s.texto, { color: cores.texto }]}>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Text>
           <View style={s.botoes}>
-            <BotaoSeda
+            {/* em pílulas: o botão preto da tela é o Começar compra (um por tela, DEC-M-187) */}
+            <BotaoPilula
               titulo={`Repetir a cada ${sugestao.dias} dias`}
-              onPress={() => {
+              aoTocar={() => {
                 repetirNaLista(sugestao.titulo, sugestao.dias);
                 aviso(`${sugestao.titulo} volta para a lista a cada ${sugestao.dias} dias`);
               }}
             />
-            <BotaoSeda titulo="Agora não" contorno onPress={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
+            <BotaoPilula titulo="Agora não" aoTocar={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
           </View>
         </CartaoVidro>
       ) : null}
@@ -501,7 +502,7 @@ const s = StyleSheet.create({
   vazia: { fontSize: tam(15), lineHeight: tam(21), fontFamily: FONTE.regular },
   link: { fontSize: tam(14), fontFamily: FONTE.regular },
   valorLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], flexWrap: 'wrap', marginTop: ESPACO_SEDA[2] },
-  numero: { fontSize: tam(38), lineHeight: tam(46), letterSpacing: -tam(1), fontFamily: FONTE.leve, fontVariant: ['tabular-nums'] },
+  numero: NUMERO_DO_CARTAO,
   numeroMenor: { fontSize: tam(28), lineHeight: tam(36), letterSpacing: -tam(0.6), fontFamily: FONTE.leve },
   loja: { flexDirection: 'row', alignItems: 'center', gap: tam(4), minHeight: ESPACO_SEDA.toque, alignSelf: 'flex-start' },
   pequeno: { fontSize: tam(14), lineHeight: tam(20), fontFamily: FONTE.regular },

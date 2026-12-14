@@ -20,7 +20,7 @@ import { TelaSeda } from '@/components/ui/TelaSeda';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { CartaoHabitosHoje, JanelaComida, JanelaHumor, JanelaLeitura, LinhaDoEspaco } from '@/components/eu/EspacoSeda';
-import { FraseDaEvolucao, SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
+import { SuaEvolucao, useEvolucao } from '@/components/eu/SuaEvolucao';
 import { ConvitesDaDupla } from '@/components/eu/Dupla';
 import { iconeDo } from '@/components/eu/IconeHabito';
 import { Luta } from '@/components/eu/Luta';
@@ -143,7 +143,7 @@ export default function Eu() {
             passeio ("Aqui nasce só seu") aponta para o cartão principal */}
         <AlvoPasseio nome="eu.sovoce">
         {A && ctx && A.aneis.length ? (
-          <CartaoHabitosHoje ativos={A.aneis} c={ctx} frase={evo[0] ? <FraseDaEvolucao frase={evo[0].frase} /> : undefined} />
+          <CartaoHabitosHoje ativos={A.aneis} c={ctx} />
         ) : A ? (
           /* nada acompanhado: o primeiro passo com um botão só (prints ambientar-abas); some ao criar o primeiro hábito */
           <CartaoVidro>

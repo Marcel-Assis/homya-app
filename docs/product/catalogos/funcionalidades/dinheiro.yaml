@@ -30,7 +30,7 @@ funcionalidades:
     aliases: [cartão do mês, acerto do mês, dinheiro seda]
     descricao: 'A aba na identidade Seda (DEC-M-020, Gus 04/12/2026: "o mês e o acerto ficam no Dinheiro"): o mês no título com setas, o campo da IA, os bolsos em fichas, o cartão do mês (falta pagar, pílula, contas pagas, saiu e sobra), o acerto do mês morando junto e A pagar na lista da agenda com o check à direita.'
     onde: aba Dinheiro (/dinheiro)
-    simbolos: ["src/app/(abas)/financas.tsx#Financas", src/dados/regras/dinheiroSeda.ts#quandoFoi, src/dados/regras/dinheiroSeda.ts#cartaoDoMes, src/dados/regras/dinheiroSeda.ts#colunaDaConta, src/dados/regras/dinheiroSeda.ts#fraseDoAcerto, src/dados/regras/dinheiroSeda.ts#sugestoesDoDinheiro]
+    simbolos: ["src/app/(abas)/financas.tsx#Financas", src/dados/regras/dinheiroSeda.ts#quandoFoi, src/dados/regras/dinheiroSeda.ts#cartaoDoMes, src/dados/regras/dinheiroSeda.ts#colunaDaConta, src/dados/regras/dinheiroSeda.ts#fraseDoAcerto, src/dados/regras/dinheiroSeda.ts#linhaDoAcerto, src/dados/regras/dinheiroSeda.ts#sugestoesDoDinheiro]
     regras:
     - regra: A pílula do cartão do mês mostra as atrasadas antes de tudo (erro), depois tudo pago (ok), depois sem valor (alerta), senão em dia; no mês que passou não mostra atrasada.
       evidencia: src/dados/regras/dinheiroSeda.ts#cartaoDoMes
@@ -40,7 +40,7 @@ funcionalidades:
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: 'O gasto do carro que vence no mês (troca de óleo, revisão) entra na contagem e na pílula do cartão, não só no valor que falta: o cartão não diz mais "tudo pago" com valor faltando; com uma só faltando, a frase diz qual ("7 de 8 contas pagas · falta: Troca de óleo") (DEC-M-079).'
       evidencia: src/dados/regras/dinheiroSeda.ts#fraseDasPagas
-    - regra: '"Mais de Finanças" tem 4 linhas: Extrato e análises, Plano do mês, Entradas e Banco e planilha; as que juntam mais de uma coisa abrem uma janela curta com as opções (DEC-M-079).'
+    - regra: '"Mais de Finanças" tem 5 linhas: Gastos e análises, Plano do mês (renda e limites), Dívidas e objetivos, Calendário do dinheiro e Ajuda com as contas (check-up, imprevisto, acerto da casa, banco, extrato, planilha, ordem das contas); as que juntam mais de uma coisa abrem uma janela curta com as opções (DEC-M-188, antes DEC-M-079).'
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     - regra: 'No Grátis, a tela de Finanças tira o + (não há o que criar e o botão do presente fica embaixo) e o texto do que está guardado põe cada grupo com o seu possessivo ("Sua conta e seus 5 gastos") (DEC-M-079).'
       evidencia: src/dados/regras/resultadoPlus.ts#textoGuardados
@@ -401,10 +401,12 @@ funcionalidades:
     aliases: [seu caminho, etapa, portas, o mês, pra onde foi, objetivos, reserva de emergência]
     descricao: 'No alto de Finanças, a etapa (sair do vermelho, montar a reserva de 3 meses, planejar o mês, juntar para um objetivo) com o próximo passo numa frase; abaixo, as portas O mês, Pra onde foi, Dívidas e Objetivos na lista do app, com faixa de cor, número e seta (opção A, Gus 12/12/2026 09:56Z, DEC-M-086).'
     onde: aba Finanças; Finanças › Objetivos (/financas/objetivos)
-    simbolos: [src/dados/regras/caminho.ts#caminho, src/dados/regras/caminho.ts#ehReserva, "src/app/(abas)/financas/objetivos.tsx#PaginaObjetivos", src/components/ui/PortasSeda.tsx#LinhaPorta]
+    simbolos: [src/dados/regras/caminho.ts#caminho, src/dados/regras/caminho.ts#proximoPasso, src/dados/regras/caminho.ts#ehReserva, "src/app/(abas)/financas/objetivos.tsx#PaginaObjetivos", src/components/ui/PortasSeda.tsx#LinhaPorta]
     regras:
     - regra: Com dívida com saldo, a etapa é 1 e o passo é a parcela do mês da primeira da ordem; sem dívida, a reserva até cobrir 3 meses das contas; depois os limites do Plano; depois um objetivo.
       evidencia: src/dados/regras/caminho.ts#caminho
+    - regra: 'Na aba, um cartão só "Seu próximo passo · N de 4" (DEC-M-188) mostra o próximo passo nesta ordem: a parcela da dívida (some quando já foi paga no mês), montar os limites (com renda e sem limites), o check-up (ainda não feito) e depois o passo do caminho. As ações em pílulas: Feito/Montar/Começar/Guardar e Ver o caminho.'
+      evidencia: src/dados/regras/caminho.ts#proximoPasso
     - regra: '"Para onde foi" e "Guardar e quitar" saíram do meio da aba e viraram as portas Pra onde foi (Análises), Dívidas e Objetivos; as dívidas saíram de dentro do cartão do mês.'
       evidencia: "src/app/(abas)/financas.tsx#Financas"
     regras_estado: lido-no-codigo

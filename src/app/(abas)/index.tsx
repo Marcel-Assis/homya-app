@@ -36,7 +36,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, VazioSeda, useAviso, useComemorar } from '@/components/ui';
+import { AlvoPasseio, BotaoPilula, CarregandoSeda, CartaoVidro, DivisorSeda, LinhaAgenda, LinhaAtencao, LinhaRecolhida, NumeroDoCartao, VazioSeda, useAviso, useComemorar } from '@/components/ui';
 import { CartaoSugestaoIA } from '@/components/seda/CartaoSugestaoIA';
 import { TelaSeda } from '@/components/ui/TelaSeda';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
@@ -336,8 +336,17 @@ export default function Hoje() {
       <CartaoVidro>
         <View style={s.linhaTopo}>
           <Text style={[s.rotulo, { color: cores['texto-suave'] }]}>{fechado ? 'Dia fechado' : 'Seu dia'}</Text>
-          <Text style={[s.contagem, { color: cores['texto-suave'] }]}>{fechado ? rotuloDoFechado(fechado[1], fechado[2]) : carregando && !cartao.total ? 'Abrindo…' : cartao.rotulo}</Text>
         </View>
+        {/* o número grande, no molde dos cartões das 5 abas (DEC-M-186): "3 de 6 feitas"; sem nada no dia, a frase no lugar */}
+        {fechado ? (
+          <NumeroDoCartao valor={String(fechado[1])} unidade={rotuloDoFechado(fechado[1], fechado[2]).replace(/^\d+ /, '')} />
+        ) : (
+          <NumeroDoCartao
+            valor={cartao.total ? `${cartao.feitas} de ${cartao.total}` : null}
+            unidade={cartao.total === 1 ? 'feita' : 'feitas'}
+            frase={carregando ? 'Abrindo…' : cartao.rotulo}
+          />
+        )}
         {fechado ? (
           /* o dia fechado: as barras completas (o que foi para amanhã sai das de hoje) e a frase da evolução */
           <>
@@ -524,7 +533,6 @@ export default function Hoje() {
 const s = StyleSheet.create({
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rotulo: ROTULO_DO_CARTAO,
-  contagem: { fontSize: tam(14), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: tam(3), marginTop: ESPACO_SEDA[4] },
   segmento: { flex: 1, height: tam(6), borderRadius: tam(3) },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
