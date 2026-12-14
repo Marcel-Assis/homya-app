@@ -75,14 +75,18 @@ test('quem nunca escolheu cor (o Índigo era o padrão guardado) começa no Verd
   expect(corDaPaleta('violeta')).toBe('ametista');
 });
 
-/* o papel de parede Vidro (DEC-M-176): uma imagem por cor da casa, só no escuro; a Luz e o claro ficam no FundoLuz */
+/* o papel de parede Vidro (DEC-M-176, DEC-M-195): uma imagem por cor da casa em cada tema; a Luz fica no FundoLuz */
 describe('papéis de parede do fundo', () => {
-  it('o Vidro tem imagem em cada cor da casa no escuro', () => {
-    for (const c of CORES_DA_CASA) expect(papelDoFundo('vidro', 'escuro', c.id)).toBeTruthy();
+  it('o Vidro tem imagem em cada cor da casa, no escuro e no claro', () => {
+    for (const c of CORES_DA_CASA) {
+      expect(papelDoFundo('vidro', 'escuro', c.id)).toBeTruthy();
+      expect(papelDoFundo('vidro', 'claro', c.id)).toBeTruthy();
+      expect(papelDoFundo('vidro', 'claro', c.id)).not.toBe(papelDoFundo('vidro', 'escuro', c.id));
+    }
   });
-  it('a Luz e o tema claro não usam imagem', () => {
+  it('a Luz não usa imagem', () => {
     expect(papelDoFundo('luz', 'escuro', 'verde')).toBeNull();
-    expect(papelDoFundo('vidro', 'claro', 'azul')).toBeNull();
+    expect(papelDoFundo('luz', 'claro', 'azul')).toBeNull();
   });
   it('o Vidro é o padrão e a Curva e a Dobra saíram', () => {
     expect(FUNDO_SEDA_PADRAO).toBe('vidro');
