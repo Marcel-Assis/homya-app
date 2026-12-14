@@ -1,6 +1,7 @@
 /* O campo da Mya no alto das 5 abas (Gus 13/12/2026, DEC-M-171, prints em project-files/mya-no-topo): uma linha fina logo abaixo do
-   título, que rola junto com a tela. Começa com o convite "Em que a Mya ajuda hoje?" e depois mostra os exemplos da aba, um de cada
-   vez, como quem chama: "Mya, o que falta hoje?" (Gus 13/12/2026). À esquerda, a estrelinha da IA (ícone do Lucide, no mesmo traço dos outros); a Mya em si não se repete aqui, porque já fica no
+   título, que rola junto com a tela. Mostra só as sugestões da aba ou da página, uma de cada vez, como quem chama: "Mya, o que falta
+   hoje?" (Gus 13/12/2026). Sem convite fixo (Gus 14/12/2026, DEC-M-177: "tire a frase 'Em que a Mya te ajuda hoje?' do campo, deixe
+   somente as sugestões baseadas nos dados atuais de cada seção"); cada aba monta as dela com o que a casa já tem. À esquerda, a estrelinha da IA (ícone do Lucide, no mesmo traço dos outros); a Mya em si não se repete aqui, porque já fica no
    alto, ao lado do troféu, e abre a área dela. O toque no campo abre o chat pronto para escrever; o microfone (quando o aparelho
    transcreve a fala e a aba passa aoFalar) abre o chat já ouvindo. */
 import { useEffect, useState } from 'react';
@@ -15,7 +16,6 @@ import { falaDisponivel } from '@/dados/fala';
 import { chamandoAMya } from '@/dados/regras/myaDasPaginas';
 import { useMenosMovimento } from './Movimento';
 
-export const CONVITE_DA_MYA = 'Em que a Mya ajuda hoje?';
 /* a altura do campo: uma linha, com folga para o toque de 44 px */
 export const ALTURA_DO_CAMPO_MYA = 48;
 
@@ -24,7 +24,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[];
   const menos = useMenosMovimento();
   const [i, setI] = useState(0);
   const [fala] = useState(falaDisponivel);
-  const frases = [CONVITE_DA_MYA, ...sugestoes.map(chamandoAMya)];
+  const frases = sugestoes.length ? sugestoes.map(chamandoAMya) : ['Mya, o que eu faço agora?'];
   const n = frases.length;
   useEffect(() => {
     if (menos || n < 2) return;
@@ -38,7 +38,7 @@ export function CampoMya({ sugestoes, aoTocar, aoFalar }: { sugestoes: string[];
       <Pressable
         onPress={aoTocar}
         accessibilityRole="search"
-        accessibilityLabel={`${CONVITE_DA_MYA}${sugestoes[0] ? ` Exemplo: ${chamandoAMya(sugestoes[0])}` : ''}`}
+        accessibilityLabel={`Pedir à Mya. Exemplo: ${frases[0]}`}
         accessibilityHint="Abre a conversa com a Mya"
         style={s.toque}>
         <Sparkle color={cores['texto-suave']} size={tamIcone} strokeWidth={2} />
