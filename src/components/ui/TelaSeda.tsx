@@ -248,5 +248,5 @@ const s = StyleSheet.create({
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2], marginTop: ESPACO_SEDA[1] },
   tituloToque: { flex: 1 },
   titulo: { fontSize: tam(34), lineHeight: tam(40), letterSpacing: -tam(1), fontFamily: FONTE.regular },
-  conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[6] },
+  conteudo: { marginTop: ESPACO_SEDA[4], gap: ESPACO_SEDA[4] },
 });

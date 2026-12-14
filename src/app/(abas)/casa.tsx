@@ -338,7 +338,7 @@ export default function Casa() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ESPACO_SEDA[3] },
   rotulo: { ...ROTULO_DO_CARTAO, flexShrink: 1 },
   numeroMedio: { fontSize: tam(28), lineHeight: tam(34), fontFamily: FONTE.regular, fontVariant: ['tabular-nums'], marginTop: tam(4) },

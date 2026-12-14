@@ -147,7 +147,7 @@ function FormGrupo({ g, aoSalvar, aoApagar }: { g: Grupo; aoSalvar: (titulo: str
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   rotulo: { fontSize: tam(15), fontFamily: FONTE.regular },
   grande: { fontSize: tam(44), letterSpacing: -tam(1), fontFamily: FONTE.media, fontVariant: ['tabular-nums'], marginVertical: ESPACO_SEDA[1] },
   titulo: { fontSize: tam(18), fontFamily: FONTE.media },

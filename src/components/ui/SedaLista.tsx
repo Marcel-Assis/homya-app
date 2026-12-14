@@ -33,7 +33,7 @@ export function SecaoSeda({ titulo, acao, nota, children }: { titulo: string; ac
           {titulo}
         </Text>
         {acao ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link} hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}>
             <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{acao.titulo}</Text>
           </Pressable>
         ) : null}
@@ -259,7 +259,7 @@ export function AbasSeda<V extends string>({
         ) : null}
       </ScrollView>
       {acao ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link}>
+        <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} style={s.link} hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}>
           <Text style={[s.linkTexto, { color: cores['texto-suave'] }]}>{acao.titulo}</Text>
         </Pressable>
       ) : null}
@@ -275,14 +275,15 @@ const s = StyleSheet.create({
   abaTexto: { fontSize: tam(16), fontFamily: FONTE.regular },
   abaOn: { fontFamily: FONTE.media },
   abaMais: { minHeight: ESPACO_SEDA.toque, minWidth: ESPACO_SEDA.toque, alignItems: 'center', justifyContent: 'center' },
-  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ESPACO_SEDA.toque },
+  /* compacto (DEC-M-178): o título não ocupa uma caixa de 44 px; a ação ao lado mantém os 44 px de toque pelo hitSlop */
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tam(24), marginBottom: ESPACO_SEDA[2] },
   secao: { fontSize: tam(18), fontFamily: FONTE.media },
-  link: { minHeight: ESPACO_SEDA.toque, justifyContent: 'center' },
+  link: { minHeight: tam(24), justifyContent: 'center' },
   linkTexto: { fontSize: tam(14), fontFamily: FONTE.regular },
   nota: { fontSize: tam(13), lineHeight: tam(18), fontFamily: FONTE.regular, marginBottom: ESPACO_SEDA[2] },
-  divisor: { height: StyleSheet.hairlineWidth, marginVertical: ESPACO_SEDA[1] },
+  divisor: { height: StyleSheet.hairlineWidth, marginVertical: tam(2) },
   linha: { flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[2] },
-  linhaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: tam(6) },
+  linhaToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: ESPACO_SEDA[3], minHeight: ESPACO_SEDA.toque, paddingVertical: ESPACO_SEDA[1] },
   linhaTexto: { flex: 1 },
   titulo: { fontSize: tam(16), fontFamily: FONTE.media },
   detalhe: { fontSize: tam(13), fontFamily: FONTE.regular, marginTop: tam(2) },

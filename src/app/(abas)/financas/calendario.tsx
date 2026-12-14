@@ -133,7 +133,7 @@ export default function PaginaCalendario() {
 }
 
 const s = StyleSheet.create({
-  blocos: { gap: ESPACO_SEDA[6] },
+  blocos: { gap: ESPACO_SEDA[4] },
   sub: { fontSize: tam(15), fontFamily: FONTE.regular, marginTop: -ESPACO_SEDA[4] },
   eixo: { flexDirection: 'row', justifyContent: 'space-between', marginTop: ESPACO_SEDA[2] },
   pequeno: { fontSize: tam(13), fontFamily: FONTE.regular },
